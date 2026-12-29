@@ -12,6 +12,7 @@ use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Models\Admin;
+use App\Services\Notification\NotificationAccountBoard;
 use App\Services\Notification\NotificationProfiles;
 use App\Services\Staff\StaffCountryScope;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -31,6 +32,7 @@ use Symfony\Component\Mime\RawMessage;
 use Tests\Support\AssertsNoLanguageFileWasWritten;
 use Tests\Support\BuildsFulfillmentSchema;
 use Tests\Support\BuildsNotificationProfiles;
+use Tests\Support\CountsQueries;
 use Tests\TestCase;
 
 /**
@@ -56,6 +58,7 @@ class AdminMailAccountScreenTest extends TestCase
     use AssertsNoLanguageFileWasWritten;
     use BuildsFulfillmentSchema;
     use BuildsNotificationProfiles;
+    use CountsQueries;
 
     /** The employee whose role holds `3rd_party_setup`, which is the permission the one shared mail configuration already sits behind. */
     private const INTEGRATIONS_ADMIN = 3;
@@ -334,6 +337,40 @@ class AdminMailAccountScreenTest extends TestCase
         $settings = json_decode((string) DB::table(NotificationProfiles::TABLE)->where('country', 'KW')->value('settings'), true);
 
         $this->assertSame(['host' => self::KUWAITI_HOST], $settings, 'a field the operator left blank was stored');
+    }
+
+    /** The pages of the mail server and of the SMS providers name whose account each market sends through: only where markets may differ, and only the reader's markets. */
+    public function test_the_pages_of_the_shared_accounts_name_the_markets_that_send_through_their_own(): void
+    {
+        $board = fn (): array => app(NotificationAccountBoard::class)->sendersOf(channel: NotificationProfiles::MAIL);
+        $this->giveKuwaitItsOwnMailAccount();
+
+        $own = array_column($board(), 'own', 'market');
+        $this->assertTrue($own['KW']);
+        $this->assertFalse($own['SA']);
+        $this->assertFalse(array_column(app(NotificationAccountBoard::class)->sendersOf(channel: NotificationProfiles::SMS), 'own', 'market')['KW'], 'an account for letters carries no text message');
+
+        $this->restrictTo(self::INTEGRATIONS_ADMIN, ['KW']);
+        $this->assertSame([['market' => 'KW', 'own' => true]], $board());
+
+        config(['gcc.notifications.profiles' => false]);
+        app(NotificationProfiles::class)->flush();
+        $this->assertSame([], $board(), 'while every market shares one account there is nothing to tell');
+    }
+
+    public function test_the_senders_of_every_market_are_asked_for_once_and_are_those_the_mail_leaves_through(): void
+    {
+        $this->giveKuwaitItsOwnMailAccount();
+        $this->giveMarketItsOwnAccount(channel: NotificationProfiles::MAIL, country: 'AE', settings: ['host' => 'smtp.ae.example'], active: false);
+        $board = app(NotificationAccountBoard::class);
+        $profiles = app(NotificationProfiles::class);
+        $senders = $board->sendersOf(channel: NotificationProfiles::MAIL);
+
+        $this->assertLessThanOrEqual(1, $this->queriesOf(static fn (): array => $board->sendersOf(channel: NotificationProfiles::MAIL)));
+        $this->assertGreaterThan(1, count($senders));
+        foreach ($senders as ['market' => $market, 'own' => $isOwn]) {
+            $this->assertSame($profiles->for(channel: NotificationProfiles::MAIL, country: $market)?->isShared() === false, $isOwn, $market);
+        }
     }
 
     private function giveKuwaitItsOwnMailAccount(?string $driver = null): void

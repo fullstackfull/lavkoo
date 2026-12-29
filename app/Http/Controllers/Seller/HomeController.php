@@ -36,17 +36,23 @@ class HomeController extends SellerCenterController
     {
         $sellerId = $this->sellerId($request);
         $period = $this->period($request);
+        $mayReadTheMoney = $this->principal($request)->can('finance.view');
+        $topProducts = $mayReadTheMoney ? $this->safely(fn () => $this->metrics->topProducts($sellerId, $period)) : ['rows' => [], 'refused_because' => 'finance.view'];
+        // Money of two currencies cannot rank a shelf, pieces can; and pieces are what somebody reads who may not see the money.
+        $mostSold = $mayReadTheMoney && ($topProducts['refused_because'] ?? null) === null ? [] : ($this->safely(fn () => $this->metrics->mostSold($sellerId, $period)) ?? []);
 
         return view('seller-views.home', [
             'period' => $period,
             'periods' => array_keys(self::PERIODS),
             'compare' => $request->query('compare', '1') !== '0',
             'kpis' => $this->safely(fn () => $this->metrics->kpis($sellerId, $period)),
-            'trend' => $this->safely(fn () => $this->metrics->trend($sellerId, $period)),
-            'topProducts' => $this->safely(fn () => $this->metrics->topProducts($sellerId, $period)),
+            'trend' => $mayReadTheMoney ? $this->safely(fn () => $this->metrics->trend($sellerId, $period)) : null,
+            'topProducts' => $topProducts,
+            'mostSold' => $mostSold,
+            'pictures' => $this->safely(fn (): array => $this->picturesOf(array_column([...($topProducts['rows'] ?? []), ...$mostSold], 'id'))) ?? [],
             'briefing' => $this->safely(fn () => $this->briefing->forSeller($sellerId)),
             'summary' => $this->safely(fn () => $this->tower->summary($sellerId)),
-            'balances' => $this->safely(fn () => $this->ledger->account($sellerId)),
+            'balances' => $mayReadTheMoney ? $this->safely(fn () => $this->ledger->account($sellerId)) : null,
             'currency' => $this->ledger->baseCurrency(),
             'health' => $this->safely(fn () => $this->scorecard->scorecard($sellerId)),
         ]);

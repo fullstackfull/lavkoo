@@ -1,0 +1,50 @@
+{
+    "resources/views/admin-views/coupon/add-new.blade.php": {
+        "name": "Coupon Add",
+        "kind": "page",
+        "address": "/admin/coupon/add?status=1",
+        "seen by": "the head office",
+        "windows": [
+            "quick-view"
+        ],
+        "forms": [
+            "admin.coupon.add",
+            "admin.coupon.delete",
+            "admin.coupon.status"
+        ],
+        "tables": 1,
+        "fields": 19,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A wallet over the list: how many coupons run, begin later and are over, each figure a filter, with the three tickets that end first in its pocket. A new coupon unfolds at the head of the list as four questions with the ticket growing beside them; the list shows each coupon as a torn stub with its days on a line."
+    },
+    "resources/views/admin-views/coupon/agreements.blade.php": {
+        "name": "Agreements of the shops",
+        "kind": "page",
+        "address": "/admin/coupon/agreements",
+        "seen by": "the head office",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each shared offer is its ticket beside two rings, platform and shop, that close together once the shop agrees; without an offer the rings alone stand on the night stage, and every answer of a shop takes one line of the page."
+    },
+    "resources/views/admin-views/coupon/details-quick-view.blade.php": {
+        "name": "Coupon: details quick view",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "One coupon laid on a dark table as the ticket the customer holds, with its conditions on the part that is torn off."
+    },
+    "resources/views/admin-views/coupon/edit.blade.php": {
+        "name": "Coupon Edit",
+        "kind": "page",
+        "address": "/admin/coupon/update/1",
+        "seen by": "the head office",
+        "forms": [
+            "admin.coupon.update"
+        ],
+        "fields": 16,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The four questions of a coupon beside the ticket itself, which follows every key; the bar at the foot names what was changed."
+    }
+}

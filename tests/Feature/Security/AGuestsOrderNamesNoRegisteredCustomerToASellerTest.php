@@ -47,6 +47,8 @@ final class AGuestsOrderNamesNoRegisteredCustomerToASellerTest extends TestCase
             $table->unsignedBigInteger('user_id')->nullable();
             $table->boolean('request_status')->default(false);
             $table->boolean('status')->default(true);
+            $table->string('product_type', 20)->default('physical');
+            $table->integer('current_stock')->nullable();
         });
         DB::table('users')->insert([
             'id' => self::STRANGER, 'f_name' => 'Dana', 'l_name' => 'Khalil', 'email' => 'dana@example.test', 'phone' => '+966550000103',
@@ -186,15 +188,17 @@ final class AGuestsOrderNamesNoRegisteredCustomerToASellerTest extends TestCase
         'app/Http/Controllers/RestAPI/v3/seller/SellerController.php::shop_product_reviews' => [2, self::A_REVIEW],
         'app/Http/Controllers/Seller/OrderController.php::show' => [1, self::THE_PAGE_ASKS_FIRST],
         'app/Http/Controllers/Vendor/ChattingController.php::getListView' => [2, self::NARROWS_THE_CONVERSATIONS],
+        'app/Http/Controllers/Vendor/DeliveryMan/DeliveryManController.php::getRatingView' => [1, self::A_REVIEW],
         'app/Http/Controllers/Vendor/Order/OrderController.php::exportList' => [1, self::THE_PAGE_ASKS_FIRST],
         'app/Http/Controllers/Vendor/Order/OrderController.php::generateInvoice' => [1, self::THE_PAGE_ASKS_FIRST],
         'app/Http/Controllers/Vendor/Order/OrderController.php::getView' => [1, self::THE_PAGE_ASKS_FIRST],
         'app/Http/Controllers/Vendor/Order/OrderController.php::index' => [1, self::THE_PAGE_ASKS_FIRST],
         'app/Http/Controllers/Vendor/Order/OrderController.php::updateAmountDate' => [1, self::ANSWERS_A_MESSAGE],
         'app/Http/Controllers/Vendor/Order/OrderController.php::updateStatus' => [1, self::ANSWERS_A_MESSAGE],
+        'app/Http/Controllers/Vendor/Product/ProductController.php::getView' => [1, self::A_REVIEW],
         'app/Http/Controllers/Vendor/RefundController.php::getList' => [1, self::A_REFUND],
-        'app/Http/Controllers/Vendor/ReviewController.php::exportList' => [2, self::A_REVIEW],
-        'app/Http/Controllers/Vendor/ReviewController.php::index' => [2, self::A_REVIEW],
+        'app/Http/Controllers/Vendor/ReviewController.php::exportList' => [1, self::A_REVIEW],
+        'app/Http/Controllers/Vendor/ReviewController.php::index' => [1, self::A_REVIEW],
         'app/Http/Controllers/Vendor/TransactionReportController.php::order_transaction_table_data_filter' => [1, self::THE_PAGE_ASKS_FIRST],
         'app/Http/Controllers/Vendor/TransactionReportController.php::pdf_order_wise_transaction' => [1, self::THE_PAGE_ASKS_FIRST],
         'app/Services/SellerCenter/Lists/OrderList.php::ordersOf' => [1, self::THE_PAGE_ASKS_FIRST],

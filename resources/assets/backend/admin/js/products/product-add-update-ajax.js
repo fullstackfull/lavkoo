@@ -64,14 +64,33 @@ function deleteDigitalVariationFileFunctionality() {
     });
 }
 
+let askedForKinds = null;
+let waitingForKinds = 0;
+
+/** The table of the kinds comes anew from the server after every change that names them. What was typed into it while the answer was on its way is kept. */
 function getUpdateSKUFunctionality() {
+    clearTimeout(waitingForKinds);
+    waitingForKinds = setTimeout(askForKinds, 180);
+}
+
+function askForKinds() {
     renderProductAjaxSetup();
-    $.ajax({
+    askedForKinds?.abort();
+    const cells = () => [...document.querySelectorAll("#sku_combination input:not([type=hidden])")];
+    const keyOf = (cell) => cell.name || `all:${cell.dataset.kAll}`;
+    const asked = new Map(cells().map((cell) => [keyOf(cell), cell.value]));
+    askedForKinds = $.ajax({
         type: "POST",
         url: $("#route-admin-products-sku-combination").data("url"),
         data: $("#product_form").serialize(),
         success: function (data) {
+            const typed = new Map(cells().filter((cell) => asked.get(keyOf(cell)) !== cell.value).map((cell) => [keyOf(cell), cell.value]));
+            const at = document.activeElement?.closest("#sku_combination") ? keyOf(document.activeElement) : null;
             $("#sku_combination").html(data.view);
+            cells().forEach((cell) => {
+                if (typed.has(keyOf(cell))) cell.value = typed.get(keyOf(cell));
+                if (at !== null && keyOf(cell) === at) cell.focus();
+            });
             updateProductQuantity();
             updateProductQuantityByKeyUp();
             let productType = $("#product_type").val();
@@ -91,7 +110,7 @@ function getUpdateSKUFunctionality() {
 let productAddUpdateMessages = $('#product-add-update-messages');
 
 document.addEventListener("click", async function(e) {
-    if (e.target.classList.contains("product-add-requirements-check")) {
+    if (e.target.closest(".product-add-requirements-check")) {
         Swal.fire({
             title: productAddUpdateMessages?.data('are-you-sure'),
             text: productAddUpdateMessages?.data('want-to-add'),
@@ -127,6 +146,7 @@ document.addEventListener("click", async function(e) {
                         success: function (data) {
 
                             if (data.errors) {
+                                document.dispatchEvent(new CustomEvent("k-form:refused", { detail: data.errors })); // said beside the fields by areas/making.js
                                 for (let i = 0; i < data.errors.length; i++) {
                                     setTimeout(() => {
                                         toastMagic.error(data.errors[i].message);

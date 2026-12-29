@@ -7,12 +7,14 @@ use App\Http\Middleware\ScopeMarketplaceToStaffCountries;
 use App\Services\Approvals\SecondApproverSettings;
 use App\Services\Platform\PolicyRegistry;
 use App\Services\Platform\Policy;
+use App\Models\Admin;
 use App\Models\BusinessSetting;
 use App\Models\VendorLedgerEntry;
 use App\Models\VendorSettlement;
 use App\Services\Marketplace\SellerLedgerStatementService;
 use App\Services\Marketplace\SettlementCurrency;
 use App\Services\Marketplace\SettlementEngine;
+use App\Services\Marketplace\ShopsByName;
 use App\Services\Marketplace\VendorLedger;
 use App\Services\Storefront\StorefrontCurrency;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -54,9 +56,11 @@ class SettlementController extends BaseController
     {
         $status = $request?->get('status');
 
-        $settlements = VendorSettlement::query()
+        $asked = VendorSettlement::query()
             ->when($status, fn ($q) => $q->where('status', $status))
-            ->when($request?->get('seller_id'), fn ($q) => $q->where('seller_id', $request->get('seller_id')))
+            ->when($request?->get('seller_id'), fn ($q) => $q->where('seller_id', $request->get('seller_id')));
+
+        $settlements = $asked->clone()
             ->latest('id')
             ->paginate(20)
             ->appends($request?->all() ?? []);
@@ -64,6 +68,9 @@ class SettlementController extends BaseController
         return view('admin-views.marketplace.settlements.index', [
             'settlements' => $settlements,
             'status' => $status,
+            'shops' => ShopsByName::of(sellerIds: $settlements->pluck('seller_id')),
+            // The strip of time the periods are laid over is the same on every page of the list.
+            'stretch' => ['from' => $asked->clone()->min('period_start'), 'to' => $asked->clone()->max('period_end')],
             'counts' => $this->statusCounts(),
             'waiting' => $this->waitingToSettle(),
             'settlementCurrency' => $this->currency,
@@ -134,6 +141,8 @@ class SettlementController extends BaseController
         return view('admin-views.marketplace.settlements.show', [
             'settlement' => $settlement,
             'entries' => $settlement->entries()->orderBy('id')->get(),
+            'shop' => ShopsByName::of(sellerIds: [$settlement->seller_id])[$settlement->seller_id] ?? null,
+            'approver' => $settlement->approved_by ? Admin::query()->whereKey($settlement->approved_by)->value('name') : null,
             'settlementCurrency' => $this->currency,
             'balances' => $this->ledger->balances($settlement->seller_id, $settlement->seller_is),
         ]);
@@ -152,7 +161,7 @@ class SettlementController extends BaseController
             return back();
         }
 
-        ToastMagic::success(count($settlements) . ' ' . translate('settlement(s)_calculated_and_awaiting_approval'));
+        ToastMagic::success(strtr(translate(':settlements_were_calculated_and_wait_for_your_approval'), [':settlements' => countOf(of: 'settlement', count: count($settlements))]));
 
         return back();
     }
@@ -232,6 +241,8 @@ class SettlementController extends BaseController
 
         return view('admin-views.marketplace.settlements.ledger', [
             'sellerId' => $sellerId,
+            'shop' => ShopsByName::of(sellerIds: [$sellerId])[$sellerId] ?? null,
+            'kinds' => VendorLedgerEntry::query()->forSeller($sellerId)->distinct()->orderBy('entry_type')->pluck('entry_type'),
             'account' => $this->ledger->account($sellerId),
             'entries' => $entries,
             'currencies' => $this->statements->currenciesOf($entries->getCollection()),

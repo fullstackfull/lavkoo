@@ -3,116 +3,88 @@
 @section('title', translate('nav_products'))
 
 @php
-    $columns = [
-        ['key' => 'product', 'label' => translate('product'), 'sortable' => true],
-        ['key' => 'sku', 'label' => translate('SKU'), 'width' => 130],
-        ['key' => 'brand', 'label' => translate('brand'), 'width' => 90, 'priority' => 'md'],
-        ['key' => 'category', 'label' => translate('category'), 'width' => 120, 'priority' => 'md'],
-        ['key' => 'price', 'label' => translate('price'), 'width' => 110, 'num' => true, 'sortable' => true],
-        ['key' => 'stock', 'label' => translate('stock'), 'width' => 80, 'num' => true, 'sortable' => true],
-        ['key' => 'quality', 'label' => translate('listing_quality'), 'width' => 130, 'priority' => 'lg'],
-        ['key' => 'status', 'label' => translate('status'), 'width' => 130],
-        ['key' => 'issue', 'label' => translate('issue'), 'width' => 230],
-    ];
+    use App\Services\SellerCenter\IssueAction;
+    use App\Services\SellerCenter\Lists\ProductList;
 
-    $sortUrls = collect($columns)->filter(fn ($c) => $c['sortable'] ?? false)
-        ->mapWithKeys(fn ($c) => [$c['key'] => $filters->urlSort($c['key'])])->all();
-
-    $views = collect(\App\Services\SellerCenter\Lists\ProductList::VIEWS)->map(fn ($view, $key) => [
-        'key' => $key,
-        'label' => translate($view['label']),
-        'href' => $key === 'all' ? route('seller.products.index') : route('seller.products.index', ['view' => $key]),
-        'tone' => $view['tone'],
-    ])->values()->all();
+    $sorts = ['product' => translate('product'), 'price' => translate('price'), 'stock' => translate('stock')];
+    $isNarrowed = $filters->isFiltered();
+    $words = ['active' => 'is_offered', 'draft' => 'is_hidden', 'under_review' => 'waits_for_the_platform', 'rejected' => 'was_turned_down', 'out_of_stock' => 'is_sold_out'];
+    $mayChange = app(\App\Services\Marketplace\OpenDoors::class)->may('products.manage');
 @endphp
 
 @section('content')
-    <x-sc.page-header :eyebrow="translate('nav_catalog')" :title="translate('nav_products')">
-        <x-slot:actions>
-            <x-sc.button variant="secondary" icon="upload-simple" :href="url('vendor/products/bulk-import')">{{ translate('bulk_import') }}</x-sc.button>
-            <x-sc.button variant="primary" icon="plus" :href="url('vendor/products/add')">{{ translate('nav_add_product') }}</x-sc.button>
-        </x-slot:actions>
-    </x-sc.page-header>
+    <div class="k-offers">
+        <x-k.page-header :title="translate('nav_products')">
+            <x-slot:actions>
+                @if ($mayChange)<a class="k-btn k-btn--secondary" href="{{ url('vendor/products/bulk-import') }}"><x-k.icon name="upload" :size="16" /> {{ translate('bulk_import') }}</a>@endif
+                @if ($mayChange)<a class="k-btn k-btn--primary" href="{{ url('vendor/products/add') }}"><x-k.icon name="plus" :size="16" /> {{ translate('nav_add_product') }}</a>@endif
+            </x-slot:actions>
+        </x-k.page-header>
 
-    <x-sc.tabs :tabs="$views" :current="$currentView" />
-
-    <div class="sc-scroll">
-        <x-sc.toolbar :count="\App\Services\SellerCenter\Copy::line('n_products', ['count' => $products->total()])"
-                      :search-url="route('seller.products.index')"
-                      :search-value="request('q', '')"
-                      :search-placeholder="translate('name_sku_barcode')"
-                      :chips="$filters->chips()"
-                      :clear-url="$filters->urlClearAll()"
-                      :filters="$filters->available()" />
-
-        <x-sc.table :columns="$columns" :state="$state" :sort="request('sort')" :dir="request('dir', 'asc')"
-                    :sort-urls="$sortUrls">
-            <x-slot:empty>
-                <x-sc.empty glyph="tag" :title="translate('no_products_yet')"
-                            :text="translate('add_your_first_product_to_start_selling')">
-                    <x-slot:actions>
-                        <x-sc.button variant="primary" :href="url('vendor/products/add')">{{ translate('nav_add_product') }}</x-sc.button>
-                    </x-slot:actions>
-                </x-sc.empty>
-            </x-slot:empty>
-            <x-slot:noResults>
-                <x-sc.empty glyph="funnel" :title="translate('no_products_match_these_filters')"
-                            :text="translate('adjust_or_clear_the_filters_to_see_more')">
-                    <x-slot:actions>
-                        <x-sc.button variant="secondary" :href="$filters->urlClearAll()">{{ translate('clear_all_filters') }}</x-sc.button>
-                    </x-slot:actions>
-                </x-sc.empty>
-            </x-slot:noResults>
-
-            @foreach ($products as $product)
-                @php($status = $list->statusOf($product))
-                @php($quality = $list->listingQuality($product))
-                @php($issue = $issues[$product->id] ?? null)
-                @php($stock = (int) $product->current_stock)
-                <x-sc.tr :href="url('vendor/products/update/' . $product->id)" :id="$product->id">
-                    <x-sc.td>{{ $product->getRawOriginal('name') }}</x-sc.td>
-                    <x-sc.td class="sc-code sc-muted">{{ $product->code ?: '—' }}</x-sc.td>
-                    <x-sc.td drop="md" class="sc-muted">{{ $product->brand->name ?? '—' }}</x-sc.td>
-                    <x-sc.td drop="md" class="sc-muted">{{ $product->category->name ?? '—' }}</x-sc.td>
-                    <x-sc.td num><span class="sc-money">{{ productMoney(product: $product, amount: $product->unit_price) }}</span></x-sc.td>
-                    <x-sc.td num :tone="$stock <= 0 ? 'critical' : null">{{ number_format($stock) }}</x-sc.td>
-                    <x-sc.td drop="lg">
-                        <div class="sc-row" style="gap:6px;flex-wrap:nowrap">
-                            <x-sc.progress :value="$quality" :tone="$list->qualityTone($quality)" style="flex:1 1 auto" />
-                            <span class="sc-num sc-muted" style="font-size:11px">{{ $quality }}%</span>
-                        </div>
-                    </x-sc.td>
-                    <x-sc.td><x-sc.badge :status="$status" /></x-sc.td>
-                    {{-- The precise reason, never the word "Error". No issue leaves the cell empty. --}}
-                    <x-sc.td>
-                        @if ($issue)
-                            <div class="sc-dim" style="font-size:11.5px">{{ $issue->body ?: translate($issue->title) }}</div>
-                            @php($action = \App\Services\SellerCenter\IssueAction::resolve($issue->action_key, $issue->action_params))
-                            @if ($action['href'])
-                                <a class="sc-btn sc-btn--ghost sc-btn--sm" href="{{ $action['href'] }}" data-sc-stop>{{ $action['label'] }}</a>
-                            @endif
-                        @endif
-                    </x-sc.td>
-                </x-sc.tr>
-            @endforeach
-
-            <x-slot:mobile>
-                @foreach ($products as $product)
-                    @php($issue = $issues[$product->id] ?? null)
-                    <x-sc.entity-card :title="$product->getRawOriginal('name')" :href="url('vendor/products/update/' . $product->id)"
-                                      :figure="productMoney(product: $product, amount: $product->unit_price)"
-                                      :meta="\App\Services\SellerCenter\Copy::line('sku_and_stock', ['sku' => $product->code ?: '—', 'stock' => (int) $product->current_stock])">
-                        <div class="sc-row">
-                            <x-sc.badge :status="$list->statusOf($product)" />
-                        </div>
-                        @if ($issue)
-                            <div class="sc-dim" style="font-size:11.5px">{{ $issue->body ?: translate($issue->title) }}</div>
-                        @endif
-                    </x-sc.entity-card>
+        <x-k.data-view searchName="q" :searchValue="request('q', '')" :searchPlaceholder="translate('name_sku_barcode')">
+            <x-slot:quick>
+                @foreach (ProductList::VIEWS as $key => $view)
+                    <a class="k-quick" href="{{ $key === 'all' ? route('seller.products.index') : route('seller.products.index', ['view' => $key]) }}" @if ($currentView === $key) aria-current="true" @endif>{{ translate($view['label']) }}@if ($currentView === $key) <span class="k-num">{{ number_format($products->total()) }}</span>@endif</a>
                 @endforeach
-            </x-slot:mobile>
+            </x-slot:quick>
+            <x-slot:actions>@include('seller-views.partials._asks-open')</x-slot:actions>
+            @if ($isNarrowed && $filters->chips())
+                <x-slot:filters>@include('seller-views.partials._narrowed')</x-slot:filters>
+            @endif
 
-            <x-slot:footer><x-sc.pager :paginator="$products" /></x-slot:footer>
-        </x-sc.table>
+            @if ($state === 'normal')
+                <ul class="k-offers__list">
+                    @foreach ($products as $product)
+                        @php
+                            $status = $list->statusOf($product);
+                            [$quality, $missing] = $list->listingQuality($product);
+                            $issue = $issues[$product->id] ?? null;
+                            $action = $issue ? IssueAction::resolve($issue->action_key, $issue->action_params) : null;
+                            $stock = (int) $product->current_stock;
+                            /* What is missing stands in the row already: such a warning is not told a second time. */
+                            $isOnlyUntold = $issue?->title === 'insight_listing_incomplete' && $missing !== [];
+                            $editUrl = $mayChange ? url('vendor/products/update/' . $product->id) : url('vendor/products/view/' . $product->id);
+                        @endphp
+                        <li class="k-offer" data-k-goes="{{ $editUrl }}">
+                            <img class="k-offer__face" src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="76" height="92" loading="lazy">
+                            <div class="k-offer__said">
+                                <a href="{{ $editUrl }}" dir="auto">{{ $product->getRawOriginal('name') }}</a>
+                                @if ($product->brand?->default_name || $product->category?->default_name)<small dir="auto">{{ implode(translate('list_comma'), array_filter([$product->brand?->default_name, $product->category?->default_name])) }}</small>@endif
+                                @if ($product->code)<small><bdi class="k-num" dir="ltr">{{ $product->code }}</bdi></small>@endif
+                            </div>
+                            <div class="k-offer__told">
+                                <i @class(['k-offer__line', 'is-whole' => $quality >= 80]) style="--k-part:{{ $quality }}" aria-hidden="true"></i>
+                                <p dir="auto">@if ($missing === []){{ translate('everything_is_told') }}@else{{ translate('still_missing') }}: {{ implode(translate('list_comma'), array_map(static fn (string $one): string => translate('listing_needs_' . $one), $missing)) }}@endif</p>
+                                @if ($isOnlyUntold && $mayChange)<a class="k-offer__tell" href="{{ $editUrl }}">{{ translate('fix_product') }}</a>@endif
+                            </div>
+                            <span class="k-offer__price k-num">{{ productMoney(product: $product, amount: $product->unit_price) }}</span>
+                            <span @class(['k-offer__stock', 'is-out' => $stock <= 0])>{{ translate('stock') }}: <b class="k-num">{{ number_format($stock) }}</b></span>
+                            <span class="k-offer__state is-{{ $status }}"><i aria-hidden="true"></i>{{ translate($words[$status]) }}</span>
+                            @if ($issue && !$isOnlyUntold)
+                                <div class="k-offer__wrong">
+                                    <x-k.icon name="alert" :size="18" />
+                                    <p dir="auto">{{ $issue->body ?: translate($issue->title) }}</p>
+                                    @if ($action['href'] && $issue->action_key !== 'open_product')<a class="k-btn k-btn--secondary k-btn--sm" href="{{ $action['href'] }}">{{ $action['label'] }}</a>@elseif ($mayChange)<a class="k-btn k-btn--secondary k-btn--sm" href="{{ $editUrl }}">{{ translate('fix_product') }}</a>@endif
+                                </div>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+                <x-slot:pager><x-sc.pager :paginator="$products" /></x-slot:pager>
+            @elseif ($isNarrowed)
+                <x-k.empty scene="search_none" :title="translate('no_products_match_these_filters')" :text="translate('adjust_or_clear_the_filters_to_see_more')">
+                    <x-slot:action><a class="k-btn k-btn--secondary" href="{{ $filters->urlClearAll() }}">{{ translate('clear_all_filters') }}</a></x-slot:action>
+                </x-k.empty>
+            @elseif ($state === 'no_results')
+                <x-k.empty scene="shelf" :title="translate('nothing_stands_here_now')" :text="translate('no_product_of_yours_is_in_this_state')">
+                    <x-slot:action><a class="k-btn k-btn--secondary" href="{{ route('seller.products.index') }}">{{ translate('all_products') }}</a></x-slot:action>
+                </x-k.empty>
+            @else
+                <x-k.empty scene="shelf" :title="translate('no_products_yet')" :text="translate('add_your_first_product_to_start_selling')">
+                    <x-slot:action>@if ($mayChange)<a class="k-btn k-btn--primary" href="{{ url('vendor/products/add') }}">{{ translate('nav_add_product') }}</a>@endif</x-slot:action>
+                </x-k.empty>
+            @endif
+        </x-k.data-view>
     </div>
+    @include('seller-views.partials._asks', ['title' => translate('which_products_do_you_want'), 'action' => route('seller.products.index')])
 @endsection

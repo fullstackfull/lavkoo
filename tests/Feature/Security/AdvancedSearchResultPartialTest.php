@@ -79,17 +79,69 @@ class AdvancedSearchResultPartialTest extends TestCase
 
     public function test_the_address_of_a_hit_cannot_put_markup_into_the_list(): void
     {
-        $html = $this->render(hits: ['zz_stored' => [$this->hit(title: 'Stored hit', uri: self::MARKUP)]], keyword: '');
+        $html = $this->render(hits: ['zz_stored' => [$this->hit(title: 'Stored hit', uri: self::MARKUP), $this->hit(title: 'Stored hit', uri: 'admin/customer/list')]], keyword: '');
 
         $this->assertStringNotContainsString(self::MARKUP, $html);
-        $this->assertMatchesRegularExpression('/<p class="text-muted fs-12 mb-0">\s*&lt;img src=x onerror=alert\(1\)&gt;\s*<\/p>/', $html);
+        $this->assertMatchesRegularExpression('/<small dir="ltr">\s*&lt;img src=x onerror=alert\(1\)&gt;\s*<\/small>/', $html);
     }
 
-    public function test_the_address_of_a_hit_is_highlighted_where_the_keyword_is_in_it(): void
+    public function test_two_pages_of_one_name_are_told_apart_by_their_addresses_and_the_keyword_is_marked_in_them(): void
     {
-        $html = $this->render(hits: ['users' => [$this->hit(title: 'Quasarlynx Hollenbeck', uri: 'admin/customer/view/4101')]], keyword: 'customer');
+        $html = $this->render(hits: ['page' => [$this->hit(title: 'Customers', uri: 'admin/customer/list'), $this->hit(title: 'Customers', uri: 'admin/customer/wallet')]], keyword: 'customer');
 
-        $this->assertStringContainsString('admin/<mark>customer</mark>/view/4101', $html);
+        $this->assertStringContainsString('admin/<mark>customer</mark>/list', $html);
+        $this->assertStringContainsString('admin/<mark>customer</mark>/wallet', $html);
+    }
+
+    public function test_the_address_of_a_page_whose_name_is_its_own_is_not_printed(): void
+    {
+        $html = $this->render(hits: ['page' => [$this->hit(title: 'Customers', uri: 'admin/customer/list'), $this->hit(title: 'Their wallets', uri: 'admin/customer/wallet')]], keyword: 'customer');
+
+        $this->assertStringNotContainsString('<small dir="ltr">', $html);
+        $this->assertStringContainsString('title="admin/customer/list"', $html);
+    }
+
+    public function test_the_pages_of_the_menu_and_the_other_pages_stand_under_one_heading_and_those_that_only_mention_the_word_under_their_own(): void
+    {
+        $html = $this->render(hits: [
+            'menu' => [$this->hit(title: 'Orders', uri: 'admin/orders/list/all')],
+            'page' => [$this->hit(title: 'Report of orders', uri: 'admin/transaction/list')],
+            'mention' => [$this->hit(title: 'Refund setup', uri: 'admin/refund-setup') + ['about' => 'Orders may be sent back']],
+        ], keyword: 'orders');
+
+        $this->assertSame(1, substr_count($html, '<h3 class="k-ask__group">' . ucfirst(translate('pages')) . '</h3>'));
+        $this->assertSame(1, substr_count($html, '<h3 class="k-ask__group">' . ucfirst(translate('also_mentioned_on_these_pages')) . '</h3>'));
+        $this->assertStringContainsString('<mark>Orders</mark> may be sent back', $html);
+    }
+
+    public function test_a_row_is_told_apart_by_the_line_under_its_name_and_not_by_its_address(): void
+    {
+        $html = $this->render(hits: ['users' => [$this->hit(title: 'Quasarlynx Hollenbeck', uri: 'admin/customer/view/4101') + ['about' => '+9665 0000 4101']]], keyword: '0000');
+
+        $this->assertStringContainsString('+9665 <mark>0000</mark> 4101', $html);
+        $this->assertStringNotContainsString('<small dir="ltr">', $html);
+    }
+
+    public function test_the_line_under_the_name_cannot_put_markup_into_the_list(): void
+    {
+        $html = $this->render(hits: ['users' => [$this->hit(title: 'Quasarlynx') + ['about' => self::MARKUP]]], keyword: 'img');
+
+        $this->assertStringNotContainsString('<img src=x', $html);
+    }
+
+    public function test_the_state_of_an_order_is_shown_and_not_remembered(): void
+    {
+        $html = $this->render(hits: ['orders' => [$this->hit(title: 'Order 7', uri: 'admin/orders/details/7') + ['now' => 'Pending, SAR 12.00']]], keyword: '7');
+
+        $this->assertStringContainsString('Pending, SAR 12.00', $html);
+        $this->assertStringNotContainsString('Pending', $this->formsOf(html: $html)[0]['fields']['response']);
+    }
+
+    public function test_every_typed_word_is_marked_however_an_arabic_letter_of_it_is_written(): void
+    {
+        $html = $this->render(hits: ['products' => [$this->hit(title: 'سيروم للبشرة الجافة', uri: 'admin/products/view/in-house/7')]], keyword: 'البشره سيروم للبشره');
+
+        $this->assertStringContainsString('<mark>سيروم</mark> <mark>للبشرة</mark> الجافة', $html);
     }
 
     public function test_the_list_does_not_grow_with_the_number_of_hits_times_the_size_of_the_whole_result(): void

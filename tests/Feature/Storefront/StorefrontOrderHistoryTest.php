@@ -600,7 +600,7 @@ class StorefrontOrderHistoryTest extends ApiAddressTestCase
         $page = $this->websiteHistoryOf($customer);
 
         $page->assertDontSee('id="orderMarketFilter"', escape: false);
-        $page->assertDontSee('title-semidark fs-12 text-uppercase', escape: false);
+        $page->assertDontSee('lk-order__market', escape: false);
         $page->assertSee($this->orderNumberOf($orders['SA']), escape: false);
         $page->assertSee($this->orderNumberOf($orders['KW']), escape: false);
     }
@@ -622,11 +622,11 @@ class StorefrontOrderHistoryTest extends ApiAddressTestCase
 
         $content = (string) $this->websiteHistoryOf($customer)->getContent();
 
-        foreach (['KW', 'SA'] as $market) {
+        foreach (['kw' => 'Kuwait', 'sa' => 'Saudi Arabia'] as $flag => $market) {
             $this->assertMatchesRegularExpression(
-                '/title-semidark fs-12 text-uppercase[\s\S]{0,250}?>\s*' . $market . '\s*</',
+                '/lk-order__market[\s\S]{0,250}?' . $flag . '\.svg">\s*' . $market . '\s*</',
                 $content,
-                "the history prints the market {$market} on the order sold there",
+                "the history names the market {$market}, with its flag, on the order sold there",
             );
         }
     }

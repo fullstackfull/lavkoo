@@ -13,6 +13,7 @@ use App\Models\DigitalProductVariation;
 use App\Models\RestockProductCustomer;
 use App\Models\Shop;
 use App\Models\Wishlist;
+use App\Services\Checkout\WholeCoins;
 use App\Services\Identity\GuestIdentifier;
 use App\Services\RestockProductService;
 use App\Services\Storefront\StorefrontCatalog;
@@ -61,7 +62,6 @@ class CartController extends Controller
         $price = 0;
         $unit_price = 0;
         $discount = 0;
-        $discountedUnitPrice = 0;
         $color_name = '';
         $requestQuantity = $request['quantity'];
         $product = Product::active()->with(['digitalVariation', 'clearanceSale' => function ($query) {
@@ -107,16 +107,12 @@ class CartController extends Controller
             foreach (json_decode($product->variation) ?? [] as $productVariation) {
                 if ($productVariation->type == $string) {
                     $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $productVariation->price);
-                    $price = $productVariation->price - $discount;
-                    $discountedUnitPrice = $productVariation->price - $discount;
                     $unit_price = $productVariation->price;
                     $quantity = $productVariation->qty;
                 }
             }
         } else {
             $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $product->unit_price);
-            $price = $product->unit_price - $discount;
-            $discountedUnitPrice = $product->unit_price - $discount;
             $unit_price = $product->unit_price;
             $quantity = $product->current_stock;
         }
@@ -124,8 +120,6 @@ class CartController extends Controller
         $digitalVariation = DigitalProductVariation::where(['product_id' => $product['id'], 'variant_key' => $request['variant_key']])->first();
         if ($product['product_type'] == 'digital' && $digitalVariation) {
             $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $digitalVariation['price']);
-            $price = $digitalVariation['price'] - $discount;
-            $discountedUnitPrice = $digitalVariation['price'] - $discount;
             $unit_price = $digitalVariation['price'];
             $quantity = $digitalVariation['price'];
 
@@ -155,15 +149,15 @@ class CartController extends Controller
         $discountType = getProductPriceByType(product: $product, type: 'discount_type', result: 'string');
 
         return [
-            'price' => webCurrencyConverter($price * $requestQuantity),
+            'price' => webCurrencyConverter($unit_price * $requestQuantity - WholeCoins::of(amount: $discount * $requestQuantity)),
             'discount' => $discountType == 'flat' ? webCurrencyConverter($discount) : getProductPriceByType(product: $product, type: 'discount', result: 'value') . '%',
             'discount_type' => $discountType,
             'discount_amount' => $discount,
             'quantity' => $product['product_type'] == 'physical' ? $quantity : 100,
             'delivery_cost' => isset($deliveryInfo['delivery_cost']) ? webCurrencyConverter($deliveryInfo['delivery_cost']) : 0,
-            'unit_price' => webCurrencyConverter($price), //fashion theme
+            'unit_price' => webCurrencyConverter($unit_price - WholeCoins::of(amount: $discount)), //fashion theme
             'total_unit_price' => webCurrencyConverter($unit_price), //fashion theme
-            'discounted_unit_price' => webCurrencyConverter($discountedUnitPrice), //fashion theme
+            'discounted_unit_price' => webCurrencyConverter($unit_price - WholeCoins::of(amount: $discount)), //fashion theme
             'color_name' => $color_name,
             'stock_limit' => $stock_limit,
 
@@ -331,12 +325,13 @@ class CartController extends Controller
 
         $quantity_price = webCurrencyConverter($product['price'] * (int)$product['quantity']);
         // One line more or less completes a set or breaks it, and that changes the price of the other lines of the set too.
-        $priceOfEachLine = $cart->mapWithKeys(static fn (Cart $line): array => [$line['id'] => webCurrencyConverter(($line['price'] - $line['discount']) * (int)$line['quantity'])]);
-        $discount_price = $priceOfEachLine->get($product['id']) ?? webCurrencyConverter(($product['price'] - $product['discount']) * (int)$product['quantity']);
+        $priceOfEachLine = $cart->mapWithKeys(static fn (Cart $line): array => [$line['id'] => webCurrencyConverter($line['price'] * (int)$line['quantity'] - WholeCoins::of(amount: $line['discount'] * (int)$line['quantity']))]);
+        $discount_price = $priceOfEachLine->get($product['id']) ?? webCurrencyConverter($product['price'] * (int)$product['quantity'] - WholeCoins::of(amount: $product['discount'] * (int)$product['quantity']));
         $total_discount = 0;
         foreach ($cart as $cartItem) {
-            $sub_total += ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'];
-            $total_discount += $cartItem['discount'] * $cartItem['quantity'];
+            $taken = WholeCoins::of(amount: $cartItem['discount'] * $cartItem['quantity']);
+            $sub_total += $cartItem['price'] * $cartItem['quantity'] - $taken;
+            $total_discount += $taken;
         }
         $total_price = webCurrencyConverter($sub_total);
         $total_discount_price = webCurrencyConverter($total_discount);
@@ -354,6 +349,7 @@ class CartController extends Controller
         // getFreeDeliveryOrderAmountArray() already treats a null group as "no free delivery", so
         // passing it through keeps the exact response shape the storefront JS reads.
         $free_delivery_status = OrderManager::getFreeDeliveryOrderAmountArray($cart->first()?->cart_group_id);
+        $free_delivery_status['amount_need_written'] = webCurrencyConverter(max(0, $free_delivery_status['amount_need']));
 
         return response()->json([
             'status' => $response['status'],

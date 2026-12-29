@@ -19,6 +19,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\Address\ApiAddressTestCase;
+use Tests\Support\CountsQueries;
 use Tests\Support\SharesADiscountWithAShop;
 
 /**
@@ -28,6 +29,7 @@ use Tests\Support\SharesADiscountWithAShop;
  */
 class TheReportsShowWhoPaidTest extends ApiAddressTestCase
 {
+    use CountsQueries;
     use SharesADiscountWithAShop;
 
     /** @var Collection<int, object> */
@@ -75,6 +77,19 @@ class TheReportsShowWhoPaidTest extends ApiAddressTestCase
         $this->assertEqualsWithDelta($given, $platform['total_expense'] + $shop['total_expense'], 1e-9);
     }
 
+    public function test_the_records_of_the_orders_of_a_report_are_read_once(): void
+    {
+        $orders = Order::query()->get();
+        $whoBore = app(WhoBoreTheDiscounts::class);
+
+        $this->assertGreaterThan(2, $orders->count());
+        $this->assertLessThanOrEqual(2, $this->queriesOf(static fn () => $whoBore->read(orders: $orders)), 'whether there are records, and the records');
+        $this->assertSame(0, $this->queriesOf(static function () use ($whoBore, $orders): void {
+            $whoBore->read(orders: $orders);
+            $orders->each(static fn (Order $order): array => $whoBore->recordedOf($order));
+        }));
+    }
+
     /** The charts add up in SQL what the figures beside them add up from the orders. */
     public function test_the_chart_of_a_period_is_the_figure_of_the_period(): void
     {
@@ -93,7 +108,7 @@ class TheReportsShowWhoPaidTest extends ApiAddressTestCase
     {
         $this->actingAs(\App\Models\Seller::findOrFail(self::TILL_SELLER), 'seller');
         DB::table('orders')->update(['order_type' => 'default_type', 'free_delivery_bearer' => null]);
-        $listed = app(TransactionReportController::class)->expense_chart_common_query(request()->merge(['date_type' => 'any']))->pluck('id')->all();
+        $listed = app(TransactionReportController::class)->getExpenseTransactionList(request()->merge(['date_type' => 'this_year']))->getData()['expense_transactions_table']->pluck('id')->all();
 
         $this->assertSame([$this->orders[self::TILL_SELLER]->id], $listed);
     }

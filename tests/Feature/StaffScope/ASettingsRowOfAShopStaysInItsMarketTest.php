@@ -308,15 +308,18 @@ class ASettingsRowOfAShopStaysInItsMarketTest extends TestCase
         $this->assertSame('G-NEW', $this->cacheActiveAnalyticScript()->first()?->script_id, 'a change is seen in every storefront');
     }
 
+    /** The mark of a row with the flag and the name of its own market; the bare class would be satisfied by the mark of any market. */
+    private const MARK_OF_KUWAIT = '~class="k-market-mark">[\s\S]{0,250}?kw\.svg[\s\S]{0,60}?Kuwait~';
+
     /** @return array<string, array{0: class-string, 1: string, 2?: string}> */
     public static function pages(): array
     {
         return [
-            'withdrawal methods' => [WithdrawalMethod::class, '/admin/third-party/withdraw-method/list', 'KW · KWD'],
+            'withdrawal methods' => [WithdrawalMethod::class, '/admin/third-party/withdraw-method/list', self::MARK_OF_KUWAIT],
             'top-up bonuses' => [AddFundBonusCategories::class, '/admin/customer/wallet/bonus-setup'],
             'delivery restriction' => [DeliveryCountryCode::class, '/admin/business-settings/delivery-zone'],
             'measuring scripts' => [AnalyticScript::class, '/admin/third-party/analytics-index'],
-            'offline methods' => [OfflinePaymentMethod::class, '/admin/third-party/offline-payment-method/index', 'KW · KWD'],
+            'offline methods' => [OfflinePaymentMethod::class, '/admin/third-party/offline-payment-method/index', self::MARK_OF_KUWAIT],
             'a new offline method' => [OfflinePaymentMethod::class, '/admin/third-party/offline-payment-method/add'],
             'a new withdrawal method' => [WithdrawalMethod::class, '/admin/third-party/withdraw-method/add'],
         ];
@@ -331,10 +334,13 @@ class ASettingsRowOfAShopStaysInItsMarketTest extends TestCase
         $this->aRowOfEachMarket($model);
         $this->signInAsStaff(self::MASTER);
 
-        $this->get($address)->assertOk()->assertSee($says, false);
+        $says = $says === self::MARK_OF_KUWAIT ? $says : '~' . preg_quote($says, '~') . '~';
+        $this->assertMatchesRegularExpression($says, (string) $this->get($address)->assertOk()->getContent());
 
         config(['gcc.storefronts.enabled' => false]);
-        $this->get($address)->assertOk()->assertDontSee($says, false);
+        $alone = (string) $this->get($address)->assertOk()->getContent();
+        $this->assertDoesNotMatchRegularExpression($says, $alone);
+        $this->assertStringNotContainsString('k-market-mark', $alone);
     }
 
     public function test_the_migration_keeps_every_row_and_will_not_be_undone_over_a_market(): void

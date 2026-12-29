@@ -1,0 +1,23 @@
+// ---- questions and answers: a customer asks from one side, the shop answers from the other
+.k-qas { display: grid; gap: 22px; max-width: 980px; > .k-maker { margin: 0; } }
+.k-qas__list { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.k-qa { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 12px; align-items: start; }
+.k-qa__place { padding-top: 9px; font-size: 30px; font-weight: 300; line-height: 1; letter-spacing: -.03em; color: var(--p-muted); text-align: center; }
+.k-qa__whole { min-width: 0; > summary { display: flex; align-items: center; gap: 12px; width: fit-content; max-width: 88%; min-height: 50px; padding: 11px 20px; border-radius: 24px; border-start-start-radius: 6px; background: var(--p-surface); box-shadow: 0 0 0 1px var(--p-line), 0 10px 22px -18px rgb(6 53 34 / .5); cursor: pointer; list-style: none; transition: background var(--p-base) var(--p-ease);
+        &::-webkit-details-marker { display: none; } &:hover { background: var(--p-lit, var(--p-surface-2)); } &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 2px; }
+        > .k-icon { flex: none; color: var(--p-link); transition: rotate var(--p-base) var(--p-ease); } }
+    &[open] > summary > .k-icon { rotate: 180deg; }
+    &[open] > :not(summary) { animation: k-answers-in var(--p-slow) var(--p-ease) both; } }
+.k-qa__asks { min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.55; color: var(--p-text); overflow-wrap: anywhere; }
+.k-qa .k-qa__answers { width: fit-content; max-width: 88%; margin: 10px 0 0; margin-inline-start: auto; padding: 14px 22px; border-radius: 24px; border-end-end-radius: 6px; background: linear-gradient(150deg, #11704e, #08553a 48%, #053522); color: #f7f4ea; font-size: 15.5px; line-height: 1.75; white-space: pre-line; overflow-wrap: anywhere; }
+.k-qa__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; > .k-qa__do { margin-inline-end: 12px; } }
+.k-qa__do { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; > form { display: flex; align-items: center; gap: 10px; margin: 0; label { margin: 0; font-size: 14px; font-weight: 600; color: var(--p-text-2); } } }
+.k-qa__tools > .k-qa__drop { min-height: 38px; padding-inline: 14px; font-size: 14px; }
+.k-qa__change { display: contents; &::details-content { order: 1; flex: 1 0 100%; min-width: 0; } > summary { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 14px; border-radius: 20px; background: var(--p-surface); box-shadow: 0 0 0 1px var(--p-line); font-size: 14px; font-weight: 700; color: var(--p-link); cursor: pointer; list-style: none; &::-webkit-details-marker { display: none; } &:hover { background: var(--p-fill); } &:focus-visible { outline: 2px solid var(--p-focus); } }
+    > form { margin-top: 8px; padding: 22px; border-radius: 24px; background: var(--p-surface); box-shadow: 0 0 0 1px var(--p-line); container-type: inline-size; }
+    footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; } }
+.k-qa__words { display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 18px; > .is-whole { grid-column: 1 / -1; } textarea.form-control { height: auto; line-height: 1.75; } }
+.k-qa.is-off { .k-qa__whole > summary { background: transparent; box-shadow: inset 0 0 0 1.5px var(--p-line-strong); } .k-qa__asks { color: var(--p-text-2); } .k-qa__answers { background: none; box-shadow: inset 0 0 0 1.5px var(--p-line-strong); color: var(--p-text-2); } }
+@keyframes k-answers-in { from { opacity: 0; transform: translateY(-6px); } }
+@media (max-width: 640px) { .k-qa { grid-template-columns: 26px minmax(0, 1fr); gap: 8px; } .k-qa__place { font-size: 21px; padding-top: 14px; } .k-qa__whole > summary, .k-qa__answers { max-width: 100%; } .k-qa__change > form { padding: 16px; } .k-qa__words { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .k-qa__whole[open] > :not(summary) { animation: none; } .k-qa__whole > summary, .k-qa__whole > summary > .k-icon { transition: none; } }

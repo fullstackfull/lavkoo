@@ -42,6 +42,7 @@ class AProductIsPricedInItsOwnMoneyOnEveryScreenTest extends ApiAddressTestCase
         'variation' => [self::KUWAITI => '11.904KD', self::SAUDI => '44.64SAR'],
         'delivery' => [self::KUWAITI => '0.512KD', self::SAUDI => '1.92SAR'],
         'delivery asked for' => [self::KUWAITI => '0.768KD', self::SAUDI => '2.88SAR'],
+        'what delivery would rise by' => [self::KUWAITI => '0.256KD', self::SAUDI => '0.96SAR'],
         'discount' => [self::KUWAITI => '1.024KD', self::SAUDI => '3.84SAR'],
         'offer' => [self::KUWAITI => '0.256KD', self::SAUDI => '0.96SAR'],
         'price in the offer' => [self::KUWAITI => '11.872KD', self::SAUDI => '44.52SAR'],
@@ -49,7 +50,7 @@ class AProductIsPricedInItsOwnMoneyOnEveryScreenTest extends ApiAddressTestCase
     ];
 
     /** What the page of one product prints of it, from the top. */
-    private const ONE_PRODUCT = ['sold', 'price', 'delivery', 'discount', 'variation'];
+    private const ONE_PRODUCT = ['price in the offer', 'price', 'offer', 'variation', 'sold', 'delivery', 'discount'];
 
     protected function setUp(): void
     {
@@ -57,6 +58,7 @@ class AProductIsPricedInItsOwnMoneyOnEveryScreenTest extends ApiAddressTestCase
 
         $this->buildReportScreenWorld();
         $this->buildTheTablesOfAProductScreen();
+        Schema::hasColumn('sellers', 'stock_limit') || Schema::table('sellers', static fn (Blueprint $table) => $table->integer('stock_limit')->default(0));
         DB::table('products')->delete();
 
         $this->stock(product: self::SAUDI, market: 'SA');
@@ -70,7 +72,7 @@ class AProductIsPricedInItsOwnMoneyOnEveryScreenTest extends ApiAddressTestCase
     {
         return [
             'the low stock list of the platform' => ['/admin/products/stock-limit-list/vendor', ['price']],
-            'the delivery costs a vendor asks for' => ['/admin/products/updated-product-list/seller', ['delivery', 'delivery asked for']],
+            'the delivery costs a vendor asks for' => ['/admin/products/updated-product-list/seller', ['delivery', 'delivery asked for', 'what delivery would rise by']],
             'the search an offer is filled from' => ['/admin/products/search-all-product?searchValue=serum', ['price']],
             'the products chosen for an offer' => ['/admin/products/multiple-product-details?productIds[]=31&productIds[]=32', ['price']],
             'the products of a flash deal' => ['/admin/deal/add-product/1', ['price']],
@@ -78,7 +80,7 @@ class AProductIsPricedInItsOwnMoneyOnEveryScreenTest extends ApiAddressTestCase
             'the products of a vendor' => ['/admin/vendors/view/1/product', ['price']],
             'the clearance sale of a vendor' => ['/admin/vendors/view/1/clearance_sale', ['price', 'offer', 'price in the offer']],
             'the product report of the platform' => ['/admin/report/all-product', ['price', 'price', 'price']],
-            "a seller's products" => ['/vendor/products/list/all', ['price']],
+            "a seller's products" => ['/vendor/products/list/all', ['price', 'price in the offer']],
             "a seller's low stock list" => ['/vendor/products/stock-limit-list', ['price']],
             "a seller's restock requests" => ['/vendor/products/request-restock-list', ['price']],
             "a seller's gallery" => ['/vendor/products/product-gallery', ['price', 'delivery', 'offer', 'variation']],
@@ -157,7 +159,7 @@ class AProductIsPricedInItsOwnMoneyOnEveryScreenTest extends ApiAddressTestCase
         $forTen = $readsOfTheMoney();
 
         $this->assertNotSame([], $forTwo);
-        $this->assertSame($forTwo, $forTen);
+        $this->assertEqualsCanonicalizing($forTwo, $forTen);
     }
 
     /** The page of one product, the sheet of labels its seller prints, and the same sheet asked for from the seller's phone. */
@@ -198,8 +200,8 @@ class AProductIsPricedInItsOwnMoneyOnEveryScreenTest extends ApiAddressTestCase
             ['order_id' => $order, 'product_id' => $product],
         )->assertOk()->json($markup));
 
-        $this->assertSame(['-0.256KD', '11.904KD', '11.648KD', '11.648KD'], $amountsOf(102, self::KUWAITI));
-        $this->assertSame(['-0.96SAR', '44.64SAR', '43.68SAR', '43.68SAR'], $amountsOf(101, self::SAUDI));
+        $this->assertEqualsCanonicalizing(['-0.256KD', '11.904KD', '11.648KD', '11.648KD'], $amountsOf(102, self::KUWAITI));
+        $this->assertEqualsCanonicalizing(['-0.96SAR', '44.64SAR', '43.68SAR', '43.68SAR'], $amountsOf(101, self::SAUDI));
     }
 
     /** A platform whose storefronts have no money of their own prints both products at the operator's rate, which is what every screen printed. */
@@ -230,21 +232,29 @@ class AProductIsPricedInItsOwnMoneyOnEveryScreenTest extends ApiAddressTestCase
             'admin-views/deal/add-product' => 1,
             'admin-views/partials/_search-product' => 1,
             'admin-views/partials/_select-product' => 1,
-            'admin-views/product/partials/offcanvas/_product-gallery-details-offcanvas' => 4,
+            'admin-views/product/partials/file/_facts' => 1,
+            'admin-views/product/partials/file/_files' => 1,
+            'admin-views/product/partials/file/_kinds' => 1,
+            'admin-views/product/partials/file/_thing' => 2,
+            'admin-views/product/partials/offcanvas/_product-gallery-details-offcanvas' => 2,
             'admin-views/product/request-restock-list' => 1,
             'admin-views/product/stock-limit-list' => 1,
-            'admin-views/product/updated-product-list' => 2,
-            'admin-views/report/all-product' => 3,
+            'admin-views/product/updated-product-list' => 3,
+            'admin-views/report/partials/_goods-lines' => 3,
             'admin-views/vendor/view/clearance_sale' => 4,
             'admin-views/vendor/view/product' => 1,
             'vendor-views/product/barcode' => 1,
             'vendor-views/product/barcode-pdf' => 1,
-            'vendor-views/product/list' => 1,
-            'vendor-views/product/partials/offcanvas/_product-gallery-details-offcanvas' => 4,
+            'vendor-views/product/partials/_glance' => 1,
+            'vendor-views/product/partials/file/_counter' => 3,
+            'vendor-views/product/partials/file/_facts' => 2,
+            'vendor-views/product/partials/file/_sells' => 1,
+            'vendor-views/product/partials/list/_row' => 1,
+            'vendor-views/product/partials/offcanvas/_product-gallery-details-offcanvas' => 2,
+            'vendor-views/product/partials/_update-stock' => 1,
             'vendor-views/product/request-restock-list' => 1,
             'vendor-views/product/stock-limit-list' => 1,
-            'vendor-views/product/view' => 6,
-            'vendor-views/report/all-product' => 3,
+            'vendor-views/report/partials/_race' => 3,
         ];
 
         foreach ($screens as $screen => $figures) {
@@ -296,10 +306,10 @@ class AProductIsPricedInItsOwnMoneyOnEveryScreenTest extends ApiAddressTestCase
         return $this->amountsIn($this->textOfPdf((string) $this->get($link)->assertOk()->getContent()));
     }
 
-    /** @return list<string> */
+    /** @return list<string> the amounts of a text without the space a panel keeps between an amount and its currency */
     private function amountsIn(string $text): array
     {
-        preg_match_all('/-?[\d,]+\.\d{2,3}(?:SAR|KD)/', $text, $amounts);
+        preg_match_all('/-?[\d,]+\.\d{2,3}(?:SAR|KD)/', str_replace("\u{00A0}", '', $text), $amounts);
 
         return $amounts[0];
     }

@@ -61,7 +61,7 @@ class PriceTilesPerMarketTest extends TestCase
     {
         $html = $this->renderTiles(band: ['min' => 100, 'max' => 200]);
 
-        $this->assertStringContainsString('375.00SAR - 750.00SAR', $html, 'the platform conversion, with the platform decimals');
+        $this->assertStringContainsString('375.00SAR - 750.00SAR', strip_tags($html), 'the platform conversion, with the platform decimals');
     }
 
     public function test_a_kuwaiti_tile_is_priced_in_dinars_with_three_decimals(): void
@@ -71,7 +71,7 @@ class PriceTilesPerMarketTest extends TestCase
 
         $html = $this->renderTiles(band: ['min' => 100, 'max' => 200]);
 
-        $this->assertStringContainsString('100.000KD - 200.000KD', $html, 'the dinar, as stored, with its three decimals');
+        $this->assertStringContainsString('100.000KD - 200.000KD', strip_tags($html), 'the dinar, as stored, with its three decimals');
         $this->assertStringNotContainsString('SAR', $html);
     }
 
@@ -83,7 +83,7 @@ class PriceTilesPerMarketTest extends TestCase
 
         $html = $this->renderTiles(band: ['min' => 0.5, 'max' => 2.75]);
 
-        $this->assertStringContainsString('0.500KD - 2.750KD', $html, 'and not "0.000KD - 2.000KD"');
+        $this->assertStringContainsString('0.500KD - 2.750KD', strip_tags($html), 'and not "0.000KD - 2.000KD"');
         $this->assertStringContainsString('min_price=0.5', $html, 'the link filters at what the tile says');
         $this->assertStringContainsString('max_price=2.75', $html);
     }
@@ -121,13 +121,14 @@ class PriceTilesPerMarketTest extends TestCase
         $this->assertStringContainsString('Under three dinars', $html);
     }
 
+    /** Each amount is held together by a <bdi> of its own; the words are compared without it. */
     private function renderTiles(array $band): string
     {
-        return view('theme-sections.types.price_tiles', [
+        return str_replace(['<bdi>', '</bdi>'], '', view('theme-sections.types.price_tiles', [
             's' => ['title' => 'Shop by price', 'eyebrow' => '', 'columns' => 4],
             'blocks' => [['type' => 'price_band', 'settings' => $band]],
             '__section' => ['blocks' => [['type' => 'price_band', 'settings' => $band]]],
-        ])->render();
+        ])->render());
     }
 
     private function switchStorefrontCurrenciesOn(): void

@@ -3,56 +3,21 @@
 @section('title', translate('reset_password'))
 
 @section('content')
-    <div class="container py-4 py-lg-5 my-4">
-        <div class="row justify-content-center">
-            <div class="col-lg-8 col-md-10 card login-card lk-recover">
-                <h2 class="h3 mb-4">{{ translate('reset_your_password')}}</h2>
-                <p class="font-size-md">{{ translate('change_your_password_in_two_easy_steps.')}} {{ translate('this_helps_to_keep_your_new_password_secure.')}}</p>
-                <ol class="lk-recover__steps">
-                    <li>{{ translate('new_Password')}}</li>
-                    <li>{{ translate('confirm_Password')}}
-                    </li>
-                </ol>
-                <div class="mt-4">
-                    <form class="lk-recover__form" method="POST"
-                          action="{{ route('customer.auth.password-recovery') }}">
-                        @csrf
-                        <div class="form-group d-none">
-                            <input type="hidden" name="reset_token" value="{{ $token }}" required>
-                            <input type="hidden" name="identity" value="{{ request('identity') }}" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="si-password">{{ translate('new_password')}}</label>
-                            <div class="password-toggle">
-                                <input class="form-control rtl" name="password" type="password" id="si-password"
-                                       required placeholder="{{ translate('enter_new_password') }}">
-                                <label class="password-toggle-btn">
-                                    <input class="custom-control-input" type="checkbox"><i
-                                        class="czi-eye password-toggle-indicator"></i><span
-                                        class="sr-only">{{ translate('show_password')}} </span>
-                                </label>
-                                <div class="invalid-feedback">{{ translate('please_provide_valid_password.')}}</div>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label for="si-password">{{ translate('confirm_password')}}</label>
-                            <div class="password-toggle rtl">
-                                <input class="form-control" name="confirm_password" type="password" id="si-password"
-                                       required placeholder="{{ translate('enter_confirm_password') }}">
-                                <label class="password-toggle-btn">
-                                    <input class="custom-control-input" type="checkbox"><i
-                                        class="czi-eye password-toggle-indicator"></i><span
-                                        class="sr-only">{{ translate('show_password')}} </span>
-                                </label>
-                                <div class="invalid-feedback">{{ translate('please_provide_valid_password.')}}</div>
-                            </div>
-                        </div>
-
-                        <button class="btn btn--primary" type="submit">{{ translate('reset_password') }}</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
+    <x-lk.door object="lock" :title="translate('choose_a_new_password')" :text="translate('from_now_on_you_sign_in_with_it')"
+               :steps="[[translate('your_phone'), 'phone'], [translate('the_code'), 'message'], [translate('new_password'), 'lock']]" :at="2">
+        <form class="lk-recover__form" method="POST" action="{{ route('customer.auth.password-recovery') }}" data-lk-waits>
+            @csrf
+            <input type="hidden" name="reset_token" value="{{ $token }}" required>
+            <input type="hidden" name="identity" value="{{ request('identity') }}" required>
+            <x-lk.field :label="translate('new_password')" for="new-password" icon="lock" :hint="translate('minimum_8_characters_long')">
+                <input id="new-password" name="password" type="password" autocomplete="new-password" required>
+                <x-lk.eye />
+            </x-lk.field>
+            <x-lk.field :label="translate('the_password_once_more')" for="confirm-password" icon="lock">
+                <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" required>
+                <x-lk.eye />
+            </x-lk.field>
+            <div class="lk-door__go"><x-lk.button kind="main" type="submit" wide>{{ translate('save_the_password') }}</x-lk.button></div>
+        </form>
+    </x-lk.door>
 @endsection

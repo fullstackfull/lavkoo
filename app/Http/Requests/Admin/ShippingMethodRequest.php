@@ -56,7 +56,7 @@ class ShippingMethodRequest extends FormRequest
         return [
             'title.required' => translate('the_title_field_is_required'),
             'duration.required' => translate('the_duration_field_is_required'),
-            'cost.numeric' => translate('the_cost_must_be_a_number')
+            'cost.numeric' => blank($this->input('cost')) ? translate('shipping_cost_is_required') : translate('the_cost_must_be_a_number'),
         ];
     }
 
@@ -71,11 +71,13 @@ class ShippingMethodRequest extends FormRequest
                     $validator->errors()->add(StorefrontShippingMethods::COLUMN, translate('switch_on_the_currency_of_this_market_before_giving_it_a_shipping_cost'));
                 }
 
+                // Two markets may each have a "Standard delivery": a method that stands is compared with those of its own market only.
+                $marketOfThisOne = $market ?? ($id ? ShippingMethod::find($id)?->{StorefrontShippingMethods::COLUMN} : null);
                 $exists = ShippingMethod::where('title', $this->input('title'))
                     ->where('duration', $this->input('duration'))
                     ->where('creator_id', auth('admin')->id())
                     ->where('creator_type', 'admin')
-                    ->when($market, static fn ($query) => $query->where(StorefrontShippingMethods::COLUMN, $market))
+                    ->when($marketOfThisOne, static fn ($query) => $query->where(StorefrontShippingMethods::COLUMN, $marketOfThisOne))
                     ->when($id, function ($query) use ($id) {
                         $query->where('id', '!=', $id);
                     })

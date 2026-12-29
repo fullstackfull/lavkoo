@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\Enums\PagedList;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Models\Cart;
 use App\Models\DealOfTheDay;
@@ -19,6 +20,8 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use App\Services\Catalog\ProductCodeScope;
+use App\Services\Catalog\ProductShelf;
+use App\Services\Catalog\ShopWindow;
 use App\Services\Fulfillment\ProductSource;
 
 class ProductRepository implements ProductRepositoryInterface
@@ -221,7 +224,10 @@ class ProductRepository implements ProductRepositoryInterface
         })->when(isset($filters['productIds']), function ($query) use ($filters) {
             return $query->whereIn('id', $filters['productIds']);
         })->when(!empty($orderBy), function ($query) use ($orderBy) {
-            $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
+            $query->when(isset($orderBy['pieces_delivered']), fn ($query) => $query->withSum(['orderDetails as pieces_delivered' => fn ($query) => $query->where('delivery_status', 'delivered')], 'qty'));
+            foreach ($orderBy as $column => $direction) {
+                $query->orderBy($column, $direction);
+            }
         });
 
         $filters += ['searchValue' => $searchValue];
@@ -333,11 +339,12 @@ class ProductRepository implements ProductRepositoryInterface
                 return $query->with($relations['reviews'], function ($query) use ($relations) {
                     return $query->active();
                 });
-            })->when(in_array('clearanceSale', $relations), function ($query) {
+            })->when(in_array('clearanceSale', $relations, true) || isset($relations['clearanceSale']), function ($query) {
                 return $query->with('clearanceSale', function ($query) {
                     return $query->active();
                 });
             })
+            ->when(isset($relations['brand']), static fn ($query) => $query->with($relations['brand']))
             ->when(isset($relations['seller.shop']), function ($query) use ($relations) {
                 return $query->with($relations['seller.shop']);
             })
@@ -400,6 +407,9 @@ class ProductRepository implements ProductRepositoryInterface
             ->when(!empty($filters['fulfillment_sources']), function ($query) use ($filters) {
                 return ProductSource::narrow(query: $query, sources: $filters['fulfillment_sources']);
             })
+            ->when(isset($filters['is_shipping_cost_updated']), static fn ($query) => $query->where('is_shipping_cost_updated', $filters['is_shipping_cost_updated']))
+            ->when(isset($filters['shelf']), static fn ($query) => ProductShelf::narrow(products: $query, state: $filters['shelf']))
+            ->when(isset($filters['window']), static fn ($query) => ShopWindow::narrow(products: $query, state: $filters['window']))
             ->when(isset($filters['brand_id']), function ($query) use ($filters) {
                 return $query->where(['brand_id' => $filters['brand_id']]);
             })->when(isset($filters['category_id']), function ($query) use ($filters) {
@@ -460,7 +470,9 @@ class ProductRepository implements ProductRepositoryInterface
                     fn($values, $column) => $query->whereNotIn($column, $values)
                 );
             })->when(!empty($orderBy), function ($query) use ($orderBy) {
-                $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
+                foreach ($orderBy as $column => $direction) {
+                    $query->orderBy($column, $direction);
+                }
             });
         $filters += ['searchValue' => $searchValue];
 
@@ -468,6 +480,7 @@ class ProductRepository implements ProductRepositoryInterface
             return $query->get();
         }
 
+        $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
         $currentPage = LengthAwarePaginator::resolveCurrentPage();
         $currentPageItems = (clone $query)->forPage(page: $currentPage, perPage: $dataLimit)->get();
 
@@ -568,7 +581,7 @@ class ProductRepository implements ProductRepositoryInterface
             return $query->get();
         } else {
             $page = $offset ?? 1;
-            $perPage = $dataLimit;
+            $perPage = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
             $paged = (clone $query)->forPage(page: $page, perPage: $perPage)->get();
 
             return new LengthAwarePaginator(
@@ -620,7 +633,7 @@ class ProductRepository implements ProductRepositoryInterface
             return $query->get();
         } else {
             $page = $offset ?? 1;
-            $perPage = $dataLimit;
+            $perPage = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
             $paged = (clone $query)->forPage(page: $page, perPage: $perPage)->get();
 
             return new LengthAwarePaginator(
@@ -677,8 +690,11 @@ class ProductRepository implements ProductRepositoryInterface
             ->when($stockLimit > 0, function ($query) use ($stockLimit) {
                 return $query->where('current_stock', '<', $stockLimit);
             })
+            ->when(isset($filters['level']), static fn ($query) => $query->where('current_stock', $filters['level'] === 'gone' ? '<=' : '>', 0))
             ->when(!empty($orderBy), function ($query) use ($orderBy) {
-                return $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
+                foreach ($orderBy as $column => $direction) {
+                    $query->orderBy($column, $direction);
+                }
             });
 
         $filters += ['searchValue' => $searchValue];

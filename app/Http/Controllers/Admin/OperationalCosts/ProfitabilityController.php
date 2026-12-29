@@ -11,6 +11,8 @@ use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\ExternalOrderMapping;
 use App\Models\SalesChannelAccount;
 use App\Services\OperationalCosts\Profit\ProfitabilityService;
+use App\Services\OperationalCosts\Reports\CostFalls;
+use App\Services\OperationalCosts\Reports\ProductNames;
 use App\Services\OperationalCosts\Reports\ProfitLine;
 use App\Services\OperationalCosts\Reports\ProfitReportBuilder;
 use App\Services\OperationalCosts\Sales\SaleDocument;
@@ -42,6 +44,7 @@ class ProfitabilityController extends Controller
         private readonly ReportExports $exports,
         private readonly FxConverter $fx,
         private readonly ReturnPanel $returns,
+        private readonly ProductNames $productNames,
     ) {
         // Slice 6 of the staff country scopes (GCC-14c): a cost layer is what one product cost us and a return decision is about a line
         // of a channel order, so each follows the thing that has a market; the rollups, which have no market dimension at all, are refused
@@ -60,6 +63,10 @@ class ProfitabilityController extends Controller
             'currency' => $this->fx->baseCurrency(),
             'report' => $report,
             'table' => $table,
+            'falls' => $input->dimension === ProfitReportBuilder::DIMENSION_PRODUCT
+                ? CostFalls::together($table->totals->estimatedCost, $table->totals->actualCost, $table->totals->missingCosts)
+                : CostFalls::of($report->results),
+            'kinds' => CostLabels::kindsOfCost(),
             'lines' => array_slice($this->sorted($table->lines, $input), 0, self::LINE_LIMIT),
             'lineLimit' => self::LINE_LIMIT,
             'dimensions' => ProfitReportBuilder::DIMENSIONS,
@@ -75,12 +82,16 @@ class ProfitabilityController extends Controller
     {
         $document = $type === SaleDocument::SUBJECT_ORDER ? $this->documents->forOrder($id) : $this->documents->forChannelOrder($id);
         abort_if($document === null, 404);
+        $result = $this->profit->forDocument($document);
 
         return view('admin-views.operational-costs.profit.order', [
             'document' => $document,
             'currency' => $this->fx->baseCurrency(),
-            'result' => $this->profit->forDocument($document),
+            'result' => $result,
+            'falls' => CostFalls::of([$result]),
+            'kinds' => CostLabels::kindsOfCost(),
             'entries' => $this->profit->entriesForDocuments([$document])[$document->cacheKey()] ?? collect(),
+            'products' => $this->productNames->readBy(admin: auth('admin')->user(), productIds: array_column($document->lines, 'productId')),
             'returns' => $document->mappingId === null ? null : $this->returns->forOrder(ExternalOrderMapping::findOrFail($document->mappingId)),
         ]);
     }

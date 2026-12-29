@@ -1,11 +1,14 @@
-<x-k.card :title="translate('postman_collection')">
-    <p class="dev-note">{{ translate('folders_mirror_this_portals_own_grouping_tokens_are_variables_you_fill_in_and_path_parameters_are_variables_rather_than_ids_from_this_shops_database') }}</p>
-    <div class="dev-downloads">
-        <a class="k-btn" href="{{ route('admin.developer.postman') }}">{{ translate('whole_api') }}</a>
-        @foreach (['customer_app', 'vendor_app', 'delivery_app', 'partner'] as $audience)
-            <a class="k-btn k-btn--ghost k-btn--sm" href="{{ route('admin.developer.postman', ['audience' => $audience]) }}">
-                {{ translate($audience) }}
-            </a>
+@use('App\Services\DeveloperPortal\WordsOfTheManual', 'Words')
+<section class="k-pane k-page">
+    <p>{{ translate('requests_ready_to_be_sent_from_postman_the_keys_are_left_open_for_you_to_fill_in_and_nothing_of_this_shop_stands_in_them') }}</p>
+    <ul class="k-papers">
+        @foreach ([null, 'customer_app', 'vendor_app', 'delivery_app', 'partner'] as $audience)
+            <li>
+                <span class="k-papers__sheet" aria-hidden="true"><x-k.icon name="send" :size="22" /></span>
+                <h2>{{ $audience ? Words::ofCaller(audience: $audience) : translate('the_whole_api') }}</h2>
+                <p>{{ translate('endpoints') }}: <b class="k-num">{{ number_format($audience ? ($manifest['summary']['by_audience'][$audience] ?? 0) : $manifest['summary']['api']) }}</b></p>
+                <a class="k-btn k-btn--ghost k-btn--sm" href="{{ route('admin.developer.postman', array_filter(['audience' => $audience])) }}"><x-k.icon name="download" :size="15" /> {{ translate('download') }}</a>
+            </li>
         @endforeach
-    </div>
-</x-k.card>
+    </ul>
+</section>

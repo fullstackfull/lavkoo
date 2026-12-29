@@ -1,0 +1,72 @@
+{
+    "resources/views/admin-views/theme/builder.blade.php": {
+        "name": "Theme Builder",
+        "kind": "page",
+        "address": "/admin/theme/builder?page=home&channel=customer_app",
+        "seen by": "the head office",
+        "forms": [
+            "admin.app-builder.pages.store",
+            "admin.app-builder.pages.update",
+            "admin.theme.activate",
+            "admin.theme.version.duplicate",
+            "admin.theme.version.publish",
+            "admin.theme.version.schedule"
+        ],
+        "fields": 15,
+        "uploads": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The atelier: the shop lit in the middle as browser, tablet or phone, its parts as beads on a string, the chosen part at the other side; one bar, one publish lamp, what is to be known in one line each under the shop."
+    },
+    "resources/views/admin-views/theme/components.blade.php": {
+        "name": "Component playground",
+        "kind": "page",
+        "address": "/admin/theme/builder/components?version=25",
+        "seen by": "the head office",
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The trying room of the same atelier: one component alone in the lit window, its settings beside it, filled, long and empty under it."
+    },
+    "resources/views/admin-views/theme/index.blade.php": {
+        "name": "Theme Management",
+        "kind": "page",
+        "address": "/admin/theme",
+        "seen by": "the head office",
+        "forms": [
+            "admin.theme.activate",
+            "admin.theme.asset.delete",
+            "admin.theme.asset.upload",
+            "admin.theme.copy-to-market",
+            "admin.theme.delete",
+            "admin.theme.import",
+            "admin.theme.import-preset",
+            "admin.theme.index",
+            "admin.theme.return-to-shared",
+            "admin.theme.store",
+            "admin.theme.version.duplicate",
+            "admin.theme.version.publish",
+            "admin.theme.version.restore",
+            "admin.theme.version.schedule"
+        ],
+        "tables": 1,
+        "fields": 14,
+        "uploads": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shop itself on a computer and a phone, today's look or the waiting draft; its versions as a chain, what stops a publish, the wardrobe on its rail, the ready-made designs large."
+    },
+    "resources/views/admin-views/theme/settings.blade.php": {
+        "name": "Logo and icon of the store",
+        "kind": "page",
+        "address": "/admin/theme/settings",
+        "seen by": "the head office",
+        "forms": [
+            "admin.theme.settings.update"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The sign over the door: the logo written or picked hangs at the head of the small app at once, with the website as it is today behind it; an address that opens no picture is told beside its field."
+    }
+}

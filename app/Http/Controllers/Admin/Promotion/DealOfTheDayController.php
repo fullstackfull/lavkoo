@@ -11,6 +11,7 @@ use App\Http\Middleware\ScopePromotionsToStaffCountries;
 use App\Http\Requests\Admin\ProductIDRequest;
 use App\Models\DealOfTheDay;
 use App\Services\DealOfTheDayService;
+use App\Services\Deals\NichesOfTheDay;
 use App\Services\SalesChannels\Inventory\InventoryLocationMarket;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -50,9 +51,13 @@ class DealOfTheDayController extends BaseController
         $deals = $this->dealOfTheDayRepo->getListWhere(
             orderBy: ['id'=>'desc'],
             searchValue: requestString('searchValue') ?: null,
+            relations: ['product'],
             dataLimit: PagedList::sizeOrTheShopsDefault()
         );
-        return view('admin-views.deal.day-index', compact('deals', 'products'));
+        $niches = app(NichesOfTheDay::class);
+        $niches->readTheMarketsOf(deals: $deals);
+
+        return view('admin-views.deal.day-index', compact('deals', 'products', 'niches'));
     }
 
     public function add(ProductIDRequest $request, DealOfTheDayService $dealOfTheDayService): RedirectResponse

@@ -36,6 +36,13 @@
          no separate pattern map to maintain. --}}
     <script>
     (function () {
+        // The places under the one that is open stand there before the first paint too, or the menu grows while it is being read.
+        document.querySelectorAll('#v2-ctxpanel .v2-nav-children').forEach(function (places) {
+            if (!places.querySelector('.v2-nav-child.v2-is-on')) return;
+            places.classList.remove('v2-is-collapsed');
+            var arrow = places.previousElementSibling ? places.previousElementSibling.querySelector('.v2-nav-chev') : null;
+            if (arrow) arrow.classList.add('v2-is-open');
+        });
         var path = window.location.pathname;
         var sections = document.querySelectorAll('#v2-ctxpanel .v2-ctx-section');
         if (!sections.length) return;
@@ -69,6 +76,11 @@
         @include('layouts.vendor.partials.image-modal')
     </main>
 </div>
+<i id="k-page-stands" hidden></i>
+{{-- The till has a bar of its own under the thumb: the bill. --}}
+@unless (request()->is('vendor/pos*'))
+    @include('layouts.seller.partials._mobile-nav')
+@endunless
 
 {{-- Stub wrappers that HSDemo() in back-end/js/custom.js expects to find and remove.
      Without these, custom.js throws on page load and the .change-language click
@@ -84,6 +96,10 @@
 @include('layouts.vendor.partials._sign-out-modal')
 @include('layouts.vendor.partials._alert-message')
 @include('layouts.vendor.partials.v2._setup-popover')
+
+{{-- Kohl toast region and the panel beside a list, as in the panel of the platform. --}}
+<x-k.toasts />
+@include('layouts.partials._side-panel')
 
 {{-- Server-side pin shortcuts: load the current seller's saved pin
      list so the v2 JS can render the pin section on first paint. --}}

@@ -12,6 +12,8 @@ use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopePromotionsToStaffCountries;
 use App\Http\Requests\Admin\BannerAddRequest;
 use App\Http\Requests\Admin\BannerUpdateRequest;
+use App\Services\Banner\BannersByTheirPlace;
+use App\Services\Banner\WhatABannerOpens;
 use App\Services\BannerService;
 use App\Services\CategoryService;
 use App\Services\Storefront\BannerMarkets;
@@ -22,6 +24,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class BannerController extends BaseController
 {
@@ -40,6 +43,8 @@ class BannerController extends BaseController
         private readonly BannerService               $bannerService,
         private readonly CategoryService             $categoryService,
         private readonly BannerMarkets               $markets,
+        private readonly BannersByTheirPlace         $bannersByTheirPlace,
+        private readonly WhatABannerOpens            $whatABannerOpens,
     )
     {
         // Slice 4 of the staff country scopes (GCC-14c): a restricted employee reaches only the products of their own countries
@@ -57,13 +62,23 @@ class BannerController extends BaseController
     public function index(Request|null $request, ?string $type = null): View
     {
         $bannerTypes = $this->bannerService->getBannerTypes();
+        $words = requestString('searchValue') ?: null;
+        $market = in_array(requestString('market'), $this->markets->choices(), true) ? requestString('market') : null;
+        $state = in_array(requestString('state'), [BannersByTheirPlace::SHOWN, BannersByTheirPlace::HIDDEN], true) ? requestString('state') : null;
+        $everyBanner = $this->bannersOfTheTheme(types: array_keys($bannerTypes));
+        $leadTo = $this->whatABannerOpens->namesOf(banners: $everyBanner);
+        // What was typed is a word of the page, in the language of the page, so it is looked for in what the page says and not in a column.
+        $isAsked = $words !== null || $market !== null || $state !== null;
+        $asked = $isAsked ? $this->bannersByTheirPlace->narrow(banners: $everyBanner, words: $words, market: $market, state: $state, leadTo: $leadTo) : $everyBanner;
         $banners = $this->bannerRepo->getListWhereIn(
             orderBy: ['id' => 'desc'],
-            searchValue: requestString('searchValue') ?: null,
             filters: ['theme' => theme_root_path()],
-            whereInFilters: ['banner_type' => array_keys($bannerTypes)],
+            whereInFilters: ['banner_type' => array_keys($bannerTypes)] + ($isAsked ? ['id' => $asked->modelKeys()] : []),
             dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
+        $everyBanner->loadMissing('storage');
+        $banners->loadMissing('storage');
+        $window = $this->bannersByTheirPlace->window(banners: $this->bannersByTheirPlace->narrow(banners: $everyBanner, market: $market));
         // A category page banner heads whichever page the shopper is standing on —
         // main, sub or sub-sub — so the picker offers the whole tree, each entry
         // labelled with its ancestry.
@@ -81,17 +96,10 @@ class BannerController extends BaseController
         // THIS screen, not on a page the merchant has to know exists.
         $themeGroups = app(\App\Services\Theme\ThemeBannerLink::class)->themeLayout();
 
-        // Resource names for the placement tag: "Category page — skin care" reads at a glance,
-        // "resource_id 7" does not.
-        $resourceNames = [
-            'category' => \App\Models\Category::pluck('name', 'id'),
-            'brand'    => \App\Models\Brand::pluck('name', 'id'),
-        ];
-
         return view(
             'admin-views.banner.view',
-            compact('banners', 'categories', 'shops', 'brands', 'products', 'bannerTypes', 'themeUsage', 'themeGroups', 'resourceNames')
-                + ['promotionMarkets' => $this->markets],
+            compact('banners', 'categories', 'shops', 'brands', 'products', 'bannerTypes', 'themeUsage', 'themeGroups', 'leadTo', 'window', 'market', 'state', 'isAsked')
+                + ['promotionMarkets' => $this->markets->forTheList(promotions: $everyBanner->toBase()->concat($banners->items())), 'places' => $this->bannersByTheirPlace],
         );
     }
 
@@ -104,7 +112,19 @@ class BannerController extends BaseController
     {
         return view('admin-views.banner.placement-guide', [
             'bannerTypes' => $this->bannerService->getBannerTypes(),
+            'places' => $this->bannersByTheirPlace,
+            'window' => $this->bannersByTheirPlace->window(banners: $this->bannersOfTheTheme(types: array_keys($this->bannerService->getBannerTypes()))),
         ]);
+    }
+
+    private function bannersOfTheTheme(array $types): Collection
+    {
+        return $this->bannerRepo->getListWhereIn(
+            orderBy: ['id' => 'desc'],
+            filters: ['theme' => theme_root_path()],
+            whereInFilters: ['banner_type' => $types],
+            dataLimit: 'all',
+        );
     }
 
     /**
@@ -292,7 +312,7 @@ class BannerController extends BaseController
         $products = $this->pickerChoices->products(request: request(), chosen: $banner['resource_type'] === 'product' ? $banner['resource_id'] : null);
         return view(
             'admin-views.banner.edit',
-            compact('banner', 'categories', 'shops', 'brands', 'products', 'bannerTypes') + ['promotionMarkets' => $this->markets],
+            compact('banner', 'categories', 'shops', 'brands', 'products', 'bannerTypes') + ['promotionMarkets' => $this->markets, 'places' => $this->bannersByTheirPlace],
         );
     }
 

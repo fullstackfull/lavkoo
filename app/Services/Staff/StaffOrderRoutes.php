@@ -5,6 +5,7 @@ namespace App\Services\Staff;
 use App\Enums\SessionKey;
 use App\Http\Controllers\Admin\Customer\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DashboardFiguresController;
 use App\Http\Controllers\Admin\Deliveryman\DeliveryManCashCollectController;
 use App\Http\Controllers\Admin\Deliveryman\DeliveryManController;
 use App\Http\Controllers\Admin\Deliveryman\DeliverymanWithdrawController;
@@ -149,6 +150,7 @@ final class StaffOrderRoutes
             'exportList' => ['list:orders'],
             'generateInvoice' => ['order.route:id'],
             'getView' => ['order.route:id', 'list:orders'],
+            'getQuickView' => ['order.route:id'],
             'updateAddress' => ['order.input:order_id'],
             'updateDeliverInfo' => ['order.input:order_id'],
             'addDeliveryMan' => ['order.route:order_id'],
@@ -185,6 +187,7 @@ final class StaffOrderRoutes
             'index' => ['list:refunds'],
             'exportList' => ['list:refunds'],
             'getDetailsView' => ['refund.route:id'],
+            'getQuickView' => ['refund.route:id'],
             'updateRefundStatus' => ['refund.input:id'],
         ],
         POSController::class => [
@@ -244,6 +247,7 @@ final class StaffOrderRoutes
         CustomerController::class => [
             'index' => ['list:orders'],
             'getView' => ['list:orders', 'list:refunds'],
+            'getQuickView' => ['list:orders', 'list:refunds'],
             'exportOrderList' => ['list:orders'],
             'updateStatus' => ['none'],
             'bulkUpdateStatus' => ['none'],
@@ -313,6 +317,12 @@ final class StaffOrderRoutes
             'getOrderStatistics' => ['list:orders'],
             'getRealTimeActivities' => ['list:orders'],
         ],
+        DashboardFiguresController::class => [
+            'sales' => ['list:orders', 'list:order_transactions'],
+            'goods' => ['list:orders', 'list:order_lines'],
+            // A goal is the platform's word about a whole market, so it is not set by one who sees a part of the platform.
+            'setGoal' => ['unavailable'],
+        ],
         OrderReportController::class => [
             'order_list' => ['list:orders', 'list:order_transactions'],
             'orderReportExportExcel' => ['list:orders', 'list:order_transactions'],
@@ -320,6 +330,7 @@ final class StaffOrderRoutes
         ],
         ReportController::class => [
             'admin_earning' => ['list:orders', 'list:order_transactions', 'list:refund_transactions'],
+            'earningFigures' => ['list:orders', 'list:order_transactions', 'list:refund_transactions'],
             'exportAdminEarning' => ['list:orders', 'list:order_transactions', 'list:refund_transactions'],
             'admin_earning_duration_download_pdf' => ['list:orders', 'list:order_transactions', 'list:refund_transactions'],
             'vendorEarning' => ['unavailable'],

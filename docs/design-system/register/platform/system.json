@@ -1,0 +1,31 @@
+{
+    "resources/views/admin-views/system/dashboard.blade.php": {
+        "name": "Dashboard",
+        "kind": "page",
+        "address": "/admin/dashboard",
+        "seen by": "the head office",
+        "forms": [
+            "admin.dashboard.goal",
+            "admin.dashboard.order-status"
+        ],
+        "tables": 1,
+        "fields": 9,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The night stage with its skyline and the order waiting in the lamp, the hours of the week, the road of the orders, those who came in the period walking in through the door (one mark each), the shelf, the goal, and the hall of the firsts: eight niches with the leader of each list and the list of the chosen one under them; the wallet with a bar under every amount."
+    },
+    "resources/views/admin-views/system/partials/earning-statistics.blade.php": {
+        "name": "Partials: earning statistics",
+        "kind": "answer",
+        "old look": 0,
+        "state": "apart",
+        "why": "Three lines without an amount: no page asks for this answer any more, the home page draws the earnings one currency at a time"
+    },
+    "resources/views/admin-views/system/partials/order-statistics.blade.php": {
+        "name": "Partials: order statistics",
+        "kind": "answer",
+        "old look": 0,
+        "state": "apart",
+        "why": "Two lines without an amount: no page asks for this answer any more, the home page's stage tells the sales one currency at a time"
+    }
+}

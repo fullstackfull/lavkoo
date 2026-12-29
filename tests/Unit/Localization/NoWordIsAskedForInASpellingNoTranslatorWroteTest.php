@@ -87,8 +87,17 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      *
      * Six more were decided on 2026-12-26 (F-051): the sheets of the Seller Center name a movement and an order by what the row holds, as the screens they are
      * the sheets of do. {@see EveryWordOfAStockMovementHasATextTest} holds the words of a movement.
+     *
+     * Three hundred fewer stand since 2026-12-28 (F-061): the pages of the platform were composed anew. What a row is called, and the state of an order, of a
+     * settlement or of an account, is said where its picture stands too; each of these names comes from a closed list of the platform.
      */
-    private const CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME = 1570;
+    private const CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME = 1281;
+
+    /** @var array{asked: array<string, list<string>>, dynamic: array<string, string>}|null the tree is read once for all the questions of this class */
+    private static ?array $callsOfTheTree = null;
+
+    /** @var array<string, list<string>>|null */
+    private static ?array $keysOfTheLanguageFiles = null;
 
     /**
      * The sixteen corrections that reached `resources/views` and never reached the theme copy beside it.
@@ -708,7 +717,7 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
         'sub_title_is_required' => 'Sub_Title_is_required',
         'recently_viewed' => 'Recently_Viewed',
         'Method_For' => 'method_for',
-        'UPCOMING' => 'Upcoming',
+        'UPCOMING' => 'upcoming',
         'order_&_shipping_info' => 'order_&_Shipping_Info',
         'App_Builder' => 'app_builder',
         'Category_name' => 'Category_Name',
@@ -811,7 +820,14 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      * that comes back under its old spelling is still refused.
      */
     private const ANSWERED_LINES_THAT_WERE_REPLACED = [
+        'invite_your_friends_&_businesses' => 'the page of the invitation says in three steps what happens and names only the gifts the settings pay',
+        'This_action_will_permanently_remove_all_items_from_your_current_cart' => 'both tills ask with one window, and it empties the open receipt alone: every_product_leaves_the_receipt_and_nothing_is_sold',
+        'Write_Something...' => 'the field of a letter in both panels says what it is for: write a message to the person it goes to',
+        'on_this_page_you_can_configure_app_deep_links_and_store_redirect_settings_for_android_and_ios' => 'the page of the links that open the app draws what a tap does instead of telling it',
+        'please_provide_correct_app_identifiers_and_store_links_for_proper_redirection' => 'the page of the links that open the app draws what a tap does instead of telling it',
+        'this_setup_ensures_smooth_app_opening_experience_through_links_on_both_platforms' => 'the page of the links that open the app draws what a tap does instead of telling it',
         'JPG,_JPEG,_PNG_image_size_:_max_2_MB' => 'F-035: what fits an upload field is written beside it from one table, with the size, the shape, the formats and the weight the server takes',
+        'to_save_the_changes.' => 'F-061: the guide of the page that adds a transfer account tells how a transfer goes in four moments, and its first moment is one sentence of its own',
     ];
 
     public function test_no_key_is_asked_for_in_a_case_no_language_file_holds_while_another_case_is_held(): void
@@ -953,6 +969,10 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
             $this->assertArrayNotHasKey($key, $asked, "'{$key}' is asked for again. The owner answered on 2026-12-15 that all 33 of these"
                 . " calls move to the spelling translators wrote, and this one belongs at '{$sibling}'; if the wording is being changed"
                 . ' back, say in the commit who decided it and take the row out of this list.');
+            if (isset(self::ANSWERED_LINES_THAT_WERE_REPLACED[$sibling])) {
+                $this->assertArrayNotHasKey($sibling, $asked, "'{$sibling}' is asked for again, so it is no longer replaced: take it out of that list");
+                continue;
+            }
             $this->assertArrayHasKey($sibling, $asked, "nothing asks for '{$sibling}' any more, so the call moved off '{$key}' has been"
                 . ' moved again or deleted; say in the commit what replaced it, because this row is the record of a decision the owner'
                 . ' made about the English a reader sees.');
@@ -975,6 +995,10 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
             as $key => $destination) {
             $this->assertArrayNotHasKey($key, $asked, "'{$key}' is asked for again. `resources/themes` was added to this census on"
                 . " 2026-12-15 and this call belongs at '{$destination}', which is the spelling translators wrote");
+            if (isset(self::ANSWERED_LINES_THAT_WERE_REPLACED[$destination])) {
+                $this->assertArrayNotHasKey($destination, $asked, "'{$destination}' is asked for again, so it is no longer replaced: take it out of that list");
+                continue;
+            }
             $this->assertArrayHasKey($destination, $asked, "nothing asks for '{$destination}' any more, so the call that was moved off"
                 . " '{$key}' has been deleted or moved on again rather than corrected");
         }
@@ -1652,6 +1676,10 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
         foreach (self::SPELLINGS_THE_CONDITIONAL_ARMS_FREED as $key => $destination) {
             $this->assertArrayNotHasKey($key, $asked, "'{$key}' is asked for again. It was freed on 2026-12-15 by teaching the census to"
                 . " read a conditional's arms, and this call belongs at '{$destination}', which is the spelling translators wrote");
+            if (isset(self::ANSWERED_LINES_THAT_WERE_REPLACED[$destination])) {
+                $this->assertArrayNotHasKey($destination, $asked, "'{$destination}' is asked for again, so it is no longer replaced: take it out of that list");
+                continue;
+            }
             $this->assertArrayHasKey($destination, $asked, "nothing asks for '{$destination}' any more, so the call that was moved off"
                 . " '{$key}' has been deleted or moved on again rather than corrected");
         }
@@ -2063,6 +2091,12 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
     /** @return array{asked: array<string, list<string>>, dynamic: array<string, string>} */
     private function theTranslateCallsTheTreeMakes(): array
     {
+        return self::$callsOfTheTree ??= $this->readTheTranslateCallsOfTheTree();
+    }
+
+    /** @return array{asked: array<string, list<string>>, dynamic: array<string, string>} */
+    private function readTheTranslateCallsOfTheTree(): array
+    {
         $asked = [];
         $dynamic = [];
         foreach (self::DIRECTORIES_THAT_ASK_FOR_WORDS as $directory) {
@@ -2375,6 +2409,12 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
 
     /** @return array<string, list<string>> every key the language files hold, and the files that hold it */
     private function keysTheLanguageFilesHold(): array
+    {
+        return self::$keysOfTheLanguageFiles ??= $this->readTheKeysOfTheLanguageFiles();
+    }
+
+    /** @return array<string, list<string>> */
+    private function readTheKeysOfTheLanguageFiles(): array
     {
         $held = [];
         foreach (glob(base_path('resources/lang/*/*.php')) as $path) {

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Web;
 
+use App\Models\Attribute;
 use App\Services\Theme\StorefrontThemeRenderer;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -81,6 +82,41 @@ class AProductsPageTellsItsChoicesAsTheLookAsksTest extends TestCase
             $this->assertSame([$answer['discounted_unit_price'], $answer['total_unit_price'], $answer['quantity'] > 0], [$variant['price'], $variant['before'], $variant['is_there']], $option);
         }
         $this->assertNotSame(...array_column(array_slice($told['variants'], 0, 2), 'price'));
+    }
+
+    public function test_the_heart_is_lit_for_who_kept_the_product_and_for_nobody_else(): void
+    {
+        $this->wear([]);
+        DB::table('wishlists')->insert(['customer_id' => 40, 'product_id' => 7]);
+
+        $this->assertMatchesRegularExpression('/class="lk-btn is-round lk-heart[^>]*aria-pressed="false"/', $this->pageOf(7));
+    }
+
+    public function test_the_pitch_leads_to_the_description_only_where_that_says_more(): void
+    {
+        $this->wear([]);
+        DB::table('products')->where('id', 7)->update(['details' => '<h2>What it is</h2><p>A light cream.</p>']);
+        DB::table('products')->where('id', 8)->update(['details' => '<h2>What it is</h2><p>' . str_repeat('A light cream. ', 40) . '</p>']);
+
+        $short = $this->pageOf(7);
+        $this->assertMatchesRegularExpression('/<p class="lk-buy__short" dir="auto">A light cream\.\s*<\/p>/', $short, 'a heading is read on into the sentence under it');
+        $this->assertStringNotContainsString('href="#overview">' . translate('read_more'), $short);
+        $this->assertStringContainsString('href="#overview">' . translate('read_more'), $this->pageOf(8));
+    }
+
+    public function test_a_kind_of_choice_is_called_as_its_attribute_is_in_the_language_of_the_reader(): void
+    {
+        $this->wear([]);
+        DB::table('attributes')->insert([['id' => 1, 'name' => 'Size']]);
+        DB::table('translations')->insert(['translationable_type' => Attribute::class, 'translationable_id' => 1, 'locale' => getDefaultLanguage(), 'key' => 'name', 'value' => 'المقاس']);
+        $heading = '/<p class="lk-kind__head"><bdi>(.+?)<\/bdi><\/p>/u';
+
+        preg_match($heading, $this->pageOf(7), $found);
+        $this->assertSame('المقاس', $found[1]);
+
+        DB::table('attributes')->where('id', 1)->update(['name' => 'Voltage']);
+        preg_match($heading, $this->pageOf(7), $found);
+        $this->assertSame('Size', $found[1], 'the attribute means something else by now');
     }
 
     /**

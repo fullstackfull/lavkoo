@@ -30,12 +30,20 @@ use App\Http\Requests\ProductAddRequest;
 use App\Http\Requests\ProductUpdateRequest;
 use App\Repositories\DigitalProductPublishingHouseRepository;
 use App\Repositories\TranslationRepository;
+use App\Models\Product;
+use App\Services\Catalog\PriceAsItIsMet;
+use App\Services\Catalog\ProductAtAGlance;
+use App\Services\Catalog\ShopWindow;
+use App\Services\Catalog\ThoseWhoWait;
+use App\Services\Catalog\WhyItCameBack;
 use App\Services\DigitalProductFileService;
+use App\Services\Fulfillment\ProviderStockOwnership;
 use App\Services\Catalogue\PostedProductFigures;
 use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\ShelfCountedByHand;
 use App\Services\Catalogue\ShelfQuantity;
+use App\Services\Panel\OrderOfAList;
 use App\Services\ProductBarcodeSheetService;
 use App\Services\ProductService;
 use App\Services\StockClearanceProductService;
@@ -52,6 +60,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Arr;
 use Maatwebsite\Excel\Facades\Excel;
 use Modules\AI\app\Services\AIUsageManagerService;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
@@ -115,6 +124,7 @@ class ProductController extends BaseController
             'filter_sub_category_ids' => $request['filter_sub_category_ids'] ?? [],
             'filter_sub_sub_category_ids' => $request['filter_sub_sub_category_ids'] ?? [],
             'request_status' => $type == 'new-request' ? 0 : ($type == 'approved' ? '1' : ($type == 'denied' ? '2' : 'all')),
+            'window' => ShopWindow::asked(state: $request['stands']),
         ];
         $taxData = $this->getTaxSystemType();
         $productWiseTax = $taxData['productWiseTax'] && !$taxData['is_included'];
@@ -123,9 +133,11 @@ class ProductController extends BaseController
         $searchValue = $request['searchValue'];
 
         $filterWhereIn = ProductManager::getSortFilterWhereInArrays(request: $request);
+        $sorting = $this->orderOfTheGoods(request: $request);
         $products = $this->productRepo->getWebListWithScope(
+            orderBy: $sorting->orderBy(otherwise: []),
             searchValue: $searchValue,
-            filters: $filters,
+            filters: $sorting->isAsked() ? Arr::except($filters, 'filter_sort_by') : $filters,
             whereIn: $filterWhereIn,
             relations: ['translations', 'seoInfo', 'clearanceSale' => function ($query) {
                 return $query->active();
@@ -136,11 +148,20 @@ class ProductController extends BaseController
             }],
             dataLimit: PagedList::sizeOrTheShopsDefault()
         );
+        $products->loadMissing(['brand', 'seller']);
         $brands = $this->brandRepo->getListWhere(orderBy: ['id' => 'desc'], dataLimit: 'all');
         $categories = $this->categoryRepo->getListWhere(filters: ['position' => 0], relations: ['childes.childes'], dataLimit: 'all');
 
+        $window = ShopWindow::of(sellerId: $vendorId);
+        $whyItCameBack = WhyItCameBack::of(products: $products->getCollection());
+
         return view('vendor-views.product.list', compact('products', 'type', 'searchValue', 'brands',
-            'categories', 'filters', 'productWiseTax'));
+            'categories', 'filters', 'productWiseTax', 'sorting', 'window', 'whyItCameBack'));
+    }
+
+    private function orderOfTheGoods(Request $request): OrderOfAList
+    {
+        return OrderOfAList::asked(request: $request, columns: ['stock' => ['current_stock', OrderOfAList::FIGURES]], insteadOf: ['filter_sort_by']);
     }
 
     public function getRequestRestockListView(Request $request): View|RedirectResponse
@@ -165,7 +186,7 @@ class ProductController extends BaseController
             [$startDate, $endDate] = $range;
         }
         $restockProducts = $this->restockProductRepo->getListWhereBetween(
-            orderBy: ['updated_at' => 'desc'],
+            orderBy: requestString('sort') === 'waiting' ? ['restock_product_customers_count' => 'desc'] : ['updated_at' => 'desc'],
             searchValue: requestString('searchValue') ?: null,
             filters: $filters,
             relations: ['product'],
@@ -519,16 +540,17 @@ class ProductController extends BaseController
             // them (`user_id`, `added_by`) and the relations it eager-loads depend on `$productWiseTaxRelation`. Asking first would mean
             // a second query for an existence check, and the read above it is a cached config read with no side effect. The one lookup
             // that COULD be asked first is `$productActive`, and that one also requires `status`, so refusing on it would stop a seller
-            // opening their own INACTIVE product -- a page the view renders on purpose, with its unavailable block hidden
-            // (`resources/views/vendor-views/product/view.blade.php:89`).
+            // opening their own INACTIVE product -- a page the view renders on purpose, without the way to the
+            // website.
             ToastMagic::error(translate('product_not_found') . '!');
             return redirect()->route('vendor.products.list', ['type' => 'all']);
         }
         $isActive = $this->productRepo->getWebFirstWhereActive(params: ['id' => $id]);
-        $product['priceSum'] = $product?->orderDelivered->sum('price');
+        // What a line of an order holds is the price of one piece.
+        $product['priceSum'] = $product?->orderDelivered->sum(fn (object $sold): float => $sold->price * $sold->qty);
         $product['total_qty_sold'] = $product?->orderDelivered->sum('qty');
         $product['discountSum'] = $product?->orderDelivered->sum('discount');
-        $totalSellerProducts = $this->productRepo->getListWhere(filters: ['added_by' => 'seller', 'seller_id' => $product['user_id']], dataLimit: 'all');
+        $shopHas = Product::query()->where(['added_by' => 'seller', 'user_id' => $vendorId])->count();
         $productColors = [];
         $colors = json_decode($product['colors'], true);
         foreach ($colors as $color) {
@@ -538,8 +560,26 @@ class ProductController extends BaseController
             }
         }
 
-        $reviews = $this->reviewRepo->getListWhere(orderBy: ['created_at' => 'desc'], filters: ['product_id' => ['product_id' => $id], 'whereNull' => ['column' => 'delivery_man_id']], dataLimit: PagedList::sizeOrTheShopsDefault());
-        return view('vendor-views.product.view', compact('product', 'reviews', 'productActive', 'productColors', 'isActive', 'totalSellerProducts', 'productWiseTax'));
+        $reviews = $this->reviewRepo->getListWhere(orderBy: ['created_at' => 'desc'], filters: ['product_id' => ['product_id' => $id], 'whereNull' => ['column' => 'delivery_man_id']], relations: ['customer', 'reply'], dataLimit: PagedList::sizeOrTheShopsDefault());
+        ['days' => $days, 'recently' => $recently] = app(ProductAtAGlance::class)->of(product: $product);
+
+        return view('vendor-views.product.view', compact('product', 'reviews', 'productActive', 'productColors', 'isActive', 'shopHas', 'productWiseTax', 'days', 'recently') + [
+            'whyItCameBack' => WhyItCameBack::of(products: collect([$product]))[$product->id] ?? null,
+            'isCountedByAWarehouse' => app(ProviderStockOwnership::class)->controllingProvider(productId: $product->id) !== null,
+        ]);
+    }
+
+    /** One of the shop's own products, read beside the list. It writes nothing. */
+    public function getQuickView(string|int $id, ProductAtAGlance $glance): JsonResponse
+    {
+        $product = $this->productRepo->getFirstWhereWithoutGlobalScope(params: ['id' => $id, 'user_id' => auth('seller')->id(), 'added_by' => 'seller'], relations: [...ProductAtAGlance::relations(), 'translations']);
+        abort_if(boolean: is_null($product), code: 404);
+
+        return response()->json([
+            'title' => translate('Product') . ' ' . $product['id'],
+            'href' => route('vendor.products.view', ['id' => $product['id']]),
+            'view' => view('vendor-views.product.partials._glance', $glance->of(product: $product) + ['whyItCameBack' => WhyItCameBack::of(products: collect([$product]))[$product->id] ?? null])->render(),
+        ]);
     }
 
     public function exportList(Request $request, string $type): BinaryFileResponse
@@ -554,6 +594,7 @@ class ProductController extends BaseController
             'filter_sub_category_ids' => $request['filter_sub_category_ids'] ?? [],
             'filter_sub_sub_category_ids' => $request['filter_sub_sub_category_ids'] ?? [],
             'request_status' => $type == 'new-request' ? 0 : ($type == 'approved' ? 1 : ($type == 'denied' ? 2 : 'all')),
+            'window' => ShopWindow::asked(state: $request['stands']),
         ];
         $taxData = $this->getTaxSystemType();
         $productWiseTax = $taxData['productWiseTax'] && !$taxData['is_included'];
@@ -570,9 +611,11 @@ class ProductController extends BaseController
 
         $searchValue = $request['searchValue'];
         $filterWhereIn = ProductManager::getSortFilterWhereInArrays(request: $request);
+        $sorting = $this->orderOfTheGoods(request: $request);
         $products = $this->productRepo->getWebListWithScope(
+            orderBy: $sorting->orderBy(otherwise: []),
             searchValue: $searchValue,
-            filters: $filters,
+            filters: $sorting->isAsked() ? Arr::except($filters, 'filter_sort_by') : $filters,
             whereIn: $filterWhereIn,
             relations: $relations,
             dataLimit: 'all'
@@ -642,6 +685,11 @@ class ProductController extends BaseController
             'endDate' => $endDate,
         ];
         return Excel::download(new RestockProductListExport($data), 'restock-product-list.xlsx');
+    }
+
+    public function getPriceAsMet(Request $request): JsonResponse
+    {
+        return response()->json(PriceAsItIsMet::askedBy(request: $request));
     }
 
     public function getSkuCombinationView(Request $request, ProductService $service): JsonResponse
@@ -734,6 +782,7 @@ class ProductController extends BaseController
 
         return response()->json([
             'success' => $success,
+            'status' => $success,
             'message' => $success ? translate("status_updated_successfully") : translate("status_updated_failed") . ' ' . translate("Product_must_be_approved"),
         ], 200);
     }
@@ -776,8 +825,10 @@ class ProductController extends BaseController
 
     public function getStockLimitListView(Request $request): View
     {
-        $sortOrderQty = $request['sortOrderQty'];
-        $searchValue = $request['searchValue'];
+        // What runs out first is what the page is opened for, and of two empty bottles the one that sells.
+        $sortOrderQty = requestString('sortOrderQty') ?: 'quantity_asc';
+        $searchValue = requestString('searchValue') ?: null;
+        $level = in_array($request['level'], ['gone', 'low'], true) ? $request['level'] : null;
         $withCount = ['orderDetails'];
         $status = $request['status'];
         $vendor = auth('seller')->user();
@@ -793,7 +844,7 @@ class ProductController extends BaseController
 
         $orderBy = [];
         if ($sortOrderQty == 'quantity_asc') {
-            $orderBy = ['current_stock' => 'asc'];
+            $orderBy = ['current_stock' => 'asc', 'order_details_count' => 'desc'];
         } else if ($sortOrderQty == 'quantity_desc') {
             $orderBy = ['current_stock' => 'desc'];
         } elseif ($sortOrderQty == 'order_asc') {
@@ -804,8 +855,15 @@ class ProductController extends BaseController
             $orderBy = ['id' => 'asc'];
         }
 
-        $products = $this->productRepo->getStockLimitListWhere(orderBy: $orderBy, searchValue: $searchValue, filters: $filters, withCount: $withCount, relations: ['translations'], dataLimit: PagedList::sizeOrTheShopsDefault());
-        return view('vendor-views.product.stock-limit-list', compact('products', 'searchValue', 'status', 'sortOrderQty', 'stockLimit'));
+        $products = $this->productRepo->getStockLimitListWhere(orderBy: $orderBy, searchValue: $searchValue, filters: $filters + ['level' => $level], withCount: $withCount, relations: ['translations'], dataLimit: PagedList::sizeOrTheShopsDefault());
+        $counts = [];
+        foreach (['gone', 'low'] as $state) {
+            $counts[$state] = $this->productRepo->getStockLimitListWhere(searchValue: $searchValue, filters: $filters + ['level' => $state], dataLimit: 1)->total();
+        }
+        $waiting = ThoseWhoWait::forEachOf(products: $products->getCollection());
+        $askedAgain = ThoseWhoWait::inTheShop(sellerId: $vendor['id']);
+
+        return view('vendor-views.product.stock-limit-list', compact('products', 'searchValue', 'status', 'sortOrderQty', 'stockLimit', 'level', 'counts', 'waiting', 'askedAgain'));
     }
 
     public function updateQuantity(Request $request): RedirectResponse
@@ -922,7 +980,7 @@ class ProductController extends BaseController
         $dataArray = $service->getImportBulkProductData(request: $request, addedBy: 'seller', shopId: $shopId);
         if (!$dataArray['status']) {
             ToastMagic::error($dataArray['message']);
-            return back();
+            return back()->withInput($request->only(SellerMarketScope::REQUEST_FIELD))->with('sheetRefusal', ['said' => $dataArray['message'], 'faults' => array_slice($dataArray['faults'] ?? [], 0, 200)]);
         }
 
         app(InventoryService::class)->recordWhatAnImportBrought(productIds: $this->productRepo->addArrayAndGetIds(data: $dataArray['products']));

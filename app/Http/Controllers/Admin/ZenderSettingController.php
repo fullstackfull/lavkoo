@@ -38,16 +38,30 @@ class ZenderSettingController extends Controller
 
     return view(
         'admin-views.integrations.otpsettings',
-        compact('settings')
+        compact('settings') + ['missing' => $this->whatIsMissing(settings: $settings)]
     );
 }
+
+    /** The first thing without which no code can leave, or null when all of it is there. */
+    private function whatIsMissing(ZenderSetting $settings): ?string
+    {
+        return match (true) {
+            empty($settings->secret) => translate('zender_api_secret_is_missing'),
+            empty($settings->base_url) => translate('zender_base_url_is_missing'),
+            $settings->type === 'whatsapp' => empty($settings->account) ? translate('whatsapp_account_is_missing') : null,
+            empty($settings->mode) => translate('sms_mode_is_missing'),
+            $settings->mode === 'devices' => empty($settings->device) ? translate('device_id_is_missing') : null,
+            $settings->mode === 'credits' => empty($settings->gateway) ? translate('gateway_id_is_missing') : null,
+            default => null,
+        };
+    }
 
     public function toggleStatus(Request $request): RedirectResponse
     {
         $settings = ZenderSetting::first();
         $settings?->forceFill(['enabled' => $request->boolean('enabled')])->save();
 
-        return back()->with('success', $settings ? 'Zender status updated.' : 'Zender settings not found.');
+        return back()->with('success', $settings ? translate('settings_saved_successfully') : translate('zender_settings_not_found'));
     }
 
     public function update(Request $request)
@@ -178,7 +192,7 @@ class ZenderSettingController extends Controller
             ->route('admin.zender.settings')
             ->with(
                 'success',
-                'Zender settings saved successfully.'
+                translate('settings_saved_successfully')
             );
     }
 

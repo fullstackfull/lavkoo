@@ -332,12 +332,14 @@ $(document).ready(function() {
         printDiv($(this).data("value"));
     });
 
+    // The page itself is laid aside while the sheet is printed and put back as it was, with everything that listens on it.
     function printDiv(divName) {
-        let printContents = document.getElementById(divName).innerHTML;
-        let originalContents = document.body.innerHTML;
-        document.body.innerHTML = printContents;
+        const printed = document.getElementById(divName).cloneNode(true);
+        const page = document.createDocumentFragment();
+        page.append(...document.body.childNodes);
+        document.body.append(...printed.childNodes);
         window.print();
-        document.body.innerHTML = originalContents;
+        document.body.replaceChildren(page);
     }
 
     // --- Product Gallery View more ---
@@ -370,8 +372,6 @@ $(".toggle-switch-dynamic-image").on("click", function(event) {
     event.preventDefault();
     const modalId = $(this).data("modal-id");
     const toggleId = $(this).data("toggle-id");
-    const onImage = $(this).data("on-image");
-    const offImage = $(this).data("off-image");
     const onTitle = $(this).data("on-title");
     const offTitle = $(this).data("off-title");
     const onMessage = $(this).data("on-message");
@@ -379,8 +379,6 @@ $(".toggle-switch-dynamic-image").on("click", function(event) {
     toggleModal(
         modalId,
         toggleId,
-        onImage,
-        offImage,
         onTitle,
         offTitle,
         onMessage,
@@ -390,11 +388,8 @@ $(".toggle-switch-dynamic-image").on("click", function(event) {
 
 $(document).on("click", ".toggle-switch-message", function(event) {
     event.preventDefault();
-    let rootPath = $("#get-root-path-for-toggle-modal-image").data("path");
     const modalId = $(this).data("modal-id");
     const toggleId = $(this).data("toggle-id");
-    const onImage = rootPath + "/" + $(this).data("on-image");
-    const offImage = rootPath + "/" + $(this).data("off-image");
     const onTitle = $(this).data("on-title");
     const offTitle = $(this).data("off-title");
     const onMessage = $(this).data("on-message");
@@ -410,8 +405,6 @@ $(document).on("click", ".toggle-switch-message", function(event) {
                 toggleModal(
                     modalId,
                     toggleId,
-                    onImage,
-                    offImage,
                     onTitle,
                     offTitle,
                     onMessage,
@@ -425,8 +418,6 @@ $(document).on("click", ".toggle-switch-message", function(event) {
         toggleModal(
             modalId,
             toggleId,
-            onImage,
-            offImage,
             onTitle,
             offTitle,
             onMessage,
@@ -441,20 +432,16 @@ $(document).on("click", ".toggle-switch-message", function(event) {
 function toggleModal(
     modalId,
     toggleId,
-    onImage = null,
-    offImage = null,
     onTitle,
     offTitle,
     onMessage,
     offMessage,
-    onBtnText = "Yes, on",
-    offBtnText = "Yes, off",
-    noBtnText = "Cancel"
+    onBtnText = CustomModalPlugin.word("turn_on"),
+    offBtnText = CustomModalPlugin.word("turn_off"),
+    noBtnText = CustomModalPlugin.word("cancel")
 ) {
     if ($("#" + toggleId).is(":checked")) {
-        $("#" + modalId + "-title")
-            .empty()
-            .append(onTitle);
+        $("#" + modalId + "-title").text(onTitle);
         $("#" + modalId + "-message")
             .empty()
             .append(onMessage);
@@ -464,12 +451,10 @@ function toggleModal(
         $("." + modalId + "-no-button-text")
             .empty()
             .append(noBtnText);
-        $("#" + modalId + "-image").attr("src", onImage);
+        $("#" + modalId + "-turn").attr("data-k-turn", "on");
         $("#" + modalId + "-ok-button").attr("toggle-ok-button", toggleId);
     } else {
-        $("#" + modalId + "-title")
-            .empty()
-            .append(offTitle);
+        $("#" + modalId + "-title").text(offTitle);
         $("#" + modalId + "-message")
             .empty()
             .append(offMessage);
@@ -479,7 +464,7 @@ function toggleModal(
         $("." + modalId + "-no-button-text")
             .empty()
             .append(noBtnText);
-        $("#" + modalId + "-image").attr("src", offImage);
+        $("#" + modalId + "-turn").attr("data-k-turn", "off");
         $("#" + modalId + "-ok-button").attr("toggle-ok-button", toggleId);
     }
     $("#" + modalId).modal("show");
@@ -681,11 +666,7 @@ $(".copy-to-clipboard").on("click", function() {
     tempInput.val(copiedText).select();
     document.execCommand("copy");
     tempInput.remove();
-    // toastMagic.success($("#get-copy-to-clipboard").data("success"));
-    createToast({
-        type: "success",
-        heading: "Copied to the clipboard"
-    });
+    toastMagic.success($("#get-copy-to-clipboard").data("success"));
 });
 
 // ---- selected prodect reset ---

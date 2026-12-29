@@ -40,18 +40,18 @@
   // section paints instantly even before the inline script runs.
   const SERVER_PINS = Array.isArray(window.__v2InitialPins) ? window.__v2InitialPins.slice() : null;
 
+  // The first page has two links of its own. Its list starts folded and leaves the room to the figures, until whoever works here folds or opens it by hand.
+  let isFoldedByThePage = ROOT.hasAttribute('data-starts-folded') && !LS.get('6v_v2_collapsed_by_hand', false);
+  // A part that stands beside the page asks for the room of the list while it is there. Nothing of that is remembered, and the button wins.
+  let isFoldedForAPart = false;
+
   const state = {
     activeSection: LS.get('6v_v2_section', null),
     expanded:     new Set(LS.get('6v_v2_expanded', [])),
-    collapsed:    LS.get('6v_v2_collapsed', false),
+    collapsed:    LS.get('6v_v2_collapsed', false) || isFoldedByThePage,
     pins:         SERVER_PINS !== null ? SERVER_PINS : LS.get('6v_v2_pins', []),
     theme:        LS.get('6v_v2_theme', 'light'),
     fullscreen:   LS.get(FS_KEY, false),
-    paletteOpen:  false,
-    paletteQuery: '',
-    paletteIdx:   0,
-    paletteItems: [],
-    paletteFiltered: []
   };
 
   const $root  = (sel) => ROOT.querySelector(sel);
@@ -61,7 +61,7 @@
   function persist() {
     LS.set('6v_v2_section',  state.activeSection);
     LS.set('6v_v2_expanded', [...state.expanded]);
-    LS.set('6v_v2_collapsed', state.collapsed);
+    if (!isFoldedByThePage && !isFoldedForAPart) LS.set('6v_v2_collapsed', state.collapsed);
     LS.set('6v_v2_pins', state.pins);
     LS.set('6v_v2_theme', state.theme);
   }
@@ -224,17 +224,47 @@
       const matches = Array.from(sec.querySelectorAll('.v2-nav-btn[href], a.v2-nav-item[href], a.v2-nav-child[href]'))
         .map(a => a.getAttribute('href'))
         .filter(Boolean)
-        .some(href => url.startsWith(href.replace(/^https?:\/\/[^/]+/, '')));
+        .map(href => href.replace(/^https?:\/\/[^/]+/, ''))
+        // "Home" repeats places of the other sections, so it answers for its own pages only and not for what lies beneath them.
+        .some(href => id === 'home' ? url === href.split('?')[0] : url.startsWith(href));
       if (matches) best = id;
     });
     return best;
   }
 
+  // A page that is in no menu (one order, one product) stands under the menu page it shares most of its address with.
+  function nearestMenuLink() {
+    const here = normalizePath(window.location.pathname).split('/');
+    let nearest = null, most = 2;
+    $$root('.v2-ctx-section :is(a.v2-nav-item, .v2-nav-btn, a.v2-nav-child)[href]').forEach(link => {
+      const parts = normalizePath(link.getAttribute('href')).split('/');
+      let shared = 0;
+      while (shared < parts.length && parts[shared] === here[shared]) shared++;
+      // The section "home" repeats places of the others, so it speaks only where no other section does.
+      const betterPlace = shared === most && nearest?.closest('[data-section="home"]') && !link.closest('[data-section="home"]');
+      if (shared > most || betterPlace) { most = shared; nearest = link; }
+    });
+    return nearest;
+  }
+
   function hydrateActive() {
     let section = pickActiveSectionFromURL();
     if (!section) {
-      const activeItem = $root('.v2-ctx-section .v2-nav-item.v2-is-active, .v2-ctx-section .v2-nav-child.v2-is-on');
+      const activeItem = $root('.v2-ctx-section:not([data-section="home"]) :is(.v2-nav-item.v2-is-active, .v2-nav-child.v2-is-on)');
       if (activeItem) section = activeItem.closest('.v2-ctx-section')?.dataset.section;
+    }
+    if (!section) {
+      const link = nearestMenuLink();
+      if (link) {
+        section = link.closest('.v2-ctx-section').dataset.section;
+        if (link.classList.contains('v2-nav-child')) {
+          link.classList.add('v2-is-on');
+          const itemId = link.closest('.v2-nav-children')?.dataset.childrenFor;
+          if (itemId) $root(`.v2-nav-item[data-item="${CSS.escape(itemId)}"]`)?.classList.add('v2-is-active');
+        } else {
+          link.closest('.v2-nav-item').classList.add('v2-is-active');
+        }
+      }
     }
     if (!section) section = state.activeSection;
     if (!section) {
@@ -430,7 +460,7 @@
       btn.type = 'button';
       btn.className = 'v2-pin-btn v2-pin-btn-child';
       btn.dataset.pin = pinId;
-      btn.setAttribute('aria-label', 'Pin');
+      btn.setAttribute('aria-label', JSON.parse(document.getElementById('k-panel-words')?.textContent || '{}').pin || '');
       // Insert BEFORE the count badge so the count always sits at the
       // inline-end edge of the row. Pin button is invisible by default
       // (CSS opacity:0) but reserves space, fades in on row hover.
@@ -586,6 +616,8 @@
       return;
     }
     state.collapsed = !state.collapsed;
+    isFoldedByThePage = isFoldedForAPart = false;
+    LS.set('6v_v2_collapsed_by_hand', true);
     persist();
     applyCollapsed();
     hideFlyout(0);
@@ -643,6 +675,12 @@
       }
     }
   }
+  document.addEventListener('v2:make-room', ({ detail: isNeeded }) => {
+    if (isNeeded === isFoldedForAPart || (isNeeded && (state.collapsed || isMobileViewport()))) return;
+    isFoldedForAPart = isNeeded;
+    state.collapsed = isNeeded;
+    applyCollapsed();
+  });
   let flyoutTimer = null;
   let flyoutSection = null;
 
@@ -850,164 +888,6 @@
     });
   }
 
-  /* -------------------- command palette (⌘K) -------------------- */
-  function buildPaletteIndex() {
-    state.paletteItems = $$root('.v2-ctx-section .v2-nav-item[data-item], .v2-ctx-section .v2-nav-child[data-child-item]').map(el => {
-      const label = (el.querySelector('.v2-nav-label, .v2-nav-child-label')?.textContent || '').trim();
-      const href  = el.querySelector('a[href], .v2-nav-btn[href]')?.getAttribute('href') ||
-                    el.getAttribute('href') || null;
-      const section = el.closest('.v2-ctx-section')?.dataset.section || '';
-      const group = (el.closest('.v2-ctx-group')?.querySelector('.v2-ctx-group-head > span, .v2-ctx-group-head')?.textContent || '').trim();
-      return { label, href, section, group };
-    }).filter(x => x.label && x.href);
-  }
-  // ---- advance-search backend wired into the v2 palette ----
-  // The palette UI mirrors v1's design (.v2-palette-scrim) but its data
-  // source is route('admin.advanced-search') so users see real product /
-  // order / customer results instead of just sidebar menu items. URL is
-  // injected by v2 _body.blade.php as window.__v2AdvanceSearchUrl.
-  let v2PaletteAjax = null;
-  let v2PaletteDebounce = null;
-  function v2PaletteFetch(query) {
-    const url = window.__v2AdvanceSearchUrl;
-    const list = $anyById('v2-palette-list');
-    if (!url || !list) return;
-    if (v2PaletteAjax && typeof v2PaletteAjax.abort === 'function' && v2PaletteAjax.readyState !== 4) {
-      v2PaletteAjax.abort();
-    }
-    list.innerHTML = '<div class="v2-palette-empty">' + (window.translate ? '' : '') + 'Searching…</div>';
-    if (typeof window.$ !== 'function') {
-      // jQuery missing — show menu fallback
-      v2PaletteRenderMenu(query);
-      return;
-    }
-    v2PaletteAjax = window.$.ajax({
-      type: 'GET',
-      url: url,
-      data: query ? { keyword: query } : {},
-      success: function (response) {
-        if (!list) return;
-        // Render the endpoint's JSON into palette rows rather than injecting its
-        // htmlView. The htmlView is the classic modal's markup: dropping it in here
-        // loses the row styling AND leaves state.paletteFiltered empty, so the
-        // arrow keys and Enter stop working the moment a query returns results.
-        var groups = (response && response.result) || {};
-        var rows = [];
-        Object.keys(groups).forEach(function (type) {
-          (groups[type] || []).slice(0, 6).forEach(function (row) {
-            var label = v2PaletteRowLabel(row);
-            var href = row.uri || row.url || row.route;
-            if (!label || !href) return;
-            if (!/^https?:\/\//.test(href) && href.charAt(0) !== '/') href = '/' + href;
-            rows.push({ label: label, href: href, section: v2PaletteGroupLabel(type), group: row.keywords || '' });
-          });
-        });
-        state.paletteFiltered = rows;
-        if (state.paletteIdx >= rows.length) state.paletteIdx = 0;
-        list.innerHTML = rows.length
-          ? v2PaletteRowsHtml(rows)
-          : '<div class="v2-palette-empty">No results</div>';
-      },
-      error: function (_xhr, status) {
-        if (status === 'abort') return;
-        // A failed search should still leave the palette usable, so fall back to
-        // the menu index instead of showing a dead end.
-        v2PaletteRenderMenu(query);
-      }
-    });
-  }
-  function v2PaletteMoveHighlight() {
-    var list = $anyById('v2-palette-list');
-    if (!list) return;
-    var rows = list.querySelectorAll('.v2-palette-row');
-    for (var i = 0; i < rows.length; i++) {
-      rows[i].classList.toggle('v2-is-active', i === state.paletteIdx);
-    }
-    var active = rows[state.paletteIdx];
-    if (active && active.scrollIntoView) active.scrollIntoView({ block: 'nearest' });
-  }
-  function v2PaletteTitleCase(text) {
-    return String(text || '').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
-  }
-  /* Menu rows from the search endpoint share one page_title_value per section, so
-     six order pages all render as "Orders". The distinguishing part is the last,
-     most specific keyword. */
-  function v2PaletteRowLabel(row) {
-    var base = row.page_title_value || row.name || row.title || row.page_title || row.email || '';
-    var keywords = String(row.keywords || '').split(',').map(function (k) { return k.trim(); }).filter(Boolean);
-    var specific = keywords.length ? keywords[keywords.length - 1] : '';
-    if (!specific || base.toLowerCase().indexOf(specific.toLowerCase()) !== -1) return base;
-    return base + ' · ' + v2PaletteTitleCase(specific);
-  }
-  function v2PaletteGroupLabel(type) {
-    return String(type || '').replace(/_/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
-  }
-  function v2PaletteRowsHtml(rows) {
-    return rows.map(function (it, i) {
-      return '<div class="v2-palette-row ' + (i === state.paletteIdx ? 'v2-is-active' : '') + '"'
-        + ' data-p-idx="' + i + '" data-href="' + escapeAttr(it.href) + '">'
-        + '<div class="v2-palette-row-text">'
-        + '<span class="v2-palette-row-label">' + escapeHtml(it.label) + '</span>'
-        + '<span class="v2-palette-row-path">' + escapeHtml(it.section) + (it.group ? ' › ' + escapeHtml(it.group) : '') + '</span>'
-        + '</div></div>';
-    }).join('');
-  }
-  // Fallback when no AJAX endpoint is available — keep the original
-  // sidebar-menu filter so the palette still does something useful.
-  function v2PaletteRenderMenu(query) {
-    const q = (query || '').trim().toLowerCase();
-    const filtered = q
-      ? state.paletteItems.filter(x =>
-          x.label.toLowerCase().includes(q) ||
-          x.group.toLowerCase().includes(q) ||
-          x.section.toLowerCase().includes(q)).slice(0, 25)
-      : state.paletteItems.slice(0, 12);
-    state.paletteFiltered = filtered;
-    if (state.paletteIdx >= filtered.length) state.paletteIdx = 0;
-    const list = $anyById('v2-palette-list');
-    if (!list) return;
-    if (!filtered.length) { list.innerHTML = '<div class="v2-palette-empty">No matches</div>'; return; }
-    list.innerHTML = filtered.map((it, i) => `
-      <div class="v2-palette-row ${i === state.paletteIdx ? 'v2-is-active' : ''}" data-p-idx="${i}" data-href="${it.href}">
-        <div class="v2-palette-row-text">
-          <span class="v2-palette-row-label">${escapeHtml(it.label)}</span>
-          <span class="v2-palette-row-path">${escapeHtml(it.section)} › ${escapeHtml(it.group)}</span>
-        </div>
-      </div>
-    `).join('');
-    const activeRow = list.querySelector('.v2-palette-row.v2-is-active');
-    if (activeRow) activeRow.scrollIntoView({ block: 'nearest' });
-  }
-  function renderPalette() {
-    const scrim = $anyById('v2-palette-scrim');
-    if (!scrim) return;
-    if (!state.paletteOpen) {
-      scrim.hidden = true;
-      if (v2PaletteAjax && typeof v2PaletteAjax.abort === 'function') v2PaletteAjax.abort();
-      clearTimeout(v2PaletteDebounce);
-      return;
-    }
-    scrim.hidden = false;
-    const q = (state.paletteQuery || '').trim();
-    clearTimeout(v2PaletteDebounce);
-    if (window.__v2AdvanceSearchUrl) {
-      // Debounce backend hits while the user is typing.
-      v2PaletteDebounce = setTimeout(() => v2PaletteFetch(q), q ? 250 : 0);
-    } else {
-      v2PaletteRenderMenu(q);
-    }
-  }
-  function openPalette() {
-    state.paletteOpen = true;
-    state.paletteQuery = '';
-    state.paletteIdx = 0;
-    buildPaletteIndex();
-    renderPalette();
-    const input = $anyById('v2-palette-input');
-    if (input) { input.value = ''; setTimeout(() => input.focus(), 20); }
-    if (isMobileViewport()) closeMobileSidebar();
-  }
-  function closePalette() { state.paletteOpen = false; renderPalette(); }
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
   function escapeAttr(s) { return escapeHtml(s); }
 
@@ -1081,6 +961,14 @@
     if (isUsableHref(href)) return `<a class="${cls}" href="${escapeAttr(href)}">${inner}</a>`;
     return `<span class="${cls}">${inner}</span>`;
   }
+  // The entry of the menu whose address this page continues: "/settings" for "/settings/authentication".
+  function itemAboveThisPage(section) {
+    const current = normalizePath(window.location.pathname);
+    return [...(section?.querySelectorAll('a.v2-nav-item[href]') || [])]
+      .filter(item => normalizePath(item.getAttribute('href')) && current.startsWith(`${normalizePath(item.getAttribute('href'))}/`))
+      .sort((a, b) => normalizePath(b.getAttribute('href')).length - normalizePath(a.getAttribute('href')).length)[0] || null;
+  }
+
   function buildMenuBreadcrumb() {
     const activeSection = ROOT.querySelector(`.v2-ctx-section[data-section="${CSS.escape(state.activeSection || '')}"]`);
     const sectionLabel = activeSection?.querySelector('.v2-ctx-title')?.textContent?.trim() ||
@@ -1091,11 +979,9 @@
     let activeItem = activeSection?.querySelector('.v2-nav-item.v2-is-active') ||
                      activeChild?.closest('.v2-nav-item') ||
                      null;
-    let isFallbackItem = false;
-    if (!activeItem && activeSection) {
-      activeItem = activeSection.querySelector('.v2-nav-item');
-      isFallbackItem = true;
-    }
+    activeItem ||= itemAboveThisPage(activeSection);
+    const isFallbackItem = !activeItem && Boolean(activeSection);
+    if (isFallbackItem) activeItem = activeSection.querySelector('.v2-nav-item');
     return {
       sectionLabel,
       sectionHref,
@@ -1142,15 +1028,18 @@
 
     // Deep page (e.g. /admin/orders/details/123): append a current-page crumb
     // to the last cached menu trail.
-    const saved = readTrail() || trail; // fall back to the computed state if no cache yet
-    const pageLabel = getCurrentPageLabel();
+    // The menu knows the place of this page: the trail of the page before it, which may stand in another section, does not speak for it.
+    const saved = trail.itemLabel && !trail.isFallbackItem ? trail : readTrail() || trail;
+    // A page that is called like its place in the menu is said once.
+    const heading = getCurrentPageLabel();
+    const pageLabel = heading === (saved.childLabel || saved.itemLabel) ? '' : heading;
     const parts = [];
     if (saved.sectionLabel) parts.push(crumbAnchor('v2-primary-crumb', saved.sectionHref, saved.sectionLabel));
-    if (saved.itemLabel) {
-      parts.push(SEP, crumbAnchor('', saved.itemHref, saved.itemLabel));
+    if (saved.itemLabel && !saved.isFallbackItem) {
+      parts.push(SEP, crumbAnchor(pageLabel || saved.childLabel ? '' : 'v2-crumb-current', saved.itemHref, saved.itemLabel));
     }
     if (saved.childLabel) {
-      parts.push(SEP, crumbAnchor('', saved.childHref, saved.childLabel));
+      parts.push(SEP, crumbAnchor(pageLabel ? '' : 'v2-crumb-current', saved.childHref, saved.childLabel));
     }
     if (pageLabel) {
       parts.push(SEP, `<span class="v2-crumb-current"><span class="v2-crumb-text">${escapeHtml(pageLabel)}</span></span>`);
@@ -1161,7 +1050,7 @@
   /* -------------------- event wiring -------------------- */
   document.addEventListener('click', (e) => {
     // Never hijack clicks outside the v1 shell (protects content area)
-    const insideV1 = e.target.closest('.app-v2, .v2-rail-flyout, .v2-palette-scrim');
+    const insideV1 = e.target.closest('.app-v2, .v2-rail-flyout');
     if (!insideV1) return;
 
     const pinBtn = e.target.closest('.v2-pin-btn[data-pin]');
@@ -1227,29 +1116,11 @@
       return;
     }
 
-    // Header search button is wired to the classic advance-search modal
-    // (#advanceSearchModal) via _advance-search-script.blade.php. Bail out
-    // here so the v2 menu palette doesn't also fire.
+    // The search of the panel (#advanceSearchModal) is wired in _advance-search-script.blade.php.
     if (e.target.closest('#v2-header-search')) {
       return;
     }
 
-    const pRow = e.target.closest('.v2-palette-row[data-href]');
-    if (pRow) {
-      const href = pRow.dataset.href;
-      closePalette();
-      if (href) window.location.href = href;
-      return;
-    }
-    // AJAX results from admin.advanced-search render as `.search-list-item`
-    // anchors with their own href — let normal anchor navigation happen
-    // but close the palette first so the popup doesn't linger.
-    const searchAnchor = e.target.closest('.v2-palette-list .search-list-item');
-    if (searchAnchor) {
-      closePalette();
-      return;
-    }
-    if (e.target.id === 'v2-palette-scrim') { closePalette(); return; }
 
     const chevClick = e.target.closest('.v2-nav-chev');
     if (chevClick) {
@@ -1297,48 +1168,11 @@
       // limbo. The expanded state then persists like any other toggle.
       if (window.innerWidth >= 992 && state.collapsed) {
         state.collapsed = false;
+        isFoldedByThePage = false;
         persist();
         applyCollapsed();
       }
       return;
-    }
-  });
-
-  document.addEventListener('input', (e) => {
-    if (e.target.id === 'v2-palette-input') {
-      state.paletteQuery = e.target.value;
-      state.paletteIdx = 0;
-      renderPalette();
-    }
-  });
-
-  document.addEventListener('keydown', (e) => {
-    // ⌘K / Ctrl+K opens this palette. It was previously skipped in favour of the
-    // classic #advanceSearchModal, which left openPalette() defined but never
-    // called from anywhere — a finished feature (markup, styles, index, keyboard
-    // navigation) that no user could reach. The modal is still available from the
-    // header's search button; the keyboard shortcut now lands on the palette.
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      if (state.paletteOpen) { closePalette(); } else { openPalette(); }
-      return;
-    }
-    if (!state.paletteOpen) return;
-    if (e.key === 'Escape') { closePalette(); return; }
-    const list = state.paletteFiltered || [];
-    if (!list.length) return;
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      state.paletteIdx = Math.min(list.length - 1, state.paletteIdx + 1);
-      v2PaletteMoveHighlight();
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      state.paletteIdx = Math.max(0, state.paletteIdx - 1);
-      v2PaletteMoveHighlight();
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      const pick = list[state.paletteIdx];
-      if (pick && pick.href) { closePalette(); window.location.href = pick.href; }
     }
   });
 
@@ -1548,7 +1382,6 @@
     autoExpandActive();
     injectChildPinButtons();
     applyPins();
-    buildPaletteIndex();
     updateBreadcrumbs();
     scrollActiveIntoView();
 

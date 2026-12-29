@@ -7,6 +7,7 @@ return [
     'app' => ['version' => 1, 'engine' => 3],
     'preview' => 'coupon', 'label' => 'trending_searches', 'pages' => ['home'], 'blocks' => ['phrase'],
     'hint' => 'the_terms_customers_actually_searched_for_taken_from_your_analytics',
+    'without' => ['image_ratio'],
     'schema' => [
         'eyebrow' => ['type' => 'text',   'label' => 'eyebrow', 'default' => ''],
         'title'   => ['type' => 'text',   'label' => 'title', 'default' => ''],

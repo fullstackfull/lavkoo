@@ -15,6 +15,7 @@ use App\Models\Review;
 use App\Models\SocialMedia;
 use App\Services\Storefront\OrderStorefront;
 use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Storefront\StorefrontPathPrefix;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -227,7 +228,7 @@ class SectionDataResolver
         return $this->safely(function () use ($limit, $source) {
             // The card shows the brand under the image; loading it here keeps a rail of ten
             // products at one query instead of eleven.
-            $query = Product::active()->with('brand:id,name,slug');
+            $query = Product::active()->with(self::whatACardTells());
 
             $query = match ($source->kind) {
                 'best_selling' => $query->withCount('orderDetails')->orderByDesc('order_details_count')->orderBy('id'),
@@ -240,6 +241,12 @@ class SectionDataResolver
 
             return $query->take($limit)->get();
         });
+    }
+
+    /** What the card of a product is asked for. A price of the clearance sale is read only while the sale runs, as the basket reads it, and with one question for the whole shelf. */
+    public static function whatACardTells(): array
+    {
+        return ['brand:id,name,slug', 'clearanceSale' => fn ($sale) => $sale->active()];
     }
 
     /** The products of a promotion of the shop: a flash deal by its id, the running featured deal, or what is on clearance. */
@@ -289,7 +296,7 @@ class SectionDataResolver
         }
 
         return $this->safely(fn () => Product::active()
-            ->with('brand:id,name,slug')
+            ->with(self::whatACardTells())
             ->whereIn('id', array_slice($ids, 0, $this->bounded($limit, 24)))
             ->get()
             ->sortBy(fn ($product) => array_search($product->id, $ids, true))
@@ -395,7 +402,7 @@ class SectionDataResolver
     public function shopProducts($shop, int $limit): Collection
     {
         return $this->safely(fn () => Product::active()
-            ->with('brand:id,name,slug')
+            ->with(self::whatACardTells())
             ->where('added_by', $shop->author_type === 'admin' ? 'admin' : 'seller')
             ->when($shop->author_type !== 'admin', fn ($query) => $query->where('user_id', $shop->seller_id))
             ->latest('id')
@@ -528,7 +535,7 @@ class SectionDataResolver
                 : null,
             'title'       => $banner->title,
             'subtitle'    => $banner->sub_title,
-            'link'        => $banner->url,
+            'link'        => app(StorefrontPathPrefix::class)->linkOnThisPage(link: $banner->url),
             'button_text' => $banner->button_text,
             'background'  => $banner->background_color,
             'badge'       => null,
@@ -834,7 +841,7 @@ class SectionDataResolver
     public function flashDealProducts(int $dealId, int $limit): Collection
     {
         return $this->safely(fn () => Product::active()
-            ->with('brand:id,name,slug')
+            ->with(self::whatACardTells())
             ->whereIn('id', \App\Models\FlashDealProduct::where('flash_deal_id', $dealId)->pluck('product_id'))
             ->take($this->bounded($limit, 24))
             ->get());
@@ -888,7 +895,7 @@ class SectionDataResolver
                             : null,
                         'title'       => $row->title,
                         'subtitle'    => $row->sub_title,
-                        'link'        => $row->url,
+                        'link'        => app(StorefrontPathPrefix::class)->linkOnThisPage(link: $row->url),
                         'button_text' => $row->button_text,
                     ]
                     : null;
@@ -935,7 +942,7 @@ class SectionDataResolver
     {
         try {
             $deal = \App\Models\DealOfTheDay::running()->latest('id')->first();
-            $product = $deal ? Product::active()->with('brand:id,name,slug')->find($deal->product_id) : null;
+            $product = $deal ? Product::active()->with(self::whatACardTells())->find($deal->product_id) : null;
 
             return $product ? ['deal' => $deal, 'product' => $product] : null;
         } catch (\Throwable $exception) {
@@ -959,7 +966,7 @@ class SectionDataResolver
             }
 
             return Product::active()
-                ->with('brand:id,name,slug')
+                ->with(self::whatACardTells())
                 ->whereIn('id', \App\Models\FlashDealProduct::where('flash_deal_id', $deal->id)->pluck('product_id'))
                 ->take($this->bounded($limit, 24))
                 ->get();
@@ -970,8 +977,8 @@ class SectionDataResolver
     public function clearanceProducts(int $limit): Collection
     {
         return $this->safely(fn () => Product::active()
-            ->with('brand:id,name,slug')
-            ->whereIn('id', \App\Models\StockClearanceProduct::where('is_active', 1)->pluck('product_id'))
+            ->with(self::whatACardTells())
+            ->whereIn('id', \App\Models\StockClearanceProduct::active()->pluck('product_id'))
             ->take($this->bounded($limit, 24))
             ->get());
     }

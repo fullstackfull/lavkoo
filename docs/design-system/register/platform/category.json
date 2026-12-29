@@ -1,0 +1,70 @@
+{
+    "resources/views/admin-views/category/category-edit.blade.php": {
+        "name": "Category",
+        "kind": "page",
+        "address": "/admin/category/update?id=1",
+        "seen by": "the head office",
+        "forms": [
+            "admin.category.update"
+        ],
+        "fields": 10,
+        "uploads": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One workbench for all three heights: the fields beside the arch the customer sees, its place among its neighbours and what hangs under it."
+    },
+    "resources/views/admin-views/category/sub-category-view.blade.php": {
+        "name": "Sub Category",
+        "kind": "page",
+        "address": "/admin/sub-category/view",
+        "seen by": "the head office",
+        "windows": [
+            "k-leaving",
+            "offcanvasSubCatFilter"
+        ],
+        "forms": [
+            "admin.sub-category.view",
+            "to its own address"
+        ],
+        "fields": 14,
+        "uploads": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The main category stands as an arch at the side and its sub categories grow from it on one unbroken stem, each with its picture, its figures and its ways"
+    },
+    "resources/views/admin-views/category/sub-sub-category-view.blade.php": {
+        "name": "Sub Sub Category",
+        "kind": "page",
+        "address": "/admin/sub-sub-category/view",
+        "seen by": "the head office",
+        "windows": [
+            "k-leaving"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 12,
+        "uploads": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The third level is drawn as the menu a customer opens: a bough for each main category, a column for each sub category, its leaves beneath."
+    },
+    "resources/views/admin-views/category/view.blade.php": {
+        "name": "Category",
+        "kind": "page",
+        "address": "/admin/category/view?offcanvasShow=offcanvasSetupGuide",
+        "seen by": "the head office",
+        "windows": [
+            "k-leaving"
+        ],
+        "forms": [
+            "admin.category.status",
+            "to its own address"
+        ],
+        "fields": 13,
+        "uploads": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The categories stand as a night arcade in the order of the home page, the ones off the home page as smaller matt arches below; making, switching and deleting happen on the wall itself, and the delete window says how many products move where."
+    }
+}

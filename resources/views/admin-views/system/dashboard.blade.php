@@ -1,4 +1,8 @@
-@php use App\Utils\Helpers; @endphp
+@php
+    use App\Services\Reports\ReportWindow;
+    use App\Services\Storefront\ProductCountry;
+    use App\Utils\Helpers;
+@endphp
 
 @extends('layouts.admin.app')
 
@@ -6,117 +10,129 @@
 
 @section('content')
     @if (auth('admin')->user()->admin_role_id == 1 || Helpers::module_permission_check('dashboard'))
-        <div class="content container-fluid k-overview">
-            <x-k.page-header :title="translate('welcome') . ' ' . auth('admin')->user()->name"
-                             :subtitle="translate('monitor_your_business_analytics_and_statistics') . '.'">
-                <x-slot:actions>
-                    <label class="visually-hidden" for="statistics_type">{{ translate('Business_Analytics') }}</label>
-                    <select class="custom-select w-auto" name="statistics_type" id="statistics_type">
-                    <option value="overall" {{ session('statistics_type') == 'overall' ? 'selected' : '' }}>{{ translate('Overall_Statistics') }}</option>
-                    <option value="today" {{ session('statistics_type') == 'today' ? 'selected' : '' }}>{{ translate('Today_Statistics') }}</option>
-                    <option value="this_week" {{ session('statistics_type') == 'this_week' ? 'selected' : '' }}>{{ translate('This_Week_Statistics') }}</option>
-                    <option value="this_month" {{ session('statistics_type') == 'this_month' ? 'selected' : '' }}>{{ translate('This_Month_Statistics') }}</option>
-                    <option value="this_year" {{ session('statistics_type') == 'this_year' ? 'selected' : '' }}>{{ translate('This_Year_Statistics') }}</option>
-                    </select>
-                </x-slot:actions>
-            </x-k.page-header>
+        @php
+            $period = session('statistics_type');
+            $periods = [
+                ReportWindow::TODAY => translate('today'),
+                ReportWindow::THIS_WEEK => translate('this_week'),
+                ReportWindow::THIS_MONTH => translate('this_month'),
+                ReportWindow::THIS_YEAR => translate('this_year'),
+                'overall' => translate('since_the_start'),
+                ReportWindow::CUSTOM => translate('custom_date'),
+            ];
+            $mayReadReports = Helpers::module_permission_check('reports');
+            $mayReadStock = Helpers::module_permission_check('catalog');
+            $maySetGoals = Helpers::module_permission_check('system_settings');
+            $deskWords = [
+                'sales' => translate('sales'),
+                'back' => translate('canceled_and_returned'),
+                'before' => translate('the_period_before'),
+                'compared' => translate('compared_with_the_period_before'),
+                'orders' => translate('orders'),
+                'sold' => translate('sold'),
+                'unitsSold' => translate('units_sold'),
+                'inStock' => translate('in_stock'),
+                'day' => translate('date'),
+                'total' => translate('total'),
+                'table' => translate('show_as_a_table'),
+                'chart' => translate('show_as_a_chart'),
+                'full' => translate('well_stocked'),
+                'low' => translate('running_out'),
+                'gone' => translate('sold_out'),
+                'bottle' => translate('each_bottle_stands_for_so_many_products'),
+                'nothing' => translate('nothing_was_sold_in_this_period'),
+                'failed' => translate('the_figures_did_not_arrive'),
+                'retry' => translate('retry'),
+                'reached' => translate('the_goal_is_reached'),
+                'ahead' => translate('ahead_of_the_plan'),
+                'behind' => translate('behind_the_plan'),
+                'on_plan' => translate('as_planned'),
+                'month_passed' => translate('passed_of_the_month'),
+            ];
+        @endphp
+        <div class="content container-fluid k-desk" id="k-desk"
+             data-sales-url="{{ route('admin.dashboard.sales') }}"
+             data-goods-url="{{ route('admin.dashboard.goods') }}"
+             data-earnings-url="{{ route('admin.dashboard.earnings') }}"
+             data-counts-url="{{ route('admin.dashboard.order-status') }}">
+            <header class="k-desk__head">
+                <div class="k-desk__hello">
+                    <h1 class="k-desk__name">{{ translate('welcome') }} {{ auth('admin')->user()->name }}</h1>
+                    <p class="k-note">{{ dateForItsReaders(now(), 'l j F Y') }}</p>
+                </div>
+                <form class="k-desk__choice" id="k-desk-choice" action="{{ route('admin.dashboard.order-status') }}" method="post">
+                    @csrf
+                    @if (count($data['markets']) > 1)
+                        <label class="visually-hidden" for="k-desk-market">{{ translate('market') }}</label>
+                        <select class="k-pick" name="storefront" id="k-desk-market">
+                            <option value="">{{ translate('all_markets') }}</option>
+                            @foreach ($data['markets'] as $market)
+                                <option value="{{ $market }}">{{ ProductCountry::label(country: $market) }}</option>
+                            @endforeach
+                        </select>
+                    @endif
+                    <div class="k-segments" data-k-segments role="radiogroup" aria-label="{{ translate('Business_Analytics') }}">
+                        @foreach ($periods as $type => $label)
+                            <label><input type="radio" name="statistics_type" value="{{ $type }}" {{ $period == $type ? 'checked' : '' }}>{{ $label }}</label>
+                        @endforeach
+                    </div>
+                    <fieldset class="k-desk__days" id="k-desk-days" @if ($period !== ReportWindow::CUSTOM) hidden @endif>
+                        <legend class="visually-hidden">{{ translate('choose_the_days') }}</legend>
+                        <label class="k-day"><span>{{ translate('from') }}</span><b class="k-day__said">{{ translate('choose_a_day') }}</b><x-k.icon name="calendar" :size="16" /><input type="date" name="from" value="{{ session('statistics_days.from', now()->startOfMonth()->toDateString()) }}" max="{{ now()->toDateString() }}"></label>
+                        <label class="k-day"><span>{{ translate('to') }}</span><b class="k-day__said">{{ translate('choose_a_day') }}</b><x-k.icon name="calendar" :size="16" /><input type="date" name="to" value="{{ session('statistics_days.to', now()->toDateString()) }}" max="{{ now()->toDateString() }}"></label>
+                        <x-k.button type="submit" variant="primary">{{ translate('apply') }}</x-k.button>
+                    </fieldset>
+                </form>
+            </header>
 
             @include('admin-views.partials._system-health')
 
-            <div class="k-overview__now" id="order_stats">
-                @include('admin-views.partials._dashboard-order-status', ['data' => $data])
-            </div>
+            <div class="k-bento k-desk__bento">
+                @include('admin-views.system.partials._desk-stage')
 
-            @if(empty($data['wallet_figures_hidden']))
-                @include('admin-views.partials._dashboard-wallet-stats', ['data' => $data])
-            @endif
-
-            @if(!empty($data['auction_wallet_visible']))
-                @include('admin-views.partials._dashboard-auction-wallet-stats', ['data' => $data])
-            @endif
-
-            <div class="k-overview__charts">
-                <div id="earn-statistics-div">
-                    @include('admin-views.system.partials.earning-statistics')
+                <div class="k-desk__now" id="order_stats">
+                    @include('admin-views.partials._dashboard-order-status', ['data' => $data])
                 </div>
-                <section class="k-panel">
-                    <header class="k-panel__head">
-                        <h2 class="k-panel__title">{{ translate('User_Overview') }}</h2>
-                    </header>
-                    <div class="k-people">
-                        <div class="position-relative">
-                            <div id="chart" class="apex-pie-chart d-flex justify-content-center"></div>
-                            <div class="total--orders">
-                                <div class="k-people__total k-num">{{ $data['getTotalCustomerCount'] + $data['getTotalVendorCount'] + $data['getTotalDeliveryManCount'] }}</div>
-                                <span>{{ translate('total_User') }}</span>
-                            </div>
-                        </div>
-                        <dl class="k-people__legend">
-                            <div><dt>{{ translate('total_customer') }}</dt><dd class="k-num">{{ $data['getTotalCustomerCount'] }}</dd></div>
-                            <div><dt>{{ translate('total_vendor') }}</dt><dd class="k-num">{{ $data['getTotalVendorCount'] }}</dd></div>
-                            <div><dt>{{ translate('total_delivery_man') }}</dt><dd class="k-num">{{ $data['getTotalDeliveryManCount'] }}</dd></div>
-                        </dl>
-                    </div>
-                </section>
-                <div class="k-overview__wide" id="order-statistics-div">
-                    @include('admin-views.system.partials.order-statistics')
-                </div>
-            </div>
 
-            <div class="k-overview__leaders">
-                @include('admin-views.system.partials._stores', [
-                    'topVendorListByWishlist' => $data['topVendorListByWishlist'],
-                    'topVendorByEarning' => $data['topVendorByEarning'],
-                    'topVendorMoney' => $data['topVendorMoney'],
-                ])
-                @include('admin-views.system.partials._users', [
-                    'top_customer' => $data['top_customer'],
-                    'topRatedDeliveryMan' => $data['topRatedDeliveryMan'],
-                ])
-                @include('admin-views.system.partials._products', [
-                    'mostRatedProducts' => $data['mostRatedProducts'],
-                    'topSellProduct' => $data['topSellProduct'],
-                ])
-                @include('admin-views.system.partials._vendor-products', [
-                    'vendorMostRatedProducts' => $data['vendorMostRatedProducts'],
-                    'vendorTopSellProduct' => $data['vendorTopSellProduct'],
-                ])
+                <x-k.pane class="k-desk__hours" :title="translate('when_people_order')" data-k-from="sales">
+                    <x-slot:beside><span class="k-note" data-k-say="habit"></span></x-slot:beside>
+                    <div id="k-desk-hours"></div>
+                </x-k.pane>
+
+                @include('admin-views.system.partials._desk-goods')
+                @include('admin-views.system.partials._desk-goal')
+
+                <x-k.pane class="k-span-7 k-desk__earned" :title="translate('what_the_platform_earned')" data-k-from="earnings"
+                          :href="$mayReadReports ? route('admin.report.admin-earning') : null">
+                    <x-slot:beside><span class="k-change" data-k-change="earned" data-k-words="{{ translate('compared_with_the_period_before') }}"></span></x-slot:beside>
+                    <div class="k-segments k-desk__currencies" data-k-segments data-k-currencies="earned" role="group" aria-label="{{ translate('currency') }}" hidden></div>
+                    <div id="k-desk-earned"></div>
+                </x-k.pane>
+                <x-k.pane class="k-span-5 k-desk__sources" :title="translate('where_the_orders_come_from')" data-k-from="sales">
+                    <div id="k-desk-sources"></div>
+                </x-k.pane>
+
+                @include('admin-views.system.partials._firsts', ['data' => $data])
+
+                @if(empty($data['wallet_figures_hidden']))
+                    @include('admin-views.partials._dashboard-wallet-stats', ['data' => $data])
+                @endif
+
+                @if(!empty($data['auction_wallet_visible']))
+                    @include('admin-views.partials._dashboard-auction-wallet-stats', ['data' => $data])
+                @endif
             </div>
+            <script type="application/json" id="k-desk-words">@json($deskWords)</script>
         </div>
     @else
         <div class="content container-fluid">
-            <div class="page-header">
-                <div class="row align-items-center">
-                    <div class="col-12 mb-2 mb-sm-0">
-                        <h3 class="text-center">{{ translate('hi') }} {{ auth('admin')->user()->name }}
-                            {{ ' , ' . translate('welcome_to_dashboard') }}.</h3>
-                    </div>
-                </div>
-            </div>
+            <x-k.empty scene="door" :title="translate('hi') . ' ' . auth('admin')->user()->name" :text="translate('welcome_to_dashboard')" />
         </div>
     @endif
-
-    <span id="earning-statistics-url" data-url="{{ route('admin.dashboard.earning-statistics') }}"></span>
-    <span id="order-status-url" data-url="{{ route('admin.dashboard.order-status') }}"></span>
-    <span id="seller-text" data-text="{{ translate('vendor') }}"></span>
-    <span id="message-commission-text" data-text="{{ translate('commission') }}"></span>
-    <span id="in-house-text" data-text="{{ translate('In-house') }}"></span>
-    <span id="customer-text" data-text="{{ translate('customer') }}"></span>
-    <span id="store-text" data-text="{{ translate('store') }}"></span>
-    <span id="product-text" data-text="{{ translate('product') }}"></span>
-    <span id="order-text" data-text="{{ translate('order') }}"></span>
-    <span id="brand-text" data-text="{{ translate('brand') }}"></span>
-    <span id="business-text" data-text="{{ translate('business') }}"></span>
-    <span id="orders-text" data-text="{{ $data['order'] }}"></span>
-    <span id="user-overview-data" data-customer="{{ $data['getTotalCustomerCount'] }}"
-        data-customer-title="{{ translate('Total_Customer') }}" data-vendor="{{ $data['getTotalVendorCount'] }}"
-        data-vendor-title="{{ translate('Total_Vendor') }}" data-delivery-man="{{ $data['getTotalDeliveryManCount'] }}"
-        data-delivery-man-title="{{ translate('Total_Delivery_Man') }}"></span>
 @endsection
 
 @push('script')
-    <script src="{{ dynamicAsset(path: 'public/assets/new/back-end/js/apexcharts.js') }}"></script>
-    <script src="{{ dynamicAsset(path: 'public/assets/new/back-end/js/admin/dashboard.js') }}"></script>
+    <script src="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/js/dashboard.js') }}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const guideModal = document.getElementById('guideModal');
@@ -127,7 +143,6 @@
                     arrowIcon.classList.remove('fi-sr-angle-right');
                     arrowIcon.classList.add('fi-sr-angle-down');
                 });
-
                 guideModal.addEventListener('hidden.bs.modal', () => {
                     arrowIcon.classList.remove('fi-sr-angle-down');
                     arrowIcon.classList.add('fi-sr-angle-right');
@@ -135,6 +150,4 @@
             }
         });
     </script>
-
-
 @endpush

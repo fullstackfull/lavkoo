@@ -1,0 +1,85 @@
+{
+    "resources/views/installation/activation-check.blade.php": {
+        "name": "Activation check",
+        "kind": "page",
+        "forms": [
+            "system.activation-check"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Is the licence valid: the same door, shut, with the details of the purchase."
+    },
+    "resources/views/installation/step0.blade.php": {
+        "name": "Step0",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The four details of the database lie on one shelf, with where to find them, and one button."
+    },
+    "resources/views/installation/step1.blade.php": {
+        "name": "Step1",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Is the server ready: four checks, a missing one opens and says what to do; the way on is shut until all four are there."
+    },
+    "resources/views/installation/step2.blade.php": {
+        "name": "Step2",
+        "kind": "page",
+        "forms": [
+            "purchase.code"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The person beside each other, the purchase under it, each in its full length."
+    },
+    "resources/views/installation/step3.blade.php": {
+        "name": "Step3",
+        "kind": "page",
+        "forms": [
+            "install.db"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The four details as they lay on the shelf, the refusal above them, the password can be looked at."
+    },
+    "resources/views/installation/step4.blade.php": {
+        "name": "Step4",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "One press fills the database; a full one is emptied only by a red button that says so; while it works the page says to stay."
+    },
+    "resources/views/installation/step5.blade.php": {
+        "name": "Step5",
+        "kind": "page",
+        "forms": [
+            "system_settings"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The account of the manager; what several currencies need stands beside the choice and lights up when they are chosen."
+    },
+    "resources/views/installation/step6.blade.php": {
+        "name": "Step6",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The door is open: what still waits in the panel, the way into the panel and into the shop."
+    },
+    "resources/views/update/update-software.blade.php": {
+        "name": "Update software",
+        "kind": "page",
+        "forms": [
+            "update-system"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A new version: the same door, the purchase confirmed, one button."
+    }
+}

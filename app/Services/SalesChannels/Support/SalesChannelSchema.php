@@ -43,10 +43,8 @@ final class SalesChannelSchema
             }
         }
         foreach (self::REQUIRED_COLUMNS as $table => $columns) {
-            foreach ($columns as $column) {
-                if (!Schema::hasColumn($table, $column)) {
-                    return false;
-                }
+            if (!Schema::hasColumns($table, $columns)) {
+                return false;
             }
         }
 

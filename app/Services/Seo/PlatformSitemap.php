@@ -26,8 +26,11 @@ final class PlatformSitemap
 
     private const FILE_MODE = 0644;
 
-    /** What the walk leaves alone: these are added from the database, or are many and say little. */
-    private const NOT_WALKED = ['/product', '/vendor-shop'];
+    /**
+     * What the walk leaves alone: these are added from the database, or are many and say little. An address with a question in it is a list met before,
+     * narrowed, sorted or turned to another page; every filter crossed with every other never ends within the time the queue gives.
+     */
+    private const NOT_WALKED = ['/product', '/vendor-shop', '?'];
 
     public function __construct(
         private readonly ShopRepositoryInterface $shopRepo,

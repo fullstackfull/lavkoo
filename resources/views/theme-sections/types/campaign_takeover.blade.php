@@ -1,10 +1,23 @@
-<div class="lk-takeover is-{{ $s['style'] }} is-at-{{ $s['place'] }} ml-reveal" style="--lk-share:{{ (int) $s['screen_share'] }}">
+@use('App\Services\Theme\Studio\PictureSizes')
+@use('App\Services\Theme\Studio\PictureTones')
+{{-- A campaign of its own: the photograph is seen whole, standing on the lower edge, and what is above it is the photograph's own air. How much of the screen it takes is the
+     merchant's; it never grows so high that the picture would have to be cut to fill it. --}}
+@php
+    $__tones = app(PictureTones::class);
+    $__onPhone = $s['image_mobile'] ?? null;
+    $__shape = static fn (?string $picture): ?string => ($size = PictureSizes::of($picture)) ? round($size['width'] / $size['height'], 4) : null;
+    $__beside = $__tones->style(address: $s['image'], edge: $s['place'] === 'center' ? 'top' : PictureTones::edgeUnder(place: $s['place'], section: $s));
+    $__below = $__tones->style(address: $__onPhone ?: $s['image'], edge: 'bottom', as: '-below');
+    $__isNight = PictureTones::isNight($__beside);
+    $__stepsAside = $s['style'] !== 'panel' && $s['place'] !== 'center' && $__tones->wouldLieUnder(place: $s['place'], address: $s['image'], section: $s);
+@endphp
+<div class="lk-takeover is-{{ $s['style'] }} is-at-{{ $s['place'] }} {{ $__stepsAside ? 'is-aside' : '' }} ml-reveal {{ $__isNight ? 'is-night' : '' }}"
+     style="--lk-share:{{ (int) $s['screen_share'] }};--lk-over:{{ $s['overlay'] / 100 }};{{ $__beside }}{{ $__below }}@if ($wide = $__shape($s['image']))--lk-shape:{{ $wide }};@endif @if ($high = $__shape($__onPhone ?: $s['image']))--lk-shape-sm:{{ $high }};@endif">
     <div class="lk-takeover__media">
         @include('theme-sections.partials.picture', ['card' => $s, 'section' => $s, 'loading' => $loop->first ? 'eager' : 'lazy', 'opensThePage' => $loop->first])
     </div>
-    <div class="lk-takeover__veil" style="opacity:{{ $s['overlay'] / 100 }}"></div>
     @if ($s['title'] || $s['subtitle'] || $s['link'])
-        <div class="lk-takeover__words">
+        <div class="lk-takeover__words" @if ($s['style'] === 'open') data-lk-scheme="{{ $__isNight ? 'dark' : 'light' }}" @endif>
             @if ($s['eyebrow'])<span class="ml-eyebrow">{{ $s['eyebrow'] }}</span>@endif
             @if ($s['title'])<h2>{{ $s['title'] }}</h2>@endif
             @if ($s['subtitle'])<p>{{ $s['subtitle'] }}</p>@endif

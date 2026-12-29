@@ -130,7 +130,7 @@ const PROBES = {
         await page.goto(address.href, { waitUntil: 'load' }); return inTheField(page);
     },
     header: async (page) => { await page.evaluate(() => scrollTo({ top: 700, behavior: 'instant' })); await page.waitForTimeout(400); return page.evaluate(() => document.documentElement.classList.contains('lk-gathered')); },
-    mobile_nav: async (page) => { await page.setViewportSize({ width: 390, height: 844 }); await page.evaluate(() => scrollTo({ top: 900, behavior: 'instant' })); await page.waitForTimeout(900); return page.evaluate(() => getComputedStyle(document.querySelector('.lk-dock')).opacity); },
+    mobile_nav: async (page) => { await page.setViewportSize({ width: 390, height: 844 }); for (const top of [300, 600, 900]) { await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), top); await page.waitForTimeout(600); } await page.waitForTimeout(900); return page.evaluate(() => getComputedStyle(document.querySelector('.lk-dock')).opacity); },
     reveal: async (page) => page.evaluate(() => [...document.querySelectorAll('.ml-reveal')].filter((one) => !one.classList.contains('is-in')).map((one) => getComputedStyle(one).opacity).join()),
     theme_reveal: async (page) => page.evaluate(async () => {
         let turned = 0; const begin = document.startViewTransition; if (begin) document.startViewTransition = function (work) { turned++; return begin.call(document, work); };
@@ -148,7 +148,13 @@ const PROBES = {
         jQuery(document).trigger('ajaxSuccess', [{ responseJSON: { value: 1 } }, { url: document.getElementById('route-store-wishlist').dataset.url, data: `product_id=${id}` }]);
         return document.querySelectorAll('.lk-heart').length;
     }),
-    page: async (page) => { await page.evaluate(() => scrollTo(0, 0)); await page.evaluate(() => { location.href = document.querySelector('.navbar-brand').href; }).catch(() => {}); await page.waitForTimeout(2500); return page.evaluate(() => window.__arrived); },
+    page: async (page) => {
+        // The browser gives up a movement between two pages when the second one takes more than four seconds to come, so that page is fetched first and then given at once.
+        const next = await page.evaluate(() => { scrollTo(0, 0); return document.querySelector('.lk-top__logo').href; });
+        const answer = await page.context().request.get(next, { timeout: 90000 }); const body = await answer.text();
+        await page.route(next, (route) => (route.request().resourceType() === 'document' ? route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body }) : route.fallback()));
+        await page.evaluate((to) => { location.href = to; }, next).catch(() => {}); await page.waitForTimeout(2500); return page.evaluate(() => window.__arrived);
+    },
     gallery: async (page) => page.evaluate(async () => {
         const { swiper } = document.querySelector('.quickviewSlider2'); const pause = () => new Promise((done) => setTimeout(done, 500));
         swiper.slideTo(1); const time = getComputedStyle(swiper.wrapperEl).transitionDuration; await pause(); swiper.slideTo(0); await pause();
@@ -192,7 +198,7 @@ async function effects({ browser, context, page }) {
         await one.addInitScript(() => { window.setInterval = () => 0; addEventListener('pagereveal', (event) => { window.__arrived = !!event.viewTransition; }); });
         await visit(one, path);
         // The drawer and the chips are looked at as if they were open.
-        await one.evaluate(() => { document.querySelectorAll('img').forEach((picture) => { picture.loading = 'eager'; }); document.querySelectorAll('.ml-reveal, .lk-rise').forEach((item) => item.classList.add('is-in')); document.querySelector('.k-cart-drawer')?.classList.add('show'); });
+        await one.evaluate(() => { document.querySelectorAll('img').forEach((picture) => { picture.loading = 'eager'; }); document.querySelectorAll('.ml-reveal, .lk-rise').forEach((item, order) => { item.classList.add('lk-rise', 'is-in'); item.style.setProperty('--lk-order', String(order % 7)); }); document.querySelector('.k-cart-drawer')?.classList.add('show'); });
         // A colour on its way to another one is no answer; the lengths of the movements are only looked at for the settings of movement.
         await one.addStyleTag({ content: '*,*::before,*::after{transition:none!important}' }).then((sheet) => sheet.evaluate((node) => { node.id = 'at-once'; }));
         await one.waitForTimeout(500);

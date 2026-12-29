@@ -58,12 +58,7 @@ $(".action-select-onchange-get-view").on("change", function () {
 
 $(".action-upload-section-dot-area").on("change", function () {
     if (this.files && this.files[0]) {
-        let reader = new FileReader();
-        reader.onload = () => {
-            let imgName = this.files[0].name;
-            $(this).closest("[data-title]").attr("data-title", imgName);
-        };
-        reader.readAsDataURL(this.files[0]);
+        $(this).closest("[data-title]").attr("data-title", this.files[0].name);
     }
 });
 
@@ -91,7 +86,7 @@ function updateProductQuantityByKeyUp() {
             total_qty += parseInt(qty_elements.eq(i).val());
             totalQtyCheck += qty_elements.eq(i).val();
         }
-        $('input[name="current_stock"]').val(total_qty);
+        $(this).closest("form").find('input[name="current_stock"]').val(total_qty);
         if (totalQtyCheck % 1) {
             toastMagic.warning($("#get-quantity-check-message").data("warning"));
             $(this).val(parseInt($(this).val()));
@@ -118,7 +113,12 @@ getRequestFunctionalityRender();
 
 function getRequestFunctionality(getUrlPrefix, id, getElementType) {
     let message = $("#message-select-word").data("text");
+    // What belonged to the former choice goes at once, and an answer that a later choice overtook is not drawn.
+    const isSelect = getElementType === "select";
+    const turn = (getRequestFunctionality.turns[id] || 0) + 1;
+    getRequestFunctionality.turns[id] = turn;
     $("#sub-sub-category-select")
+        .add(isSelect ? "#" + id : [])
         .empty()
         .append(
             `<option value="null" selected disabled>---` +
@@ -133,7 +133,7 @@ function getRequestFunctionality(getUrlPrefix, id, getElementType) {
             $("#loading").fadeIn();
         },
         success: function (data) {
-            if (getElementType === "select") {
+            if (isSelect && turn === getRequestFunctionality.turns[id]) {
                 $("#" + id)
                     .empty()
                     .append(data.select_tag);
@@ -148,11 +148,19 @@ function getRequestFunctionality(getUrlPrefix, id, getElementType) {
                 }
             }
         },
+        // The list did not come: the product keeps the sub category it stands in, by its number, so that saving does not take it away.
+        error: function () {
+            const kept = new URLSearchParams(getUrlPrefix.split("?")[1]).get("sub_category");
+            if (isSelect && Number(kept) && turn === getRequestFunctionality.turns[id]) {
+                $("#" + id).empty().append(new Option("#" + kept, kept, true, true));
+            }
+        },
         complete: function () {
             $("#loading").fadeOut();
         },
     });
 }
+getRequestFunctionality.turns = {};
 
 $(".update-status").on("click", function () {
     let id = $(this).data("id");

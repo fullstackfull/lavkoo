@@ -111,7 +111,7 @@ class TorodMatchingController extends Controller
             'cityReview' => $cityReview,
             'unmappedCities' => $cityReview === null ? $this->unmappedCities($config) : array_column($cityReview['typed'], 'text'),
             'config' => $config,
-            'counts' => ['staged' => $this->itemsOf($page)->count(), 'mapped' => $mappedIds->count()],
+            'counts' => ['staged' => $this->itemsOf($page)->count(), 'tied' => $this->itemsOf($page)->whereIn('external_id', $mappedIds)->count()],
         ]);
     }
 

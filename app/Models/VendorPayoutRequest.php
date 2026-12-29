@@ -30,6 +30,9 @@ class VendorPayoutRequest extends Model
      *
      * @var array<int, string>
      */
+    /** What a request says that its own seller cancelled, whose status is that of a refusal. */
+    public const NOTE_OF_THE_SELLER = 'cancelled by seller';
+
     public const STATUSES = [
         self::STATUS_REQUESTED, self::STATUS_UNDER_REVIEW, self::STATUS_APPROVED,
         self::STATUS_PROCESSING, self::STATUS_PAID, self::STATUS_REJECTED, self::STATUS_FAILED,
@@ -63,6 +66,11 @@ class VendorPayoutRequest extends Model
     public function isOpen(): bool
     {
         return in_array($this->status, self::OPEN_STATUSES, true);
+    }
+
+    public function wasTakenBack(): bool
+    {
+        return $this->status === self::STATUS_REJECTED && $this->review_note === self::NOTE_OF_THE_SELLER;
     }
 
     protected static function booted(): void

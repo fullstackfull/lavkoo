@@ -3,116 +3,120 @@
 @section('title', translate('nav_all_orders'))
 
 @php
-    use App\Services\SellerCenter\Status;
+    use App\Services\SellerCenter\Copy;
 
-    /* Columns and their drop priority. A desktop table never shrinks below its tablet set, and
-       below `sm` the whole thing becomes cards (handoff 05 A9). */
-    $columns = [
-        ['key' => 'order', 'label' => translate('order'), 'width' => 110, 'sortable' => true],
-        ['key' => 'placed', 'label' => translate('placed'), 'width' => 104, 'sortable' => true, 'priority' => 'sm'],
-        ['key' => 'customer', 'label' => translate('customer')],
-        ['key' => 'items', 'label' => translate('items'), 'width' => 52, 'num' => true, 'priority' => 'md'],
-        ['key' => 'total', 'label' => translate('total'), 'width' => 110, 'num' => true, 'sortable' => true],
-        ['key' => 'payment', 'label' => translate('payment'), 'width' => 90, 'priority' => 'lg'],
-        ['key' => 'fulfilment', 'label' => translate('fulfilment'), 'width' => 120, 'priority' => 'md'],
-        ['key' => 'shipping', 'label' => translate('shipping'), 'width' => 130, 'priority' => 'xl'],
-        ['key' => 'sla', 'label' => translate('sla'), 'width' => 130],
-        ['key' => 'status', 'label' => translate('status'), 'width' => 120],
-    ];
-
-    $sortUrls = collect($columns)->filter(fn ($c) => $c['sortable'] ?? false)
-        ->mapWithKeys(fn ($c) => [$c['key'] => $filters->urlSort($c['key'])])->all();
-
-    /* One SLA formatter for every screen that shows a deadline (handoff 06 §5). */
-    $slaText = fn (array $sla) => \App\Services\SellerCenter\Copy::sla($sla);
+    $places = collect($views)->keyBy('key');
+    $clocks = ['late' => 'is-late', 'sla_risk' => 'is-close', 'ship_today' => 'is-today'];
+    $road = $places->except(array_keys($clocks))->sortBy(static fn (array $view): int => $view['key'] === 'all' ? 0 : 1);
+    $sorts = ['order' => translate('order'), 'placed' => translate('placed'), 'total' => translate('total')];
+    $isNarrowed = $filters->isFiltered();
 @endphp
 
 @section('content')
-    <x-sc.page-header :eyebrow="translate('nav_orders')" :title="translate('nav_all_orders')">
-        <x-slot:actions>
-            <x-sc.button variant="secondary" icon="download-simple" :href="route('seller.orders.export', request()->except('page'))">{{ translate('export') }}</x-sc.button>
-            <x-sc.button variant="secondary" icon="printer" :href="route('seller.orders.labels', request()->query())" target="_blank">{{ translate('print_labels') }}</x-sc.button>
-        </x-slot:actions>
-    </x-sc.page-header>
+    <x-k.area name="shop-day" />
+    <div class="k-leaves">
+        <x-k.page-header :title="translate('nav_all_orders')">
+            <x-slot:actions>
+                <a class="k-btn k-btn--secondary" href="{{ route('seller.orders.export', request()->except('page')) }}"><x-k.icon name="download" :size="16" /> {{ translate('export') }}</a>
+                <a class="k-btn k-btn--secondary" href="{{ route('seller.orders.labels', request()->query()) }}" target="_blank"><x-k.icon name="print" :size="16" /> {{ translate('print_labels') }}</a>
+            </x-slot:actions>
+        </x-k.page-header>
 
-    <x-sc.tabs :tabs="$views" :current="$currentView" />
-
-    <div class="sc-scroll">
-        <x-sc.toolbar :count="\App\Services\SellerCenter\Copy::line('n_orders', ['count' => $orders->total()])"
-                      :search-url="route('seller.orders.index')"
-                      :search-value="request('q', '')"
-                      :search-placeholder="translate('order_phone_tracking_sku')"
-                      :chips="$filters->chips()"
-                      :clear-url="$filters->urlClearAll()"
-                      :filters="$filters->available()" />
-
-        <x-sc.table :columns="$columns" :state="$state" :sort="request('sort')" :dir="request('dir', 'asc')"
-                    :sort-urls="$sortUrls">
-            <x-slot:empty>
-                <x-sc.empty glyph="receipt" :title="translate('no_orders_yet')"
-                            :text="translate('orders_appear_here_as_soon_as_customers_buy')" />
-            </x-slot:empty>
-            <x-slot:noResults>
-                <x-sc.empty glyph="funnel" :title="translate('no_orders_match_these_filters')"
-                            :text="translate('adjust_or_clear_the_filters_to_see_more')">
-                    <x-slot:actions>
-                        <x-sc.button variant="secondary" :href="$filters->urlClearAll()">{{ translate('clear_all_filters') }}</x-sc.button>
-                    </x-slot:actions>
-                </x-sc.empty>
-            </x-slot:noResults>
-
-            @foreach ($orders as $order)
-                @php($sla = $list->slaFor($order))
-                @php($isCod = ($order->payment_method ?? '') === 'cash_on_delivery')
-                <x-sc.tr :href="route('seller.orders.show', $order->id)" :id="$order->id">
-                    <x-sc.td :sub="$order->order_type === 'POS' ? translate('POS') : translate('marketplace')">
-                        <span class="sc-code" style="color:var(--color-accent)">#{{ $order->id }}</span>
-                    </x-sc.td>
-                    <x-sc.td drop="sm" class="sc-muted sc-ts">{{ \App\Services\SellerCenter\Moment::stamp($order->created_at) }}</x-sc.td>
-                    <x-sc.td :sub="$order->deliveryCity()">
-                        {{ !$order->is_guest && $order->customer ? trim($order->customer->f_name . ' ' . $order->customer->l_name) : translate('walk_in_customer') }}
-                    </x-sc.td>
-                    <x-sc.td num drop="md">{{ $order->orderDetails->count() }}</x-sc.td>
-                    <x-sc.td num><span class="sc-money">{{ amountWithoutCode($order->order_amount, $order->currency_code) }}</span></x-sc.td>
-                    <x-sc.td drop="lg">
-                        <x-sc.badge :status="$isCod ? 'cod' : 'card'" :label="$isCod ? translate('cod') : translate('card')" />
-                    </x-sc.td>
-                    <x-sc.td drop="md" class="sc-muted">
-                        {{ $order->order_type === 'POS' ? translate('POS') : translate('seller_fulfilled') }}
-                    </x-sc.td>
-                    <x-sc.td drop="xl" :sub="$order->deliveryMan->f_name ?? null">
-                        {{ $order->shipping_type ? translate($order->shipping_type) : '—' }}
-                    </x-sc.td>
-                    <x-sc.td>
-                        <span class="sc-row" style="gap:4px;flex-wrap:nowrap;color:{{ $sla['tone'] === 'neutral' ? 'var(--sc-dim)' : 'var(--st-' . $sla['tone'] . ')' }}">
-                            <x-sc.icon :name="$sla['glyph']" :size="12" />
-                            <span class="sc-num">{{ $slaText($sla) }}</span>
-                        </span>
-                    </x-sc.td>
-                    <x-sc.td><x-sc.badge :status="$order->order_status" /></x-sc.td>
-                </x-sc.tr>
+        <nav class="k-hours" aria-label="{{ translate('which_orders_do_you_want') }}">
+            @foreach ($clocks as $key => $class)
+                @php $view = $places[$key]; @endphp
+                <a @class(['k-hour', $class, 'is-none' => !$view['count']]) href="{{ $view['href'] }}" @if ($view['current']) aria-current="page" @endif>
+                    <i class="k-hour__clock" aria-hidden="true"></i><b class="k-num">{{ number_format((int) $view['count']) }}</b><span>{{ translate('orders_' . $key) }}</span>
+                </a>
             @endforeach
-
-            <x-slot:mobile>
-                @foreach ($orders as $order)
-                    @php($sla = $list->slaFor($order))
-                    <x-sc.entity-card :title="'#' . $order->id" :href="route('seller.orders.show', $order->id)"
-                                      :figure="amountWithoutCode($order->order_amount, $order->currency_code)"
-                                      :meta="\App\Services\SellerCenter\Copy::line('n_items_payment', [
-                                          'count' => $order->orderDetails->count(),
-                                          'payment' => ($order->payment_method ?? '') === 'cash_on_delivery' ? translate('cod') : translate('card'),
-                                      ])">
-                        <div class="sc-row">
-                            <x-sc.badge :status="$order->order_status" />
-                            <span class="sc-muted" style="font-size:11.5px">{{ $slaText($sla) }}</span>
-                        </div>
-                    </x-sc.entity-card>
+            <div class="k-hours__road">
+                @foreach ($road as $view)
+                    <a class="k-quick" href="{{ $view['href'] }}" @if ($view['current']) aria-current="true" @endif>{{ $view['key'] === 'cod' ? translate('cash_on_delivery') : $view['label'] }} <span class="k-num">{{ number_format((int) $view['count']) }}</span></a>
                 @endforeach
-            </x-slot:mobile>
+            </div>
+        </nav>
 
-            <x-slot:footer>
-                <x-sc.pager :paginator="$orders" />
-            </x-slot:footer>
-        </x-sc.table>
+        <x-k.data-view searchName="q" :searchValue="request('q', '')" :searchPlaceholder="translate('order_phone_tracking_sku')" :selectable="$orders->isNotEmpty()">
+            <x-slot:actions>@include('seller-views.partials._asks-open')</x-slot:actions>
+            @if ($isNarrowed && $filters->chips())
+                <x-slot:filters>@include('seller-views.partials._narrowed')</x-slot:filters>
+            @endif
+            <x-slot:bulk>
+                @foreach (['labels' => ['print_labels', 'print', '_blank'], 'export' => ['export', 'download', '_self']] as $way => [$name, $icon, $where])
+                    <form method="GET" action="{{ route('seller.orders.' . $way) }}" target="{{ $where }}">
+                        <input type="hidden" name="ids" data-k-chosen><input type="hidden" name="size" value="100">
+                        <button type="submit" class="k-btn k-btn--sm"><x-k.icon :name="$icon" :size="15" /> {{ translate($name) }}</button>
+                    </form>
+                @endforeach
+                <button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-choose-none>{{ translate('choose_none') }}</button>
+            </x-slot:bulk>
+
+            @if ($state === 'normal')
+                <table class="k-table k-table--folds k-table--card">
+                    <thead>
+                    <tr>
+                        <th class="k-cell--pick"><input type="checkbox" data-k-select-all aria-label="{{ translate('select_all') }}"></th>
+                        @include('seller-views.partials._sorts', ['key' => 'placed', 'name' => translate('leaves_before')])
+                        @include('seller-views.partials._sorts', ['key' => 'order', 'name' => translate('order')])
+                        <th class="k-cell--goods">{{ translate('products') }}</th>
+                        <th class="k-cell--grows">{{ translate('customer') }}</th>
+                        <th class="k-cell--pay">{{ translate('payment') }}</th>
+                        @include('seller-views.partials._sorts', ['key' => 'total', 'name' => translate('amount'), 'class' => 'k-table__num'])
+                        <th class="k-cell--state">{{ translate('status') }}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach ($orders as $order)
+                        @php
+                            $sla = $list->slaFor($order);
+                            $placedOn = $order->created_at;
+                        @endphp
+                        <tr data-k-goes="{{ route('seller.orders.show', $order->id) }}">
+                            <td class="k-cell--pick"><input type="checkbox" value="{{ $order->id }}" data-k-row-select aria-label="{{ translate('order') }} {{ $order->id }}"></td>
+                            <td class="k-cell--hour">
+                                @if ($sla['deadline'])@include('seller-views.partials._due', ['at' => $sla['deadline']])
+                                @else<span class="k-hour-none">{{ translate($sla['state'] === 'met' ? 'has_left_the_shop' : 'nothing_to_send') }}</span>@endif
+                            </td>
+                            <td class="k-cell--key">
+                                <a class="k-table__key k-num" href="{{ route('seller.orders.show', $order->id) }}"><span>{{ $order->id }}</span></a>
+                                @if ($order->order_type === 'POS')<x-k.badge tone="dark" :dot="false">{{ translate('POS') }}</x-k.badge>@endif
+                                @if ($placedOn)<time class="k-table__under" datetime="{{ $placedOn->toIso8601String() }}">{{ dateForItsReaders($placedOn, $placedOn->isCurrentYear() ? 'j M, g:i A' : 'j M Y') }}</time>@endif
+                            </td>
+                            <td class="k-cell--goods">
+                                <span class="k-goods">
+                                    @foreach ($order->orderDetails->take(3) as $line)<img src="{{ getStorageImages(path: $pictures[$line->product_id] ?? null, type: 'backend-product') }}" alt="" width="40" height="40" loading="lazy">@endforeach
+                                    <span class="k-goods__many k-num" title="{{ translate('quantity') }}">× {{ $order->orderDetails->sum('qty') }}</span>
+                                </span>
+                            </td>
+                            <td class="k-cell--grows">
+                                <strong dir="auto">{{ !$order->is_guest && $order->customer ? trim($order->customer->f_name . ' ' . $order->customer->l_name) : translate('walk_in_customer') }}</strong>
+                                @if ($city = $order->deliveryCity())<span class="k-table__under" dir="auto">{{ $city }}</span>@endif
+                            </td>
+                            <td class="k-cell--pay">
+                                <span @class(['k-pay', 'is-paid' => $order->payment_status === 'paid'])><i aria-hidden="true"></i><span class="k-pay__words"><span>{{ translate($order->payment_status === 'paid' ? 'paid' : 'unpaid') }}</span><small>{{ translateIfKnown(str_replace('_', ' ', (string) $order->payment_method)) }}</small></span></span>
+                            </td>
+                            <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $order, amount: $order->order_amount) }}</span></td>
+                            <td class="k-cell--state">
+                                @include('vendor-views.order.partials._state', ['status' => $order->order_status])
+                                @if ($order->deliveryMan)<span class="k-table__under" dir="auto">{{ $order->deliveryMan->f_name }}</span>@elseif ($order->delivery_service_name)<span class="k-table__under" dir="auto">{{ $order->delivery_service_name }}</span>@endif
+                            </td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+                <x-slot:pager><x-sc.pager :paginator="$orders" /></x-slot:pager>
+            @elseif ($isNarrowed)
+                <x-k.empty scene="search_none" :title="translate('no_orders_match_these_filters')" :text="translate('adjust_or_clear_the_filters_to_see_more')">
+                    <x-slot:action><a class="k-btn k-btn--secondary" href="{{ $filters->urlClearAll() }}">{{ translate('clear_all_filters') }}</a></x-slot:action>
+                </x-k.empty>
+            @elseif ($state === 'no_results')
+                <x-k.empty :scene="in_array($currentView, ['late', 'sla_risk'], true) ? 'rings_link' : 'van'" :title="translate(in_array($currentView, ['late', 'sla_risk'], true) ? 'no_promise_is_in_danger' : 'nothing_stands_here_now')" :text="translate('all_your_orders_are_one_press_away')">
+                    <x-slot:action><a class="k-btn k-btn--secondary" href="{{ route('seller.orders.index') }}">{{ translate('nav_all_orders') }}</a></x-slot:action>
+                </x-k.empty>
+            @else
+                <x-k.empty scene="bag_empty" :title="translate('no_orders_yet')" :text="translate('orders_appear_here_as_soon_as_customers_buy')" />
+            @endif
+        </x-k.data-view>
     </div>
+    @include('seller-views.partials._asks', ['title' => translate('which_orders_do_you_want'), 'action' => route('seller.orders.index')])
 @endsection

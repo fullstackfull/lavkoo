@@ -23,8 +23,6 @@ use App\Services\Storefront\StorefrontCountry;
  */
 final class PlatformReportService
 {
-    private const NO_CURRENCY_REASON = 'order_currency_not_recorded';
-
     private const NO_PAYMENT_REASON = 'order_payment_not_recorded';
 
     private const NO_TAX_REASON = 'order_tax_not_recorded';
@@ -90,7 +88,7 @@ final class PlatformReportService
     private function salesOf(string $market, PlatformWindow $window): array
     {
         if (!$this->figures->orderCurrencyRecorded()) {
-            return ['by_currency' => null, 'reason' => self::NO_CURRENCY_REASON];
+            return ['by_currency' => null, 'reason' => PlatformMarketFigures::NO_CURRENCY_REASON];
         }
 
         $rows = $this->ofMarket(rows: $this->figures->sales(from: $window->startsAt(), before: $window->endsBefore()), market: $market);
@@ -106,7 +104,7 @@ final class PlatformReportService
                 'orders' => $row['orders'],
                 'gross' => $row['gross'],
             ], $priced),
-            'unpriced' => ['orders' => array_sum(array_column(array_filter($rows, static fn (array $row): bool => $row['currency'] === null), 'orders')), 'reason' => self::NO_CURRENCY_REASON],
+            'unpriced' => ['orders' => array_sum(array_column(array_filter($rows, static fn (array $row): bool => $row['currency'] === null), 'orders')), 'reason' => PlatformMarketFigures::NO_CURRENCY_REASON],
             'combined' => $combined['figure'],
             'reason' => $combined['reason'],
         ];

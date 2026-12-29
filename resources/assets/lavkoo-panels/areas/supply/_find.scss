@@ -1,0 +1,18 @@
+// ---- a product is found by its name; the field that keeps its number lies under it
+.k-find { position: relative; min-width: 0; }
+.k-find__number.k-find__number.k-find__number { position: absolute; inset-inline: 20% auto; bottom: 0; width: 2px; min-width: 0; height: 2px; min-height: 0; padding: 0; opacity: 0; pointer-events: none; }
+.k-find__one { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 6px 8px; border: 0; border-radius: 16px; background: var(--p-well); box-shadow: inset 0 -1.5px 0 var(--p-shelf); color: var(--p-text); text-align: start; &:hover { background: var(--p-well-2); } > svg { flex: none; margin-inline: auto 8px; color: var(--p-muted); } }
+.k-find__one[hidden], .k-find__words[hidden] { display: none; }
+.k-find__one img, .k-find__list img { flex: none; width: 40px; height: 48px; object-fit: cover; border-radius: 20px 20px 7px 7px; background: var(--p-fill-2); filter: brightness(var(--p-photo)); }
+.k-find__one > span, .k-find__list li > span { display: grid; min-width: 0; b { overflow: hidden; font-size: 14.5px; font-weight: 600; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; } small { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 13px; line-height: 1.4; color: var(--p-muted); } }
+.k-find__list { position: absolute; z-index: 30; top: calc(100% + 6px); inset-inline: 0; min-width: min(300px, 84vw); max-height: 360px; margin: 0; padding: 6px; overflow-y: auto; list-style: none; border-radius: 20px; background: var(--p-pane-over); box-shadow: var(--p-float); scrollbar-width: thin; &[hidden] { display: none; }
+  li { display: flex; align-items: center; gap: 12px; margin: 0; padding: 7px 10px; border-radius: 15px; cursor: pointer; &[aria-selected="true"], &:hover { background: var(--p-tint); } }
+  p { margin: 0; padding: 12px 14px; font-size: 14px; color: var(--p-text-2); }
+}
+
+// ---- a new one is written in a drawer
+.k-newone { display: flex; flex-direction: column; gap: 18px; margin: 0; > .k-field { margin: 0; } > .k-btn { min-height: 48px; justify-content: center; margin-top: 6px; } }
+.k-newone__two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.k-yesno { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 0; cursor: pointer; b { display: block; font-size: 15px; font-weight: 700; } small { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.55; color: var(--p-muted); } }
+// Where a list is searched by a product, the words are written into the pill every other list is searched with.
+:is(.k-sieve__goods, .k-book__goods) .k-find__words.k-find__words[type] { min-height: 44px; padding-inline: 18px; border-radius: 22px; background: var(--p-fill); box-shadow: inset 0 0 0 1px var(--p-line); &:focus { background: var(--p-lit); box-shadow: inset 0 0 0 1px var(--p-line-strong), var(--p-ring); } }

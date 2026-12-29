@@ -63,7 +63,7 @@
         if (!inside) return;
         inside.querySelectorAll(".lk-rise").forEach((item) => item.classList.remove("lk-rise", "is-in"));
         const view = frame.contentWindow.innerHeight;
-        const cards = [...inside.querySelectorAll(".ml-card, .ml-cat-tile, .brand_div, .ml-hero__cap, .tbs-usp_strip li")].filter((card) => {
+        const cards = [...inside.querySelectorAll(".ml-card, .ml-cat-tile, .lk-wall__plate, .ml-hero__cap, .tbs-usp_strip li")].filter((card) => {
             const box = card.getBoundingClientRect();
             return box.bottom > 0 && box.top < view && box.width > 0;
         });
@@ -140,6 +140,17 @@
         new ResizeObserver(fit).observe(stage);
         new MutationObserver(fit).observe(stage, { attributes: true, attributeFilter: ["data-device"] });
     }
+
+    /* What opens from the bar and under the shop closes when something else is pressed, and with Escape. */
+    const drops = ".tb-drop[open], .tb-note[open]";
+    document.addEventListener("click", (event) => document.querySelectorAll(drops).forEach((drop) => { if (!drop.contains(event.target) || event.target.closest(".tb-jump")) drop.open = false; }));
+    document.addEventListener("keydown", (event) => {
+        const drop = event.key === "Escape" && document.querySelector(drops);
+        if (!drop) return;
+        drop.open = false;
+        drop.querySelector("summary").focus();
+    });
+    window.addEventListener("blur", () => { if (document.activeElement === frame) document.querySelectorAll(drops).forEach((drop) => { drop.open = false; }); });
 
     find("ts-mode").querySelectorAll("button").forEach((button) => {
         const mark = () => button.setAttribute("aria-pressed", String((mode || "light") === button.dataset.mode));

@@ -1,29 +1,40 @@
-{{-- Never render more than one group's items at a time: the full IA is 70+ destinations, the rail
-     plus this panel keeps at most ~13 + 8 visible (handoff 02 §3). --}}
-@php($scGroup = collect($scNav)->firstWhere('key', $scActive['group']) ?? ($scNav[0] ?? null))
-@if ($scGroup)
-    <nav class="sc-panel" aria-label="{{ translate($scGroup['label']) }}">
-        <div class="sc-panel__head">{{ translate($scGroup['label']) }}</div>
-        <div class="sc-panel__items">
-            @foreach ($scGroup['items'] as $item)
-                <a class="sc-panel__item{{ $scActive['item'] === $item['key'] ? ' is-active' : '' }}" href="{{ $item['href'] }}"
-                   @if ($scActive['item'] === $item['key']) aria-current="page" @endif>
-                    <span class="sc-panel__label">{{ translate($item['label']) }}</span>
-                    @if (!empty($item['legacy']))
-                        <x-sc.icon name="arrow-up-right" :size="11" class="sc-muted" />
-                    @endif
-                    <x-sc.count :value="$item['badgeValue']" :tone="$item['badgeToneValue']" />
-                </a>
-            @endforeach
-        </div>
-        <div class="sc-panel__foot">
-            <a class="sc-panel__item" href="{{ \App\Services\SellerCenter\Shell::route('seller.settings.index') ?? url('vendor/shop/index') }}">
-                <x-sc.icon name="gear-six" :size="14" /><span class="sc-panel__label">{{ translate('settings') }}</span>
-            </a>
-            <a class="sc-panel__item" href="{{ \App\Services\SellerCenter\Shell::route('seller.cases.index') ?? url('vendor/messages/index/customer') }}">
-                <x-sc.icon name="lifebuoy" :size="14" /><span class="sc-panel__label">{{ translate('support') }}</span>
-                <x-sc.count :value="$scCounts['cases_open'] ?? null" />
-            </a>
-        </div>
-    </nav>
-@endif
+@php
+    $scGroupNow = collect($scNav)->firstWhere('key', $scActive['group'])['key'] ?? ($scNav[0]['key'] ?? null);
+@endphp
+{{-- One section at a time, chosen in the rail; the field above finds a page of any of them. --}}
+<aside class="v2-ctxpanel" id="v2-ctxpanel">
+    <div class="v2-menu-top">
+        @include('layouts.vendor.partials.v2._shop-of-the-menu', ['shop' => $scShop ?? null, 'home' => route('seller.home')])
+        <label class="v2-menu-filter">
+            <x-k.icon name="search" :size="15" />
+            <input type="search" id="v2-menu-filter" placeholder="{{ translate('find_a_page') }}" aria-label="{{ translate('find_a_page') }}" autocomplete="off">
+        </label>
+    </div>
+    <div class="v2-ctx-scroll">
+        <p class="v2-menu-none" id="v2-menu-none" role="status" hidden>{{ translate('no_page_of_the_menu_has_that_name') }}</p>
+        @foreach ($scNav as $group)
+            <nav class="v2-ctx-section {{ $scGroupNow === $group['key'] ? 'v2-is-on' : '' }}" data-section="{{ $group['key'] }}" aria-label="{{ translate($group['label']) }}">
+                <div class="v2-ctx-head"><div class="v2-ctx-title">{{ translate($group['label']) }}</div></div>
+                <div class="v2-ctx-group">
+                    @foreach ($group['items'] as $item)
+                        <a class="v2-nav-item {{ $scActive['item'] === $item['key'] ? 'v2-is-active' : '' }}" data-item="sc-{{ $item['key'] }}" href="{{ $item['href'] }}"
+                           @if ($scActive['item'] === $item['key']) aria-current="page" @endif>
+                            <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate($item['label']) }}</span></span>
+                            <span class="v2-nav-right">
+                                @if (!empty($item['legacy']))<x-k.icon name="arrow-out" :size="13" :directional="true" class="k-place-elsewhere" />@endif
+                                @if ($item['badgeValue'] !== null)<span class="k-place-count is-{{ $item['badgeToneValue'] }} k-num">{{ $item['badgeValue'] }}</span>@endif
+                            </span>
+                        </a>
+                    @endforeach
+                </div>
+            </nav>
+        @endforeach
+    </div>
+    <div class="v2-ctx-foot k-places-foot">
+        <a href="{{ \App\Services\SellerCenter\Shell::route('seller.settings.index') ?? url('vendor/shop/index') }}"><x-k.icon name="settings" :size="17" />{{ translate('settings') }}</a>
+        <a href="{{ \App\Services\SellerCenter\Shell::route('seller.cases.index') ?? url('vendor/messages/index/customer') }}"><x-k.icon name="message" :size="17" />{{ translate('support') }}
+            @if (($scCounts['cases_open'] ?? 0) > 0)<span class="k-place-count k-num">{{ $scCounts['cases_open'] }}</span>@endif
+        </a>
+    </div>
+</aside>
+<aside class="v2-rail-flyout" id="v2-rail-flyout" aria-hidden="true"></aside>

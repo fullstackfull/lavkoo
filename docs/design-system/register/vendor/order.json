@@ -1,0 +1,82 @@
+{
+    "resources/views/vendor-views/order/invoice.blade.php": {
+        "name": "Order: invoice",
+        "kind": "paper",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shop's copy of the one invoice, sheet x-paper.invoice, with the currency said beside the total and the credit notes on sheets of their own."
+    },
+    "resources/views/vendor-views/order/list.blade.php": {
+        "name": "Order List",
+        "kind": "page",
+        "address": "/vendor/orders/list/all",
+        "seen by": "a vendor",
+        "windows": [
+            "offcanvasOrderFilter",
+            "returnDueAmountModal-{{ $order['id'] }}"
+        ],
+        "forms": [
+            "vendor.orders.customer-return-amount",
+            "vendor.orders.list"
+        ],
+        "tables": 1,
+        "fields": 10,
+        "old look": 0,
+        "state": "composed",
+        "composed": "the parcels that must leave today hang from a rail with their next step, the road of the shop's orders, the list with a look at the side; its counts and words agree with the menu and the bar under the thumb"
+    },
+    "resources/views/vendor-views/order/order-details.blade.php": {
+        "name": "Order Details",
+        "kind": "page",
+        "address": "/vendor/orders/details/124029",
+        "seen by": "a vendor",
+        "windows": [
+            "$window",
+            "confirm-edit-order-modal",
+            "fileUploadModal-{{ $detail->id }}",
+            "k-riders",
+            "locationModal",
+            "markAsPaidModal-{{ $order['id'] }}",
+            "offcanvasEditProducts",
+            "orderNoteModal",
+            "order_verification_modal",
+            "paymentNoteModal",
+            "paymentNoteModal-payment_note",
+            "quick-view",
+            "switchToCODModal",
+            "third_party_delivery_service_modal"
+        ],
+        "forms": [
+            "vendor.orders.address-update",
+            "vendor.orders.customer-due-amount",
+            "vendor.orders.customer-due-amount-mark-as-paid",
+            "vendor.orders.digital-file-upload-after-sell",
+            "vendor.orders.edit-order-generate",
+            "vendor.orders.update-deliver-info"
+        ],
+        "tables": 3,
+        "fields": 27,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "what has to be packed stands on wooden shelves with the note of the customer and a tick for each thing found; under it the label of the parcel, who carries it, what happened, and the receipt whose foot says what the shop earns; an employee who may only look finds no control that is refused, and earnings only with the right to the money"
+    },
+    "resources/views/vendor-views/order/partials/_glance.blade.php": {
+        "name": "Glance",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "the parcels that must leave today hang from a rail with their next step, the road of the shop's orders, the list with a look at the side"
+    },
+    "resources/views/vendor-views/order/partials/_quick-view.blade.php": {
+        "name": "Quick view",
+        "kind": "window",
+        "forms": [
+            "vendor.orders.edit-order-product-add"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "one product taken in the hand before it goes into the order: picture, choices, price and stock"
+    }
+}

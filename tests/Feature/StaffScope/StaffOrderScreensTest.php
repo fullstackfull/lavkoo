@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Testing\TestResponse;
 use Maatwebsite\Excel\Facades\Excel;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsStaffOrderWorld;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
@@ -160,6 +161,35 @@ class StaffOrderScreensTest extends TestCase
 
         $this->assertSame(['pending' => 1, 'confirmed' => 0, 'processing' => 0, 'out_for_delivery' => 0, 'delivered' => 1, 'canceled' => 0, 'returned' => 0, 'failed' => 0], $kuwait);
         $this->assertSame(['pending' => 4, 'confirmed' => 1, 'processing' => 0, 'out_for_delivery' => 0, 'delivered' => 1, 'canceled' => 0, 'returned' => 0, 'failed' => 0], $master, 'the control: every order, whatever it holds');
+    }
+
+    /** @return array<string, array{string}> */
+    public static function waysToNarrowTheList(): array
+    {
+        return [
+            'a word that one order holds' => ['searchValue=NEEDLE'],
+            'a number that several orders hold' => ['searchValue=10'],
+            'a word that no order holds' => ['searchValue=nowhere'],
+            'the till' => ['filter=POS'],
+            'the website' => ['order_types[]=default_type'],
+            'one kind written without brackets' => ['order_types=POS'],
+            'what is owed' => ['payment_status=unpaid'],
+            'what is paid' => ['payment_status[]=paid'],
+            'today' => ['date_type=today'],
+            'a customer and a word' => ['customer_id=1&searchValue=102'],
+        ];
+    }
+
+    #[DataProvider('waysToNarrowTheList')]
+    public function test_the_number_beside_a_stage_is_the_number_of_its_rows_however_the_list_is_narrowed(string $narrowed): void
+    {
+        $this->signInAsStaff(adminId: 1);
+        $counted = $this->countersOf($this->get('/admin/orders/list/all?' . $narrowed));
+
+        foreach (['pending', 'confirmed', 'delivered'] as $stage) {
+            $this->assertCount($counted[$stage], $this->ordersOf($this->get("/admin/orders/list/$stage?" . $narrowed)), $stage);
+        }
+        $this->assertCount(array_sum($counted), $this->ordersOf($this->get('/admin/orders/list/all?' . $narrowed)));
     }
 
     public function test_opening_the_list_marks_as_seen_only_the_orders_the_employee_can_see(): void

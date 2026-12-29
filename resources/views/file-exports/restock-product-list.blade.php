@@ -1,35 +1,22 @@
-<html>
-    <table>
-        <thead>
-            <tr>
-                <th style="font-size: 18px">{{(translate('restock_product_List'))}}</th>
-            </tr>
-            <tr>
-                <th>{{ translate('Restock_Analytics').' '.'-' }}</th>
-                <th></th>
-                <th>
-                    {{translate('total_Restock_Request').' '.'-'.' '.count($data['products'])}}
-                </th>
-            </tr>
-            <tr>
-                <th>
-                    {{ translate('filter_Criteria').' - ' }}
-                </th>
-                <th></th>
-                <th>
-                    {{translate('category').' - '. ($data['category'] != 'all' ? $data['category']['name'] : $data['category'])  }}
-                    <br>
-                    {{translate('sub_Category').' - '. ($data['subCategory'] != 'all' ? $data['subCategory']['name'] : $data['subCategory'])  }}
-                    <br>
-                    {{translate('brand').' - '. ($data['brand'] != 'all' ? $data['brand']['name'] : $data['brand'])  }}
-                    <br>
-                    {{translate('search_Bar_Content').' - '. (!empty($data['searchValue']) ?  ucwords($data['searchValue']) : 'N/A') }}
-                    <br>
-                    {{translate('Start_Date').' - '. (!empty($data['startDate']) ?  $data['startDate']->format('d F Y') : 'N/A') }}
-                    <br>
-                    {{translate('End_Date').' - '. (!empty($data['endDate']) ?  $data['endDate']->format('d F Y') : 'N/A') }}
-                </th>
-            </tr>
+@use('App\Services\Documents\SheetFacts')
+@php
+    $facts = [
+        translate('Summary') => [
+            translate('total_Restock_Request') => count($data['products']),
+        ],
+        translate('filter_Criteria') => [
+            translate('category') => SheetFacts::chosen(choice: $data['category']),
+            translate('sub_Category') => SheetFacts::chosen(choice: $data['subCategory']),
+            translate('brand') => SheetFacts::chosen(choice: $data['brand']),
+            translate('search') => $data['searchValue'] ?? null,
+            translate('from') => SheetFacts::day(date: $data['startDate'] ?? null),
+            translate('to') => SheetFacts::day(date: $data['endDate'] ?? null),
+        ],
+    ];
+@endphp
+<table>
+    <thead>
+    <x-sheet.head :title="translate('restock_product_List')" :facts="$facts"/>
             <tr>
                 <td> {{translate('SL')}}</td>
                 <td> {{translate('Product_Image')}}	</td>
@@ -43,7 +30,8 @@
             @foreach ($data['products'] as $key=>$item)
                 <tr>
                     <td> {{++$key}}	</td>
-                    <td style="height: 200px"></td>
+                    <td></td>
+                    <td>{{ $item?->product ? dynamicStorage(path: 'storage/app/public/product/thumbnail/' . $item->product->thumbnail) : '' }}</td>
                     <td> {{$item?->product?->name}}</td>
                     <td>{{ $item?->product ? productMoney(product: $item->product, amount: $item->product->unit_price) : '' }}</td>
                     <td>{{ $item['variant'] ?? translate('no_variation') }}</td>
@@ -53,4 +41,3 @@
             @endforeach
         </thead>
     </table>
-</html>

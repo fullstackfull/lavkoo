@@ -1,0 +1,344 @@
+{
+    "resources/themes/default/web-views/users-profile/account-address-edit.blade.php": {
+        "name": "My Address",
+        "kind": "page",
+        "address": "/account-address-edit/1",
+        "seen by": "a customer",
+        "forms": [
+            "address-update"
+        ],
+        "fields": 19,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The one form of the address book: what place it is, who receives it, where it is, what it is for"
+    },
+    "resources/themes/default/web-views/users-profile/account-address.blade.php": {
+        "name": "My Address",
+        "kind": "page",
+        "address": "/account-address",
+        "seen by": "a customer",
+        "forms": [
+            "address-store"
+        ],
+        "fields": 19,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each address is the label of a parcel with a stamp that tells home from work, and a new one is written on the same form in a window"
+    },
+    "resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php": {
+        "name": "Order Details",
+        "kind": "page",
+        "address": "/account-order-details-delivery-man-info?id=124060",
+        "seen by": "a customer",
+        "windows": [
+            "chatting_modal",
+            "refundModal{{$id}}",
+            "refund_details_modal",
+            "refund_request",
+            "submitReviewModal",
+            "submitReviewModal{{ $id }}"
+        ],
+        "forms": [
+            "messages",
+            "refund-store",
+            "review.store",
+            "submit-deliveryman-review"
+        ],
+        "fields": 11,
+        "uploads": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The courier with name and stars, a message and a rating window, and the rating one has already given; an order on its way says that he is still to be chosen, an old one that none was noted.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account"
+    },
+    "resources/themes/default/web-views/users-profile/account-details/reviews.blade.php": {
+        "name": "Order Details",
+        "kind": "page",
+        "address": "/account-order-details-reviews?id=124060",
+        "seen by": "a customer",
+        "windows": [
+            "refundModal{{$id}}",
+            "refund_details_modal",
+            "refund_request",
+            "submitReviewModal{{ $id }}"
+        ],
+        "forms": [
+            "refund-store",
+            "review.store"
+        ],
+        "fields": 7,
+        "uploads": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the customer said of each piece, with pictures and the answer of the shop under it; a delivered piece not yet rated stands there with the button that opens its stars.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account"
+    },
+    "resources/themes/default/web-views/users-profile/account-details/seller-info.blade.php": {
+        "name": "Order Details",
+        "kind": "page",
+        "address": "/account-order-details-vendor-info?id=124060",
+        "seen by": "a customer",
+        "windows": [
+            "chatting_modal",
+            "refundModal{{$id}}",
+            "refund_details_modal",
+            "refund_request",
+            "submitReviewModal{{ $id }}"
+        ],
+        "forms": [
+            "messages",
+            "refund-store",
+            "review.store"
+        ],
+        "fields": 8,
+        "uploads": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shop as somebody one can write to: its photo in an arch, stars and counts, a closed door said in words, and the window for a message.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account"
+    },
+    "resources/themes/default/web-views/users-profile/account-details/track-order.blade.php": {
+        "name": "Order Details",
+        "kind": "page",
+        "address": "/track-order/order-wise-result-view?order_id=124060",
+        "seen by": "a customer",
+        "windows": [
+            "refundModal{{$id}}",
+            "refund_details_modal",
+            "refund_request",
+            "submitReviewModal{{ $id }}"
+        ],
+        "forms": [
+            "refund-store",
+            "review.store"
+        ],
+        "fields": 7,
+        "uploads": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The whole garden standing upright beside a sheet that names the goods, says where the order is and holds the code for the courier; the parcels and the address stand under it; an order that came back turns away at the door.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account"
+    },
+    "resources/themes/default/web-views/users-profile/account-hall.blade.php": {
+        "name": "Account hall",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "A new page: who the account belongs to in the night niche with the sand strip of wallet and points, the order on its road, and the rooms in four groups; a phone finds the whole account here, and an account goes only through a window that says what goes with it"
+    },
+    "resources/themes/default/web-views/users-profile/account-order-details.blade.php": {
+        "name": "Order Details",
+        "kind": "page",
+        "address": "/account-order-details?id=124012",
+        "seen by": "a customer",
+        "windows": [
+            "choosePaymentMethodModal-{{ $order['id'] }}",
+            "orderDuePaymentInfoModal",
+            "refundModal{{$id}}",
+            "refund_details_modal",
+            "refund_request",
+            "submitReviewModal{{ $id }}",
+            "verifyViewModal"
+        ],
+        "forms": [
+            "customer.customer-order-edit-pay-amount",
+            "refund-store",
+            "review.store"
+        ],
+        "fields": 13,
+        "uploads": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The file of one order: the garden road with a lamp and the time at each station, what is still open, the parcels, the pieces with what can be done with each, the sand-coloured label with the address, and the receipt with a torn edge.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account, and in the window that pays an order (partials/_choose-payment-method-order-details), which is composed with the paying pages"
+    },
+    "resources/themes/default/web-views/users-profile/account-orders.blade.php": {
+        "name": "My Order List",
+        "kind": "page",
+        "address": "/account-oder",
+        "seen by": "a customer",
+        "windows": [
+            "choosePaymentMethodModal-{{ $order['id'] }}",
+            "order_successfully"
+        ],
+        "forms": [
+            "customer.customer-order-edit-pay-amount"
+        ],
+        "fields": 8,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The order nearest to the door leads as one night stage with its road through the garden; what is over stands on shelves, month by month, with its goods, state and sum.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account, and in the window that pays an order (partials/_choose-payment-method-order-details), which is composed with the paying pages"
+    },
+    "resources/themes/default/web-views/users-profile/account-restock-requests.blade.php": {
+        "name": "Restock Requests",
+        "kind": "page",
+        "address": "/user-restock-requests",
+        "seen by": "a customer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each product one waits for says since when, or that it is back, and lets one stop waiting for it or for all"
+    },
+    "resources/themes/default/web-views/users-profile/account-tickets.blade.php": {
+        "name": "My Support Tickets",
+        "kind": "page",
+        "address": "/account-tickets",
+        "seen by": "a customer",
+        "forms": [
+            "ticket-submit"
+        ],
+        "fields": 4,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each matter is a slip that says who speaks next (it waits, we answered, solved); a new one is a small sheet with kinds and urgency to tap and pictures that can be taken out again, and a refusal keeps every word; taking one away asks in a window"
+    },
+    "resources/themes/default/web-views/users-profile/account-wishlist.blade.php": {
+        "name": "My Wishlists",
+        "kind": "page",
+        "address": "/wishlists",
+        "seen by": "a customer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "What one keeps stands on a shelf of product cards that can be put into the basket, and a heart that goes out leaves the shelf"
+    },
+    "resources/themes/default/web-views/users-profile/coupons.blade.php": {
+        "name": "Coupons",
+        "kind": "page",
+        "address": "/user-coupons",
+        "seen by": "a customer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Coupons are papers one tears, the first to end is lit; what it gives, where, from which basket, until when, and the code to copy"
+    },
+    "resources/themes/default/web-views/users-profile/inbox/index.blade.php": {
+        "name": "Inbox: index",
+        "kind": "page",
+        "address": "/chat/vendor",
+        "seen by": "a customer",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 2,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Shops or couriers on one side with their last word, the talk on the other: letters by day, pictures in a reel, papers with name and size, the line at the thumb; on a phone the talk is the whole screen; a closed or absent shop is said, an empty room says where a talk begins"
+    },
+    "resources/themes/default/web-views/users-profile/refer-earn.blade.php": {
+        "name": "Refer & Earn",
+        "kind": "page",
+        "address": "/refer-earn",
+        "seen by": "a customer",
+        "windows": [
+            "social-share-modal"
+        ],
+        "old look": 0,
+        "state": "composed",
+        "composed": "An invitation: two niches joined by rings, the code on a ticket, the ways to send it, and only the gifts the settings really pay"
+    },
+    "resources/themes/default/web-views/users-profile/refund-details-page.blade.php": {
+        "name": "Refund details page",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The way of a returned piece as a small road, why it went back with its photos, and the paper with what comes back; the same part opens in a window of the order.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account"
+    },
+    "resources/themes/default/web-views/users-profile/refund-request.blade.php": {
+        "name": "Refund request",
+        "kind": "page",
+        "address": "/refund-request/51998",
+        "seen by": "a customer",
+        "forms": [
+            "refund-store"
+        ],
+        "fields": 1,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Giving one piece back: what it is, why and photos on one side, the paper with what comes back on the other.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account"
+    },
+    "resources/themes/default/web-views/users-profile/submit-delivery-man-review.blade.php": {
+        "name": "Submit a review",
+        "kind": "page",
+        "forms": [
+            "submit-deliveryman-review"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One sheet with five large stars and words for the courier, the same form as the window; no address leads here today.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account"
+    },
+    "resources/themes/default/web-views/users-profile/submit-review.blade.php": {
+        "name": "Submit a review",
+        "kind": "page",
+        "forms": [
+            "review.store"
+        ],
+        "fields": 6,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One sheet with the piece, five large stars, words and photos, the same form as the window of the order; no address leads here today.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account"
+    },
+    "resources/themes/default/web-views/users-profile/ticket-view.blade.php": {
+        "name": "Support Ticket",
+        "kind": "page",
+        "address": "/support-ticket/401",
+        "seen by": "a customer",
+        "forms": [
+            "support-ticket.comment"
+        ],
+        "fields": 1,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A ticket is a talk with the same letters and writing line, its state, kind and urgency above it, solved in one tap; closed, it says so in place of the line"
+    },
+    "resources/themes/default/web-views/users-profile/user-account.blade.php": {
+        "name": "Users profile: user account",
+        "kind": "page",
+        "address": "/user-account",
+        "seen by": "a customer",
+        "forms": [
+            "user-update"
+        ],
+        "fields": 7,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The portrait in its niche beside the name, how the shop reaches one with what was verified said in words, the new password compared as it is written, and deleting quiet at the end"
+    },
+    "resources/themes/default/web-views/users-profile/user-loyalty.blade.php": {
+        "name": "My loyalty point",
+        "kind": "page",
+        "address": "/loyalty",
+        "seen by": "a customer",
+        "forms": [
+            "#ledger-filter-form",
+            "loyalty-exchange-currency"
+        ],
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A bottle that fills until the points can become credit, what they are worth while one types, and their diary by day"
+    },
+    "resources/themes/default/web-views/users-profile/user-wallet.blade.php": {
+        "name": "My Wallet",
+        "kind": "page",
+        "address": "/wallet",
+        "seen by": "a customer",
+        "forms": [
+            "#ledger-filter-form",
+            "customer.add-fund-request"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The balance as a sand card half in its stitched pocket, the offers as ivory tickets, money put in on a small sheet with its currency beside the figure, and what came in and went out as a list by day, asked for by two days in the reader's words"
+    }
+}

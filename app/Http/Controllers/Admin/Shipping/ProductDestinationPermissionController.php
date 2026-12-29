@@ -12,6 +12,7 @@ use App\Services\Shipping\ProductDestinationPermission as PermissionReader;
 use App\Services\Shipping\RegulatedShippingGate;
 use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontResolver;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -47,6 +48,7 @@ class ProductDestinationPermissionController extends Controller
             'permissions' => $product === null || !$this->tableReady()
                 ? collect()
                 : ProductDestinationPermission::query()->where('product_id', $product->id)->orderBy('destination_country')->get(),
+            'opened' => $request->filled('product_id') || !$this->tableReady() ? null : $this->productsThatCarryPermissions(),
             'countries' => $this->destinations(),
             'ready' => $this->tableReady(),
             'clearanceNeededFor' => $product === null ? [] : $this->clearanceNeededFor((int) $product->id),
@@ -145,14 +147,34 @@ class ProductDestinationPermissionController extends Controller
     }
 
     /**
-     * The product's id and name, read as a row rather than as a model.
-     *
-     * A permission screen has no use for a product's translations, reviews, stocks or images, and loading the model drags all of them in:
-     * this page is about which countries an id may reach, so an id and a name is the whole of what it needs.
+     * The product as its own row rather than as a model: this page is about which countries an id may reach and shows its name and its picture, and the model would
+     * drag its translations, reviews and stocks in with them.
      */
     private function productNamed(int $productId): ?object
     {
-        return DB::table('products')->where('id', $productId)->first(['id', 'name']);
+        return DB::table('products')->where('id', $productId)->first();
+    }
+
+    /**
+     * The products something was recorded for, newest first, each with its permissions. Read through the model so that an employee restricted to some countries is shown
+     * the products of those countries only, and as plain rows for the reason above.
+     */
+    private function productsThatCarryPermissions(): LengthAwarePaginator
+    {
+        $products = Product::query()
+            ->select(['id', 'name', 'thumbnail', 'thumbnail_storage_type'])
+            ->whereIn('id', ProductDestinationPermission::query()->select('product_id'))
+            ->orderByDesc('id')
+            ->toBase()
+            ->paginate(perPage: 12);
+        $permissions = ProductDestinationPermission::query()
+            ->whereIn('product_id', $products->pluck('id'))->orderBy('destination_country')->get()->groupBy('product_id');
+
+        return $products->through(function (object $product) use ($permissions): object {
+            $product->permissions = $permissions->get($product->id);
+
+            return $product;
+        });
     }
 
     /** The country a clearance is judged in, which is the one the product is sold from; none while no product is named. */

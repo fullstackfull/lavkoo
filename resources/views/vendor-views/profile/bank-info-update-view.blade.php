@@ -1,65 +1,36 @@
 @extends('layouts.vendor.app')
 
-@section('title', translate('bank_Info'))
+@section('title', translate('change_the_account'))
 
 @section('content')
-    <div class="content container-fluid text-start">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{translate('edit_Bank_info')}}
-            </h1>
-        </div>
-        <div class="row mt-4">
-            <div class="col-md-12">
-                <div class="card">
-                    <div class="card-header">
-                        <h4 class="mb-0 text-capitalize">{{translate('edit_bank_info')}}</h4>
-                    </div>
-                    <div class="card-body">
-                        <form action="{{route('vendor.profile.update-bank-info',[$vendor->id])}}" method="post"
-                              enctype="multipart/form-data">
-                            @csrf
-                            <div class="form-group">
-                                <div class="row">
-                                    <div class="col-md-6 mb-3">
-                                        <label for="name" class="title-color">{{translate('bank_Name')}} <span class="text-danger">*</span></label>
-                                        <input type="text" name="bank_name" value="{{$vendor->bank_name}}"
-                                               class="form-control" id="name"
-                                               required>
-                                    </div>
-                                    <div class="col-md-6 mb-3">
-                                        <label for="name" class="title-color">{{translate('branch_Name')}} <span class="text-danger">*</span></label>
-                                        <input type="text" name="branch" value="{{$vendor->branch}}" class="form-control"
-                                               id="name"
-                                               required>
-                                    </div>
-                                    <div class="col-md-6 mb-3">
-                                        <label for="holder_name" class="title-color">{{translate('holder_Name')}} <span class="text-danger">*</span></label>
-                                        <input type="text" name="holder_name" value="{{$vendor->holder_name}}"
-                                               class="form-control" id="holder_name"
-                                               required>
-                                    </div>
-                                    <div class="col-md-6 mb-3">
-                                        <label for="account_no" class="title-color">{{translate('account_No')}} <span class="text-danger">*</span></label>
-                                        <input type="text" name="account_no" value="{{$vendor->account_no}}"
-                                               class="form-control" id="account_no"
-                                               required>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="d-flex justify-content-end gap-2">
-                                <a class="btn btn-danger" href="{{route('vendor.profile.index')}}">{{translate('cancel')}}</a>
-                                <button type="submit" class="btn btn--primary" id="btn_update">{{translate('update')}}</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+    <x-k.area name="shop-self" />
+    <div class="content container-fluid">
+        <x-k.page-header :title="translate('change_the_account')" :subtitle="translate('the_account_your_money_is_sent_to')" :back="route('vendor.profile.index')" :backLabel="translate('bank_Information')" />
+        @includeUnless($isOpenToMe, 'vendor-views.partials._for-the-whole-shop')
+        <form action="{{route('vendor.profile.update-bank-info',[$vendor->id])}}" method="post" enctype="multipart/form-data" class="k-mybank k-mybank--written" data-k-bench>
+            @csrf
+            <div class="k-mybank__stage">
+                @include('vendor-views.profile.partials._bank-card', ['isWrittenBeside' => true])
+                <p>{{ translate('after_a_change_your_payouts_rest_a_while_so_that_nobody_else_can_draw_them') }}</p>
             </div>
-        </div>
+            <div class="k-pane k-mybank__asks">
+                <x-k.field :label="translate('bank_Name')" for="bank_name" required>
+                    <input type="text" name="bank_name" value="{{ $vendor->bank_name }}" class="form-control" id="bank_name" dir="auto" required>
+                </x-k.field>
+                <x-k.field :label="translate('account_Number')" for="account_no" required>
+                    <input type="text" name="account_no" value="{{ $vendor->account_no }}" class="form-control k-num" id="account_no" dir="ltr" autocomplete="off" required>
+                </x-k.field>
+                <x-k.field :label="translate('holder_name')" for="holder_name" required>
+                    <input type="text" name="holder_name" value="{{ $vendor->holder_name }}" class="form-control" id="holder_name" dir="auto" required>
+                </x-k.field>
+                <x-k.field :label="translate('branch_Name')" for="branch" required>
+                    <input type="text" name="branch" value="{{ $vendor->branch }}" class="form-control" id="branch" dir="auto" required>
+                </x-k.field>
+                <x-k.save :said="$isOpenToMe ? null : translate('nothing_can_be_changed_here_with_your_account')">
+                    <a class="k-btn k-btn--ghost" href="{{route('vendor.profile.index')}}">{{ translate('cancel') }}</a>
+                    <button type="submit" class="k-btn k-btn--primary" id="btn_update" @disabled(!$isOpenToMe)>{{ translate('save_Changes') }}</button>
+                </x-k.save>
+            </div>
+        </form>
     </div>
 @endsection
-
-@push('script')
-
-@endpush

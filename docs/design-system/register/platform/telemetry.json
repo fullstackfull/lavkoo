@@ -1,0 +1,242 @@
+{
+    "resources/views/admin-views/telemetry/developer-endpoint.blade.php": {
+        "name": "Telemetry: developer endpoint",
+        "kind": "page",
+        "address": "/admin/developer/endpoint/dd6e20da3fa4d227",
+        "seen by": "the head office",
+        "forms": [
+            "admin.developer.try"
+        ],
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One address read from its top on one sheet: the line to copy, what it takes, what it gives, who may call it, who calls it now and whether it may go; the sample in six languages and the request one may send stay beside it."
+    },
+    "resources/views/admin-views/telemetry/developer.blade.php": {
+        "name": "Developer portal",
+        "kind": "page",
+        "address": "/admin/developer/explorer?search=",
+        "seen by": "the head office",
+        "forms": [
+            "admin.developer.refresh"
+        ],
+        "old look": 0,
+        "state": "composed",
+        "composed": "A book of its own: the contents stand beside the page like the front of a manual, with the number of endpoints at the end of a dotted line, the address of the shop to copy and when it was read; on a phone the contents fold into one line."
+    },
+    "resources/views/admin-views/telemetry/developer/authentication.blade.php": {
+        "name": "Authentication",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "A board of keys, each as long as what it opens, with who carries it and the line that shows it."
+    },
+    "resources/views/admin-views/telemetry/developer/changelog.blade.php": {
+        "name": "Changelog",
+        "kind": "answer",
+        "forms": [
+            "admin.developer.snapshot"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What differs between two pictures of the API, by the day it was found, and beside it the pictures and the form that takes one."
+    },
+    "resources/views/admin-views/telemetry/developer/console.blade.php": {
+        "name": "Console",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Whether requests may be sent from the manual at all: a door that stands shut or open, with what is allowed and where that is decided."
+    },
+    "resources/views/admin-views/telemetry/developer/customer_app.blade.php": {
+        "name": "Customer app",
+        "kind": "answer",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The door of the customers' app: its arch, the key that opens it, and its endpoints by parts."
+    },
+    "resources/views/admin-views/telemetry/developer/debugger.blade.php": {
+        "name": "Debugger",
+        "kind": "answer",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One number typed in the middle of the page; under it where the time of that request went, and what broke with it."
+    },
+    "resources/views/admin-views/telemetry/developer/delivery_app.blade.php": {
+        "name": "Delivery app",
+        "kind": "answer",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The door of the couriers' app: its arch, its key and its endpoints."
+    },
+    "resources/views/admin-views/telemetry/developer/deprecations.blade.php": {
+        "name": "Deprecations",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "What will go away, each with what takes its place, its last day and whether anybody still calls it."
+    },
+    "resources/views/admin-views/telemetry/developer/errors.blade.php": {
+        "name": "Errors",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The numbers of the answers as a list one reads down, each with what it means here, beside the shape every error has."
+    },
+    "resources/views/admin-views/telemetry/developer/explorer.blade.php": {
+        "name": "Explorer",
+        "kind": "answer",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every endpoint by the part of the shop it belongs to; the lists only offer what finds something and say how many."
+    },
+    "resources/views/admin-views/telemetry/developer/health.blade.php": {
+        "name": "Health",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "How the API does in the hour, day, week or month one chooses, over the endpoints called most, each with its own time."
+    },
+    "resources/views/admin-views/telemetry/developer/integrations.blade.php": {
+        "name": "Integrations",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Who sends to the shop, with one line that says how many come in without a key, beside the gateways the shop calls."
+    },
+    "resources/views/admin-views/telemetry/developer/models.blade.php": {
+        "name": "Models",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every list of allowed values under the question it answers, read down one sheet."
+    },
+    "resources/views/admin-views/telemetry/developer/openapi.blade.php": {
+        "name": "Openapi",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The description as papers to take away: the whole API leads, one for each client stands below it."
+    },
+    "resources/views/admin-views/telemetry/developer/overview.blade.php": {
+        "name": "Overview",
+        "kind": "answer",
+        "forms": [
+            "admin.developer.snapshot"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The doors of the shop: one arch for each client, as high as it has endpoints, over how the API does, how complete the manual is and what changed last."
+    },
+    "resources/views/admin-views/telemetry/developer/pagination.blade.php": {
+        "name": "Pagination",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The page and its neighbours drawn as sheets, with the two fields that turn them and who understands them."
+    },
+    "resources/views/admin-views/telemetry/developer/partner.blade.php": {
+        "name": "Partner",
+        "kind": "answer",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The door for partners outside: what they agree on, and the one endpoint made for them."
+    },
+    "resources/views/admin-views/telemetry/developer/postman.blade.php": {
+        "name": "Postman",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The ready requests as papers to take away: the whole API leads, one for each client stands below it."
+    },
+    "resources/views/admin-views/telemetry/developer/quality.blade.php": {
+        "name": "Quality",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "How much of the manual is known, what is missing as falling bars, and the endpoints it is missing from."
+    },
+    "resources/views/admin-views/telemetry/developer/quick_start.blade.php": {
+        "name": "Quick start",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The first hour as five numbered steps, each with the line to copy."
+    },
+    "resources/views/admin-views/telemetry/developer/rate_limits.blade.php": {
+        "name": "Rate limits",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Gates from the narrowest to the widest, each drawn as wide as what it lets through, with the addresses behind it."
+    },
+    "resources/views/admin-views/telemetry/developer/settings.blade.php": {
+        "name": "Settings",
+        "kind": "answer",
+        "windows": [
+            "policies-developer"
+        ],
+        "forms": [
+            "admin.developer.snapshot",
+            "admin.settings.policies.update"
+        ],
+        "fields": 7,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What may be sent from the manual, as switches read from top to bottom, and the picture of the API one may take."
+    },
+    "resources/views/admin-views/telemetry/developer/uploads.blade.php": {
+        "name": "Uploads",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The endpoints that take a file, each with the field, the kinds and the size in words."
+    },
+    "resources/views/admin-views/telemetry/developer/vendor_app.blade.php": {
+        "name": "Vendor app",
+        "kind": "answer",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The door of the vendors' app: its arch, its key and all of its endpoints, none left out."
+    },
+    "resources/views/admin-views/telemetry/developer/versions.blade.php": {
+        "name": "Versions",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "One bar for each version of the address, parted by who it answers, with how often it is still called."
+    },
+    "resources/views/admin-views/telemetry/developer/webhooks.blade.php": {
+        "name": "Webhooks",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the shop tells a vendor's system, how one knows it was the shop, and the tries drawn as a line that ends."
+    }
+}

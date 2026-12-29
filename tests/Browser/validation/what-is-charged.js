@@ -5,7 +5,7 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { BASE, SHOTS, launch, visitor, shot } = require('./lib');
-const { ask, signIn, fill, words, amounts, OF, shopOf, signInOnTheSite } = require('./shopper');
+const { ask, signIn, fill, words, amounts, OF, shopOf, signInOnTheSite, agreeToTheTerms } = require('./shopper');
 
 const MARKETS = process.argv.slice(2).length ? process.argv.slice(2) : ['SA', 'AE', 'KW', 'QA', 'BH', 'OM', 'EG', 'SY'];
 // Where the stand-in for the provider keeps what it was asked: outside/payments of the test world.
@@ -33,7 +33,7 @@ const ways = {
         const card = site.locator('input[type=radio][value=paytabs], input[type=radio]#paytabs').first();
         if (!await card.count()) return 'the card is not offered';
         await card.check({ force: true });
-        for (const box of await site.locator('.payment-input-checkbox').all()) await box.check({ force: true });
+        await agreeToTheTerms(site);
         await Promise.all([site.waitForURL((url) => url.href.startsWith(BASE) && !/checkout-payment|payment\/paytabs/.test(url.pathname), paid), site.locator('.action-checkout-function:visible').first().click()]);
 
         return null;

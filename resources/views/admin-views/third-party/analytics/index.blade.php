@@ -1,548 +1,68 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('analytics_Script'))
+@section('title', translate('Marketing_Tools'))
 
-@push('css_or_js')
-    <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/new/back-end/libs/swiper/swiper-bundle.min.css') }}" />
-@endpush
+@php
+    // The houses that count the visits of the shop, in the order most shops use them.
+    $tools = [
+        ['type' => 'google_analytics', 'slug' => 'google-analytics', 'name' => translate('Google_Analytics'), 'mark' => 'google.svg', 'sign' => 'chart', 'guide' => 'modalForGoogleAnalytics',
+            'on' => translate('turn_on_google_analytics'), 'off' => translate('turn_off_google_analytics'), 'sureOn' => asked(translate('are_you_sure_to_turn_on_the_google_analytics')), 'sureOff' => asked(translate('are_you_sure_to_turn_off_the_google_analytics')),
+            'label' => translate('Google_Analytics_Measurement_ID'), 'ask' => translate('Enter_the_GA_Measurement_ID')],
+        ['type' => 'google_tag_manager', 'slug' => 'google-tag-manager', 'name' => translate('Google_Tag_Manager'), 'mark' => 'google.svg', 'sign' => 'tag', 'guide' => 'modalForGoogleTagManager',
+            'on' => translate('turn_on_google_tag_manager'), 'off' => translate('turn_off_google_tag_manager'), 'sureOn' => asked(translate('are_you_sure_to_turn_on_the_google_tag_manager')), 'sureOff' => asked(translate('are_you_sure_to_turn_off_the_google_tag_manager')),
+            'label' => translate('Google_Tag_Manager_Container_ID'), 'ask' => translate('enter_the_GTM_Container_ID')],
+        ['type' => 'meta_pixel', 'slug' => 'meta-pixel', 'name' => translate('Meta_Pixel'), 'mark' => 'facebook.svg', 'guide' => 'modalForFacebookMeta',
+            'on' => translate('turn_on_meta_pixel'), 'off' => translate('turn_off_meta_pixel'), 'sureOn' => asked(translate('are_you_sure_to_turn_on_the_meta_pixel')), 'sureOff' => asked(translate('are_you_sure_to_turn_off_the_meta_pixel')),
+            'label' => translate('Meta_Pixel_ID'), 'ask' => translate('Enter_the_Meta_Pixel_ID')],
+        ['type' => 'snapchat_tag', 'slug' => 'snapchat-tag', 'name' => translate('Snapchat_Pixel'), 'mark' => 'snapchat.svg', 'guide' => 'modalForSnapchatPixel',
+            'on' => translate('turn_on_Snapchat_Pixel'), 'off' => translate('Turn_Off_Snapchat_Pixel'), 'sureOn' => asked(translate('are_you_sure_to_turn_on_the_Snapchat_pixel')), 'sureOff' => asked(translate('are_you_sure_to_turn_off_the_Snapchat_pixel')),
+            'label' => translate('Snap_Pixel_ID'), 'ask' => translate('Enter_the_Snap_Pixel_ID')],
+        ['type' => 'tiktok_tag', 'slug' => 'tiktok-tag', 'name' => translate('TikTok_Pixel'), 'mark' => 'tiktok.svg', 'guide' => 'modalForTikTokPixel',
+            'on' => translate('Turn_ON_Tiktok_Pixel'), 'off' => translate('Turn_OFF_Tiktok_Pixel'), 'sureOn' => asked(translate('are_you_sure_to_turn_on_the_Tiktok_pixel')), 'sureOff' => asked(translate('are_you_sure_to_turn_off_the_Tiktok_pixel')),
+            'label' => translate('TikTok_Pixel_ID'), 'ask' => translate('Enter_the_TikTok_Pixel_ID')],
+        ['type' => 'linkedin_insight', 'slug' => 'linkedin-insight', 'name' => translate('LinkedIn_Insight_Tag'), 'mark' => 'linkedin.svg', 'guide' => 'modalForLinkedInInsight',
+            'on' => translate('turn_on_linkedin_insight'), 'off' => translate('turn_off_linkedin_insight'), 'sureOn' => asked(translate('are_you_sure_to_turn_on_the_linkedin_insight')), 'sureOff' => asked(translate('are_you_sure_to_turn_off_the_linkedin_insight')),
+            'label' => translate('Linkedin_insight_tag_id'), 'ask' => translate('Enter_Linkedin_insight_tag_id')],
+        ['type' => 'pinterest_tag', 'slug' => 'pinterest-tag', 'name' => translate('Pinterest_Pixel'), 'mark' => 'pinterest.svg', 'guide' => 'modalForPinterestPixel',
+            'on' => translate('turn_on_pinterest_pixel'), 'off' => translate('turn_off_pinterest_pixel'), 'sureOn' => asked(translate('are_you_sure_to_turn_on_the_pinterest_pixel')), 'sureOff' => asked(translate('are_you_sure_to_turn_off_the_pinterest_pixel')),
+            'label' => translate('Pinterest_Tag_ID'), 'ask' => translate('Enter_the_Pinterest_Tag_ID')],
+        ['type' => 'twitter_tag', 'slug' => 'twitter-tag', 'name' => translate('the_pixel_of_x'), 'mark' => 'twitter.svg', 'guide' => 'modalForTwitterPixel',
+            'on' => translate('turn_on_twitter_pixel'), 'off' => translate('turn_off_twitter_pixel'), 'sureOn' => asked(translate('are_you_sure_to_turn_on_the_Twitter_pixel')), 'sureOff' => asked(translate('are_you_sure_to_turn_off_the_Twitter_pixel')),
+            'label' => translate('Pixel_ID'), 'ask' => translate('Enter_the_Pixel_ID')],
+    ];
+    $isOn = fn (string $type): bool => ($analyticsData[$type] ?? null)?->is_active == 1;
+    $hasId = fn (string $type): bool => filled(($analyticsData[$type] ?? null)?->script_id);
+    $counting = count(array_filter($tools, fn (array $tool): bool => $isOn($tool['type']) && $hasId($tool['type'])));
+@endphp
 
 @section('content')
+    <x-k.area name="connections" script />
     <div class="content container-fluid">
-<div class="mb-3 mb-sm-20 d-flex flex-wrap justify-content-between align-items-center gap-2">
-    <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-        {{ translate('Marketing_Tools') }}
-    </h1>
-
-    <a href="{{ route('admin.meta-app.index') }}"
-       class="btn btn-outline-primary d-flex align-items-center gap-2">
-        <i class="fi fi-rr-mobile-button"></i>
-        <span>{{ translate('Meta_App_Tracking') }}</span>
-    </a>
-</div>
-        <div class="bg-info bg-opacity-10 fs-12 px-12 py-10 text-dark rounded d-flex gap-2 align-items-center mb-3">
-            <i class="fi fi-sr-lightbulb-on text-info"></i>
-            <span>
-                 {{ translate('in_this_page_you_can_add_credentials_to_show_your_analytics_on_the_platform_make_sure_fill_with_proper_data_other_wise_you_can_not_see_the_analytics_properly') }}
-            </span>
-        </div>
-
+        <x-k.page-header :title="translate('Marketing_Tools')">
+            <x-slot:actions>
+                <a class="k-btn k-btn--secondary" href="{{ route('admin.meta-app.index') }}"><x-k.icon name="smartphone" :size="16" />{{ translate('Meta_App_Tracking') }}</a>
+                <button type="button" class="k-btn k-btn--ghost" data-bs-toggle="modal" data-bs-target="#getInformationModal"><x-k.icon name="help" :size="16" />{{ translate('step_by_step_guide') }}</button>
+            </x-slot:actions>
+        </x-k.page-header>
         @include('admin-views.third-party.analytics._market-choice')
 
-        <div class="k-editor">
-        <x-k.contents of="analytics-tools" />
-        <div id="analytics-tools" class="row g-3">
-            <div class="col-lg-6">
-                <div class="card">
-                    <div class="card-body">
-                        @php($googleAnalytics = $analyticsData['google_analytics'] ?? null)
-                        <form
-                            action="{{ config('app.mode') != 'demo' ? route('admin.third-party.analytics-update') : 'javascript:' }}" method="post" enctype="multipart/form-data" id="google-analytics-status-form">
-                            @csrf
-                            @include('admin-views.third-party.analytics._market-field')
-                            <div class="view-details-container">
-                                <div class="d-flex justify-content-between align-items-center gap-3">
-                                    <div>
-                                         <h2 class="mb-1">
-                                             {{ translate('Google_Analytics') }}
-                                         </h2>
-                                         <p class="mb-0 fs-12">
-                                             {{ translate('to_know_more_click') }} <a data-bs-toggle="modal"
-                                             href="#modalForGoogleAnalytics" class="fw-semibold text-info-dark text-decoration-underline text-nowrap">{{ translate('how_it_works') }}.</a>
-                                         </p>
-                                    </div>
-                                    <div class="d-flex gap-2">
-                                         <a href="javascript:" class="fs-12 fw-semibold d-flex align-items-end view-btn">
-                                             {{ translate('View') }}
-                                             <i class="fi fi-rr-arrow-small-down fs-16 trans3"></i>
-                                         </a>
-
-                                        <label class="switcher mx-auto" for="google-analytics-status">
-                                            <input
-                                                class="switcher_input custom-modal-plugin"
-                                                type="checkbox" value="1" name="is_active"
-                                                id="google-analytics-status"
-                                                {{ $googleAnalytics?->is_active == 1 ? 'checked' : '' }}
-                                                data-modal-type="input-change-form"
-                                                data-modal-form="#google-analytics-status-form"
-                                                data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/google.svg') }}"
-                                                data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/google.svg') }}"
-                                                data-on-title="{{ translate('turn_on_google_analytics') }}"
-                                                data-off-title="{{ translate('turn_off_google_analytics') }}"
-                                                data-on-message="<p>{{ translate('are_you_sure_to_turn_on_the_google_analytics') }}? {{ translate('enable_this_option_to_make_the_marketing_tool_available_for_website_utilization.') }}</p>"
-                                                data-off-message="<p>{{ translate('are_you_sure_to_turn_off_the_google_analytics') }}? {{ translate('disable_this_option_to_make_the_marketing_tool_unavailable_for_website_utilization.') }}</p>"
-                                                data-on-button-text="{{ translate('turn_on') }}"
-                                                data-off-button-text="{{ translate('turn_off') }}">
-                                            <span class="switcher_control"></span>
-                                        </label>
-                                    </div>
-                                 </div>
-                                 <div class="view-details mt-3 mt-sm-4">
-                                    <div class="p-12-mobile px-20 py-4 bg-section rounded d-flex flex-wrap justify-content-end align-items-end gap-sm-20 gap-2">
-                                        <div class="flex-grow-1">
-                                            <label class="form-label">{{ translate('Google_Analytics_Measurement_ID') }}</label>
-                                            <input type="hidden" name="type" value="google_analytics">
-                                            <textarea type="text" placeholder="{{ translate('Enter_the_GA_Measurement_ID') }}"
-                                                      class="form-control min-h-40" rows="1" name="script_id">{!! $googleAnalytics?->script_id ?? '' !!}</textarea>
-                                        </div>
-                                        <button type="{{ config('app.mode') != 'demo' ? 'submit' : 'button' }}"
-                                        class="btn btn-primary px-4 h-40 {{ config('app.mode') != 'demo' ? '' : 'call-demo-alert' }}"
-                                        >{{ translate('save') }}</button>
-                                    </div>
-                                 </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+        <section class="k-pane k-night k-counted" aria-labelledby="k-counted-name">
+            <div class="k-counted__shop"><x-k.scene name="door_open" :height="150" /></div>
+            <div class="k-counted__said">
+                <h2 id="k-counted-name">{{ $counting ? translate('houses_that_count_the_visits') : translate('no_house_counts_the_visits') }}@if ($counting): <b class="k-num">{{ $counting }}</b>@endif</h2>
+                <p>{{ translate('in_this_page_you_can_add_credentials_to_show_your_analytics_on_the_platform_make_sure_fill_with_proper_data_other_wise_you_can_not_see_the_analytics_properly') }}</p>
             </div>
+            <ul class="k-counted__houses">
+                @foreach ($tools as $tool)
+                    <li @class(['is-lit' => $isOn($tool['type']) && $hasId($tool['type'])])><a href="#tool-{{ $tool['slug'] }}" title="{{ $tool['name'] }}"><img src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/' . $tool['mark']) }}" alt="{{ $tool['name'] }}">@isset($tool['sign'])<x-k.icon :name="$tool['sign']" :size="14" />@endisset</a></li>
+                @endforeach
+            </ul>
+        </section>
 
-            <div class="col-lg-6">
-                <div class="card">
-                    <div class="card-body">
-                        @php($googleTagManager = $analyticsData['google_tag_manager'] ?? null)
-                        <form
-                            action="{{ config('app.mode') != 'demo' ? route('admin.third-party.analytics-update') : 'javascript:' }}"
-                            method="post" enctype="multipart/form-data"
-                            id="google-tag-manager-status-form"
-                        >
-                            @csrf
-                            @include('admin-views.third-party.analytics._market-field')
-                            <div class="view-details-container">
-                                <div class="d-flex justify-content-between align-items-center gap-3">
-                                    <div>
-                                        <h2 class="mb-1">
-                                            {{ translate('Google_Tag_Manager') }}
-                                        </h2>
-                                        <p class="mb-0 fs-12">
-                                            {{ translate('to_know_more_click') }} <a data-bs-toggle="modal"
-                                                                                     href="#modalForGoogleTagManager" class="fw-semibold text-info-dark text-decoration-underline text-nowrap">{{ translate('how_it_works') }}.</a>
-                                        </p>
-                                    </div>
-                                    <div class="d-flex gap-2">
-                                        <a href="javascript:" class="fs-12 fw-semibold d-flex align-items-end view-btn ">{{ translate('view') }} <i class="fi fi-rr-arrow-small-down fs-16 trans3"></i></a>
-
-                                        <label class="switcher" for="google-tag-manager-status">
-                                            <input
-                                                class="switcher_input custom-modal-plugin"
-                                                type="checkbox" value="1" name="is_active"
-                                                id="google-tag-manager-status"
-                                                {{ $googleTagManager?->is_active == 1 ? 'checked' : '' }}
-                                                data-modal-type="input-change-form"
-                                                data-modal-form="#google-tag-manager-status-form"
-                                                data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/google.svg') }}"
-                                                data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/google.svg') }}"
-                                                data-on-title="{{ translate('turn_on_google_tag_manager') }}"
-                                                data-off-title="{{ translate('turn_off_google_tag_manager') }}"
-                                                data-on-message="<p>{{ translate('are_you_sure_to_turn_on_the_google_tag_manager') }}? {{ translate('enable_this_option_to_make_the_marketing_tool_available_for_website_utilization.') }}</p>"
-                                                data-off-message="<p>{{ translate('are_you_sure_to_turn_off_the_google_tag_manager') }}? {{ translate('disable_this_option_to_make_the_marketing_tool_unavailable_for_website_utilization.') }}</p>"
-                                                data-on-button-text="{{ translate('turn_on') }}"
-                                                data-off-button-text="{{ translate('turn_off') }}">
-                                            <span class="switcher_control"></span>
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="view-details mt-3 mt-sm-4">
-                                    <div class="p-12-mobile px-20 py-4 bg-section rounded d-flex flex-wrap justify-content-end align-items-end gap-sm-20 gap-2">
-                                        <div class="flex-grow-1">
-                                            <label class="form-label">{{ translate('Google_Tag_Manager_Container_ID') }}</label>
-                                            <input type="hidden" name="type" value="google_tag_manager">
-                                            <textarea type="text" placeholder="{{ translate('enter_the_GTM_Container_ID') }}"
-                                                      class="form-control min-h-40" rows="1" name="script_id">{!! $googleTagManager?->script_id ?? '' !!}</textarea>
-                                        </div>
-                                        <button type="{{ config('app.mode') != 'demo' ? 'submit' : 'button' }}"
-                                                class="btn btn-primary px-4 h-40 {{ config('app.mode') != 'demo' ? '' : 'call-demo-alert' }}"
-                                        >{{ translate('save') }}</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-6">
-                <div class="card">
-                    <div class="card-body">
-                        @php($linkedinInsight = $analyticsData['linkedin_insight'] ?? null)
-                        <form
-                            action="{{ config('app.mode') != 'demo' ? route('admin.third-party.analytics-update') : 'javascript:' }}"
-                            method="post" enctype="multipart/form-data"
-                            id="linkedin-insight-status-form"
-                        >
-                            @csrf
-                            @include('admin-views.third-party.analytics._market-field')
-                            <div class="view-details-container">
-                                <div class="d-flex justify-content-between align-items-center gap-3">
-                                    <div>
-                                         <h2 class="mb-1">
-                                             {{ translate('LinkedIn_Insight_Tag') }}
-                                         </h2>
-                                        <p class="mb-0 fs-12">
-                                            {{ translate('to_know_more_click') }} <a data-bs-toggle="modal"
-                                                                                    href="#modalForLinkedInInsight" class="fw-semibold text-info-dark text-decoration-underline text-nowrap">{{ translate('how_it_works') }}.</a>
-                                        </p>
-                                    </div>
-                                    <div class="d-flex gap-2">
-                                         <a href="javascript:" class="fs-12 fw-semibold d-flex align-items-end view-btn ">{{ translate('View') }} <i class="fi fi-rr-arrow-small-down fs-16 trans3"></i></a>
-                                        <label class="switcher" for="linkedin-insight-status">
-                                            <input
-                                                class="switcher_input custom-modal-plugin"
-                                                type="checkbox" value="1" name="is_active"
-                                                id="linkedin-insight-status"
-                                                {{ $linkedinInsight?->is_active == 1 ? 'checked' : '' }}
-                                                data-modal-type="input-change-form"
-                                                data-modal-form="#linkedin-insight-status-form"
-                                                data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/linkedin.svg') }}"
-                                                data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/linkedin.svg') }}"
-                                                data-on-title="{{ translate('turn_on_linkedin_insight') }}"
-                                                data-off-title="{{ translate('turn_off_linkedin_insight') }}"
-                                                data-on-message="<p>{{ translate('are_you_sure_to_turn_on_the_linkedin_insight') }}? {{ translate('enable_this_option_to_make_the_marketing_tool_available_for_website_utilization.') }}</p>"
-                                                data-off-message="<p>{{ translate('are_you_sure_to_turn_off_the_linkedin_insight') }}? {{ translate('disable_this_option_to_make_the_marketing_tool_unavailable_for_website_utilization.') }}</p>"
-                                                data-on-button-text="{{ translate('turn_on') }}"
-                                                data-off-button-text="{{ translate('turn_off') }}">
-                                            <span class="switcher_control"></span>
-                                        </label>
-                                    </div>
-                                 </div>
-                                 <div class="view-details mt-3 mt-sm-4">
-                                    <div class="p-12-mobile px-20 py-4 bg-section rounded d-flex flex-wrap justify-content-end align-items-end gap-sm-20 gap-2">
-                                        <div class="flex-grow-1">
-                                            <label class="form-label">{{ translate('Linkedin_insight_tag_id') }}</label>
-                                            <input type="hidden" name="type" value="linkedin_insight">
-                                            <textarea type="text" placeholder="{{ translate('Enter_Linkedin_insight_tag_id') }}"
-                                                      class="form-control min-h-40" rows="1" name="script_id">{!! $linkedinInsight?->script_id ?? '' !!}</textarea>
-                                        </div>
-                                        <button type="{{ config('app.mode') != 'demo' ? 'submit' : 'button' }}"
-                                        class="btn btn-primary px-4 h-40 {{ config('app.mode') != 'demo' ? '' : 'call-demo-alert' }}"
-                                        >{{ translate('save') }}</button>
-                                    </div>
-                                 </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-6">
-                <div class="card">
-                    <div class="card-body">
-                        @php($metaPixel = $analyticsData['meta_pixel'] ?? null)
-                        <form
-                            action="{{ config('app.mode') != 'demo' ? route('admin.third-party.analytics-update') : 'javascript:' }}"
-                            method="post" enctype="multipart/form-data"
-                            id="meta-pixel-status-form"
-                        >
-                            @csrf
-                            @include('admin-views.third-party.analytics._market-field')
-
-                            <div class="view-details-container">
-                                <div class="d-flex justify-content-between align-items-center gap-3">
-                                    <div>
-                                         <h2 class="mb-1">
-                                             {{ translate('Meta_Pixel') }}
-                                         </h2>
-                                        <p class="mb-0 fs-12">
-                                            {{ translate('to_know_more_click ') }} <a data-bs-toggle="modal"
-                                                                                      href="#modalForFacebookMeta" class="fw-semibold text-info-dark text-decoration-underline text-nowrap">{{ translate('how_it_works') }}.</a>
-                                        </p>
-                                    </div>
-                                    <div class="d-flex gap-2">
-                                         <a href="javascript:" class="fs-12 fw-semibold d-flex align-items-end view-btn ">{{ translate('view') }} <i class="fi fi-rr-arrow-small-down fs-16 trans3"></i></a>
-                                        <label class="switcher" for="meta-pixel-status">
-                                            <input
-                                                class="switcher_input custom-modal-plugin"
-                                                type="checkbox" value="1" name="is_active"
-                                                id="meta-pixel-status"
-                                                {{ $metaPixel?->is_active == 1 ? 'checked' : '' }}
-                                                data-modal-type="input-change-form"
-                                                data-modal-form="#meta-pixel-status-form"
-                                                data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/facebook.svg') }}"
-                                                data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/facebook.svg') }}"
-                                                data-on-title="{{ translate('turn_on_meta_pixel') }}"
-                                                data-off-title="{{ translate('turn_off_meta_pixel') }}"
-                                                data-on-message="<p>{{ translate('are_you_sure_to_turn_on_the_meta_pixel') }}? {{ translate('enable_this_option_to_make_the_marketing_tool_available_for_website_utilization.') }}</p>"
-                                                data-off-message="<p>{{ translate('are_you_sure_to_turn_off_the_meta_pixel') }}? {{ translate('disable_this_option_to_make_the_marketing_tool_unavailable_for_website_utilization.') }}</p>"
-                                                data-on-button-text="{{ translate('turn_on') }}"
-                                                data-off-button-text="{{ translate('turn_off') }}">
-                                            <span class="switcher_control"></span>
-                                        </label>
-                                    </div>
-                                 </div>
-                                 <div class="view-details mt-3 mt-sm-4">
-                                    <div class="p-12-mobile px-20 py-4 bg-section rounded d-flex flex-wrap justify-content-end align-items-end gap-sm-20 gap-2">
-                                        <div class="flex-grow-1">
-                                            <label class="form-label">{{ translate('Meta_Pixel_ID') }}</label>
-                                            <input type="hidden" name="type" value="meta_pixel">
-                                            <textarea type="text" placeholder="{{ translate('Enter_the_Meta_Pixel_ID') }}"
-                                                      class="form-control min-h-40" rows="1" name="script_id">{!! $metaPixel?->script_id ?? '' !!}</textarea>
-                                        </div>
-                                        <button type="{{ config('app.mode') != 'demo' ? 'submit' : 'button' }}"
-                                        class="btn btn-primary px-4 h-40 {{ config('app.mode') != 'demo' ? '' : 'call-demo-alert' }}"
-                                        >{{ translate('save') }}</button>
-                                    </div>
-                                 </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-6">
-                <div class="card">
-                    <div class="card-body">
-                        @php($pinterestTag = $analyticsData['pinterest_tag'] ?? null)
-                        <form
-                            action="{{ config('app.mode') != 'demo' ? route('admin.third-party.analytics-update') : 'javascript:' }}"
-                            method="post" enctype="multipart/form-data"
-                            id="pinterest-tag-status-form"
-                        >
-                            @csrf
-                            @include('admin-views.third-party.analytics._market-field')
-
-                            <div class="view-details-container">
-                                <div class="d-flex justify-content-between align-items-center gap-3">
-                                    <div>
-                                         <h2 class="mb-1">
-                                             {{ translate('Pinterest_Pixel') }}
-                                         </h2>
-                                        <p class="mb-0 fs-12">
-                                            {{ translate('to_know_more_click') }} <a data-bs-toggle="modal" href="#modalForPinterestPixel" class="fw-semibold text-info-dark text-decoration-underline text-nowrap">
-                                                {{ translate('how_it_works') }}.</a>
-                                        </p>
-                                    </div>
-                                    <div class="d-flex gap-2">
-                                         <a href="javascript:" class="fs-12 fw-semibold d-flex align-items-end view-btn ">{{ translate('View') }} <i class="fi fi-rr-arrow-small-down fs-16 trans3"></i></a>
-                                        <label class="switcher" for="pinterest-tag-status">
-                                            <input
-                                                class="switcher_input custom-modal-plugin"
-                                                type="checkbox" value="1" name="is_active"
-                                                id="pinterest-tag-status"
-                                                {{ $pinterestTag?->is_active == 1 ? 'checked' : '' }}
-                                                data-modal-type="input-change-form"
-                                                data-modal-form="#pinterest-tag-status-form"
-                                                data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/pinterest.svg') }}"
-                                                data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/pinterest.svg') }}"
-                                                data-on-title="{{ translate('turn_on_pinterest_pixel') }}"
-                                                data-off-title="{{ translate('turn_off_pinterest_pixel') }}"
-                                                data-on-message="<p>{{ translate('are_you_sure_to_turn_on_the_pinterest_pixel') }}? {{ translate('enable_this_option_to_make_the_marketing_tool_available_for_website_utilization.') }}</p>"
-                                                data-off-message="<p>{{ translate('are_you_sure_to_turn_off_the_pinterest_pixel') }}? {{ translate('disable_this_option_to_make_the_marketing_tool_unavailable_for_website_utilization.') }}</p>"
-                                                data-on-button-text="{{ translate('turn_on') }}"
-                                                data-off-button-text="{{ translate('turn_off') }}">
-                                            <span class="switcher_control"></span>
-                                        </label>
-                                    </div>
-                                 </div>
-                                 <div class="view-details mt-3 mt-sm-4">
-                                    <div class="p-12-mobile px-20 py-4 bg-section rounded d-flex flex-wrap justify-content-end align-items-end gap-sm-20 gap-2">
-                                        <div class="flex-grow-1">
-                                            <label class="form-label">{{ translate('Pinterest_Tag_ID') }}</label>
-                                            <input type="hidden" name="type" value="pinterest_tag">
-                                            <textarea type="text" placeholder="{{ translate('Enter_the_Pinterest_Tag_ID') }}"
-                                                      class="form-control min-h-40" rows="1" name="script_id">{!! $pinterestTag?->script_id ?? '' !!}</textarea>
-                                        </div>
-                                        <button type="{{ config('app.mode') != 'demo' ? 'submit' : 'button' }}"
-                                        class="btn btn-primary px-4 h-40 {{ config('app.mode') != 'demo' ? '' : 'call-demo-alert' }}"
-                                        >{{ translate('save') }}</button>
-                                    </div>
-                                 </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-6">
-                <div class="card">
-                    <div class="card-body">
-                        @php($snapchatTag = $analyticsData['snapchat_tag'] ?? null)
-                        <form
-                            action="{{ config('app.mode') != 'demo' ? route('admin.third-party.analytics-update') : 'javascript:' }}"
-                            method="post" enctype="multipart/form-data"
-                            id="snapchat-tag-status-form"
-                        >
-                            @csrf
-                            @include('admin-views.third-party.analytics._market-field')
-
-                            <div class="view-details-container">
-                                <div class="d-flex justify-content-between align-items-center gap-3">
-                                    <div>
-                                         <h2 class="mb-1">
-                                             {{ translate('Snapchat_Pixel') }}
-                                         </h2>
-                                         <p class="mb-0 fs-12">
-                                             {{ translate('to_know_more_click') }} <a data-bs-toggle="modal"
-                                             href="#modalForSnapchatPixel" class="fw-semibold text-info-dark text-decoration-underline text-nowrap">{{ translate('how_it_works') }}.</a>
-                                         </p>
-                                    </div>
-                                    <div class="d-flex gap-2">
-                                         <a href="javascript:" class="fs-12 fw-semibold d-flex align-items-end view-btn ">{{ translate('View') }} <i class="fi fi-rr-arrow-small-down fs-16 trans3"></i></a>
-                                        <label class="switcher" for="snapchat-tag-status">
-                                            <input
-                                                class="switcher_input custom-modal-plugin"
-                                                type="checkbox" value="1" name="is_active"
-                                                id="snapchat-tag-status"
-                                                {{ $snapchatTag?->is_active == 1 ? 'checked' : '' }}
-                                                data-modal-type="input-change-form"
-                                                data-modal-form="#snapchat-tag-status-form"
-                                                data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/snapchat.svg') }}"
-                                                data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/snapchat.svg') }}"
-                                                data-on-title="{{ translate('turn_on_Snapchat_Pixel') }}"
-                                                data-off-title="{{ translate('Turn_Off_Snapchat_Pixel') }}"
-                                                data-on-message="<p>{{ translate('are_you_sure_to_turn_on_the_Snapchat_pixel') }}? {{ translate('enable_this_option_to_make_the_marketing_tool_available_for_website_utilization.') }}</p>"
-                                                data-off-message="<p>{{ translate('are_you_sure_to_turn_off_the_Snapchat_pixel') }}? {{ translate('disable_this_option_to_make_the_marketing_tool_unavailable_for_website_utilization.') }}</p>"
-                                                data-on-button-text="{{ translate('turn_on') }}"
-                                                data-off-button-text="{{ translate('turn_off') }}">
-                                            <span class="switcher_control"></span>
-                                        </label>
-                                    </div>
-                                 </div>
-                                 <div class="view-details mt-3 mt-sm-4">
-                                    <div class="p-12-mobile px-20 py-4 bg-section rounded d-flex flex-wrap justify-content-end align-items-end gap-sm-20 gap-2">
-                                        <div class="flex-grow-1">
-                                            <label class="form-label">{{ translate('Snap_Pixel_ID') }}</label>
-                                            <input type="hidden" name="type" value="snapchat_tag">
-                                            <textarea type="text" placeholder="{{ translate('Enter_the_Snap_Pixel_ID') }}"
-                                                      class="form-control min-h-40" rows="1" name="script_id">{!! $snapchatTag?->script_id ?? '' !!}</textarea>
-                                        </div>
-                                        <button type="{{ config('app.mode') != 'demo' ? 'submit' : 'button' }}"
-                                        class="btn btn-primary px-4 h-40 {{ config('app.mode') != 'demo' ? '' : 'call-demo-alert' }}"
-                                        >{{ translate('save') }}</button>
-                                    </div>
-                                 </div>
-                            </div>
-
-
-                        </form>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-6">
-                <div class="card">
-                    <div class="card-body">
-                        @php($tiktokTag = $analyticsData['tiktok_tag'] ?? null)
-                        <form
-                            action="{{ config('app.mode') != 'demo' ? route('admin.third-party.analytics-update') : 'javascript:' }}"
-                            method="post" enctype="multipart/form-data"
-                            id="tiktok-tag-status-form"
-                        >
-                            @csrf
-                            @include('admin-views.third-party.analytics._market-field')
-
-                            <div class="view-details-container">
-                                <div class="d-flex justify-content-between align-items-center gap-3">
-                                    <div>
-                                         <h2 class="mb-1">
-                                             {{ translate('TikTok_Pixel') }}
-                                         </h2>
-                                        <p class="mb-0 fs-12">
-                                            {{ translate('to_know_more_click') }} <a data-bs-toggle="modal" href="#modalForTikTokPixel" class="fw-semibold text-info-dark text-decoration-underline text-nowrap">{{ translate('how_it_works') }}.</a>
-                                        </p>
-                                    </div>
-                                    <div class="d-flex gap-2">
-                                         <a href="javascript:" class="fs-12 fw-semibold d-flex align-items-end view-btn ">{{ translate('View') }} <i class="fi fi-rr-arrow-small-down fs-16 trans3"></i></a>
-                                        <label class="switcher" for="tiktok-tag-status">
-                                            <input
-                                                class="switcher_input custom-modal-plugin"
-                                                type="checkbox" value="1" name="is_active"
-                                                id="tiktok-tag-status"
-                                                {{ $tiktokTag?->is_active == 1 ? 'checked' : '' }}
-                                                data-modal-type="input-change-form"
-                                                data-modal-form="#tiktok-tag-status-form"
-                                                data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/tiktok.svg') }}"
-                                                data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/tiktok.svg') }}"
-                                                data-on-title="{{ translate('Turn_ON_Tiktok_Pixel') }}"
-                                                data-off-title="{{ translate('Turn_OFF_Tiktok_Pixel') }}"
-                                                data-on-message="<p>{{ translate('are_you_sure_to_turn_on_the_Tiktok_pixel') }}? {{ translate('enable_this_option_to_make_the_marketing_tool_available_for_website_utilization.') }}</p>"
-                                                data-off-message="<p>{{ translate('are_you_sure_to_turn_on_the_Tiktok_pixel') }}? {{ translate('disable_this_option_to_make_the_marketing_tool_unavailable_for_website_utilization.') }}</p>"
-                                                data-on-button-text="{{ translate('turn_on') }}"
-                                                data-off-button-text="{{ translate('turn_off') }}">
-                                            <span class="switcher_control"></span>
-                                        </label>
-                                    </div>
-                                 </div>
-                                 <div class="view-details mt-3 mt-sm-4">
-                                    <div class="p-12-mobile px-20 py-4 bg-section rounded d-flex flex-wrap justify-content-end align-items-end gap-sm-20 gap-2">
-                                        <div class="flex-grow-1">
-                                            <label class="form-label">{{ translate('TikTok_Pixel_ID') }}</label>
-                                            <input type="hidden" name="type" value="tiktok_tag">
-                                            <textarea type="text" placeholder="{{ translate('Enter_the_TikTok_Pixel_ID') }}"
-                                                      class="form-control min-h-40" rows="1" name="script_id">{!! $tiktokTag?->script_id ?? '' !!}</textarea>
-                                        </div>
-                                        <button type="{{ config('app.mode') != 'demo' ? 'submit' : 'button' }}"
-                                        class="btn btn-primary px-4 h-40 {{ config('app.mode') != 'demo' ? '' : 'call-demo-alert' }}"
-                                        >{{ translate('save') }}</button>
-                                    </div>
-                                 </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-6">
-                <div class="card">
-                    <div class="card-body">
-                        @php($twitterTag = $analyticsData['twitter_tag'] ?? null)
-                        <form
-                            action="{{ config('app.mode') != 'demo' ? route('admin.third-party.analytics-update') : 'javascript:' }}"
-                            method="post" enctype="multipart/form-data"
-                            id="twitter-tag-status-form"
-                        >
-                            @csrf
-                            @include('admin-views.third-party.analytics._market-field')
-
-                            <div class="view-details-container">
-                                <div class="d-flex justify-content-between align-items-center gap-3">
-                                    <div>
-                                         <h2 class="mb-1">
-                                            {{ translate('X') }} ({{ translate('Twitter') }}) {{ translate('Pixel') }}
-                                         </h2>
-                                         <p class="mb-0 fs-12">
-                                             {{ translate('to_know_more_click') }} <a data-bs-toggle="modal"
-                                             href="#modalForTwitterPixel" class="fw-semibold text-info-dark text-decoration-underline text-nowrap">{{ translate('how_it_works') }}.</a>
-                                         </p>
-                                    </div>
-                                    <div class="d-flex gap-2">
-                                         <a href="javascript:" class="fs-12 fw-semibold d-flex align-items-end view-btn ">{{ translate('View') }} <i class="fi fi-rr-arrow-small-down fs-16 trans3"></i></a>
-                                        <label class="switcher" for="twitter-tag-status">
-                                            <input
-                                                class="switcher_input custom-modal-plugin"
-                                                type="checkbox" value="1" name="is_active"
-                                                id="twitter-tag-status"
-                                                {{ $twitterTag?->is_active == 1 ? 'checked' : '' }}
-                                                data-modal-type="input-change-form"
-                                                data-modal-form="#twitter-tag-status-form"
-                                                data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/twitter.svg') }}"
-                                                data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/twitter.svg') }}"
-                                                data-on-title="{{ translate('turn_on_twitter_pixel') }}"
-                                                data-off-title="{{ translate('turn_off_twitter_pixel') }}"
-                                                data-on-message="<p>{{ translate('are_you_sure_to_turn_on_the_Twitter_pixel') }}? {{ translate('enable_this_option_to_make_the_marketing_tool_available_for_website_utilization.') }}</p>"
-                                                data-off-message="<p>{{ translate('are_you_sure_to_turn_on_the_Twitter_pixel') }}? {{ translate('disable_this_option_to_make_the_marketing_tool_unavailable_for_website_utilization.') }}</p>"
-                                                data-on-button-text="{{ translate('turn_on') }}"
-                                                data-off-button-text="{{ translate('turn_off') }}">
-                                            <span class="switcher_control"></span>
-                                        </label>
-                                    </div>
-                                 </div>
-                                 <div class="view-details mt-3 mt-sm-4">
-                                    <div class="p-12-mobile px-20 py-4 bg-section rounded d-flex flex-wrap justify-content-end align-items-end gap-sm-20 gap-2">
-                                        <div class="flex-grow-1">
-                                            <label class="form-label">{{ translate('Pixel_ID') }}</label>
-                                            <input type="hidden" name="type" value="twitter_tag">
-                                            <textarea type="text" placeholder="{{ translate('Enter_the_Pixel_ID') }}"
-                                                      class="form-control min-h-40" rows="1" name="script_id">{!! $twitterTag?->script_id ?? '' !!}</textarea>
-                                        </div>
-                                        <button type="{{ config('app.mode') != 'demo' ? 'submit' : 'button' }}"
-                                        class="btn btn-primary px-4 h-40 {{ config('app.mode') != 'demo' ? '' : 'call-demo-alert' }}"
-                                        >{{ translate('save') }}</button>
-                                    </div>
-                                 </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <div class="k-tools">
+            @foreach ($tools as $tool)
+                @include('admin-views.third-party.analytics._tool', ['tool' => $tool, 'script' => $analyticsData[$tool['type']] ?? null])
+            @endforeach
         </div>
     </div>
 
@@ -558,10 +78,3 @@
 
     @include("layouts.admin.partials.offcanvas._analytics-setup")
 @endsection
-
-@push('script')
-    <script src="{{ dynamicAsset(path: 'public/assets/new/back-end/libs/swiper/swiper-bundle.min.js') }}"></script>
-    <script>
-
-    </script>
-@endpush

@@ -1,0 +1,58 @@
+{
+    "resources/views/vendor-views/transaction/expense-list.blade.php": {
+        "name": "Expense Transactions",
+        "kind": "page",
+        "address": "/vendor/transaction/expense-list",
+        "seen by": "a vendor",
+        "forms": [
+            "#form-data"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the shop's own discounts cost it, torn off a roll of coupons as wide as each kind cost, the lines below"
+    },
+    "resources/views/vendor-views/transaction/expense_transaction_summary_report_pdf.blade.php": {
+        "name": "Transaction: expense transaction summary report pdf",
+        "kind": "paper",
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the shop spent, large at the head, then which kind of giving it went to, each with its bar, closed by the same sum."
+    },
+    "resources/views/vendor-views/transaction/order-list.blade.php": {
+        "name": "Order Transactions",
+        "kind": "page",
+        "address": "/vendor/transaction/order-list",
+        "seen by": "a vendor",
+        "forms": [
+            "#form-data"
+        ],
+        "tables": 1,
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What customers paid runs down step by step to what stays with the shop, one stair for each currency; every settled order opens to its own figures"
+    },
+    "resources/views/vendor-views/transaction/order_transaction_summary_report_pdf.blade.php": {
+        "name": "Transaction: order transaction summary report pdf",
+        "kind": "paper",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The sum of the orders large in green at the head, one figure for each currency; whose, when and how many below it, then every line with a bar beside the largest and the total closing it."
+    },
+    "resources/views/vendor-views/transaction/order_wise_expense_pdf.blade.php": {
+        "name": "Transaction: order wise expense pdf",
+        "kind": "paper",
+        "old look": 0,
+        "state": "composed",
+        "composed": "What one order cost the shop: the amount at the head, its number and day, and whether coupons and sets or a free delivery took it."
+    },
+    "resources/views/vendor-views/transaction/order_wise_pdf.blade.php": {
+        "name": "Transaction: order wise pdf",
+        "kind": "paper",
+        "old look": 0,
+        "state": "composed",
+        "composed": "One order's statement: its amount at the head, who bought and how it was paid, the way from the goods to the amount line by line, and what the shop keeps."
+    }
+}

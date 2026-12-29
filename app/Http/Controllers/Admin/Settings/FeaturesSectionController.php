@@ -37,7 +37,9 @@ class FeaturesSectionController extends BaseController
 
     public function update(Request $request, FeaturesSectionService $featuresSectionService): RedirectResponse
     {
-        $this->businessSettingRepo->updateOrInsert(type: 'features_section_top', value: json_encode($request['features_section_top']));
+        if ($request->has('features_section_top')) {
+            $this->businessSettingRepo->updateOrInsert(type: 'features_section_top', value: json_encode($request['features_section_top']));
+        }
         $featuresBottomSection = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'features_section_bottom']);
         $section_middle = [];
         if ($request['features_section_middle']) {
@@ -47,13 +49,14 @@ class FeaturesSectionController extends BaseController
                     'subtitle' => $request['features_section_middle']['subtitle'][$key] ?? '',
                 ];
             }
+            $this->businessSettingRepo->updateOrInsert(type: 'features_section_middle', value: json_encode($section_middle));
         }
-        $this->businessSettingRepo->updateOrInsert(type: 'features_section_middle', value: json_encode($section_middle));
         if ($request['features_section_bottom']) {
             $section_bottom = $featuresSectionService->getBottomSectionData(request: $request, featuresBottomSection: $featuresBottomSection);
             $this->businessSettingRepo->updateOrInsert(type: 'features_section_bottom', value: json_encode($section_bottom));
         }
         clearWebConfigCacheKeys();
+        ToastMagic::success(translate('Updated_successfully'));
         return back();
     }
 
@@ -68,10 +71,13 @@ class FeaturesSectionController extends BaseController
         return response()->json(['status' => 'success']);
     }
 
-    public function getCompanyReliabilityView(): View
+    public function getCompanyReliabilityView(FeaturesSectionService $featuresSectionService): View
     {
         $companyReliabilityData = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'company_reliability']);
-        return view('admin-views.pages-and-media.company-reliability.index', compact('companyReliabilityData'));
+        return view('admin-views.pages-and-media.company-reliability.index', [
+            'companyReliabilityData' => $companyReliabilityData,
+            'saidOf' => $featuresSectionService->saidOf(...),
+        ]);
     }
 
     public function updateCompanyReliability(CompanyReliabilityUpdateRequest $request, FeaturesSectionService $featuresSectionService): RedirectResponse

@@ -3,151 +3,69 @@
 @section('title', translate('brand_registry'))
 
 @section('content')
+    <x-k.area name="trade" script />
+    @php
+        $asked = $claims->filter(static fn ($claim): bool => $claim->isPending());
+        $answered = $claims->reject(static fn ($claim): bool => $claim->isPending());
+        [$asked, $forNoBrand] = $asked->partition(static fn ($claim): bool => $claim->brand !== null);
+    @endphp
     <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 d-flex align-items-center gap-2">
-                <i class="fi fi-rr-shield-check"></i>
-                {{ translate('brand_registry') }}
-            </h1>
-            <p class="mb-0 fs-12">{{ translate('decide_who_may_sell_under_a_brand_and_on_what_evidence') }}.</p>
-        </div>
+        <x-k.page-header :title="translate('brand_registry')" :subtitle="translate('decide_who_may_sell_under_a_brand_and_on_what_evidence')">
+            <x-slot:actions>
+                <form class="k-callup" method="get">
+                    <select name="status" class="form-control" aria-label="{{ translate('status') }}" onchange="this.form.submit()">
+                        <option value="">{{ translate('all_statuses') }}</option>
+                        @foreach (['submitted','under_review','approved','rejected','revoked','draft'] as $status)
+                            <option value="{{ $status }}" {{ $statusFilter === $status ? 'selected' : '' }}>{{ translate($status) }}</option>
+                        @endforeach
+                    </select>
+                </form>
+            </x-slot:actions>
+        </x-k.page-header>
 
-        {{-- The one switch that changes what every seller can do. Kept apart from the queue, and off
-             until somebody arms it with the affected counts in front of them. --}}
-        <div class="k-desk">
-            <div class="k-desk__make">
-                <div class="card mb-3">
-                    <div class="card-header"><h5 class="mb-0">{{ translate('enforcement') }}</h5></div>
-                    <div class="card-body">
-                        <form action="{{ route('admin.marketplace.brand-registry.enforcement') }}" method="post" class="row g-3 align-items-end">
-                            @csrf
-                            <div class="col-sm-9">
-                                <label class="d-flex align-items-center gap-2 mb-0">
-                                    <input type="checkbox" name="enforce" value="1" {{ $enforcing ? 'checked' : '' }}>
-                                    {{ translate('refuse_listings_under_a_brand_the_seller_is_not_entitled_to_sell') }}
-                                </label>
-                                <small class="text-muted">
-                                    {{ translate('off_by_default_while_off_mismatches_are_reported_to_sellers_but_nothing_is_blocked') }}.
-                                    {{ translate('a_brand_nobody_has_claimed_stays_open_to_everybody') }}.
-                                </small>
-                            </div>
-                            <div class="col-sm-3 d-flex justify-content-end">
-                                <button class="btn btn-primary">{{ translate('save_settings') }}</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+        <form class="k-watch {{ $enforcing ? 'is-on' : '' }}" action="{{ route('admin.marketplace.brand-registry.enforcement') }}" method="post">
+            @csrf
+            <label class="k-yesno">
+                <input class="k-switch" type="checkbox" name="enforce" value="1" {{ $enforcing ? 'checked' : '' }}>
+                <span>
+                    <b>{{ translate('refuse_listings_under_a_brand_the_seller_is_not_entitled_to_sell') }}</b>
+                    <small>{{ translate('off_by_default_while_off_mismatches_are_reported_to_sellers_but_nothing_is_blocked') }}. {{ translate('a_brand_nobody_has_claimed_stays_open_to_everybody') }}.</small>
+                </span>
+            </label>
+            <button class="k-btn k-btn--secondary" data-k-sure="{{ translate('press_again_to_change_it_for_every_shop') }}">{{ translate('save_settings') }}</button>
+        </form>
+
+        @if ($claims->isEmpty())
+            <x-k.empty scene="rings_link" :title="translate('no_brand_claims_yet')" />
+        @endif
+        @if ($asked->isNotEmpty())
+            <h2 class="k-title">{{ translate('they_ask_for_a_seal') }}</h2>
+            <div class="k-asks">
+                @foreach ($asked as $claim)
+                    @include('admin-views.marketplace.partials._claim', ['shop' => $shops[$claim->seller_id] ?? null, 'counted' => $exposure[$claim->id] ?? []])
+                @endforeach
             </div>
-            <div class="k-desk__list">
-                <div class="card">
-                    <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
-                        <h5 class="mb-0">{{ translate('brand_claims') }}</h5>
-                        <form method="get" class="d-flex gap-2">
-                            <select name="status" class="form-control form-control-sm" onchange="this.form.submit()">
-                                <option value="">{{ translate('all_statuses') }}</option>
-                                @foreach (['submitted','under_review','approved','rejected','revoked','draft'] as $status)
-                                    <option value="{{ $status }}" {{ $statusFilter === $status ? 'selected' : '' }}>{{ translate($status) }}</option>
-                                @endforeach
-                            </select>
-                        </form>
-                    </div>
-                    <div class="card-body p-0">
-                        <div class="k-table-wrap">
-                            <table class="k-table">
-                                <thead>
-                                    <tr>
-                                        <th>{{ translate('seller') }}</th>
-                                        <th>{{ translate('brand') }}</th>
-                                        <th>{{ translate('claims_to_be') }}</th>
-                                        <th>{{ translate('evidence') }}</th>
-                                        <th>{{ translate('listings_affected') }}</th>
-                                        <th>{{ translate('status') }}</th>
-                                        <th class="text-end">{{ translate('decision') }}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @forelse ($claims as $claim)
-                                        <tr>
-                                            <td>{{ $sellers[$claim->seller_id]->f_name ?? '#' . $claim->seller_id }}</td>
-                                            <td>{{ $claim->brand?->name ?? '#' . $claim->brand_id }}</td>
-                                            <td>
-                                                {{ translate('claim_type_' . $claim->claim_type) }}
-                                                @if ($claim->statement)
-                                                    <div class="fs-12 text-muted">{{ \Illuminate\Support\Str::limit($claim->statement, 120) }}</div>
-                                                @endif
-                                            </td>
-                                            <td>
-                                                @forelse ($claim->documents as $document)
-                                                    <div>
-                                                        <a href="{{ route('admin.marketplace.brand-registry.document', $document->id) }}" target="_blank">
-                                                            {{ translate($document->document_type) }}
-                                                        </a>
-                                                        @if ($document->expires_at)
-                                                            <span class="fs-12 text-muted">
-                                                                ({{ translate('expires') }} {{ $document->expires_at->toDateString() }})
-                                                            </span>
-                                                        @endif
-                                                    </div>
-                                                @empty
-                                                    <span class="fs-12 text-muted">{{ translate('none') }}</span>
-                                                @endforelse
-                                            </td>
-                                            <td>
-                                                {{-- What approving this would affect, counted before the click. --}}
-                                                <div>{{ translate('theirs') }}: {{ $exposure[$claim->id]['own'] ?? 0 }}</div>
-                                                @if (($exposure[$claim->id]['others'] ?? 0) > 0)
-                                                    <div class="text-warning">
-                                                        {{ translate('other_sellers') }}: {{ $exposure[$claim->id]['others'] }}
-                                                    </div>
-                                                @endif
-                                            </td>
-                                            <td>
-                                                <span class="badge badge-soft-secondary">{{ translate($claim->status) }}</span>
-                                                @if ($claim->review_note)
-                                                    <div class="fs-12 text-muted">{{ \Illuminate\Support\Str::limit($claim->review_note, 80) }}</div>
-                                                @endif
-                                            </td>
-                                            <td class="text-end">
-                                                @if (in_array($claim->status, ['submitted', 'under_review'], true))
-                                                    <form action="{{ route('admin.marketplace.brand-registry.approve') }}" method="post" class="d-inline">
-                                                        @csrf
-                                                        <input type="hidden" name="claim_id" value="{{ $claim->id }}">
-                                                        <input type="date" name="expires_at" class="form-control form-control-sm d-inline-block w-auto"
-                                                               title="{{ translate('when_this_authority_runs_out_optional') }}">
-                                                        <button class="btn btn-sm btn-success">{{ translate('approve') }}</button>
-                                                    </form>
-                                                    <form action="{{ route('admin.marketplace.brand-registry.reject') }}" method="post" class="d-inline">
-                                                        @csrf
-                                                        <input type="hidden" name="claim_id" value="{{ $claim->id }}">
-                                                        <button class="btn btn-sm btn-outline-danger">{{ translate('reject') }}</button>
-                                                    </form>
-                                                @elseif ($claim->status === 'approved')
-                                                    <form action="{{ route('admin.marketplace.brand-registry.revoke') }}" method="post" class="d-inline">
-                                                        @csrf
-                                                        <input type="hidden" name="claim_id" value="{{ $claim->id }}">
-                                                        <button class="btn btn-sm btn-outline-danger">{{ translate('revoke') }}</button>
-                                                    </form>
-                                                @else
-                                                    <span class="fs-12 text-muted">—</span>
-                                                @endif
-                                            </td>
-                                        </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="7" class="text-center py-4 text-muted">
-                                                {{ translate('no_brand_claims_yet') }}
-                                            </td>
-                                        </tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                    @if ($claims instanceof \Illuminate\Contracts\Pagination\Paginator || $claims instanceof \Illuminate\Pagination\LengthAwarePaginator)
-                        <div class="card-footer">{{ $claims->links() }}</div>
-                    @endif
+        @endif
+        @if ($forNoBrand->isNotEmpty())
+            <details class="k-gone" @if ($asked->isEmpty()) open @endif>
+                <summary><b>{{ translate('claims_for_brands_that_are_no_longer_there') }}</b> <span class="k-num">{{ $forNoBrand->count() }}</span></summary>
+                <div class="k-asks">
+                    @foreach ($forNoBrand as $claim)
+                        @include('admin-views.marketplace.partials._claim', ['shop' => $shops[$claim->seller_id] ?? null, 'counted' => $exposure[$claim->id] ?? []])
+                    @endforeach
                 </div>
+            </details>
+        @endif
+        @if ($answered->isNotEmpty())
+            <h2 class="k-title">{{ translate('already_decided') }}</h2>
+            <div class="k-seals">
+                @foreach ($answered as $claim)
+                    @include('admin-views.marketplace.partials._claim', ['shop' => $shops[$claim->seller_id] ?? null, 'counted' => $exposure[$claim->id] ?? []])
+                @endforeach
             </div>
-        </div>
+        @endif
+        @if ($claims instanceof \Illuminate\Contracts\Pagination\Paginator || $claims instanceof \Illuminate\Pagination\LengthAwarePaginator)
+            <div class="mt-3">{{ $claims->links() }}</div>
+        @endif
     </div>
 @endsection

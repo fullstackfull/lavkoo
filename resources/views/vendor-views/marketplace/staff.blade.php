@@ -3,130 +3,157 @@
 @section('title', translate('staff_and_roles'))
 
 @section('content')
+    @php
+        use App\Services\Marketplace\DoorsOfTheShop;
+
+        $holdersOf = $staff->countBy('seller_role_id');
+    @endphp
+    <x-k.area name="team" />
+    <x-k.area name="shop-self" script />
     <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0">{{ translate('staff_and_roles') }}</h1>
-            <p class="mb-0 fs-12">{{ translate('define_roles_and_add_your_team') }}.</p>
-        </div>
+        <x-k.page-header :title="translate('staff_and_roles')" :subtitle="translate('who_opens_which_door_of_your_shop')">
+            @if ($isOpenToMe)
+            <x-slot:actions>
+                <x-k.button data-toggle="offcanvas" data-target=".k-new-role">{{ translate('create_role') }}</x-k.button>
+                <x-k.button variant="primary" icon="plus" data-toggle="offcanvas" data-target=".k-new-person">{{ translate('add_staff_member') }}</x-k.button>
+            </x-slot:actions>
+            @endif
+        </x-k.page-header>
+        @includeUnless($isOpenToMe, 'vendor-views.partials._for-the-whole-shop')
 
-        <div class="card mb-3">
-            <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-2">
-                <div>
-                    <h6 class="mb-1">{{ translate('staff_sign_in_link') }}</h6>
-                    <p class="mb-0 fs-12 text-muted">{{ translate('share_this_link_with_your_staff_to_sign_in') }}.</p>
-                </div>
-                <div class="d-flex align-items-center gap-2">
-                    <input type="text" readonly class="form-control form-control-sm" style="min-width:260px"
-                           value="{{ route('vendor.staff-auth.login') }}"
-                           onclick="this.select()">
-                    <a href="{{ route('vendor.staff-auth.login') }}" target="_blank" class="btn btn-sm btn-outline-primary">
-                        {{ translate('open') }}
-                    </a>
-                </div>
+        <section aria-labelledby="k-crew-name">
+            <h2 id="k-crew-name" class="k-crew-head">{{ translate('team') }} <span class="k-num">{{ $staff->count() }}</span></h2>
+            @if ($staff->isEmpty())
+                <x-k.empty scene="door" :title="translate('no_staff_yet')" :text="translate('you_open_every_door_yourself_give_somebody_a_role_and_they_help_you')" />
+            @else
+                <ul class="k-crew">
+                    @foreach ($staff as $s)
+                        <li class="{{ $s->status === 'active' ? '' : 'is-off' }}">
+                            <span class="k-crew__face" aria-hidden="true">{{ mb_substr($s->name, 0, 1) }}</span>
+                            <h3 dir="auto">{{ $s->name }}</h3>
+                            <p class="k-crew__role" dir="auto">{{ $s->role?->name ?: translate('no_role') }}</p>
+                            <p class="k-crew__reach"><bdi>{{ $s->email }}</bdi></p>
+                            @include('vendor-views.marketplace.partials._doors', ['held' => $s->role?->permissions ?? []])
+                            <footer>
+                                <span class="k-crew__state">{{ $s->status === 'active' ? translate('may_come_in') : translate('stays_outside_for_now') }}</span>
+                                @if ($isOpenToMe)<form action="{{ route('vendor.business-settings.staff.destroy', $s->id) }}" method="post" id="staff-goes-{{ $s->id }}">
+                                    @csrf @method('DELETE')
+                                    <button type="button" class="k-round show-delete-data-alert" data-id="staff-goes-{{ $s->id }}" data-alert-title="{{ translate('take_this_person_off_the_team') }}" data-alert-text="{{ $s->name }}" data-k-tip="{{ translate('remove') }}" aria-label="{{ translate('remove') }}: {{ $s->name }}"><x-k.icon name="trash" :size="17" /></button>
+                                </form>@endif
+                            </footer>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+
+        <section class="k-crewdoor">
+            <x-k.scene name="door_open" :height="112" />
+            <div>
+                <h2>{{ translate('staff_sign_in_link') }}</h2>
+                <p>{{ translate('share_this_link_with_your_staff_to_sign_in') }}.</p>
             </div>
-        </div>
-
-        <div class="k-desk">
-            <div class="k-desk__make">
-                <div class="card mb-3">
-                    <div class="card-header"><h5 class="mb-0">{{ translate('create_role') }}</h5></div>
-                    <div class="card-body">
-                        <form action="{{ route('vendor.business-settings.staff.roles.store') }}" method="post">
-                            @csrf
-                            <div class="mb-2"><label class="form-label fs-12">{{ translate('role_name') }} *</label>
-                                <input type="text" name="name" class="form-control form-control-sm" required maxlength="120"></div>
-                            <label class="form-label fs-12">{{ translate('permissions') }}</label>
-                            @foreach ($catalog as $group => $perms)
-                                <div class="mb-2 border rounded p-2">
-                                    <div class="fs-11 text-uppercase text-muted mb-1">{{ translate($group) }}</div>
-                                    <div class="d-flex flex-wrap gap-2">
-                                        @foreach ($perms as $perm)
-                                            <label class="d-flex align-items-center gap-1 fs-12 mb-0">
-                                                <input type="checkbox" name="permissions[]" value="{{ $perm }}"> {{ translate($perm) }}
-                                            </label>
-                                        @endforeach
-                                    </div>
-                                </div>
-                            @endforeach
-                            <button class="btn btn-primary btn-sm">{{ translate('save') }}</button>
-                        </form>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-header"><h5 class="mb-0">{{ translate('roles') }}</h5></div>
-                    <div class="card-body p-0">
-                        <table class="k-table">
-                            <tbody>
-                            @forelse ($roles as $r)
-                                <tr>
-                                    <td>
-                                        <strong>{{ $r->name }}</strong>
-                                        @if($r->status !== 'active')<span class="k-badge">{{ translate($r->status) }}</span>@endif
-                                        <div class="fs-10 text-muted">{{ count($r->permissions ?? []) }} {{ translate('permissions') }}</div>
-                                    </td>
-                                    <td class="text-end">
-                                        <form action="{{ route('vendor.business-settings.staff.roles.destroy', $r->id) }}" method="post" onsubmit="return confirm('{{ translate('are_you_sure') }}')">
-                                            @csrf @method('DELETE') <button class="btn btn-sm btn-outline-danger">{{ translate('delete') }}</button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr><td class="text-muted text-center py-3">{{ translate('no_roles_yet') }}</td></tr>
-                            @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+            <div class="k-crewdoor__address">
+                <input type="text" readonly class="form-control" dir="ltr" value="{{ route('vendor.staff-auth.login') }}" aria-label="{{ translate('staff_sign_in_link') }}">
+                <button type="button" class="k-round" data-k-copies="{{ route('vendor.staff-auth.login') }}" data-k-copied="{{ translate('Copied') }}" aria-label="{{ translate('copy') }}" data-k-tip="{{ translate('copy') }}"><x-k.icon name="copy" :size="17" /></button>
+                <a href="{{ route('vendor.staff-auth.login') }}" target="_blank" rel="noopener" class="k-round" aria-label="{{ translate('open') }}" data-k-tip="{{ translate('open') }}"><x-k.icon name="external" :size="17" /></a>
             </div>
+        </section>
 
-            <div class="k-desk__list">
-                <div class="card mb-3">
-                    <div class="card-header"><h5 class="mb-0">{{ translate('add_staff_member') }}</h5></div>
-                    <div class="card-body">
-                        <form action="{{ route('vendor.business-settings.staff.store') }}" method="post" class="row g-2">
-                            @csrf
-                            <div class="col-6"><label class="form-label fs-12">{{ translate('name') }} *</label>
-                                <input type="text" name="name" class="form-control form-control-sm" required maxlength="120"></div>
-                            <div class="col-6"><label class="form-label fs-12">{{ translate('email') }} *</label>
-                                <input type="email" name="email" class="form-control form-control-sm" required maxlength="191"></div>
-                            <div class="col-6"><label class="form-label fs-12">{{ translate('password') }} *</label>
-                                <input type="password" name="password" class="form-control form-control-sm" required minlength="6"></div>
-                            <div class="col-6"><label class="form-label fs-12">{{ translate('role') }}</label>
-                                <select name="seller_role_id" class="form-control form-control-sm">
-                                    <option value="">{{ translate('no_role') }}</option>
-                                    @foreach ($roles as $r)<option value="{{ $r->id }}">{{ $r->name }}</option>@endforeach
-                                </select></div>
-                            <div class="col-12 d-flex justify-content-end"><button class="btn btn-primary btn-sm">{{ translate('add') }}</button></div>
-                        </form>
-                    </div>
-                </div>
+        <section aria-labelledby="k-roles-name">
+            <h2 id="k-roles-name" class="k-crew-head">{{ translate('roles') }} <span class="k-num">{{ $roles->count() }}</span></h2>
+            @if ($roles->isEmpty())
+                <x-k.empty scene="door" :title="translate('no_roles_yet')" :text="translate('a_role_is_a_bunch_of_keys_choose_which_doors_it_opens')" />
+            @else
+                <ul class="k-shoproles">
+                    @foreach ($roles as $r)
+                        <li class="{{ $r->status === 'active' ? '' : 'is-off' }}">
+                            <div>
+                                <h3 dir="auto">{{ $r->name }}</h3>
+                                <p>{{ translate('people') }}: <span class="k-num">{{ $holdersOf[$r->id] ?? 0 }}</span>@if($r->status !== 'active') <b>{{ translate('rests') }}</b>@endif</p>
+                            </div>
+                            @include('vendor-views.marketplace.partials._doors', ['held' => $r->permissions ?? []])
+                            <p class="k-shoproles__may">{{ collect($r->permissions ?? [])->map(fn (string $key): string => DoorsOfTheShop::right(key: $key))->implode(translate('list_comma') . ' ') ?: translate('opens_nothing_yet') }}</p>
+                            @if ($isOpenToMe)<form action="{{ route('vendor.business-settings.staff.roles.destroy', $r->id) }}" method="post" id="role-goes-{{ $r->id }}">
+                                @csrf @method('DELETE')
+                                <button type="button" class="k-round show-delete-data-alert" data-id="role-goes-{{ $r->id }}" data-alert-title="{{ translate('delete_this_role') }}" data-alert-text="{{ $r->name }}" data-k-tip="{{ translate('delete') }}" aria-label="{{ translate('delete') }}: {{ $r->name }}"><x-k.icon name="trash" :size="17" /></button>
+                            </form>@endif
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+    </div>
 
-                <div class="card">
-                    <div class="card-header"><h5 class="mb-0">{{ translate('team') }}</h5></div>
-                    <div class="card-body p-0">
-                        <table class="k-table">
-                            <thead><tr><th>{{ translate('name') }}</th><th>{{ translate('role') }}</th><th>{{ translate('status') }}</th><th></th></tr></thead>
-                            <tbody>
-                            @forelse ($staff as $s)
-                                <tr>
-                                    <td>{{ $s->name }}<div class="fs-10 text-muted">{{ $s->email }}</div></td>
-                                    <td>{{ $s->role?->name ?: translate('no_role') }}</td>
-                                    <td><span class="k-badge k-badge--{{ $s->status === 'active' ? 'success' : 'secondary' }}">{{ translate($s->status) }}</span></td>
-                                    <td class="text-end">
-                                        <form action="{{ route('vendor.business-settings.staff.destroy', $s->id) }}" method="post" onsubmit="return confirm('{{ translate('are_you_sure') }}')">
-                                            @csrf @method('DELETE') <button class="btn btn-sm btn-outline-danger">{{ translate('remove') }}</button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr><td colspan="4" class="text-muted text-center py-3">{{ translate('no_staff_yet') }}</td></tr>
-                            @endforelse
-                            </tbody>
-                        </table>
-                    </div>
+    @if ($isOpenToMe)
+    <div class="k-new-person offcanvas-sidebar k-asks" role="dialog" aria-modal="true" aria-labelledby="k-new-person-name">
+        <div class="offcanvas-overlay" data-dismiss="offcanvas"></div>
+        <div class="offcanvas-content">
+            <header class="offcanvas-header">
+                <h2 id="k-new-person-name">{{ translate('add_staff_member') }}</h2>
+                <button type="button" class="k-round" data-dismiss="offcanvas" aria-label="{{ translate('Close') }}"><x-k.icon name="close" :size="18" /></button>
+            </header>
+            <form action="{{ route('vendor.business-settings.staff.store') }}" method="post" class="k-rest">
+                @csrf
+                <div class="offcanvas-body">
+                    <x-k.field :label="translate('name')" for="staff-name" required>
+                        <input type="text" name="name" id="staff-name" class="form-control" value="{{ old('name') }}" required maxlength="120" dir="auto" autocomplete="off">
+                    </x-k.field>
+                    <x-k.field :label="translate('email')" for="staff-email" :hint="translate('they_sign_in_with_it')" required>
+                        <input type="email" name="email" id="staff-email" class="form-control" value="{{ old('email') }}" required maxlength="191" dir="ltr" autocomplete="off">
+                    </x-k.field>
+                    <x-k.field :label="translate('first_password')" for="staff-password" :hint="translate('tell_it_to_them_yourself')" required>
+                        <input type="password" name="password" id="staff-password" class="form-control" required minlength="6" dir="ltr" autocomplete="new-password">
+                    </x-k.field>
+                    <x-k.field :label="translate('role')" for="staff-role">
+                        <select name="seller_role_id" id="staff-role" class="form-control">
+                            <option value="">{{ translate('no_role') }}</option>
+                            @foreach ($roles as $r)<option value="{{ $r->id }}">{{ $r->name }}</option>@endforeach
+                        </select>
+                    </x-k.field>
                 </div>
-            </div>
+                <footer class="offcanvas-footer k-asks__foot">
+                    <button type="button" class="k-btn k-btn--ghost" data-dismiss="offcanvas">{{ translate('cancel') }}</button>
+                    <button class="k-btn k-btn--primary">{{ translate('add') }}</button>
+                </footer>
+            </form>
         </div>
     </div>
+
+    <div class="k-new-role offcanvas-sidebar k-asks" role="dialog" aria-modal="true" aria-labelledby="k-new-role-name">
+        <div class="offcanvas-overlay" data-dismiss="offcanvas"></div>
+        <div class="offcanvas-content">
+            <header class="offcanvas-header">
+                <h2 id="k-new-role-name">{{ translate('create_role') }}</h2>
+                <button type="button" class="k-round" data-dismiss="offcanvas" aria-label="{{ translate('Close') }}"><x-k.icon name="close" :size="18" /></button>
+            </header>
+            <form action="{{ route('vendor.business-settings.staff.roles.store') }}" method="post" class="k-rest">
+                @csrf
+                <div class="offcanvas-body">
+                    <x-k.field :label="translate('role_name')" for="role-name" :hint="translate('for_example_who_packs_the_orders')" required>
+                        <input type="text" name="name" id="role-name" class="form-control" required maxlength="120" dir="auto" autocomplete="off">
+                    </x-k.field>
+                    <h3 class="k-roledoors-head">{{ translate('which_doors_does_it_open') }}</h3>
+                    <ul class="k-roledoors">
+                        @foreach ($catalog as $group => $perms)
+                            <li>
+                                <span class="k-archway" aria-hidden="true"><x-k.icon :name="DoorsOfTheShop::door(group: $group)['icon']" :size="20" /></span>
+                                <fieldset>
+                                    <legend>{{ DoorsOfTheShop::door(group: $group)['name'] }}</legend>
+                                    @foreach ($perms as $perm)
+                                        <label><input type="checkbox" class="k-tick" name="permissions[]" value="{{ $perm }}"> {{ DoorsOfTheShop::right(key: $perm) }}</label>
+                                    @endforeach
+                                </fieldset>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+                <footer class="offcanvas-footer k-asks__foot">
+                    <button type="button" class="k-btn k-btn--ghost" data-dismiss="offcanvas">{{ translate('cancel') }}</button>
+                    <button class="k-btn k-btn--primary">{{ translate('save') }}</button>
+                </footer>
+            </form>
+        </div>
+    </div>
+    @endif
 @endsection

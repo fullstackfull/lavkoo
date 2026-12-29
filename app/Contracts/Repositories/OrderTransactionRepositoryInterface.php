@@ -39,4 +39,11 @@ interface OrderTransactionRepositoryInterface extends RepositoryInterface
      * @return array
      */
     public function getEarningStatisticsData(?string $sellerIs = null, array $dataRange = [], array $groupBy = [], int $dateStart = 1, int $dateEnd = 12): array;
+
+    /**
+     * What the rows a list shows come to, told apart by the money they are counted in: one row per currency and rate, the one with the most sales first.
+     *
+     * @param array<string, mixed> $filters the filters of `getListWhere()`
+     */
+    public function getSumsByCurrency(?string $searchValue = null, array $filters = []): \Illuminate\Support\Collection;
 }

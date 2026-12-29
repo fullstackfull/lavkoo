@@ -280,6 +280,7 @@ class ThemeStudioTest extends TestCase
     /** The basket takes the discount of a set off the shop's own products only, so a set with a seller's product in it is not cheaper by the whole of it. */
     public function test_a_set_that_leaves_the_price_of_a_seller_as_it_is_says_so_before_publishing_and_stops_nothing(): void
     {
+        $this->buildStaffPromotionTables();
         DB::table('sellers')->insert(['id' => 7, 'status' => 'approved']);
         DB::table('products')->insert(array_map(static fn (array $product): array => $product + ['unit_price' => 10], [
             ['id' => 701, 'name' => 'Own', 'added_by' => 'admin', 'user_id' => 1], ['id' => 702, 'name' => 'Own too', 'added_by' => 'admin', 'user_id' => 1], ['id' => 703, 'name' => 'Of a seller', 'added_by' => 'seller', 'user_id' => 7],

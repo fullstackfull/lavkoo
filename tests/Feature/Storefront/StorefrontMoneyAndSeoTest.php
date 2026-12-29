@@ -169,21 +169,21 @@ class StorefrontMoneyAndSeoTest extends TestCase
         $this->assertStringContainsString('placeholder="0"', $snapshot['rendered_price_filter']['cold'], 'a first request carries no sign');
         $this->assertStringContainsString('placeholder="500"', $snapshot['rendered_price_filter']['cold']);
         $this->assertStringNotContainsString('SAR', $snapshot['rendered_price_filter']['cold']);
-        $this->assertStringContainsString('placeholder="SAR0"', $snapshot['rendered_price_filter']['warm'], 'once the session is warm');
-        $this->assertStringContainsString('placeholder="SAR500"', $snapshot['rendered_price_filter']['warm']);
+        $this->assertStringContainsString("placeholder=\"SAR\u{A0}0\"", $snapshot['rendered_price_filter']['warm'], 'once the session is warm');
+        $this->assertStringContainsString("placeholder=\"SAR\u{A0}500\"", $snapshot['rendered_price_filter']['warm']);
 
         // The currency switcher each theme header prints, pinned absolutely for the same reason: these too are live Saudi fields, and
         // they still show the visitor their own pick, which is the whole of what the header has ever said about money. The whole
         // guarded region is rendered, so the operator's currency model decides whether it is there at all -- under the single-currency
         // model the header offers no switcher, and that is as true today as it was before the markets existed.
         $this->assertSame($currencyModel === 'multi_currency' ? [
-            self::CURRENCY_SWITCHER_HEADERS[0] => '<span>SAR SAR</span> ' . self::SWITCHER_DROPDOWN_CURRENCIES,
+            self::CURRENCY_SWITCHER_HEADERS[0] => 'SAR SAR Currency ' . self::SWITCHER_DROPDOWN_CURRENCIES,
             self::CURRENCY_SWITCHER_HEADERS[1] => 'SAR SAR ' . self::SWITCHER_DROPDOWN_CURRENCIES,
         ] : [
             self::CURRENCY_SWITCHER_HEADERS[0] => '',
             self::CURRENCY_SWITCHER_HEADERS[1] => '',
         ], array_map(
-            static fn (string $switcher): string => trim(preg_replace('/\s+/', ' ', strip_tags($switcher, '<span>'))),
+            static fn (string $switcher): string => trim(preg_replace('/\s+/', ' ', strip_tags($switcher))),
             $snapshot['rendered_currency_switchers'],
         ));
 
@@ -319,7 +319,7 @@ class StorefrontMoneyAndSeoTest extends TestCase
         session()->put('currency_symbol', 'SAR');
         $filter = $this->inStorefrontKeepingTheVisitorsPick('KW', fn (): string => view('web-views.products.partials._filter-product-price')->render());
 
-        $this->assertStringContainsString('placeholder="KD0"', $filter);
+        $this->assertStringContainsString("placeholder=\"KD\u{A0}0\"", $filter);
         $this->assertStringNotContainsString('SAR', $filter);
 
         // The other surface a stale pick could reach is the header's currency switcher, and the reason it cannot is structural rather
@@ -572,8 +572,8 @@ class StorefrontMoneyAndSeoTest extends TestCase
         // helper wherever it goes.
         $kuwaitiFilter = $this->inStorefront('KW', fn (): array => $this->renderedPriceFilter());
         foreach (['cold', 'warm'] as $state) {
-            $this->assertStringContainsString('placeholder="KD0"', $kuwaitiFilter[$state], $state);
-            $this->assertStringContainsString('placeholder="KD500"', $kuwaitiFilter[$state], $state);
+            $this->assertStringContainsString("placeholder=\"KD\u{A0}0\"", $kuwaitiFilter[$state], $state);
+            $this->assertStringContainsString("placeholder=\"KD\u{A0}500\"", $kuwaitiFilter[$state], $state);
         }
 
         $this->assertRenderedMinimumCarriesTheSignAndNotTheFloor();
@@ -606,9 +606,9 @@ class StorefrontMoneyAndSeoTest extends TestCase
         $this->assertSame(100, $floorAsStored, 'the Saudi floor as stored, which the field would print if it carried the floor');
         $this->assertSame(350, $floorConverted, 'and converted for the web, which it would print under the web conversion');
 
-        $this->assertStringContainsString('placeholder="SAR0"', $filter, 'the minimum is the sign and the template\'s own literal zero');
-        $this->assertStringNotContainsString('placeholder="SAR' . $floorAsStored . '"', $filter);
-        $this->assertStringNotContainsString('placeholder="SAR' . $floorConverted . '"', $filter);
+        $this->assertStringContainsString("placeholder=\"SAR\u{A0}0\"", $filter, 'the minimum is the sign and the template\'s own literal zero');
+        $this->assertStringNotContainsString("placeholder=\"SAR\u{A0}{$floorAsStored}\"", $filter);
+        $this->assertStringNotContainsString("placeholder=\"SAR\u{A0}{$floorConverted}\"", $filter);
         $this->assertStringNotContainsString(
             'getProductMinUnitPriceRange',
             file_get_contents(resource_path('themes/default/web-views/products/partials/_filter-product-price.blade.php')),
@@ -1232,43 +1232,31 @@ class StorefrontMoneyAndSeoTest extends TestCase
         $switchers = [];
 
         foreach (self::CURRENCY_SWITCHER_HEADERS as $header) {
-            $lines = explode("\n", file_get_contents(base_path($header)));
-            $switchers[$header] = trim(Blade::render(implode("\n", [
-                ...preg_grep('/^@use\(/', $lines),
-                ...$this->guardedCurrencyRegionOf($header, $lines),
-            ])));
+            $imports = preg_grep('/^@use\(/', explode("\n", file_get_contents(base_path($header))));
+            $switchers[$header] = trim(Blade::render(implode("\n", [...$imports, $this->guardedCurrencyRegionsOf($header)])));
         }
 
         return $switchers;
     }
 
     /**
-     * The lines of one header from its currency-model assignment down to the matching `@endif`, inclusive.
-     *
-     * @param list<string> $lines
-     * @return list<string>
+     * What one header prints under its guard on the currency model: the assignment, and every `@if ($currency_model …)` down to its `@endif`. The header of the
+     * shop says the pick on its two buttons and offers the others in the window they open; the header of the auctions does both in one place.
      */
-    private function guardedCurrencyRegionOf(string $header, array $lines): array
+    private function guardedCurrencyRegionsOf(string $header): string
     {
-        $start = null;
-        foreach ($lines as $index => $line) {
-            if (str_contains($line, '@php($currency_model')) {
-                $start = $index;
+        $source = file_get_contents(base_path($header));
 
-                continue;
-            }
+        $this->assertSame(1, preg_match('/^\s*@php\(\$currency_model.*$/m', $source, $assignment), $header . ' asks for the currency model once');
+        $this->assertGreaterThan(0, preg_match_all('/@if\s*\(\$currency_model.*?@endif/s', $source, $regions), $header . ' guards its switcher on the currency model');
 
-            if ($start !== null && trim($line) === '@endif') {
-                $region = array_slice($lines, $start, $index - $start + 1);
-
-                $this->assertCount(1, preg_grep('/@if\(\$currency_model/', $region), $header . ' guards its switcher on the currency model');
-                $this->assertCount(1, preg_grep('/currency_symbol/', $region), $header . ' prints its currency switcher inside that guard');
-
-                return $region;
-            }
+        $guarded = implode("\n", $regions[0]);
+        $this->assertStringContainsString('get-currency-change-function', $guarded, $header . ' offers the other currencies inside that guard');
+        foreach (["session('currency_symbol')", "session('currency_code')", 'get-currency-change-function'] as $pick) {
+            $this->assertSame(substr_count($source, $pick), substr_count($guarded, $pick), "{$header} says {$pick} nowhere but inside that guard");
         }
 
-        $this->fail($header . ' has no guarded currency region');
+        return $assignment[0] . "\n" . $guarded;
     }
 
     /** The partial the product page includes, rendered through the real composer for the Saudi product. */

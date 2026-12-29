@@ -3,81 +3,31 @@
 @section('title', translate('Update_Info'))
 
 @push('css_or_js')
-    <link rel="stylesheet"
-        href="{{ theme_asset(path: 'public/assets/front-end/plugin/intl-tel-input/css/intlTelInput.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/plugin/intl-tel-input/css/intlTelInput.css') }}">
 @endpush
+
 @section('content')
-    <div class="container py-4 py-lg-5 my-4 __inline-7">
-        <div class="row justify-content-center">
-            <div class="col-md-6">
-                <div class="card border-0 box-shadow max-w-500 mx-auto p-3">
-                    <div class="card-body">
-                        <div>
-                            <div class="text-center">
-                                <div class="py-3">
-                                    <img src="{{ theme_asset(path: 'public/assets/front-end/img/icons/otp-login-icon.svg') }}"
-                                        alt="" width="50">
-                                </div>
-                                <div class="my-3">
-                                    <p class="text-muted">
-                                        {{ translate('just_one_step_away') }}!
-                                        {{ translate('_this_will_help_make_your_profile_more_personalized') }}
-                                    </p>
-                                </div>
-                            </div>
-                            <form class="needs-validation_" id="sign-up-form"
-                                @if ($updateType == 'otp') action="{{ route('customer.auth.login.update-info') }}"
-                                  @elseif($updateType == 'social')
-                                    action="{{ route('customer.auth.social-login-confirmation.update') }}" @endif
-                                method="post">
-                                @csrf
-                                <div class="col-sm-12">
-                                    <div class="form-group">
-                                        <label for="user-name">
-                                            {{ translate('Name') }}
-                                            <span class="px-1 text-danger">*</span>
-                                        </label>
-                                        <input class="form-control" type="text" name="name" id="user-name" required
-                                            placeholder="{{ translate('Enter_your_name') }}"
-                                            value="{{ request('fullName') ? base64_decode(request('fullName')) : '' }}">
-                                    </div>
-
-                                    @if ($updateType == 'otp')
-                                        <div class="form-group">
-                                            <label for="user-email">
-                                                {{ translate('Email') }}
-                                            </label>
-                                            <input class="form-control" type="text" name="email" id="user-email"
-                                                placeholder="{{ translate('Enter_your_email') }}">
-                                        </div>
-                                    @elseif($updateType == 'social')
-                                        <div class="form-group">
-                                            <label class="form-label font-semibold">{{ translate('phone_number') }}</label>
-                                            <input class="form-control text-align-direction phone-input-with-country-picker"
-                                                type="tel" value="{{ old('phone') }}" name="phone"
-                                                placeholder="{{ translate('enter_phone_number') }}" required>
-                                        </div>
-                                    @endif
-                                    <input type="hidden" name="identity" value="{{ $identity }}">
-
-                                    @if ($web_config['firebase_otp_verification'] && $web_config['firebase_otp_verification']['status'])
-                                        <div class="generate-firebase-auth-recaptcha" id="firebase-auth-recaptcha-{{ rand(111, 999) }}"></div>
-                                    @endif
-
-                                </div>
-
-                                @include('web-views.partials._marketing-consent-boxes')
-                                <div class="col-sm-12">
-                                    <button type="submit" id="customerInfoUpdateBtn"
-                                        class="btn btn--primary">{{ translate('Update') }}</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <x-lk.door :title="translate('one_last_step')" :text="$updateType == 'social' ? translate('write_your_name_and_your_phone_number_and_your_account_is_ready') : translate('write_your_name_and_your_account_is_ready')">
+        <form id="sign-up-form" action="{{ $updateType == 'social' ? route('customer.auth.social-login-confirmation.update') : route('customer.auth.login.update-info') }}" method="post" data-lk-waits>
+            @csrf
+            <input type="hidden" name="identity" value="{{ $identity }}">
+            <x-lk.field :label="translate('your_name')" for="user-name" icon="user">
+                <input type="text" name="name" id="user-name" value="{{ request('fullName') ? base64_decode(request('fullName')) : '' }}" placeholder="{{ translate('Enter_your_name') }}" autocomplete="name" required>
+            </x-lk.field>
+            @if ($updateType == 'otp')
+                <x-lk.field :label="translate('Email')" for="user-email" icon="mail" free>
+                    <input type="email" name="email" id="user-email" dir="ltr" placeholder="name@example.com" autocomplete="email">
+                </x-lk.field>
+            @elseif ($updateType == 'social')
+                <x-lk.field :label="translate('phone_number')">
+                    <input class="phone-input-with-country-picker" type="tel" value="{{ old('phone') }}" name="phone" aria-label="{{ translate('phone_number') }}" placeholder="{{ translate('enter_phone_number') }}" autocomplete="tel" required>
+                </x-lk.field>
+            @endif
+            @include('web-views.customer-views.auth.partials._recaptcha')
+            <div class="lk-door__ticks">@include('web-views.partials._marketing-consent-boxes')</div>
+            <div class="lk-door__go"><x-lk.button kind="main" type="submit" id="customerInfoUpdateBtn" wide>{{ translate('finish_and_come_in') }}</x-lk.button></div>
+        </form>
+    </x-lk.door>
 
     @if ($updateType == 'social')
         @include(VIEW_FILE_NAMES['modal_for_social_media_user_view'])

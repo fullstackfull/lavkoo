@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\Panel\OrderOfAList;
 use App\Utils\Helpers;
 use App\Exports\ProductStockReportExport;
 use App\Http\Controllers\Controller;
@@ -9,6 +10,7 @@ use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Seller;
+use App\Services\Reports\WhatStandsOnTheShelves;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
 use Rap2hpoutre\FastExcel\FastExcel;
@@ -33,14 +35,16 @@ class ProductStockReportController extends Controller
         $category_id = $request['category_id'] ?? 'all';
 
         $stock_limit = getWebConfig(name: 'stock_limit');
-        $sellers = Seller::where(['status'=>'approved'])->get();
+        $sellers = Seller::where(['status'=>'approved'])->with('shop')->get();
         $categories = Category::where(['position'=>0])->get();
         $query_param = ['search' => $search, 'sort' => $sort, 'seller_id' => $seller_id, 'category_id'=>$category_id];
 
-        $products = self::common_query($request)
-            ->paginate(Helpers::pagination_limit())->appends($query_param);
+        $sorting = $this->orderOfTheProducts(request: $request);
+        $products = $sorting->of(rows: self::common_query($request))
+            ->paginate(Helpers::pagination_limit())->appends($query_param + $sorting->inTheAddress());
 
-        return view('admin-views.report.product-stock', compact('categories', 'sellers', 'products', 'stock_limit', 'seller_id', 'search', 'sort', 'category_id'));
+        $shelves = WhatStandsOnTheShelves::of(products: self::common_query($request), least: (int) $stock_limit);
+        return view('admin-views.report.product-stock', compact('sorting', 'shelves', 'categories', 'sellers', 'products', 'stock_limit', 'seller_id', 'search', 'sort', 'category_id'));
     }
 
     /**
@@ -55,7 +59,7 @@ class ProductStockReportController extends Controller
     public function export(Request $request)
     {
         $stock_limit = getWebConfig(name: 'stock_limit');
-        $products = self::common_query($request)->get();
+        $products = $this->orderOfTheProducts(request: $request)->of(rows: self::common_query($request))->get();
         $seller = $request->has('seller_id') && $request['seller_id'] != 'inhouse' && $request['seller_id'] != 'all' ? (Seller::with('shop')->find($request->seller_id)) : ($request['seller_id']?? 'all');
         $category = $request->has('category_id') && $request['category_id'] != 'all' ? (Category::find($request->category_id)) : ($request['category_id'] ??'all');
         $data = [
@@ -92,6 +96,16 @@ class ProductStockReportController extends Controller
             })
             ->orderBy('current_stock', $sort)
             ->orderByDesc('id');
+    }
+
+    private function orderOfTheProducts(Request $request): OrderOfAList
+    {
+        return OrderOfAList::asked(
+            request: $request,
+            columns: ['stock' => ['current_stock', OrderOfAList::FIGURES], 'changed' => ['updated_at', OrderOfAList::DAYS]],
+            byItself: strtoupper(requestString('sort')) === 'DESC' ? '-stock' : 'stock',
+            insteadOf: ['sort'],
+        );
     }
 
 }

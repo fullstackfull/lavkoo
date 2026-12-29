@@ -1,6 +1,7 @@
 // The small things of the shop's pages, one by one: what a search finds, what a filter leaves, where an arrow moves a row, what a closed panel was, what a pressed button changed.
 //
 //   w js e5-shop.js [KW] [--record] [--only=lists,moves]
+//   w js e5-shop.js SA --only=account      (points are changed into money only where a market has a programme of points: SA in the test world)
 const { BASE, PASSWORD, launch, visitor, rows, judge } = require('./lib');
 const S = require('./shopper');
 
@@ -28,9 +29,9 @@ const groups = {
         const page = await visitor(browser);
         const [shopName] = rows(`select name from shops where slug like '%-${market.toLowerCase()}' limit 1`).map((one) => one.name);
         for (const [about, address, field, word, cards, left] of [
-            ['FL-05150a7c68', '/brands', 'search', 'Cedar', '.brand_div, a.text-center.text-dark, .__brand-item, main a[href*="/brand/"], .container a[href*="/brand/"]', null],
-            ['FL-65dcbfd851', '/categories', 'search', 'العطور', '.brand_div', 'العطور'],
-            ['FL-2fda634765', '/vendors', 'shop_name', null, '.lk-shops__one', null],
+            ['SC-84893b990f', '/brands', 'search', 'Cedar', '.lk-wall__plate', null],
+            ['SC-ee2113c5ff', '/categories', 'search', 'العطور', '.lk-bay h2 a', 'العطور'],
+            ['SC-42a5cb8172', '/vendors', 'shop_name', null, '.lk-front', null],
         ]) {
             await open(page, address);
             const named = async () => [...new Set((await textOf(page, cards)).map((one) => one.split('\n')[0].trim()))];
@@ -127,7 +128,7 @@ const groups = {
         const two = await quantity();
         await ready(main.locator('[data-type="minus"]'));
         await page.waitForTimeout(700);
-        check('one fewer of the product is asked for', id('BT-87752dc720'), [2, 1], [two, await quantity()]);
+        check('one fewer of the product is asked for', id('SC-fb140f5230'), [2, 1], [two, await quantity()]);
         const price = () => page.locator('.discounted_unit_price, .discounted-unit-price, .product-details-chosen-price-amount, #chosen_price').allInnerTexts().then((all) => all.join('|'));
         const size = main.locator('input[type=radio]:not([name=color])');
         if (await size.count() > 1) {
@@ -136,11 +137,11 @@ const groups = {
             await page.waitForTimeout(1500);
             const after = await price();
             const prices = JSON.parse(rows(`select variation from products where id = ${goods.id}`)[0].variation).map((one) => one.price);
-            check('another size shows its own price', id('FL-3639dd2251'), new Set(prices).size > 1, before !== after, { note: `${before} → ${after}; ${prices.join(', ')}` });
+            check('another size shows its own price', id('SC-fb140f5230'), new Set(prices).size > 1, before !== after, { note: `${before} → ${after}; ${prices.join(', ')}` });
         }
         const copied = [];
         await page.context().route(/facebook|twitter|linkedin|whatsapp|x\.com/, (route) => { copied.push(route.request().url()); route.fulfill({ body: 'x' }); });
-        for (const [about, name] of [['BT-0062948604', 'facebook'], ['BT-461017365a', 'whatsapp']]) {
+        for (const [about, name] of [['SC-fb140f5230', 'facebook'], ['SC-fb140f5230', 'whatsapp']]) {
             const count = copied.length;
             const popup = page.context().waitForEvent('page', { timeout: 5000 }).catch(() => null);
             await tap(page.locator(`.share-on-social-media[data-social-media-name*="${name}"]`));
@@ -168,12 +169,12 @@ const groups = {
         const two = await quantity();
         await ready(form.locator('[data-type="minus"]'));
         await page.waitForTimeout(700);
-        check('one fewer is asked for in the quick view', id('BT-86692d6d30'), [2, 1], [two, await quantity()]);
+        check('one fewer is asked for in the quick view', id('SC-eb67d19724'), [2, 1], [two, await quantity()]);
         const wishes = () => number(`select count(*) from wishlists where customer_id = 161 and product_id = ${goods.id}`);
         const had = wishes();
         await tap(view.locator('.product-action-add-wishlist'));
         await page.waitForTimeout(1500);
-        check('the heart of the quick view keeps the product or lets it go', id('BT-2605380700'), had ? 0 : 1, wishes());
+        check('the heart of the quick view keeps the product or lets it go', id('SC-eb67d19724'), had ? 0 : 1, wishes());
         rows(`delete from wishlists where customer_id = 161 and product_id = ${goods.id}`);
         const basket = () => number(`select coalesce(sum(quantity), 0) from carts where customer_id = 161 and is_guest = 0 and product_id = ${goods.id}`);
         rows('delete from carts where customer_id = 161 and is_guest = 0');
@@ -183,7 +184,7 @@ const groups = {
         const ways = await dialog.locator('input[type="radio"]').count();
         if (ways) await tap(dialog.locator('input[type="radio"]'));
         await S.after(page, (url) => /cart|checkout|address/.test(url.pathname), () => dialog.locator('form [type="submit"], form button').last().evaluate((one) => one.click()));
-        check('buy now in the quick view asks for the delivery, puts it in the basket and goes to paying', id('BT-5fa76fdc45', 'FM-ab38046979'), [true, 1, true], [ways > 0, basket(), /cart|checkout|address/.test(page.url())], { note: page.url() });
+        check('buy now in the quick view asks for the delivery, puts it in the basket and goes to paying', id('SC-eb67d19724', 'FM-ab38046979'), [true, 1, true], [ways > 0, basket(), /cart|checkout|address/.test(page.url())], { note: page.url() });
         rows('delete from carts where customer_id = 161 and is_guest = 0');
         await open(page, '/products');
         await show(goods.id);
@@ -196,7 +197,7 @@ const groups = {
         await page.waitForTimeout(900);
         await tap(view.locator('.product-add-to-cart-button'));
         await page.waitForTimeout(2000);
-        check('the quick view changes how many are in the basket', id('BT-821632f1c7'), [1, 2], [once, basket()]);
+        check('the quick view changes how many are in the basket', id('SC-eb67d19724'), [1, 2], [once, basket()]);
         rows('delete from carts where customer_id = 161 and is_guest = 0');
         const [none] = rows(`select id from products where status = 1 and storefront_country = '${market}' and current_stock = 0 and product_type = 'physical' limit 1`);
         rows(`delete from restock_product_customers where customer_id = 161`);
@@ -205,12 +206,12 @@ const groups = {
         await page.waitForTimeout(1500);
         const asked = () => number('select count(*) from restock_product_customers where customer_id = 161');
         const one = asked();
-        check('a sold-out product is asked for in the quick view', id('BT-b16e445163'), 1, one);
+        check('a sold-out product is asked for in the quick view', id('SC-eb67d19724'), 1, one);
         await open(page, '/user-restock-requests');
         const remove = page.locator('a[data-by-post][href*="restock"]').first();
         await sent(page, () => tap(remove)).catch(() => {});
         await page.waitForTimeout(1500);
-        check('a product asked for is let go of again', id('BT-a4dbec7a84'), [1, 0], [one, asked()]);
+        check('a product asked for is let go of again', id('SC-261a22149d'), [1, 0], [one, asked()]);
         await page.context().close();
     },
     async account(browser) {
@@ -223,11 +224,11 @@ const groups = {
         await open(page, `/support-ticket/${first}`);
         await page.locator('textarea[name="comment"]').fill('One more word about it');
         await sent(page, () => tap(page.locator('form:has(textarea[name="comment"]) [type="submit"]')));
-        check('an answer is written under a ticket', id('FM-fb4366fff4'), 'One more word about it', rows(`select customer_message from support_ticket_convs where support_ticket_id = ${first} order by id desc limit 1`)[0]?.customer_message);
+        check('an answer is written under a ticket', id('FM-3a6b2feabf'), 'One more word about it', rows(`select customer_message from support_ticket_convs where support_ticket_id = ${first} order by id desc limit 1`)[0]?.customer_message);
         await open(page, `/support-ticket/${last}`);
         await sent(page, () => tap(page.locator('a[data-by-post][href*="close"]')));
         await page.waitForTimeout(800);
-        check('a ticket is closed by who opened it', id('BT-003900356f', 'BT-1b785b4581'), 'close', rows(`select status from support_tickets where id = ${last}`)[0].status);
+        check('a ticket is closed by who opened it', id('SC-8ebc0fe9e9'), 'close', rows(`select status from support_tickets where id = ${last}`)[0].status);
         await open(page, '/account-tickets');
         await tap(page.locator(`[data-action*="/${last}"], .delete-ticket[data-id="${last}"], [data-link*="delete/${last}"], .action-delete-ticket, [data-target="#delete-ticket-modal"], [data-toggle="modal"][data-url*="delete"]`));
         await page.waitForTimeout(800);
@@ -235,7 +236,7 @@ const groups = {
         const gone = Number(link.match(/(\d+)\/?$/)?.[1]);
         await sent(page, () => tap(page.locator('#delete-ticket-link')));
         await page.waitForTimeout(800);
-        check('a ticket is taken away', id('BT-2a41a932b9', 'BT-966d909d2d'), 0, number(`select count(*) from support_tickets where id = ${gone}`), { note: link });
+        check('a ticket is taken away', id('SC-a58c107d3a', 'BT-966d909d2d'), 0, number(`select count(*) from support_tickets where id = ${gone}`), { note: link });
 
         await open(page, '/wallet');
         const lines = () => page.locator('[class*="transaction"] , table tbody tr, .transaction-item').count();
@@ -245,10 +246,10 @@ const groups = {
         await page.locator('form[action*="loyalty-exchange"] input[name="point"]').first().evaluate((one) => { one.value = '200'; });
         await sent(page, () => page.locator('form[action*="loyalty-exchange"]').first().evaluate((form) => form.requestSubmit()));
         const [now] = rows(`select wallet_balance, loyalty_point from users where id = ${customer}`);
-        check('points are changed into money', id('FM-03cf5ff961'), [300, true], [Number(now.loyalty_point), Number(now.wallet_balance) > Number(own.wallet_balance)], { note: `${own.wallet_balance} → ${now.wallet_balance}` });
-        for (const [address, filter, close] of [['/wallet', 'FL-b8700aad46', 'BT-d694aafb1b'], ['/loyalty', 'FL-3230f4f554', 'BT-ef7c69cc64']]) {
+        check('points are changed into money', id('FM-bb148229cb'), [300, true], [Number(now.loyalty_point), Number(now.wallet_balance) > Number(own.wallet_balance)], { note: `${own.wallet_balance} → ${now.wallet_balance}` });
+        for (const [address, filter, close] of [['/wallet', 'SC-9b72d1b142', 'SC-9b72d1b142'], ['/loyalty', 'SC-5c3fa18321', 'SC-5c3fa18321']]) {
             await open(page, address);
-            const box = page.locator('form:has(#filterCloseBtn)').first();
+            const box = page.locator('form:has([name="transaction_range"])').first();
             const words = async () => (await page.locator('body').innerText()).length;
             const all = await words();
             const names = await box.locator('input, select').evaluateAll((every) => every.map((one) => `${one.name}=${one.value}`));
@@ -257,13 +258,12 @@ const groups = {
             const few = await words();
             check(`${address}: another time shows its own lines`, id(filter), true, few < all, { note: `${all} → ${few}: ${names.join(' ')} ${page.url().slice(-120)}` });
             await open(page, address);
-            const menu = page.locator('.dropdown:has(#filterCloseBtn), .btn-group:has(#filterCloseBtn), div:has(> .dropdown-menu #filterCloseBtn)').last();
-            await tap(menu.locator('[data-toggle="dropdown"]'));
+            await tap(page.locator('#transactionFilterBtn'));
             await page.waitForTimeout(400);
-            const opened = await page.locator('#filterCloseBtn').isVisible();
-            await tap(page.locator('#filterCloseBtn'));
+            const opened = await box.isVisible();
+            await tap(page.locator('dialog:has([name="transaction_range"]) [data-lk-shut]').first());
             await page.waitForTimeout(500);
-            check(`${address}: the box of the filter closes`, id(close), [true, false], [opened, await page.locator('#filterCloseBtn').isVisible()]);
+            check(`${address}: the box of the filter closes`, id(close), [true, false], [opened, await box.isVisible()]);
         }
         await page.context().close();
     },
@@ -280,8 +280,8 @@ const groups = {
         check('a question opens its answer', id('BT-7c398e6e0c', 'BT-afe4b5eac3'), [false, true], [shut, await answer.isVisible()]);
         await open(page, '/');
         const mail = `news.${Date.now()}@world.test`;
-        await page.locator('form.k-foot__news input[name="subscription_email"]').first().evaluate((one, value) => { one.value = value; }, mail);
-        await sent(page, () => page.locator('form.k-foot__news').first().evaluate((form) => form.requestSubmit()));
+        await page.locator('.lk-foot__letter form input[name="subscription_email"]').first().evaluate((one, value) => { one.value = value; }, mail);
+        await sent(page, () => page.locator('.lk-foot__letter form').first().evaluate((form) => form.requestSubmit()));
         await page.waitForTimeout(700);
         check('the newsletter takes an address', id('FM-ef71975dca', 'FM-0188287e6d'), 1, number(`select count(*) from subscriptions where email = '${mail}'`));
         await open(page, '/contacts');
@@ -290,33 +290,32 @@ const groups = {
         for (const [name, value] of [['name', 'A Visitor'], ['email', 'visitor@world.test'], ['mobile_number', '90001234'], ['subject', about], ['message', 'Do you open on Friday?']]) await contact.locator(`[name="${name}"]`).evaluate((one, text) => { one.value = text; one.dispatchEvent(new Event('input', { bubbles: true })); }, value);
         await sent(page, () => tap(page.locator('#contact-form-btn'))).catch(() => {});
         await page.waitForTimeout(800);
-        check('a message is sent from the contact page', id('BT-06d13d2591'), 1, number(`select count(*) from contacts where subject = '${about}'`), { note: (await page.locator('.toast').allInnerTexts()).join() });
+        check('a message is sent from the contact page', id('SC-bf5ec99cd9'), 1, number(`select count(*) from contacts where subject = '${about}'`), { note: (await page.locator('.toast').allInnerTexts()).join() });
         const [order] = rows('select o.id, a.phone from orders o join shipping_addresses a on a.id = o.shipping_address where o.customer_id = 161 and o.order_status = \'delivered\' limit 1');
         const phone = order?.phone || '+96590001001';
         await open(page, '/track-order');
         await page.locator('form [name="order_id"]').first().fill(String(order?.id || 100348));
         await page.locator('form:has([name="order_id"]) input[type="tel"]:visible').first().fill(phone);
         await sent(page, () => page.locator('form:has([name="order_id"])').first().evaluate((form) => form.requestSubmit()));
-        check('an order is followed by its number and its phone', id('FL-582d387207'), true, (await page.locator('body').innerText()).includes(String(order?.id || 100348)), { note: page.url().replace(/phone[^&]*/, 'phone…') });
+        check('an order is followed by its number and its phone', id('SC-0a9256155f'), true, (await page.locator('body').innerText()).includes(String(order?.id || 100348)), { note: page.url().replace(/phone[^&]*/, 'phone…') });
         await page.context().close();
     },
     async phone(browser) {
         const page = await visitor(browser, { width: 390, height: 844 });
         await open(page, '/');
         const menu = page.locator('#navbarCollapse');
-        await page.locator('.navbar-toggler[data-target="#navbarCollapse"]:visible').first().click();
+        await page.locator('.lk-top__tools [data-target="#navbarCollapse"]:visible').click();
         await page.waitForTimeout(700);
         const opened = await menu.evaluate((one) => one.classList.contains('show'));
-        const drop = menu.locator('[data-toggle="dropdown"]:visible').filter({ hasText: /الأقسام|التصنيفات|categories/i }).first();
-        const hasDrop = await drop.count() > 0;
-        if (hasDrop) {
-            await drop.click();
-            await page.waitForTimeout(500);
-            check('the departments open inside the menu of a phone', id('BT-f7ba2759d1'), true, await menu.locator('.dropdown-menu.show, .show > .dropdown-menu').count() > 0, { device: 'phone 390' });
-        } else console.log('no dropdown of departments in the menu:', (await textOf(page, '#navbarCollapse [data-toggle="dropdown"]')).join(' / '));
-        await menu.locator('.navbar-toggler:visible').click();
+        const department = menu.locator('.lk-nav__shelf details').first();
+        const within = department.locator('ul a').first();
+        const folded = await within.isVisible();
+        await department.locator('summary').click();
+        await page.waitForTimeout(500);
+        check('the departments open inside the menu of a phone', [['GET', '/']], [false, true], [folded, await within.isVisible()], { device: 'phone 390' });
+        await menu.locator('[data-target="#navbarCollapse"]:visible').click();
         await page.waitForTimeout(700);
-        check('the menu of a phone opens and closes', id('BT-91f59bcdcc'), [true, false], [opened, await menu.evaluate((one) => one.classList.contains('show'))], { device: 'phone 390' });
+        check('the menu of a phone opens and closes', id('BT-0bd8c20ff6'), [true, false], [opened, await menu.evaluate((one) => one.classList.contains('show'))], { device: 'phone 390' });
 
         await open(page, '/products');
         const inARow = () => page.evaluate(() => document.body.dataset.lkRowNarrow || '');

@@ -43,7 +43,7 @@ class SellerCenterComposer
         $view->with([
             'scPrincipal' => $principal,
             'scNav' => $navigation,
-            'scActive' => Navigation::active($this->request->path(), $navigation),
+            'scActive' => Navigation::active($this->request->path(), $navigation, $this->request->query()),
             'scCounts' => $counts,
             'scCommands' => $this->search->commands($principal),
             'scShop' => $principal->seller->shop ?? null,

@@ -19,6 +19,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsSellerMarketWorld;
 use Tests\Support\ComparesRecordedAnswerShapes;
 use Tests\Support\GrantsSellerMarkets;
+use Tests\Support\TeachesSqliteTheDateFunctionsOfMysql;
 use Tests\TestCase;
 
 /**
@@ -55,6 +56,7 @@ class AnswerShapesTest extends TestCase
     use ComparesRecordedAnswerShapes;
     use DatabaseTransactions;
     use GrantsSellerMarkets;
+    use TeachesSqliteTheDateFunctionsOfMysql;
 
     private const DIRECTORY = 'docs/gcc/seller-v3-shapes';
 
@@ -127,6 +129,9 @@ class AnswerShapesTest extends TestCase
             ],
         ],
     ];
+
+    /** The one case the shop has sold something for: see sellSomethingForTheFigures(). */
+    private const FIGURES = 'the figures of a period';
 
     private const PRODUCT = 955;
 
@@ -220,6 +225,10 @@ class AnswerShapesTest extends TestCase
         $this->payTheOrderOffline(orderId: self::ORDER);
         $this->fillTheListsThatWouldOtherwiseBeEmpty();
         $this->answerAnOfferOfThePlatform();
+
+        if ($this->dataName() === self::FIGURES) {
+            $this->sellSomethingForTheFigures();
+        }
     }
 
     protected function tearDown(): void
@@ -261,6 +270,7 @@ class AnswerShapesTest extends TestCase
             'the order report' => $get('seller-center-reports-orders', 'seller-center/reports/orders'),
             'the product report' => $get('seller-center-reports-products', 'seller-center/reports/products'),
             'the stock report' => $get('seller-center-reports-stock', 'seller-center/reports/stock'),
+            self::FIGURES => $get('seller-center-figures', 'seller-center/figures?period=custom_date&from=2026-11-01&to=2026-11-30'),
             'the bulk jobs' => $get('seller-center-bulk-jobs', 'seller-center/bulk-jobs'),
             'one bulk job' => $get('seller-center-bulk-job', 'seller-center/bulk-jobs/1'),
             'the automation rules' => $get('seller-center-automation-rules', 'seller-center/automation/rules'),
@@ -495,6 +505,31 @@ class AnswerShapesTest extends TestCase
             'is_default' => 1, 'status' => 'active', 'created_by' => self::SELLER,
             'created_at' => '2026-11-01 09:00:00', 'updated_at' => '2026-11-01 09:00:00',
         ]);
+    }
+
+    /**
+     * A sale that was paid and delivered and an order that did not stay sold, in the period of the figures and in the one before it.
+     *
+     * Only for the answer that counts them: their amounts have a fraction, which the figures must be recorded with, and which would turn the whole
+     * numbers of every other answer about orders into fractions beside them. Three orders in the period before make the change a fraction too.
+     */
+    private function sellSomethingForTheFigures(): void
+    {
+        $this->teachSqliteTheDateFunctionsOfMysql();
+
+        $orders = [
+            106 => ['2026-11-02 09:30:00', 187.35, 'paid', 'delivered'],
+            107 => ['2026-10-20 09:30:00', 120.5, 'paid', 'delivered'],
+            108 => ['2026-11-05 11:00:00', 40.25, 'unpaid', 'returned'],
+            109 => ['2026-10-21 11:00:00', 15.75, 'unpaid', 'returned'],
+            110 => ['2026-10-22 11:00:00', 9.5, 'unpaid', 'canceled'],
+        ];
+
+        foreach ($orders as $id => [$orderedAt, $amount, $paid, $status]) {
+            $this->insertSellerMarketOrder(id: $id, sellerId: self::SELLER, country: self::MARKET, currency: 'SAR');
+            DB::table('orders')->where('id', $id)->update(['order_amount' => $amount, 'payment_status' => $paid, 'order_status' => $status, 'created_at' => $orderedAt]);
+            DB::table('order_details')->where('order_id', $id)->update(['product_id' => self::PRODUCT, 'delivery_status' => $status, 'created_at' => $orderedAt]);
+        }
     }
 
     /**

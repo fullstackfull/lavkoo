@@ -11,8 +11,17 @@ use App\Services\Analytics\Reporting\AnalyticsNavigation;
 use App\Services\Analytics\AnalyticsPermissionService;
 use App\Services\Analytics\CampaignService;
 use App\Services\Analytics\Reporting\AnalyticsReporting;
+use App\Services\Analytics\Reporting\RealTraffic;
+use App\Services\Analytics\Reporting\TakingsByCurrency;
+use App\Services\Analytics\Reporting\ThingsOfTheVisits;
+use App\Services\Analytics\Reporting\VisitsOverTime;
+use App\Services\Analytics\Reporting\WaysThroughTheShop;
+use App\Services\Analytics\Reporting\WhatEachCurrencyTook;
+use App\Services\Analytics\Reporting\WhatEachWayEarned;
+use App\Services\Analytics\Reporting\WhenTheShopIsBusy;
 use App\Services\Analytics\Reporting\Window;
 use App\Services\BannerService;
+use App\Services\OperationalCosts\Reports\CsvExporter;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -33,6 +42,8 @@ class AnalyticsController extends BaseController
         private readonly AnalyticsReporting $reporting,
         private readonly CampaignService $campaigns,
         private readonly AnalyticsPermissionService $permissions,
+        private readonly ThingsOfTheVisits $things,
+        private readonly TakingsByCurrency $takings,
     ) {
         $this->middleware(ScopeOrdersToStaffCountries::class);
     }
@@ -72,6 +83,7 @@ class AnalyticsController extends BaseController
             'navigation' => AnalyticsNavigation::grouped($this->permissions),
             'window' => $window,
             'ranges' => Window::RANGES,
+            'question' => AnalyticsNavigation::question(section: $section, window: $window),
             'health' => $this->reporting->collectionHealth(),
             'data' => $this->dataFor($section, $window, $request),
         ]);
@@ -95,7 +107,10 @@ class AnalyticsController extends BaseController
 
         $filename = "analytics-{$dimension}-{$window->fromDate()}-to-{$window->toDate()}.csv";
 
-        return response()->streamDownload(function () use ($breakdown, $dimension) {
+        // A visitor writes the words of a search, so none of them may arrive in Excel as a formula.
+        $asAText = app(CsvExporter::class);
+
+        return response()->streamDownload(function () use ($breakdown, $dimension, $asAText) {
             $handle = fopen('php://output', 'wb');
 
             // A BOM, because a merchant opens this in Excel and Arabic product names without one
@@ -110,7 +125,7 @@ class AnalyticsController extends BaseController
 
             foreach ($breakdown['rows'] as $row) {
                 fputcsv($handle, [
-                    $row['key'], $row['sessions'], $row['visitors'], $row['new_visitors'],
+                    $asAText->cell((string) $row['key']), $row['sessions'], $row['visitors'], $row['new_visitors'],
                     $row['pageviews'], $row['events'], $row['bounce_rate'], $row['engagement_rate'],
                     $row['avg_duration'], $row['cart_adds'], $row['orders'],
                     $row['revenue'] === null ? null : amountForAFile(amount: $row['revenue'], currencyCode: $breakdown['currency_code'] ?? null),
@@ -136,12 +151,15 @@ class AnalyticsController extends BaseController
 
         $result = $this->campaigns->create($request->all(), auth('admin')->id());
 
-        return redirect()
-            ->route('admin.analytics.section', ['section' => 'campaigns'])
-            ->with($result['ok'] ? 'success' : 'error',
-                $result['ok']
-                    ? translate('campaign_link_created')
-                    : translate((string) $result['error']));
+        $answer = redirect()->route('admin.analytics.section', ['section' => 'campaigns']);
+
+        if ($result['ok']) {
+            return $answer->with('success', translate('campaign_link_created'));
+        }
+
+        $why = translate((string) $result['error']);
+
+        return $answer->withInput()->with('error', $why)->withErrors(isset($result['field']) ? [$result['field'] => $why] : []);
     }
 
     public function toggleCampaign(Request $request, int $id): RedirectResponse
@@ -193,26 +211,20 @@ class AnalyticsController extends BaseController
             return response()->json(['error' => 'forbidden'], 403);
         }
 
-        return response()->json($this->reporting->live((int) $request->query('minutes', 30)));
+        $live = $this->liveWithNames(minutes: max(1, min(120, (int) $request->query('minutes', 30))));
+
+        return response()->json([
+            ...$live,
+            // The part of the page that shows it, by the view that drew it first, so the words and the amounts of the two can never differ.
+            'drawn' => $live['state'] === 'not_installed' ? null : view('admin-views.analytics.partials._live-now', ['live' => $live])->render(),
+        ]);
     }
 
     // -------------------------------------------------------------------------------------------
 
     private function window(Request $request): Window
     {
-        $from = $request->query('from');
-        $to = $request->query('to');
-
-        if (is_string($from) && is_string($to) && $from !== '' && $to !== '') {
-            return Window::between($from, $to);
-        }
-
-        $range = $request->query('range');
-
-        // Window::make is typed `?string`, so `?range[]=x` is an uncatchable TypeError rather than
-        // a warning — and this line runs for every section and for the CSV export. A range nobody
-        // can spell falls back to the default window.
-        return Window::make(is_string($range) ? $range : null);
+        return Window::askedBy(request: $request);
     }
 
     /**
@@ -221,15 +233,8 @@ class AnalyticsController extends BaseController
     private function dataFor(string $section, Window $window, Request $request): array
     {
         return match ($section) {
-            'overview' => [
-                'totals' => $this->reporting->totals($window),
-                'trend' => $this->reporting->trend($window),
-                'sources' => $this->reporting->breakdown($window, 'source', 8),
-                'devices' => $this->reporting->breakdown($window, 'device', 6),
-                'pages' => $this->reporting->breakdown($window, 'path', 8),
-                'funnel' => $this->reporting->funnel($window),
-            ],
-            'live' => ['live' => $this->reporting->live()],
+            'overview' => $this->overviewData($window),
+            'live' => ['live' => $this->liveWithNames()],
             'campaigns' => [
                 'campaigns' => $this->campaigns->all(),
                 // A campaign's revenue is one sum of its whole life, in whatever money each sale was.
@@ -244,7 +249,8 @@ class AnalyticsController extends BaseController
                 // since it was built and no section asked for it, so the day-by-day series was
                 // reachable only by guessing the export URL — while this page read lifetime
                 // counters off analytics_campaigns and could not answer "which day did it work".
-                'per_day' => $this->reporting->breakdown($window, 'campaign_link', 50),
+                'per_day' => $this->withCampaignNames($this->reporting->breakdown($window, 'campaign_link', 500)),
+                'earned' => $this->earnedBy('campaign_id', Window::between(now()->subDays(729)->toDateString(), now()->toDateString())),
             ],
             'acquisition' => [
                 'sources' => $this->reporting->breakdown($window, 'source', 30),
@@ -252,6 +258,9 @@ class AnalyticsController extends BaseController
                 'campaigns' => $this->reporting->breakdown($window, 'campaign', 20),
                 'basis' => $this->reporting->breakdown($window, 'attribution_basis', 10),
                 'landing' => $this->reporting->breakdown($window, 'landing_path', 20),
+                'earned' => $this->earnedBy('source', $window),
+                'earned_by_campaign' => $this->earnedBy('campaign', $window),
+                'bought' => $this->reporting->ready() ? app(RealTraffic::class)->visitsThatBought(way: 'source', window: $window) : [],
             ],
             'audience' => [
                 'devices' => $this->reporting->breakdown($window, 'device', 10),
@@ -268,9 +277,9 @@ class AnalyticsController extends BaseController
                 'landing' => $this->reporting->breakdown($window, 'landing_path', 25),
             ],
             'catalogue' => [
-                'products' => $this->withNames($this->reporting->breakdown($window, 'product', 40), 'products'),
-                'categories' => $this->withNames($this->reporting->breakdown($window, 'category', 30), 'categories'),
-                'brands' => $this->withNames($this->reporting->breakdown($window, 'brand', 20), 'brands'),
+                'products' => $this->things->named($this->reporting->breakdown($window, 'product', 40), 'product'),
+                'categories' => $this->things->named($this->reporting->breakdown($window, 'category', 30), 'category'),
+                'brands' => $this->things->named($this->reporting->breakdown($window, 'brand', 20), 'brand'),
                 'banners' => $this->withBannerNames($this->reporting->breakdown($window, 'banner', 30)),
                 'sections' => $this->withSectionNames($this->reporting->breakdown($window, 'theme_section', 30)),
             ],
@@ -279,10 +288,10 @@ class AnalyticsController extends BaseController
                 'no_results' => $this->reporting->breakdown($window, 'search_no_results', 50),
             ],
             'vendors' => [
-                'shops' => $this->withNames($this->reporting->breakdown($window, 'vendor', 40), 'sellers'),
+                'shops' => $this->things->named($this->reporting->breakdown($window, 'vendor', 40), 'vendor'),
                 // Storefront numbers and operational state on one screen: a shop whose traffic is
                 // falling and whose automation has been suspended for a week is one story, not two.
-                'attention' => app(SellerOperationsOverview::class)->attentionBySeller(),
+                'attention' => $this->shopsThatNeedSomebody(),
             ],
             'funnel' => [
                 'funnel' => $this->reporting->funnel($window),
@@ -293,13 +302,17 @@ class AnalyticsController extends BaseController
                 'trend' => $this->reporting->trend($window),
                 'sources' => $this->reporting->breakdown($window, 'source', 20),
                 'campaigns' => $this->reporting->breakdown($window, 'campaign', 20),
+                'currencies' => $this->reporting->ready() ? app(WhatEachCurrencyTook::class)->in($window) : [],
+                'earned' => $this->earnedBy('source', $window),
+                'earned_by_campaign' => $this->earnedBy('campaign', $window),
             ],
             'timing' => [
+                'busy' => $this->reporting->ready() ? app(WhenTheShopIsBusy::class)->of($window) : null,
                 'hours' => $this->reporting->breakdown($window, 'hour', 24),
                 'weekdays' => $this->reporting->breakdown($window, 'weekday', 7),
             ],
             'events' => ['events' => $this->reporting->breakdown($window, 'event', 60)],
-            'journeys' => $this->journeyData($request),
+            'journeys' => $this->journeyData($request) + ['ways' => $this->reporting->ready() ? app(WaysThroughTheShop::class)->of($window) : null],
             'quality' => [
                 'health' => $this->reporting->collectionHealth(),
                 'excluded' => $this->reporting->excludedTraffic($window),
@@ -322,6 +335,71 @@ class AnalyticsController extends BaseController
         };
     }
 
+    /** @return array<string, mixed> AnalyticsReporting::live() with the names of the goods in it and the money its amounts are in */
+    private function liveWithNames(int $minutes = 30): array
+    {
+        $live = $this->reporting->live($minutes);
+        $codes = [];
+
+        foreach ($live['events'] ?? [] as $event) {
+            $event->currency = $codes[(string) $event->currency] ??= $this->takings->codeOf(recorded: $event->currency);
+        }
+
+        return $live + ['names' => $this->things->namesIn($live['events'] ?? [])];
+    }
+
+    /** @return array<string, mixed> */
+    private function overviewData(Window $window): array
+    {
+        $trend = $this->reporting->trend($window);
+
+        return [
+            'totals' => $this->reporting->totals($window),
+            'trend' => $trend,
+            'sky' => $trend === [] ? null : app(VisitsOverTime::class)->of(window: $window, trend: $trend),
+            'sources' => $this->reporting->breakdown($window, 'source', 8),
+            'devices' => $this->reporting->breakdown($window, 'device', 6),
+            'pages' => $this->reporting->breakdown($window, 'path', 8),
+            'funnel' => $this->reporting->funnel($window),
+        ];
+    }
+
+    /** @return array<int, array<string, mixed>> SellerOperationsOverview::attentionBySeller(), each shop by its name, the most pressing first */
+    private function shopsThatNeedSomebody(): array
+    {
+        $attention = app(SellerOperationsOverview::class)->attentionBySeller();
+        $names = $this->things->named(['rows' => array_map(static fn (int $sellerId): array => ['key' => $sellerId], array_keys($attention))], 'vendor')['rows'];
+
+        foreach ($names as $shop) {
+            $attention[$shop['key']]['name'] = $shop['name'] ?? null;
+        }
+
+        uasort($attention, static fn (array $one, array $other): int => [$other['critical'], $other['issues']] <=> [$one['critical'], $one['issues']]);
+
+        return $attention;
+    }
+
+    /**
+     * @param array<string, mixed> $breakdown
+     * @return array<string, mixed>
+     */
+    private function withCampaignNames(array $breakdown): array
+    {
+        $names = collect($this->campaigns->all())->pluck('row.name', 'row.id');
+
+        foreach ($breakdown['rows'] ?? [] as $index => $row) {
+            $breakdown['rows'][$index] += ['name' => $names[(int) $row['key']] ?? null, 'deleted' => !isset($names[(int) $row['key']])];
+        }
+
+        return $breakdown;
+    }
+
+    /** @return array<string, array<string, array{orders: int, revenue: float}>> what was taken over each of the ways, in each currency by itself */
+    private function earnedBy(string $way, Window $window): array
+    {
+        return $this->reporting->ready() ? app(WhatEachWayEarned::class)->by(way: $way, window: $window) : [];
+    }
+
     /**
      * One visitor's trail, and the id that was actually accepted.
      *
@@ -336,60 +414,21 @@ class AnalyticsController extends BaseController
         $value = $request->query('visitor');
         $visitorId = is_string($value) ? trim($value) : '';
 
+        $journey = $visitorId !== '' ? $this->reporting->journey($visitorId) : null;
+
         return [
             'visitor' => $visitorId,
-            'journey' => $visitorId !== '' ? $this->reporting->journey($visitorId) : null,
+            'journey' => $journey,
+            'names' => $this->things->namesIn(collect($journey['events'] ?? [])->flatten()),
             'has_one_money' => $this->reporting->hasOnlyEverSoldInOneCurrency(),
             'currency_code' => $this->reporting->currencyOfEverythingSold(),
         ];
     }
 
     /**
-     * Resolve entity ids to names.
-     *
-     * The rollups store ids, deliberately: a product renamed last week must not fragment into two
-     * rows in a report about last month. Names are looked up once here, at read time, so the
-     * report always shows what the record is called NOW.
-     *
-     * @param  array<string, mixed>  $breakdown
-     * @return array<string, mixed>
-     */
-    private function withNames(array $breakdown, string $table): array
-    {
-        if (($breakdown['rows'] ?? []) === []) {
-            return $breakdown;
-        }
-
-        $ids = array_filter(array_map(static fn (array $row) => (int) $row['key'], $breakdown['rows']));
-
-        if ($ids === []) {
-            return $breakdown;
-        }
-
-        try {
-            $column = $table === 'sellers' ? 'f_name' : 'name';
-            $names = \Illuminate\Support\Facades\DB::table($table)
-                ->whereIn('id', $ids)
-                ->pluck($column, 'id');
-        } catch (\Throwable) {
-            return $breakdown;
-        }
-
-        foreach ($breakdown['rows'] as $index => $row) {
-            // An id with no row behind it is a record that has been deleted since. Saying so is
-            // more useful than showing a bare number, and hiding it would silently change the
-            // totals the rest of the screen is computed from.
-            $breakdown['rows'][$index]['name'] = $names[(int) $row['key']] ?? null;
-            $breakdown['rows'][$index]['deleted'] = !isset($names[(int) $row['key']]);
-        }
-
-        return $breakdown;
-    }
-
-    /**
      * Banners, named the way the merchant recognises them.
      *
-     * Not withNames(): the banner form has no title field, so almost every banner's `title` is
+     * Not ThingsOfTheVisits: the banner form has no title field, so almost every banner's `title` is
      * null and a table of blank labels would be useless. What identifies a banner to the person
      * who placed it is where it sits — "Main Banner", "Home Promo Banner" — so that is the label,
      * with the title added when there happens to be one.

@@ -7,6 +7,8 @@ use App\Http\Middleware\ScopeMarketplaceToStaffCountries;
 use App\Models\Product;
 use App\Models\Warehouse;
 use App\Services\Marketplace\WarehouseMarkets;
+use App\Services\Marketplace\GoodsByNumber;
+use App\Services\Marketplace\WarehousesAsBuildings;
 use App\Services\Marketplace\WarehouseService;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\AuditLogger;
@@ -27,6 +29,7 @@ class WarehouseController extends BaseController
         private readonly AuditLogger $audit,
         private readonly WarehouseMarkets $markets,
         private readonly StaffCountryScope $staff,
+        private readonly WarehousesAsBuildings $buildings,
     ) {
         // Slice 5 of the staff country scopes (GCC-14c): these four screens MOVE stock, so a restricted employee reaches only the
         // products of their own countries on them -- the lists and the balances, and every write that names a product, a batch or a
@@ -67,6 +70,9 @@ class WarehouseController extends BaseController
             'productId' => $productId,
             'product' => $product,
             'breakdown' => $breakdown,
+            'goods' => $product ? (GoodsByNumber::of(productIds: [$product->id])[$product->id] ?? null) : null,
+            'street' => $this->buildings->of(warehouses: $warehouses),
+            'waiting' => $product ? [] : $this->buildings->waitingForAPlace(most: 6),
         ]);
     }
 
@@ -80,6 +86,7 @@ class WarehouseController extends BaseController
         ]);
         $validated['seller_id'] = null;
         $validated['is_default'] = (bool) ($validated['is_default'] ?? false);
+        $validated['status'] = Warehouse::STATUS_ACTIVE;
         $validated['created_by'] = auth('admin')->id();
 
         // Only one default platform warehouse at a time.

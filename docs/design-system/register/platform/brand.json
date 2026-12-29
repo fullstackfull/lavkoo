@@ -1,0 +1,49 @@
+{
+    "resources/views/admin-views/brand/add-new.blade.php": {
+        "name": "Brand Add",
+        "kind": "page",
+        "address": "/admin/brand/add-new?offcanvasShow=offcanvasSetupGuide",
+        "seen by": "the head office",
+        "forms": [
+            "admin.brand.add-new"
+        ],
+        "fields": 6,
+        "uploads": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The brand's own page is drawn beside the fields and fills in as they are written; the switch for the shop is asked for here."
+    },
+    "resources/views/admin-views/brand/edit.blade.php": {
+        "name": "Brand Update",
+        "kind": "page",
+        "address": "/admin/brand/update/1",
+        "seen by": "the head office",
+        "forms": [
+            "admin.brand.update"
+        ],
+        "fields": 6,
+        "uploads": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The same bench as for a new brand, holding what is saved, with the brand's page beside it as customers open it."
+    },
+    "resources/views/admin-views/brand/list.blade.php": {
+        "name": "Brand List",
+        "kind": "page",
+        "address": "/admin/brand/list",
+        "seen by": "the head office",
+        "windows": [
+            "k-brand-about",
+            "k-leaving"
+        ],
+        "forms": [
+            "admin.brand.delete",
+            "admin.brand.status-update",
+            "to its own address"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every brand is an ivory plate on a glass shelf: its logo as customers see it, how many products and orders it has, its switch, and one drawer to read and one window to delete it."
+    }
+}

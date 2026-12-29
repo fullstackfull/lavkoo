@@ -38,12 +38,12 @@ class AdminSalesChannelsStockAllocationTest extends AdminSalesChannelsTestCase
         return $this->get(route('admin.sales-channels.inventory.index', ['location' => $locationId]))->assertOk()->getContent();
     }
 
-    /** @param list<int> $figures the cells of one row: available, held by open channel orders, held by store orders, net */
+    /** @param list<int> $figures the figures of one shelf, in their order: available, held by open channel orders, held by store orders, net */
     private function assertRowShows(array $figures, string $html): void
     {
-        $cells = implode('\s*', array_map(static fn (int $figure): string => '<td class="fs-12 k-table__num">' . $figure . '(?:\s*<div[^>]*>.*?<\/div>)*\s*<\/td>', $figures));
+        $shown = implode('(?:(?!<dd).)*', array_map(static fn (int $figure): string => '<dd class="k-num">' . $figure . '<\/dd>', $figures));
 
-        $this->assertMatchesRegularExpression('/' . $cells . '/s', $html);
+        $this->assertMatchesRegularExpression('/<dl class="k-shelf__sum">(?:(?!<dd).)*' . $shown . '/s', $html);
     }
 
     public function test_the_stock_screen_shows_what_store_orders_hold_and_the_net_to_offer(): void

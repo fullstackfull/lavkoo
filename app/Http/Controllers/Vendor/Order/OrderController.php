@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Vendor\Order;
 
 use App\Enums\LedgerActor;
 use App\Enums\PagedList;
+use App\Services\Catalog\ProductCodeScope;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
@@ -40,6 +41,8 @@ use App\Services\OrderEditReturnAmountService;
 use App\Services\OrderEditService;
 use App\Services\OrderService;
 use App\Services\OrderStatusHistoryService;
+use App\Services\Orders\OrderAtAGlance;
+use App\Services\Panel\OrderOfAList;
 use App\Services\Referral\ReferralRewardService;
 use App\Traits\CustomerTrait;
 use App\Traits\OrderEditManager;
@@ -65,6 +68,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use App\Services\Marketplace\SellerOrderBreakdownService;
 use App\Services\Marketplace\SellerOrderTimelineService;
 use App\Services\Storefront\StorefrontCurrency;
+use App\Services\Vendor\NextStepOfAParcel;
+use App\Services\Vendor\ParcelsOnTheTable;
 use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Refund\CancellationRefund;
 use App\Services\Refund\ThePaymentsCannotGiveThisBack;
@@ -103,6 +108,8 @@ class OrderController extends BaseController
         private readonly CancellationRefund                         $cancellationRefund,
         private readonly WhatAnEditGivesBack                        $editReturn,
         private readonly MoneyHeldUntilDelivery                     $moneyHeld,
+        private readonly ParcelsOnTheTable                          $parcels,
+        private readonly NextStepOfAParcel                          $nextStep,
     )
     {
     }
@@ -128,13 +135,13 @@ class OrderController extends BaseController
         $to = $request['to'];
         $status = $request['status'];
         $deliveryManId = $request['delivery_man_id'];
-        $this->orderRepo->updateWhere(params: ['seller_id' => $vendorId, 'checked' => 0], data: ['checked' => 1]);
+        $this->orderRepo->updateWhere(params: ['seller_id' => $vendorId, 'seller_is' => 'seller', 'checked' => 0], data: ['checked' => 1]);
         $sellerPos = getWebConfig(name: 'seller_pos');
 
         $paymentPaidStatus = $request['payment_status'] ?? [];
         $orderStatus = $request['order_current_status'] ?? [];
 
-        $relation = ['customer', 'shipping', 'shippingAddress', 'deliveryMan', 'billingAddress'];
+        $relation = ['customer', 'shipping', 'shippingAddress', 'deliveryMan', 'billingAddress', 'details.productAllStatus', 'latestEditHistory'];
         $filters = [
             'order_status' => $status == 'all' ? $orderStatus : $status,
             'order_type' => $request['filter'],
@@ -161,10 +168,11 @@ class OrderController extends BaseController
             $filterWhereIn['order_type'] = $orderTypes;
         }
 
-        $allOrders = $this->orderRepo->getListWhereIn(orderBy: ['id' => 'desc'], searchValue: $searchValue, filters: $filters, whereIn: $filterWhereIn, relations: $relation, dataLimit: 'all', servedBySeller: $vendorId);
         $statusCounts = $this->orderRepo->getStatusCounts(
             filters: $filters,
             whereIn: $filterWhereIn,
+            searchValue: $searchValue,
+            servedBySeller: $vendorId,
         );
 
         $allOrdersInfo = [
@@ -179,9 +187,12 @@ class OrderController extends BaseController
         ];
 
 
-        $orders = $this->orderRepo->getListWhereIn(orderBy: ['id' => 'desc'], searchValue: $searchValue, filters: $filters, whereIn: $filterWhereIn, relations: $relation, dataLimit: PagedList::sizeOrTheShopsDefault(), servedBySeller: $vendorId);
+        $sorting = $this->orderAsked(request: $request, sellerId: $vendorId);
+        $leaving = $status === 'all' ? $this->parcels->leavingToday(sellerId: $vendorId, inFront: 4) : null;
+        $orders = $this->orderRepo->getListWhereIn(orderBy: $sorting->orderBy(), searchValue: $searchValue, filters: $filters, whereIn: $filterWhereIn, relations: $relation, dataLimit: PagedList::sizeOrTheShopsDefault(), servedBySeller: $vendorId);
         $sellers = $this->vendorRepo->getByStatusExcept(status: 'pending', relations: ['shop']);
 
+        $nextStep = $this->nextStep;
         $customer = "all";
         if (isset($request['customer_id']) && $request['customer_id'] != 'all' && !is_null($request->customer_id) && $request->has('customer_id')) {
             $customer = $this->customerRepo->getFirstWhere(params: ['id' => $request['customer_id']], servedBySeller: auth('seller')->id());
@@ -211,7 +222,41 @@ class OrderController extends BaseController
             'paymentPaidStatus',
             'orderStatus',
             'orderTypes',
+            'sorting',
+            'leaving',
+            'nextStep',
         ));
+    }
+
+    /** Amounts stand in an order only where the shop has sold in one money: 100 dinars are not less than 101 riyals. */
+    private function orderAsked(Request $request, int|string $sellerId): OrderOfAList
+    {
+        $sellsInOneMoney = Order::query()->withOnly([])->where(['seller_is' => 'seller', 'seller_id' => $sellerId])->distinct()->count('currency_code') < 2;
+
+        return OrderOfAList::asked(request: $request, columns: [
+            'number' => ['id', OrderOfAList::DAYS],
+            'amount' => $sellsInOneMoney ? ['order_amount', OrderOfAList::FIGURES] : null,
+        ], byItself: '-number');
+    }
+
+    /** The order as it is read beside its list: the shop's own only. The page of the order writes when it is opened; this one does not. */
+    public function getQuickView(string|int $id, OrderAtAGlance $glance, SellerOrderBreakdownService $breakdown): JsonResponse
+    {
+        $sellerId = auth('seller')->id();
+        $order = $this->orderRepo->getFirstWhere(params: ['id' => $id, 'seller_id' => $sellerId, 'seller_is' => 'seller'], relations: OrderAtAGlance::RELATIONS);
+        abort_if(boolean: is_null($order), code: 404);
+
+        return response()->json([
+            'title' => translate('Order') . ' ' . $order['id'],
+            'name' => (string) $order['id'],
+            'href' => route('vendor.orders.details', [$order['id']]),
+            'status' => $order['order_status'],
+            'state' => view('vendor-views.order.partials._state', ['status' => $order['order_status']])->render(),
+            'view' => view('vendor-views.order.partials._glance', $glance->of(order: $order) + [
+                'next' => $this->nextStep->of(order: $order),
+                'earning' => $breakdown->breakdownFor(orderId: $order['id'], sellerId: $sellerId),
+            ])->render(),
+        ]);
     }
 
     public function orderReturnAmountToCustomer(Request $request, CustomerWalletService $customerWalletService, OrderEditReturnAmountService $orderEditReturnAmountService, RefundClaims $claims): RedirectResponse
@@ -406,7 +451,7 @@ class OrderController extends BaseController
             $filters['order_type'] = $orderTypes;
         }
 
-        $orders = $this->orderRepo->getListWhereIn(orderBy: ['id' => 'desc'], searchValue: requestString('searchValue') ?: null, filters: $filters, whereIn: $filterWhereIn, relations: ['customer', 'seller.shop', 'details', 'orderDetails'], dataLimit: 'all', servedBySeller: auth('seller')->id());
+        $orders = $this->orderRepo->getListWhereIn(orderBy: $this->orderAsked(request: $request, sellerId: $vendorId)->orderBy(), searchValue: requestString('searchValue') ?: null, filters: $filters, whereIn: $filterWhereIn, relations: ['customer', 'seller.shop', 'details', 'orderDetails'], dataLimit: 'all', servedBySeller: auth('seller')->id());
 
         /** order status count  */
         $status_array = [
@@ -554,15 +599,23 @@ class OrderController extends BaseController
             'is_active' => 1,
             'seller_id' => $this->getDeliveryManPoolOwnerId(order: $order),
         ];
-        $deliveryMen = $this->deliveryManRepo->getListWhere(filters: $filters, dataLimit: 'all');
+        $deliveryMen = $this->deliveryManRepo->getListWhere(filters: $filters, dataLimit: 'all')->loadMissing('storage');
         $isOrderOnlyDigital = $orderService->getCheckIsOrderOnlyDigital(order: $order);
         $previousOrder = $this->orderRepo->getPreviousFirstOrderWhere(id: $id, params: ['seller_id' => $vendorId, 'seller_is' => 'seller']);
         $nextOrder = $this->orderRepo->getNextFirstOrderWhere(id: $id, params: ['seller_id' => $vendorId, 'seller_is' => 'seller']);
-        $allProductsList = $this->productRepo->getListWhere(filters: ['added_by' => 'in_house'], relations: [
-            'brand',
-            'category',
-            'seller.shop',
-        ], dataLimit: 10);
+        // What the search of the edit window offers before a word is typed: goods of this shop only, as the search itself answers. A product of the platform stood here
+        // and could never be opened, because an order takes the goods of its own shop.
+        $allProductsList = $this->productRepo->getListWithScope(
+            orderBy: ['id' => 'desc'],
+            scope: 'active',
+            filters: [
+                'added_by' => 'seller',
+                'seller_id' => $order['seller_id'],
+                'storefront_country' => app(ProductCodeScope::class)->countryOfOrder(orderId: $order['id']),
+            ],
+            relations: ['brand', 'category', 'seller.shop'],
+            dataLimit: 10,
+        );
         $isOrderEditable = $this->orderEditService->checkIsOrderEditable(order: $order, type: 'vendor');
         Session::forget($this->orderEditService->getOrderEditSessionKey(orderId: $order['id']));
         // The SHOP's own deliveries. `seller_id` alone is not a shop: every in-house order carries `seller_id` 1 (CartManager writes

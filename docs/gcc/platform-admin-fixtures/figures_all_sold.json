@@ -1,0 +1,571 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "scope": "all",
+            "market": "all",
+            "generated_at": "2026-11-17T06:00:00Z",
+            "period": {
+                "type": "custom_date",
+                "bucket": "day",
+                "words": "11 – 17 November 2026",
+                "before": "4 – 10 November 2026",
+                "labels": [
+                    "11",
+                    "12",
+                    "13",
+                    "14",
+                    "15",
+                    "16",
+                    "17"
+                ],
+                "long_labels": [
+                    "Wednesday 11 November",
+                    "Thursday 12 November",
+                    "Friday 13 November",
+                    "Saturday 14 November",
+                    "Sunday 15 November",
+                    "Monday 16 November",
+                    "Tuesday 17 November"
+                ],
+                "marks": [
+                    "11 November",
+                    "12 November",
+                    "13 November",
+                    "14 November",
+                    "15 November",
+                    "16 November",
+                    "17 November"
+                ],
+                "before_labels": [
+                    "4",
+                    "5",
+                    "6",
+                    "7",
+                    "8",
+                    "9",
+                    "10"
+                ],
+                "before_marks": [
+                    "4 November",
+                    "5 November",
+                    "6 November",
+                    "7 November",
+                    "8 November",
+                    "9 November",
+                    "10 November"
+                ],
+                "before_long_labels": [
+                    "Wednesday 4 November",
+                    "Thursday 5 November",
+                    "Friday 6 November",
+                    "Saturday 7 November",
+                    "Sunday 8 November",
+                    "Monday 9 November",
+                    "Tuesday 10 November"
+                ]
+            },
+            "window": {
+                "from": "2026-11-11",
+                "to": "2026-11-17",
+                "days": 7,
+                "clamped": false,
+                "timezone": "Asia/Dhaka"
+            },
+            "freshness": {
+                "mode": "live",
+                "cached": false
+            },
+            "attribution": {
+                "orders": {
+                    "rule": "all_lines_one_market",
+                    "via": "order_details.product_id > products.storefront_country"
+                },
+                "currency": {
+                    "per_order": true,
+                    "rule": "order_market_company_and_currency",
+                    "via": "orders.storefront_country, orders.legal_entity_id, orders.currency_code",
+                    "priced_when": "currency_rate = 1"
+                }
+            },
+            "markets": [
+                {
+                    "market": "SA",
+                    "storefront_currency": "SAR",
+                    "active": true,
+                    "orders": {
+                        "value": 3,
+                        "before": 1,
+                        "change": 200,
+                        "series": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            1,
+                            0,
+                            2
+                        ],
+                        "series_before": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            1
+                        ]
+                    },
+                    "sales": [
+                        {
+                            "currency": "KWD",
+                            "legal_entity_id": 1,
+                            "legal_entity": "Lavkoo Arabia Trading Co.",
+                            "orders": 1,
+                            "decimals": 3,
+                            "value": 4.5,
+                            "before": 0,
+                            "series": [
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                4.5
+                            ],
+                            "series_before": [
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0
+                            ],
+                            "back": 0,
+                            "back_before": 0,
+                            "back_series": [
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0
+                            ],
+                            "back_series_before": [
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0
+                            ],
+                            "text": "4.500KWD",
+                            "short": "KWD4.500",
+                            "before_text": "0.000KWD",
+                            "change": null,
+                            "paid": 1,
+                            "paid_series": [
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                1
+                            ],
+                            "paid_series_before": [
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0
+                            ],
+                            "average": 4.5,
+                            "average_text": "4.500KWD",
+                            "average_before": null,
+                            "back_text": "0.000KWD"
+                        },
+                        {
+                            "currency": "SAR",
+                            "legal_entity_id": 1,
+                            "legal_entity": "Lavkoo Arabia Trading Co.",
+                            "orders": 2,
+                            "decimals": 2,
+                            "value": 439.95,
+                            "before": 86.5,
+                            "series": [
+                                0,
+                                0,
+                                0,
+                                0,
+                                310,
+                                0,
+                                129.95
+                            ],
+                            "series_before": [
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                86.5
+                            ],
+                            "back": 0,
+                            "back_before": 0,
+                            "back_series": [
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0
+                            ],
+                            "back_series_before": [
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0
+                            ],
+                            "text": "439.95SAR",
+                            "short": "SAR439.95",
+                            "before_text": "86.50SAR",
+                            "change": 408.6,
+                            "paid": 2,
+                            "paid_series": [
+                                0,
+                                0,
+                                0,
+                                0,
+                                1,
+                                0,
+                                1
+                            ],
+                            "paid_series_before": [
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                1
+                            ],
+                            "average": 219.98,
+                            "average_text": "219.98SAR",
+                            "average_before": 86.5,
+                            "back_text": "0.00SAR"
+                        }
+                    ],
+                    "unpriced": {
+                        "orders": 0,
+                        "reason": "order_currency_not_recorded"
+                    }
+                },
+                {
+                    "market": "AE",
+                    "storefront_currency": "AED",
+                    "active": false,
+                    "orders": {
+                        "value": 1,
+                        "before": 0,
+                        "change": null,
+                        "series": [
+                            0,
+                            0,
+                            0,
+                            1,
+                            0,
+                            0,
+                            0
+                        ],
+                        "series_before": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0
+                        ]
+                    },
+                    "sales": [],
+                    "unpriced": {
+                        "orders": 0,
+                        "reason": "order_currency_not_recorded"
+                    }
+                },
+                {
+                    "market": "KW",
+                    "storefront_currency": "KWD",
+                    "active": false,
+                    "orders": {
+                        "value": 3,
+                        "before": 0,
+                        "change": null,
+                        "series": [
+                            1,
+                            1,
+                            0,
+                            0,
+                            0,
+                            1,
+                            0
+                        ],
+                        "series_before": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0
+                        ]
+                    },
+                    "sales": [
+                        {
+                            "currency": "KWD",
+                            "legal_entity_id": 3,
+                            "legal_entity": "Lavkoo Kuwait W.L.L.",
+                            "orders": 3,
+                            "decimals": 3,
+                            "value": 53.5,
+                            "before": 0,
+                            "series": [
+                                9.25,
+                                31.5,
+                                0,
+                                0,
+                                0,
+                                12.75,
+                                0
+                            ],
+                            "series_before": [
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0
+                            ],
+                            "back": 9.25,
+                            "back_before": 0,
+                            "back_series": [
+                                9.25,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0
+                            ],
+                            "back_series_before": [
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0
+                            ],
+                            "text": "53.500KWD",
+                            "short": "KWD53.500",
+                            "before_text": "0.000KWD",
+                            "change": null,
+                            "paid": 3,
+                            "paid_series": [
+                                1,
+                                1,
+                                0,
+                                0,
+                                0,
+                                1,
+                                0
+                            ],
+                            "paid_series_before": [
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0
+                            ],
+                            "average": 17.833,
+                            "average_text": "17.833KWD",
+                            "average_before": null,
+                            "back_text": "9.250KWD"
+                        }
+                    ],
+                    "unpriced": {
+                        "orders": 0,
+                        "reason": "order_currency_not_recorded"
+                    }
+                },
+                {
+                    "market": "QA",
+                    "storefront_currency": "QAR",
+                    "active": false,
+                    "orders": {
+                        "value": 0,
+                        "before": 0,
+                        "change": null,
+                        "series": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0
+                        ],
+                        "series_before": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0
+                        ]
+                    },
+                    "sales": [],
+                    "unpriced": {
+                        "orders": 0,
+                        "reason": "order_currency_not_recorded"
+                    }
+                },
+                {
+                    "market": "BH",
+                    "storefront_currency": "BHD",
+                    "active": false,
+                    "orders": {
+                        "value": 0,
+                        "before": 0,
+                        "change": null,
+                        "series": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0
+                        ],
+                        "series_before": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0
+                        ]
+                    },
+                    "sales": [],
+                    "unpriced": {
+                        "orders": 0,
+                        "reason": "order_currency_not_recorded"
+                    }
+                },
+                {
+                    "market": "OM",
+                    "storefront_currency": "OMR",
+                    "active": false,
+                    "orders": {
+                        "value": 0,
+                        "before": 0,
+                        "change": null,
+                        "series": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0
+                        ],
+                        "series_before": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0
+                        ]
+                    },
+                    "sales": [],
+                    "unpriced": {
+                        "orders": 0,
+                        "reason": "order_currency_not_recorded"
+                    }
+                }
+            ],
+            "unattributed": {
+                "orders": {
+                    "value": 4,
+                    "before": 0,
+                    "change": null,
+                    "series": [
+                        0,
+                        0,
+                        4,
+                        0,
+                        0,
+                        0,
+                        0
+                    ],
+                    "series_before": [
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        0
+                    ]
+                },
+                "sales": [],
+                "unpriced": {
+                    "orders": 5,
+                    "reason": "order_currency_not_recorded"
+                },
+                "reason": "no_single_market"
+            },
+            "orders": {
+                "value": 7,
+                "before": 1,
+                "change": 600,
+                "series": [
+                    1,
+                    1,
+                    0,
+                    1,
+                    1,
+                    1,
+                    2
+                ],
+                "series_before": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    1
+                ]
+            }
+        }
+    }
+}

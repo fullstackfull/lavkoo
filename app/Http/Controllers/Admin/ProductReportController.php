@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\OrderDetail;
+use App\Services\Dashboard\DashboardPeriod;
+use App\Services\Panel\OrderOfAList;
 use App\Services\Reports\ReportWindow;
+use App\Services\Reports\WhatSellsMost;
 use App\Utils\Helpers;
 use App\Exports\ProductReportExport;
 use App\Http\Controllers\Controller;
@@ -57,11 +61,10 @@ class ProductReportController extends Controller
                     $query->orWhere('name', 'like', "%{$search}%");
                 });
             });
-        $products = self::create_date_wise_common_filter($product_query, $date_type, $from, $to)
-            ->latest('created_at')
-            ->latest('id')
+        $sorting = $this->orderOfTheProducts(request: $request);
+        $products = $sorting->of(rows: self::create_date_wise_common_filter($product_query, $date_type, $from, $to)->latest('created_at')->latest('id'))
             ->paginate(Helpers::pagination_limit())
-            ->appends($query_param);
+            ->appends($query_param + $sorting->inTheAddress());
 
         $total_sales_value = 0;
         foreach($products as $key=>$product){
@@ -73,7 +76,8 @@ class ProductReportController extends Controller
                     'product_id',
                     DB::raw('SUM(qty * price) as total_sale_amount'),
                     DB::raw('SUM(qty) as product_quantity'),
-                    DB::raw('SUM(discount) as total_discount')
+                    DB::raw('SUM(discount) as total_discount'),
+                    DB::raw("SUM(CASE WHEN delivery_status = 'delivered' THEN qty ELSE 0 END) as delivered_quantity")
                 )->groupBy('product_id')
                 ->when(
                     $this->totals->areKeptApartIn(table: 'order_details'),
@@ -127,8 +131,18 @@ class ProductReportController extends Controller
             'pending_product_count'=> $pending_product_count
         );
 
-        return view('admin-views.report.all-product', compact('sellers', 'products', 'chart_data', 'total_sales_value',
+        $period = new DashboardPeriod(type: $date_type, window: ReportWindow::make(type: $date_type, from: $from, to: $to));
+        $heaviest = WhatSellsMost::of(products: $total_product_sales);
+
+        return view('admin-views.report.all-product', compact('sorting', 'period', 'heaviest', 'sellers', 'products', 'chart_data', 'total_sales_value',
             'total_product_sale', 'total_product_sale_amount', 'discount_blocks', 'product_count', 'search', 'date_type', 'from', 'to', 'seller_id'));
+    }
+
+    private function orderOfTheProducts(Request $request): OrderOfAList
+    {
+        $pieces = OrderDetail::query()->selectRaw('SUM(qty)')->whereColumn('order_details.product_id', 'products.id')->where('delivery_status', 'delivered');
+
+        return OrderOfAList::asked(request: $request, columns: ['sold' => [$pieces, OrderOfAList::FIGURES], 'stock' => ['current_stock', OrderOfAList::FIGURES]]);
     }
 
     public function product_count($query, $date_type, $from, $to, $seller_id){
@@ -154,13 +168,13 @@ class ProductReportController extends Controller
             $number = 12;
             $default_inc = 1;
             $current_start_year = date('Y-01-01');
-            $current_end_year = date('Y-12-31');
+            $current_end_year = date('Y-12-31 23:59:59');
             $from_year = date('Y');
 
             return self::all_product_same_year($request, $current_start_year, $current_end_year, $from_year, $number, $default_inc);
         } elseif ($date_type == 'this_month') { //this month table
             $current_month_start = date('Y-m-01');
-            $current_month_end = date('Y-m-t');
+            $current_month_end = date('Y-m-t 23:59:59');
             $inc = 1;
             $month = date('m');
             $number = date('d', strtotime($current_month_end));
@@ -368,7 +382,7 @@ class ProductReportController extends Controller
                     $query->orWhere('name', 'like', "%{$search}%");
                 });
             });
-        $products = self::create_date_wise_common_filter($product_query, $date_type, $from, $to)->latest('created_at')->get();
+        $products = $this->orderOfTheProducts(request: $request)->of(rows: self::create_date_wise_common_filter($product_query, $date_type, $from, $to)->latest('created_at'))->get();
 
         $seller = $request->has('seller_id') && $request['seller_id'] != 'inhouse' && $request['seller_id'] != 'all' ? (Seller::with('shop')->find($request->seller_id)) : ($request['seller_id'] ?? 'all');
         $data = [

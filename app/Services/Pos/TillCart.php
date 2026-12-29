@@ -507,8 +507,8 @@ final class TillCart
      * Two things differed between the panels besides the scope and the partial, and both are settled the vendor's way and the
      * admin's way respectively: a product id that matches no row is a 404 and not a 500 (the admin copy handed the null
      * straight to `CartService::getQuantityAndUpdateTime()`, whose `$product` is not nullable), and the cart's subtotal is
-     * answered by both (`admin/pos-script.js` writes `data.productSubtotal` into the quick view's chosen-price figure; the
-     * vendor copy never sent it, and `vendor/pos-script.js` does not read it, so this is additive for the vendor panel).
+     * answered by both (`pos-script.js` writes `data.productSubtotal` into the quick view's chosen-price figure; the
+     * vendor copy never sent it; since 2026-12-28 both panels load that one script).
      *
      * @throws Throwable
      */
@@ -678,7 +678,7 @@ final class TillCart
         session()->put(SessionKey::CURRENT_USER, $request['cart_id']);
         $this->cartService->customerOnHoldStatus(status: false);
 
-        ToastMagic::success($request['cart_id'] . ' ' . translate('order_is_now_resumed'));
+        ToastMagic::success(translate('the_sale_is_back_on_the_receipt'));
 
         return $this->backToTheTill(panel: $panel);
     }

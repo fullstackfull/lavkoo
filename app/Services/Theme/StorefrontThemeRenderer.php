@@ -6,6 +6,7 @@ use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\Commerce\SegmentResolver;
 use App\Services\Storefront\StorefrontContext;
+use App\Services\Storefront\StorefrontPathPrefix;
 use App\Services\Theme\Components\ComponentSamples;
 use App\Services\Theme\Components\ContainerAreas;
 use App\Services\Theme\Components\SettingVersions;
@@ -255,7 +256,8 @@ class StorefrontThemeRenderer
         // written. Any failure here serves the base page unchanged (§37).
         try {
             $campaigns = app(\App\Services\Commerce\CampaignResolver::class);
-            $overrides = $campaigns->overridesFor($page);
+            // A component looked at alone in the editor stands alone: a campaign that runs today would push it out of sight.
+            $overrides = ComponentSamples::isASample($runnable[0] ?? []) ? [] : $campaigns->overridesFor($page);
 
             if ($overrides !== []) {
                 $registry = $this->registry;
@@ -293,9 +295,37 @@ class StorefrontThemeRenderer
             // The base page is the answer whenever the overlay cannot be.
         }
 
+        if (!$forApp) {
+            $runnable = array_map($this->withItsLinksInThisMarket(...), $runnable);
+        }
+
         // An empty result means the same thing as no theme: keep the storefront's own templates,
         // rather than publishing a page whose every section happens to be out of schedule.
         return $runnable === [] ? null : $runnable;
+    }
+
+    /** The section with the links its merchant wrote, its own and those of its blocks, as the page of this market prints them. */
+    private function withItsLinksInThisMarket(array $section): array
+    {
+        $prefix = app(StorefrontPathPrefix::class);
+        $within = static function (array $settings, array $schema) use ($prefix): array {
+            foreach ($schema as $key => $field) {
+                if (($field['type'] ?? null) === 'link' && is_string($settings[$key] ?? null)) {
+                    $settings[$key] = $prefix->linkOnThisPage(link: $settings[$key]);
+                }
+            }
+
+            return $settings;
+        };
+
+        return [
+            ...$section,
+            'settings' => $within($section['settings'], $this->registry->schemaFor((string) ($section['type'] ?? ''))),
+            'blocks' => array_map(fn (array $block): array => [
+                ...$block,
+                'settings' => $within($block['settings'], $this->registry->blockSchemaFor((string) ($block['type'] ?? ''))),
+            ], $section['blocks']),
+        ];
     }
 
     /** Whoever makes this request, as the sections are filtered for them. */
@@ -627,11 +657,15 @@ class StorefrontThemeRenderer
 
     public function startPreviewing(ThemeVersion $version): void
     {
+        $this->letBeLookedAt(version: $version);
+        session([self::PREVIEW_SESSION_KEY => $version->id]);
+    }
+
+    /** The version may be opened by an address that names it, and the ordinary address of the shop goes on showing what it showed. */
+    public function letBeLookedAt(ThemeVersion $version): void
+    {
         $opened = array_diff((array) session(self::PREVIEWS_OPENED_KEY, []), [$version->id]);
-        session([
-            self::PREVIEW_SESSION_KEY => $version->id,
-            self::PREVIEWS_OPENED_KEY => array_slice([...$opened, $version->id], -self::PREVIEWS_KEPT),
-        ]);
+        session([self::PREVIEWS_OPENED_KEY => array_slice([...$opened, $version->id], -self::PREVIEWS_KEPT)]);
     }
 
     public function stopPreviewing(): void

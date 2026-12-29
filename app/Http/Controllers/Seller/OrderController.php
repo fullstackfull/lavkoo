@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Seller;
 
 use App\Exports\SellerCenterSheet;
 use App\Models\Order;
+use App\Models\Shop;
+use App\Services\Documents\SheetFacts;
 use App\Services\Marketplace\SellerOrderBreakdownService;
 use App\Services\Marketplace\SellerOrderTimelineService;
 use App\Services\SellerCenter\Lists\OrderList;
@@ -47,6 +49,7 @@ class OrderController extends SellerCenterController
             'views' => $this->orders->views($sellerId, $request, route('seller.orders.index')),
             'currentView' => (string) $request->query('view', 'all'),
             'list' => $this->orders,
+            'pictures' => $this->picturesOf($orders->getCollection()->flatMap(static fn (Order $order): array => $order->orderDetails->take(3)->pluck('product_id')->all())),
             'state' => $this->listState($orders->total(), $filters->isFiltered() || $request->query('view')),
         ]);
     }
@@ -55,7 +58,12 @@ class OrderController extends SellerCenterController
     {
         $orders = $this->orders->all($this->sellerId($request), $request);
 
-        return Excel::download(new SellerCenterSheet(headings: $this->headingsOfTheSheet(), rows: $this->rowsOfTheSheet($orders)), 'orders.xlsx');
+        return Excel::download(new SellerCenterSheet(
+            title: translate('order_List'),
+            facts: $this->factsOfTheSheet(request: $request, orders: $orders),
+            headings: $this->headingsOfTheSheet(),
+            rows: $this->rowsOfTheSheet($orders),
+        ), 'orders.xlsx');
     }
 
     public function labels(Request $request, ShippingLabels $labels): Response|RedirectResponse
@@ -86,6 +94,7 @@ class OrderController extends SellerCenterController
 
         return view('seller-views.orders.show', [
             'order' => $order,
+            'pictures' => $this->picturesOf($order->orderDetails->pluck('product_id')),
             'timeline' => $this->timeline->timelineFor($orderId, $principal->sellerId()),
             // The earnings block requires finance read; without it the card is absent rather than
             // blanked, and the order total stays visible (handoff 07.6).
@@ -95,6 +104,33 @@ class OrderController extends SellerCenterController
             'canSeeEarnings' => $principal->can('finance.view'),
             'sla' => $this->orders->slaFor($order),
         ]);
+    }
+
+    /**
+     * What the screen was narrowed to when the sheet was asked for.
+     *
+     * @param Collection<int, Order> $orders
+     * @return array<string, ?string>
+     */
+    private function factsOfTheSheet(Request $request, Collection $orders): array
+    {
+        $chips = (new TableFilters($request, $this->orders->filterFields(), route('seller.orders.index')))->chips();
+        $view = OrderList::VIEWS[$request->query('view', 'all')] ?? OrderList::VIEWS['all'];
+
+        return [
+            translate('store') => Shop::query()->where('seller_id', $this->sellerId($request))->value('name'),
+            translate('orders') => translate($view['label']),
+            ...array_column(array_filter($chips, static fn (array $chip): bool => !in_array($chip['key'], ['date_from', 'date_to'], true)), 'value', 'label'),
+            translate('placed_from') => $this->dayAsked(day: $request->query('date_from')),
+            translate('placed_to') => $this->dayAsked(day: $request->query('date_to')),
+            translate('search') => requestString('q'),
+            translate('orders_on_this_sheet') => (string) $orders->count(),
+        ];
+    }
+
+    private function dayAsked(mixed $day): ?string
+    {
+        return is_string($day) && strtotime($day) !== false ? SheetFacts::day(date: $day) : null;
     }
 
     /** @return list<string> */
@@ -132,7 +168,7 @@ class OrderController extends SellerCenterController
                 $order->deliveryCity(),
                 $order->orderDetails->count(),
                 orderCurrencyCode(order: $order),
-                orderAmount(order: $order, amount: $order->order_amount),
+                orderMoney(order: $order, amount: $order->order_amount),
                 translate($order->payment_method === 'cash_on_delivery' ? 'cod' : 'card'),
                 translate((string) $order->payment_status),
                 $order->shipping_type ? translate($order->shipping_type) : null,

@@ -526,7 +526,7 @@ class ASummaryOfTheTransactionReportTotalsItsOwnColumnsTest extends TestCase
     /** The figure in the cell after the one that holds this label. */
     private function figureBeside(string $printedLabel, string $printed): float
     {
-        $theCellAfterIt = '/>\s*' . preg_quote($printedLabel, '/') . '\s*<\/td>\s*<td[^>]*>\s*(?:<span dir="ltr">)?([\d,.]+)SAR/u';
+        $theCellAfterIt = '/>\s*' . preg_quote($printedLabel, '/') . '\s*<\/td>\s*(?:<td[^>]*>\s*<svg.*?<\/svg>\s*<\/td>\s*)?<td[^>]*>\s*(?:<span dir="ltr">)?([\d,.]+)SAR/us';
         $this->assertSame(1, preg_match($theCellAfterIt, $printed, $found), "nothing is printed beside {$printedLabel}");
 
         return (float) str_replace(',', '', $found[1]);

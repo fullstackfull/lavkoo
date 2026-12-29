@@ -161,6 +161,20 @@ class SectionsStandAroundThePagesTheShopHasTest extends TestCase
         $this->assertNull($this->frameOf(route: 'home')['slug']);
     }
 
+    public function test_the_basket_knows_whether_a_strip_of_promises_stands_around_it_already(): void
+    {
+        $frame = app(ShopScreenFrame::class);
+        $this->assertFalse($frame->stands(type: 'usp_strip', slug: 'shop-cart'));
+
+        $this->builder->addSection(version: $this->draft, page: 'shop-cart', type: 'usp_strip');
+        app(ThemeManager::class)->publish($this->draft->fresh());
+        app(StorefrontThemeRenderer::class)->flush();
+
+        $this->assertTrue($frame->stands(type: 'usp_strip', slug: 'shop-cart'));
+        $this->assertFalse($frame->stands(type: 'usp_strip', slug: 'shop-checkout'));
+        $this->assertStringContainsString("stands(type: 'usp_strip', slug: 'shop-cart')", file_get_contents(resource_path('themes/default/web-views/partials/_order-summary.blade.php')));
+    }
+
     public function test_each_page_of_the_shop_draws_its_own_section_at_every_address_it_has(): void
     {
         $sections = [];
@@ -219,6 +233,23 @@ class SectionsStandAroundThePagesTheShopHasTest extends TestCase
         $this->getJson('/api/v1/theme/home?page=shop-cart', ['X-UI-Engine' => '2'])->assertNotFound();
         $this->getJson('/api/v1/theme/home?page=shop-cart')->assertNotFound();
         $this->assertArrayNotHasKey('screens', $this->getJson('/api/v1/theme/home', ['X-UI-Engine' => '2'])->assertOk()->json());
+    }
+
+    public function test_what_a_section_wears_is_asked_of_the_page_around_it_once(): void
+    {
+        $above = $this->builder->addSection(version: $this->draft, page: 'shop-products', type: 'usp_strip');
+        $this->builder->addSection(version: $this->draft, page: 'shop-products', type: 'usp_strip');
+        $this->builder->reorderSections($this->draft, 'shop-products', [$above->id, $this->coreOf('shop-products')->id]);
+        app(ThemeManager::class)->publish($this->draft->fresh());
+        app(StorefrontThemeRenderer::class)->flush();
+
+        $frame = $this->frameOf(route: 'products');
+
+        $this->assertNotSame('', $frame['above']);
+        $this->assertNotSame('', $frame['below']);
+        $this->assertSame(1, substr_count(View::yieldPushContent('look'), 'areas/home.css'), 'the section stands on the page without its sheet, or the sheet is loaded twice');
+        $this->assertSame(1, substr_count(View::yieldPushContent('script'), 'areas/home.js'));
+        View::flushState();
     }
 
     public function test_a_section_that_fails_leaves_the_page_around_it_whole(): void

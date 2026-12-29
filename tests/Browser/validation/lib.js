@@ -91,17 +91,33 @@ const said = (page) => page.evaluate(() => {
     return [...new Set([...loud, ...words('.invalid-feedback, .k-field__error, [data-errors], .alert-danger')])].join(' | ').slice(0, 400);
 });
 
+/** A form may stand behind the door of its market, or folded under the line that names it. Whoever fills it opens those first. */
+const unfold = async (page, box) => {
+    const room = await box.evaluate((form) => { for (let part = form.closest('[id]:not(form)'); part; part = part.parentElement?.closest('[id]')) if (document.querySelector(`[data-k-gate][href="#${CSS.escape(part.id)}"]`)) return part.id; });
+    if (room && !await page.locator(`[id="${room}"]`).isVisible()) await page.locator(`[data-k-gate][href="#${room}"]`).click();
+    const folded = box.locator('xpath=ancestor::details[not(@open)]/summary');
+    for (let left = await folded.count(); left; left--) await folded.first().click();
+};
+
 /** Fills the fields of one form and sends it with its own button. A password field is the panel asking who is there. */
 const send = async (page, form, fields = {}, button = 'button[type=submit]') => {
     const box = page.locator(form).first();
     if (!await box.count()) throw new Error(`${page.who} is not offered the form ${form} on ${page.url()}`);
+    // A list keeps the form for a new one folded away behind its button.
+    if (!await box.isVisible() && await page.locator('[data-k-make]').count()) await page.locator('[data-k-make]').first().click();
+    await unfold(page, box);
 
     for (const [name, value] of Object.entries(fields)) {
         // The picker of a country takes the name off the field of a number and gives it to a hidden one.
         const field = box.locator(name === 'phone' ? '[name="phone"]:not([type=hidden]), .phone-input-with-country-picker, input[type=tel]' : `[name="${name}"]:not([type=hidden])`).first();
         const kind = await field.evaluate((element) => element.type);
         if (kind === 'select-one') await field.selectOption(value);
-        else if (kind === 'checkbox') await box.locator(`[name="${name}"][value="${value === true ? 1 : value}"]`).check({ force: true });
+        else if (kind === 'checkbox') {
+            // The bar at the foot of a long form lies over whatever only just came into sight.
+            const tick = box.locator(`[name="${name}"][value="${value === true ? 1 : value}"]`);
+            await tick.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+            await tick.check({ force: true });
+        }
         else await field.fill(String(value));
     }
     const proof = box.locator('input[type=password]');

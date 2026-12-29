@@ -10,7 +10,7 @@ $best = ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en
 return [
     'shop-products' => [$band('glasswall', ['ar' => 'كل المنتجات', 'en' => 'All products'], ['ar' => 'استخدم التصفية لتصل إلى ما يناسبك أسرع.', 'en' => 'Use the filters to reach what suits you sooner.']), ['page_core', ['page_heading' => 'plain', 'columns' => 4]], $seen],
     'shop-category' => [['page_core', ['columns' => 4]], ['brand_slider', ['title' => ['ar' => 'تسوّق حسب العلامة', 'en' => 'Shop by brand'], 'style' => 'marquee']], $seen],
-    'shop-categories' => [$band('silk_sage', ['ar' => 'الأقسام', 'en' => 'Departments'], ['ar' => 'كل ما في المتجر، مرتّبًا.', 'en' => 'Everything in the shop, in order.']), ['page_core', ['page_heading' => 'plain']], $best],
+    'shop-categories' => [$band('silk_sage', ['ar' => 'الأقسام', 'en' => 'Categories'], ['ar' => 'كل ما في المتجر، مرتّبًا.', 'en' => 'Everything in the shop, in order.']), ['page_core', ['page_heading' => 'plain']], $best],
     'shop-brands' => [$band('premium', ['ar' => 'العلامات', 'en' => 'Brands'], ['ar' => 'علامات اخترناها لجودتها.', 'en' => 'Brands chosen for their quality.']), ['page_core', ['page_heading' => 'plain']]],
     'shop-brand' => [['page_core', ['columns' => 4]], ['brand_slider', ['title' => ['ar' => 'علامات أخرى', 'en' => 'More brands'], 'style' => 'marquee']]],
     'shop-offers' => [$band('silk_rose', ['ar' => 'العروض', 'en' => 'Offers'], ['ar' => 'كل عرض هنا ساري الآن بشروطه المكتوبة.', 'en' => 'Every offer here is running now, with its written terms.']), ['page_core', ['page_heading' => 'plain', 'columns' => 4]], ['coupon_strip', ['style' => 'tickets']]],

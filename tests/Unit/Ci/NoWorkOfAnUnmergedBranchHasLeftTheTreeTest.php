@@ -21,9 +21,10 @@ use PHPUnit\Framework\TestCase;
  * with that tool after a merge or a round; the figures below are then updated in the same commit, which is the point of their being
  * asserted at all.
  *
- * The second half of the record is the 32 paths these branches still HOLD that the tree does not. None is a loss: each names the
+ * The second half of the record is the 33 paths these branches still HOLD that the tree does not. None is a loss: each names the
  * non-merge commit that removed it and what that commit said -- the unreachable-controller census, the unreachable-middleware census, the
- * unrouted Paystack duplicate, the nine addresses nothing served, the courier-cash service collapsed into the locked writer. They are
+ * unrouted Paystack duplicate, the nine addresses nothing served, the courier-cash service collapsed into the locked writer, the number of an
+ * invoice that is printed by the one invoice of the redesign. They are
  * held ABSENT here, so a silent re-introduction of a controller this programme deliberately deleted is a red test rather than a surprise.
  */
 class NoWorkOfAnUnmergedBranchHasLeftTheTreeTest extends TestCase
@@ -33,9 +34,9 @@ class NoWorkOfAnUnmergedBranchHasLeftTheTreeTest extends TestCase
     /** What the collector measured, so a record that quietly shrinks is a failure and not a smaller true answer. */
     private const BRANCHES_COLLECTED = 82;
 
-    private const PATHS_COLLECTED = 1023;
+    private const PATHS_COLLECTED = 1022;
 
-    private const REMOVED_DELIBERATELY = 32;
+    private const REMOVED_DELIBERATELY = 33;
 
     private function repositoryRoot(): string
     {

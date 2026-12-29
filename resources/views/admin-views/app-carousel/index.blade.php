@@ -3,407 +3,129 @@
 @section('title', translate('App_Carousel'))
 
 @section('content')
+    <x-k.area name="windows" script />
+    <div class="content container-fluid k-banners">
+        <x-k.page-header :title="translate('App_Carousel')" :subtitle="translate('Manage_carousel_images,_promotional_texts_and_visibility_in_the_mobile_application.')" />
 
-<div class="content container-fluid">
+        @if (session('success'))
+            <x-k.word tone="good">{{ session('success') }}</x-k.word>
+        @endif
 
-    <div class="mb-4">
-        <h1 class="page-header-title">
-            {{ translate('App_Carousel') }}
-        </h1>
+        @if (session('error'))
+            <x-k.word tone="danger">{{ session('error') }}</x-k.word>
+        @endif
 
-        <p class="text-muted">
-            {{ translate('Manage_carousel_images,_promotional_texts_and_visibility_in_the_mobile_application.') }}
-        </p>
-    </div>
+        @if ($errors->any())
+            <x-k.word tone="danger">
+                @foreach ($errors->all() as $error)
+                    <div>{{ $error }}</div>
+                @endforeach
+            </x-k.word>
+        @endif
 
+        <form method="POST" action="{{ route('admin.app-carousel.update') }}" enctype="multipart/form-data" class="k-turning" data-k-turning>
+            @csrf
 
-    @if (session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
-        </div>
-    @endif
-
-
-    @if (session('error'))
-        <div class="alert alert-danger">
-            {{ session('error') }}
-        </div>
-    @endif
-
-
-    @if ($errors->any())
-        <div class="alert alert-danger">
-
-            @foreach ($errors->all() as $error)
-                <div>
-                    {{ $error }}
-                </div>
-            @endforeach
-
-        </div>
-    @endif
-
-
-    <form
-        method="POST"
-        action="{{ route('admin.app-carousel.update') }}"
-        enctype="multipart/form-data"
-    >
-
-        @csrf
-
-
-        {{-- General settings --}}
-        <div class="card mb-4">
-
-            <div class="card-header">
-                <h4 class="mb-0">
-                    {{ translate('Carousel_Settings') }}
-                </h4>
-            </div>
-
-
-            <div class="card-body">
-
-                <div class="form-check form-switch mb-4">
-
-                    <input
-                        class="form-check-input"
-                        type="checkbox"
-                        role="switch"
-                        name="show_carousel"
-                        value="1"
-                        id="show_carousel"
-                        {{ $settings->show_carousel ? 'checked' : '' }}
-                    >
-
-                    <label
-                        class="form-check-label"
-                        for="show_carousel"
-                    >
+            {{-- The pictures run behind the phone, and the one that stands in its window is the one a customer sees. --}}
+            <section class="k-pane k-night k-stage k-turning__stage" aria-label="{{ translate('Carousel_Images') }}">
+                <div class="k-turning__says">
+                    <label class="k-turning__switch" for="show_carousel">
+                        <span class="switcher"><input class="switcher_input" type="checkbox" role="switch" name="show_carousel" value="1" id="show_carousel" {{ $settings->show_carousel ? 'checked' : '' }}><span class="switcher_control"></span></span>
                         {{ translate('Show_carousel_in_app') }}
                     </label>
-
-                </div>
-
-
-                <div class="form-check form-switch">
-
-                    <input
-                        class="form-check-input"
-                        type="checkbox"
-                        role="switch"
-                        name="show_text"
-                        value="1"
-                        id="show_text"
-                        {{ $settings->show_text ? 'checked' : '' }}
-                    >
-
-                    <label
-                        class="form-check-label"
-                        for="show_text"
-                    >
+                    <label class="k-turning__switch" for="show_text">
+                        <span class="switcher"><input class="switcher_input" type="checkbox" role="switch" name="show_text" value="1" id="show_text" {{ $settings->show_text ? 'checked' : '' }}><span class="switcher_control"></span></span>
                         {{ translate('Show_promotional_text') }}
                     </label>
-
                 </div>
-
-            </div>
-
-        </div>
-
-
-        {{-- Current images --}}
-        <div class="card mb-4">
-
-            <div class="card-header">
-
-                <div>
-                    <h4 class="mb-1">
-                        {{ translate('Carousel_Images') }}
-                    </h4>
-
-                    <small class="text-muted">
-                        {{ translate('Images_currently_displayed_by_the_mobile_application.') }}
-                    </small>
-                </div>
-
-            </div>
-
-
-            <div class="card-body">
-
-                @if (!empty($settings->images))
-
-                    <div class="row g-3">
-
-                        @foreach ($settings->images as $image)
-
-                            <div class="col-md-6 col-lg-4">
-
-                                <div class="border rounded p-2 h-100">
-
-                                    <div
-                                        class="rounded overflow-hidden mb-2"
-                                        style="
-                                            height: 180px;
-                                            background: #f5f5f5;
-                                        "
-                                    >
-
-                                        <img
-                                            src="{{ $image }}"
-                                            alt="{{ translate('Carousel_image') }}"
-                                            style="
-                                                width: 100%;
-                                                height: 100%;
-                                                object-fit: cover;
-                                            "
-                                        >
-
-                                    </div>
-
-
-                                    <div class="small text-muted text-break mb-2">
-                                        {{ $image }}
-                                    </div>
-
-
-                                    <button
-                                        type="submit"
-                                        formaction="{{ route('admin.app-carousel.delete-image') }}"
-                                        formmethod="POST"
-                                        name="image"
-                                        value="{{ $image }}"
-                                        class="btn btn-outline-danger btn-sm w-100"
-                                        onclick="return confirm({{ json_encode(translate('do_you_want_to_delete_this_image')) }})"
-                                    >
-                                        {{ translate('delete_image') }}
-                                    </button>
-
-                                </div>
-
-                            </div>
-
+                <div class="k-turning__scene">
+                    <ol class="k-turning__strip" data-k-strip data-k-lost="{{ translate('this_picture_is_not_found') }}" data-k-none="{{ translate('No_carousel_images_configured.') }}" tabindex="0" aria-label="{{ translate('Carousel_Images') }}">
+                        @foreach ($settings->images ?? [] as $image)
+                            <li><img src="{{ $image }}" alt="{{ translate('Carousel_image') }}"></li>
                         @endforeach
-
+                    </ol>
+                    <div class="k-turning__phone" aria-hidden="true">
+                        <div class="k-turning__top"><i></i><b></b></div>
+                        <div class="k-turning__hole"><p data-k-turning-text dir="auto"></p></div>
+                        <div class="k-turning__rest"><span data-k-dots></span><i class="k-plan__arches"><b></b><b></b><b></b><b></b></i><i class="k-plan__goods"><b></b><b></b></i></div>
                     </div>
+                    <button type="button" class="k-round k-turning__back" data-k-turn="-1" aria-label="{{ translate('previous') }}"><x-k.icon name="chevron-start" /></button>
+                    <button type="button" class="k-round k-turning__on" data-k-turn="1" aria-label="{{ translate('next') }}"><x-k.icon name="chevron-start" /></button>
+                </div>
+            </section>
 
-                @else
-
-                    <div class="text-muted">
-                        {{ translate('No_carousel_images_configured.') }}
+            <div class="k-pane k-sheet">
+                <x-k.part :title="translate('Carousel_Images')" :lead="translate('the_app_turns_them_in_this_order')">
+                    <div class="k-reel" data-k-reel>
+                        @if (!empty($settings->images))
+                            @foreach ($settings->images as $image)
+                                <figure class="k-reel__picture">
+                                    <button type="button" class="k-reel__see" data-k-see="{{ $loop->index }}" title="{{ basename($image) }}" aria-label="{{ translate('Carousel_image') }} {{ $loop->iteration }}">
+                                        <img src="{{ $image }}" alt="" data-k-lost="{{ translate('this_picture_is_not_found') }}">
+                                        <b>{{ $loop->iteration }}</b>
+                                    </button>
+                                    <button type="submit" class="k-round k-round--sm" data-k-ask="{{ asked(translate('do_you_want_to_delete_this_image')) }}" data-k-yes="{{ translate('delete_image') }}" data-k-no="{{ translate('cancel') }}"
+                                            formaction="{{ route('admin.app-carousel.delete-image') }}" formmethod="POST" name="image" value="{{ $image }}"
+                                            title="{{ translate('delete_image') }}" aria-label="{{ translate('delete_image') }} {{ $loop->iteration }}"><x-k.icon name="trash" :size="15" /></button>
+                                </figure>
+                            @endforeach
+                        @endif
+                        <label class="k-reel__add" for="carousel-images">
+                            <x-k.icon name="image" />
+                            <b>{{ translate('Add_Images') }}</b>
+                            <span>{{ translate('or_drop_them_here') }}</span>
+                        </label>
                     </div>
+                    @if (empty($settings->images))
+                        <p class="k-field__hint">{{ translate('No_carousel_images_configured.') }}</p>
+                    @endif
+                    <div class="k-field">
+                        <input type="file" data-picture="app_carousel" id="carousel-images" name="images[]" class="visually-hidden" accept=".jpg,.jpeg,.png,.webp" multiple aria-label="{{ translate('Upload_Carousel_Images') }}" data-k-new="{{ translate('new') }}" data-k-name="{{ translate('Carousel_Images') }}">
+                        <x-media-guide for="app_carousel" />
+                    </div>
+                </x-k.part>
 
-                @endif
+                <x-k.part :title="translate('Carousel_Texts')" :lead="translate('one_line_after_the_other_over_the_pictures')">
+                    <ol class="k-lines" id="carousel-texts">
+                        @forelse ($settings->texts ?? [] as $text)
+                            @include('admin-views.app-carousel._line', ['text' => $text])
+                        @empty
+                            @include('admin-views.app-carousel._line', ['text' => null])
+                        @endforelse
+                    </ol>
+                    <button type="button" class="k-btn k-btn--secondary k-lines__add" id="add-carousel-text"><x-k.icon name="plus" :size="16" />{{ translate('one_more_line') }}</button>
+                    <template id="carousel-text-line">@include('admin-views.app-carousel._line', ['text' => null])</template>
+                </x-k.part>
 
+                <x-k.save>
+                    <button type="submit" class="btn btn-primary px-4">{{ translate('save_Changes') }}</button>
+                </x-k.save>
             </div>
-
-        </div>
-
-
-        {{-- Upload --}}
-        <div class="card mb-4">
-
-            <div class="card-header">
-
-                <h4 class="mb-0">
-                    {{ translate('Add_Images') }}
-                </h4>
-
-            </div>
-
-
-            <div class="card-body">
-
-                <div class="form-group">
-
-                    <label class="form-label">
-                        {{ translate('Upload_Carousel_Images') }}
-                    </label>
-
-                    <input
-                        type="file" data-picture="app_carousel"
-                        name="images[]"
-                        class="form-control"
-                        accept=".jpg,.jpeg,.png,.webp"
-                        multiple
-                    >
-
-                    <x-media-guide for="app_carousel" />
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        {{-- Texts --}}
-        <div class="card mb-4">
-
-            <div class="card-header">
-
-                <div>
-                    <h4 class="mb-1">
-                        {{ translate('Carousel_Texts') }}
-                    </h4>
-
-                    <small class="text-muted">
-                        {{ translate('Promotional_texts_returned_to_the_mobile_application.') }}
-                    </small>
-                </div>
-
-            </div>
-
-
-            <div class="card-body">
-
-                <div id="carousel-texts">
-
-                    @forelse ($settings->texts ?? [] as $text)
-
-                        <div class="input-group mb-3 carousel-text-row">
-
-                            <input
-                                type="text"
-                                name="texts[]"
-                                class="form-control"
-                                value="{{ $text }}"
-                                maxlength="500"
-                            >
-
-                            <button
-                                type="button"
-                                class="btn btn-outline-danger remove-carousel-text"
-                            >
-                                {{ translate('Remove') }}
-                            </button>
-
-                        </div>
-
-                    @empty
-
-                        <div class="input-group mb-3 carousel-text-row">
-
-                            <input
-                                type="text"
-                                name="texts[]"
-                                class="form-control"
-                                placeholder="{{ translate('Enter_promotional_text') }}"
-                                maxlength="500"
-                            >
-
-                            <button
-                                type="button"
-                                class="btn btn-outline-danger remove-carousel-text"
-                            >
-                                {{ translate('Remove') }}
-                            </button>
-
-                        </div>
-
-                    @endforelse
-
-                </div>
-
-
-                <button
-                    type="button"
-                    class="btn btn-outline-secondary"
-                    id="add-carousel-text"
-                >
-                    {{ translate('+_Add_Text') }}
-                </button>
-
-            </div>
-
-        </div>
-
-
-        <button
-            type="submit"
-            class="btn btn-primary"
-        >
-            {{ translate('Save_Carousel_Settings') }}
-        </button>
-
-    </form>
-
-</div>
-
+        </form>
+    </div>
 @endsection
 
-
 @push('script')
-
 <script>
+    'use strict';
+    (() => {
+        const lines = document.getElementById('carousel-texts');
+        const tell = () => lines.dispatchEvent(new Event('input', { bubbles: true }));
 
-document.addEventListener('DOMContentLoaded', function () {
-
-    const container =
-        document.getElementById('carousel-texts');
-
-    const addButton =
-        document.getElementById('add-carousel-text');
-
-
-    addButton?.addEventListener(
-        'click',
-        function () {
-
-            const row = document.createElement('div');
-
-            row.className =
-                'input-group mb-3 carousel-text-row';
-
-            row.innerHTML = `
-                <input
-                    type="text"
-                    name="texts[]"
-                    class="form-control"
-                    placeholder="{{ translate('Enter_promotional_text') }}"
-                    maxlength="500"
-                >
-
-                <button
-                    type="button"
-                    class="btn btn-outline-danger remove-carousel-text"
-                >
-                    {{ translate('Remove') }}
-                </button>
-            `;
-
-            container.appendChild(row);
-        }
-    );
-
-
-    container?.addEventListener(
-        'click',
-        function (event) {
-
-            if (
-                !event.target.classList.contains(
-                    'remove-carousel-text'
-                )
-            ) {
-                return;
-            }
-
-            const row =
-                event.target.closest(
-                    '.carousel-text-row'
-                );
-
-            if (row) {
-                row.remove();
-            }
-        }
-    );
-
-});
-
+        document.getElementById('add-carousel-text').addEventListener('click', () => {
+            lines.append(document.getElementById('carousel-text-line').content.cloneNode(true));
+            lines.lastElementChild.querySelector('input').focus();
+        });
+        lines.addEventListener('click', (event) => {
+            const line = event.target.closest('.carousel-text-row');
+            const move = event.target.closest('[data-k-move]');
+            if (event.target.closest('.remove-carousel-text')) line.remove();
+            else if (move && Number(move.dataset.kMove) < 0) line.previousElementSibling?.before(line);
+            else if (move) line.nextElementSibling?.after(line);
+            else return;
+            move?.focus();
+            tell();
+        });
+    })();
 </script>
-
 @endpush

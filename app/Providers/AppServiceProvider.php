@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Enums\PagedList;
 use App\Enums\GlobalConstant;
 use App\Services\Marketplace\InsightsInTheGrant;
 use Illuminate\Support\Facades\Event;
@@ -30,6 +31,7 @@ use App\Services\Localization\LanguageFileOfTheReader;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Staff\StaffModuleAccess;
 use App\Services\Seo\StorefrontPageMeta;
+use App\Services\Storefront\AccountAtAGlance;
 use App\Services\Theme\StorefrontBrand;
 use App\Services\SellerIntelligence\Producers\BrandComplianceProducer;
 use App\Services\SellerIntelligence\Producers\CatalogIntegrityProducer;
@@ -120,6 +122,7 @@ class AppServiceProvider extends ServiceProvider
         // reader is asked anything.
         $this->app->scoped(MarketsAnOperatorHasOpened::class);
         $this->app->scoped(SettingsInHand::class);
+        $this->app->scoped(AccountAtAGlance::class);
 
         // One engine, one ordered set of producers. Registered here rather than discovered, so the
         // order the Action Center falls back on is explicit and a new producer is a deliberate act.
@@ -423,6 +426,7 @@ class AppServiceProvider extends ServiceProvider
 
         Collection::macro('paginate', function ($perPage, $total = null, $page = null, $pageName = 'page') {
             $page = $page ?: LengthAwarePaginator::resolveCurrentPage($pageName);
+            $perPage = PagedList::sizeOrTheShopsDefault(asked: $perPage);
 
             return new LengthAwarePaginator(
                 $this->forPage($page, $perPage),

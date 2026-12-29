@@ -5,6 +5,9 @@ namespace Tests\Feature\Storefront;
 use App\Http\Middleware\ScopeMoneyToMarket;
 use App\Models\Product;
 use App\Models\Review;
+use App\Services\Catalog\PriceAsItIsMet;
+use App\Services\Catalog\ProductShelf;
+use App\Services\Panel\OrderOfAList;
 use App\Services\ProductService;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCurrency;
@@ -115,7 +118,36 @@ class AdminProductMoneyTest extends TestCase
         return view('admin-views.product.list', [
             'products' => $products, 'sellers' => collect(), 'brands' => collect(), 'categories' => collect(),
             'subCategories' => collect(), 'subSubCategories' => collect(), 'filters' => [], 'type' => $type, 'productWiseTax' => false,
+            'shelf' => array_fill_keys(ProductShelf::ALL, 0), 'requests' => [],
+            'sorting' => OrderOfAList::asked(request: request(), columns: ['stock' => ['current_stock', OrderOfAList::FIGURES]]),
         ])->render();
+    }
+
+    // ---- the price a customer will read, while the form is being filled ---------------------------------------------------------
+
+    public function test_the_price_on_the_stage_of_the_form_is_the_one_the_shop_would_write_in_the_market_of_the_product(): void
+    {
+        $met = fn (string $country, float $price, float $discount, string $type): array => $this->market()->within(
+            country: $country,
+            callback: fn (): array => PriceAsItIsMet::of(unitPrice: $price, discount: $discount, discountType: $type),
+        );
+
+        $this->assertSame(['price' => 'SAR175.00', 'before' => 'SAR200.00', 'off' => '−12.5%', 'sign' => 'SAR'], PriceAsItIsMet::of(unitPrice: 200, discount: 12.5, discountType: 'percent'));
+        $this->assertSame(['price' => 'SAR188.00', 'before' => 'SAR200.00', 'off' => '−SAR12.00', 'sign' => 'SAR'], PriceAsItIsMet::of(unitPrice: 200, discount: 12, discountType: 'flat'));
+        $this->assertSame(['price' => 'KD12.345', 'before' => null, 'off' => null, 'sign' => 'KD'], $met('KW', 12.345, 0, 'percent'));
+        $this->assertSame(['price' => 'KD11.345', 'before' => 'KD12.345', 'off' => '−KD1.000', 'sign' => 'KD'], $met('KW', 12.345, 1, 'flat'));
+    }
+
+    public function test_a_discount_larger_than_the_price_is_not_shown_as_a_price_below_nothing(): void
+    {
+        $this->assertSame(['price' => 'SAR20.00', 'before' => null, 'off' => null, 'sign' => 'SAR'], PriceAsItIsMet::of(unitPrice: 20, discount: 25, discountType: 'flat'));
+    }
+
+    public function test_the_price_of_the_stage_is_asked_behind_the_doors_of_the_form_itself(): void
+    {
+        $doors = fn (string $name): array => Route::getRoutes()->getByName($name)->gatherMiddleware();
+
+        $this->assertSame($doors('admin.products.add'), $doors('admin.products.price-as-met'));
     }
 
     // ---- the market in force ----------------------------------------------------------------------------------------------------

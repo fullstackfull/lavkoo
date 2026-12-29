@@ -1,0 +1,514 @@
+{
+    "resources/views/admin-views/business-settings/abandoned-cart.blade.php": {
+        "name": "Abandoned cart recovery",
+        "kind": "page",
+        "address": "/admin/business-settings/abandoned-cart/index",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.abandoned-cart.update"
+        ],
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The basket that was left and the reminder that goes to it, drawn as the hours between the two; a window that is the wrong way round is said before saving"
+    },
+    "resources/views/admin-views/business-settings/db-index.blade.php": {
+        "name": "Clean database",
+        "kind": "page",
+        "address": "/admin/system-setup/db-index",
+        "seen by": "the head office",
+        "windows": [
+            "clean-db",
+            "cleanDatabaseModal"
+        ],
+        "forms": [
+            "admin.system-setup.clean-db"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Nearly three hundred tables lie on twelve shelves by subject, found by name, the empty ones left out until asked for. What is chosen turns red, a bar counts tables and entries, and the window names every one of them once more with its count before anything is emptied."
+    },
+    "resources/views/admin-views/business-settings/delivery-man-settings/index.blade.php": {
+        "name": "Delivery Man Settings",
+        "kind": "page",
+        "address": "/admin/business-settings/delivery-man-settings",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.delivery-man-settings.update",
+            "admin.business-settings.delivery-man-settings.upload-picture"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The rider's phone at the door: the picture as proof on one side, how he gets back in after a lost password on the other"
+    },
+    "resources/views/admin-views/business-settings/delivery-restriction.blade.php": {
+        "name": "Delivery Zone",
+        "kind": "page",
+        "address": "/admin/business-settings/delivery-zone",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.delivery-zone.add-delivery-country",
+            "admin.business-settings.delivery-zone.add-zip-code",
+            "admin.business-settings.delivery-zone.country-restriction-status-change",
+            "admin.business-settings.delivery-zone.delivery-country-delete",
+            "admin.business-settings.delivery-zone.index",
+            "admin.business-settings.delivery-zone.zip-code-delete",
+            "admin.business-settings.delivery-zone.zipcode-field-status-change",
+            "admin.business-settings.delivery-zone.zipcode-restriction-status-change"
+        ],
+        "fields": 9,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Where we deliver: countries are stamps with their flag, postcodes are number plates; the sentence at the side says what the switch means now"
+    },
+    "resources/views/admin-views/business-settings/email-template/admin-mail-template/order-received.blade.php": {
+        "name": "Order received",
+        "kind": "page",
+        "tables": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The bell of the counter rang: the button into the order, and a torn slip with its goods and sums"
+    },
+    "resources/views/admin-views/business-settings/email-template/customer-mail-template/account-block.blade.php": {
+        "name": "Account block",
+        "kind": "page",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The candle has gone out in the dusk: the account is closed for now, and the foot says who can open it"
+    },
+    "resources/views/admin-views/business-settings/email-template/customer-mail-template/account-unblock.blade.php": {
+        "name": "Account unblock",
+        "kind": "page",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The door is open again in its niche, and the button leads through it into the shop"
+    },
+    "resources/views/admin-views/business-settings/email-template/customer-mail-template/add-fund-to-wallet.blade.php": {
+        "name": "Add fund to wallet",
+        "kind": "page",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The amount that came in, large on a gold ticket, with the balance after it and the facts of the movement below"
+    },
+    "resources/views/admin-views/business-settings/email-template/customer-mail-template/digital-product-download.blade.php": {
+        "name": "Digital product download",
+        "kind": "page",
+        "tables": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The present in the light of a lamp, the button that fetches the file, and a slip with what the download asks for and what was bought"
+    },
+    "resources/views/admin-views/business-settings/email-template/customer-mail-template/digital-product-otp.blade.php": {
+        "name": "Digital product otp",
+        "kind": "page",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The ticket that opens a download, with its code large on gold"
+    },
+    "resources/views/admin-views/business-settings/email-template/customer-mail-template/forgot-password.blade.php": {
+        "name": "Forgot password",
+        "kind": "page",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The lock in its round light, one button to a new password, the address beneath it, and a calm word for whoever did not ask"
+    },
+    "resources/views/admin-views/business-settings/email-template/customer-mail-template/order-place.blade.php": {
+        "name": "Order place",
+        "kind": "page",
+        "tables": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "How far the order is: the parcel in its niche, the lit first station of its road, the button that follows it, and a torn receipt with photographs, sums and the address"
+    },
+    "resources/views/admin-views/business-settings/email-template/customer-mail-template/registration-from-pos.blade.php": {
+        "name": "Registration from pos",
+        "kind": "page",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The receipt of the till in the niche: an account was made there, and one button gives it a password of its own"
+    },
+    "resources/views/admin-views/business-settings/email-template/customer-mail-template/registration-verification.blade.php": {
+        "name": "Registration verification",
+        "kind": "page",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Two rings that are not joined yet, and the code on a gold ticket that joins the address to the account"
+    },
+    "resources/views/admin-views/business-settings/email-template/customer-mail-template/registration.blade.php": {
+        "name": "Registration",
+        "kind": "page",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The open door in the street of shops, the merchant's welcome, and the button that leads in"
+    },
+    "resources/views/admin-views/business-settings/email-template/delivery-man-mail-template/reset-password-verification.blade.php": {
+        "name": "Reset password verification",
+        "kind": "page",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The van on the road and the code of a new password on a gold ticket, readable in the sun"
+    },
+    "resources/views/admin-views/business-settings/email-template/index.blade.php": {
+        "name": "Email templates",
+        "kind": "page",
+        "address": "/admin/system-setup/email-templates/vendor/registration",
+        "seen by": "the head office",
+        "forms": [
+            "admin.system-setup.email-templates.forget-market",
+            "admin.system-setup.email-templates.update",
+            "admin.system-setup.email-templates.update-status",
+            "admin.system-setup.email-templates.view"
+        ],
+        "fields": 14,
+        "uploads": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Four envelopes with a seal say to whom the shop writes; each letter has a plain name, says when it leaves and whether it is sent. The letter itself lies open beside its words and follows every key, language, switch and picture; words that are filled in are touched and stand where one was writing. A market's own letter wears its flag and says what being off means."
+    },
+    "resources/views/admin-views/business-settings/email-template/partials/admin-mail-inline-menu.blade.php": {
+        "name": "Admin mail inline menu",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The letters of this reader as one line of the way, each called by what it is for."
+    },
+    "resources/views/admin-views/business-settings/email-template/partials/customer-mail-inline-menu.blade.php": {
+        "name": "Customer mail inline menu",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The letters of this reader as one line of the way, each called by what it is for."
+    },
+    "resources/views/admin-views/business-settings/email-template/partials/delivery-man-mail-inline-menu.blade.php": {
+        "name": "Delivery man mail inline menu",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The letters of this reader as one line of the way, each called by what it is for."
+    },
+    "resources/views/admin-views/business-settings/email-template/partials/vendor-mail-inline-menu.blade.php": {
+        "name": "Vendor mail inline menu",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The letters of this reader as one line of the way, each called by what it is for."
+    },
+    "resources/views/admin-views/business-settings/email-template/vendor-mail-template/account-activation.blade.php": {
+        "name": "Account activation",
+        "kind": "page",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The rings are closed again in their niche, and the button leads back to the desk of the shop"
+    },
+    "resources/views/admin-views/business-settings/email-template/vendor-mail-template/account-suspended.blade.php": {
+        "name": "Account suspended",
+        "kind": "page",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The lamp of a shop is out: a candle in the dusk, what it means, and who settles it"
+    },
+    "resources/views/admin-views/business-settings/email-template/vendor-mail-template/forgot-password.blade.php": {
+        "name": "Forgot password",
+        "kind": "page",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The lock in its round light for a shop: one button to a new password, and what to do when nobody asked"
+    },
+    "resources/views/admin-views/business-settings/email-template/vendor-mail-template/order-received.blade.php": {
+        "name": "Order received",
+        "kind": "page",
+        "tables": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The open box in the street of shops: the button into the order, and a torn slip with the goods to pack and what they come to"
+    },
+    "resources/views/admin-views/business-settings/email-template/vendor-mail-template/registration-approved.blade.php": {
+        "name": "Registration approved",
+        "kind": "page",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shelf is up and filled: the shop may sell from now on, and the button leads to its desk"
+    },
+    "resources/views/admin-views/business-settings/email-template/vendor-mail-template/registration-denied.blade.php": {
+        "name": "Registration denied",
+        "kind": "page",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Two rings that did not join, in the dusk, with the merchant's reason and where to ask"
+    },
+    "resources/views/admin-views/business-settings/email-template/vendor-mail-template/registration.blade.php": {
+        "name": "Registration",
+        "kind": "page",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The hourglass in the street of shops and the road of a request: received, read, open"
+    },
+    "resources/views/admin-views/business-settings/invoice-settings/index.blade.php": {
+        "name": "Invoice Settings",
+        "kind": "page",
+        "address": "/admin/business-settings/invoice-settings",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.invoice-settings.update"
+        ],
+        "fields": 9,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The invoice itself is the form: logo, number and terms are filled in on the paper where they will be printed"
+    },
+    "resources/views/admin-views/business-settings/order-settings/index.blade.php": {
+        "name": "Order settings",
+        "kind": "page",
+        "address": "/admin/business-settings/order-settings/index",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.order-settings.update-order-settings"
+        ],
+        "fields": 8,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The road of an order from the basket to the door with five stops, and at each stop the one rule that belongs to it"
+    },
+    "resources/views/admin-views/business-settings/priority-setup/index.blade.php": {
+        "name": "Priority Setup",
+        "kind": "page",
+        "address": "/admin/business-settings/priority-setup",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.priority-setup.index"
+        ],
+        "fields": 131,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Eleven lists of the shop, each one line with the rule it follows now; opened it shows an example shelf that puts itself in the chosen order"
+    },
+    "resources/views/admin-views/business-settings/product-settings.blade.php": {
+        "name": "Product settings",
+        "kind": "page",
+        "address": "/admin/business-settings/product-settings",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.product-settings.index"
+        ],
+        "fields": 13,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The page of a product and its shelf are drawn, and every rule stands where the customer or the seller meets it; what depends on a switch waits for it"
+    },
+    "resources/views/admin-views/business-settings/refund-setup.blade.php": {
+        "name": "Refund Setup",
+        "kind": "page",
+        "address": "/admin/business-settings/refund-setup",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.refund-setup"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One sentence with the day in it, a sheet of the calendar that opens as far as that day, and the three ways the money goes back side by side"
+    },
+    "resources/views/admin-views/business-settings/seller-settings.blade.php": {
+        "name": "Vendors",
+        "kind": "page",
+        "address": "/admin/business-settings/vendor-settings",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.vendor-settings.update-vendor-settings"
+        ],
+        "fields": 8,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A house of shops: at its door who may come in, inside what a shop may do itself, and the key it gets when the password is lost"
+    },
+    "resources/views/admin-views/business-settings/system-settings-inline-menu.blade.php": {
+        "name": "System settings inline menu",
+        "kind": "answer",
+        "old look": 0,
+        "state": "apart",
+        "why": "nothing in the repository draws it: the pages include the menus of system-setup and third-party instead"
+    },
+    "resources/views/admin-views/business-settings/third-party-payment-method-menu.blade.php": {
+        "name": "Third party payment method menu",
+        "kind": "answer",
+        "old look": 0,
+        "state": "apart",
+        "why": "nothing in the repository draws it: the pages include the menus of system-setup and third-party instead"
+    },
+    "resources/views/admin-views/business-settings/vendor-registration-setting/business-process.blade.php": {
+        "name": "Business Process",
+        "kind": "page",
+        "address": "/admin/pages-and-media/vendor-registration-settings/business-process",
+        "seen by": "the head office",
+        "forms": [
+            "admin.pages-and-media.vendor-registration-settings.business-process"
+        ],
+        "fields": 3,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Three steps on the dark stage of the public page: number, picture, name and line are written in place."
+    },
+    "resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php": {
+        "name": "Download app",
+        "kind": "page",
+        "address": "/admin/pages-and-media/vendor-registration-settings/download-app",
+        "seen by": "the head office",
+        "forms": [
+            "admin.pages-and-media.vendor-registration-settings.download-app"
+        ],
+        "fields": 5,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The part of the seller's app with its words and picture, then the two stores, each with its button and its link; a button that is on needs a link."
+    },
+    "resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php": {
+        "name": "FAQs",
+        "kind": "page",
+        "address": "/admin/pages-and-media/vendor-registration-settings/faq",
+        "seen by": "the head office",
+        "windows": [
+            "'deleteModal' . $help['id']"
+        ],
+        "forms": [
+            "admin.helpTopic.add-new",
+            "admin.helpTopic.delete",
+            "admin.helpTopic.feature-status-update",
+            "admin.helpTopic.status",
+            "admin.helpTopic.update",
+            "admin.pages-and-media.vendor-registration-settings.faq"
+        ],
+        "fields": 8,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Sellers' questions as bubbles with the shop's answers, in the order they are read, with the switch of the whole part at the head."
+    },
+    "resources/views/admin-views/business-settings/vendor-registration-setting/header.blade.php": {
+        "name": "Header",
+        "kind": "page",
+        "address": "/admin/pages-and-media/vendor-registration-settings/index",
+        "seen by": "the head office",
+        "forms": [
+            "admin.pages-and-media.vendor-registration-settings.index"
+        ],
+        "fields": 2,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The page that invites sellers stands at the side in small, its five parts as chapters; this one writes the dark door beside the form in its real size, picture included."
+    },
+    "resources/views/admin-views/business-settings/vendor-registration-setting/partial/add-reason-modal.blade.php": {
+        "name": "Add reason modal",
+        "kind": "window",
+        "windows": [
+            "reasonModal"
+        ],
+        "forms": [
+            "admin.pages-and-media.vendor-registration-reason.add"
+        ],
+        "fields": 4,
+        "old look": 3,
+        "state": "apart",
+        "why": "No page includes this window; a new reason is written in add-reason.blade.php."
+    },
+    "resources/views/admin-views/business-settings/vendor-registration-setting/partial/update-reason-modal.blade.php": {
+        "name": "Partial: update reason modal",
+        "kind": "window",
+        "windows": [
+            "update-vendor-registration-reason-modal"
+        ],
+        "forms": [
+            "admin.pages-and-media.vendor-registration-reason.update"
+        ],
+        "fields": 4,
+        "old look": 3,
+        "state": "apart",
+        "why": "Only an address without a button answers with this window; a reason is changed where it stands."
+    },
+    "resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php": {
+        "name": "With us",
+        "kind": "page",
+        "address": "/admin/pages-and-media/vendor-registration-settings/with-us",
+        "seen by": "the head office",
+        "windows": [
+            "'deleteModal' . $vendorRegistrationReason['id']"
+        ],
+        "forms": [
+            "admin.pages-and-media.vendor-registration-reason.add",
+            "admin.pages-and-media.vendor-registration-reason.delete",
+            "admin.pages-and-media.vendor-registration-reason.update",
+            "admin.pages-and-media.vendor-registration-reason.update-status",
+            "admin.pages-and-media.vendor-registration-settings.with-us"
+        ],
+        "fields": 11,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The heading and picture of the part as sellers see them, and the reasons below in the order they read them, each changed, hidden and deleted where it stands."
+    },
+    "resources/views/admin-views/business-settings/website-announcement.blade.php": {
+        "name": "Announcement",
+        "kind": "page",
+        "address": "/admin/business-settings/announcement",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.announcement"
+        ],
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The sentence stands above a small shop window with the shop's own logo and goods in its arches; two small pots of colour and the word whether they can be read lie in one row beneath the sentence"
+    },
+    "resources/views/admin-views/business-settings/website-info.blade.php": {
+        "name": "General Settings",
+        "kind": "page",
+        "address": "/admin/business-settings/web-config?offcanvasShow=offcanvasSetupGuide",
+        "seen by": "the head office",
+        "windows": [
+            "maintenance-mode",
+            "maintenance-mode-modal",
+            "maintenance-mode-switch"
+        ],
+        "forms": [
+            "admin.business-settings.maintenance-mode",
+            "admin.business-settings.web-config.update"
+        ],
+        "fields": 43,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The facts of the shop beside what a customer sees of them; the door of the shop at the head opens the window of the maintenance"
+    },
+    "resources/views/admin-views/business-settings/website-setup.blade.php": {
+        "name": "Website Setup",
+        "kind": "page",
+        "address": "/admin/business-settings/website-setup",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.website-setup"
+        ],
+        "fields": 6,
+        "uploads": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shop's face: a small phone and browser at the head wear the logos, colours and app links while they are chosen; marks on plates with air, colours as pots"
+    }
+}

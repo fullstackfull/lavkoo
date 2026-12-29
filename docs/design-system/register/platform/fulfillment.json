@@ -1,0 +1,108 @@
+{
+    "resources/views/admin-views/fulfillment/fulfillment-show.blade.php": {
+        "name": "Fulfillment: fulfillment show",
+        "kind": "page",
+        "address": "/admin/fulfillment-providers/fulfillments/2",
+        "seen by": "the head office",
+        "windows": [
+            "shipment-not-created",
+            "shipment-redispatch",
+            "shipment-release"
+        ],
+        "forms": [
+            "admin.fulfillment-providers.fulfillments.action",
+            "admin.fulfillment-providers.fulfillments.label",
+            "to its own address"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One parcel standing on a road drawn from the shop to the door, with the day of every stop it has passed and the branch where it was cancelled or came back; beside its state the next deed, under it its goods with their pictures and sum, its papers, one story of ours and theirs, the steps by hand."
+    },
+    "resources/views/admin-views/fulfillment/fulfillments.blade.php": {
+        "name": "Provider fulfillments",
+        "kind": "page",
+        "address": "/admin/fulfillment-providers/fulfillments",
+        "seen by": "the head office",
+        "forms": [
+            "admin.fulfillment-providers.fulfillments.index"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The road of the parcels with how many stand at each of its six stops and where they left it, each stop narrowing the list; under it every parcel with its goods in the niches of the shop, its own small road, what holds it up, what is to be collected and its number."
+    },
+    "resources/views/admin-views/fulfillment/index.blade.php": {
+        "name": "Fulfillment Providers",
+        "kind": "page",
+        "address": "/admin/fulfillment-providers",
+        "seen by": "the head office",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each carrier stands behind its rings, joined or apart; the first missing step is the lamp, its parcels, abilities and facts follow."
+    },
+    "resources/views/admin-views/fulfillment/logs.blade.php": {
+        "name": "Provider api logs",
+        "kind": "page",
+        "address": "/admin/fulfillment-providers/logs",
+        "seen by": "the head office",
+        "forms": [
+            "admin.fulfillment-providers.logs"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A conversation: what we asked stands on one side and what the carrier answered on the other, day by day; a call that failed says why in words, and the technical part opens only when it is asked for"
+    },
+    "resources/views/admin-views/fulfillment/m5azn-products.blade.php": {
+        "name": "M5azn products",
+        "kind": "page",
+        "address": "/admin/fulfillment-providers/m5azn/products?account=SA",
+        "seen by": "the head office",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the supplier offers beside what is ours: stock, cost and margin as one bar, the price changes as a story."
+    },
+    "resources/views/admin-views/fulfillment/not-migrated.blade.php": {
+        "name": "Fulfillment Providers",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Rings apart, what is missing, and the one command that joins them."
+    },
+    "resources/views/admin-views/fulfillment/provider.blade.php": {
+        "name": "Fulfillment: provider",
+        "kind": "page",
+        "address": "/admin/fulfillment-providers/torod-point",
+        "seen by": "the head office",
+        "windows": [
+            "fulfillment-provider",
+            "fulfillment-webhook-secret"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 69,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One carrier as a file: where the link stands and what may be asked, the settings in chapters beside what it can do, the proofs it gave, the calls as a story."
+    },
+    "resources/views/admin-views/fulfillment/torod-matching.blade.php": {
+        "name": "Torod product matching",
+        "kind": "page",
+        "address": "/admin/fulfillment-providers/torod-point/matching?account=SA",
+        "seen by": "the head office",
+        "forms": [
+            "#manual-city-match",
+            "to its own address"
+        ],
+        "fields": 8,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Two lists joined by threads: unmatched first, a likely match one press away, any product or city found by its name; our cities beside theirs."
+    }
+}

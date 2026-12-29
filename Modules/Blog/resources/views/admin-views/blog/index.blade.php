@@ -1,113 +1,72 @@
+@php
+    use Modules\Blog\app\Services\WhatIsInTheMagazine;
+
+    $isAskedFor = $state || $searchValue !== '' || $filters['publish_date'] !== '' || (!empty($filters['category_id']) && $filters['category_id'] != 'all');
+    $isShut = $isAskedFor || $sorting->isAsked() || $blogs->currentPage() > 1;
+    $liesOpen = $opening && !$isShut;
+    $others = $liesOpen ? $blogs->getCollection()->reject(fn ($blog) => $blog->id === $opening->id)->values() : $blogs->getCollection();
+    // Three stand beside each other; as many are laid out wide as the last row would miss, and three more in a long list.
+    $printed = $others->where('is_published', 1)->pluck('id')->values();
+    $howManyWide = (3 - count($others) % 3) % 3 + (count($others) > 8 ? 3 : 0);
+    $wide = $howManyWide && count($printed) ? $printed->nth(max(1, intdiv(count($printed), $howManyWide)))->take($howManyWide)->all() : [];
+@endphp
 @extends('layouts.admin.app')
 
 @section('title', translate('Blog'))
 
-@push('css_or_js')
-
-@endpush
-
 @section('content')
+    <x-k.area name="magazine" script />
     <div class="content container-fluid">
-        <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img width="20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/blog-logo.png') }}" alt="">
-                {{ translate('Blog') }}
-            </h2>
-        </div>
+        <x-k.page-header :title="translate('Blog')" :subtitle="translate('what_readers_find_and_what_is_still_being_written')">
+            <x-slot:actions><x-k.button variant="primary" icon="edit" :href="route('admin.blog.add')">{{ translate('write_an_article') }}</x-k.button></x-slot:actions>
+        </x-k.page-header>
 
         @include('blog::admin-views.blog.partials._blog-tab-menu')
 
-        <div class="card mb-3">
-            <div class="card-body">
-                <div class="row g-2 align-items-center">
-                    <div class="col-md-8 col-xl-9">
-                        <h3>{{ translate('Blog_Section') }}</h3>
-                        <p class="m-0">
-                            {{ translate('enabling_this_option_will_make_the_blog_section_visible_on_the_website_for_viewers') }}
-                        </p>
-                    </div>
-                    <div class="col-md-4 col-xl-3">
-                        <div class="d-flex justify-content-between align-items-center border rounded px-3 py-2">
-                            <h5 class="mb-0 font-weight-normal">{{ translate('Activate_Blog') }}</h5>
-                            <form action="{{ route('admin.blog.status-update') }}" method="post"
-                                  class="blog-status-form no-reload-form"
-                                  id="blog-custom-status-form" data-id="blog-custom-status-form">
-                                @csrf
-                                <label class="switcher" for="blog-update-status">
-                                    <input
-                                        class="switcher_input custom-modal-plugin"
-                                        type="checkbox" value="1" name="status"
-                                        id="blog-update-status"
-                                        {{ getWebConfig(name: 'blog_feature_active_status') == 1 ? 'checked' : '' }}
-                                        data-modal-type="input-change-form"
-                                        data-modal-form="#blog-custom-status-form"
-                                        data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/blog-status-on.png') }}"
-                                        data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/blog-status-off.png') }}"
-                                        data-on-title="{{ translate('are_you_sure_to_turn_on_the_blog_status') }}"
-                                        data-off-title="{{ translate('are_you_sure_to_turn_off_the_blog_status') }}"
-                                        data-on-message="<p>{{ translate('once_you_turn_on_this_blog_it_will_be_visible_to_the_blog_list_for_users.') }}</p>"
-                                        data-off-message="<p>{{ translate('when_you_turn_off_this_blog_it_will_not_be_visible_to_the_blog_list_for_users') }}</p>"
-                                        data-on-button-text="{{ translate('turn_on') }}"
-                                        data-off-button-text="{{ translate('turn_off') }}">
-                                    <span class="switcher_control"></span>
-                                </label>
-                            </form>
-                        </div>
-                    </div>
+        @include('blog::admin-views.blog.partials._open-magazine')
+
+        <x-k.data-view :title="$isAskedFor ? translate('the_articles_you_asked_for') : ($liesOpen ? translate('the_other_articles') : translate('all_articles'))" :count="$isAskedFor ? $blogs->total() : null"
+                       searchName="searchValue" :searchValue="$searchValue" :searchPlaceholder="translate('title_writer_or_category')" class="k-mag__view">
+            @if (count($categories) > 0)
+                <x-slot:quick>
+                    @php $kept = array_filter(request()->except(['page', 'category_id']), 'is_scalar'); @endphp
+                    <a class="k-quick" href="{{ route('admin.blog.view', $kept) }}" @if (!is_numeric($filters['category_id'])) aria-current="true" @endif>{{ translate('every_category') }}</a>
+                    @foreach ($categories as $category)
+                        <a class="k-quick" href="{{ route('admin.blog.view', ['category_id' => $category->id, ...$kept]) }}" @if ($filters['category_id'] == $category->id) aria-current="true" @endif dir="auto">{{ $category->nameForItsReaders() }}</a>
+                    @endforeach
+                </x-slot:quick>
+            @endif
+            <x-slot:actions>
+                @if ($blogs->total() > 1)<x-k.sort-by :order="$sorting" :names="['date' => translate('Publish_Date'), 'reads' => translate('how_often_read'), 'title' => translate('title')]" />@endif
+                <button type="button" @class(['k-btn k-btn--secondary', 'has-asked' => $filters['publish_date'] !== '']) data-bs-toggle="offcanvas" data-bs-target="#offcanvas-which-articles"><x-k.icon name="filter" :size="16" /> {{ translate('filter') }}</button>
+            </x-slot:actions>
+
+            @if (count($others) > 0)
+                <div class="k-mag__articles">
+                    @foreach ($others as $blog)
+                        @include('blog::admin-views.blog.partials._article')
+                    @endforeach
                 </div>
-            </div>
-        </div>
+            @elseif (count($blogs) > 0)
+                <div class="k-mag__alone"><p>{{ translate('one_article_makes_a_beginning') }}</p><x-k.button variant="secondary" icon="edit" :href="route('admin.blog.add')">{{ translate('write_the_next_one') }}</x-k.button></div>
+            @elseif ($isAskedFor)
+                <x-k.empty scene="search_none" :title="translate('no_article_like_this')" :text="translate('ask_for_less_or_look_through_all_of_them')">
+                    <x-slot:action><x-k.button variant="secondary" :href="route('admin.blog.view')">{{ translate('all_articles') }}</x-k.button></x-slot:action>
+                </x-k.empty>
+            @else
+                <x-k.empty scene="shelf" :title="translate('currently_no_blog_available_in_this_state')" :text="translate('an_article_brings_readers_and_readers_find_products')">
+                    @if(!request()->has('searchValue'))
+                        <x-slot:action><x-k.button variant="primary" icon="edit" :href="route('admin.blog.add')">{{ translate('write_the_first_article') }}</x-k.button></x-slot:action>
+                    @endif
+                </x-k.empty>
+            @endif
 
-        @include('blog::admin-views.blog.partials._blog-intro-section')
-
-        <div class="card mb-3">
-            <div class="card-body">
-                @include('blog::admin-views.blog.partials._blog-filter-section')
-
-                <div class="d-flex align-items-stretch flex-wrap justify-content-between gap-3 mb-20">
-                    <h4 class="m-0 flex-grow-1 d-flex gap-2 align-items-center flex-wrap">{{ translate('Blog_List') }}
-                        @if(count($blogs) > 0)
-                            <span class="badge text-dark bg-body-secondary fw-semibold rounded-45">
-                                {{ $blogs->total() }}
-                            </span>
-                        @endif
-                    </h4>
-                    <div class="flex-grow-1 max-w-300 min-w-100-mobile">
-                        <form action="{{ url()->current() }}" method="GET">
-                            <div class="form-group">
-                                <div class="input-group">
-                                    <input id="datatableSearch_" type="search" class="form-control" name="searchValue" value="{{ request('searchValue') }}" placeholder="{{ translate('Search_by_title') }}...">
-                                    <div class="input-group-append search-submit">
-                                        <button type="submit">
-                                            <i class="fi fi-rr-search"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                    <a href="{{ route('admin.blog.add') }}" class="btn btn-primary"> + {{ translate('Create_Blog') }}</a>
-                </div>
-
-                @if(count($blogs) > 0)
-                    @include('blog::admin-views.blog.partials._blog-list-section')
-                @else
-                    <div class="p-4 bg-chat rounded text-center">
-                        <div class="py-5">
-                            <img src="{{ dynamicAsset('public/assets/back-end/img/empty-blog.png') }}" width="64"
-                                 alt="">
-                            <div class="mx-auto my-3 max-w-353px">
-                                {{ translate('currently_no_blog_available_in_this_state') }}
-                            </div>
-                            @if(!request()->has('searchValue'))
-                                <a href="{{ route('admin.blog.add') }}" class="text-primary text-underline">
-                                    + {{ translate('Create_Blog') }}
-                                </a>
-                            @endif
-                        </div>
-                    </div>
-                @endif
-            </div>
-        </div>
+            @if ($blogs->hasPages())
+                <x-slot:pager>{{ $blogs->links() }}</x-slot:pager>
+            @endif
+        </x-k.data-view>
     </div>
+
+    @include('blog::admin-views.blog.partials._blog-intro-section')
+    @include('blog::admin-views.blog.partials._blog-filter-section')
 @endsection

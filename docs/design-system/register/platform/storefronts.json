@@ -1,0 +1,185 @@
+{
+    "resources/views/admin-views/storefronts/index.blade.php": {
+        "name": "Storefronts",
+        "kind": "page",
+        "address": "/admin/storefronts",
+        "seen by": "the head office",
+        "windows": [
+            "'default-' . $country",
+            "default-withdraw"
+        ],
+        "forms": [
+            "admin.storefronts.activate",
+            "admin.storefronts.default.change",
+            "admin.storefronts.default.withdraw",
+            "admin.storefronts.pause",
+            "admin.storefronts.ready",
+            "admin.storefronts.resume"
+        ],
+        "fields": 10,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A street at night with a door for every market: open and lit where it sells, one leaf shut where it stands still, brick by brick where it is being built; behind the chosen door what it needs, its last change and the one step its state allows"
+    },
+    "resources/views/admin-views/storefronts/legal-texts.blade.php": {
+        "name": "Legal texts",
+        "kind": "page",
+        "address": "/admin/storefronts/AE/legal-texts",
+        "seen by": "the head office",
+        "windows": [
+            "'publish-' . $text->id",
+            "'revoke-' . $text->id"
+        ],
+        "forms": [
+            "admin.storefronts.legal-texts.approve",
+            "admin.storefronts.legal-texts.discard",
+            "admin.storefronts.legal-texts.draft",
+            "admin.storefronts.legal-texts.edit",
+            "admin.storefronts.legal-texts.new-version",
+            "admin.storefronts.legal-texts.publish",
+            "admin.storefronts.legal-texts.revoke"
+        ],
+        "fields": 7,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The desk of the lawyer: six files with a sheet for each language, sealed in green where it is in force and hatched where it was revoked; the sheet that lies open shows its text, who wrote it, who approved it and the next step"
+    },
+    "resources/views/admin-views/storefronts/markets/create.blade.php": {
+        "name": "Add a market",
+        "kind": "page",
+        "address": "/admin/storefronts/markets/new",
+        "seen by": "the head office",
+        "forms": [
+            "admin.storefronts.markets.store"
+        ],
+        "fields": 14,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A new market takes shape beside its form: the shop sign, the address and the facts follow every key over a door that is still shut"
+    },
+    "resources/views/admin-views/storefronts/markets/index.blade.php": {
+        "name": "Register of markets",
+        "kind": "page",
+        "address": "/admin/storefronts/markets",
+        "seen by": "the head office",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The wall of clocks behind a hotel desk: every market with its hour, its money and a road of eight dots where the missing steps are rings"
+    },
+    "resources/views/admin-views/storefronts/markets/setup.blade.php": {
+        "name": "Markets: setup",
+        "kind": "page",
+        "address": "/admin/storefronts/SA/market",
+        "seen by": "the head office",
+        "old look": 0,
+        "state": "composed",
+        "composed": "A road of eight stops ending at a door, what this stop needs beside its work, and the names of the stop before and after at the foot"
+    },
+    "resources/views/admin-views/storefronts/markets/steps/_company-and-tax.blade.php": {
+        "name": "Company and tax",
+        "kind": "answer",
+        "windows": [
+            "legal-review",
+            "tax-approval"
+        ],
+        "forms": [
+            "admin.storefronts.markets.company",
+            "admin.storefronts.markets.legal-review",
+            "admin.storefronts.markets.tax",
+            "admin.storefronts.markets.tax.approve"
+        ],
+        "fields": 11,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The head of the invoice this company will write, filled in as it is typed, then the tax in large figures and the papers with who approved them"
+    },
+    "resources/views/admin-views/storefronts/markets/steps/_identity.blade.php": {
+        "name": "Identity",
+        "kind": "answer",
+        "forms": [
+            "admin.storefronts.markets.update"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The sign over the shop, hanging on two cords, follows the name, the languages and the address key by key"
+    },
+    "resources/views/admin-views/storefronts/markets/steps/_language-and-places.blade.php": {
+        "name": "Language and places",
+        "kind": "answer",
+        "forms": [
+            "admin.storefronts.markets.update"
+        ],
+        "fields": 9,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A mobile number of the country drawn with a space for every digit over the fields that decide it"
+    },
+    "resources/views/admin-views/storefronts/markets/steps/_money.blade.php": {
+        "name": "Money",
+        "kind": "answer",
+        "forms": [
+            "admin.storefronts.markets.update"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Three coins struck with the letters of the currency as they are typed"
+    },
+    "resources/views/admin-views/storefronts/markets/steps/_payment-and-shipping.blade.php": {
+        "name": "Payment and shipping",
+        "kind": "answer",
+        "windows": [
+            "'confirm-' . $kind",
+            "'withdraw-' . $kind"
+        ],
+        "forms": [
+            "admin.storefronts.markets.confirm",
+            "admin.storefronts.markets.confirm.withdraw"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every gateway a socket, lit where its provider confirmed the country; cash, transfer and shipping each with who vouched for it"
+    },
+    "resources/views/admin-views/storefronts/markets/steps/_review.blade.php": {
+        "name": "Review",
+        "kind": "answer",
+        "windows": [
+            "delete",
+            "restore",
+            "retire"
+        ],
+        "forms": [
+            "admin.storefronts.markets.delete",
+            "admin.storefronts.markets.restore",
+            "admin.storefronts.markets.retire"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The door itself, built as far as the market is, and the two ways out of service folded beneath it"
+    },
+    "resources/views/admin-views/storefronts/markets/steps/_stock-prices-and-products.blade.php": {
+        "name": "Stock prices and products",
+        "kind": "answer",
+        "windows": [
+            "balances",
+            "warehouse"
+        ],
+        "forms": [
+            "admin.storefronts.markets.balances",
+            "admin.storefronts.markets.warehouse"
+        ],
+        "old look": 0,
+        "state": "composed",
+        "composed": "The warehouse, the count of products that can be sold there and the wallets, each one line that says how it stands"
+    },
+    "resources/views/admin-views/storefronts/markets/steps/_theme.blade.php": {
+        "name": "Theme",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The window of the shop as its visitors see it, faded where it is borrowed from the platform and dashed where nothing is published"
+    }
+}

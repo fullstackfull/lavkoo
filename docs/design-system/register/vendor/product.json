@@ -1,0 +1,186 @@
+{
+    "resources/views/vendor-views/product/add-new.blade.php": {
+        "name": "Product Add",
+        "kind": "page",
+        "address": "/vendor/products/add",
+        "seen by": "a vendor",
+        "windows": [
+            "aiAssistantModal"
+        ],
+        "forms": [
+            "vendor.products.add"
+        ],
+        "tables": 1,
+        "fields": 52,
+        "uploads": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shop's own card, arched and on its string, is written on where the customer reads it: picture, name, price and bottle; a sheet beside it asks the rest and ends with the road the product takes after saving"
+    },
+    "resources/views/vendor-views/product/barcode-pdf.blade.php": {
+        "name": "Product: barcode pdf",
+        "kind": "paper",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The sheet the printer gives, 21 labels to cut along gold dashes: shop, name, price in the product's own money and the bars to scan"
+    },
+    "resources/views/vendor-views/product/barcode.blade.php": {
+        "name": "Product: barcode",
+        "kind": "paper",
+        "address": "/vendor/products/barcode/32",
+        "seen by": "a vendor",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The printer on the counter: how many is set on its face and the sheet of labels comes out under it"
+    },
+    "resources/views/vendor-views/product/bulk-import.blade.php": {
+        "name": "Product Bulk Import",
+        "kind": "page",
+        "address": "/vendor/products/bulk-import",
+        "seen by": "a vendor",
+        "forms": [
+            "vendor.products.bulk-import"
+        ],
+        "fields": 1,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The errand of a sheet: taken at the shelf, filled on the way and brought in at the door of the shop, which hands it back with each faulty line"
+    },
+    "resources/views/vendor-views/product/edit.blade.php": {
+        "name": "Product: edit",
+        "kind": "page",
+        "address": "/vendor/products/update/32",
+        "seen by": "a vendor",
+        "windows": [
+            "aiAssistantModal"
+        ],
+        "forms": [
+            "vendor.products.add"
+        ],
+        "tables": 1,
+        "fields": 52,
+        "uploads": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The same card as it hangs in the shop today, with why it came back at its head, and at the foot whether the change shows at once or goes to the platform first"
+    },
+    "resources/views/vendor-views/product/list.blade.php": {
+        "name": "Product: list",
+        "kind": "page",
+        "address": "/vendor/products/list/all",
+        "seen by": "a vendor",
+        "windows": [
+            "offcanvasProductFilter"
+        ],
+        "forms": [
+            "vendor.products.delete",
+            "vendor.products.list",
+            "vendor.products.status-update"
+        ],
+        "tables": 1,
+        "fields": 13,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shop's own window: what a customer can buy hangs in the light with its figure on the sign, and behind it a place each for what waits, came back, is sold out or was taken out"
+    },
+    "resources/views/vendor-views/product/partials/_glance.blade.php": {
+        "name": "Glance",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "One product of the shop beside its list: why it came back first, then its stock as a bottle, what it sold and its kinds"
+    },
+    "resources/views/vendor-views/product/partials/_update-stock.blade.php": {
+        "name": "Partials: update stock",
+        "kind": "answer",
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The product and its kinds counted in one side window: a stepper for each kind, the sum above it, and the kind customers asked for is marked"
+    },
+    "resources/views/vendor-views/product/product-gallery.blade.php": {
+        "name": "Product Gallery",
+        "kind": "page",
+        "address": "/vendor/products/product-gallery",
+        "seen by": "a vendor",
+        "windows": [
+            "offcanvasProductGalleryFilter",
+            "without a name"
+        ],
+        "forms": [
+            "vendor.products.product-gallery"
+        ],
+        "fields": 12,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One plastered wall of niches with the shop's products in them; a niche is opened to read it and another product is made like it"
+    },
+    "resources/views/vendor-views/product/request-restock-list.blade.php": {
+        "name": "Restock product List",
+        "kind": "page",
+        "address": "/vendor/products/request-restock-list",
+        "seen by": "a vendor",
+        "windows": [
+            "$id",
+            "offcanvasRestockFilter"
+        ],
+        "forms": [
+            "to its own address",
+            "vendor.products.restock-delete",
+            "vendor.products.update-quantity"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A slip for each thing customers asked for hangs on a rail, the thicker the more people wait, and is filled from there; its times read in twelve hours like every other list"
+    },
+    "resources/views/vendor-views/product/stock-limit-list.blade.php": {
+        "name": "Stock limit products",
+        "kind": "page",
+        "address": "/vendor/products/stock-limit-list",
+        "seen by": "a vendor",
+        "windows": [
+            "$id"
+        ],
+        "forms": [
+            "vendor.products.delete",
+            "vendor.products.status-update",
+            "vendor.products.update-quantity"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The rack in the back room: every product at its last level stands on a board, and the label on the edge of the board is where it is counted"
+    },
+    "resources/views/vendor-views/product/view.blade.php": {
+        "name": "Product Preview",
+        "kind": "page",
+        "address": "/vendor/products/view/32",
+        "seen by": "a vendor",
+        "windows": [
+            "'review-view-for-' . $review['id']",
+            "offcanvasEditImages",
+            "offcanvasProductDetails",
+            "video-view-modal"
+        ],
+        "forms": [
+            "vendor.products.delete",
+            "vendor.products.status-update",
+            "vendor.products.update-product-images",
+            "vendor.products.update-quantity",
+            "vendor.reviews.add-review-reply",
+            "vendor.reviews.update-status"
+        ],
+        "fields": 4,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The product stands on the counter of the shop, a bottle beside it for each of its kinds, counted and kept where it stands; under it thirty days of sales, what customers say and what would help it sell"
+    }
+}

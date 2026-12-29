@@ -3,139 +3,112 @@
 @section('title', translate('restock_product_List'))
 
 @section('content')
+    @php
+        $asked = array_filter(request()->only(['searchValue', 'restock_date', 'from', 'to', 'brand_id', 'category_id', 'sub_category_id', 'sort']), static fn ($value) => is_scalar($value) && (string) $value !== '');
+        $list = static fn (array $filters): string => route('admin.products.request-restock-list', $filters);
+        $without = static fn (string ...$names): array => array_diff_key($asked, array_flip($names));
+        $days = trim(requestString('from') . ' – ' . requestString('to'), ' –') ?: requestString('restock_date');
+        $applied = array_filter([
+            'searchValue' => [translate('search'), requestString('searchValue'), ['searchValue']],
+            'days' => [translate('date'), $days, ['restock_date', 'from', 'to']],
+            'brand_id' => [translate('Brand'), $brands->firstWhere('id', request('brand_id'))?->default_name, ['brand_id']],
+            'category_id' => [translate('Category'), $categories->firstWhere('id', request('category_id'))?->default_name, ['category_id', 'sub_category_id']],
+        ], static fn (array $filter): bool => (string) $filter[1] !== '');
+        $mostFirst = requestString('sort') === 'waiting';
+        $people = 7;
+    @endphp
+
+    <x-k.area name="shelf" script />
     <div class="content container-fluid">
+        <x-k.page-header :title="translate('Request_Restock_List')" />
 
-        <div class="mb-3">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{ translate('Request_Restock_List') }}
-                <span class="badge text-dark bg-body-secondary fw-semibold rounded-50">{{ $totalRestockProducts }}</span>
-            </h1>
-        </div>
+        <x-k.data-view class="k-shelf-list" :title="translate('Products')" :count="number_format($totalRestockProducts)"
+                       searchName="searchValue" :searchValue="requestString('searchValue')" :searchPlaceholder="translate('search_by_Product_Name')">
+            <x-slot:quick>
+                <a class="k-quick" @if (!$mostFirst) aria-current="true" @endif href="{{ $list($without('sort')) }}">{{ translate('latest') }}</a>
+                <a class="k-quick" @if ($mostFirst) aria-current="true" @endif href="{{ $list(['sort' => 'waiting'] + $asked) }}">{{ translate('most_people_waiting') }}</a>
+            </x-slot:quick>
 
-        <div class="row mt-20">
-            <div class="col-md-12">
-                <x-k.data-view :title="translate('Request_Restock_List')" :count="$totalRestockProducts"
-                               searchName="searchValue" :searchValue="requestString('searchValue')"
-                               :searchPlaceholder="translate('search_by_Product_Name')">
+            <x-slot:actions>
+                <a class="k-btn k-btn--secondary" aria-label="{{ translate('export') }}"
+                   href="{{ route('admin.products.restock-export', ['restock_date' => request('restock_date'), 'from' => request('from'), 'to' => request('to'), 'brand_id' => request('brand_id'), 'category_id' => request('category_id'), 'sub_category_id' => request('sub_category_id'), 'searchValue' => request('searchValue')]) }}">
+                    <x-k.icon name="download" :size="15" /> {{ translate('export') }}
+                </a>
+                <x-k.button variant="secondary" icon="filter" data-bs-toggle="offcanvas" data-bs-target="#offcanvasRestockFilter">{{ translate('Filter') }}</x-k.button>
+            </x-slot:actions>
 
-                    <x-slot:actions>
-                        <a class="k-btn k-btn--secondary"
-                           href="{{ route('admin.products.restock-export', ['restock_date' => request('restock_date'), 'from' => request('from'), 'to' => request('to'), 'brand_id' => request('brand_id'), 'category_id' => request('category_id'), 'sub_category_id' => request('sub_category_id'), 'searchValue' => request('searchValue')]) }}">
-                            <x-k.icon name="download" :size="15" /> {{ translate('export') }}
+            @if ($applied)
+                <x-slot:filters>
+                    @foreach ($applied as [$label, $chosen, $names])
+                        <x-k.chip :key="$label" :without="$list($without(...$names))">{{ $chosen }}</x-k.chip>
+                    @endforeach
+                    <a class="k-btn k-btn--ghost k-btn--sm" href="{{ $list([]) }}">{{ translate('clear_all') }}</a>
+                </x-slot:filters>
+            @endif
+
+            <div class="k-queues">
+                @foreach ($restockProducts as $restockProduct)
+                    @php
+                        $wanted = $restockProduct->product;
+                        $viewUrl = route('admin.products.view', ['addedBy' => $wanted['added_by'] == 'seller' ? 'vendor' : 'in-house', 'id' => $wanted['id'] ?? 0]);
+                        $waiting = $restockProduct?->restock_product_customers_count ?? 0;
+                    @endphp
+                    <article class="k-queue">
+                        <a class="k-queue__scene" href="{{ $viewUrl }}" tabindex="-1" aria-hidden="true">
+                            <img src="{{ getStorageImages(path: $wanted?->thumbnail_full_url, type: 'backend-product') }}" alt="" width="150" height="180" loading="lazy">
+                            <span class="k-queue__people">@for ($person = 0; $person < min($waiting, $people); $person++)<i></i>@endfor @if ($waiting > $people)<b class="k-num">+{{ $waiting - $people }}</b>@endif</span>
                         </a>
-                        @php($restockFilterActive = !empty(request('restock_date')) || !empty(request('from')) || !empty(request('to')) || !empty(request('category_id')) || !empty(request('sub_category_id')) || !empty(request('brand_id')))
-                        <button type="button" class="k-btn {{ $restockFilterActive ? 'k-btn--primary' : 'k-btn--secondary' }}"
-                                data-bs-toggle="offcanvas" data-bs-target="#offcanvasRestockFilter">
-                            <x-k.icon name="filter" :size="15" /> {{ translate('Filter') }}
-                        </button>
-                    </x-slot:actions>
-
-                    <table class="k-table">
-                        <thead>
-                        <tr>
-                            <th>{{ translate('SL') }}</th>
-                            <th>{{ translate('product_name') }}</th>
-                            <th class="k-table__num">{{ translate('selling_price') }}</th>
-                            <th>{{ translate('last_request_date') }}</th>
-                            <th class="k-table__num">{{ translate('number_of_request') }}</th>
-                            <th></th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        @foreach ($restockProducts as $key => $restockProduct)
-                            <tr>
-                                <td><span class="k-num">{{ $restockProducts->firstItem() + $key }}</span></td>
-                                <td>
-                                    <a href="{{ route('admin.products.view', ['addedBy' => $restockProduct->product['added_by'] == 'seller' ? 'vendor' : 'in-house', 'id' => $restockProduct->product['id'] ?? 0]) }}" class="k-row">
-                                        <img src="{{ getStorageImages(path: $restockProduct?->product?->thumbnail_full_url, type: 'backend-product') }}"
-                                             alt="" width="40" height="40"
-                                             style="border-radius:8px;object-fit:cover;flex:0 0 auto;border:1px solid var(--k-border)">
-                                        <span style="min-inline-size:0">
-                                            <span class="k-truncate text-dark" style="display:block;max-inline-size:200px" title="{{ $restockProduct->product['name'] ?? '' }}">
-                                                {{ Str::limit($restockProduct->product['name'] ?? '', 20) }}
-                                            </span>
-                                            @if ($restockProduct['variant'])
-                                                <span class="k-text-subtle">{{ translate('Variant:') }} {{ $restockProduct['variant'] }}</span>
-                                            @endif
-                                        </span>
-                                    </a>
-                                </td>
-                                <td class="k-table__num">
-                                    <span class="k-num">{{ productMoney(product: $restockProduct->product, amount: $restockProduct->product['unit_price'] ?? 0) }}</span>
-                                </td>
-                                <td>
-                                    <span class="k-num">{{ $restockProduct->updated_at->format('d F Y, h:i A') }}</span>
-                                </td>
-                                <td class="k-table__num">
-                                    <span class="k-num">{{ $restockProduct?->restockProductCustomers?->count() ?? 0 }}</span>
-                                </td>
-                                <td>
-                                    <div class="k-table__actions">
-                                        <a class="k-btn k-btn--ghost k-btn--sm k-btn--icon" title="{{ translate('view') }}"
-                                           href="{{ route('admin.products.view', ['addedBy' => $restockProduct->product['added_by'] == 'seller' ? 'vendor' : 'in-house', 'id' => $restockProduct->product['id'] ?? 0]) }}">
-                                            <x-k.icon name="eye" :size="15" />
-                                        </a>
-                                        <a class="k-btn k-btn--ghost k-btn--sm k-btn--icon action-update-product-quantity"
-                                           title="{{ translate('edit') }}"
-                                           id="{{ $restockProduct->product['id'] }}"
-                                           data-url="{{ route('admin.products.get-variations', ['id' => $restockProduct->product['id'], 'restock_id' => $restockProduct->id]) }}"
-                                           data-bs-target="#update-stock">
-                                            <x-k.icon name="edit" :size="15" />
-                                        </a>
-                                        <span class="k-btn k-btn--ghost k-btn--sm k-btn--icon delete-data" role="button"
-                                              title="{{ translate('delete') }}"
-                                              data-id="product-{{ $restockProduct->id }}">
-                                            <x-k.icon name="trash" :size="15" />
-                                        </span>
-                                    </div>
-                                    <form action="{{ route('admin.products.restock-delete', [$restockProduct->id]) }}"
-                                          method="post" id="product-{{ $restockProduct->id }}">
-                                        @csrf @method('delete')
-                                    </form>
-                                </td>
-                            </tr>
-                        @endforeach
-                        </tbody>
-                    </table>
-
-                    @if (count($restockProducts) == 0)
-                        <x-k.empty icon="catalog" :title="translate('no_product_found')"
-                                   :text="request('searchValue') ? translate('no_product_matches_your_search') : null" />
-                    @endif
-
-                    @if ($restockProducts->total() > 0)
-                        <x-slot:pager>
-                            <span class="k-pager__info">
-                                {{ translate('showing') }}
-                                <span class="k-num">{{ $restockProducts->firstItem() }}–{{ $restockProducts->lastItem() }}</span>
-                                {{ translate('of') }} <span class="k-num">{{ $restockProducts->total() }}</span>
-                            </span>
-                            <div>{!! $restockProducts->appends(request()->except('page'))->links() !!}</div>
-                        </x-slot:pager>
-                    @endif
-                </x-k.data-view>
+                        <div class="k-queue__said">
+                            <p class="k-queue__many"><b class="k-num" data-k-count="{{ $waiting }}">{{ number_format($waiting) }}</b> {{ translate('people_who_wait') }}</p>
+                            <h3 dir="auto"><a href="{{ $viewUrl }}">{{ $wanted?->nameForItsReader() }}</a></h3>
+                            <p>@if ($restockProduct['variant'])<bdi>{{ $restockProduct['variant'] }}</bdi>@endif <span class="k-num">{{ productMoney(product: $wanted, amount: $wanted['unit_price'] ?? 0) }}</span></p>
+                            <dl>
+                                <div><dt>{{ translate('first_asked_for') }}</dt><dd>{{ dateForItsReaders(date: $restockProduct->created_at, format: 'd M Y') }}</dd></div>
+                                <div><dt>{{ translate('last_asked_for') }}</dt><dd>{{ dateForItsReaders(date: $restockProduct->updated_at, format: 'd M Y h:i A') }}</dd></div>
+                            </dl>
+                            <div class="k-queue__do">
+                                <button type="button" class="k-btn k-btn--primary k-btn--sm action-update-product-quantity" id="{{ $wanted['id'] }}"
+                                        data-url="{{ route('admin.products.get-variations', ['id' => $wanted['id'], 'restock_id' => $restockProduct->id]) }}"
+                                        data-bs-target="#update-stock">{{ translate('update_quantity') }}</button>
+                                <a class="k-btn k-btn--ghost k-btn--sm k-btn--icon" title="{{ translate('view') }}" aria-label="{{ translate('view') }}" href="{{ $viewUrl }}"><x-k.icon name="eye" :size="16" /></a>
+                                <button type="button" class="k-btn k-btn--ghost k-btn--sm k-btn--icon delete-data" title="{{ translate('delete') }}" aria-label="{{ translate('delete') }}" data-id="product-{{ $restockProduct->id }}"><x-k.icon name="trash" :size="16" /></button>
+                            </div>
+                        </div>
+                        <form action="{{ route('admin.products.restock-delete', [$restockProduct->id]) }}" method="post" id="product-{{ $restockProduct->id }}">
+                            @csrf @method('delete')
+                        </form>
+                    </article>
+                @endforeach
             </div>
-        </div>
+
+            @if (count($restockProducts) == 0)
+                <x-k.empty :scene="$applied ? 'search_none' : 'bell'" :title="$applied ? translate('no_product_found') : translate('nobody_waits_for_a_product')" :text="$applied ? null : translate('when_customers_ask_for_a_sold_out_product_they_stand_here')">
+                    @if ($applied)
+                        <x-slot:action><x-k.button variant="secondary" :href="$list([])">{{ translate('clear_all') }}</x-k.button></x-slot:action>
+                    @endif
+                </x-k.empty>
+            @endif
+
+            @if ($restockProducts->total() > 0)
+                <x-slot:pager>
+                    <span class="k-pager__info">{{ translate('showing') }} <span class="k-num">{{ $restockProducts->firstItem() }}–{{ $restockProducts->lastItem() }}</span> {{ translate('of') }} <span class="k-num">{{ number_format($restockProducts->total()) }}</span></span>
+                    <div>{!! $restockProducts->appends($asked)->links() !!}</div>
+                </x-slot:pager>
+            @endif
+        </x-k.data-view>
     </div>
+
     <span id="message-select-word" data-text="{{ translate('select') }}"></span>
-    <div class="modal fade update-stock-modal restock-stock-update" id="update-stock" tabindex="-1">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <form action="{{ route('admin.products.update-quantity') }}" method="post" class="modal-body p-20">
-                    @csrf
-                    <div class="rest-part-content"></div>
-                    <div class="d-flex justify-content-end gap-10 flex-wrap align-items-center">
-                        <button type="button" class="btn btn-danger px-4" data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
-                            {{ translate('close') }}
-                        </button>
-                        <button class="btn btn-primary px-4" type="submit">
-                            {{ translate('update') }}
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
+    <x-k.dialog id="update-stock" class="k-dialog--side update-stock-modal restock-stock-update" :title="translate('update_quantity')">
+        <form action="{{ route('admin.products.update-quantity') }}" method="post" class="k-counting">
+            @csrf
+            <div class="rest-part-content"></div>
+            <footer>
+                <button type="button" class="k-btn k-btn--secondary" data-bs-dismiss="modal">{{ translate('close') }}</button>
+                <button class="k-btn k-btn--primary" type="submit">{{ translate('update') }}</button>
+            </footer>
+        </form>
+    </x-k.dialog>
     @include('admin-views.product.partials.offcanvas._restock-list-filter-offcanvas')
 @endsection
 

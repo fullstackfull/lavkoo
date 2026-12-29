@@ -17,7 +17,7 @@ class ASettingOrAPersonWithoutAPictureTest extends TestCase
         $saved = $this->app->make(VendorRegistrationSettingService::class)->getDownloadVendorAppUpdateData(request: new Request(['title' => 'Our app']), data: null);
 
         $this->assertSame('Our app', $saved['title']);
-        $this->assertNull($saved['image']['image_name']);
+        $this->assertNull($saved['image'], 'the page that invites shops draws an empty frame for a picture without a name');
     }
 
     public function test_a_delivery_person_without_a_picture_of_the_identity_can_be_removed(): void

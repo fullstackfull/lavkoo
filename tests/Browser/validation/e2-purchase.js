@@ -35,7 +35,8 @@ const theMarket = async (browser, market) => {
     const optional = goods.find((product) => product.variation.length > 1 && product.variation.every(({ qty }) => qty > 20) && new Set(product.variation.map(({ price }) => price)).size > 1);
     // Half a coin goes up, as the shop rounds it; a figure of a computer is a hair under the half it stands for.
     const coins = (amount) => Number((Number(amount) + 1e-9).toFixed(of.decimals));
-    const net = (product, full = Number(product.unit_price)) => (full - (product.discount_type === 'flat' || product.discount_type === 'amount' ? Number(product.discount) : full * Number(product.discount) / 100));
+    // What is taken off is itself kept in whole coins.
+    const net = (product, full = Number(product.unit_price)) => full - coins(product.discount_type === 'flat' || product.discount_type === 'amount' ? Number(product.discount) : full * Number(product.discount) / 100);
     const price = (product, full) => coins(net(product, full));
     const evidence = async (page, name) => shot(page, `${market}-${name}-${width}${language === 'en' ? '-en' : ''}${isDark ? '-dark' : ''}`);
     const enter = async () => {
@@ -96,19 +97,22 @@ const theMarket = async (browser, market) => {
             seen.push(text);
             await evidence(page, name.replace(' ', '-'));
         }
-        const cards = () => page.locator('.product-single-hover').evaluateAll((boxes) => boxes.map((box) => ({ slug: box.querySelector('a[href*="/product/"]').href.split('/product/')[1], price: box.querySelector('.product-price .text-accent').innerText })));
+        const cards = () => page.locator('.product-single-hover').evaluateAll((boxes) => boxes.map((box) => ({ slug: box.querySelector('a[href*="/product/"]').href.split('/product/')[1], price: box.querySelector('.lk-price__now').innerText })));
         const inDatabase = new Map(goods.map((product) => [product.slug, product]));
         const wrong = (await cards()).filter(({ slug, price: said }) => !inDatabase.get(slug) || S.amounts(said).at(-1) !== price(inDatabase.get(slug)));
         // A deal of the day or a flash deal lowers the price of its own goods, and says so.
         const onOffer = new Set(rows(`select p.slug from flash_deal_products f join products p on p.id = f.product_id union select p.slug from deal_of_the_days d join products p on p.id = d.product_id`).map(({ slug }) => slug));
         check('all goods: a card says the price of the database', [['GET', '/products']], [], wrong.filter(({ slug }) => !onOffer.has(slug)));
-        const results = Number((await page.locator('body').innerText()).match(/(\d+)\s*(?:نتيجة|نتائج|result|item)/i)?.[1]);
+        const results = Number((await page.locator('.view-page-item-count:visible').first().innerText()).replaceAll(',', ''));
         check('all goods: as many as may be bought in the market', [['GET', '/products']], goods.length, results);
 
         const prices = async () => (await cards()).map(({ price: said }) => S.amounts(said).at(-1));
         const upwards = (list) => [...list].sort((one, other) => one - other);
         await S.ready(page);
+        // The list is asked for beside the page: it is read once it no longer says that it is busy.
+        const listed = () => page.waitForFunction(() => !document.querySelector('#ajax-products-view').hasAttribute('aria-busy'));
         await S.after(page, /sort_by=low-high/, () => page.locator('select[name=sort_by]').first().selectOption('low-high', { force: true }));
+        await listed();
         const cheapFirst = await prices();
         check('sorted from the cheapest', [['GET', '/products']], upwards(cheapFirst), cheapFirst);
         if (width > 990) {
@@ -116,7 +120,7 @@ const theMarket = async (browser, market) => {
             const upTo = Math.ceil(upwards(goods.map((product) => price(product)))[Math.floor(goods.length / 2)]);
             await page.fill('#max_price', String(upTo));
             await Promise.all([page.waitForResponse((answer) => answer.url().includes('max_price=')), page.locator('.action-search-products-by-price:visible').first().click()]);
-            await page.waitForTimeout(800);
+            await listed();
             const within = await prices();
             check('filtered by price: nothing dearer', [['GET', '/products']], true, within.length > 0 && within.every((amount) => amount <= upTo), { actual: `${within.length} products up to ${upTo}: ${within.join(' ')}` });
             check('filtered by price: the chosen order stays', [['GET', '/products']], upwards(within), within);
@@ -175,13 +179,16 @@ const theMarket = async (browser, market) => {
         await page.locator('#customer-register-form input[type=tel]').fill(S.phoneOf(market, Number(run) + 1));
         await page.fill('[name=password]', PASSWORD);
         await page.fill('[name=con_password]', PASSWORD);
-        await page.locator('#inputChecked').check({ force: true });
-        await page.locator('input[type=checkbox][name=marketing_consent_email]').check({ force: true });
+        await S.tick(page.locator('#inputChecked'));
+        await S.tick(page.locator('input[type=checkbox][name=marketing_consent_email]'));
         await evidence(page, 'sign-up');
         await Promise.all([page.waitForResponse((answer) => answer.url().endsWith('/customer/auth/sign-up') && answer.request().method() === 'POST'), page.locator('#sign-up').click()]);
         await page.waitForTimeout(2500);
         const [account] = rows(`select id, phone, f_name from users where email = '${email}'`);
         check('a new account is kept with the phone of the market', [['POST', '/customer/auth/sign-up']], true, account?.phone?.endsWith(S.phoneOf(market, Number(run) + 1)) ?? false, { actual: account?.phone ?? 'no account' });
+        // The page left behind still tells what was looked at, and the answer to that would bring its session back over the one of the sign-in.
+        await page.goto('about:blank');
+        await page.waitForTimeout(1500);
         await page.context().clearCookies();
         await S.signInOnTheSite(page, market, { email });
         const token = (await S.ask(market, 'POST', '/auth/login', { email_or_phone: email, password: PASSWORD, type: 'email', guest_id: '1' })).said.token;
@@ -192,7 +199,7 @@ const theMarket = async (browser, market) => {
         await S.intoTheBasket(page, market, dear.slug, { quantity: pieces });
         const basket = await S.toTheAddress(page, market);
         await page.locator('#coupon-code-ajax [name=code]').fill(coupon.code);
-        const [taken] = await Promise.all([page.waitForResponse((answer) => answer.url().includes('/coupon/apply')), page.waitForNavigation({ waitUntil: 'domcontentloaded' }), page.locator('#apply-coupon-code').click()]);
+        const [taken] = await Promise.all([page.waitForResponse((answer) => answer.url().includes('/coupon/apply')), page.locator('.lk-sums__coupon.is-taken').waitFor(), page.locator('#apply-coupon-code').click()]);
         check('new customer: the coupon is taken', [['POST', '/coupon/apply']], 200, taken.status());
         await S.ready(page);
         await S.writeAddress(page, market, { name: 'Test Newcomer', number: Number(run) + 1 });
@@ -230,6 +237,7 @@ const theMarket = async (browser, market) => {
             await S.intoTheBasket(page, market, product.slug);
             await S.toTheAddress(page, market);
             const shown = await S.toThePayment(page);
+            const owned = S.walletOf(market, rich.id);
             const last = S.lastOrder();
             if (way === 'offline' && !await page.locator('#pay_offline').count()) {
                 console.log(`      ${market} offers no transfer`);
@@ -240,8 +248,8 @@ const theMarket = async (browser, market) => {
             check(`${name}: one order`, [['POST', way === 'wallet' ? '/checkout-complete-wallet' : '/offline-payment-checkout-complete']], way === 'wallet' ? [1, 'confirmed', 'paid', 'pay_by_wallet'] : [1, 'pending', 'unpaid', 'offline_payment'], [orders.length, orders[0]?.order_status, orders[0]?.payment_status, orders[0]?.payment_method]);
             if (!orders.length) continue;
             if (way === 'wallet') {
-                const [now] = rows(`select balance from customer_market_wallet_accounts where market = '${market}' and customer_id = ${rich.id}`);
-                check('wallet: the balance is less by the amount of the order', [['POST', '/checkout-complete-wallet']], coins(Number(rich.balance) - coins(orders[0].order_amount)), coins(now.balance));
+                const now = { balance: S.walletOf(market, rich.id) };
+                check('wallet: the balance is less by the amount of the order', [['POST', '/checkout-complete-wallet']], coins(owned - coins(orders[0].order_amount)), coins(now.balance));
                 await S.open(page, `${shop}/wallet`);
                 const text = await page.locator('body').innerText();
                 check('wallet: the page says the balance', [['GET', '/wallet']], true, S.amounts(text).includes(coins(now.balance)), { actual: `${now.balance} ${of.currency}` });

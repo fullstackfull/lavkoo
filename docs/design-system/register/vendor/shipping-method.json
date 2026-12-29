@@ -1,0 +1,34 @@
+{
+    "resources/views/vendor-views/shipping-method/index.blade.php": {
+        "name": "Add Shipping",
+        "kind": "page",
+        "address": "/vendor/business-settings/shipping-method/index",
+        "seen by": "a vendor",
+        "windows": [
+            "howItWorksModal"
+        ],
+        "forms": [
+            "to its own address",
+            "vendor.business-settings.category-wise-shipping-cost.index",
+            "vendor.business-settings.shipping-method.index",
+            "vendor.business-settings.shipping-method.update-status"
+        ],
+        "fields": 9,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Three drawings ask by what a delivery is priced; under them stand the prices of that way: tags of paper for the parcel, a price beside every category, or the way to the products."
+    },
+    "resources/views/vendor-views/shipping-method/update-view.blade.php": {
+        "name": "Edit Shipping",
+        "kind": "page",
+        "address": "/vendor/business-settings/shipping-method/update/17",
+        "seen by": "a vendor",
+        "forms": [
+            "vendor.business-settings.shipping-method.update"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The tag of the delivery hangs beside the van and says what is written in the three fields next to it."
+    }
+}

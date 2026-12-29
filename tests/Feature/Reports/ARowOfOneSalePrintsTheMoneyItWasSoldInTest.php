@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\BuildsReportScreenSales;
+use Tests\Support\BuildsWhatACustomerSaidAndHolds;
 
 /**
  * The screens of the two panels where one row, or one page, is one sale: a settlement, an expense, a claim, a refund, a delivery, an order of a
@@ -21,6 +22,7 @@ use Tests\Support\BuildsReportScreenSales;
 class ARowOfOneSalePrintsTheMoneyItWasSoldInTest extends ApiAddressTestCase
 {
     use BuildsReportScreenSales;
+    use BuildsWhatACustomerSaidAndHolds;
 
     /** The sale that records no currency, and the claim made on it. */
     private const PLATFORMS = 101;
@@ -59,6 +61,7 @@ class ARowOfOneSalePrintsTheMoneyItWasSoldInTest extends ApiAddressTestCase
         parent::setUp();
 
         $this->buildReportScreenWorld();
+        $this->buildWhatACustomerSaidAndHolds();
         $this->givenTheCourierWalletTable();
         DB::table('delivery_men')->insert(['id' => self::COURIER, 'seller_id' => self::FIRST_VENDOR, 'f_name' => 'Courier', 'is_active' => 1]);
 
@@ -124,25 +127,30 @@ class ARowOfOneSalePrintsTheMoneyItWasSoldInTest extends ApiAddressTestCase
 
     /**
      * The page a claim is decided on, in both panels: the goods, their discount, the coupon, the referral's discount, the tax, what is left, and what
-     * the buyer would be given. The two panels work the sixth out differently, the platform's with the discounts already taken off, which is a
-     * difference in the figure and older than this.
+     * the buyer would be given. Both pages open with the sum the claim holds, read the rest as a receipt, and name that sum again in the window that
+     * answers, the platform's in two of them; the two panels work the sixth figure out differently, which is older than this.
      */
     public function test_a_claim_is_decided_on_the_figures_the_buyer_paid(): void
     {
-        $page = ['admin' => '/admin/refund-section/refund/details/', 'vendor' => '/vendor/refund/details/'];
+        $figures = [
+            self::KUWAITS => ['40.008KD', '1.600KD', '2.400KD', '0.400KD', '0.800KD', '39.208KD', '36.408KD'],
+            self::PLATFORMS => ['150.03SAR', '6.00SAR', '9.00SAR', '1.50SAR', '3.00SAR', '147.03SAR', '136.53SAR'],
+        ];
 
-        foreach ($page as $panel => $url) {
-            $this->openThePanel(of: $panel);
+        foreach ($figures as $sale => $paid) {
+            [$goods, $discount, $coupon, $referral, $tax, $left, $back] = $paid;
+            $claimed = $sale === self::KUWAITS ? '35.600KD' : '133.50SAR';
 
+            $this->openThePanel(of: 'vendor');
             $this->assertSame(
-                ['40.008KD', '1.600KD', '2.400KD', '0.400KD', '0.800KD', '39.208KD', '36.408KD'],
-                $this->amountsIn($this->servedAt($url . self::KUWAITS)),
-                "{$panel}: a claim on a sale of 39.608 dinars",
+                [$claimed, $goods, $discount, $tax, $left, $coupon, $referral, $back, $claimed],
+                $this->amountsIn($this->servedAt('/vendor/refund/details/' . $sale)),
             );
+
+            $this->openThePanel(of: 'admin');
             $this->assertSame(
-                ['150.03SAR', '6.00SAR', '9.00SAR', '1.50SAR', '3.00SAR', '147.03SAR', '136.53SAR'],
-                $this->amountsIn($this->servedAt($url . self::PLATFORMS)),
-                "{$panel}: the same claim where nothing was recorded, at the operator's rate as before",
+                [$claimed, $goods, $discount, $tax, $left, $coupon, $referral, $back, $claimed, $claimed],
+                $this->amountsIn($this->servedAt('/admin/refund-section/refund/details/' . $sale)),
             );
         }
     }
@@ -159,7 +167,7 @@ class ARowOfOneSalePrintsTheMoneyItWasSoldInTest extends ApiAddressTestCase
             $this->openThePanel(of: $panel);
 
             $decidedOn = $this->amountsIn($this->servedAt("/{$panel}/{$refunds}/details/" . self::KUWAITS));
-            $this->assertSame('36.40AED', array_pop($decidedOn), "{$panel}: the amount to give back is the claim's");
+            $this->assertContains('36.40AED', $decidedOn, "{$panel}: the amount to give back is the claim's");
             $this->assertCount(6, preg_grep('/KD$/', $decidedOn), "{$panel}: the six figures of the sale are the line's");
 
             $claims = $panel === 'admin' ? "/admin/{$refunds}/list/pending" : "/vendor/{$refunds}/index/pending";
@@ -204,15 +212,15 @@ class ARowOfOneSalePrintsTheMoneyItWasSoldInTest extends ApiAddressTestCase
     /** @return list<string> every amount in the rows of the page's table, repeats and all */
     private function printedInTheTableOf(string $url): array
     {
-        $this->assertSame(1, preg_match('#<tbody.*?</tbody>#s', $this->servedAt($url), $rows), "{$url} serves no table");
+        $this->assertSame(1, preg_match('#<tbody.*?</tbody>|<(ul|ol|div)[^>]*\sdata-k-rows.*?</\1>#s', $this->servedAt($url), $rows), "{$url} serves no list");
 
         return $this->amountsIn($rows[0]);
     }
 
-    /** @return list<string> every amount in the order a reader meets it, repeats and all */
+    /** @return list<string> every amount in the order a reader meets it, repeats and all, without the space that stands before its currency */
     private function amountsIn(string $html): array
     {
-        preg_match_all('/-?[\d,]+\.\d{2,3}(?:SAR|KD|AED)/', $html, $amounts);
+        preg_match_all('/-?[\d,]+\.\d{2,3}(?:SAR|KD|AED)/', str_replace("\u{00A0}", '', $html), $amounts);
 
         return $amounts[0];
     }

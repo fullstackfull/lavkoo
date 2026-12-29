@@ -7,9 +7,9 @@ use App\Services\Identity\CustomerPhone;
 use App\Services\Identity\OneTimeCodeNumber;
 use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Utils\Helpers;
+use App\Utils\RequestText;
 use App\Utils\SMSModule;
 use App\Utils\CartManager;
-use Carbon\CarbonInterval;
 use Illuminate\Http\Request;
 use App\Utils\CustomerManager;
 use App\Services\FirebaseService;
@@ -116,10 +116,10 @@ class CustomerAuthController extends Controller
             if (request()->ajax()) {
                 return response()->json([
                     'status' => 0,
-                    'message' => translate('please_try_again_after_') . $time . ' ' . translate('seconds')
+                    'message' => translate('please_try_again_after_') . countOf(of: 'second', count: $time)
                 ]);
             }
-            Toastr::error(translate('please_try_again_after_') . $time . ' ' . translate('seconds'));
+            Toastr::error(translate('please_try_again_after_') . countOf(of: 'second', count: $time));
             return redirect()->back();
         }
 
@@ -208,11 +208,11 @@ class CustomerAuthController extends Controller
             if ($request->ajax()) {
                 return response()->json([
                     'status' => 'error',
-                    'message' => translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans(),
+                    'message' => translate('please_try_again_after_') . waitingTime(seconds: $time),
                     'redirect_url' => ''
                 ]);
             }
-            Toastr::error(translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans());
+            Toastr::error(translate('please_try_again_after_') . waitingTime(seconds: $time));
             return back()->withInput();
         }
 
@@ -269,10 +269,10 @@ class CustomerAuthController extends Controller
                 $time = $tempBlockTime - Carbon::parse($user->temp_block_time)->diffInSeconds();
                 $ajaxMessage = [
                     'status' => 'error',
-                    'message' => translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans(),
+                    'message' => translate('please_try_again_after_') . waitingTime(seconds: $time),
                     'redirect_url' => ''
                 ];
-                Toastr::error(translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans());
+                Toastr::error(translate('please_try_again_after_') . waitingTime(seconds: $time));
             } elseif ($user['is_temp_blocked'] == 1 && Carbon::parse($user['temp_block_time'])->diffInSeconds() >= $tempBlockTime) {
 
                 $this->customerRepo->updateWhere(params: ['id' => $user['id']], data: $this->customerAuthService->getCustomerLoginDataReset());
@@ -293,10 +293,10 @@ class CustomerAuthController extends Controller
 
                 $ajaxMessage = [
                     'status' => 'error',
-                    'message' => translate('too_many_attempts._please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans(),
+                    'message' => translate('too_many_attempts._please_try_again_after_') . waitingTime(seconds: $time),
                     'redirect_url' => ''
                 ];
-                Toastr::error(translate('too_many_attempts._please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans());
+                Toastr::error(translate('too_many_attempts._please_try_again_after_') . waitingTime(seconds: $time));
             } else {
                 $ajaxMessage = [
                     'status' => 'error',
@@ -359,20 +359,16 @@ class CustomerAuthController extends Controller
         }
 
         $token = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $this->identityFrom($request)]);
-        $otpResendTime = app(OneTimeCodeResendInterval::class)->seconds();
-        if ($token) {
-            $token_time = Carbon::parse($token['created_at']);
-            $convertTime = $token_time->addSeconds((int)$otpResendTime);
-            $getTimeInSecond = $convertTime > Carbon::now() ? Carbon::now()->diffInSeconds($convertTime) : 0;
-        } else {
-            $getTimeInSecond = 0;
-        }
+        $resendInterval = app(OneTimeCodeResendInterval::class);
+        // Counted from the moment the door of this page counts from: resendPhoneOTPRequest() reads the last change of the row, the others its making.
+        $isForANewPassword = base64_decode(RequestText::of($request['action'])) === 'password-reset';
+        $getTimeInSecond = $token ? $resendInterval->remainingSecondsAfter(issuedAt: $token[$isForANewPassword ? 'updated_at' : 'created_at']) : 0;
         $userVerify = 0;
 
         return view(VIEW_FILE_NAMES['customer_auth_verify_otp_login'], [
             'userVerify' => $userVerify,
             'identity' => $request['identity'],
-            'otpResendTime' => $otpResendTime,
+            'otpResendTime' => $resendInterval->seconds(),
             'getTimeInSecond' => $getTimeInSecond,
             'otpFromType' => $request['action'] ?? '',
         ]);
@@ -422,7 +418,7 @@ class CustomerAuthController extends Controller
             if (isset($verificationData->temp_block_time) && Carbon::parse($verificationData->temp_block_time)->DiffInSeconds() <= $tempBlockTime) {
                 $time = $tempBlockTime - Carbon::parse($verificationData->temp_block_time)->DiffInSeconds();
                 $validateBlock = 1;
-                $errorMsg = translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans();
+                $errorMsg = translate('please_try_again_after_') . waitingTime(seconds: $time);
             } else if ($verificationData['is_temp_blocked'] == 1 && Carbon::parse($verificationData['updated_at'])->DiffInSeconds() >= $tempBlockTime) {
                 $this->phoneOrEmailVerificationRepo->updateOrCreate(params: ['phone_or_email' => $identity], value: [
                     'otp_hit_count' => 0,
@@ -439,7 +435,7 @@ class CustomerAuthController extends Controller
 
                 $validateBlock = 1;
                 $time = $tempBlockTime - Carbon::parse($verificationData['temp_block_time'])->DiffInSeconds();
-                $errorMsg = translate('Too_many_attempts.') . ' ' . translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans();
+                $errorMsg = translate('Too_many_attempts.') . ' ' . translate('please_try_again_after_') . waitingTime(seconds: $time);
             }
             $verificationData = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $identity]);
             $this->phoneOrEmailVerificationRepo->updateOrCreate(params: ['phone_or_email' => $identity], value: [
@@ -478,7 +474,7 @@ class CustomerAuthController extends Controller
             if ($tokenVerifyStatus) {
                 if (isset($OTPVerificationData->temp_block_time) && \Illuminate\Support\Carbon::parse($OTPVerificationData->temp_block_time)->DiffInSeconds() <= $tempBlockTime) {
                     $time = $tempBlockTime - Carbon::parse($OTPVerificationData->temp_block_time)->DiffInSeconds();
-                    $errorMsg = translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans();
+                    $errorMsg = translate('please_try_again_after_') . waitingTime(seconds: $time);
                     if (request()->ajax()) {
                         return response()->json([
                             'status' => 0,

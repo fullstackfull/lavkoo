@@ -3,8 +3,8 @@
 namespace App\Services\Approvals;
 
 use App\Models\Admin;
+use App\Models\ApprovalDecision;
 use App\Models\ApprovalRequest;
-use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
@@ -26,7 +26,6 @@ final class ApprovalInbox
     public function __construct(
         private readonly ApprovalAccess $access,
         private readonly SecondApproverSettings $settings,
-        private readonly StorefrontCurrency $currency,
     ) {
     }
 
@@ -63,7 +62,10 @@ final class ApprovalInbox
             default => $requests->where('status', $status),
         };
 
-        return $requests->latest('id')->paginate(self::PAGE);
+        // What waits is answered in the order it was asked; what was answered is read from the last of it back.
+        return in_array($status, [null, '', ApprovalRequest::STATUS_PENDING], true)
+            ? $requests->oldest('id')->paginate(self::PAGE)
+            : $requests->latest('id')->paginate(self::PAGE);
     }
 
     /** @return list<string> the kinds of request this administrator has anything of */
@@ -90,13 +92,45 @@ final class ApprovalInbox
             ->filter()->all();
     }
 
+    /**
+     * Who has signed each request of a page so far, by the request's id.
+     *
+     * @param iterable<ApprovalRequest> $requests
+     * @return array<int, list<ApprovalDecision>>
+     */
+    public function signaturesOn(iterable $requests): array
+    {
+        $ids = collect([...$requests])->map(static fn (ApprovalRequest $request): int => (int) $request->getKey());
+
+        return $ids->isEmpty() || !Schema::hasTable('approval_decisions')
+            ? []
+            : ApprovalDecision::query()->whereIn('approval_request_id', $ids->all())->oldest('id')->get()->groupBy('approval_request_id')->map->all()->all();
+    }
+
+    /** The thing a request is about, named as a person names it, with its number. */
+    public function subjectOf(ApprovalRequest $request): ?string
+    {
+        if (!$request->subject_type) {
+            return null;
+        }
+
+        $named = match (class_basename($request->subject_type)) {
+            'VendorPayoutRequest' => translate('payout_request'),
+            'RefundRequest' => translate('refund_request'),
+            'Order', 'order' => translate('order'),
+            default => class_basename($request->subject_type),
+        };
+
+        return $named . ' #' . $request->subject_id;
+    }
+
     /** The amount of a request in the money it is in. A payout names none here and is printed as the platform prints money, as it always was. */
     public function amountOf(ApprovalRequest $request): string
     {
         return match (true) {
             $request->amount === null => '—',
             GuardedAction::ofWorkflow($request->workflow) === null || $request->currency === null => setCurrencySymbol($request->amount),
-            default => number_format($request->amount, $this->currency->decimalsOf(currencyCode: $request->currency)) . ' ' . $request->currency,
+            default => amountWithCode(amount: $request->amount, currencyCode: $request->currency),
         };
     }
 

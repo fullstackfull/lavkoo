@@ -10,7 +10,7 @@ namespace App\Services\Theme\Experience;
  */
 final class ExperienceStyles
 {
-    private const FONTS = ['tajawal' => '"Tajawal"', 'montserrat' => '"Montserrat"', 'system' => 'system-ui'];
+    private const FONTS = ['tajawal' => '"Tajawal", "Tajawal stand-in"', 'montserrat' => '"Montserrat", "Montserrat stand-in"', 'system' => 'system-ui'];
 
     private const IMAGE_RATIOS = ['square' => '1 / 1', 'portrait' => '4 / 5', 'tall' => '3 / 4'];
 
@@ -23,16 +23,16 @@ final class ExperienceStyles
     public static function css(array $experience): string
     {
         $mode = $experience['appearance']['color_mode'] === 'dark' ? 'dark' : 'light';
-        $light = self::palette($experience['light'], $experience['glass']) + ['color-scheme' => 'light'];
-        $dark = self::palette($experience['dark'], $experience['glass']) + ['color-scheme' => 'dark'];
+        $light = self::palette($experience['light'], GardenPalette::DAY, $experience['glass'], $experience['shape']['shadow']) + ['color-scheme' => 'light'];
+        $dark = self::palette($experience['dark'], GardenPalette::NIGHT, $experience['glass'], $experience['shape']['shadow']) + ['color-scheme' => 'dark'];
 
         $rules = [
-            self::rule(':root', self::measures($experience) + ($mode === 'dark' ? $dark : $light)),
+            self::rule(':root', self::measures($experience) + self::evening($experience['light']) + ($mode === 'dark' ? $dark : $light)),
             self::rule('html[data-lk-mode=light]', $light),
             self::rule('html[data-lk-mode=dark]', $dark),
             self::rule('body.lk [data-lk-scheme=light]', $light),
             self::rule('body.lk [data-lk-scheme=dark]', $dark),
-            self::rule('body.lk [data-lk-scheme=brand]', self::palette(self::brand($experience['light']), $experience['glass']) + ['color-scheme' => 'dark']),
+            self::rule('body.lk [data-lk-scheme=brand]', self::palette(self::brand((new GardenPalette($experience['light'], GardenPalette::DAY))->worn()), GardenPalette::NIGHT, $experience['glass'], $experience['shape']['shadow']) + ['color-scheme' => 'dark']),
             '@media(max-width:991.98px){' . self::rule(':root', ['--lk-columns' => $experience['layout']['columns_tablet']]) . '}',
             '@media(max-width:767.98px){' . self::rule(':root', [
                 '--lk-columns' => $experience['layout']['columns_mobile'],
@@ -66,7 +66,7 @@ final class ExperienceStyles
         }
 
         return $attributes + [
-            'data-lk-glass' => implode(' ', self::panes($experience['glass'])),
+            'data-lk-glass' => implode(' ', self::panes($experience['glass'], $experience['shape']['shadow'])),
             'data-lk-glass-fallback' => $experience['glass']['fallback'],
             'data-lk-live-panes' => (string) $experience['glass']['max_live_layers'],
             'data-lk-moves' => implode(' ', array_keys(array_filter($experience['motion'], static fn (mixed $value): bool => $value === true))),
@@ -171,7 +171,8 @@ final class ExperienceStyles
         ] + $colors;
     }
 
-    private static function mix(string $over, string $color, int $share): string
+    /** One colour laid over another, `share` percent of it. */
+    public static function mix(string $over, string $color, int $share): string
     {
         [$below, $above] = array_map(static fn (string $hex): array => array_map(hexdec(...), str_split(ltrim($hex, '#'), 2)), [$over, $color]);
 
@@ -179,9 +180,15 @@ final class ExperienceStyles
     }
 
     /** @return array<string, string> */
-    private static function palette(array $colors, array $glass): array
+    private static function palette(array $asked, string $light, array $glass, int $shadow): array
     {
+        $garden = new GardenPalette($asked, $light, depth: $shadow);
+        $colors = $garden->worn();
         $variables = [];
+
+        foreach ($garden->lights() as $name => $value) {
+            $variables["--lk-{$name}"] = $value;
+        }
 
         foreach ($colors as $role => $color) {
             $variables['--lk-' . str_replace('_', '-', $role)] = $color;
@@ -198,6 +205,14 @@ final class ExperienceStyles
             '--web-primary-10' => $colors['primary'] . '10', '--web-primary-20' => $colors['primary'] . '20', '--web-primary-40' => $colors['primary'] . '40',
             '--base-2' => $colors['accent'], '--web-secondary' => $colors['accent'],
         ];
+    }
+
+    /** @return array<string, string> */
+    private static function evening(array $asked): array
+    {
+        $evening = (new GardenPalette($asked, GardenPalette::DAY))->evening();
+
+        return array_combine(array_map(static fn (string $name): string => "--lk-{$name}", array_keys($evening)), $evening);
     }
 
     /** @return array<string, int|string> */
@@ -257,7 +272,8 @@ final class ExperienceStyles
         return rtrim(rtrim(number_format($percent / 100, 2, '.', ''), '0'), '.');
     }
 
-    private static function channels(string $hex): string
+    /** The three numbers of a colour, as rgb() takes them. */
+    public static function channels(string $hex): string
     {
         return implode(',', array_map(hexdec(...), str_split(ltrim($hex, '#'), 2)));
     }

@@ -42,12 +42,14 @@ final class TheHeaderIteratesTwoSettingsThatMayBeNullTest extends TestCase
     /**
      * How many times each file COUNTS OR ITERATES each key. Paths are relative to `resources/`.
      *
+     * The default header takes its languages out of the setting ONCE, in the `array_filter()` at its head, and draws its lists of them from what is left.
+     *
      * The default header reads `publishing_houses_header` four times and only THREE are counted here, because the fourth
      * (line 503) is neither a `count()` nor a `foreach` subject -- it is the `is_array(...) && isset(...) ? ... : ...` that
      * reads one element, which raises nothing on null and needs no guard. Only a subject can raise.
      */
     private const READS = [
-        'themes/default/layouts/front-end/partials/_header.blade.php' => ['language' => 2, 'publishing_houses_header' => 3],
+        'themes/default/layouts/front-end/partials/_header.blade.php' => ['language' => 1, 'publishing_houses_header' => 3],
         'themes/default/auction/layouts/partials/_header.blade.php' => ['language' => 2, 'publishing_houses_header' => 0],
     ];
 
@@ -72,7 +74,7 @@ final class TheHeaderIteratesTwoSettingsThatMayBeNullTest extends TestCase
     {
         return match ($key) {
             'language' => [
-                [['code' => 'en', 'name' => 'english'], ['code' => 'ar', 'name' => 'arabic']],
+                [['code' => 'en', 'name' => 'english', 'status' => 1], ['code' => 'ar', 'name' => 'arabic', 'status' => 1]],
             ],
             'publishing_houses_header' => [
                 collect([['id' => 7, 'name' => 'A House']]),
@@ -257,13 +259,13 @@ final class TheHeaderIteratesTwoSettingsThatMayBeNullTest extends TestCase
                         $after = substr($text, $at + strlen($read));
                         $offset = $at + strlen($read);
 
-                        // Only the subjects of a count() or a foreach raise; a plain echo of either key does not. The
+                        // Only the subjects of a count(), an array_filter() or a foreach raise; a plain echo of either key does not. The
                         // class excludes the CLOSING paren alone, not both, because a shape guard is itself a call:
                         // `@foreach((is_array($web_config['language']) ? ...` leaves an unclosed `(` between the directive
                         // and the read, and a census that stopped counting a read the moment it was guarded would report a
                         // FIXED line as no read at all. A closed paren still ends the match, so a read that merely follows
                         // a finished call -- `@foreach($other as $x)` and then this key -- is still not a subject.
-                        if (!preg_match('/(count\(|@foreach\s*\(|foreach\s*\()[^)]*$/', $before)) {
+                        if (!preg_match('/(count\(|@foreach\s*\(|foreach\s*\(|array_filter\()[^)]*$/', $before)) {
                             continue;
                         }
 
@@ -304,6 +306,10 @@ final class TheHeaderIteratesTwoSettingsThatMayBeNullTest extends TestCase
 
         if (str_starts_with($source, '@if')) {
             return $source . "\n[reached]\n@endif";
+        }
+
+        if (str_starts_with($source, '@php($languages = ')) {
+            return $source . "\n@foreach(\$languages as \$language)\n[item]\n@endforeach";
         }
 
         if (str_starts_with($source, '@foreach')) {

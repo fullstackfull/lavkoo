@@ -3,6 +3,10 @@
 namespace Tests\Unit\Localization;
 
 use App\Http\Middleware\Localization;
+use App\Http\Requests\Admin\CouponAddRequest;
+use App\Http\Requests\Admin\CouponUpdateRequest;
+use App\Http\Requests\Vendor\CouponRequest;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
@@ -74,6 +78,30 @@ class AFormRefusesInTheLanguageOfThePageTest extends TestCase
         translate('name');
 
         $this->assertSame('The coupon type field is required.', Validator::make(data: [], rules: ['coupon_type' => 'required'])->errors()->first());
+    }
+
+    /** @param class-string<FormRequest> $form */
+    #[TestWith([CouponAddRequest::class])]
+    #[TestWith([CouponUpdateRequest::class])]
+    #[TestWith([CouponRequest::class])]
+    public function test_a_refused_coupon_calls_its_code_what_the_form_calls_it(string $form): void
+    {
+        session()->put('local', 'sa');
+        $refusal = Validator::make(data: [], rules: ['code' => 'required'], attributes: (new $form())->attributes())->errors()->first();
+
+        $this->assertSame('حقل ' . translate('coupon_code') . ' مطلوب.', $refusal);
+    }
+
+    #[TestWith(['l_name', 'last_name'])]
+    #[TestWith(['max_discount', 'maximum_discount'])]
+    #[TestWith(['approved_note', 'approval_note'])]
+    #[TestWith(['tax_identification_number', 'taxpayer_identification_number(TIN)'])]
+    #[TestWith(['digital_product_type', 'delivery_type'])]
+    public function test_a_field_has_one_name_above_it_and_in_its_refusal(string $field, string $label): void
+    {
+        session()->put('local', 'sa');
+
+        $this->assertSame(translate($label), (include resource_path('lang/sa/validation.php'))['attributes'][$field]);
     }
 
     public function test_every_sentence_names_what_the_english_one_names(): void

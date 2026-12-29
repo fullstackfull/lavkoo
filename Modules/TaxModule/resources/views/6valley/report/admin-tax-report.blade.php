@@ -3,255 +3,134 @@
 @section('title', translate('Admin_Tax_Report'))
 
 @section('content')
+    <x-k.area name="delivery" script />
     <div class="content container-fluid">
-        <div class="d-flex flex-wrap gap-2 align-items-center mb-20">
-            <h2 class="fs-20 mb-0">
-                {{ translate('Admin_Tax_Report') }}
-            </h2>
-        </div>
-        <form action="{{ route('admin.report.get-tax-report') }}" method="get" class="generate-tax-report-form">
-            @csrf
-            <div class="card card-body d-flex flex-column gap-20 mb-20">
-                <div>
-                    <h3 class="fs-18 mb-1">{{ translate('Generate_Tax_Report') }}</h3>
-                    <p class="fs-12 mb-0">
-                        {{ translate('to_generate_you_tax_report_please_select_&_input_following_field_and_submit_for_the_result.') }}
-                    </p>
-                </div>
-                <div class="bg-section rounded p-12 p-sm-20">
-                    <div class="row g-4">
-                        <div class="col-lg-6">
-                            <div class="">
-                                <label class="form-label" for="date_range_type">
-                                    {{ translate('Date_Range_Type') }}
-                                </label>
-                                <select class="custom-select form-control" name="date_range_type" id="date_range_type">
-                                    <option disabled  value="">{{ translate('Select_Date_Range') }}</option>
-                                    <option value="this_fiscal_year"
-                                        {{ $date_range_type == 'this_fiscal_year' ? 'selected' : '' }}>
-                                        {{ translate('This_Fiscal_Year') }}
-                                    </option>
-                                    <option value="custom" {{ $date_range_type == 'custom' ? 'selected' : '' }}>
-                                        {{ translate('Custom') }}
-                                    </option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-lg-6 {{ $date_range_type == 'custom' ? '' : 'd-none' }}" id="date_range">
-                            <div class="">
-                                <label class="form-label" for="date_range_inputs">
-                                    {{ translate('Date_Range') }}
-                                </label>
-                                <div class="position-relative">
-                                    <span class="fi fi-sr-calendar icon-absolute-on-right"></span>
-                                    @if(!empty(request('dates')))
-                                        <input type="text" class="js-daterangepicker_till_current form-control line-1" name="dates"
-                                               value="{{ $startDate?->format('m/d/Y') }} - {{ $endDate?->format('m/d/Y') }}">
-                                    @else
-                                        <input type="text" class="js-daterangepicker_till_current form-control line-1" name="dates">
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-6">
-                            <div class="">
-                                <label class="form-label" for="calculate_tax_on">
-                                    {{ translate('select_how_to_calculate_tax') }}
-                                </label>
-                                <select class="custom-select form-control" id="calculate_tax_on"
-                                        name="calculate_tax_on">
-                                    <option disabled  value="">{{ translate('Select_Calculate_Tax') }}</option>
-                                    <option {{ $calculate_tax_on == 'all_source' ? 'selected' : '' }}
-                                            value="all_source" data-target=".same_tax_for_all_content">
-                                        {{ translate('Same_Tax_for_All_Income_Source') }}
-                                    </option>
-                                    <option {{ $calculate_tax_on == 'individual_source' ? 'selected' : '' }}
-                                            value="individual_source" data-target=".diff_tax_for_diff_content">
-                                        {{ translate('Different_Tax_for_Different_Income_Source') }}
-                                    </option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="col-lg-6 same_tax_for_all_content {{ $calculate_tax_on == 'individual_source' ? 'd-none' : '' }}">
-                            <div class="">
-                                <label class="form-label" for="">{{ translate('Select_Tax_Rate') }}</label>
-                                <select class="custom-select multiple-select2 form-control" id="tax_rate"
-                                        name="tax_rate[]" multiple="multiple"
-                                        data-placeholder="{{ translate('type_&_Select_Vat/Tax_Rate') }}">
-                                    <option value="all">{{ translate('All') }}</option>
-                                    @foreach($selectedTax['tax_rate'] as $taxVat)
-                                        <option value="{{ $taxVat->id }}" {{ in_array($taxVat->id, request('tax_rate', [])) ? 'selected' : '' }}>
-                                            {{ $taxVat->name }}
-                                            ({{ $taxVat->tax_rate }}%)
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
-                        <div
-                            class="col-lg-6 diff_tax_for_diff_content {{ $calculate_tax_on == 'individual_source' ? '' : 'd-none' }}"
-                            id="calculate_commission_tax">
-                            <div class="">
-                                <label class="form-label" for="tax_on_order_commission">
-                                    {{ translate('Tax_On_Order_Commission') }}
-                                </label>
-                                <select class="custom-select multiple-select2 form-control" id="tax_on_order_commission"
-                                        name="tax_on_order_commission[]" multiple="multiple"
-                                        data-placeholder="{{ translate('type_&_Select_Vat/Tax_Rate') }}">
-                                    @foreach($selectedTax['tax_rate'] as $taxVat)
-                                        <option value="{{ $taxVat->id }}" {{ in_array($taxVat->id, request('tax_on_order_commission', [])) ? 'selected' : '' }}>
-                                            {{ $taxVat->name }}
-                                            ({{ $taxVat->tax_rate }}%)
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-lg-6 diff_tax_for_diff_content">
-                            <div class="">
-                                <label class="form-label" for="">{{ translate('tax_On_Delivery_Charge') }}</label>
-                                <select class="custom-select multiple-select2 form-control" id="tax_on_delivery_charge_commission"
-                                        name="tax_on_delivery_charge_commission[]" multiple="multiple"
-                                        data-placeholder="{{ translate('type_&_Select_Vat/Tax_Rate') }}">
-                                    @foreach($selectedTax['tax_rate'] as $taxVat)
-                                        <option value="{{ $taxVat->id }}" {{ in_array($taxVat->id, request('tax_on_delivery_charge_commission', [])) ? 'selected' : '' }}>
-                                            {{ $taxVat->name }}
-                                            ({{ $taxVat->tax_rate }}%)
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
+        <x-k.page-header :title="translate('Admin_Tax_Report')"
+            :subtitle="count($reportList) > 0 ? $startDate->translatedFormat('j F Y') . ' – ' . $endDate->translatedFormat('j F Y') : translate('the_tax_owed_on_what_the_platform_itself_earned')">
+            @if(count($reportList) > 0)
+                <x-slot:actions>
+                    <div class="dropdown">
+                        <x-k.button icon="download" data-bs-toggle="dropdown" aria-expanded="false">{{ translate('Export') }}</x-k.button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ route('admin.report.adminTaxReportExport',['export_type' => 'excel', request()->getQueryString()]) }}">{{ translate('Excel') }}</a></li>
+                            <li><a class="dropdown-item" href="{{ route('admin.report.adminTaxReportExport',['export_type' => 'csv', request()->getQueryString()]) }}">{{ translate('CSV') }}</a></li>
+                        </ul>
                     </div>
-                </div>
-                <div class="d-flex flex-wrap justify-content-end gap-3">
-                    <button type="reset" class="btn btn-secondary min-w-120">{{ translate('Reset') }}</button>
-                    <button type="submit" class="btn btn-primary min-w-120 tax_report_action">
-                        {{ translate('Generate') }}
-                    </button>
-                </div>
-            </div>
-        </form>
-        <x-k.figures class="mb-20" :rows="[
-            ['label' => translate('Total_Income'), 'value' => $reportMoney->printed(figures: $totalBase)],
-            ['label' => translate('Total_Tax'), 'value' => $reportMoney->printed(figures: $totalTax)],
-        ]" />
-        <div class="card">
-            <div class="card-body d-flex flex-column gap-20">
-                <div class="d-flex justify-content-between align-items-center gap-20 flex-wrap">
-                    <h3 class="mb-0">
-                        {{ translate('Tax_Report_List') }}
-                        <span class="badge text-dark bg-body-secondary fw-semibold rounded-50 ms-1">
-                            {{ count($reportList) }}
-                        </span>
-                    </h3>
-                    @if(count($reportList) > 0)
-                        <div class="d-flex flex-wrap gap-3 align-items-center justify-content-sm-end flex-grow-1">
-                            <div class="dropdown">
-                                <button type="button" class="btn btn-outline-primary" data-bs-toggle="dropdown">
-                                    <i class="fi fi-sr-inbox-in"></i>
-                                    <span class="fs-12">{{ translate('Export') }}</span>
-                                    <i class="fi fi-rr-angle-small-down"></i>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-right">
-                                    <li>
-                                        <a class="dropdown-item d-flex align-items-center gap-2"
-                                           href="{{ route('admin.report.adminTaxReportExport',['export_type' => 'excel', request()->getQueryString()]) }}">
-                                            <span class="text-success pt-1"><i class="fi fi-sr-file-excel"></i></span>
-                                            {{ translate('Excel') }}
-                                        </a>
-                                    </li>
+                </x-slot:actions>
+            @endif
+        </x-k.page-header>
 
-                                    <li>
-                                        <a class="dropdown-item d-flex align-items-center gap-2"
-                                           href="{{ route('admin.report.adminTaxReportExport',['export_type' => 'csv', request()->getQueryString()]) }}">
-                                            <span class="text-info pt-1"><i class="fi fi-sr-file-csv"></i></span>
-                                            {{ translate('CSV') }}
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    @endif
+        <div class="k-owed">
+            <form action="{{ route('admin.report.get-tax-report') }}" method="get" class="generate-tax-report-form k-pane k-sheet k-owed__ask">
+                <x-k.field :label="translate('Date_Range_Type')" for="date_range_type">
+                    <select class="form-select" name="date_range_type" id="date_range_type">
+                        <option value="this_fiscal_year"
+                            {{ $date_range_type == 'this_fiscal_year' ? 'selected' : '' }}>
+                            {{ translate('This_Fiscal_Year') }}
+                        </option>
+                        <option value="custom" {{ $date_range_type == 'custom' ? 'selected' : '' }}>
+                            {{ translate('Custom') }}
+                        </option>
+                    </select>
+                    <x-k.choose for="date_range_type" look="words" :label="translate('Date_Range_Type')">
+                        <x-k.choice value="this_fiscal_year">{{ translate('This_Fiscal_Year') }}</x-k.choice>
+                        <x-k.choice value="custom">{{ translate('Custom') }}</x-k.choice>
+                    </x-k.choose>
+                </x-k.field>
+                <div class="{{ $date_range_type == 'custom' ? '' : 'd-none' }}" id="date_range">
+                    @include('taxmodule::6valley.report.partials._days')
                 </div>
-                <div class="table-responsive">
-                    <table class="table table-hover table-borderless align-middle text-dark">
-                        <thead class="text-capitalize">
-                        <tr>
-                            <th>{{ translate('SL') }}</th>
-                            <th>{{ translate('Income_Source') }}</th>
-                            <th>{{ translate('Total_Income') }}</th>
-                            <th>{{ translate('Tax_Amount') }}</th>
-                            <th class="text-center">{{ translate('Action') }}</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        @php
-                            $count = 1;
-                        @endphp
-                        @forelse ($reportList as $key => $reportItem)
-                            <tr>
-                                <td>{{ $count++ }}</td>
-                                <td>
-                                    <div class="line-1 max-w-200">
-                                        {{ ucwords(translate($reportItem['type'])) }}
-                                    </div>
-                                </td>
-                                <td>
-                                    {{ $reportMoney->printed(figures: $reportItem['amount']) }}
-                                </td>
-                                <td>
-                                    <table>
-                                        <tbody>
-                                            <tr>
-                                                <td>{{ translate('Total') }} ({{ $reportItem['total_tax_percentage'] }}%)</td>
-                                                <td>
-                                                    <span class="px-2">:</span>
-                                                    {{ $reportMoney->printed(figures: $reportItem['total_tax_amount']) }}</td>
-                                            </tr>
-                                             @foreach ($reportItem['taxes'] as $taxName => $taxItems)
-                                                <tr class="fs-12 text-body">
-                                                    <td class="pt-2"> {{ ucwords($taxItems['name']) }} ({{ $taxItems['tax_rate'] }}%)</td>
-                                                    <td class="pt-2">
-                                                        <span class="px-2">:</span>
-                                                        {{ $reportMoney->printed(figures: $taxItems['applicable_amount']) }}
-                                                    </td>
-                                                </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
-                                </td>
-                                <td>
-                                    <div class="d-flex justify-content-center gap-3">
-                                        <a class="btn btn-outline-info btn-outline-info-dark icon-btn" target="_blank"
-                                           href="{{ route('admin.report.getTaxDetails', ['source' => $reportItem['type'], 'totalTaxAmount'=> $reportItem['amount'][0]['amount'] ?? 0, request()->getQueryString()]) }}">
-                                            <i class="fi fi-sr-eye"></i>
-                                        </a>
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5">
-                                    <div class="d-flex justify-content-center align-items-center py-5">
-                                        <div class="text-center">
-                                            <img width="60" class="aspect-1 mb-30"
-                                                 src="{{ dynamicAsset(path: 'public/assets/back-end/img/tax.png') }}"
-                                                 alt="">
-                                            <h4 class="mb-2">{{ translate('no_tax_report_generated') }}</h4>
-                                            <p class="fs-12 text-body fw-medium max-w-500 mb-0">
-                                                {{ translate('to_generate_your_tax_report_please_select_&_input_above_field_and_submit_for_the_result.') }}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforelse
-                        </tbody>
-                    </table>
+                <x-k.field :label="translate('select_how_to_calculate_tax')" for="calculate_tax_on">
+                    <select class="form-select" id="calculate_tax_on"
+                            name="calculate_tax_on">
+                        <option {{ $calculate_tax_on == 'all_source' ? 'selected' : '' }}
+                                value="all_source" data-target=".same_tax_for_all_content">
+                            {{ translate('Same_Tax_for_All_Income_Source') }}
+                        </option>
+                        <option {{ $calculate_tax_on == 'individual_source' ? 'selected' : '' }}
+                                value="individual_source" data-target=".diff_tax_for_diff_content">
+                            {{ translate('Different_Tax_for_Different_Income_Source') }}
+                        </option>
+                    </select>
+                    <x-k.choose for="calculate_tax_on" look="words" :label="translate('select_how_to_calculate_tax')">
+                        <x-k.choice value="all_source">{{ translate('Same_Tax_for_All_Income_Source') }}</x-k.choice>
+                        <x-k.choice value="individual_source">{{ translate('Different_Tax_for_Different_Income_Source') }}</x-k.choice>
+                    </x-k.choose>
+                </x-k.field>
+
+                <div class="same_tax_for_all_content {{ $calculate_tax_on == 'individual_source' ? 'd-none' : '' }}">
+                    <x-k.field :label="translate('Select_Tax_Rate')" for="tax_rate">
+                        <select class="custom-select multiple-select2 form-control" id="tax_rate"
+                                name="tax_rate[]" multiple="multiple"
+                                data-placeholder="{{ translate('type_&_Select_Vat/Tax_Rate') }}">
+                            <option value="all" {{ in_array('all', request('tax_rate', [])) ? 'selected' : '' }}>{{ translate('All') }}</option>
+                            @foreach($selectedTax['tax_rate'] as $taxVat)
+                                <option value="{{ $taxVat->id }}" {{ in_array($taxVat->id, request('tax_rate', [])) ? 'selected' : '' }}>
+                                    {{ $taxVat->name }}
+                                    ({{ $taxVat->tax_rate }}%)
+                                </option>
+                            @endforeach
+                        </select>
+                    </x-k.field>
                 </div>
-            </div>
+                <div class="diff_tax_for_diff_content {{ $calculate_tax_on == 'individual_source' ? '' : 'd-none' }}"
+                     id="calculate_commission_tax">
+                    <x-k.field :label="translate('Tax_On_Order_Commission')" for="tax_on_order_commission" required>
+                        <select class="custom-select multiple-select2 form-control" id="tax_on_order_commission"
+                                name="tax_on_order_commission[]" multiple="multiple"
+                                data-placeholder="{{ translate('type_&_Select_Vat/Tax_Rate') }}">
+                            @foreach($selectedTax['tax_rate'] as $taxVat)
+                                <option value="{{ $taxVat->id }}" {{ in_array($taxVat->id, request('tax_on_order_commission', [])) ? 'selected' : '' }}>
+                                    {{ $taxVat->name }}
+                                    ({{ $taxVat->tax_rate }}%)
+                                </option>
+                            @endforeach
+                        </select>
+                    </x-k.field>
+                </div>
+                <div class="diff_tax_for_diff_content {{ $calculate_tax_on == 'individual_source' ? '' : 'd-none' }}">
+                    <x-k.field :label="translate('tax_On_Delivery_Charge')" for="tax_on_delivery_charge_commission">
+                        <select class="custom-select multiple-select2 form-control" id="tax_on_delivery_charge_commission"
+                                name="tax_on_delivery_charge_commission[]" multiple="multiple"
+                                data-placeholder="{{ translate('type_&_Select_Vat/Tax_Rate') }}">
+                            @foreach($selectedTax['tax_rate'] as $taxVat)
+                                <option value="{{ $taxVat->id }}" {{ in_array($taxVat->id, request('tax_on_delivery_charge_commission', [])) ? 'selected' : '' }}>
+                                    {{ $taxVat->name }}
+                                    ({{ $taxVat->tax_rate }}%)
+                                </option>
+                            @endforeach
+                        </select>
+                    </x-k.field>
+                </div>
+
+                <div class="k-owed__do">
+                    <x-k.button type="reset">{{ translate('Reset') }}</x-k.button>
+                    <x-k.button type="submit" variant="primary" class="tax_report_action">{{ translate('work_out_the_tax') }}</x-k.button>
+                </div>
+            </form>
+
+            <section class="k-pane k-night k-stage k-owed__stage" aria-label="{{ translate('Tax_Report_List') }}">
+                @forelse ($receipts as $receipt)
+                    <article class="k-slip k-slip--owed">
+                        <header>
+                            <p><span>{{ translate('Total_Income') }}</span><b class="k-num">{{ $receipt['income'] }}</b></p>
+                            <p class="is-tax"><span>{{ translate('Total_Tax') }}</span><b class="k-num">{{ $receipt['tax'] }}</b></p>
+                        </header>
+                        @foreach ($receipt['lines'] as $line)
+                            <p><a target="_blank" data-k-tip="{{ translate('the_orders_behind_it') }}"
+                                  href="{{ route('admin.report.getTaxDetails', ['source' => $line['type'], 'totalTaxAmount'=> $reportList[$loop->index]['amount'][0]['amount'] ?? 0, request()->getQueryString()]) }}">{{ translate($line['type']) }}</a><b class="k-num">{{ $line['income'] }}</b></p>
+                            <p class="is-of"><span>{{ translate('its_tax') }} ({{ $line['rate'] }}%)</span><b class="k-num">{{ $line['tax'] }}</b></p>
+                            <ul @if (count($line['taxes']) < 2) hidden @endif>
+                                @foreach ($line['taxes'] as $taxItem)
+                                    <li><span dir="auto">{{ $taxItem['name'] }} ({{ $taxItem['rate'] }}%)</span><b class="k-num">{{ $taxItem['amount'] }}</b></li>
+                                @endforeach
+                            </ul>
+                        @endforeach
+                    </article>
+                @empty
+                    <x-k.empty scene="receipt" :title="translate('no_tax_report_generated')" :text="translate('to_generate_your_tax_report_please_select_&_input_above_field_and_submit_for_the_result.')" />
+                @endforelse
+            </section>
         </div>
     </div>
 @endsection

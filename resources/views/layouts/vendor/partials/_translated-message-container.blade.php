@@ -7,8 +7,6 @@
       data-onerror-chatting="{{dynamicAsset(path: 'public/assets/back-end/img/image-place-holder.png')}}"></span>
 <span id="onerror-user"
       data-onerror-user="{{dynamicAsset(path: 'public/assets/back-end/img/160x160/img1.jpg')}}"></span>
-<span id="get-root-path-for-toggle-modal-image"
-      data-path="{{dynamicAsset(path: 'public/assets/back-end/img/modal')}}"></span>
 <span id="get-customer-list-route" data-action="{{route('vendor.customer.list')}}"></span>
 <span id="get-search-product-route" data-action="{{route('vendor.products.search-product')}}"></span>
 <span id="get-orders-list-route" data-action="{{route('vendor.orders.list', ['status' => 'all'])}}"></span>
@@ -18,10 +16,10 @@
 <span id="message-no-word" data-text="{{ translate('no') }}"></span>
 <span id="message-cancel-word" data-text="{{ translate('cancel') }}"></span>
 <span id="message-ok-word" data-text="{{ translate('ok') }}"></span>
-<span id="message-are-you-sure" data-text="{{ translate('are_you_sure') }} ?"></span>
+<span id="message-are-you-sure" data-text="{{ asked(translate('are_you_sure')) }}"></span>
 <span id="message-invalid-date-range" data-text="{{ translate('invalid_date_range') }}"></span>
 <span id="message-status-change-successfully" data-text="{{ translate('status_change_successfully') }}"></span>
-<span id="message-are-you-sure-delete-this" data-text="{{ translate('are_you_sure_to_delete_this') }} ?"></span>
+<span id="message-are-you-sure-delete-this" data-text="{{ asked(translate('are_you_sure_to_delete_this')) }}"></span>
 <span id="message-you-will-not-be-able-to-revert-this"
       data-text="{{ translate('you_will_not_be_able_to_revert_this') }}"></span>
 <span id="exceeds10MBSizeLimit" data-text="{{ translate('File_exceeds_10MB_size_limit') }}"></span>
@@ -36,7 +34,7 @@
 <span id="get-product-stock-limit-image"
       data-warning-image="{{ dynamicAsset(path: 'public/assets/back-end/img/warning-2.png') }}"></span>
 <span id="get-product-stock-limit-message"
-      data-message-for-multiple="{{ translate('there_is_not_enough_quantity_on_stock').' . '.translate('please_check_products_in_limited_stock').'.' }}"
+      data-message-for-multiple="{{ translate('some_products_are_about_to_run_out_the_list_of_limited_stock_names_them') }}"
       data-message-for-three-plus-product="{{translate('_more_products_have_low_stock') }}"
       data-message-for-one-product="{{translate('this_product_is_low_on_stock')}}">
         </span>
@@ -45,9 +43,9 @@
 >
         </span>
 <span id="route-for-real-time-activities" data-route="{{ route('vendor.dashboard.real-time-activities') }}"></span>
-<span id="get-confirm-and-cancel-button-text-for-delete-all-products" data-sure="{{translate('are_you_sure').'?'}}"
-      data-text="{{translate('want_to_clear_all_stock_clearance_products?').'!'}}"
-      data-confirm="{{translate('yes_delete_it')}}" data-cancel="{{translate('cancel')}}"></span>
+<span id="get-confirm-and-cancel-button-text-for-delete-all-products" data-sure="{{ asked(translate('do_you_empty_the_window')) }}"
+      data-text="{{ translate('all_goods_leave_it_and_go_back_to_their_usual_price') }}"
+      data-confirm="{{ translate('empty_the_window') }}" data-cancel="{{translate('cancel')}}"></span>
 
 <span id="get-currency-symbol"
       data-currency-symbol="{{ getCurrencySymbol(currencyCode: getCurrencyCode(type: 'default')) }}" data-currency-decimals="{{ moneyDecimals() }}"></span>

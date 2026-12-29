@@ -119,6 +119,29 @@ class SaudiRouteSurfaceTest extends TestCase
      * @var list<string>
      */
     private const DECLARED_ADDITIONS = [
+        // The dashboard's figures, fetched after the page has opened, and the goal a market sets itself for a month.
+        'GET admin/dashboard/sales | admin.dashboard.sales',
+        'GET admin/dashboard/goods | admin.dashboard.goods',
+        'GET admin/dashboard/earnings | admin.dashboard.earnings',
+        'POST admin/dashboard/goal | admin.dashboard.goal',
+        // An order, a customer, a product and a refund request, read beside their lists.
+        'GET admin/orders/quick-view/{id} | admin.orders.quick-view',
+        'GET admin/customer/quick-view/{id} | admin.customer.quick-view',
+        'GET admin/products/quick-view/{id} | admin.products.quick-view',
+        'GET admin/refund-section/refund/quick-view/{id} | admin.refund-section.refund.quick-view',
+        // The hall of a customer's own account, for whoever is signed in as one. It is only read.
+        'GET my-account | my-account',
+        // The same of a shop beside its own list, of its own orders only. It is only read.
+        'GET vendor/orders/quick-view/{id} | vendor.orders.quick-view',
+        // One of its own products, read by a shop beside its list. It writes nothing.
+        'GET vendor/products/quick-view/{id} | vendor.products.quick-view',
+        'GET vendor/products/price-as-met | vendor.products.price-as-met',
+        // What a customer will read as the price while a product is still being made. It reads no record and writes nothing.
+        'GET admin/products/price-as-met | admin.products.price-as-met',
+        // F-063, the same figures of one shop for its app, behind the gate of its order report. It is only read.
+        'GET api/v3/seller/seller-center/figures | (none)',
+        // F-064, the same of every market for the phone of the platform, behind the capability of its overview. It is only read.
+        'GET api/platform-admin/v1/figures | platform_admin.figures.view',
         // F-046, what a discount of the platform asks a shop to pay: the shop reads it and answers, the administration reads the answers.
         'GET admin/coupon/agreements | admin.coupon.agreements',
         'GET vendor/platform-offers | vendor.platform-offers.index',
@@ -329,6 +352,12 @@ class SaudiRouteSurfaceTest extends TestCase
         // The sheet and the paper of the report of wallet bonuses, whose buttons led nowhere.
         'GET admin/transaction/wallet-bonus-export-excel | admin.transaction.wallet-bonus-export-excel',
         'GET admin/transaction/wallet-bonus-pdf | admin.transaction.wallet-bonus-pdf',
+
+        // The gallery of the parts the shop is drawn with, beside the one of the panels.
+        'GET admin/design-system/shop | admin.design-system.shop',
+
+        // A product is chosen by its name in the forms of the warehouses, which asked for its number.
+        'GET admin/marketplace/goods/find | admin.marketplace.goods.find',
 
         // Export and Print labels of the Seller Center, whose buttons led nowhere.
         'GET vendor/inventory/movements/export | seller.inventory.movements.export',

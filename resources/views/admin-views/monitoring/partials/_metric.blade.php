@@ -1,69 +1,31 @@
 {{--
-    One reading, rendered honestly.
+    One reading on one line: what it is, and what it says. A press on it opens where the figure comes from, what the server noted about it and,
+    where nothing could be read, what has to be done. A reading that failed never falls back to a zero.
 
-    This partial is the UI half of the Metric value object, and it exists so that "we could not
-    measure this" can never be drawn as a number. A metric that is not OK renders its state, its
-    reason and — where there is one — the exact thing an operator must do to make it real. It never
-    falls back to 0, and never to a dash that could mean either.
-
-    Expects: $metric (App\Services\Monitoring\Metric), $label, and optionally $hint.
+    Expects: $metric (App\Services\Monitoring\Metric), $label, and optionally $hint and $tone (warn | bad); a page's own $tone that is no word is left alone.
 --}}
 @php
-    $monState = $metric?->state ?? 'no_data';
-    $monTone = match ($monState) {
-        'ok' => '',
-        'not_supported' => 'mon-metric--muted',
-        'permission_denied', 'collector_offline', 'failed' => 'mon-metric--warning',
-        default => 'mon-metric--muted',
-    };
-    $monStateLabel = match ($monState) {
-        'no_data' => translate('no_data'),
-        'not_configured' => translate('Not_Configured'),
-        'not_supported' => translate('not_supported'),
-        'permission_denied' => translate('permission_denied'),
-        'collector_offline' => translate('collector_offline'),
-        'failed' => translate('collector_failed'),
-        default => '',
-    };
+    use App\Services\Monitoring\InWords;
+
+    $isRead = $metric?->isOk() ?? false;
+    [$figure, $unit] = $isRead ? InWords::reading(metric: $metric) : [InWords::missing(state: $metric?->state), null];
 @endphp
-
-<div class="mon-metric {{ $monTone }}">
-    <span class="mon-metric__label">
-        {{ $label }}
-        @isset($hint)
-            <span class="mon-metric__hint" title="{{ $hint }}">?</span>
-        @endisset
-    </span>
-
-    @if ($metric && $metric->isOk())
-        <span class="mon-metric__value k-num">
-            @if (is_bool($metric->value))
-                {{ $metric->value ? translate('yes') : translate('no') }}
-            @elseif (is_numeric($metric->value))
-                {{ is_float($metric->value) ? rtrim(rtrim(number_format($metric->value, 2, '.', ','), '0'), '.') : number_format($metric->value) }}
-            @else
-                {{ \Illuminate\Support\Str::limit((string) $metric->value, 48) }}
-            @endif
-            @if ($metric->unit)<i>{{ $metric->unit }}</i>@endif
-        </span>
-        @if ($metric->note)
-            <span class="mon-metric__note">{{ $metric->note }}</span>
+<details class="k-mr-reading {{ $isRead ? '' : 'is-missing' }}" @if (is_string($tone ?? null)) data-tone="{{ $tone }}" @endif>
+    <summary>
+        <span class="k-mr-reading__name">{{ $label }}</span>
+        @if ($isRead)
+            <span class="k-mr-reading__is"><b class="{{ is_numeric($metric->value) ? 'k-num' : '' }}" dir="auto">{{ \Illuminate\Support\Str::limit($figure, 60) }}</b>@if ($unit)<i>{{ $unit }}</i>@endif</span>
+        @else
+            <span class="k-mr-reading__is">{{ $figure }}</span>
         @endif
-    @else
-        <span class="mon-metric__state">{{ $monStateLabel }}</span>
-        @if ($metric?->note)
-            <span class="mon-metric__note">{{ $metric->note }}</span>
-        @endif
-        @if ($metric?->remedy)
-            {{-- The remedy is the difference between a dead row and a task somebody can do. --}}
-            <details class="mon-metric__remedy">
-                <summary>{{ translate('how_to_enable_this') }}</summary>
-                <code>{{ $metric->remedy }}</code>
-            </details>
-        @endif
-    @endif
-
-    @if ($metric?->source)
-        <span class="mon-metric__source" title="{{ translate('where_this_number_came_from') }}">{{ $metric->source }}</span>
-    @endif
-</div>
+    </summary>
+    <div class="k-mr-reading__more">
+        @isset($hint)<p>{{ $hint }}</p>@endisset
+        @if ($metric?->remedy)<p class="k-mr-says__how">{{ \App\Services\Monitoring\RemedyInWords::of(remedy: $metric->remedy) }}</p>@endif
+        <div dir="ltr" lang="en">
+            @if ($metric?->note)<p>{{ $metric->note }}</p>@endif
+            @if ($metric?->remedy)<p class="k-mr-says__do">{{ $metric->remedy }}</p>@endif
+            <small>{{ $metric?->source ?? 'not measured' }}</small>
+        </div>
+    </div>
+</details>

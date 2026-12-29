@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin\Commerce;
 use App\Http\Controllers\BaseController;
 use App\Models\ExperienceCampaign;
 use App\Models\ExperiencePage;
+use App\Models\ProductCollection;
 use App\Services\AuditLogger;
+use App\Services\Commerce\CampaignCalendar;
 use App\Services\Commerce\CampaignCoupons;
 use App\Services\Commerce\CampaignMarkets;
 use App\Services\Commerce\CampaignRules;
@@ -19,6 +21,8 @@ use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -30,6 +34,8 @@ use Illuminate\Support\Facades\Schema;
  */
 class CampaignController extends BaseController
 {
+    private const LINES = 12;
+
     public function __construct(
         private readonly CampaignRules $rules,
         private readonly CampaignMarkets $markets,
@@ -47,27 +53,30 @@ class CampaignController extends BaseController
     {
         $ready = $this->ready();
         $theme = $this->themes->activeTheme();
+        $everyOne = $ready ? ExperienceCampaign::query()->orderByDesc('id')->get() : collect();
+        $markets = $this->markets->forTheList(promotions: $everyOne);
+        $campaigns = $markets->listedFor($everyOne);
 
         return view('admin-views.commerce.campaigns', [
+            ...$this->askedFor(campaigns: $campaigns, markets: $markets),
+            'collectionNames' => $this->namesOfTheCollections(),
             'ready'     => $ready,
             'enabled'   => (bool) config('commerce.enabled', true),
             // How many shoppers each campaign's overlay actually reached (30d): the number that
             // answers "did the campaign work" on the same screen that runs it.
             'reach'     => app(\App\Services\Theme\SectionReach::class),
-            'campaigns' => $ready
-                ? $this->markets->listedFor(ExperienceCampaign::query()->orderByDesc('id')->get())
-                : collect(),
+            'campaigns' => $campaigns,
             // The markets half (I1-15): which markets this operator may run a campaign in, and which ones each
             // campaign already runs in.
-            'marketChoices' => $this->markets->choices(),
-            'campaignMarkets' => $this->markets,
+            'marketChoices' => $markets->choices(),
+            'campaignMarkets' => $markets,
             'pages'     => $theme
                 ? array_column($this->pages->forChannel($theme->id, Channel::CUSTOMER_APP), 'slug')
                 : ExperiencePage::SYSTEM_SLUGS,
             'slots'     => CampaignRules::SLOTS,
             'types'     => CampaignRules::OVERRIDE_TYPES,
             'mayLinkCoupons' => $this->coupons->mayLink(),
-            'editable'  => $this->permissions->canEdit(countries: $this->markets->choices()) && $this->markets->mayCreate(),
+            'editable'  => $this->permissions->canEdit(countries: $markets->choices()) && $markets->mayCreate(),
         ]);
     }
 
@@ -221,7 +230,7 @@ class CampaignController extends BaseController
 
                 if ($conflicts !== []) {
                     ToastMagic::error(
-                        translate('this_would_contest_a_slot_at_equal_priority_with') . ': ' . implode(' · ', $conflicts),
+                        translate('this_would_contest_a_slot_at_equal_priority_with') . ': ' . sideBySide($conflicts),
                     );
                     return back();
                 }
@@ -248,7 +257,7 @@ class CampaignController extends BaseController
 
             if ($conflicts !== []) {
                 ToastMagic::error(
-                    translate('this_would_contest_a_slot_at_equal_priority_with') . ': ' . implode(' · ', $conflicts),
+                    translate('this_would_contest_a_slot_at_equal_priority_with') . ': ' . sideBySide($conflicts),
                 );
                 return back();
             }
@@ -322,6 +331,47 @@ class CampaignController extends BaseController
         $this->delivery->flush();
         $this->renderer->flush();
         CampaignCoupons::forgetTheCachedLists();
+    }
+
+    /**
+     * The shop that is looked at, what hangs in it, and the lines of the list below. Without a shop, every shop beside each other.
+     *
+     * @param Collection<int, ExperienceCampaign> $campaigns those the employee is shown
+     * @param CampaignMarkets $markets what has read the markets of all of them
+     * @return array<string, mixed>
+     */
+    private function askedFor(Collection $campaigns, CampaignMarkets $markets): array
+    {
+        $choices = $markets->choices();
+        $market = in_array(requestString('market'), $choices, true) ? requestString('market') : (count($choices) === 1 ? $choices[0] : null);
+        $ofTheShop = fn (?string $shop): Collection => $shop === null ? $campaigns : $campaigns->filter(
+            static fn (ExperienceCampaign $campaign): bool => $markets->shareAMarket(markets: $markets->of($campaign), others: [$shop]),
+        )->values();
+        $inTheShop = $ofTheShop($market);
+        $state = in_array(requestString('state'), CampaignCalendar::ALL, true) ? requestString('state') : null;
+        $words = mb_strtolower(trim(requestString('search')));
+        $lines = $inTheShop
+            ->when($state !== null, static fn (Collection $all): Collection => $all->filter(static fn (ExperienceCampaign $campaign): bool => CampaignCalendar::stateOf(campaign: $campaign) === $state))
+            ->when($words !== '', static fn (Collection $all): Collection => $all->filter(static fn (ExperienceCampaign $campaign): bool => str_contains(mb_strtolower($campaign->name), $words)))
+            ->values();
+        $page = LengthAwarePaginator::resolveCurrentPage();
+        $onThisPage = $lines->forPage($page, self::LINES)->values();
+
+        return [
+            'market' => $market,
+            'shops' => $market === null && $choices !== [] ? collect($choices)->mapWithKeys(static fn (string $shop): array => [$shop => $ofTheShop($shop)]) : null,
+            'inTheShop' => $inTheShop,
+            'howMany' => CampaignCalendar::count(campaigns: $inTheShop),
+            'state' => $state,
+            'howManyCoupons' => $this->coupons->countOfEach(campaigns: $onThisPage),
+            'lines' => new LengthAwarePaginator(items: $onThisPage, total: $lines->count(), perPage: self::LINES, currentPage: $page, options: ['path' => route('admin.commerce.campaigns.index')]),
+        ];
+    }
+
+    /** @return array<int, string> the groups of products a section may show, by their names, where a number had to be known before */
+    private function namesOfTheCollections(): array
+    {
+        return Schema::hasTable('product_collections') ? ProductCollection::query()->orderBy('name')->pluck('name', 'id')->all() : [];
     }
 
     /** @return array<int, string> every slug either channel can be served */

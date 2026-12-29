@@ -36,6 +36,11 @@ const after = async (page, act, isThere = () => true) => {
 const typeCode = async (page, code) => {
     for (const [at, digit] of [...code].entries()) await page.locator('.otp-field:visible').nth(at).pressSequentially(digit);
 };
+/** Asks for another code. The code is outside before the page has come back, and what is typed into the page that leaves is lost. */
+const askAgain = async (page) => {
+    await Promise.all([page.waitForNavigation({ timeout: 30000 }), page.locator('.resend-otp-button:visible').click()]);
+    await S.ready(page);
+};
 const pathOf = (page) => new URL(page.url()).pathname;
 const agree = async (page) => {
     const yes = page.locator('.swal2-confirm:visible');
@@ -205,7 +210,7 @@ const groups = {
             const fields = { f_name: 'Invented', l_name: 'Newcomer', email, password: PASSWORD, con_password: PASSWORD };
             for (const [name, value] of Object.entries(fields)) await page.locator(`#customer-register-form [name=${name}]`).fill(value);
             await page.locator('#customer-register-form .phone-input-with-country-picker').fill(number);
-            await page.locator('#inputChecked').check({ force: true });
+            await S.tick(page.locator('#inputChecked'));
             const to = way === 'phone' ? number : email;
             let since = new Date(Date.now() - 1000);
             await after(page, () => page.locator('#sign-up').click());
@@ -215,11 +220,11 @@ const groups = {
             await S.ready(page);
             await page.waitForFunction(() => { const button = document.querySelector('.resend-otp-button'); return button && !button.disabled; }, null, { timeout: 70000 }).catch(() => {});
             since = new Date(Date.now() - 1000);
-            await page.locator('.resend-otp-button:visible').click();
+            await askAgain(page);
             message = await received(way === 'phone' ? 'sms' : 'mail', to, since);
             check(`a new account that proves its ${way}: a second code comes when it is asked for`, [['POST', '/customer/auth/resend-otp']], true, Boolean(codeIn(message)));
             await typeCode(page, codeIn(message) || '000000');
-            await after(page, () => page.locator('.submitVerifyForm').click());
+            await after(page, () => page.locator('.otp-form button[type=submit]').click());
             const [proved] = rows(`select is_phone_verified p, is_email_verified e from users where email = '${email}'`);
             check(`a new account that proves its ${way}: the code proves it`, [['POST', '/customer/auth/verify']], '1', way === 'phone' ? proved?.p : proved?.e, { note: page.url() });
             await page.context().close();
@@ -261,7 +266,7 @@ const groups = {
         await S.ready(forgetful);
         await forgetful.waitForFunction(() => { const button = document.querySelector('.resend-otp-button'); return button && !button.disabled; }, null, { timeout: 70000 }).catch(() => {});
         const later = new Date(Date.now() - 1000);
-        await forgetful.locator('.resend-otp-button:visible').click();
+        await askAgain(forgetful);
         const second = codeIn(await received('sms', phone, later));
         check('a forgotten password: a second code comes when it is asked for', [['POST', '/customer/auth/resend-otp-reset-password']], true, Boolean(second));
         await typeCode(forgetful, second || '000000');

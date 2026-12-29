@@ -68,7 +68,7 @@ class PlatformMaintenanceModeTest extends TestCase
 
     private const VENDOR_LOGIN_PAGE = 'id="vendor-login-form"';
 
-    private const MAINTENANCE_PAGE = 'maintenance-mode-container';
+    private const MAINTENANCE_PAGE = 'data-lk-closed';
 
     private const GATED_PROBE_ADDRESS = 'admin/zz-probe-a-gated-route-under-admin';
 

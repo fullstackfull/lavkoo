@@ -2,10 +2,15 @@
 
 namespace App\Http\Controllers\Admin\OperationalCosts;
 
+use App\Enums\OperationalCosts\CostClass;
 use App\Enums\SalesChannels\SalesChannel;
 use App\Services\OperationalCosts\Profit\ConversionGaps;
+use App\Services\OperationalCosts\Reports\CostFalls;
 use App\Services\OperationalCosts\Reports\ProfitFilters;
 use App\Services\OperationalCosts\Reports\ProfitLine;
+use App\Services\OperationalCosts\Returns\ReturnDecisionService;
+use App\Services\OperationalCosts\Sales\SaleCostService;
+use Illuminate\Support\Facades\Session;
 
 /**
  * The words of the cost screens that come from a stored value (why a cost is missing, what kind of company a contract is with, where an entry came from).
@@ -35,6 +40,20 @@ final class CostLabels
         'entry_subject_shipment', 'entry_subject_external_shipment', 'entry_subject_channel_order', 'entry_subject_invoice_item', 'entry_subject_order',
         'entry_subject_order_line', 'entry_subject_channel_order_line', 'entry_subject_location_period', 'entry_subject_channel_account',
         'allocation_status_not_applicable', 'allocation_status_pending', 'allocation_status_allocated', 'allocation_status_unallocated',
+
+        // The figures a cost was worked out from, and how a cost of several things was split between them.
+        'calc_input_method', 'calc_input_basis', 'calc_input_rule_id', 'calc_input_contract_id', 'calc_input_invoice_id', 'calc_input_invoice_number',
+        'calc_input_line', 'calc_input_unit_amount', 'calc_input_unit_cost', 'calc_input_landed_unit_cost', 'calc_input_estimate_unit_cost',
+        'calc_input_estimate_basis', 'calc_input_percent', 'calc_input_fixed', 'calc_input_base_value', 'calc_input_clamped', 'calc_input_count',
+        'calc_input_units', 'calc_input_quantity', 'calc_input_days', 'calc_input_multiplied_by', 'calc_input_factor', 'calc_input_weight_kg',
+        'calc_input_volume_m3', 'calc_input_step_limit', 'calc_input_extra_steps', 'calc_input_extra_unit', 'calc_input_outside_price_list', 'calc_input_zone',
+        'calc_input_city', 'calc_input_country', 'calc_input_tier_from', 'calc_input_tier_to', 'calc_input_mode', 'calc_input_value', 'calc_input_pieces',
+        'calc_input_layer_id', 'calc_input_covered', 'calc_input_shortfall', 'calc_input_provider_item_id', 'calc_input_reverses', 'calc_input_outside_layers',
+        'calc_basis_zone', 'calc_basis_weight_kg', 'calc_basis_volume_m3', 'calc_basis_open_layers_average', 'calc_basis_consumed_layers_average',
+        'calc_basis_product_purchase_price', 'calc_basis_last_purchase_order', 'calc_clamped_min', 'calc_clamped_max', 'allocation_basis_quantity',
+        'allocation_basis_weight', 'allocation_basis_value', 'allocation_basis_equal',
+
+        'allocation_target_product', 'allocation_target_order_line', 'allocation_target_channel_order_line', 'allocation_target_shipment_item',
 
         // The tabs of the cost entries page.
         'entries_view_all', 'entries_view_shipment', 'entries_view_storage', 'entries_view_marketplace', 'entries_view_payment', 'entries_view_missing',
@@ -66,6 +85,7 @@ final class CostLabels
         'tier_mode_flat', 'tier_mode_per_unit',
         'condition_cities', 'condition_countries', 'condition_payment_methods', 'condition_sales_channels', 'condition_service_levels',
         'condition_min_weight_kg', 'condition_max_weight_kg', 'condition_min_value', 'condition_max_value',
+        'paid_by_cash_on_delivery', 'paid_by_cod', 'paid_by_prepaid', 'paid_by_digital_payment', 'paid_by_wallet',
 
         // Profitability.
         'profit_dimension_product', 'profit_dimension_order', 'profit_dimension_channel', 'profit_dimension_provider',
@@ -92,6 +112,21 @@ final class CostLabels
         $key = $family . '_' . $value;
 
         return in_array($key, self::TRANSLATION_KEYS, true) ? (string) translate($key) : $value;
+    }
+
+    /**
+     * The kinds of cost between what was sold and what stays, in words.
+     *
+     * @return array<string, string>
+     */
+    public static function kindsOfCost(): array
+    {
+        $kinds = [];
+        foreach (CostClass::cases() as $kind) {
+            $kinds[$kind->value] = (string) translate($kind->labelKey());
+        }
+
+        return $kinds + [CostFalls::RETURNS => (string) translate('returns'), CostFalls::TOGETHER => (string) translate('costs')];
     }
 
     /** A translated sentence with its :placeholders filled in, so that a translator can set each number where the sentence needs it. */
@@ -136,26 +171,67 @@ final class CostLabels
         if ($incompleteSales === 0 && $missingCosts === 0 && !$hasGaps) {
             return (string) translate('complete');
         }
-        if ($pendingCosts !== null) {
-            $gaps = array_filter([
-                $missingCosts > 0 ? $missingCosts . ' ' . translate('missing') : null,
-                $pendingCosts > 0 ? $pendingCosts . ' ' . translate('pending') : null,
-            ]);
-
-            return translate('incomplete') . ($gaps === [] ? '' : ': ' . implode(', ', $gaps));
+        $said = [(string) translate('incomplete')];
+        if ($pendingCosts === null && $incompleteSales > 0) {
+            $said[] = self::counted($incompleteSales, (string) translate('sales'));
         }
-        if ($incompleteSales === 0) {
-            return translate('incomplete') . ($missingCosts > 0 ? ': ' . $missingCosts . ' ' . translate('missing') : '');
+        if ($missingCosts > 0) {
+            $said[] = self::counted($missingCosts, (string) translate('missing'));
         }
-        $text = translate('incomplete') . ': ' . $incompleteSales . ' ' . translate('sales');
+        if ($pendingCosts > 0) {
+            $said[] = self::counted($pendingCosts, (string) translate('pending'));
+        }
 
-        return $missingCosts > 0 ? $text . ' · ' . $missingCosts . ' ' . translate('missing') : $text;
+        return self::listed($said);
+    }
+
+    /** How many of a thing: its name, then the number, which reads the same in every language. */
+    public static function counted(int $count, string $thing): string
+    {
+        return $thing . ': ' . $count;
+    }
+
+    /** Several things in one breath, with the comma of the language that is read. @param array<int, string> $parts */
+    public static function listed(array $parts): string
+    {
+        return implode(Session::get('direction') === 'rtl' ? '، ' : ', ', $parts);
+    }
+
+    /** The kind of an invoice; one whose kind this version has no words for is an invoice like any other. */
+    public static function invoiceKind(string $kind): string
+    {
+        return in_array('invoice_kind_' . $kind, self::TRANSLATION_KEYS, true) ? self::of('invoice_kind', $kind) : (string) translate('Invoice');
+    }
+
+    /** What a cost layer came in with: the number of a document as it is written, or the claim a return was decided for. */
+    public static function layerReference(string $reference): string
+    {
+        return str_starts_with($reference, ReturnDecisionService::CLAIM_PREFIX)
+            ? translate('claim') . ' ' . substr($reference, strlen(ReturnDecisionService::CLAIM_PREFIX))
+            : $reference;
+    }
+
+    /** The note of a cost entry: the ones the ledger wrote itself in the language of the reader, a person's own as they are. */
+    public static function noteSaid(string $note): string
+    {
+        foreach ([
+            SaleCostService::NOTE_RESTOCKED => translate('the_units_went_back_to_stock'),
+            SaleCostService::NOTE_RESTOCK_CANCELLED => translate('the_units_went_back_to_stock_and_then_the_sale_was_cancelled'),
+        ] as $written => $said) {
+            if (str_starts_with($note, $written)) {
+                $reference = substr($note, strlen($written));
+
+                return str_starts_with($reference, ReturnDecisionService::MANUAL_PREFIX) ? (string) $said : self::listed([(string) $said, self::layerReference($reference)]);
+            }
+        }
+
+        return $note;
     }
 
     /** What a figure left out for want of an exchange rate, in words: "no exchange rate for EUR, USD". */
     public static function noExchangeRate(ConversionGaps $gaps): string
     {
-        return self::filled(translate('no_exchange_rate_for_currencies'), ['currencies' => implode(', ', $gaps->currencies())]);
+        return self::filled(translate('no_exchange_rate_for_currencies'), ['currencies' => self::listed($gaps->currencies())]);
     }
 
     /** The completeness of one line of a profit report: of its estimated figures, or (`$settled`) of its actual ones. */

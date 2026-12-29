@@ -1,0 +1,9 @@
+{
+    "resources/views/system-partials/_analytics_script.blade.php": {
+        "name": "Analytics script",
+        "kind": "answer",
+        "old look": 5,
+        "state": "apart",
+        "why": "The scripts of the measuring services; nothing of it is drawn."
+    }
+}

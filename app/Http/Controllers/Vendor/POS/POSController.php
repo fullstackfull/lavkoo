@@ -15,6 +15,7 @@ use App\Enums\SessionKey;
 use App\Http\Controllers\BaseController;
 use App\Services\CartService;
 use App\Services\POSService;
+use App\Services\Pos\CounterOfAShop;
 use App\Services\Pos\TillCart;
 use App\Services\Pos\TillCounter;
 use App\Services\Pos\TillCustomers;
@@ -48,6 +49,7 @@ class POSController extends BaseController
         private readonly TillCounter                        $tillCounter,
         private readonly TillCart                    $tillCart,
         private readonly TillCustomers                      $tillCustomers,
+        private readonly CounterOfAShop                     $counterOfAShop,
     )
     {
     }
@@ -99,6 +101,7 @@ class POSController extends BaseController
                 }
             ], dataLimit: PagedList::sizeOrTheShopsDefault()
         );
+        $products->loadMissing('seller');
         $cartId = $this->cartService->aWalkInCounterNameNoHeldCounterHolds();
         $this->cartService->getNewCartSession(cartId: $cartId);
         $customers = $this->customerRepo->getListWhereNotIn(ids: [0], servedBySeller: $vendorId);
@@ -124,6 +127,8 @@ class POSController extends BaseController
             relations: ['childes.childes'],
             dataLimit: 'all'
         );
+        $shelves = $this->counterOfAShop->shelves(sellerId: $vendorId, kind: $productType === 'digital' ? 'digital' : 'physical', categories: $productCategories);
+        $soldToday = $this->counterOfAShop->soldToday(sellerId: $vendorId);
 
         return view('vendor-views.pos.index', compact(
             'products',
@@ -143,6 +148,8 @@ class POSController extends BaseController
             'productCounts',
             'productBrands',
             'productCategories',
+            'shelves',
+            'soldToday',
         ));
     }
 

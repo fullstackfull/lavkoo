@@ -10,7 +10,9 @@ use App\Services\Theme\OfferCalendar;
 use App\Services\Theme\SectionDataResolver;
 use App\Services\Theme\SectionReadiness;
 use App\Services\Theme\SectionRegistry;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Schema;
 use Mockery;
 use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\BuildsThemeWorld;
@@ -181,26 +183,26 @@ class WhatAMerchantWritesOnAPageTest extends TestCase
 
         $over = $drawn([]);
         $this->assertStringNotContainsString('lk-words-below', $over);
-        $this->assertSame(2, substr_count($over, 'ml-tile__scrim'));
+        $this->assertSame(2, substr_count($over, '--lk-over:'), 'the words of each tile stand on a ground that rises over its photograph');
         $this->assertMatchesRegularExpression('#lk-first-on-phone.*?Oud#s', $over);
         $this->assertSame(1, substr_count($over, 'lk-first-on-phone'));
 
         $below = $drawn(['words_place' => 'below']);
-        $this->assertStringNotContainsString('ml-tile__scrim', $below);
+        $this->assertStringNotContainsString('--lk-over:', $below, 'nothing rises over a photograph that has no words on it');
         $this->assertStringNotContainsString('style="color:', $below, 'white letters are not written on the page');
-        $this->assertMatchesRegularExpression('#<span class="lk-tile-picture">.*?</span>\s*<span class="ml-tile__body">\s*<h4>Winter#s', $below);
+        $this->assertMatchesRegularExpression('#<span class="lk-tile-picture">.*?</span>\s*<span class="ml-tile__body">\s*<span class="ml-tile__words">\s*<h4>Winter#s', $below);
     }
 
     public function test_a_slide_may_lead_to_a_second_place(): void
     {
         $cards = app(SectionDataResolver::class)->blockCards([$this->card('slide', ['title' => 'Winter', 'link' => '/products'])]);
         $this->assertArrayNotHasKey('second_link', $cards[0], 'a slide with one button is sent as it always was');
-        $this->assertStringNotContainsString('lk-hero-links', $this->hero($cards));
+        $this->assertStringNotContainsString('lk-hero-second', $this->hero($cards));
 
         $cards = app(SectionDataResolver::class)->blockCards([$this->card('slide', ['title' => 'Winter', 'link' => '/products', 'second_link' => '/brands', 'second_button_text' => 'Our <b>brands</b>'])]);
         $drawn = $this->hero($cards);
         $this->assertStringContainsString('<a href="/brands" class="lk-hero-second">Our &lt;b&gt;brands&lt;/b&gt;</a>', $drawn);
-        $this->assertStringContainsString('<a href="/products" class="ml-btn ml-btn-light">', $drawn);
+        $this->assertStringContainsString('<a href="/products" class="ml-btn">', $drawn);
     }
 
     public function test_what_goes_on_by_itself_has_a_button_to_stop_it_which_is_seen_where_the_look_asks_for_it(): void
@@ -246,12 +248,15 @@ class WhatAMerchantWritesOnAPageTest extends TestCase
 
     public function test_the_score_and_the_downloads_of_the_app_are_only_what_the_merchant_typed(): void
     {
+        // The phone beside the words shows the departments of the shop with their pictures; the column is one of the first schema (installation/backup/database.sql).
+        Schema::table('categories', static fn (Blueprint $table) => $table->string('icon', 250)->nullable());
         $app = fn (array $settings): string => $this->drawn('app_download', ['title' => 'Our app', 'qr' => false] + $settings);
 
         $this->assertStringNotContainsString('ml-getapp__told', $app([]));
-        $this->assertStringNotContainsString('fa-star', $app(['downloads' => '10,000']));
+        $this->assertStringNotContainsString(translate('app_rating'), $app(['downloads' => '10,000']));
         $this->assertStringContainsString('<bdi>10,000</bdi>', $app(['downloads' => '10,000']));
         $this->assertStringContainsString('<bdi>4.8</bdi>', $app(['store_score' => '4.8']));
+        $this->assertStringContainsString(translate('app_rating'), $app(['store_score' => '4.8']));
         $this->assertStringNotContainsString(translate('downloads'), $app(['store_score' => '4.8']));
     }
 

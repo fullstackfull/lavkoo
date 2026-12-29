@@ -16,11 +16,14 @@ use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\Support\SafeToast;
 use App\Services\OperationalCosts\ContractService;
 use App\Services\OperationalCosts\Exceptions\InvalidContractChange;
+use App\Services\OperationalCosts\Invoices\InvoiceBesideOurs;
 use App\Services\OperationalCosts\Invoices\InvoiceLineParser;
 use App\Services\OperationalCosts\Invoices\InvoiceResult;
 use App\Services\OperationalCosts\Invoices\InvoiceService;
+use App\Services\OperationalCosts\Invoices\LinesOfInvoices;
 use App\Services\OperationalCosts\Invoices\PurchaseOrderInvoiceLinks;
 use App\Services\OperationalCosts\Invoices\ReconciliationService;
+use App\Services\OperationalCosts\Reports\ProductNames;
 use App\Services\OperationalCosts\Support\Money;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\RedirectResponse;
@@ -48,23 +51,24 @@ class InvoiceController extends Controller
 
     private const BLANK_LINES = 8;
 
-    /** The reconciliation lines a person has to decide about. */
-    private const OPEN_RECONCILIATIONS = [OperationalCostReconciliation::VARIANCE, OperationalCostReconciliation::UNMATCHED_INVOICE];
-
     public function __construct(
         private readonly InvoiceService $invoices,
         private readonly ReconciliationService $reconciliation,
         private readonly InvoiceLineParser $parser,
+        private readonly LinesOfInvoices $lines,
+        private readonly ProductNames $productNames,
     ) {
     }
 
     public function index(Request $request): View
     {
         $filters = InvoiceFilters::fromRequest($request);
+        $invoices = $filters->query()->withCount('items')->orderByDesc('invoice_date')->orderByDesc('id')->paginate(self::PAGE_SIZE)->appends($filters->parameters());
 
         return view('admin-views.operational-costs.invoices.index', [
             'filters' => $filters,
-            'invoices' => $filters->query()->withCount('items')->orderByDesc('invoice_date')->orderByDesc('id')->paginate(self::PAGE_SIZE)->appends($filters->parameters()),
+            'invoices' => $invoices,
+            'lines' => $this->lines->of($invoices->modelKeys()),
             'statuses' => InvoiceFilters::STATUSES,
             'kinds' => InvoiceService::KINDS,
             'providers' => OperationalCostInvoice::query()->distinct()->orderBy('provider_code')->limit(self::OPTION_LIMIT)->pluck('provider_code'),
@@ -102,9 +106,7 @@ class InvoiceController extends Controller
         try {
             $result = $this->invoices->create($data, $items, auth('admin')->id(), sellerId: $this->sellerOf($data));
         } catch (InvalidContractChange $exception) {
-            SafeToast::error('', $exception->getMessage());
-
-            return back()->withInput();
+            return back()->withInput()->withErrors(['refused' => RefusalInWords::of($exception)]);
         }
 
         match ($result->result) {
@@ -129,7 +131,9 @@ class InvoiceController extends Controller
             'invoice' => $record,
             'items' => $items,
             'reconciliations' => $reconciliations,
-            'openReconciliations' => self::OPEN_RECONCILIATIONS,
+            'beside' => InvoiceBesideOurs::of($reconciliations, $record->currency),
+            'products' => $this->productNames->readBy(admin: auth('admin')->user(), productIds: $items->pluck('product_id')->filter()),
+            'openReconciliations' => LinesOfInvoices::WAITING,
             'unbilled' => $unbilled->take(self::UNBILLED_LIMIT),
             'unbilledCount' => $unbilled->count(),
             'itemsTotal' => $itemsTotal,
@@ -156,7 +160,7 @@ class InvoiceController extends Controller
         try {
             $lines = $this->invoices->approve($record, auth('admin')->id());
         } catch (InvalidContractChange $exception) {
-            SafeToast::error('', $exception->getMessage());
+            SafeToast::error('', RefusalInWords::of($exception));
 
             return back();
         }
@@ -177,7 +181,7 @@ class InvoiceController extends Controller
         try {
             $this->invoices->void($this->find($invoice), auth('admin')->id(), $reason);
         } catch (InvalidContractChange $exception) {
-            SafeToast::error('', $exception->getMessage());
+            SafeToast::error('', RefusalInWords::of($exception));
 
             return back();
         }
@@ -217,7 +221,7 @@ class InvoiceController extends Controller
     {
         $validated = $request->validate(['resolution' => ['required', Rule::in(['accept', 'dispute', 'write_off'])], 'note' => ['required', 'string', 'max:500']]);
         $row = OperationalCostReconciliation::where('invoice_id', $invoice)->findOrFail($reconciliation);
-        if (!in_array($row->status, self::OPEN_RECONCILIATIONS, true)) {
+        if (!in_array($row->status, LinesOfInvoices::WAITING, true)) {
             ToastMagic::warning(translate('this_difference_is_already_decided'));
 
             return back();
@@ -226,7 +230,7 @@ class InvoiceController extends Controller
         try {
             $this->reconciliation->resolve($row, $validated['resolution'], auth('admin')->id(), $validated['note']);
         } catch (InvalidArgumentException $exception) {
-            SafeToast::error('', $exception->getMessage());
+            SafeToast::error('', RefusalInWords::of($exception));
 
             return back();
         }

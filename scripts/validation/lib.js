@@ -19,7 +19,7 @@ const now = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z');
 
 const append = (file, line) => {
     fs.mkdirSync(path.dirname(path.join(folder, file)), { recursive: true });
-    fs.appendFileSync(path.join(folder, file), JSON.stringify(line).replace(/\+(966|971|965|974|973|968|20|963)\d{7,10}(?!\d)/g, '+$1…') + '\n');
+    fs.appendFileSync(path.join(folder, file), JSON.stringify(line).replace(/(\+|%2B)(966|971|965|974|973|968|20|963|962)\d{7,10}(?!\d)/g, '$1$2…').replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, '(a token)') + '\n');
 };
 
 class Validation {

@@ -39,6 +39,14 @@ final class AGulfReaderReadsArabicWhereASaudiDoesTest extends TestCase
     }
 
     #[DataProvider('readers')]
+    public function test_a_wording_improved_for_a_saudi_is_improved_for_every_arabic_reader(string $reader): void
+    {
+        $older = array_keys($this->gulf->olderFor(language: $reader));
+
+        $this->assertSame([], array_slice($older, 0, 20), count($older) . ' texts; run the script named above, or give the text words of its own');
+    }
+
+    #[DataProvider('readers')]
     public function test_a_text_fills_in_the_same_figures_as_the_saudi_one(string $reader): void
     {
         $theirs = $this->gulf->textsOf(language: $reader);

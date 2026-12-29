@@ -8,6 +8,7 @@ use App\Models\ShippingAddress;
 use App\Models\User;
 use App\Services\Marketing\MarketingConsent;
 use App\Services\Marketing\MarketingUnsubscribeLink;
+use App\Services\Notification\LetterLook;
 use App\Services\Retention\AbandonedCartService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -155,7 +156,7 @@ class AMarketingMessageNeedsTheConsentOfItsOwnShopTest extends TwoShopsTestCase
             [$email] = $this->emailsTo($customer);
             $body = $this->bodyOf($email);
             $this->assertStringEndsWith(" - {$own['name']}", (string) $email->getSubject());
-            foreach (["<div class=\"lk-mail-foot-name\">{$own['name']}</div>", $own['product'], $own['price']] as $itsOwn) {
+            foreach ([$this->nameAtTheFoot(shop: $own['name']), $own['product'], $own['price']] as $itsOwn) {
                 $this->assertStringContainsString($itsOwn, $body);
             }
             $this->assertStringNotContainsString(self::SHOPS[self::OTHER_SHOP[$shop]]['product'], $body, 'the product of a shop nobody agreed to');
@@ -180,7 +181,7 @@ class AMarketingMessageNeedsTheConsentOfItsOwnShopTest extends TwoShopsTestCase
             [$email] = $this->emailsTo($customer);
             $body = $this->bodyOf($email);
             $this->assertSame("News of the month - {$own['name']}", $email->getSubject());
-            $this->assertStringContainsString("<div class=\"lk-mail-foot-name\">{$own['name']}</div>", $body);
+            $this->assertStringContainsString($this->nameAtTheFoot(shop: $own['name']), $body);
             $this->assertStringContainsString(route('home', ['storefront' => $shop]), $body);
             $link = (string) $this->unsubscribeLinkIn($body);
             $this->assertTheLinkStops(link: $link, customer: $customer, shop: $shop, channel: MarketingConsent::CHANNEL_EMAIL);
@@ -284,5 +285,10 @@ class AMarketingMessageNeedsTheConsentOfItsOwnShopTest extends TwoShopsTestCase
     private function inTheLanguage(string $locale, string $key): string
     {
         return (include base_path("resources/lang/{$locale}/new-messages.php"))[$key];
+    }
+
+    private function nameAtTheFoot(string $shop): string
+    {
+        return '<div ' . LetterLook::of(part: 'foot-name') . ">{$shop}</div>";
     }
 }

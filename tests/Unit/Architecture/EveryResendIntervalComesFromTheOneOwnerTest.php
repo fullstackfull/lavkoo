@@ -278,7 +278,7 @@ class EveryResendIntervalComesFromTheOneOwnerTest extends TestCase
         );
     }
 
-    /** The fourteen sites that used to subtract by hand ask the owner, each of them, for both halves of the question. */
+    /** The fourteen sites that used to subtract by hand ask the owner, each of them, for both halves of the question; the three pages that count the wait down ask it how long is left. */
     public function test_the_fourteen_resend_gates_ask_the_owner_for_both_halves(): void
     {
         $tooSoon = 0;
@@ -295,7 +295,7 @@ class EveryResendIntervalComesFromTheOneOwnerTest extends TestCase
         }
 
         $this->assertSame(14, $tooSoon, 'the fourteen resend gates no longer all ask whether it is too soon');
-        $this->assertSame(14, $remaining, 'the fourteen resend gates no longer all ask the owner how long is left');
+        $this->assertSame(14 + 3, $remaining, 'the fourteen resend gates and the three pages that count down no longer all ask the owner how long is left');
     }
 
     /** The reader's own check: it sees the name where it is a string and nowhere else. */

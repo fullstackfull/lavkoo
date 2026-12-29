@@ -6,7 +6,9 @@ use App\Contracts\Repositories\OfflinePaymentMethodRepositoryInterface;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
 use App\Http\Requests\Admin\OfflinePaymentMethodRequest;
+use App\Models\OfflinePaymentMethod;
 use App\Services\OfflinePaymentMethodService;
+use App\Services\Payments\WaysToPayInEachMarket;
 use App\Services\Storefront\MarketOfASettingsRow;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -46,7 +48,18 @@ class OfflinePaymentMethodController extends BaseController
             filters: ['status' => $request['status']],
             dataLimit: 10,
         );
-        return view('admin-views.third-party.offline-payment-method.index', compact('methods'));
+        $isOpen = getWebConfig(name: 'offline_payment');
+
+        return view('admin-views.third-party.offline-payment-method.index', [
+            'methods' => $methods,
+            'howMany' => [
+                'all' => OfflinePaymentMethod::query()->count(),
+                'active' => OfflinePaymentMethod::query()->where('status', 1)->count(),
+                'inactive' => OfflinePaymentMethod::query()->where('status', 0)->count(),
+            ],
+            'waysToPay' => app(WaysToPayInEachMarket::class)->seenBy(admin: auth('admin')->user()),
+            'isOpenToCustomers' => (int) (is_array($isOpen) ? $isOpen['status'] ?? 0 : $isOpen) === 1,
+        ]);
     }
 
     /**

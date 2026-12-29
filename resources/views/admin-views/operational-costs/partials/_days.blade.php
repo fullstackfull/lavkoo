@@ -1,0 +1,3 @@
+{{-- From a day to a day, written out, with the browser's calendar behind each. Expects $from and $to (?string, Y-m-d); optional $required (bool). --}}
+<label class="k-day" for="filter-from"><span>{{ translate('from') }}</span><b class="k-day__said">{{ translate('choose_a_day') }}</b><x-k.icon name="calendar" :size="16" /><input type="date" id="filter-from" name="from" value="{{ $from }}" @required($required ?? false)></label>
+<label class="k-day" for="filter-to"><span>{{ translate('to') }}</span><b class="k-day__said">{{ translate('choose_a_day') }}</b><x-k.icon name="calendar" :size="16" /><input type="date" id="filter-to" name="to" value="{{ $to }}" @required($required ?? false)></label>

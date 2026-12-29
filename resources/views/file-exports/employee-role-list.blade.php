@@ -1,20 +1,15 @@
-<html>
+@php
+    $facts = [
+        translate('Summary') => [
+            translate('active_Employee_Role') => $data['active'],
+            translate('inactive_Employee_Role') => $data['inActive'],
+            translate('search') => $data['searchValue'] ?? null,
+        ],
+    ];
+@endphp
 <table>
     <thead>
-    <tr>
-        <th style="font-size: 18px">{{translate('employee_Role_List')}}</th>
-    </tr>
-    <tr>
-        <th>{{ translate('employee_Role_Analytics') .' '.'-'}}</th>
-        <th></th>
-        <th>
-            {{translate('search_Bar_Content')}} - {{!empty($data['searchValue']) ? $data['searchValue'] : 'N/A'}}
-            <br>
-            {{translate('active_Employee_Role').' '.'-'.' '.$data['active']}}
-            <br>
-            {{translate('inactive_Employee_Role').' '.'-'.' '.$data['inActive']}}
-        </th>
-    </tr>
+    <x-sheet.head :title="translate('employee_Role_List')" :facts="$facts"/>
     <tr>
         <td> {{translate('SL')}}	</td>
         <td> {{translate('role_name')}}</td>
@@ -29,7 +24,7 @@
             <td>
                 @if($item['module_access'] != null)
                     @foreach((array)json_decode($item['module_access']) as $module)
-                        {{translate(str_replace('_',' ', $module)).(!$loop->last ? ',': '')}} <br>
+                        {{translate(str_replace('_',' ', $module))}} <br>
                     @endforeach
                 @endif
             </td>
@@ -39,4 +34,3 @@
     @endforeach
     </thead>
 </table>
-</html>

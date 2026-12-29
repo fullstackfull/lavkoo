@@ -1,8 +1,5 @@
 "use strict";
 
-updateFlashDealProgressBar();
-setInterval(updateFlashDealProgressBar, 10000);
-
 $(document).ready(function () {
     var directionFromSession = $("#direction-from-session").data("value");
     directionFromSession = directionFromSession === 'rtl' ? true : false;

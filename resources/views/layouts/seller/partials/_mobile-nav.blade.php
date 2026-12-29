@@ -1,43 +1,24 @@
-{{-- 5 tabs carrying the mobile priorities; `More` opens the same drawer (handoff 02 §7). --}}
+{{-- The bar under the thumb, in both houses of a shop: four places, and the rest behind the last button. --}}
 @php
+    use App\Http\Middleware\SellerCenterContext;
+    use App\Services\SellerCenter\Navigation;
     use App\Services\SellerCenter\Shell;
 
-    /* The mobile priorities (handoff 10 A6); a tab whose screen has not shipped is omitted. */
+    /* What the signed-in person may open is asked of the menu itself, and a page that has not shipped is left out. `holds` are the pages of the older house that belong to a place. */
+    $scGroups = array_column($scNav ?? Navigation::for(app(SellerCenterContext::class)->principal()), 'key');
     $scTabs = array_values(array_filter([
-        ['key' => 'home', 'label' => translate('nav_home'), 'icon' => 'gauge', 'href' => Shell::route('seller.home')],
-        ['key' => 'orders', 'label' => translate('nav_orders'), 'icon' => 'receipt', 'href' => Shell::route('seller.orders.index')],
-        ['key' => 'operations', 'label' => translate('nav_issue_center'), 'icon' => 'activity', 'href' => Shell::route('seller.issues.index')],
-        ['key' => 'inventory', 'label' => translate('nav_inventory'), 'icon' => 'stack', 'href' => Shell::route('seller.inventory.index')],
-    ], static fn ($tab) => $tab['href'] !== null));
+        ['key' => 'home', 'label' => translate('nav_home'), 'icon' => 'home', 'href' => Shell::route('seller.home'), 'holds' => ['vendor/dashboard']],
+        ['key' => 'orders', 'label' => translate('nav_orders'), 'icon' => 'orders', 'href' => Shell::route('seller.orders.index'), 'holds' => ['vendor/orders', 'vendor/refund']],
+        ['key' => 'operations', 'label' => translate('issues'), 'icon' => 'pulse', 'href' => Shell::route('seller.issues.index'), 'holds' => []],
+        ['key' => 'inventory', 'label' => translate('nav_inventory'), 'icon' => 'layers', 'href' => Shell::route('seller.inventory.index'), 'holds' => ['vendor/products/stock-limit-list']],
+    ], static fn (array $tab): bool => $tab['href'] !== null && in_array($tab['key'], $scGroups, true)));
+    $scActive ??= ['group' => collect($scTabs)->first(static fn (array $tab): bool => request()->is(array_map(static fn (string $pages): string => "{$pages}*", $tab['holds'])))['key'] ?? null];
 @endphp
-<nav class="sc-mobile-nav" aria-label="{{ translate('sections') }}">
-    @foreach ($scTabs as $tab)
-        <a class="sc-mobile-nav__item{{ $scActive['group'] === $tab['key'] ? ' is-active' : '' }}" href="{{ $tab['href'] }}">
-            <x-sc.icon :name="$tab['icon']" :size="18" />
-            <span>{{ $tab['label'] }}</span>
+<nav class="k-thumbs" aria-label="{{ translate('sections') }}">
+    @foreach ($scTabs as $group)
+        <a href="{{ $group['href'] }}" data-k-holds="{{ implode(' ', $group['holds']) }}" @if ($scActive['group'] === $group['key']) aria-current="page" @endif>
+            <x-k.icon :name="$group['icon']" :size="20" /><span>{{ $group['label'] }}</span>
         </a>
     @endforeach
-    <button type="button" class="sc-mobile-nav__item" data-sc-nav-open>
-        <x-sc.icon name="dots-three" :size="18" />
-        <span>{{ translate('more') }}</span>
-    </button>
+    <button type="button" data-k-more-places><x-k.icon name="more" :size="20" /><span>{{ translate('more') }}</span></button>
 </nav>
-
-<div class="sc-scrim sc-scrim--drawer" data-sc-nav-scrim hidden></div>
-<aside class="sc-nav-drawer" data-sc-nav-drawer hidden aria-label="{{ translate('sections') }}">
-    @foreach ($scNav as $group)
-        <details @if ($scActive['group'] === $group['key']) open @endif>
-            <summary class="sc-panel__head" style="cursor:pointer;display:flex;align-items:center;gap:8px">
-                <x-sc.icon :name="$group['icon']" :size="16" />{{ translate($group['label']) }}
-            </summary>
-            <div class="sc-panel__items">
-                @foreach ($group['items'] as $item)
-                    <a class="sc-panel__item{{ $scActive['item'] === $item['key'] ? ' is-active' : '' }}" href="{{ $item['href'] }}">
-                        <span class="sc-panel__label">{{ translate($item['label']) }}</span>
-                        <x-sc.count :value="$item['badgeValue']" :tone="$item['badgeToneValue']" />
-                    </a>
-                @endforeach
-            </div>
-        </details>
-    @endforeach
-</aside>

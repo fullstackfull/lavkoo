@@ -104,7 +104,7 @@ class EndpointClassifier
             // an outside system POSTs into them and money moves — so calling them panel routes made
             // the explorer, the OpenAPI export and the coverage score all skip the endpoints most
             // likely to be pointed at the wrong host during a migration.
-            'surface' => str_starts_with($uri, 'api/') || $this->isInboundIntegration($uri) ? 'api' : 'panel',
+            'surface' => str_starts_with($uri, 'api/') || self::isDialledFromOutside(uri: $uri) ? 'api' : 'panel',
         ];
     }
 
@@ -198,9 +198,18 @@ class EndpointClassifier
             'unclassified',
         ];
     }
-    /** Whether an outside system dials this route rather than a panel or an app. */
-    private function isInboundIntegration(string $uri): bool
+
+    /**
+     * Whether an outside system dials this route rather than a panel or an app. What stands under the address of a panel never is one,
+     * whatever its name (the switches of this panel called "update-status" used to be handed out as part of the API), and what stands
+     * under a version of the API is called by the apps.
+     */
+    public static function isDialledFromOutside(string $uri): bool
     {
+        if (preg_match('#^(admin|vendor|api/v\d+)/#', $uri) === 1) {
+            return false;
+        }
+
         foreach (self::INBOUND_FRAGMENTS as $fragment) {
             if (str_contains($uri, $fragment)) {
                 return true;

@@ -1,0 +1,64 @@
+// ---- the text message: three cords and one phone, the cord that is plugged in carries the code
+.k-cords { display: grid; grid-template-columns: minmax(0, 1fr) 252px; grid-template-rows: auto 1fr auto; gap: 6px 0; margin-bottom: 40px; padding: 30px clamp(18px, 3vw, 38px) 24px; overflow: hidden; }
+.k-cords__head { padding-inline-end: 30px; }
+.k-cords__title { margin: 0; font-size: clamp(16px, .95rem + .2vw, 18px); font-weight: 700; line-height: 1.4; color: var(--p-text-2); }
+.k-cords__answer { display: flex; align-items: center; gap: 10px; margin: 2px 0 14px; b { font-size: clamp(30px, 1.5rem + 1.4vw, 44px); font-weight: 300; line-height: 1.25; color: var(--p-text); } &.is-bad { margin-top: 10px; font-size: 16px; font-weight: 700; line-height: 1.6; color: var(--p-bad); > svg { flex: none; } } }
+.k-cords__ways { display: grid; align-content: center; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.k-cords__way { display: grid; grid-template-columns: 58px minmax(0, auto) minmax(40px, 1fr); align-items: center; gap: 0 14px; min-height: 76px; margin: 0; }
+.k-cords__plug { display: grid; justify-items: center; .form-check-input { margin: 0; } }
+.k-cords__said { min-width: 0; max-width: 40ch; :is(label, b) { display: block; margin: 0; font-size: 16px; font-weight: 700; line-height: 1.45; color: var(--p-text-2); cursor: pointer; } b { cursor: default; } p { margin: 2px 0 0; font-size: 13px; line-height: 1.6; color: var(--p-muted); } a { font-weight: 600; color: var(--p-link); text-decoration: underline; text-underline-offset: 3px; } .is-on > & :is(label, b) { color: var(--p-text); } }
+// the cord: dotted while it hangs, a lit thread with its plug at the phone while it carries
+.k-cords__cord { position: relative; height: 2px; margin-inline-end: -10px; background: radial-gradient(circle, var(--p-shelf) 0 1.1px, transparent 1.5px) 0 50% / 9px 3px repeat-x; opacity: .8;
+  &::before { content: ""; position: absolute; top: 50%; inset-inline-end: 12px; width: 9px; height: 9px; border-radius: 50%; translate: 0 -50%; box-shadow: inset 0 0 0 1.5px var(--p-shelf); background: var(--p-forest); }
+  .is-on > & { opacity: 1; background: linear-gradient(90deg, var(--p-sand-lo), var(--p-sand-hi)); box-shadow: 0 0 16px 1px color-mix(in srgb, var(--p-lamp-flat) 46%, transparent); &::before { inset-inline-end: -4px; width: 20px; height: 14px; border-radius: 5px; box-shadow: none; background: var(--p-lamp); } } }
+[dir="rtl"] .k-cords__way.is-on > .k-cords__cord { background: linear-gradient(-90deg, var(--p-sand-lo), var(--p-sand-hi)); }
+.k-cords__way.is-on > .k-cords__cord { transform-origin: right; animation: k-cord-plugs 620ms var(--p-ease) backwards; }
+[dir="ltr"] .k-cords__way.is-on > .k-cords__cord { transform-origin: left; }
+@keyframes k-cord-plugs { from { transform: scaleX(0); } }
+.k-cords__phone { grid-row: 1 / span 2; grid-column: 2; align-self: center; z-index: 1; margin: 0; .k-phone__screen { min-height: 336px; align-content: center; gap: 9px; padding: 46px 14px 28px; background: radial-gradient(circle at 50% 114%, rgb(223 189 141 / .7), transparent 62%), #f1ede0; } }
+.k-cords__from { justify-self: center; font-size: 13px; font-weight: 700; color: #415c50; direction: ltr; unicode-bidi: plaintext; }
+.k-cords__bubble { margin: 0; padding: 13px 15px; border-radius: 19px 19px 19px 6px; background: #fff; box-shadow: 0 12px 22px -14px rgb(6 41 27 / .5); font-size: 13.5px; font-weight: 500; line-height: 1.75; color: #06291b; overflow-wrap: anywhere; animation: k-bubble-comes 480ms 420ms var(--p-spring) backwards; }
+@keyframes k-bubble-comes { from { opacity: 0; transform: translateY(14px) scale(.94); } }
+.k-cords__silence { display: grid; justify-items: center; gap: 10px; text-align: center; color: #5d7a6c; p { margin: 0; font-size: 13.5px; font-weight: 600; line-height: 1.6; } }
+.k-code { display: inline-flex; gap: 3px; margin-inline: 3px; vertical-align: -4px; direction: ltr; > i { display: grid; place-items: center; width: 17px; height: 22px; border-radius: 5px; background: #0a4a33; &::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #f3e2c4; } } }
+.k-cords__foot { grid-column: 1 / -1; margin: 12px 0 0; padding-top: 14px; border-top: 1px solid var(--p-line); font-size: 13px; line-height: 1.7; color: var(--p-muted); a { font-weight: 700; color: var(--p-link); } }
+@media (max-width: 767px) {
+  .k-cords { grid-template-columns: minmax(0, 1fr); padding-top: 24px; }
+  .k-cords__head { padding: 0; }
+  .k-cords__phone { grid-row: auto; grid-column: 1; height: 206px; overflow: hidden; border-bottom: 1px solid var(--p-line); .k-phone { width: min(290px, 100%); } .k-phone__screen { min-height: 300px; align-content: start; padding-top: 52px; } }
+  .k-cords__ways { position: relative; z-index: 2; order: 3; }
+  .k-cords__foot { order: 4; }
+  .k-cords__way { grid-template-columns: 58px minmax(0, 1fr); & + & { border-top: 1px solid var(--p-line); } }
+  .k-cords__cord { display: none; }
+}
+
+// ---- the cards of the providers in their tray: one line each, and what is written on a card opens under it
+.k-sims { margin-bottom: 40px; }
+.k-sims__head { margin-bottom: 14px; > h2 { margin: 0; font-weight: 800; color: var(--p-text); } > p { max-width: 78ch; margin: 4px 0 0; font-size: 13.5px; line-height: 1.65; color: var(--p-muted); } }
+.k-sims__tray { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--p-line-strong); }
+.k-sim { margin: 0; border-bottom: 1px solid var(--p-line-strong); }
+.k-sim__head { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; align-items: center; gap: 6px 18px; min-height: 86px; }
+.k-sim__card { justify-self: center; overflow: visible; filter: drop-shadow(0 6px 6px rgb(2 24 16 / .16)); transition: transform var(--p-slow) var(--p-spring); .k-sim:hover & { transform: translateY(-3px) rotate(-3deg); } }
+.k-sim__body { fill: #f7f1e2; stroke: #cbbf9f; }
+.k-sim__chip { fill: #dcb888; }
+.k-sim__lines { fill: none; stroke: #8f5d20; stroke-width: 1.2; }
+.k-sim.is-on .k-sim__body { fill: #0a5a3e; stroke: #0a5a3e; }
+.k-sim.is-empty .k-sim__card { filter: none; .k-sim__body { fill: none; stroke: var(--p-quiet-1); stroke-width: 1.5; stroke-dasharray: 3 4; } .k-sim__chip { fill: none; stroke: var(--p-quiet-2); } .k-sim__lines { stroke: var(--p-quiet-3); } }
+.k-sim__said { min-width: 0; h3 { margin: 0; font-size: 16.5px; font-weight: 700; line-height: 1.4; color: var(--p-text); overflow-wrap: anywhere; } p { margin: 1px 0 0; font-size: 13px; line-height: 1.55; color: var(--p-muted); } }
+.k-sim.is-on:not(.is-empty) .k-sim__said p { color: var(--p-ok); font-weight: 600; }
+.k-sim.is-on.is-empty .k-sim__said p { color: var(--p-bad); font-weight: 600; }
+.k-sim__open { .k-save { margin-inline: 0; } padding: 6px 0 18px 62px; [dir="rtl"] & { padding: 6px 62px 18px 0; } }
+.k-sim__words { display: grid; gap: 6px; margin: 24px 0 16px; > span { font-size: 13px; font-weight: 600; color: var(--p-muted); } > q { justify-self: start; max-width: 56ch; padding: 11px 16px; border-radius: 18px 18px 18px 5px; background: var(--p-lit); box-shadow: var(--p-lift); font-size: 14px; line-height: 1.7; color: var(--p-text); quotes: none; overflow-wrap: anywhere; } }
+.view-btn.active { background: var(--p-lamp); color: var(--p-lamp-ink); }
+@media (max-width: 640px) { .k-sim__head { grid-template-columns: 40px minmax(0, 1fr) auto; padding-block: 14px; .view-btn { grid-row: 2; grid-column: 2 / -1; justify-self: start; } } .k-sim__open, [dir="rtl"] .k-sim__open { padding-inline: 0; } }
+
+// ---- whose account the messages of each market leave through
+.k-senders { display: grid; justify-items: start; gap: 14px; margin-bottom: 40px; .k-title { font-size: 19px; font-weight: 800; } }
+.k-senders__markets { display: grid; grid-template-columns: repeat(auto-fill, minmax(164px, 1fr)); gap: 16px 22px; width: 100%; margin: 0; padding: 0; list-style: none;
+  li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: start; gap: 0 11px; margin: 0; padding-top: 12px; border-top: 2px solid var(--p-line); }
+  .is-own { border-top-color: var(--p-em); }
+  img { grid-row: 1 / span 2; }
+  b { font-size: 14px; font-weight: 700; color: var(--p-text); }
+  small { font-size: 12.5px; line-height: 1.5; color: var(--p-muted); } }
+.k-trial { display: grid; gap: 18px; padding-top: 6px; }
+@media (prefers-reduced-motion: reduce) { .k-cords__cord, .k-cords__bubble { animation: none !important; } .k-sim__card { transition: none; } }

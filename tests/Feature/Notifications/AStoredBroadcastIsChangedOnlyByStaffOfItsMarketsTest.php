@@ -137,6 +137,18 @@ class AStoredBroadcastIsChangedOnlyByStaffOfItsMarketsTest extends TestCase
         }
     }
 
+    /** An unticked switch is not sent by the browser: what is kept then is "off". */
+    public function test_a_broadcast_that_is_switched_off_is_kept_as_off(): void
+    {
+        $this->actAs('the master admin');
+        $broadcast = array_key_first(self::MARKETS_OF);
+
+        $this->through('POST', '/admin/notification/update-status', ['id' => '{id}'], $broadcast)->assertOk();
+
+        $this->assertSame(0, (int) DB::table('notifications')->where('id', $broadcast)->value('status'));
+        $this->assertNotNull(DB::table('notifications')->where('id', $broadcast)->value('status'));
+    }
+
     #[DataProvider('everyDoorToAStoredBroadcast')]
     public function test_a_broadcast_that_is_not_there_is_answered_the_same(string $method, string $uri, array $form): void
     {
@@ -221,7 +233,15 @@ class AStoredBroadcastIsChangedOnlyByStaffOfItsMarketsTest extends TestCase
             $table->text('description')->nullable();
             $table->unsignedInteger('notification_count')->default(0);
             $table->string('image')->nullable();
-            $table->boolean('status')->default(true);
+            $table->boolean('status')->nullable()->default(true);
+            $table->timestamps();
+        });
+        Schema::dropIfExists('notification_seens');
+        Schema::create('notification_seens', static function (Blueprint $table): void {
+            $table->id();
+            $table->integer('seller_id')->nullable();
+            $table->integer('user_id')->nullable();
+            $table->integer('notification_id');
             $table->timestamps();
         });
         (require database_path('migrations/2026_12_30_100000_add_markets_to_notifications_table.php'))->up();
@@ -307,12 +327,12 @@ class AStoredBroadcastIsChangedOnlyByStaffOfItsMarketsTest extends TestCase
         foreach ($page->query('//form[starts-with(@id, "notification-status")]//input[@name="id"]') as $field) {
             /** @var DOMElement $field */
             $id = (int) $field->getAttribute('value');
-            $row = $page->query('ancestor::tr', $field)->item(0);
+            $row = $page->query('ancestor::li[1]', $field)->item(0);
             $buttons = [
                 'switch' => $page->query('.//input[@type="checkbox" and not(@disabled)]', $row)->length,
-                'send again' => $page->query('.//a[contains(@class, "resend-notification")]', $row)->length,
+                'send again' => $page->query('.//button[contains(@class, "resend-notification")]', $row)->length,
                 'edit' => $page->query('.//a[contains(@href, "/admin/notification/update/' . $id . '")]', $row)->length,
-                'delete' => $page->query('.//a[contains(@class, "delete-data-without-form")]', $row)->length,
+                'delete' => $page->query('.//button[contains(@class, "delete-data-without-form")]', $row)->length,
             ];
             $this->assertCount(1, array_unique($buttons), 'the buttons of one row are for the same people');
             $rows[$id] = $buttons['switch'] === 1;

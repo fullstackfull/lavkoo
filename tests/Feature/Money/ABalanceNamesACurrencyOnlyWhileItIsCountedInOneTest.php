@@ -47,6 +47,9 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
 
     private const ADDS_SEVERAL = '(Several currencies added together)';
 
+    /** How the line of a wallet begins that adds the dinars and the riyals. */
+    private const BOTH_ADDED = 'KWD + SAR Several currencies added together';
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -79,19 +82,19 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
         $this->deliverTheOrder($this->sellThroughTheCheckout(country: 'KW', productId: self::KUWAITI_PRODUCT, price: 30.005));
 
         $this->assertSame(27.755, round((float) $this->shopsWallet()->total_earning, 6), 'the premise: 30.005 less the commission of 2.250');
-        $this->assertStringContainsString('27.755KD Current Balance', $this->vendorPage('vendor.business-settings.withdraw.index'));
+        $this->assertStringContainsString('This is yours now 27.755KD', $this->vendorPage('vendor.business-settings.withdraw.index'));
 
         $dashboard = $this->vendorPage('vendor.dashboard.index');
         $this->assertStringContainsString('27.755KD Withdrawable balance', $dashboard);
         $this->assertStringContainsString('Total Commission 2.250KD', $dashboard);
 
         $shop = $this->adminPage('admin.vendors.view', ['id' => self::TILL_SELLER]);
-        $this->assertStringContainsString('27.755KD Withdrawable balance', $shop);
+        $this->assertStringContainsString('The shop may ask for this now 27.755KD', $shop);
         $this->assertStringContainsString('Total Commission given 2.250KD', $shop);
 
         $platform = $this->adminPage('admin.dashboard.index');
-        $this->assertStringContainsString('Commission earned 2.250KD', $platform, "the platform's own wallet holds the commission of that one sale");
-        $this->assertStringContainsString('The till shop 27.755KD', $platform, 'the list of the shops that sell most');
+        $this->assertSame(['0.000KD', '2.250KD', '0.000KD', '0.000KD', '0.000KD'], $this->lineOfTheWallet($platform, 'KWD'), "the platform's own wallet holds the commission of that one sale");
+        $this->assertStringContainsString('The till shop 1order 27.755KD', $platform, 'the list of the shops that sell most');
     }
 
     /** @return iterable<string, array{0: string}> */
@@ -112,18 +115,21 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
         }
         $wallet = $this->shopsWallet();
         $balance = number_format((float) $wallet->total_earning, 3) . ' ' . self::ADDS_SEVERAL;
-        $commission = number_format((float) $wallet->commission_given, 3) . ' ' . self::ADDS_SEVERAL;
 
-        $this->assertStringContainsString($balance . ' Current Balance', $this->vendorPage('vendor.business-settings.withdraw.index'));
+        $this->assertStringContainsString(
+            'The wallet with all currencies added together Wallet balance' . number_format((float) $wallet->total_earning, 3) . ' Asked for', $this->vendorPage('vendor.business-settings.withdraw.index'), 'said once, over the figures of the wallet',
+        );
         $this->assertStringContainsString($balance . ' Withdrawable balance', $this->vendorPage('vendor.dashboard.index'));
 
         $shop = $this->adminPage('admin.vendors.view', ['id' => self::TILL_SELLER]);
-        $this->assertStringContainsString($balance . ' Withdrawable balance', $shop);
-        $this->assertStringContainsString('Total Commission given ' . $commission, $shop);
+        $this->assertStringContainsString(
+            'The shop may ask for this now ' . number_format((float) $wallet->total_earning, 3) . ' ' . trim(self::ADDS_SEVERAL, '()'), $shop, 'said once, over all the figures of the wallet',
+        );
+        $this->assertStringContainsString('Total Commission given ' . number_format((float) $wallet->commission_given, 3) . ' ', $shop);
 
         $platform = $this->adminPage('admin.dashboard.index');
-        $this->assertStringContainsString('Commission earned ' . $commission, $platform);
-        $this->assertStringContainsString('The till shop ' . $balance, $platform);
+        $this->assertSame(number_format((float) $wallet->commission_given, 3), $this->lineOfTheWallet($platform, self::BOTH_ADDED)[1], 'the line names both currencies, says once that it adds them, and its figures carry no sign');
+        $this->assertStringContainsString('The till shop 2orders ' . $balance, $platform);
     }
 
     /** The one number that adds them is no money, so the seller is shown what the account holds in each, and what was earned in each is a chart of its own. */
@@ -141,7 +147,7 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
         $page = $this->actingAsTheShop()->get(route('vendor.dashboard.index'))->assertOk();
         $dashboard = $this->textOf($page->getContent());
         foreach ($account as $code => $held) {
-            $this->assertStringContainsString("Vendor Wallet ({$code}) " . accountMoney($code, $held['withdrawable']) . ' Withdrawable now', $dashboard);
+            $this->assertStringContainsString("Vendor Wallet ({$code}) " . str_replace("\u{00A0}", '', accountMoney($code, $held['withdrawable'])) . ' Withdrawable now', $dashboard);
         }
 
         $earnings = collect($page->viewData('earnings'))->keyBy(fn (array $earning): string => $earning['money']->currencyCode());
@@ -152,6 +158,13 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
         $this->assertEqualsWithDelta(
             (float) OrderTransaction::query()->where('currency_code', 'SAR')->sum('seller_amount'), array_sum($earnings['SAR']['income']), 0.0005,
         );
+
+        $this->assertStringContainsString('data-target="#balance-modal"', $page->getContent(), 'the one wallet can be drawn from while balances are not kept apart');
+        config(['gcc.ledgers.keyed_by_entity_and_currency' => true]);
+        $apart = $this->actingAsTheShop()->get(route('vendor.dashboard.index'))->assertOk()->getContent();
+        $this->assertStringNotContainsString('balance-modal', $apart, 'a window whose request is refused is not opened');
+        $this->assertStringContainsString(e(translate('this_account_holds_more_than_one_balance_so_ask_for_a_payout_from_one_of_them')), $apart);
+        $this->assertStringContainsString('href="' . route('vendor.business-settings.payouts.index') . '"', $apart);
     }
 
     /** What these pages wrote before any balance was asked what it is in, for a shop that sells where the store does. */
@@ -162,15 +175,15 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
         $this->aSaleIsSettled(orderId: 501, currency: null);
         $this->theWalletHolds(total: 1234.567, pending: 50.5);
         $this->insertRequest(id: 71, sellerId: self::TILL_SELLER, amount: 50.5, approved: 0);
-        $asEver = static fn (float $amount): string => setCurrencySymbol(
+        $asEver = static fn (float $amount): string => str_replace("\u{00A0}", '', setCurrencySymbol(
             amount: usdToDefaultCurrency(amount: $amount), currencyCode: getCurrencyCode(type: 'default'),
-        );
+        ));
 
         $withdrawals = $this->vendorPage('vendor.business-settings.withdraw.index');
-        $this->assertStringContainsString($asEver(1234.567) . ' Current Balance', $withdrawals);
-        $this->assertStringContainsString('Requested Balance ' . $asEver(50.5), $withdrawals);
+        $this->assertStringContainsString('This is yours now ' . $asEver(1234.567), $withdrawals);
+        $this->assertStringContainsString('Asked for, not with you yet' . $asEver(50.5), $withdrawals);
         $this->assertStringContainsString($asEver(1234.567) . ' Withdrawable balance', $this->vendorPage('vendor.dashboard.index'));
-        $this->assertStringContainsString($asEver(1234.567) . ' Withdrawable balance', $this->adminPage('admin.vendors.view', ['id' => self::TILL_SELLER]));
+        $this->assertStringContainsString('The shop may ask for this now ' . $asEver(1234.567), $this->adminPage('admin.vendors.view', ['id' => self::TILL_SELLER]));
         $this->assertStringContainsString($asEver(50.5), $this->adminPage('admin.vendors.withdraw_list'));
     }
 
@@ -204,10 +217,10 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
             round((float) DB::table('admin_wallets')->where(PlatformWalletChain::CURRENCY_COLUMN, 'KWD')->value('commission_earned'), 6),
             'the premise: the dinars have a row of their own',
         );
-        $this->assertStringContainsString('Commission earned 0.00SAR', $this->adminPage('admin.dashboard.index'));
+        $this->assertSame('0.00SAR', $this->lineOfTheWallet($this->adminPage('admin.dashboard.index'), 'SAR')[1]);
 
         $this->aSaleIsSettled(orderId: 400, currency: 'KWD', on: now()->subMonth());
-        $this->assertStringContainsString('Commission earned 0.000 ' . self::ADDS_SEVERAL, $this->adminPage('admin.dashboard.index'));
+        $this->assertSame('0.000', $this->lineOfTheWallet($this->adminPage('admin.dashboard.index'), self::BOTH_ADDED)[1]);
     }
 
     /** Kept apart, the platform holds a row per company and currency, and each currency is a card of its own: nothing is left out and no two are added. */
@@ -227,9 +240,10 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
 
         $page = $this->adminPage('admin.dashboard.index');
 
-        $this->assertMatchesRegularExpression('~Admin Wallet \(SAR\) \S*120\.75\S* .*Admin Wallet \(AED\) \S*9\.00\S* .*Admin Wallet \(KWD\) 7\.125KD ~u', $page);
-        $this->assertStringContainsString('Commission earned 2.005KD', $page);
-        $this->assertStringNotContainsString(self::ADDS_SEVERAL, $page);
+        $this->assertSame(['120.75SAR', '15.00SAR'], array_slice($this->lineOfTheWallet($page, 'SAR'), 0, 2));
+        $this->assertStringContainsString('9.00', $this->lineOfTheWallet($page, 'AED')[0]);
+        $this->assertSame(['7.125KD', '2.005KD'], array_slice($this->lineOfTheWallet($page, 'KWD'), 0, 2));
+        $this->assertStringNotContainsStringIgnoringCase(trim(self::ADDS_SEVERAL, '()'), $page);
     }
 
     /** An order paid in advance waits in the platform's row from the day it is placed. It is in the shop's from the day it is settled. */
@@ -241,7 +255,7 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
         $this->theWalletHolds(total: 40);
 
         $this->assertStringContainsString('40.00SAR Withdrawable balance', $this->vendorPage('vendor.dashboard.index'));
-        $this->assertStringContainsString('Commission earned 0.000 ' . self::ADDS_SEVERAL, $this->adminPage('admin.dashboard.index'));
+        $this->assertSame('0.000', $this->lineOfTheWallet($this->adminPage('admin.dashboard.index'), self::BOTH_ADDED)[1]);
     }
 
     // ---------------------------------------------------------------- the withdrawals
@@ -291,19 +305,33 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
     {
         $this->aSaleIsSettled(orderId: 501, currency: 'KWD');
         $this->theWalletHolds(total: 27.755);
-        DB::table('withdrawal_methods')->update(['method_fields' => json_encode([
-            ['input_name' => 'account', 'input_type' => 'string', 'placeholder' => 'account', 'is_required' => 1],
-        ])]);
+        $this->thePayoutMethodAsksForAnAccount();
 
         $form = $this->actingAsTheShop()->postJson(route('vendor.business-settings.withdraw.render-withdraw-method-infos'), [
             'method_type' => 'other', 'method_id' => self::BANK,
         ])->assertOk()->json('htmlView');
-        $this->assertStringContainsString('(KD)', $this->textOf($form));
+        $this->assertStringContainsString('Withdraw Amount * KD', $this->textOf($form));
         $this->assertStringContainsString('max="27.755"', $form);
 
         $this->askInThePanel('vendor.dashboard.withdraw-request', ['amount' => '27.755']);
         $this->assertSame(27.755, (float) DB::table('withdraw_requests')->value('amount'));
         $this->assertSame([0.0, 27.755], [(float) $this->shopsWallet()->total_earning, (float) $this->shopsWallet()->pending_withdraw]);
+    }
+
+    /** The window of a withdrawal still answers when the platform took the chosen method away meanwhile: it says so, and has no field to fill. */
+    public function test_a_payout_method_the_platform_took_away_is_told_in_the_window_of_the_withdrawal(): void
+    {
+        $this->theWalletHolds(total: 27.755);
+        $this->thePayoutMethodAsksForAnAccount();
+        $fieldsOfTheWindow = fn (): string => $this->actingAsTheShop()->postJson(route('vendor.business-settings.withdraw.render-withdraw-method-infos'), [
+            'method_type' => 'other', 'method_id' => self::BANK,
+        ])->assertOk()->json('htmlView');
+        $this->assertStringContainsString('name="amount"', $fieldsOfTheWindow());
+
+        DB::table('withdrawal_methods')->where('id', self::BANK)->delete();
+
+        $this->assertStringContainsString(translate('payout_method_is_no_longer_offered'), $this->textOf($fieldsOfTheWindow()));
+        $this->assertStringNotContainsString('name="amount"', $fieldsOfTheWindow());
     }
 
     /** What was asked for in dinars stays dinars on the day its shop first sells in Riyadh, whether the request recorded it or not. */
@@ -395,7 +423,7 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
         $this->insertRequest(id: 71, sellerId: self::TILL_SELLER, amount: 500, approved: 0);
         DB::table('withdraw_requests')->update(['created_at' => now()->subMonths(2), 'updated_at' => now()->subMonths(2)]);
         $this->aSaleIsSettled(orderId: 502, currency: 'KWD', on: now()->subDay());
-        $asAsked = setCurrencySymbol(amount: usdToDefaultCurrency(amount: 500), currencyCode: getCurrencyCode(type: 'default'));
+        $asAsked = str_replace("\u{00A0}", '', setCurrencySymbol(amount: usdToDefaultCurrency(amount: 500), currencyCode: getCurrencyCode(type: 'default')));
 
         foreach (['before the decision', 'after it'] as $when) {
             foreach ([
@@ -479,6 +507,13 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
     // ---------------------------------------------------------------- the world
 
     /** What the pages around these figures read and a sale does not. */
+    private function thePayoutMethodAsksForAnAccount(): void
+    {
+        DB::table('withdrawal_methods')->update(['method_fields' => json_encode([
+            ['input_name' => 'account', 'input_type' => 'string', 'placeholder' => 'account', 'is_required' => 1],
+        ])]);
+    }
+
     private function openTheTablesThePagesRead(): void
     {
         $this->teachSqliteTheDateFunctionsOfMysql();
@@ -588,8 +623,18 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
         $this->flushHeaders();
     }
 
+    /** @return list<string> the five figures of one line of the platform's wallet, as the dashboard writes them */
+    private function lineOfTheWallet(string $page, string $head): array
+    {
+        $said = strstr($page, 'Admin Wallet Currency');
+        $this->assertNotFalse($said, 'the dashboard shows the wallet of the platform');
+        $this->assertSame(1, preg_match('~ ' . preg_quote($head, '~') . '((?: [\d,.]+[A-Z]*){5})~', $said, $line), "a line that begins with {$head}: " . substr($said, 0, 400));
+
+        return explode(' ', trim($line[1]));
+    }
+
     private function textOf(string $html): string
     {
-        return trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html))));
+        return trim((string) preg_replace('/\s+/u', ' ', str_replace("\u{00A0}", '', html_entity_decode(strip_tags($html)))));
     }
 }

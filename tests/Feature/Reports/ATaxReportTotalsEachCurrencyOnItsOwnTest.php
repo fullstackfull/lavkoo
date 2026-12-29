@@ -138,12 +138,10 @@ class ATaxReportTotalsEachCurrencyOnItsOwnTest extends TestCase
         $this->printEachTotal(HowATotalOverManyCurrenciesIsPrinted::A_BLOCK_PER_CURRENCY);
 
         $this->assertSame([
-            'the platform' => '7.111KD + 137.54SR | 1.422KD + 27.50SR'
-                . ' | 4.665KD + 88.00SR | 0.933KD + 17.60SR | 0.699KD + 13.20SR | 0.233KD + 4.40SR'
-                . ' | 2.445KD + 49.53SR | 0.489KD + 9.90SR | 0.366KD + 7.43SR | 0.122KD + 2.47SR',
-            'the platform, rates for each income' => '7.111KD + 137.54SR | 1.055KD + 20.07SR'
-                . ' | 4.665KD + 88.00SR | 0.933KD + 17.60SR | 0.699KD + 13.20SR | 0.233KD + 4.40SR'
-                . ' | 2.445KD + 49.53SR | 0.122KD + 2.47SR | 0.122KD + 2.47SR',
+            'the platform' => '7.111KD | 1.422KD | 4.665KD | 0.933KD | 0.699KD | 0.233KD | 2.445KD | 0.489KD | 0.366KD | 0.122KD'
+                . ' | 137.54SR | 27.50SR | 88.00SR | 17.60SR | 13.20SR | 4.40SR | 49.53SR | 9.90SR | 7.43SR | 2.47SR',
+            'the platform, rates for each income' => '7.111KD | 1.055KD | 4.665KD | 0.933KD | 0.699KD | 0.233KD | 2.445KD | 0.122KD | 0.122KD'
+                . ' | 137.54SR | 20.07SR | 88.00SR | 17.60SR | 13.20SR | 4.40SR | 49.53SR | 2.47SR | 2.47SR',
             'the orders behind its commissions' => '52.952KD + 987.12SR | 4.665KD + 88.00SR | 0.933KD + 17.60SR',
             'the orders behind its delivery charges' => '52.952KD + 1,112.58SR | 2.445KD + 49.53SR | 0.122KD + 2.47SR',
             'every vendor' => '52.952KD + 1,188.00SR | 6.906KD + 156.34SR'
@@ -151,8 +149,9 @@ class ATaxReportTotalsEachCurrencyOnItsOwnTest extends TestCase
                 . ' | 30.456KD + 337.96SR | 3.972KD + 43.53SR | 3.972KD | 6.03SR'
                 . ' | 12.619KD + 724.58SR | 1.646KD + 96.43SR | 1.234KD + 78.58SR | 0.411KD + 14.10SR | 3.75SR',
             'one vendor' => '12.619KD + 649.16SR | 1.646KD + 86.60SR',
-            'the vendor, on his own panel' => '12.619KD + 649.16SR | 1.646KD + 86.60SR | 1.234KD + 68.74SR | 0.411KD + 14.10SR | 3.75SR',
-        ], $this->totalsOnTheScreens());
+            // His panel draws a field of a hundred for each currency, with its sales and its tax beside it; then each kind of tax.
+            'the vendor, on his own panel' => '12.619KD | 1.646KD | 649.16SR | 86.60SR | 1.234KD + 68.74SR | 0.411KD + 14.10SR | 3.75SR',
+        ], $this->totalsOnTheScreens(ofTheVendorsPanel: 7));
     }
 
     /**
@@ -170,30 +169,42 @@ class ATaxReportTotalsEachCurrencyOnItsOwnTest extends TestCase
             $this->amountsOn($this->asTheAdmin('get-tax-report?' . $commissionsOnly)));
         foreach (['excel', 'csv'] as $format) {
             $cells = $this->cellsOf($this->asTheAdmin('admin-tax-report-export?' . $commissionsOnly . '&export_type=' . $format));
-            $this->assertStringStartsWith("Total Tax Amount - 0.699KD\nTotal amount - 7.111KD\nFrom - ", $cells['D2'], $format);
-            $this->assertSame('Total (0%):0.000KD', $cells['D5'], $format);
+            $this->assertSame(['Total Tax Amount', '0.699KD', 'Total amount', '7.111KD'], [$cells['A3'], $cells['C3'], $cells['A4'], $cells['C4']], $format);
+            $this->assertSame('Total (0%): 0.000KD', $cells['D7'], $format);
         }
 
         $this->sellInRiyals();
-        $this->assertSame(['7.111KD + 137.54SR', '0.699KD + 13.20SR', '4.665KD + 88.00SR', '0.699KD + 13.20SR', '0.699KD + 13.20SR',
-            '2.445KD + 49.53SR', '0.000KD + 0.00SR'], $this->amountsOn($this->asTheAdmin('get-tax-report?' . $commissionsOnly)));
+        $this->assertSame(['7.111KD', '0.699KD', '4.665KD', '0.699KD', '0.699KD', '2.445KD', '0.000KD',
+            '137.54SR', '13.20SR', '88.00SR', '13.20SR', '13.20SR', '49.53SR', '0.00SR'], $this->amountsOn($this->asTheAdmin('get-tax-report?' . $commissionsOnly)));
     }
 
-    /** An income no order brought in is a zero in its own row, and adds no line to the totals of the income that did come in. */
+    /** "All" among the rates is every rate there is, and not a tax of nothing. */
+    public function test_all_rates_are_every_rate(): void
+    {
+        $this->buildTaxReportWorld();
+        $this->sellInRiyals();
+        $period = 'get-tax-report?date_range_type=this_fiscal_year&calculate_tax_on=all_source&';
+        $each = implode('&', array_map(static fn (int $id): string => "tax_rate[]=$id", DB::table('taxes')->pluck('id')->all()));
+
+        $this->assertSame($this->amountsOn($this->asTheAdmin($period . $each)), $this->amountsOn($this->asTheAdmin($period . 'tax_rate[]=all')));
+        $this->assertNotSame('0.00SR', $this->amountsOn($this->asTheAdmin($period . 'tax_rate[]=all'))[1]);
+    }
+
+    /** An income no order brought in is a zero in the money the report was earned in, and adds no line to the totals of the income that did come in. */
     #[DataProvider('moneyOfOneSale')]
     public function test_an_income_nobody_paid_adds_no_currency_to_the_totals(string $soldIn, array $totals): void
     {
         $this->buildTaxReportWorld();
         $this->sell(order: 203, shop: self::IN_HOUSE_SHOP, money: [9.8765, 0, 2.4455, 1.2882], in: $soldIn);
         $this->printEachTotal(HowATotalOverManyCurrenciesIsPrinted::A_BLOCK_PER_CURRENCY);
-        $printed = [...$totals, '0.00SR', '0.00SR', '0.00SR', '0.00SR'];
+        $printed = [...$totals, ...array_fill(0, 4, $soldIn === 'KWD' ? '0.000KD' : '0.00SR')];
 
         foreach (['multi_currency', 'single_currency'] as $model) {
             $this->set(['currency_model' => $model]);
 
             $this->assertSame($printed, array_slice($this->amountsOn($this->asTheAdmin('get-tax-report?' . self::EVERY_SOURCE)), 0, 6), $model);
             $cells = $this->cellsOf($this->asTheAdmin('admin-tax-report-export?' . self::EVERY_SOURCE . '&export_type=csv'));
-            $this->assertSame([$totals[1], $totals[0]], $this->amountsIn($cells['D2']), $model);
+            $this->assertSame([$totals[1], $totals[0]], $this->amountsIn($cells['C3'] . ' ' . $cells['C4']), $model);
         }
     }
 
@@ -215,10 +226,10 @@ class ATaxReportTotalsEachCurrencyOnItsOwnTest extends TestCase
         $this->printEachTotal(HowATotalOverManyCurrenciesIsPrinted::A_BLOCK_PER_CURRENCY);
 
         $platform = $this->cellsOf($this->asTheAdmin('admin-tax-report-export?' . self::EVERY_SOURCE . '&export_type=excel'));
-        $this->assertStringStartsWith("Total Tax Amount - 1.422KD\n27.50SR\nTotal amount - 7.111KD\n137.54SR\nFrom - ", $platform['D2']);
-        $this->assertSame("4.665KD\n88.00SR", $platform['C4']);
-        $this->assertSame("Total (20%):0.933KD\n17.60SR\nVAT (15%):0.699KD\n13.20SR\nMunicipality fee (5%):0.233KD\n4.40SR", $platform['D4']);
-        $this->assertArrayNotHasKey('A6', $platform, 'a second currency became a row of its own under an income the sheet counts once');
+        $this->assertSame(['Total Tax Amount', "1.422KD\n27.50SR", 'Total amount', "7.111KD\n137.54SR"], [$platform['A3'], $platform['C3'], $platform['A4'], $platform['C4']]);
+        $this->assertSame("4.665KD\n88.00SR", $platform['C6']);
+        $this->assertSame("Total (20%): 0.933KD\n17.60SR\nVAT (15%): 0.699KD\n13.20SR\nMunicipality fee (5%): 0.233KD\n4.40SR", $platform['D6']);
+        $this->assertArrayNotHasKey('A8', $platform, 'a second currency became a row of its own under an income the sheet counts once');
 
         foreach (['excel', 'csv'] as $format) {
             $this->assertSame([
@@ -297,7 +308,7 @@ class ATaxReportTotalsEachCurrencyOnItsOwnTest extends TestCase
     {
         $this->buildTaxReportWorld();
         $this->sellInRiyals();
-        $this->asTheAdmin('get-tax-report')->assertOk();
+        $this->asTheAdmin('get-tax-report?' . self::EVERY_SOURCE)->assertOk();
 
         $this->assertSame(self::READ_BEFORE, $this->whatEachScreenReads());
     }
@@ -309,7 +320,7 @@ class ATaxReportTotalsEachCurrencyOnItsOwnTest extends TestCase
         $this->buildTaxReportWorld();
         $this->sellInRiyals();
         $this->sellInDinars();
-        $this->asTheAdmin('get-tax-report')->assertOk();
+        $this->asTheAdmin('get-tax-report?' . self::EVERY_SOURCE)->assertOk();
         $first = 'the orders behind its commissions';
 
         $this->assertSame([...self::READ_BEFORE, $first => self::READ_BEFORE[$first] . ' currencies'], $this->whatEachScreenReads());
@@ -319,7 +330,7 @@ class ATaxReportTotalsEachCurrencyOnItsOwnTest extends TestCase
     }
 
     /** @return array<string, array{0: Closure(): TestResponse, 1: ?int}> screen => how it is opened, and how many totals stand above its rows */
-    private function screens(): array
+    private function screens(int $ofTheVendorsPanel = 5): array
     {
         return [
             'the platform' => [fn () => $this->asTheAdmin('get-tax-report?' . self::EVERY_SOURCE), null],
@@ -332,24 +343,24 @@ class ATaxReportTotalsEachCurrencyOnItsOwnTest extends TestCase
             ],
             'every vendor' => [fn () => $this->asTheAdmin('vendor-wise-taxes'), null],
             'one vendor' => [fn () => $this->asTheAdmin('vendor-tax-report?shop_id=7'), 2],
-            'the vendor, on his own panel' => [fn () => $this->asTheVendor('get-vat-report'), 5],
+            'the vendor, on his own panel' => [fn () => $this->asTheVendor('get-vat-report'), $ofTheVendorsPanel],
         ];
     }
 
     /** @return array<string, string> screen => the figures over many orders that it prints, as a reader meets them */
-    private function totalsOnTheScreens(): array
+    private function totalsOnTheScreens(int $ofTheVendorsPanel = 5): array
     {
         return array_map(
             fn (array $screen): string => implode(' | ', array_slice($this->amountsOn($screen[0]()), 0, $screen[1])),
-            $this->screens(),
+            $this->screens(ofTheVendorsPanel: $ofTheVendorsPanel),
         );
     }
 
-    /** @return array<string, string> sheet => the figures over many orders that its cells print: every cell, or the summary above its rows */
+    /** @return array<string, string> sheet => the figures over many orders that its cells print: every cell, or the two totals above its rows */
     private function totalsInTheSheets(string $format): array
     {
         $as = '&export_type=' . $format;
-        $summaryOf = fn (TestResponse $sheet): array => [$this->cellsOf($sheet)['D2']];
+        $summaryOf = fn (TestResponse $sheet): array => array_intersect_key($this->cellsOf($sheet), ['C3' => true, 'C4' => true]);
         $behind = fn (string $source): TestResponse => $this->asTheAdmin('tax-details-report-export?source=' . $source . $as);
         $cells = [
             'the platform' => $this->cellsOf($this->asTheAdmin('admin-tax-report-export?' . self::EVERY_SOURCE . $as)),

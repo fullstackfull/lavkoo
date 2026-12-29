@@ -2,72 +2,45 @@
 
 @section('title', translate('seller_staff'))
 
-@php
-    $shopName = fn ($id) => isset($sellers[$id])
-        ? (trim(($sellers[$id]->f_name ?? '') . ' ' . ($sellers[$id]->l_name ?? '')) ?: ('#' . $id))
-        : ('#' . $id);
-@endphp
-
 @section('content')
+    <x-k.area name="supply" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('seller_staff')"
-                         :subtitle="translate('who_can_act_as_a_shop_besides_its_owner')" />
-
+        <x-k.page-header :title="translate('seller_staff')" :subtitle="translate('who_can_act_as_a_shop_besides_its_owner')" />
         @include('admin-views.marketplace.seller-operations._nav')
         @include('admin-views.marketplace.seller-operations._seller-filter')
 
-        <x-k.card :padded="false" :title="translate('seller_staff')">
-            @if ($staff === null)
-                <x-k.empty icon="info" :title="translate('not_installed')" />
-            @elseif ($staff->isEmpty())
-                <x-k.empty icon="customers" :title="translate('no_seller_has_added_staff_yet')"
-                           :text="translate('every_shop_is_run_by_its_owner_alone')" />
-            @else
-                <div class="k-table-wrap">
-                    <table class="k-table">
-                        <thead>
-                            <tr>
-                                <th>{{ translate('seller') }}</th>
-                                <th>{{ translate('name') }}</th>
-                                <th>{{ translate('email') }}</th>
-                                <th>{{ translate('role') }}</th>
-                                <th>{{ translate('status') }}</th>
-                                <th>{{ translate('session') }}</th>
-                                <th>{{ translate('last_login') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                        @foreach ($staff as $member)
-                            <tr>
-                                <td>{{ $shopName($member->seller_id) }}</td>
-                                <td>{{ $member->name }}</td>
-                                <td class="k-text-muted">{{ $member->email }}</td>
-                                <td>
-                                    @if ($member->role)
-                                        {{ $member->role->name }}
-                                    @else
-                                        {{-- Not a blank: an active account with no role can sign in
-                                             and do nothing, which is worth seeing. --}}
-                                        <x-k.badge tone="warning">{{ translate('no_role') }}</x-k.badge>
-                                    @endif
-                                </td>
-                                <td>
-                                    <x-k.badge :tone="$member->status === 'active' ? 'success' : 'neutral'">
-                                        {{ translate($member->status) }}
-                                    </x-k.badge>
-                                </td>
-                                <td class="k-text-muted">
-                                    {{-- Whether a token exists, never its value. --}}
-                                    {{ translate(!empty($member->auth_token) ? 'signed_in' : 'not_signed_in') }}
-                                </td>
-                                <td class="k-text-muted">{{ $member->last_login_at ?? '—' }}</td>
-                            </tr>
-                        @endforeach
-                        </tbody>
-                    </table>
-                </div>
-                <div class="k-pager">{{ $staff->links() }}</div>
-            @endif
-        </x-k.card>
+        @if ($staff === null)
+            <x-k.empty scene="rings_link" :title="translate('not_installed')" />
+        @elseif ($staff->isEmpty())
+            <x-k.empty scene="door_open" :title="translate(requestString('seller_id') !== '' ? 'nobody_works_there_but_its_owner' : 'no_seller_has_added_staff_yet')" :text="translate('every_shop_is_run_by_its_owner_alone')" />
+        @else
+            <div class="k-crew">
+                @foreach (collect($staff->items())->groupBy('seller_id') as $sellerId => $people)
+                    <section>
+                        @include('admin-views.marketplace.partials._shop', ['shop' => $shops[$sellerId] ?? null, 'id' => $sellerId])
+                        <ul>
+                            @foreach ($people as $member)
+                                <li @class(['is-out' => $member->status !== 'active'])>
+                                    <span class="k-crew__face" aria-hidden="true">{{ mb_strtoupper(mb_substr($member->name, 0, 1)) }}@if (! empty($member->auth_token))<i></i>@endif</span>
+                                    <div>
+                                        <h2><bdi>{{ $member->name }}</bdi></h2>
+                                        {{-- An active account with no role can sign in and do nothing, which is worth seeing. --}}
+                                        @if ($member->role)<p><bdi>{{ $member->role->name }}</bdi></p>@else<p class="is-soon">{{ translate('no_role_so_it_can_do_nothing') }}</p>@endif
+                                        <p class="k-crew__mail"><bdi>{{ $member->email }}</bdi></p>
+                                        <p class="k-crew__seen">
+                                            @if ($member->status !== 'active')<b>{{ translate($member->status) }}</b>@endif
+                                            {{-- Whether a token exists, never its value. --}}
+                                            @if (! empty($member->auth_token)){{ translate('is_signed_in') }}@elseif ($member->last_login_at === null){{ translate('never_signed_in') }}@endif
+                                            @if ($member->last_login_at)<span>{{ translate('last_login') }}: {{ dateForItsReaders($member->last_login_at, 'j M Y') }}</span>@endif
+                                        </p>
+                                    </div>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endforeach
+            </div>
+            {{ $staff->links() }}
+        @endif
     </div>
 @endsection

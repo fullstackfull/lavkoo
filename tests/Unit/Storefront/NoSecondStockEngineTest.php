@@ -68,6 +68,9 @@ class NoSecondStockEngineTest extends TestCase
     private const MENTIONS_THE_STOCK_FIGURE = [
         'app/Services/Storefront/ProductPageSignalsService.php' => 'READS it: a physical product with none left is shown as out of stock',
         'app/Services/Catalog/ProductCopyToCountry.php' => 'WRITES zero into a NEW country row, which is the row-per-country design itself: stock belongs to one country and is not copied',
+        'app/Services/Catalog/ProductSheet.php' => 'NEITHER: an example figure in the sheet a merchant downloads to fill in; it touches no row',
+        'app/Services/Catalog/ProductShelf.php' => 'READS it: counts and filters the products that are plenty, low or sold out, for the head of the list',
+        'app/Services/Catalog/ShopWindow.php' => 'READS it: says how much of a product is left, and which products can be bought at all',
         'app/Services/Catalog/TheVariantsASellerFormPosts.php' => 'READS the POSTED FIELD of that name -- the shelf a seller\'s form states when it posts no variants -- and answers it as `stock_count` for the caller to write; it reads and writes no product row',
     ];
 

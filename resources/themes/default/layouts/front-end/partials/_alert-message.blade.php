@@ -1,4 +1,4 @@
-<audio id="myAudio">
+<audio id="myAudio" preload="none">
     <source src="{{ dynamicAsset(path: 'public/assets/front-end/sound/notification.mp3') }}" type="audio/mpeg">
 </audio>
 
@@ -18,25 +18,13 @@
         </div>
     @endif
 
-    <div class="alert alert--message-2 alert-dismissible fade show product-restock-stock-alert">
-        <div class="d-flex min-w-60px">
-            <img width="50" class="align-self-start aspect-1 border rounded image object-cover"
-                 src="" alt=""
-            >
-        </div>
-        <div class="w-100 text-start overflow-hidden">
-            <h6 class="title text-truncate mb-1"></h6>
+    <div class="alert lk-back-again fade show product-restock-stock-alert" role="status">
+        <span class="lk-arch"><img class="image" src="" alt="" width="56" height="70"></span>
+        <div class="lk-back-again__said">
+            <b class="title"></b>
             <span class="message"></span>
-            <div class="d-flex justify-content-between gap-3 mt-2">
-                <a href="javascript:" class="text-decoration-underline text-capitalize get-view-by-onclick product-link"
-                   data-link="">
-                    {{translate('click_to_view')}}
-                </a>
-            </div>
+            <a href="javascript:" class="lk-btn is-text get-view-by-onclick product-link" data-link="">{{translate('click_to_view')}}</a>
         </div>
-        <button type="button" class="close position-relative font-semi-bold p-0 product-restock-stock-close">
-            <span aria-hidden="true">&times;</span>
-        </button>
+        <button type="button" class="lk-window__shut product-restock-stock-close" aria-label="{{ translate('Close') }}"><x-lk.icon name="close" size="18" /></button>
     </div>
 </div>
-

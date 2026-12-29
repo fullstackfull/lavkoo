@@ -1,75 +1,33 @@
-{{--
-    Integrations: what POSTs into this shop, and what this shop calls out to.
-
-    The inbound list is the reason this page is not decoration. Twelve payment callbacks and a
-    courier status webhook sit outside the `api/` prefix, so the explorer, the OpenAPI export and
-    the coverage score all skip them — and they are exactly the routes most likely to be pointed at
-    the wrong host during a migration.
---}}
-
-<x-k.card :title="translate('endpoints_other_systems_post_into')">
-    @if (empty($data['inbound']))
-        <x-k.empty icon="plug" :title="translate('nothing_posts_into_this_shop')" :text="''" />
-    @else
-        <div class="k-table-wrap">
-            <table class="k-table k-table--compact">
-                <thead><tr>
-                    <th>{{ translate('endpoint') }}</th><th>{{ translate('method') }}</th>
-                    <th>{{ translate('authentication') }}</th>
-                </tr></thead>
-                <tbody>
-                @foreach ($data['inbound'] as $endpoint)
-                    <tr>
-                        <td><code>/{{ $endpoint['uri'] }}</code>
-                            @if ($endpoint['name'])<small class="mon-metric__source" style="display:block">{{ $endpoint['name'] }}</small>@endif
-                        </td>
-                        <td>@foreach ($endpoint['methods'] as $method)<code>{{ $method }}</code>@endforeach</td>
-                        <td>
-                            {{-- A callback with no guard is a URL anybody can POST an order state
-                                 into, which is worth naming rather than leaving to be discovered. --}}
-                            <span class="mon-pill mon-pill--{{ $endpoint['guarded'] ? 'ok' : 'missed' }}">
-                                {{ $endpoint['guarded'] ? translate('guarded') : translate('unauthenticated') }}
-                            </span>
-                        </td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-        </div>
-    @endif
-</x-k.card>
-
-<x-k.card :title="translate('payment_gateways_this_shop_calls_out_to')">
-    @php($gateways = $data['outbound']['payment_gateways'] ?? [])
-    @if ($gateways === [])
-        <x-k.empty icon="wallet" :title="translate('no_payment_gateway_is_configured')" :text="''" />
-    @else
-        <div class="k-table-wrap">
-            <table class="k-table k-table--compact">
-                <thead><tr>
-                    <th>{{ translate('gateway') }}</th><th>{{ translate('switched') }}</th>
-                    <th>{{ translate('mode') }}</th><th>{{ translate('verdict') }}</th>
-                </tr></thead>
-                <tbody>
-                @foreach ($gateways as $gateway)
-                    <tr class="{{ $gateway['active'] ? '' : 'mon-row--muted' }}">
-                        <td><code>{{ $gateway['gateway'] }}</code></td>
-                        <td>{{ $gateway['active'] ? translate('on') : translate('off') }}</td>
-                        <td>{{ $gateway['mode'] ?: '—' }}</td>
-                        <td>
-                            @if ($gateway['ready'])
-                                <span class="mon-pill mon-pill--ok">{{ translate('ready') }}</span>
-                                @if ($gateway['rehearsing'])
-                                    <small class="mon-metric__note" style="display:block">{{ translate('test_mode_no_money_moves') }}</small>
-                                @endif
-                            @else
-                                <span class="mon-pill mon-pill--critical">{{ $gateway['verdict'] }}</span>
-                            @endif
-                        </td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-        </div>
-    @endif
-</x-k.card>
+@use('App\Services\DeveloperPortal\WordsOfTheManual', 'Words')
+{{-- Two streets: what others send into the shop, and whom the shop calls. --}}
+@php($gateways = $data['outbound']['payment_gateways'] ?? [])
+<div class="k-manual__pair k-manual__pair--wide">
+    <section class="k-pane k-page">
+        <h2>{{ translate('others_send_here') }} <span class="k-num">{{ count($data['inbound'] ?? []) }}</span></h2>
+        <p>{{ translate('if_the_address_of_the_shop_changes_these_have_to_be_changed_at_the_other_side_as_well') }}</p>
+        @forelse (collect($data['inbound'] ?? [])->sortBy('guarded')->groupBy(static fn (array $endpoint): int => (int) $endpoint['guarded']) as $isGuarded => $endpoints)
+            <h3 class="k-inbound__door {{ $isGuarded ? '' : 'is-open' }}"><x-k.icon :name="$isGuarded ? 'lock' : 'globe'" :size="16" />{{ $isGuarded ? translate('only_with_a_key') : translate('no_key_is_asked_at_the_door') }}: <b class="k-num">{{ count($endpoints) }}</b></h3>
+            @foreach ($endpoints as $endpoint)
+                <article class="k-inbound">
+                    <span dir="ltr">@foreach (count($endpoint['methods']) > 3 ? ['ANY'] : $endpoint['methods'] as $method)@include('admin-views.telemetry.developer._verb', ['method' => $method])@endforeach</span>
+                    @include('admin-views.telemetry.developer._address', ['path' => '/' . $endpoint['uri']])
+                </article>
+            @endforeach
+        @empty
+            <x-k.empty scene="door" :title="translate('nobody_sends_anything_into_this_shop')" />
+        @endforelse
+        <p class="k-note">{{ translate('whether_the_sender_is_checked_further_inside_cannot_be_read_from_here') }}</p>
+    </section>
+    <section class="k-pane k-page">
+        <h2>{{ translate('the_shop_calls_them') }}</h2>
+        @forelse (collect($gateways)->sortByDesc('active') as $gateway)
+            <article class="k-gateway {{ $gateway['active'] ? '' : 'is-off' }}">
+                <b dir="ltr">{{ \Illuminate\Support\Str::headline($gateway['gateway']) }}</b>
+                <span class="k-apart"><span>{{ $gateway['active'] ? translate('switched_on') : translate('switched_off') }}</span>@if ($gateway['mode'])<span>{{ $gateway['mode'] === 'live' ? translate('real_money') : translate('only_a_test') }}</span>@endif</span>
+                <small class="{{ $gateway['ready'] ? 'is-good' : ($gateway['active'] ? 'is-bad' : '') }}">{{ Words::ofGateway(verdict: $gateway['verdict']) }}</small>
+            </article>
+        @empty
+            <x-k.empty scene="receipt" :title="translate('no_way_of_paying_is_set_up')" />
+        @endforelse
+    </section>
+</div>

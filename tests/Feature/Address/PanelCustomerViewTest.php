@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsMarketAccountSchema;
+use Tests\Support\BuildsWhatACustomerSaidAndHolds;
 use Tests\Support\RendersAPageWithoutItsAddedLines;
 
 /**
@@ -20,12 +21,13 @@ class PanelCustomerViewTest extends PanelAddressTestCase
 {
     // For runMarketAccountMigration() and withMarketAccountsOn() only: the customers are the panel's own.
     use BuildsMarketAccountSchema;
+    use BuildsWhatACustomerSaidAndHolds;
     use RendersAPageWithoutItsAddedLines;
 
-    private const VIEW = 'admin-views.customer.customer-view';
+    private const VIEW = 'admin-views.customer.partials._vessels';
 
     /** The lines the page's view gained under the points figure, the whole of each line taken. */
-    private const REASON_LINES = '/^[ \t]*@if \([^\n]* < 0\)\n.*?^[ \t]*@endif\n/ms';
+    private const REASON_LINES = '/^@if \([^\n]*isBelowZero[^\n]*\n.*?^@endif\n/ms';
 
     private int $customerId;
 
@@ -35,6 +37,7 @@ class PanelCustomerViewTest extends PanelAddressTestCase
 
         $this->actingAsAdmin();
         app()->setLocale('en');
+        $this->buildWhatACustomerSaidAndHolds();
         $this->customerId = User::unguarded(static fn () => User::create(['f_name' => 'Sara', 'l_name' => 'Alharbi', 'email' => 'sara@example.test', 'phone' => '0551234567']))->id;
     }
 
@@ -53,14 +56,14 @@ class PanelCustomerViewTest extends PanelAddressTestCase
         $html = $this->pageOfTheCustomer();
         $start = strpos($html, 'id="savedAddressOffcanvas"');
         $this->assertNotFalse($start);
-        $blocks = array_slice(explode('<div class="p-2 bg-section rounded mb-3 mb-sm-20">', substr($html, $start)), 1);
+        $blocks = array_slice(explode('<article class="k-places__one">', substr($html, $start)), 1);
 
         return array_map(static function (string $block): array {
-            preg_match_all('/<span class="min-w-80">(.*?)<\/span>\s*<span>:<\/span>\s*<span>(.*?)<\/span>/s', $block, $rows, PREG_SET_ORDER);
+            preg_match_all('/<dt>(.*?)<\/dt><dd>(.*?)<\/dd>/s', $block, $rows, PREG_SET_ORDER);
 
             return [
                 'rows' => array_column(array_map(static fn (array $row): array => [trim($row[1]), trim(strip_tags($row[2]))], $rows), 1, 0),
-                'flagged' => str_contains(explode('bg-white rounded', $block)[0], 'badge text-bg-warning'),
+                'flagged' => str_contains(explode('<dl>', $block)[0], 'k-badge--warning'),
             ];
         }, $blocks);
     }
@@ -155,8 +158,8 @@ class PanelCustomerViewTest extends PanelAddressTestCase
         $this->assertStringContainsString('130', $before['Wallet Balance']);
         $this->assertStringNotContainsString('Kuwait', implode(' ', $before));
         $after = $this->figuresOnThePage();
-        $this->assertMatchesRegularExpression('/^100\.00\D+ Wallet Balance Kuwait: 30\.255\D+$/u', $after['Wallet Balance']);
-        $this->assertMatchesRegularExpression('/^40 Loyalty point Kuwait: -40 A refund took back more points/', $after['Loyalty point']);
+        $this->assertMatchesRegularExpression('/^Wallet Balance 100\.00\D+ Kuwait 30\.255\D+$/u', $after['Wallet Balance']);
+        $this->assertMatchesRegularExpression('/^Loyalty point 40 Kuwait -40 .*A refund took back more points/', $after['Loyalty point']);
     }
 
     /** @return array<string, string> the words of the two cards, by the name each one carries */
@@ -164,9 +167,9 @@ class PanelCustomerViewTest extends PanelAddressTestCase
     {
         $page = $this->pageOfTheCustomer();
         $cards = [];
-        foreach (['Wallet Balance' => 'bg-FFF9F0', 'Loyalty point' => 'bg-F0FFF3'] as $name => $class) {
-            $this->assertSame(1, preg_match('/<div class="' . $class . '.*?<\/div>/s', $page, $card), $name);
-            $cards[$name] = trim((string) preg_replace('/\s+/u', ' ', strip_tags($card[0])));
+        foreach (['Wallet Balance' => 'wallet', 'Loyalty point' => 'points'] as $name => $kind) {
+            $this->assertSame(1, preg_match('/data-k-holds="' . $kind . '">.*?<\/svg>\s*<div>(.*?)<\/div>/s', $page, $card), $name);
+            $cards[$name] = trim((string) preg_replace('/\s+/u', ' ', strip_tags($card[1])));
         }
 
         return $cards;
@@ -189,8 +192,8 @@ class PanelCustomerViewTest extends PanelAddressTestCase
 
         $page = $this->pageOfTheCustomer();
 
-        $figureLabelAndReason = '/<h2[^>]*>-20<\/h2>\s*<p[^>]*>[^<]+<\/p>\s*<p[^>]*>\s*<i[^>]*><\/i>\s*<span>' . preg_quote($reason, '/') . '<\/span>/u';
-        $this->assertMatchesRegularExpression($figureLabelAndReason, $page);
+        $figureAndReason = '/<p[^>]*>-20<\/p>\s*<p[^>]*data-k-owed>.*?<\/svg>\s*<span>' . preg_quote($reason, '/') . '<\/span>/su';
+        $this->assertMatchesRegularExpression($figureAndReason, $page);
         $this->assertSame(1, substr_count($page, $reason), 'and nowhere else on the page');
     }
 

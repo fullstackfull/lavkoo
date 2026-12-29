@@ -1,238 +1,36 @@
 @extends('layouts.admin.app')
-
 @section('title', translate('vendor_product_sale_Report'))
 
-@push('css_or_js')
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-@endpush
+@php
+    use App\Services\Reports\MoneyOnThePage;
+
+    $money = MoneyOnThePage::of(blocks: $earningBlocks);
+    $order_count = ['total_order' => $canceled_order + $ongoing_order + $delivered_order, 'delivered_order' => $delivered_order, 'ongoing_order' => $ongoing_order, 'canceled_order' => $canceled_order];
+@endphp
 
 @section('content')
-    <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{translate('vendor_Reports')}}
-            </h1>
+    <x-k.area name="reports" script />
+    <div class="content container-fluid k-report-page" data-k-report>
+        <x-k.page-header :title="translate('which_vendors_sold_the_most')" :subtitle="$period->inWords()">
+            <x-slot:actions>@include('admin-views.report.partials._money')</x-slot:actions>
+        </x-k.page-header>
+
+        <form action="" id="form-data" method="GET" class="k-report-ask">
+            @include('admin-views.report.partials._who', ['named' => 'shop', 'ownShop' => false])
+            @include('admin-views.report.partials._period')
+            <a class="k-btn k-btn--ghost k-report-ask__back" href="{{ url()->current() }}" @if (!request()->query()) hidden @endif>{{ translate('reset') }}</a>
+        </form>
+
+        @include('admin-views.report.partials._street-stage')
+
+        <div class="k-report-below">
+            <section class="k-over-time">
+                <header class="k-pane__head"><h2 class="k-title">{{ translate('order_statistics') }}</h2><span class="k-note">{{ $period->inWords() }}</span></header>
+                @include('admin-views.report.partials._sky', ['called' => translate('total_order_amount'), 'nothing' => translate('nothing_was_sold_in_this_period')])
+            </section>
+            @include('admin-views.report.partials._where-orders-stand')
         </div>
 
-        <div class="card k-report-filter">
-            <div class="card-body">
-                <form action="" id="form-data" method="GET">
-                    <h3 class="mb-3">{{translate('filter_Data')}}</h3>
-                    <div class="row g-3 align-items-end">
-                        <div class="col-sm-6 col-md-3">
-                            <label class="mb-2">{{translate('select_Vendor')}}</label>
-                            <select class="custom-select" name="seller_id">
-                                <option value="all">{{ translate('all_vendors') }}</option>
-                                @foreach($sellers as $seller)
-                                    <option
-                                        value="{{$seller['id'] }}" {{$seller_id==$seller['id']?'selected':''}}>
-                                        {{ $seller?->shop?->name ?? translate('shop_not_found') }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="col-sm-6 col-md-3">
-                            <label class="mb-2">{{translate('select_Date')}}</label>
-                            <div class="select-wrapper">
-                                <select class="form-select" name="date_type" id="date_type">
-                                    <option
-                                        value="this_year" {{ $date_type == 'this_year'? 'selected' : '' }}>{{translate('this_Year')}}</option>
-                                    <option
-                                        value="this_month" {{ $date_type == 'this_month'? 'selected' : '' }}>{{translate('this_Month')}}</option>
-                                    <option
-                                        value="this_week" {{ $date_type == 'this_week'? 'selected' : '' }}>{{translate('this_Week')}}</option>
-                                    <option
-                                        value="today" {{ $date_type == 'today'? 'selected' : '' }}>{{translate('today')}}</option>
-                                    <option
-                                        value="custom_date" {{ $date_type == 'custom_date'? 'selected' : '' }}>{{translate('custom_Date')}}</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-md-3" id="from_div">
-                            <div>
-                                <label class="mb-2">{{translate('Start_Date')}}</label>
-                                <input type="date" name="from" value="{{$from}}" id="from_date" class="form-control">
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-md-3" id="to_div">
-                            <div class="">
-                                <label class="mb-2">{{translate('End_Date')}}</label>
-                                <input type="date" value="{{$to}}" name="to" id="to_date" class="form-control">
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-md-3 filter-btn">
-                            <button type="submit" class="btn btn-primary">
-                                {{translate('filter')}}
-                            </button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <div class="k-report">
-            <div class="k-report__figures">
-                <div class="card card-body">
-                    <div class="d-flex gap-3 align-items-center">
-                        <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/products.svg')}}" alt="back-end/img">
-                        <div class="info">
-                            <h4 class="subtitle h1">{{ $total_product }}</h4>
-                            <h5 class="subtext">{{translate('products')}}</h5>
-                        </div>
-                    </div>
-                </div>
-                <div class="card card-body">
-                    <div class="d-flex gap-3 align-items-center mb-4">
-                        <img width="35" src="{{ dynamicAsset(path: 'public/assets/back-end/img/cart.svg')}}" alt="back-end/img">
-                        <div class="info">
-                            <h4 class="subtitle h1">{{ $canceled_order+$ongoing_order+$delivered_order }}</h4>
-                            <h5 class="subtext">{{translate('total_Orders')}}</h5>
-                        </div>
-                    </div>
-
-                    <div class="coupon__discount d-flex flex-wrap gap-2 justify-content-around">
-                        <div class="text-center">
-                            <strong class="text-danger">{{ $canceled_order }}</strong>
-                            <div class="d-flex gap-2 align-items-center justify-content-center">
-                                <span>{{translate('canceled')}}</span>
-                                <span class="ms-2" data-bs-toggle="tooltip" data-bs-title="{{translate('this_count_is_the_summation_of')}} {{translate('failed_to_deliver')}}, {{translate('canceled')}}, {{translate('and')}} {{translate('returned_orders')}}">
-                                      <i class="fi fi-rr-info"></i>
-                                </span>
-                            </div>
-                        </div>
-                        <div class="text-center">
-                            <strong class="text-primary">{{ $ongoing_order }}</strong>
-                            <div class="d-flex gap-2 align-items-center justify-content-center">
-                                <span>{{translate('ongoing')}}</span>
-                                <span class="ms-2" data-bs-toggle="tooltip" data-bs-title="{{translate('this_count_is_the_summation_of')}} {{translate('pending')}}, {{translate('confirmed')}}, {{translate('packaging')}}, {{translate('out_for_delivery_orders')}}">
-                                      <i class="fi fi-rr-info"></i>
-                                </span>
-                            </div>
-                        </div>
-                        <div class="text-center">
-                            <strong class="text-success">{{ $delivered_order }}</strong>
-                            <div class="d-flex gap-2 align-items-center justify-content-center">
-                                <span>{{translate('completed')}}</span>
-                                <span class="ms-2" data-bs-toggle="tooltip" data-bs-title="{{translate('this_count_is_the_summation_of_delivered_orders')}}">
-                                      <i class="fi fi-rr-info"></i>
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="card card-body">
-                    <div class="d-flex gap-3 align-items-center">
-                        <img width="35" src="{{ dynamicAsset(path: 'public/assets/back-end/img/deliveryman.svg')}}" alt="back-end/img">
-                        <div class="info">
-                            <h4 class="subtitle h1">
-                                {{ $deliveryman }}
-                            </h4>
-                            <h5 class="subtext">{{translate('total_Deliveryman')}}</h5>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            @foreach($chart_data['order_amount'] as $amount)
-                @php($chartVal[] = usdToDefaultCurrency(amount: $amount))
-            @endforeach
-            <div class="k-report__chart">
-                @include('layouts.admin.partials._apexcharts',['title'=>'order_statistics','statisticsValue'=>$chartVal,'label'=> $chartDataOrderAmountLabel, 'statisticsTitle'=>'total_order_amount'])
-            </div>
-            <div class="k-report__shares">
-                <div class="card h-100">
-                    <div class="card-body d-flex flex-column justify-content-center align-items-center text-center">
-                        <div class="earning-statistics-content">
-                            <img class="mb-4" src="{{ dynamicAsset(path: 'public/assets/back-end/img/earnings.svg')}}"
-                                 alt="back-end/img">
-                            <h4 class="subtitle">{{translate('total_Shop_Earnings')}}</h4>
-                            @foreach($earningBlocks as $block)
-                                <h3 class="title h2 mb-0">
-                                    {{ orderMoney(order: $block, amount: $block['total_store_earning']) }}
-                                </h3>
-                                @if(count($earningBlocks) > 1)
-                                    <div class="fs-12 text-muted mb-2">{{ orderCurrencyCode(order: $block) }}</div>
-                                @endif
-                            @endforeach
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <x-k.data-view :title="translate('total_Vendor')" :count="$orders->total()"
-                       searchName="search" :searchValue="$search"
-                       :searchPlaceholder="translate('search_by_vendor_info')">
-
-            <table class="k-table">
-                <thead>
-                <tr>
-                    <th>{{ translate('vendor-Info') }}</th>
-                    <th class="k-table__num">{{ translate('total_Order') }}</th>
-                    <th class="k-table__num">{{ translate('commission') }}</th>
-                    <th class="k-table__num">{{ translate('refund_Rate') }}</th>
-                    <th></th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach($orders as $order)
-                    <tr>
-                        <td>
-                            @if (isset($order->seller->shop))
-                                <a href="{{ route('admin.vendors.view', ['id' => $order->seller->id]) }}" style="display:block;min-inline-size:0">
-                                    <span class="k-truncate" style="display:block;max-inline-size:220px" title="{{ $order->seller->shop->name }}">
-                                        {{ $order->seller->shop->name }}
-                                    </span>
-                                    <span class="k-text-subtle text-capitalize">{{ $order->seller->f_name.' '.$order->seller->l_name }}</span>
-                                </a>
-                            @else
-                                {{ translate('not_found') }}
-                            @endif
-                        </td>
-                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $order, amount: $order->total_order_amount) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $order, amount: $order->total_admin_commission) }}</span></td>
-                        <td class="k-table__num">
-                            <span class="k-num">
-                                {{ $order->total_refund_amount !== null && $order->total_order_amount > 0
-                                    ? number_format(($order->total_refund_amount / $order->total_order_amount) * 100, 2) . '%'
-                                    : '0%' }}
-                            </span>
-                        </td>
-                        <td>
-                            <div class="k-table__actions">
-                                @if($order->seller_id)
-                                    <a href="{{ route('admin.vendors.view', ['id'=>$order->seller_id]) }}"
-                                       class="k-btn k-btn--ghost k-btn--sm k-btn--icon" title="{{ translate('view') }}">
-                                        <x-k.icon name="eye" :size="15" />
-                                    </a>
-                                @endif
-                            </div>
-                        </td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-
-            @if(count($orders) <= 0)
-                <x-k.empty icon="customers" :title="translate('no_order_found')"
-                           :text="$search ? translate('no_vendor_matches_your_search') : null" />
-            @endif
-
-            @if ($orders->total() > 0)
-                <x-slot:pager>
-                    <span class="k-pager__info">
-                        {{ translate('showing') }}
-                        <span class="k-num">{{ $orders->firstItem() }}–{{ $orders->lastItem() }}</span>
-                        {{ translate('of') }} <span class="k-num">{{ $orders->total() }}</span>
-                    </span>
-                    <div>{!! $orders->appends(request()->except('page'))->links() !!}</div>
-                </x-slot:pager>
-            @endif
-        </x-k.data-view>
+        @include('admin-views.report.partials._vendor-sales')
     </div>
 @endsection
-
-@push('script')
-    <script src="{{ dynamicAsset(path: 'public/assets/new/back-end/js/apexcharts.js')}}"></script>
-    <script src="{{ dynamicAsset(path: 'public/assets/new/back-end/js/apexcharts-data-show.js')}}"></script>
-    <script src="{{ dynamicAsset(path: 'public/assets/new/back-end/js/admin/seller-earning-report.js') }}"></script>
-@endpush

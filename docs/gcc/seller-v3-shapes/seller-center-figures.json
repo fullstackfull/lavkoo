@@ -1,0 +1,114 @@
+{
+    "endpoint": "GET /api/v3/seller/seller-center/figures?period=custom_date&from=2026-11-01&to=2026-11-30",
+    "shape": {
+        "hours": {
+            "days": {
+                "[]": "string"
+            },
+            "orders": {
+                "[]": {
+                    "[]": "int"
+                }
+            },
+            "words": "string"
+        },
+        "orders": {
+            "before": "int",
+            "change": "float",
+            "paid": "int",
+            "series": {
+                "[]": "int"
+            },
+            "series_before": {
+                "[]": "int"
+            },
+            "value": "int"
+        },
+        "period": {
+            "before": "string",
+            "before_labels": {
+                "[]": "string"
+            },
+            "before_long_labels": {
+                "[]": "string"
+            },
+            "before_marks": {
+                "[]": "string"
+            },
+            "bucket": "string",
+            "labels": {
+                "[]": "string"
+            },
+            "long_labels": {
+                "[]": "string"
+            },
+            "marks": {
+                "[]": "string"
+            },
+            "type": "string",
+            "words": "string"
+        },
+        "products": {
+            "[]": {
+                "amount": "string",
+                "id": "int",
+                "image": "string",
+                "name": "string",
+                "series": {
+                    "[]": "int"
+                },
+                "stock": "int",
+                "units": "int"
+            }
+        },
+        "sales": {
+            "[]": {
+                "average": "float|null",
+                "average_before": "float|null",
+                "average_text": "null|string",
+                "back": "float|int",
+                "back_before": "float|int",
+                "back_series": {
+                    "[]": "float|int"
+                },
+                "back_series_before": {
+                    "[]": "float|int"
+                },
+                "back_text": "string",
+                "before": "float|int",
+                "before_text": "string",
+                "change": "float|null",
+                "currency": "string",
+                "decimals": "int",
+                "paid": "int",
+                "paid_series": {
+                    "[]": "int"
+                },
+                "paid_series_before": {
+                    "[]": "int"
+                },
+                "series": {
+                    "[]": "float|int"
+                },
+                "series_before": {
+                    "[]": "float|int"
+                },
+                "short": "string",
+                "text": "string",
+                "value": "float|int"
+            }
+        },
+        "stages": {
+            "[]": {
+                "key": "string",
+                "label": "string",
+                "orders": "int"
+            }
+        },
+        "stock": {
+            "low": "int",
+            "plenty": "int",
+            "sold_out": "int"
+        }
+    }
+}

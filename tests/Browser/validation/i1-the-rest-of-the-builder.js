@@ -5,7 +5,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { BASE, launch, signIn, visitor, go, rows, judge } = require('./lib');
+const { BASE, launch, signIn, visitor, go, rows, judge, artisan } = require('./lib');
 const { picture } = require('./pictures');
 const { Studio } = require('./studio');
 
@@ -77,7 +77,7 @@ const groups = {
 
             return { starters: await cards.count() >= 7, pictures: await page.locator('.card img[loading], .card img').evaluateAll((list) => list.filter((image) => /beauty|starter|lavkoo/.test(image.src)).every((image) => !image.complete || image.naturalWidth > 0)), takes: await button('FM-5b82faadbe').first().isVisible(), gives: await button('EX-6e98c5a21b').first().isVisible() };
         });
-        for (const [form, where] of [['FM-5b82faadbe', '/admin/app-builder/templates'], ['FM-3ebb73f754', '/admin/theme']]) {
+        for (const [form, where] of [['FM-5b82faadbe', '/admin/app-builder/templates'], ['FM-caefc190b0', '/admin/theme']]) {
             await step([form, 'RT-4c3b09ba71'], `a theme file brought in on ${where} becomes a new draft, and what customers see stays`, { status: 'draft', live: true, sections: true }, async () => {
                 const content = await (await page.request.get(`${BASE}/admin/theme/example`)).json();
                 const live = () => JSON.stringify(rows('SELECT id FROM theme_versions WHERE status="published" ORDER BY id'));
@@ -93,6 +93,7 @@ const groups = {
         }
         await step('FM-910fac9c5f', 'a storefront without any design starts one with one press, and it is a draft', { was: 0, made: 1, status: 'draft', isStudio: true }, async () => {
             rows("UPDATE themes SET storefront_country='Z9' WHERE storefront_country='SY'");
+            artisan('cache:clear');
             try {
                 await go(page, '/admin/theme?storefront=SY');
                 const was = many("SELECT COUNT(*) FROM themes WHERE storefront_country='SY'");
@@ -102,6 +103,7 @@ const groups = {
             } finally {
                 forget(one("SELECT GROUP_CONCAT(id) FROM themes WHERE storefront_country='SY'") || 0);
                 rows("UPDATE themes SET storefront_country='SY' WHERE storefront_country='Z9'");
+                artisan('cache:clear');
                 await go(page, '/admin/theme?storefront=SA');
             }
         });
@@ -123,9 +125,12 @@ const groups = {
 
             return { shown, others, back: many(`SELECT is_active FROM themes WHERE id=${live}`) === 1 };
         });
-        await step('FM-147b681bca', 'a draft is given a day from the list of the themes, and the day is taken back', { kept: true, cancelled: null }, async () => {
+        await step('FM-98c8766af4', 'a draft is given a day from the list of the themes, and the day is taken back', { kept: true, cancelled: null }, async () => {
+            // The form is offered while the clockwork of the shop has run in the last minutes.
+            rows("DELETE FROM business_settings WHERE type='scheduler_last_run_at'");
+            rows("INSERT INTO business_settings (type,value,created_at,updated_at) VALUES ('scheduler_last_run_at',DATE_ADD(UTC_TIMESTAMP(), INTERVAL 3 HOUR),NOW(),NOW())");
             await go(page, '/admin/theme?storefront=SA');
-            const form = button('FM-147b681bca').locator('visible=true').first();
+            const form = button('FM-98c8766af4').locator('visible=true').first();
             const version = await form.locator('[name=version_id]').inputValue();
             await form.locator('[name=publish_at]').fill('2028-01-05T10:30');
             await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), form.locator('button[type=submit]').click()]);
@@ -172,7 +177,7 @@ const groups = {
                 await page.click(`#ts-mode [data-mode="${other}"]`);
                 await pause(300);
                 const frame = await frameOf('#tb-frame');
-                const colour = () => frame.evaluate(() => getComputedStyle(document.body).backgroundColor);
+                const colour = () => frame.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
                 const was = await colour();
                 await button(id).click();
                 await pause(300);
@@ -263,10 +268,11 @@ const groups = {
 
             return { kept, forgotten: many("SELECT COUNT(*) FROM theme_saved_parts WHERE name='Kept by i1'"), card: shown };
         });
-        await step(['BT-d8ef85d8a4'], 'a section that is not ready is named above the page, and its name opens it', { opened: true, title: true }, async () => {
+        await step(['BT-20a2f9497e'], 'a section that is not ready is named above the page, and its name opens it', { opened: true, title: true }, async () => {
             const id = await studio.add('category_showcase');
             await studio.saved();
             await studio.open({ version: draft });
+            await page.locator('.tb-note--stop summary').first().click();
             await page.locator(`[data-tb-jump="${id}"]`).click();
             await page.waitForFunction((wanted) => String(window.themeBuilder.section()) === wanted, String(id));
 
@@ -471,7 +477,7 @@ const groups = {
 
             return { filled: await page.inputValue('#branding-logo') === url && url !== '' };
         });
-        for (const [form, where] of [['FM-2d9d5c63f8', '/admin/app-builder/media'], ['FM-4c38591b99', '/admin/theme?storefront=SA']]) {
+        for (const [form, where] of [['FM-2d9d5c63f8', '/admin/app-builder/media'], ['FM-4409a1d71b', '/admin/theme?storefront=SA']]) {
             await step([form, 'RT-203f3aa99c'], `a picture is taken out of the library on ${where}`, { was: 1, now: 0 }, async () => {
                 const words = `Taken out ${form}`;
                 const id = await upload(where, words);
@@ -483,17 +489,19 @@ const groups = {
                 return { was, now: many(`SELECT COUNT(*) FROM theme_assets WHERE id=${id}`) };
             });
         }
-        await step(['BT-327ab76106', 'RT-d113cb1f27'], 'a picture of the app\'s carousel is taken away', { was: 1, now: 0 }, async () => {
+        await step(['BT-ffefa21bf0', 'RT-d113cb1f27'], 'a picture of the app\'s carousel is taken away', { more: 1, fewer: 1 }, async () => {
+            const held = () => JSON.parse(one('SELECT images FROM app_carousel_settings LIMIT 1') || '[]').length;
+            const before = held();
             await go(page, '/admin/app-carousel');
             const box = page.locator('form:has(input[type=file][name="images[]"])').first();
             await box.locator('input[type=file][name="images[]"]').first().setInputFiles({ name: 'carousel.png', mimeType: 'image/png', buffer: picture(900) });
             await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), box.locator('button[type=submit]:not([formaction])').last().click()]);
             await go(page, '/admin/app-carousel');
-            const held = () => JSON.parse(one('SELECT images FROM app_carousel_settings LIMIT 1') || '[]').length;
             const was = held();
-            await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), button('BT-327ab76106').first().click()]);
+            await button('BT-ffefa21bf0').first().click();
+            await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), page.locator('.swal2-confirm').click()]);
 
-            return { was, now: held() };
+            return { more: was - before, fewer: was - held() };
         });
     },
     playground: async () => {
@@ -551,7 +559,7 @@ const groups = {
         await step(['SC-04b9e6e108', 'FL-1aa370dcd6'], 'the health of the shopfront says what is wrong with the server, and answers for another moment and another kind of shopper', { checks: true, moment: true, sections: true }, async () => {
             if (!many('SELECT COUNT(*) FROM customer_segments WHERE status=1')) rows("INSERT INTO customer_segments (name,`key`,status,rules,created_at,updated_at) VALUES ('Regulars','regulars',1,'[]',NOW(),NOW())");
             await go(page, '/admin/app-builder/health');
-            const checks = await page.locator('.fi-sr-check-circle, .fi-sr-cross-circle').count() > 0;
+            const checks = await page.locator('[data-check]').count() > 0;
             const forms = button('FL-1aa370dcd6');
             await forms.first().locator('[name=at]').fill('2027-03-01T12:00');
             await Promise.all([page.waitForURL(/at=2027-03-01/), forms.first().locator('button').click()]);
@@ -562,7 +570,7 @@ const groups = {
             await Promise.all([page.waitForURL(/as_segment=/), segment.locator('button').click()]);
             const live = many("SELECT COUNT(*) FROM theme_sections WHERE page='home' AND theme_version_id=(SELECT MAX(v.id) FROM theme_versions v JOIN themes t ON t.id=v.theme_id WHERE t.is_active=1 AND t.storefront_country IS NULL AND v.status='published')");
 
-            return { checks, moment, sections: await page.locator('code', { hasText: ' · #' }).count() === live };
+            return { checks, moment, sections: await page.locator('.k-shownto > li').count() === live };
         });
         await step(['RT-1ee34b0a10', 'RT-45263dd3f8'], 'a draft is looked at on the shopfront by the one who works on it, by nobody else, and the look ends when it is ended', { mine: true, others: true, ended: true }, async () => {
             const word = 'Looked at by i1';

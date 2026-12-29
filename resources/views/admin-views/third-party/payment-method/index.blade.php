@@ -2,326 +2,94 @@
 
 @section('title', translate('Digital_payment'))
 
-@section('content')
-    <div class="content container-fluid">
-        <div class="mb-4 pb-2">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{ translate('Payment_&_Withdraw_Methods_Setup') }}
-            </h1>
-        </div>
+@php
+    use App\Services\Payments\NameOfAGateway;
 
+    $gatewaysOfThePage = collect($paymentGatewaysList)->map(function (object $gateway) use ($waysToPay): array {
+        $additionalData = $gateway['additional_data'] != null ? json_decode($gateway['additional_data']) : null;
+        $ownPicture = $additionalData?->gateway_image ?? null;
+        $picture = 'public/assets/back-end/img/modal/payment-methods/' . $gateway->key_name . '.png';
+        $gatewayImgPath = match (true) {
+            !empty($ownPicture) && file_exists(base_path('storage/app/public/payment_modules/gateway_image/' . $ownPicture)) => dynamicStorage(path: 'storage/app/public/payment_modules/gateway_image/' . $ownPicture),
+            file_exists(base_path($picture)) => dynamicAsset(path: $picture),
+            default => null,
+        };
+        $gatewayReadyToUse = collect($gateway['live_values'])->every(static fn (mixed $value): bool => !(empty($value) && $value != 0));
+        $collectsIn = array_column(array_filter($waysToPay, static fn (array $market): bool => in_array($gateway->key_name, $market['gateways'], true)), 'market');
+
+        return ['gateway' => $gateway, 'gatewayName' => NameOfAGateway::shown(key: $gateway->key_name), 'additionalData' => $additionalData, 'gatewayImgPath' => $gatewayImgPath, 'gatewayReadyToUse' => $gatewayReadyToUse, 'collectsIn' => $collectsIn];
+    })->sortByDesc(static fn (array $shown): array => [$shown['gateway']->is_active, $shown['collectsIn'] !== [], $shown['gatewayReadyToUse']])->values();
+    $namesOf = static fn (array $keys): string => $gatewaysOfThePage->whereIn('gateway.key_name', $keys)->pluck('gatewayName')->implode(Session::get('direction') === 'rtl' ? '، ' : ', ');
+    $totalSupportedCurrencies = $gatewaysOfThePage->contains(static fn (array $shown): bool => $shown['gateway']['total_supported_currencies'] > 0) ? 1 : 0;
+@endphp
+
+@section('content')
+    <x-k.area name="connections" />
+    <div class="content container-fluid">
+        <x-k.page-header :title="translate('Payment_&_Withdraw_Methods_Setup')" />
         @include('admin-views.third-party._third-party-payment-method-menu')
 
-        {{-- A gateway that is switched on and cannot take a payment.
+        @include('admin-views.third-party.payment-method._ways-in-each-market')
 
-             Credentials live as two separate blobs — live_values and test_values — and each
-             controller reads only the one matching the row's mode. So a fully filled-in, green
-             gateway on this page refuses every payment at checkout when the keys were typed into
-             the mode that is switched off, and nothing on the form could ever say so. --}}
-        @if (!empty($brokenGateways))
-            <div class="alert alert-danger">
-                <strong>{{ translate('these_gateways_are_switched_on_and_cannot_take_a_payment') }}:</strong>
-                <ul class="mb-0 mt-2 fs-12">
-                    @foreach ($brokenGateways as $gateway)
-                        <li><strong>{{ $gateway['gateway'] }}</strong> — {{ $gateway['verdict'] }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-        @if (!empty($rehearsingGateways))
-            <div class="alert alert-warning fs-12">
-                {{ translate('these_gateways_are_live_on_your_checkout_in_test_mode_so_no_money_moves') }}:
-                <strong>{{ implode(', ', $rehearsingGateways) }}</strong>.
-            </div>
-        @endif
-
-        {{-- D2-V1: a payment whose gateway does not take the customer's currency is charged in the store's own where the
-             gateway takes that one, and refused where it does not. Whether even the store's own currency may stand in is a
-             judgement about their own shop, so it is a switch, off until an operator turns it on. --}}
-        <div class="card mb-3">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start gap-3 user-select-none">
-                    <div>
-                        <h2 class="fw-medium mb-1">
-                            {{ translate('refuse_a_payment_in_a_currency_the_gateway_cannot_take') }}
-                        </h2>
-                        <p class="mb-0 fs-12">
-                            {{ translate('with_this_on_a_payment_is_refused_instead_of_being_charged_in_a_currency_the_customer_did_not_choose') }}
-                            {{ translate('with_it_off_such_a_payment_is_charged_in_the_stores_own_currency_and_refused_where_the_gateway_does_not_take_that_one_either') }}
-                        </p>
+        <div class="k-gates">
+            <section class="k-gates__wall" aria-labelledby="k-gates-name">
+                <header class="k-gates__head">
+                    <h2 id="k-gates-name" class="k-title k-gates__title">{{ translate('payment_gateways') }} <span class="k-tab__count k-num">{{ count($paymentGatewaysList) }}</span></h2>
+                    <div class="k-search k-gates__search">
+                        <x-k.icon name="search" :size="15" />
+                        <input type="search" id="payment-method-search" class="k-input" placeholder="{{ translate('search_by_payment_method_name') }}" aria-label="{{ translate('search_by_payment_method_name') }}">
                     </div>
-                    <form action="{{ route('admin.third-party.payment-method.currency-refusal') }}" method="post"
-                          id="gateway-currency-refusal-form">
-                        @csrf
-                        <label class="switcher mx-auto" for="gateway-currency-refusal">
-                            <input
-                                class="switcher_input custom-modal-plugin"
-                                type="checkbox" value="1" name="status"
-                                id="gateway-currency-refusal"
-                                {{ ($currencyRefusal ?? false) ? 'checked' : '' }}
-                                data-modal-type="input-change-form"
-                                data-modal-form="#gateway-currency-refusal-form"
-                                data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/currency-on.png') }}"
-                                data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/currency-off.png') }}"
-                                data-on-title="{{ translate('want_to_refuse_payments_in_a_currency_the_gateway_cannot_take') }}"
-                                data-off-title="{{ translate('want_to_let_such_payments_be_charged_in_the_stores_own_currency') }}"
-                                data-on-message="<p>{{ translate('a_payment_whose_gateway_cannot_take_the_carts_currency_will_be_refused_before_anything_is_charged') }}</p>"
-                                data-off-message="<p>{{ translate('with_it_off_such_a_payment_is_charged_in_the_stores_own_currency_and_refused_where_the_gateway_does_not_take_that_one_either') }}</p>"
-                                data-on-button-text="{{ translate('turn_on') }}"
-                                data-off-button-text="{{ translate('turn_off') }}">
-                            <span class="switcher_control"></span>
-                        </label>
-                    </form>
-                </div>
-            </div>
-        </div>
+                </header>
 
-        <div class="bg-warning bg-opacity-10 fs-12 px-12 py-10 text-dark rounded mb-3">
-            <div class="d-flex gap-2 align-items-center mb-1">
-                <i class="fi fi-sr-info text-warning"></i>
-                <span>
-                   {{ translate('here_you_can_configure_payment_gateways_by_obtaining_the_necessary_credentials') }} ({{ translate('e.g., _api_keys') }}) {{ translate('from_each_respective_payment_gateway_platform') }}.
-                </span>
-            </div>
-            <ul class="m-0 ps-3">
-                <li>{{ translate('to_use_digital_payments,_you_need_to_set_up_at_least_one_payment_method') }}</li>
-                <li>{{ translate('to_make_available_these_payment_options,_you_must_enable_the_digital_payment_option_from') }}
-                    <a class="text-underline" href="{{ route('admin.business-settings.web-config.index') }}" target="_blank">
-                        {{ translate('Business_Information') }}
-                    </a>
-                    {{ translate('page') }}
-                </li>
-                <li>
-                    {{ translate('If_the_last_payment_method_is_turned_off,_the_auction_entry_fee_will_be_disabled_and_customers_can_bid_for_free.') }}
-                </li>
-            </ul>
-        </div>
-
-        <?php
-          $totalSupportedCurrencies = 0;
-          if(isset($paymentGatewaysList)) {
-              foreach ($paymentGatewaysList as $gatewayItem) {
-                  if ($gatewayItem['total_supported_currencies'] > 0) {
-                      $totalSupportedCurrencies = 1;
-                      break;
-                  }
-              }
-          }
-        ?>
-
-        @if($totalSupportedCurrencies <= 0)
-            <div class="bg-danger bg-opacity-10 fs-12 px-12 py-10 text-dark rounded d-flex gap-2 align-items-center mb-3">
-                <i class="fi fi-sr-triangle-warning text-danger"></i>
-                <span>
-                {{ translate('currently_no_payment_gateway_supported_your_currency_active_at_least_one_gateway_that_support_your_currency._to_change_currency_setup_visit') }}
-                <a href="{{ route('admin.system-setup.currency.view') }}" class="text-underline" target="_blank">
-                    {{ translate('Currency') }}
-                </a> {{ translate('page') }}
-            </span>
-            </div>
-        @endif
-
-        @if($paymentGatewayPublishedStatus)
-            <div class="card mb-3">
-                <div class="align-items-center card-body d-flex flex-wrap gap-3 justify-content-between">
-                    <h4 class="text-danger bg-transparent m-0">
+                @if($paymentGatewayPublishedStatus)
+                    <x-k.word tone="warning">
                         {{ translate('your_current_payment_settings_are_disabled,because_you_have_enabled_payment_gateway_addon').' '.translate('To_visit_your_currently_active_payment_gateway_settings_please_follow_the_link').'.' }}
-                    </h4>
-                    <a href="{{ !empty($paymentUrl) ? $paymentUrl : '' }}" class="btn btn-outline-primary">
-                        <i class="fi fi-sr-settings"></i>
-                        {{ translate('settings') }}
-                    </a>
-                </div>
-            </div>
-        @endif
+                        <a href="{{ !empty($paymentUrl) ? $paymentUrl : '' }}">{{ translate('settings') }}</a>
+                    </x-k.word>
+                @endif
+                {{-- Credentials live as two separate sets, and each gateway reads only the one of its mode. So a gateway whose keys were typed into
+                     the mode that is switched off looks complete here and refuses every payment at the checkout. --}}
+                @if (!empty($brokenGateways))
+                    <x-k.word tone="danger">{{ translate('these_gateways_are_switched_on_and_cannot_take_a_payment') }}: <b>{{ $namesOf($brokenGateways) }}</b></x-k.word>
+                @endif
+                @if (!empty($rehearsingGateways))
+                    <x-k.word tone="warning">{{ translate('these_gateways_are_live_on_your_checkout_in_test_mode_so_no_money_moves') }}: <b>{{ $namesOf($rehearsingGateways) }}</b></x-k.word>
+                @endif
+                @if($totalSupportedCurrencies <= 0)
+                    <x-k.word tone="danger">
+                        {{ translate('currently_no_payment_gateway_supported_your_currency_active_at_least_one_gateway_that_support_your_currency._to_change_currency_setup_visit') }}
+                        <a href="{{ route('admin.system-setup.currency.view') }}" target="_blank">{{ translate('Currency') }}</a> {{ translate('page') }}
+                    </x-k.word>
+                @endif
 
-        <div class="card">
-            <div class="card-body">
-                <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-3">
-                    <h3 class="mb-0">
-                        {{ translate('Digital_Payment_Methods_List') }}
-                    </h3>
-
-                    <div class="form-group mb-0 flex-grow-1 max-w-300 min-w-100-mobile">
-                        <div class="input-group">
-                            <input type="search" id="payment-method-search" class="form-control" placeholder="{{ translate('search_by_payment_method_name') }}">
-                            <div class="input-group-append search-submit">
-                                <button type="submit">
-                                    <i class="fi fi-rr-search"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row gy-3" id="payment-gateway-cards">
-                    @foreach($paymentGatewaysList as $key=> $gateway)
-                        <div class="col-md-6 payment-gateway-cards">
-                            <div class="card shadow-2">
-                                @php($mode = $gateway->live_values['mode'] ?? '')
-                                <div class="card-body d-flex gap-3 justify-content-between align-items-center">
-                                    <h4 class="text-capitalize mb-0 d-flex flex-wrap gap-2 align-items-center">
-                                        {{ translateIfKnown(str_replace('_',' ',$gateway->key_name)) }}
-                                        <span class="badge {{ $mode == 'test' ? 'text-bg-info badge-info' : 'text-bg-success badge-success'}}">
-                                            {{ $mode ?? 'Test' }}
-                                        </span>
-
-                                        <?php
-                                            $gatewayReadyToUse = 1;
-                                            foreach ($gateway['live_values'] as $liveValues) {
-                                                if (empty($liveValues) && $liveValues != 0) {
-                                                    $gatewayReadyToUse = 0;
-                                                }
-                                            }
-                                        ?>
-
-                                        @if(!$gatewayReadyToUse)
-                                            <span class="badge text-bg-danger badge-danger">
-                                                {{ translate('Not_Configured') }}
-                                            </span>
-                                        @endif
-                                    </h4>
-
-                                    <div class="d-flex gap-3 align-items-center">
-                                        @php($additionalData = $gateway['additional_data'] != null ? json_decode($gateway['additional_data']) : [])
-                                        <?php
-                                            $gatewayImgPath = dynamicAsset(path: 'public/assets/back-end/img/modal/payment-methods/' . $gateway->key_name . '.png');
-                                            if (!empty($additionalData) && $additionalData?->gateway_image && file_exists(base_path('storage/app/public/payment_modules/gateway_image/' . $additionalData->gateway_image))) {
-                                                $gatewayImgPath = $additionalData->gateway_image ? dynamicStorage(path: 'storage/app/public/payment_modules/gateway_image/' . $additionalData->gateway_image) : $gatewayImgPath;
-                                            }
-                                        ?>
-
-
-                                        @if(($gateway->is_active == 0 && $gateway->is_enabled_to_use) || ($gateway->is_active == 1))
-                                            @if(!$gatewayReadyToUse)
-                                                <label class="switcher"
-                                                       data-bs-toggle="offcanvas"
-                                                       data-bs-target="#offcanvas-{{ $gateway->key_name }}">
-                                                    <input class="switcher_input"
-                                                        type="checkbox" value="1" name="status" disabled>
-                                                    <span class="switcher_control"></span>
-                                                </label>
-                                            @else
-                                                <form action="{{ route('admin.third-party.payment-method.payment-status') }}" method="post"
-                                                      id="payment-{{ $gateway->key_name}}-status-form">
-                                                    @csrf
-                                                    <input name="key_name" value="{{ $gateway->key_name }}" hidden>
-                                                    <x-k.step-up :id="'payment-switch-' . $gateway->key_name" action="integration_switch" dialog />
-                                                    <label class="switcher" for="payment-{{ $gateway->key_name}}-status">
-                                                        <input
-                                                            class="switcher_input custom-modal-plugin"
-                                                            type="checkbox" value="1" name="status"
-                                                            id="payment-{{ $gateway->key_name }}-status"
-                                                            {{ $gateway['is_active'] == 1 ? 'checked' : '' }}
-                                                            data-modal-type="input-change-form"
-                                                            data-modal-form="#payment-{{ $gateway->key_name}}-status-form"
-                                                            data-on-image="{{ $gatewayImgPath }}"
-                                                            data-off-image="{{ $gatewayImgPath }}"
-                                                            data-on-title="{{ translate('want_to_Turn_ON_') }}{{str_replace('_',' ',strtoupper($gateway->key_name))}}{{ translate('_as_the_Digital_Payment_method').'?'}}"
-                                                            data-off-title="{{ translate('want_to_Turn_OFF_') }}{{str_replace('_',' ',strtoupper($gateway->key_name))}}{{ translate('_as_the_Digital_Payment_method').'?'}}"
-                                                            data-on-message="<p>{{ translate('if_enabled_customers_can_use_this_payment_method') }}</p>"
-                                                            data-off-message="<p>{{ translate('if_disabled_this_payment_method_will_be_hidden_from_the_checkout_page') }}</p>">
-                                                        <span class="switcher_control"></span>
-                                                    </label>
-                                                </form>
-                                            @endif
-                                        @else
-                                            <label class="switcher" data-bs-toggle="modal" data-bs-target="#gateway-modal-{{ $gateway['key_name'] }}">
-                                                <input class="switcher_input" type="checkbox" name="status" value="1" disabled
-                                                       id="{{ $gateway->key_name}}" {{ $gateway['is_active'] == 1?'checked':''}}
-                                                       data-modal-id="toggle-modal"
-                                                       data-toggle-id="{{ $gateway->key_name}}"
-                                                       data-on-image="{{ $gatewayImgPath }}"
-                                                       data-off-image="{{ $gatewayImgPath }}"
-                                                       data-on-title="{{ translate('want_to_Turn_ON_') }}{{str_replace('_',' ',strtoupper($gateway->key_name))}}{{ translate('_as_the_Digital_Payment_method').'?'}}"
-                                                       data-off-title="{{ translate('want_to_Turn_OFF_') }}{{str_replace('_',' ',strtoupper($gateway->key_name))}}{{ translate('_as_the_Digital_Payment_method').'?'}}"
-                                                       data-on-message="<p>{{ translate('if_enabled_customers_can_use_this_payment_method') }}</p>"
-                                                       data-off-message="<p>{{ translate('if_disabled_this_payment_method_will_be_hidden_from_the_checkout_page') }}</p>">
-                                                <span class="switcher_control" data-ontitle="{{ translate('on') }}" data-offtitle="{{ translate('off') }}"></span>
-                                            </label>
-                                        @endif
-
-                                        {{-- MyFatoorah keeps its credentials on its own page: the shared form
-                                             writes the same values into both the live and the test blob and
-                                             stores them in the clear, which cannot hold a sandbox key and a
-                                             production key side by side. The on/off switch above is the
-                                             normal one. --}}
-                                        @if($gateway->key_name === 'fatoorah')
-                                            <a class="btn btn-outline-warning btn-outline-warning-dark icon-btn"
-                                               href="{{ route('admin.third-party.payment-method.myfatoorah.index') }}"
-                                               title="{{ translate('MyFatoorah_settings') }}">
-                                                <i class="fi fi-sr-settings"></i>
-                                            </a>
-                                        @else
-                                            <button class="btn btn-outline-warning btn-outline-warning-dark icon-btn"
-                                                    data-bs-toggle="offcanvas"
-                                                    data-bs-target="#offcanvas-{{ $gateway->key_name }}">
-                                                <i class="fi fi-sr-settings"></i>
-                                            </button>
-                                        @endif
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        @if(!(($gateway->is_active == 0 && $gateway->is_enabled_to_use) || ($gateway->is_active == 1 && $gateway->must_required_for_currency != 1)))
-                            <div class="modal fade" id="gateway-modal-{{ $gateway['key_name'] }}" tabindex="-1" aria-labelledby="toggle-modal" aria-hidden="true">
-                                <div class="modal-dialog modal-dialog-centered">
-                                    <div class="modal-content shadow-lg">
-                                        <div class="modal-header border-0 pb-0 d-flex justify-content-end">
-                                            <button type="button" class="btn-close border-0" data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
-                                                <i class="tio-clear"></i>
-                                            </button>
-                                        </div>
-                                        <div class="modal-body px-4 px-sm-5 pt-0">
-                                            <div class="d-flex flex-column align-items-center text-center gap-2 mb-2">
-                                                <div class="toggle-modal-img-box d-flex flex-column justify-content-center align-items-center mb-3 position-relative">
-                                                    @if($gateway['is_active'] == 1)
-                                                        <img src="{{ getValidImage(path: 'payment-gateway-off.png', type: 'banner', source: dynamicAsset('public/assets/back-end/img/modal/payment-gateway-off.png')) }}" class="status-icon"  alt="" width="80"/>
-                                                    @else
-                                                        <img src="{{ getValidImage(path: 'payment-gateway-on.png', type: 'banner', source: dynamicAsset('public/assets/back-end/img/modal/payment-gateway-on.png')) }}" class="status-icon"  alt="" width="80"/>
-                                                    @endif
-                                                    <img src="" alt="" />
-                                                </div>
-                                                <h3 class="modal-title">
-                                                    {{ translate('Are_you_sure') }}, {{ translate('want_to_turn_'. ($gateway['is_active'] == 1 ? 'Off' : 'ON').'_'.$gateway['key_name'] .'_as_the_Digital_Payment_method') }}?
-                                                </h3>
-                                                <div class="text-center">
-                                                    {{ translate('If_you_enable_this_payment_gateway_please_check_in_currency_settings_that_currency_support_this_gateway_or_not') }}!
-                                                </div>
-                                                <div class="text-center py-3">
-                                                    <a class="text-underline font-bold" href="{{ route('admin.system-setup.currency.view') }}">
-                                                        {{ translate('Go_to_currency_settings') }}
-                                                    </a>
-                                                </div>
-                                            </div>
-                                            <div class="d-flex justify-content-center gap-3 mt-3">
-                                                <button type="button" class="btn btn-primary min-w-120" data-bs-dismiss="modal">
-                                                    {{ translate('ok') }}
-                                                </button>
-                                                <button type="button" class="btn btn-danger min-w-120" data-bs-dismiss="modal">
-                                                    {{ translate('cancel') }}
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        @endif
+                <div class="k-plates k-gates__plates" id="payment-gateway-cards">
+                    @foreach($gatewaysOfThePage as $shown)
+                        @include('admin-views.third-party.payment-method._gateway-plate', $shown)
                     @endforeach
-                        <div class="empty-state-for-payment d-none">
-                            @include('layouts.admin.partials._empty-state',['text'=>'no_payment_method_found'],['image'=>'offline-payment', 'width' => 60])
-                        </div>
                 </div>
-            </div>
+                <x-k.empty class="empty-state-for-payment d-none" scene="search_none" :title="translate('no_payment_method_found')" :text="translate('try_another_name')" />
+            </section>
+
+            <aside class="k-gates__side" aria-labelledby="k-gates-rules">
+                <h2 id="k-gates-rules" class="k-title">{{ translate('before_you_open_a_gateway') }}</h2>
+                @include('admin-views.third-party.payment-method._currency-refusal')
+                <ul class="k-gates__notes">
+                    <li><x-k.icon name="key" :size="18" /><span>{{ translate('the_keys_come_from_the_provider') }}</span></li>
+                    <li><x-k.icon name="power" :size="18" /><span>{{ translate('gateways_are_shown_while_digital_payment_is_open_in') }} <a href="{{ route('admin.business-settings.web-config.index') }}">{{ translate('Business_Information') }}</a></span></li>
+                    <li><x-k.icon name="hourglass" :size="18" /><span>{{ translate('If_the_last_payment_method_is_turned_off,_the_auction_entry_fee_will_be_disabled_and_customers_can_bid_for_free.') }}</span></li>
+                </ul>
+            </aside>
         </div>
 
-        @foreach($paymentGatewaysList as $key=> $gateway)
+        @foreach($gatewaysOfThePage as $shown)
+            @php($gateway = $shown['gateway'])
+            @if(!(($gateway->is_active == 0 && $gateway->is_enabled_to_use) || ($gateway->is_active == 1 && $gateway->must_required_for_currency != 1)))
+                @include('admin-views.third-party.payment-method._gateway-without-a-currency')
+            @endif
             {{-- Skipped for MyFatoorah: its settings live on their own page, and rendering this form
                  would offer a second place to type an API key that would be stored unencrypted. --}}
             @continue($gateway->key_name === 'fatoorah')
-            @include("admin-views.third-party.payment-method._payment-gateways-offcanvas", ['gateway' => $gateway])
+            @include("admin-views.third-party.payment-method._payment-gateways-offcanvas", $shown)
         @endforeach
     </div>
 

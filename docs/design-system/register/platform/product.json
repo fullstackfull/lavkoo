@@ -1,0 +1,215 @@
+{
+    "resources/views/admin-views/product/add/index.blade.php": {
+        "name": "Product Add",
+        "kind": "page",
+        "address": "/admin/products/add?offcanvasShow=offcanvasSetupGuide",
+        "seen by": "the head office",
+        "windows": [
+            "aiAssistantModal"
+        ],
+        "forms": [
+            "admin.products.store"
+        ],
+        "tables": 1,
+        "fields": 56,
+        "uploads": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A bench: the product grows on a lit stage as the customer will meet it, in the list, on a phone or a computer, with its price written by the shop, its stock in a bottle or its file as a sheet of paper, while the chapters of the form fill their beads"
+    },
+    "resources/views/admin-views/product/barcode.blade.php": {
+        "name": "Barcode",
+        "kind": "paper",
+        "address": "/admin/products/barcode/639",
+        "seen by": "the head office",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The sheet of labels as it leaves the printer, and at its side one large number with the words that stand on a label; the sheets follow while it is typed."
+    },
+    "resources/views/admin-views/product/bulk-import.blade.php": {
+        "name": "Product Bulk Import",
+        "kind": "page",
+        "address": "/admin/products/bulk-import",
+        "seen by": "the head office",
+        "forms": [
+            "admin.products.bulk-import"
+        ],
+        "tables": 1,
+        "fields": 1,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One road with three halts: take the sheet, fill it as the drawn sheet shows, bring it back; a sheet that was refused is answered with every line and column that is wrong."
+    },
+    "resources/views/admin-views/product/list.blade.php": {
+        "name": "Product List",
+        "kind": "page",
+        "address": "/admin/products/list/in-house",
+        "seen by": "the head office",
+        "windows": [
+            "offcanvasProductFilter"
+        ],
+        "forms": [
+            "admin.products.delete",
+            "admin.products.status-update",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 19,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shelf with its bottles over the list of the goods. The requests of the shops and what was refused are papers on a counter: an arch, the shop and its market, the price, how long it has waited or the note it was refused with, and one button into its file, where it is decided."
+    },
+    "resources/views/admin-views/product/partials/_digital-variation-combination.blade.php": {
+        "name": "Digital variation combination",
+        "kind": "answer",
+        "fields": 2,
+        "uploads": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every kind of a file is a sheet of paper with its ending on it, its price and its code beside it; without kinds the one file lies there as itself, and the same sheets stand on the stage"
+    },
+    "resources/views/admin-views/product/partials/_glance.blade.php": {
+        "name": "Glance",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "A product read beside its list: the photograph in its niche, the market by its flag and name, the level of its stock in a bottle, its prices and what it sold."
+    },
+    "resources/views/admin-views/product/partials/_sku-combinations.blade.php": {
+        "name": "Sku combinations",
+        "kind": "answer",
+        "tables": 1,
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One matrix of all kinds with a line that fills them all at once; on a phone each kind is a folded line that says its price with the currency and its stock"
+    },
+    "resources/views/admin-views/product/partials/_update-stock.blade.php": {
+        "name": "Partials: update stock",
+        "kind": "answer",
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The counting sheet at the side of the page: every kind with its own number and a total that follows, the price in the money of the product."
+    },
+    "resources/views/admin-views/product/product-gallery.blade.php": {
+        "name": "Product Gallery",
+        "kind": "page",
+        "address": "/admin/products/product-gallery",
+        "seen by": "the head office",
+        "windows": [
+            "offcanvasProductGalleryDetails{{ $product['id'] }}",
+            "offcanvasProductGalleryFilter"
+        ],
+        "forms": [
+            "admin.products.copy-to-country",
+            "admin.products.product-gallery"
+        ],
+        "fields": 16,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A wall of the photographs themselves, large and small in turn without a gap, each named on a small plate with the flag of its market; the categories as a strip above, and a photograph opens the pattern a new product is cut from."
+    },
+    "resources/views/admin-views/product/request-restock-list.blade.php": {
+        "name": "Restock product List",
+        "kind": "page",
+        "address": "/admin/products/request-restock-list",
+        "seen by": "the head office",
+        "windows": [
+            "offcanvasRestockFilter",
+            "update-stock"
+        ],
+        "forms": [
+            "admin.products.restock-delete",
+            "admin.products.update-quantity",
+            "to its own address"
+        ],
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "People who wait before an empty niche: how many, since when, for which kind, and the way to fill the shelf."
+    },
+    "resources/views/admin-views/product/stock-limit-list.blade.php": {
+        "name": "Stock limit products",
+        "kind": "page",
+        "address": "/admin/products/stock-limit-list/in_house",
+        "seen by": "the head office",
+        "windows": [
+            "update-quantity"
+        ],
+        "forms": [
+            "admin.products.delete",
+            "admin.products.status-update",
+            "admin.products.update-quantity"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Bottles that are empty and bottles that run dry as the two filters; the three that are gone and asked for most stand in front in large arches, the rest under them, each with its bottle and a count that is corrected in its place."
+    },
+    "resources/views/admin-views/product/update/index.blade.php": {
+        "name": "Update: index",
+        "kind": "page",
+        "address": "/admin/products/update/481",
+        "seen by": "the head office",
+        "windows": [
+            "aiAssistantModal"
+        ],
+        "forms": [
+            "admin.products.add"
+        ],
+        "tables": 1,
+        "fields": 56,
+        "uploads": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The same bench holding a product that exists: what was changed is named in the bar at the foot, its market stands still, and its place on every sales channel is told in the words of a shopkeeper"
+    },
+    "resources/views/admin-views/product/updated-product-list.blade.php": {
+        "name": "Updated product list",
+        "kind": "page",
+        "address": "/admin/products/updated-product-list/seller",
+        "seen by": "the head office",
+        "windows": [
+            "offcanvasProductFilter"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 15,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each change of delivery cost a shop asks for, as before and after with the difference between them, answered with yes or no in the same line."
+    },
+    "resources/views/admin-views/product/view.blade.php": {
+        "name": "Product Preview",
+        "kind": "page",
+        "address": "/admin/products/view/in-house/2",
+        "seen by": "the head office",
+        "windows": [
+            "'review-view-for-' . $review['id']",
+            "offcanvasEditImages",
+            "offcanvasProductDetails",
+            "publishNoteModal",
+            "video-view-modal"
+        ],
+        "forms": [
+            "admin.products.delete",
+            "admin.products.deny",
+            "admin.products.status-update",
+            "admin.products.update-product-images",
+            "admin.reviews.add-review-reply",
+            "admin.reviews.status"
+        ],
+        "fields": 4,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The file of one thing: the photograph in its arch with the small ones under it, name in every language, price and what it sold beside it; below what customers say and what is missing for the search, refusal and answer in windows."
+    }
+}

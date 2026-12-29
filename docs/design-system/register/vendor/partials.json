@@ -1,0 +1,17 @@
+{
+    "resources/views/vendor-views/partials/notification-modal.blade.php": {
+        "name": "Notification modal",
+        "kind": "window",
+        "old look": 0,
+        "state": "composed",
+        "composed": "A notice of the platform in the window behind the bell: whose it is and since when, its own words, and the way to the shop"
+    },
+    "resources/views/vendor-views/partials/product-filters/_filter-brands.blade.php": {
+        "name": "Filter brands",
+        "kind": "answer",
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "More brands arrive as words that are pressed"
+    }
+}

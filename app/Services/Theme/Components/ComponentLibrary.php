@@ -61,6 +61,53 @@ final class ComponentLibrary
         return "theme-sections.types.{$type}";
     }
 
+    /** The sections that lead to what is sold, which wear the area `home` of the look. */
+    private const SELLS = [
+        'hero_banner', 'store_banner', 'product_slider', 'product_tabs', 'category_grid', 'brand_slider', 'flash_deal', 'usp_strip',
+    ];
+
+    /** Those that stand on a page more rarely, which wear the area `offers`. */
+    private const OFFERS = [
+        'deal_of_the_day', 'featured_product', 'price_tiles', 'bundle', 'coupon_strip', 'trending_searches', 'vendor_slider', 'vendor_showcase', 'brand_directory', 'brand_showcase',
+        'category_showcase', 'countdown', 'shipping_cutoff', 'offer_calendar', 'stats_bar',
+    ];
+
+    /** The sections that tell with a photograph and a few words on it, which wear the area `story`. */
+    private const TELLS = [
+        'banner_mosaic', 'banner_strip', 'campaign_takeover', 'editorial_collection', 'interest_tiles', 'promotional_banner', 'split_banner', 'video_banner',
+    ];
+
+    /** Those a visitor takes in the hand, which wear the area `hands`. */
+    private const HANDS = ['app_download', 'before_after', 'brand_story', 'image_gallery', 'newsletter', 'routine', 'shop_the_look', 'stories'];
+
+    /** Those that are read, which wear the area `words`. */
+    private const SAYS = [
+        'blog_posts', 'branches', 'button_group', 'compare_products', 'container', 'content_columns', 'content_tabs', 'custom_html', 'divider', 'faq', 'floating_strip', 'quote', 'rich_text',
+        'social_links', 'testimonials',
+    ];
+
+    /**
+     * What the sections of one page wear beside the sheet of the whole shop, so that a page asks for no more than stands on it.
+     *
+     * @param  array<int, array<string, mixed>>  $sections
+     * @return array{sells: bool, offers: bool, tells: bool, hands: bool, says: bool}
+     */
+    public static function worn(array $sections): array
+    {
+        $shown = array_filter($sections, static fn (array $section): bool => ($section['settings']['visible'] ?? true) !== false);
+        $types = array_column($shown, 'type');
+        // Banners of the shop are drawn as an opening or in one of the arrangements of the sections that tell.
+        $arranged = array_filter($shown, static fn (array $section): bool => ($section['type'] ?? null) === 'store_banner' && ($section['settings']['layout'] ?? 'carousel') !== 'carousel');
+
+        return [
+            'sells' => array_intersect($types, self::SELLS) !== [],
+            'offers' => array_intersect($types, self::OFFERS) !== [],
+            'tells' => $arranged !== [] || array_intersect($types, self::TELLS) !== [],
+            'hands' => array_intersect($types, self::HANDS) !== [],
+            'says' => array_intersect($types, self::SAYS) !== [],
+        ];
+    }
+
     /** Whether the website has a view for a section, so one it cannot draw is skipped instead of leaving an empty band. */
     public static function draws(?string $type): bool
     {

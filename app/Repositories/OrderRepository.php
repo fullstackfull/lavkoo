@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\Enums\PagedList;
 use App\Services\Analytics\Analytics;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Contracts\Repositories\OrderRepositoryInterface;
@@ -161,12 +162,21 @@ class OrderRepository implements OrderRepositoryInterface
             ->when(isset($filters['whereIn_payment_status']) && $filters['whereIn_payment_status'] != 'all', function ($query) use ($filters) {
                 $query->whereIn('payment_status', $filters['whereIn_payment_status']);
             })
-            ->when(!empty($orderBy), function ($query) use ($orderBy) {
-                $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
+            ->tap(function ($query) use ($orderBy) {
+                foreach ($orderBy as $column => $direction) {
+                    $query->orderBy($column, $direction);
+                }
             });
 
         $filters += ['searchValue' => $searchValue];
         return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit)->appends($filters);
+    }
+
+    public function getOldestMomentIn(string $status): ?Carbon
+    {
+        $moment = $this->order->where('order_status', $status)->min('created_at');
+
+        return $moment === null ? null : Carbon::parse($moment);
     }
 
     public function getOrderStatusCounts(?Carbon $startDate, ?Carbon $endDate): array
@@ -255,22 +265,8 @@ class OrderRepository implements OrderRepositoryInterface
             )->when(isset($filters['checked']), function ($query) use ($filters) {
                     $query->where('checked', $filters['checked']);
                 }
-            )->when(isset($filters['filter']), function ($query) use ($filters) {
-                $filterType = $filters['filter'];
-                if ($filterType === 'POS') {
-                    return $query->where('order_type', 'POS');
-                }
-                if ($filterType === 'default_type') {
-                    return $query->where('order_type', 'default_type');
-                }
-                if (in_array($filterType, ['admin', 'seller'], true)) {
-                    return $query->whereHas('details', function ($query) use ($filterType) {
-                        $query->whereHas('product', function ($productQuery) use ($filterType) {
-                            $productQuery->where('added_by', $filterType);
-                        });
-                    });
-                }
-            })->when(isset($filters['date_type']) && $filters['date_type'] === 'today', function ($query) {
+            )->when(isset($filters['filter']), fn ($query) => $this->narrowToTheKind(query: $query, filterType: $filters['filter'])
+            )->when(isset($filters['date_type']) && $filters['date_type'] === 'today', function ($query) {
                     $query->whereDate('created_at', Carbon::today());
                 }
             )->when(isset($filters['date_type']) && $filters['date_type'] === 'this_week', function ($query) {
@@ -293,38 +289,8 @@ class OrderRepository implements OrderRepositoryInterface
             )->when(isset($filters['delivery_man_id']), function ($query) use ($filters) {
                     $query->where('delivery_man_id', $filters['delivery_man_id']);
                 }
-            )->when($searchValue, function ($mainQuery) use ($searchValue, $servedBySeller) {
-                $keywords = explode(' ', trim($searchValue));
-                return $mainQuery->where(function ($query) use ($keywords, $searchValue, $servedBySeller) {
-                    foreach ($keywords as $word) {
-                        $query->orWhere('id', 'like', "%{$word}%")
-                            ->orWhere('order_status', 'like', "%{$word}%")
-                            ->orWhere('transaction_ref', 'like', "%{$word}%");
-                    }
-                    $isNamedAsSearched = function ($cq) use ($keywords, $searchValue) {
-                        $cq->where(function ($inner) use ($keywords) {
-                            foreach ($keywords as $word) {
-                                $inner->orWhere('f_name', 'like', "%{$word}%")
-                                    ->orWhere('l_name', 'like', "%{$word}%")
-                                    ->orWhere('phone', 'like', "%{$word}%");
-                            }
-                        })->orWhereRaw(
-                            "CONCAT(f_name, ' ', l_name) LIKE ?",
-                            ["%{$searchValue}%"]
-                        );
-                    };
-                    if (app(CustomersASellerMayServe::class)->searchesBuyersOnly(sellerId: $servedBySeller)) {
-                        $query->orWhere(fn ($order) => $order->where('is_guest', 0)->whereHas('customer', $isNamedAsSearched));
-                    } else {
-                        $query->orWhereHas('customer', $isNamedAsSearched);
-                    }
-                    $query->orWhereHas('seller.shop', function ($sq) use ($keywords) {
-                        foreach ($keywords as $word) {
-                            $sq->where('name', 'like', "%{$word}%");
-                        }
-                    });
-                });
-            })->when(isset($filters['whereHas_deliveryMan']), function ($query) use ($filters) {
+            )->when($searchValue, fn ($query) => $this->narrowToTheWords(query: $query, searchValue: $searchValue, servedBySeller: $servedBySeller)
+            )->when(isset($filters['whereHas_deliveryMan']), function ($query) use ($filters) {
                     $query->whereHas('deliveryMan', function ($dq) use ($filters) {
                         $dq->where('seller_id', $filters['whereHas_deliveryMan']);
                     });
@@ -371,7 +337,9 @@ class OrderRepository implements OrderRepositoryInterface
             })->when(!empty($nullFields), function ($query) use ($nullFields) {
                 $query->whereNull($nullFields);
             })->when(!empty($orderBy), function ($query) use ($orderBy) {
-                $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
+                foreach ($orderBy as $column => $direction) {
+                    $query->orderBy($column, $direction);
+                }
             });
 
         $filters['searchValue'] = $searchValue;
@@ -380,6 +348,7 @@ class OrderRepository implements OrderRepositoryInterface
             return $query->get();
         }
 
+        $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
         $currentPage = $offset ?? (LengthAwarePaginator::resolveCurrentPage() ?? 1);
         $currentPageItems = (clone $query)->forPage(page: $currentPage, perPage: $dataLimit)->get();
 
@@ -395,7 +364,7 @@ class OrderRepository implements OrderRepositoryInterface
         );
     }
 
-    public function getStatusCounts(array $filters = [], array $whereIn = []): array
+    public function getStatusCounts(array $filters = [], array $whereIn = [], ?string $searchValue = null, ?int $servedBySeller = null): array
     {
         $query = $this->order
             ->when(isset($filters['seller_is']) && $filters['seller_is'] !== 'all', function ($query) use ($filters) {
@@ -430,6 +399,9 @@ class OrderRepository implements OrderRepositoryInterface
                     $query->whereDate('created_at', '>=', $filters['from'])
                         ->whereDate('created_at', '<=', $filters['to']);
                 }
+            )->when(isset($filters['storefront_country']), fn ($query) => app(OrderStorefront::class)->narrow(orders: $query, country: $filters['storefront_country'])
+            )->when(isset($filters['filter']), fn ($query) => $this->narrowToTheKind(query: $query, filterType: $filters['filter'])
+            )->when($searchValue, fn ($query) => $this->narrowToTheWords(query: $query, searchValue: $searchValue, servedBySeller: $servedBySeller)
             )->when(!empty($whereIn['payment_status']), function ($query) use ($whereIn) {
                     $query->whereIn('payment_status', $whereIn['payment_status']);
                 }
@@ -839,7 +811,7 @@ class OrderRepository implements OrderRepositoryInterface
             ->where($filters)
             ->select('customer_id', DB::raw('COUNT(customer_id) as count'))
             ->whereHas('customer', function ($query) {
-                $query->where('id', '!=', 0)->whereNot('email', 'walking@customer.com');
+                $query->where('id', '!=', 0)->withoutTheTillsOwnAccount();
             })
             ->groupBy('customer_id')
             ->orderBy("count", 'desc');
@@ -872,5 +844,59 @@ class OrderRepository implements OrderRepositoryInterface
     {
         return $this->order->with($relations)->where($params)->where('id', '>', $id)
             ->orderBy('id', 'asc')->first();
+    }
+
+    private function narrowToTheKind(mixed $query, string $filterType): mixed
+    {
+        if ($filterType === 'POS') {
+            return $query->where('order_type', 'POS');
+        }
+        if ($filterType === 'default_type') {
+            return $query->where('order_type', 'default_type');
+        }
+        if (in_array($filterType, ['admin', 'seller'], true)) {
+            return $query->whereHas('details', function ($query) use ($filterType) {
+                $query->whereHas('product', function ($productQuery) use ($filterType) {
+                    $productQuery->where('added_by', $filterType);
+                });
+            });
+        }
+
+        return $query;
+    }
+
+    private function narrowToTheWords(mixed $query, string $searchValue, ?int $servedBySeller): mixed
+    {
+        $keywords = explode(' ', trim($searchValue));
+
+        return $query->where(function ($query) use ($keywords, $searchValue, $servedBySeller) {
+            foreach ($keywords as $word) {
+                $query->orWhere('id', 'like', "%{$word}%")
+                    ->orWhere('order_status', 'like', "%{$word}%")
+                    ->orWhere('transaction_ref', 'like', "%{$word}%");
+            }
+            $isNamedAsSearched = function ($cq) use ($keywords, $searchValue) {
+                $cq->where(function ($inner) use ($keywords) {
+                    foreach ($keywords as $word) {
+                        $inner->orWhere('f_name', 'like', "%{$word}%")
+                            ->orWhere('l_name', 'like', "%{$word}%")
+                            ->orWhere('phone', 'like', "%{$word}%");
+                    }
+                })->orWhereRaw(
+                    "CONCAT(f_name, ' ', l_name) LIKE ?",
+                    ["%{$searchValue}%"]
+                );
+            };
+            if (app(CustomersASellerMayServe::class)->searchesBuyersOnly(sellerId: $servedBySeller)) {
+                $query->orWhere(fn ($order) => $order->where('is_guest', 0)->whereHas('customer', $isNamedAsSearched));
+            } else {
+                $query->orWhereHas('customer', $isNamedAsSearched);
+            }
+            $query->orWhereHas('seller.shop', function ($sq) use ($keywords) {
+                foreach ($keywords as $word) {
+                    $sq->where('name', 'like', "%{$word}%");
+                }
+            });
+        });
     }
 }

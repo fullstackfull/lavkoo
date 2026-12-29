@@ -1,54 +1,18 @@
 @extends('layouts.front-end.app')
 
 @section('title', translate('forgot_Password'))
+
 @section('content')
-    <div class="container py-4 py-lg-5 my-4 rtl">
-        <div class="row justify-content-center">
-            <div class="col-lg-8 col-md-10 text-start card login-card lk-recover">
-                <h2 class="h3 mb-4">{{ translate('forgot_your_password') }}</h2>
-                <p class="font-size-md">
-                    {{ translate('change_your_password_in_three_easy_steps.') }}
-                    {{ translate('this_helps_to_keep_your_new_password_secure.') }}
-                </p>
-                <ol class="lk-recover__steps">
-                    <li>
-                        {{ translate('use_your_registered_phone.') }}
-                    </li>
-                    <li>
-                        {{ translate('we_will_send_you_a_temporary_OTP_in_your_phone') }}.
-                    </li>
-                    <li>
-                        {{ translate('use_the_OTP_code_to_change_your_password_on_our_secure_website.') }}
-                    </li>
-                </ol>
-
-                <div class="mt-4">
-                    <form class="needs-validation" action="{{ route('customer.auth.forgot-password') }}"
-                        method="post" id="customer-forgot-password-form">
-                        @csrf
-                        <div class="form-group">
-                            <label for="recover-email">
-                                {{ translate('Phone') }}
-                            </label>
-                            <input class="form-control clean-phone-input-value" type="text" name="identity" required
-                                placeholder="{{ translate('enter_your_phone_number') }}">
-                            <span class="fs-12 text-muted">*
-                                {{ translate('must_use_country_code_before_phone_number') }}</span>
-                            <div class="invalid-feedback">
-                                {{ translate('please_provide_valid_phone_number') }}
-                            </div>
-                        </div>
-
-                        @if ($web_config['firebase_otp_verification'] && $web_config['firebase_otp_verification']['status'])
-                            <div class="generate-firebase-auth-recaptcha" id="firebase-auth-recaptcha-{{ rand(111, 999) }}"></div>
-                        @endif
-
-                        <button class="btn btn--primary" type="submit">
-                            {{ translate('send_OTP') }}
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
+    <x-lk.door object="lock" :title="translate('forgot_your_password')" :text="translate('write_your_phone_number_and_we_send_you_a_code_so_that_you_can_choose_a_new_password')"
+               :steps="[[translate('your_phone'), 'phone'], [translate('the_code'), 'message'], [translate('new_password'), 'lock']]">
+        <form action="{{ route('customer.auth.forgot-password') }}" method="post" id="customer-forgot-password-form" data-lk-waits>
+            @csrf
+            <x-lk.field :label="translate('phone_number')" for="recover-phone" icon="phone" :hint="translate('begin_with_the_code_of_the_country_like_966')">
+                <input class="clean-phone-input-value" id="recover-phone" type="text" inputmode="tel" name="identity" dir="ltr" placeholder="+966" autocomplete="tel" required>
+            </x-lk.field>
+            @include('web-views.customer-views.auth.partials._recaptcha')
+            <div class="lk-door__go"><x-lk.button kind="main" type="submit" wide>{{ translate('send_the_code') }}</x-lk.button></div>
+        </form>
+        <p class="lk-door__other">{{ translate('do_you_remember_it') }}<a href="{{ route('customer.auth.login') }}">{{ translate('sign_in') }}</a></p>
+    </x-lk.door>
 @endsection

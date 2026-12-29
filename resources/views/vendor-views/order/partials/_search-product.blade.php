@@ -1,78 +1,20 @@
-@if (count($products) > 0)
-    @foreach ($products as $key => $product)
-        <div class="select-order-edit-product-item @if($product->product_type == 'digital') disabled @endif" 
-            data-product-id="{{ $product['id'] }}" data-order-id="{{ $orderId }}">
-            <div>
-                <div
-                    class="media gap-3 p-3 rounded cursor-pointer justify-content-between align-items-center flex-wrap flex-xl-nowrap"
-                    data-id="1">
-                    <div class="d-flex align-items-center gap-3">
-                        <img class="avatar avatar-xl border rounded border" width="75"
-                             src="{{ getStorageImages(path:$product->thumbnail_full_url , type: 'backend-basic') }}"
-                             alt="">
-                        <div class="media-body d-flex flex-column gap-1">
-                            <h6 class="product-id" hidden>{{ $product['id'] }}</h6>
-                            <div class="d-flex gap-2 align-items-center mb-1">
-                                <h4 class="mb-0 product-name line-1 text-start fs-14">
-                                    {{ $product['name'] }}
-                                </h4>
-                                @if($product->product_type == 'digital')
-                                    <span class="flex-shrink-0 fs-12 text-danger bg-danger bg-opacity-10 fw-medium px-2 py-1 rounded-pill">{{ translate('Unable_to_add') }}</span>
-                                @endif
-                            </div>
-                            <div class="fs-12 text-dark gap-1">
-                                <div class="border-between wrap">
-                                    <span class="parent">
-                                        <span class="opacity-75">
-                                            {{ translate('Price') }}:
-                                        </span>
-                                        <strong>{{ orderMoney(order: $order, amount: $product->unit_price-(getProductDiscount(product: $product, price: $product->unit_price))) }}
-                                        </strong>
-                                         @if($product->discount > 0)
-                                            <del class="opacity-75">
-                                            {{ orderMoney(order: $order, amount: $product->unit_price) }}
-                                        </del>
-                                        @endif
-                                    </span>
-                                    @if($product->product_type != 'digital')
-                                        <span class="parent">
-                                            <span class="opacity-75">
-                                                {{ translate('Stock') }}:
-                                            </span>
-                                            {{ $product->current_stock }}
-                                        </span>
-                                    @endif
-                                </div>
-                                <div class="border-between wrap">
-                                    <span class="parent"><span class="opacity-75">
-                                        {{ translate('Category') }} :
-                                    </span>
-                                        {{ isset($product->category) ? $product->category->name : translate('category_not_found') }}
-                                    </span>
-                                    <span class="parent">
-                                        @if($product?->product_type !== 'digital')
-                                            <span class="opacity-75"> {{ translate('Brand') }}:</span>
-                                            {{ isset($product->brand) ? $product?->brand?->name : translate('brands_not_found') }}
-                                            </span>
-                                    @endif
-
-                                    <span class="opacity-75">
-                                            {{ translate('shop') }}:
-                                        </span><span class="parent text-primary">
-                                        {{ isset($product->seller) ? (($product->added_by === 'admin') ? getInHouseShopConfig(key: 'name') : $product->seller->shop->name) : translate('shop_not_found') }}
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    @endforeach
-@else
-    <div class="text-center p-4">
-        <img class="mb-3 w-60" src="{{ dynamicAsset(path: 'public/assets/back-end/img/empty-state-icon/default.png')}}"
-             alt="{{ translate('image_description')}}">
-        <p class="mb-0">{{ translate('no_product_found')}}</p>
+@forelse ($products as $product)
+    <div class="select-order-edit-product-item {{ $product->product_type == 'digital' ? 'disabled' : '' }}" role="button" tabindex="{{ $product->product_type == 'digital' ? -1 : 0 }}" data-product-id="{{ $product['id'] }}" data-order-id="{{ $orderId }}">
+        <img src="{{ getStorageImages(path:$product->thumbnail_full_url , type: 'backend-basic') }}" alt="" width="56" height="56" loading="lazy">
+        <span>
+            <b class="product-name" dir="auto">{{ $product['name'] }}</b>
+            <small>
+                <span dir="auto">{{ isset($product->category) ? $product->category->default_name : translate('category_not_found') }}</span>
+                @if($product?->product_type !== 'digital')<span dir="auto">{{ isset($product->brand) ? $product?->brand?->default_name : translate('brands_not_found') }}</span>@endif
+                <span dir="auto">{{ isset($product->seller) ? (($product->added_by === 'admin') ? getInHouseShopConfig(key: 'name') : $product->seller->shop->name) : translate('shop_not_found') }}</span>
+            </small>
+        </span>
+        <span class="k-order__cost">
+            <b class="k-num">{{ orderMoney(order: $order, amount: $product->unit_price-(getProductDiscount(product: $product, price: $product->unit_price))) }}</b>
+            @if($product->discount > 0)<small><del class="k-num">{{ orderMoney(order: $order, amount: $product->unit_price) }}</del></small>@endif
+            <small>@if($product->product_type == 'digital'){{ translate('Unable_to_add') }}@endif @if($product->product_type != 'digital'){{ translate('Stock') }}: <span class="k-num">{{ $product->current_stock }}</span>@endif</small>
+        </span>
     </div>
-@endif
+@empty
+    <p class="k-order__nobody">{{ translate('no_product_found')}}</p>
+@endforelse

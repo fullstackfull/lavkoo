@@ -480,6 +480,19 @@ final class StorefrontCurrency
     }
 
     /**
+     * One amount written in a currency with its sign at either side, for the page on which the side is chosen.
+     *
+     * @return array{left: string, right: string}
+     */
+    public function sampleOf(Currency $currency): array
+    {
+        $written = number_format(num: 1249.5, decimals: $this->decimalsWrittenIn(currencyCode: $currency->code));
+        $gap = preg_match('/\p{L}/u', (string) $currency->symbol) === 1 ? "\u{00A0}" : '';
+
+        return ['left' => $currency->symbol . $gap . $written, 'right' => $written . $gap . $currency->symbol];
+    }
+
+    /**
      * How many decimals an amount of a currency is WRITTEN with, on every surface (owner's decision 1 of 2026-12-26, F-045): those its definition names, which is
      * the configuration, the register of markets that is laid over it, and ISO 4217 for every other currency there is. The number an operator types under
      * "digit after decimal point" is asked only for a currency nothing defines.

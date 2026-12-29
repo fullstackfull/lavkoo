@@ -3,132 +3,47 @@
 @section('title', translate('Addon_Activation_Process'))
 
 @section('content')
+    <x-k.area name="system" />
     <div class="content container-fluid">
-        <div class="mb-3 mb-sm-20">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{ translate('Addon_Activation_Process') }}
-            </h1>
-        </div>
+        <x-k.page-header :title="translate('Addon_Activation_Process')" :subtitle="translate('an_app_that_was_bought_beside_the_shop_works_as_soon_as_its_purchase_is_written_here')" />
 
         @if(isset($addonData['deliveryman_app']))
-        <div class="card mb-3">
-            <div class="card-body">
-                <form action="{{ route('admin.system-setup.addon-activation.activation') }}" method="post" class="form-advance-validation  form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate">
-                    @csrf
-                    <input type="hidden" name="addon_name" value="deliveryman_app">
-                    <input type="hidden" name="software_type" value="addon">
-                    <input type="hidden" name="software_id" value="MzYwODUwNDE=">
-                    <div class="view-details-container">
-                        <div class="d-flex justify-content-between align-items-center gap-3">
-                            <div>
-                                <h3>
-                                    {{ translate('Deliveryman_App') }}
-                                </h3>
-                                <p class="mb-1 fs-12">
-                                    {{ translate("After_configuring_the_app_enable_the_status_and_set_up_the_required_information_to_activate") }}
-                                </p>
-                            </div>
-                            <div class="d-flex gap-2">
-                                <a href="javascript:"
-                                   class="fs-12 fw-semibold d-flex align-items-end view-btn">{{ translate('View') }}
-                                    <i class="fi fi-rr-arrow-small-down fs-16 trans3"></i></a>
-                                <label class="switcher">
-                                    <input
-                                        class="switcher_input custom-modal-plugin"
-                                        type="checkbox" value="1" name="status"
-                                        {{ isset($addonData['deliveryman_app']['activation_status']) && $addonData['deliveryman_app']['activation_status'] == 1 ? 'checked' : '' }}
-                                        data-modal-type="input-change-form"
-                                        data-modal-form="#smtp-mail-config-form"
-                                        data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/maintenance_mode-on.png') }}"
-                                        data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/maintenance_mode-off.png') }}"
-                                        data-on-title="{{ translate('want_to_Turn_ON_the_Deliveryman_App_addon').'?' }}"
-                                        data-off-title="{{ translate('want_to_Turn_OFF_the_Deliveryman_App_addon').'?' }}"
-                                        data-on-message="<p>{{ translate('enabling_Deliveryman_App_addon_status_will_allow_the_API_for_use') }}</p>"
-                                        data-off-message="<p>{{ translate('disabling_Deliveryman_App_addon_status_will_disable_the_API_for_use') }}</p>">
-                                    <span class="switcher_control"></span>
-                                </label>
-                            </div>
-                        </div>
-                        <div class="view-details mt-3 mt-sm-4">
-                            <div class="p-12 p-sm-20 bg-section rounded">
-                                <div class="row g-4">
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label class="form-label text-capitalize" for="person_name">
-                                                {{ translate('Name') }}
-                                                <span class="text-danger">*</span>
-                                            </label>
-                                            <input type="text" value="{{ showDemoModeInputValue(value: $addonData['deliveryman_app']['name'] ?? "") }}"
-                                                   placeholder="{{ translate('ex') }}: {{ 'Jone Doe' }}"
-                                                   name="name" class="form-control"  data-required-msg="{{translate('name_is_field_is_required')}}" required>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label class="form-label text-capitalize" for="person_email">
-                                                {{ translate('Email') }}
-                                                <span class="text-danger">*</span>
-                                            </label>
-                                            <input type="text" value="{{ showDemoModeInputValue(value: $addonData['deliveryman_app']['email'] ?? "") }}"
-                                                   placeholder="{{ translate('ex') }}: {{ 'jone-doe@example.com' }}"
-                                                   name="email" class="form-control"  data-required-msg="{{translate('email_is_field_is_required')}}" required>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label class="form-label text-capitalize" for="username">
-                                                {{ translate('Codecanyon_User_Name') }}
-                                                <span class="text-danger">*</span>
-                                                <span class="tooltip-icon"
-                                                      data-bs-toggle="tooltip"
-                                                      data-bs-placement="right"
-                                                      aria-label="{{ translate('please_use_the_codecanyon_username_exactly_as_it_is,_without_any_spaces..') }} {{ translate('make_sure_to_enter_the_name_correctly.') }}"
-                                                      data-bs-title="{{ translate('please_use_the_codecanyon_username_exactly_as_it_is,_without_any_spaces..') }} {{ translate('make_sure_to_enter_the_name_correctly.') }}"
-                                                >
-                                                    <i class="fi fi-sr-info"></i>
-                                                </span>
-                                            </label>
-                                            <input type="text" value="{{ showDemoModeInputValue(value: $addonData['deliveryman_app']['username']) }}"
-                                                   placeholder="{{ translate('ex') }}: {{ 'jonedoe3050' }}"
-                                                   name="username" class="form-control"  data-required-msg="{{translate('username_is_field_is_required')}}" required>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label class="form-label text-capitalize" for="purchase_key">
-                                                {{ translate('Codecanyon_Purchase_Code') }}
-                                                <span class="text-danger">*</span>
-                                                <span class="tooltip-icon"
-                                                      data-bs-toggle="tooltip"
-                                                      data-bs-placement="right"
-                                                      aria-label="{{ translate('please_check_your_codecanyon_purchase_code_before_proceeding_with_the_update.') }}"
-                                                      data-bs-title="{{ translate('please_check_your_codecanyon_purchase_code_before_proceeding_with_the_update.') }}">
-                                                <i class="fi fi-sr-info"></i>
-                                            </span>
-                                            </label>
-                                            <input type="text" value="{{ showDemoModeInputValue(value: $addonData['deliveryman_app']['purchase_key']) }}"
-                                                   placeholder="{{ translate('ex') }}: {{ 'CAWFRWRAAWRCAWRA' }}"
-                                                   data-required-msg="{{translate('purchase_key_field_is_required')}}"
-                                                   name="purchase_key" class="form-control" required>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="d-flex justify-content-end flex-wrap gap-3 mt-4">
-                                <button type="reset" class="btn btn-secondary w-120 px-4">
-                                    {{ translate('reset') }}
-                                </button>
-                                <button class="btn btn-primary w-120 px-4 {{ getDemoModeFormButton(type: 'class') }}"
-                                        type="{{ getDemoModeFormButton(type: 'button') }}">
-                                    {{ translate('save') }}
-                                </button>
-                            </div>
-                        </div>
+            <form action="{{ route('admin.system-setup.addon-activation.activation') }}" method="post" novalidate="novalidate"
+                  class="k-pane k-sheet k-bought form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate">
+                @csrf
+                <input type="hidden" name="addon_name" value="deliveryman_app">
+                <input type="hidden" name="software_type" value="addon">
+                <input type="hidden" name="software_id" value="MzYwODUwNDE=">
+                <x-k.part :title="translate('app_of_the_couriers')" :lead="translate('while_it_is_off_the_app_of_the_couriers_gets_no_answer_from_the_shop')">
+                    <x-slot:beside><x-k.scene name="van" :height="86" /></x-slot:beside>
+                    <x-k.line kind="switch" :label="translate('the_app_may_talk_to_the_shop')" for="deliveryman-app-status">
+                        <label class="switcher" for="deliveryman-app-status">
+                            <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="status" id="deliveryman-app-status"
+                                   {{ isset($addonData['deliveryman_app']['activation_status']) && $addonData['deliveryman_app']['activation_status'] == 1 ? 'checked' : '' }}
+                                   data-modal-type="input-change-form" data-modal-form="#smtp-mail-config-form"
+                                   data-on-title="{{ asked(translate('let_the_app_of_the_couriers_talk_to_the_shop')) }}"
+                                   data-off-title="{{ asked(translate('cut_the_app_of_the_couriers_off')) }}"
+                                   data-on-message="<p>{{ translate('the_couriers_can_sign_in_as_soon_as_you_have_saved') }}</p>"
+                                   data-off-message="<p>{{ translate('no_courier_can_work_with_the_app_as_soon_as_you_have_saved') }}</p>">
+                            <span class="switcher_control"></span>
+                        </label>
+                    </x-k.line>
+                </x-k.part>
+                <x-k.part :title="translate('who_bought_it')">
+                    <div class="k-fields k-part__fields">
+                        <x-k.field class="form-group" :label="translate('Name')" for="person_name" required><input type="text" id="person_name" value="{{ showDemoModeInputValue(value: $addonData['deliveryman_app']['name'] ?? "") }}" name="name" class="form-control" data-required-msg="{{translate('name_is_field_is_required')}}" required></x-k.field>
+                        <x-k.field class="form-group" :label="translate('Email')" for="person_email" required><input type="text" id="person_email" dir="ltr" value="{{ showDemoModeInputValue(value: $addonData['deliveryman_app']['email'] ?? "") }}" name="email" class="form-control" data-required-msg="{{translate('email_is_field_is_required')}}" required></x-k.field>
+                        <x-k.field class="form-group" :label="translate('name_of_the_buyer_in_the_store')" for="username" :hint="translate('exactly_as_it_is_there_without_spaces')" required><input type="text" id="username" dir="ltr" value="{{ showDemoModeInputValue(value: $addonData['deliveryman_app']['username']) }}" name="username" class="form-control" data-required-msg="{{translate('username_is_field_is_required')}}" required></x-k.field>
+                        <x-k.field class="form-group" :label="translate('purchase_code')" for="purchase_key" required><input type="text" id="purchase_key" dir="ltr" value="{{ showDemoModeInputValue(value: $addonData['deliveryman_app']['purchase_key']) }}" data-required-msg="{{translate('purchase_key_field_is_required')}}" name="purchase_key" class="form-control" required></x-k.field>
                     </div>
-                </form>
-            </div>
-        </div>
+                </x-k.part>
+                <x-k.save>
+                    <button type="reset" class="k-btn k-btn--ghost">{{ translate('reset') }}</button>
+                    <button class="k-btn k-btn--primary {{ getDemoModeFormButton(type: 'class') }}" type="{{ getDemoModeFormButton(type: 'button') }}">{{ translate('save') }}</button>
+                </x-k.save>
+            </form>
+        @else
+            <x-k.empty class="k-pane k-plugs__none" scene="shelf" :title="translate('nothing_waits_to_be_activated')" />
         @endif
-
     </div>
 @endsection

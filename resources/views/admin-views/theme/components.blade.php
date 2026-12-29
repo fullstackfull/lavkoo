@@ -11,39 +11,36 @@
     <div class="tb-app ts-play" id="ts-play">
         <header class="tb-bar">
             <div class="tb-bar__group">
-                <a href="{{ route('admin.theme.builder.index', ['version' => $version->id]) }}" class="tb-icon-btn" title="{{ translate('back_to_the_editor') }}" aria-label="{{ translate('back_to_the_editor') }}"><i class="fi fi-rr-angle-left"></i></a>
+                <a href="{{ route('admin.theme.builder.index', ['version' => $version->id]) }}" class="tb-icon-btn" title="{{ translate('back_to_the_editor') }}" aria-label="{{ translate('back_to_the_editor') }}"><x-k.icon name="chevron-start" :size="18" /></a>
                 <span class="tb-brand">
-                    <span class="tb-brand__name">{{ translate('component_playground') }}</span>
-                    <span class="tb-chip" dir="auto">{{ $version->theme?->name }} #{{ $version->id }}</span>
+                    <span class="tb-brand__name"><bdi>{{ translate('component_playground') }}</bdi></span>
+                    <span class="tb-brand__state is-draft"><i aria-hidden="true"></i><bdi>{{ $version->theme?->name }} #{{ $version->id }}</bdi></span>
                 </span>
             </div>
-            <div class="tb-bar__group">
-                <div class="tb-seg" data-choice="state" role="group" aria-label="{{ translate('state') }}">
-                    @foreach (['' => translate('filled_in'), 'long' => translate('long_words'), 'empty' => translate('nothing_chosen')] as $state => $label)
-                        <button type="button" data-value="{{ $state }}" aria-pressed="{{ $state === '' ? 'true' : 'false' }}">{{ $label }}</button>
-                    @endforeach
-                </div>
-                <div class="tb-seg" data-choice="mode" role="group" aria-label="{{ translate('preview_light_or_dark') }}">
-                    <button type="button" data-value="light" aria-pressed="true" title="{{ translate('light') }}" aria-label="{{ translate('light') }}"><i class="fi fi-rr-brightness"></i></button>
-                    <button type="button" data-value="dark" aria-pressed="false" title="{{ translate('dark') }}" aria-label="{{ translate('dark') }}"><i class="fi fi-rr-moon"></i></button>
-                </div>
-                <select id="ts-play-language" class="ts-language" aria-label="{{ translate('preview_language') }}">
-                    @foreach (webConfigList(name: 'language') as $language)
-                        @if (($language['status'] ?? 1) == 1)
-                            <option value="{{ $language['code'] }}" @selected(!empty($language['default']))>{{ strtoupper($language['direction'] ?? 'ltr') }} · {{ $language['name'] }}</option>
-                        @endif
-                    @endforeach
-                </select>
+            <div class="tb-bar__group is-eyes">
                 <div class="tb-seg" data-choice="surface" role="group" aria-label="{{ translate('where_it_appears') }}">
                     <button type="button" data-value="" aria-pressed="true">{{ translate('Website') }}</button>
                     <button type="button" data-value="{{ $appSurface }}" aria-pressed="false">{{ translate('customer_app') }}</button>
                 </div>
                 <div class="tb-seg" data-choice="device" role="group" aria-label="{{ translate('screen_size') }}">
-                    @foreach (['desktop' => ['computer', translate('desktop')], 'tablet' => ['tablet', translate('tablet')], 'mobile' => ['mobile-button', translate('mobile')]] as $device => [$icon, $deviceName])
-                        <button type="button" data-value="{{ $device }}" aria-pressed="{{ $device === 'desktop' ? 'true' : 'false' }}" title="{{ $deviceName }}" aria-label="{{ $deviceName }}"><i class="fi fi-rr-{{ $icon }}"></i></button>
+                    @foreach (['desktop' => ['desktop', translate('desktop')], 'tablet' => ['tablet', translate('tablet')], 'mobile' => ['smartphone', translate('mobile')]] as $device => [$icon, $deviceName])
+                        <button type="button" data-value="{{ $device }}" aria-pressed="{{ $device === 'desktop' ? 'true' : 'false' }}" title="{{ $deviceName }}" aria-label="{{ $deviceName }}"><x-k.icon :name="$icon" :size="17" /></button>
                     @endforeach
                 </div>
-                <button type="button" class="tb-icon-btn" id="ts-play-again" title="{{ translate('play_the_motion') }}" aria-label="{{ translate('play_the_motion') }}"><i class="fi fi-rr-refresh"></i></button>
+                <div class="tb-seg" data-choice="mode" role="group" aria-label="{{ translate('preview_light_or_dark') }}">
+                    <button type="button" data-value="light" aria-pressed="true" title="{{ translate('light') }}" aria-label="{{ translate('light') }}"><x-k.icon name="sun" :size="17" /></button>
+                    <button type="button" data-value="dark" aria-pressed="false" title="{{ translate('dark') }}" aria-label="{{ translate('dark') }}"><x-k.icon name="moon" :size="17" /></button>
+                </div>
+                <select id="ts-play-language" class="ts-language" aria-label="{{ translate('preview_language') }}">
+                    @foreach (webConfigList(name: 'language') as $language)
+                        @if (($language['status'] ?? 1) == 1)
+                            <option value="{{ $language['code'] }}" @selected(!empty($language['default']))>{{ translate($language['name']) }}</option>
+                        @endif
+                    @endforeach
+                </select>
+            </div>
+            <div class="tb-bar__group is-doing">
+                <button type="button" class="tb-icon-btn" id="ts-play-again"><x-k.icon name="play" :size="16" /> {{ translate('play_the_motion') }}</button>
             </div>
         </header>
         <div class="tb-body">
@@ -62,8 +59,20 @@
                 </nav>
             </aside>
             <main class="tb-canvas">
+                <div class="ts-context">
+                    <span class="ts-context__dots" aria-hidden="true"></span>
+                    <span class="ts-context__place"><b class="ts-at" id="ts-play-shown"></b><span class="ts-at ts-at--note">{{ translate('what_is_tried_here_is_not_kept_and_changes_no_page') }}</span></span>
+                </div>
                 <div class="tb-canvas__inner">
                     <div class="tb-stage" data-device="desktop"><iframe id="ts-play-frame" class="tb-frame" title="{{ translate('storefront_preview') }}"></iframe></div>
+                </div>
+                {{-- What it is tried with: as the shop would fill it, with very long words, with nothing chosen. --}}
+                <div class="tb-notices">
+                    <div class="tb-seg ts-play__states" data-choice="state" role="group" aria-label="{{ translate('state') }}">
+                        @foreach (['' => translate('filled_in'), 'long' => translate('long_words'), 'empty' => translate('nothing_chosen')] as $state => $label)
+                            <button type="button" data-value="{{ $state }}" aria-pressed="{{ $state === '' ? 'true' : 'false' }}">{{ $label }}</button>
+                        @endforeach
+                    </div>
                 </div>
             </main>
             <aside class="tb-pane tb-pane--inspector">
@@ -72,7 +81,6 @@
                     <p class="tb-hint" id="ts-play-hint"></p>
                     <div class="tb-chips" id="ts-play-facts"></div>
                     <div id="ts-play-settings"></div>
-                    <p class="tb-hint">{{ translate('what_is_tried_here_is_not_kept_and_changes_no_page') }}</p>
                 </div>
             </aside>
         </div>

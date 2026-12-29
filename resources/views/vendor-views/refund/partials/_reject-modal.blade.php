@@ -1,33 +1,20 @@
-<div class="modal fade" id="rejectModal-{{ $refund['id'] }}">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <form action="{{route('vendor.refund.update-status')}}" method="post"
-                  id="submit-rejected-form-{{$refund['id']}}">
-                @csrf
-                <div class="modal-body">
-                    <input type="hidden" name="id" value="{{ $refund->id}}">
-                    <input type="hidden" name="refund_status" value="rejected">
-                    <div class="text-center">
-                        <img class="mb-3"
-                             src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/refund-reject.png') }}"
-                             alt="{{ translate('refund_reject') }}">
-                        <h4 class="mb-4 mx-auto max-w-283 text-capitalize">
-                            {{ translate('rejection_note') }}
-                        </h4>
-                    </div>
-                    <textarea class="form-control text-area-max-min"
-                              placeholder="{{ translate('please_write_the_reject_reason').'...'}}"
-                              name="rejected_note" rows="3"></textarea>
-                    <div class="d-flex flex-wrap justify-content-end gap-3 mt-3">
-                        <button type="button" class="btn btn-secondary px-3"
-                                data-dismiss="modal">{{ translate('close') }}</button>
-                        <button type="button" class="btn btn--primary form-submit"
-                                data-form-id="submit-rejected-form-{{$refund['id']}}"
-                                data-message="{{ translate('want_to_reject_this_refund_request').'?'}}"
-                                data-redirect-route="">{{ translate('submit') }}</button>
-                    </div>
-                </div>
-            </form>
+{{-- Refuse what came back and say why. Expects $refund, $window where it has a name of its own, and $returnsTo where another page than this one is to follow. --}}
+<x-k.dialog :id="$window ?? 'rejectModal-' . $refund['id']" size="narrow" scene="candle_out" :title="translate('refuse_this_return')" :lead="translate('the_customer_keeps_the_product_and_reads_your_reason')">
+    <form action="{{route('vendor.refund.update-status')}}" method="post" data-k-answers="{{ translate('this_field_is_required') }}" id="submit-rejected-form-{{$refund['id']}}">
+        @csrf
+        <input type="hidden" name="id" value="{{ $refund->id}}">
+        <input type="hidden" name="refund_status" value="rejected">
+        <div class="modal-body k-return__fields">
+            <x-k.field :label="translate('rejection_note')" :for="'k-rejected-' . $refund['id']" required>
+                <textarea class="form-control" id="k-rejected-{{ $refund['id'] }}" name="rejected_note" rows="4" dir="auto" placeholder="{{ translate('please_write_the_reject_reason').'...'}}" required></textarea>
+            </x-k.field>
+            @include('vendor-views.refund.partials._left', ['used' => $refund['denied_count']])
         </div>
-    </div>
-</div>
+        <div class="modal-footer">
+            <button type="button" class="k-btn k-btn--ghost" data-dismiss="modal">{{ translate('close') }}</button>
+            <button type="button" class="k-btn k-btn--danger form-submit" data-form-id="submit-rejected-form-{{$refund['id']}}"
+                    data-message="{{ asked(translate('want_to_reject_this_refund_request')) }}"
+                    data-redirect-route="{{ $returnsTo ?? '' }}">{{ translate('refuse_the_return') }}</button>
+        </div>
+    </form>
+</x-k.dialog>

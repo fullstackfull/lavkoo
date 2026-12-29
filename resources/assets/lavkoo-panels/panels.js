@@ -6,53 +6,22 @@
     const token = (name) => getComputedStyle(root).getPropertyValue(name).trim();
     const chartColours = () => [1, 2, 3, 4, 5, 6].map((number) => token('--p-chart-' + number));
 
-    // Lines over time: thin, on a quiet ground, their names above and every value under the pointer.
-    const lineChart = (element, { series, labels, written }) => new ApexCharts(element, {
-        series,
-        chart: { type: 'area', height: 320, zoom: { enabled: false } },
-        colors: chartColours(),
-        stroke: { width: 2, curve: 'smooth' },
-        fill: { type: 'gradient', gradient: { opacityFrom: .16, opacityTo: 0, stops: [0, 90] } },
-        markers: { size: 0, strokeWidth: 2, strokeColors: token('--p-surface'), hover: { size: 5 } },
-        grid: { borderColor: token('--p-line'), padding: { left: 4, right: 8 } },
-        xaxis: { categories: labels, axisBorder: { show: false }, axisTicks: { show: false }, crosshairs: { stroke: { color: token('--p-line-strong') } } },
-        yaxis: { labels: { formatter: (value) => value === null || value === undefined ? '' : written(value) } },
-        tooltip: { shared: true, intersect: false },
-        legend: { position: 'top', horizontalAlign: document.documentElement.dir === 'rtl' ? 'right' : 'left', offsetX: -4, markers: { width: 10, height: 10, radius: 5 } },
-    });
-
-    // Parts of a whole. The legend beside it is written by the page: its nth line wears the nth colour.
-    const donut = (element, { series, labels }) => new ApexCharts(element, {
-        series,
-        labels,
-        chart: { type: 'donut', height: 236, width: '100%' },
-        colors: chartColours(),
-        fill: { type: 'solid' },
-        stroke: { width: 2, colors: [token('--p-surface')] },
-        dataLabels: { enabled: false },
-        plotOptions: { pie: { donut: { size: '76%' } } },
-        legend: { show: false },
-    });
-
     // A figure of a chart, with the decimals of its own currency, or those the page writes its currency with.
     const amount = (value, decimals = Number(document.getElementById('get-currency-symbol')?.dataset.currencyDecimals ?? 2)) => {
         return Number(value).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
     };
 
-    window.lavkooPanels = { token, chartColours, lineChart, donut, amount };
-    window.Apex = {
-        colors: chartColours(),
-        chart: {
-            fontFamily: token('--p-font'),
-            foreColor: token('--p-muted'),
-            toolbar: { show: false },
-            animations: { enabled: !matchMedia('(prefers-reduced-motion: reduce)').matches, speed: 420 },
-        },
-        grid: { borderColor: token('--p-line') },
-        stroke: { width: 2, curve: 'smooth' },
-        dataLabels: { enabled: false },
-        tooltip: { theme: root.dataset.kTheme === 'dark' ? 'dark' : 'light' },
+    // What the server says, as an object. A refused or ended session answers with a page of HTML and the status 200, which is no answer.
+    const ask = async (address, { body } = {}) => {
+        const headers = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+        if (body) headers['X-CSRF-TOKEN'] = document.querySelector('meta[name="csrf-token"]')?.content || '';
+        const answer = await fetch(address, { method: body ? 'POST' : 'GET', body, headers });
+        const said = (answer.headers.get('content-type') || '').includes('json') ? await answer.json() : null;
+        if (!answer.ok || said === null) throw Object.assign(new Error(said?.message || String(answer.status)), { status: answer.status, said });
+        return said;
     };
+
+    window.lavkooPanels = { token, chartColours, amount, ask };
 
     const folded = 'lavkoo-panels-folded';
     const foldedGroups = () => {
@@ -133,53 +102,30 @@
         });
     };
 
-    // The parts of a long form, read from its own headings: a part that is hidden for this kind of product is not offered.
-    const HEADINGS = ':scope .card :is(h2, h3, h4)';
-    const listContents = () => {
-        document.querySelectorAll('[data-k-contents]').forEach((contents) => {
-            const form = document.getElementById(contents.dataset.kContents);
-            const list = contents.querySelector('.k-contents__list');
-            const titled = new Map();
-            form?.querySelectorAll(HEADINGS).forEach((heading) => {
-                const card = heading.closest('.card');
-                if (!titled.has(card) && card.offsetParent !== null && !heading.closest('.modal, .offcanvas')) titled.set(card, heading.textContent.trim());
-            });
-            // A card that only gathers others under a name gives its place in the index to them.
-            const partsWithin = (within) => {
-                const held = [...titled.keys()].filter((card) => card !== within && (within === null || within.contains(card)));
-                return held.filter((card) => !held.some((other) => other !== card && other.contains(card)))
-                    .flatMap((card) => { const inner = partsWithin(card); return inner.length > 1 ? inner : [card]; });
-            };
-            const parts = new Map(partsWithin(null).map((card) => [card, titled.get(card)]));
-            const names = [...parts.values()].join('|');
-            if (list.dataset.names === names) return;
-            list.dataset.names = names;
-            list.replaceChildren(...[...parts].map(([part, name], index) => {
-                part.id ||= `k-part-${index + 1}`;
-                const link = document.createElement('a');
-                link.href = `#${part.id}`;
-                link.textContent = name;
-                link.addEventListener('click', (event) => {
-                    event.preventDefault();
-                    part.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-                    part.querySelector('input:not([type=hidden]), select, textarea')?.focus({ preventScroll: true });
-                });
-                const item = document.createElement('li');
-                item.append(link);
-                return item;
-            }));
-            contents.hidden = parts.size < 3;
-            const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
-                if (!entry.isIntersecting) return;
-                list.querySelectorAll('a').forEach((link) => link.toggleAttribute('aria-current', link.hash === `#${entry.target.id}`));
-            }), { root: document.querySelector('.v2-main'), rootMargin: '-15% 0px -70% 0px' });
-            parts.forEach((name, part) => seen.observe(part));
-            if (!form.dataset.kWatched) {
-                form.dataset.kWatched = '1';
-                form.addEventListener('change', () => setTimeout(listContents, 450));
-            }
-        });
-    };
+    // A window that is still rising hears no "close" in either Bootstrap. Whoever answers that quickly is heard as soon as it stands.
+    const windowsHearAQuickAnswer = () => document.addEventListener('click', ({ target }) => {
+        const host = target.closest?.('.modal [data-bs-dismiss="modal"], .modal [data-dismiss="modal"]')?.closest('.modal');
+        if (!host || !window.jQuery) return;
+        const asked = window.jQuery(host).off('.kAnswered');
+        asked.one('shown.bs.modal.kAnswered', () => asked.modal('hide')).one('hidden.bs.modal.kAnswered', () => asked.off('.kAnswered'));
+    });
+
+    // On a phone a row stands without the head of its table, so every cell knows the name of its column.
+    const nameTheCells = () => document.querySelectorAll('.k-table--folds:not(.k-table--card)').forEach((table) => {
+        const names = [...(table.tHead?.rows[0]?.cells || [])].map((head) => (head.querySelector('.visually-hidden, input') ? '' : head.textContent.replace(/\s+/g, ' ').trim()));
+        [...table.tBodies].forEach((body) => [...body.rows].forEach((row) => {
+            if (row.cells.length === names.length) [...row.cells].forEach((cell, place) => { if (names[place] && !cell.dataset.kName) cell.dataset.kName = names[place]; });
+        }));
+    });
+
+    // The names of the columns lie open until the rows go under them.
+    const watchTheHeads = () => document.querySelectorAll('.k-table--folds > thead:not([data-k-watched])').forEach((head) => {
+        const root = head.closest('.v2-main');
+        if (!root) return;
+        const top = Math.ceil(parseFloat(getComputedStyle(root).paddingTop) + (parseFloat(getComputedStyle(head.rows[0].cells[0]).top) || 0));
+        head.dataset.kWatched = '';
+        new IntersectionObserver(([seen]) => head.classList.toggle('is-stuck', seen.intersectionRatio < 1 && seen.boundingClientRect.top <= seen.rootBounds.top), { root, rootMargin: `${-top - 1}px 0px 0px`, threshold: [0, 1] }).observe(head);
+    });
 
     // Many older pages have a button that is only an icon, or a field whose label stands beside it and is not tied to it.
     // Whoever hears the page is told what is already on it: the label, the name of the column and of the line, or what the icon does.
@@ -227,7 +173,7 @@
             if (words && !hasAName(hint)) hint.setAttribute('aria-label', words);
         });
         // These are links to other pages and not the tabs of one.
-        document.querySelectorAll('.v2-main [role=tablist]:not(:has([role=tab]))').forEach((links) => {
+        document.querySelectorAll('.v2-main [role=tablist]:not([data-k-langs], :has([role=tab]))').forEach((links) => {
             links.removeAttribute('role');
             links.querySelectorAll('[role=presentation]').forEach((item) => item.removeAttribute('role'));
         });
@@ -243,9 +189,9 @@
     const pageIsReady = () => {
         nameTheControls();
         keepHeadsOfLongTables();
-        listContents();
+        nameTheCells();
+        watchTheHeads();
         // The scripts of the page hide what does not belong to this kind of product a moment later.
-        setTimeout(listContents, 700);
     };
 
     // The switch of the vendor panel darkens the shell alone; the page is made to follow it.
@@ -303,6 +249,12 @@
         });
     };
 
+    // The bar under the thumb stays where it is when the page behind it changes, so the place that is open is marked again.
+    const markThePlaceUnderTheThumb = () => document.querySelectorAll('.k-thumbs > a').forEach((place) => {
+        const isHere = (place.dataset.kHolds || '').split(' ').some((pages) => pages && location.pathname.replace(/^\//, '').startsWith(pages));
+        isHere ? place.setAttribute('aria-current', 'page') : place.removeAttribute('aria-current');
+    });
+
     // A notice stands at the foot of the page. The page keeps that much room under itself, and a bar with actions stays below the notice.
     const ACTION_BARS = '.action-btn-wrapper.fixed, .fixed-bottom, .bottom-sticky, .offcanvas-footer';
     const makeRoomForNotices = () => {
@@ -322,6 +274,40 @@
         set('--p-notice', `${notices.length ? held + 16 : 0}px`);
         set('--p-notice-start', `${Math.round(start) + 16}px`);
         set('--p-bar', `${Math.round(bar)}px`);
+    };
+
+    // Goods that run low and goods customers ask for: told once, then kept behind a button of the bar until somebody has time for them.
+    const TOLD_FOR = 6500;
+    const keepNoticesAside = () => {
+        const aside = document.querySelector('[data-k-standing]');
+        if (!aside) return;
+        const button = aside.querySelector('[data-v2-dropdown-toggle]');
+        const notices = [...aside.querySelectorAll('.k-standing__notice')];
+        const isWaiting = (notice) => notice.classList.contains('active') && notice.style.display !== 'none';
+        const isOpen = () => aside.classList.contains('v2-is-open');
+        // Whoever stands on the page a notice leads to has been told already, and it would lie over the title of that page.
+        const isAlreadyThere = (notice) => { const way = notice.querySelector('.k-btn'); return new URL(way.dataset.link || way.href, location.href).pathname === location.pathname; };
+        const tell = (text) => {
+            let told = '';
+            try { told = sessionStorage.getItem('k-told'); sessionStorage.setItem('k-told', text); } catch { told = text; }
+            if (told === text || isOpen() || document.querySelector('#k-desk-shelf-part, .v2-dropdown.v2-is-open, .modal.show, .offcanvas.show, body.has-side')) return;
+            button.click();
+            const fold = () => (aside.matches(':hover, :focus-within') ? setTimeout(fold, 1500) : aside.classList.remove('v2-is-open'));
+            setTimeout(fold, TOLD_FOR);
+        };
+        const look = () => {
+            const waiting = notices.filter(isWaiting);
+            if (waiting.length === 0) aside.classList.remove('v2-is-open');
+            aside.hidden = waiting.length === 0;
+            if (waiting.every(isAlreadyThere)) return;
+            const text = waiting.map((notice) => notice.querySelector('.title').textContent.trim() + notice.querySelector('.message').textContent.trim()).join('|');
+            const soon = () => setTimeout(() => tell(text), 700);
+            document.readyState === 'complete' ? soon() : window.addEventListener('load', soon, { once: true });
+        };
+        const watch = new MutationObserver(look);
+        notices.forEach((notice) => watch.observe(notice, { attributes: true, attributeFilter: ['class', 'style'] }));
+        aside.addEventListener('keydown', (event) => { if (event.key === 'Escape') { aside.classList.remove('v2-is-open'); button.focus(); } });
+        look();
     };
 
     const start = () => {
@@ -369,9 +355,13 @@
             }, true);
         }
         pageIsReady();
+        keepNoticesAside();
         const page = document.querySelector('.v2-main');
         if (page) new MutationObserver(nameWhatArrives).observe(page, { childList: true, subtree: true });
         document.addEventListener('v2:page-loaded', pageIsReady);
+        document.addEventListener('v2:page-loaded', markThePlaceUnderTheThumb);
+        document.querySelector('[data-k-more-places]')?.addEventListener('click', () => setTimeout(() => document.getElementById('v2-sidebar-toggle')?.click()));
+        document.addEventListener('change', ({ target }) => { if (target.matches?.('[data-k-goes]')) location.assign(target.value); });
         window.addEventListener('resize', keepHeadsOfLongTables, { passive: true });
         window.addEventListener('resize', makeRoomForNotices, { passive: true });
         const noticesChange = new MutationObserver(makeRoomForNotices);
@@ -379,11 +369,31 @@
         if (page) {
             new ResizeObserver(makeRoomForNotices).observe(page);
             page.addEventListener('scroll', makeRoomForNotices, { passive: true });
+            const underTheBar = () => shell?.classList.toggle('is-under', page.scrollTop > 6);
+            page.addEventListener('scroll', underTheBar, { passive: true });
+            underTheBar();
         }
         makeRoomForNotices();
         drawersAnswerToTheKeyboard();
         menusAnswerToTheKeyboard();
+        windowsHearAQuickAnswer();
+        sayWhatFailed();
     };
+
+    // Most of the older scripts ask the server without a word for the case that it does not answer: the page then stood there as if it had been done, or waited for ever.
+    // Whoever asks and does not listen for a failure is spoken for here. What is asked in the background, without a sign that somebody waits, stays quiet.
+    const sayWhatFailed = () => window.jQuery?.(document).on('ajaxError', (event, request, asked) => {
+        const waiting = window.jQuery('#loading:visible');
+        if (asked.error || request.statusText === 'abort' || ((asked.type || 'GET').toUpperCase() === 'GET' && !waiting.length)) return;
+        waiting.stop(true, true).fadeOut();
+        const said = [400, 403, 409, 422].includes(request.status) && request.responseJSON?.message;
+        window.toastMagic?.error(said || window.inTheirWords('An unexpected error occurred. Please try again.'));
+    });
+
+    // The notices `toastMagic` writes stand on the dark ground of every other notice of the panels.
+    const darkenNotices = () => document.querySelector('body > .toast-container')?.classList.add('k-night');
+    document.readyState === 'complete' ? darkenNotices() : window.addEventListener('load', darkenNotices);
+    document.addEventListener('DOMContentLoaded', darkenNotices);
 
     document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();
 })();

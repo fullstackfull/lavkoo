@@ -1,0 +1,38 @@
+{
+    "resources/views/vendor-views/profile/bank-info-update-view.blade.php": {
+        "name": "Bank Info",
+        "kind": "page",
+        "address": "/vendor/profile/update-bank-info/1",
+        "seen by": "a vendor",
+        "forms": [
+            "vendor.profile.update-bank-info"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What is written in the four fields is written on the bank card beside them, with the word that payouts rest after a change."
+    },
+    "resources/views/vendor-views/profile/index.blade.php": {
+        "name": "Bank Info View",
+        "kind": "page",
+        "address": "/vendor/profile/index",
+        "seen by": "a vendor",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The card of the shop's bank lies there with its number, and beside it the one question: is this still your account."
+    },
+    "resources/views/vendor-views/profile/update-view.blade.php": {
+        "name": "Profile Settings",
+        "kind": "page",
+        "address": "/vendor/profile/update/1",
+        "seen by": "a vendor",
+        "forms": [
+            "vendor.profile.update"
+        ],
+        "fields": 6,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "My card lies beside its form and follows what is written there, taller for a long name; the password cuts its own key, and the door opens when it fits."
+    }
+}

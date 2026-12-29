@@ -91,9 +91,9 @@ class ProfitCompletenessWordingTest extends AdminPagesTestCase
         $html = $this->byProduct();
 
         $row = $this->rowOf($html, 'Aspirin');
-        $this->assertStringContainsString(e(translate('incomplete')) . ': 1 ' . e(translate('missing')), $row);
+        $this->assertStringContainsString(e(sideBySide([translate('incomplete'), translate('missing') . ': 1'])), $row);
         $this->assertStringNotContainsString('>' . e(translate('complete')) . '<', $row);
-        $this->assertStringContainsString(e(translate('incomplete')) . ': 1 ' . e(translate('missing')), $html, 'And so do the totals.');
+        $this->assertStringContainsString(e(sideBySide([translate('incomplete'), translate('missing') . ': 1'])), $html, 'And so do the totals.');
     }
 
     public function test_books_with_nothing_missing_and_nothing_left_out_still_read_complete(): void
@@ -104,7 +104,10 @@ class ProfitCompletenessWordingTest extends AdminPagesTestCase
         $html = $this->byProduct();
 
         $this->assertStringNotContainsString(e(translate('incomplete')), $html);
-        $this->assertStringContainsString(e(translate('estimated_cost_includes_estimates')) . ' · ' . e(translate('complete')), $html);
-        $this->assertStringContainsString(e(translate('actual_cost_is_settled_charges_only')) . ' · ' . e(translate('complete')), $html);
+        $this->assertStringContainsString(e(translate('estimated_cost_includes_estimates')), $html);
+        $this->assertStringContainsString(e(translate('actual_cost_is_settled_charges_only')), $html);
+        foreach (['estimated_cost', 'actual_cost'] as $total) {
+            $this->assertMatchesRegularExpression('#<span>' . preg_quote(e(translate($total)), '#') . '</span>(?:(?!k-stat__head).)*k-stat__caption[^>]*>\s*' . preg_quote(e(translate('complete')), '#') . '\s*<#s', $html, "The total {$total} says itself that it is complete.");
+        }
     }
 }

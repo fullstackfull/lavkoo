@@ -1,26 +1,18 @@
-<html>
-    <table>
-        <thead>
-            <tr>
-                <th style="font-size: 18px">{{translate('vendor_List')}}</th>
-            </tr>
-            <tr>
-
-                <th>{{ translate('vendor_Analytics') }} -</th>
-                <th></th>
-                <th>
-                        {{translate('total_Vendor')}} - {{count($data['vendors'])}}
-                    <br>
-                        {{translate('active_Vendors ')}} - {{$data['active']}}
-                    <br>
-                        {{translate('inactive_Vendors ')}} - {{$data['inactive']}}
-                </th>
-            </tr>
-            <tr>
-                <th>{{translate('Search_Criteria')}}-</th>
-                <th></th>
-                <th>  {{translate('search_Bar_Content')}} - {{!empty($data['search']) ? $data['search'] : 'N/A'}}</th>
-            </tr>
+@php
+    $facts = [
+        translate('Summary') => [
+            translate('total_Vendor') => count($data['vendors']),
+            translate('active_vendors') => $data['active'],
+            translate('inactive_vendors') => $data['inactive'],
+        ],
+        translate('filter_Criteria') => [
+            translate('search') => $data['search'] ?? null,
+        ],
+    ];
+@endphp
+<table>
+    <thead>
+    <x-sheet.head :title="translate('vendor_List')" :facts="$facts"/>
             <tr>
                 <td> {{translate('SL')}}</td>
                 <td> {{translate('store_Logo')}}</td>
@@ -36,8 +28,8 @@
             @foreach ($data['vendors'] as $key=>$item)
                 <tr>
                     <td> {{++$key}}	</td>
-                    <td style="height: 70px"></td>
-                    <td> {{ucwords($item?->shop->name)}}</td>
+                    <td></td>
+                    <td> {{ucwords($item?->shop?->name ?? '')}}</td>
                     <td> {{ucwords($item->f_name.' '.$item->l_name)}}</td>
                     <td> {{$item?->phone ?? translate('not_found')}}</td>
                     <td> {{ $item->email }}</td>
@@ -49,4 +41,3 @@
             @endforeach
         </thead>
     </table>
-</html>

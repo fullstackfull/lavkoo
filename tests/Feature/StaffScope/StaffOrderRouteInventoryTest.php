@@ -150,6 +150,15 @@ class StaffOrderRouteInventoryTest extends TestCase
         $this->assertNotContains(TransactionController::class, array_keys(StaffOrderInventory::CONTROLLERS));
     }
 
+    /** @return list<class-string> the services a controller is constructed with that narrow what they read to the countries of the employee */
+    private function servicesThatReadAsTheEmployee(string $controller): array
+    {
+        $services = array_map(static fn (\ReflectionParameter $given): string => (string) $given->getType(), (new \ReflectionClass($controller))->getConstructor()?->getParameters() ?? []);
+
+        return array_values(array_filter($services, static fn (string $service): bool => class_exists($service)
+            && str_contains((string) file_get_contents((string) (new \ReflectionClass($service))->getFileName()), '->readAsTheEmployee(')));
+    }
+
     public function test_a_controller_that_is_not_listed_as_scoped_has_no_rules_and_so_no_middleware(): void
     {
         foreach (StaffOrderInventory::CONTROLLERS as $controller => $entry) {
@@ -160,8 +169,9 @@ class StaffOrderRouteInventoryTest extends TestCase
     }
 
     /**
-     * A scoped entry whose rules are NOT in StaffOrderRoutes says so with `by`, and the set of them is exact: there are two reasons for it
-     * and no third, so a controller that quietly stops being covered cannot hide behind the word.
+     * A scoped entry whose rules are NOT in StaffOrderRoutes says so with `by`, and the set of them is exact, so a controller that quietly
+     * stops being covered cannot hide behind the word: the header search, another slice's registry, or a page about something else that
+     * counts some orders beside it, and then the service it is handed asks for the employee's countries before it reads them.
      */
     public function test_a_controller_narrowed_by_something_other_than_the_order_registry_says_what_narrows_it(): void
     {
@@ -175,12 +185,15 @@ class StaffOrderRouteInventoryTest extends TestCase
 
         $this->assertSame([
             'App\Http\Controllers\Admin\AdvancedSearchController' => 'the search',
+            'App\Http\Controllers\Admin\ChattingController' => 'the page itself',
             'App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController' => 'the integration screens',
             'App\Http\Controllers\Admin\Fulfillment\TorodMatchingController' => 'the integration screens',
+            'App\Http\Controllers\Admin\HelpAndSupport\SupportTicketController' => 'the page itself',
             'App\Http\Controllers\Admin\Marketplace\FulfillmentController' => 'the marketplace screens',
             'App\Http\Controllers\Admin\Marketplace\ReturnLogisticsController' => 'the marketplace screens',
             'App\Http\Controllers\Admin\Marketplace\SellerScorecardController' => 'the marketplace screens',
             'App\Http\Controllers\Admin\Marketplace\SettlementController' => 'the marketplace screens',
+            'App\Http\Controllers\Admin\Marketplace\SlaController' => 'the page itself',
             'App\Http\Controllers\Admin\MyFatoorah\SettingsController' => 'the integration screens',
             'App\Http\Controllers\Admin\OperationalCosts\ProfitabilityController' => 'the cost screens',
             'App\Http\Controllers\Admin\Product\ReviewController' => 'the marketplace screens',
@@ -200,6 +213,10 @@ class StaffOrderRouteInventoryTest extends TestCase
             // Another slice's middleware carries the order subject for it, so the order middleware must NOT also be registered: two
             // middlewares would each read a rule out of a registry that does not hold the other's, and the first 404 would win.
             $this->assertStringNotContainsString('ScopeOrdersToStaffCountries', $source, $controller);
+            if ($by === 'the page itself') {
+                $this->assertNotSame([], $this->servicesThatReadAsTheEmployee(controller: $controller), $controller . ' is handed no service that asks for the countries of the employee before it reads');
+                continue;
+            }
             if ($by === 'the marketplace screens') {
                 $this->assertStringContainsString('ScopeMarketplaceToStaffCountries', $source, $controller);
                 $this->assertNotSame([], StaffMarketplaceRoutes::rulesOf(controller: $controller), $controller . ' is covered by the marketplace registry');
@@ -323,7 +340,8 @@ class StaffOrderRouteInventoryTest extends TestCase
         $found = $this->scanner->controllers();
 
         $this->assertArrayHasKey('App\Http\Controllers\Admin\Order\OrderController', $found);
-        $this->assertCount(18, $found['App\Http\Controllers\Admin\Order\OrderController']['orderRoutes']);
+        // 19 with an order read beside its list (F-062).
+        $this->assertCount(19, $found['App\Http\Controllers\Admin\Order\OrderController']['orderRoutes']);
         $this->assertGreaterThan(25, count($found));
         $this->assertGreaterThan(90, array_sum(array_map(static fn (array $controller): int => count($controller['orderRoutes']), $found)));
     }

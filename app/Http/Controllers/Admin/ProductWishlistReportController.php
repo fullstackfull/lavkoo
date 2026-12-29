@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\Panel\OrderOfAList;
 use App\Utils\Helpers;
 use App\Exports\ProductWishlistedExport;
 use App\Http\Controllers\Controller;
@@ -11,6 +12,7 @@ use App\Models\Seller;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
+use App\Services\Reports\WhatIsWishedFor;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -31,14 +33,17 @@ class ProductWishlistReportController extends Controller
         $search = $request['search'];
         $seller_id = $request['seller_id'];
         $sort = $request['sort'] ?? 'DESC';
-        $sellers = \App\Models\Seller::where(['status'=>'approved'])->get() ;
+        $sellers = \App\Models\Seller::where(['status'=>'approved'])->with('shop')->get();
 
-        $products = self::common_query_filter($request)
+        $sorting = $this->orderOfTheProducts(request: $request);
+        $products = $sorting->of(rows: self::common_query_filter($request))
                 ->where(['request_status'=>1])
+                ->withoutEagerLoads()
                 ->paginate(Helpers::pagination_limit())
-                ->appends(['search' => $request['search'], 'seller_id' => $seller_id, 'sort' => $request['sort']]);
+                ->appends(['search' => $request['search'], 'seller_id' => $seller_id, 'sort' => $request['sort']] + $sorting->inTheAddress());
 
-        return view('admin-views.report.product-in-wishlist', compact('products',  'sellers','search', 'seller_id', 'sort'));
+        $wished = WhatIsWishedFor::of(products: self::common_query_filter($request)->where(['request_status' => 1]));
+        return view('admin-views.report.product-in-wishlist', compact('sorting', 'wished', 'products',  'sellers','search', 'seller_id', 'sort'));
     }
 
     /**
@@ -54,7 +59,7 @@ class ProductWishlistReportController extends Controller
     {
         $sort = $request['sort'] ?? 'ASC';
 
-        $products = self::common_query_filter($request)->where(['request_status'=>1])->get();
+        $products = $this->orderOfTheProducts(request: $request)->of(rows: self::common_query_filter($request)->withoutEagerLoads())->where(['request_status'=>1])->get();
         $seller = $request->has('seller_id') && $request['seller_id'] != 'inhouse' && $request['seller_id'] != 'all' ? (Seller::with('shop')->find($request->seller_id)) : ($request['seller_id'] ?? 'all');
 
         $data = [
@@ -64,6 +69,16 @@ class ProductWishlistReportController extends Controller
             'sort' => $sort,
         ];
         return Excel::download(new ProductWishlistedExport($data) , 'Product-wishlisted-report.xlsx');
+    }
+
+    private function orderOfTheProducts(Request $request): OrderOfAList
+    {
+        return OrderOfAList::asked(
+            request: $request,
+            columns: ['wishes' => ['wish_list_count', OrderOfAList::FIGURES], 'added' => ['created_at', OrderOfAList::DAYS]],
+            byItself: strtoupper(requestString('sort')) === 'ASC' ? 'wishes' : '-wishes',
+            insteadOf: ['sort'],
+        );
     }
 
     public function common_query_filter($request){

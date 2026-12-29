@@ -1,0 +1,76 @@
+{
+    "resources/views/vendor-views/pos/index.blade.php": {
+        "name": "POS",
+        "kind": "page",
+        "address": "/vendor/pos?product_type=physical",
+        "seen by": "a vendor",
+        "windows": [
+            "add-coupon-discount",
+            "add-discount",
+            "clearCartModal",
+            "hold-orders-modal",
+            "holdOrderModal",
+            "offcanvasAddNewCustomer",
+            "offcanvasPosFilter",
+            "print-invoice",
+            "quick-view",
+            "short-cut-keys"
+        ],
+        "forms": [
+            "vendor.customer.add",
+            "vendor.pos.index",
+            "vendor.pos.new-cart-id",
+            "vendor.pos.order-place"
+        ],
+        "fields": 39,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The counter of the shop: the platform's till with the shop's own house. Its picture and name head the paper, the day's sales stand under the title, only shelves the shop fills are shown, and every window and drawer is drawn with the parts both tills share; its sheets end with the wide button in the same place as every other sheet"
+    },
+    "resources/views/vendor-views/pos/order/order-details.blade.php": {
+        "name": "Order Details",
+        "kind": "page",
+        "address": "/vendor/orders/details/100327",
+        "seen by": "a vendor",
+        "windows": [
+            "fileUploadModal-{{ $detail->id }}",
+            "k-riders",
+            "third_party_delivery_service_modal"
+        ],
+        "forms": [
+            "vendor.orders.digital-file-upload-after-sell",
+            "vendor.orders.update-deliver-info"
+        ],
+        "tables": 1,
+        "fields": 9,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "the finished receipt runs out of a slot in the counter with the goods on it as pictures; beside it what was paid and given back, under it what can still be done with the sale"
+    },
+    "resources/views/vendor-views/pos/partials/_quick-view.blade.php": {
+        "name": "Quick view",
+        "kind": "answer",
+        "forms": [
+            "#add-to-cart-form"
+        ],
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The product in the hand: its picture in the arch, the price, the choices, how many and what it comes to; the button knows whether it adds or changes."
+    },
+    "resources/views/vendor-views/pos/partials/_search-product.blade.php": {
+        "name": "Search product",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The answers of the search as rows with picture, code, brand and category; a scanned code opens its product."
+    },
+    "resources/views/vendor-views/pos/partials/_view-hold-orders.blade.php": {
+        "name": "View hold orders",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The held sales as tickets with their goods and their sum, resumed or given up by a second press."
+    }
+}

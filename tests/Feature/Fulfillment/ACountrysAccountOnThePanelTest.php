@@ -281,7 +281,7 @@ class ACountrysAccountOnThePanelTest extends CourierShipmentsTestCase
             foreach ([...array_values(self::KUWAITI_SECRETS), ...array_values(self::SECRETS), 'https://' . self::SAUDI_SELLER_HOST, 'https://' . self::SAUDI_WAREHOUSE_HOST, 'value="714"'] as $kept) {
                 $this->assertStringNotContainsString($kept, $shown, "the page of Kuwait's {$carrier} account");
             }
-            $this->assertStringContainsString(ProviderCode::fromSlug($carrier)->label() . ' · ', $shown, 'the page says whose account it is');
+            $this->assertStringContainsString(ProviderCode::fromSlug($carrier)->label() . ' (', $shown, 'the page says whose account it is');
         }
     }
 

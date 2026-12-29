@@ -42,10 +42,11 @@ const { check, faults, count } = judge('f2-the-keys-of-the-till', { market: 'SA'
         await step('Alt A opens the new customer and Alt N sends what stands there', [true, true], async () => {
             await key('A');
             const open = await isShown('[id=submit_new_customer]');
-            const isAsked = page.evaluate(() => new Promise((resolve) => { [...document.querySelectorAll('[id=submit_new_customer]')].filter((one) => one.offsetParent).forEach((one) => one.addEventListener('click', (event) => { event.preventDefault(); resolve(true); })); setTimeout(() => resolve(false), 3000); }));
+            // Listened for before the key is pressed: a busy page may hear the key first.
+            await page.evaluate(() => [...document.querySelectorAll('[id=submit_new_customer]')].filter((one) => one.offsetParent).forEach((one) => one.addEventListener('click', (event) => { event.preventDefault(); window.newCustomerWasSent = true; })));
             await key('N');
 
-            return [open, await isAsked];
+            return [open, await page.waitForFunction(() => window.newCustomerWasSent === true, null, { timeout: 3000 }).then(() => true, () => false)];
         });
         await go(page, `${address}/clear-cart-ids`);
         await go(page, shelf);

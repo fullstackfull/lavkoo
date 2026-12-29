@@ -1,329 +1,141 @@
 @php
-    use Illuminate\Support\Facades\Session;
+    // Every choice is an order the real last pieces stand in on the shelf above it: the figure it goes by, and the figure that is written under a piece.
+    $sortings = [
+        'latest_created' => ['brand-sort-by-latest-created', translate('newest_first'), translate('days_since_it_was_added'), '-id', 'days'],
+        'clearance_expiration_date' => ['brand-sort-by-clearance-expiration-date', translate('the_sale_that_ends_soonest_first'), translate('days_until_its_sale_ends'), 'ends', 'left'],
+        'most_order' => ['brand-sort-by-most-order', translate('most_ordered_first'), translate('times_it_was_ordered'), '-orders', 'orders'],
+        'reviews_count' => ['brand-sort-by-review-count', translate('most_reviewed_first'), translate('reviews_it_has'), '-reviews', 'reviews'],
+        'rating' => ['brand-average-ratings', translate('best_rated_first'), translate('its_rating'), '-rating', 'rating'],
+        'a_to_z' => ['brand-alphabetic-order-reverse-asc', translate('by_name_from_first_to_last_letter'), translate('first_letter_of_its_name'), 'name', null],
+        'z_to_a' => ['brand-alphabetic-order-reverse-desc', translate('by_name_from_last_to_first_letter'), translate('first_letter_of_its_name'), '-name', null],
+    ];
+    $isOwn = isset($stockClearancePriority['custom_sorting_status']) && $stockClearancePriority['custom_sorting_status'] == 1;
+    $chosenOrder = $stockClearancePriority['sort_by'] ?? 'latest_created';
+    $whatIsSoldOut = $stockClearancePriority['out_of_stock_product'] ?? 'desc';
+    $whatIsClosed = $stockClearancePriority['temporary_close_sorting'] ?? 'desc';
+    $waysOfTheSoldOut = ['desc' => ['stock-out-products', translate('at_the_end')], 'hide' => ['remove-stock-out-products', translate('not_shown')], 'default' => ['stock-none', translate('in_their_place')]];
+    $waysOfTheClosed = ['desc' => ['time-off', translate('at_the_end')], 'hide' => ['time-off-for-remove-product', translate('not_shown')], 'default' => ['time-none', translate('in_their_place')]];
+    $line = array_map(intval(...), $stockClearanceVendors);
+    $shops = collect($availableVendors)->map(fn ($shop): array => [
+        'id' => (int) ($shop['id'] ?? 0),
+        'name' => $shop === null ? getInHouseShopConfig(key: 'name') : $shop['name'],
+        'picture' => getStorageImages(path: $shop === null ? getInHouseShopConfig(key: 'image_full_url') : $shop->image_full_url, type: 'shop'),
+    ])->unique('id');
+    [$inTheLine, $besideIt] = $shops->partition(fn (array $shop): bool => in_array($shop['id'], $line, true));
+    $inTheLine = $inTheLine->sortBy(fn (array $shop): int => (int) array_search($shop['id'], $line, true));
 @endphp
 @extends('layouts.admin.app')
 
-@section('title', translate('priority_setup'))
+@section('title', translate('order_of_the_last_pieces'))
 
 @section('content')
-    @php($direction = Session::get('direction'))
+    <x-k.area name="deals" script />
     <div class="content container-fluid">
-        <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{ translate('clearance_sale') }}
-            </h1>
-        </div>
+        <x-k.page-header :title="translate('order_of_the_last_pieces')" :subtitle="translate('which_piece_a_customer_meets_first')" />
 
         @include('admin-views.deal.clearance-sale.partials.clearance-sale-inline-menu')
 
-        <div class="card mt-2 brand">
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-lg-6">
-                        <div class="">
-                            <h3 class="mb-3 text-capitalize">{{ translate('Stock_Clearance_Product') }}</h3>
-                            <p class="max-w-400">{{ translate('stock_clearance_products_are_items_specifically_selected_and_listed_to_be_sold_at_discounted_prices_to_customers.') }}</p>
-                        </div>
-                    </div>
-                    <div class="col-lg-6">
-                        <form action="{{ route('admin.deal.clearance-sale.priority-setup-config', ['type' => 'stock_clearance_product_list_priority']) }}" method="post">
-                            @csrf
-                            <div class="border rounded p-3 d-flex gap-4 flex-column">
-                                <div class="d-flex gap-2 justify-content-between pb-3 border-bottom">
-                                    <div class="d-flex flex-column">
-                                        <h4 class="text-capitalize">{{ translate('use_default_sorting_list') }}</h4>
-                                        <div class="d-flex gap-2 align-items-center">
-                                            <img width="14"
-                                                 src="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/info.svg') }}"
-                                                 alt="">
-                                            <span
-                                                class="text-dark fs-12">{{ translate('currently_sorting_this_section_based_on_latest_add')}}</span>
-                                        </div>
-                                    </div>
-                                    <label class="switcher">
-                                        <input type="checkbox" class="switcher_input switcher-input-js"
-                                               data-parent-class="brand" data-from="default-sorting"
-                                            {{ isset($stockClearancePriority['custom_sorting_status']) && $stockClearancePriority['custom_sorting_status'] == 1 ? '' : 'checked' }}>
-                                        <span class="switcher_control"></span>
-                                    </label>
-                                </div>
-                                <div class="">
-                                    <div class="d-flex gap-2 justify-content-between">
-                                        <div class="d-flex flex-column">
-                                            <h4 class="text-capitalize">{{ translate('use_custom_sorting_list') }}</h4>
-                                            <div class="d-flex gap-2 align-items-center">
-                                                <img width="14"
-                                                     src="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/info.svg') }}"
-                                                     alt="">
-                                                <span
-                                                    class="text-dark fs-12">{{ translate('you_can_sorting_this_section_by_others_way') }}</span>
-                                            </div>
-                                        </div>
-                                        <label class="switcher">
-                                            <input type="checkbox" class="switcher_input switcher-input-js"
-                                                   name="custom_sorting_status" value="1" data-parent-class="brand"
-                                                   data-from="custom-sorting"
-                                                {{ isset($stockClearancePriority['custom_sorting_status']) && $stockClearancePriority['custom_sorting_status'] == 1 ? 'checked' : ''}}>
-                                            <span class="switcher_control"></span>
-                                        </label>
-                                    </div>
+        <form action="{{ route('admin.deal.clearance-sale.priority-setup-config', ['type' => 'stock_clearance_product_list_priority']) }}" method="post" class="k-ahead clearance-order" data-k-ahead>
+            @csrf
+            @if ($pieces->isEmpty())
+                <div class="k-ahead__bare">
+                    <div class="k-board" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+                    <h2>{{ translate('no_last_piece_stands_on_this_shelf_yet') }}</h2>
+                    <p>{{ translate('the_shelf_fills_with_the_products_of_the_clearance') }}</p>
+                    <a class="k-btn k-btn--secondary" href="{{ route('admin.deal.clearance-sale.index') }}"><x-k.icon name="plus" :size="16" /> {{ translate('add_product') }}</a>
+                </div>
+            @else
+                <figure class="k-ahead__shelf">
+                    <ol data-k-ahead-shelf>
+                        @foreach ($pieces as ['product' => $product, 'is' => $is])
+                            <li @class(['k-ahead__piece', 'is-sold-out' => $is['soldOut'], 'is-closed' => $is['closed']]) data-k-piece="{{ json_encode($is) }}" title="{{ $is['name'] }}">
+                                <span class="k-ahead__label">{{ $is['soldOut'] ? translate('sold_out') : ($is['closed'] ? translate('shop_closed') : '') }}</span>
+                                <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" loading="lazy">
+                                <b class="k-num" data-k-piece-says>{{ $is['days'] }}</b>
+                                <span class="k-ahead__name" dir="auto">{{ $is['name'] }}</span>
+                            </li>
+                        @endforeach
+                    </ol>
+                    <p class="k-ahead__none" data-k-ahead-none hidden>{{ translate('every_piece_is_hidden_by_these_rules') }}</p>
+                    <figcaption>
+                        <span><x-k.icon name="chevron-start" :size="15" /> {{ translate('the_customer_meets_this_side_first') }}</span>
+                        <span data-k-ahead-figure>{{ translate('days_since_it_was_added') }}</span>
+                        <span data-k-ahead-more hidden>{{ translate('pieces_that_stand_behind_these') }}: <b class="k-num"></b></span>
+                    </figcaption>
+                </figure>
+            @endif
 
-                                    <div class="custom-sorting-radio-list user-select-none {{ isset($stockClearancePriority['custom_sorting_status']) && $stockClearancePriority['custom_sorting_status'] == 1 ? '' : 'd--none'}}">
-                                        <div class="custom-sorting-radio-list checked-dark">
-                                            <div class="border rounded p-3 d-flex flex-column gap-2 mt-4">
-                                                <div class="d-flex gap-2 align-items-center">
-                                                    <input type="radio" class="show form-check-input radio--input" name="sort_by"
-                                                           value="latest_created" id="brand-sort-by-latest-created"
-                                                        {{ !isset($stockClearancePriority['sort_by']) || $stockClearancePriority['sort_by'] == 'latest_created' ? 'checked' : '' }}>
-                                                    <label class="mb-0 cursor-pointer"
-                                                           for="brand-sort-by-latest-created">
-                                                        {{ translate('sort_by_latest_created') }}
-                                                    </label>
-                                                </div>
-
-                                                <div class="d-flex gap-2 align-items-center">
-                                                    <input type="radio" class="show form-check-input radio--input" name="sort_by"
-                                                           value="clearance_expiration_date" id="brand-sort-by-clearance-expiration-date"
-                                                        {{ isset($stockClearancePriority['sort_by']) && $stockClearancePriority['sort_by'] == 'clearance_expiration_date' ? 'checked' : '' }}>
-                                                    <label class="mb-0 cursor-pointer"
-                                                           for="brand-sort-by-clearance-expiration-date">
-                                                        {{ translate('based_on_the_clearance_expiration_date') }}
-                                                    </label>
-                                                </div>
-
-                                                <div class="d-flex gap-2 align-items-center">
-                                                    <input type="radio" class="show form-check-input radio--input" name="sort_by"
-                                                           value="most_order" id="brand-sort-by-most-order"
-                                                        {{ isset($stockClearancePriority['sort_by']) && $stockClearancePriority['sort_by'] == 'most_order' ? 'checked' : '' }}>
-                                                    <label class="mb-0 cursor-pointer"
-                                                           for="brand-sort-by-most-order">
-                                                        {{ translate('sort_by_most_order') }}
-                                                    </label>
-                                                </div>
-                                                <div class="d-flex gap-2 align-items-center">
-                                                    <input type="radio" class="show form-check-input radio--input" name="sort_by"
-                                                           value="reviews_count" id="brand-sort-by-review-count"
-                                                        {{ isset($stockClearancePriority['sort_by']) && $stockClearancePriority['sort_by'] == 'reviews_count' ? 'checked' : '' }}>
-                                                    <label class="mb-0 cursor-pointer" for="brand-sort-by-review-count">
-                                                        {{ translate('sort_by_review_count') }}
-                                                    </label>
-                                                </div>
-                                                <div class="d-flex gap-2 align-items-center">
-                                                    <input type="radio" class="show form-check-input radio--input" name="sort_by" value="rating"
-                                                           id="brand-average-ratings"
-                                                        {{ isset($stockClearancePriority['sort_by']) && $stockClearancePriority['sort_by'] == 'rating' ? 'checked' : '' }}>
-                                                    <label class="mb-0 cursor-pointer" for="brand-average-ratings">
-                                                        {{ translate('sort_by_average_ratings') }}
-                                                    </label>
-                                                </div>
-                                                <div class="d-flex gap-2 align-items-center">
-                                                    <input type="radio" class="show form-check-input radio--input" name="sort_by" value="a_to_z"
-                                                           id="brand-alphabetic-order-reverse-asc"
-                                                        {{ isset($stockClearancePriority['sort_by']) && $stockClearancePriority['sort_by'] == 'a_to_z' ? 'checked' : '' }}>
-                                                    <label class="mb-0 cursor-pointer"
-                                                           for="brand-alphabetic-order-reverse-asc">
-                                                        {{ translate('sort_by_Alphabetical') }}
-                                                        ({{ 'A ' . translate('to') . ' Z' }})
-                                                    </label>
-                                                </div>
-                                                <div class="d-flex gap-2 align-items-center">
-                                                    <input type="radio" class="show form-check-input radio--input" name="sort_by" value="z_to_a"
-                                                           id="brand-alphabetic-order-reverse-desc"
-                                                        {{ isset($stockClearancePriority['sort_by']) && $stockClearancePriority['sort_by'] == 'z_to_a' ? 'checked' : '' }}>
-                                                    <label class="mb-0 cursor-pointer"
-                                                           for="brand-alphabetic-order-reverse-desc">
-                                                        {{ translate('sort_by_Alphabetical') }}
-                                                        ({{ 'Z ' . translate('to') . ' A' }})
-                                                    </label>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="custom-sorting-radio-list checked-dark">
-                                            <div class="border rounded p-3 d-flex flex-column gap-2 mt-4">
-                                                <div class="d-flex gap-2 align-items-center">
-                                                    <input type="radio" class="show form-check-input radio--input" name="out_of_stock_product"
-                                                           value="desc" id="stock-out-products"
-                                                        {{ !isset($stockClearancePriority['out_of_stock_product']) || $stockClearancePriority['out_of_stock_product'] == 'desc' ? 'checked' : '' }}>
-                                                    <label class="mb-0 cursor-pointer" for="stock-out-products">
-                                                        {{ translate('show_stock_out_products_in_the_last') }}
-                                                    </label>
-                                                </div>
-                                                <div class="d-flex gap-2 align-items-center">
-                                                    <input type="radio" class="show form-check-input radio--input" name="out_of_stock_product"
-                                                           value="hide" id="remove-stock-out-products"
-                                                        {{ isset($stockClearancePriority['out_of_stock_product']) && $stockClearancePriority['out_of_stock_product'] == 'hide' ? 'checked' : '' }}>
-                                                    <label class="mb-0 cursor-pointer" for="remove-stock-out-products">
-                                                        {{ translate('remove_stock_out_products_from_the_list') }}
-                                                    </label>
-                                                </div>
-                                                <div class="d-flex gap-2 align-items-center">
-                                                    <input type="radio" class="show form-check-input radio--input" name="out_of_stock_product"
-                                                           value="default"
-                                                           id="stock-none"
-                                                        {{ isset($stockClearancePriority['out_of_stock_product']) && $stockClearancePriority['out_of_stock_product'] == 'default' ? 'checked' : '' }}>
-                                                    <label class="mb-0 cursor-pointer" for="stock-none">
-                                                        {{ translate('none') }}
-                                                    </label>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="custom-sorting-radio-list checked-dark">
-                                            <div class="border rounded p-3 d-flex flex-column gap-2 mt-4">
-                                                <div class="d-flex gap-2 align-items-center">
-                                                    <input type="radio" class="show form-check-input radio--input" name="temporary_close_sorting"
-                                                           value="desc"
-                                                           id="time-off"
-                                                        {{ !isset($stockClearancePriority['temporary_close_sorting']) || $stockClearancePriority['temporary_close_sorting'] == 'desc' ? 'checked' : '' }}>
-                                                    <label class="mb-0 cursor-pointer" for="time-off">
-                                                        {{ translate('show_product_in_the_last_if_the_store_is_temporarily_off') }}
-                                                    </label>
-                                                </div>
-                                                <div class="d-flex gap-2 align-items-center">
-                                                    <input type="radio" class="show form-check-input radio--input" name="temporary_close_sorting"
-                                                           value="hide"
-                                                           id="time-off-for-remove-product"
-                                                        {{ isset($stockClearancePriority['temporary_close_sorting']) && $stockClearancePriority['temporary_close_sorting'] == 'hide' ? 'checked' : '' }}>
-                                                    <label class="mb-0 cursor-pointer" for="time-off-for-remove-product">
-                                                        {{ translate('remove_the_product_from_the_list_if_the_store_is_temporary_off') }}
-                                                    </label>
-                                                </div>
-                                                <div class="d-flex gap-2 align-items-center">
-                                                    <input type="radio" class="show form-check-input radio--input" name="temporary_close_sorting"
-                                                           value="default"
-                                                           id="time-none"
-                                                        {{ isset($stockClearancePriority['temporary_close_sorting']) && $stockClearancePriority['temporary_close_sorting'] == 'default' ? 'checked' : '' }}>
-                                                    <label class="mb-0 cursor-pointer" for="time-none">
-                                                        {{ translate('none') }}
-                                                    </label>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="border rounded p-3 d-flex gap-4 flex-column mt-20 user-select-none">
-                                            <div class="d-flex gap-2 justify-content-between mb-20">
-                                                <div class="d-flex flex-column">
-                                                    <h4 class="text-capitalize text-start">{{ translate('Vendor_Priorities') }}
-                                                    </h4>
-                                                    <div class="d-flex gap-2 align-items-center">
-                                                        <img width="14"
-                                                             src="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/info.svg') }}"
-                                                             alt="">
-                                                        <span class="text-dark fs-12">
-                                                            {{ translate('if_you_want_to_show_vendors_priority_wise_search_&_select_them.') }}
-                                                            {{ translate('the_vendor_you_select_1st_it_will_show_at_1st.') }}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <div class="multiple-tags-with-image w-100 flex-grow-1">
-                                                <select name="vendor_priorities[]" id="vendor_priorities" class="custom-select multiple-select2" multiple="multiple">
-                                                        @foreach($availableVendors as $availableVendor)
-                                                            @if($availableVendor == null)
-                                                                <option value="0" data-value="0" {{ !is_null($stockClearanceVendors) && in_array(0, $stockClearanceVendors) ? 'selected' : ''}}
-                                                                data-image="{{ getStorageImages(path: getInHouseShopConfig(key: 'image_full_url'), type: 'shop') }}"
-                                                                data-serial="{{ array_search(0, $stockClearanceVendors) }}"
-                                                                >
-                                                                    {{ getInHouseShopConfig(key: 'name') }}
-                                                                </option>
-                                                            @else
-                                                                <option value="{{ $availableVendor['id'] }}" data-value="{{ $availableVendor['id'] }}"
-                                                                        data-serial="{{ array_search($availableVendor['id'], $stockClearanceVendors) }}"
-                                                                        {{ !is_null($stockClearanceVendors) && in_array($availableVendor['id'], $stockClearanceVendors) ? 'selected' : ''}}
-                                                                        data-image="{{ getStorageImages(path: $availableVendor->image_full_url, type: 'shop') }}"
-                                                                >
-                                                                    {{ $availableVendor['name'] }}
-                                                                </option>
-                                                            @endif
-                                                        @endforeach
-                                                </select>
-                                                <ul class="show-tags">
-                                                    <?php
-                                                        $sortedVendors = collect($availableVendors)->sortBy(function ($vendor) use ($stockClearanceVendors) {
-                                                            if (is_null($vendor)) {
-                                                                return PHP_INT_MAX;
-                                                            }
-                                                            return array_search($vendor['id'], $stockClearanceVendors) !== false
-                                                                ? array_search($vendor['id'], $stockClearanceVendors)
-                                                                : PHP_INT_MAX; // Push non-matching vendors to the end
-                                                        })->toArray();
-                                                    ?>
-
-                                                    @if (!empty($sortedVendors))
-                                                        @foreach($sortedVendors as $key => $availableVendor)
-                                                            @if (is_null($availableVendor) && in_array(0, $stockClearanceVendors))
-                                                                <li class="name d-flex gap-2">
-                                                                    <span>
-                                                                        <img class="rounded-circle tag-image-20px" alt="" src="{{ getStorageImages(path: getInHouseShopConfig(key: 'image_full_url'), type: 'shop') }}">
-                                                                        {{ getInHouseShopConfig(key: 'name') }}
-                                                                    </span>
-                                                                    <span class="close-icon d-flex h-100 align-items-center justify-content-center lh-1" data-id="0"><i class="fi fi-rr-cross-small cursor-pointer"></i></span>
-                                                                    <input value="0" name="vendor_priorities_id[]" class="d-none">
-                                                                </li>
-                                                            @elseif (!is_null($availableVendor) && in_array($availableVendor['id'], $stockClearanceVendors))
-                                                                <li class="name d-flex gap-2">
-                                                                    <span>
-                                                                        <img class="rounded-circle tag-image-20px" alt="" src="{{ getStorageImages(path: $availableVendor['image_full_url'], type: 'shop') }}">
-                                                                        {{ $availableVendor['name'] }}
-                                                                    </span>
-                                                                    <span class="close-icon d-flex h-100 align-items-center justify-content-center lh-1" data-id="{{ $availableVendor['id'] }}"><i class="fi fi-rr-cross-small cursor-pointer"></i></span>
-                                                                    <input value="{{ $availableVendor['id'] }}" name="vendor_priorities_id[]" class="d-none">
-                                                                </li>
-                                                            @endif
-                                                        @endforeach
-                                                    @endif
-
-                                                </ul>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="d-flex justify-content-end mt-4">
-                                <button type="submit" class="btn btn-primary px-5">
-                                    {{ translate('save') }}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
+            <div class="k-ahead__whose">
+                <div>
+                    <label class="switcher"><input type="checkbox" class="switcher_input switcher-input-js" id="clearance-default-sorting" data-parent-class="clearance-order" data-from="default-sorting" {{ $isOwn ? '' : 'checked' }}><span class="switcher_control"></span></label>
+                    <label for="clearance-default-sorting"><b>{{ translate('the_order_of_the_house') }}</b><small>{{ translate('currently_sorting_this_section_based_on_latest_add') }}</small></label>
+                </div>
+                <div>
+                    <label class="switcher"><input type="checkbox" class="switcher_input switcher-input-js" id="clearance-custom-sorting" name="custom_sorting_status" value="1" data-parent-class="clearance-order" data-from="custom-sorting" {{ $isOwn ? 'checked' : '' }}><span class="switcher_control"></span></label>
+                    <label for="clearance-custom-sorting"><b>{{ translate('an_order_of_your_own') }}</b><small>{{ translate('the_shelf_above_follows_every_choice') }}</small></label>
                 </div>
             </div>
-        </div>
-    <span id="type-shop-name-text" data-text="{{ translate('Type_shop_name') }}"></span>
+
+            <div class="custom-sorting-radio-list {{ $isOwn ? '' : 'd--none' }}">
+                <div class="k-ahead__own">
+                    <fieldset class="k-ahead__first">
+                        <legend>{{ translate('what_stands_first') }}</legend>
+                        @foreach ($sortings as $sorting => [$id, $name, $figure, $by, $says])
+                            <label for="{{ $id }}"><input type="radio" class="form-check-input radio--input" name="sort_by" value="{{ $sorting }}" id="{{ $id }}" data-k-by="{{ $by }}" data-k-says="{{ $says }}" data-k-figure="{{ $figure }}" {{ $chosenOrder == $sorting ? 'checked' : '' }}><span>{{ $name }}</span></label>
+                        @endforeach
+                    </fieldset>
+
+                    <div class="k-ahead__rest">
+                        <fieldset>
+                            <legend>{{ translate('products_that_are_sold_out') }}</legend>
+                            <div class="k-ahead__ways">
+                                @foreach ($waysOfTheSoldOut as $way => [$id, $name])
+                                    <label for="{{ $id }}"><input type="radio" name="out_of_stock_product" value="{{ $way }}" id="{{ $id }}" {{ $whatIsSoldOut == $way ? 'checked' : '' }}><span>{{ $name }}</span></label>
+                                @endforeach
+                            </div>
+                        </fieldset>
+                        <fieldset>
+                            <legend>{{ translate('products_of_shops_that_are_closed_for_now') }}</legend>
+                            <div class="k-ahead__ways">
+                                @foreach ($waysOfTheClosed as $way => [$id, $name])
+                                    <label for="{{ $id }}"><input type="radio" name="temporary_close_sorting" value="{{ $way }}" id="{{ $id }}" {{ $whatIsClosed == $way ? 'checked' : '' }}><span>{{ $name }}</span></label>
+                                @endforeach
+                            </div>
+                        </fieldset>
+                    </div>
+
+                    <section class="k-ahead__shops" data-k-queue>
+                        <h2>{{ translate('the_line_of_the_shops') }}</h2>
+                        <p>{{ translate('the_pieces_of_the_first_shop_come_first_whatever_was_chosen_above_and_shops_outside_the_line_follow') }}</p>
+                        <div>
+                            <ol data-k-queue-line data-k-empty="{{ translate('no_shop_goes_before_another') }}">
+                                @foreach ($inTheLine as $shop)
+                                    @include('admin-views.deal.clearance-sale.partials._shop-in-the-line', ['shop' => $shop, 'stands' => true])
+                                @endforeach
+                            </ol>
+                            <div class="k-ahead__beside">
+                                <label class="k-search">
+                                    <x-k.icon name="search" :size="16" />
+                                    <input type="search" class="k-input" autocomplete="off" data-k-queue-search placeholder="{{ translate('Type_shop_name') }}" aria-label="{{ translate('Type_shop_name') }}">
+                                </label>
+                                <ul data-k-queue-beside data-k-empty="{{ translate('every_shop_with_a_clearance_stands_in_the_line') }}">
+                                    @foreach ($besideIt as $shop)
+                                        @include('admin-views.deal.clearance-sale.partials._shop-in-the-line', ['shop' => $shop, 'stands' => false])
+                                    @endforeach
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <footer class="k-ahead__end">
+                <button type="submit" class="k-btn k-btn--primary">{{ translate('save') }}</button>
+            </footer>
+        </form>
     </div>
 @endsection
 
 @push('script')
     <script src="{{ dynamicAsset(path: 'public/assets/back-end/js/admin/deal.js') }}"></script>
-    <script src="{{ dynamicAsset(path: 'public/assets/new/back-end/js/multiple-tags-with-image.js') }}"></script>
-
-    <script>
-        'use strict';
-        let selectedVendorObj = [];
-    </script>
-
-    @if (!empty($sortedVendors))
-        @foreach($sortedVendors as $key => $availableVendor)
-            @if (is_null($availableVendor) && in_array(0, $stockClearanceVendors))
-                <script>
-                    selectedVendorObj.push({
-                        id: 0,
-                        name: "{{ getInHouseShopConfig(key: 'name') }}",
-                        img_src: "{{ getStorageImages(path: getInHouseShopConfig(key: 'image_full_url'), type: 'shop') }}",
-                    });
-                </script>
-            @elseif (!is_null($availableVendor) && in_array($availableVendor['id'], $stockClearanceVendors))
-                <script>
-                    selectedVendorObj.push({
-                        id: "{{ $availableVendor['id'] }}",
-                        name: "{{ $availableVendor['name'] }}",
-                        img_src: "{{ getStorageImages(path: $availableVendor['image_full_url'], type: 'shop') }}",
-                    });
-                </script>
-            @endif
-        @endforeach
-    @endif
 @endpush

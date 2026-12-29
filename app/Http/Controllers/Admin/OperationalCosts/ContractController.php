@@ -16,8 +16,10 @@ use App\Models\OperationalCostContract;
 use App\Services\Fulfillment\Support\SafeToast;
 use App\Services\Markets\MarketRegister;
 use App\Services\OperationalCosts\ContractService;
+use App\Services\OperationalCosts\Contracts\TermsOnOneLine;
 use App\Services\OperationalCosts\Exceptions\InvalidContractChange;
 use App\Services\OperationalCosts\Support\FxConverter;
+use Carbon\CarbonImmutable;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -58,8 +60,11 @@ class ContractController extends Controller
             ->when($filters['q'] !== null, static fn (Builder $query): Builder => $query->where(static fn (Builder $inner): Builder => $inner
                 ->where('party_name', 'like', '%' . $filters['q'] . '%')->orWhere('reference', 'like', '%' . $filters['q'] . '%')->orWhere('provider_code', 'like', '%' . $filters['q'] . '%')));
 
+        $contracts = SellerScope::apply($query, $filters['seller'])->orderBy('provider_code')->orderByDesc('root_id')->orderByDesc('version')->paginate(25)->withQueryString();
+
         return view('admin-views.operational-costs.contracts.index', [
-            'contracts' => SellerScope::apply($query, $filters['seller'])->orderBy('provider_code')->orderByDesc('root_id')->orderByDesc('version')->paginate(25)->withQueryString(),
+            'contracts' => $contracts,
+            'line' => TermsOnOneLine::of($contracts, CarbonImmutable::today()),
             'filters' => $filters,
             'providers' => OperationalCostContract::query()->distinct()->orderBy('provider_code')->limit(self::PROVIDER_OPTION_LIMIT)->pluck('provider_code'),
             'sellers' => SellerScope::options('operational_cost_contracts'),
@@ -76,9 +81,7 @@ class ContractController extends Controller
         try {
             $contract = $this->contracts->createDraft($request->contractData(), auth('admin')->id(), $request->sellerId());
         } catch (InvalidContractChange $exception) {
-            SafeToast::error('', $exception->getMessage());
-
-            return back()->withInput();
+            return back()->withInput()->withErrors(['refused' => RefusalInWords::of($exception)]);
         }
 
         ToastMagic::success(translate('contract_draft_created'));
@@ -97,6 +100,7 @@ class ContractController extends Controller
             'contract' => $record,
             'rules' => $record->rules()->orderBy('service_type')->orderBy('priority')->orderBy('id')->get(),
             'versions' => $versions,
+            'line' => TermsOnOneLine::of($versions, CarbonImmutable::today()),
             'revisions' => $revisions,
             'actors' => Admin::whereIn('id', $revisions->pluck('actor_id')->filter()->unique())->pluck('name', 'id'),
             'isLatest' => $versions->last()?->id === $record->id,
@@ -125,9 +129,7 @@ class ContractController extends Controller
         try {
             $this->contracts->updateDraft($record, $data, auth('admin')->id());
         } catch (InvalidContractChange $exception) {
-            SafeToast::error('', $exception->getMessage());
-
-            return back()->withInput();
+            return back()->withInput()->withErrors(['refused' => RefusalInWords::of($exception)]);
         }
 
         ToastMagic::success(translate('contract_draft_saved'));
@@ -143,7 +145,7 @@ class ContractController extends Controller
         try {
             $this->contracts->activate($record, auth('admin')->id(), $reason);
         } catch (InvalidContractChange $exception) {
-            SafeToast::error('', $exception->getMessage());
+            SafeToast::error('', RefusalInWords::of($exception));
 
             return back();
         }
@@ -161,9 +163,7 @@ class ContractController extends Controller
         try {
             $draft = $this->contracts->startNewVersion($record, $validated['effective_from'], auth('admin')->id(), $validated['reason']);
         } catch (InvalidContractChange $exception) {
-            SafeToast::error('', $exception->getMessage());
-
-            return back()->withInput();
+            return back()->withInput()->withErrors(['refused' => RefusalInWords::of($exception)]);
         }
 
         ToastMagic::success(translate('new_contract_version_started'));
@@ -179,7 +179,7 @@ class ContractController extends Controller
         try {
             $this->contracts->archive($record, auth('admin')->id(), $reason);
         } catch (InvalidContractChange $exception) {
-            SafeToast::error('', $exception->getMessage());
+            SafeToast::error('', RefusalInWords::of($exception));
 
             return back();
         }

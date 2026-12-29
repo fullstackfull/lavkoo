@@ -26,7 +26,9 @@ use App\Services\CustomerAccountDeletionGuardService;
 use App\Services\CustomerAccountDeletionService;
 use App\Services\Fulfillment\Support\SaudiPhone;
 use App\Services\OrderStatusHistoryService;
+use App\Services\Referral\WhatAnInvitationPromises;
 use App\Services\Storefront\OrderMarketReading;
+use App\Services\Storefront\OrderOnItsRoad;
 use App\Services\Storefront\StorefrontPaymentMethods;
 use App\Traits\PdfGenerator;
 use App\Http\Controllers\Controller;
@@ -91,6 +93,14 @@ class UserProfileController extends Controller
     {
         // The address book is the signed-in customer's: nobody else can add, open, change or remove an address.
         $this->middleware('customer')->only(['address_store', 'address_edit', 'address_update', 'address_delete']);
+    }
+
+    /** The way into the account: who this is, what is on its way to him, and every room of it. */
+    public function accountHall(): View
+    {
+        $ordersOfTheCustomer = $this->order->where(['customer_id' => auth('customer')->id(), 'is_guest' => '0']);
+
+        return view(VIEW_FILE_NAMES['account_hall'], ['orderOnItsWay' => OrderOnItsRoad::nearestToTheDoor(orders: $ordersOfTheCustomer)]);
     }
 
     public function user_account(Request $request)
@@ -204,7 +214,7 @@ class UserProfileController extends Controller
     {
         if ($refusal = $this->addressFormRefusal($request)) {
             Toastr::error($refusal);
-            return back();
+            return back()->withInput();
         }
 
         $this->storefrontAddresses->addToAddressBook(attributes: $this->addressAttributes($request), input: $this->structuredAddressInput($request));
@@ -244,7 +254,7 @@ class UserProfileController extends Controller
     {
         if ($refusal = $this->addressFormRefusal($request)) {
             Toastr::error($refusal);
-            return back();
+            return back()->withInput();
         }
 
         $address = $this->storefrontAddresses->findInAddressBook($request->id);
@@ -349,18 +359,21 @@ class UserProfileController extends Controller
         $offlinePaymentStatus = getWebConfig(name: 'offline_payment');
         $cashOnDeliveryStatus = getWebConfig(name: 'cash_on_delivery');
         $pickedMarket = $request['storefront'];
-        $orders = $this->order->with('orderEditHistory', 'details', 'seller.shop')
+        $ordersOfTheCustomer = $this->order->with('orderEditHistory', 'latestEditHistory', 'details.productAllStatus', 'seller.shop')
             ->withSum('orderDetails', 'qty')
             ->where(['customer_id' => auth('customer')->id(), 'is_guest' => '0'])
-            ->when($pickedMarket, fn ($query) => $this->orderMarketReading->narrowToPickedMarket($query, $pickedMarket))
-            ->orderBy('id', $order_by)
-            ->paginate(10)->appends($request->all());
+            ->when($pickedMarket, fn ($query) => $this->orderMarketReading->narrowToPickedMarket($query, $pickedMarket));
+        $orders = (clone $ordersOfTheCustomer)->orderBy('id', $order_by)->paginate(10)->appends($request->all());
         $this->orderMarketReading->nameOn($orders);
+        // The order that is nearest to the door leads the first page, however far back in the list it stands.
+        $orderOnItsWay = $orders->currentPage() === 1 ? OrderOnItsRoad::nearestToTheDoor(orders: clone $ordersOfTheCustomer) : null;
+        $this->orderMarketReading->nameOn(collect($orderOnItsWay ? [$orderOnItsWay] : []));
         // Empty while storefronts are off and while the customer has bought in one market only, which is what leaves the page as it is today.
         $marketsToOffer = $this->orderMarketReading->marketsOfCustomer(customerId: auth('customer')->id());
 
         return view(VIEW_FILE_NAMES['account_orders'], compact(
             'orders',
+            'orderOnItsWay',
             'order_by',
             'paymentGatewayList',
             'offlinePaymentMethods',
@@ -544,7 +557,7 @@ class UserProfileController extends Controller
     public function account_tickets()
     {
         if (auth('customer')->check()) {
-            $supportTickets = SupportTicket::where('customer_id', auth('customer')->id())->latest()->paginate(10);
+            $supportTickets = SupportTicket::with('conversations:id,support_ticket_id,admin_id')->where('customer_id', auth('customer')->id())->latest()->paginate(10);
             return view(VIEW_FILE_NAMES['account_tickets'], compact('supportTickets'));
         } else {
             return redirect()->route('home');
@@ -588,11 +601,13 @@ class UserProfileController extends Controller
             'priority' => $request['ticket_priority'],
             'description' => $request['ticket_description'],
             'attachment' => json_encode($images),
+            'status' => 'open',
             'created_at' => now(),
             'updated_at' => now(),
             ...CustomerManager::marketOfANewTicket(),
         ];
         DB::table('support_tickets')->insert($ticket);
+        Toastr::success(translate('your_letter_is_with_us_we_answer_here'));
         return back();
     }
 
@@ -776,9 +791,7 @@ class UserProfileController extends Controller
 
         if (!isset($user)) {
             if (!is_string($request['phone_number'])) {
-                Toastr::error(translate('invalid_Order_Id_or_phone_Number'));
-
-                return redirect()->route('track-order.index', ['order_id' => $request['order_id']]);
+                return redirect()->route('track-order.index', ['order_id' => $request['order_id']])->with('Error', translate('invalid_Order_Id_or_phone_Number'));
             }
 
             if ($order && $order->is_guest) {
@@ -789,8 +802,7 @@ class UserProfileController extends Controller
                     ->whereHas('details')
                     ->first();
             } else {
-                Toastr::error(translate('invalid_Order_Id_or_phone_Number'));
-                return redirect()->route('track-order.index', ['order_id' => $request['order_id'], 'phone_number' => $request['phone_number']]);
+                return redirect()->route('track-order.index', ['order_id' => $request['order_id'], 'phone_number' => $request['phone_number']])->with('Error', translate('invalid_Order_Id_or_phone_Number'));
             }
         } else {
             $order = Order::with('details', 'latestEditHistory')->where('id', $request['order_id'])->first();
@@ -818,8 +830,7 @@ class UserProfileController extends Controller
             return $this->trackingPageOf(orderDetails: $orderExist, phone: $user_phone);
         }
 
-        Toastr::error(translate('invalid_Order_Id_or_phone_Number'));
-        return redirect()->route('track-order.index', ['order_id' => $request['order_id'], 'phone_number' => $request['phone_number']]);
+        return redirect()->route('track-order.index', ['order_id' => $request['order_id'], 'phone_number' => $request['phone_number']])->with('Error', translate('invalid_Order_Id_or_phone_Number'));
     }
 
     private function trackingPageOf(Order $orderDetails, ?string $phone): View
@@ -1046,7 +1057,7 @@ class UserProfileController extends Controller
         }
 
         if ($product) {
-            return view(VIEW_FILE_NAMES['refund_details'], compact('order_details', 'refund', 'product', 'order'));
+            return view('web-views.users-profile.refund-details-page', compact('order_details', 'refund', 'product', 'order'));
         }
 
         Toastr::error(translate('product_not_found'));
@@ -1084,7 +1095,9 @@ class UserProfileController extends Controller
             $customer_detail = User::where('id', auth('customer')->id())->first();
         }
 
-        return view(VIEW_FILE_NAMES['refer_earn'], compact('customer_detail'));
+        $promises = app(WhatAnInvitationPromises::class);
+
+        return view(VIEW_FILE_NAMES['refer_earn'], ['customer_detail' => $customer_detail, 'forTheFriend' => $promises->toTheFriend(), 'forMe' => $promises->toTheOneWhoInvites()]);
     }
 
     public function user_coupons(Request $request): View
@@ -1093,6 +1106,7 @@ class UserProfileController extends Controller
             ->whereIn('customer_id', [auth('customer')->id(), '0'])
             ->whereDate('start_date', '<=', date('Y-m-d'))
             ->whereDate('expire_date', '>=', date('Y-m-d'))
+            ->orderBy('expire_date')->orderBy('id')
             ->paginate(8);
 
         return view(VIEW_FILE_NAMES['user_coupons'], compact('coupons'));
@@ -1106,7 +1120,7 @@ class UserProfileController extends Controller
             filters: ['customer_id' => auth('customer')->id()],
             relations: ['product.clearanceSale' => function ($query) {
                 return $query->active();
-            }],
+            }, 'restockProductCustomers' => fn ($query) => $query->where('customer_id', auth('customer')->id())],
             dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
         $productIdsArray = $restockProducts->pluck('product_id')->toArray();

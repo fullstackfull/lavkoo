@@ -1,0 +1,31 @@
+{
+    "resources/views/vendor-views/withdraw/_withdraw-request-method-filed.blade.php": {
+        "name": "Withdraw request method filed",
+        "kind": "answer",
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What a way of being paid asks for before the amount: a saved way is read as facts, any other is written in fields; the amount stands beside its currency."
+    },
+    "resources/views/vendor-views/withdraw/index.blade.php": {
+        "name": "Withdraw Request",
+        "kind": "page",
+        "address": "/vendor/business-settings/withdraw/index?offcanvasShow=offcanvasSetupGuide",
+        "seen by": "a vendor",
+        "windows": [
+            "editWithdrawInfoModal{{ $withdrawRequest['id'] }}",
+            "withdrawInfoViewOffcanvas{{ $withdrawRequest['id'] }}",
+            "without a name"
+        ],
+        "forms": [
+            "vendor.business-settings.withdraw.close",
+            "vendor.business-settings.withdraw.index",
+            "vendor.dashboard.withdraw-request",
+            "vendor.dashboard.withdraw-request-update"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A jar for each currency on a pane of night says how much is mine, the card beside it where it arrives; every request goes its road under them: asked for, looked at, sent or refused with the reason."
+    }
+}

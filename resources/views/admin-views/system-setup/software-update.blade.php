@@ -3,155 +3,56 @@
 @section('title', translate('Software_Update'))
 
 @section('content')
+    @php($conditionOne=checkUploadMaxFileSizeLimit(limit: 200))
+    @php($conditionTwo=checkPostMaxFileSizeLimit(limit: 200))
+    <x-k.area name="system" />
     <div class="content container-fluid">
-        <div class="mb-3 mb-sm-20">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{ translate('system_Setup') }}
-            </h1>
-        </div>
+        <x-k.page-header :title="translate('Software_Update')" />
         @include('admin-views.system-setup.system-settings-inline-menu')
 
-        <div class="bg-info bg-opacity-10 fs-12 px-12 py-10 text-dark rounded d-flex gap-2 align-items-center mb-3 mb-sm-20">
-            <i class="fi fi-sr-lightbulb-on text-info"></i>
-            <span>
-                {{ translate('Your_current_version_is') }} {{ SOFTWARE_VERSION }}. {{ translate('To_check_our_new_version') }}
-                <a class="text-decoration-underline fw-semibold" target="_blank"
-                   href="{{ 'https://codecanyon.net/item/6valley-multivendor-ecommerce-complete-ecommerce-mobile-app-web-and-admin-panel/31448597' }}">
-                    {{ translate('Click_Here') }}
-                </a>
-            </span>
-        </div>
-
-        @php($conditionOne= checkUploadMaxFileSizeLimit(limit: 200))
-        @php($conditionTwo= checkPostMaxFileSizeLimit(limit: 200))
-
-        <div class="card">
-            <div class="card-body">
-                <form action="{{ route('admin.system-setup.software-update') }}" method="post"
-                      enctype="multipart/form-data" id="software-update-form" data-redirect-route="{{ route('home') }}"
-                      data-input-warning="{{ translate('Please_upload_the_file_first') }}">
-                    @csrf
-                    <div class="d-flex flex-column gap-3 gap-sm-20">
-                        <div class="">
-                            <h2>{{ translate('upload_the_updated_file') }}</h2>
-                            <p class="mb-0 fs-12">
-                                {{ translate('in_this_section_you_can_update_your_system_by_simply_upload_our_updated_zip_file.') }}
-                            </p>
-                        </div>
-
-                        <div class="bg-section rounded-8 p-12 p-sm-20">
-                            <div class="row g-4">
-                                <div class="col-lg-6">
-                                    <div class="form-group">
-                                        <label class="form-label" for="username">
-                                            {{ translate('codecanyon_username') }}
-                                            <span class="text-danger">*</span>
-                                        </label>
-                                        <input type="text" class="form-control" id="username"
-                                               placeholder="{{translate('ex').':'.'2.1'}}"
-                                               value="{{ env('BUYER_USERNAME') }}" name="username" required
-                                               readonly
-                                               data-bs-toggle="tooltip"
-                                               data-bs-placement="top"
-                                               aria-label="{{ translate('This field is read only mode.') }}"
-                                               data-bs-title="{{ translate('This field is read only mode.') }}"
-                                        >
-                                    </div>
-                                </div>
-                                <div class="col-lg-6">
-                                    <div class="form-group">
-                                        <label class="form-label" for="purchase_key">
-                                            {{ translate('purchase_code') }}
-                                            <span class="text-danger">*</span>
-                                        </label>
-                                        <input type="text" class="form-control" id="purchase_key"
-                                               value="{{env('PURCHASE_CODE')}}" name="purchase_key" required
-                                               readonly
-                                               data-bs-toggle="tooltip"
-                                               data-bs-placement="top"
-                                               aria-label="{{ translate('This field is read only mode.') }}"
-                                               data-bs-title="{{ translate('This field is read only mode.') }}"
-                                        >
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row g-4">
-
-                            @php($conditionOne=checkUploadMaxFileSizeLimit(limit: 200))
-                            @php($conditionTwo=checkPostMaxFileSizeLimit(limit: 200))
-
-                            <div class="col-lg-6">
-                                <div class="bg-section rounded-8 p-12 p-sm-20">
-                                    <div class="file-upload-parent {{ $conditionOne && $conditionTwo ? "" : 'disabled' }}">
-                                        <div class="custom-file-upload mb-4">
-                                            <input type="file" data-picture="software_archive" accept=".zip" data-max-file-size="512MB" name="update_file" id="input-file" />
-                                            <div class="text-center">
-                                                <div class="mb-20">
-                                                    <i class="fi fi-rr-cloud-upload-alt fs-1 text-black-50"></i>
-                                                </div>
-                                                <p class="mb-0 fs-14 mb-1">
-                                                    {{ translate('Select_a_file_or') }}
-                                                    <span class="fw-semibold">
-                                                        {{ translate('Drag_&_Drop') }}
-                                                    </span>
-                                                    {{ translate('here') }}
-                                                </p>
-                                                <div class="btn btn-outline-primary mt-30 trigger_input_btn">
-                                                    {{ translate('Select_File') }}
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="file-preview-list d-flex flex-column gap-4"></div>
-                                        <div id="file-upload-config" data-icon-src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/icons/file-view.png') }}"></div>
-
-                                        <div class="mt-4 d--none progress-bar-container">
-                                            <div class="d-flex justify-content-between mb-1 flex-wrap gap-2">
-                                                <span>{{ translate('Progress') }}...</span>
-                                                <span class="upload-progress-label"></span>
-                                            </div>
-                                            <div class="progress" role="progressbar" aria-label="{{ translate('success') }}" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
-                                                <div class="progress-bar progress-bar-striped bg-success upload-progress-bar"></div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <x-media-guide for="software_archive" />
-                                </div>
-                            </div>
-
-                            <div class="col-lg-6">
-                                <div class="bg-warning bg-opacity-10 fs-12 px-20 py-3 text-dark rounded-8 h-100 d-flex justify-content-center flex-column">
-                                    <h3 class="text-info-dark">{{ translate('instructions') }}</h3>
-                                    <ul class="m-0 ps-20 d-flex flex-column gap-1 text-body">
-                                        <li>
-                                            {{ translate('please_make_sure').','.translate('your_server_php').'"'.translate('upload_max_filesize').'"'.translate('value_is_grater_or_equal_to_200MB.').' '.translate('current_value_is').' - '.ini_get('upload_max_filesize').'B' }}
-                                        </li>
-                                        <li>
-                                            {{ translate('please_make_sure').','.translate('your_server_php').'"'.translate('post_max_size').'"'.translate('value_is_grater_or_equal_to_200MB.').' '.translate('current_value_is') .' - '.ini_get('post_max_size').'B'}}
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-
-                            <div class="col-12">
-                                <div class="d-flex flex-wrap justify-content-end gap-3">
-                                    <button type="reset" class="btn btn-secondary px-sm-4 min-w-120">
-                                        {{ translate('cancel') }}
-                                    </button>
-                                    <button type="{{ getDemoModeFormButton(type: 'button') }}"
-                                            {{ $conditionOne && $conditionTwo ? '' : 'disabled' }}
-                                            class="btn btn-primary px-sm-4 min-w-120 {{ getDemoModeFormButton(type: 'class') }}">
-                                        {{ translate('save') }}
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                </form>
+        <form action="{{ route('admin.system-setup.software-update') }}" method="post" enctype="multipart/form-data" id="software-update-form" class="k-pane k-sheet k-update"
+              data-redirect-route="{{ route('home') }}" data-input-warning="{{ translate('Please_upload_the_file_first') }}">
+            @csrf
+            <div class="k-update__now">
+                <span>{{ translate('this_shop_runs_on') }}</span>
+                <b dir="ltr">{{ SOFTWARE_VERSION }}</b>
+                <a target="_blank" href="{{ 'https://codecanyon.net/item/6valley-multivendor-ecommerce-complete-ecommerce-mobile-app-web-and-admin-panel/31448597' }}">{{ translate('see_what_the_newest_version_brings') }}<x-k.icon name="external" :size="15" /></a>
+                <ol>
+                    <li>{{ translate('take_a_backup_of_the_database_and_the_files') }}</li>
+                    <li>{{ translate('put_the_zip_file_of_the_new_version_here') }}</li>
+                    <li>{{ translate('leave_this_page_open_until_the_shop_opens_by_itself') }}</li>
+                </ol>
             </div>
-        </div>
+
+            <div class="k-update__file file-upload-parent {{ $conditionOne && $conditionTwo ? "" : 'disabled' }}">
+                <div class="custom-file-upload k-zip">
+                    <input type="file" data-picture="software_archive" accept=".zip" data-max-file-size="512MB" name="update_file" id="input-file" data-k-name="{{ translate('the_zip_file') }}" aria-label="{{ translate('put_the_zip_file_of_the_new_version_here') }}">
+                    <x-k.scene name="parcel" :height="96" />
+                    <b>{{ translate('drop_the_zip_file_here') }}</b>
+                    <span class="k-btn k-btn--secondary trigger_input_btn">{{ translate('Select_File') }}</span>
+                </div>
+                <div class="file-preview-list k-zip__chosen"></div>
+                <div id="file-upload-config" data-icon-src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/icons/file-view.png') }}"></div>
+                <div class="d--none progress-bar-container k-zip__way">
+                    <p><span>{{ translate('the_file_is_on_its_way') }}</span><b class="upload-progress-label"></b></p>
+                    <div class="progress" role="progressbar" aria-label="{{ translate('the_file_is_on_its_way') }}" aria-valuemin="0" aria-valuemax="100"><i class="upload-progress-bar"></i></div>
+                </div>
+                <x-media-guide for="software_archive" />
+            </div>
+
+            <div class="k-update__server">
+                @include('admin-views.system-setup.partials._what-the-server-allows', ['needed' => 200])
+                <div class="k-fields">
+                    <x-k.field class="form-group" :label="translate('buyer')" for="username"><input type="text" class="form-control" dir="ltr" id="username" value="{{ env('BUYER_USERNAME') }}" name="username" required readonly></x-k.field>
+                    <x-k.field class="form-group" :label="translate('purchase_code')" for="purchase_key"><input type="password" class="form-control" dir="ltr" id="purchase_key" value="{{env('PURCHASE_CODE')}}" name="purchase_key" autocomplete="off" required readonly></x-k.field>
+                </div>
+            </div>
+
+            <x-k.save :making="true" :said="$conditionOne && $conditionTwo ? null : translate('the_server_does_not_let_a_file_this_big_in_yet')">
+                <button type="reset" class="k-btn k-btn--ghost">{{ translate('cancel') }}</button>
+                <button type="{{ getDemoModeFormButton(type: 'button') }}" {{ $conditionOne && $conditionTwo ? '' : 'disabled' }} class="k-btn k-btn--primary {{ getDemoModeFormButton(type: 'class') }}">{{ translate('update_the_shop') }}</button>
+            </x-k.save>
+        </form>
     </div>
     @include("layouts.admin.partials.offcanvas._software-update-setup")
 @endsection

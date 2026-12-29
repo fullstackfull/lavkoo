@@ -7,6 +7,7 @@ use App\Http\Middleware\SellerCenterContext;
 use App\Services\Platform\PasswordPolicy;
 use App\Models\SellerRole;
 use App\Models\SellerStaff;
+use App\Services\Marketplace\AccountsPerMarket;
 use App\Services\Marketplace\SellerPermissionService;
 use App\Services\Marketplace\SellerPrincipal;
 use App\Services\Marketplace\SellerTeamService;
@@ -32,6 +33,7 @@ class SellerStaffController extends BaseController
         private readonly SellerPermissionService $permissions,
         private readonly SellerTeamService $team,
         private readonly SellerCenterContext $actor,
+        private readonly AccountsPerMarket $accounts,
     ) {
     }
 
@@ -43,6 +45,7 @@ class SellerStaffController extends BaseController
             'roles' => $this->permissions->rolesFor($sellerId),
             'staff' => $this->permissions->staffFor($sellerId),
             'catalog' => $this->permissions->catalog(),
+            'isOpenToMe' => $this->accounts->opensWhatIsTheWholeShops(),
         ]);
     }
 

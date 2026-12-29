@@ -6,7 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { read, schema } = require('./lib');
+const { isSeen, read, schema } = require('./lib');
 
 const plan = schema();
 const PASSES = { desktop: 'On a wide screen', tablet: 'Own value for a tablet', mobile: 'Own value for a phone', dark: 'Own value in the dark palette', app: 'Own value for the app', motion: 'Motion', arrangements: 'Again in each arrangement', footer: 'Standing in the footer' };
@@ -26,7 +26,13 @@ const say = (...text) => lines.push(...text);
 
 const journeys = Object.fromEntries(plan.sections.map(({ type }) => [type, read(`journey/${type}.json`, null)]));
 const lived = Object.values(journeys).filter(Boolean);
-const effects = Object.fromEntries(Object.keys(PASSES).map((pass) => [pass, read(`effects-${pass}.json`, {})]));
+/* A run may be older than the editor: what the editor no longer offers for a component is not counted. A setting of a card has a point in its name. */
+const stillOffered = ({ offered }, key) => { const name = key.split(' @')[0]; return name.includes('.') || offered.includes(name) || offered.includes(name.replace(/_(tablet|mobile|dark|app)$/, '')); };
+const effects = Object.fromEntries(Object.keys(PASSES).map((pass) => {
+    const found = read(`effects-${pass}.json`, {});
+    plan.sections.forEach((section) => { const one = found[section.type]; if (one) one.settings = one.settings.filter(({ key }) => stillOffered(section, key)); });
+    return [pass, found];
+}));
 
 /* A setting works when a value of it changes what a shopper sees. A choice that changes nothing is named, since it can only be the one that is worn already. */
 const judged = Object.fromEntries(Object.entries(effects).map(([pass, found]) => {
@@ -53,7 +59,7 @@ STEPS.forEach(([words, name]) => {
     say(`| ${words} | ${asked.length - not.length} of ${asked.length} | ${named(not.map(({ type }) => type))} |`);
 });
 const once = read('publish.json', {});
-Object.entries(once).forEach(([name, answer]) => say(`| ${name[0].toUpperCase()}${name.slice(1)} (once, for the page that holds all components) | ${failed(answer) ? 'no' : 'yes'} | ${failed(answer) ? answer.replace(/\|/g, '/') : ''} |`));
+Object.entries(once).forEach(([name, answer]) => say(`| ${name[0].toUpperCase()}${name.slice(1)} (once, for a page with several components) | ${failed(answer) ? 'no' : 'yes'} | ${failed(answer) ? answer.replace(/\|/g, '/') : ''} |`));
 if (!Object.keys(once).length) say('| Publish, compare, restore | not run | |');
 
 say('', '## Does every setting do something?', '', 'Each value is drawn beside the same component without it, and what a shopper sees of the two is compared.', '', '| Pass | Components | Settings | Values | Settings without effect | Components with a script error |', '| --- | --- | --- | --- | --- | --- |');
@@ -68,10 +74,37 @@ const list = (which, words) => {
     }));
     if (found.size) say('', words, '', ...[...found].map(([line, where]) => `${line}${where.length ? `: ${where.join(', ')}` : ''})`));
 };
+/* What the test shop has nothing for, and what no shopper is meant to see: named with the place that proves it. */
+const PROVEN = {
+    'category_showcase.banner': 'the categories of the test shop have no banner of their own; `ACategoryWithNothingToSellLeavesNoEmptyHeadingTest`',
+    'testimonials.min_rating': 'the best voices of the test shop all have five stars; `AMarketShowsItsOwnReviewsAndItsOwnDealOfTheDayTest`',
+    'featured_product.show_rating': 'the first product has no stars yet; seen with a product that has some',
+    'bundle.who_pays': 'a matter of the accounts, which no shopper sees',
+    'bundle.shop_share': 'a matter of the accounts, which no shopper sees',
+};
+const proven = new Set();
+Object.values(judged).forEach((one) => { one.idle = one.idle.filter(([key]) => { const setting = key.split(' @')[0]; if (PROVEN[setting]) proven.add(setting); return !PROVEN[setting]; }); });
 list('idle', 'Settings no value of which changed anything:');
+if (proven.size) say('', 'Settings the run cannot see on the test shop:', '', ...[...proven].map((setting) => `- \`${setting}\`: ${PROVEN[setting]}`));
 const ofTheTeam = [...new Set(Object.values(judged).flatMap((one) => one.ofTheTeam))];
 if (ofTheTeam.length) say('', `${ofTheTeam.map((name) => `\`${name}\``).join(', ')}: the name of a card in the list of the editor. No shopper is meant to see it, and it is not counted as without effect.`);
 list('quiet', 'Settings that work, with single values that changed nothing on the test shop. Each is the value the component wears already there, or a bound its content does not reach:');
+
+/* A name, a class or a number that is written differently and drawn the same. What a section does with it is watched by behaviours.js; what a reader is told of a picture is never seen. */
+const watched = read('behaviours.json', {});
+const spoken = (key) => key.split('.').pop() === 'image_alt';
+const onlyWritten = new Map();
+plan.sections.forEach(({ type }) => {
+    const found = ['desktop', 'mobile', 'arrangements'].flatMap((pass) => effects[pass][type]?.settings || []);
+    [...new Set(found.map(({ key }) => key.split(' @')[0]))].forEach((key) => {
+        const tried = found.filter((one) => one.key.split(' @')[0] === key).map(({ changes }) => changes).filter((changes) => changes.length);
+        if (tried.length && !tried.some(isSeen) && !spoken(key)) onlyWritten.set(key, [...(onlyWritten.get(key) || []), type]);
+    });
+});
+const acts = Object.entries(watched).filter(([, one]) => one.acts);
+if (acts.length) say('', 'Settings that change what a section does, each watched at work with two values:', '', '| Setting | With one value | With another |', '| --- | --- | --- |', ...acts.map(([name, one]) => `| \`${name}\` | ${one.says} | ${one.then} |`));
+const left = [...onlyWritten].map(([key, types]) => [key, types.filter((type) => !watched[`${type}.${key}`]?.acts)]).filter(([, types]) => types.length);
+if (left.length) say('', 'Settings that are written into the page of these components and drawn the same, because the component has nothing such a setting could act on:', '', ...left.map(([key, types]) => `- \`${key}\`: ${types.map((type) => `\`${type}\``).join(', ')}`));
 
 const byHand = read('look-controls.json', null);
 const worn = Object.entries(read('look-effects.json', {}));

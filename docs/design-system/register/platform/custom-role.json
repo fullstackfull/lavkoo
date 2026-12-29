@@ -1,0 +1,38 @@
+{
+    "resources/views/admin-views/custom-role/create.blade.php": {
+        "name": "Create Role",
+        "kind": "page",
+        "address": "/admin/custom-role/add",
+        "seen by": "the head office",
+        "windows": [
+            "'role-delete-' . $role['id']",
+            "'role-status-' . $role['id']",
+            "role-add"
+        ],
+        "forms": [
+            "admin.custom-role.employee-role-status",
+            "admin.custom-role.store",
+            "to its own address"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A corridor: every role is a row of fourteen doors, lit where it opens them, with how many people have it; a new role is written on a sheet that opens at the head of the page, door by door, with a plate that follows every tick."
+    },
+    "resources/views/admin-views/custom-role/edit.blade.php": {
+        "name": "Edit Role",
+        "kind": "page",
+        "address": "/admin/custom-role/update/3",
+        "seen by": "the head office",
+        "windows": [
+            "role-update"
+        ],
+        "forms": [
+            "admin.custom-role.update"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The doors of one role to open and shut, the heavier rights by name with everything, only look or nothing per room, and a plate that follows every tick."
+    }
+}

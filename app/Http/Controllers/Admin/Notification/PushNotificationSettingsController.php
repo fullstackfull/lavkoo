@@ -10,6 +10,7 @@ use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
 use App\Services\Notification\MarketNotificationText;
 use App\Services\Notification\MarketWording;
 use App\Services\PushNotificationService;
+use App\Services\Settings\MaskedCredentials;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Exception;
 use Illuminate\Contracts\View\View;
@@ -173,6 +174,14 @@ class PushNotificationSettingsController extends BaseController
                             key: $pushNotificationMessage['key'],
                             value: $msgValue
                         );
+                    } elseif ($langValue != 'en' && blank($msgValue)) {
+                        // A text that was emptied is gone, and this language is sent the English one again; it used to stay as it was.
+                        $this->translationRepo->deleteData(
+                            model: 'App\Models\NotificationMessage',
+                            id: $pushNotificationMessage['id'],
+                            lang: $langValue,
+                            key: $pushNotificationMessage['key'],
+                        );
                     }
                 }
             }
@@ -180,7 +189,8 @@ class PushNotificationSettingsController extends BaseController
 
         updateSetupGuideCacheKey(key: 'notification_configuration', panel: 'admin');
         ToastMagic::success(translate('update_successfully'));
-        return redirect()->route('admin.push-notification.index');
+
+        return redirect()->route('admin.push-notification.index', ['type' => ['seller' => 'vendor', 'delivery_man' => 'deliveryman'][$userType] ?? 'customer']);
     }
 
     public function getFirebaseConfigurationView(): View
@@ -222,7 +232,12 @@ class PushNotificationSettingsController extends BaseController
     public function getFirebaseConfigurationUpdate(Request $request): RedirectResponse
     {
         $this->businessSettingRepo->updateOrInsert(type: 'fcm_project_id', value: $request['fcm_project_id']);
-        $this->businessSettingRepo->updateOrInsert(type: 'push_notification_key', value: $request['push_notification_key']);
+        // A service account the form showed as a mask is the one that is kept (G-16).
+        $account = app(MaskedCredentials::class)->restore(
+            submitted: ['push_notification_key' => $request['push_notification_key']],
+            stored: ['push_notification_key' => $this->businessSettingRepo->getFirstWhere(params: ['type' => 'push_notification_key'])?->value],
+        );
+        $this->businessSettingRepo->updateOrInsert(type: 'push_notification_key', value: $account['push_notification_key']);
 
         $configData = $this->pushNotificationService->getFCMCredentialsArray(request: $request);
         $this->pushNotificationService->firebaseConfigFileGenerate(config: $configData);

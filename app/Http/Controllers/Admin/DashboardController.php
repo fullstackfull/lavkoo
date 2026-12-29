@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Contracts\Repositories\BrandRepositoryInterface;
 use App\Contracts\Repositories\ChattingRepositoryInterface;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\DeliveryManRepositoryInterface;
@@ -11,11 +10,13 @@ use App\Contracts\Repositories\OrderTransactionRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\RestockProductRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
-use App\Contracts\Repositories\VendorWalletRepositoryInterface;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
-use App\Services\Money\WhatABalanceIsCountedIn;
+use App\Services\Dashboard\TheFirstOfTheirKind;
 use App\Services\DashboardService;
+use App\Services\Money\WhatABalanceIsCountedIn;
+use App\Services\Reports\ReportWindow;
+use App\Services\Storefront\ProductCountry;
 use App\Utils\Helpers;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -40,13 +41,12 @@ class DashboardController extends BaseController
         private readonly ProductRepositoryInterface          $productRepo,
         private readonly DeliveryManRepositoryInterface      $deliveryManRepo,
         private readonly OrderRepositoryInterface            $orderRepo,
-        private readonly BrandRepositoryInterface            $brandRepo,
         private readonly VendorRepositoryInterface           $vendorRepo,
-        private readonly VendorWalletRepositoryInterface     $vendorWalletRepo,
         private readonly RestockProductRepositoryInterface   $restockProductRepo,
         private readonly DashboardService                    $dashboardService,
         private readonly ChattingRepositoryInterface          $chattingRepo,
         private readonly WhatABalanceIsCountedIn             $countedIn,
+        private readonly TheFirstOfTheirKind                 $firsts,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -65,44 +65,29 @@ class DashboardController extends BaseController
         app(StaffCountryScope::class)->readFor(request: request(), admin: auth('admin')->user(), module: 'dashboard');
 
         $mostRatedProducts = $this->productRepo->getTopRatedList(filters: ['added_by' => 'admin'])->take(DASHBOARD_DATA_LIMIT);
-        $topSellProduct = $this->productRepo->getTopSellList(filters: ['added_by' => 'in_house'], relations: ['orderDetails', 'refundRequest'])->take(DASHBOARD_TOP_SELL_DATA_LIMIT);
+        $topSellProduct = $this->firsts->productsBySoldPieces(addedBy: 'admin', many: DASHBOARD_TOP_SELL_DATA_LIMIT);
         $vendorMostRatedProducts = $this->productRepo->getTopRatedList(filters: ['added_by' => 'seller', 'request_status' => 1])->take(DASHBOARD_DATA_LIMIT);
-        $vendorTopSellProduct = $this->productRepo->getTopSellList(filters: ['added_by' => 'seller', 'request_status' => 1], relations: ['orderDetails', 'refundRequest'])->take(DASHBOARD_TOP_SELL_DATA_LIMIT);
+        $vendorTopSellProduct = $this->firsts->productsBySoldPieces(addedBy: 'seller', many: DASHBOARD_TOP_SELL_DATA_LIMIT);
 
         $topCustomer = $this->customerRepo->getListWhereBetween(
+            orderBy: ['orders_count' => 'desc'],
             filters: [
                 'is_active' => 1,
-                'sort_by' => 'order_amount',
                 'avoid_walking_customer' => 1,
             ],
-            relations: ['orders'],
             dataLimit: DASHBOARD_DATA_LIMIT,
         );
         $topRatedDeliveryMan = $this->deliveryManRepo->getTopRatedList(filters: ['seller_id' => 0, 'sort_by' => 'rating'], relations: ['deliveredOrders', 'rating', 'review'], dataLimit: 'all')->take(DASHBOARD_DATA_LIMIT);
         $walletFiguresHidden = app(StaffCountryScope::class)->restricts();
-        $topVendorByEarning = $walletFiguresHidden ? collect() : $this->vendorWalletRepo->getListWhere(orderBy: ['total_earning' => 'desc'], filters: [['column' => 'total_earning', 'operator' => '>', 'value' => 0]], relations: ['seller.shop'])->take(DASHBOARD_DATA_LIMIT);
+        $topVendorByEarning = $walletFiguresHidden ? collect() : $this->firsts->shopsByTheirOrders(many: DASHBOARD_DATA_LIMIT);
         $topVendorListByWishlist = $this->vendorRepo->getTopVendorListByWishlist(relations: ['shop'], dataLimit: 'all')->take(DASHBOARD_DATA_LIMIT);
 
         if (empty(session('statistics_type'))) {
-            session()->put('statistics_type', 'this_year');
+            session()->put('statistics_type', ReportWindow::THIS_MONTH);
         }
 
-        $data = self::getOrderStatusData();
-
-        $from = now()->startOfYear()->format('Y-m-d');
-        $to = now()->endOfYear()->format('Y-m-d');
-        $range = range(1, 12);
-        $label = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-        $inHouseOrderEarningArray = $this->getOrderStatisticsData(from: $from, to: $to, range: $range, type: 'month', userType: 'admin');
-        $vendorOrderEarningArray = $this->getOrderStatisticsData(from: $from, to: $to, range: $range, type: 'month', userType: 'seller');
-        $inHouseEarning = $this->getEarning(from: $from, to: $to, range: $range, type: 'month', userType: 'admin');
-        $vendorEarning = $this->getEarning(from: $from, to: $to, range: $range, type: 'month', userType: 'seller');
-        $commissionEarn = $this->getAdminCommission(from: $from, to: $to, range: $range, type: 'month');
-        $dateType = 'yearEarn';
-        $getTotalCustomerCount = $this->customerRepo->getListWhereBetween(filters: ['avoid_walking_customer' => 1], dataLimit: 1)->total();
+        $data = $this->getOrderStatusData();
         $data += [
-            'order' => $this->orderRepo->getListWhere(dataLimit: 1)->total(),
-            'brand' => $this->brandRepo->getListWhere(dataLimit: 'all')->count(),
             'topSellProduct' => $topSellProduct,
             'mostRatedProducts' => $mostRatedProducts,
             'topVendorByEarning' => $topVendorByEarning,
@@ -112,16 +97,17 @@ class DashboardController extends BaseController
             'top_customer' => $topCustomer,
             'topVendorListByWishlist' => $topVendorListByWishlist,
             'topRatedDeliveryMan' => $topRatedDeliveryMan,
-            'getTotalCustomerCount' => $getTotalCustomerCount,
-            'getTotalVendorCount' => $this->vendorRepo->getListWhere(dataLimit: 'all')->count(),
-            'getTotalDeliveryManCount' => $this->deliveryManRepo->getListWhere(filters: ['seller_id' => 0], dataLimit: 'all')->count(),
+            'getTotalCustomerCount' => $this->customerRepo->getListWhereBetween(filters: ['avoid_walking_customer' => 1], dataLimit: 1)->total(),
+            'getTotalVendorCount' => $this->vendorRepo->getListWhere(dataLimit: 1)->total(),
+            'getTotalDeliveryManCount' => $this->deliveryManRepo->getListWhere(filters: ['seller_id' => 0], dataLimit: 1)->total(),
+            'markets' => ProductCountry::options(),
             'wallet_figures_hidden' => $walletFiguresHidden,
             'platformWallets' => $walletFiguresHidden ? [] : $this->countedIn->theWalletsOfThePlatform(),
         ];
 
         $data = array_merge($data, $walletFiguresHidden ? ['auction_wallet_visible' => false] : $this->getAdminAuctionWalletStats());
 
-        return view('admin-views.system.dashboard', compact('data', 'inHouseEarning', 'vendorEarning', 'commissionEarn', 'inHouseOrderEarningArray', 'vendorOrderEarningArray', 'label', 'dateType'));
+        return view('admin-views.system.dashboard', compact('data'));
     }
 
     private function getAdminAuctionWalletStats(): array
@@ -200,25 +186,20 @@ class DashboardController extends BaseController
         ];
     }
 
-    public function getOrderStatus(Request $request)
+    /** The period is remembered for the visit, and answered with its counts for the figures that run to them and with the page's own part around them. */
+    public function getOrderStatus(Request $request): JsonResponse
     {
-        session()->put('statistics_type', $request['statistics_type']);
-        $data = self::getOrderStatusData();
-        return response()->json(['view' => view('admin-views.partials._dashboard-order-status', compact('data'))->render()], 200);
-    }
+        session()->put(['statistics_type' => $request['statistics_type'], 'statistics_days' => $request->only(['from', 'to'])]);
+        $data = $this->getOrderStatusData();
 
+        return response()->json(['view' => view('admin-views.partials._dashboard-order-status', compact('data'))->render(), 'counts' => $data], 200);
+    }
 
     public function getOrderStatusData(): array
     {
-        $statisticsType = session('statistics_type');
-
-        [$startDate, $endDate] = match($statisticsType) {
-            'today'      => [now()->startOfDay(),   now()->endOfDay()],
-            'this_week'  => [now()->startOfWeek(),  now()->endOfWeek()],
-            'this_month' => [now()->startOfMonth(), now()->endOfMonth()],
-            'this_year'  => [now()->startOfYear(),  now()->endOfYear()],
-            default      => [null, null],
-        };
+        $type = session('statistics_type');
+        $period = in_array($type, ReportWindow::TYPES, true) ? ReportWindow::make(type: $type, from: session('statistics_days.from'), to: session('statistics_days.to')) : null;
+        [$startDate, $endDate] = [$period?->from, $period?->to];
 
         $statusCounts  = $this->orderRepo->getOrderStatusCounts(startDate: $startDate, endDate:  $endDate);
         $storeCount    = $this->vendorRepo->getCountForDashboard(startDate: $startDate, endDate: $endDate);
@@ -238,8 +219,12 @@ class DashboardController extends BaseController
             'store'            => $storeCount,
             'product'          => $productCount,
             'customer'         => $customerCount,
+            // Whatever the period, an order that waits is waiting now, and the list it opens shows all of them.
+            'waiting'          => $period === null ? $statusCounts : $this->orderRepo->getOrderStatusCounts(startDate: null, endDate: null),
+            'waiting_since'    => $this->orderRepo->getOldestMomentIn(status: 'pending'),
         ];
     }
+
     public function getCommonQueryOrderStatus($query)
     {
         $today = session()->has('statistics_type') && session('statistics_type') == 'today' ? 1 : 0;
@@ -371,23 +356,23 @@ class DashboardController extends BaseController
             : 0;
         app(StaffCountryScope::class)->readFor(request: request(), admin: $admin, module: 'catalog');
         $restockProductList = Helpers::module_permission_check(mod_name: 'catalog')
-            ? $this->restockProductRepo->getListWhere(filters: ['added_by' => 'in_house'], dataLimit: 'all')->groupBy('product_id')
+            ? $this->restockProductRepo->getListWhere(filters: ['added_by' => 'in_house'], dataLimit: 'all')->where('restock_product_customers_count', '>', 0)->groupBy('product_id')
             : collect();
         $restockProduct = [];
         if (count($restockProductList) == 1) {
-            $products = $this->restockProductRepo->getListWhere(orderBy: ['updated_at' => 'desc'], filters: ['added_by' => 'in_house'], relations: ['product'], dataLimit: 'all');
+            $products = $this->restockProductRepo->getListWhere(orderBy: ['updated_at' => 'desc'], filters: ['added_by' => 'in_house'], relations: ['product'], dataLimit: 'all')->where('restock_product_customers_count', '>', 0);
             $firstProduct = $products->first();
             $count = $products?->sum('restock_product_customers_count') ?? 0;
             $restockProduct = [
                 'title' => $firstProduct?->product?->name ?? '',
-                'body' => $count < 100 ? translate('This_product_has') . ' ' . $count . ' ' . translate('restock_request') : translate('This_product_has') . ' 99+ ' . translate('restock_request'),
+                'body' => strtr(translate('this_product_is_awaited_by_:customers'), [':customers' => $count < 100 ? countOf(of: 'customer', count: $count) : '99+ ' . countedWord(of: 'customer', count: 99)]),
                 'image' => getStorageImages(path: $firstProduct?->product?->thumbnail_full_url ?? '', type: 'product'),
                 'route' => route('admin.products.request-restock-list')
             ];
         } elseif (count($restockProductList) > 1) {
             $restockProduct = [
                 'title' => translate('Restock_Request'),
-                'body' => count($restockProductList) < 100 ? (count($restockProductList) . ' ' . translate('products_have_restock_request')) : ('99 +' . ' ' . translate('more_products_have_restock_request')),
+                'body' => strtr(translate('customers_want_:products_back'), [':products' => count($restockProductList) < 100 ? countOf(of: 'product', count: count($restockProductList)) : '99+ ' . countedWord(of: 'product', count: 99)]),
                 'image' => dynamicAsset(path: 'public/assets/back-end/img/icons/restock-request-icon.svg'),
                 'route' => route('admin.products.request-restock-list')
             ];
@@ -413,7 +398,7 @@ class DashboardController extends BaseController
             'restockProductCount' => $restockProductList->count(),
             'restockProduct' => $restockProduct,
             'newMessagesExist' => $chatting,
-            'message' => $chatting > 1 ? $chatting . ' ' . translate('New_Message') : translate('New_Message'),
+            'message' => $chatting > 1 ? strtr(translate('you_have_:messages_to_read'), [':messages' => countOf(of: 'message', count: $chatting)]) : translate('New_Message'),
         ]);
     }
 }

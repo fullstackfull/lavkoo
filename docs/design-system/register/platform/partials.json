@@ -1,0 +1,25 @@
+{
+    "resources/views/admin-views/partials/_search-result.blade.php": {
+        "name": "Search result",
+        "kind": "answer",
+        "old look": 0,
+        "state": "apart",
+        "why": "Drawn by no page: no controller and no template asks for this list."
+    },
+    "resources/views/admin-views/partials/product-filters/_filter-brands.blade.php": {
+        "name": "Filter brands",
+        "kind": "answer",
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The further brands come into the filter as the same soft tags as the first eight, a chosen one filled with green."
+    },
+    "resources/views/admin-views/partials/product-filters/_filter-shops.blade.php": {
+        "name": "Filter shops",
+        "kind": "answer",
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The further shops come into the filter as the same soft tags as the first, a chosen one filled with green."
+    }
+}

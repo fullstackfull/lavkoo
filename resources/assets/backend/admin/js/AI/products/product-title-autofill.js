@@ -60,7 +60,7 @@ $(document).off('click', '.auto_fill_title').on('click', '.auto_fill_title', fun
 
             $nameInput.val($existingTitle);
             $button.prop('disabled', false);
-            $button.find('.btn-text').text('Re-generate');
+            $button.find('.btn-text').text(inTheirWords('Re-generate'));
             $aiText.addClass('d-none').removeClass('ai-text-animation-visible');
         },
         complete: function () {
@@ -69,7 +69,7 @@ $(document).off('click', '.auto_fill_title').on('click', '.auto_fill_title', fun
             }, 500);
 
             $button.prop('disabled', false);
-            $button.find('.btn-text').text('Re-generate');
+            $button.find('.btn-text').text(inTheirWords('Re-generate'));
             $aiText.addClass('d-none').removeClass('ai-text-animation-visible');
         }
     });

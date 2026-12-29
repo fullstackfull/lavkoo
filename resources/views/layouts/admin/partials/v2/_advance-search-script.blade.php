@@ -1,35 +1,4 @@
-{{--
-    Admin V2 advance-search wiring. Self-contained: only loaded when v2 is
-    active. Drives the SAME #advanceSearchModal that classic uses (markup
-    in layouts.admin.partials._modals, included inside .v2-main), opened
-    from the v2 header search button or ⌘K. The modal is rendered without
-    a dimming backdrop per design, and a small CSS override prevents the
-    page-level keyword-highlight <mark> wraps from breaking words apart.
---}}
-@push('css_or_js')
-    <style>
-        /* keyword-highlight.js wraps each match in <mark>; Bootstrap +
-           sb-admin-2 give <mark> padding which visibly breaks words apart
-           ("Lan" + " guage" vs "Language"). Force inline rendering. */
-        mark, .mark {
-            padding: 0 !important;
-            margin: 0 !important;
-            background-color: #fff3a4 !important;
-            color: inherit !important;
-            border-radius: 2px;
-        }
-        /* No dim backdrop behind the v2 advance-search modal — popover
-           feel, not dialog feel. Keep the modal visually elevated via its
-           own shadow but leave the page underneath fully readable. */
-        body.v2-active .modal-backdrop.show,
-        body.v2-active .modal-backdrop { opacity: 0 !important; background: transparent !important; }
-        body.v2-active #advanceSearchModal { background: transparent !important; }
-        body.v2-active #advanceSearchModal .modal-content {
-            box-shadow: 0 12px 40px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.08);
-        }
-    </style>
-@endpush
-
+{{-- The wiring of the one search of the panel (#advanceSearchModal in _modals): opened from its place in the head or by ⌘K, walked with the arrows, opened with Enter. --}}
 @push('script')
     <script>
         (function () {
@@ -80,12 +49,33 @@
                     $('#advanceSearchModal').modal('show');
                 });
 
-                // Esc closes the modal. ⌘K is NOT bound here: it belongs to the
-                // command palette in admin-v2.js. Both used to answer the same
-                // keystroke, so the palette opened and the modal immediately stole
-                // its focus — the palette looked broken and could not be typed into.
-                // The modal keeps its own entry point, the header search button above.
+                // The pages of the menu answer at once, from the menu itself: what one may not open does not stand in it.
+                const v2Search_pages = [...document.querySelectorAll('#v2-ctxpanel a.v2-nav-item[href], #v2-ctxpanel a.v2-nav-child[href]')]
+                    .map(function (place) { return { said: (place.querySelector('.v2-nav-label, .v2-nav-child-label') || place).textContent.trim(), under: place.closest('.v2-ctx-group')?.querySelector('.v2-ctx-group-head')?.textContent.trim() || '', href: place.getAttribute('href') }; })
+                    .filter(function (place) { return place.said && place.href && place.href !== '#' && !place.href.startsWith('javascript:'); });
+                $(document).on('input', '#advance-search-input-global', function () {
+                    const word = this.value.trim().toLowerCase(), shelf = document.getElementById('k-ask-pages');
+                    const met = word.length < 2 ? [] : v2Search_pages.filter(function (place, position) {
+                        return place.said.toLowerCase().includes(word) && v2Search_pages.findIndex(function (other) { return other.href === place.href; }) === position;
+                    }).slice(0, 6);
+                    shelf.replaceChildren(...met.map(function (place) { const way = document.createElement('a'); way.href = place.href; way.textContent = place.said; const under = document.createElement('small'); under.textContent = place.under; way.append(under); return way; }));
+                    shelf.hidden = met.length === 0;
+                });
+
+                // A page the answer lists does not stand above it a second time.
+                function v2Search_leaveOutWhatWasFound() {
+                    const shelf = document.getElementById('k-ask-pages');
+                    const found = new Set([...document.querySelectorAll('#searchResults [name="routeFullUrl"]')].map(function (field) { return field.value; }));
+                    shelf.querySelectorAll('a').forEach(function (way) { if (found.has(way.href)) way.remove(); });
+                    shelf.hidden = !shelf.firstElementChild;
+                }
+
+                // Esc closes it; ⌘K opens it and closes it again.
                 $(document).on('keydown', function (event) {
+                    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+                        event.preventDefault();
+                        $('#advanceSearchModal').modal('toggle');
+                    }
                     if (event.key === 'Escape' && $('#advanceSearchModal').hasClass('show')) {
                         $('#advanceSearchModal').modal('hide');
                     }
@@ -115,6 +105,7 @@
                         data: kw ? { keyword: kw } : {},
                         success: function (response) {
                             $('#searchResults').empty().html(response.htmlView);
+                            v2Search_leaveOutWhatWasFound();
                             v2Search_lastLoadedKw = kw;
                             if (o.highlight) {
                                 if (v2Search_currentIndex === -1) v2Search_currentIndex = 0;
@@ -123,7 +114,14 @@
                             v2Search_toggleLoader('hide');
                         },
                         error: function (xhr, status) {
-                            if (status !== 'abort') console.error('v2 advance search error', xhr.responseText || status);
+                            // An answer that was given up for a newer word says nothing and leaves the sign of the newer one running.
+                            if (status === 'abort') return;
+                            const quiet = document.createElement('p');
+                            quiet.className = 'k-ask__quiet';
+                            quiet.textContent = @json(translate('the_search_did_not_answer_try_again'));
+                            $('#searchResults').children().not('#searchLoaderOverlay').remove();
+                            $('#searchResults').append(quiet);
+                            v2Search_lastLoadedKw = null;
                             v2Search_toggleLoader('hide');
                         }
                     });
@@ -153,7 +151,11 @@
                 $(document).on('keydown', function (e) {
                     if (!$('#advanceSearchModal').hasClass('show')) return;
                     const items = v2Search_getItems();
-                    if (!items.length) return;
+                    if (!items.length) {
+                        const page = document.querySelector('#k-ask-pages:not([hidden]) > a');
+                        if (e.key === 'Enter' && page) { e.preventDefault(); page.click(); }
+                        return;
+                    }
                     if (e.key === 'ArrowDown') {
                         e.preventDefault();
                         if (v2Search_currentIndex < items.length - 1) {
@@ -197,13 +199,10 @@
                     v2Search_currentIndex = -1;
                 });
 
-                // Preload recent searches once on page boot so when the user
-                // clicks the header search button (or hits ⌘K) the modal opens
-                // with content already painted — no loader flash, no fetch
-                // delay. The cache guard inside v2Search_runQuery makes the
-                // shown.bs.modal handler short-circuit when this preload has
-                // already populated #searchResults for the current keyword.
-                v2Search_runQuery('', { highlight: false });
+                // The recent searches are fetched when the pointer comes to the search, so the window opens with them, and not on every page nobody searches from.
+                $(document).one('pointerenter focusin', '#v2-header-search', function () {
+                    v2Search_runQuery('', { highlight: false });
+                });
             });
         })();
     </script>

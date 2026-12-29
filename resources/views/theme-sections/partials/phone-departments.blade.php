@@ -21,7 +21,7 @@
     <div class="lk-phone-departments__held">
         @foreach ($departments as $department)
             <div role="tabpanel" id="lk-department-{{ $department->id }}-held" aria-labelledby="lk-department-{{ $department->id }}" @if (!$loop->first) hidden @endif>
-                <a class="lk-phone-departments__all" href="{{ route('category-products', ['slug' => $department->slug]) }}"><span>{{ $department->name }}</span><span>{{ translate('View_All') }}</span></a>
+                <a class="lk-phone-departments__all" href="{{ route('category-products', ['slug' => $department->slug]) }}"><span>{{ $department->name }}</span><span>{{ translate('view_all') }}</span></a>
                 @if ($department->childes->isNotEmpty())
                     <div class="lk-phone-departments__grid">
                         @foreach ($department->childes as $held)

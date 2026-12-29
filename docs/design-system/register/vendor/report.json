@@ -1,0 +1,43 @@
+{
+    "resources/views/vendor-views/report/all-product.blade.php": {
+        "name": "Product Report",
+        "kind": "page",
+        "address": "/vendor/report/all-product",
+        "seen by": "a vendor",
+        "forms": [
+            "#form-data"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The products as a race: how far each has sold is how far its picture has run, above it the sold pieces, the goods by state and the months they were added"
+    },
+    "resources/views/vendor-views/report/order-report.blade.php": {
+        "name": "Order Report",
+        "kind": "page",
+        "address": "/vendor/report/order-report",
+        "seen by": "a vendor",
+        "forms": [
+            "#form-data"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A cash box: the sum on its display, the drawer below with a compartment for each way of paying, the orders as stacked parcels, each order opens to its figures"
+    },
+    "resources/views/vendor-views/report/product-stock.blade.php": {
+        "name": "Product Report",
+        "kind": "page",
+        "address": "/vendor/report/stock-product-report",
+        "seen by": "a vendor",
+        "forms": [
+            "#form-data"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The stock stands on shelves: each product has a bottle as full as its stock, what runs out first in front"
+    }
+}

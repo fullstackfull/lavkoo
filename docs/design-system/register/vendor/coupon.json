@@ -1,0 +1,40 @@
+{
+    "resources/views/vendor-views/coupon/index.blade.php": {
+        "name": "Coupon Add",
+        "kind": "page",
+        "address": "/vendor/coupon/index",
+        "seen by": "a vendor",
+        "windows": [
+            "quick-view"
+        ],
+        "forms": [
+            "vendor.coupon.add",
+            "vendor.coupon.delete",
+            "vendor.coupon.update-status"
+        ],
+        "fields": 14,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Making comes first: three short questions, the ticket growing beside them, and one order counted with the shop's own figures. Its few coupons lie below as tickets with their days, their uses, their switch; the platform's own stand apart."
+    },
+    "resources/views/vendor-views/coupon/quick-view.blade.php": {
+        "name": "Coupon: quick view",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "One coupon laid on the table: its ticket on the night stage, its days and its terms."
+    },
+    "resources/views/vendor-views/coupon/update-view.blade.php": {
+        "name": "Coupon Edit",
+        "kind": "page",
+        "address": "/vendor/coupon/update/20",
+        "seen by": "a vendor",
+        "forms": [
+            "vendor.coupon.update"
+        ],
+        "fields": 11,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The same questions and the same ticket for a coupon that exists, with what one order costs the shop."
+    }
+}

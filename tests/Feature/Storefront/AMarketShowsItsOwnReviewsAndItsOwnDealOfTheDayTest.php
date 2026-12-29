@@ -51,6 +51,17 @@ class AMarketShowsItsOwnReviewsAndItsOwnDealOfTheDayTest extends TestCase
         $this->assertSame($comments, app(SectionDataResolver::class)->testimonials(limit: 12)->pluck('comment')->all());
     }
 
+    public function test_only_reviews_with_the_stars_that_were_asked_for_are_shown(): void
+    {
+        $this->serveMarket('SA');
+        DB::table('reviews')->insert([['product_id' => 1, 'comment' => 'Two stars', 'rating' => 2], ['product_id' => 1, 'comment' => 'Four stars', 'rating' => 4]]);
+        $shown = static fn (int $stars): array => app(SectionDataResolver::class)->testimonials(limit: 12, minRating: $stars)->pluck('comment')->all();
+
+        $this->assertSame(['Written in Saudi Arabia', 'Four stars', 'Two stars'], $shown(1));
+        $this->assertSame(['Written in Saudi Arabia', 'Four stars'], $shown(4));
+        $this->assertSame(['Written in Saudi Arabia'], $shown(5));
+    }
+
     #[TestWith(['SA', 1])]
     #[TestWith(['KW', 2])]
     #[TestWith(['AE', null])]
@@ -75,7 +86,25 @@ class AMarketShowsItsOwnReviewsAndItsOwnDealOfTheDayTest extends TestCase
             $table->json('attachment')->nullable();
             $table->timestamps();
         });
-        Schema::dropIfExists('deal_of_the_days');
+        foreach (['deal_of_the_days', 'stock_clearance_products', 'stock_clearance_setups'] as $table) {
+            Schema::dropIfExists($table);
+        }
+        Schema::create('stock_clearance_products', static function (Blueprint $table): void {
+            $table->id();
+            $table->string('added_by')->default('vendor');
+            $table->integer('product_id')->nullable();
+            $table->integer('setup_id')->nullable();
+            $table->boolean('is_active')->default(false);
+        });
+        Schema::create('stock_clearance_setups', static function (Blueprint $table): void {
+            $table->id();
+            $table->boolean('is_active')->default(false);
+            $table->timestamp('duration_start_date')->nullable();
+            $table->timestamp('duration_end_date')->nullable();
+            $table->string('offer_active_time')->nullable();
+            $table->time('offer_active_range_start')->nullable();
+            $table->time('offer_active_range_end')->nullable();
+        });
         Schema::create('deal_of_the_days', static function (Blueprint $table): void {
             $table->id();
             $table->string('title')->nullable();

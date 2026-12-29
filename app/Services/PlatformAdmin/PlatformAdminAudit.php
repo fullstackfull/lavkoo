@@ -38,7 +38,7 @@ final class PlatformAdminAudit
     private const USER_AGENT_LIMIT = 255;
 
     /** The only parameters of a request that reach the trail. Anything else a request carries is not kept, and arrays are not kept at all. */
-    private const KEPT_PARAMETERS = ['id', 'market', 'from', 'to', 'severity', 'condition', 'page', 'per_page'];
+    private const KEPT_PARAMETERS = ['id', 'market', 'period', 'from', 'to', 'severity', 'condition', 'page', 'per_page'];
 
     private const PARAMETER_LENGTH_LIMIT = 64;
 

@@ -90,7 +90,7 @@ class PublishValidator
     private function run(ThemeVersion $version): array
     {
         $sections = ThemeSection::query()
-            ->with(['blocks', 'experiencePage'])
+            ->with('blocks')
             ->where('theme_version_id', $version->id)
             ->orderBy('page')
             ->orderBy('sort_order')
@@ -107,7 +107,7 @@ class PublishValidator
         // A hidden section is not a problem: hiding one IS the merchant's fix for a section they
         // are not ready to publish, and flagging it would make the fix look like a new fault.
 
-        $findings = [...$findings, ...$this->inspectPages($sections), ...$this->inspectPictures($sections->where('is_visible', true)), ...$this->inspectLook($version)];
+        $findings = [...$findings, ...$this->inspectPages($sections), ...$this->inspectPictures($version, $sections->where('is_visible', true)), ...$this->inspectLook($version)];
 
         return [
             'blocking' => array_values(array_filter($findings, static fn (array $f) => $f['severity'] === self::BLOCKING)),
@@ -235,13 +235,16 @@ class PublishValidator
      * @param  \Illuminate\Support\Collection<int, ThemeSection>  $sections
      * @return array<int, array<string, mixed>>
      */
-    private function inspectPictures($sections): array
+    private function inspectPictures(ThemeVersion $version, $sections): array
     {
         $shown = $this->demoPictures->shownIn($sections);
+        $touched = $sections->whereIn('id', array_keys($shown));
+        $pages = app(ExperiencePageService::class);
+        $titles = $touched->pluck('page')->unique()->mapWithKeys(static fn (string $page): array => [$page => $pages->find(themeId: $version->theme_id, slug: $page)?->displayTitle()]);
 
-        return $sections->whereIn('id', array_keys($shown))->map(fn (ThemeSection $section): array => $this->finding(
+        return $touched->map(fn (ThemeSection $section): array => $this->finding(
             $section, self::WARNING, self::SHOWS_DEMO_PICTURES, 'replace_them_with_pictures_of_your_own_before_you_open',
-        ) + ['pictures' => $shown[$section->id], 'page_title' => $section->experiencePage?->displayTitle()])->values()->all();
+        ) + ['pictures' => $shown[$section->id], 'page_title' => $titles[$section->page]])->values()->all();
     }
 
     /**

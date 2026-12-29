@@ -43,6 +43,9 @@ final class StorefrontPathPrefix
      */
     private const NOT_A_VISITOR_PAGE = ['admin', 'vendor', 'api', 'install', 'sanctum', 'oauth', '_debugbar', '_ignition'];
 
+    /** The folders the web server answers from without asking the application, so a file in them stands under no market. */
+    private const FOLDERS_OF_FILES = ['storage', 'public'];
+
     public function __construct(private readonly StorefrontUrl $urls)
     {
     }
@@ -93,6 +96,34 @@ final class StorefrontPathPrefix
         }
 
         return '/' . $prefix . ($normalised === '/' ? '' : $normalised);
+    }
+
+    /**
+     * A link the merchant set, as a page has to print it: an address of this shop that names no market is given the one the page is served in, like every
+     * path the application generates. The chooser of the panel writes it with the host, a hand without. Another site's address, one that names a market
+     * (`/sa` for the default one), an anchor and a file are left as they were set.
+     */
+    public function linkOnThisPage(?string $link): ?string
+    {
+        $country = request()->attributes->get(self::SERVED_COUNTRY);
+
+        if (!is_string($country) || $link === null || $link === '') {
+            return $link;
+        }
+
+        $root = $this->urls->isOfThisInstallation(url: $link) ? $this->urls->root() : '';
+        $path = $link === $root ? '/' : substr($link, strlen($root));
+
+        if (!$this->isAPageHere($path) || $this->countryOf((string) parse_url($path, PHP_URL_PATH)) !== null) {
+            return $link;
+        }
+
+        return $root . $this->pathWithin(path: $path, country: $country);
+    }
+
+    private function isAPageHere(string $path): bool
+    {
+        return preg_match('~^/(?!/|(?:' . implode('|', self::FOLDERS_OF_FILES) . ')/)~', $path) === 1;
     }
 
     /** A page's address as it is sent to somebody, in the market in force: the app asks at an address that names no market. */

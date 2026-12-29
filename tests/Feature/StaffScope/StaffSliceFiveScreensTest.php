@@ -11,8 +11,10 @@ use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Services\Marketplace\CommissionEngine;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Tests\Support\BuildsSliceFiveMarketplaceSchema;
 use Tests\Support\BuildsStaffScopeWorld;
@@ -67,6 +69,14 @@ class StaffSliceFiveScreensTest extends TestCase
         $this->buildSliceFiveMarketplaceSchema();
         $this->runStaffScopeMigration();
         $this->primeTaxSystemCache();
+        // What the list of the reviews and the queue of the shipments name beside a row: the shop's owner, and whose the line is.
+        Schema::table('sellers', static function (Blueprint $table): void {
+            $table->string('f_name')->nullable();
+            $table->string('l_name')->nullable();
+        });
+        Schema::table('order_details', static function (Blueprint $table): void {
+            $table->unsignedBigInteger('seller_id')->nullable();
+        });
 
         $this->insertStaffProduct(id: 1, country: 'SA');
         $this->insertStaffProduct(id: 2, country: 'KW');
@@ -395,11 +405,9 @@ class StaffSliceFiveScreensTest extends TestCase
 
         $own = $this->asKuwaitHand()->get('/admin/marketplace/commission-rules?preview_amount=100&preview_product_id=2&preview_seller_id=1');
         $own->assertOk();
-        // The preview itself resolves no rule for anybody: `CommissionEngine::calculate()` reads `seller_is` out of the line and the preview
-        // form posts none, so it takes the `admin` branch, which charges nothing. That is a defect of the screen and not of the scope, and it
-        // is recorded here rather than asserted away: what this test can prove is that the employee's own product is priced and another
-        // market's is not reachable at all.
-        $this->assertStringContainsString('[preview-rule:none]', (string) $own->getContent());
+        // The sale that is tried is the sale of a shop, so the rule of the employee's own product takes it. Until the preview said so, it was priced as the
+        // marketplace's own stock and no rule was ever found.
+        $this->assertStringContainsString('[preview-rule:41]', (string) $own->getContent());
 
         $this->asUnrestrictedHand()->get('/admin/marketplace/commission-rules?preview_amount=100&preview_product_id=1')->assertOk();
     }

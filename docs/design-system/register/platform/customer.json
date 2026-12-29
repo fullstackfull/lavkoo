@@ -1,0 +1,148 @@
+{
+    "resources/views/admin-views/customer/customer-settings.blade.php": {
+        "name": "Customer settings",
+        "kind": "page",
+        "address": "/admin/business-settings/customer-settings",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.customer-settings"
+        ],
+        "fields": 17,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What a customer carries: an open wallet with money, points and a friend's card beside the three rules that fill it"
+    },
+    "resources/views/admin-views/customer/customer-view.blade.php": {
+        "name": "Customer Details",
+        "kind": "page",
+        "address": "/admin/customer/view/1",
+        "seen by": "the head office",
+        "windows": [
+            "offcanvasCustomerFilter",
+            "profileUpdateOffcanvas",
+            "savedAddressOffcanvas"
+        ],
+        "forms": [
+            "admin.customer.profile-update",
+            "admin.customer.view"
+        ],
+        "tables": 1,
+        "fields": 7,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A portrait beside a line of time: a circle for every order as large as its sum; two vessels, filled from the wallet and the points of the country where something is left, the addresses as parcel labels, what the customer told the shop, and the orders with quick view, filters and export."
+    },
+    "resources/views/admin-views/customer/list.blade.php": {
+        "name": "Customer List",
+        "kind": "page",
+        "address": "/admin/customer/list",
+        "seen by": "the head office",
+        "windows": [
+            "offcanvasCustomersFilter"
+        ],
+        "forms": [
+            "admin.customer.delete",
+            "admin.customer.status-update",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 8,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The customers as a garden: forty-four plants for everybody, seeds that never bought, sprouts, flowers and bent ones, each a filter; every row has the country with its flag, telephone and e-mail and the line of its last half year, the file is read beside it."
+    },
+    "resources/views/admin-views/customer/loyalty/report.blade.php": {
+        "name": "Customer Loyalty Point Report",
+        "kind": "page",
+        "address": "/admin/customer/loyalty/report",
+        "seen by": "the head office",
+        "windows": [
+            "{{ $drawer }}"
+        ],
+        "forms": [
+            "#filter-form"
+        ],
+        "tables": 2,
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every country has a string of beads over the same time: a bead for the points given, a drop for the points used, with what is left to the customers; the book underneath is written day by day."
+    },
+    "resources/views/admin-views/customer/partials/_glance.blade.php": {
+        "name": "Glance",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Read beside the list: face, line of the half year, sums in each money, last orders, what they hold, open tickets."
+    },
+    "resources/views/admin-views/customer/subscriber-list.blade.php": {
+        "name": "Subscriber list",
+        "kind": "page",
+        "address": "/admin/customer/subscriber-list",
+        "seen by": "the head office",
+        "windows": [
+            "subscriber-filter"
+        ],
+        "forms": [
+            "admin.customer.subscriber-list"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "An envelope that says how many asked for letters, with a stamp for every country, its flag and its number, which narrows the list; under it the addresses by day, like an address book in two columns."
+    },
+    "resources/views/admin-views/customer/wallet/report.blade.php": {
+        "name": "Customer Wallet",
+        "kind": "page",
+        "address": "/admin/customer/wallet/report",
+        "seen by": "the head office",
+        "windows": [
+            "add-fund-modal",
+            "{{ $drawer }}"
+        ],
+        "forms": [
+            "#filter-form",
+            "admin.customer.wallet.add-fund"
+        ],
+        "tables": 1,
+        "fields": 7,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Coins stacked above and below a counter, one currency at a time: where the money came from, what was spent, what is left; the book underneath is written day by day; money is added in two steps, asked for and said back."
+    },
+    "resources/views/admin-views/customer/wallet/wallet-bonus-edit.blade.php": {
+        "name": "Customer wallet bonus edit",
+        "kind": "page",
+        "address": "/admin/customer/wallet/bonus-setup/edit/2",
+        "seen by": "the head office",
+        "windows": [
+            "howItWorksModal"
+        ],
+        "forms": [
+            "admin.customer.wallet.bonus-setup-update"
+        ],
+        "fields": 10,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One bonus as one large sentence with blanks, and under it, over the whole width, thirty stacks of coins that grow while the figures are typed; its days and its name below."
+    },
+    "resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php": {
+        "name": "Customer Wallet Bonus Setup",
+        "kind": "page",
+        "address": "/admin/customer/wallet/bonus-setup",
+        "seen by": "the head office",
+        "windows": [
+            "howItWorksModal"
+        ],
+        "forms": [
+            "admin.customer.wallet.bonus-setup",
+            "admin.customer.wallet.bonus-setup-delete",
+            "admin.customer.wallet.bonus-setup-status"
+        ],
+        "fields": 11,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every bonus is read as the sentence it is, beside the stacks of coins it comes to for more and more money put in: none before the least amount, all alike from the cap on. What is given now stands large, the rest quietly behind it; a new one is made by filling the blanks of the same sentence."
+    }
+}

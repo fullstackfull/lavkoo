@@ -1,4 +1,4 @@
-<div class="alert--container active">
+<div class="alert--container k-night active">
     <a href="{{route((is_null(auth('seller')->id())? 'admin':'vendor').'.messages.index', ['type' => 'customer'])}}" aria-label="{{ translate('messages') }}">
         <div class="alert alert--message-2 alert-dismissible fade show "  id="chatting-new-notification-check" role="alert">
             <img width="28" src="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/chatting-notification.svg') }}" alt="">
@@ -20,7 +20,7 @@
             <div class="w-0">
                 <h6>{{ translate('warning').'!'}}</h6>
                 <span class="warning-message">
-                    {{translate('though_it_is_a_demo_site').'.'.translate('_our_system_automatically_reset_after_one_hour_&_that_why_you_logged_out').'.'}}
+                    {{translate('though_it_is_a_demo_site') . '. ' . translate('_our_system_automatically_reset_after_one_hour_&_that_why_you_logged_out').'.'}}
                 </span>
             </div>
             <button type="button" class="close position-relative p-0" data-dismiss="alert" aria-label="{{ translate('Close') }}">
@@ -28,47 +28,6 @@
             </button>
         </div>
     @endif
-
-    <div class="alert alert--message-2 alert-dismissible fade show product-limited-stock-alert">
-        <div class="d-flex aspect-1 overflow-hidden">
-            <img width="28" class="align-self-start image aspect-1" src="" alt="">
-        </div>
-        <div class="w-0 text-start">
-            <h6 class="title text-truncate text-wrap line-2"></h6>
-            <span class="message">
-            </span>
-            <div class="d-flex justify-content-between gap-3 mt-2">
-                <a href="javascript:" class="text-decoration-underline text-capitalize product-stock-alert-hide">{{translate('do_not_show_again')}}</a>
-                <a href="javascript:" class="text-decoration-underline text-capitalize product-list">{{translate('click_to_view')}}</a>
-            </div>
-        </div>
-        <button type="button" class="close position-relative p-0 product-stock-limit-close">
-            <span aria-hidden="true">&times;</span>
-        </button>
-    </div>
-
-
-    <div class="alert alert--message-2 alert-dismissible fade show product-restock-stock-alert">
-        <div class="d-flex">
-            <img width="28" class="align-self-start aspect-1 border rounded image" src="" alt="">
-        </div>
-        <div class="w-0 text-start">
-            <h6 class="title text-truncate text-wrap line-2"></h6>
-            <span class="message">
-            </span>
-            <div class="d-flex justify-content-between gap-3 mt-2">
-                <a href="javascript:" class="text-decoration-underline text-capitalize product-restock-request-alert-hide">{{translate('do_not_show_again')}}</a>
-                <a href="javascript:" class="text-decoration-underline text-capitalize get-view-by-onclick product-link"
-                   data-link="">
-                    {{translate('click_to_view')}}
-                </a>
-            </div>
-        </div>
-        <button type="button" class="close position-relative p-0 product-restock-stock-close">
-            <span aria-hidden="true">&times;</span>
-        </button>
-    </div>
-
 
     <div class="alert alert--message-3 alert--message-for-pos border-bottom alert-dismissible fade show">
         <img width="28" src="{{ dynamicAsset(path: 'public/assets/back-end/img/warning.png') }}" alt="">

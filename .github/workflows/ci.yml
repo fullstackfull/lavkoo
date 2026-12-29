@@ -316,7 +316,9 @@ jobs:
             # twelve tests. Measured green on MariaDB 10.11.14 with DB_STRICT_TESTS=1 before it was named here.
             # tests/Feature/Catalogue is the one-row price write: it belongs on a real engine for the same reason the rest of the
             # catalogue does, and it ran on SQLite alone until it was named here.
-            paths: tests/Feature/Catalog tests/Feature/Catalogue tests/Feature/Theme tests/Unit/Theme
+            # tests/Feature/Deals counts and orders promotions by their days, which it leaves to the database. MEASURED 2026-12-28 on MariaDB
+            # 10.11.14 with DB_STRICT_TESTS=1: 15 tests, 51 assertions, green, 11.2s.
+            paths: tests/Feature/Catalog tests/Feature/Catalogue tests/Feature/Deals tests/Feature/Theme tests/Unit/Theme
           - group: Staff scope tests
             paths: tests/Feature/StaffScope
           - group: Checkout, payment and permission tests
@@ -333,13 +335,18 @@ jobs:
             # no default is refused by a real engine and accepted by SQLite. MEASURED 2026-12-09 on MariaDB 10.11.14 with DB_STRICT_TESTS=1:
             # 35 tests, 51 assertions, green, 4.2s.
             # tests/Feature/Marketplace, tests/Feature/Payments and tests/Feature/Pos have groups of their own below and are not repeated here.
-            paths: tests/Feature/Api tests/Feature/Auth tests/Feature/Blog tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Currency tests/Feature/Inventory tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Permissions tests/Feature/Referral tests/Feature/Refund tests/Feature/Shipping tests/Feature/Web tests/Feature/Console tests/Feature/Vendor tests/Unit/Commerce tests/Unit/DeliveryMan tests/Unit/Architecture tests/Unit/Customer tests/Unit/Http tests/Unit/Loyalty tests/Unit/Marketplace tests/Unit/PlatformAdmin tests/Unit/Security tests/Unit/Utils tests/Unit/Wallet
+            # tests/Feature/AI adds up what every seller has had written, tests/Feature/Support reads who waits for an answer. MEASURED 2026-12-28 on
+            # MariaDB 10.11.14 with DB_STRICT_TESTS=1: 2 and 12 tests, green, 1.6s and 6.4s.
+            paths: tests/Feature/AI tests/Feature/Api tests/Feature/Auth tests/Feature/Blog tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Currency tests/Feature/Inventory tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Permissions tests/Feature/Referral tests/Feature/Refund tests/Feature/Shipping tests/Feature/Support tests/Feature/Web tests/Feature/Console tests/Feature/Vendor tests/Unit/Commerce tests/Unit/DeliveryMan tests/Unit/Architecture tests/Unit/Customer tests/Unit/Http tests/Unit/Loyalty tests/Unit/Marketplace tests/Unit/PlatformAdmin tests/Unit/Security tests/Unit/Utils tests/Unit/Wallet
           # The named gate of the Saudi store (master tracker M2-01): the golden answers of the checkout, recorded from main, on both real engines. The pack is also in the
           # Address group; this job is the one a branch protection rule can require by name.
           - group: Saudi baseline pack
             paths: tests/Feature/Address/SaudiGoldenResponsesTest.php
           - group: Report pagination tests
-            paths: tests/Feature/Reports
+            # tests/Feature/Dashboard counts the figures of a period with DATE_FORMAT and DAYOFWEEK, which SQLite does not have and only imitates here.
+            # tests/Feature/Analytics groups visits by hour, day and way. MEASURED 2026-12-28 on MariaDB 10.11.14 with DB_STRICT_TESTS=1: 9 tests,
+            # 29 assertions, green, 7.1s; tests/Unit/Analytics is the drawing of the same figures and touches no table.
+            paths: tests/Feature/Reports tests/Feature/Dashboard tests/Feature/Analytics tests/Unit/Reports tests/Unit/Analytics
           - group: Notification and localization tests
             # tests/Feature/Queue is where every queued class gets its market from. It belongs on a real engine because what it reads is
             # `orders.storefront_country` and `products.storefront_country` as their own migrations create them -- char(2) ascii_bin, where
@@ -591,7 +598,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      APPS_BRANCH: claude/system-validation
+      APPS_BRANCH: ${{ github.head_ref || github.ref_name }}
       FLUTTER_ARCHIVE: flutter_linux_3.47.0-stable.tar.xz
       FLUTTER_SUM: 26cd99d3d94b1367e6b50535a18aeef0282c10a535bbe3ec493534dcdab75296
     steps:
@@ -656,7 +663,7 @@ jobs:
           - app: seller
             repository: lavkooappseller
     env:
-      APPS_BRANCH: claude/system-validation
+      APPS_BRANCH: ${{ github.head_ref || github.ref_name }}
       FLUTTER_ARCHIVE: flutter_linux_3.47.0-stable.tar.xz
       FLUTTER_SUM: 26cd99d3d94b1367e6b50535a18aeef0282c10a535bbe3ec493534dcdab75296
       PHONE_IMAGE: system-images;android-30;default;x86_64
@@ -1390,13 +1397,13 @@ jobs:
         include:
           - group: sales channels
             paths: >-
-              tests/Feature/SalesChannels tests/Unit/SalesChannels tests/Feature/AdminPanel tests/Feature/Performance tests/Feature/SellerCenter tests/Feature/Settings tests/Feature/TestWorld tests/Unit/Address tests/Unit/Ai tests/Unit/TestWorld
+              tests/Feature/SalesChannels tests/Unit/SalesChannels tests/Feature/AdminPanel tests/Feature/Performance tests/Feature/SellerCenter tests/Feature/Settings tests/Feature/TestWorld tests/Feature/AI tests/Unit/Address tests/Unit/Ai tests/Unit/TestWorld
           - group: money and catalogue
             paths: >-
-              tests/Feature/Money tests/Feature/Console tests/Feature/Vendor tests/Unit/Commerce tests/Unit/DeliveryMan tests/Feature/DiscountShares tests/Unit/DiscountShares tests/Feature/Marketing tests/Feature/Auth tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Pos tests/Feature/Refund tests/Unit/Http tests/Unit/Loyalty tests/Unit/PlatformAdmin tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Theme tests/Unit/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/CustomerApi
+              tests/Feature/Money tests/Feature/Console tests/Feature/Vendor tests/Unit/Commerce tests/Unit/DeliveryMan tests/Feature/DiscountShares tests/Unit/DiscountShares tests/Feature/Marketing tests/Feature/Auth tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Pos tests/Feature/Refund tests/Unit/Http tests/Unit/Loyalty tests/Unit/PlatformAdmin tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Unit/Catalog tests/Feature/Banner tests/Feature/Theme tests/Unit/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/Dashboard tests/Feature/Analytics tests/Feature/Deals tests/Unit/Analytics tests/Unit/Reports tests/Feature/CustomerApi
           - group: fulfillment, costs and the rest
             paths: >-
-              tests/Feature/StrictModeTest.php tests/Feature/Fulfillment tests/Unit/Fulfillment tests/Feature/OperationalCosts tests/Unit/OperationalCosts tests/Feature/Payments tests/Unit/Payments tests/Feature/Accounting tests/Unit/Accounting tests/Feature/SellerV3 tests/Feature/Shipping tests/Feature/Customer tests/Unit/Customer tests/Feature/Loyalty tests/Feature/Api tests/Feature/Blog tests/Feature/Inventory tests/Feature/Permissions tests/Feature/Marketplace tests/Unit/Marketplace tests/Feature/Referral tests/Feature/Web tests/Unit/Architecture tests/Unit/Security tests/Feature/Catalogue tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Feature/Seeders tests/Feature/Currency tests/Unit/Localization
+              tests/Feature/StrictModeTest.php tests/Feature/Fulfillment tests/Unit/Fulfillment tests/Feature/OperationalCosts tests/Unit/OperationalCosts tests/Feature/Payments tests/Unit/Payments tests/Feature/Accounting tests/Unit/Accounting tests/Feature/SellerV3 tests/Feature/Shipping tests/Feature/Customer tests/Unit/Customer tests/Feature/Loyalty tests/Feature/Api tests/Feature/Blog tests/Feature/Inventory tests/Feature/Permissions tests/Feature/Marketplace tests/Unit/Marketplace tests/Feature/Referral tests/Feature/Support tests/Feature/Web tests/Unit/Architecture tests/Unit/Security tests/Feature/Catalogue tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Feature/Seeders tests/Feature/Currency tests/Unit/Localization
     services:
       mysql:
         image: mariadb:11.4.2

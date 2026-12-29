@@ -1,0 +1,29 @@
+// ---- the invitation to the app: the page of an article lies in the dark, and the card in its place at the side of it is lit.
+.k-invite { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30px 40px; align-items: start; margin-top: 24px; }
+.k-invite__stage { position: sticky; top: 88px; display: grid; grid-template-columns: minmax(0, 1fr) 246px; gap: 0 26px; padding: 0 26px 22px; overflow: hidden; }
+.k-invite__article { display: grid; align-content: start; gap: 11px; padding-top: 40px; > * { display: block; height: 7px; border-radius: 4px; background: rgb(247 244 234 / .1); } > b { width: 86%; height: 15px; background: rgb(247 244 234 / .17); } > u { height: 120px; margin: 10px 0; border-radius: 60px 60px 8px 8px; } > i:nth-of-type(3n) { width: 64%; } }
+.k-invite__place { padding-top: 40px; }
+.k-invite__card { position: relative; isolation: isolate; display: grid; justify-items: center; align-content: start; gap: 8px; min-height: 340px; padding: 30px 18px 18px; border-radius: 14px; overflow: hidden; background: #08553a; color: #fff; text-align: center; box-shadow: 0 0 0 1px rgb(255 255 255 / .16), 0 26px 60px -20px rgb(236 206 158 / .42); transition: opacity var(--p-slow), filter var(--p-slow), box-shadow var(--p-slow);
+  &::after { content: ""; position: absolute; inset: 0; z-index: -1; background: rgb(5 53 34 / .8); }
+  }
+.k-invite__said { display: grid; gap: 8px; min-width: 0; &[hidden] { display: none; }
+  > b { font-size: 19px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; &:empty::before { content: attr(data-k-empty); opacity: .72; } } > p { margin: 0; font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; } }
+.k-invite__ground { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.k-invite__icon { width: 60px; height: 60px; margin-bottom: 8px; border-radius: 13px; object-fit: cover; &[hidden] { display: none; } }
+.k-invite__icon-to-come { display: grid; place-items: center; width: 60px; height: 60px; margin-bottom: 8px; border: 1.5px dashed rgb(255 255 255 / .5); border-radius: 13px; .k-invite__icon:not([hidden]) + & { display: none; } }
+.k-invite__stores { align-self: end; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; margin-top: 18px; > span { flex: 1 1 96px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 6px 4px; border-radius: 10px; background: #fff; color: #14211b; font-size: 12px; font-weight: 600; white-space: nowrap; animation: k-invite-door var(--p-base) var(--p-spring); &[hidden] { display: none; } img { width: 17px; } } }
+@keyframes k-invite-door { from { opacity: 0; transform: translateY(8px) scale(.94); } }
+.k-invite__switch { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; margin: 26px -26px 0; padding: 18px 26px 0; border-top: 1px solid var(--p-line); .switcher { flex: none; margin: 0; }
+  &:has(.switcher_input:checked) [data-k-said-off], &:has(.switcher_input:not(:checked)) [data-k-said-on] { display: none; } }
+// switched off, the lamp over it is out: only its place is left
+.k-invite__stage:has(.k-invite__switch .switcher_input:not(:checked)) .k-invite__card { opacity: .84; filter: saturate(.6); box-shadow: 0 0 0 1px rgb(255 255 255 / .16); }
+
+.k-invite__form { display: grid; gap: 34px; min-width: 0; margin: 0; h2 { margin: 0 0 14px; font-size: 19px; font-weight: 800; line-height: 1.45; color: var(--p-text); } .k-field { margin: 0; } .k-save { margin-inline: 0; } }
+.k-invite__words { display: grid; > h2 { margin-bottom: 10px; } .k-langs { justify-self: start; margin-bottom: 16px; } .form-system-sub-title-language-form { margin-top: 18px; } }
+.k-invite__icons { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; .k-drop { max-width: 210px; } }
+.k-invite__door { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto auto; align-items: center; gap: 14px; min-height: 70px; padding: 10px 0; border-top: 1px solid var(--p-line); > img { width: 34px; height: 34px; padding: 6px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px var(--p-line); object-fit: contain; } label { margin: 0; } b { display: block; font-size: 15.5px; font-weight: 700; color: var(--p-text); } small { display: block; font-size: 13.5px; line-height: 1.6; color: var(--p-muted); overflow: hidden; text-overflow: ellipsis; &[dir="ltr"] { white-space: nowrap; } } > .switcher { grid-column: 4; } }
+[dir="rtl"] .k-invite__door small[dir="ltr"] { text-align: right; }
+@media (max-width: 1199px) { .k-invite { grid-template-columns: minmax(0, 1fr); } .k-invite__stage { position: relative; top: auto; } }
+@media (max-width: 767px) { .k-invite { gap: 26px; margin-top: 16px; } .k-invite__stage { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 0 18px 18px; } .k-invite__article { display: none; } .k-invite__place { width: min(100%, 272px); padding-top: 24px; } .k-invite__card { min-height: 300px; } .k-invite__switch { justify-self: stretch; margin-inline: -18px; padding-inline: 18px; }
+  .k-invite__icons { gap: 16px; } .k-invite__door { grid-template-columns: 34px minmax(0, 1fr) auto; > .switcher { grid-column: 3; grid-row: 1; } > .k-btn { grid-column: 2 / -1; justify-self: start; margin-inline-start: -10px; } } }
+@media (prefers-reduced-motion: reduce) { .k-invite__stores > span { animation: none; } .k-invite__card { transition: none; } }

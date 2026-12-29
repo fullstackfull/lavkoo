@@ -1,26 +1,22 @@
+@use('App\Services\Documents\SheetFacts')
 @use('App\Services\Storefront\StorefrontChoice')
 @use('App\Services\Reports\WalletBonusReport')
-<html>
+@php
+    $facts = [
+        translate('filter_Criteria') => [
+            translate('period') => WalletBonusReport::periods()[$filters['period']],
+            translate('from') => $filters['period'] === 'custom_date' ? SheetFacts::day(date: $filters['from']) : null,
+            translate('to') => $filters['period'] === 'custom_date' ? SheetFacts::day(date: $filters['to']) : null,
+            translate('storefront') => $filters['country'] ? StorefrontChoice::nameOf($filters['country']) : translate('all_stores'),
+            translate('Customer_Name') => SheetFacts::person(person: $customer) ?? translate('All_Customers'),
+            translate('payment_method') => $filters['payment_method'] ? translateIfKnown(str_replace('_', ' ', $filters['payment_method'])) : translate('all'),
+            translate('search') => $filters['search'] ?? null,
+        ],
+    ];
+@endphp
 <table>
     <thead>
-    <tr>
-        <th>{{ translate('wallet_bonus') }}</th>
-    </tr>
-    <tr>
-        <th>{{ translate('filter_Criteria') }}</th>
-        <th></th>
-        <th>
-            {{ translate('date_type') }} - {{ WalletBonusReport::periods()[$filters['period']] }}
-            @if ($filters['period'] === 'custom_date')
-                <br>{{ translate('from') }} - {{ $filters['from']?->format('Y-m-d') ?? 'N/A' }}
-                <br>{{ translate('to') }} - {{ $filters['to']?->format('Y-m-d') ?? 'N/A' }}
-            @endif
-            <br>{{ translate('storefront') }} - {{ $filters['country'] ? StorefrontChoice::nameOf($filters['country']) : translate('all_stores') }}
-            <br>{{ translate('Customer_Name') }} - {{ $customer ? $customer->f_name . ' ' . $customer->l_name : translate('All_Customers') }}
-            <br>{{ translate('payment_method') }} - {{ $filters['payment_method'] ? translateIfKnown(str_replace('_', ' ', $filters['payment_method'])) : translate('all') }}
-            <br>{{ translate('search_Bar_Content') }} - {{ $filters['search'] ?? 'N/A' }}
-        </th>
-    </tr>
+    <x-sheet.head :title="translate('wallet_bonus')" :facts="$facts"/>
     @foreach ($totals as $total)
         <tr>
             <th>{{ translate('total') }} ({{ orderCurrencyCode(order: $total) }})</th>
@@ -47,11 +43,10 @@
             <td>{{ $bonus->created_at?->format('Y-m-d H:i') }}</td>
             <td>{{ $bonus->user ? $bonus->user->f_name . ' ' . $bonus->user->l_name : translate('not_found') }}</td>
             <td>{{ $bonus->storefront_country }}</td>
-            <td>{{ $bonus->payment_method ? translateIfKnown(str_replace('_', ' ', $bonus->payment_method)) : 'N/A' }}</td>
+            <td>{{ $bonus->payment_method ? translateIfKnown(str_replace('_', ' ', $bonus->payment_method)) : translate('N/A') }}</td>
             <td>{{ walletMoney(movement: $bonus, amount: $bonus->credit) }}</td>
             <td>{{ walletBalanceMoney(movement: $bonus, amount: $bonus->admin_bonus) }}</td>
         </tr>
     @endforeach
     </tbody>
 </table>
-</html>

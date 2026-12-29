@@ -1,0 +1,60 @@
+// The bench: what is being made or set stands at one side, and what it will look like for the person it is for stands lit at the other, and follows every key.
+.k-bench { container-type: inline-size; min-width: 0; }
+.k-bench__parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; > * { min-width: 0; } }
+.k-bench__work { display: grid; gap: 16px; min-width: 0; > * { min-width: 0; margin: 0; } }
+.k-bench__side { display: grid; gap: 14px; align-content: start; min-width: 0; }
+@container (max-width: 899px) { .k-bench__side { order: -1; } .k-bench--side-last .k-bench__side { order: 1; } }
+@container (min-width: 900px) {
+  .k-bench__parts { grid-template-columns: minmax(0, 1fr) minmax(286px, var(--k-side, 31%)); }
+  .k-bench__side { position: sticky; top: 0; max-height: calc(100dvh - var(--p-under-bar) - 12px); overflow-y: auto; scrollbar-width: none; border-radius: var(--p-r-stage); }
+}
+.k-sheet { container-type: inline-size; }
+.k-pane:focus-within { z-index: 2; }
+
+// What the person it is for will see: a stage of the night with the thing itself in the light.
+.k-look { position: relative; display: grid; gap: 14px; padding: 16px 18px 20px; border-radius: var(--p-r-stage); overflow: hidden; }
+.k-look__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; }
+.k-look__title { margin: 0; font-size: 14px; font-weight: 700; color: var(--p-text-2); }
+.k-look__light { position: absolute; z-index: -1; inset: 0; pointer-events: none; background: radial-gradient(62% 42% at 50% 34%, color-mix(in srgb, var(--p-sand) 24%, transparent), transparent 74%); }
+.k-look__fold { display: none; }
+@container (max-width: 899px) {
+  .k-bench__side > .k-look { gap: 0; padding: 6px 8px 6px 18px; }
+  [dir="rtl"] .k-bench__side > .k-look { padding: 6px 18px 6px 8px; }
+  .k-bench__side > .k-look .k-look__fold { display: grid; > svg { transition: rotate var(--p-base) var(--p-ease); } }
+  .k-bench__side > .k-look:not(.is-open) > :not(.k-look__head, .k-look__light) { display: none; }
+  .k-bench__side > .k-look.is-open { gap: 14px; padding-bottom: 18px; .k-look__fold > svg { rotate: 180deg; } > :not(.k-look__head, .k-look__light) { margin-inline-end: 10px; } }
+}
+.k-look__note { margin: 0; font-size: 13px; line-height: 1.55; color: var(--p-muted); }
+[data-k-mirror]:empty::before { content: attr(data-k-empty); opacity: .5; }
+[data-k-mirror][hidden], [data-k-when][hidden] { display: none !important; }
+
+// ---- the frames a thing is shown in
+.k-phone { position: relative; width: min(236px, 100%); margin-inline: auto; padding: 8px; border-radius: 38px; background: linear-gradient(160deg, #2b4a3c, #0a1d15 42%, #1a3529); box-shadow: 0 0 0 1px rgb(247 244 234 / .16), 0 34px 60px -30px rgb(0 0 0 / .8); }
+.k-phone__screen { position: relative; display: grid; align-content: start; min-height: 330px; overflow: hidden; border-radius: 30px; background: #f7f4ea; color: #06291b; }
+.k-phone__screen::before { content: ""; position: absolute; top: 8px; left: 50%; z-index: 3; width: 62px; height: 17px; margin-left: -31px; border-radius: 9px; background: #0a1d15; }
+.k-window { overflow: hidden; border-radius: 16px; background: #fbfdf9; color: #06291b; box-shadow: 0 0 0 1px rgb(247 244 234 / .16), 0 30px 54px -30px rgb(0 0 0 / .75); }
+.k-window__bar { display: flex; align-items: center; gap: 10px; height: 34px; padding-inline: 12px; background: #e6ede4; }
+.k-window__bar svg { flex: none; width: 24px; height: 12px; color: #6f9080; }
+.k-window__address { flex: 1; overflow: hidden; height: 20px; padding-inline: 10px; border-radius: 10px; background: #fbfdf9; color: #415c50; font: 500 11px/20px var(--p-font); direction: ltr; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+
+// ---- which markets it is for, touched one by one: data-k-markets around a list of several answers
+.k-markets .form-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.k-markets__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.k-markets__chip { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 20px; background: var(--p-fill); color: var(--p-text-2); font: 600 14px/1 var(--p-font); cursor: pointer; transition: background-color var(--p-base), color var(--p-base); &:hover { background: var(--p-fill-2); } &::before { content: ""; width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--p-shelf); } &:has(> .k-flag)::before { display: none; } &[aria-pressed="true"] { background: var(--p-lamp); color: var(--p-lamp-ink); &::before { background: var(--p-lamp-button); box-shadow: none; } } }
+
+// ---- what makes a new one: folded at the head of its list, and unfolded where it is
+.k-maker { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows var(--p-slow) var(--p-ease), margin var(--p-slow) var(--p-ease), visibility 0s var(--p-slow); &.is-open { grid-template-rows: 1fr; visibility: visible; margin-bottom: 26px; transition-delay: 0s; } &.is-settled { > .k-maker__inside { overflow: visible; } } }
+.k-maker__inside { min-width: 0; min-height: 0; overflow: hidden; }
+.k-maker:not(.is-open) .k-maker__inside { transform: translateY(-10px); }
+// The stage over a list makes room for the new one, and comes back with it.
+:has(> .k-maker) > .k-stage { max-height: 640px; transition: max-height var(--p-slow) var(--p-ease), margin var(--p-slow) var(--p-ease), padding var(--p-slow) var(--p-ease), opacity var(--p-base), visibility 0s; }
+:has(> .k-maker.is-open) > .k-stage { max-height: 0; min-height: 0; margin-block: 0; padding-block: 0; overflow: hidden; opacity: 0; visibility: hidden; transition-delay: 0s, 0s, 0s, 0s, var(--p-slow); }
+[data-k-make] > svg { transition: rotate var(--p-slow) var(--p-spring); }
+[data-k-make][aria-expanded="true"] > svg { rotate: 135deg; }
+@media (prefers-reduced-motion: reduce) { .k-maker, .k-maker__inside, :has(> .k-maker) > .k-stage { transition: none; } }
+
+// The select a choice of pictures speaks for is still the one that answers.
+.k-is-spoken-for.k-is-spoken-for { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.k-field:has(> .k-choices, > .k-segments--fields) { position: relative; }
+.k-field > .k-segments--fields { justify-self: start; }
+.k-choice:has(> input:disabled) { opacity: .5; cursor: not-allowed; }

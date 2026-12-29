@@ -267,7 +267,7 @@ class StorefrontAccountAddressTest extends StorefrontTestCase
         $saved = $this->makeLegacyAddress($customer->id);
 
         $list = $this->get(route('account-address'))->assertOk();
-        $list->assertDontSee('data-unified-address', false)->assertDontSee('data-ua-other', false)->assertDontSee('badge badge-warning', false);
+        $list->assertDontSee('data-unified-address', false)->assertDontSee('data-ua-other', false)->assertDontSee('lk-label__todo', false);
         $list->assertSee('name="city"', false)->assertSee('name="zip"', false)->assertSee('الرياض')->assertSee('12211');
         $this->assertStringContainsString('value="0"', $list->getContent(), 'the default location is posted as before');
 
@@ -301,7 +301,7 @@ class StorefrontAccountAddressTest extends StorefrontTestCase
         $page = $this->get(route('account-address'))->assertOk();
 
         $content = $page->getContent();
-        $this->assertSame(1, substr_count($content, 'badge badge-warning'), 'only the old address is flagged');
+        $this->assertSame(1, substr_count($content, 'lk-label__todo'), 'only the old address is flagged');
         $page->assertSee(translate('address_needs_completion'));
         $page->assertSee('RAGI2929')->assertSee('Al Olaya')->assertSee('Complete street')->assertSee('Old street');
         $this->assertSame(1, substr_count($content, '12211'), 'the postal code of the old address is shown, the structured one has none');
@@ -318,7 +318,7 @@ class StorefrontAccountAddressTest extends StorefrontTestCase
 
         $page->assertSee('<option value="' . $this->ids['region_RUH'] . '" data-name-ar="منطقة الرياض" data-name-en="Riyadh" selected>', false);
         $page->assertSee('name="city_id" data-ua-city-id value="' . $this->ids['riyadh'] . '"', false)->assertSee('value="RAGI2929"', false)->assertSee('value="Al Olaya"', false);
-        $this->assertSame(0, substr_count($page->getContent(), 'alert alert-warning'), 'a complete address has nothing to complete');
+        $this->assertSame(0, substr_count($page->getContent(), 'is-warning'), 'a complete address has nothing to complete');
         $this->assertSame(2, $this->markedRows($page->getContent()));
     }
 

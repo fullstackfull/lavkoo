@@ -13,23 +13,28 @@ use App\Utils\BackEndHelper;
 use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
+use App\Http\Requests\Admin\Dashboard\DashboardPeriodRequest;
 use App\Models\Order;
 use App\Models\OrderTransaction;
 use App\Models\Product;
 use App\Models\RefundTransaction;
 use App\Models\Seller;
 use App\Models\SellerWallet;
+use App\Services\Dashboard\EarningFigures;
 use App\Services\DiscountShares\DiscountTerms;
 use App\Services\DiscountShares\WhoBoreTheDiscounts;
 use App\Services\Money\WhatABalanceIsCountedIn;
 use App\Services\Reports\ReportWindow;
 use App\Services\Reports\TotalsInCurrencyBlocks;
+use App\Services\Staff\StaffCountryScope;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Carbon\CarbonPeriod;
 use Illuminate\Contracts\View\View as PageView;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
@@ -46,6 +51,8 @@ class ReportController extends Controller
      * one place that reads a code.
      */
     private const RECORDED_CURRENCY = "HEX(COALESCE(currency_code, ''))";
+
+    private const EARNING_FIGURES_ARE_KEPT_FOR_SECONDS = 300;
 
     public function __construct(
         private readonly EarningReportsService $earningReportsService,
@@ -85,6 +92,35 @@ class ReportController extends Controller
             'payment_blocks' => $paymentResult['statistics_blocks'],
             'totalEarningStatisticsLabel' => $totalEarningStatisticsLabel,
         ]);
+    }
+
+    /**
+     * What this report says the platform earned, for the dashboard: read by the report itself, so the two cannot say different numbers.
+     *
+     * The report asks the database some twenty times for every currency of a period, so its answer is kept for a few minutes for the readers who
+     * see the same markets, and says when it was read. Who sees the same ones is asked twice: a role may read the money of every country beside the orders of some.
+     */
+    public function earningFigures(DashboardPeriodRequest $request, EarningFigures $figures, StaffCountryScope $staffScope): JsonResponse
+    {
+        $period = $request->period();
+        $readers = [$period->type, $period->window->from->toDateString(), $period->window->to->toDateString(), $period->market, app()->getLocale(),
+            $staffScope->boundCountries(), $staffScope->narrowedCountries(subject: StaffCountryScope::SUBJECT_ORDER_TRANSACTIONS), $staffScope->narrowedCountries(subject: StaffCountryScope::SUBJECT_REFUND_TRANSACTIONS)];
+
+        return response()->json(Cache::remember(
+            key: 'dashboard_earning_figures_' . md5((string) json_encode($readers)),
+            ttl: self::EARNING_FIGURES_ARE_KEPT_FOR_SECONDS,
+            callback: fn (): array => [
+                'period' => $period->described(),
+                'read_at' => dateForItsReaders(Carbon::now(), 'H:i'),
+                'earnings' => $figures->of(period: $period, report: fn (string $dateType, string $from, string $to): array => $this->inhouseEarningPerCurrency(
+                    request: new Request(query: ['date_type' => $dateType, 'from' => $from, 'to' => $to]),
+                    type: 'admin',
+                    dateType: $dateType,
+                    from: $from,
+                    to: $to,
+                )['statistics_blocks']),
+            ],
+        ));
     }
 
     public function getInhouseEarningFormattedData($request, $filter_data): array
@@ -260,7 +296,7 @@ class ReportController extends Controller
             return self::earningReportThisWeek($type, $earningCurrency);
         } elseif ($dateType == 'this_month') {
             $currentMonthStart = date('Y-m-01');
-            $currentMonthEnd = date('Y-m-t');
+            $currentMonthEnd = date('Y-m-t 23:59:59');
             $inc = 1;
             $number = date('d', strtotime($currentMonthEnd));
 
@@ -269,7 +305,7 @@ class ReportController extends Controller
             $number = 12;
             $defaultInc = 1;
             $currentStartYear = date('Y-01-01');
-            $currentEndYear = date('Y-12-31');
+            $currentEndYear = date('Y-12-31 23:59:59');
             $fromYear = date('Y');
 
             return self::earningReportSameYear($type, $currentStartYear, $currentEndYear, $fromYear, $number, $defaultInc, $earningCurrency);
@@ -1291,11 +1327,11 @@ class ReportController extends Controller
     {
         if ($date_type == 'this_year') {
             $start_date = date('Y-01-01');
-            $end_date = date('Y-12-31');
+            $end_date = date('Y-12-31 23:59:59');
             return self::seller_earning_query_table($start_date, $end_date);
         } elseif ($date_type == 'this_month') {
             $current_month_start = date('Y-m-01');
-            $current_month_end = date('Y-m-t');
+            $current_month_end = date('Y-m-t 23:59:59');
             return self::seller_earning_query_table($current_month_start, $current_month_end);
         } elseif ($date_type == 'this_week') {
             return self::seller_earning_query_table(Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek());
@@ -1536,6 +1572,13 @@ class ReportController extends Controller
 
         $this->whoBore->read($orders);
         $sellers = Seller::query()->whereIntegerInRaw('id', $orders->pluck('seller_id')->unique()->all())->get()->keyBy('id');
+        $sellerOf = static function (int|string|null $sellerId) use ($sellers): ?Seller {
+            if ($sellerId !== null && !$sellers->has($sellerId)) {
+                $sellers->put($sellerId, Seller::query()->find($sellerId));
+            }
+
+            return $sellerId === null ? null : $sellers->get($sellerId);
+        };
         foreach ($orders as $order) {
             $sellerId = $order->seller_id;
             $key = $this->earningRowKey($sellerId, $order->currency_code, $order->currency_rate, $perCurrency);
@@ -1580,7 +1623,7 @@ class ReportController extends Controller
         // deleted because its `max(created_at)` is one of the four repairs MoneyReportsGroupOnlyWhatTheySelectTest counts.
         $discount_given_bearer_admin_table = array();
         foreach ($discount_given_bearer_admin as $data) {
-            $seller = Seller::find($data->seller_id);
+            $seller = $sellerOf($data->seller_id);
             $discount_given_bearer_admin_table[$this->earningRowKey($data->seller_id, $data->currency_code ?? null, $data->currency_rate ?? null, $perCurrency)] = array(
                 'name' => !empty($seller) ? $seller->f_name . ' ' . $seller->l_name : '',
                 'amount' => $data->discount_amount
@@ -1607,7 +1650,7 @@ class ReportController extends Controller
                 $shippingKey = $this->earningRowKey($shippingSellerId, $order->currency_code, $order->currency_rate, $perCurrency);
 
                 if (!isset($shippingEarnTable[$shippingKey])) {
-                    $seller = Seller::find($shippingSellerId);
+                    $seller = $sellerOf($shippingSellerId);
                     $shippingEarnTable[$shippingKey] = [
                         'name' => $seller ? $seller->f_name . ' ' . $seller->l_name : '',
                         'amount' => 0
@@ -1636,7 +1679,7 @@ class ReportController extends Controller
 
         $deliveryman_incentive = [];
         foreach ($deliveryman_incentives as $data) {
-            $seller = Seller::find($data->seller_id);
+            $seller = $sellerOf($data->seller_id);
             $deliveryman_incentive[$this->earningRowKey($data->seller_id, $data->currency_code ?? null, $data->currency_rate ?? null, $perCurrency)] = array(
                 'name' => !empty($seller) ? $seller->f_name . ' ' . $seller->l_name : '',
                 'amount' => $data->deliveryman_incentive
@@ -1685,7 +1728,7 @@ class ReportController extends Controller
 
         $total_tax_table = array();
         foreach ($taxes as $data) {
-            $seller = Seller::find($data->seller_id);
+            $seller = $sellerOf($data->seller_id);
             $total_tax_table[$this->earningRowKey($data->seller_id, $data->currency_code ?? null, $data->currency_rate ?? null, $perCurrency)] = array(
                 'name' => !empty($seller) ? $seller->f_name . ' ' . $seller->l_name : '',
                 'amount' => $data->total_tax
@@ -1702,7 +1745,7 @@ class ReportController extends Controller
 
         $total_refund_table = array();
         foreach ($refunds as $data) {
-            $seller = Seller::find($data->payer_id);
+            $seller = $sellerOf($data->payer_id);
             $total_refund_table[$this->earningRowKey($data->payer_id, $data->currency_code ?? null, $data->currency_rate ?? null, $perCurrency)] = array(
                 'name' => !empty($seller) ? $seller->f_name . ' ' . $seller->l_name : '',
                 'amount' => $data->refund_amount,

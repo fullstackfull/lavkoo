@@ -194,6 +194,9 @@ class ChannelOrderSingleCompanyTest extends DispatchTestCase
      * **Lowered by one on both when an account came to stand for one country (m:758)**: a hold asks which market the account sells in, so the order's account is read
      * with the hold and no longer a second time after it.
      *
+     * **Lowered by nine on a real engine and by eighteen on SQLite when a process came to ask for a column once**: nine of its questions had been asked before in the
+     * same order, whether a column of the reservations, the mappings, the events or the source policies is there.
+     *
      * The figure is pinned rather than relaxed so that the NEXT change to this path has to be read by somebody. If it rises again, find
      * out which read was added before changing the number.
      */
@@ -203,7 +206,7 @@ class ChannelOrderSingleCompanyTest extends DispatchTestCase
 
         $queries = $this->queriesOf(fn () => $this->dispatcher()->dispatch($mapping));
 
-        $this->assertSame(in_array(DB::getDriverName(), ['mysql', 'mariadb'], true) ? 90 : 111, $queries);
+        $this->assertSame(in_array(DB::getDriverName(), ['mysql', 'mariadb'], true) ? 81 : 93, $queries);
         $this->assertSame(1, DB::table('orders')->count());
     }
 }

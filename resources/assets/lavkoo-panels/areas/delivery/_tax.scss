@@ -1,0 +1,64 @@
+// ---- tax: the slip of the till, with the line of the tax lit
+.k-slip { @include ink; position: relative; display: grid; gap: 0; width: min(100%, 300px); margin-inline: auto; padding: 20px 22px 24px; background: #fffdf6; color: #14342a; filter: drop-shadow(0 8px 14px rgb(6 41 27 / .16)); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), 97.5% 100%, 95% calc(100% - 7px), 92.5% 100%, 90% calc(100% - 7px), 87.5% 100%, 85% calc(100% - 7px), 82.5% 100%, 80% calc(100% - 7px), 77.5% 100%, 75% calc(100% - 7px), 72.5% 100%, 70% calc(100% - 7px), 67.5% 100%, 65% calc(100% - 7px), 62.5% 100%, 60% calc(100% - 7px), 57.5% 100%, 55% calc(100% - 7px), 52.5% 100%, 50% calc(100% - 7px), 47.5% 100%, 45% calc(100% - 7px), 42.5% 100%, 40% calc(100% - 7px), 37.5% 100%, 35% calc(100% - 7px), 32.5% 100%, 30% calc(100% - 7px), 27.5% 100%, 25% calc(100% - 7px), 22.5% 100%, 20% calc(100% - 7px), 17.5% 100%, 15% calc(100% - 7px), 12.5% 100%, 10% calc(100% - 7px), 7.5% 100%, 5% calc(100% - 7px), 2.5% 100%, 0% calc(100% - 7px));
+    p { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin: 0; padding: 6px 0; font-size: 14.5px; line-height: 1.5; color: #14342a; &[hidden] { display: none; } } span { min-width: 0; overflow-wrap: anywhere; } b { flex: none; font-weight: 700; }
+    .is-tax { margin-inline: -10px; padding: 7px 10px; border-radius: 8px; background: #ffe9b8; font-weight: 700; b { font-weight: 800; } }
+    .is-sum { margin-top: 8px; padding-top: 11px; border-top: 2px dashed #b9c4b4; font-size: 16px; font-weight: 800; b { font-size: 20px; font-weight: 800; } } }
+.k-slip--long { padding-block: 24px 30px; .is-tax { transition: background var(--p-base); } .is-tax.is-held { background: #dcefe3; font-weight: 600; b { display: none; } } }
+.k-slip.is-new .is-tax { animation: k-slip-lit .5s var(--p-ease); }
+@keyframes k-slip-lit { from { background: #ffc94f; } }
+
+.k-slips__find { max-width: 340px; margin: 4px 0 22px; }
+.k-slips { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 34px 26px; margin: 0; padding: 0; list-style: none; }
+.k-slips__one { display: grid; grid-template-rows: auto auto 1fr auto; gap: 12px; min-width: 0;
+    > header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-inline: 4px; h2 { min-width: 0; margin: 0; overflow-wrap: anywhere; font-size: 18px; font-weight: 800; color: var(--p-text); } b { font-size: 32px; font-weight: 800; line-height: 1.1; color: var(--p-em); } }
+    .k-slip { width: 100%; }
+    > footer { display: flex; align-items: center; gap: 14px; padding: 10px 4px 0; border-top: 1px solid var(--p-line-strong); small { flex: 1; font-size: 13px; color: var(--p-text-2); } form { display: flex; } .switcher { margin: 0; } }
+    &.is-off { header b { color: var(--p-muted); } .k-slip { opacity: .62; .is-tax { background: none; text-decoration: line-through; } } } }
+.k-slips__where { display: flex; flex-wrap: wrap; align-content: start; gap: 6px 16px; margin: 0; padding-inline: 4px; font-size: 14px; font-weight: 600; color: var(--p-text); span { display: inline-flex; align-items: center; gap: 7px; } .is-none { font-weight: 500; color: var(--p-text-2); } }
+
+.k-taxing .offcanvas-body { display: grid; align-content: start; gap: 24px; }
+.k-taxing .k-slip { margin-block: 6px; background: #f8f1de; [data-k-else]:empty::before { content: attr(data-k-else); opacity: .6; } }
+.k-taxing__foot { display: flex; justify-content: flex-end; gap: 10px; }
+
+.k-taxed { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 20px; padding: 18px 26px; h2 { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.4; color: var(--p-text); } p { margin: 2px 0 0; font-size: 14px; color: var(--p-text-2); } .k-slips__where { margin-top: 8px; padding: 0; } .switcher { margin: 0; } }
+.k-taxed__told { display: grid; gap: 8px; margin-top: 14px; &.d-none { display: none; } p { max-width: 68ch; margin: 0; font-size: 14.5px; line-height: 1.7; color: var(--p-text-2); } a { font-weight: 700; color: var(--p-em); text-decoration: underline; text-underline-offset: 3px; } .is-warning { color: var(--p-warn-text, var(--p-text)); font-weight: 600; } }
+.k-taxed__more { display: grid; gap: 10px; }
+.order_wise_content { margin-top: 18px; }
+@media (prefers-reduced-motion: reduce) { .k-slip.is-new .is-tax { animation: none; } }
+
+// ---- the tax the platform owes: a receipt for each money it earned in, on the night stage beside the questions
+.k-owed { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); align-items: start; gap: 20px; }
+.k-owed__ask { position: sticky; top: 0; display: grid; gap: 20px; padding: 24px 24px 22px; .d-none { display: none; } }
+.k-owed__do { display: flex; justify-content: flex-end; gap: 10px; }
+.k-owed__stage { display: grid; grid-template-columns: repeat(auto-fill, minmax(262px, 1fr)); align-items: start; gap: 26px 22px; min-height: 420px; padding: 30px 28px; > .k-empty { grid-column: 1 / -1; align-self: center; } }
+.k-slip--owed { width: 100%; padding: 22px 20px 26px; font-variant-numeric: tabular-nums;
+    header { display: grid; gap: 6px; margin-bottom: 12px; padding-bottom: 14px; border-bottom: 2px dashed #b9c4b4; } header p { display: grid; gap: 0; padding: 0; b { font-size: 17px; } } header .is-tax { padding: 9px 12px; b { font-size: 21px; } }
+    a { color: #0c5a3f; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #9cc4b0; &:hover { text-decoration-color: currentColor; } }
+    > p:not(.is-of) { padding-bottom: 0; } .is-of { padding-top: 0; margin-bottom: 8px; font-size: 13.5px; color: #4b6358; }
+    ul { margin: -6px 0 10px; padding: 0; list-style: none; &[hidden] { display: none; } } li { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; padding-inline-start: 12px; font-size: 13px; color: #4b6358; b { font-weight: 600; } } }
+@media (max-width: 1099px) { .k-owed { grid-template-columns: minmax(0, 1fr); } .k-owed__ask { position: static; } }
+@media (max-width: 767px) { .k-owed__stage { padding: 20px 16px; } }
+
+// ---- what a report comes to in each money: the columns stand in one order, so a line across them is one money
+.k-tax-ask { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; margin: 0 0 18px; label { display: grid; gap: 6px; margin: 0; > span:first-child { font-size: 14px; font-weight: 600; color: var(--p-text-2); } } [hidden] { display: none; } }
+.k-tax-ask .k-btn { min-height: 48px; padding-inline: 24px; }
+.k-tax-ask .select2-container--default .select2-selection--single { height: 48px !important; min-height: 48px; display: flex; align-items: center; }
+.k-tax-ask__who { flex: 0 1 260px; min-width: 0; .select2-container { width: 100% !important; } }
+.k-between { display: flex; flex: 0 1 440px; flex-wrap: wrap; gap: 12px; .k-day { flex: 1 1 190px; width: auto; } .k-owed__ask & { flex-direction: column; .k-day { flex: none; } } }
+.k-moneys > .is-again { display: none; }
+.k-moneys { --k-line: 42px; display: flex; margin: 0 0 20px; padding: 18px 26px 14px;
+    > div { min-width: 0; } dt { font-size: 14px; font-weight: 600; line-height: 34px; white-space: nowrap; color: var(--p-text-2); }
+    dd { margin: 0; font-size: 16.5px; font-weight: 600; line-height: var(--k-line); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--p-text); }
+    > :not(.is-count) dd { background: repeating-linear-gradient(180deg, var(--p-line) 0 1px, transparent 1px var(--k-line)); }
+    > :not(.is-count, .is-market) { flex: 1 1 0; text-align: end; dt, dd { padding-inline-end: 10px; } }
+    .is-count { display: flex; flex: 0 0 180px; flex-direction: column; .k-scene { margin: auto 0 6px; } dd { font-size: 44px; font-weight: 300; line-height: 1.2; } }
+    .is-market { flex: 1 1 0; b { font-weight: inherit; } span { display: flex; align-items: center; gap: 10px; height: var(--k-line); } }
+    .is-tax { dt, dd { font-weight: 800; } dt { color: var(--p-text); } dd { color: var(--p-em); } }
+    &:not(:has(br)) > :not(.is-count, .is-market) dd { font-size: 24px; } }
+@media (min-width: 768px) { .k-taxes--orders { table-layout: fixed; .k-table__num { width: auto; } th:first-child { width: 24%; } } }
+.k-taxes { td { vertical-align: top; } td.k-table__num { line-height: 1.75; font-variant-numeric: tabular-nums; } .k-cell--place > a { font-weight: 700; color: var(--p-text); } small { display: block; font-size: 13px; color: var(--p-text-2); } }
+.k-taxes__sum { > b { font-weight: 700; color: var(--p-text); } ul { display: grid; gap: 2px; margin: 4px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.6; &[hidden] { display: none; } } li { display: flex; justify-content: flex-end; gap: 12px; }
+    details { margin-top: 4px; } details[hidden] { display: none; } summary { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; font-size: 13px; font-weight: 600; color: var(--p-em); cursor: pointer; list-style: none; &::-webkit-details-marker { display: none; } &::after { content: ""; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; rotate: 45deg; transition: rotate var(--p-quick); } } details[open] summary::after { margin-top: 3px; rotate: 225deg; } h3 { margin: 8px 0 0; font-size: 13px; font-weight: 700; color: var(--p-text); } }
+.k-taxes__note { margin: 14px 4px 0; font-size: 14px; color: var(--p-text-2); }
+@media (max-width: 767px) { .k-tax-ask { > :is(label, .k-between) { flex: 1 0 100%; } } .k-moneys { flex-wrap: wrap; padding: 14px 16px 10px; dd { font-size: 14px; } dt { font-size: 13px; } .is-count { flex: 1 0 100%; flex-direction: row; align-items: center; .k-scene { display: none; } justify-content: space-between; dd { font-size: 28px; } } > :not(.is-count, .is-market) { flex: 1 1 auto; dt, dd { padding-inline-end: 0; } } .is-market { flex: 1 1 70px; span { gap: 6px; } } > .is-again { display: block; flex: 0 0 34px; } &.k-moneys--long > .is-market:not(.is-again) { flex-basis: 40%; + div { flex-basis: 54%; } } &:not(.k-moneys--long) .is-market { flex: 0 0 34px; dt, b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } dd { margin-top: 34px; } } &:not(:has(br)) > :not(.is-count, .is-market) dd { font-size: 17px; } }
+    .k-taxes td { align-items: flex-start !important; } .k-taxes .k-taxes__sum { flex-wrap: wrap; > :is(ul, details) { flex: 1 0 100%; } } }

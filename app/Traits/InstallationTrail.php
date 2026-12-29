@@ -357,7 +357,7 @@ trait InstallationTrail
         }
 
         $updates = [
-            'APP_NAME' => '6valley' . time(),
+            'APP_NAME' => 'LAVKOO' . time(),
             'APP_ENV' => 'live',
             'APP_KEY' => 'base64:' . $key,
             'APP_DEBUG' => 'false',

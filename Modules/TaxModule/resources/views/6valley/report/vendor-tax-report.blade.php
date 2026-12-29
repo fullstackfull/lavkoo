@@ -3,241 +3,108 @@
 @section('title', translate('Vendor_Vat_Report'))
 
 @section('content')
+    <x-k.area name="delivery" script />
     <div class="content container-fluid">
-        <div class="d-flex flex-wrap gap-2 align-items-center mb-20">
-            <h2 class="fs-20 mb-0 d-flex gap-2 align-items-center">
-                {{ translate('Vendor_VAT_Report') }}
+        <x-k.page-header :title="translate('Vendor_Vat_Report')"
+            :subtitle="$startDate->translatedFormat('j F Y') . ' – ' . $endDate->translatedFormat('j F Y')" />
 
-                <span class="tooltip-icon mt-1" data-bs-toggle="tooltip" data-bs-placement="right"
-                      aria-label="{{ translate('Admin_can_also_check_inhouse_shop_tax_info_from_this_list') }}"
-                      data-bs-title="{{ translate('Admin_can_also_check_inhouse_shop_tax_info_from_this_list') }}">
-                    <i class="fi fi-sr-info"></i>
-                </span>
-            </h2>
-        </div>
-        <div class="card card-body mb-20">
-            <form action="{{ route('admin.report.vendor-wise-taxes') }}" method="get">
-                <div class="row g-4 align-items-end">
-                    <div class="col-lg-4">
-                        <div class="form-group">
-                            <label class="form-label" for="">{{ translate('Select_Vendor') }}</label>
-                            <select class="custom-select" name="shop_id" data-placeholder="{{ translate('Select_Vendor') }}">
-                                <option value="all" selected>{{ translate('All_Vendor') }}</option>
-                                @foreach($shops as $shop)
-                                    <option value="{{ $shop['id'] }}" {{ request('shop_id') == $shop['id'] ? 'selected' : '' }}>
-                                        {{ $shop['name'] }}
-                                    </option>
+        <form action="{{ route('admin.report.vendor-wise-taxes') }}" method="get" class="k-tax-ask">
+            <label class="k-tax-ask__who">
+                <span>{{ translate('Select_Vendor') }}</span>
+                <select class="custom-select" name="shop_id" data-placeholder="{{ translate('Select_Vendor') }}">
+                    <option value="all" selected>{{ translate('All_Vendor') }}</option>
+                    @foreach($shops as $shop)
+                        <option value="{{ $shop['id'] }}" {{ request('shop_id') == $shop['id'] ? 'selected' : '' }}>
+                            {{ $shop['name'] }}
+                        </option>
+                    @endforeach
+                </select>
+            </label>
+            @include('taxmodule::6valley.report.partials._days')
+            <x-k.button type="submit" variant="primary">{{ translate('Filter') }}</x-k.button>
+            <a class="k-btn k-btn--ghost" href="{{ route('admin.report.vendor-wise-taxes') }}" @if (!request()->hasAny(['shop_id', 'dates', 'search'])) hidden @endif>{{ translate('Reset') }}</a>
+        </form>
+
+        @include('taxmodule::6valley.report.partials._moneys', ['orders' => $totalOrders, 'columns' => [
+            ['label' => translate('Total_Order_Amount'), 'figures' => $totalOrderAmount],
+            ['label' => translate('Total_VAT_Amount'), 'figures' => $totalTax, 'isTax' => true],
+        ]])
+
+        <x-k.data-view :title="translate('All_Vendor_Vat_List')" :count="$shopTaxList->total()"
+                       :searchPlaceholder="translate('search_by_shop_or_tax')" :searchValue="request('search')">
+            @if($shopTaxList->total() > 0)
+                <x-slot:actions>
+                    <div class="dropdown">
+                        <x-k.button icon="download" data-bs-toggle="dropdown" aria-expanded="false">{{ translate('Export') }}</x-k.button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ route('admin.report.vendorWiseTaxExport', ['export_type' => 'excel', request()->getQueryString()]) }}">{{ translate('Excel') }}</a></li>
+                            <li><a class="dropdown-item" href="{{ route('admin.report.vendorWiseTaxExport', ['export_type' => 'csv', request()->getQueryString()]) }}">{{ translate('CSV') }}</a></li>
+                        </ul>
+                    </div>
+                </x-slot:actions>
+            @endif
+
+            <table class="k-table k-table--folds k-taxes">
+                <thead>
+                <tr>
+                    <th>{{ translate('Vendor_Info') }}</th>
+                    <th class="k-table__num">{{ translate('Total_Order') }}</th>
+                    <th class="k-table__num">{{ translate('Total_Order_Amount') }}</th>
+                    <th class="k-table__num">{{ translate('VAT_Amount') }}</th>
+                    <th><span class="visually-hidden">{{ translate('Action') }}</span></th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach($shopTaxList as $key => $shopTaxItem)
+                    @php($shopItem = $shopTaxItem->first()->shop)
+                    <tr>
+                        <td class="k-cell--place k-cell--key">
+                            @if($shopItem['author_type'] == 'admin')
+                                <a dir="auto" href="{{ route('admin.business-settings.inhouse-shop') }}">{{ $shopItem['name'] }}</a>
+                            @else
+                                <a dir="auto" href="{{ route('admin.vendors.view', ['id' => $shopItem['seller_id']]) }}">{{ $shopItem['name'] }}</a>
+                            @endif
+                            <small><a class="k-num" dir="ltr" href="tel:{{ $shopItem['contact'] }}">{{ $shopItem['contact'] }}</a></small>
+                        </td>
+                        <td class="k-table__num">{{ count($shopTaxItem) }}</td>
+                        <td class="k-table__num">{{ $reportMoney->printed(figures: $reportMoney->totalOf(transactions: $shopTaxItem, column: 'order_amount')) }}</td>
+                        <td class="k-table__num k-taxes__sum">
+                            <b>{{ $reportMoney->printed(figures: $reportMoney->totalOf(transactions: $shopTaxItem, column: 'tax')) }}</b>
+                            @php($kindsOfTax = $shopTaxItem?->pluck('orderTaxes')->flatten()->groupBy('tax_on')->sortKeys())
+                            <details @if ($kindsOfTax->isEmpty()) hidden @endif>
+                                <summary>{{ translate('what_it_is_made_of') }}</summary>
+                                @foreach($kindsOfTax as $orderTaxItemKey => $orderTaxItem)
+                                    @if($orderTaxItemKey == 'basic')
+                                        <h3>{{ translate('order_tax') }}</h3>
+                                    @else
+                                        <h3>{{ translateIfKnown(str_replace('_', ' ', $orderTaxItemKey)) }}</h3>
+                                    @endif
+                                    <ul>
+                                        @foreach($orderTaxItem->groupBy('tax_name') as $taxItemKey => $orderTax)
+                                            <li><span dir="auto">{{ $taxItemKey }}</span> <span>{{ $reportMoney->printed(figures: $reportMoney->totalOfTaxes(orderTaxes: $orderTax, transactions: $shopTaxItem)) }}</span></li>
+                                        @endforeach
+                                    </ul>
                                 @endforeach
-                            </select>
-                        </div>
-                    </div>
-                    <div class="col-lg-4">
-                        <div class="form-group">
-                            <label class="form-label" for="">{{ translate('Date_Range') }}</label>
-                            <div class="position-relative">
-                                <span class="fi fi-sr-calendar icon-absolute-on-right"></span>
-                                @if(isset($startDate) && isset($endDate))
-                                    <input type="text" class="js-daterangepicker_till_current form-control" name="dates"
-                                           value="{{ $startDate?->format('m/d/Y') }} - {{ $endDate?->format('m/d/Y') }}">
-                                @else
-                                    <input type="text" class="js-daterangepicker_till_current form-control" name="dates" value="">
-                                @endif
+                            </details>
+                        </td>
+                        <td>
+                            <div class="k-table__actions">
+                                <a href="{{ route('admin.report.vendorTax', ['shop_id' => $shopItem->id , 'dates' => request('dates')]) }}" class="k-round k-round--small" data-k-tip="{{ translate('the_orders_behind_it') }}" aria-label="{{ translate('the_orders_behind_it') }}: {{ $shopItem['name'] }}"><x-k.icon name="eye" :size="17" /></a>
+                                <a href="{{ route('admin.report.vendorTaxExport', ['export_type' => 'excel', 'shop_id' => $shopItem->id, request()->getQueryString()]) }}" class="k-round k-round--small" data-k-tip="{{ translate('Excel') }}" aria-label="{{ translate('Excel') }}: {{ $shopItem['name'] }}"><x-k.icon name="download" :size="17" /></a>
                             </div>
-                        </div>
-                    </div>
-                    <div class="col-lg-4">
-                        <div class="d-flex justify-content-end gap-3">
-                            <a class="btn btn-secondary min-w-120" href="{{ route('admin.report.vendor-wise-taxes') }}">
-                                {{ translate('Reset') }}
-                            </a>
-                            <button class="btn btn-primary min-w-120">
-                                {{ translate('Filter') }}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </form>
-        </div>
-        <x-k.figures class="mb-20" :rows="[
-            ['label' => translate('Total_Orders'), 'value' => $totalOrders],
-            ['label' => translate('Total_Order_Amount'), 'value' => $reportMoney->printed(figures: $totalOrderAmount)],
-            ['label' => translate('Total_VAT_Amount'), 'value' => $reportMoney->printed(figures: $totalTax)],
-        ]" />
-        <div class="card">
-            <div class="card-body d-flex flex-column gap-20">
-                <div class="d-flex justify-content-between align-items-center gap-20 flex-wrap">
-                    <h3 class="mb-0">
-                        {{ translate('All_Vendor_Vat_List') }}
-                        <span class="badge text-dark bg-body-secondary fw-semibold rounded-50 ms-1">
-                            {{ $shopTaxList->total() }}
-                        </span>
-                    </h3>
-                    <div class="d-flex flex-wrap gap-3 align-items-center justify-content-sm-end flex-grow-1">
-                        <div class="flex-grow-1 max-w-300 min-w-100-mobile">
-                            <form action="{{ url()->current() }}" method="GET">
-                                <div class="input-group">
-                                    <input id="" type="search" name="search" class="form-control"
-                                           placeholder="{{ translate('search_here') }}"
-                                           value="{{ request('search') }}">
-                                    <div class="input-group-append search-submit">
-                                        <button type="submit">
-                                            <i class="fi fi-rr-search"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                        @if($shopTaxList->total() > 0)
-                            <div class="dropdown">
-                                <button type="button" class="btn btn-outline-primary" data-bs-toggle="dropdown">
-                                    <i class="fi fi-sr-inbox-in"></i>
-                                    <span class="fs-12">{{ translate('Export') }}</span>
-                                    <i class="fi fi-rr-angle-small-down"></i>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-right">
-                                    <li>
-                                        <a class="dropdown-item d-flex align-items-center gap-2"
-                                           href="{{ route('admin.report.vendorWiseTaxExport', ['export_type' => 'excel', request()->getQueryString()]) }}">
-                                            <span class="text-success pt-1"><i class="fi fi-sr-file-excel"></i></span>
-                                            {{ translate('Excel') }}
-                                        </a>
-                                    </li>
+                        </td>
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
 
-                                    <li>
-                                        <a class="dropdown-item d-flex align-items-center gap-2"
-                                           href="{{ route('admin.report.vendorWiseTaxExport', ['export_type' => 'csv', request()->getQueryString()]) }}">
-                                            <span class="text-info pt-1"><i class="fi fi-sr-file-csv"></i></span>
-                                            {{ translate('CSV') }}
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        @endif
-                    </div>
-                </div>
-                <div class="table-responsive">
-                    <table class="table table-hover table-borderless align-middle text-dark">
-                        <thead class="text-capitalize">
-                        <tr>
-                            <th>{{ translate('SL') }}</th>
-                            <th>{{ translate('Vendor_Info') }}</th>
-                            <th>{{ translate('Total_Order') }}</th>
-                            <th>{{ translate('Total_Order_Amount') }}</th>
-                            <th>{{ translate('VAT_Amount') }}</th>
-                            <th class="text-center">{{ translate('Action') }}</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($shopTaxList as  $key => $shopTaxItem)
-                                <tr>
-                                    <td>{{ $shopTaxList->firstItem() + $key }}</td>
-                                    <td>
-                                        @php($shopItem = $shopTaxItem->first()->shop)
-                                        @if($shopItem['author_type'] == 'admin')
-                                            <div class="line-1 max-w-200">
-                                                <a class="text-dark text-hover-primary" href="{{ route('admin.business-settings.inhouse-shop') }}">
-                                                    {{ $shopItem['name'] }}
-                                                </a>
-                                            </div>
-                                            <p class="text-body fs-12 mb-0">
-                                                <a class="text-dark text-hover-primary" href="tel:{{ $shopItem['contact'] }}">
-                                                    {{ $shopItem['contact'] }}
-                                                </a>
-                                            </p>
-                                        @else
-                                            <div class="line-1 max-w-200">
-                                                <a class="text-dark text-hover-primary" href="{{ route('admin.vendors.view', ['id' => $shopItem['seller_id']]) }}">
-                                                    {{ $shopItem['name'] }}
-                                                </a>
-                                            </div>
-                                            <p class="text-body fs-12 mb-0">
-                                                <a class="text-dark text-hover-primary" href="tel:{{ $shopItem['contact'] }}">
-                                                    {{ $shopItem['contact'] }}
-                                                </a>
-                                            </p>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        {{ count($shopTaxItem) }}
-                                    </td>
-                                    <td>
-                                        {{ $reportMoney->printed(figures: $reportMoney->totalOf(transactions: $shopTaxItem, column: 'order_amount')) }}
-                                    </td>
-
-                                    <td>
-                                        <div>
-
-                                            <table>
-                                                <tbody>
-                                                    <tr>
-                                                        <td>{{ translate('Total') }}</td>
-                                                        <td><span class="px-2">:</span>{{ $reportMoney->printed(figures: $reportMoney->totalOf(transactions: $shopTaxItem, column: 'tax')) }}</td>
-                                                    </tr>
-
-                                                    @foreach($shopTaxItem?->pluck('orderTaxes')->flatten()->groupBy('tax_on')->sortKeys() as $orderTaxItemKey => $orderTaxItem)
-                                                        <tr>
-                                                            @if($orderTaxItemKey == 'basic')
-                                                                <td colspan="2" class="fs-12 fw-semibold pt-2">{{ ucwords('Order Tax') }}</td>
-                                                            @else
-                                                                <td colspan="2" class="fs-12 fw-semibold pt-2">{{ ucwords(translateIfKnown(str_replace('_', ' ', $orderTaxItemKey))) }}</td>
-                                                            @endif
-                                                        </tr>
-                                                        @foreach($orderTaxItem->groupBy('tax_name') as $taxItemKey => $orderTax)
-                                                            <tr>
-                                                                <td class=" fs-12 text-body">{{ ucwords($taxItemKey) }}</td>
-                                                                <td class=" fs-12 text-body">
-                                                                    <span class="px-2">:</span>
-                                                                    {{ $reportMoney->printed(figures: $reportMoney->totalOfTaxes(orderTaxes: $orderTax, transactions: $shopTaxItem)) }}
-                                                                </td>
-                                                            </tr>
-                                                        @endforeach
-                                                    @endforeach
-
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <div class="d-flex justify-content-center gap-3">
-                                            <a href="{{ route('admin.report.vendorTax', ['shop_id' => $shopItem->id , 'dates' => request('dates')]) }}" class="btn btn-outline-info btn-outline-info-dark icon-btn">
-                                                <i class="fi fi-sr-eye"></i>
-                                            </a>
-                                            <a href="{{ route('admin.report.vendorTaxExport', ['export_type' => 'excel', 'shop_id' => $shopItem->id, request()->getQueryString()]) }}" class="btn btn-outline-success btn-outline-success-dark icon-btn">
-                                                <i class="fi fi-sr-down-to-line"></i>
-                                            </a>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="6">
-                                        <div class="d-flex justify-content-center align-items-center py-5">
-                                            <div class="text-center">
-                                                <img width="60" class="aspect-1 mb-30"
-                                                     src="{{ dynamicAsset(path: 'public/assets/back-end/img/tax.png') }}"
-                                                     alt="">
-                                                <h4 class="mb-2">{{ translate('No_Data_Found') }}</h4>
-                                            </div>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="table-responsive mt-4">
-                    <div class="d-flex justify-content-lg-end">
-                        {!! $shopTaxList->links() !!}
-                    </div>
-                </div>
-            </div>
-        </div>
+            @if (count($shopTaxList) === 0)
+                <x-k.empty :scene="request('search') ? 'search_none' : 'receipt'" :title="request('search') ? translate('no_shop_matches_your_search') : translate('no_delivered_order_in_this_period')" :text="translate('choose_a_longer_period_to_see_more')" />
+            @else
+                <x-slot:pager><div>{!! $shopTaxList->links() !!}</div></x-slot:pager>
+            @endif
+        </x-k.data-view>
+        <p class="k-taxes__note">{{ translate('Admin_can_also_check_inhouse_shop_tax_info_from_this_list') }}</p>
     </div>
     @include("taxmodule::6valley.offcanvas._vendor-report")
 @endsection
-
-@push('script')
-
-@endpush

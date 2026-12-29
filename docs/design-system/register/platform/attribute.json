@@ -1,0 +1,48 @@
+{
+    "resources/views/admin-views/attribute/edit.blade.php": {
+        "name": "Attribute",
+        "kind": "page",
+        "address": "/admin/attribute/update/2",
+        "seen by": "the head office",
+        "forms": [
+            "admin.attribute.update"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The attribute as a buyer meets it: a bottle in the night light, its name following every key and its values as answers to touch, beside the sheet with the names and the values as paper test strips"
+    },
+    "resources/views/admin-views/attribute/option-values.blade.php": {
+        "name": "Option values",
+        "kind": "page",
+        "address": "/admin/attribute/1/option-values",
+        "seen by": "the head office",
+        "forms": [
+            "admin.attribute.option-values.delete",
+            "admin.attribute.option-values.status",
+            "admin.attribute.option-values.store"
+        ],
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The values as paper strips standing in a wooden holder for each market, each saying its place, and the new strip beside the form filling while it is written"
+    },
+    "resources/views/admin-views/attribute/view.blade.php": {
+        "name": "Attribute",
+        "kind": "page",
+        "address": "/admin/attribute/view",
+        "seen by": "the head office",
+        "windows": [
+            "k-leaving"
+        ],
+        "forms": [
+            "admin.attribute.delete",
+            "admin.attribute.store",
+            "to its own address"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Attributes with their values as paper test strips behind the name; those without values stand two and two beneath, and the line above names a new one or changes one in place"
+    }
+}

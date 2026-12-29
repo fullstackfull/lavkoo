@@ -171,4 +171,15 @@ class TheTwoTillsRePriceALineAlikeTest extends PosTillTestCase
 
         $response->assertNotFound()->assertJsonStructure(['message']);
     }
+
+    /** The server knows the shelf of every line and refuses with a message; the script holds no line to the shelf of another product and turns no number into one. */
+    public function test_a_typed_quantity_reaches_the_server_as_it_was_typed(): void
+    {
+        $script = (string) file_get_contents(public_path('assets/back-end/js/pos-script.js'));
+
+        $this->assertStringNotContainsString("input[name=\"product-qty\"]').attr('max'", $script);
+        $this->assertStringContainsString('inputElement.value = val < min ? min : max;', $script);
+        $this->assertDoesNotMatchRegularExpression('/"max"\)\) \|\| \d/', $script);
+        $this->assertDoesNotMatchRegularExpression('/name="product-qty"[^>]* max=/', (string) file_get_contents(resource_path('views/partials/till/_bill.blade.php')));
+    }
 }

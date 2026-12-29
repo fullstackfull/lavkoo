@@ -29,6 +29,8 @@ final class ColumnTypeFidelity
         'Modules/TaxModule/database/migrations',
     ];
 
+    private const EMPTY_AGAIN = 'database/migrations/2027_03_27_100000_let_two_empty_fields_be_empty_again.php';
+
     /**
      * What each Blueprint type is, and how much it holds, as MySQL implements it.
      *
@@ -115,7 +117,25 @@ final class ColumnTypeFidelity
             $columns[$key] = end($rows);
         }
 
+        foreach (self::emptyAgain() as $key) {
+            $columns[$key] = ['nullable' => true, 'file' => self::EMPTY_AGAIN] + $columns[$key];
+        }
+
         return self::$production = $columns;
+    }
+
+    /**
+     * The columns one migration lets be empty again in a loop over its own list, which no written declaration shows.
+     *
+     * @return list<string>
+     */
+    private static function emptyAgain(): array
+    {
+        $migration = (string) file_get_contents(dirname(__DIR__, 2) . '/' . self::EMPTY_AGAIN);
+        preg_match('/const FIELDS = \[(.+?)\];/', $migration, $list);
+        preg_match_all("/'(\w+)' => '(\w+)'/", $list[1] ?? '', $fields, PREG_SET_ORDER);
+
+        return array_map(static fn (array $field): string => $field[1] . '.' . $field[2], $fields);
     }
 
     /**

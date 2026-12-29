@@ -5,11 +5,11 @@ body.lk .is-flying { position: fixed; z-index: 1100; margin: 0; border-radius: 2
 body.lk .lk-pop { animation: lk-pop var(--lk-time) var(--lk-ease); }
 body.lk .lk-heart { animation: lk-heart var(--lk-time) var(--lk-ease); }
 
-body.lk .btn.lk-done::after, body.lk .ml-cart-btn.lk-done::after { content: ""; display: inline-block; width: 1.15em; height: 1.15em; margin-inline-start: 8px; background: currentColor; -webkit-mask: var(--lk-i-check) center / contain no-repeat; mask: var(--lk-i-check) center / contain no-repeat; vertical-align: -.2em; animation: lk-draw var(--lk-swift) var(--lk-ease); }
+body.lk .btn.lk-done::after { content: ""; display: inline-block; width: 1.15em; height: 1.15em; margin-inline-start: 8px; background: currentColor; -webkit-mask: var(--lk-i-check) center / contain no-repeat; mask: var(--lk-i-check) center / contain no-repeat; vertical-align: -.2em; animation: lk-draw var(--lk-swift) var(--lk-ease); }
 @keyframes lk-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 
 html.lk-js[data-lk-motion]:not([data-lk-motion="off"]) body.lk[data-lk-moves~="reveal"] .lk-rise { opacity: 0; transform: translateY(var(--lk-distance)); }
-html.lk-js body.lk .lk-rise.is-in { opacity: 1 !important; transform: none !important; transition: opacity var(--lk-time) var(--lk-ease) calc(var(--lk-order, 0) * var(--lk-stagger)), transform calc(var(--lk-time) * 1.2) var(--lk-ease) calc(var(--lk-order, 0) * var(--lk-stagger)); }
+html.lk-js body.lk .lk-rise.is-in { opacity: 1 !important; transform: none !important; transition: opacity var(--lk-time) var(--lk-ease) calc(var(--lk-delay, 0ms) + var(--lk-order, 0) * var(--lk-stagger)), transform calc(var(--lk-time) * 1.2) var(--lk-ease) calc(var(--lk-delay, 0ms) + var(--lk-order, 0) * var(--lk-stagger)); }
 // A section with an entrance of its own: the script plays it, and what waits for its turn is not seen yet
 body.lk [data-lk-enter] .ml-reveal { opacity: 1; transform: none; transition: none; }
 html.lk-js body.lk .lk-waits { opacity: 0; }
@@ -20,6 +20,10 @@ body.lk[data-lk-loading="pulse"] .lk-waiting { animation: lk-pulse 1.3s ease-in-
 @keyframes lk-shimmer { from { background-position: 160% 0; } to { background-position: -60% 0; } }
 @keyframes lk-pulse { to { opacity: .55; } }
 html.lk-hidden body.lk *, html[data-lk-motion="off"] body.lk .lk-waiting { animation-play-state: paused !important; }
+// "Off" means off, for the parts too that brought a time of their own: everything is where it would have come to, at once.
+html[data-lk-motion="off"] { scroll-behavior: auto !important; }
+html[data-lk-motion="off"] body.lk :is(*, *::before, *::after) { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+html[data-lk-motion="off"] body .swal2-container.swal2-container, html[data-lk-motion="off"] body .swal2-container .swal2-popup.swal2-popup { animation-duration: 0s !important; transition-duration: 0s !important; }
 
 // From one page to the next: what both pages share stays where it is and a product's picture travels
 ::view-transition-group(*) { animation-duration: var(--lk-time); animation-timing-function: var(--lk-ease); }
@@ -41,11 +45,12 @@ html.lk-turning::view-transition-new(root) { animation: lk-open calc(var(--lk-ti
 
 // The device's own request comes before the theme and before the visitor's choice here
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
   body.lk *, body.lk *::before, body.lk *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
   body.lk[data-lk-reduced="none"] *, body.lk[data-lk-reduced="none"] *::before { transition-duration: .01ms !important; }
   body.lk[data-lk-reduced="fade"] * { transition-property: opacity, color, background-color, border-color !important; transition-duration: 120ms !important; transition-delay: 0s !important; }
 }
 // SweetAlert keeps its sheet over the page until a movement ends; with .01ms and no movement none ever does, and the page could not be pressed.
 @media (prefers-reduced-motion: reduce) { body .swal2-container.swal2-container, body .swal2-container .swal2-popup.swal2-popup { animation-duration: 0s !important; transition-duration: 0s !important; } }
-@media (forced-colors: active) { body.lk .lk-pane, .lk-dock__pane { background: Canvas; } }
+@media (forced-colors: active) { .lk-top__glass, .lk-dock__pane { background: Canvas; } }
 @media print { .lk-dock, body.lk .navbar-sticky { display: none !important; } }

@@ -237,6 +237,23 @@ final class StorefrontMarketRows
         return [self::COLUMN => is_string($market) && $market !== '' ? $market : null];
     }
 
+    /**
+     * The stored market of many rows at once, by the id of the row; a row that names none, and an id that names no row, are not in it.
+     *
+     * @param list<int> $ids
+     * @return array<int, string>
+     */
+    public function marketsOf(string $table, array $ids): array
+    {
+        if ($ids === [] || !$this->tableCarriesAMarket($table)) {
+            return [];
+        }
+
+        return DB::table($table)->whereIn('id', $ids)->pluck(self::COLUMN, 'id')
+            ->filter(static fn (mixed $market): bool => is_string($market) && $market !== '')
+            ->all();
+    }
+
     public function forget(): void
     {
         $this->columnReady = [];

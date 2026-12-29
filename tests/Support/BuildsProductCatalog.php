@@ -32,7 +32,7 @@ trait BuildsProductCatalog
         'business_settings', 'products', 'sellers', 'shops', 'brands', 'categories', 'translations', 'tags', 'product_tag', 'order_details',
         'reviews', 'review_replies', 'users', 'storages', 'wishlists', 'stock_clearance_products', 'stock_clearance_setups', 'authors',
         'digital_product_authors', 'publishing_houses', 'digital_product_publishing_houses', 'digital_product_variations', 'flash_deals',
-        'flash_deal_products', 'colors', 'carts', 'shipping_types', 'shipping_methods', 'category_shipping_costs', 'currencies', 'banners',
+        'flash_deal_products', 'colors', 'attributes', 'carts', 'shipping_types', 'shipping_methods', 'category_shipping_costs', 'currencies', 'banners',
         'product_search_index', 'restock_products', 'restock_product_customers', 'product_seos', 'product_compares', 'seo_meta_info',
     ];
 
@@ -340,6 +340,11 @@ trait BuildsProductCatalog
         });
         // This world had declared `price` as `decimal(40, 20)->default(0)`, where production leaves a variation with no price null.
         DigitalProductVariationsTable::createOnceAndWiden();
+        Schema::create('attributes', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->timestamps();
+        });
         Schema::create('colors', function (Blueprint $table) {
             $table->id();
             $table->string('name')->nullable();
@@ -417,6 +422,7 @@ trait BuildsProductCatalog
         });
         Schema::create('order_details', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('order_id')->nullable();
             $table->unsignedBigInteger('product_id');
             $table->integer('qty')->default(1);
             $table->string('delivery_status')->nullable();

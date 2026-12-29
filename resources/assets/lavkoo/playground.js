@@ -98,7 +98,7 @@
         chosen.every = null;
         chosen.tried = {};
         host.querySelectorAll("[data-type]").forEach((button) => button.setAttribute("aria-current", String(button.dataset.type === type)));
-        find("ts-play-name").textContent = component.label;
+        find("ts-play-name").textContent = find("ts-play-shown").textContent = component.label;
         find("ts-play-hint").textContent = component.hint;
         const facts = find("ts-play-facts");
         facts.textContent = "";
@@ -118,7 +118,10 @@
         if (group.dataset.choice === "device") { stage.dataset.device = chosen.device; return fit(); }
         draw();
     }));
-    host.querySelectorAll("[data-type]").forEach((button) => button.addEventListener("click", () => open(button.dataset.type)));
+    host.querySelectorAll("[data-type]").forEach((button) => button.addEventListener("click", () => {
+        open(button.dataset.type);
+        if (window.matchMedia("(max-width: 991px)").matches) host.querySelector(".tb-canvas").scrollIntoView({ block: "start" });
+    }));
     find("ts-play-language").addEventListener("change", draw);
     find("ts-play-again").addEventListener("click", draw);
     find("ts-play-search").addEventListener("input", (event) => {
@@ -132,6 +135,7 @@
     });
     frame.addEventListener("load", dress);
     new ResizeObserver(fit).observe(stage);
+    if (window.matchMedia("(max-width: 767px)").matches) host.querySelector('[data-choice="device"] [data-value="mobile"]').click();
     const named = location.hash.slice(1);
-    open(data.components[named] ? named : Object.keys(data.components)[0]);
+    open(data.components[named] ? named : "hero_banner");
 })();

@@ -1,0 +1,423 @@
+{
+    "resources/themes/default/auction/layouts/auction-app.blade.php": {
+        "name": "Layouts: auction app",
+        "kind": "frame",
+        "windows": [
+            "add-wishlist-modal",
+            "imageModal",
+            "login-alert-modal",
+            "notification-offcanvas",
+            "notification_view",
+            "out-of-stock-modal",
+            "recently_view-offcanvas",
+            "remove-address"
+        ],
+        "forms": [
+            "auction.products",
+            "subscription",
+            "to its own address"
+        ],
+        "fields": 3,
+        "old look": 59,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/_acution-checkout.blade.php": {
+        "name": "Web views: acution checkout",
+        "kind": "page",
+        "windows": [
+            "profile_aside_btn"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 10,
+        "old look": 26,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/_bids-product-details-after-place-order.blade.php": {
+        "name": "Web views: bids product details after place order",
+        "kind": "page",
+        "windows": [
+            "profile_aside_btn"
+        ],
+        "fields": 1,
+        "old look": 45,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/_search-page.blade.php": {
+        "name": "Web views: search page",
+        "kind": "page",
+        "windows": [
+            "searchProduct-filer"
+        ],
+        "fields": 15,
+        "old look": 111,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/auction.blade.php": {
+        "name": "Web views: auction",
+        "kind": "page",
+        "old look": 42,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/partials/_auction-profile.blade.php": {
+        "name": "Auction profile",
+        "kind": "window",
+        "windows": [
+            "profile_aside_btn"
+        ],
+        "old look": 379,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/partials/_bids-product-details.blade.php": {
+        "name": "Bids product details",
+        "kind": "window",
+        "windows": [
+            "profile_aside_btn"
+        ],
+        "fields": 1,
+        "old look": 38,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/partials/_pay-offline-method-list-field.blade.php": {
+        "name": "Pay offline method list field",
+        "kind": "answer",
+        "fields": 2,
+        "old look": 0,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/partials/_search-result.blade.php": {
+        "name": "Search result",
+        "kind": "answer",
+        "old look": 2,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/product/_bid-list.blade.php": {
+        "name": "Bid list",
+        "kind": "answer",
+        "old look": 18,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/product/_list.blade.php": {
+        "name": "Product: list",
+        "kind": "page",
+        "windows": [
+            "chatting_modal",
+            "searchProduct-filer"
+        ],
+        "forms": [
+            "messages",
+            "to its own address"
+        ],
+        "fields": 23,
+        "old look": 22,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/product/_product-details.blade.php": {
+        "name": "Product: product details",
+        "kind": "page",
+        "windows": [
+            "auction-bid-place-modal",
+            "chatting_modal",
+            "modal-auction-offline-payment",
+            "modal-participate-entry-info",
+            "modal-participate-entry-payment",
+            "participation_confirm"
+        ],
+        "forms": [
+            "auction.cancel",
+            "auction.delete",
+            "auction.participate.payment",
+            "messages"
+        ],
+        "fields": 8,
+        "old look": 62,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/product/details/_claim-checkout.blade.php": {
+        "name": "Auction Claim Checkout",
+        "kind": "page",
+        "windows": [
+            "modal-claim-offline-payment",
+            "payment_method-choose"
+        ],
+        "forms": [
+            "auction.claim.process"
+        ],
+        "tables": 1,
+        "fields": 21,
+        "old look": 25,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/product/details/_insight-content.blade.php": {
+        "name": "Insight content",
+        "kind": "answer",
+        "old look": 5,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/product/details/_product-cart-option-container.blade.php": {
+        "name": "Product cart option container",
+        "kind": "window",
+        "old look": 16,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/user-profile/_auction-create-product.blade.php": {
+        "name": "Create Auction Products",
+        "kind": "page",
+        "windows": [
+            "auctionAiAssistantModal"
+        ],
+        "forms": [
+            "auction.acution-create-product.add"
+        ],
+        "fields": 32,
+        "uploads": 4,
+        "old look": 62,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/user-profile/_auction-list.blade.php": {
+        "name": "Auction List",
+        "kind": "page",
+        "forms": [
+            "auction.cancel",
+            "auction.delete"
+        ],
+        "old look": 33,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/user-profile/_auction-recreate-product.blade.php": {
+        "name": "Auction Product Recreate",
+        "kind": "page",
+        "windows": [
+            "auctionAiAssistantModal"
+        ],
+        "forms": [
+            "auction.acution-create-product.add"
+        ],
+        "fields": 32,
+        "uploads": 4,
+        "old look": 64,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/user-profile/_auction-update-product.blade.php": {
+        "name": "Auction Product update",
+        "kind": "page",
+        "windows": [
+            "auctionAiAssistantModal"
+        ],
+        "forms": [
+            "auction.auction-update-product.update"
+        ],
+        "fields": 32,
+        "uploads": 4,
+        "old look": 64,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/user-profile/_bid-list-page.blade.php": {
+        "name": "My Bids List",
+        "kind": "page",
+        "old look": 22,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/user-profile/_pending-list.blade.php": {
+        "name": "Auctions Request List",
+        "kind": "page",
+        "forms": [
+            "auction.delete"
+        ],
+        "old look": 15,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/user-profile/_product-details-auction-info.blade.php": {
+        "name": "Product details auction info",
+        "kind": "window",
+        "old look": 5,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/user-profile/_product-details-billing-info.blade.php": {
+        "name": "Product details billing info",
+        "kind": "answer",
+        "old look": 1,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/user-profile/_product-details-payment-info.blade.php": {
+        "name": "Product details payment info",
+        "kind": "answer",
+        "old look": 1,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/user-profile/_product-details-product-info.blade.php": {
+        "name": "Product details product info",
+        "kind": "answer",
+        "old look": 2,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/user-profile/_product-details-shipping-address.blade.php": {
+        "name": "Product details shipping address",
+        "kind": "answer",
+        "old look": 3,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/user-profile/_product-details.blade.php": {
+        "name": "User profile: product details",
+        "kind": "page",
+        "windows": [
+            "auction-bid-place-modal",
+            "auction-cod-commission-modal",
+            "auction-cod-commission-offline-modal",
+            "auction-customer-withdraw-offcanvas",
+            "chatting_modal",
+            "modal-auction-offline-payment",
+            "modal-participate-entry-info",
+            "modal-participate-entry-payment"
+        ],
+        "forms": [
+            "auction.cancel",
+            "auction.cod-commission.pay",
+            "auction.delete",
+            "auction.participate.payment",
+            "auction.tracking-url.update",
+            "auction.withdraw.store",
+            "messages"
+        ],
+        "fields": 17,
+        "old look": 95,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/user-profile/_profile-master.blade.php": {
+        "name": "User profile: profile master",
+        "kind": "page",
+        "windows": [
+            "profile_aside_btn"
+        ],
+        "old look": 13,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/user-profile/_sale-reports.blade.php": {
+        "name": "Auction Sales Report",
+        "kind": "page",
+        "forms": [
+            "auction.sales-report"
+        ],
+        "fields": 3,
+        "old look": 16,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/user-profile/_saved-product-list.blade.php": {
+        "name": "Saved Product List",
+        "kind": "page",
+        "old look": 16,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/auction/web-views/user-profile/_transaction-history.blade.php": {
+        "name": "Transaction History",
+        "kind": "page",
+        "forms": [
+            "auction.transaction-history"
+        ],
+        "fields": 5,
+        "old look": 14,
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
+    },
+    "resources/themes/default/layouts/blank.blade.php": {
+        "name": "Blank Page",
+        "kind": "frame",
+        "old look": 0,
+        "state": "composed",
+        "composed": "A page with a title and nothing else, with the head every page has"
+    },
+    "resources/themes/default/layouts/front-end/app.blade.php": {
+        "name": "Front end: app",
+        "kind": "frame",
+        "windows": [
+            "add-wishlist-modal",
+            "buyNowModal",
+            "login-alert-modal",
+            "out-of-stock-modal",
+            "popup-modal",
+            "quick-view",
+            "remove-address"
+        ],
+        "forms": [
+            "products",
+            "storefront.choose",
+            "subscription"
+        ],
+        "fields": 5,
+        "old look": 3,
+        "state": "composed",
+        "composed": "One frame for every page: the capsule with the shop's rings and the bar, the departments all at once in a pane and on the phone as one opening list, the basket once on a screen, the floating bar at the foot, the night at the end of the page with letter, ways and marks, over which header and bar wear the night; questions, messages, the cookie line, the app line and the waiting rings are of the same light. What a page does not need is fetched when it is needed.",
+        "keeps": "the cut, focal point and shape of a picture are the merchant's own numbers; the marks in _cart stand inside the basket drawer, which is composed with the buying pages"
+    },
+    "resources/themes/default/layouts/front-end/partials/_digital-product-order-otp-verify-failed.blade.php": {
+        "name": "Digital product order otp verify failed",
+        "kind": "frame",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Says plainly that no code could be sent and opens the support desk as the way on."
+    },
+    "resources/themes/default/layouts/front-end/partials/_digital-product-order-otp-verify.blade.php": {
+        "name": "Digital product order otp verify",
+        "kind": "frame",
+        "forms": [
+            "digital-product-download-otp-verify"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Four small doors for the four figures of the code, which take a pasted code whole, and one line that says when another may be sent."
+    },
+    "resources/themes/default/layouts/front-end/partials/modal/_buy-now-data.blade.php": {
+        "name": "Buy now data",
+        "kind": "frame",
+        "forms": [
+            "cart.add"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A small sheet with the shipping ways as rows to choose, each with its days and price, and one button that leads on; on a phone it rises from the foot."
+    },
+    "resources/themes/default/layouts/front-end/partials/modal/_social-media-user-modal.blade.php": {
+        "name": "Social media user modal",
+        "kind": "frame",
+        "windows": [
+            "social-media-user-modal"
+        ],
+        "old look": 0,
+        "state": "composed",
+        "composed": "A face in the niche asks whether this is you, with one clear yes and a quiet no"
+    }
+}

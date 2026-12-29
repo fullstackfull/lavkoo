@@ -193,8 +193,8 @@ function deleteDataWithoutForm() {
         let dataFrom = $(this).data("from");
         const asked = PanelConfirmation.fieldsOf(this);
         Swal.fire({
-            title: getText.data("sure"),
-            text: getText.data("text"),
+            title: $(this).data("sure") ?? getText.data("sure"),
+            text: $(this).data("text") ?? getText.data("text"),
             html: asked ? PanelConfirmation.under(getText.data("text"), asked) : undefined,
             icon: "warning",
             showCancelButton: true,
@@ -332,6 +332,14 @@ function robotsMetaContentPageSelect() {
 $('.no-reload-form, .status-update-form').on('submit', function (e) {
     e.preventDefault();
     const $form = $(this);
+    // A form that is only a switch: what it shows is what is kept, so a switch that was refused goes back.
+    const fields = $form.find('input, select, textarea').not('[hidden], [type="hidden"], [type="submit"], [type="button"]').get();
+    const switched = fields.length === 1 && fields[0].type === 'checkbox' ? fields[0] : null;
+    const settle = (isKept) => {
+        if (!switched) return;
+        if (isKept) switched.defaultChecked = switched.checked;
+        else switched.checked = switched.defaultChecked;
+    };
 
     $.ajaxSetup({
         headers: {
@@ -346,6 +354,7 @@ $('.no-reload-form, .status-update-form').on('submit', function (e) {
         success: function (response) {
             const answer = response || {};
             const refused = Boolean(answer.fail) || (answer.status !== undefined && !answer.status);
+            settle(!refused);
 
             if (refused) {
                 toastMagic.warning(answer.message);
@@ -359,6 +368,7 @@ $('.no-reload-form, .status-update-form').on('submit', function (e) {
         },
         error: function (xhr) {
             const answer = xhr.responseJSON;
+            settle(false);
 
             if (xhr.status === 422 && answer && answer.errors) {
                 Object.keys(answer.errors).forEach(function (field) {
@@ -403,7 +413,7 @@ $(document).ready(function () {
         });
 
         if (isPlaceholderMode) {
-            $input.attr('placeholder', 'DD MMM YYYY - DD MMM YYYY');
+            $input.attr('placeholder', $input.attr('placeholder') || 'DD MMM YYYY - DD MMM YYYY');
             $input.on('apply.daterangepicker', function (ev, picker) {
                 $(this).val(picker.startDate.format('DD MMM YYYY') + ' - ' + picker.endDate.format('DD MMM YYYY'));
             });
@@ -517,7 +527,9 @@ document.querySelectorAll('.no-negative-symbol').forEach(input => {
 
         this.value = this.value.replace(/-/g, '');
         const newLength = this.value.length;
-        this.selectionStart = this.selectionEnd = cursorPos - (originalLength - newLength);
+        if (cursorPos !== null) {
+            this.selectionStart = this.selectionEnd = cursorPos - (originalLength - newLength);
+        }
     });
 });
 

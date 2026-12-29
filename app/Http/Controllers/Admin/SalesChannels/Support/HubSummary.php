@@ -130,8 +130,8 @@ final class HubSummary
             title: translate('attention_sync_backing_off'),
             total: $waiting->count(),
             items: $waiting->take(self::ATTENTION_LIMIT)->map(fn (SalesChannelSyncState $state): array => [
-                'title' => ($accounts->firstWhere('id', $state->account_id)?->name ?? '#' . $state->account_id) . ' · ' . $this->labels->syncResource($state->resource),
-                'detail' => $state->backoff_until->format('Y-m-d H:i') . ($state->last_error ? ': ' . mb_substr($state->last_error, 0, 160) : ''),
+                'title' => ($accounts->firstWhere('id', $state->account_id)?->name ?? '#' . $state->account_id) . ': ' . $this->labels->syncResource($state->resource),
+                'detail' => dateForItsReaders(date: $state->backoff_until, format: 'j F Y, H:i') . ($state->last_error ? ': ' . mb_substr($state->last_error, 0, 160) : ''),
                 'url' => route('admin.sales-channels.accounts.show', $state->account_id),
             ])->values()->all(),
         );
@@ -146,7 +146,7 @@ final class HubSummary
             total: (clone $orders)->count(),
             items: $orders->latest('id')->limit(self::ATTENTION_LIMIT)->get()->map(fn (ExternalOrderMapping $order): array => [
                 'title' => $order->external_order_id . ($order->external_package_id !== '' ? ' / ' . $order->external_package_id : ''),
-                'detail' => $this->labels->orderReason($order->review_reason),
+                'detail' => $this->labels->orderReasonInWords($order->review_reason),
                 'url' => route('admin.sales-channels.orders.show', $order),
             ])->all(),
             moreUrl: route('admin.sales-channels.orders.index', ['review' => 1]),
@@ -231,7 +231,7 @@ final class HubSummary
             total: (clone $events)->count(),
             items: $events->latest('id')->limit(self::ATTENTION_LIMIT)->get()->map(fn (SalesChannelEvent $event): array => [
                 'title' => $event->event_type,
-                'detail' => $event->occurred_at?->format('Y-m-d') . ' · ' . ($event->payload['amount'] ?? '') . ' ' . ($event->payload['currency'] ?? ''),
+                'detail' => ($event->occurred_at === null ? '' : dateForItsReaders(date: $event->occurred_at, format: 'j F Y') . ': ') . (isset($event->payload['amount']) ? amountWithCode(amount: $event->payload['amount'], currencyCode: $event->payload['currency'] ?? null) : ''),
                 'url' => $url,
             ])->all(),
             moreUrl: $url,

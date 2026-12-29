@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\View;
 use Tests\Support\BuildsFulfillmentSchema;
 use Tests\Support\DigitalProductVariationsTable;
 use Tests\Support\RestoresLanguageFiles;
+use Tests\Support\TeachesSqliteTheDateFunctionsOfMysql;
 use Tests\TestCase;
 
 /**
@@ -39,6 +40,7 @@ abstract class VendorPanelTestCase extends TestCase
 {
     use BuildsFulfillmentSchema;
     use RestoresLanguageFiles;
+    use TeachesSqliteTheDateFunctionsOfMysql;
 
     protected const SELLER = 1;
     protected const OTHER_SELLER = 2;
@@ -55,6 +57,9 @@ abstract class VendorPanelTestCase extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // The page of a product reads what it sold day by day.
+        $this->teachSqliteTheDateFunctionsOfMysql();
 
         $this->rememberLanguageFiles();
         Storage::fake('public');
@@ -151,6 +156,7 @@ abstract class VendorPanelTestCase extends TestCase
         Schema::create('brands', static function (Blueprint $table): void {
             $table->id();
             $table->string('name')->nullable();
+            $table->boolean('status')->default(true);
             $table->timestamps();
         });
 

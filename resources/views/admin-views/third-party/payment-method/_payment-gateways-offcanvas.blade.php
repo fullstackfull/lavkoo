@@ -1,666 +1,148 @@
-<form action="{{ route('admin.third-party.payment-method.addon-payment-set') }}" method="POST"
-      id="{{$gateway->key_name}}-form"
-      enctype="multipart/form-data"
-      class="form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate"
-      novalidate>
+{{-- Everything about one gateway: what the customer sees at the checkout stands at the head and follows the form. --}}
+@php
+    use App\Services\Settings\MaskedCredentials;
 
+    $key = $gateway->key_name;
+    $credentials = app(MaskedCredentials::class);
+    $mode = $gateway->mode ?: ($gateway->live_values['mode'] ?? 'test');
+    $keys = $credentials->fields(set: $gateway->live_values);
+    $skip = ['gateway', 'mode', 'status', 'supported_country', $key === 'paystack' ? 'callback_url' : 'terminal_currency'];
+    $asksForKeys = array_diff(array_keys($keys), $skip) !== [];
+@endphp
+<form action="{{ route('admin.third-party.payment-method.addon-payment-set') }}" method="POST"
+      id="{{$gateway->key_name}}-form" enctype="multipart/form-data"
+      class="form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate>
     @csrf
     @method('PUT')
+    <input name="gateway" value="{{ $gateway->key_name }}" hidden>
 
-    <div class="offcanvas offcanvas-end"
-         tabindex="-1"
-         id="offcanvas-{{ $gateway->key_name }}"
-         aria-labelledby="offcanvas-{{ str_replace('_',' ',$gateway->key_name) }}-Label">
-
-        <div class="offcanvas-header bg-body">
-            <h3 class="mb-0 text-capitalize">
-                {{ translate('Setup') }} - {{ translateIfKnown(str_replace('_',' ',$gateway->key_name)) }}
-            </h3>
-
-            <button type="button"
-                    class="btn-close"
-                    data-bs-dismiss="offcanvas"
-                    aria-label="{{ translate('Close') }}"></button>
+    <div class="offcanvas offcanvas-end k-gate-drawer" tabindex="-1" id="offcanvas-{{ $gateway->key_name }}" aria-labelledby="offcanvas-{{ $gateway->key_name }}-name" data-k-bench>
+        <div class="offcanvas-header">
+            <h2 id="offcanvas-{{ $gateway->key_name }}-name" dir="auto">{{ $gatewayName }}</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"></button>
         </div>
 
         <div class="offcanvas-body">
+            <section class="k-night k-payview" aria-label="{{ translate('what_customers_see') }}">
+                <header class="k-payview__head"><span>{{ translate('what_customers_see') }}</span><b data-k-when="!status" hidden>{{ translate('customers_do_not_see_it_now') }}</b></header>
+                <div class="k-payview__paper" data-k-follows="status">
+                    <p class="k-payview__ask">{{ translate('choose_how_you_pay') }}</p>
+                    <div class="k-payview__way is-chosen">
+                        <i class="k-payview__dot" aria-hidden="true"></i>
+                        <span class="k-payview__title" dir="auto" data-k-mirror="gateway_title" data-k-empty="{{ translate('name_of_the_gateway') }}">{{ $additionalData?->gateway_title }}</span>
+                        <img class="k-payview__logo" src="{{ $gatewayImgPath }}" alt="" data-k-mirror-picture="gateway_image" @if (!$gatewayImgPath) hidden @endif>
+                    </div>
+                    <div class="k-payview__way" aria-hidden="true"><i class="k-payview__dot"></i><span class="k-payview__title">{{ translate('cash_on_delivery') }}</span><x-k.icon name="cash" :size="20" /></div>
+                    <span class="k-payview__pay">{{ translate('Pay_Now') }}</span>
+                    <span class="k-payview__trial" data-k-when="mode=test" hidden>{{ translate('on_trial') }}</span>
+                </div>
+            </section>
 
-            <div class="bg-danger bg-opacity-10 fs-12 px-12 py-10 text-dark rounded d-flex gap-2 align-items-center mb-3 mb-sm-20">
-                <i class="fi fi-sr-triangle-warning text-danger"></i>
-                <span>
-                    {{ translate('please_configure_your_payment_methods_before_enable_the_status.') }}
-                </span>
-            </div>
-
-            <div class="p-12 p-sm-20 bg-section rounded mb-3 mb-sm-20">
-
-                <h4 class="text-capitalize">
-                    {{ translateIfKnown(str_replace('_',' ', $gateway->key_name)) }}
-                </h4>
-
-                <p class="fs-12">
-                    {{ translate('if_you_turn_off_customer_can_not_pay_through_this_payment_gateway') }}
-                </p>
-
-                <div class="border rounded px-3 py-2 d-flex justify-content-between align-items-center bg-white">
-
-                    <h4 class="text-capitalize mb-0">
-                        {{ translate('Status') }}
-                    </h4>
-
-                    @php(
-                        $additionalData = $gateway['additional_data'] != null
-                            ? json_decode($gateway['additional_data'])
-                            : []
-                    )
-
-                    <?php
-                        $gatewayImgPath = dynamicAsset(
-                            path: 'public/assets/back-end/img/modal/payment-methods/' . $gateway->key_name . '.png'
-                        );
-
-                        if (
-                            !empty($additionalData)
-                            && $additionalData?->gateway_image
-                            && file_exists(
-                                base_path(
-                                    'storage/app/public/payment_modules/gateway_image/' .
-                                    $additionalData->gateway_image
-                                )
-                            )
-                        ) {
-                            $gatewayImgPath = $additionalData->gateway_image
-                                ? dynamicStorage(
-                                    path: 'storage/app/public/payment_modules/gateway_image/' .
-                                    $additionalData->gateway_image
-                                )
-                                : $gatewayImgPath;
-                        }
-                    ?>
-
-                    @if(
-                        ($gateway->is_active == 0 && $gateway->is_enabled_to_use)
-                        || ($gateway->is_active == 1)
-                    )
-
-                        <label class="switcher show-status-text">
-
-                            <input
-                                class="switcher_input custom-modal-plugin"
-                                type="checkbox"
-                                value="1"
-                                name="status"
-                                id="{{ $gateway->key_name }}-canvas"
-                                {{ $gateway['is_active'] ? 'checked' : '' }}
-                                data-modal-type="input-change"
-                                data-on-image="{{ $gatewayImgPath }}"
-                                data-off-image="{{ $gatewayImgPath }}"
-                                data-on-title="{{ translate('want_to_Turn_ON_') }}{{str_replace('_',' ',strtoupper($gateway->key_name))}}{{ translate('_as_the_Digital_Payment_method').'?' }}"
-                                data-off-title="{{ translate('want_to_Turn_OFF_') }}{{str_replace('_',' ',strtoupper($gateway->key_name))}}{{ translate('_as_the_Digital_Payment_method').'?' }}"
-                                data-on-message="<p>{{ translate('if_enabled_customers_can_use_this_payment_method') }}</p>"
-                                data-off-message="<p>{{ translate('if_disabled_this_payment_method_will_be_hidden_from_the_checkout_page') }}</p>">
-
+            <x-k.part :title="translate('does_it_work_and_with_real_money')" :level="3">
+                <x-k.line :label="translate('customers_can_choose_it_at_the_checkout')" :for="$key . '-canvas'" kind="switch">
+                    @if(($gateway->is_active == 0 && $gateway->is_enabled_to_use) || ($gateway->is_active == 1))
+                        <label class="switcher show-status-text" for="{{ $gateway->key_name }}-canvas">
+                            <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="status" id="{{ $gateway->key_name }}-canvas"
+                                   {{ $gateway['is_active'] ? 'checked' : '' }}
+                                   data-modal-type="input-change"
+                                   data-on-title="{{ asked(translate('want_to_Turn_ON_') . $gatewayName . translate('_as_the_Digital_Payment_method')) }}"
+                                   data-off-title="{{ asked(translate('want_to_Turn_OFF_') . $gatewayName . translate('_as_the_Digital_Payment_method')) }}"
+                                   data-on-message="<p>{{ translate('if_enabled_customers_can_use_this_payment_method') }}</p>"
+                                   data-off-message="<p>{{ translate('if_disabled_this_payment_method_will_be_hidden_from_the_checkout_page') }}</p>">
                             <span class="switcher_control"></span>
                         </label>
-
                     @else
-
-                        <label class="switcher"
-                               data-bs-toggle="modal"
-                               data-bs-target="#gateway-modal-{{ $gateway['key_name'] }}">
-
-                            <input
-                                disabled
-                                class="switcher_input custom-modal-plugin"
-                                type="checkbox"
-                                value="1"
-                                name="status"
-                                id="{{ $gateway->key_name }}-canvas"
-                                {{ $gateway['is_active'] ? 'checked' : '' }}
-                                data-modal-type="input-change"
-                                data-on-image="{{ $gatewayImgPath }}"
-                                data-off-image="{{ $gatewayImgPath }}"
-                                data-on-title="{{ translate('want_to_Turn_ON_') }}{{str_replace('_',' ',strtoupper($gateway->key_name))}}{{ translate('_as_the_Digital_Payment_method').'?'}}"
-                                data-off-title="{{ translate('want_to_Turn_OFF_') }}{{str_replace('_',' ',strtoupper($gateway->key_name))}}{{ translate('_as_the_Digital_Payment_method').'?'}}"
-                                data-on-message="<p>{{ translate('if_enabled_customers_can_use_this_payment_method') }}</p>"
-                                data-off-message="<p>{{ translate('if_disabled_this_payment_method_will_be_hidden_from_the_checkout_page') }}</p>">
-
+                        <label class="switcher" data-bs-toggle="modal" data-bs-target="#gateway-modal-{{ $gateway['key_name'] }}">
+                            <input class="switcher_input" type="checkbox" value="1" name="status" id="{{ $gateway->key_name }}-canvas" {{ $gateway['is_active'] ? 'checked' : '' }} disabled>
                             <span class="switcher_control"></span>
                         </label>
-
                     @endif
-                </div>
-            </div>
-
-            <div class="p-12 p-sm-20 bg-section rounded mb-3 mb-sm-20">
-
-                <h4>
-                    {{ translate('Choose_Logo') }}
-                    <span class="text-danger">*</span>
-                </h4>
-
-                <p class="fs-12">
-                    {{ translate('it_will_show_in_website_&_app.') }}
-                </p>
-
-                <div class="upload-file">
-
-                    <input
-                        type="file" data-picture="payment_logo"
-                        name="gateway_image"
-                        class="upload-file__input single_file_input"
-                        data-required-msg="{{ translate('logo_is_required') }}"
-                        data-max-size="{{ getFileUploadMaxSize() }}"
-                        accept="{{ getFileUploadFormats(skip:['.svg']) }}">
-
-                    <label class="upload-file__wrapper w-325">
-
-                        <div class="upload-file-textbox text-center">
-
-                            <img
-                                width="34"
-                                height="34"
-                                class="svg"
-                                src="{{dynamicAsset(path: 'public/assets/new/back-end/img/svg/image-upload.svg')}}"
-                                alt="{{ translate('Gateway') }}">
-
-                            <h6 class="mt-1 fw-medium lh-base text-center">
-
-                                <span class="text-info">
-                                    {{ translate('Click_to_upload') }}
-                                </span>
-
-                                <br>
-
-                                {{ translate('or_drag_and_drop') }}
-
-                            </h6>
-                        </div>
-
-                        <img
-                            class="upload-file-img"
-                            loading="lazy"
-                            src="{{ $gatewayImgPath }}"
-                            data-default-src="{{ $gatewayImgPath }}"
-                            alt="">
-                    </label>
-
-                    <div class="overlay">
-
-                        <div class="d-flex gap-10 justify-content-center align-items-center h-100">
-
-                            <button
-                                type="button"
-                                class="btn btn-outline-info icon-btn view_btn">
-
-                                <i class="fi fi-sr-eye"></i>
-                            </button>
-
-                            <button
-                                type="button"
-                                class="btn btn-outline-info icon-btn edit_btn">
-
-                                <i class="fi fi-rr-camera"></i>
-                            </button>
-
-                        </div>
+                </x-k.line>
+                <x-k.line :label="translate('the_way_it_works')" kind="switch">
+                    <x-slot:ask>
+                        <p class="k-line__hint" data-k-when="mode=live" @if ($mode !== 'live') hidden @endif>{{ translate('live_keys_take_real_money') }}</p>
+                        <p class="k-line__hint" data-k-when="mode=test" @if ($mode !== 'test') hidden @endif>{{ translate('test_keys_move_no_money') }}</p>
+                    </x-slot:ask>
+                    <div class="k-segments k-segments--fields" data-k-segments role="radiogroup" aria-label="{{ translate('the_way_it_works') }}">
+                        <label for="live-{{ $gateway->key_name }}"><input class="visually-hidden" type="radio" name="mode" id="live-{{ $gateway->key_name }}" value="live" {{ $mode == 'live' ? 'checked' : '' }} required>{{ translate('live') }}</label>
+                        <label for="test-{{ $gateway->key_name }}"><input class="visually-hidden" type="radio" name="mode" id="test-{{ $gateway->key_name }}" value="test" data-required-msg="{{ translate('Choose_Use_Type') }}" {{ $mode == 'test' ? 'checked' : '' }} required>{{ translate('test') }}</label>
                     </div>
-                </div>
-
-                <x-media-guide for="payment_logo" />
-            </div>
-
-            <div class="mb-3 mb-sm-20">
-
-                <div class="p-12 p-sm-20 bg-section rounded">
-
-                    <div class="card-body">
-
-                        <input
-                            name="gateway"
-                            value="{{ $gateway->key_name }}"
-                            hidden>
-
-                        <div class="form-group">
-
-                            <label class="form-label" for="">
-
-                                {{ translate('Choose_Use_Type') }}
-
-                                <span class="text-danger">*</span>
-
-                                <i
-                                    class="fi fi-sr-info text-body-light"
-                                    data-bs-custom-class="text-start"
-                                    data-bs-toggle="tooltip"
-                                    data-bs-html="true"
-                                    data-bs-title="<div>{{ translate('when_select_live_option') }}: {{ translate('during_use_this_from_website_or_app_need_real_required_data.') }} {{ translate('other_wise_this_gateway_can_not_work.') }}</div>
-                                    <div class='p-2'></div>
-                                    <div>{{ translate('when_select_live_option') }} : {{ translate('during_use_this_from_website_or_app_use_fake_required_data_to_test_payment_gateway_work_properly_or_not') }}</div>">
-                                </i>
-
-                            </label>
-
-                            @php($mode = $gateway->live_values['mode'])
-
-                            <div class="min-h-40 d-flex align-items-center gap-4 border rounded mb-2 px-3 py-1">
-
-                                <div class="form-check d-flex gap-1">
-
-                                    <input
-                                        class="form-check-input radio--input"
-                                        type="radio"
-                                        name="mode"
-                                        id="live-{{ $gateway->key_name }}"
-                                        value="live"
-                                        {{ $mode == 'live' ? 'checked' : '' }}
-                                        required>
-
-                                    <label
-                                        class="form-check-label"
-                                        for="live-{{ $gateway->key_name }}">
-
-                                        {{ translate('live') }}
-
-                                    </label>
-                                </div>
-
-                                <div class="form-check d-flex gap-1">
-
-                                    <input
-                                        class="form-check-input radio--input"
-                                        type="radio"
-                                        name="mode"
-                                        data-required-msg="{{ translate($gateway->key_name ). translate('_field_is_required')}}"
-                                        id="test-{{ $gateway->key_name }}"
-                                        value="test"
-                                        {{ $mode == 'test' ? 'checked' : '' }}
-                                        required>
-
-                                    <label
-                                        class="form-check-label"
-                                        for="test-{{ $gateway->key_name }}">
-
-                                        {{ translate('test') }}
-
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-
-                        @if($gateway->key_name === 'paystack')
-
-                            @php(
-                                $skip = [
-                                    'gateway',
-                                    'mode',
-                                    'status',
-                                    'supported_country',
-                                    'callback_url'
-                                ]
-                            )
-
-                        @else
-
-                            @php(
-                                $skip = [
-                                    'gateway',
-                                    'mode',
-                                    'status',
-                                    'supported_country',
-                                    'terminal_currency'
-                                ]
-                            )
-
-                        @endif
-
-                        @foreach(app(\App\Services\Settings\MaskedCredentials::class)->fields(set: $gateway->live_values) as $gatewayKey => $value)
-
-                            @if(!in_array($gatewayKey, $skip))
-
-                                <div class="mb-4">
-
-                                    <label
-                                        for="gateway-key-{{ $gateway->key_name }}-{{ $gatewayKey }}"
-                                        class="form-label">
-
-                                        {{ ucwords(translateIfKnown(str_replace('_',' ', $gatewayKey))) }}
-
-                                        <span class="text-danger">*</span>
-                                    </label>
-
-                                    <input
-                                        type="text"
-                                        class="form-control"
-                                        name="{{ $gatewayKey }}"
-                                        data-required-msg="{{ translate($gatewayKey).translate('_key_field_is_required') }}"
-                                        id="gateway-key-{{ $gateway->key_name }}-{{ $gatewayKey }}"
-                                        placeholder="{{ ucwords(translateIfKnown(str_replace('_',' ', $gatewayKey))) }} *"
-                                        value="{{ showDemoModeInputValue(value: app(\App\Services\Settings\MaskedCredentials::class)->shown(key: $gatewayKey, value: $value)) }}"
-                                        required>
-
-                                </div>
-
-                            @endif
-
-                        @endforeach
-
-                        @php($supportedCountry = $gateway->live_values)
-
-                        @if(isset($supportedCountry['supported_country']))
-
-                            @php(
-                                $supportedCountry = $supportedCountry['supported_country']
-                            )
-
-                            <label
-                                for="{{ $gateway->key_name }}-title"
-                                class="form-label">
-
-                                {{ translate('supported_Country') }} *
-
-                            </label>
-
-                            <div class="mb-4">
-
-                                <select
-                                    class="js-select form-select w-100"
-                                    name="supported_country">
-
-                                    <option
-                                        value="egypt"
-                                        {{$supportedCountry == 'egypt' ? 'selected' : ''}}>
-                                        {{ translate('Egypt') }}
-                                    </option>
-
-                                    <option
-                                        value="PAK"
-                                        {{$supportedCountry == 'PAK' ? 'selected' : ''}}>
-                                        {{ translate('Pakistan') }}
-                                    </option>
-
-                                    <option
-                                        value="KSA"
-                                        {{$supportedCountry == 'KSA' ? 'selected' : ''}}>
-                                        {{ translate('Saudi Arabia') }}
-                                    </option>
-
-                                    <option
-                                        value="oman"
-                                        {{$supportedCountry == 'oman' ? 'selected' : ''}}>
-                                        {{ translate('Oman') }}
-                                    </option>
-
-                                    <option
-                                        value="UAE"
-                                        {{$supportedCountry == 'UAE' ? 'selected' : ''}}>
-                                        {{ translate('UAE') }}
-                                    </option>
-
-                                    <option
-                                        value="argentina"
-                                        {{$supportedCountry == 'argentina' ? 'selected' : ''}}>
-                                        {{ translate('Argentina') }}
-                                    </option>
-
-                                    <option
-                                        value="brasil"
-                                        {{$supportedCountry == 'brasil' ? 'selected' : ''}}>
-                                        {{ translate('Brasil') }}
-                                    </option>
-
-                                    <option
-                                        value="mexico"
-                                        {{$supportedCountry == 'mexico' ? 'selected' : ''}}>
-                                        {{ translate('México') }}
-                                    </option>
-
-                                    <option
-                                        value="uruguay"
-                                        {{$supportedCountry == 'uruguay' ? 'selected' : ''}}>
-                                        {{ translate('Uruguay') }}
-                                    </option>
-
-                                    <option
-                                        value="colombia"
-                                        {{$supportedCountry == 'colombia' ? 'selected' : ''}}>
-                                        {{ translate('Colombia') }}
-                                    </option>
-
-                                    <option
-                                        value="chile"
-                                        {{$supportedCountry == 'chile' ? 'selected' : ''}}>
-                                        {{ translate('Chile') }}
-                                    </option>
-
-                                    <option
-                                        value="peru"
-                                        {{$supportedCountry == 'peru' ? 'selected' : ''}}>
-                                        {{ translate('Perú') }}
-                                    </option>
-
-                                </select>
-                            </div>
-
-                        @endif
-
-
-                        @if($gateway->key_name === 'paymera')
-
-                            <label
-                                for="gateway-key-paymera-terminal_currency"
-                                class="form-label">
-
-                                {{ translate('the_currency_this_terminal_takes') }}
-
-                            </label>
-
-                            <div class="mb-4">
-
-                                <select
-                                    class="js-select form-select w-100"
-                                    id="gateway-key-paymera-terminal_currency"
-                                    name="terminal_currency">
-
-                                    <option value="">
-                                        {{ translate('not_recorded_every_currency_of_this_gateway_is_accepted') }}
-                                    </option>
-
-                                    @foreach(app(\App\Services\Payments\PaymentGatewayCatalog::class)->declaredCurrencies()['paymera'] as $terminalCurrency => $terminalCurrencyName)
-
-                                        <option
-                                            value="{{ $terminalCurrency }}"
-                                            {{ ($gateway->live_values['terminal_currency'] ?? '') === $terminalCurrency ? 'selected' : '' }}>
-                                            {{ $terminalCurrency }}
-                                        </option>
-
-                                    @endforeach
-
-                                </select>
-                            </div>
-
-                        @endif
-
-
-                        {{-- MTN CASH SECURITY --}}
-                        @if($gateway->key_name === 'mtn_cash')
-
-                            @php(
-                                $mtnTerminal = $gateway['mtn_terminal'] ?? null
-                            )
-
-                            <div class="p-3 border rounded mb-4">
-
-                                <h5 class="mb-3">
-                                    {{ translate('MTN_Terminal_Security') }}
-                                </h5>
-
-                                <div class="d-flex justify-content-between align-items-center mb-3">
-
-                                    <span>{{ translate('RSA_Keys') }}</span>
-
-                                    @if(
-                                        $mtnTerminal
-                                        && !empty($mtnTerminal->private_key)
-                                    )
-
-                                        <span class="badge bg-success">
-                                            {{ translate('generated') }}
-                                        </span>
-
-                                    @else
-
-                                        <span class="badge bg-danger">
-                                            {{ translate('Not_Generated') }}
-                                        </span>
-
-                                    @endif
-
-                                </div>
-
-                                <div class="d-flex justify-content-between align-items-center mb-3">
-
-                                    <span>
-                                        {{ translate('Terminal_Activation') }}
-                                    </span>
-
-                                    @if(
-                                        $mtnTerminal
-                                        && $mtnTerminal->is_activated
-                                    )
-
-                                        <span class="badge bg-success">
-                                            {{ translate('Activated') }}
-                                        </span>
-
-                                    @else
-
-                                        <span class="badge bg-warning text-dark">
-                                            {{ translate('Not_Activated') }}
-                                        </span>
-
-                                    @endif
-
-                                </div>
-
-                                @if(
-                                    !$mtnTerminal
-                                    || empty($mtnTerminal->private_key)
-                                )
-
-                                    <x-k.step-up id="mtn-generate-keys" action="credential_change" form="mtn-generate-keys-form" />
-
-                                    <button
-                                        type="submit"
-                                        form="mtn-generate-keys-form"
-                                        class="btn btn-outline-primary w-100">
-
-                                        {{ translate('Generate_RSA_Keys') }}
-
-                                    </button>
-
-                                    @if($gateway['mtn_key_files_are_there'])
-
-                                        <x-k.step-up id="mtn-import-original-keys" action="credential_change" form="mtn-import-original-keys-form" />
-
-                                        <button
-                                            type="submit"
-                                            form="mtn-import-original-keys-form"
-                                            class="btn btn-outline-primary w-100 mt-3">
-
-                                            {{ translate('import_the_mtn_keys_kept_on_the_server') }}
-
-                                        </button>
-
-                                    @endif
-
-                           @else
-
-    <div class="alert alert-success mb-0">
-        {{ translate('RSA_keys_are_safely_stored_for_this_terminal.') }}
-    </div>
-
-    @if($mtnTerminal && !$mtnTerminal->is_activated)
-
-        <x-k.step-up id="mtn-activate" action="credential_change" form="mtn-activate-form" />
-
-        <button
-            type="submit"
-            form="mtn-activate-form"
-            class="btn btn-primary w-100 mt-3">
-            {{ translate('Activate_MTN_Terminal') }}
-        </button>
-
-    @endif
-
-@endif
-
-                            </div>
-
-                        @endif
-                        {{-- END MTN CASH SECURITY --}}
-
-
-                        <div class="mb-4">
-
-                            <label
-                                for="gateway-title-{{ $gateway->key_name }}"
-                                class="form-label">
-
-                                {{ translate('Payment_Gateway_Title') }}
-
-                                <span class="text-danger">*</span>
-
-                            </label>
-
-                            <input
-                                type="text"
-                                class="form-control"
-                                name="gateway_title"
-                                id="gateway-title-{{ $gateway->key_name }}"
-                                placeholder="{{ translate('payment_gateway_title') }}"
-                                value="{{ $additionalData != null ? $additionalData->gateway_title : '' }}"
-                                required>
-
-                        </div>
-
-                    </div>
-                </div>
-            </div>
-
+                </x-k.line>
+            </x-k.part>
+
+            <x-k.part :title="translate('keys')" :lead="match (true) { !$asksForKeys => translate('this_gateway_asks_for_no_keys'), $credentials->isEnabled() => translate('a_saved_key_is_not_shown_again'), default => null }" :level="3">
+                @foreach($keys as $gatewayKey => $value)
+                    @if(!in_array($gatewayKey, $skip))
+                        @php($keyName = ucwords(translateIfKnown(str_replace('_',' ', $gatewayKey))))
+                        <x-k.line :label="$keyName" :for="'gateway-key-' . $key . '-' . $gatewayKey" kind="whole" required>
+                            <input type="text" class="form-control" dir="ltr" autocomplete="off" spellcheck="false" name="{{ $gatewayKey }}"
+                                   data-required-msg="{{ $keyName }} {{ translate('_key_field_is_required') }}"
+                                   id="gateway-key-{{ $gateway->key_name }}-{{ $gatewayKey }}"
+                                   value="{{ showDemoModeInputValue(value: $credentials->shown(key: $gatewayKey, value: $value)) }}" required>
+                        </x-k.line>
+                    @endif
+                @endforeach
+
+                @if(isset($gateway->live_values['supported_country']))
+                    <x-k.line :label="translate('supported_Country')" :for="$key . '-supported-country'" kind="whole" required>
+                        <select class="js-select form-select w-100" name="supported_country" id="{{ $gateway->key_name }}-supported-country">
+                            <option value="egypt" {{ $gateway->live_values['supported_country'] == 'egypt' ? 'selected' : '' }}>{{ translate('Egypt') }}</option>
+                            <option value="PAK" {{ $gateway->live_values['supported_country'] == 'PAK' ? 'selected' : '' }}>{{ translate('Pakistan') }}</option>
+                            <option value="KSA" {{ $gateway->live_values['supported_country'] == 'KSA' ? 'selected' : '' }}>{{ translate('Saudi Arabia') }}</option>
+                            <option value="oman" {{ $gateway->live_values['supported_country'] == 'oman' ? 'selected' : '' }}>{{ translate('Oman') }}</option>
+                            <option value="UAE" {{ $gateway->live_values['supported_country'] == 'UAE' ? 'selected' : '' }}>{{ translate('UAE') }}</option>
+                            <option value="argentina" {{ $gateway->live_values['supported_country'] == 'argentina' ? 'selected' : '' }}>{{ translate('Argentina') }}</option>
+                            <option value="brasil" {{ $gateway->live_values['supported_country'] == 'brasil' ? 'selected' : '' }}>{{ translate('Brasil') }}</option>
+                            <option value="mexico" {{ $gateway->live_values['supported_country'] == 'mexico' ? 'selected' : '' }}>{{ translate('México') }}</option>
+                            <option value="uruguay" {{ $gateway->live_values['supported_country'] == 'uruguay' ? 'selected' : '' }}>{{ translate('Uruguay') }}</option>
+                            <option value="colombia" {{ $gateway->live_values['supported_country'] == 'colombia' ? 'selected' : '' }}>{{ translate('Colombia') }}</option>
+                            <option value="chile" {{ $gateway->live_values['supported_country'] == 'chile' ? 'selected' : '' }}>{{ translate('Chile') }}</option>
+                            <option value="peru" {{ $gateway->live_values['supported_country'] == 'peru' ? 'selected' : '' }}>{{ translate('Perú') }}</option>
+                        </select>
+                    </x-k.line>
+                @endif
+
+                @if($gateway->key_name === 'paymera')
+                    <x-k.line :label="translate('the_currency_this_terminal_takes')" for="gateway-key-paymera-terminal_currency" kind="whole">
+                        <select class="js-select form-select w-100" id="gateway-key-paymera-terminal_currency" name="terminal_currency">
+                            <option value="">{{ translate('not_recorded_every_currency_of_this_gateway_is_accepted') }}</option>
+                            @foreach(app(\App\Services\Payments\PaymentGatewayCatalog::class)->declaredCurrencies()['paymera'] as $terminalCurrency => $terminalCurrencyName)
+                                <option value="{{ $terminalCurrency }}" {{ ($gateway->live_values['terminal_currency'] ?? '') === $terminalCurrency ? 'selected' : '' }}>{{ $terminalCurrency }}</option>
+                            @endforeach
+                        </select>
+                    </x-k.line>
+                @endif
+            </x-k.part>
+
+            @if($gateway->key_name === 'mtn_cash')
+                @include('admin-views.third-party.payment-method._mtn-terminal', ['mtnTerminal' => $gateway['mtn_terminal'] ?? null])
+            @endif
+
+            <x-k.part :title="translate('name_and_picture_at_the_checkout')" :level="3">
+                <x-k.line :label="translate('name_of_the_gateway')" :for="'gateway-title-' . $key" kind="whole" required>
+                    <input type="text" class="form-control" name="gateway_title" id="gateway-title-{{ $gateway->key_name }}" dir="auto" value="{{ $additionalData != null ? $additionalData->gateway_title : '' }}" required>
+                </x-k.line>
+                <x-k.line :label="translate('Choose_Logo')" kind="whole" required>
+                    <x-k.drop shape="3/1" fit="contain" :src="$gatewayImgPath">
+                        <input type="file" data-picture="payment_logo" name="gateway_image" class="upload-file__input single_file_input" aria-label="{{ translate('Choose_Logo') }}"
+                               data-required-msg="{{ translate('logo_is_required') }}" data-max-size="{{ getFileUploadMaxSize() }}" accept="{{ getFileUploadFormats(skip:['.svg']) }}">
+                    </x-k.drop>
+                    <x-media-guide for="payment_logo" />
+                </x-k.line>
+            </x-k.part>
         </div>
 
-        <div class="offcanvas-footer shadow-lg">
-
-            <div class="d-flex justify-content-center flex-wrap gap-3 bg-white px-3 py-2">
-
-                <button
-                    type="reset"
-                    class="btn btn-secondary px-3 px-sm-4 flex-grow-1">
-
-                    {{ translate('reset') }}
-
-                </button>
-
-                <button
-                    type="submit"
-                    class="btn btn-primary px-3 px-sm-4 flex-grow-1">
-
-                    {{ translate('submit') }}
-
-                </button>
-
-            </div>
-
+        <div class="offcanvas-footer">
             {{-- G-14: this form writes the merchant credentials of every market at once, so it asks the employee to prove who they are
                  again. It renders nothing while step-up is not required, which is every installation today. --}}
             <x-k.step-up id="payment-gateway-{{ $gateway->key_name }}" action="credential_change" />
+            <x-k.save>
+                <button type="reset" class="k-btn k-btn--ghost">{{ translate('reset') }}</button>
+                <button type="submit" class="k-btn k-btn--primary">{{ translate('save_Changes') }}</button>
+            </x-k.save>
         </div>
-
     </div>
-
 </form>
-
 
 {{-- Separate form for MTN RSA key generation --}}
 @if($gateway->key_name === 'mtn_cash')

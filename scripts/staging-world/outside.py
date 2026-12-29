@@ -138,7 +138,7 @@ def sale_of(reference):
 
 def myfatoorah(handler, method, path, body):
     if path.endswith('/payment-methods'):
-        return 200, {'IsSuccess': True, 'Message': '', 'Data': [{'PaymentMethodId': 2, 'PaymentMethodEn': 'VISA/MASTER', 'PaymentMethodAr': 'فيزا / ماستر', 'PaymentMethodCode': 'vm', 'IsDirectPayment': False}]}
+        return 200, {'IsSuccess': True, 'Message': '', 'Data': {'PaymentMethods': [{'ApiName': 'VISA/MASTER', 'Name': 'VISA/MASTER', 'CurrencyIso': 'SAR', 'IsDirectPayment': 'No', 'IsEmbeddedSupported': 'No'}]}}
     if method == 'POST' and path.endswith('/v3/payments'):
         reference = 'MF' + secrets.token_hex(6)
         keep_sale(reference, {'asked': body, 'status': 'PENDING'})
@@ -177,6 +177,20 @@ def answer(handler, kind, method, host, path, body):
         return 200, {'access_token': 'a-token-of-the-test-world', 'expires_in': 3600, 'token_type': 'Bearer'}
     if host == 'fcm.googleapis.com':
         return 200, {'name': f"projects/lavkoo-test/messages/{secrets.token_hex(8)}"}
+    if host == 'translate.googleapis.com':
+        # The words come back as they were sent, with the language they were asked for beside them.
+        asked = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(handler.path).query))
+        lines = asked['q'].splitlines()
+        return 200, [[[f"{line} ({asked['tl']})" + ('\n' if place < len(lines) else ''), line] for place, line in enumerate(lines, 1)]]
+    if host == 'api.openai.com':
+        # It writes back the first words that stood in quotes in what it was asked, so that a test sees its own words return.
+        question = body['messages'][0]['content'][0]['text']
+        words = f'''{re.search(r'"([^"]+)"', question)[1]}, written by the outside'''
+        if re.search(r'"title":', question):
+            words = json.dumps({'title': words})
+        return 200, {'id': 'chatcmpl-test', 'object': 'chat.completion', 'created': int(datetime.datetime.now().timestamp()), 'model': body['model'],
+                     'choices': [{'index': 0, 'message': {'role': 'assistant', 'content': words}, 'finish_reason': 'stop'}],
+                     'usage': {'prompt_tokens': 1, 'completion_tokens': 1, 'total_tokens': 2}}
     if 'myfatoorah' in host:
         return myfatoorah(handler, method, path, body)
     if kind == 'whatsapp' or '/api/send/' in path:

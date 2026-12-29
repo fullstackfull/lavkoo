@@ -121,7 +121,7 @@ final class ChannelLabels
         'write_state_help_' => ['global_off', 'account_disabled', 'rehearsal', 'environment_read_only', 'writes_not_allowed', 'live'],
         'environment_' => ['production', 'sandbox'],
         'carrier_payer_' => ['channel', 'seller'],
-        'secret_' => ['lwa_client_id', 'lwa_client_secret', 'refresh_token', 'api_key', 'api_secret', 'webhook_api_key'],
+        'secret_' => ['lwa_client_id', 'lwa_client_secret', 'refresh_token', 'api_key', 'api_secret', 'webhook_api_key', 'key_id', 'private_key', 'project_code'],
         'response_language_' => ['ar', 'en', 'tr'],
         'trendyol_storefront_' => ['SA', 'AE', 'KW', 'QA', 'BH', 'OM', 'none'],
         'amazon_region_' => ['na', 'eu', 'fe'],
@@ -132,11 +132,19 @@ final class ChannelLabels
             'invoice_upload', 'webhooks', 'claims_returns', 'current_account_statement', 'fulfilment_by_trendyol',
             'lwa_authentication', 'orders_v2026_01_01', 'fba_vs_fbm', 'listings_items', 'catalog_items', 'product_type_definitions', 'fba_inventory', 'finances_v2024_06_19',
             'feeds_json_listings', 'confirm_shipment', 'notifications', 'reports', 'sandbox',
+            'barcode_map', 'catalog_content_state', 'catalog_product_upsert', 'category_discovery', 'category_requirements', 'event_destinations', 'fbp',
+            'fbpi_buyer_data', 'fbpi_order_item_refusal', 'fbpi_order_read', 'fbpi_orders', 'identity_whoami', 'noon_logistics_awbs', 'oauth_for_integrators',
+            'pricing', 'product_groups', 'returns', 'service_account_login', 'settlements_and_fees', 'shipment_lifecycle', 'shipments',
+            'sku_batch_map', 'static_sandbox', 'stock', 'warehouses',
         ],
     ];
 
     /** @var list<string> every key built from FAMILIES, in full */
     public const TRANSLATION_KEYS = [
+        'capability_matrix_barcode_map', 'capability_matrix_catalog_content_state', 'capability_matrix_catalog_product_upsert', 'capability_matrix_category_discovery', 'capability_matrix_category_requirements', 'capability_matrix_event_destinations', 'capability_matrix_fbp',
+        'capability_matrix_fbpi_buyer_data', 'capability_matrix_fbpi_order_item_refusal', 'capability_matrix_fbpi_order_read', 'capability_matrix_fbpi_orders', 'capability_matrix_identity_whoami', 'capability_matrix_noon_logistics_awbs', 'capability_matrix_oauth_for_integrators',
+        'capability_matrix_pricing', 'capability_matrix_product_groups', 'capability_matrix_returns', 'capability_matrix_service_account_login', 'capability_matrix_settlements_and_fees', 'capability_matrix_shipment_lifecycle', 'capability_matrix_shipments',
+        'capability_matrix_sku_batch_map', 'capability_matrix_static_sandbox', 'capability_matrix_stock', 'capability_matrix_warehouses',
         'order_reason_channel_fulfills_order', 'order_reason_unknown_fulfillment_mode', 'order_reason_order_not_releasable', 'order_reason_no_active_lines',
         'order_reason_carrier_arranged_by_channel', 'order_reason_cod_requires_review', 'order_reason_unmapped_lines', 'order_reason_no_rule_matched',
         'order_reason_account_default_externally_managed',
@@ -273,7 +281,7 @@ final class ChannelLabels
         'write_state_help_writes_not_allowed', 'write_state_help_live',
         'environment_production', 'environment_sandbox',
         'carrier_payer_channel', 'carrier_payer_seller',
-        'secret_lwa_client_id', 'secret_lwa_client_secret', 'secret_refresh_token', 'secret_api_key', 'secret_api_secret', 'secret_webhook_api_key',
+        'secret_lwa_client_id', 'secret_lwa_client_secret', 'secret_refresh_token', 'secret_api_key', 'secret_api_secret', 'secret_webhook_api_key', 'secret_key_id', 'secret_private_key', 'secret_project_code',
         'response_language_ar', 'response_language_en', 'response_language_tr',
         'trendyol_storefront_SA', 'trendyol_storefront_AE', 'trendyol_storefront_KW', 'trendyol_storefront_QA', 'trendyol_storefront_BH', 'trendyol_storefront_OM', 'trendyol_storefront_none',
         'amazon_region_na', 'amazon_region_eu', 'amazon_region_fe',
@@ -326,6 +334,17 @@ final class ChannelLabels
     public function orderReason(?string $code): string
     {
         return $this->label('order_reason_', $code);
+    }
+
+    /** The same for a reader who does not know our codes: a reason this version has no words for says only that a person decides. */
+    public function orderReasonInWords(?string $code): string
+    {
+        return $this->hasWordsForTheOrderReason($code) ? $this->orderReason($code) : translate('a_person_has_to_decide_here');
+    }
+
+    public function hasWordsForTheOrderReason(?string $code): bool
+    {
+        return $code === null || $code === '' || in_array($code, self::FAMILIES['order_reason_'], true);
     }
 
     public function dispatchState(?string $state): string
@@ -418,6 +437,20 @@ final class ChannelLabels
     public function stockQuality(?string $quality): string
     {
         return $this->label('stock_quality_', $quality);
+    }
+
+    /** Whom a location may feed, by name. The shop itself is one of them; Amazon is two, by who keeps the goods. A code this version does not know is shown as stored. */
+    public function outlet(?string $code): string
+    {
+        return match ($code) {
+            'storefront' => translate('our_shop'),
+            'trendyol' => translate('sales_channel_trendyol'),
+            'noon' => translate('sales_channel_noon'),
+            'amazon_fbm' => translate('sales_channel_amazon') . ' (FBM)',
+            'amazon_fba' => translate('sales_channel_amazon') . ' (FBA)',
+            null, '' => translate('channel_not_recorded'),
+            default => $code,
+        };
     }
 
     public function locationType(?string $type): string
@@ -523,7 +556,7 @@ final class ChannelLabels
             $parts[] = $this->runStat((string) $key) . ': ' . (is_array($value) ? $this->skippedMap($value) : $value);
         }
 
-        return $parts === [] ? translate('run_stats_none') : implode(' · ', $parts);
+        return $parts === [] ? translate('run_stats_none') : implode('. ', $parts);
     }
 
     /** @param array<string, int> $reasons */

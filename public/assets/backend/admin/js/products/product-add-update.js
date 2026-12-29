@@ -39,11 +39,6 @@ function productColorSwitcherFunctionalityRender() {
         $("#additional_Image_Section .col-md-4").removeClass("col-lg-2");
     }
 
-    if ($('#product_type').val() === "physical") {
-        $('.additional-image-column-section').addClass('col-md-12').removeClass('col-md-6').removeClass('col-md-8');
-    } else {
-        $('.additional-image-column-section').addClass('col-md-8').removeClass('col-md-6').removeClass('col-md-12');
-    }
 }
 
 let pageLoadFirstTime = true;
@@ -67,11 +62,6 @@ function elementProductColorSwitcherByIDFunctionality(action = null) {
         $("#additional_Image_Section .col-md-4").removeClass("col-lg-2");
     }
 
-    if ($('#product_type').val() === "physical") {
-        $('.additional-image-column-section').addClass('col-md-12').removeClass('col-md-6').removeClass('col-md-8');
-    } else {
-        $('.additional-image-column-section').addClass('col-md-8').removeClass('col-md-6').removeClass('col-md-12');
-    }
 
     if (!$('input[name="colors_active"]').is(':checked')) {
         $('#colors-selector-input').prop('disabled', true);
@@ -85,7 +75,7 @@ function updateProductQuantity() {
     let totalQuantity = 0;
     let quantityElements = $('input[name^="qty_"]');
     for (let i = 0; i < quantityElements.length; i++) {
-        totalQuantity += parseInt(quantityElements.eq(i).val());
+        totalQuantity += parseInt(quantityElements.eq(i).val(), 10) || 0;
     }
     if (quantityElements.length > 0) {
         elementCurrentStock.attr("readonly", true);
@@ -94,70 +84,6 @@ function updateProductQuantity() {
         elementCurrentStock.attr("readonly", false);
     }
 }
-
-function getRequestFunctionality(getUrlPrefix, id, getElementType) {
-    let message = $("#message-select-word").data("text");
-    $("#sub-sub-category-select")
-        .empty()
-        .append(
-            `<option value="null" selected disabled>---` +
-            message +
-            `---</option>`
-        );
-
-    $.get({
-        url: getUrlPrefix,
-        dataType: "json",
-        beforeSend: function () {
-            $("#loading").fadeIn();
-        },
-        success: function (data) {
-            if (getElementType === "select") {
-                $("#" + id)
-                    .empty()
-                    .append(data.select_tag);
-                if (
-                    data.sub_categories !== "" &&
-                    id.toString() === "sub-category-select"
-                ) {
-                    let nextElement = $("#" + id).data("element-id");
-                    $("#" + nextElement)
-                        .empty()
-                        .append(data.sub_categories);
-                }
-            }
-        },
-        complete: function () {
-            $("#loading").fadeOut();
-        },
-    });
-}
-
-// $(".image-uploader__zip").on("change", function (event) {
-//     const file = event.target.files[0];
-//     const target = $(this)
-//         .closest(".image-uploader")
-//         .find(".image-uploader__title");
-//     if (file) {
-//         const reader = new FileReader();
-//         reader.onload = function (e) {
-//             target.text(file.name);
-//         };
-//         reader.readAsDataURL(file);
-//         $(".zip-remove-btn").show();
-//     } else {
-//         target.text("Upload File");
-//         $(".zip-remove-btn").hide();
-//     }
-// });
-// $(".image-uploader .zip-remove-btn").on("click", function (event) {
-//     $(this).closest(".image-uploader").find(".image-uploader__zip").val(null);
-//     $(this)
-//         .closest(".image-uploader")
-//         .find(".image-uploader__title")
-//         .text("Upload File");
-//     $(this).hide();
-// });
 
 $(".image-uploader__zip").on("change", function (event) {
     const file = event.target.files[0];
@@ -174,7 +100,7 @@ $(".image-uploader__zip").on("change", function (event) {
             toastMagic.error(inTheirWords("Only PDF, MP3 and MP4 files are allowed"));
             $(this).val(null);
 
-            target.text("Upload File").addClass("text-info");
+            target.text(target.data("default")).addClass("text-info");
             icon.attr("src", wrapper.data("default-icon"));
             removeBtn.hide();
             return;
@@ -196,9 +122,9 @@ $(".image-uploader__zip").on("change", function (event) {
 
         icon.attr("src", newIcon);
 
-        removeBtn.show();
+        removeBtn.removeClass("collapse").show();
     } else {
-        target.text("Upload File").addClass("text-info");
+        target.text(target.data("default")).addClass("text-info");
         icon.attr("src", wrapper.data("default-icon"));
         removeBtn.hide();
     }
@@ -208,9 +134,8 @@ $(".image-uploader .zip-remove-btn").on("click", function () {
     const wrapper = $(this).closest(".image-uploader");
 
     wrapper.find(".image-uploader__zip").val(null);
-    wrapper.find(".image-uploader__title")
-        .text("Upload File")
-        .addClass("text-info");
+    const title = wrapper.find(".image-uploader__title");
+    title.text(title.data("default")).addClass("text-info");
 
     wrapper.find(".upload-preview-icon")
         .attr("src", wrapper.data("default-icon"));

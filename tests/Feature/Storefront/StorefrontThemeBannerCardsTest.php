@@ -5,6 +5,7 @@ namespace Tests\Feature\Storefront;
 use App\Models\ThemeBlock;
 use App\Models\ThemeSection;
 use App\Services\Storefront\StorefrontContext;
+use App\Services\Storefront\StorefrontPathPrefix;
 use App\Services\Theme\SectionDataResolver;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -410,5 +411,20 @@ class StorefrontThemeBannerCardsTest extends TestCase
 
         $this->assertSame([], $this->titlesTheAppIsGiven(type: 'store_banner', country: 'KW'), 'the banners created in the dashboard');
         $this->assertSame([], $this->titlesTheAppIsGiven(type: 'banner_mosaic', country: 'KW'), 'the tiles linked to a banner');
+    }
+
+    /** The chooser of the banner form keeps an address of the shop without a market, and one banner is shown in several markets. */
+    public function test_a_banner_leads_to_its_address_in_the_market_it_is_shown_in_and_the_app_is_sent_what_was_kept(): void
+    {
+        config(['gcc.storefronts.paths.enabled' => true]);
+        DB::table('banners')->where('title', 'Plain offer')->update(['url' => url('/brands')]);
+        $this->serveRequestFromStorefront(country: 'KW');
+        $link = static fn (): ?string => collect(app(SectionDataResolver::class)->dashboardBanners('Main Banner', 6))->firstWhere('title', 'Plain offer')['link'];
+
+        $this->assertSame(url('/brands'), $link());
+
+        request()->attributes->set(StorefrontPathPrefix::SERVED_COUNTRY, 'KW');
+
+        $this->assertSame(url('/kw/brands'), $link());
     }
 }

@@ -113,6 +113,7 @@ final class AddressesThatWriteOnAGet
             'admin/business-settings/shipping-method/index',
             'admin/business-settings/vendor-settings',
             'admin/category/export',
+            'admin/category/update',
             'admin/category/view',
             'admin/customer/wallet/bonus-setup',
             'admin/orders/generate-invoice/{id}',

@@ -118,6 +118,9 @@ class DeveloperPortalService
     public function explorer(array $filters = [], int $perPage = 50, int $page = 1): array
     {
         $all = $this->manifest->endpoints($filters + ['surface' => 'api']);
+        // The apps first, in the order they were asked for most; the manifest's own order begins with the few addresses of this very panel.
+        $turn = array_flip(['customer_app', 'vendor_app', 'delivery_app', 'partner', 'admin']);
+        usort($all, static fn (array $one, array $other): int => ($turn[$one['audience']] ?? 9) <=> ($turn[$other['audience']] ?? 9));
         $total = count($all);
         $slice = array_slice($all, max(0, ($page - 1) * $perPage), $perPage);
         $health = $this->hasMonitoring() ? $this->health->forMany($slice) : [];
@@ -132,7 +135,7 @@ class DeveloperPortalService
             'page' => $page,
             'pages' => (int) ceil($total / max(1, $perPage)),
             'filters' => $filters,
-            'facets' => $this->facets($all),
+            'facets' => $this->facets($filters),
         ];
     }
 
@@ -401,30 +404,52 @@ class DeveloperPortalService
     }
 
     /**
-     * @param  array<int, array<string, mixed>>  $endpoints
+     * What each list offers, counted among what the OTHER lists have left: a list that counted its own answer would offer nothing but
+     * that answer, and could never be changed again.
+     *
+     * @param  array<string, mixed>  $filters
      * @return array<string, array<string, int>>
      */
-    private function facets(array $endpoints): array
+    private function facets(array $filters): array
     {
-        $facets = ['audience' => [], 'version' => [], 'group' => [], 'method' => [], 'visibility' => []];
+        $facets = [];
 
-        foreach ($endpoints as $endpoint) {
-            $facets['audience'][$endpoint['audience']] = ($facets['audience'][$endpoint['audience']] ?? 0) + 1;
-            $facets['version'][$endpoint['version'] ?? 'unversioned'] = ($facets['version'][$endpoint['version'] ?? 'unversioned'] ?? 0) + 1;
-            $facets['group'][$endpoint['group']] = ($facets['group'][$endpoint['group']] ?? 0) + 1;
-            $facets['visibility'][$endpoint['visibility']] = ($facets['visibility'][$endpoint['visibility']] ?? 0) + 1;
+        foreach (['audience', 'version', 'group', 'method', 'visibility'] as $field) {
+            $counts = [];
 
-            foreach ($endpoint['methods'] as $method) {
-                $facets['method'][$method] = ($facets['method'][$method] ?? 0) + 1;
+            foreach ($this->manifest->endpoints(array_diff_key($filters, [$field => true]) + ['surface' => 'api']) as $endpoint) {
+                foreach ($field === 'method' ? $endpoint['methods'] : [$endpoint[$field] ?? 'unversioned'] as $value) {
+                    $counts[$value] = ($counts[$value] ?? 0) + 1;
+                }
             }
-        }
 
-        foreach ($facets as $key => $counts) {
             arsort($counts);
-            $facets[$key] = $counts;
+            $facets[$field] = $counts;
         }
 
         return $facets;
+    }
+
+    /**
+     * The endpoints that are called most, for the page that says how the API is doing.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function busiest(string $range = '24h', int $most = 12): array
+    {
+        if (!$this->hasMonitoring()) {
+            return [];
+        }
+
+        $endpoints = $this->manifest->endpoints(['surface' => 'api']);
+        $health = $this->health->forMany($endpoints, $range);
+        $called = array_filter(
+            array_map(static fn (array $endpoint) => $endpoint + ['health' => $health[$endpoint['id']] ?? ['measured' => false]], $endpoints),
+            static fn (array $endpoint) => ($endpoint['health']['hits'] ?? 0) > 0,
+        );
+        usort($called, static fn (array $one, array $other) => $other['health']['hits'] <=> $one['health']['hits']);
+
+        return array_slice($called, 0, $most);
     }
 
     /**

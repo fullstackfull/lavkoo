@@ -6,7 +6,7 @@ return [
     'order' => 20, 'category' => 'hero', 'performance' => 'medium', 'accessibility' => ['describe_pictures', 'text_on_picture', 'moves_by_itself'],
     'app' => ['version' => 1, 'engine' => 1],
     'preview' => 'hero', 'label' => 'hero_banner', 'pages' => ['home'], 'blocks' => ['slide'], 'hint' => 'full_width_slideshow_add_a_slide_per_campaign',
-    'without' => ['motion_stagger'],
+    'without' => ['image_ratio', 'motion_stagger'],
     'picture' => [['when' => ['hero_style' => ['split']], 'as' => 'half'], 'band'],
     'schema' => [
         'hero_style' => ['type' => 'select', 'look' => true, 'label' => 'display_style', 'default' => 'theme', 'options' => ['theme', 'stage', 'editorial', 'immersive', 'split', 'centered', 'glass', 'fullscreen']],

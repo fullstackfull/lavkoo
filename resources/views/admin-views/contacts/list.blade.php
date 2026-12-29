@@ -1,82 +1,41 @@
 @extends('layouts.admin.app')
-@section('title', translate('contact_List'))
 
-@push('css_or_js')
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-@endpush
+@section('title', translate('letters_of_the_contact_page'))
+
+@php
+    use App\Services\Support\Letters;
+
+    $asked = array_filter(['searchValue' => requestString('searchValue'), 'reply' => $answered]);
+    $here = static fn (array $change = []): string => url()->current() . (($query = http_build_query(array_filter($change + $asked))) ? "?$query" : '');
+@endphp
 
 @section('content')
+    <x-k.area name="talk" />
     <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{translate('customer_message')}}
-            </h1>
-        </div>
-
-        <div class="card mt-4">
-            <div class="card-body">
-                <div class="row justify-content-between align-items-center flex-grow-1">
-                    <div class="col-sm-4 col-md-6 col-lg-8 mb-2 mb-sm-0">
-                        <h3 class="d-flex gap-2 align-items-center text-capitalize">
-                            {{translate('customer_message_table')}}
-                            <span class="badge text-bg-info badge-info fs-12" id="row-count">{{ $contacts->total() }}
-                            </span>
-                        </h3>
-                    </div>
-                    <div class="col-sm-8 col-md-6 col-lg-4">
-                        <div class="d-flex flex-wrap flex-md-nowrap gap-2">
-                            <form action="{{ url()->current() }}" method="GET" class="flex-grow-1">
-                                <div class="form-group">
-                                    <div class="input-group">
-                                        <input type="search" name="searchValue" class="form-control" value="{{ requestString('searchValue') }}" placeholder="{{translate('search_by_Name_or_Mobile_No_or_Email')}}">
-                                        <div class="input-group-append search-submit">
-                                            <button type="submit">
-                                                <i class="fi fi-rr-search"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </form>
-                            <div class="dropdown">
-                                <a class="btn btn-primary" data-bs-toggle="dropdown" href="javascript:;">
-                                    <i class="fi fi-rr-columns-3"></i> {{ translate('Filter') }}
-                                </a>
-
-                                <div id="menu" class="dropdown-menu dropdown-menu-sm-right px-3 py-4">
-                                    <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
-                                        <span>
-                                            {{ translate('reply_sent') }}
-                                        </span>
-                                        <label class="switcher">
-                                            <input type="checkbox" class="switcher_input status-filter" name="reply_status" value="replied">
-                                            <span class="switcher_control"></span>
-                                        </label>
-                                    </div>
-                                    <div class="d-flex justify-content-between align-items-center gap-2">
-                                        <span>
-                                            {{ translate('reply_not_sent') }}
-                                        </span>
-                                        <label class="switcher">
-                                            <input type="checkbox" class="switcher_input status-filter" name="reply_status" value="not_replied">
-                                            <span class="switcher_control"></span>
-                                        </label>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
+        <div class="k-letters">
+            <header class="k-letters__head">
+                <div>
+                    <h1>{{ translate('letters_of_the_contact_page') }}</h1>
+                    @if ($counts['all'])
+                        <p>@if ($counts['unseen']){{ translate('letters_not_read_yet') }}: <b class="k-num">{{ number_format($counts['unseen']) }}</b>@else{{ translate('every_letter_is_read') }}@endif</p>
+                    @endif
                 </div>
-
-                <div id="status-wise-view" class="mt-4">
-                    @include('admin-views.contacts._table')
-                </div>
-            </div>
+                @if ($counts['all'])
+                    <form action="{{ url()->current() }}" method="GET" role="search">
+                        @if ($answered)<input type="hidden" name="reply" value="{{ $answered }}">@endif
+                        <x-k.icon name="search" :size="18" />
+                        <input type="search" name="searchValue" value="{{ requestString('searchValue') }}" placeholder="{{ translate('search_in_the_letters') }}" aria-label="{{ translate('search_in_the_letters') }}">
+                        @if (requestString('searchValue') !== '')<a href="{{ $here(['searchValue' => null]) }}" aria-label="{{ translate('clear') }}"><x-k.icon name="close" :size="15" /></a>@endif
+                    </form>
+                    <nav class="k-segments" data-k-segments aria-label="{{ translate('reply_status') }}">
+                        @foreach (['all' => translate('all'), Letters::NOT_ANSWERED => translate('letters_not_answered'), Letters::ANSWERED => translate('letters_answered')] as $key => $name)
+                            @php $isChosen = $key === ($answered ?? 'all'); @endphp
+                            <a href="{{ $here(['reply' => $key === 'all' ? null : $key]) }}" @if ($isChosen) aria-current="true" class="is-active" @endif>{{ $name }} <span class="k-num">{{ number_format($counts[$key]) }}</span></a>
+                        @endforeach
+                    </nav>
+                @endif
+            </header>
+            @include('admin-views.contacts._table')
         </div>
     </div>
-    <span id="get-filter-route" data-action="{{route('admin.contact.filter')}}"></span>
 @endsection
-
-@push('script')
-    <script src="{{dynamicAsset(path: 'public/assets/back-end/js/admin/contact.js')}}"></script>
-@endpush

@@ -1,17 +1,21 @@
+{{-- The first letter of an order: how far it is, the button that follows it, and its receipt with where it goes. --}}
 <div>
-    <div class="lk-mail-body">
-        <x-letter.opening icon="order">{{ $title }}</x-letter.opening>
-        <div class="view-mail-body">
-            {!! $body !!}
-        </div>
-        <div class="lk-mail-action {{ $template['button_content_status'] == 1 ? '' : 'd-none' }}" id="button-content">
-            <a href="{{ $template['button_url'] ?? route('track-order.index') }}" target="_blank" class="view-button-content view-button-link">{{ $buttonName ?? translate('track_Order') }}</a>
-        </div>
-        <div class="lk-mail-panel">
-            <h2>{{ translate('order_Info') }}</h2>
-            <h3>{{ translate('order_Summary') }}</h3>
-            <div>{{ translate('Order') }} <span dir="ltr">#{{ $data['order']->id ?? '432121' }}</span></div>
-            <div class="lk-mail-quiet"><span dir="ltr">{{ date('Y-m-d H:i', strtotime($data['order']->created_at ?? now())) }}</span></div>
+    <x-letter.opening scene="parcel" ground="niche">
+        {{ $title }}
+        <x-slot:under>
+            <x-letter.road :stations="[translate('letter_road_received'), translate('letter_road_prepared'), translate('letter_road_on_the_way'), translate('letter_road_with_you')]"/>
+        </x-slot:under>
+    </x-letter.opening>
+    <x-letter.body>
+        <x-letter.words class="view-mail-body">{!! $body !!}</x-letter.words>
+        @unless(isset($data['send-mail']) && $template['button_content_status'] != 1)
+            <div class="{{ $template['button_content_status'] == 1 ? '' : 'd-none' }}" id="button-content">
+                <x-letter.press :href="$template['button_url'] ?? route('track-order.index')" also="view-button-content view-button-link">{{ $buttonName ?? translate('track_Order') }}</x-letter.press>
+            </div>
+        @endunless
+        <x-letter.paper>
+            @include('admin-views.business-settings.email-template.partials-design.order-facts')
+            @include('admin-views.business-settings.email-template.partials-design.order-figures')
             @if(isset($data['send-mail']))
                 @php
                     $showDeliveryAddress = false;
@@ -23,28 +27,17 @@
                         }
                 @endphp
                @if($showDeliveryAddress)
-                    <div class="lk-mail-address">
                         @if($data['order']?->shippingAddress)
-                            <h3>{{translate('delivery_Address')}} </h3>
-                            <div>{{$data['order']?->shippingAddress->contact_person_name}}</div>
-                            <div>{{$data['order']?->shippingAddress?->address}}</div>
+                            <x-letter.address :name="$data['order']?->shippingAddress->contact_person_name" :address="$data['order']?->shippingAddress?->address"/>
                         @elseif($data['order']?->billingAddress)
-                            <h3>{{translate('delivery_Address')}} </h3>
-                            <div>{{$data['order']?->billingAddress->contact_person_name}}</div>
-                            <div>{{$data['order']?->billingAddress?->address}}</div>
+                            <x-letter.address :name="$data['order']?->billingAddress->contact_person_name" :address="$data['order']?->billingAddress?->address"/>
                         @endif
-                    </div>
                 @endif
             @else
-                <div class="lk-mail-address">
-                <h3>{{translate('delivery_Address')}} </h3>
-                <div>{{translate('Munam Shahariar')}}</div>
-                <div>{{translate('4517 Washington Ave. Manchester, Kentucky 39495')}}</div>
-            </div>
+                <x-letter.address :name="translate('letter_example_name')" :address="translate('letter_example_address')"/>
             @endif
-            @include('admin-views.business-settings.email-template.partials-design.order-figures')
-        </div>
+        </x-letter.paper>
         @include('admin-views.business-settings.email-template.partials-design.footer-note')
-    </div>
+    </x-letter.body>
     @include('admin-views.business-settings.email-template.partials-design.footer')
 </div>

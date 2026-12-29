@@ -34,7 +34,7 @@ class FrontendBlogController extends Controller
         $subTitleData = getWebConfig(name: 'blog_feature_sub_title') ?? [];
 
         $search = $request->input('search');
-        $blogListQuery = Blog::active()
+        $blogListQuery = Blog::active()->where('is_published', 1)
             ->with(['category' => function ($query) {
                 return $query->active();
             }, 'translations'])
@@ -57,7 +57,7 @@ class FrontendBlogController extends Controller
             });
 
         $blogList = $this->getPriorityWiseBlogQuery(query: $blogListQuery, dataLimit: 7, appends: request()->all());
-        $recentBlogList = Blog::active()->with(['category', 'translations'])->latest()->paginate(5);
+        $recentBlogList = Blog::active()->where('is_published', 1)->with(['category', 'translations'])->orderByDesc('publish_date')->latest()->paginate(5);
         $blogCategoryList = BlogCategory::active()->orderBy('click_count', 'desc');
         $blogCategoryList = $this->getPriorityWiseBlogCategoryQuery(query: $blogCategoryList, dataLimit: 'all');
 
@@ -102,7 +102,7 @@ class FrontendBlogController extends Controller
     public function getPopularBlogs(Request $request): View
     {
         $search = $request->input('search');
-        $popularBlogList = Blog::active()->with(['category' => function ($query) {
+        $popularBlogList = Blog::active()->where('is_published', 1)->with(['category' => function ($query) {
             return $query->active();
         }, 'translations'])
             ->when($search, function ($query, $search) {
@@ -124,7 +124,7 @@ class FrontendBlogController extends Controller
             })
             ->orderBy('click_count', 'desc')->latest()->paginate(6)->appends(request()->all());
 
-        $recentBlogList = Blog::active()->with(['category', 'translations'])->latest()->paginate(5);
+        $recentBlogList = Blog::active()->where('is_published', 1)->with(['category', 'translations'])->orderByDesc('publish_date')->latest()->paginate(5);
         $blogCategoryList = BlogCategory::active()->orderBy('click_count', 'desc');
         $blogCategoryList = $this->getPriorityWiseBlogCategoryQuery(query: $blogCategoryList, dataLimit: 'all');
 

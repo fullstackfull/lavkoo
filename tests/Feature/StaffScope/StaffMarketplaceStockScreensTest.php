@@ -10,6 +10,10 @@ use App\Http\Middleware\MonitorRequest;
 use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
+use App\Models\PurchaseOrder;
+use Illuminate\Contracts\View\View as ViewContract;
+use App\Models\Warehouse;
+use App\Services\Marketplace\WarehousesAsBuildings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
@@ -17,6 +21,7 @@ use Illuminate\Support\Facades\View;
 use App\Services\Staff\StaffMarketplaceRoutes;
 use Tests\Support\BuildsPlatformProcurementSchema;
 use Tests\Support\BuildsStaffScopeWorld;
+use Tests\Support\CountsQueries;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
 
@@ -36,6 +41,7 @@ class StaffMarketplaceStockScreensTest extends TestCase
     use BuildsStaffScopeWorld;
     use BuildsPlatformProcurementSchema;
     use RestoresLanguageFiles;
+    use CountsQueries;
 
     protected function setUp(): void
     {
@@ -114,6 +120,22 @@ class StaffMarketplaceStockScreensTest extends TestCase
         $this->giveCountries(adminId: 92, countries: ['KW']);
 
         return $this->signInAsStaff(adminId: 92);
+    }
+
+    // ---- a product named instead of numbered ------------------------------------------------------------------------------------------
+
+    public function test_a_product_is_found_by_its_name_its_code_or_its_number_and_only_in_the_employees_own_countries(): void
+    {
+        $this->asKuwaitStockHand();
+        $found = fn (string $words): array => array_column($this->getJson('/admin/marketplace/goods/find?q=' . urlencode($words))->assertOk()->json('goods'), 'id');
+
+        $this->assertEqualsCanonicalizing([2, 3], $found('Product'), 'the Saudi products are not named to a Kuwaiti employee');
+        $this->assertSame([2], $found('SKU2'));
+        $this->assertSame([3], $found('3'));
+        $this->assertSame([], $found('1'));
+        $this->assertSame([], $found('%'), 'a sign of the database is only a sign');
+        $this->assertSame([], $found(''));
+        $this->assertSame([], $this->getJson('/admin/marketplace/goods/find?q[]=Product')->assertOk()->json('goods'));
     }
 
     // ---- the warehouses -------------------------------------------------------------------------------------------------------------
@@ -259,6 +281,37 @@ class StaffMarketplaceStockScreensTest extends TestCase
         $this->get('/admin/marketplace/purchase-orders/999')->assertNotFound();
     }
 
+    /** The list leads to what opens: an order the employee is refused at its own address is not on it either. */
+    public function test_the_list_of_purchase_orders_holds_only_those_the_employee_may_open(): void
+    {
+        $listed = null;
+        View::composer('admin-views.marketplace.purchase-orders', static function (ViewContract $view) use (&$listed): void {
+            $listed = $view->getData()['orders']->pluck('id')->sort()->values()->all();
+        });
+
+        $this->asKuwaitStockHand()->get('/admin/marketplace/purchase-orders');
+        $this->assertSame([1], $listed);
+
+        $this->signInAsStaff(adminId: 1)->get('/admin/marketplace/purchase-orders');
+        $this->assertSame([1, 2, 3, 4], $listed);
+    }
+
+    /** The suppliers are the platform's and everybody reads them; what is on its way from them is told as the employee's own lists tell it. */
+    public function test_the_goods_on_their_way_from_a_supplier_are_those_of_the_employees_products(): void
+    {
+        DB::table('purchase_orders')->update(['status' => PurchaseOrder::STATUS_ORDERED]);
+        $products = null;
+        View::composer('admin-views.marketplace.suppliers', static function (ViewContract $view) use (&$products): void {
+            $products = collect($view->getData()['coming'])->pluck('products')->flatten()->unique()->sort()->values()->all();
+        });
+
+        $this->asKuwaitStockHand()->get('/admin/marketplace/suppliers');
+        $this->assertSame([2], $products);
+
+        $this->signInAsStaff(adminId: 1)->get('/admin/marketplace/suppliers');
+        $this->assertSame([1, 2], $products);
+    }
+
     public function test_placing_receiving_or_cancelling_another_markets_purchase_order_is_refused(): void
     {
         $this->asKuwaitStockHand();
@@ -370,5 +423,20 @@ class StaffMarketplaceStockScreensTest extends TestCase
 
         $page = $this->get('/admin/marketplace/batches');
         $this->assertStringContainsString('[batch:1 product:1]', (string) $page->getContent());
+    }
+
+    public function test_the_markets_of_all_warehouses_are_asked_for_once(): void
+    {
+        $houses = static fn (): array => app(WarehousesAsBuildings::class)->of(warehouses: Warehouse::query()->orderBy('id')->get())['houses'];
+        $ofTwo = $this->queriesOf($houses);
+
+        foreach (range(11, 19) as $warehouse) {
+            DB::table('warehouses')->insert(['id' => $warehouse, 'name' => 'House ' . $warehouse, 'code' => 'H' . $warehouse, 'is_default' => false, 'status' => 'active']);
+            DB::table('warehouse_stock')->insert(['id' => $warehouse, 'warehouse_id' => $warehouse, 'product_id' => $warehouse % 2 === 0 ? 1 : 2, 'quantity' => 5]);
+        }
+
+        $this->assertSame($ofTwo, $this->queriesOf($houses));
+        $this->assertSame(['KW'], $houses()[11]['markets']);
+        $this->assertSame(['SA'], $houses()[12]['markets']);
     }
 }

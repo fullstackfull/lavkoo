@@ -8,6 +8,7 @@ use App\Models\ChannelAttentionReview;
 use App\Models\ExternalOrderMapping;
 use App\Models\SalesChannelAccount;
 use App\Services\SalesChannels\Dispatch\OrderPlacedAfterTheStop;
+use App\Services\Storefront\StorefrontChoice;
 use App\Services\Storefront\StorefrontLifecycle;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -79,9 +80,9 @@ class AnOrderHeldAfterAStopOnTheScreensTest extends AdminSalesChannelsTestCase
         foreach ([
             translate('attention_source_orders_after_a_stop'),
             $order->external_order_id,
-            translate('attention_fact_market') . ': SA',
-            translate('attention_fact_stopped_since') . ': 2026-11-20 09:00',
-            translate('attention_fact_ordered_at') . ': 2026-11-20 14:30',
+            translate('attention_fact_market') . '</dt><dd>' . StorefrontChoice::nameOf(country: 'SA'),
+            translate('attention_fact_stopped_since') . '</dt><dd>20 November 2026, 09:00',
+            translate('attention_fact_ordered_at') . '</dt><dd>20 November 2026, 14:30',
             translate('attention_why_orders_after_a_stop'),
             translate('let_this_order_through'),
             $this->action($order, 'release'),
@@ -102,8 +103,8 @@ class AnOrderHeldAfterAStopOnTheScreensTest extends AdminSalesChannelsTestCase
 
         $page = $this->get(route('admin.sales-channels.attention'))->assertOk();
 
-        $page->assertSee(translate('attention_fact_stopped_since') . ': ' . translate('not_recorded'), false);
-        $page->assertSee(translate('attention_fact_ordered_at') . ': ' . translate('not_recorded'), false);
+        $page->assertSee(translate('attention_fact_stopped_since') . '</dt><dd>' . translate('not_recorded'), false);
+        $page->assertSee(translate('attention_fact_ordered_at') . '</dt><dd>' . translate('not_recorded'), false);
     }
 
     public function test_a_person_who_may_dispatch_lets_the_order_through_and_says_why(): void

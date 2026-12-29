@@ -1,0 +1,78 @@
+{
+    "resources/views/admin-views/pos/index.blade.php": {
+        "name": "POS",
+        "kind": "page",
+        "address": "/admin/pos?product_type=physical",
+        "seen by": "the head office",
+        "windows": [
+            "add-coupon-discount",
+            "add-discount",
+            "clearCartModal",
+            "hold-orders-modal",
+            "holdOrderModal",
+            "offcanvasAddNewCustomer",
+            "offcanvasPosFilter",
+            "print-invoice",
+            "quick-view",
+            "short-cut-keys"
+        ],
+        "forms": [
+            "admin.customer.add",
+            "admin.pos.index",
+            "admin.pos.new-cart-id",
+            "admin.pos.place-order"
+        ],
+        "fields": 42,
+        "old look": 0,
+        "state": "composed",
+        "composed": "a counter: goods in lit niches with their price tag, categories as arches on a string, the receipt grows out of the slot and keeps its sum in sight, a mistake is said at its field, held sales hang on a rail, one lamp completes the sale; phone: receipt in a sheet"
+    },
+    "resources/views/admin-views/pos/order/order-details.blade.php": {
+        "name": "Order Details",
+        "kind": "page",
+        "address": "/admin/orders/details/101121",
+        "seen by": "the head office",
+        "windows": [
+            "delivery_syria_dispatch_modal",
+            "fileUploadModal-{{ $detail->id }}",
+            "k-riders",
+            "third_party_delivery_service_modal"
+        ],
+        "forms": [
+            "admin.orders.delivery-syria.dispatch",
+            "admin.orders.digital-file-upload-after-sell",
+            "admin.orders.update-deliver-info"
+        ],
+        "tables": 1,
+        "fields": 12,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "the finished receipt lies on the dark counter and is printed from there; beside it the goods on their shelf, how the sale stands, customer, seller, and the way home folded until it is needed"
+    },
+    "resources/views/admin-views/pos/partials/_quick-view.blade.php": {
+        "name": "Quick view",
+        "kind": "answer",
+        "forms": [
+            "#add-to-cart-form"
+        ],
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "the product in the hand: arch, price that turns, bottles of the sizes, one button puts it on the receipt"
+    },
+    "resources/views/admin-views/pos/partials/_search-product.blade.php": {
+        "name": "Search product",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "the found list under the search: picture, name, code, flag of the market, price; arrows and scanner"
+    },
+    "resources/views/admin-views/pos/partials/_view-hold-orders.blade.php": {
+        "name": "View hold orders",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "each held sale is a ticket with its goods, its hour and the same sum its receipt shows; resume or cancel after a second ask"
+    }
+}

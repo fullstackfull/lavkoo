@@ -1,394 +1,71 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('environment_settings'))
+@section('title', translate('how_the_shop_runs'))
 
 @section('content')
+    @php $isDemo = config('app.mode') == 'demo'; @endphp
+    <x-k.area name="system" />
     <div class="content container-fluid">
-        <div class="mb-3 mb-sm-20">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{ translate('system_Setup') }}
-            </h1>
-        </div>
+        <x-k.page-header :title="translate('how_the_shop_runs')" />
         @include('admin-views.system-setup.system-settings-inline-menu')
 
-        <div class="d-flex flex-column gap-3 gap-sm-20">
-            <div class="bg-info bg-opacity-10 fs-12 px-12 py-10 text-dark rounded">
-                <div class="d-flex gap-2 align-items-center mb-2">
-                    <i class="fi fi-sr-lightbulb-on text-info"></i>
-                    <span>
-                    {{ translate('in_this_page_the_read_only_fields_data_are_the_database_&_installation_related._they_are_set_when_you_1st_install_your_system') }}.
-                </span>
-                </div>
-                <ul class="m-0 ps-20 d-flex flex-column gap-1 text-body">
-                    <li>{{ translate('the_app_debug_selection_field_is_for_debugging_your_system_technical_issue') }}.</li>
-                    <li>{{ translate('when_you_on_debug_mode_to_check_your_system_issues_&_error_then_you_can_live_or_dev_mode') }}.</li>
-                </ul>
-            </div>
-
-            <div>
-                <div class="bg-warning bg-opacity-10 fs-12 px-12 py-10 text-dark rounded d-flex gap-2 align-items-center">
-                    <i class="fi fi-sr-info text-warning"></i>
-                    <span>
-                    {{ translate('be_careful_when_change_anything_in_this_page._they_are_directly_connected_to_your_system_database') }}.
-                </span>
-                </div>
-            </div>
-
-            <form action="{{route('admin.system-setup.environment-setup') }}" method="post"
-                          enctype="multipart/form-data">
+        <form action="{{route('admin.system-setup.environment-setup') }}" method="post" enctype="multipart/form-data" class="k-engine" data-k-bench>
             @csrf
-                <div class="card">
-                    <div class="card-body">
-                        <div class="mb-3 mb-sm-20">
-                            <h3>{{ translate('Environment_Information') }}</h3>
-                            <p class="mb-0 fs-12">
-                                {{ translate('in_this_section_you_can_see_your_issue_by_changing_the_active_field_options.') }}
-                            </p>
-                        </div>
-                            <div class="p-12 p-sm-20 bg-section rounded">
-                                <div class="row g-4">
-                                    <div class="col-xl-4 col-md-6">
-                                        <div class="form-group">
-                                            <label class="form-label text-capitalize" for="">{{ translate('app_name') }}
-                                                <span class="tooltip-icon" data-bs-toggle="tooltip"
-                                                    data-bs-placement="right"
-                                                    aria-label="{{ translate('app_name') }}"
-                                                    data-bs-title="{{ translate('app_name') }}">
-                                        </span>
-                                            </label>
-                                            <input type="text" value="{{ env('APP_NAME') }}"
-                                                name="app_name" class="form-control"
-                                                placeholder="{{ translate('ex').':'.translate('EFood') }}" required readonly
-                                                data-bs-toggle="tooltip"
-                                                data-bs-placement="top"
-                                                aria-label="{{ translate('this_field_is_read_only_mode.') }}"
-                                                data-bs-title="{{ translate('this_field_is_read_only_mode.') }}"
-                                                >
-                                        </div>
-                                    </div>
+            <div class="k-pane k-sheet">
+                <x-k.part :title="translate('two_levers')" :lead="translate('both_work_at_once_for_everybody_who_is_in_the_shop')">
+                    <x-k.line kind="middle" :label="translate('when_something_breaks')" for="app_debug">
+                        <select name="app_debug" id="app_debug" class="form-select">
+                            <option value="false" {{env('APP_DEBUG')==0?'selected':''}}>{{ translate('show_a_calm_page') }}</option>
+                            <option value="true" {{env('APP_DEBUG')==1?'selected':''}}>{{ translate('show_the_whole_fault') }}</option>
+                        </select>
+                        <x-k.choose for="app_debug" look="words" :label="translate('when_something_breaks')">
+                            <x-k.choice value="false">{{ translate('show_a_calm_page') }}</x-k.choice>
+                            <x-k.choice value="true">{{ translate('show_the_whole_fault') }}</x-k.choice>
+                        </x-k.choose>
+                    </x-k.line>
+                    <p class="k-told k-told--bad" data-k-when="app_debug=true"><x-k.icon name="alert" :size="22" /><span>{{ translate('every_visitor_would_see_the_inside_of_the_shop_with_each_fault_switch_it_back_as_soon_as_you_have_looked') }}</span></p>
+                    <x-k.line kind="middle" :label="translate('the_shop_is')" for="app_mode">
+                        <select name="app_mode" id="app_mode" class="form-select">
+                            @if (!in_array(config('app.mode'), ['live', 'dev'], true))<option value="{{ config('app.mode') }}" selected>{{ config('app.mode') }}</option>@endif
+                            <option value="live" {{config('app.mode')=='live'?'selected':''}}>{{ translate('in_business') }}</option>
+                            <option value="dev" {{config('app.mode')=='dev'?'selected':''}}>{{ translate('under_construction') }}</option>
+                        </select>
+                        <x-k.choose for="app_mode" look="words" :label="translate('the_shop_is')">
+                            <x-k.choice value="live">{{ translate('in_business') }}</x-k.choice>
+                            <x-k.choice value="dev">{{ translate('under_construction') }}</x-k.choice>
+                        </x-k.choose>
+                    </x-k.line>
+                    <p class="k-told" data-k-when="app_mode=dev"><x-k.icon name="code" :size="22" /><span>{{ translate('for_the_technicians_test_answers_and_tools_are_open_not_for_a_shop_that_sells') }}</span></p>
+                </x-k.part>
+                <x-k.save>
+                    <button type="reset" class="k-btn k-btn--ghost">{{ translate('reset') }}</button>
+                    <button type="{{config('app.mode')!='demo'?'submit':'button'}}" class="k-btn k-btn--primary {{config('app.mode')!='demo'?'':'call-demo-alert'}}">{{ translate('save') }}</button>
+                </x-k.save>
+            </div>
 
-                                    <div class="col-xl-4 col-md-6">
-                                        <div class="form-group">
-                                            <label class="form-label text-capitalize" for="">{{ translate('app_debug') }}</label>
-                                            <select name="app_debug" class="custom-select"
-                                                    data-placeholder="Select_from_dropdown">
-                                                <option></option>
-                                                <option value="true" {{env('APP_DEBUG')==1?'selected':''}}>
-                                                    {{ translate('true') }}
-                                                </option>
-                                                <option value="false" {{env('APP_DEBUG')==0?'selected':''}}>
-                                                    {{ translate('false') }}
-                                                </option>
-                                            </select>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-xl-4 col-md-6">
-                                        <div class="form-group">
-                                            <label class="form-label text-capitalize" for="">{{ translate('app_mode') }}</label>
-                                            <select name="app_mode" class="custom-select"
-                                                    data-placeholder="Select_from_dropdown">
-                                                <option></option>
-                                                <option value="live" {{config('app.mode')=='live'?'selected':''}}>
-                                                    {{ translate('live') }}
-                                                </option>
-                                                <option value="dev" {{config('app.mode')=='dev'?'selected':''}}>
-                                                    {{ translate('dev') }}
-                                                </option>
-                                            </select>
-                                        </div>
-                                    </div>
-
-
-                                    <div class="col-xl-4 col-md-6">
-                                        <div class="form-group">
-                                            <label class="form-label text-capitalize" for="">
-                                                {{ translate('app_url') }}
-                                                <span class="tooltip-icon" data-bs-toggle="tooltip"
-                                                    data-bs-placement="right"
-                                                    aria-label="{{ translate('app_url') }}"
-                                                    data-bs-title="{{ translate('app_url') }}">
-                                        </span>
-                                            </label>
-                                            <input type="text" value="{{ env('APP_URL') }}"
-                                                name="app_url" class="form-control"
-                                                placeholder="{{ translate('ex').':'.'http://localhost'}}" required
-                                                readonly
-                                                data-bs-toggle="tooltip"
-                                                data-bs-placement="top"
-                                                aria-label="{{ translate('this_field_is_read_only_mode.') }}"
-                                                data-bs-title="{{ translate('this_field_is_read_only_mode.') }}"
-                                                >
-                                        </div>
-                                    </div>
-
-                                    <div class="col-xl-4 col-md-6">
-                                        <div class="form-group">
-                                            <label class="form-label text-capitalize" for="">{{ translate('DB_connection') }}</label>
-                                            <input type="text"
-                                                value="{{ config('app.mode') != 'demo' ? env('DB_CONNECTION') : '---' }}"
-                                                name="db_connection" class="form-control"
-                                                placeholder="{{ translate('ex').':'.'mysql' }}" required
-                                                readonly
-                                                data-bs-toggle="tooltip"
-                                                data-bs-placement="top"
-                                                aria-label="{{ translate('this_field_is_read_only_mode.') }}"
-                                                data-bs-title="{{ translate('this_field_is_read_only_mode.') }}"
-                                                >
-                                        </div>
-                                    </div>
-                                    <div class="col-xl-4 col-md-6">
-                                        <div class="form-group">
-                                            <label class="form-label text-capitalize" for="">{{ translate('DB_host') }}</label>
-                                            <input type="text" value="{{ config('app.mode') != 'demo' ? env('DB_HOST') : '---' }}"
-                                                name="db_host" class="form-control"
-                                                placeholder="{{ translate('ex').':'.'http://localhost/' }}" required
-                                                readonly
-                                                data-bs-toggle="tooltip"
-                                                data-bs-placement="top"
-                                                aria-label="{{ translate('this_field_is_read_only_mode.') }}"
-                                                data-bs-title="{{ translate('this_field_is_read_only_mode.') }}"
-                                            >
-                                        </div>
-                                    </div>
-                                    <div class="col-xl-4 col-md-6">
-                                        <div class="form-group">
-                                            <label class="form-label text-capitalize" for="">{{ translate('DB_port') }}</label>
-                                            <input type="text" value="{{ config('app.mode') != 'demo' ? env('DB_PORT') : '---' }}"
-                                                name="db_port" class="form-control"
-                                                placeholder="{{ translate('ex').':'.'3306' }}" required
-                                                readonly
-                                                data-bs-toggle="tooltip"
-                                                data-bs-placement="top"
-                                                aria-label="{{ translate('this_field_is_read_only_mode.') }}"
-                                                data-bs-title="{{ translate('this_field_is_read_only_mode.') }}"
-                                                >
-                                        </div>
-                                    </div>
-                                    <div class="col-xl-4 col-md-6">
-                                        <div class="form-group">
-                                            <label class="form-label text-capitalize" for="">{{ translate('DB_database') }}</label>
-                                            <input type="text"
-                                                value="{{ config('app.mode') != 'demo' ? env('DB_DATABASE') : '---' }}"
-                                                name="db_database" class="form-control"
-                                                placeholder="{{ translate('ex').':'.'demo_db'}} " required
-                                                readonly
-                                                data-bs-toggle="tooltip"
-                                                data-bs-placement="top"
-                                                aria-label="{{ translate('this_field_is_read_only_mode.') }}"
-                                                data-bs-title="{{ translate('this_field_is_read_only_mode.') }}"
-                                                >
-                                        </div>
-                                    </div>
-                                    <div class="col-xl-4 col-md-6">
-                                        <div class="form-group">
-                                            <label class="form-label text-capitalize" for="">{{ translate('DB_username') }}</label>
-                                            <input type="text"
-                                                value="{{ config('app.mode') != 'demo' ? env('DB_USERNAME') : '---' }}"
-                                                name="db_username" class="form-control"
-                                                placeholder="{{ translate('ex').':'.translate('root')  }}" required
-                                                readonly
-                                                data-bs-toggle="tooltip"
-                                                data-bs-placement="top"
-                                                aria-label="{{ translate('this_field_is_read_only_mode.') }}"
-                                                data-bs-title="{{ translate('this_field_is_read_only_mode.') }}"
-                                                >
-                                        </div>
-                                    </div>
-                                    <div class="col-xl-4 col-md-6">
-                                        <div class="form-group">
-                                            <label class="form-label text-capitalize" for="">{{ translate('DB_password') }}</label>
-                                            <input type="password"
-                                                value="{{ config('app.mode') != 'demo' ? env('DB_PASSWORD') : '---' }}"
-                                                name="db_password" class="form-control"
-                                                placeholder="{{ translate('ex').':'.translate('password') }}"
-                                                readonly
-                                                data-bs-toggle="tooltip"
-                                                data-bs-placement="top"
-                                                aria-label="{{ translate('this_field_is_read_only_mode.') }}"
-                                                data-bs-title="{{ translate('this_field_is_read_only_mode.') }}"
-                                                >
-                                        </div>
-                                    </div>
-
-                                    <div class="col-xl-4 col-md-6">
-                                        <div class="form-group">
-                                            <label class="form-label text-capitalize" for="">{{ translate('buyer_username') }}</label>
-                                            <input type="text" value="{{ env('BUYER_USERNAME') }}" class="form-control"
-                                                placeholder="{{ translate('6valley-admin-demo-jhisdfhisufjifjfijqw5467') }}"
-                                                readonly
-                                                data-bs-toggle="tooltip"
-                                                data-bs-placement="top"
-                                                aria-label="{{ translate('this_field_is_read_only_mode.') }}"
-                                                data-bs-title="{{ translate('this_field_is_read_only_mode.') }}"
-                                                >
-                                        </div>
-                                    </div>
-                                    <div class="col-xl-4 col-md-6">
-                                        <div class="form-group">
-                                            <label class="form-label text-capitalize" for="">{{ translate('purchase_code') }}</label>
-                                            <div class="input-icons">
-                                                <input type="password" value="{{ env('PURCHASE_CODE') }}" class="form-control"
-                                                    id="purchase_code" placeholder="{{ translate('00000000000000') }}"
-                                                    readonly
-                                                    data-bs-toggle="tooltip"
-                                                    data-bs-placement="top"
-                                                    aria-label="{{ translate('this_field_is_read_only_mode.') }}"
-                                                    data-bs-title="{{ translate('this_field_is_read_only_mode.') }}"
-                                                    >
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                </div>
-
-                            </div>
-                    </div>
-                </div>
-                <div class="d-flex justify-content-end trans3 mt-4 action-btn-wrapper-container">
-                    <div class="d-flex justify-content-sm-end justify-content-center gap-3 flex-grow-1 flex-grow-sm-0 bg-white action-btn-wrapper trans3">
-                        <button type="reset" class="btn btn-secondary px-3 px-sm-4 w-120">{{ translate('reset') }}</button>
-                        <button type="{{config('app.mode')!='demo'?'submit':'button'}}" class="btn btn-primary px-3 px-sm-4 {{config('app.mode')!='demo'?'':'call-demo-alert'}}">
-                            <i class="fi fi-sr-disk"></i>
-                            {{ translate('save_information') }}
-                        </button>
-                    </div>
-                </div>
-            </form>
-
-            @if((config('app.mode') != 'demo' && config('app.mode') == 'dev'))
-                <div class="row d-none">
-                    <div class="col-md-4">
-                        <div class="card">
-                            <div class="border-bottom px-4 py-3">
-                                <h5 class="mb-0 text-capitalize d-flex align-items-center gap-2">
-                                    <img width="20"
-                                         src="{{dynamicAsset(path: 'public/assets/back-end/img/environment.png') }}" alt="">
-                                    {{ translate('Force_HTTPS') }}
-                                </h5>
-                            </div>
-                            <div class="card-body">
-                                <form action="{{route('admin.system-setup.environment-https-setup') }}"
-                                      method="post"
-                                      enctype="multipart/form-data">
-                                    @csrf
-                                    <div class="form-group mb-3">
-                                        <label class="form-label" for="">{{ translate('Force_HTTPS') }}</label>
-                                        <select name="force_https" class="custom-select"
-                                                data-placeholder="{{ translate('Select_from_dropdown') }}">
-                                            <option></option>
-                                            <option value="true" {{ env('FORCE_HTTPS') ? 'selected' : '' }}>
-                                                {{ translate('true') }}
-                                            </option>
-                                            <option value="false" {{ !env('APP_DEBUG') ? 'selected' : '' }}>
-                                                {{ translate('false') }}
-                                            </option>
-                                        </select>
-                                    </div>
-                                    <div class="d-flex justify-content-end flex-wrap gap-3">
-                                        <button type="submit" class="btn btn-primary px-5">
-                                            {{ translate('Update') }}
-                                        </button>
-                                    </div>
-                                </form>
+            <section class="k-pane k-sheet">
+                <x-k.part :title="translate('what_was_set_when_the_shop_was_installed')" :lead="translate('only_to_read_whoever_looks_after_the_server_changes_it_there')">
+                    @foreach ([
+                        ['name_and_address', 'globe', [['app_name', 'name', env('APP_NAME')], ['app_url', 'address', env('APP_URL')]]],
+                        ['database', 'database', [
+                            ['db_connection', 'kind', $isDemo ? '---' : env('DB_CONNECTION')], ['db_host', 'server', $isDemo ? '---' : env('DB_HOST')],
+                            ['db_port', 'port', $isDemo ? '---' : env('DB_PORT')], ['db_database', 'name', $isDemo ? '---' : env('DB_DATABASE')],
+                            ['db_username', 'username', $isDemo ? '---' : env('DB_USERNAME')], ['db_password', 'password', env('DB_PASSWORD') ? '••••••••' : ''],
+                        ]],
+                        ['licence', 'key', [['buyer_username', 'buyer', env('BUYER_USERNAME')], ['purchase_code', 'purchase_code', env('PURCHASE_CODE') ? '••••••••' : '']]],
+                    ] as [$group, $icon, $facts])
+                        <div class="k-plate-of-facts">
+                            <h3><x-k.icon :name="$icon" :size="20" />{{ translate($group) }}</h3>
+                            <div>
+                                @foreach ($facts as [$name, $label, $value])
+                                    <label for="{{ $name }}"><span>{{ translate($label) }}</span><input type="text" id="{{ $name }}" name="{{ $name }}" dir="ltr" value="{{ $value }}" placeholder="{{ translate('nothing_written') }}" readonly></label>
+                                @endforeach
                             </div>
                         </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="card">
-                            <div class="border-bottom px-4 py-3">
-                                <h5 class="mb-0 text-capitalize d-flex align-items-center gap-2">
-                                    <img width="20"
-                                         src="{{dynamicAsset(path: 'public/assets/back-end/img/environment.png') }}" alt="">
-                                    {{ translate('Optimize_System') }}
-                                </h5>
-                            </div>
-                            <div class="card-body">
-                                <form action="{{ route('admin.system-setup.optimize-system') }}"
-                                      method="post"
-                                      enctype="multipart/form-data">
-                                    @csrf
-
-                                    <div class="form-group mb-3">
-                                        <label class="form-label" for="">{{ translate('Optimize_Type') }}</label>
-                                        <select name="optimize_type" class="custom-select"
-                                                data-placeholder="{{ translate('Select_from_dropdown') }}">
-                                            <option></option>
-                                            <option value="cache">{{ translate('Clear_All_Cache') }}</option>
-                                            <option value="migrate">{{ translate('Migrate_Database') }}</option>
-                                            <option value="update">{{ translate('Update_Database') }}</option>
-                                        </select>
-                                    </div>
-                                    <div class="d-flex justify-content-end flex-wrap gap-3">
-                                        <button type="submit" class="btn btn-primary px-5">
-                                            {{ translate('Update') }}
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-4">
-                        <div class="card">
-                            <div class="border-bottom px-4 py-3">
-                                <h5 class="mb-0 text-capitalize d-flex align-items-center gap-2">
-                                    <img width="20"
-                                         src="{{dynamicAsset(path: 'public/assets/back-end/img/environment.png') }}" alt="">
-                                    {{ translate('Install_Passport') }}
-                                </h5>
-                            </div>
-                            <div class="card-body">
-                                <form action="{{route('admin.system-setup.install-passport') }}"
-                                      method="post"
-                                      enctype="multipart/form-data">
-                                    @csrf
-                                    <div class="form-group mb-3">
-                                        <label class="form-label" for="">{{ translate('Install') }}</label>
-                                        <select name="status" class="custom-select"
-                                                data-placeholder="{{ translate('Select_from_dropdown') }}">
-                                            <option></option>
-                                            <option value="yes">{{ translate('Yes') }}</option>
-                                        </select>
-                                    </div>
-                                    <div class="d-flex justify-content-end flex-wrap gap-3">
-                                        <button type="submit" class="btn btn-primary px-5">
-                                            {{ translate('Update') }}
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @endif
-        </div>
+                    @endforeach
+                </x-k.part>
+            </section>
+        </form>
     </div>
     @include("layouts.admin.partials.offcanvas._environment-setup")
 @endsection
-
-@push('script')
-    <script>
-        'use strict';
-        var swiper = new Swiper(".mySwiper", {
-            navigation: {
-                nextEl: ".swiper-button-next1",
-                prevEl: ".swiper-button-prev1",
-            },
-            pagination: {
-                el: ".swiper-pagination1",
-            },
-        });
-
-        var swiper2 = new Swiper(".mySwiper2", {
-            navigation: {
-                nextEl: ".swiper-button-next2",
-                prevEl: ".swiper-button-prev2",
-            },
-            pagination: {
-                el: ".swiper-pagination2",
-                type: "fraction",
-            },
-        });
-    </script>
-@endpush

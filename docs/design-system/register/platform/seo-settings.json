@@ -1,0 +1,152 @@
+{
+    "resources/views/admin-views/seo-settings/error-logs.blade.php": {
+        "name": "404 logs",
+        "kind": "page",
+        "address": "/admin/seo-settings/error-logs/index",
+        "seen by": "the head office",
+        "windows": [
+            "add-edit-modal",
+            "cleanErrorLog"
+        ],
+        "forms": [
+            "admin.seo-settings.error-logs.delete-selected-error-logs",
+            "admin.seo-settings.error-logs.index"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "addresses visitors asked for in vain, each a road that ends nowhere until it is led to a page; many can be chosen and deleted"
+    },
+    "resources/views/admin-views/seo-settings/health.blade.php": {
+        "name": "SEO Health",
+        "kind": "page",
+        "address": "/admin/seo-settings/health",
+        "seen by": "the head office",
+        "old look": 0,
+        "state": "composed",
+        "composed": "how the shop is found: how many products of the page lack something, one bar for each fault with what mends it, and every such product drawn as the search result a visitor would see, with its gaps left open"
+    },
+    "resources/views/admin-views/seo-settings/redirects.blade.php": {
+        "name": "SEO Redirects",
+        "kind": "page",
+        "address": "/admin/seo-settings/redirects",
+        "seen by": "the head office",
+        "windows": [
+            "k-road-dialog",
+            "surely"
+        ],
+        "forms": [
+            "admin.seo-settings.redirects.index",
+            "admin.seo-settings.redirects.store"
+        ],
+        "fields": 7,
+        "old look": 0,
+        "state": "composed",
+        "composed": "each moved address is a road from the old one to the new, whole when for good and broken when for now, grey when it rests; one window writes and changes it"
+    },
+    "resources/views/admin-views/seo-settings/robot-txt.blade.php": {
+        "name": "Robots.txt",
+        "kind": "page",
+        "address": "/admin/seo-settings/robot-txt",
+        "seen by": "the head office",
+        "forms": [
+            "admin.seo-settings.update-robot-text"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "the file in its well, and beside it what it says, robot by robot, in plain words"
+    },
+    "resources/views/admin-views/seo-settings/robots-meta-content-view.blade.php": {
+        "name": "SEO Settings",
+        "kind": "page",
+        "address": "/admin/seo-settings/robots-meta-content/page-content-view?page_name=default",
+        "seen by": "the head office",
+        "forms": [
+            "admin.seo-settings.robots-meta-content.page-content-update"
+        ],
+        "fields": 15,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "one page of the shop: words, shared picture and place in the search, beside the result and the shared card they make"
+    },
+    "resources/views/admin-views/seo-settings/robots-meta-content.blade.php": {
+        "name": "Robots meta content",
+        "kind": "page",
+        "address": "/admin/seo-settings/robots-meta-content",
+        "seen by": "the head office",
+        "windows": [
+            "page-add-modal"
+        ],
+        "forms": [
+            "admin.seo-settings.robots-meta-content.add-page"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "the pages of the shop as they are found, one result each, first the words that stand in for every page without its own"
+    },
+    "resources/views/admin-views/seo-settings/sitemap.blade.php": {
+        "name": "Sitemap",
+        "kind": "page",
+        "address": "/admin/seo-settings/sitemap",
+        "seen by": "the head office",
+        "windows": [
+            "sitemap-upload-modal"
+        ],
+        "forms": [
+            "admin.seo-settings.sitemap-manual-upload"
+        ],
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "three ways to a new map of the shop and the maps made so far, each a sheet with its day, size, download and removal"
+    },
+    "resources/views/admin-views/seo-settings/templates.blade.php": {
+        "name": "SEO Templates",
+        "kind": "page",
+        "address": "/admin/seo-settings/templates",
+        "seen by": "the head office",
+        "windows": [
+            "surely"
+        ],
+        "forms": [
+            "admin.seo-settings.templates.save"
+        ],
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "one sentence with gaps: a touched word stands where the owner writes, the result beside it fills the gaps in words, and the kept patterns read as sentences"
+    },
+    "resources/views/admin-views/seo-settings/translations.blade.php": {
+        "name": "SEO Content",
+        "kind": "page",
+        "address": "/admin/seo-settings/translations",
+        "seen by": "the head office",
+        "windows": [
+            "surely"
+        ],
+        "forms": [
+            "admin.seo-settings.translations.index",
+            "admin.seo-settings.translations.save"
+        ],
+        "fields": 13,
+        "old look": 0,
+        "state": "composed",
+        "composed": "the words of one page in one language, written beside the search result they make; the page is found by its name, not its number, and what was written last stands below as results"
+    },
+    "resources/views/admin-views/seo-settings/web-master-tool.blade.php": {
+        "name": "Webmaster tools",
+        "kind": "page",
+        "address": "/admin/seo-settings/web-master-tool",
+        "seen by": "the head office",
+        "forms": [
+            "admin.seo-settings.web-master-tool"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "four search engines, each with its code, the line the shop writes with it, and whether the shop is proven to be the owner's"
+    }
+}

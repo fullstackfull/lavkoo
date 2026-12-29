@@ -58,7 +58,7 @@ class TheRefundPaperTotalsEachCurrencyOnItsOwnTest extends ApiAddressTestCase
         $this->theSettings(['currency_model' => $currencyModel]);
         $this->refundsOfTwoMarkets();
 
-        $this->assertSame(['1 Total refund amount ' . $printed], $this->theTableOfThePaper());
+        $this->assertSame(['Total refund amount ' . $printed], $this->theAnswerOfThePaper());
     }
 
     /** @return array<string, array{currencyModel: string, printed: string}> */
@@ -76,10 +76,10 @@ class TheRefundPaperTotalsEachCurrencyOnItsOwnTest extends ApiAddressTestCase
         $this->theTotalsAreTakenApart();
 
         $this->assertSame([
-            'Totals KWD', '1 Total refund amount 5.505KD',
-            'Totals SAR', '1 Total refund amount 50.25SAR',
-            'Totals SAR', '1 Total refund amount 100.10SAR',
-        ], $this->theTableOfThePaper(), 'the recorded currencies by code, and what was recorded in none last');
+            'KWD 5.505 KD',
+            'SAR 50.25 SAR',
+            'SAR 100.10SAR',
+        ], $this->theAnswerOfThePaper(), 'the recorded currencies by code, and what was recorded in none last');
     }
 
     /** A currency that was recorded is in its own amounts already, whatever the platform keeps the others in. */
@@ -90,10 +90,10 @@ class TheRefundPaperTotalsEachCurrencyOnItsOwnTest extends ApiAddressTestCase
         $this->theTotalsAreTakenApart();
 
         $this->assertSame([
-            'Totals KWD', '1 Total refund amount 5.505KD',
-            'Totals SAR', '1 Total refund amount 50.25SAR',
-            'Totals SAR', '1 Total refund amount 375.38SAR',
-        ], $this->theTableOfThePaper());
+            'KWD 5.505 KD',
+            'SAR 50.25 SAR',
+            'SAR 375.38SAR',
+        ], $this->theAnswerOfThePaper());
     }
 
     /**
@@ -108,7 +108,7 @@ class TheRefundPaperTotalsEachCurrencyOnItsOwnTest extends ApiAddressTestCase
         $this->refundOf(amount: $amount, record: $record);
         $this->theTotalsAreTakenApart();
 
-        $this->assertSame(['1 Total refund amount ' . $printed], $this->theTableOfThePaper());
+        $this->assertSame(['Total refund amount ' . $printed], $this->theAnswerOfThePaper());
     }
 
     /** @return array<string, array{record: array{0: ?string, 1: ?int}, amount: float, printed: string}> */
@@ -116,8 +116,8 @@ class TheRefundPaperTotalsEachCurrencyOnItsOwnTest extends ApiAddressTestCase
     {
         return [
             'orders that record nothing' => ['record' => self::RECORDS_NOTHING, 'amount' => 100.1, 'printed' => '200.20SAR'],
-            'riyals' => ['record' => self::RIYALS, 'amount' => 50.25, 'printed' => '100.50SAR'],
-            'dinars' => ['record' => self::DINARS, 'amount' => 5.505, 'printed' => '11.010KD'],
+            'riyals' => ['record' => self::RIYALS, 'amount' => 50.25, 'printed' => '100.50 SAR'],
+            'dinars' => ['record' => self::DINARS, 'amount' => 5.505, 'printed' => '11.010 KD'],
         ];
     }
 
@@ -128,7 +128,7 @@ class TheRefundPaperTotalsEachCurrencyOnItsOwnTest extends ApiAddressTestCase
             $this->theTotalsAreTakenApart();
         }
 
-        $this->assertSame(['1 Total refund amount 0.00SAR'], $this->theTableOfThePaper());
+        $this->assertSame(['Total refund amount 0.00SAR'], $this->theAnswerOfThePaper());
     }
 
     /** @return array<string, array{bool}> */
@@ -144,7 +144,7 @@ class TheRefundPaperTotalsEachCurrencyOnItsOwnTest extends ApiAddressTestCase
             $this->refundOf(amount: 10, record: self::RIYALS);
         }
 
-        $this->assertSame(['1 Total refund amount 300.00SAR'], $this->theTableOfThePaper());
+        $this->assertSame(['Total refund amount 300.00 SAR'], $this->theAnswerOfThePaper());
     }
 
     /** The list is searched and not dated, so the paper names the days its own refunds stand between, and none when it has none. */
@@ -192,14 +192,12 @@ class TheRefundPaperTotalsEachCurrencyOnItsOwnTest extends ApiAddressTestCase
         config(['gcc.reports.how_a_total_over_many_currencies_is_printed' => HowATotalOverManyCurrenciesIsPrinted::A_BLOCK_PER_CURRENCY]);
     }
 
-    /** @return list<string> the text of each row of the paper's tables, one table for a currency, below their headings */
-    private function theTableOfThePaper(): array
+    /** @return list<string> what stands at the head of the paper: each total under its name */
+    private function theAnswerOfThePaper(): array
     {
-        $paper = $this->thePaper();
-        $this->assertGreaterThan(0, preg_match_all('/<table class="paper-rows".*?<tbody>(.*?)<\/tbody>/s', $paper, $tables), 'the paper has a table');
-        preg_match_all('/<tr\b[^>]*>(.*?)<\/tr>/s', implode($tables[1]), $rows);
+        $this->assertGreaterThan(0, preg_match_all('/<span class="paper-answer-name">(.*?)<\/span>.*?<span class="paper-answer-(?:figure|alone)"[^>]*>(.*?)<\/span>/s', $this->thePaper(), $totals, PREG_SET_ORDER), 'the paper has an answer');
 
-        return array_map(static fn (string $row): string => trim((string) preg_replace('/[\s—]+/u', ' ', html_entity_decode(strip_tags($row)))), $rows[1]);
+        return array_map(static fn (array $total): string => trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($total[1] . ' ' . $total[2])))), $totals);
     }
 
     /** @param array<string, string> $query */

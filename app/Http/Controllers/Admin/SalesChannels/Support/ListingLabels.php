@@ -109,13 +109,17 @@ final class ListingLabels
      */
     public function problem(string $code): string
     {
-        return in_array($code, self::PROBLEMS, true) ? translate($code) : $code;
+        return match (true) {
+            in_array($code, self::PROBLEMS, true) => translate($code),
+            $code === 'product_type' => translate('the_channels_product_type'),
+            default => $code,
+        };
     }
 
     /** @param list<string> $codes */
     public function problems(array $codes): string
     {
-        return implode(' · ', array_map(fn (string $code): string => $this->problem($code), $codes));
+        return implode('. ', array_map(fn (string $code): string => $this->problem($code), $codes));
     }
 
     /** Where the product stands on one channel. A state this version does not know is shown as stored. */

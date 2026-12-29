@@ -10,9 +10,13 @@ use App\Exports\OrderTransactionReportExport;
 use App\Exports\WalletBonusReportExport;
 use App\Services\Admin\Reports\TransactionReportService;
 use App\Services\Admin\Reports\TransectionReportPdfService;
+use App\Services\Dashboard\DashboardPeriod;
+use App\Services\Panel\MarketsOfTheReader;
+use App\Services\Panel\OrderOfAList;
 use App\Services\Reports\HowTheOrdersWerePaid;
 use App\Services\Reports\ReportWindow;
 use App\Services\Reports\WalletBonusReport;
+use App\Services\Reports\WhatWasSoldOverTime;
 use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
 use App\Services\Staff\PickerChoices;
@@ -43,8 +47,10 @@ class TransactionReportController extends Controller
         private readonly CustomerRepositoryInterface $customerRepo,
         private readonly TransactionReportService $transactionReportService,
         private readonly HowTheOrdersWerePaid $payments,
+        private readonly WhatWasSoldOverTime $overTime,
         private readonly StaffCustomerPickers $customerPickers,
         private readonly WalletBonusReport $walletBonusReport,
+        private readonly MarketsOfTheReader $marketsOfTheReader,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -66,7 +72,8 @@ class TransactionReportController extends Controller
         $totalStores = $transactions->clone()->toBase()->distinct()->get(['seller_id', 'seller_is'])->count();
 
         $query_param = ['search' => $search, 'status' => $status, 'customer_id' => $customer_id, 'date_type' => $date_type, 'from' => $from, 'to' => $to];
-        $transactions = $transactions->latest('created_at')->latest('id')->paginate(Helpers::pagination_limit())->appends($query_param);
+        $sorting = $this->orderOfTheTransactions(request: $request);
+        $transactions = $sorting->of(rows: $transactions->latest('created_at')->latest('id'))->paginate(Helpers::pagination_limit())->appends($query_param);
 
         $order_transaction_chart = self::order_transaction_chart_filter($request);
 
@@ -117,9 +124,39 @@ class TransactionReportController extends Controller
             return $item;
         })->toArray());
 
-        return view('admin-views.transaction.order-list', compact('transactionsTableData', 'customers', 'sellers', 'transactions', 'search', 'status',
+        $period = new DashboardPeriod(type: $date_type, window: ReportWindow::make(type: $date_type, from: $from, to: $to));
+        $sold = $this->overTime->of(
+            orders: fn (ReportWindow $window) => self::order_transaction_date_common_query($request, $window->from, $window->to),
+            period: $period,
+        );
+
+        return view('admin-views.transaction.order-list', compact('period', 'sold', 'transactionsTableData', 'customers', 'sellers', 'transactions', 'search', 'status',
             'from', 'to', 'customer_id', 'seller_id', 'payment_status', 'order_data', 'date_type', 'payment_data', 'payment_blocks',
-            'order_transaction_chart', 'chartDataOrderAmountLabel'));
+            'order_transaction_chart', 'chartDataOrderAmountLabel', 'sorting'));
+    }
+
+    private function orderOfTheTransactions(Request $request): OrderOfAList
+    {
+        $areOfOneMoney = $this->marketsOfTheReader->shareOneMoney(markets: $this->marketsOfTheReader->of(admin: auth('admin')->user()));
+
+        return OrderOfAList::asked(request: $request, columns: [
+            'number' => ['created_at', OrderOfAList::DAYS],
+            'amount' => $areOfOneMoney ? [Order::query()->select('order_amount')->whereColumn('orders.id', 'order_transactions.order_id'), OrderOfAList::FIGURES] : null,
+        ], byItself: '-number');
+    }
+
+    private function orderOfTheBonuses(Request $request): OrderOfAList
+    {
+        $areOfOneMoney = $this->marketsOfTheReader->shareOneMoney(
+            markets: $this->marketsOfTheReader->of(admin: auth('admin')->user()),
+            chosen: $this->walletBonusReport->filtersOf(request: $request)['country'],
+        );
+
+        return OrderOfAList::asked(request: $request, columns: [
+            'date' => ['created_at', OrderOfAList::DAYS],
+            'paid_in' => $areOfOneMoney ? ['credit', OrderOfAList::FIGURES] : null,
+            'bonus' => $areOfOneMoney ? ['admin_bonus', OrderOfAList::FIGURES] : null,
+        ], byItself: '-date');
     }
 
     /**
@@ -131,9 +168,10 @@ class TransactionReportController extends Controller
         $from = $request['from'];
         $to = $request['to'];
         $dateType = ReportWindow::typeAsked(request: $request);
-        $vendor = $request['seller_id'] != 'all' ? $this->vendorRepo->getFirstWhere(params: ['id' => $request['seller_id']]) : 'all';
+        $sellerId = $request['seller_id'] ?? 'all';
+        $vendor = in_array($sellerId, ['all', 'inhouse'], true) ? $sellerId : $this->vendorRepo->getFirstWhere(params: ['id' => $sellerId]);
         $customer = isset($request['customer_id']) && $request['customer_id'] != 'all' ? $this->customerRepo->getFirstWhere(params: ['id' => $request['customer_id']]) : 'all';
-        $transactions = self::order_transaction_table_data_filter($request)->latest('created_at')->get();
+        $transactions = $this->orderOfTheTransactions(request: $request)->of(rows: self::order_transaction_table_data_filter($request)->latest('created_at'))->get();
         $transactionsTableData = $this->transactionReportService->getOrderTransactionListFormatedData($transactions);
 
         $data = [
@@ -347,13 +385,13 @@ class TransactionReportController extends Controller
             $number = 12;
             $default_inc = 1;
             $currentStartYear = date('Y-01-01');
-            $currentEndYear = date('Y-12-31');
+            $currentEndYear = date('Y-12-31 23:59:59');
             $from_year = date('Y');
 
             return self::order_transaction_same_year($request, $currentStartYear, $currentEndYear, $from_year, $number, $default_inc);
         } elseif ($date_type == 'this_month') { //this month table
             $current_month_start = date('Y-m-01');
-            $current_month_end = date('Y-m-t');
+            $current_month_end = date('Y-m-t 23:59:59');
             $inc = 1;
             $month = date('m');
             $number = date('d', strtotime($current_month_end));
@@ -597,10 +635,15 @@ class TransactionReportController extends Controller
         $filters = $this->walletBonusReport->filtersOf(request: $request);
         $bonuses = $this->walletBonusReport->bonuses(filters: $filters);
 
+        $period = $filters['period'];
+        $sorting = $this->orderOfTheBonuses(request: $request);
+
         return view('admin-views.transaction.wallet-bonus', [
+            'sorting' => $sorting,
+            'period' => new DashboardPeriod(type: $period, window: ReportWindow::make(type: $period, from: $filters['from']?->toDateString(), to: $filters['to']?->toDateString())),
             'filters' => $filters,
             'totals' => $this->walletBonusReport->totalsPerCurrency(bonuses: $bonuses),
-            'bonuses' => $bonuses->with('user')->latest('created_at')->latest('id')
+            'bonuses' => $sorting->of(rows: $bonuses->with('user')->latest('created_at')->latest('id'))
                 ->paginate(PagedList::sizeOrTheShopsDefault())->appends($request->except('page')),
             'customers' => $this->walletBonusReport->customers(),
             'paymentMethods' => $this->walletBonusReport->paymentMethods(),
@@ -629,7 +672,7 @@ class TransactionReportController extends Controller
             'filters' => $filters,
             'customer' => $filters['customer'] === null ? null : $this->walletBonusReport->customers()->firstWhere('id', $filters['customer']),
             'totals' => $this->walletBonusReport->totalsPerCurrency(bonuses: $bonuses),
-            'bonuses' => $bonuses->with('user')->latest('created_at')->latest('id')->get(),
+            'bonuses' => $this->orderOfTheBonuses(request: $request)->of(rows: $bonuses->with('user')->latest('created_at')->latest('id'))->get(),
         ];
     }
 }

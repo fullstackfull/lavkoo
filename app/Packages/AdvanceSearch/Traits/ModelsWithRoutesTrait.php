@@ -2,152 +2,146 @@
 
 namespace App\Packages\AdvanceSearch\Traits;
 
+use App\Models\Brand;
+use App\Models\BusinessPage;
+use App\Models\Category;
+use App\Models\Contact;
+use App\Models\Coupon;
+use App\Models\DeliveryMan;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\RefundRequest;
+use App\Models\Seller;
+use App\Models\Shop;
+use App\Models\Subscription;
+use App\Models\User;
+use App\Packages\AdvanceSearch\FoundRow;
+use Modules\Auction\app\Models\AuctionProduct;
+use Modules\Blog\app\Models\Blog;
+
 trait ModelsWithRoutesTrait
 {
-    public function getModelPrefix(): string
-    {
-        return 'advanced_search_';
-    }
-
-
+    /**
+     * The kinds of row the search looks through, by the name of the group their hits come back in.
+     *
+     * `column` is asked for the typed words, `whole` only for a value that equals what was typed, and `names` are the keys of the row in the
+     * table of translations, so that a thing is found by its name in every language. `through` are the rows that lead to the one looked for:
+     * a vendor is found by the name of their shop and a customer by the number of an order of theirs. `page` opens one row and `list` is the
+     * page of its kind, whose own search field is `asks`; what stands in braces is read from the row ({@see FoundRow}).
+     *
+     * @return array<string, array<string, mixed>>
+     */
     public function getModels(): array
     {
         $models = [
             'users' => [
-                'model' => 'App\Models\User',
-                'translationable_type' => 'App\Models\User',
-                'type' => 'users',
-                'column' => ['id', 'name', 'f_name', 'l_name', 'phone'],
-                'routes' => ['admin/customer/list', 'admin/customer/view/{id}'],
-                'access_type' => ['admin', 'vendor'],
-                'relations' => [
-                    'orders' => [
-                        'columns' => ['id', 'customer_id', 'order_group_id', 'order_amount', 'payment_status', 'order_status'],
-                        'admin_routes' => [
-                            'admin/orders/details/{id}' => 'order_Details',
-                        ],
-                        'vendor_routes' => [
-                            'vendor/orders/details/{id}' => 'order_Details',
-                        ],
-                    ]
-                ]
+                'model' => User::class,
+                'column' => ['name', 'f_name', 'l_name', 'phone', 'email'],
+                'through' => [['model' => Order::class, 'leads_by' => 'customer_id', 'whole' => ['id', 'order_group_id'], 'only' => ['is_guest' => 0]]],
+                'page' => 'admin/customer/view/{id}',
+                'list' => 'admin/customer/list',
+                'list_name' => 'customer_List',
             ],
             'sellers' => [
-                'model' => 'App\Models\Seller',
-                'translationable_type' => 'App\Models\Seller',
-                'type' => 'sellers',
-                'column' => ['id', 'f_name', 'l_name','phone','email'],
-                'routes' => ['admin/vendors/list', 'admin/vendors/view/{id}'],
-                'access_type' => ['admin', 'vendor']
+                'model' => Seller::class,
+                'column' => ['f_name', 'l_name', 'phone', 'email'],
+                'through' => [['model' => Shop::class, 'leads_by' => 'seller_id', 'column' => ['name'], 'names' => ['name']]],
+                'page' => 'admin/vendors/view/{id}',
+                'list' => 'admin/vendors/list',
+                'list_name' => 'vendor_List',
             ],
             'categories' => [
-                'model' => 'App\Models\Category',
-                'translationable_type' => 'App\Models\Category',
-                'type' => 'categories',
-                'column' => ['id', 'name', 'slug'],
-                'routes' => ['admin/category/view', 'admin/category/update/{id}'],
-                'access_type' => ['admin', 'vendor']
+                'model' => Category::class,
+                'column' => ['name', 'slug'],
+                'names' => ['name'],
+                'page' => null,
+                'list' => 'admin/{level}/view',
             ],
             'brands' => [
-                'model' => 'App\Models\Brand',
-                'translationable_type' => 'App\Models\Brand',
-                'type' => 'brands',
-                'column' => ['id', 'name', 'image'],
-                'routes' => ['admin/brand/list', 'admin/brand/update/{id}'],
-                'access_type' => ['admin', 'vendor']
+                'model' => Brand::class,
+                'column' => ['name'],
+                'names' => ['name'],
+                'page' => 'admin/brand/update/{id}',
+                'list' => 'admin/brand/list',
+                'list_name' => 'brand_List',
             ],
             'coupons' => [
-                'model' => 'App\Models\Coupon',
-                'translationable_type' => 'App\Models\Coupon',
-                'type' => 'coupons',
-                'column' => ['id', 'title', 'code'],
-                'routes' => ['admin/coupon/add', 'admin/coupon/{id}'],
-                'access_type' => ['admin', 'vendor'],
-
+                'model' => Coupon::class,
+                'column' => ['title', 'code'],
+                'page' => 'admin/coupon/update/{id}',
+                'list' => 'admin/coupon/add',
+                'list_name' => 'coupon_list',
             ],
             'products' => [
-                'model' => 'App\Models\Product',
-                'translationable_type' => 'App\Models\Product',
-                'type' => 'products',
-                'column' => ['id', 'name', 'slug', 'thumbnail', 'meta_title', 'meta_description', 'code'],
-                'routes' => ['admin/products/list/in-house', 'admin/products/update/{id}'],
-                'access_type' => ['admin', 'vendor'],
+                'model' => Product::class,
+                'column' => ['name', 'slug', 'code', 'meta_title', 'meta_description'],
+                'names' => ['name'],
+                'page' => 'admin/products/view/{panel}/{id}',
+                'list' => 'admin/products/list/{panel}',
             ],
             'blogs' => [
-                'model' => 'Modules\Blog\app\Models\Blog',
-                'translationable_type' => 'Modules\Blog\app\Models\Blog',
-                'type' => 'blogs',
-                'column' => ['id', 'title', 'slug'],
-                'routes' => ['admin/blog/view'],
-                'access_type' => ['admin', 'vendor']
+                'model' => Blog::class,
+                'column' => ['title', 'slug'],
+                'page' => 'admin/blog/edit?id={id}',
+                'list' => 'admin/blog/view',
+                'list_name' => 'blog_list',
             ],
             'delivery_men' => [
-                'model' => 'App\Models\DeliveryMan',
-                'translationable_type' => 'App\Models\DeliveryMan',
-                'type' => 'delivery_men',
-                'column' => ['id', 'f_name', 'l_name', 'phone'],
-                'routes' => ['admin/delivery-man/list'],
-                'access_type' => ['admin', 'vendor'],
-
+                'model' => DeliveryMan::class,
+                'column' => ['f_name', 'l_name', 'phone'],
+                'page' => 'admin/delivery-man/earning-statement-overview/{id}',
+                'list' => 'admin/delivery-man/list',
+                'list_name' => 'delivery_men',
             ],
             'orders' => [
-                'model' => 'App\Models\Order',
-                'translationable_type' => 'App\Models\Order',
-                'type' => 'orders',
-                'column' => ['id', 'order_group_id', 'order_amount', 'payment_status', 'order_status'],
-                'routes' => ['admin/orders/list/all', 'admin/orders/details/{id}'],
-                'access_type' => ['admin', 'vendor'],
+                'model' => Order::class,
+                'column' => ['order_group_id'],
+                'whole' => ['order_amount', 'payment_status', 'order_status'],
+                'page' => 'admin/orders/details/{id}',
+                'list' => 'admin/orders/list/all',
+                'list_name' => 'order_List',
             ],
             'refund_requests' => [
-                'model' => 'App\Models\RefundRequest',
-                'translationable_type' => 'App\Models\RefundRequest',
-                'type' => 'refund_requests',
-                'column' => ['id', 'refund_reason', 'status'],
-                'routes' => ['admin/refund-section/refund/list/pending', 'admin/refund-section/refund/list/approved', 'admin/refund-section/refund/list/refunded', 'admin/refund-section/refund/list/rejected','refund-section/refund/details/{id}'],
-                'access_type' => ['admin', 'vendor'],
+                'model' => RefundRequest::class,
+                'column' => ['refund_reason'],
+                'whole' => ['status', 'order_id'],
+                'page' => 'admin/refund-section/refund/details/{id}',
+                'list' => 'admin/refund-section/refund/list/{status}',
             ],
             'contacts' => [
-                'model' => 'App\Models\Contact',
-                'translationable_type' => 'App\Models\Contact',
-                'type' => 'contacts',
-                'column' => ['id', 'name', 'email', 'subject', 'message'],
-                'routes' => ['admin/contact/list'],
-                'access_type' => ['admin', 'vendor'],
+                'model' => Contact::class,
+                'column' => ['name', 'email', 'subject', 'message'],
+                'page' => 'admin/contact/view/{id}',
+                'list' => 'admin/contact/list',
+                'list_name' => 'messages',
             ],
             'subscriptions' => [
-                'model' => 'App\Models\Subscription',
-                'translationable_type' => 'App\Models\Subscription',
-                'type' => 'subscriptions',
-                'column' => ['id', 'email'],
-                'routes' => ['admin/customer/subscriber-list'],
-                'access_type' => ['admin', 'vendor'],
+                'model' => Subscription::class,
+                'column' => ['email'],
+                'page' => null,
+                'list' => 'admin/customer/subscriber-list',
+                'list_name' => 'subscribers',
             ],
             'business_pages' => [
-                'model' => 'App\Models\BusinessPage',
-                'translationable_type' => 'App\Models\BusinessPage',
-                'type' => 'business_page',
+                'model' => BusinessPage::class,
                 'column' => ['title', 'slug'],
-                'routes' => ['admin/pages-and-media/list'],
-                'access_type' => ['admin', 'vendor'],
+                'page' => 'admin/pages-and-media/update?slug={slug}',
+                'list' => 'admin/pages-and-media/list',
+                'list_name' => 'business_pages',
+                'asks' => 'search',
             ],
-
         ];
 
-        if (function_exists('getCheckAddonPublishedStatus') && getCheckAddonPublishedStatus(moduleName: 'Auction')) {
+        if (getCheckAddonPublishedStatus(moduleName: 'Auction')) {
             $models['auctions'] = [
-                'model' => 'Modules\Auction\app\Models\AuctionProduct',
-                'translationable_type' => 'Modules\Auction\app\Models\AuctionProduct',
-                'type' => 'auctions',
-                'column' => ['id', 'name'],
-                'routes' => ['admin/auction/products/view?id={id}'],
-                'access_type' => ['admin'],
+                'model' => AuctionProduct::class,
+                'column' => ['name'],
+                'page' => 'admin/auction/products/view?id={id}',
+                'list' => null,
+                'list_name' => null,
             ];
         }
 
         return $models;
-    }
-
-    public function getRoutes()
-    {
     }
 }

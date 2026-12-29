@@ -3,93 +3,72 @@
 @section('title', $order->reference)
 
 @php
-    $statusMap = ['draft' => 'secondary', 'ordered' => 'info', 'partially_received' => 'warning', 'received' => 'success', 'canceled' => 'danger'];
+    $asked = (int) $order->items->sum('qty_ordered');
+    $came = (int) $order->items->sum('qty_received');
 @endphp
 
 @section('content')
+    <x-k.area name="supply" script />
     <div class="content container-fluid">
-        <div class="mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
-            <div>
-                <h1 class="h1 mb-0">{{ $order->reference }}</h1>
-                <p class="mb-0 fs-12 text-muted">{{ $order->supplier->name ?? '—' }} · {{ translate('created') }} {{ $order->created_at?->toDateString() }}</p>
-            </div>
-            <span class="k-badge k-badge--{{ $statusMap[$order->status] ?? 'secondary' }} fs-14 px-3 py-2">{{ translate($order->status) }}</span>
-        </div>
+        <x-k.page-header :title="$order->supplier->name ?? $order->reference" :subtitle="translate('purchase_order') . ' ' . $order->reference" :back="route('admin.marketplace.purchase-orders.index')" />
 
-        <div class="d-flex gap-2 mb-3 flex-wrap">
-            @if ($order->status === 'draft')
-                <form action="{{ route('admin.marketplace.purchase-orders.place', $order->id) }}" method="post">
-                    @csrf <button class="btn btn-info">{{ translate('place_order') }}</button>
-                </form>
-            @endif
-            @if ($order->canReceive())
-                <form action="{{ route('admin.marketplace.purchase-orders.receive', $order->id) }}" method="post">
-                    @csrf <input type="hidden" name="receive_all" value="1">
-                    <button class="btn btn-success">{{ translate('receive_all') }}</button>
-                </form>
-            @endif
-            @if ($order->status !== 'received' && $order->status !== 'canceled')
-                <form action="{{ route('admin.marketplace.purchase-orders.cancel', $order->id) }}" method="post" onsubmit="return confirm('{{ translate('are_you_sure') }}')">
-                    @csrf <button class="btn btn-outline-danger">{{ translate('cancel_order') }}</button>
-                </form>
-            @endif
-            <a href="{{ route('admin.marketplace.purchase-orders.index') }}" class="btn btn-outline-secondary">{{ translate('back') }}</a>
-        </div>
-
-        <div class="card">
-            <div class="card-header"><h5 class="mb-0">{{ translate('lines') }}</h5></div>
-            <div class="card-body p-0">
-                <div class="k-table-wrap">
-                    <table class="k-table">
-                        <thead><tr>
-                            <th>{{ translate('product') }}</th><th class="text-end">{{ translate('ordered') }}</th>
-                            <th class="text-end">{{ translate('received') }}</th><th class="text-end">{{ translate('outstanding') }}</th>
-                            <th class="text-end">{{ translate('unit_cost') }}</th><th class="text-end">{{ translate('line_total') }}</th>
-                            @if ($order->canReceive())<th style="width:200px">{{ translate('receive') }}</th>@endif
-                        </tr></thead>
-                        <tbody>
-                        @foreach ($order->items as $item)
-                            <tr>
-                                <td>
-                                    {{ $item->description ?: ($item->product_id ? ('#' . $item->product_id) : '—') }}
-                                    @if ($item->sku)<div class="fs-10 text-muted">{{ $item->sku }}</div>@endif
-                                    @if ($item->product_id)<span class="k-badge fs-10">{{ translate('product') }} #{{ $item->product_id }}</span>@endif
-                                </td>
-                                <td class="text-end">{{ $item->qty_ordered }}</td>
-                                <td class="text-end">{{ $item->qty_received }}</td>
-                                <td class="text-end">{{ $item->outstanding() }}</td>
-                                <td class="text-end">{{ amountWithoutCode(amount: $item->unit_cost, currencyCode: $order->currency) }}</td>
-                                <td class="text-end">{{ amountWithoutCode(amount: $item->line_total, currencyCode: $order->currency) }}</td>
-                                @if ($order->canReceive())
-                                    <td>
-                                        @if ($item->outstanding() > 0)
-                                            <form action="{{ route('admin.marketplace.purchase-orders.receive', $order->id) }}" method="post" class="d-flex gap-1">
-                                                @csrf
-                                                <input type="hidden" name="item_id" value="{{ $item->id }}">
-                                                <input type="number" name="qty" class="form-control form-control-sm" min="1" max="{{ $item->outstanding() }}" value="{{ $item->outstanding() }}">
-                                                <button class="btn btn-sm btn-success">{{ translate('receive') }}</button>
-                                            </form>
-                                        @else
-                                            <span class="k-badge k-badge--success">{{ translate('complete') }}</span>
-                                        @endif
-                                    </td>
-                                @endif
-                            </tr>
-                        @endforeach
-                        </tbody>
-                        <tfoot>
-                            <tr>
-                                <th colspan="5" class="text-end">{{ translate('total') }}</th>
-                                <th class="text-end">{{ amountWithCode(amount: $order->total, currencyCode: $order->currency) }}</th>
-                                @if ($order->canReceive())<th></th>@endif
-                            </tr>
-                        </tfoot>
-                    </table>
+        <section class="k-pane k-night k-stage k-lading">
+            @include('admin-views.marketplace.partials.supply._paper-road', ['o' => $order, 'said' => true])
+            <div class="k-lading__now">
+                <div>
+                    <p>{{ translate('pieces_that_came') }}</p>
+                    <strong><span class="k-num">{{ number_format($came) }}</span> <small>{{ lcfirst(translate('of')) }} <span class="k-num">{{ number_format($asked) }}</span></small></strong>
+                    @if ($order->expected_at)<p>{{ translate($order->canReceive() && $order->expected_at->lt(today()) ? 'it_was_expected_on' : 'expected_on') }} {{ dateForItsReaders($order->expected_at, 'j M Y') }}</p>@endif
+                </div>
+                <div class="k-lading__do">
+                    @if ($order->status === 'draft')
+                        <form action="{{ route('admin.marketplace.purchase-orders.place', $order->id) }}" method="post">
+                            @csrf <button class="k-btn k-btn--primary">{{ translate('order_it_now') }}</button>
+                        </form>
+                    @endif
+                    @if ($order->canReceive())
+                        <form action="{{ route('admin.marketplace.purchase-orders.receive', $order->id) }}" method="post">
+                            @csrf <input type="hidden" name="receive_all" value="1">
+                            <button class="k-btn k-btn--primary" data-k-sure="{{ translate('add_all_of_it_to_the_stock') }}">{{ translate('all_of_it_has_come') }}</button>
+                        </form>
+                    @endif
+                    @if ($order->status !== 'received' && $order->status !== 'canceled')
+                        <form action="{{ route('admin.marketplace.purchase-orders.cancel', $order->id) }}" method="post">
+                            @csrf <button class="k-btn k-btn--secondary" data-k-sure="{{ translate('call_this_order_off') }}">{{ translate('cancel_order') }}</button>
+                        </form>
+                    @endif
                 </div>
             </div>
-            @if ($order->notes)
-                <div class="card-footer fs-12"><strong>{{ translate('notes') }}:</strong> {{ $order->notes }}</div>
-            @endif
-        </div>
+        </section>
+
+        <h2 class="k-title">{{ translate('ordered_and_come') }}</h2>
+        <ol class="k-checked">
+            @foreach ($order->items as $item)
+                @php $one = $goods[$item->product_id] ?? null; @endphp
+                <li @class(['k-checked__line', 'is-whole' => $item->outstanding() === 0, 'is-part' => $item->qty_received > 0 && $item->outstanding() > 0])>
+                    @include('admin-views.marketplace.partials.supply._goods', ['number' => $item->product_id, 'called' => $item->description ?: ($item->product_id ? translate('product_no_longer_available') : '—'), 'beside' => $item->sku])
+                    <div class="k-checked__count">
+                        <p><b class="k-num">{{ number_format($item->qty_received) }}</b> {{ lcfirst(translate('of')) }} <span class="k-num">{{ number_format($item->qty_ordered) }}</span>@if ($item->outstanding() > 0)<small>{{ translate('outstanding') }}: <span class="k-num">{{ number_format($item->outstanding()) }}</span></small>@else<small><x-k.icon name="check" :size="14" />{{ translate('complete') }}</small>@endif</p>
+                        <span class="k-checked__bar" aria-hidden="true"><i style="--k-part:{{ $item->qty_ordered > 0 ? round($item->qty_received / $item->qty_ordered, 4) : 0 }}"></i></span>
+                    </div>
+                    <div class="k-checked__money">
+                        <b>{{ amountWithCode(amount: $item->line_total, currencyCode: $order->currency) }}</b>
+                        <small>{{ translate('one_costs') }} {{ amountWithCode(amount: $item->unit_cost, currencyCode: $order->currency) }}</small>
+                    </div>
+                    @if ($order->canReceive())
+                        @if ($item->outstanding() > 0)
+                            <form class="k-checked__take" action="{{ route('admin.marketplace.purchase-orders.receive', $order->id) }}" method="post">
+                                @csrf
+                                <input type="hidden" name="item_id" value="{{ $item->id }}">
+                                <input type="number" name="qty" class="form-control" min="1" max="{{ $item->outstanding() }}" value="{{ $item->outstanding() }}" inputmode="numeric" aria-label="{{ translate('how_many_came') }}">
+                                <button class="k-btn k-btn--secondary">{{ translate('they_came') }}</button>
+                            </form>
+                        @endif
+                    @endif
+                </li>
+            @endforeach
+        </ol>
+        <p class="k-lading__sum"><span>{{ translate('total') }}</span><b>{{ amountWithCode(amount: $order->total, currencyCode: $order->currency) }}</b>@if (blank($order->currency))<small>{{ translate('currency') }}: {{ translate('not_said') }}</small>@endif</p>
+        @if ($order->notes)<p class="k-lading__note"><b>{{ translate('notes') }}</b><bdi>{{ $order->notes }}</bdi></p>@endif
     </div>
 @endsection

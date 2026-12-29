@@ -36,18 +36,18 @@ class LoginController extends Controller
         $result = RecaptchaService::verificationStatus(request: $request, session: SessionKey::VENDOR_RECAPTCHA_KEY, action: "login");
         if ($result && !$result['status']) {
             ToastMagic::error($result['message']);
-            return back();
+            return back()->withInput($request->only('email'));
         }
 
         $vendor = $this->vendorRepo->getFirstWhere(['email' => $request['email']]);
         if (!$vendor) {
-            ToastMagic::error(translate('credentials_doesnt_match') . '!');
-            return back();
+            ToastMagic::error(translate('credentials_doesnt_match'));
+            return back()->withInput($request->only('email'));
         }
         $passwordCheck = Hash::check($request['password'], $vendor['password']);
         if ($passwordCheck && $vendor['status'] !== 'approved') {
             ToastMagic::error(translate('Not_approve_yet') . '!');
-            return back();
+            return back()->withInput($request->only('email'));
         }
         if ($this->vendorService->isLoginSuccessful($request->email, $request->password, $request->remember)) {
             if ($this->vendorWalletRepo->getFirstWhere(params: ['id' => auth('seller')->id()]) === false) {
@@ -56,8 +56,8 @@ class LoginController extends Controller
             ToastMagic::info(translate('welcome_to_your_dashboard') . '.');
             return redirect()->route('vendor.dashboard.index');
         } else {
-            ToastMagic::error(translate('credentials_doesnt_match') . '!');
-            return back();
+            ToastMagic::error(translate('credentials_doesnt_match'));
+            return back()->withInput($request->only('email'));
         }
     }
 

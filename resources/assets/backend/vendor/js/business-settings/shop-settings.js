@@ -22,31 +22,35 @@ $(document).ready(function () {
             customTimeRangeEnd.val(formattedEnd).prop('readonly', false).prop('required', true);
             $('.custom-time-range-container').removeClass('opacity');
             $('.vacation-time-required').removeClass('d-none');
-            dateErrorSection.hide();
+            dateErrorSection.prop('hidden', true);
         } else if (selectedOption?.toString() === 'until_change') {
             customTimeRangeStart.val('').prop('readonly', true).prop('required', false);
             customTimeRangeEnd.val('').prop('readonly', true).prop('required', false);
             $('.custom-time-range-container').addClass('opacity');
             $('.vacation-time-required').addClass('d-none');
-            dateErrorSection.hide();
+            dateErrorSection.prop('hidden', true);
         } else if (selectedOption?.toString() === 'custom') {
             customTimeRangeStart.prop('readonly', false).prop('required', true);
             customTimeRangeEnd.prop('readonly', false).prop('required', true);
             $('.custom-time-range-container').removeClass('opacity');
             $('.vacation-time-required').removeClass('d-none');
-            dateErrorSection.hide();
+            dateErrorSection.prop('hidden', true);
         }
     }
 
-    function validateDates() {
+    function validateDates(changed) {
         let start = new Date(customTimeRangeStart.val());
         let end = new Date(customTimeRangeEnd.val());
-        if (start > end) {
-            dateErrorSection.show();
-            customTimeRangeStart.val('');
+        if (start > end && changed === customTimeRangeStart[0]) {
+            // A beginning that is chosen first may lie behind the end that stood there: the end follows it, a day later.
+            end = new Date(start.getTime() + 86400000 - start.getTimezoneOffset() * 60000);
+            customTimeRangeEnd.val(end.toISOString().slice(0, 16));
+            dateErrorSection.prop('hidden', true);
+        } else if (start > end) {
+            dateErrorSection.prop('hidden', false);
             customTimeRangeEnd.val('');
         } else {
-            dateErrorSection.hide();
+            dateErrorSection.prop('hidden', true);
         }
     }
 
@@ -85,17 +89,7 @@ $(document).ready(function () {
             }
         }
 
-        validateDates();
-    });
-    document.addEventListener("DOMContentLoaded", function () {
-        const resetButton = document.querySelector('button[type="reset"]');
-        resetButton.addEventListener("click", function (e) {
-            document.getElementById("custom_time_range_start").value = "";
-            document.getElementById("custom_time_range_end").value = "";
-            document.getElementById("vacation_note").value = "";
-            document.getElementById("duration_type3").checked = true;
-            document.getElementById("vacation_close").checked = false;
-        });
+        validateDates(this);
     });
 
     $("#tin-certificate-edit-btn").on("click", function () {

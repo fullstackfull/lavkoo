@@ -7,6 +7,9 @@ use App\Http\Middleware\ScopeMarketplaceToStaffCountries;
 use App\Models\OrderFulfillment;
 use App\Models\Warehouse;
 use App\Services\Marketplace\FulfillmentService;
+use App\Services\Marketplace\GoodsByNumber;
+use App\Services\Marketplace\ParcelsBeingPacked;
+use App\Services\Marketplace\ShopsByName;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -47,7 +50,12 @@ class FulfillmentController extends BaseController
             ? Warehouse::ownedBy(null)->where('status', 'active')->orderBy('name')->get()
             : collect();
 
+        $parcels = ParcelsBeingPacked::of(parcels: $fulfillments);
+
         return view('admin-views.marketplace.fulfillments', [
+            'parcels' => $parcels,
+            'goods' => GoodsByNumber::of(productIds: collect($parcels)->pluck('products')->flatten()),
+            'shops' => ShopsByName::of($fulfillments->pluck('seller_id')->filter()->unique()->values()->all()),
             'fulfillments' => $fulfillments,
             'paginator' => $paginator,
             'warehouses' => $warehouses,
@@ -59,8 +67,8 @@ class FulfillmentController extends BaseController
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'order_id' => 'required|integer',
-            'seller_id' => 'nullable|integer',
+            'order_id' => 'required|integer|exists:orders,id',
+            'seller_id' => 'nullable|integer|exists:sellers,id',
             'warehouse_id' => 'nullable|integer',
         ]);
 

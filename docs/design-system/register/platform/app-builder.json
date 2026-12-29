@@ -1,0 +1,72 @@
+{
+    "resources/views/admin-views/app-builder/health.blade.php": {
+        "name": "Experience health",
+        "kind": "page",
+        "address": "/admin/app-builder/health",
+        "seen by": "the head office",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One sentence over a heartbeat speaks for the design and for the server together and leads to what the server lacks; under it the home page stands in a phone as it is at a chosen moment for a chosen kind of shopper, with the campaigns outlined on it."
+    },
+    "resources/views/admin-views/app-builder/media.blade.php": {
+        "name": "App Builder Media",
+        "kind": "page",
+        "address": "/admin/app-builder/media",
+        "seen by": "the head office",
+        "forms": [
+            "admin.theme.asset.delete",
+            "admin.theme.asset.upload"
+        ],
+        "fields": 2,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A sheet of contact prints beside the one field that takes the next picture."
+    },
+    "resources/views/admin-views/app-builder/pages.blade.php": {
+        "name": "App Builder Pages",
+        "kind": "page",
+        "address": "/admin/app-builder/pages",
+        "seen by": "the head office",
+        "windows": [
+            "ab-new-page"
+        ],
+        "forms": [
+            "admin.app-builder.pages.delete",
+            "admin.app-builder.pages.store",
+            "admin.app-builder.pages.update"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The pages of the app are phones on a table: each shows the sections that stand on it, drawn in a few strokes; the home page is the large one, a page that is off is dark, and the empty phone is the next page."
+    },
+    "resources/views/admin-views/app-builder/sections.blade.php": {
+        "name": "App Builder Sections",
+        "kind": "page",
+        "address": "/admin/app-builder/sections",
+        "seen by": "the head office",
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The catalogue of sections as specimens on their sheets, every kind with a drawing of its own, by family, sifted by a word or a family that stays at the top."
+    },
+    "resources/views/admin-views/app-builder/templates.blade.php": {
+        "name": "Ready made themes",
+        "kind": "page",
+        "address": "/admin/app-builder/templates",
+        "seen by": "the head office",
+        "forms": [
+            "admin.theme.import",
+            "admin.theme.import-preset"
+        ],
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The ready-made designs as clean pictures of the shops they make with their caption beneath, and under them the way a design file leaves and arrives."
+    }
+}

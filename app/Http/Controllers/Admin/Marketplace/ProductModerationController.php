@@ -6,6 +6,7 @@ use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeProductsToStaffCountries;
 use App\Models\ProductModerationEvent;
 use App\Services\Marketplace\ProductModerationService;
+use App\Services\Marketplace\ProductsToLookAt;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -22,7 +23,7 @@ use Illuminate\Support\Facades\Schema;
  */
 class ProductModerationController extends BaseController
 {
-    public function __construct(private readonly ProductModerationService $moderation)
+    public function __construct(private readonly ProductModerationService $moderation, private readonly ProductsToLookAt $products)
     {
         $this->middleware(ScopeProductsToStaffCountries::class);
     }
@@ -31,6 +32,8 @@ class ProductModerationController extends BaseController
     {
         return view('admin-views.marketplace.product-moderation', [
             'reasons' => ProductModerationService::REASONS,
+            'askedFor' => $request?->integer('product') ?: null,
+            ...$this->products->for(askedFor: $request?->integer('product') ?: null),
         ]);
     }
 

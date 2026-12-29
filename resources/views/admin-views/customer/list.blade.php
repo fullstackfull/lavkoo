@@ -1,26 +1,43 @@
-@php use Illuminate\Support\Str; @endphp
 @extends('layouts.admin.app')
+@use('App\Models\User')
 
 @section('title', translate('Customer_List'))
 
 @section('content')
     @php
+        use App\Services\Customer\WhatACustomerBought;
+        use Illuminate\Support\Facades\Session;
+
         $currentFilters = [
-            'sort_by'                => request('sort_by'),
+            'buys'                   => requestString('buys') ?: null,
+            'sort_by'                => $sorting->isAsked() ? null : request('sort_by'),
             'choose_first'           => request('choose_first'),
             'is_active'              => request('is_active'),
             'order_date'             => request('order_date'),
             'customer_joining_date'  => request('customer_joining_date'),
             'searchValue'            => request('searchValue'),
-        ];
-        $hasFilters = collect($currentFilters)
-            ->except('searchValue')
-            ->filter(fn ($value) => !is_null($value) && $value !== '')
-            ->isNotEmpty();
+        ] + $sorting->inTheAddress();
+        $kept = array_filter($currentFilters, fn ($value) => !is_null($value) && $value !== '');
+        $without = fn (string ...$names): string => route('admin.customer.list', array_diff_key($kept, array_flip($names)));
+        $hasFilters = collect($kept)->except(['searchValue', ...array_keys($sorting->inTheAddress())])->isNotEmpty();
+
+        // What the drawer narrowed the list to, in its own words. The state and the standing are said by the buttons that are pressed.
+        $applied = array_filter([
+            'order_date' => isset($kept['order_date']) ? [translate('Order_Date'), requestString('order_date')] : null,
+            'customer_joining_date' => isset($kept['customer_joining_date']) ? [translate('Customer_Joining_Date'), requestString('customer_joining_date')] : null,
+            'sort_by' => $sorting->isAsked() ? null : match (requestString('sort_by')) {
+                'order_amount' => [translate('Sort_By'), translate('Sort_By_Order_Amount')],
+                'asc' => [translate('Sort_By'), translate('Sort_By_Oldest')],
+                'desc' => [translate('Sort_By'), translate('Sort_By_Newest')],
+                default => null,
+            },
+            'choose_first' => isset($kept['choose_first']) ? [translate('Choose_First'), requestString('choose_first')] : null,
+        ]);
     @endphp
+    <x-k.area name="customers" />
 
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('Customer_List')" :subtitle="$totalCustomers . ' ' . translate('customers')">
+        <x-k.page-header :title="translate('customers')">
             <x-slot:actions>
                 <x-k.button variant="secondary" icon="download"
                             :href="route('admin.customer.export', $currentFilters)">
@@ -29,89 +46,76 @@
             </x-slot:actions>
         </x-k.page-header>
 
-        {{-- Filters stay an ordinary GET form so a filtered view remains shareable
-             and bookmarkable — the same contract the data-view's search uses. --}}
-        <x-k.card class="k-strip">
-            <form action="{{ url()->current() }}" method="GET">
-                <div class="k-strip__fields">
-                    <x-k.field :label="translate('Order_Date')" name="order_date">
-                        <input type="text" id="order_date" name="order_date"
-                               class="k-input js-daterangepicker-with-range cursor-pointer"
-                               value="{{ requestString('order_date') }}" placeholder="{{ translate('Select_Date') }}"
-                               autocomplete="off" readonly>
-                    </x-k.field>
+        @if ($totalCustomers > 0)
+            <p class="k-garden__lead">
+                <span>{{ translate('they_have_an_account') }}: <b class="k-num">{{ number_format($totalCustomers) }}</b></span>
+                <span>{{ translate('new_this_month') }}: <b class="k-num">{{ number_format($howManyBuy['new']) }}</b></span>
+            </p>
+            @include('admin-views.customer.partials._how-they-buy', ['kept' => array_diff_key($kept, ['buys' => null])])
+        @endif
 
-                    <x-k.field :label="translate('Customer_Joining_Date')" name="customer_joining_date">
-                        <input type="text" id="customer_joining_date" name="customer_joining_date"
-                               class="k-input js-daterangepicker-with-range cursor-pointer"
-                               value="{{ requestString('customer_joining_date') }}" placeholder="{{ translate('Select_Date') }}"
-                               autocomplete="off" readonly>
-                    </x-k.field>
-
-                    <x-k.field :label="translate('Customer_Status')" name="is_active">
-                        <select id="is_active" class="k-select set-filter" name="is_active">
-                            <option value="" {{ request('is_active') === '' ? 'selected' : '' }}>{{ translate('All') }}</option>
-                            <option value="1" {{ request('is_active') === '1' ? 'selected' : '' }}>{{ translate('Active') }}</option>
-                            <option value="0" {{ request('is_active') === '0' ? 'selected' : '' }}>{{ translate('Inactive') }}</option>
-                        </select>
-                    </x-k.field>
-
-                    <x-k.field :label="translate('Sort_By')" name="sort_by">
-                        <select id="sort_by" class="k-select" name="sort_by">
-                            <option value="" {{ is_null(request('sort_by')) ? 'selected' : '' }}>{{ translate('Select_Customer_sorting_order') }}</option>
-                            <option value="order_amount" {{ request('sort_by') === 'order_amount' ? 'selected' : '' }}>{{ translate('Sort_By_Order_Amount') }}</option>
-                            <option value="asc" {{ request('sort_by') === 'asc' ? 'selected' : '' }}>{{ translate('Sort_By_Oldest') }}</option>
-                            <option value="desc" {{ request('sort_by') === 'desc' ? 'selected' : '' }}>{{ translate('Sort_By_Newest') }}</option>
-                        </select>
-                    </x-k.field>
-
-                    <x-k.field :label="translate('Choose_First')" name="choose_first">
-                        <input type="number" id="choose_first" class="k-input" min="1"
-                               value="{{ requestString('choose_first') }}" name="choose_first"
-                               placeholder="{{ translate('Ex') }} : 100">
-                    </x-k.field>
-
-                    <div class="k-strip__go">
-                        <x-k.button variant="primary" type="submit">{{ translate('Filter') }}</x-k.button>
-                        <x-k.button variant="ghost" :href="route('admin.customer.list')">{{ translate('reset') }}</x-k.button>
-                    </div>
-                </div>
-            </form>
-        </x-k.card>
-
-        <x-k.data-view :title="translate('Customer_List')" :count="$customers->total()" :selectable="true"
+        <x-k.data-view :selectable="true" :order="$sorting" :names="['orders' => translate('orders')]"
                        searchName="searchValue" :searchValue="requestString('searchValue')"
                        :searchPlaceholder="translate('search_by_Name_or_Email_or_Phone')">
 
+            <x-slot:quick>
+                <a class="k-quick" href="{{ $without('is_active') }}" @if (!isset($kept['is_active'])) aria-current="true" @endif>{{ translate('all') }}</a>
+                <a class="k-quick" href="{{ route('admin.customer.list', ['is_active' => 1] + $kept) }}" @if (request('is_active') === '1') aria-current="true" @endif>{{ translate('Active') }}</a>
+                <a class="k-quick" href="{{ route('admin.customer.list', ['is_active' => 0] + $kept) }}" @if (request('is_active') === '0') aria-current="true" @endif>{{ translate('blocked') }}</a>
+            </x-slot:quick>
+
+            <x-slot:actions>
+                <x-k.button variant="secondary" icon="filter" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCustomersFilter">
+                    {{ translate('Filter') }}
+                    @if ($applied)<span class="k-count k-num">{{ count($applied) }}</span>@endif
+                </x-k.button>
+            </x-slot:actions>
+
+            @if ($applied)
+                <x-slot:filters>
+                    @foreach ($applied as $name => [$label, $asked])
+                        <x-k.chip :key="$label" :without="$without($name)">{{ $asked }}</x-k.chip>
+                    @endforeach
+                    <a class="k-btn k-btn--ghost k-btn--sm" href="{{ route('admin.customer.list') }}">{{ translate('clear_all') }}</a>
+                </x-slot:filters>
+            @endif
+
             <x-slot:bulk>
-                <x-k.button variant="secondary" size="sm" icon="eye-off" data-k-bulk-action="block">
+                <x-k.button variant="secondary" size="sm" icon="lock" data-k-bulk-action="block">
                     {{ translate('block') }}
                 </x-k.button>
-                <x-k.button variant="secondary" size="sm" icon="check" data-k-bulk-action="unblock">
+                <x-k.button variant="secondary" size="sm" icon="unlock" data-k-bulk-action="unblock">
                     {{ translate('unblock') }}
                 </x-k.button>
-                <span class="k-field__hint">{{ translate('each_customer_is_emailed_about_the_change') }}</span>
+                <span class="k-clients__told">{{ translate('each_customer_is_emailed_about_the_change') }}</span>
             </x-slot:bulk>
 
-            <table class="k-table">
+            <table @class(['k-table k-table--folds k-clients', 'is-bare' => count($customers) == 0])>
                 <thead>
                 <tr>
-                    <th style="inline-size:44px">
+                    <th class="k-cell--pick">
                         <input type="checkbox" data-k-select-all aria-label="{{ translate('select_all') }}">
                     </th>
-                    <th>{{ translate('customer_name') }}</th>
-                    <th>{{ translate('contact_info') }}</th>
-                    <th class="k-table__num">{{ translate('total_Order') }}</th>
-                    <th>{{ translate('block') }} / {{ translate('unblock') }}</th>
-                    <th></th>
+                    <th class="k-cell--grows">{{ translate('customer') }}</th>
+                    <th class="k-cell--beats">{{ translate('the_last_half_year') }}</th>
+                    <x-k.sort :order="$sorting" by="orders" class="k-table__num">{{ translate('orders') }}</x-k.sort>
+                    <th class="k-table__num k-cell--spent">{{ translate('spent_on_them') }}</th>
+                    <th class="k-cell--switch">{{ translate('may_sign_in') }}</th>
+                    <th class="k-cell--do"><span class="visually-hidden">{{ translate('action') }}</span></th>
                 </tr>
                 </thead>
 
-                <tbody>
+                <tbody data-k-rows>
                 @foreach ($customers as $customer)
-                    @php $isWalkIn = $customer['email'] == 'walking@customer.com'; @endphp
-                    <tr>
-                        <td>
+                    @php
+                        $isWalkIn = $customer['email'] == User::EMAIL_OF_THE_TILLS_OWN_ACCOUNT;
+                        $name = trim($customer['f_name'] . ' ' . $customer['l_name']);
+                        $bought = WhatACustomerBought::of(orders: $customer->orders ?? []);
+                    @endphp
+                    <tr @class(['is-blocked' => $customer['is_active'] != 1]) data-k-row="{{ $customer['id'] }}"
+                        data-k-side="{{ route('admin.customer.quick-view', ['id' => $customer['id']]) }}" data-k-side-page="{{ route('admin.customer.view', [$customer['id']]) }}"
+                        data-k-side-title="{{ $name }}" data-k-side-name="{{ $name }}">
+                        <td class="k-cell--pick">
                             {{-- The walk-in placeholder account cannot be blocked, so it is not
                                  selectable either — an action that silently skips is worse than
                                  one that is not offered. --}}
@@ -121,29 +125,43 @@
                             @endunless
                         </td>
 
-                        <td>
-                            <a href="{{ route('admin.customer.view', [$customer['id']]) }}" class="k-row">
-                                <img src="{{ getStorageImages(path: $customer->image_full_url, type: 'backend-profile') }}"
-                                     alt="" width="34" height="34"
-                                     style="border-radius:50%;object-fit:cover;flex:0 0 auto;border:1px solid var(--k-border)">
-                                <span class="k-truncate" style="max-inline-size:200px">
-                                    {{ Str::limit($customer['f_name'] . ' ' . $customer['l_name'], 28) }}
+                        <td class="k-cell--grows">
+                            <div class="k-clients__who">
+                                @include('admin-views.customer.partials._face')
+                                <span>
+                                    <span class="k-clients__name">
+                                        <a class="k-table__key" dir="auto" href="{{ route('admin.customer.view', [$customer['id']]) }}">{{ $name }}</a>
+                                        @if ($customer['country'])@include('admin-views.customer.partials._country', ['country' => $customer['country']])@endif
+                                    </span>
+                                    <span class="k-table__under">
+                                        @if ($customer['phone'])<a dir="ltr" href="tel:{{ $customer->phone }}">{{ $customer->phone }}</a>@endif
+                                        @if ($customer['email'])<a dir="ltr" href="mailto:{{ $customer->email }}">{{ $customer->email }}</a>@endif
+                                    </span>
                                 </span>
-                            </a>
+                            </div>
                         </td>
 
-                        <td>
-                            <a href="mailto:{{ $customer->email }}" class="k-truncate" style="display:block;max-inline-size:220px">
-                                {{ $customer->email }}
-                            </a>
-                            <a href="tel:{{ $customer->phone }}" class="k-text-subtle">{{ $customer->phone }}</a>
+                        <td class="k-cell--beats">
+                            @include('admin-views.customer.partials._beats')
+                            <span class="k-table__under">
+                                @if ($bought->last)
+                                    <time datetime="{{ $bought->last->toIso8601String() }}" title="{{ dateForItsReaders($bought->last, 'l j F Y, g:i A') }}">{{ translate('last_order_placed') }} {{ dateForItsReaders($bought->last, $bought->last->isCurrentYear() ? 'j F' : 'j F Y') }}</time>
+                                @else
+                                    {{ translate('joined') }} {{ dateForItsReaders($customer['created_at'], 'j F Y') }}
+                                @endif
+                            </span>
                         </td>
 
-                        <td class="k-table__num">
+                        <td class="k-table__num" data-k-name="{{ translate('orders') }}">
                             <span class="k-num">{{ $customer?->orders?->count() ?? 0 }}</span>
                         </td>
 
-                        <td>
+                        <td @class(['k-table__num k-cell--spent', 'is-nothing' => !$bought->spent]) data-k-name="{{ translate('spent_on_them') }}">
+                            @foreach (array_slice($bought->spent, 0, 2) as $sum)<span class="k-num">{{ $sum }}</span>@endforeach
+                            @if (count($bought->spent) > 2)<span class="k-table__under">{{ translate('and_other_currencies') }}: <span class="k-num">{{ count($bought->spent) - 2 }}</span></span>@endif
+                        </td>
+
+                        <td class="k-cell--switch">
                             @if ($isWalkIn)
                                 <x-k.badge :dot="false">{{ translate('default') }}</x-k.badge>
                             @else
@@ -157,33 +175,31 @@
                                         <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="is_active"
                                                id="customer-status{{ $customer['id'] }}"
                                                {{ $customer['is_active'] == 1 ? 'checked' : '' }}
+                                               aria-label="{{ translate('may_sign_in') }} {{ $name }}"
                                                data-modal-type="input-change-form"
                                                data-modal-form="#customer-status{{ $customer['id'] }}-form"
-                                               data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/customer-block-on.png') }}"
-                                               data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/customer-block-off.png') }}"
-                                               data-on-title="{{ translate('want_to_unblock') . ' ' . $customer['f_name'] . ' ' . $customer['l_name'] . '?' }}"
-                                               data-off-title="{{ translate('want_to_block') . ' ' . $customer['f_name'] . ' ' . $customer['l_name'] . '?' }}"
-                                               data-on-message="<p>{{ translate('if_enabled_this_customer_will_be_unblocked_and_can_log_in_to_this_system_again') }}</p>"
-                                               data-off-message="<p>{{ translate('if_disabled_this_customer_will_be_blocked_and_cannot_log_in_to_this_system') }}</p>"
-                                               data-on-button-text="{{ translate('turn_on') }}"
-                                               data-off-button-text="{{ translate('turn_off') }}">
+                                               data-on-title="{{ asked(translate('want_to_unblock') . ' ' . $customer['f_name'] . ' ' . $customer['l_name']) }}"
+                                               data-off-title="{{ asked(translate('want_to_block') . ' ' . $customer['f_name'] . ' ' . $customer['l_name']) }}"
+                                               data-on-message="<p>{{ translate('they_can_sign_in_again_and_are_told_by_email') }}</p>"
+                                               data-off-message="<p>{{ translate('they_are_signed_out_now_cannot_sign_in_and_are_told_by_email') }}</p><p>{{ translate('their_orders_their_wallet_and_their_points_stay_as_they_are') }}</p>"
+                                               data-on-confirm-text="{{ translate('unblock') }}"
+                                               data-off-confirm-text="{{ translate('block') }}">
                                         <span class="switcher_control"></span>
                                     </label>
                                 </form>
                             @endif
                         </td>
 
-                        <td>
+                        <td class="k-cell--do">
                             <div class="k-table__actions">
-                                <a class="k-btn k-btn--ghost k-btn--sm k-btn--icon" title="{{ translate('view') }}"
+                                <a class="k-btn k-btn--ghost k-btn--sm k-btn--icon" title="{{ translate('view') }}" aria-label="{{ translate('view') }}" data-k-side-open aria-controls="k-side" aria-expanded="false"
                                    href="{{ route('admin.customer.view', [$customer['id']]) }}">
-                                    <x-k.icon name="eye" :size="15" />
+                                    <x-k.icon name="eye" :size="16" />
                                 </a>
                                 @if ($customer['id'] != '0')
                                     <a href="javascript:" class="k-btn k-btn--ghost k-btn--sm k-btn--icon delete delete-data"
-                                       title="{{ translate('delete') }}" data-id="customer-{{ $customer['id'] }}"
-                                       style="color:var(--k-danger)">
-                                        <x-k.icon name="trash" :size="15" />
+                                       title="{{ translate('delete') }}" aria-label="{{ translate('delete') }}" data-id="customer-{{ $customer['id'] }}">
+                                        <x-k.icon name="trash" :size="16" />
                                     </a>
                                     <form action="{{ route('admin.customer.delete', [$customer['id']]) }}"
                                           method="post" id="customer-{{ $customer['id'] }}">
@@ -198,12 +214,12 @@
             </table>
 
             @if (count($customers) == 0)
-                <x-k.empty icon="customers" :title="translate('no_customer_found')"
-                           :text="$hasFilters ? translate('no_customer_matches_the_filters_you_applied') : null">
-                    @if ($hasFilters)
+                <x-k.empty :scene="$kept ? 'search_none' : 'door'" :title="translate('no_customer_found')"
+                           :text="$hasFilters ? translate('no_customer_matches_the_filters_you_applied') : ($kept ? translate('no_name_number_or_address_holds_these_words') : translate('whoever_opens_an_account_in_the_shop_appears_here'))">
+                    @if ($kept)
                         <x-slot:action>
                             <x-k.button variant="secondary" :href="route('admin.customer.list')">
-                                {{ translate('reset') }}
+                                {{ translate('clear_all') }}
                             </x-k.button>
                         </x-slot:action>
                     @endif
@@ -222,6 +238,8 @@
             @endif
         </x-k.data-view>
     </div>
+
+    @include('admin-views.customer.partials._filter')
 @endsection
 
 @push('script')
@@ -234,8 +252,7 @@
             var endpoint = @json(route('admin.customer.bulk-status'));
             var csrf = document.querySelector('meta[name="csrf-token"]');
             var labels = {
-                confirm: @json(translate('apply_this_to')),
-                customers: @json(translate('customers')),
+                confirm: @json(translate('apply_this_to_the_:count_chosen')),
                 notice: @json(translate('each_customer_is_emailed_about_the_change')),
                 working: @json(translate('updating_customers')),
                 failed: @json(translate('could_not_update_the_customers')),
@@ -248,7 +265,7 @@
                 var ids = Kohl.selectedIds(view);
                 if (!ids.length) return;
                 // The email is the part people do not expect, so it is in the confirmation.
-                if (!confirm(labels.confirm + ' ' + ids.length + ' ' + labels.customers + '?\n' + labels.notice)) return;
+                if (!confirm(labels.confirm.replace(':count', ids.length) + '\n' + labels.notice)) return;
 
                 trigger.disabled = true;
                 Kohl.toast({title: labels.working, duration: 2000});

@@ -32,12 +32,21 @@ class PanelPosOrderDisplayTest extends PanelAddressTestCase
     {
         $html = View::make($view, [
             'order' => $order, 'orderCount' => 1, 'totalDelivered' => 0, 'previousOrder' => null, 'nextOrder' => null,
-            'isOrderEditable' => ['status' => false, 'message' => ''], 'editOrderSummary' => ['order_amount' => 0], 'deliveryMen' => collect(), 'physicalProduct' => true,
+            'isOrderEditable' => ['status' => false, 'message' => ''], 'editOrderSummary' => ['order_amount' => 0], 'deliveryMen' => collect(), 'physicalProduct' => true, 'isOrderOnlyDigital' => false,
         ])->render();
-        $this->assertSame(1, preg_match('/Shipping address\s*<\/h4>\s*<div class="d-flex flex-column gap-2 fs-12">(.*?<\/div>)\s*<\/div>\s*<\/div>/s', $html, $match));
-        preg_match_all('/<(?:div|a)[^>]*>(.*?)<\/(?:div|a)>/s', $match[1], $lines);
 
-        return array_values(array_filter(array_map(static fn (string $line): string => trim((string) preg_replace('/\s+/', ' ', strip_tags($line))), $lines[1]), static fn (string $line): bool => $line !== ''));
+        return $this->linesOfTheLabel($html);
+    }
+
+    /** Both pages write the copy on the label of the parcel, one named row for each line. */
+    private function linesOfTheLabel(string $html): array
+    {
+        $this->assertSame(1, preg_match('/Shipping address\s*<\/h4>.*?<tbody>(.*?)<\/tbody>/s', $html, $label));
+        preg_match_all('/<tr[^>]*>\s*<td>(.*?)<\/td>\s*<td>:<\/td>\s*<td>(.*?)<\/td>\s*<\/tr>/s', $label[1], $rows, PREG_SET_ORDER);
+        $said = array_column(array_map(static fn (array $row): array => array_map(static fn (string $cell): string => trim(strip_tags($cell)), $row), $rows), 2, 1);
+        $location = array_diff_key($said, array_flip(['Name', 'Contact', 'Address', 'Country']));
+
+        return [$said['Name'], $said['Contact'], $said['Address'], ...array_map(static fn (string $name, string $value): string => $name . ': ' . $value, array_keys($location), $location)];
     }
 
     #[DataProvider('pages')]
@@ -63,5 +72,18 @@ class PanelPosOrderDisplayTest extends PanelAddressTestCase
         $order = $this->orderWithCopies($this->unifiedSnapshot($this->ids, ['zip' => '12211']), null, ['order_type' => 'POS']);
 
         $this->assertSame(['Sara Alharbi', '0551234567', 'King Fahd Rd 12', 'Region: Riyadh', 'City: Riyadh', 'District: Al Olaya', 'National Address: RAGI2929', 'Zip code: 12211'], $this->addressLines($view, $order));
+    }
+
+    /** A sale the shop sends to the customer's house itself opens like any other, with the choice of who carries it. */
+    public function test_a_sale_the_shop_delivers_itself_offers_who_carries_it(): void
+    {
+        $order = $this->orderWithCopies($this->legacySnapshot(['zip' => '']), null, ['order_type' => 'POS', 'order_status' => 'processing', 'shipping_responsibility' => 'sellerwise_shipping']);
+
+        $html = View::make('vendor-views.pos.order.order-details', [
+            'order' => $order, 'orderCount' => 1, 'totalDelivered' => 0, 'previousOrder' => null, 'nextOrder' => null,
+            'isOrderEditable' => ['status' => false, 'message' => ''], 'editOrderSummary' => ['order_amount' => 0], 'deliveryMen' => collect(), 'physicalProduct' => true, 'isOrderOnlyDigital' => false,
+        ])->render();
+
+        $this->assertStringContainsString('id="choose_delivery_type"', $html);
     }
 }

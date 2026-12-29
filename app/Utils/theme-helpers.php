@@ -32,11 +32,11 @@ if (!function_exists('theme_section_breakpoint_css')) {
     function theme_section_breakpoint_css(array $settings, string $selector): string
     {
         $formats = [
-            'padding_top'    => fn ($value) => 'padding-top:' . max(0, (int) $value) . 'px;',
+            'padding_top'    => fn ($value) => 'padding-top:' . max(0, (int) $value) . 'px;--tb-pt:' . max(0, (int) $value) . 'px;',
             'padding_bottom' => fn ($value) => 'padding-bottom:' . max(0, (int) $value) . 'px;',
             // --tb-cols-sm carries the phone count, which the grid prefers over the desktop one.
             'columns'        => fn ($value) => '--tb-cols:' . max(1, (int) $value) . ';--tb-cols-sm:' . max(1, (int) $value) . ';',
-            'height'         => fn ($value) => '--tb-h:' . max(0, (int) $value) . 'px;',
+            'height'         => fn ($value, $breakpoint) => '--tb-h:' . max(0, (int) $value) . 'px;' . ($breakpoint === 'mobile' ? '--tb-h-sm:' . max(0, (int) $value) . 'px;' : ''),
             'gap'            => fn ($value) => '--tb-gap:' . max(0, (int) $value) . 'px;',
         ];
         $css = '';
@@ -48,7 +48,7 @@ if (!function_exists('theme_section_breakpoint_css')) {
                 if ($value === null || $value === '') {
                     continue;
                 }
-                $rules .= $format($value);
+                $rules .= $format($value, $breakpoint);
             }
             if (array_key_exists('visible_' . $breakpoint, $settings) && !$settings['visible_' . $breakpoint]) {
                 $rules .= 'display:none;';

@@ -265,7 +265,7 @@ class AProductLeavesWithTheChannelsOwnCategoryAndBrandTest extends AdminSalesCha
             $this->assertToastContains(translate('channel_product_types_could_not_be_read'), $why);
         }
 
-        $this->get(route('admin.sales-channels.taxonomy.index'))->assertOk()->assertSee('2026-11-12 09:00')->assertSee('Health &gt; Vitamins', false);
+        $this->get(route('admin.sales-channels.taxonomy.index'))->assertOk()->assertSee('12 November 2026, 09:00')->assertSee('Health &gt; Vitamins', false);
     }
 
     public function test_without_the_switch_no_list_is_read_shown_or_asked_for(): void
@@ -277,7 +277,7 @@ class AProductLeavesWithTheChannelsOwnCategoryAndBrandTest extends AdminSalesCha
 
         $this->post(route('admin.sales-channels.accounts.product-types', $account))->assertNotFound();
         $this->get(route('admin.sales-channels.taxonomy.index'))->assertOk()->assertDontSee('id="taxonomy-remote-type"', false)->assertDontSee(translate('the_channels_own_product_types'));
-        $this->get(route('admin.sales-channels.listings.show', self::PRODUCT))->assertOk()->assertSee('<input class="form-control form-control-sm" id="product-type-', false);
+        $this->get(route('admin.sales-channels.listings.show', self::PRODUCT))->assertOk()->assertSee('<input class="form-control" id="product-type-', false);
         $this->assertNull(app(ChannelProductTypes::class)->ofAccount($account));
     }
 

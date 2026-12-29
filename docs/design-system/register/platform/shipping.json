@@ -1,0 +1,43 @@
+{
+    "resources/views/admin-views/shipping/cross-border-pairs.blade.php": {
+        "name": "Cross border selling",
+        "kind": "page",
+        "address": "/admin/shipping/cross-border-pairs",
+        "seen by": "the head office",
+        "forms": [
+            "admin.shipping.cross-border-pairs.record"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every market against every market as a grid of borders, open or closed; the one that is touched stands in a pass between two flags whose barrier rises, and is saved there."
+    },
+    "resources/views/admin-views/shipping/cross-border-route-rates.blade.php": {
+        "name": "Cross border route rates",
+        "kind": "page",
+        "forms": [
+            "admin.shipping.route-rates.destroy",
+            "admin.shipping.route-rates.record",
+            "admin.shipping.route-rates.switch"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each route a road between two flags, its parcels laid on it by their weight with what they pay; a new price is written in three parts, in the money of the market it arrives in."
+    },
+    "resources/views/admin-views/shipping/destination-permissions.blade.php": {
+        "name": "Shipping permissions",
+        "kind": "page",
+        "address": "/admin/shipping/destination-permissions",
+        "seen by": "the head office",
+        "forms": [
+            "admin.shipping.destination-permissions.index",
+            "admin.shipping.destination-permissions.record"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The passport of a product: its picture and name on one page, a stamp of every country on the other, and the desk beside it that gives or withdraws a stamp. Before a product is chosen, the passports that carry a permission lie closed on the shelf."
+    }
+}

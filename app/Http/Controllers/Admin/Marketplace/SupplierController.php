@@ -6,6 +6,9 @@ use App\Http\Controllers\BaseController;
 use App\Models\PurchaseOrder;
 use App\Models\Supplier;
 use App\Services\AuditLogger;
+use App\Services\Marketplace\GoodsByNumber;
+use App\Services\Marketplace\GoodsOnTheirWay;
+use App\Services\Staff\StaffCountryScope;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -18,7 +21,7 @@ use Illuminate\Support\Facades\Schema;
  */
 class SupplierController extends BaseController
 {
-    public function __construct(private readonly AuditLogger $audit)
+    public function __construct(private readonly AuditLogger $audit, private readonly GoodsOnTheirWay $onTheirWay, private readonly StaffCountryScope $staffScope)
     {
     }
 
@@ -36,10 +39,16 @@ class SupplierController extends BaseController
             $suppliers = collect($paginator->items());
         }
 
+        // The suppliers are the platform's and stand on the list for everybody; the goods on their way are told to an employee of some countries as their own lists tell them.
+        $this->staffScope->readAsTheEmployee(request: $request ?? request(), admin: auth('admin')->user(), subjects: []);
+        $coming = $this->onTheirWay->ofSuppliers(supplierIds: $suppliers->pluck('id')->all());
+
         return view('admin-views.marketplace.suppliers', [
             'suppliers' => $suppliers,
             'paginator' => $paginator,
             'search' => $request?->input('search'),
+            'coming' => $coming,
+            'goods' => GoodsByNumber::of(productIds: collect($coming)->pluck('products')->flatten()),
         ]);
     }
 

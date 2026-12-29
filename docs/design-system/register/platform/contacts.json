@@ -1,0 +1,29 @@
+{
+    "resources/views/admin-views/contacts/list.blade.php": {
+        "name": "Contact List",
+        "kind": "page",
+        "address": "/admin/contact/list",
+        "seen by": "the head office",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A day's post: every letter is an envelope, closed and lying on top until it is read, open in the pile afterwards, with who, the first words and whether it was answered."
+    },
+    "resources/views/admin-views/contacts/view.blade.php": {
+        "name": "Contact View",
+        "kind": "page",
+        "address": "/admin/contact/view/1",
+        "seen by": "the head office",
+        "forms": [
+            "admin.contact.send-mail",
+            "admin.contact.update"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One letter as a sheet of paper with its postmark, every answer that went out laid under it, and beneath them the answer form."
+    }
+}

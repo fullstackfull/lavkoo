@@ -1,0 +1,68 @@
+{
+    "resources/views/layouts/seller/app.blade.php": {
+        "name": "Seller: app",
+        "kind": "frame",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The seller centre stands in the house of the shop's panel: its head, rail and list of places with the lights and counts of the day, density and language as switches, a search window on ⌘K and a bar under the thumb on a phone."
+    },
+    "resources/views/layouts/vendor/app.blade.php": {
+        "name": "Vendor: app",
+        "kind": "frame",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shop's own picture and name stand at the head of its places with a lamp for open, closed or on holiday; the way through the set-up is a ring, and what runs low is told once and then waits behind a button."
+    },
+    "resources/views/layouts/vendor/partials/_empty-state.blade.php": {
+        "name": "Empty state",
+        "kind": "frame",
+        "old look": 1,
+        "state": "apart",
+        "why": "No page includes it any more; the pages of a shop draw their own empty states."
+    },
+    "resources/views/layouts/vendor/partials/_footer.blade.php": {
+        "name": "Footer",
+        "kind": "frame",
+        "old look": 1,
+        "state": "apart",
+        "why": "No page includes it any more: the frame of the shop's panel is drawn by partials/v2, which the row of app.blade.php speaks for."
+    },
+    "resources/views/layouts/vendor/partials/_header.blade.php": {
+        "name": "Header",
+        "kind": "frame",
+        "forms": [
+            "to its own address"
+        ],
+        "old look": 12,
+        "state": "apart",
+        "why": "No page includes it any more: the frame of the shop's panel is drawn by partials/v2, which the row of app.blade.php speaks for."
+    },
+    "resources/views/layouts/vendor/partials/_side-bar.blade.php": {
+        "name": "Side bar",
+        "kind": "frame",
+        "fields": 1,
+        "old look": 92,
+        "state": "apart",
+        "why": "No page includes it any more: the frame of the shop's panel is drawn by partials/v2, which the row of app.blade.php speaks for."
+    },
+    "resources/views/layouts/vendor/partials/offcanvas/_add-new-product.blade.php": {
+        "name": "Add new product",
+        "kind": "frame",
+        "windows": [
+            "offcanvasSetupGuide"
+        ],
+        "old look": 0,
+        "state": "apart",
+        "why": "No page includes this drawer; the drawers that do open unfold line by line already."
+    },
+    "resources/views/layouts/vendor/partials/offcanvas/_shop-info-other-setup.blade.php": {
+        "name": "Shop info other setup",
+        "kind": "frame",
+        "windows": [
+            "offcanvasSetupGuide"
+        ],
+        "old look": 0,
+        "state": "apart",
+        "why": "No page includes this drawer; the drawers that do open unfold line by line already."
+    }
+}

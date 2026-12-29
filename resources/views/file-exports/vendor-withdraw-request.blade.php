@@ -1,34 +1,23 @@
-<html>
+@use('App\Services\Documents\SheetFacts')
+@php
+    $facts = [
+        translate('Summary') => [
+            translate('store_Name') => ($data['vendor'] ?? null)?->shop?->name,
+            translate('total_Withdraw_Request') => count($data['withdraw_request']),
+            ...$data['filter'] === 'all' ? [
+                translate('total_Pending') => $data['pending'],
+                translate('total_Approved') => $data['approved'],
+                translate('total_Denied') => $data['denied'],
+            ] : [],
+        ],
+        translate('filter_Criteria') => [
+            translate('status') => SheetFacts::chosen(choice: $data['filter'] ?? null),
+        ],
+    ];
+@endphp
 <table>
     <thead>
-    <tr>
-        <th>{{translate('vendor_Withdraw_Request')}}</th>
-    </tr>
-    <tr>
-
-        <th>{{ translate('vendor_Withdraw_Analytics') .' '.'-'}}</th>
-        <th></th>
-        <th>
-            @if(isset($data['vendor']))
-                {{translate('store_Name')}} - {{$data['vendor']?->shop?->name}}
-                <br>
-            @endif
-            {{translate('total_Withdraw_Request').' '.'-'.' '.count($data['withdraw_request'])}}
-            <br>
-            @if($data['filter']=='all')
-                {{translate('total_Pending').' '.'-'.' '.$data['pending']}}
-                <br>
-                {{translate('total_Approved').' '.'-'.' '.$data['approved']}}
-                <br>
-                {{translate('total_Denied').' '.'-'.' '.$data['denied']}}
-            @endif
-        </th>
-    </tr>
-    <tr>
-        <th>{{translate('filter_Criteria')}}-</th>
-        <th></th>
-        <th> {{translate($data['filter'])}}</th>
-    </tr>
+    <x-sheet.head :title="translate(($data['data-from'] ?? null) == 'admin' ? 'vendor_Withdraw_Request' : 'withdraw_requests')" :facts="$facts"/>
     <tr>
         <td> {{translate('SL')}}    </td>
         <td> {{translate('amount')}}</td>
@@ -46,9 +35,8 @@
             <td>{{ ucwords(($item?->seller?->f_name ?? translate('not_found')) . ' ' . $item?->seller?->l_name) }}</td>
             @endif
             <td> {{ date_format( $item->created_at, 'd M ,Y, h:i:s A') }} </td>
-            <td> {{ucwords($item->approved==0 ? 'pending' : ($item->approved==1 ? 'approved' : 'denied'))}}</td>
+            <td> {{translate($item->approved==0 ? 'pending' : ($item->approved==1 ? 'approved' : 'denied'))}}</td>
         </tr>
     @endforeach
     </thead>
 </table>
-</html>

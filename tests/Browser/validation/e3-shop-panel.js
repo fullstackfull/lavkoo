@@ -33,7 +33,7 @@ const theMarket = async (browser, market) => {
     const isAsked = await page.locator('#market-of-a-new-row').count() > 0;
     if (isAsked) await Promise.all([page.waitForURL((url) => url.search.includes(`storefront=${market}`), { waitUntil: 'domcontentloaded' }), page.locator('#market-of-a-new-row').selectOption(market)]);
     const form = page.locator('#product_form');
-    const label = (await form.locator('[name=unit_price]').locator('xpath=ancestor::div[contains(@class,"form-group")][1]').innerText()).replace(/\s+/g, ' ');
+    const label = (await form.locator('[name=unit_price]').locator('xpath=ancestor::div[contains(concat(" ", @class, " "), " k-field ")][1]').innerText()).replace(/\s+/g, ' ');
     const written = [currency, one(`select symbol from currencies where code = '${currency}'`).symbol];
     check('the shop\'s website: a shop of several markets is asked which one, and the form speaks its money', [['GET', '/vendor/products/add']], [sellsIn > 1, true], [isAsked, written.some((unitName) => label.includes(unitName))], { ...SHOP, note: `${sellsIn} ${label}` });
     const chosen = await form.evaluate((box) => { const field = box.querySelector('select[name=category_id]'); return [...field.options].map(({ value }) => value).find((value) => Number(value) > 0); });
@@ -153,6 +153,9 @@ const theMarket = async (browser, market) => {
         const answer = await page.goto(BASE + address, { waitUntil: 'domcontentloaded' });
         open.push([address, answer.status()]);
         if (address === '/vendor/dashboard') {
+            // Whoever has sold in several currencies opens the one sum of them behind its line.
+            const folded = page.locator('.k-purse__old > summary');
+            if (await folded.count()) await folded.click();
             const figures = S.amounts(await wordsOf(page));
             check('the shop\'s website: the wallet on its first page is the one of the books', [['GET', '/vendor/dashboard']], true, figures.some((figure) => Math.abs(figure - coins(wallet())) < 1.01 / 10 ** decimals), { ...SHOP, note: `${wallet()} ${figures.slice(0, 20)}` });
         }

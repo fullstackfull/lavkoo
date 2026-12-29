@@ -1,0 +1,15 @@
+{
+    "resources/views/admin-views/chatting/index.blade.php": {
+        "name": "Chatting Page",
+        "kind": "page",
+        "address": "/admin/messages/index/customer",
+        "seen by": "the head office",
+        "forms": [
+            "#chat-search-form"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Everybody who wrote stands with a face and the last words, the conversation lies open by day and turn, and beside it what is known of the customer or the delivery man; on a phone the people are a row of faces above it."
+    }
+}

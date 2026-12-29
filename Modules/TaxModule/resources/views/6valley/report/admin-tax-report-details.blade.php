@@ -1,240 +1,87 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('Admin_Tax_Report'))
+@section('title', translate('Tax_Report') . ' ' . translate($taxSource))
 
 @section('content')
+    <x-k.area name="delivery" />
     <div class="content container-fluid">
-        <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between mb-20">
-            <div class="flex-grow-1">
-                <h2 class="fs-20 mb-1">
-                    {{ translate('Tax_Report') }} - {{ ucwords(translate($taxSource)) }}
-                </h2>
-                <p class="mb-0">
-                    {{ translate('Date') }} {{ $startDate?->format('d M, Y') }} - {{ $endDate?->format('d M, Y') }}
-                </p>
-            </div>
-        </div>
-        <div class="card card-body mb-20">
-            <div class="row g-4">
-                <div class="col-xl-3 col-sm-6">
-                    <a class="bg-body p-3 rounded d-flex align-items-center h-100"
-                       href="#">
-                        <div>
-                            <h2 class="overflow-wrap-anywhere fw-bold text-success mb-1">
-                                {{ $totalOrderCount }}
-                            </h2>
-                            <h4 class="fw-medium line-1 mb-0" title="{{ translate('Total_Order') }}">{{ translate('Total_Order') }}</h4>
-                        </div>
-                    </a>
+        <x-k.page-header :title="translate('Tax_Report') . ' ' . translate($taxSource)"
+            :subtitle="$startDate->translatedFormat('j F Y') . ' – ' . $endDate->translatedFormat('j F Y')"
+            :back="route('admin.report.get-tax-report', request()->except(['source', 'totalTaxAmount', 'search', 'page']))" />
+
+        @include('taxmodule::6valley.report.partials._moneys', ['orders' => $totalOrderCount, 'columns' => [
+            ['label' => translate('Total_Order_Amount'), 'figures' => $totalOrderAmount],
+            ['label' => translate($taxSource == 'admin_commission' ? 'Total_Commission' : 'delivery_charge'), 'figures' => $totalAmount],
+            ['label' => translate('Total_Tax_Amount'), 'figures' => $totalTaxAmount, 'isTax' => true],
+        ]])
+
+        <x-k.data-view :title="translate('Order_List')" :count="number_format($transactions->total())"
+                       :searchPlaceholder="translate('Search_by_Order_Id,_Transaction_Id')" :searchValue="request('search')">
+            <x-slot:actions>
+                <div class="dropdown">
+                    <x-k.button icon="download" data-bs-toggle="dropdown" aria-expanded="false">{{ translate('Export') }}</x-k.button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{{ route('admin.report.getTaxDetailsExport', ['source'=> $taxSource ,'export_type' => 'excel', request()->getQueryString()]) }}">{{ translate('Excel') }}</a></li>
+                        <li><a class="dropdown-item" href="{{ route('admin.report.getTaxDetailsExport', ['source'=> $taxSource ,'export_type' => 'csv', request()->getQueryString()]) }}">{{ translate('CSV') }}</a></li>
+                    </ul>
                 </div>
-                <div class="col-xl-3 col-sm-6">
-                    <a class="bg-body p-3 rounded d-flex align-items-center h-100"
-                       href="#">
-                        <div>
-                            <h2 class="overflow-wrap-anywhere fw-bold text-info mb-1">
-                                {{ $reportMoney->printed(figures: $totalOrderAmount) }}
-                            </h2>
-                            <h4 class="fw-medium line-1 mb-0" title="{{ translate('Total_Order_Amount') }}">
-                                {{ translate('Total_Order_Amount') }}
-                            </h4>
-                        </div>
-                    </a>
-                </div>
-                <div class="col-xl-3 col-sm-6">
-                    <a class="bg-body p-3 rounded d-flex align-items-center h-100"
-                       href="#">
-                        <div>
-                            <h2 class="overflow-wrap-anywhere fw-bold text-warning mb-1">
-                                {{ $reportMoney->printed(figures: $totalAmount) }}
-                            </h2>
+            </x-slot:actions>
+
+            <table class="k-table k-table--folds k-taxes k-taxes--orders">
+                <thead>
+                <tr>
+                    <th>{{ translate('Order') }}</th>
+                    <th>{{ translate('Transaction') }}</th>
+                    @if($taxSource == 'admin_commission')
+                        <th class="k-table__num">{{ translate('Commission') }}</th>
+                    @else
+                        <th class="k-table__num">{{ translate('Delivery_Charge') }}</th>
+                    @endif
+                    <th class="k-table__num">{{ translate('Total_Tax') }} (<span class="k-num">{{ $taxRates->sum('tax_rate') }}%</span>)</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach($transactions as $key => $transaction)
+                    <tr>
+                        <td class="k-cell--place k-cell--key">
+                            <a class="k-num" href="{{ route('admin.orders.details', ['id' => $transaction['order_id']]) }}" target="_blank">{{ '#'.$transaction['order_id'] }}</a>
+                            <small class="k-num">{{ orderMoney(order: $reportMoney->recordOf(transaction: $transaction), amount: $transaction['order_amount']) }}</small>
+                        </td>
+                        <td>
+                            <span class="k-num">{{ Str::upper($transaction['transaction_id']) }}</span>
+                            <small>{{ $transaction['created_at']?->translatedFormat('j F Y') }}</small>
+                        </td>
+                        <td class="k-table__num">
                             @if($taxSource == 'admin_commission')
-                                <h4 class="fw-medium line-1 mb-0" title="{{ translate('Total_Commission') }}">
-                                    {{ translate('Total_Commission') }}
-                                </h4>
+                                {{ orderMoney(order: $reportMoney->recordOf(transaction: $transaction), amount: $transaction['admin_commission']) }}
                             @else
-                                <h4 class="fw-medium line-1 mb-0" title="{{ translate('delivery_charge') }}">
-                                    {{ translate('delivery_charge') }}
-                                </h4>
+                                {{ orderMoney(order: $reportMoney->recordOf(transaction: $transaction), amount: $transaction['delivery_charge']) }}
                             @endif
-                        </div>
-                    </a>
-                </div>
-                <div class="col-xl-3 col-sm-6">
-                    <a class="bg-body p-3 rounded d-flex align-items-center h-100"
-                       href="#">
-                        <div>
-                            <h2 class="overflow-wrap-anywhere fw-bold text-warning-dark mb-1">
-                                {{ $reportMoney->printed(figures: $totalTaxAmount) }}
-                            </h2>
-                            <h4 class="fw-medium line-1 mb-0" title="{{ translate('Total_Tax_Amount') }}">
-                                {{ translate('Total_Tax_Amount') }}
-                            </h4>
-                        </div>
-                    </a>
-                </div>
-            </div>
-        </div>
-        <div class="card">
-            <div class="card-body d-flex flex-column gap-20">
-                <div class="d-flex justify-content-between align-items-center gap-20 flex-wrap">
-                    <h3 class="mb-0">
-                        {{ translate('Order_List') }}
-                        <span class="badge text-dark bg-body-secondary fw-semibold rounded-50">
-                            {{ $transactions->total() }}
-                        </span>
-                    </h3>
-                    <div class="d-flex flex-wrap gap-3 align-items-center justify-content-sm-end flex-grow-1">
-                        <div class="flex-grow-1 max-w-300 min-w-100-mobile">
-                            <form action="{{ route('admin.report.getTaxDetails') }}" method="GET">
-                                @foreach(request()->query() as $key => $value)
-                                    @if(is_array($value))
-                                        @foreach($value as $subValue)
-                                            <input type="hidden" name="{{ $key }}[]" value="{{ $subValue }}">
-                                        @endforeach
-                                    @else
-                                        <input type="hidden" name="{{ $key }}" value="{{ $value }}">
-                                    @endif
+                        </td>
+                        <td class="k-table__num k-taxes__sum">
+                            <b>
+                                @if($taxSource == 'admin_commission')
+                                    {{ orderMoney(order: $reportMoney->recordOf(transaction: $transaction), amount: ($transaction['admin_commission'] * $taxRates->sum('tax_rate')) / 100) }}
+                                @else
+                                    {{ orderMoney(order: $reportMoney->recordOf(transaction: $transaction), amount: ($transaction['delivery_charge'] * $taxRates->sum('tax_rate')) / 100) }}
+                                @endif
+                            </b>
+                            <ul @if (count($taxRates) < 2) hidden @endif>
+                                @foreach($taxRates as $taxRate)
+                                    <li><span dir="auto">{{ $taxRate['name'] }} ({{ $taxRate['tax_rate'] }}%)</span> <span>{{ $taxLines[$transaction['id']][$taxRate['id']] }}</span></li>
                                 @endforeach
-
-                                <div class="input-group">
-                                    <input id="" type="search" name="search" class="form-control"
-                                           placeholder="{{ translate('Search_by_Order_Id,_Transaction_Id') }}"
-                                           value="{{ request('search') }}">
-                                    <div class="input-group-append search-submit">
-                                        <button type="submit">
-                                            <i class="fi fi-rr-search"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                        <div class="dropdown">
-                            <button type="button" class="btn btn-outline-primary" data-bs-toggle="dropdown">
-                                <i class="fi fi-sr-inbox-in"></i>
-                                <span class="fs-12">{{ translate('Export') }}</span>
-                                <i class="fi fi-rr-angle-small-down"></i>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-right">
-                                <li>
-                                    <a class="dropdown-item d-flex align-items-center gap-2"
-                                       href="{{ route('admin.report.getTaxDetailsExport', ['source'=> $taxSource ,'export_type' => 'excel', request()->getQueryString()]) }}">
-                                        <span class="text-success pt-1"><i class="fi fi-sr-file-excel"></i></span>
-                                        {{ translate('Excel') }}
-                                    </a>
-                                </li>
-
-                                <li>
-                                    <a class="dropdown-item d-flex align-items-center gap-2"
-                                       href="{{ route('admin.report.getTaxDetailsExport', ['source'=> $taxSource ,'export_type' => 'csv', request()->getQueryString()]) }}">
-                                        <span class="text-info pt-1"><i class="fi fi-sr-file-csv"></i></span>
-                                        {{ translate('CSV') }}
-                                    </a>
-                                </li>
                             </ul>
-                        </div>
-                    </div>
-                </div>
-                <div class="table-responsive">
-                    <table class="table table-hover table-borderless align-middle text-dark">
-                        <thead class="text-capitalize">
-                        <tr>
-                            <th>{{ translate('SL') }}</th>
-                            <th>{{ translate('Order') }}</th>
-                            <th>{{ translate('Transaction') }}</th>
-                            @if($taxSource == 'admin_commission')
-                                <th>{{ translate('Commission') }}</th>
-                            @else
-                                <th>{{ translate('Delivery_Charge') }}</th>
-                            @endif
-                            <th>{{ translate('Tax') }}</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($transactions as $key => $transaction)
-                            <tr>
-                                <td>
-                                    {{ $transactions->firstItem() + $key }}
-                                </td>
-                                <td>
-                                    <div class="fw-semibold">
-                                        {{ orderMoney(order: $reportMoney->recordOf(transaction: $transaction), amount: $transaction['order_amount']) }}
-                                    </div>
-                                    <a class="fs-12 text-primary fw-semibold" href="{{ route('admin.orders.details', ['id' => $transaction['order_id']]) }}" target="_blank">
-                                        {{ '#'.$transaction['order_id'] }}
-                                    </a>
-                                </td>
-                                <td>
-                                    <div>{{ Str::upper($transaction['transaction_id']) }}</div>
-                                    <div class="fs-12 text-body">
-                                        {{ $transaction['created_at']?->format('d M, Y') }}
-                                    </div>
-                                </td>
-                                <td>
-                                    @if($taxSource == 'admin_commission')
-                                        {{ orderMoney(order: $reportMoney->recordOf(transaction: $transaction), amount: $transaction['admin_commission']) }}
-                                    @else
-                                        {{ orderMoney(order: $reportMoney->recordOf(transaction: $transaction), amount: $transaction['delivery_charge']) }}
-                                    @endif
-                                </td>
-                                <td>
-                                    <table>
-                                        <tbody>
-                                        <tr>
-                                            <td>
-                                                {{ translate('Total_Tax') }} ({{ $taxRates->sum('tax_rate') }}%)
-                                            </td>
-                                            <td>
-                                                <span class="px-2">:</span>
-                                                @if($taxSource == 'admin_commission')
-                                                    {{ orderMoney(order: $reportMoney->recordOf(transaction: $transaction), amount: ($transaction['admin_commission'] * $taxRates->sum('tax_rate')) / 100) }}
-                                                @else
-                                                    {{ orderMoney(order: $reportMoney->recordOf(transaction: $transaction), amount: ($transaction['delivery_charge'] * $taxRates->sum('tax_rate')) / 100) }}
-                                                @endif
-                                            </td>
-                                        </tr>
-                                        @foreach($taxRates as $taxRate)
-                                            <tr class="fs-12 text-body">
-                                                <td class="max-w-150px pt-2 text-wrap">
-                                                    {{ $taxRate['name'] }} ({{ $taxRate['tax_rate'] }}%)
-                                                </td>
-                                                <td class="pt-2">
-                                                    <span class="px-2">:</span>
-                                                    {{ $taxLines[$transaction['id']][$taxRate['id']] }}
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                        </tbody>
-                                    </table>
-                                </td>
-                            </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="5">
-                                        <div class="d-flex justify-content-center align-items-center py-5">
-                                            <div class="text-center">
-                                                <img width="60" class="aspect-1 mb-30"
-                                                     src="{{ dynamicAsset(path: 'public/assets/back-end/img/tax.png') }}"
-                                                     alt="">
-                                                <h4 class="mb-2">{{ translate('No_Data_Found') }}</h4>
-                                            </div>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
+                        </td>
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
 
-                <div class="table-responsive mt-4">
-                    <div class="d-flex justify-content-lg-end">
-                        {!! $transactions->links() !!}
-                    </div>
-                </div>
-            </div>
-        </div>
+            @if (count($transactions) === 0)
+                <x-k.empty :scene="request('search') ? 'search_none' : 'receipt'" :title="translate('no_order_found')" :text="request('search') ? translate('no_order_matches_your_search') : translate('choose_a_longer_period_to_see_more')" />
+            @else
+                <x-slot:pager><div>{!! $transactions->links() !!}</div></x-slot:pager>
+            @endif
+        </x-k.data-view>
     </div>
 @endsection
-
-@push('script')
-
-@endpush

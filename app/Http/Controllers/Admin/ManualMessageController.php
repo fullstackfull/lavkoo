@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\Fulfillment\Support\RefusalInWords;
 use App\Services\ManualWhatsAppMessageService;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -13,7 +15,21 @@ class ManualMessageController extends Controller
 {
     public function index(): View
     {
-        return view('admin-views.integrations.manual-message');
+        return view('admin-views.integrations.manual-message', ['whyNot' => $this->whyNobodyCanBeAskedFor()]);
+    }
+
+    /** Null while the one chat account of the platform is there. Only what is kept here is read. */
+    private function whyNobodyCanBeAskedFor(): ?string
+    {
+        try {
+            app(ManualWhatsAppMessageService::class);
+
+            return null;
+        } catch (DecryptException) {
+            return translate('refusal_whatsapp_account_incomplete');
+        } catch (RuntimeException $refusal) {
+            return RefusalInWords::toSay(refusal: $refusal, otherwise: translate('the_number_could_not_be_checked_look_at_the_settings_of_the_chat_integration'));
+        }
     }
 
     public function check(Request $request): RedirectResponse
@@ -23,10 +39,9 @@ class ManualMessageController extends Controller
         try {
             $eligibility = app(ManualWhatsAppMessageService::class)->checkEligibility(phone: $validated['phone']);
         } catch (RuntimeException $exception) {
-            report($exception);
+            $said = RefusalInWords::toSay(refusal: $exception, otherwise: translate('the_number_could_not_be_checked_look_at_the_settings_of_the_chat_integration'));
 
-            return redirect()->route('admin.integrations.manual-message.index')->withInput()
-                ->with('error', translate('the_number_could_not_be_checked_look_at_the_settings_of_the_chat_integration'));
+            return redirect()->route('admin.integrations.manual-message.index')->withInput()->with('error', $said);
         }
 
         return redirect()->route('admin.integrations.manual-message.index')->withInput()->with('eligibility', $eligibility);

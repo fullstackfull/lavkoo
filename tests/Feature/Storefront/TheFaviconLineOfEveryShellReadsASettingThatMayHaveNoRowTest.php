@@ -21,18 +21,17 @@ use Tests\TestCase;
  * `resources/themes/default/layouts/front-end/partials/_firebase-script.blade.php` are the same partial for two shells, `diff` of them
  * reports exactly one differing line, and that line is this read -- `?? ''` in the admin copy, bare in the storefront copy.
  *
- * Two of the twelve are worse than the rest. `resources/views/errors/503.blade.php` and
- * `resources/themes/default/web-views/maintenance-mode.blade.php` are the pages whose whole job is to be the one that still answers
- * when nothing else does, and each would have raised while rendering itself.
+ * Two of the twelve were worse than the rest: the 503 page and the maintenance page, whose whole job is to be the one that still answers
+ * when nothing else does. Both, and every refusal, are drawn by `resources/views/components/lk/lone.blade.php` now, which holds their read.
  *
  * WHAT IS RENDERED HERE is each of those lines ITSELF, located in the real file by the read's own text and handed to Blade with a
  * `$web_config` whose favicon is null -- the state the setting is actually in. A string match on the source would pass a line that
  * Blade cannot compile and would say nothing about what reaches a reader; `test_the_favicon_still_reaches_a_page_when_its_row_is_there`
  * is the other half, because a guard that swallowed the favicon on a configured install would be a worse bug than the one it fixed.
  *
- * THE ADMIN FORM holds the other two. `resources/views/admin-views/business-settings/website-setup.blade.php` reads the same setting
- * out of `$businessSetting`, an array `WebsiteSetupController::getView()` builds with `'fav_icon' => getWebConfig(name:
- * 'company_fav_icon') ?? ''`. That `?? ''` moves the failure rather than closing it: line 215 is guarded by `!empty(...)`, line 207
+ * THE ADMIN FORM held the other two. `resources/views/admin-views/business-settings/website-setup/_marks.blade.php` reads the same setting,
+ * and every other mark of the shop, through one function of its own, out of `$businessSetting`, an array `WebsiteSetupController::getView()` builds with `'fav_icon' => getWebConfig(name:
+ * 'company_fav_icon') ?? ''`. That `?? ''` moves the failure rather than closing it: one line was guarded by `!empty(...)`, the other
  * indexed the `''` straight away, and `''['path']` on PHP 8 is `TypeError: Cannot access offset of type string on string` -- not the
  * warning the storefront lines raise, and not catchable by the `??` that was missing, but still a 500 on the one page an administrator
  * opens to upload the favicon that is absent. `?? ''` closes it there too, because `??` fetches quietly and answers its own default for
@@ -41,7 +40,7 @@ use Tests\TestCase;
  * The census is the case that keeps the family shut: it reads every `.blade.php` under `resources/` rather than the list below, and it
  * matches the read on ANY variable rather than one name, so a sixteenth read added later is caught by the test and not by a reader of a
  * 500. A read counts as guarded when `??` follows it or `empty(`/`isset(` opens immediately before it -- `!empty(...)` is as good a
- * guard as `?? ''`, and line 215 has always had one.
+ * guard as `?? ''`.
  */
 final class TheFaviconLineOfEveryShellReadsASettingThatMayHaveNoRowTest extends TestCase
 {
@@ -51,8 +50,8 @@ final class TheFaviconLineOfEveryShellReadsASettingThatMayHaveNoRowTest extends 
     /** The same read on any variable at all, for the census. */
     private const ANY_READ = "/(\\\$[A-Za-z_]\\w*)\\['fav_icon'\\]\\['path'\\]/";
 
-    /** The admin form that reads the setting out of its own array, and how many times. Relative to `resources/`. */
-    private const ADMIN_FORM = 'views/admin-views/business-settings/website-setup.blade.php';
+    /** The part of the admin form that draws the marks of the shop out of its own array. Relative to `resources/`. */
+    private const ADMIN_FORM = 'views/admin-views/business-settings/website-setup/_marks.blade.php';
 
     /** Every shell that reads the favicon's path, and how many times it reads it. Relative to `resources/`. */
     private const SHELLS = [
@@ -60,8 +59,7 @@ final class TheFaviconLineOfEveryShellReadsASettingThatMayHaveNoRowTest extends 
         'themes/default/layouts/front-end/partials/_firebase-script.blade.php' => 1,
         'themes/default/auction/layouts/auction-app.blade.php' => 2,
         'themes/default/web-views/blogs/blog-layouts.blade.php' => 2,
-        'themes/default/web-views/maintenance-mode.blade.php' => 2,
-        'views/errors/503.blade.php' => 2,
+        'views/components/lk/lone.blade.php' => 2,
         'views/vendor-views/auth/forgot-password/index.blade.php' => 1,
         'views/layouts/admin/partials/_firebase-script.blade.php' => 1,
     ];
@@ -160,7 +158,7 @@ final class TheFaviconLineOfEveryShellReadsASettingThatMayHaveNoRowTest extends 
             $counted[$read['file']] = ($counted[$read['file']] ?? 0) + 1;
         }
 
-        foreach (self::SHELLS + [self::ADMIN_FORM => 2] as $shell => $reads) {
+        foreach (self::SHELLS as $shell => $reads) {
             $this->assertSame(
                 $reads,
                 $counted[$shell] ?? 0,
@@ -219,52 +217,32 @@ final class TheFaviconLineOfEveryShellReadsASettingThatMayHaveNoRowTest extends 
         );
     }
 
-    public function test_the_admin_forms_own_line_renders_rather_than_raising_when_the_setting_has_no_row(): void
+    public function test_the_admin_form_reads_a_mark_that_has_no_row_as_no_picture(): void
     {
-        $line = $this->adminFormsLine();
+        $this->assertNull($this->whatTheAdminFormKeepsOf(favicon: ''), 'the box of a favicon nobody has uploaded shows a picture, and it is the box that has to ask for one');
+    }
 
-        $rendered = Blade::render($line, ['businessSetting' => ['fav_icon' => '']]);
-
+    public function test_the_admin_form_still_shows_the_favicon_that_is_there(): void
+    {
         $this->assertStringContainsString(
-            'upload-file-textbox',
-            $rendered,
-            'the admin form line rendered into something unrecognisable, so this case proved nothing: ' . trim($rendered),
-        );
-        $this->assertStringNotContainsString(
-            'd-none',
-            $rendered,
-            'the admin form hid its upload box on an install with no favicon, which is the one install that needs the box',
+            'favicon.png',
+            (string) $this->whatTheAdminFormKeepsOf(favicon: ['key' => 'favicon.png', 'path' => 'https://example.test/storage/company/favicon.png', 'status' => 200]),
+            'the admin form no longer shows the favicon of an install that has one, so the guard swallowed the feature',
         );
     }
 
-    public function test_the_admin_form_still_hides_its_upload_box_when_the_favicon_is_there(): void
+    /** What the function of the real file that reads a mark answers for the favicon. */
+    private function whatTheAdminFormKeepsOf(string|array $favicon): ?string
     {
-        $rendered = Blade::render($this->adminFormsLine(), [
-            'businessSetting' => ['fav_icon' => ['path' => 'company/favicon.png']],
-        ]);
+        $source = (string) file_get_contents(resource_path(self::ADMIN_FORM));
 
-        $this->assertStringContainsString(
-            'd-none',
-            $rendered,
-            'the admin form no longer hides its upload box for an install that has a favicon, so the guard swallowed the feature',
-        );
-    }
+        $this->assertStringContainsString(":src=\"\$kept('fav_icon')\"", $source, 'the box of the favicon no longer reads it through the function this case runs');
+        $this->assertSame(1, preg_match('/^\s*\$kept = static fn .*;$/m', $source, $line), self::ADMIN_FORM . ' no longer holds the one function that reads a mark');
 
-    /** The admin form's one line that indexes the path outside a guard, taken out of the real file. */
-    private function adminFormsLine(): string
-    {
-        $path = resource_path(self::ADMIN_FORM);
+        return (static function (array $businessSetting) use ($line): ?string {
+            eval($line[0]);
 
-        $this->assertFileExists($path, self::ADMIN_FORM . ' is what this case renders, and it is no longer in the tree');
-
-        $lines = array_values(array_filter(
-            file($path) ?: [],
-            static fn(string $line): bool => str_contains($line, "\$businessSetting['fav_icon']['path']")
-                && str_contains($line, 'd-none'),
-        ));
-
-        $this->assertCount(1, $lines, self::ADMIN_FORM . ' no longer holds exactly one d-none line reading the favicon path');
-
-        return $lines[0];
+            return $kept('fav_icon');
+        })(['fav_icon' => $favicon]);
     }
 }

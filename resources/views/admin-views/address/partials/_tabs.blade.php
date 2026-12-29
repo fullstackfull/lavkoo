@@ -1,8 +1,8 @@
 {{-- The pages of the address system. Expects $active: overview | regions | cities | legacy | import. --}}
-<x-k.tabs class="mb-3" :items="[
-    ['label' => translate('overview'), 'href' => route('admin.address-system.index'), 'active' => $active === 'overview'],
-    ['label' => translate('address_regions'), 'href' => route('admin.address-system.regions.index'), 'active' => $active === 'regions'],
-    ['label' => translate('address_cities'), 'href' => route('admin.address-system.cities.index'), 'active' => $active === 'cities'],
-    ['label' => translate('address_legacy_title'), 'href' => route('admin.address-system.legacy.index'), 'active' => $active === 'legacy'],
-    ['label' => translate('import'), 'href' => route('admin.address-system.import.index'), 'active' => $active === 'import'],
-]" />
+<x-k.way class="k-atlas__way" :label="translate('address_system')">
+    <x-k.way-to :href="route('admin.address-system.index')" :open="$active === 'overview'">{{ translate('overview') }}</x-k.way-to>
+    <x-k.way-to :href="route('admin.address-system.regions.index')" :open="$active === 'regions'">{{ translate('address_regions') }}</x-k.way-to>
+    <x-k.way-to :href="route('admin.address-system.cities.index')" :open="$active === 'cities'">{{ translate('address_cities') }}</x-k.way-to>
+    <x-k.way-to :href="route('admin.address-system.legacy.index')" :open="$active === 'legacy'">{{ translate('address_legacy_title') }}</x-k.way-to>
+    <x-k.way-to :href="route('admin.address-system.import.index')" :open="$active === 'import'">{{ translate('import') }}</x-k.way-to>
+</x-k.way>

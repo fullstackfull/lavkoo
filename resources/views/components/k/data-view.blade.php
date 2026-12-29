@@ -4,13 +4,17 @@
     'searchPlaceholder' => null,
     'searchName' => 'search',
     'searchValue' => null,
+    'searchable' => true,   // false where the page writes its own search, or has none
     'selectable' => false,
+    'order' => null,        // the OrderOfAList of a list whose heads put it in order (x-k.sort): on a phone the heads are gone and one field stands for them
+    'names' => [],          // what its columns are called there: ['amount' => 'المبلغ']
 ])
 {{--
     The one collection surface, replacing 142 hand-rolled tables.
 
-    Slots: `tabs` (saved views), `filters` (applied chips), `bulk` (actions shown
-    while rows are selected), default (the table), `pager`.
+    Slots: `tabs` (saved views), `quick` (the filters that are asked for most, one
+    press each), `filters` (applied chips), `bulk` (actions shown while rows are
+    selected), default (the table), `pager`.
 
     Filter state belongs in the URL — the search field posts a plain GET so a
     filtered view stays shareable and bookmarkable, which the current offcanvas
@@ -31,9 +35,12 @@
             </h3>
         @endif
 
-        <form method="get" class="k-view__toolbar-grow" role="search">
-            @foreach (request()->except([$searchName, 'page']) as $key => $value)
-                @if (is_scalar($value))<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endif
+        @if ($searchable)<form method="get" class="k-view__toolbar-grow" role="search">
+            @foreach (request()->except([$searchName, 'page']) as $name => $asked)
+                @foreach (Arr::wrap($asked) as $part => $value)
+                    @php $key = is_array($asked) ? $name . '[' . $part . ']' : $name; @endphp
+                    @if (is_scalar($value))<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endif
+                @endforeach
             @endforeach
             <div class="k-search">
                 <x-k.icon name="search" :size="15" />
@@ -45,8 +52,9 @@
                        placeholder="{{ $searchPlaceholder ?? translate('search') }}"
                        aria-label="{{ $searchPlaceholder ?? translate('search') }}">
             </div>
-        </form>
+        </form>@endif
 
+        @isset($quick)<nav class="k-view__quick" aria-label="{{ translate('Filter') }}">{{ $quick }}</nav>@endisset
         @isset($actions)<div class="k-row">{{ $actions }}</div>@endisset
     </div>
 
@@ -59,7 +67,7 @@
         </div>
     @endisset
 
-    <div class="k-table-wrap">{{ $slot }}</div>
+    <div class="k-table-wrap">@if ($order && $names && $count !== 0)<x-k.sort-by :order="$order" :names="$names" class="k-sort-by--folded" />@endif{{ $slot }}</div>
 
     @isset($pager)<div class="k-pager">{{ $pager }}</div>@endisset
 </div>

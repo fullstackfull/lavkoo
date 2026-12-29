@@ -7,7 +7,7 @@ return [
     'app' => ['version' => 1, 'engine' => 1],
     'preview' => 'split', 'label' => 'get_the_app', 'pages' => ['home', 'footer'],
     'hint' => 'app_store_buttons_and_a_qr_code_that_opens_the_app_or_the_store',
-    'without' => ['motion_stagger'],
+    'without' => ['image_ratio', 'motion_stagger'],
     'website_only' => ['qr' => 'whoever_is_in_the_app_has_nothing_to_scan'],
     'picture' => ['size' => [660, 960], 'least' => [330, 480], 'fit' => 'contain'],
     'schema' => [

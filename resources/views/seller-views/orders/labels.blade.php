@@ -54,7 +54,7 @@
             <td class="rule center">
                 <barcode code="{{ $order->id }}" type="C128A" size="1.4" height="1.2" />
                 <div class="strong">#{{ $order->id }}</div>
-                <div class="small">{{ $order->created_at?->format('Y-m-d') }} · {{ translate('items') }}: {{ $order->orderDetails->sum('qty') }}</div>
+                <div class="small">{{ dateForItsReaders($order->created_at, 'j M Y') }}{{ translate('list_comma') }}{{ translate('items') }}: {{ $order->orderDetails->sum('qty') }}</div>
             </td>
         </tr>
     </table>

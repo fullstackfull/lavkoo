@@ -18,8 +18,7 @@ final class EveryTypeOfAnAddressHasALineInEachFormOfTheWebsiteTest extends TestC
     {
         return [
             'the checkout, for sending and for the bill' => ['checkout/shipping', 2],
-            'a new address' => ['users-profile/account-address', 1],
-            'an address that is changed' => ['users-profile/account-address-edit', 1],
+            'the one form of the address book, new or changed' => ['partials/address/_account-address-form', 1],
         ];
     }
 
@@ -33,6 +32,13 @@ final class EveryTypeOfAnAddressHasALineInEachFormOfTheWebsiteTest extends TestC
         }
     }
 
+    public function test_a_new_address_and_a_changed_one_are_asked_by_the_same_form(): void
+    {
+        foreach (['account-address', 'account-address-edit'] as $page) {
+            $this->assertStringContainsString("@include('web-views.partials.address._account-address-form'", (string) file_get_contents(base_path("resources/themes/default/web-views/users-profile/{$page}.blade.php")), $page);
+        }
+    }
+
     public function test_the_checkout_falls_back_to_the_last_line_for_a_type_it_has_no_line_for(): void
     {
         $script = (string) file_get_contents(public_path('assets/front-end/js/shipping.js'));
@@ -40,5 +46,17 @@ final class EveryTypeOfAnAddressHasALineInEachFormOfTheWebsiteTest extends TestC
         $this->assertStringNotContainsString("address_type').val(", $script);
         $this->assertSame(2, substr_count($script, 'chooseAddressType($('));
         $this->assertStringContainsString("list.val('others')", $script);
+    }
+
+    /** Most addresses have no place on the map. Choosing one must empty the place, or the parcel would travel with the pin of another address. */
+    public function test_an_address_without_a_place_on_the_map_empties_the_place(): void
+    {
+        $script = (string) file_get_contents(public_path('assets/front-end/js/shipping.js'));
+
+        foreach (['shipping' => '', 'billing' => 'billing_'] as $of => $field) {
+            foreach (['latitude', 'longitude'] as $side) {
+                $this->assertStringContainsString("\n    $('[name=\"{$field}{$side}\"]').val({$of}_value.{$side} ?? '');", $script);
+            }
+        }
     }
 }

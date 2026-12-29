@@ -7,368 +7,126 @@
 @endpush
 
 @section('content')
-    <div class="container pb-5 mb-2 mb-md-4 rtl px-0 px-md-3 text-align-direction">
-        <div class="row mx-max-md-0">
-            <section class="col-lg-8 px-max-md-0 mt-4">
-                <div class="checkout_details">
-                    <div class="px-3 px-md-0">
-                        @include('web-views.partials._checkout-steps', ['step' => 3])
-                        @include('web-views.partials._customs-duty-notice')
-                        @include('web-views.partials._order-tax-notice')
-                    </div>
-                    <div class="card mt-3">
-                        <div class="card-body p-0">
+    <x-lk.area name="buying" />
+    @php($pays = translate('Pay') . ' :amount')
+    {{-- A way that is switched off counts among those the shop has set up, so what is really offered here is asked once more: a page without one must say so. --}}
+    @php($isAnyOffered = $activeMinimumMethods && (($cashOnDeliveryBtnShow && $cash_on_delivery['status']) || (auth('customer')->check() && $wallet_status == 1) || ($digital_payment['status'] == 1 && count($payment_gateways_list) > 0) || (($offline_payment['status'] ?? 0) && count($offline_payment_methods) > 0)))
+    @php($comesBack = translate('you_pay_on_the_secure_page_of_the_provider_and_come_back_here'))
+    <div class="container lk-buys {{ $isAnyOffered ? '' : 'has-no-way' }}">
+        <x-lk.page-head :title="translate('how_would_you_like_to_pay')">
+            @include('web-views.partials._checkout-steps', ['step' => 3])
+        </x-lk.page-head>
+        <div class="lk-buying">
+            <div class="lk-pays">
+                @include('web-views.partials._customs-duty-notice')
+                @include('web-views.partials._order-tax-notice')
 
-                            @if (!$activeMinimumMethods)
-                                <div class="d-flex justify-content-center py-3">
-                                    <div class="text-center">
-                                        <img src="{{ theme_asset(path: 'public/assets/front-end/img/icons/nodata.svg') }}"
-                                             alt="" class="mb-4" width="70">
-                                        <h5 class="fs-14 text-muted">
-                                            {{ translate('payment_methods_are_not_available_at_this_time.') }}</h5>
+                @if (!$isAnyOffered)
+                    <x-lk.empty scene="card" :title="translate('payment_methods_are_not_available_at_this_time.')" :text="translate('your_basket_stays_as_it_is_write_to_us_and_we_will_help')">
+                        <x-lk.button :href="route('contacts')" icon="mail">{{ translate('contact_us') }}</x-lk.button>
+                    </x-lk.empty>
+                @else
+                    <div class="lk-ways-to-pay" data-lk-ways-to-pay role="group" aria-label="{{ translate('choose_Payment_Method') }}">
+                        @if ($cashOnDeliveryBtnShow && $cash_on_delivery['status'])
+                            <div id="cod-for-cart" class="lk-way cod-for-cart">
+                                <form action="{{ route('checkout-complete') }}" method="post" class="needs-validation" id="cash_on_delivery_form">
+                                    @csrf
+                                    @include('web-views.partials._accepted-documents')
+                                    <input type="hidden" name="payment_method" value="cash_on_delivery">
+                                    <input type="hidden" name="bring_change_amount" id="bring_change_amount_value">
+                                    @include('web-views.partials._way-to-pay', ['id' => 'cash_on_delivery', 'title' => translate('cash_on_Delivery'), 'text' => translate('you_pay_the_courier_when_the_order_reaches_you'), 'icon' => 'cash', 'says' => translate('place_order'), 'chosen' => true])
+                                </form>
+                                <div class="lk-way__needs bring_change_amount_section">
+                                    <a id="bring_change_amount_btn" class="lk-way__more" data-toggle="collapse" href="#bring_change_amount" role="button" aria-expanded="false" aria-controls="bring_change_amount">{{ translate('do_you_need_change') }}</a>
+                                    <div class="collapse" id="bring_change_amount" data-more="{{ translate('do_you_need_change') }}" data-less="{{ translate('See_Less') }}">
+                                        <x-lk.field :label="translate('Change_Amount') . ' (' . getCurrencySymbol(type: 'web') . ')'" for="bring_change_amount_input" :hint="translate('Insert_amount_if_you_need_deliveryman_to_bring')">
+                                            <input type="text" inputmode="numeric" class="only-integer-input-field" id="bring_change_amount_input" autocomplete="off">
+                                        </x-lk.field>
                                     </div>
                                 </div>
-                            @else
-                                @if (($cashOnDeliveryBtnShow && $cash_on_delivery['status']) || (auth('customer')->check() && $wallet_status == 1))
-                                    <div class="gap-2 bg-light py-3 px-3">
-                                        <div class="d-flex justify-content-between">
-                                            <h5 class="mb-0 text-nowrap">{{ translate('payment_method') }}</h5>
-                                            <a href="{{ route('checkout-details') }}"
-                                               class="d-flex align-items-center gap-2 text-primary font-weight-bold text-nowrap">
-                                                <i class="tio-back-ui fs-12 text-capitalize"></i>
-                                                {{ translate('go_back') }}
-                                            </a>
-                                        </div>
-                                    </div>
+                            </div>
+                        @endif
+
+                        @if (auth('customer')->check() && $wallet_status == 1)
+                            @php($customer_balance = app(\App\Services\Wallet\MarketBalanceReader::class)->wallet(customer: auth('customer')->user()))
+                            @php($totalAmount = $amount)
+                            @php($remain_balance = $customer_balance - $totalAmount)
+                            {{-- >= 0: a balance exactly equal to the total is payable, and the server accepts it. --}}
+                            <div class="lk-way {{ $remain_balance >= 0 ? '' : 'is-shut' }}">
+                                <form action="{{ route('checkout-complete-wallet') }}" method="post" class="needs-validation" id="wallet_form">
+                                    @csrf
+                                    @include('web-views.partials._accepted-documents')
+                                    @include('web-views.partials._way-to-pay', [
+                                        'id' => 'wallet', 'title' => translate('pay_via_Wallet'), 'icon' => 'wallet', 'says' => $pays, 'terms' => false, 'shut' => $remain_balance < 0,
+                                        'text' => translate('your_current_balance') . ': ' . webCurrencyConverter(amount: $customer_balance ?? 0),
+                                    ])
+                                </form>
+                                @if ($remain_balance < 0)
+                                    <p class="lk-way__short">{{ translate('your_balance_is_less_than_this_order_comes_to') }}</p>
+                                @else
+                                    <dl class="lk-way__needs lk-way__sums">
+                                        <div><dt>{{ translate('order_amount') }}</dt><dd>{{ webCurrencyConverter(amount: $totalAmount ?? 0) }}</dd></div>
+                                        <div><dt>{{ translate('remaining_balance') }}</dt><dd>{{ webCurrencyConverter(amount: $remain_balance ?? 0) }}</dd></div>
+                                    </dl>
                                 @endif
+                            </div>
+                        @endif
 
-                                <div class="p-20">
-                                    @if (
-                                        ($cashOnDeliveryBtnShow && $cash_on_delivery['status']) ||
-                                            $digital_payment['status'] == 1 ||
-                                            (auth('customer')->check() && $wallet_status == 1))
-                                        @if (($cashOnDeliveryBtnShow && $cash_on_delivery['status']) || (auth('customer')->check() && $wallet_status == 1))
-                                            <p class="text-capitalize mt-0">
-                                                {{ translate('select_a_payment_method_to_proceed') }}</p>
-
-                                            <div class="d-flex flex-sm-nowrap flex-wrap w-100 gap-3 mb-3">
-                                                @if ($cashOnDeliveryBtnShow && $cash_on_delivery['status'])
-                                                    <div id="cod-for-cart" class="w-100 h-100 cod-for-cart">
-                                                        <div class="card cursor-pointer">
-                                                            <form action="{{ route('checkout-complete') }}" method="post"
-                                                                  class="needs-validation" id="cash_on_delivery_form">
-                                                                @csrf
-                                                                <label class="m-0 pt-2 pb-1">
-                                                                    @include('web-views.partials._accepted-documents')
-                                                                    <input type="hidden" name="payment_method"
-                                                                           value="cash_on_delivery" checked>
-                                                                    <input type="hidden" class="form-control"
-                                                                           name="bring_change_amount"
-                                                                           id="bring_change_amount_value">
-                                                                    <span
-                                                                        class="btn btn-block click-if-alone py-3 d-flex gap-2 align-items-center cursor-pointer">
-                                                                        <input type="radio" id="cash_on_delivery"
-                                                                               class="custom-radio" checked>
-                                                                        <img width="20"
-                                                                             src="{{ theme_asset(path: 'public/assets/front-end/img/icons/money.png') }}"
-                                                                             alt="">
-                                                                        <span class="fs-12">
-                                                                            {{ translate('cash_on_Delivery') }}
-                                                                        </span>
-                                                                    </span>
-                                                                </label>
-                                                            </form>
-                                                        </div>
-                                                    </div>
-                                                @endif
-
-                                                @if (auth('customer')->check() && $wallet_status == 1)
-                                                    <div class="w-100 h-100">
-                                                        <div class="card cursor-pointer">
-                                                            <div class="btn btn-block click-if-alone d-flex justify-content-between gap-2 align-items-center">
-                                                                <div class="d-flex gap-2 align-items-start">
-                                                                    <img width="20"
-                                                                         src="{{ theme_asset(path: 'public/assets/front-end/img/icons/wallet-sm.png') }}"
-                                                                         alt="" />
-                                                                    <span class="fs-12 text-start">
-                                                                        {{ translate('pay_via_Wallet') }} <br>
-                                                                        <span class="fs-18 fw-semibold text-dark">{{ webCurrencyConverter(amount: app(\App\Services\Wallet\MarketBalanceReader::class)->wallet(customer: auth('customer')->user()) ?? 0) }}</span>
-                                                                    </span>
-                                                                </div>
-                                                                <button type="button"  data-toggle="modal"
-                                                                data-target="#wallet_submit_button" class="btn btn-outline-primary">
-                                                                    {{ translate('Apply') }}
-                                                                </button>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                @endif
-                                            </div>
-
-                                            @if ($cashOnDeliveryBtnShow && $cash_on_delivery['status'])
-                                                <div class="bring_change_amount_section">
-                                                    <div class="collapse show mb-10px" id="bring_change_amount"
-                                                         data-more="{{ translate('See_More') }}"
-                                                         data-less="{{ translate('See_Less') }}">
-                                                        <div
-                                                            class="bring_change_amount_details row justify-content-start align-items-center rounded-10 g-2 px-3 py-12">
-                                                            <div class="col-sm-6">
-                                                                <h6 class="fs-12 mb-1 fw-bold">
-                                                                    {{ translate('Bring_Change_Instruction') }}
-                                                                </h6>
-                                                                <p class="mb-0 fs-12 opacity-50">
-                                                                    {{ translate('Insert_amount_if_you_need_deliveryman_to_bring') }}
-                                                                </p>
-                                                            </div>
-                                                            <div class="col-sm-6">
-                                                                <label class="fs-12 fw-bold" for="">
-                                                                    {{ translate('Change_Amount') }}
-                                                                    ({{ getCurrencySymbol(type: 'web') }})
-                                                                </label>
-                                                                <input type="text"
-                                                                       class="form-control max-w-210px only-integer-input-field"
-                                                                       id="bring_change_amount_input"
-                                                                       placeholder="{{ translate('Amount') }}">
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="text-center mb-10px">
-                                                        <a id="bring_change_amount_btn"
-                                                           class="btn text-center text-capitalize text--primary fs-12 p-0"
-                                                           data-toggle="collapse" href="#bring_change_amount" role="button"
-                                                           aria-expanded="false" aria-controls="change_amount">
-                                                            {{ translate('See_Less') }}
-                                                        </a>
-                                                    </div>
-                                                </div>
-                                            @endif
-
+                        @if ($digital_payment['status'] == 1)
+                            @foreach ($payment_gateways_list as $payment_gateway)
+                                @php($additionalData = $payment_gateway['additional_data'] != null ? json_decode($payment_gateway['additional_data']) : null)
+                                @php($ownImage = ($additionalData?->gateway_image ?? null) && file_exists(base_path('storage/app/public/payment_modules/gateway_image/' . $additionalData->gateway_image)) ? dynamicStorage(path: 'storage/app/public/payment_modules/gateway_image/' . $additionalData->gateway_image) : null)
+                                @php($shippedImage = 'public/assets/back-end/img/modal/payment-methods/' . $payment_gateway->key_name . '.png')
+                                <div class="lk-way">
+                                    <form method="post" class="digital_payment" id="{{ $payment_gateway->key_name }}_form" action="{{ route('customer.web-payment-request') }}">
+                                        @csrf
+                                        @include('web-views.partials._accepted-documents')
+                                        <input type="hidden" name="user_id" value="{{ auth('customer')->check() ? auth('customer')->user()->id : session('guest_id') }}">
+                                        <input type="hidden" name="customer_id" value="{{ auth('customer')->check() ? auth('customer')->user()->id : session('guest_id') }}">
+                                        <input type="hidden" name="payment_method" value="{{ $payment_gateway->key_name }}">
+                                        <input type="hidden" name="payment_platform" value="web">
+                                        @if ($payment_gateway->mode == 'live' && isset($payment_gateway->live_values['callback_url']))
+                                            <input type="hidden" name="callback" value="{{ $payment_gateway->live_values['callback_url'] }}">
+                                        @elseif ($payment_gateway->mode == 'test' && isset($payment_gateway->test_values['callback_url']))
+                                            <input type="hidden" name="callback" value="{{ $payment_gateway->test_values['callback_url'] }}">
+                                        @else
+                                            <input type="hidden" name="callback" value="">
                                         @endif
-
-                                    @endif
-
-                                    <div class="bg-primary-light rounded p-4 mb-20">
-                                        @if (($digital_payment['status'] == 1 && count($payment_gateways_list) > 0) ||
-                                                    (isset($offline_payment) && $offline_payment['status'] && count($offline_payment_methods) > 0))
-                                            <div class="gap-2 mb-4">
-                                                <div class="d-flex justify-content-between">
-                                                    <div class="d-flex align-items-end gap-2">
-                                                        <h5 class="mb-0 text-nowrap">
-                                                            {{ translate('pay_via_online') }}
-                                                        </h5>
-                                                        <span class="fs-10 text-capitalize mt-1">
-                                                            ({{ translate('faster_&_secure_way_to_pay') }})
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        @endif
-
-                                        @if ($digital_payment['status'] == 1)
-                                            <div class="row gx-4">
-                                                @foreach ($payment_gateways_list as $payment_gateway)
-                                                    @php($additionalData = $payment_gateway['additional_data'] != null ? json_decode($payment_gateway['additional_data']) : [])
-                                                        <?php
-                                                        $gatewayImgPath = dynamicAsset(path: 'public/assets/back-end/img/modal/payment-methods/' . $payment_gateway->key_name . '.png');
-                                                        if ($additionalData != null && $additionalData?->gateway_image && file_exists(base_path('storage/app/public/payment_modules/gateway_image/' . $additionalData->gateway_image))) {
-                                                            $gatewayImgPath = $additionalData->gateway_image ? dynamicStorage(path: 'storage/app/public/payment_modules/gateway_image/' . $additionalData->gateway_image) : $gatewayImgPath;
-                                                        }
-                                                        ?>
-
-
-                                                    <div class="col-sm-6">
-                                                        <form method="post" class="digital_payment"
-                                                              id="{{ $payment_gateway->key_name }}_form"
-                                                              action="{{ route('customer.web-payment-request') }}">
-                                                            @csrf
-                                                            @include('web-views.partials._accepted-documents')
-                                                            <input type="hidden" name="user_id"
-                                                                   value="{{ auth('customer')->check() ? auth('customer')->user()->id : session('guest_id') }}">
-                                                            <input type="hidden" name="customer_id"
-                                                                   value="{{ auth('customer')->check() ? auth('customer')->user()->id : session('guest_id') }}">
-                                                            <input type="hidden" name="payment_method"
-                                                                   value="{{ $payment_gateway->key_name }}">
-                                                            <input type="hidden" name="payment_platform" value="web">
-
-                                                            @if ($payment_gateway->mode == 'live' && isset($payment_gateway->live_values['callback_url']))
-                                                                <input type="hidden" name="callback"
-                                                                       value="{{ $payment_gateway->live_values['callback_url'] }}">
-                                                            @elseif ($payment_gateway->mode == 'test' && isset($payment_gateway->test_values['callback_url']))
-                                                                <input type="hidden" name="callback"
-                                                                       value="{{ $payment_gateway->test_values['callback_url'] }}">
-                                                            @else
-                                                                <input type="hidden" name="callback" value="">
-                                                            @endif
-
-                                                            <input type="hidden" name="external_redirect_link"
-                                                                   value="{{ route('web-payment-success') }}">
-                                                            <label
-                                                                class="d-flex align-items-center px-0 gap-2 mb-0 form-check py-2 cursor-pointer">
-                                                                <input type="radio" id="{{ $payment_gateway->key_name }}"
-                                                                       name="online_payment" class="form-check-input custom-radio"
-                                                                       value="{{ $payment_gateway->key_name }}">
-                                                                <img width="30"
-                                                                     src="{{ $gatewayImgPath}}"
-                                                                     alt="">
-                                                                <span class="text-capitalize form-check-label">
-                                                                    @if ($payment_gateway->additional_data && json_decode($payment_gateway->additional_data)->gateway_title != null)
-                                                                        {{ json_decode($payment_gateway->additional_data)->gateway_title }}
-                                                                    @else
-                                                                        {{ translateIfKnown(str_replace('_', ' ', $payment_gateway->key_name)) }}
-                                                                    @endif
-                                                                </span>
-                                                            </label>
-                                                        </form>
-                                                    </div>
-                                                @endforeach
-                                            </div>
-                                        @endif
-                                    </div>
-
-                                    @if (isset($offline_payment) && $offline_payment['status'] && count($offline_payment_methods) > 0)
-                                        <div class="row g-3">
-                                            <div class="col-12">
-                                                <div class="bg-primary-light rounded p-4">
-                                                    <div
-                                                        class="d-flex justify-content-between align-items-center gap-2 position-relative">
-                                                        <span class="d-flex align-items-center gap-3">
-                                                            <input type="radio" id="pay_offline" name="online_payment"
-                                                                   class="custom-radio" value="pay_offline">
-                                                            <label for="pay_offline"
-                                                                   class="cursor-pointer d-flex align-items-center gap-2 mb-0 text-capitalize">{{ translate('pay_offline') }}</label>
-                                                        </span>
-
-                                                        <div data-toggle="tooltip"
-                                                             title="{{ translate('for_offline_payment_options,_please_follow_the_steps_below') }}">
-                                                            <i class="tio-info text-primary"></i>
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="mt-4 pay_offline_card d-none">
-                                                        <div class="d-flex flex-wrap gap-3">
-                                                            @foreach ($offline_payment_methods as $method)
-                                                                <button type="button"
-                                                                        class="btn btn-light offline_payment_button text-capitalize"
-                                                                        id="{{ $method->id }}">{{ $method->method_name }}</button>
-                                                            @endforeach
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    @endif
+                                        <input type="hidden" name="external_redirect_link" value="{{ route('web-payment-success') }}">
+                                        @include('web-views.partials._way-to-pay', [
+                                            'id' => $payment_gateway->key_name, 'isOnline' => true, 'icon' => 'card', 'says' => $pays, 'text' => $comesBack,
+                                            'title' => ($additionalData?->gateway_title ?? null) ?: translateIfKnown(str_replace('_', ' ', $payment_gateway->key_name)),
+                                            'image' => $ownImage ?? (is_file(base_path($shippedImage)) ? dynamicAsset(path: $shippedImage) : null),
+                                        ])
+                                    </form>
                                 </div>
+                            @endforeach
+                        @endif
 
-                            @endif
-
-                        </div>
+                        @if (isset($offline_payment) && $offline_payment['status'] && count($offline_payment_methods) > 0)
+                            <div class="lk-way">
+                                @include('web-views.partials._way-to-pay', ['id' => 'pay_offline', 'isOnline' => true, 'title' => translate('pay_offline'), 'text' => translate('you_send_the_money_yourself_and_write_its_details_here'), 'icon' => 'bank', 'says' => translate('place_order'), 'terms' => false])
+                                <form action="{{ route('offline-payment-checkout-complete') }}" method="post" class="lk-way__needs needs-validation pay_offline_card" id="pay_offline_form">
+                                    @csrf
+                                    @include('web-views.partials._accepted-documents')
+                                    <input type="hidden" id="pay_offline_method" name="payment_by">
+                                    <div class="lk-way__kinds" role="group" aria-label="{{ translate('select_Payment_Method') }}">
+                                        @foreach ($offline_payment_methods as $method)
+                                            <button type="button" class="lk-chip offline_payment_button" id="{{ $method->id }}" aria-pressed="false">{{ $method->method_name }}</button>
+                                        @endforeach
+                                    </div>
+                                    <div id="payment_method_field" aria-live="polite"></div>
+                                </form>
+                            </div>
+                        @endif
                     </div>
-                </div>
-            </section>
+                @endif
+
+                @include('web-views.partials._chosen-so-far', ['withAddress' => true])
+            </div>
             @include('web-views.partials._order-summary')
         </div>
     </div>
-
-    @if (isset($offline_payment) && $offline_payment['status'])
-        <div class="modal fade" id="selectPaymentMethod" tabindex="-1" aria-labelledby="selectPaymentMethodLabel"
-             aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered  modal-dialog-scrollable modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header border-0 pb-0">
-                        <button type="button" class="close" data-dismiss="modal" aria-label="{{ translate('Close') }}">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-                    <div class="modal-body">
-                        <form action="{{ route('offline-payment-checkout-complete') }}" method="post"
-                              class="needs-validation form-loading-button-form">
-                            @csrf
-                            <div class="d-flex justify-content-center mb-4">
-                                <img width="52"
-                                     src="{{ theme_asset(path: 'public/assets/front-end/img/select-payment-method.png') }}"
-                                     alt="">
-                            </div>
-                            <p class="fs-14 text-center">
-                                {{ translate('pay_your_bill_using_any_of_the_payment_method_below_and_input_the_required_information_in_the_form') }}
-                            </p>
-
-                            @include('web-views.partials._accepted-documents')
-                            <select class="form-control mx-xl-5 max-width-661" id="pay_offline_method" name="payment_by"
-                                    required>
-                                <option value="" disabled>{{ translate('select_Payment_Method') }}</option>
-                                @foreach ($offline_payment_methods as $method)
-                                    <option value="{{ $method->id }}">{{ translate('payment_Method') }} :
-                                        {{ $method->method_name }}</option>
-                                @endforeach
-                            </select>
-                            <div class="" id="payment_method_field">
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-    @endif
-
-    @if (auth('customer')->check() && $wallet_status == 1)
-        <div class="modal fade" id="wallet_submit_button" aria-labelledby="exampleModalLongTitle" aria-hidden="true">
-            <div class="modal-dialog" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="exampleModalLongTitle">{{ translate('wallet_payment') }}</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="{{ translate('Close') }}">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-                    @php($customer_balance = app(\App\Services\Wallet\MarketBalanceReader::class)->wallet(customer: auth('customer')->user()))
-                    @php($couponAmount = session()->has('coupon_discount') ? session('coupon_discount') : 0)
-                    @php($totalAmount = $amount)
-                    @php($remain_balance = $customer_balance - $totalAmount)
-                    <form action="{{ route('checkout-complete-wallet') }}" method="post" class="needs-validation">
-                        @csrf
-                        @include('web-views.partials._accepted-documents')
-                        <div class="modal-body">
-                            <div class="form-row">
-                                <div class="form-group col-12">
-                                    <label for="">{{ translate('your_current_balance') }}</label>
-                                    <input class="form-control" type="text"
-                                           value="{{ webCurrencyConverter(amount: $customer_balance ?? 0) }}" readonly>
-                                </div>
-                            </div>
-
-                            <div class="form-row">
-                                <div class="form-group col-12">
-                                    <label for="">{{ translate('order_amount') }}</label>
-                                    <input class="form-control" type="text"
-                                           value="{{ webCurrencyConverter(amount: $totalAmount ?? 0) }}" readonly>
-                                </div>
-                            </div>
-                            <div class="form-row">
-                                <div class="form-group col-12">
-                                    <label for="">{{ translate('remaining_balance') }}</label>
-                                    <input class="form-control" type="text"
-                                           value="{{ webCurrencyConverter(amount: $remain_balance ?? 0) }}" readonly>
-                                    @if ($remain_balance < 0)
-                                        <label
-                                            class="__color-crimson mt-1">{{ translate('you_do_not_have_sufficient_balance_for_pay_this_order!!') }}</label>
-                                    @endif
-                                </div>
-                            </div>
-
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary"
-                                    data-dismiss="modal">{{ translate('close') }}</button>
-                            {{-- >= 0: a balance exactly equal to the total is payable, the server
-                                 accepts it, and > 0 wrongly disabled the button for that case. --}}
-                            <button type="submit" class="btn btn--primary"
-                                {{ $remain_balance >= 0 ? '' : 'disabled' }}>{{ translate('submit') }}</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    @endif
 
     <span id="route-action-checkout-function" data-route="checkout-payment"></span>
 @endsection

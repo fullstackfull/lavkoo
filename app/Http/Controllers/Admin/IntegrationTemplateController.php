@@ -9,6 +9,7 @@ use App\Services\ChatwootService;
 use App\Services\Fulfillment\Support\RefusalInWords;
 use App\Services\Marketing\MarketingConsentGate;
 use App\Services\Marketing\MarketingUnsubscribeLink;
+use App\Services\Notification\TemplateWords;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -16,15 +17,14 @@ use Throwable;
 
 class IntegrationTemplateController extends Controller
 {
-    public function __construct(
-        protected ChatwootService $chatwoot
-    ) {
-    }
-
     public function index(): View
     {
+        $chatwoot = null;
+
         try {
-            $templates = $this->chatwoot->getWhatsAppTemplates();
+            // Asked for here and not in the constructor: a shop that is not linked is refused as the service is made, and the page has to say so.
+            $chatwoot = app(ChatwootService::class);
+            $templates = $chatwoot->getWhatsAppTemplates();
         } catch (WhatsAppNotSentException $refusal) {
             $templates = [];
 
@@ -53,7 +53,7 @@ class IntegrationTemplateController extends Controller
          * تجهيز الـTemplates للواجهة.
          */
         $templates = collect($templates)
-            ->map(function (array $template) use ($savedMappings) {
+            ->map(function (array $template) use ($savedMappings, $chatwoot) {
 
                 $templateName = $template['name'] ?? '';
                 $language = $template['language'] ?? '';
@@ -66,7 +66,7 @@ class IntegrationTemplateController extends Controller
                  * استخراج variables مثل:
                  * ["1", "2"]
                  */
-                $variables = $this->chatwoot->getTemplateVariables(
+                $variables = $chatwoot->getTemplateVariables(
                     $template
                 );
 
@@ -239,111 +239,49 @@ class IntegrationTemplateController extends Controller
             ->route('admin.integrations.templates.index')
             ->with(
                 'success',
-                'Template automation settings saved successfully.'
+                translate('settings_saved_successfully')
             );
     }
-protected function orderStatuses(): array
-{
-    return [
-        'pending' => 'Pending',
-        'confirmed' => 'Confirmed',
-        'processing' => 'Processing',
-        'out_for_delivery' => 'Out For Delivery',
-        'delivered' => 'Delivered',
-        'canceled' => 'Canceled',
-    ];
-}
+
+    protected function orderStatuses(): array
+    {
+        return [
+            'pending' => translate('pending'),
+            'confirmed' => translate('confirmed'),
+            'processing' => translate('processing'),
+            'out_for_delivery' => translate('out_for_delivery'),
+            'delivered' => translate('delivered'),
+            'canceled' => translate('canceled'),
+        ];
+    }
+
     protected function events(): array
     {
         return [
-            'order_created' =>
-                'Order Created',
-
-            'order_status_changed' =>
-                'Order Status Changed',
-
-  
-
-            'cart_marketing' =>
-                'Abandoned Cart Reminder',
-
-        
+            'order_created' => TemplateWords::ofTheEvent('order_created'),
+            'order_status_changed' => TemplateWords::ofTheEvent('order_status_changed'),
+            'cart_marketing' => TemplateWords::ofTheEvent('cart_marketing'),
         ];
     }
 
     protected function recipientFields(): array
     {
-        return [
-            'customer.phone' =>
-                'Customer Phone',
-
-            'billing.phone' =>
-                'Billing Phone',
-
-            'shipping.phone' =>
-                'Shipping Phone',
-
-            'vendor.phone' =>
-                'Vendor Phone',
-        ];
+        return $this->inWords(['customer.phone', 'billing.phone', 'shipping.phone', 'vendor.phone']);
     }
 
     protected function availableFields(): array
     {
-        return [
-            /*
-             * Customer
-             */
-            'customer.f_name' =>
-                'Customer First Name',
+        return $this->inWords([
+            'customer.f_name', 'customer.l_name', 'customer.full_name', 'customer.phone', 'customer.email',
+            'order.id', 'order.order_amount', 'order.order_status', 'order.payment_status', 'order.payment_method',
+            'vendor.f_name', 'vendor.l_name', 'vendor.phone',
+            MarketingUnsubscribeLink::TEMPLATE_FIELD,
+        ]);
+    }
 
-            'customer.l_name' =>
-                'Customer Last Name',
-
-            'customer.full_name' =>
-                'Customer Full Name',
-
-            'customer.phone' =>
-                'Customer Phone',
-
-            'customer.email' =>
-                'Customer Email',
-
-            /*
-             * Order
-             */
-            'order.id' =>
-                'Order ID',
-
-            'order.order_amount' =>
-                'Order Amount',
-
-            'order.order_status' =>
-                'Order Status',
-
-            'order.payment_status' =>
-                'Payment Status',
-
-            'order.payment_method' =>
-                'Payment Method',
-
-            /*
-             * Vendor
-             */
-            'vendor.f_name' =>
-                'Vendor First Name',
-
-            'vendor.l_name' =>
-                'Vendor Last Name',
-
-            'vendor.phone' =>
-                'Vendor Phone',
-
-            /*
-             * Marketing
-             */
-            MarketingUnsubscribeLink::TEMPLATE_FIELD =>
-                'Marketing Unsubscribe Link',
-        ];
+    /** @param list<string> $names @return array<string, string> */
+    private function inWords(array $names): array
+    {
+        return array_combine($names, array_map(TemplateWords::ofTheField(...), $names));
     }
 }

@@ -314,7 +314,7 @@ class SellerController extends Controller
         }
 
         $from = \Carbon\Carbon::now()->startOfYear()->format('Y-m-d');
-        $to = Carbon::now()->endOfYear()->format('Y-m-d');
+        $to = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
         $seller_data = '';
         $seller_earnings = OrderTransaction::where([
             'seller_is' => 'seller',
@@ -349,7 +349,7 @@ class SellerController extends Controller
         }
 
         $from = \Carbon\Carbon::now()->startOfYear()->format('Y-m-d');
-        $to = Carbon::now()->endOfYear()->format('Y-m-d');
+        $to = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
         $commission_data = '';
         $commission_earnings = OrderTransaction::where([

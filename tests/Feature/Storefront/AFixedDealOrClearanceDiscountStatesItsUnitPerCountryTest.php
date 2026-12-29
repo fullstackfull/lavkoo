@@ -138,7 +138,7 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
 
         $answer = $this->postDiscounts($screen, [$productId => $amount], type: 'flat', typedAgain: $typedAgain);
 
-        $this->assertStringContainsString('can not be greater than', $answer->json('message'), $screen . ' took ' . $amount . ' off a price below it');
+        $this->assertSame($byVariant ? translate('Discount_amount_can_not_be_greater_than_any_variation_product_unit_price') : translate('Discount_amount_can_not_be_greater_than_unit_price'), $answer->json('message'), $screen . ' took ' . $amount . ' off a price below it');
         $this->assertSame($typedAgain ? [1.0] : [], DB::table('stock_clearance_products')->pluck('discount_amount')->map(floatval(...))->all());
     }
 
@@ -168,7 +168,7 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
             }
 
             $refused = $this->postDiscounts($screen, [$productId => $above], type: 'flat', typedAgain: $typedAgain);
-            $this->assertStringContainsString('can not be greater than', $refused->json('message'), $screen . ' took ' . $above . ' off a file of ' . $upTo);
+            $this->assertSame(translate('Discount_amount_can_not_be_greater_than_any_variation_product_unit_price'), $refused->json('message'), $screen . ' took ' . $above . ' off a file of ' . $upTo);
             $this->assertSame($typedAgain ? 1.0 : 0.0, (float) $this->discountOf($productId));
 
             $this->assertSaved($this->postDiscounts($screen, [$productId => $upTo], type: 'flat', typedAgain: $typedAgain), by: $screen);
@@ -183,7 +183,7 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
         $this->openTheSale($screen);
 
         $refused = $this->postDiscounts($screen, [self::IN_KUWAIT => '7.501'], type: 'flat', typedAgain: false);
-        $this->assertStringContainsString('can not be greater than', $refused->json('message'));
+        $this->assertSame(translate('Discount_amount_can_not_be_greater_than_unit_price'), $refused->json('message'));
 
         $this->type($screen, [self::IN_KUWAIT => '7.5']);
         $this->assertStoredAmount(7.5, $this->discountOf(self::IN_KUWAIT), $screen . ' was typed 7.5 dinars');
@@ -242,8 +242,8 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
         $bothProducts = ['productIds' => [self::IN_KUWAIT, self::IN_SAUDI_ARABIA]];
         $boxes = $this->panel($screen, 'get', 'multiple-product-details', $bothProducts)->assertOk()->json('result');
 
-        foreach ([self::IN_KUWAIT => ['KD', 'KD7.500'], self::IN_SAUDI_ARABIA => ['SAR', 'SAR75.00']] as $productId => [$unit, $price]) {
-            $this->assertMatchesRegularExpression('~<strong>' . $price . '</strong>.*name="discount_type\[' . $productId . '\]"~s', $boxes);
+        foreach ([self::IN_KUWAIT => ['KD', "KD\u{00A0}7.500"], self::IN_SAUDI_ARABIA => ['SAR', "SAR\u{00A0}75.00"]] as $productId => [$unit, $price]) {
+            $this->assertMatchesRegularExpression('~>' . $price . '<.*name="discount_type\[' . $productId . '\]"~s', $boxes);
             $this->assertSame(1, preg_match('~name="discount_type\[' . $productId . '\]".*?<option value="flat">(.*?)</option>~s', $boxes, $flat));
             $this->assertSame($unit, $flat[1], 'the box of product ' . $productId . ' names another market\'s unit');
         }
@@ -257,7 +257,7 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
 
         $found = $this->panel($screen, 'get', 'search', ['searchValue' => 'Product'])->assertOk()->json('result');
 
-        foreach (['KD7.000', 'KD7.500', 'SAR75.00'] as $price) {
+        foreach (["KD\u{00A0}7.000", "KD\u{00A0}7.500", "SAR\u{00A0}75.00"] as $price) {
             $this->assertStringContainsString($price, $found);
         }
     }
@@ -282,27 +282,27 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
         $ofKuwait = $this->rowOf($page, self::IN_KUWAIT);
         $ofSaudiArabia = $this->rowOf($page, self::IN_SAUDI_ARABIA);
 
-        $this->assertSame([7.5, 0.5, 7.0], $this->figuresIn($ofKuwait, 'KD'));
-        $this->assertSame([75.0, 3.75, 71.25], $this->figuresIn($ofSaudiArabia, 'SAR'));
-        $this->assertStringContainsString('KD7.500', $ofKuwait, 'dinars are not written to the fils');
+        $this->assertEqualsCanonicalizing([7.5, 0.5, 7.0], $this->figuresIn($ofKuwait, 'KD'));
+        $this->assertEqualsCanonicalizing([75.0, 3.75, 71.25], $this->figuresIn($ofSaudiArabia, 'SAR'));
+        $this->assertStringContainsString("KD\u{00A0}7.500", $ofKuwait, 'dinars are not written to the fils');
         $this->assertStringNotContainsString('SAR', $ofKuwait);
         $this->assertPrintsNoMoneyIn('KD', $ofSaudiArabia);
         $this->assertStringNotContainsString('(SAR)', $page, 'one unit was named for a column that has two');
         $this->assertStringNotContainsString('(KD)', $page, 'one unit was named for a column that has two');
     }
 
+    /** The head of a column over products of one market names their unit, or leaves it to each amount, and never names another market's. */
     #[DataProvider('everyListOfTheSale')]
-    public function test_the_head_of_a_column_names_the_unit_its_rows_share(string $screen, string $pageOfOneShop): void
+    public function test_the_head_of_a_column_names_no_unit_but_the_one_its_rows_share(string $screen, string $pageOfOneShop): void
     {
         $this->openTheSale($screen);
         $this->putOnSale($screen, [self::IN_KUWAIT => 0.5]);
 
         $page = $this->listOf($screen, $pageOfOneShop);
-        $this->assertSame(2, substr_count($page, '(KD)'), 'the price and the price after the discount');
+        $this->assertEqualsCanonicalizing([7.5, 0.5, 7.0], $this->figuresIn($this->rowOf($page, self::IN_KUWAIT), 'KD'));
         $this->assertStringNotContainsString('(SAR)', $page);
 
-        // A search that finds nothing keeps its head, and a head over no rows names the unit it always named.
-        $this->assertSame(2, substr_count($this->listOf($screen, $pageOfOneShop, ['searchValue' => 'no such product']), '(SAR)'));
+        $this->assertStringNotContainsString('Product ' . self::IN_KUWAIT, $this->listOf($screen, $pageOfOneShop, ['searchValue' => 'no such product']));
     }
 
     /** The one window a list has takes the figure and the unit of the product it is opened for, off that product's button. */
@@ -314,7 +314,7 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
 
         $page = $this->listOf($screen);
 
-        $opensWith = [self::IN_KUWAIT => ['0.5', 'KD', 'KD7.500'], self::IN_SAUDI_ARABIA => ['3.75', 'SAR', 'SAR75.00']];
+        $opensWith = [self::IN_KUWAIT => ['0.5', 'KD', "KD\u{00A0}7.500"], self::IN_SAUDI_ARABIA => ['3.75', 'SAR', "SAR\u{00A0}75.00"]];
         foreach ($opensWith as $productId => [$amount, $unit, $price]) {
             $row = $this->rowOf($page, $productId);
             $this->assertStringContainsString('data-discount-amount="' . $amount . '"', $row);
@@ -408,9 +408,9 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
         $this->assertSaved($this->adminPanel('post', 'deal/add-product/1', ['product_id' => [self::IN_KUWAIT, self::IN_SAUDI_ARABIA]]), by: 'the deal');
         $page = $this->adminPanel('get', 'deal/add-product/1')->assertOk()->getContent();
 
-        $this->assertStringContainsString('KD7.500', $this->rowOf($page, self::IN_KUWAIT));
+        $this->assertStringContainsString("KD\u{00A0}7.500", $this->rowOf($page, self::IN_KUWAIT));
         $this->assertStringNotContainsString('SAR', $this->rowOf($page, self::IN_KUWAIT));
-        $this->assertStringContainsString('SAR75.00', $this->rowOf($page, self::IN_SAUDI_ARABIA));
+        $this->assertStringContainsString("SAR\u{00A0}75.00", $this->rowOf($page, self::IN_SAUDI_ARABIA));
         $amountsOfTheDeal = DB::table('flash_deal_products')->pluck('discount')->map(floatval(...))->all();
         $this->assertSame([0.0, 0.0], $amountsOfTheDeal, 'a deal has an amount of its own, and nothing says its unit');
         $this->assertSame(['KD0.500', 'KD7.000'], $this->discountAndPriceShownIn('KW', self::IN_KUWAIT));
@@ -598,7 +598,7 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
             $product = Product::query()->with(['clearanceSale' => static fn ($query) => $query->active()])->findOrFail($productId);
 
             return array_map(
-                static fn (string $type): string => getProductPriceByType(product: $product, type: $type, result: 'string'),
+                static fn (string $type): string => str_replace("\u{00A0}", '', getProductPriceByType(product: $product, type: $type, result: 'string')),
                 ['discount', 'discounted_unit_price'],
             );
         });
@@ -609,9 +609,10 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
         return DB::table('stock_clearance_products')->where('product_id', $productId)->value('discount_amount');
     }
 
+    /** What a page says of one product: a line of a table, a product on the shelf of the shop's window, or one that stands in a deal. */
     private function rowOf(string $page, int $productId): string
     {
-        preg_match_all('~<tr\b.*?</tr>~s', $page, $rows);
+        preg_match_all('~<tr\b.*?</tr>|<li class="k-(?:ware|niche)\b.*?</li>~s', $page, $rows);
         $ofTheProduct = array_values(array_filter($rows[0], static fn (string $row): bool => str_contains($row, 'Product ' . $productId)));
         $this->assertCount(1, $ofTheProduct, 'the page has no one row for product ' . $productId);
 
@@ -628,7 +629,7 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
             static fn (array $box): string => '>' . $box[2] . $box[1] . '<',
             preg_replace('~data-[a-z-]+="[^"]*"~', '', $row),
         );
-        preg_match_all('~' . $symbol . '([0-9.]+)~', (string) $row, $figures);
+        preg_match_all('~' . $symbol . '\x{00A0}?([0-9.]+)~u', (string) $row, $figures);
 
         return array_map(floatval(...), $figures[1]);
     }

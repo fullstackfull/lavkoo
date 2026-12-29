@@ -1,0 +1,16 @@
+{
+    "resources/views/admin-views/app-carousel/index.blade.php": {
+        "name": "App Carousel",
+        "kind": "page",
+        "address": "/admin/app-carousel",
+        "seen by": "the head office",
+        "forms": [
+            "admin.app-carousel.update"
+        ],
+        "fields": 3,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The phone stands in the middle of its own pictures: they run behind it and turn as in the app, with the lines over them, and the row below shows their order, the new ones and those whose file is gone."
+    }
+}

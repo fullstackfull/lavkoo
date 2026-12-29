@@ -7,6 +7,7 @@ return [
     'preview' => 'usp', 'label' => 'store_stats', 'pages' => ['home'],
     'hint' => 'counters_that_count_up_products_brands_customers_and_anything_you_add',
     'blocks' => ['stat'],
+    'without' => ['image_ratio'],
     'schema' => [
         'eyebrow'    => ['type' => 'text',   'label' => 'eyebrow', 'default' => ''],
         'title'      => ['type' => 'text',   'label' => 'title', 'default' => ''],

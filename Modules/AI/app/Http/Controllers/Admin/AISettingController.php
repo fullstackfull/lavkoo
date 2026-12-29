@@ -4,6 +4,7 @@ namespace Modules\AI\app\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
+use App\Services\Settings\MaskedCredentials;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Exception;
 use Illuminate\Http\RedirectResponse;
@@ -12,6 +13,7 @@ use Modules\AI\app\Http\Requests\AISettingRequest;
 use Modules\AI\app\Http\Requests\AICustomerUsagesLimitRequest;
 use Modules\AI\app\Http\Requests\AIVendorUsagesLimitRequest;
 use Modules\AI\app\Models\AISetting;
+use Modules\AI\app\Models\AISettingLog;
 
 class AISettingController extends Controller
 {
@@ -31,7 +33,14 @@ class AISettingController extends Controller
     public function getVendorUsagesLimitView()
     {
         $AiSetting = AISetting::first();
-        return view('ai::admin-views.ai-setting.vendors-usage-limits', compact('AiSetting'));
+        // What has been written so far, as it is counted when an account writes. Whose account it was is not told here.
+        $counted = AISettingLog::query()->selectRaw('sum(total_generated_count) as words, max(total_generated_count) as most_words, sum(total_image_generated_count) as pictures, max(total_image_generated_count) as most_pictures')->first();
+        $used = [
+            'words' => ['all' => $counted->words, 'most' => $counted->most_words],
+            'pictures' => ['all' => $counted->pictures, 'most' => $counted->most_pictures],
+        ];
+
+        return view('ai::admin-views.ai-setting.vendors-usage-limits', compact('AiSetting', 'used'));
     }
 
     public function getCustomerUsagesLimitView()
@@ -48,8 +57,10 @@ class AISettingController extends Controller
 
         try {
             $AiSetting = AISetting::first();
+            // A key the form showed as a mask is the key that is kept (G-16).
+            $key = app(MaskedCredentials::class)->restore(submitted: ['api_key' => $request['api_key']], stored: ['api_key' => $AiSetting->api_key]);
             $AiSetting->update([
-                'api_key' => $request['api_key'],
+                'api_key' => $key['api_key'],
                 'organization_id' => $request['organization_id'],
                 'status' => !empty($request['api_key']) && !empty($request['organization_id']) && $request['status'] == 1 ? 1 : 0,
             ]);

@@ -6,11 +6,16 @@ use App\Enums\SessionKey;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Seller;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Routing\Route as RegisteredRoute;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\CountsQueries;
+use Tests\Support\RendersNoViews;
 
 /**
  * Two switches open the vendor panel's till, and until this pass only one screen of it asked.
@@ -34,6 +39,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
  */
 class TheVendorTillOpensOnlyWhenBothSwitchesDoTest extends PosTillTestCase
 {
+    use CountsQueries;
+    use RendersNoViews;
+
     /** What `access_Denied` reads as in the locale these tests run in, which is the key the seller app's own twin answers. */
     private const REFUSAL = 'Access denied';
 
@@ -167,6 +175,36 @@ class TheVendorTillOpensOnlyWhenBothSwitchesDoTest extends PosTillTestCase
 
         $this->assertSame(200, $added['http']);
         $this->assertSame(33, (int) $added['cart'][0]['id']);
+    }
+
+    public function test_the_shelf_of_the_till_asks_no_more_for_many_goods_than_for_two(): void
+    {
+        $this->renderNoViews();
+        Schema::table('orders', static function (Blueprint $table): void {
+            $table->string('currency_code')->nullable();
+            $table->decimal('currency_rate', 16, 6)->nullable();
+        });
+        $goods = fn (): LengthAwarePaginator => $this->actingAtTill(self::VENDOR_TILL)->get(route('vendor.pos.index'))->assertOk()->viewData('products');
+        $this->goodsOnTheShelf(from: 41, to: 42);
+        $goods();
+        $ofTwo = $this->queriesOf($goods);
+        $this->goodsOnTheShelf(from: 43, to: 50);
+        $shelf = null;
+
+        $ofMany = $this->queriesOf(static function () use ($goods, &$shelf): void {
+            $shelf = $goods();
+        });
+
+        $this->assertCount(10, $shelf);
+        $this->assertSame($ofTwo, $ofMany);
+        $this->assertSame(0, $this->queriesOf(static fn () => collect($shelf->items())->each(static fn (Product $product): array => [$product->seller, $product->clearanceSale])));
+    }
+
+    private function goodsOnTheShelf(int $from, int $to): void
+    {
+        foreach (range($from, $to) as $product) {
+            $this->shelfProduct(id: $product, stock: 5, till: self::VENDOR_TILL);
+        }
     }
 
     public function test_the_admin_till_takes_a_line_with_both_of_the_vendors_switches_off(): void

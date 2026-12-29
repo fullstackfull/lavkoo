@@ -156,23 +156,14 @@ final class TheTwoTillsSearchTheirOwnShelfAlikeTest extends PosTillTestCase
         $this->assertStringContainsString('No Product Found', $answer['result'], 'the partial says so rather than drawing an empty list');
     }
 
-    /** Each panel draws the result in its OWN markup, which is why the two partials are not one file. */
+    /** Both tills draw a found product with partials/till/_found since 2026-12-28; whose it is, is said at the platform's counter alone. */
     #[DataProvider('theTwoTills')]
-    public function test_a_till_draws_the_result_in_its_own_list(string $till, int $ownProduct): void
+    public function test_a_found_product_carries_its_code_and_at_the_platforms_counter_its_shop(string $till, int $ownProduct): void
     {
         $answer = $this->searchAtTill($till, 'Product ' . $ownProduct);
 
-        if ($till === self::ADMIN_TILL) {
-            $this->assertStringNotContainsString('<li class="select-product-item">', $answer['result']);
-            $this->assertStringContainsString('SKU : CODE' . $ownProduct, $answer['result'], "the admin's row carries an SKU line");
-            $this->assertStringContainsString('Shop : ', $answer['result'], "and names the shop as the admin's row words it");
-
-            return;
-        }
-
-        $this->assertStringContainsString('<ul class="list-group list-unstyled gap-3">', $answer['result'], "the vendor's rows sit in a list-group");
-        $this->assertStringContainsString('<li class="select-product-item">', $answer['result']);
-        $this->assertStringContainsString('Brand Name: ', $answer['result'], "the vendor's row carries its own brand label");
-        $this->assertStringNotContainsString('SKU : ', $answer['result'], "and no SKU line, which only the admin's row has");
+        $this->assertStringContainsString('<bdi class="k-found__code">CODE' . $ownProduct . '</bdi>', $answer['result']);
+        $this->assertStringContainsString('data-code="CODE' . $ownProduct . '"', $answer['result'], 'a scanned code is compared with the code of the row');
+        $this->assertSame($till === self::ADMIN_TILL ? 1 : 0, substr_count($answer['result'], 'class="k-found__shop"'));
     }
 }

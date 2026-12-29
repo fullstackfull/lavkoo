@@ -1,0 +1,76 @@
+{
+    "resources/themes/default/web-views/products/brands.blade.php": {
+        "name": "All Brands",
+        "kind": "page",
+        "address": "/brands",
+        "seen by": "a visitor",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The brands as a wall of porcelain plates laid like bricks, each with its mark and its name, in the order of the alphabet with a rail of the letters that hold one, searched and ordered by the name as it is read."
+    },
+    "resources/themes/default/web-views/products/categories.blade.php": {
+        "name": "All Categories",
+        "kind": "page",
+        "address": "/categories",
+        "seen by": "a visitor",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The departments as an arcade: an arch with its photograph for each, and on the wall beside a department that has some, what stands under it; a field that finds one and words when none is found."
+    },
+    "resources/themes/default/web-views/products/details.blade.php": {
+        "name": "Products: details",
+        "kind": "page",
+        "address": "/product/cedarline-aloe-moisturising-cream-1-sa00001",
+        "seen by": "a visitor",
+        "windows": [
+            "chatting_modal",
+            "product-preview-modal",
+            "show-modal-view",
+            "without a name"
+        ],
+        "forms": [
+            "messages",
+            "to its own address"
+        ],
+        "fields": 9,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A night stage with the photograph under its lamp and the small ones in niches, and over its edge a sheet with the name, one price, the shades and sizes called in the reader's language (sold-out ones crossed and named) and one main button; a phone sees the price on its first screen. Below stand the description, the reviews with their spread and photos, the seller, and the products that go with it."
+    },
+    "resources/themes/default/web-views/products/flash-deals.blade.php": {
+        "name": "Flash Deal Products",
+        "kind": "page",
+        "address": "/flash-deals/1",
+        "seen by": "a visitor",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 9,
+        "old look": 3,
+        "state": "composed",
+        "composed": "The opened offer as an evening: its name, its own clock and a candle that is as short as the time that is left, and under it the list of its products with filters and order.",
+        "keeps": "the crop, focal point and shape of the merchant's own picture of a head or a campaign are his numbers, given as variables; card is the name of its data"
+    },
+    "resources/themes/default/web-views/products/view.blade.php": {
+        "name": "Products: view",
+        "kind": "page",
+        "address": "/products",
+        "seen by": "a visitor",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 13,
+        "old look": 3,
+        "state": "composed",
+        "composed": "One list for a department, a brand, a search and a kind of sale: the head tells where one is, with the children of a department as arches; what is chosen stands as chips one takes off; the filters are a quiet column that is a sheet on a phone; the address holds the state, so paging, the way back and a copied link agree.",
+        "keeps": "the crop, focal point and shape of the merchant's own picture of a head or a campaign are his numbers, given as variables; card is the name of its data"
+    }
+}

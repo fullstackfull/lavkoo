@@ -105,7 +105,7 @@ final class TheReportOfWalletBonusesListsWhatWasGivenTest extends TestCase
 
         $page = $this->get(route('admin.transaction.wallet-bonus'))->assertOk();
 
-        $page->assertSee('SAR20.00')->assertSee('SAR200.00')->assertSee('Sara Amer');
+        $page->assertSee("SAR\u{00A0}20.00")->assertSee("SAR\u{00A0}200.00")->assertSee('Sara Amer');
         $this->assertSame([20.0], array_column($page->viewData('totals'), 'bonus'));
     }
 
@@ -149,6 +149,19 @@ final class TheReportOfWalletBonusesListsWhatWasGivenTest extends TestCase
         ];
     }
 
+    public function test_the_list_stands_in_the_order_of_the_pressed_column(): void
+    {
+        $this->travelTo('2026-06-17 12:00:00');
+        $this->aTopUp(customer: self::SAUDI_CUSTOMER, bonus: 10, name: 'today');
+        $this->aTopUp(customer: self::SAUDI_CUSTOMER, bonus: 11, name: 'in January', at: '2026-01-05 10:00:00');
+        $this->aTopUp(customer: self::KUWAITI_CUSTOMER, bonus: 1.25, name: 'in Kuwait', at: '2026-06-02 23:59:00', country: 'KW', currency: 'KWD');
+        $listed = fn (array $asked): array => $this->get(route('admin.transaction.wallet-bonus', $asked))->assertOk()->viewData('bonuses')->pluck('transaction_id')->all();
+
+        $this->assertSame(['in January', 'in Kuwait', 'today'], $listed(['sorted' => 'date']));
+        $this->assertSame(['in January', 'today'], $listed(['country' => 'SA', 'sorted' => '-bonus']));
+        $this->assertSame(['today', 'in Kuwait', 'in January'], $listed(['sorted' => 'bonus']), 'a dinar is not above or below a riyal: the list keeps its own order');
+    }
+
     /** Dinars and riyals are never one sum, where a market keeps a balance of its own and its bonus is in its own money. */
     public function test_a_total_is_never_dinars_added_to_riyals(): void
     {
@@ -182,10 +195,10 @@ final class TheReportOfWalletBonusesListsWhatWasGivenTest extends TestCase
         $file = $this->get(route('admin.transaction.wallet-bonus-export-excel', ['customer_id' => self::KUWAITI_CUSTOMER]))->assertOk()->baseResponse->getFile();
         $rows = IOFactory::load($file->getPathname())->getActiveSheet()->toArray();
 
-        $this->assertSame(['of Badr', 'Badr Nasser', 'SAR4.00'], [$rows[4][1], $rows[4][3], $rows[4][7]]);
+        $this->assertSame(['of Badr', 'Badr Nasser', 'SAR 4.00'], [$rows[4][1], $rows[4][3], $rows[4][7]]);
         $this->assertCount(5, $rows);
         $this->assertStringContainsString('Badr Nasser', (string) $rows[1][2]);
-        $this->assertSame('SAR4.00', $rows[2][2]);
+        $this->assertSame('SAR 4.00', $rows[2][2]);
     }
 
     public function test_the_paper_prints_the_same_rows(): void
@@ -200,7 +213,7 @@ final class TheReportOfWalletBonusesListsWhatWasGivenTest extends TestCase
         ])->render();
 
         $this->assertStringContainsString('Sara Amer', $paper);
-        $this->assertSame(2, substr_count($paper, 'SAR10.00'), 'the row and the total');
+        $this->assertSame(3, substr_count($paper, 'SAR10.00'), 'the answer at the head, the row and the total');
     }
 
     /** @return list<string> the transactions of the page, in its order */

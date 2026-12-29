@@ -1,274 +1,92 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('Customer_Segments'))
+@section('title', translate('customer_segments'))
 
 @section('content')
+    @php
+        use App\Services\Commerce\RuleWords;
+
+        $ruleFields = collect($fields)->mapWithKeys(static fn (string $field): array => [$field => ['label' => RuleWords::ofTheCustomer(field: $field), 'type' => 'numeric', 'operators' => $operators]])->all();
+    @endphp
+    <x-k.area name="campaigns" script />
     <div class="content container-fluid">
+        <x-k.page-header :title="translate('customer_segments')" :subtitle="translate('show_a_part_of_the_shop_to_some_customers_only')">
+            <x-slot:actions>
+                @if ($ready && $editable)
+                    <x-k.button variant="primary" icon="plus" data-k-make data-k-new-one>{{ translate('new_segment') }}</x-k.button>
+                @endif
+            </x-slot:actions>
+        </x-k.page-header>
         @include('admin-views.commerce._nav', ['current' => 'segments'])
 
-        <div class="d-flex align-items-center gap-2 mb-3">
-            <h1 class="h1 mb-0">{{ translate('customer_segments') }}</h1>
-            @if (!$enabled)
-                <span class="badge badge-soft-danger">{{ translate('commerce_experience_is_switched_off') }}</span>
-            @endif
-        </div>
+        @if (!$enabled)
+            <x-k.word tone="warning">{{ translate('commerce_experience_is_switched_off') }}. {{ translate('until_then_no_group_changes_anything_in_the_shop') }}</x-k.word>
+        @endif
 
         @if (!$ready)
-            <div class="alert alert-warning">
-                {{ translate('the_segment_table_has_not_been_migrated_yet') }} —
-                <code dir="ltr">php artisan migrate</code>
-            </div>
+            <x-k.empty scene="parcel" :title="translate('the_segment_table_has_not_been_migrated_yet')">
+                <x-slot:action><code dir="ltr">php artisan migrate</code></x-slot:action>
+            </x-k.empty>
         @else
-            <div class="row g-3">
-                <div class="col-lg-7">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="mb-0">{{ translate('segments') }}
-                                <span class="badge badge-soft-primary">{{ $segments->count() }}</span>
-                            </h5>
-                            <small class="text-muted">
-                                {{ translate('membership_is_computed_from_real_orders_at_request_time_never_stored') }}
-                            </small>
-                        </div>
-                        <div class="card-body p-0">
-                            <div class="k-table-wrap">
-                                <table class="k-table">
-                                    <thead>
-                                        <tr>
-                                            <th>{{ translate('segment') }}</th>
-                                            <th>{{ translate('rules') }}</th>
-                                            <th class="text-center">{{ translate('status') }}</th>
-                                            <th class="text-center">{{ translate('action') }}</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                    @forelse ($segments as $segment)
-                                        <tr>
-                                            <td>
-                                                <div class="fw-bold">{{ $segment->name }}</div>
-                                                <small class="text-muted"><code dir="ltr">{{ $segment->key }}</code></small>
-                                            </td>
-                                            <td>
-                                                @foreach ($segment->ruleRows() as $rule)
-                                                    <span class="badge badge-soft-secondary" dir="auto">
-                                                        {{ \App\Services\Commerce\CommerceWords::of($rule['field'] ?? '') }} {{ \App\Services\Commerce\CommerceWords::of($rule['operator'] ?? '') }}
-                                                        {{ is_array($rule['value'] ?? null) ? implode('–', $rule['value']) : ($rule['value'] ?? '') }}
-                                                    </span>
-                                                @endforeach
-                                            </td>
-                                            <td class="text-center">
-                                                @if ($segment->status)
-                                                    <span class="badge badge-soft-success">{{ translate('live') }}</span>
-                                                @else
-                                                    <span class="badge badge-soft-warning">{{ translate('off') }}</span>
-                                                @endif
-                                            </td>
-                                            <td class="text-center">
-                                                @if ($editable)
-                                                    <div class="d-flex flex-wrap gap-1 justify-content-center">
-                                                        <button type="button" class="btn btn-sm btn-outline-secondary sg-edit"
-                                                                data-segment="{{ json_encode([
-                                                                    'id' => $segment->id,
-                                                                    'name' => $segment->name,
-                                                                    'rules' => $segment->ruleRows(),
-                                                                ]) }}">
-                                                            {{ translate('edit') }}
-                                                        </button>
-                                                        <form action="{{ route('admin.commerce.segments.update') }}" method="post">
-                                                            @csrf
-                                                            <input type="hidden" name="id" value="{{ $segment->id }}">
-                                                            <input type="hidden" name="status" value="{{ $segment->status ? 0 : 1 }}">
-                                                            <button type="submit" class="btn btn-sm btn-outline-warning">
-                                                                {{ $segment->status ? translate('turn_off') : translate('turn_on') }}
-                                                            </button>
-                                                        </form>
-                                                        <form action="{{ route('admin.commerce.segments.delete') }}" method="post"
-                                                              onsubmit="return confirm('{{ translate('delete_this_segment') }}?')">
-                                                            @csrf
-                                                            <input type="hidden" name="id" value="{{ $segment->id }}">
-                                                            <button type="submit" class="btn btn-sm btn-outline-danger">{{ translate('delete') }}</button>
-                                                        </form>
-                                                    </div>
-                                                @endif
-                                            </td>
-                                        </tr>
-                                    @empty
-                                        <tr><td colspan="4" class="text-center py-4 text-muted">
-                                            {{ translate('no_segments_yet_make_one_and_target_any_section_at_it_from_the_builders_visibility_tab') }}
-                                        </td></tr>
-                                    @endforelse
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            @if ($sizes && $segments->isNotEmpty())
+                @include('admin-views.commerce.partials._crowd')
+            @endif
 
-                <div class="col-lg-5">
-                    <div class="card">
-                        <div class="card-header"><h5 class="mb-0">{{ translate('new_segment') }}</h5></div>
-                        <div class="card-body">
-                            @if ($editable)
-                                <form action="{{ route('admin.commerce.segments.store') }}" method="post" id="sg-form">
-                                    @csrf
-                                    <div class="mb-3">
-                                        <label class="form-label">{{ translate('name') }}</label>
-                                        <input type="text" name="name" class="form-control" required maxlength="120"
-                                               placeholder="{{ translate('repeat_buyer') }}">
-                                    </div>
-
-                                    <label class="form-label">{{ translate('rules') }}</label>
-                                    <p class="text-muted small mb-2">
-                                        {{ translate('a_customer_belongs_when_every_rule_holds_guests_never_belong_to_a_segment') }}
-                                    </p>
-                                    <div id="sg-rules" class="d-flex flex-column gap-2 mb-2"></div>
+            @if ($editable)
+                <x-k.maker :open="$segments->isEmpty()">
+                    <x-k.bench>
+                        <form action="{{ route('admin.commerce.segments.store') }}" method="post" id="sg-form" class="k-pane k-sheet">
+                            @csrf
+                            <h2 class="k-hanging-form__title" id="sg-form-title" data-k-new="{{ translate('new_segment') }}" data-k-change="{{ translate('edit_the_segment') }}">{{ translate('new_segment') }}</h2>
+                            <x-k.part :title="translate('what_do_you_call_it')">
+                                <x-k.field :label="translate('name')" for="sg-name" required :hint="translate('you_choose_it_by_this_name_in_the_page_builder')">
+                                    <input type="text" name="name" id="sg-name" class="form-control" required maxlength="120" placeholder="{{ translate('repeat_buyer') }}">
+                                </x-k.field>
+                            </x-k.part>
+                            <x-k.part :title="translate('who_is_in_it')" :lead="translate('a_customer_is_in_it_when_every_condition_is_true_visitors_who_did_not_sign_in_are_in_none')">
+                                <p class="k-rules__lead">{{ translate('customers_whose') }}</p>
+                                <div class="k-rules" data-k-rules data-k-and="{{ translate('and') }}" data-k-and-then="{{ RuleWords::andThen() }}">
+                                    <div id="sg-rules" class="k-rules__lines"></div>
+                                    @include('admin-views.commerce.partials._rules')
                                     <input type="hidden" name="rules" id="sg-rules-json" value="[]">
-                                    <button type="button" class="btn btn-sm btn-outline-secondary mb-3" id="sg-add-rule">
-                                        + {{ translate('add_a_rule') }}
-                                    </button>
+                                    <button type="button" class="k-btn k-btn--secondary k-btn--sm" id="sg-add-rule"><x-k.icon name="plus" :size="15" /> {{ translate('add_a_condition') }}</button>
+                                </div>
+                                <p class="k-rules__note">{{ translate('what_they_spent_adds_the_orders_of_every_market_as_they_are_written_without_changing_the_currency') }}</p>
+                            </x-k.part>
+                            <input type="hidden" name="id" id="sg-editing-id" value="" disabled>
+                            <x-k.save :making="true">
+                                <button type="button" class="btn btn-secondary px-4" id="sg-cancel-edit" hidden>{{ translate('stop_editing_and_make_a_new_one') }}</button>
+                                <button type="submit" class="btn btn-primary px-4" id="sg-submit"
+                                        data-store="{{ route('admin.commerce.segments.store') }}"
+                                        data-update="{{ route('admin.commerce.segments.update') }}"
+                                        data-create-label="{{ translate('create_segment') }}"
+                                        data-update-label="{{ translate('save_Changes') }}">{{ translate('create_segment') }}</button>
+                            </x-k.save>
+                        </form>
+                        <x-slot:side>
+                            <x-k.look :title="translate('who_is_in_the_group')" :note="translate('how_many_they_are_is_counted_from_the_orders_once_it_is_saved')">
+                                <div class="k-sentence">
+                                    <b dir="auto" data-k-mirror="name" data-k-empty="{{ translate('new_segment') }}"></b>
+                                    <p data-k-sentence data-k-lead="{{ translate('customers_whose') }}" data-k-nobody="{{ translate('it_has_no_condition_yet_so_nobody_is_in_it') }}">{{ translate('it_has_no_condition_yet_so_nobody_is_in_it') }}</p>
+                                </div>
+                            </x-k.look>
+                        </x-slot:side>
+                    </x-k.bench>
+                </x-k.maker>
+            @else
+                <x-k.word>{{ translate('you_do_not_have_permission_to_edit_a_theme') }}</x-k.word>
+            @endif
 
-                                    <input type="hidden" name="id" id="sg-editing-id" value="" disabled>
-                                    <button type="submit" class="btn btn-primary w-100" id="sg-submit"
-                                            data-store="{{ route('admin.commerce.segments.store') }}"
-                                            data-update="{{ route('admin.commerce.segments.update') }}"
-                                            data-create-label="{{ translate('create_segment') }}"
-                                            data-update-label="{{ translate('save_Changes') }}">{{ translate('create_segment') }}</button>
-                                    <button type="button" class="btn btn-link w-100" id="sg-cancel-edit" hidden>
-                                        {{ translate('stop_editing_and_make_a_new_one') }}
-                                    </button>
-                                </form>
-                            @else
-                                <p class="text-muted mb-0">{{ translate('you_do_not_have_permission_to_edit_a_theme') }}</p>
-                            @endif
-                        </div>
-                    </div>
-
-                    <div class="alert alert-info mt-3 mb-0">
-                        {{ translate('example_repeat_buyer_is_orders_count_greater_than_or_equal_2') }}
-                    </div>
-                </div>
-            </div>
+            @if ($segments->isNotEmpty())
+                <ul class="k-groups">
+                    @foreach ($segments as $segment)
+                        @include('admin-views.commerce.partials._segment')
+                    @endforeach
+                </ul>
+            @else
+                <x-k.empty scene="heart" :title="translate('no_group_of_customers_yet')" :text="translate('make_one_and_choose_it_in_the_page_builder_under_who_sees_a_section')" />
+            @endif
         @endif
     </div>
+    @stack('commerce-windows')
 @endsection
-
-@push('script')
-<script>
-    (function () {
-        'use strict';
-
-        var WORDS = @json(\App\Services\Commerce\CommerceWords::all());
-
-        var FIELDS = @json(array_values($fields));
-        var OPERATORS = @json($operators);
-        var host = document.getElementById('sg-rules');
-        var json = document.getElementById('sg-rules-json');
-        var form = document.getElementById('sg-form');
-        if (!form) return;
-
-        function ruleRow(preset) {
-            preset = preset || {};
-            var row = document.createElement('div');
-            row.className = 'd-flex gap-1 align-items-start';
-
-            var field = select(FIELDS, preset.field);
-            var operator = select(OPERATORS, preset.operator);
-
-            var value = document.createElement('input');
-            value.type = 'text';
-            value.dir = 'ltr';
-            value.className = 'form-control form-control-sm';
-            value.placeholder = '2';
-            if (preset.value !== undefined) {
-                value.value = Array.isArray(preset.value) ? preset.value.join(',') : preset.value;
-            }
-            value.addEventListener('input', collect);
-
-            var remove = document.createElement('button');
-            remove.type = 'button';
-            remove.className = 'btn btn-sm btn-outline-danger';
-            remove.textContent = '×';
-            remove.addEventListener('click', function () { row.remove(); collect(); });
-
-            row.appendChild(field);
-            row.appendChild(operator);
-            row.appendChild(value);
-            row.appendChild(remove);
-            return row;
-        }
-
-        function select(options, chosen) {
-            var node = document.createElement('select');
-            node.className = 'form-control form-control-sm';
-            options.forEach(function (option) {
-                var choice = document.createElement('option');
-                choice.value = option;
-                choice.textContent = (WORDS[option] || option);
-                if (option === chosen) choice.selected = true;
-                node.appendChild(choice);
-            });
-            node.addEventListener('change', collect);
-            return node;
-        }
-
-        function collect() {
-            var rules = [];
-            host.querySelectorAll(':scope > div').forEach(function (row) {
-                var parts = row.querySelectorAll('select, input');
-                if (parts[2].value === '') return;
-                var operator = parts[1].value;
-                rules.push({
-                    field: parts[0].value,
-                    operator: operator,
-                    value: operator === 'between'
-                        ? parts[2].value.split(',').map(function (piece) { return piece.trim(); })
-                        : parts[2].value
-                });
-            });
-            json.value = JSON.stringify(rules);
-        }
-
-        document.getElementById('sg-add-rule').addEventListener('click', function () {
-            host.appendChild(ruleRow());
-            collect();
-        });
-        form.addEventListener('submit', collect);
-
-        // ---- edit mode --------------------------------------------------------------------
-        var editingId = document.getElementById('sg-editing-id');
-        var submitButton = document.getElementById('sg-submit');
-        var cancelEdit = document.getElementById('sg-cancel-edit');
-
-        function resetForm() {
-            form.reset();
-            form.action = submitButton.dataset.store;
-            editingId.value = '';
-            editingId.disabled = true;
-            submitButton.textContent = submitButton.dataset.createLabel;
-            cancelEdit.hidden = true;
-            host.innerHTML = '';
-            collect();
-        }
-
-        document.querySelectorAll('.sg-edit').forEach(function (button) {
-            button.addEventListener('click', function () {
-                var data = JSON.parse(button.dataset.segment);
-                resetForm();
-
-                form.action = submitButton.dataset.update;
-                editingId.value = data.id;
-                editingId.disabled = false;
-                submitButton.textContent = submitButton.dataset.updateLabel;
-                cancelEdit.hidden = false;
-
-                form.querySelector('[name="name"]').value = data.name || '';
-                (data.rules || []).forEach(function (rule) { host.appendChild(ruleRow(rule)); });
-                collect();
-                form.scrollIntoView({behavior: 'smooth', block: 'start'});
-            });
-        });
-
-        cancelEdit.addEventListener('click', resetForm);
-    })();
-</script>
-@endpush

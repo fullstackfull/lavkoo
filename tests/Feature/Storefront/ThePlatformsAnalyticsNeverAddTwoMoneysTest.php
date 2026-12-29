@@ -7,12 +7,11 @@ use App\Services\Analytics\Reporting\AnalyticsReporting;
 use App\Services\Analytics\Reporting\TakingsByCurrency;
 use App\Services\Analytics\Reporting\Window;
 use App\Services\Marketplace\SellerMarketTotals;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Tests\Support\BuildsSellerMarketWorld;
+use Tests\Support\BuildsTheAnalyticsTables;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
 
@@ -26,9 +25,8 @@ use Tests\TestCase;
 class ThePlatformsAnalyticsNeverAddTwoMoneysTest extends TestCase
 {
     use BuildsSellerMarketWorld;
+    use BuildsTheAnalyticsTables;
     use RestoresLanguageFiles;
-
-    private const TABLES = ['analytics_events', 'analytics_daily', 'analytics_sessions', 'analytics_visitors', 'analytics_campaigns', 'analytics_health'];
 
     protected function setUp(): void
     {
@@ -45,7 +43,7 @@ class ThePlatformsAnalyticsNeverAddTwoMoneysTest extends TestCase
     {
         Carbon::setTestNow();
         $this->restoreLanguageFiles();
-        array_map(Schema::dropIfExists(...), self::TABLES);
+        $this->tearDownTheAnalyticsTables();
         $this->tearDownSellerMarketWorld();
 
         parent::tearDown();
@@ -180,72 +178,5 @@ class ThePlatformsAnalyticsNeverAddTwoMoneysTest extends TestCase
         DB::table('analytics_events')->insert($visit + [
             'name' => AnalyticsEvent::ORDER_PLACED, 'entity_type' => 'order', 'entity_id' => (string) $sequence, 'value' => $amount, 'currency' => $currency, 'occurred_at' => $at,
         ]);
-    }
-
-    /** The columns the rollup and the reading name. The real tables come with the platform's own database, which is not in the repository. */
-    private function buildTheAnalyticsTables(): void
-    {
-        array_map(Schema::dropIfExists(...), self::TABLES);
-
-        Schema::create('analytics_events', static function (Blueprint $table): void {
-            $table->id();
-            $table->string('name', 48);
-            $table->string('visitor_id', 64)->nullable();
-            $table->string('session_id', 64)->nullable();
-            $table->unsignedBigInteger('vendor_id')->nullable();
-            $table->string('entity_type', 24)->nullable();
-            $table->string('entity_id', 64)->nullable();
-            $table->string('path')->nullable();
-            $table->decimal('value', 24, 4)->nullable();
-            $table->string('currency', 16)->nullable();
-            $table->boolean('is_bot')->default(false);
-            $table->boolean('is_internal')->default(false);
-            $table->dateTime('occurred_at');
-        });
-        Schema::create('analytics_sessions', static function (Blueprint $table): void {
-            $table->id();
-            $table->string('session_id', 64);
-            $table->string('visitor_id', 64);
-            $table->unsignedBigInteger('campaign_id')->nullable();
-            foreach (['source', 'medium', 'campaign', 'device', 'device_type', 'os', 'browser', 'country', 'language', 'app_version', 'landing_path', 'attribution_basis', 'identity_basis', 'channel'] as $column) {
-                $table->string($column)->nullable();
-            }
-            foreach (['is_new_visitor', 'is_bounce', 'is_engaged', 'is_bot', 'is_internal'] as $column) {
-                $table->boolean($column)->default(false);
-            }
-            foreach (['pageviews', 'events', 'duration_seconds', 'cart_adds', 'checkouts', 'orders'] as $column) {
-                $table->unsignedInteger($column)->default(0);
-            }
-            $table->decimal('revenue', 24, 4)->default(0);
-            $table->dateTime('started_at');
-            $table->dateTime('last_seen_at')->nullable();
-        });
-        Schema::create('analytics_daily', static function (Blueprint $table): void {
-            $table->id();
-            $table->date('date');
-            $table->string('dimension', 32);
-            $table->string('dimension_key', 191);
-            foreach (['sessions', 'visitors', 'new_visitors', 'pageviews', 'events', 'bounces', 'engaged_sessions', 'duration_seconds', 'cart_adds', 'checkouts', 'orders'] as $column) {
-                $table->unsignedInteger($column)->nullable();
-            }
-            $table->decimal('revenue', 24, 4)->default(0);
-            $table->dateTime('computed_at')->nullable();
-        });
-        Schema::create('analytics_visitors', static function (Blueprint $table): void {
-            $table->id();
-            $table->string('visitor_id', 64);
-            $table->decimal('revenue', 24, 4)->default(0);
-        });
-        Schema::create('analytics_campaigns', static function (Blueprint $table): void {
-            $table->id();
-        });
-        Schema::create('analytics_health', static function (Blueprint $table): void {
-            $table->id();
-            $table->string('signal', 48)->unique();
-            $table->unsignedInteger('count')->default(0);
-            $table->string('detail')->nullable();
-            $table->dateTime('occurred_at')->nullable();
-            $table->timestamps();
-        });
     }
 }

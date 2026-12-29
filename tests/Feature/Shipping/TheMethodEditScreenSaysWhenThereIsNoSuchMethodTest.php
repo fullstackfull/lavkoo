@@ -7,6 +7,7 @@ use App\Services\Storefront\StorefrontShippingMethods;
 use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\BuildsStaffScopeWorld;
@@ -112,6 +113,19 @@ class TheMethodEditScreenSaysWhenThereIsNoSuchMethodTest extends TestCase
             'the first method' => [self::FIRST_METHOD],
             'a later method' => [self::ANOTHER_METHOD],
         ];
+    }
+
+    /** An unticked switch is not sent by the browser: what is kept then is "off", and not nothing. */
+    public function test_a_method_that_is_switched_off_is_kept_as_off(): void
+    {
+        $status = fn (): mixed => DB::table('shipping_methods')->where('id', self::ANOTHER_METHOD)->value('status');
+        $this->asTheOperator()->updateStatus(Request::create(uri: '/', method: 'POST', parameters: ['id' => self::ANOTHER_METHOD]));
+
+        $this->assertNotNull($status());
+        $this->assertSame(0, (int) $status());
+
+        $this->asTheOperator()->updateStatus(Request::create(uri: '/', method: 'POST', parameters: ['id' => self::ANOTHER_METHOD, 'status' => 1]));
+        $this->assertSame(1, (int) $status());
     }
 
     private function asTheOperator(): ShippingMethodController

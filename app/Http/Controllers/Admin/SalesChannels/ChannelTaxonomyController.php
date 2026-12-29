@@ -15,6 +15,7 @@ use App\Services\Storefront\StorefrontResolver;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -58,12 +59,14 @@ class ChannelTaxonomyController extends Controller
         $kind = $request->string('kind')->toString();
 
         $typeLists = $this->typeLists();
+        $rows = $this->mappings->recorded(
+            channel: in_array($channel, $this->channelValues(), true) ? $channel : null,
+            kind: in_array($kind, ChannelTaxonomyMap::KINDS, true) ? $kind : null,
+        );
 
         return view('admin-views.sales-channels.taxonomy', [
-            'rows' => $this->mappings->recorded(
-                channel: in_array($channel, $this->channelValues(), true) ? $channel : null,
-                kind: in_array($kind, ChannelTaxonomyMap::KINDS, true) ? $kind : null,
-            ),
+            'rows' => $rows,
+            'ourNames' => $this->ourNames(),
             'filters' => ['channel' => $channel, 'kind' => $kind],
             'channels' => SalesChannel::connectable(),
             'kinds' => ChannelTaxonomyMap::KINDS,
@@ -150,6 +153,19 @@ class ChannelTaxonomyController extends Controller
         ToastMagic::success(translate('channel_taxonomy_mapping_forgotten'));
 
         return redirect()->route('admin.sales-channels.taxonomy.index');
+    }
+
+    /**
+     * What our own brands and categories are called, by their number: one is found by its name in the form, and the list says whose mapping a row is.
+     *
+     * @return array<string, array<int, string>>
+     */
+    private function ourNames(): array
+    {
+        return [
+            ChannelTaxonomyMap::BRAND => DB::table('brands')->orderBy('name')->pluck('name', 'id')->all(),
+            ChannelTaxonomyMap::PRODUCT_TYPE => DB::table('categories')->orderBy('name')->pluck('name', 'id')->all(),
+        ];
     }
 
     /**

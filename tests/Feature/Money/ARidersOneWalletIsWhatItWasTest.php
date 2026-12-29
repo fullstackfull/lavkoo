@@ -27,7 +27,15 @@ use Tests\TestCase;
  * the default currency once more, because its decimals are read from the currency. No amount, row, answer, file or push moved.
  *
  * Seven headings of the two files were written again the same day, in plainer words. Every figure under them is still the one recorded then.
- * The hint in the empty box of a withdrawal reads "Enter amount to withdraw" since the words of the panels were read once more.
+ *
+ * The seven screens were written once more on 2026-12-28, when the pages of the riders were composed anew: beside the old ones no amount is gone, only the old headings,
+ * the empty window of the overview and the numbers of the rows, and the filter asks for the state an order really has, `canceled`.
+ * After a second look the same day two headings read otherwise and a rider without a bank has no dashes for one; no amount, row, answer, file or push moved.
+ * The three screens of the shop were written again the same day, when its own pages about a rider were composed anew. One amount of them reads otherwise: the overview
+ * wrote SR0.00 as what the rider may take out, because the page asked for a name the controller does not send; it writes the SR3.75 of the page of the earnings now.
+ * Two of them once more: the pay slip names what waits and what is held back too, so that its lines add up to its sum, and the cash is counted beside its currency.
+ *
+ * The heads of the two files were written again on 2026-12-28, when every sheet took one head: a name and its figure stand with a colon between them. No figure moved.
  */
 class ARidersOneWalletIsWhatItWasTest extends TestCase
 {

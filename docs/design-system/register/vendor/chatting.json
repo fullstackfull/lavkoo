@@ -1,0 +1,15 @@
+{
+    "resources/views/vendor-views/chatting/index.blade.php": {
+        "name": "Chatting: index",
+        "kind": "page",
+        "address": "/vendor/messages/index/customer",
+        "seen by": "a vendor",
+        "forms": [
+            "#chat-search-form"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The letters of the shop: what waits for an answer lies as sealed envelopes on top of what was answered, and over the words stand the parcels the shop and this customer or rider have with each other"
+    }
+}

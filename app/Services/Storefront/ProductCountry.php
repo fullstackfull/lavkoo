@@ -55,14 +55,14 @@ final class ProductCountry
         return StorefrontCatalog::columnReady() ? DB::table('products')->where('id', $productId)->value(StorefrontCatalog::COLUMN) : null;
     }
 
-    /** How the tools name a country: its code and the currency its storefront sells in. A code that is no longer configured is shown as it is stored. */
+    /** How the tools name a country: its name in the reader's language and the currency its storefront sells in. A code that is no longer configured is shown as it is stored. */
     public static function label(string $country): string
     {
-        if (!in_array($country, self::options(), true)) {
+        if (!in_array($country, self::configured(), true)) {
             return $country;
         }
 
-        return $country . ' · ' . StorefrontResolver::fromConfig()->currencyOf($country);
+        return StorefrontChoice::nameOf(country: $country) . ' (' . StorefrontResolver::fromConfig()->currencyOf($country) . ')';
     }
 
     /**

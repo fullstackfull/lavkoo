@@ -37,6 +37,21 @@ final class PlatformMarkets
         return $markets;
     }
 
+    /**
+     * The markets of an answer, each as the answers that report figures name it, in the order of the configuration.
+     *
+     * @param list<string> $codes
+     *
+     * @return list<array{market: string, storefront_currency: ?string, active: bool}>
+     */
+    public function named(array $codes): array
+    {
+        return array_map(
+            static fn (array $market): array => ['market' => $market['code'], 'storefront_currency' => $market['currency'], 'active' => $market['active']],
+            array_values(array_intersect_key($this->all(), array_flip($codes))),
+        );
+    }
+
     /** @return list<string> */
     public function codes(): array
     {

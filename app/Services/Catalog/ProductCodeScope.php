@@ -5,6 +5,7 @@ namespace App\Services\Catalog;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Storefront\StorefrontChoice;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Arr;
@@ -207,7 +208,7 @@ final class ProductCodeScope
     {
         $country = $this->enabled() ? $this->countryOfProduct($product) : null;
 
-        return $country === null ? '' : ' · ' . $country;
+        return $country === null ? '' : ' (' . StorefrontChoice::nameOf(country: $country) . ')';
     }
 
     /**

@@ -2,6 +2,8 @@
 
 namespace App\Services\Fulfillment\Support;
 
+use Throwable;
+
 /**
  * A refusal written by a service for its log and its command line, said to the person at the screen in the language of the panel. A text that
  * is not here (a provider's own answer, a file's own words) is returned as it came.
@@ -52,6 +54,16 @@ final class RefusalInWords
         'Chatwoot integration is not enabled.' => 'refusal_whatsapp_account_off',
         'Chatwoot integration configuration is incomplete.' => 'refusal_whatsapp_account_incomplete',
         'Phone number must include country code, e.g. +491234567890.' => 'refusal_phone_needs_country_code',
+        'Phone number must include country code.' => 'refusal_phone_needs_country_code',
+        'Lynomia Chat is not switched on.' => 'lynomia_chat_is_not_switched_on',
+        'Lynomia Chat configuration is incomplete.' => 'refusal_whatsapp_account_incomplete',
+        'No Lynomia Chat contact was found for this phone number.' => 'nobody_with_this_number_has_written_to_the_shop',
+        'No WhatsApp conversation was found for this contact.' => 'this_customer_has_no_whatsapp_conversation_with_the_shop',
+        'Conversation ID could not be resolved.' => 'the_conversation_of_this_customer_could_not_be_opened',
+        'No incoming WhatsApp message was found from this customer.' => 'this_customer_has_not_written_on_whatsapp_yet',
+        'Last incoming message timestamp is missing.' => 'the_provider_does_not_say_when_this_customer_wrote_last',
+        'Customer is inside the 24-hour messaging window.' => 'the_customer_wrote_within_the_last_24_hours_so_you_may_answer_freely',
+        'The 24-hour messaging window has expired.' => 'the_customer_wrote_more_than_24_hours_ago_so_whatsapp_takes_only_a_template',
         'Customer or phone number not found.' => 'refusal_customer_has_no_phone',
         'Customer cart is empty.' => 'refusal_customer_cart_empty',
         'Customer cart is in a storefront that may not sell.' => 'refusal_customer_cart_market_closed',
@@ -114,6 +126,18 @@ final class RefusalInWords
         ':1 already posts through the connection \':2\'. One company keeps one set of books.' => 'refusal_company_already_connected',
         '[:1] is not a way to pay that a storefront can switch off.' => 'refusal_payment_method_not_switchable',
     ];
+
+    /** For a page that shows only what it knows: a refusal without a sentence of its own is reported, and the page says $otherwise. */
+    public static function toSay(Throwable $refusal, string $otherwise): string
+    {
+        $said = self::of(refusal: $refusal->getMessage());
+        if ($said !== $refusal->getMessage()) {
+            return $said;
+        }
+        report($refusal);
+
+        return $otherwise;
+    }
 
     public static function of(string $refusal): string
     {

@@ -17,6 +17,7 @@ use Tests\Support\PublicAnswers\OpensTheWholeShop;
 use Tests\Support\PublicAnswers\PublicAddresses;
 use Tests\Support\PublicAnswers\WhatIsPublic;
 use Tests\Support\PublicAnswers\WholeShop;
+use Tests\Support\TeachesSqliteTheDateFunctionsOfMysql;
 use Tests\TestCase;
 
 /**
@@ -31,11 +32,13 @@ use Tests\TestCase;
 class NothingPrivateReachesAPublicAnswerTest extends TestCase
 {
     use OpensTheWholeShop;
+    use TeachesSqliteTheDateFunctionsOfMysql;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->openTheWholeShop();
+        $this->teachSqliteTheDateFunctionsOfMysql();
         $this->withoutMiddleware([ThrottleRequests::class, VerifyCsrfToken::class]);
         $this->readsAMissingColumnOnPurpose('whereJsonContains() on SQLite reads "json_each"."value", which no table declares');
     }

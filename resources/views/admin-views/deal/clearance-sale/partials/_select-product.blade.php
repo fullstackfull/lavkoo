@@ -1,77 +1,33 @@
+{{-- The products that wait to be put into the clearance, each with its own discount when the sale has one per product. --}}
+@php
+    use App\Services\Catalogue\ProductMoneyUnit;
+@endphp
 @if(isset($selectedProducts))
     @foreach($selectedProducts as $key=>$product)
-        <div class="col-12 remove-selected-clearance-parent">
-
-            <div class="mt-20">
-                <div class="right-absolute-btn">
-                    <button type="button" class="btn btn-circle p-0 text-danger bg-danger bg-opacity-10 remove-selected-clearance-product" style="--size: 2rem;" data-product-id="{{$product['id']}}">
-                        <i class="fi fi-sr-cross"></i>
-                    </button>
-                </div>
-                <div class="media gap-3 p-3 rounded border cursor-pointer justify-content-between align-items-center flex-wrap flex-lg-nowrap"
-                     data-id="1">
-                    <div class="d-flex align-items-center gap-3">
-                        <img width="60" height="60"
-                             src="{{ getStorageImages(path:$product->thumbnail_full_url , type: 'backend-basic') }}"
-                             class="aspect-1 border rounded border" alt="">
-                        <div class="media-body d-flex flex-column gap-1">
-                            <h5 class="product-id" hidden="">1</h5>
-                            <h4 class="mb-1 product-name line-1">
-                                {{$product['name']}}{{ app(\App\Services\Catalog\ProductCodeScope::class)->countryTag(product: $product) }}
-
-                            </h4>
-                            <input type="hidden" name="productIds[]" value="{{ $product->id }}">
-                            <div class="fs-12 text-dark d-flex flex-wrap gap-2 flex-column flex-sm-row">
-                                <span class="text-nowrap cat-item border--end">
-                                    <span class="opacity-75">
-                                        {{ translate('Price') }}:
-                                    </span>
-
-                                    <strong>{{productMoney(product: $product, amount: $product['unit_price'])}}</strong>
-                                </span>
-                                @if($product->product_type == 'physical')
-                                    <span class="text-nowrap cat-item border--end">
-                                        <span class="opacity-75">
-                                            {{ translate('current_stock') }}:
-                                        </span>
-                                        {{ $product->current_stock }}
-                                    </span>
-                                @endif
-                                <span class="text-nowrap cat-item border--end">
-                                    <span class="opacity-75">
-                                        {{ translate('Category') }}
-                                        :
-                                    </span>
-                                    {{ isset($product->category) ? $product->category->name : translate('category_not_found') }}
-                                </span>
-                                @if($product->product_type != 'digital')
-                                    <span class="text-nowrap cat-item border--end">
-                                        <span class="opacity-75"> {{ translate('Brand') }}
-                                            :</span>
-                                        {{ isset($product->brand) ? $product->brand?->name : translate('brands_not_found') }}
-                                    </span>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-                    @if(isset($clearanceConfig) && $clearanceConfig->discount_type == 'product_wise')
-                        <div class="d-flex flex-column align-items-end">
-                            <label
-                                class="form-label fw-medium fs-12">{{ translate('Discount Amount') }}
-                            </label>
-                            <div class="input-group">
-                                <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" class="form-control" placeholder="Ex : 10" name="discount_amount[{{ $product->id }}]" required>
-                                <div class="input-group-append select-wrapper">
-                                    <select name="discount_type[{{ $product->id }}]" id="" class="form-select shadow-none h-auto border-0">
-                                        <option value="percentage">%</option>
-                                        <option value="flat">{{ app(\App\Services\Catalogue\ProductMoneyUnit::class)->symbolOf(product: $product) }}</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    @endif
-                </div>
+        <div class="remove-selected-clearance-parent k-chosen">
+            <input type="hidden" name="productIds[]" value="{{ $product->id }}">
+            <img src="{{ getStorageImages(path:$product->thumbnail_full_url , type: 'backend-basic') }}" alt="">
+            <div class="k-chosen__said">
+                <b class="product-name" dir="auto">{{$product['name']}}</b>
+                <span class="k-num">{{productMoney(product: $product, amount: $product['unit_price'])}}</span>
+                @include('admin-views.partials._market-of-a-product')
+                @if($product->product_type == 'physical')
+                    <small>{{ translate('left_in_stock') }}: <span class="k-num">{{ $product->current_stock }}</span></small>
+                @endif
+                @if($product->product_type != 'digital')
+                    <small dir="auto">{{ isset($product->brand) ? $product->brand?->default_name : translate('brands_not_found') }}</small>
+                @endif
             </div>
+            <button type="button" class="k-round k-round--small remove-selected-clearance-product" data-product-id="{{$product['id']}}" aria-label="{{ translate('remove') }}: {{ $product['name'] }}"><x-k.icon name="close" :size="14" /></button>
+            @if(isset($clearanceConfig) && $clearanceConfig->discount_type == 'product_wise')
+                <div class="k-off-field">
+                    <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" class="form-control" dir="ltr" placeholder="{{ translate('Discount_Amount') }}" aria-label="{{ translate('Discount_Amount') }}: {{ $product['name'] }}" name="discount_amount[{{ $product->id }}]" required>
+                    <select name="discount_type[{{ $product->id }}]" class="form-select" aria-label="{{ translate('Discount_Type') }}">
+                        <option value="percentage">%</option>
+                        <option value="flat">{{ app(ProductMoneyUnit::class)->symbolOf(product: $product) }}</option>
+                    </select>
+                </div>
+            @endif
         </div>
     @endforeach
 @endif

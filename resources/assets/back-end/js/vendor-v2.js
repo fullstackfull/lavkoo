@@ -22,6 +22,9 @@
   // pins follow the seller across browsers / devices / sessions.
   const SERVER_PINS = Array.isArray(window.__v2InitialPins) ? window.__v2InitialPins.slice() : null;
 
+  // A part that stands beside the page asks for the room of the list while it is there. Nothing of that is remembered, and the button wins.
+  let isFoldedForAPart = false;
+
   const state = {
     activeSection: LS.get('6v_vendor_v2_section', null),
     expanded:     new Set(LS.get('6v_vendor_v2_expanded', [])),
@@ -43,7 +46,7 @@
   function persist() {
     LS.set('6v_vendor_v2_section',  state.activeSection);
     LS.set('6v_vendor_v2_expanded', [...state.expanded]);
-    LS.set('6v_vendor_v2_collapsed', state.collapsed);
+    if (!isFoldedForAPart) LS.set('6v_vendor_v2_collapsed', state.collapsed);
     LS.set('6v_vendor_v2_pins', state.pins);
     LS.set('6v_vendor_v2_theme', state.theme);
   }
@@ -177,23 +180,56 @@
 
   function pickActiveSectionFromURL() {
     const url = window.location.pathname;
+    // A place the server marked stands in one section, even when another section leads to it as well.
+    const marked = $root('.v2-ctx-section:not([data-section="home"]) .v2-nav-item[aria-current="page"]');
+    if (marked) return marked.closest('.v2-ctx-section').dataset.section;
     let best = null;
     $$root('.v2-ctx-section').forEach(sec => {
       const id = sec.dataset.section;
       const matches = Array.from(sec.querySelectorAll('.v2-nav-btn[href], a.v2-nav-item[href], a.v2-nav-child[href]'))
         .map(a => a.getAttribute('href'))
         .filter(Boolean)
-        .some(href => url.startsWith(href.replace(/^https?:\/\/[^/]+/, '')));
+        .map(href => href.replace(/^https?:\/\/[^/]+/, ''))
+        // "Home" repeats places of the other sections, so it answers for its own pages only and not for what lies beneath them.
+        .some(href => id === 'home' ? url === href.split('?')[0] : url.startsWith(href));
       if (matches) best = id;
     });
     return best;
   }
 
+  // A page that is in no menu (one order, one product) stands under the menu page it shares most of its address with.
+  function nearestMenuLink() {
+    const here = normalizePath(window.location.pathname).split('/');
+    let nearest = null, most = 2;
+    $$root('.v2-ctx-section :is(a.v2-nav-item, .v2-nav-btn, a.v2-nav-child)[href]').forEach(link => {
+      const parts = normalizePath(link.getAttribute('href')).split('/');
+      let shared = 0;
+      while (shared < parts.length && parts[shared] === here[shared]) shared++;
+      // The section "home" repeats places of the others, so it speaks only where no other section does.
+      const betterPlace = shared === most && nearest?.closest('[data-section="home"]') && !link.closest('[data-section="home"]');
+      if (shared > most || betterPlace) { most = shared; nearest = link; }
+    });
+    return nearest;
+  }
+
   function hydrateActive() {
     let section = pickActiveSectionFromURL();
     if (!section) {
-      const activeItem = $root('.v2-ctx-section .v2-nav-item.v2-is-active, .v2-ctx-section .v2-nav-child.v2-is-on');
+      const activeItem = $root('.v2-ctx-section:not([data-section="home"]) :is(.v2-nav-item.v2-is-active, .v2-nav-child.v2-is-on)');
       if (activeItem) section = activeItem.closest('.v2-ctx-section')?.dataset.section;
+    }
+    if (!section) {
+      const link = nearestMenuLink();
+      if (link) {
+        section = link.closest('.v2-ctx-section').dataset.section;
+        if (link.classList.contains('v2-nav-child')) {
+          link.classList.add('v2-is-on');
+          const itemId = link.closest('.v2-nav-children')?.dataset.childrenFor;
+          if (itemId) $root(`.v2-nav-item[data-item="${CSS.escape(itemId)}"]`)?.classList.add('v2-is-active');
+        } else {
+          link.closest('.v2-nav-item').classList.add('v2-is-active');
+        }
+      }
     }
     if (!section) section = state.activeSection;
     if (!section) {
@@ -362,7 +398,7 @@
       btn.type = 'button';
       btn.className = 'v2-pin-btn v2-pin-btn-child';
       btn.dataset.pin = pinId;
-      btn.setAttribute('aria-label', 'Pin');
+      btn.setAttribute('aria-label', JSON.parse(document.getElementById('k-panel-words')?.textContent || '{}').pin || '');
       // Insert BEFORE the count badge so the count always sits at the
       // inline-end edge of the row. Pin button is invisible by default
       // (CSS opacity:0) but reserves space, fades in on row hover.
@@ -503,6 +539,7 @@
       return;
     }
     state.collapsed = !state.collapsed;
+    isFoldedForAPart = false;
     persist();
     applyCollapsed();
     hideFlyout(0);
@@ -546,6 +583,12 @@
       }
     }
   }
+  document.addEventListener('v2:make-room', ({ detail: isNeeded }) => {
+    if (isNeeded === isFoldedForAPart || (isNeeded && (state.collapsed || isMobileViewport()))) return;
+    isFoldedForAPart = isNeeded;
+    state.collapsed = isNeeded;
+    applyCollapsed();
+  });
   let flyoutTimer = null;
   let flyoutSection = null;
 
@@ -920,8 +963,11 @@
 
     // Deep page (e.g. /admin/orders/details/123): append a current-page crumb
     // to the last cached menu trail.
-    const saved = readTrail() || trail; // fall back to the computed state if no cache yet
-    const pageLabel = getCurrentPageLabel();
+    // The menu knows the place of this page: the trail of the page before it, which may stand in another section, does not speak for it.
+    const saved = trail.itemLabel && !trail.isFallbackItem ? trail : readTrail() || trail;
+    // A page that is called like its place in the menu is said once.
+    const heading = getCurrentPageLabel();
+    const pageLabel = heading === (saved.childLabel || saved.itemLabel) ? '' : heading;
     const parts = [];
     if (saved.sectionLabel) parts.push(crumbAnchor('v2-primary-crumb', saved.sectionHref, saved.sectionLabel));
     if (saved.itemLabel) {

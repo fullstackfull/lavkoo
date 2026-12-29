@@ -1,0 +1,44 @@
+{
+    "resources/views/admin-views/settings/authentication.blade.php": {
+        "name": "Authentication security",
+        "kind": "page",
+        "address": "/admin/settings/authentication",
+        "seen by": "the head office",
+        "windows": [
+            "authentication"
+        ],
+        "forms": [
+            "admin.settings.authentication.update"
+        ],
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Eleven visitors stand in a line before the door, from a machine to a human; those below the post stay outside, and the post stands at the score that is let through. Under it the two ways back in for a customer."
+    },
+    "resources/views/admin-views/settings/index.blade.php": {
+        "name": "Settings",
+        "kind": "page",
+        "address": "/admin/settings",
+        "seen by": "the head office",
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The house of the settings: nine rooms with their pictures, a search that lights the rooms holding the answer, and under it every door with what lies behind it."
+    },
+    "resources/views/admin-views/settings/policies.blade.php": {
+        "name": "Operating rules",
+        "kind": "page",
+        "address": "/admin/settings/policies",
+        "seen by": "the head office",
+        "windows": [
+            "policies"
+        ],
+        "forms": [
+            "admin.settings.policies.update"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every rule on the line of what it may be, its knob can be drawn along it, the usual value is marked on it and one touch leads back to it."
+    }
+}

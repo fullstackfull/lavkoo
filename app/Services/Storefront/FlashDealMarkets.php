@@ -34,6 +34,11 @@ final class FlashDealMarkets extends SwitchedPromotionMarkets
         return 'status';
     }
 
+    protected function kindOf(Model $promotion): string
+    {
+        return (string) $promotion['deal_type'];
+    }
+
     protected function liveOnesOfTheKindOf(Model $promotion): Collection
     {
         return $this->flashDealRepo->getListWhere(filters: ['deal_type' => $promotion['deal_type'], 'status' => 1], dataLimit: 'all');

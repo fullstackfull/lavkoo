@@ -1,0 +1,43 @@
+{
+    "resources/views/vendor-views/promotion/clearance-sale/index.blade.php": {
+        "name": "Clearance Sale",
+        "kind": "page",
+        "address": "/vendor/clearance-sale",
+        "seen by": "a vendor",
+        "windows": [
+            "discount-update-modal",
+            "offcanvasSetupGuide",
+            "product-add-modal"
+        ],
+        "forms": [
+            "vendor.clearance-sale.add-product",
+            "vendor.clearance-sale.clearance-delete",
+            "vendor.clearance-sale.clearance-delete-all-product",
+            "vendor.clearance-sale.product-status-update",
+            "vendor.clearance-sale.status-update",
+            "vendor.clearance-sale.update-config",
+            "vendor.clearance-sale.update-discount",
+            "vendor.clearance-sale.update-seo-meta"
+        ],
+        "fields": 18,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The window of the shop: a hanging sign with the switch, the days as a ribbon, the goods on boards with their price tickets, and three rules under it"
+    },
+    "resources/views/vendor-views/promotion/platform-offers.blade.php": {
+        "name": "Offers of the platform",
+        "kind": "page",
+        "address": "/vendor/platform-offers",
+        "seen by": "a vendor",
+        "forms": [
+            "vendor.platform-offers.agree-beforehand",
+            "vendor.platform-offers.answer",
+            "vendor.platform-offers.end-the-agreement"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A letter of the platform to the shop: what customers get, what is asked, until when, and who pays which part of one sale; answered letters closed under a seal, an agreement of three clauses to sign or to end, and the post book of every answer"
+    }
+}

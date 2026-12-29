@@ -1,88 +1,113 @@
 {{-- The buy-now-pay-later payments nothing settles by itself. Expects $promises, a page of App\Models\BnplPaymentAttempt. --}}
+@php
+    use App\Services\Storefront\StorefrontChoice;
+@endphp
 @extends('layouts.admin.app')
 
 @section('title', translate('pay_later_payments_that_need_a_person'))
 
 @section('content')
-    <div class="content container-fluid">
-        <h1 class="h1 mb-3">{{ translate('pay_later_payments_that_need_a_person') }}</h1>
+    @php
+        // The answers a person can read; any other is shown as the provider or the shop wrote it.
+        $inWords = [
+            'the_authorised_amount_is_not_the_one_requested', 'the_authorised_currency_is_not_the_one_requested', 'the_success_hook_returned_and_there_is_no_order',
+            'already_paid_elsewhere', 'the_provider_moved_another_amount_than_was_asked', 'the_provider_took_money_and_did_not_say_how_much',
+            'the_provider_answered_in_another_currency_or_in_no_readable_amount', 'the_answer_is_about_another_promise',
+        ];
+    @endphp
+    <x-k.area name="orders" />
+    <div class="content container-fluid k-promises">
+        <x-k.page-header :title="translate('pay_later_payments_that_need_a_person')" :subtitle="$promises->isEmpty() ? null : translate('these_payments_wait_for_you')" />
 
-        <div class="card">
-            <div class="card-body">
-                @if ($promises->isEmpty())
-                    <x-k.empty :title="translate('no_data_found')"/>
-                @else
-                    <div class="table-responsive">
-                        <table class="table table-sm align-middle fs-12">
-                            <thead>
-                            <tr>
-                                <th>{{ translate('payment') }}</th>
-                                <th>{{ translate('amount') }}</th>
-                                <th>{{ translate('captured_so_far') }}</th>
-                                <th>{{ translate('refunded_so_far') }}</th>
-                                <th>{{ translate('status') }}</th>
-                                <th>{{ translate('action') }}</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            @foreach ($promises as $promise)
-                                @php
-                                    $promiseCurrency = $promise->authorised_currency ?? $promise->requested_currency;
-                                    $mayGoBack = $promise->refundableRemainder();
-                                @endphp
-                                <tr>
-                                    <td>
-                                        <span class="d-block fw-semibold">{{ $promise->provider }} · {{ $promise->storefront_country }}</span>
-                                        <span class="d-block">{{ $promise->provider_reference }}</span>
-                                        <span class="d-block text-muted">{{ $promise->external_identifier }}</span>
-                                    </td>
-                                    <td>{{ $promise->requested_amount }} {{ $promise->requested_currency }}</td>
-                                    <td>{{ $promise->captured_amount }} {{ $promiseCurrency }}</td>
-                                    <td>{{ $promise->refunded_amount }} {{ $promiseCurrency }}</td>
-                                    <td class="overflow-wrap-anywhere">
-                                        {{ $promise->status }}
-                                        @foreach (array_filter([$promise->last_error_code, $promise->hook_error]) as $why)
-                                            <span class="d-block text-muted">{{ $why }}</span>
-                                        @endforeach
-                                    </td>
-                                    <td>
-                                        <form method="POST" action="{{ route('admin.orders.pay-later-promises.ask-again', ['attempt' => $promise->id]) }}" class="mb-1">
-                                            @csrf
-                                            <button class="btn btn-primary btn-sm w-100" type="submit">{{ translate('ask_the_provider_again') }}</button>
-                                        </form>
-                                        @if ($promise->hasSomethingToGiveUp())
-                                            <form method="POST" action="{{ route('admin.orders.pay-later-promises.cancel', ['attempt' => $promise->id]) }}" class="mb-1"
-                                                  onsubmit="return confirm(@js(translate('Are_you_sure')))">
+        @if ($promises->isEmpty())
+            <x-k.empty scene="rings" :title="translate('no_payment_waits_for_you')" :text="translate('a_payment_comes_here_when_the_provider_and_the_shop_do_not_agree')" />
+        @else
+            <ol>
+                @foreach ($promises as $promise)
+                    @php
+                        $promiseCurrency = $promise->authorised_currency ?? $promise->requested_currency;
+                        $mayGoBack = $promise->refundableRemainder();
+                        $asked = (float) $promise->requested_amount;
+                        $taken = $asked > 0 ? min(100, round((float) $promise->captured_amount / $asked * 100, 1)) : 0;
+                        $isGivenUp = $promise->hasSomethingToGiveUp();
+                        $isRefunded = (float) $mayGoBack > 0;
+                    @endphp
+                    <li class="k-promise">
+                        <header>
+                            <p class="k-promise__asked k-num" dir="ltr">{{ $promise->requested_amount }} <small>{{ $promise->requested_currency }}</small></p>
+                            <p class="k-promise__whose"><b>{{ Str::headline($promise->provider) }}</b> <span>{{ StorefrontChoice::nameOf(country: (string) $promise->storefront_country) }}</span></p>
+                            @if ($promise->created_at)<time datetime="{{ $promise->created_at->toIso8601String() }}">{{ dateForItsReaders($promise->created_at, 'j F Y') }}</time>@endif
+                        </header>
+
+                        <div class="k-promise__told">
+                            @forelse (array_filter([$promise->last_error_code, $promise->hook_error]) as $why)
+                                @if (in_array($why, $inWords, true))
+                                    <p title="{{ $why }}">{{ translate($why) }}</p>
+                                @else
+                                    <p><bdi>{{ $why }}</bdi></p>
+                                @endif
+                            @empty
+                                <p>{{ translate($promise->status) }}</p>
+                            @endforelse
+                            <dl>
+                                <div><dt>{{ translate('reference_at_the_provider') }}</dt><dd class="k-num" dir="ltr">{{ $promise->provider_reference ?? '—' }}</dd></div>
+                                <div><dt>{{ translate('reference_at_the_shop') }}</dt><dd class="k-num" dir="ltr">{{ $promise->external_identifier }}</dd></div>
+                            </dl>
+                        </div>
+
+                        <div class="k-promise__money">
+                            <i style="--k-taken: {{ $taken }}%" aria-hidden="true"></i>
+                            <dl>
+                                <div><dt>{{ translate('captured_so_far') }}</dt><dd class="k-num" dir="ltr">{{ $promise->captured_amount }} {{ $promiseCurrency }}</dd></div>
+                                <div><dt>{{ translate('refunded_so_far') }}</dt><dd class="k-num" dir="ltr">{{ $promise->refunded_amount }} {{ $promiseCurrency }}</dd></div>
+                                <div><dt>{{ translate('status') }}</dt><dd>{{ translate($promise->status) }}</dd></div>
+                            </dl>
+                        </div>
+
+                        <footer>
+                            <form method="POST" action="{{ route('admin.orders.pay-later-promises.ask-again', ['attempt' => $promise->id]) }}">
+                                @csrf
+                                <button class="k-btn k-btn--primary" type="submit">{{ translate('ask_the_provider_again') }}</button>
+                            </form>
+                            @if ($isGivenUp || $isRefunded)
+                                <details>
+                                    <summary>{{ translate('give_money_back_or_cancel') }} <x-k.icon name="chevron-down" :size="16" /></summary>
+                                    <div class="k-promise__ways">
+                                        @if ($isRefunded)
+                                            <form method="POST" action="{{ route('admin.orders.pay-later-promises.refund', ['attempt' => $promise->id]) }}"
+                                                  onsubmit="return confirm(@js(asked(translate('Are_you_sure'))))">
+                                                @csrf
+                                                <input type="hidden" name="request_key" value="{{ \Illuminate\Support\Str::uuid() }}">
+                                                <div class="k-field">
+                                                    <label for="k-back-{{ $promise->id }}">{{ translate('amount') }}</label>
+                                                    <input class="form-control" id="k-back-{{ $promise->id }}" type="number" inputmode="decimal" name="amount" required step="any" max="{{ $mayGoBack }}" aria-describedby="k-most-{{ $promise->id }}">
+                                                    <small id="k-most-{{ $promise->id }}">{{ translate('at_most') }}: <span class="k-num" dir="ltr">{{ $mayGoBack }} {{ $promiseCurrency }}</span></small>
+                                                </div>
+                                                <div class="k-field">
+                                                    <label for="k-why-{{ $promise->id }}">{{ translate('Refund_reason') }}</label>
+                                                    <input class="form-control" id="k-why-{{ $promise->id }}" name="reason" maxlength="255">
+                                                </div>
+                                                <x-k.step-up :id="'promise-refund-' . $promise->id" :asks="app(\App\Services\Approvals\RefundApproval::class)->aPayLaterRefundMayWait($promise)" />
+                                                <button class="k-btn k-btn--secondary" type="submit">{{ translate('refund') }}</button>
+                                            </form>
+                                        @endif
+                                        @if ($isGivenUp)
+                                            <form method="POST" action="{{ route('admin.orders.pay-later-promises.cancel', ['attempt' => $promise->id]) }}"
+                                                  onsubmit="return confirm(@js(asked(translate('Are_you_sure'))))">
                                                 @csrf
                                                 <input type="hidden" name="request_key" value="{{ \Illuminate\Support\Str::uuid() }}">
                                                 <x-k.step-up :id="'promise-cancel-' . $promise->id" />
-                                                <button class="btn btn-outline-danger btn-sm w-100" type="submit">
-                                                    {{ translate('cancel_this_payment_at_the_provider') }}
-                                                </button>
+                                                <button class="k-btn k-btn--danger" type="submit">{{ translate('cancel_this_payment_at_the_provider') }}</button>
                                             </form>
                                         @endif
-                                        @if ((float) $mayGoBack > 0)
-                                            <form method="POST" action="{{ route('admin.orders.pay-later-promises.refund', ['attempt' => $promise->id]) }}"
-                                                  onsubmit="return confirm(@js(translate('Are_you_sure')))">
-                                                @csrf
-                                                <input type="hidden" name="request_key" value="{{ \Illuminate\Support\Str::uuid() }}">
-                                                <input class="form-control form-control-sm mb-1" type="number" name="amount" required step="any"
-                                                       max="{{ $mayGoBack }}" aria-label="{{ translate('amount') }}">
-                                                <input class="form-control form-control-sm mb-1" name="reason" maxlength="255"
-                                                       placeholder="{{ translate('Refund_reason') }}">
-                                                <x-k.step-up :id="'promise-refund-' . $promise->id" :asks="app(\App\Services\Approvals\RefundApproval::class)->aPayLaterRefundMayWait($promise)" />
-                                                <button class="btn btn-outline-danger btn-sm w-100" type="submit">{{ translate('refund') }}</button>
-                                            </form>
-                                        @endif
-                                    </td>
-                                </tr>
-                            @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                    {{ $promises->links() }}
-                @endif
-            </div>
-        </div>
+                                    </div>
+                                </details>
+                            @endif
+                        </footer>
+                    </li>
+                @endforeach
+            </ol>
+            {{ $promises->links() }}
+        @endif
     </div>
 @endsection

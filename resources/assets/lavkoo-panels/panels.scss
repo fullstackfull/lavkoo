@@ -1,7 +1,22 @@
 @charset "utf-8";
 // Source of public/assets/lavkoo-panels/css/panels.css. Build it with scripts/build-panels.sh.
+@import "mixins";
 @import "tokens";
 @import "bridge";
 @import "shell";
 @import "parts";
 @import "pages";
+@import "panes";
+@import "forms";
+@import "bench";
+@import "ways";
+@import "windows";
+@import "things";
+@import "motion";
+@import "charts";
+@import "loading";
+@import "lists";
+@import "side-panel";
+@import "tells";
+@import "pieces";
+@import "desk";

@@ -1,0 +1,131 @@
+{
+    "resources/views/email-templates/abandoned-cart-reminder.blade.php": {
+        "name": "Abandoned cart reminder",
+        "kind": "letter",
+        "tables": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The bag as it was left: every product with its arched photograph on a torn slip, the total, and one button back to the basket"
+    },
+    "resources/views/email-templates/add-fund.blade.php": {
+        "name": "Add fund",
+        "kind": "letter",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The amount that came in, large on a gold ticket with its notches, the balance after it, and the facts of the movement below"
+    },
+    "resources/views/email-templates/admin-password-reset.blade.php": {
+        "name": "Admin password reset",
+        "kind": "letter",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The lock in its round light, the button that opens a new password, the address for programs without buttons, and what to do when nobody asked"
+    },
+    "resources/views/email-templates/customer-message.blade.php": {
+        "name": "Customer message",
+        "kind": "letter",
+        "old look": 0,
+        "state": "composed",
+        "composed": "A person of the shop answers a person: two speech bubbles in the niche, their subject as the heading and their words alone on the paper"
+    },
+    "resources/views/email-templates/customer-registration.blade.php": {
+        "name": "Customer registration",
+        "kind": "letter",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The open door in the street of shops: welcome, and the button that chooses the password of the new account"
+    },
+    "resources/views/email-templates/customer-status-update.blade.php": {
+        "name": "Customer status update",
+        "kind": "letter",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The candle has gone out when an account is closed, the door stands open when it is back, and then the button leads through it"
+    },
+    "resources/views/email-templates/delivery-man-password-reset.blade.php": {
+        "name": "Delivery man password reset",
+        "kind": "letter",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The van on the road and the code of a new password on a gold ticket, large enough to read in the sun"
+    },
+    "resources/views/email-templates/digital-product-download.blade.php": {
+        "name": "Digital product download",
+        "kind": "letter",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The present in the light of a lamp: the button that fetches the file, and a slip with the two things the download asks for and what was bought"
+    },
+    "resources/views/email-templates/digital-product-otp-verificationMail.blade.php": {
+        "name": "Digital product otp verificationMail",
+        "kind": "letter",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The ticket that opens a download: its code large on gold, and the reminder that it is for the reader alone"
+    },
+    "resources/views/email-templates/email-verification.blade.php": {
+        "name": "Email verification",
+        "kind": "letter",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Two rings that are not joined yet: the code on its gold ticket joins the address to the account"
+    },
+    "resources/views/email-templates/index.blade.php": {
+        "name": "Index",
+        "kind": "letter",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The house of every letter a template of the panel writes: the lamp-lit stage with the object of the occasion, the merchant's own words on ivory, one gold button, the torn receipt and the night foot; every rule inline so that no mail program undresses it"
+    },
+    "resources/views/email-templates/mail-tester.blade.php": {
+        "name": "Mail tester",
+        "kind": "letter",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The bell was heard: one glance tells the operator that letters leave the shop and arrive, and when this one did"
+    },
+    "resources/views/email-templates/maintenance-mode-start.blade.php": {
+        "name": "Maintenance mode start",
+        "kind": "letter",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The hourglass in the dusk: what is being done, when the shop is back, and who to ask meanwhile"
+    },
+    "resources/views/email-templates/newsletter.blade.php": {
+        "name": "Newsletter",
+        "kind": "letter",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The megaphone calls the heading of the issue, its words stand quietly below, one button leads to the shop, and the way to stop it is in the foot"
+    },
+    "resources/views/email-templates/order-placed-v2.blade.php": {
+        "name": "Order placed v2",
+        "kind": "letter",
+        "tables": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The first letter of an order: the parcel in its niche, the road of four stations with the first one lit, the button that follows it, and a torn receipt with photographs, sums, seller and payment"
+    },
+    "resources/views/email-templates/order-placed.blade.php": {
+        "name": "Order placed",
+        "kind": "letter",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The parcel in its niche and the road of four stations, for a sender that knows only the number of the order, with the one button that follows it"
+    },
+    "resources/views/email-templates/order-received-notify-seller.blade.php": {
+        "name": "Order received notify seller",
+        "kind": "letter",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The open box in the street of shops: a new order, its number, and the button into the order on the desk of the shop"
+    },
+    "resources/views/email-templates/vendor-registration.blade.php": {
+        "name": "Vendor registration",
+        "kind": "letter",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The hourglass and the road of a request that is being read, the filled shelf when the shop is accepted, two rings apart when it is not"
+    }
+}

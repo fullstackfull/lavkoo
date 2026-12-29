@@ -103,7 +103,8 @@ class AdminSourceHygieneTest extends TestCase
     {
         $offenders = [];
         foreach (array_merge($this->views(), $this->code()) as $file) {
-            $isLabels = basename($file) === 'CostLabels.php';
+            // The two files whose keys stand in a list of their own, each held to its words by a test of its own.
+            $isLabels = in_array(basename($file), ['CostLabels.php', 'RefusalInWords.php'], true);
             foreach ($this->translateArguments((string) file_get_contents($file)) as $argument) {
                 $literal = preg_match("/^'[A-Za-z][A-Za-z0-9]*(_[A-Za-z0-9]+)*'$/", $argument) === 1;
                 $enumLabel = preg_match('/->labelKey\(\)$/', $argument) === 1;
@@ -202,9 +203,10 @@ class AdminSourceHygieneTest extends TestCase
     {
         foreach ($this->code() as $file) {
             $source = (string) file_get_contents($file);
-            if (str_contains($source, 'getMessage()')) {
-                $this->assertDoesNotMatchRegularExpression('/ToastMagic::\w+\([^;]*getMessage\(\)/', $source, basename($file));
-                $this->assertMatchesRegularExpression('/SafeToast::error\(\'\', \$exception->getMessage\(\)\)/', $source, basename($file));
+            $this->assertDoesNotMatchRegularExpression('/ToastMagic::\w+\([^;]*(getMessage\(\)|RefusalInWords)/', $source, basename($file));
+            $this->assertDoesNotMatchRegularExpression('/SafeToast::\w+\((RefusalInWords|\$\w+->getMessage)/', $source, basename($file) . ': what a service said is the detail, which is escaped');
+            if (basename($file) !== 'RefusalInWords.php') {
+                $this->assertStringNotContainsString('getMessage()', $source, basename($file) . ': a refusal is said through RefusalInWords');
             }
         }
     }

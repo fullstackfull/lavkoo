@@ -6,6 +6,7 @@ use App\Services\Catalog\ProductCodeReadiness;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Storefront\StorefrontChoice;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -27,6 +28,7 @@ class SixCountryCatalogueTest extends TestCase
     {
         parent::setUp();
 
+        session()->put('local', 'en');
         $this->buildCodeScopeProducts();
     }
 
@@ -129,7 +131,7 @@ class SixCountryCatalogueTest extends TestCase
         $this->scopeCodesByCountry();
 
         foreach ($this->matrixCountries() as $country) {
-            $this->assertSame(" · {$country}", $scope->countryTag((object) ['storefront_country' => $country]));
+            $this->assertSame(' (' . StorefrontChoice::nameOf(country: $country) . ')', $scope->countryTag((object) ['storefront_country' => $country]));
         }
         $this->assertSame('', $scope->countryTag((object) ['storefront_country' => '']));
         $this->assertSame('', $scope->countryTag((object) ['storefront_country' => null]));

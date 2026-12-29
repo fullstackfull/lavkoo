@@ -1,0 +1,224 @@
+{
+    "resources/views/admin-views/operational-costs/contracts/form.blade.php": {
+        "name": "Contracts: form",
+        "kind": "page",
+        "address": "/admin/operational-costs/contracts/create",
+        "seen by": "the head office",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 11,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Two parties with a pair of rings between them: our plate and the company's, the term laid out from day to day, the expected services as rings to light."
+    },
+    "resources/views/admin-views/operational-costs/contracts/index.blade.php": {
+        "name": "Cost contracts",
+        "kind": "page",
+        "address": "/admin/operational-costs/contracts",
+        "seen by": "the head office",
+        "forms": [
+            "admin.operational-costs.contracts.index"
+        ],
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every company on one line of time: its versions walked as far as today, today itself as a thread through all of them, drafts dotted."
+    },
+    "resources/views/admin-views/operational-costs/contracts/rule-form.blade.php": {
+        "name": "Contracts: rule form",
+        "kind": "page",
+        "address": "/admin/operational-costs/contracts/1/rules/create",
+        "seen by": "the head office",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 4,
+        "fields": 31,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A rule is written where it asks only for what its method takes, and beside it stands the article exactly as the contract will read."
+    },
+    "resources/views/admin-views/operational-costs/contracts/show.blade.php": {
+        "name": "Contracts: show",
+        "kind": "page",
+        "address": "/admin/operational-costs/contracts/1",
+        "seen by": "the head office",
+        "forms": [
+            "admin.operational-costs.contracts.activate",
+            "admin.operational-costs.contracts.archive",
+            "admin.operational-costs.contracts.new-version",
+            "admin.operational-costs.contracts.rules.destroy",
+            "admin.operational-costs.contracts.show"
+        ],
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A deed on paper: the company at its head, its term with today on it, every price rule an article drawn as what it is (sum, share, stairs of weight, places, tiers), and at the foot of a draft the line one signs on."
+    },
+    "resources/views/admin-views/operational-costs/entries/index.blade.php": {
+        "name": "Cost entries",
+        "kind": "page",
+        "address": "/admin/operational-costs/entries",
+        "seen by": "the head office",
+        "forms": [
+            "admin.operational-costs.entries.approve",
+            "admin.operational-costs.entries.index"
+        ],
+        "tables": 1,
+        "fields": 12,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A bound book: a ribbon for every state hangs over the page with its amount, a margin runs down it, each day is a heading, and each line says where it came from."
+    },
+    "resources/views/admin-views/operational-costs/entries/show.blade.php": {
+        "name": "Cost entry",
+        "kind": "page",
+        "address": "/admin/operational-costs/entries/1",
+        "seen by": "the head office",
+        "forms": [
+            "admin.operational-costs.entries.approve",
+            "admin.operational-costs.entries.dispute",
+            "admin.operational-costs.entries.resolve",
+            "admin.operational-costs.entries.reverse"
+        ],
+        "tables": 2,
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A voucher torn from the book with its stamp, the way it came beside it, the squared paper it was worked out on, and what can be done as openable parts."
+    },
+    "resources/views/admin-views/operational-costs/index.blade.php": {
+        "name": "Operational costs overview",
+        "kind": "page",
+        "address": "/admin/operational-costs",
+        "seen by": "the head office",
+        "forms": [
+            "admin.operational-costs.index"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The costs of a month as a rack of vials, one per kind, filled solid where settled and hatched where still estimated; beside it the five things that wait, under it what stays, who made it, why costs are missing, and the pile of cost books."
+    },
+    "resources/views/admin-views/operational-costs/invoices/create.blade.php": {
+        "name": "Add an invoice",
+        "kind": "page",
+        "address": "/admin/operational-costs/invoices/create",
+        "seen by": "the head office",
+        "forms": [
+            "admin.operational-costs.invoices.store"
+        ],
+        "tables": 1,
+        "fields": 25,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The invoice copied down where things stand on the paper, its lines added up beside it on a spirit level while one types."
+    },
+    "resources/views/admin-views/operational-costs/invoices/index.blade.php": {
+        "name": "Invoices and reconciliation",
+        "kind": "page",
+        "address": "/admin/operational-costs/invoices",
+        "seen by": "the head office",
+        "forms": [
+            "admin.operational-costs.invoices.index"
+        ],
+        "fields": 9,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The post: every invoice looks out of its cover, further out while somebody still has to say yes to it, with its lines as a strip of matched, partly matched and unmatched."
+    },
+    "resources/views/admin-views/operational-costs/invoices/show.blade.php": {
+        "name": "Invoice",
+        "kind": "page",
+        "address": "/admin/operational-costs/invoices/1",
+        "seen by": "the head office",
+        "forms": [
+            "admin.operational-costs.invoices.approve",
+            "admin.operational-costs.invoices.not-duplicate",
+            "admin.operational-costs.invoices.reconcile",
+            "admin.operational-costs.invoices.resolve",
+            "admin.operational-costs.invoices.void"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A pair of scales leans by what is asked beyond what was counted; below it each line of the company lies beside ours with the difference lit and decided in place."
+    },
+    "resources/views/admin-views/operational-costs/product-costs/index.blade.php": {
+        "name": "Product costs",
+        "kind": "page",
+        "address": "/admin/operational-costs/product-costs",
+        "seen by": "the head office",
+        "forms": [
+            "admin.operational-costs.product-costs.index",
+            "admin.operational-costs.product-costs.store"
+        ],
+        "fields": 17,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The stock as boxes on a shelf, each as wide as its worth and filled with what is left; goods without a cost come first; every batch lays cost and landed cost along its selling price, so what is between them is seen."
+    },
+    "resources/views/admin-views/operational-costs/product-costs/show.blade.php": {
+        "name": "Cost layer",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "One batch as a standing glass that empties sale by sale, one unit on its line from cost to price, and below it what took units out and what put them back."
+    },
+    "resources/views/admin-views/operational-costs/profit/index.blade.php": {
+        "name": "Profitability",
+        "kind": "page",
+        "address": "/admin/operational-costs/profit",
+        "seen by": "the head office",
+        "forms": [
+            "admin.operational-costs.profit.index"
+        ],
+        "tables": 1,
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The falls on the night stage: from what was sold, every kind of cost taken off step by step, down to what stays, with the five figures beside it; below, each product, sale, channel or provider with a bar of what it keeps."
+    },
+    "resources/views/admin-views/operational-costs/profit/order.blade.php": {
+        "name": "Profit of a sale",
+        "kind": "page",
+        "address": "/admin/operational-costs/profit/orders/order/124012",
+        "seen by": "the head office",
+        "forms": [
+            "admin.operational-costs.returns.decide"
+        ],
+        "tables": 1,
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One sale: its receipt on paper lapping over the night stage where the same money falls step by step to what stays; below the components weighed against one another and the entries behind them, and the returned units with their decision."
+    },
+    "resources/views/admin-views/operational-costs/reports/index.blade.php": {
+        "name": "Cost reports",
+        "kind": "page",
+        "address": "/admin/operational-costs/reports",
+        "seen by": "the head office",
+        "forms": [
+            "admin.operational-costs.reports.export"
+        ],
+        "fields": 22,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Four questions, each beside a drawn sheet of the file that answers it (profit, all costs, unknown costs, invoices) with its days, choices and download."
+    },
+    "resources/views/admin-views/operational-costs/returns/index.blade.php": {
+        "name": "Returns awaiting a decision",
+        "kind": "page",
+        "address": "/admin/operational-costs/returns",
+        "seen by": "the head office",
+        "forms": [
+            "admin.operational-costs.returns.decide"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The return counter: every returned article lies there with its picture and what its units had cost, two ways lead on (back to the shelf, written off) and each says at once what it comes to; empty, the opened parcel says nothing waits."
+    }
+}

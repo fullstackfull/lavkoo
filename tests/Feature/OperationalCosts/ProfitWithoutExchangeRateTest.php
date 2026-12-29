@@ -12,10 +12,12 @@ use App\Services\OperationalCosts\Profit\ConversionGaps;
 use App\Services\OperationalCosts\Profit\ProductProfitability;
 use App\Services\OperationalCosts\Profit\ProfitAggregator;
 use App\Services\OperationalCosts\Profit\ProfitabilityService;
+use App\Services\OperationalCosts\Profit\ProfitResult;
 use App\Services\OperationalCosts\Reports\ProfitLine;
 use App\Services\OperationalCosts\Reports\ProfitTotals;
 use App\Services\OperationalCosts\Sales\SaleDocument;
 use App\Services\OperationalCosts\Sales\SaleDocumentReader;
+use Mockery;
 use Tests\Support\BuildsSalesChannelSchema;
 use Tests\Support\CreatesChannelAccounts;
 use Tests\Support\CreatesOperationalCostData;
@@ -263,5 +265,30 @@ class ProfitWithoutExchangeRateTest extends TestCase
         $this->assertSame(2, $gaps->costCount());
         $this->assertSame(['EUR', 'GBP'], $gaps->currencies());
         $this->assertTrue((new ConversionGaps())->isEmpty());
+    }
+
+    public function test_the_rates_of_a_report_are_asked_for_once_however_many_sales_stand_in_it(): void
+    {
+        $asked = [];
+        $rates = Mockery::mock(CurrencyRateSource::class);
+        $rates->allows('model')->andReturn('multi_currency');
+        $rates->allows('rate')->andReturnUsing(static function (string $code) use (&$asked): float {
+            $asked[] = $code;
+
+            return ['USD' => 1.0, 'SAR' => 3.75, 'TRY' => 40.0][$code];
+        });
+        $sales = array_map(fn (): ExternalOrderMapping => $this->sale('TRY', '400'), range(1, 3));
+        array_map(fn (ExternalOrderMapping $sale) => $this->cost($sale, '40', 'TRY')->forceFill(['base_amount' => null])->save(), $sales);
+        $documents = $this->documents($sales);
+        $this->app->instance(CurrencyRateSource::class, $rates);
+
+        $row = app(ProductProfitability::class)->rows($documents)['50'];
+        $this->assertSame(['TRY', 'SAR'], $asked);
+        $this->assertSame(['112.500000', '11.250000'], [$row->revenue->toStorage(), $row->actualCost->toStorage()]);
+
+        $asked = [];
+        $results = iterator_to_array(app(ProfitabilityService::class)->forDocuments($documents), preserve_keys: false);
+        $this->assertSame(['TRY', 'SAR'], $asked);
+        $this->assertSame(['37.500000'], array_values(array_unique(array_map(static fn (ProfitResult $result): string => $result->revenue->toStorage(), $results))));
     }
 }

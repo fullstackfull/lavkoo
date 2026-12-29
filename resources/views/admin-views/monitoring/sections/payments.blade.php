@@ -1,640 +1,140 @@
 {{--
-    Payments: what the shop recorded taking, and everywhere the record contradicts itself.
-
-    Two halves that must not be read as one, so they are drawn apart. The top half is VOLUME — the
-    payment events analytics writes, folded by gateway. The bottom half is INTEGRITY — nine
-    reconciliations, each of which is a defect when it returns a row.
-
-    The banner above both exists for one number. Until the change that ships with this page, a
-    failed payment was recorded nowhere at all: digital_payment_fail() had an empty body, so a
-    declined card and an abandoned tab left byte-identical rows. A success rate computed over a
-    window that reaches back past the first recorded failure would divide by a denominator that
-    does not exist, and would come out near 100% at exactly the moment a gateway was failing. So
-    the panel refuses to compute one there, and this page says why instead of showing a figure.
-
-    Money and counts are echoed, never translated: gateway names, currency codes, references,
-    notes and remedies are database values or runtime-composed English, and translate() persists
-    any key it has not seen into new-messages.php.
+    The road of the money: tried, answered, booked. Every way of paying is a lane; the part that was taken is full, what was refused is rose
+    at its end. A place nobody writes down stands empty and says so. Below, where the money's own books do not agree.
 --}}
-
 @php
-    $window = $panel['window'];
-    $scope = $panel['scope'];
-    $recording = $panel['recording'];
-    $gateways = $panel['gateways'];
+    use App\Services\Monitoring\InWords;
+
     $volume = $panel['volume'];
-    $timeline = $panel['timeline'];
+    $recording = $panel['recording'];
     $rate = $panel['rate'];
-    $findings = $panel['findings'];
+    $gateways = $panel['gateways'];
     $declines = $panel['declines'];
-    $unrecorded = $panel['unrecorded'];
     $scans = $panel['scans'];
-
-    $stateTitle = static fn (string $state) => match ($state) {
-        'failed' => translate('this_could_not_be_read'),
-        'not_configured' => translate('Not_Configured'),
-        'permission_denied' => translate('permission_denied'),
-        'not_supported' => translate('not_supported'),
-        'collector_offline' => translate('collector_offline'),
-        default => translate('no_data'),
-    };
-
-    $count = static fn ($value) => $value === null ? null : number_format((float) $value);
-
-    // Trailing zeros removed so a rate of exactly sixty is not printed as "60.0".
-    $trim = static fn ($value, int $decimals) => $value === null
-        ? null
-        : rtrim(rtrim(number_format((float) $value, $decimals, '.', ','), '0'), '.');
-
-    // A list of {currency, amount} pairs, summed per currency and never across them.
-    $money = static function (array $entries) {
-        $parts = [];
-        foreach ($entries as $entry) {
-            $parts[] = amountWithCode(amount: $entry['amount'], currencyCode: $entry['currency']);
-        }
-
-        return $parts === [] ? null : implode(' · ', $parts);
-    };
-
-    $kindPill = static fn (string $kind) => match ($kind) {
-        'payment_request' => 'mon-pill--critical',
-        'settlement' => 'mon-pill--warning',
-        'refund' => 'mon-pill--info',
-        default => 'mon-pill--unknown',
-    };
-
-    $findingPill = static function (array $finding) {
-        if ($finding['state'] !== 'ok') {
-            return 'mon-pill--unknown';
-        }
-
-        return $finding['count'] > 0 ? 'mon-pill--critical' : 'mon-pill--healthy';
-    };
-
-    $scanPill = static fn (string $state) => match ($state) {
-        'ok' => 'mon-pill--healthy',
-        'not_supported' => 'mon-pill--warning',
-        default => 'mon-pill--unknown',
-    };
-
-    $findingsFound = 0;
-    $findingsBlocked = 0;
-    foreach ($findings as $finding) {
-        if ($finding['state'] === 'ok') {
-            $findingsFound += $finding['count'];
-        } else {
-            $findingsBlocked++;
-        }
-    }
+    $totals = $volume['totals'] ?? null;
+    $lanes = collect($volume['rows'] ?? [])->sortByDesc('settled')->values();
+    $longest = max(1, (int) $lanes->max('settled'));
+    $isACode = fn (?string $currency): bool => preg_match('/^[A-Z]{3}$/', (string) $currency) === 1;
+    $moneyOf = fn (?array $sums): string => collect($sums)->map(fn (array $sum) => $isACode($sum['currency']) ? amountWithCode(amount: $sum['amount'], currencyCode: $sum['currency']) : strtr(translate(':amount_without_a_currency'), [':amount' => amountWithoutCode(amount: $sum['amount'])]))->implode(translate('list_comma'));
+    $wayOf = fn (?string $way): string => $way === null ? translate('it_was_not_reported') : translateIfKnown($way);
+    $kinds = ['gateway' => 'through_a_payment_house', 'offline' => 'by_cash_wallet_or_transfer', 'unknown' => 'not_set_up_here_as_a_payment_house'];
+    $stamp = fn (?string $at): string => $at === null ? '—' : dateForItsReaders(date: $at, format: 'j M, H:i');
+    $disagreements = collect($panel['findings'])->map(fn (array $finding, string $key) => [
+        'key' => $key, 'count' => $finding['count'], 'exact' => $finding['count_exact'], 'state' => $finding['state'] === 'no_data' ? 'ok' : $finding['state'], 'loud' => 'major', 'said' => null,
+        'note' => implode(' ', array_filter([$finding['note'], $finding['means'], $finding['action']])) ?: null, 'remedy' => $finding['remedy'], 'source' => $finding['source'], 'truncated' => $finding['truncated'],
+        'columns' => [translate('reference'), translate('way_of_paying'), translate('amount'), translate('the_other_book_says'), translate('at_what_time')],
+        'rows' => collect($finding['rows'])->map(fn (array $row) => [
+            $row['kind'] === 'order' ? ['text' => '#' . $row['reference'], 'href' => route('admin.orders.details', ['id' => $row['reference']])] : ['text' => $row['reference'] ?? '—', 'small' => translate('kind_of_line_' . $row['kind'])],
+            $wayOf($row['gateway']), $row['amount'] === null ? '—' : amountWithCode(amount: $row['amount'], currencyCode: $row['currency']), $row['expected'] === null ? '—' : amountWithCode(amount: $row['expected'], currencyCode: $row['currency']), ['text' => $stamp($row['occurred_at']), 'more' => $row['detail']],
+        ])->all(),
+    ])->sortByDesc('count')->values();
+    $chartOf = fn (string $of): array => ['points' => collect($panel['timeline']['points'] ?? [])->map(fn (array $point) => ['t' => $point['t'], 'v' => $point[$of]])->all(), 'unit' => null] + $panel['timeline'];
+    $unbooked = $panel['findings']['paid_without_settlement'] ?? null;
+    $unbookedCount = $unbooked !== null && in_array($unbooked['state'], ['ok', 'no_data'], true) ? (int) $unbooked['count'] : null;
 @endphp
+<x-k.area name="machine-watch" script />
 
-{{-- Before any figure: whether a rate has a denominator, what this page reconciles, and whether
-     a gateway is live in test mode. Each of these changes what every number below means. --}}
-<div class="mon-attention">
+<section class="k-toll k-pane k-night k-stage" aria-labelledby="k-toll-title">
+    <header>
+        <h2 id="k-toll-title">{{ $totals === null || $volume['state'] === 'failed' ? translate('the_payments_could_not_be_read') : ($totals['settled'] === 0 ? translate('nobody_paid_in_this_time') : strtr(translate('payments_taken_:count'), [':count' => InWords::figure(value: $totals['succeeded'])])) }}</h2>
+        <p>{{ InWords::lately(range: $range) }}@if ($totals && $totals['captured']): {{ $moneyOf($totals['captured']) }}@endif</p>
+    </header>
+    @if ($totals !== null && $volume['state'] !== 'failed')
+        <ol class="k-toll__gates">
+            <li data-went="{{ $recording['starts_recorded'] && $totals['started'] > 0 ? 'yes' : 'no' }}"><b class="k-num">{{ $recording['starts_recorded'] ? InWords::figure(value: $totals['started']) : '—' }}</b><strong>{{ translate('tried') }}</strong><small>{{ translate($recording['starts_recorded'] ? 'went_to_a_payment_house' : 'nobody_writes_down_who_set_out') }}</small></li>
+            <li data-went="{{ $totals['settled'] > 0 ? 'yes' : 'no' }}" data-refused="{{ $totals['failed'] > 0 ? 'yes' : 'no' }}"><b class="k-num">{{ InWords::figure(value: $totals['settled']) }}</b><strong>{{ translate('the_payment_house_answered') }}</strong><small>{{ strtr(translate('refused_:count'), [':count' => InWords::figure(value: $totals['failed'])]) }}</small></li>
+            <li data-went="{{ $totals['settled'] > 0 ? 'yes' : 'no' }}"><b class="k-num">{{ $unbookedCount === null ? '—' : InWords::figure(value: $unbookedCount) }}</b><strong>{{ translate('paid_and_not_booked') }}</strong><small>{{ $unbookedCount === null ? translate('the_books_could_not_be_compared') : strtr(translate('orders_looked_at_:count'), [':count' => InWords::figure(value: $panel['scope']['orders_examined'])]) }}</small></li>
+        </ol>
+        @if ($lanes->isNotEmpty())
+            <ul class="k-toll__lanes">
+                @foreach ($lanes as $lane)
+                    <li>
+                        <span><b>{{ $wayOf($lane['gateway']) }}</b><small>{{ translate($kinds[$lane['kind']] ?? 'it_was_not_reported') }}</small></span>
+                        <i style="--k-taken: {{ round($lane['succeeded'] / $longest * 100, 1) }}%; --k-refused: {{ round($lane['failed'] / $longest * 100, 1) }}%" aria-hidden="true"></i>
+                        <span class="k-toll__said"><b class="k-num">{{ InWords::figure(value: $lane['succeeded']) }}</b>@if ($lane['failed'])<em>{{ strtr(translate('refused_:count'), [':count' => InWords::figure(value: $lane['failed'])]) }}</em>@endif <small>{{ $lane['captured'] ? $moneyOf($lane['captured']) : ($lane['started'] ? strtr(translate('set_out_:count'), [':count' => InWords::figure(value: $lane['started'])]) : '') }}</small></span>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    @else
+        <x-mon.server-says :note="$volume['note']" :remedy="$volume['remedy'] ?? null" />
+    @endif
+</section>
+
+<ul class="k-warns">
+    @foreach ($gateways['test_active'] ?? [] as $testing)
+        <li data-loud="warning"><b>{{ strtr(translate(':way_is_switched_on_for_trying_out'), [':way' => $wayOf($testing)]) }}</b><span>{{ translate('orders_paid_this_way_look_paid_and_no_money_moves') }}</span></li>
+    @endforeach
     @if ($recording['can_compute_rate'] !== true)
-        <div class="mon-attention__item {{ $recording['state'] === 'failed' ? 'mon-attention__item--critical' : 'mon-attention__item--warning' }}">
-            <x-k.icon name="alert" :size="16" />
-            <span class="mon-attention__body">
-                <strong>{{ translate('no_payment_success_rate_is_shown_for_this_range') }}</strong>
-                <small>{{ $recording['note'] ?? $stateTitle($recording['state']) }}</small>
-                <small>
-                    {{ translate('failure_hook') }}: <code>{{ $recording['failure_hook'] }}</code> —
-                    {{ translate('first_recorded_failure') }}:
-                    {{ $recording['first_failure_at'] ?? translate('never') }}
-                    @if ($recording['first_failure_at']) ({{ $window['timezone'] }}) @endif
-                </small>
-                @if (!empty($recording['remedy']))
-                    <code>{{ $recording['remedy'] }}</code>
-                @endif
-            </span>
-        </div>
+        <li data-loud="{{ $recording['state'] === 'failed' ? 'warning' : 'info' }}"><b>{{ translate('how_many_of_a_hundred_succeed_cannot_be_said_for_this_time') }}</b><span>{{ $recording['first_failure_at'] ? strtr(translate('refusals_are_written_down_since_:date'), [':date' => $stamp($recording['first_failure_at'])]) : translate('no_refusal_was_ever_written_down') }}</span><x-mon.server-says :note="$recording['note']" :remedy="$recording['remedy']" :source="$recording['failure_hook']" /></li>
     @endif
+</ul>
 
-    @if (!empty($gateways['test_active']))
-        <div class="mon-attention__item mon-attention__item--critical">
-            <x-k.icon name="alert" :size="16" />
-            <span class="mon-attention__body">
-                <strong>{{ translate('a_payment_gateway_is_switched_on_in_test_mode') }}</strong>
-                <small>{{ translate('a_gateway_in_test_mode_accepts_checkouts_and_takes_no_real_money_the_orders_it_produces_look_paid') }}.</small>
-                <small>
-                    @foreach ($gateways['test_active'] as $gateway)<code>{{ $gateway }}</code>{{ $loop->last ? '' : ', ' }}@endforeach
-                </small>
-            </span>
-        </div>
-    @endif
+@include('admin-views.monitoring.partials._disagreements')
 
-    {{-- Drawn whatever the state: it is the definition of every finding below, not a fault. --}}
-    <div class="mon-attention__item mon-attention__item--info">
-        <x-k.icon name="info" :size="16" />
-        <span class="mon-attention__body">
-            <strong>{{ translate('what_this_page_reconciles') }}</strong>
-            {{-- Sentences lead with their translated fragment and end with the number. translate()
-                 ucfirsts on English, so a key placed mid-sentence prints a capital where a lower
-                 case letter belongs. --}}
-            <small>
-                {{ translate('the_orders_created_inside_the_selected_window_newest_first_up_to_a_cap_of') }}
-                {{ $count($scope['limit']) }}.
-                {{ translate('examined_here') }}: {{ $count($scope['orders_examined']) ?? translate('no_data') }}.
-                {{ translate('an_order_created_before_this_window_is_not_on_this_page_however_it_behaved_inside_it') }}.
-            </small>
-            <small>
-                {{ translate('read_on_the_index') }} <code>{{ $scope['index'] }}</code>.
-                {{ translate('every_other_table_on_this_page_is_looked_up_by_that_sample_because_none_of_them_carries_an_index_a_read_could_be_bounded_on') }}.
-            </small>
-            <small>{{ $rate['caveat'] }}</small>
-        </span>
-    </div>
-</div>
-
-{{-- The counts, each rendering its own state so a number that could not be read is never a zero. --}}
-<x-k.card :title="translate('payments_at_a_glance')">
-    @if (!empty($panel['headline']))
-        <div class="mon-grid">
-            @foreach ($panel['headline'] as $name => $metric)
-                @include('admin-views.monitoring.partials._metric', ['metric' => $metric, 'label' => translate($name)])
-            @endforeach
-        </div>
-    @else
-        <x-k.empty icon="reports" :title="$stateTitle($scope['state'])" :text="$scope['note'] ?? ''" />
-    @endif
-
-    <p class="mon-note">
-        {{ translate('window') }}: {{ $window['since'] }} → {{ $window['until'] }} ({{ $window['timezone'] }}),
-        {{ translate('resolution') }} {{ translate($window['resolution']) }}.
-        {{ translate('orders_payments_and_payment_events_are_written_by_the_shop_in') }}
-        <code>{{ $window['shop_timezone'] }}</code>,
-        {{ translate('and_every_bound_on_this_page_is_converted_into_that_clock_before_it_is_queried') }}.
-    </p>
-</x-k.card>
-
-{{-- Volume: what was recorded, per gateway. Never a rate — that is the card below, which knows
-     whether a denominator exists for this window. --}}
-<x-k.card :title="translate('recorded_payment_events')">
-    @if ($volume['state'] === 'ok')
-        <div class="k-table-wrap">
-            <table class="k-table k-table--compact">
-                <thead>
-                <tr>
-                    <th>{{ translate('gateway') }}</th>
-                    <th>{{ translate('kind') }}</th>
-                    <th class="k-table__num">{{ translate('started') }}</th>
-                    <th class="k-table__num">{{ translate('succeeded') }}</th>
-                    <th class="k-table__num">{{ translate('failed') }}</th>
-                    <th class="k-table__num">{{ translate('captured') }}</th>
-                    <th class="k-table__num">{{ translate('value_of_failed_attempts') }}</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach ($volume['rows'] as $row)
-                    <tr class="{{ $row['kind'] === 'offline' ? 'mon-row--muted' : '' }}">
-                        <td><code>{{ $row['gateway'] ?? '—' }}</code></td>
-                        <td>
-                            {{-- 'gateway', 'offline' and 'unknown' are this panel's own vocabulary,
-                                 so they may be translated. The gateway name beside them may not. --}}
-                            <span class="mon-pill {{ $row['kind'] === 'gateway' ? 'mon-pill--info' : 'mon-pill--unknown' }}">{{ translate($row['kind']) }}</span>
-                        </td>
-                        <td class="k-table__num k-num">
-                            @if ($row['started'] === 0 && !$recording['starts_recorded'])
-                                {{-- Not a zero. Nothing emits payment_started on this deployment. --}}
-                                <span class="mon-metric__state">{{ translate('not_recorded') }}</span>
-                            @else
-                                {{ $count($row['started']) }}
-                            @endif
-                        </td>
-                        <td class="k-table__num k-num">{{ $count($row['succeeded']) }}</td>
-                        <td class="k-table__num k-num">{{ $count($row['failed']) }}</td>
-                        <td class="k-table__num k-num">{{ $money($row['captured']) ?? '—' }}</td>
-                        <td class="k-table__num k-num">{{ $money($row['declined_value']) ?? '—' }}</td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-        </div>
-
-        <p class="mon-note">
-            {{ translate('recorded_in_this_window') }}:
-            {{ $count($volume['totals']['succeeded']) }} {{ translate('payments_succeeded') }},
-            {{ $count($volume['totals']['failed']) }} {{ translate('failed') }},
-            {{ $money($volume['totals']['captured']) ?? translate('no_data') }} {{ translate('captured') }}.
-            {{ translate('cash_wallet_and_offline_payments_among_those_successes') }}:
-            {{ $count($volume['totals']['offline_succeeded']) }}.
-            @if ($volume['totals']['unclassified_succeeded'] > 0)
-                {{ translate('successes_on_a_payment_method_this_deployment_does_not_configure_as_a_gateway_counted_as_neither') }}:
-                {{ $count($volume['totals']['unclassified_succeeded']) }}.
-            @endif
-            @if ($volume['truncated'])
-                {{ translate('this_window_holds_more_distinct_gateways_than_are_listed') }}.
-            @endif
-        </p>
-    @else
-        <x-k.empty icon="reports" :title="$stateTitle($volume['state'])" :text="$volume['note'] ?? ''" />
-        @if (!empty($volume['remedy']))
-            <details class="mon-metric__remedy">
-                <summary>{{ translate('how_to_enable_this') }}</summary>
-                <code>{{ $volume['remedy'] }}</code>
-            </details>
-        @endif
-    @endif
-
-    @if ($timeline['state'] === 'ok')
-        <h3 class="mon-heading">{{ translate('succeeded_and_failed_over_the_window') }}</h3>
-        <div class="mon-chart" data-mon-chart='@json(['points' => $timeline['points']])'></div>
-        <p class="mon-note">
-            {{ translate('the_line_is_recorded_successes_the_second_line_is_recorded_failures') }}.
-            {{ translate('failures_only_exist_from') }}
-            {{ $recording['first_failure_at'] ?? translate('never') }}
-            {{ translate('onward_so_an_empty_failure_line_before_that_moment_is_the_absence_of_recording') }}.
-        </p>
-    @else
-        <p class="mon-note">{{ $timeline['note'] ?? $stateTitle($timeline['state']) }}</p>
-    @endif
-</x-k.card>
-
-{{-- The rate, or the reason there is none. Never both, and never a figure with a missing half. --}}
-<x-k.card :title="translate('payment_success_rate')">
-    @if ($rate['state'] === 'ok')
-        <div class="k-table-wrap">
-            <table class="k-table k-table--compact">
-                <thead>
-                <tr>
-                    <th>{{ translate('gateway') }}</th>
-                    <th class="k-table__num">{{ translate('succeeded') }}</th>
-                    <th class="k-table__num">{{ translate('failed') }}</th>
-                    <th class="k-table__num">{{ translate('settled_attempts') }}</th>
-                    <th class="k-table__num">{{ translate('success_rate') }}</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach ($rate['rows'] as $row)
-                    <tr>
-                        <td><code>{{ $row['gateway'] ?? '—' }}</code></td>
-                        <td class="k-table__num k-num">{{ $count($row['succeeded']) }}</td>
-                        <td class="k-table__num k-num">{{ $count($row['failed']) }}</td>
-                        <td class="k-table__num k-num">{{ $count($row['settled']) }}</td>
-                        <td class="k-table__num k-num">
-                            @if ($row['success_rate'] === null)
-                                {{-- Zero settled attempts is not a zero rate. It is no rate. --}}
-                                <span class="mon-metric__state">{{ translate('no_data') }}</span>
-                            @else
-                                {{ $trim($row['success_rate'], 1) }}%
-                            @endif
-                        </td>
-                    </tr>
-                @endforeach
-                <tr>
-                    <td><strong>{{ translate('all_gateways') }}</strong></td>
-                    <td class="k-table__num k-num">{{ $count($rate['succeeded']) }}</td>
-                    <td class="k-table__num k-num">{{ $count($rate['failed']) }}</td>
-                    <td class="k-table__num k-num">{{ $count($rate['settled']) }}</td>
-                    <td class="k-table__num k-num">
-                        @if ($rate['rate'] === null)
-                            <span class="mon-metric__state">{{ translate('no_data') }}</span>
-                        @else
-                            <strong>{{ $trim($rate['rate'], 1) }}%</strong>
-                        @endif
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <p class="mon-note">{{ $rate['basis'] }}</p>
-        <p class="mon-note">
-            {{ translate('cash_wallet_and_offline_payments_are_excluded_they_cannot_fail_through_the_gateway_hook_so_counting_them_could_only_push_this_figure_upwards') }} —
-            {{ translate('excluded_here') }}: {{ $count($rate['excluded_offline']) }}.
-            @if ($rate['excluded_unclassified'] > 0)
-                {{ translate('also_excluded_rather_than_assumed_to_be_a_gateway_successes_on_a_method_this_deployment_does_not_configure') }}:
-                {{ $count($rate['excluded_unclassified']) }}.
-            @endif
-        </p>
-        <p class="mon-note mon-note--critical">{{ $rate['caveat'] }}</p>
-    @else
-        <x-k.empty icon="alert" :title="$stateTitle($rate['state'])" :text="$rate['note'] ?? ''" />
-        @if (!empty($rate['remedy']))
-            <details class="mon-metric__remedy">
-                <summary>{{ translate('how_to_enable_this') }}</summary>
-                <code>{{ $rate['remedy'] }}</code>
-            </details>
-        @endif
-        <p class="mon-note">{{ $rate['basis'] }}</p>
-        <p class="mon-note">{{ $rate['caveat'] }}</p>
-    @endif
-</x-k.card>
-
-{{-- Which gateways exist at all. This is also the list that decides whether a payment method
-     counts towards the rate above, so it is shown rather than assumed. --}}
-<x-k.card :title="translate('configured_payment_gateways')">
-    @if ($gateways['state'] === 'ok' && !empty($gateways['rows']))
-        <div class="k-table-wrap">
-            <table class="k-table k-table--compact">
-                <thead>
-                <tr>
-                    <th>{{ translate('gateway') }}</th>
-                    <th>{{ translate('enabled') }}</th>
-                    <th>{{ translate('mode') }}</th>
-                    <th class="k-table__num">{{ translate('succeeded_in_window') }}</th>
-                    <th class="k-table__num">{{ translate('failed_in_window') }}</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach ($gateways['rows'] as $row)
-                    <tr class="{{ $row['active'] ? '' : 'mon-row--muted' }}">
-                        <td><code>{{ $row['gateway'] }}</code></td>
-                        <td>
-                            <span class="mon-pill {{ $row['active'] ? 'mon-pill--healthy' : 'mon-pill--unknown' }}">
-                                {{ $row['active'] ? translate('yes') : translate('no') }}
-                            </span>
-                        </td>
-                        <td>
-                            @if ($row['mode'] === null)
-                                <span class="mon-metric__state">{{ translate('not_recorded') }}</span>
-                            @else
-                                {{-- Only 'live' and 'test' are ours to translate; anything else in
-                                     the column is somebody's own value and is echoed as stored. --}}
-                                <span class="mon-pill {{ $row['mode'] === 'test' && $row['active'] ? 'mon-pill--critical' : 'mon-pill--info' }}">
-                                    {{ $row['mode_known'] ? translate($row['mode']) : $row['mode'] }}
-                                </span>
-                            @endif
-                        </td>
-                        <td class="k-table__num k-num">
-                            @if ($row['succeeded'] === null)
-                                <span class="mon-metric__state">{{ translate('no_data') }}</span>
-                            @else
-                                {{ $count($row['succeeded']) }}
-                            @endif
-                        </td>
-                        <td class="k-table__num k-num">
-                            @if ($row['failed'] === null)
-                                <span class="mon-metric__state">{{ translate('no_data') }}</span>
-                            @else
-                                {{ $count($row['failed']) }}
-                            @endif
-                        </td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-        </div>
-
-        <p class="mon-note">
-            {{ translate('gateways_enabled_in_live_mode') }}: {{ $count($gateways['live_count']) }}.
-            {{ translate('read_from') }} <code>{{ $gateways['source'] }}</code>.
-            @if ($gateways['truncated'])
-                {{ translate('more_gateways_are_configured_than_are_listed') }}.
-            @endif
-        </p>
-    @else
-        <x-k.empty icon="settings" :title="$stateTitle($gateways['state'])" :text="$gateways['note'] ?? ''" />
-        @if (!empty($gateways['remedy']))
-            <details class="mon-metric__remedy">
-                <summary>{{ translate('how_to_enable_this') }}</summary>
-                <code>{{ $gateways['remedy'] }}</code>
-            </details>
-        @endif
-    @endif
-</x-k.card>
-
-{{-- The one gateway in this build that writes a row whichever way the attempt went. It is the
-     only independent decline record that exists, and it speaks for PayTabs alone. --}}
-<x-k.card :title="translate('paytabs_attempts')">
-    @if ($declines['state'] === 'ok')
-        <div class="mon-grid">
-            <div class="mon-metric">
-                <span class="mon-metric__label">{{ translate('approved') }}</span>
-                <span class="mon-metric__value k-num">{{ $count($declines['approved']) }}</span>
-                <span class="mon-metric__source">{{ $declines['source'] }}</span>
-            </div>
-            <div class="mon-metric {{ $declines['declined'] > 0 ? 'mon-metric--warning' : '' }}">
-                <span class="mon-metric__label">{{ translate('declined') }}</span>
-                <span class="mon-metric__value k-num">{{ $count($declines['declined']) }}</span>
-                <span class="mon-metric__source">{{ $declines['source'] }}</span>
-            </div>
-            <div class="mon-metric">
-                <span class="mon-metric__label">{{ translate('decline_rate') }}</span>
-                @if ($declines['decline_rate'] === null)
-                    <span class="mon-metric__state">{{ translate('no_data') }}</span>
-                @else
-                    <span class="mon-metric__value k-num">{{ $trim($declines['decline_rate'], 1) }}<i>%</i></span>
-                @endif
-                <span class="mon-metric__source">{{ $declines['source'] }}</span>
-            </div>
-        </div>
-
-        @if (!empty($declines['codes']))
-            <div class="k-table-wrap">
-                <table class="k-table k-table--compact">
-                    <thead>
-                    <tr>
-                        <th>{{ translate('paytabs_response_code') }}</th>
-                        <th class="k-table__num">{{ translate('attempts') }}</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    @foreach ($declines['codes'] as $code)
-                        <tr>
-                            <td class="k-num"><code>{{ $code['code'] }}</code></td>
-                            <td class="k-table__num k-num">{{ $count($code['attempts']) }}</td>
-                        </tr>
-                    @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @endif
-
-        <p class="mon-note">
-            {{ translate('paytabs_is_the_only_gateway_in_this_build_that_writes_a_row_for_a_failed_attempt') }}.
-            {{ translate('these_figures_cover_paytabs_and_no_other_gateway') }}.
-            @if ($declines['truncated'])
-                {{ translate('this_window_holds_more_attempts_than_are_folded_into_these_counts') }}.
-            @endif
-        </p>
-    @else
-        <x-k.empty icon="external" :title="$stateTitle($declines['state'])" :text="$declines['note'] ?? ''" />
-        @if (!empty($declines['remedy']))
-            <details class="mon-metric__remedy">
-                <summary>{{ translate('how_to_enable_this') }}</summary>
-                <code>{{ $declines['remedy'] }}</code>
-            </details>
-        @endif
-    @endif
-</x-k.card>
-
-<h3 class="mon-heading">{{ translate('where_the_money_record_contradicts_itself') }}</h3>
-
-<p class="mon-note">
-    {{ translate('each_check_below_is_a_defect_when_it_returns_a_row_a_count_of_zero_is_a_measurement_a_check_that_could_not_run_says_so_instead_of_showing_zero') }}.
-    {{ translate('findings_across_the_orders_this_page_examined') }}: {{ $count($findingsFound) }}@if ($findingsBlocked > 0);
-        {{ translate('checks_that_could_not_be_run') }}: {{ $count($findingsBlocked) }}@endif.
-</p>
-
-@foreach ($findings as $key => $finding)
-    <x-k.card :title="translate($key)">
-        <p class="mon-note">
-            <span class="mon-pill {{ $findingPill($finding) }}">
-                @if ($finding['state'] === 'ok')
-                    {{ $count($finding['count']) }}
-                    @if (!$finding['count_exact'])
-                        {{ translate('or_more') }}
-                    @endif
-                @else
-                    {{ $stateTitle($finding['state']) }}
-                @endif
-            </span>
-            {{ $finding['means'] }}
-        </p>
-
-        @if ($finding['state'] === 'ok' && !empty($finding['rows']))
-            <div class="k-table-wrap">
-                <table class="k-table k-table--compact">
-                    <thead>
-                    <tr>
-                        <th>{{ translate('reference') }}</th>
-                        <th>{{ translate('points_at') }}</th>
-                        <th>{{ translate('gateway') }}</th>
-                        <th class="k-table__num">{{ translate('amount') }}</th>
-                        <th class="k-table__num">{{ translate('compared_with') }}</th>
-                        <th>{{ translate('recorded_at') }}</th>
-                        <th>{{ translate('what_was_found') }}</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    @foreach ($finding['rows'] as $row)
-                        <tr>
-                            <td><code>{{ $row['reference'] ?? '—' }}</code></td>
-                            <td>
-                                {{-- The kind is this panel's own vocabulary, never a stored value. --}}
-                                <span class="mon-pill {{ $kindPill($row['kind']) }}">{{ translate($row['kind']) }}</span>
-                            </td>
-                            <td><code>{{ $row['gateway'] ?? '—' }}</code></td>
-                            <td class="k-table__num k-num">
-                                {{ $row['amount'] === null ? '—' : amountWithoutCode(amount: $row['amount'], currencyCode: $row['currency']) }}
-                                @if ($row['currency']) <i>{{ $row['currency'] }}</i> @endif
-                            </td>
-                            <td class="k-table__num k-num">
-                                @if ($row['expected'] === null)
-                                    <span class="mon-metric__state">—</span>
-                                @else
-                                    {{ amountWithoutCode(amount: $row['expected'], currencyCode: $row['currency']) }}
-                                @endif
-                            </td>
-                            <td class="k-num">{{ $row['occurred_at'] ?? '—' }}</td>
-                            <td><small class="mon-metric__note">{{ $row['detail'] }}</small></td>
-                        </tr>
-                    @endforeach
-                    </tbody>
-                </table>
-            </div>
-
-            <p class="mon-note mon-note--critical">{{ $finding['action'] }}</p>
-
-            <p class="mon-note">
-                {{ translate('read_from') }} <code>{{ $finding['source'] }}</code>.
-                {{ translate('listed') }}: {{ $count($finding['listed']) }}/{{ $count($finding['count']) }}.
-                @if (!$finding['count_exact'])
-                    {{ translate('one_of_the_reads_behind_this_check_was_cut_at_its_limit_so_the_count_is_a_floor_rather_than_a_total') }}.
-                @endif
-                @if (!empty($finding['note']))
-                    {{ $finding['note'] }}
-                @endif
-            </p>
-        @elseif ($finding['state'] === 'ok')
-            <p class="mon-note">
-                {{ translate('nothing_found_in_the_orders_this_page_examined') }} —
-                {{ translate('read_from') }} <code>{{ $finding['source'] }}</code>.
-                @if (!$finding['count_exact'])
-                    {{ translate('one_of_the_reads_behind_this_check_was_cut_at_its_limit') }}.
-                @endif
-                @if (!empty($finding['note']))
-                    {{ $finding['note'] }}
-                @endif
-            </p>
+<div class="k-mr-folds">
+    <x-mon.fold :title="translate('how_many_of_a_hundred_succeed')" :said="$rate['rate'] === null ? null : InWords::share(percent: $rate['rate'])">
+        @if ($rate['state'] === 'ok')
+            <x-mon.table :columns="[translate('payment_house'), translate('money_taken'), translate('not_through'), translate('of_a_hundred')]" :rows="collect($rate['rows'])->map(fn (array $row) => [$wayOf($row['gateway']), InWords::figure(value: $row['succeeded']), ['text' => InWords::figure(value: $row['failed']), 'tone' => $row['failed'] > 0 ? 'bad' : null], $row['success_rate'] === null ? translate('nobody_paid_this_way') : ['text' => InWords::share(percent: $row['success_rate']), 'share' => $row['success_rate']]])->all()" />
         @else
-            <x-k.empty icon="alert" :title="$stateTitle($finding['state'])" :text="$finding['note'] ?? ''" />
-            @if (!empty($finding['remedy']))
-                <details class="mon-metric__remedy">
-                    <summary>{{ translate('how_to_enable_this') }}</summary>
-                    <code>{{ $finding['remedy'] }}</code>
-                </details>
-            @endif
-            <p class="mon-note">{{ $finding['action'] }}</p>
+            <x-mon.missing :state="$rate['state']" :title="translate('how_many_of_a_hundred_succeed_cannot_be_said_for_this_time')" :note="$rate['note']" :remedy="$rate['remedy']" />
         @endif
-    </x-k.card>
-@endforeach
-
-{{-- Not measurements this page chose to leave out — measurements nothing on this deployment takes.
-     Drawn as readings with their reason so the gap is a task rather than an empty cell somebody
-     reads as a gateway that answered instantly. --}}
-<x-k.card :title="translate('what_this_build_does_not_record_about_a_payment')">
-    <div class="mon-grid">
-        @foreach ($unrecorded['fields'] as $name => $metric)
-            @include('admin-views.monitoring.partials._metric', ['metric' => $metric, 'label' => translate($name)])
-        @endforeach
-    </div>
-    <p class="mon-note">{{ $unrecorded['note'] }}</p>
-</x-k.card>
-
-{{-- Which tables were cheap enough to read. A check that was refused for cost is a different fact
-     from one that ran and found nothing, and the difference is an index somebody can add. --}}
-<x-k.card :title="translate('what_this_page_was_allowed_to_read')">
-    @if ($scans['state'] === 'ok')
-        <div class="k-table-wrap">
-            <table class="k-table k-table--compact">
-                <thead>
-                <tr>
-                    <th>{{ translate('table') }}</th>
-                    <th>{{ translate('read') }}</th>
-                    <th class="k-table__num">{{ translate('estimated_rows') }}</th>
-                    <th>{{ translate('index_that_would_make_this_cheap') }}</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach ($scans['rows'] as $row)
-                    <tr class="{{ $row['state'] === 'ok' ? '' : 'mon-row--muted' }}">
-                        <td><code>{{ $row['table'] }}</code></td>
-                        <td><span class="mon-pill {{ $scanPill($row['state']) }}">{{ $row['state'] === 'ok' ? translate('yes') : $stateTitle($row['state']) }}</span></td>
-                        <td class="k-table__num k-num">
-                            @if ($row['estimated_rows'] === null)
-                                <span class="mon-metric__state">{{ translate('no_data') }}</span>
-                            @else
-                                {{ $count($row['estimated_rows']) }}
-                            @endif
-                        </td>
-                        <td>
-                            @if ($row['remedy'])
-                                <code>{{ $row['remedy'] }}</code>
-                            @else
-                                —
-                            @endif
-                            @if ($row['note'])
-                                <small class="mon-metric__note" style="display:block">{{ $row['note'] }}</small>
-                            @endif
-                        </td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
+        <p class="k-mr-lead">{{ strtr(translate('left_out_because_they_cannot_be_refused_:count'), [':count' => InWords::figure(value: $rate['excluded_offline'] ?? 0)]) }}@if ($rate['excluded_unclassified'] ?? 0) {{ strtr(translate('left_out_because_the_way_is_not_set_up_here_:count'), [':count' => InWords::figure(value: $rate['excluded_unclassified'])]) }}@endif</p>
+        <x-mon.server-says :note="$rate['basis'] . ' ' . $rate['caveat']" :source="$rate['source']" />
+    </x-mon.fold>
+    <x-mon.fold :title="translate('payments_over_time')">
+        <div class="k-tides">
+            <x-mon.tide :range="$range" :chart="$chartOf('hits')" :name="translate('money_taken')" />
+            <x-mon.tide :range="$range" :chart="$chartOf('errors')" :name="translate('not_through')" />
         </div>
-
-        <p class="mon-note">
-            {{ translate('none_of_these_tables_carries_an_index_a_read_could_be_bounded_on_so_the_cost_of_reading_one_is_its_size') }}.
-            {{ translate('a_table_over_the_ceiling_is_not_read_at_all_and_the_checks_that_needed_it_say_so_rather_than_reporting_nothing_found') }} —
-            {{ translate('ceiling') }}: {{ $count($scans['ceiling']) }} {{ translate('estimated_rows') }}.
-            {{ translate('sizes_come_from') }} <code>{{ $scans['source'] }}</code>
-            {{ translate('and_are_approximate_for_innodb_which_is_why_the_ceiling_sits_well_below_anything_that_would_hurt') }}.
-        </p>
-    @else
-        <p class="mon-note">{{ $scans['note'] ?? $stateTitle($scans['state']) }}</p>
-    @endif
-</x-k.card>
-
-<p class="mon-note">
-    {{ translate('orders_settlements_and_commissions_are_read_from_the_shops_own_database') }}
-    (<code>orders</code>, <code>order_transactions</code>, <code>order_item_commissions</code>),
-    {{ translate('gateway_captures_from') }} <code>payment_requests</code>,
-    {{ translate('refunds_from') }} <code>refund_transactions</code>,
-    {{ translate('paytabs_attempts_from') }} <code>paytabs_invoices</code>,
-    {{ translate('and_payment_events_from') }} <code>analytics_events</code>.
-    {{ translate('failed_payments_are_written_by') }} <code>{{ $recording['failure_hook'] }}</code>,
-    {{ translate('which_recorded_nothing_at_all_before_this_release') }}.
-    {{ translate('all_timestamps_are_shown_in') }} {{ $window['timezone'] }}.
-</p>
+        <p class="k-mr-lead">{{ $recording['first_failure_at'] ? strtr(translate('refusals_are_written_down_since_:date'), [':date' => $stamp($recording['first_failure_at'])]) : translate('no_refusal_was_ever_written_down') }}</p>
+    </x-mon.fold>
+    <x-mon.fold :title="translate('the_payment_houses')" :said="$gateways['state'] === 'ok' ? count($gateways['rows']) : null">
+        @if ($gateways['state'] === 'ok' && !empty($gateways['rows']))
+            <x-mon.table :columns="[translate('payment_house'), translate('switched_on'), translate('for_real_or_for_trying'), translate('money_taken'), translate('not_through')]" :rows="collect($gateways['rows'])->map(fn (array $row) => [
+                $wayOf($row['gateway']), translate($row['active'] ? 'yes' : 'no'),
+                ['text' => match (true) { $row['mode'] === null => translate('it_was_not_reported'), $row['mode_known'] => translate($row['mode'] === 'test' ? 'for_trying_out' : 'for_real'), default => $row['mode'] }, 'tone' => $row['mode'] === 'test' && $row['active'] ? 'warn' : null], InWords::figure(value: $row['succeeded']) ?? '—', InWords::figure(value: $row['failed']) ?? '—',
+            ])->all()" />
+            <p class="k-mr-lead">{{ strtr(translate('switched_on_for_real_:count'), [':count' => InWords::figure(value: $gateways['live_count'])]) }}</p>
+            @if ($gateways['truncated'])<p class="k-mr-lead">{{ translate('only_the_first_stand_here') }}</p>@endif
+        @else
+            <x-mon.missing :state="$gateways['state']" :title="translate('no_payment_house_is_set_up')" :note="$gateways['note']" :remedy="$gateways['remedy']" />
+        @endif
+    </x-mon.fold>
+    <x-mon.fold :title="translate('what_was_refused_and_how_much')">
+        @if ($lanes->where('failed', '>', 0)->isNotEmpty())
+            <x-mon.table :columns="[translate('way_of_paying'), translate('not_through'), translate('money_in_them')]" :rows="$lanes->where('failed', '>', 0)->map(fn (array $lane) => [$wayOf($lane['gateway']), InWords::figure(value: $lane['failed']), $moneyOf($lane['declined_value']) ?: '—'])->values()->all()" />
+        @else
+            <p class="k-calm">{{ translate('no_payment_was_refused_in_this_time') }}</p>
+        @endif
+        @if ($volume['truncated'] ?? false)<p class="k-mr-lead">{{ translate('only_the_first_stand_here') }}</p>@endif
+        <h3 class="k-title">{{ translate('what_paytabs_itself_answered') }}</h3>
+        @if ($declines['state'] === 'ok')
+            <dl class="k-alarm__facts">
+                <div><dt>{{ translate('said_yes') }}</dt><dd class="k-num">{{ InWords::figure(value: $declines['approved']) }}</dd></div>
+                <div><dt>{{ translate('said_no') }}</dt><dd class="k-num">{{ InWords::figure(value: $declines['declined']) }}</dd></div>
+                <div><dt>{{ translate('no_of_a_hundred') }}</dt><dd class="k-num">{{ InWords::share(percent: $declines['decline_rate']) ?? '—' }}</dd></div>
+            </dl>
+            @if (!empty($declines['codes']))<x-mon.table :columns="[translate('the_number_it_gave_as_a_reason'), translate('how_many_times_so_far')]" :rows="collect($declines['codes'])->map(fn (array $code) => [(string) $code['code'], InWords::figure(value: $code['attempts'])])->all()" />@endif
+            @if ($declines['truncated'])<p class="k-mr-lead">{{ translate('only_the_newest_stand_here') }}</p>@endif
+            <x-mon.server-says :source="$declines['source']" />
+        @else
+            <x-mon.missing :state="$declines['state']" :title="translate($declines['state'] === 'failed' ? 'what_paytabs_answered_could_not_be_read' : 'paytabs_answered_nothing_in_this_time')" :note="$declines['note']" :remedy="$declines['remedy']" />
+        @endif
+    </x-mon.fold>
+    <x-mon.fold :title="translate('how_this_is_compared')">
+        <p class="k-mr-lead">{{ strtr(translate('of_the_newest_orders_:count_are_looked_at'), [':count' => InWords::figure(value: $panel['scope']['limit'])]) }}@if ($panel['scope']['oldest_order_at']) {{ strtr(translate('from_:start_to_:end'), [':start' => $stamp($panel['scope']['oldest_order_at']), ':end' => $stamp($panel['scope']['newest_order_at'])]) }}@endif</p>
+        @if ($scans['state'] === 'ok')
+            <x-mon.table :columns="[translate('book'), translate('was_it_read'), translate('lines_about')]" :rows="collect($scans['rows'])->map(fn (array $row) => [$row['table'], ['text' => translate($row['state'] === 'ok' ? 'yes' : 'no'), 'tone' => $row['state'] === 'ok' ? null : 'warn'], ['text' => InWords::figure(value: $row['estimated_rows']) ?? '—', 'more' => trim(($row['note'] ?? '') . ' ' . ($row['remedy'] ?? '')) ?: null, 'how' => \App\Services\Monitoring\RemedyInWords::of(remedy: $row['remedy'] ?? null)]])->all()" />
+            <p class="k-mr-lead">{{ strtr(translate('a_book_of_more_than_:count_lines_is_not_opened_so_the_shop_stays_fast'), [':count' => InWords::figure(value: $scans['ceiling'])]) }}</p>
+        @else
+            <x-mon.missing :state="$scans['state']" :title="translate('the_size_of_the_books_could_not_be_read')" :note="$scans['note']" />
+        @endif
+        <x-mon.server-says :note="$panel['scope']['note']" :remedy="$panel['scope']['remedy']" :source="implode(', ', array_filter([$panel['scope']['source'], $panel['scope']['index'], $scans['source'] ?? null]))" />
+    </x-mon.fold>
+    <x-mon.fold :title="translate('what_is_measured_and_what_is_not')">
+        <x-mon.readings :metrics="$panel['headline'] + $panel['unrecorded']['fields']" />
+        <x-mon.server-says :note="$panel['unrecorded']['note']" />
+    </x-mon.fold>
+    @include('admin-views.monitoring.partials._unrendered')
+</div>

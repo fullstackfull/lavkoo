@@ -10,6 +10,7 @@ use App\Exports\CategoryListExport;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\CategoryUpdateRequest;
 use App\Http\Requests\Admin\SubCategoryAddRequest;
+use App\Services\Catalogue\CategoryTree;
 use App\Services\CategoryService;
 use App\Services\SeoMetaInfoService;
 use App\Traits\PaginatorTrait;
@@ -43,24 +44,20 @@ class SubSubCategoryController extends BaseController
      */
     public function index(Request|null $request, ?string $type = null): View
     {
+        $under = $request->filled('under') ? $this->categoryRepo->getFirstWhere(params: ['id' => (int) $request->input('under'), 'position' => CategoryTree::SUB], relations: ['parent']) : null;
+
         $categories = $this->categoryRepo->getListWhere(
-            orderBy: ['updated_at' => 'desc'],
+            orderBy: ['parent_id' => 'asc', 'priority' => 'asc', 'id' => 'asc'],
             searchValue: requestString('searchValue') ?: null,
-            filters: ['position' => 2],
-            relations: ['parent' => function ($query) {
-                return $query->with(['parent']);
-            }],
+            filters: ['position' => CategoryTree::THIRD, ...($under ? ['parent_id' => $under['id']] : [])],
+            relations: ['parent.parent'],
             dataLimit: PagedList::sizeOrTheShopsDefault());
 
-        $categoriesWithTrans = $this->categoryRepo->getListWhere(
-            orderBy: ['updated_at' => 'desc'],
-            searchValue: requestString('searchValue') ?: null,
-            filters: ['position' => 2],
-            relations: ['translations', 'seo', 'parent'],
-            dataLimit: PagedList::sizeOrTheShopsDefault());
+        $categories->loadCount('subSubCategoryProduct');
 
         $parentCategories = $this->categoryRepo->getListWhere(
-            filters: ['position' => 0],
+            orderBy: ['priority' => 'asc'],
+            filters: ['position' => CategoryTree::MAIN],
             dataLimit: 'all');
 
         $languages = webConfigList(name: 'pnc_language');
@@ -68,7 +65,9 @@ class SubSubCategoryController extends BaseController
 
         return view('admin-views.category.sub-sub-category-view', [
             'categories' => $categories,
-            'categoriesWithTrans' => $categoriesWithTrans,
+            'under' => $under,
+            'heights' => CategoryTree::heights(),
+            'neighbours' => CategoryTree::neighbours(height: CategoryTree::THIRD),
             'parentCategories' => $parentCategories,
             'languages' => $languages,
             'defaultLanguage' => $defaultLanguage,
@@ -105,7 +104,7 @@ class SubSubCategoryController extends BaseController
 
     public function getSubCategory(Request $request, CategoryService $categoryService): JsonResponse
     {
-        $data = $this->categoryRepo->getListWhere(filters: ["parent_id" => $request['id']]);
+        $data = $this->categoryRepo->getListWhere(orderBy: ['priority' => 'asc'], filters: ['parent_id' => $request['id']], dataLimit: 'all');
         return response()->json([
             'html' => $categoryService->getSelectOptionHtml(data: $data),
         ]);
@@ -113,7 +112,7 @@ class SubSubCategoryController extends BaseController
 
     public function getExportList(Request $request): BinaryFileResponse
     {
-        $subSubCategories = $this->categoryRepo->getListWhere(orderBy: ['id' => 'desc'], searchValue: requestString('searchValue') ?: null, filters: ['position' => 2], dataLimit: 'all');
+        $subSubCategories = $this->categoryRepo->getListWhere(orderBy: ['id' => 'desc'], searchValue: requestString('searchValue') ?: null, filters: ['position' => CategoryTree::THIRD, ...($request->filled('under') ? ['parent_id' => $request->integer('under')] : [])], dataLimit: 'all');
         $active = $subSubCategories->where('home_status', 1)->count();
         $inactive = $subSubCategories->where('home_status', 0)->count();
         return Excel::download(new CategoryListExport([

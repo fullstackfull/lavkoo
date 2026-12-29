@@ -6,6 +6,7 @@ use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeMarketplaceToStaffCountries;
 use App\Models\Product;
 use App\Models\StockMovement;
+use App\Services\Marketplace\GoodsByNumber;
 use App\Services\Marketplace\InventoryService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -51,6 +52,8 @@ class InventoryAdjustmentController extends BaseController
             'productId' => $productId,
             'movementType' => $movementType,
             'reasons' => StockMovement::REASONS,
+            'days' => collect($movements?->items() ?? [])->groupBy(static fn (StockMovement $movement): string => (string) $movement->created_at?->toDateString()),
+            'goods' => GoodsByNumber::of(productIds: collect($movements?->items() ?? [])->pluck('product_id')->push($product?->id)),
         ]);
     }
 

@@ -59,7 +59,7 @@ class StorefrontCheckoutPageTest extends StorefrontTestCase
 
         $page = $this->openCheckout();
 
-        $page->assertSee('name="latitude" class="form-control d-inline"', false);
+        $page->assertSee('id="latitude" name="latitude"', false);
         $this->assertSame(2, preg_match_all('/value="24\.5"\s+required/', $page->getContent()), 'shipping and billing both post the default location, as before');
     }
 
@@ -164,7 +164,7 @@ class StorefrontCheckoutPageTest extends StorefrontTestCase
 
         $page = $this->get(route('checkout-details'))->assertOk();
 
-        $this->assertSame(2, substr_count($page->getContent(), 'badge badge-warning'), 'the old address is flagged in the shipping list and in the billing list');
+        $this->assertSame(2, substr_count($page->getContent(), 'class="lk-parcel-label__wants"'), 'the old address is flagged in the shipping list and in the billing list');
         preg_match_all('/class="selected_shippingAddress\d+" value="([^"]+)"/', $page->getContent(), $matches);
         [$oldData, $completeData] = array_map(static fn (string $json): array => json_decode(html_entity_decode($json), true), $matches[1]);
         $this->assertSame($old->id, $oldData['id']);
@@ -177,7 +177,7 @@ class StorefrontCheckoutPageTest extends StorefrontTestCase
         );
         $this->assertSame('Old street', $oldData['address'], 'the old fields are still there for the page script that fills them');
         $this->assertNotSame('', trim((string) $oldData['city']), 'the notice reminds the customer of the city the old address named, read from here');
-        $this->assertSame(2, substr_count($page->getContent(), 'class="alert alert-warning ua-notice py-2 px-3 fs-12" role="alert" data-ua-complete-notice'), 'one notice for the shipping form and one for the billing form');
+        $this->assertSame(2, preg_match_all('/<div[^>]*\srole="alert"[^>]*\sdata-ua-complete-notice/', $page->getContent()), 'one notice for the shipping form and one for the billing form');
         $this->assertSame(2, substr_count($page->getContent(), 'data-ua-previous-city></div>'));
     }
 
@@ -190,7 +190,7 @@ class StorefrontCheckoutPageTest extends StorefrontTestCase
         $page = $this->get(route('checkout-details'))->assertOk();
 
         $page->assertSee('class="selected_shippingAddress0" value="' . e((string) $saved->fresh()) . '"', false);
-        $page->assertDontSee('needs_completion')->assertDontSee('badge badge-warning', false);
+        $page->assertDontSee('needs_completion')->assertDontSee('lk-parcel-label__wants', false);
     }
 
     public function test_a_guest_checkout_page_has_the_same_fields(): void

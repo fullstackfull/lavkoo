@@ -42,10 +42,19 @@ final class ProviderCurrency
     private bool $rateIsUnknown = false;
 
     public function __construct(
-        private readonly CurrencyRateSource $rates,
+        private CurrencyRateSource $rates,
         private readonly StorefrontCurrency $currencies,
         private readonly OrderStorefrontSnapshot $markets,
     ) {
+    }
+
+    /** A converter that asks for each rate once, for one reading of many amounts; this one goes on asking every time. */
+    public function forOneReading(): self
+    {
+        $converter = clone $this;
+        $converter->rates = new RatesReadOnce(source: $this->rates);
+
+        return $converter;
     }
 
     /** The converter of one order's amounts. */

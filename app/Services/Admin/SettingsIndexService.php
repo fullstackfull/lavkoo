@@ -61,7 +61,9 @@ class SettingsIndexService
                 'icon'   => 'reports',
                 'items'  => [
                     ['admin.third-party.payment-method.index', translate('Payment_Methods'), translate('the_gateways_customers_can_pay_with'), 'payment gateway stripe paypal cash'],
-                    ['admin.system-setup.currency.view', translate('Currency'), translate('currencies_symbols_and_exchange_rates'), 'currency exchange rate symbol money'],
+                    ['admin.system-setup.currency.view', translate('currencies'), translate('currencies_symbols_and_exchange_rates'), 'currency exchange rate symbol money'],
+                    ['admin.vat-tax.index', translate('All_VAT/TAX_List'), translate('the_taxes_a_product_can_carry_and_their_rates'), 'vat tax rate list', 'business_settings'],
+                    ['admin.vat-tax.systemVatTax', translate('Setup_Vat/Tax_Calculation'), translate('how_tax_is_counted_on_goods_delivery_and_service'), 'vat tax rate included', 'business_settings'],
                 ],
             ],
             [
@@ -92,12 +94,12 @@ class SettingsIndexService
                     ['admin.pages-and-media.list', translate('Business_Pages'), translate('about_terms_privacy_and_other_static_pages'), 'pages about terms privacy policy'],
                     ['admin.pages-and-media.features-section', translate('Features_Section'), translate('the_highlights_shown_on_the_home_page'), 'features section highlights home'],
                     ['admin.pages-and-media.company-reliability', translate('Company_Reliability'), translate('the_trust_badges_shown_to_shoppers'), 'reliability trust badges'],
-                    ['admin.seo-settings.web-master-tool', translate('SEO_Settings'), translate('search_engine_verification_and_meta_defaults'), 'seo meta search google webmaster'],
+                    ['admin.seo-settings.web-master-tool', translate('who_owns_the_site'), translate('search_engine_verification_and_meta_defaults'), 'seo meta search google webmaster'],
                     ['admin.seo-settings.sitemap', translate('Sitemap'), translate('the_sitemap_search_engines_read'), 'sitemap xml crawl'],
-                    ['admin.seo-settings.robot-txt', translate('Robots.txt'), translate('what_crawlers_are_allowed_to_read'), 'robots crawler indexing'],
-                    ['admin.seo-settings.redirects.index', translate('Redirects'), translate('send_old_urls_to_new_ones'), 'redirect 301 url moved'],
-                    ['admin.seo-settings.templates.index', translate('SEO_Templates'), translate('reusable_title_and_description_patterns'), 'seo template title description'],
-                    ['admin.seo-settings.health', translate('SEO_Health'), translate('problems_found_across_your_pages'), 'seo health audit issues'],
+                    ['admin.seo-settings.robot-txt', translate('rules_for_the_robots'), translate('what_crawlers_are_allowed_to_read'), 'robots crawler indexing'],
+                    ['admin.seo-settings.redirects.index', translate('moved_addresses'), translate('send_old_urls_to_new_ones'), 'redirect 301 url moved'],
+                    ['admin.seo-settings.templates.index', translate('patterns_for_the_words_of_the_search'), translate('reusable_title_and_description_patterns'), 'seo template title description'],
+                    ['admin.seo-settings.health', translate('how_the_shop_is_found'), translate('problems_found_across_your_pages'), 'seo health audit issues'],
                 ],
             ],
             [
@@ -116,12 +118,12 @@ class SettingsIndexService
                 'icon'   => 'settings',
                 'items'  => [
                     ['admin.settings.authentication.index', translate('Authentication_Security'), translate('the_bot_defence_on_your_sign_in_forms_and_how_a_customer_recovers_their_account'), 'recaptcha captcha bot login password reset otp security'],
-                    ['admin.settings.policies.index', translate('Platform_Policies'), translate('the_rules_the_platform_applies_to_itself_thresholds_limits_and_windows'), 'policy threshold limit rule window stock password webhook payout'],
+                    ['admin.settings.policies.index', translate('operating_rules'), translate('the_rules_the_platform_applies_to_itself_thresholds_limits_and_windows'), 'policy threshold limit rule window stock password webhook payout'],
                     ['admin.system-setup.environment-setup', translate('System_Setup'), translate('environment_and_application_configuration'), 'environment system config env'],
-                    ['admin.system-setup.language.index', translate('Languages'), translate('the_languages_your_panel_and_store_offer'), 'language translation locale arabic english'],
+                    ['admin.system-setup.language.index', translate('languages'), translate('the_languages_your_panel_and_store_offer'), 'language translation locale arabic english'],
                     ['admin.system-setup.login-settings.customer-login-setup', translate('Login_Settings'), translate('how_customers_and_staff_sign_in'), 'login otp password signin'],
-                    ['admin.system-setup.email-templates.index', translate('email_templates'), translate('the_wording_of_every_automated_email'), 'email template mail wording'],
-                    ['admin.system-setup.file-manager.index', translate('Gallery'), translate('every_file_uploaded_to_the_system'), 'gallery files media uploads'],
+                    ['admin.system-setup.email-templates.index', translate('letters_of_the_shop'), translate('the_wording_of_every_automated_email'), 'email template mail wording'],
+                    ['admin.system-setup.file-manager.index', translate('file_manager'), translate('every_file_uploaded_to_the_system'), 'gallery files media uploads'],
                     ['admin.system-setup.app-settings', translate('App_Settings'), translate('settings_for_the_mobile_apps'), 'app mobile android ios'],
                     ['admin.system-setup.software-update', translate('Software_Update'), translate('apply_a_new_version_of_the_software'), 'update version upgrade'],
                     ['admin.system-setup.db-index', translate('Database_Index'), translate('database_indexes_and_maintenance'), 'database index maintenance'],
@@ -146,20 +148,18 @@ class SettingsIndexService
         return $this->prepare($groups);
     }
 
-    /** Drop unreachable routes and groups this role cannot see, then resolve URLs. */
+    /** Drop unreachable routes and pages this role cannot see, then resolve URLs. */
     private function prepare(array $groups): array
     {
         $prepared = [];
 
         foreach ($groups as $group) {
-            if (!Helpers::module_permission_check($group['module'])) {
-                continue;
-            }
-
             $items = [];
-            foreach ($group['items'] as [$routeName, $title, $description, $keywords]) {
-                if (!Route::has($routeName)) {
-                    continue;           // uninstalled add-on or a route that no longer exists
+            foreach ($group['items'] as $item) {
+                [$routeName, $title, $description, $keywords] = $item;
+                // A page whose route asks for another permission than its group names that one as its fifth word.
+                if (!Helpers::module_permission_check($item[4] ?? $group['module']) || !Route::has($routeName)) {
+                    continue;           // not this role's page, an uninstalled add-on or a route that no longer exists
                 }
                 $items[] = [
                     'title'       => $title,
@@ -167,7 +167,7 @@ class SettingsIndexService
                     'url'         => route($routeName),
                     // Searched against, never displayed: lets "colors" find Theme Settings
                     // and "vat" find Payments without those words being on screen.
-                    'keywords'    => mb_strtolower($title . ' ' . $description . ' ' . $keywords),
+                    'keywords'    => mb_strtolower($group['title'] . ' ' . $title . ' ' . $description . ' ' . $keywords),
                 ];
             }
 

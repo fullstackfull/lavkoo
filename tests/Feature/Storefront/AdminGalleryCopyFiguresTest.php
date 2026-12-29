@@ -170,12 +170,14 @@ class AdminGalleryCopyFiguresTest extends TestCase
         $this->seedTheSaudiProduct();
         $fromTheGallery ? request()->merge(['product-gallery' => '1']) : request()->replace([]);
 
-        return view('admin-views.product.update._pricing-others', [
+        $figures = [
             'product' => Product::withoutGlobalScopes()->findOrFail(1),
             'taxVats' => collect(),
             'taxVatIds' => [],
             'productWiseTax' => 0,
-        ])->render();
+        ];
+
+        return view('admin-views.product.making._price-and-stock', $figures)->render() . view('admin-views.product.making._delivery', $figures)->render();
     }
 
     private function renderVariants(bool $fromTheGallery): string

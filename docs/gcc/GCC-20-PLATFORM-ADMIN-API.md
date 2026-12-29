@@ -174,7 +174,7 @@ leaves them fewer markets than the grant gives (section 12).
   **A grant with none named has the first five and NONE of the others.** That rule is the one thing to read twice: naming none meant "all" when the list was fixed, and a growing list would hand an operator trusted with yesterday's API
   tomorrow's the moment a release shipped, so every capability added after the first grant was made is in `PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT` and has to be named. Health reads payment and integration failures; reports and exports reach
   money and take rows off the platform; the four lists name rows an operator may then go looking for. Each of those is a decision rather than an inheritance.
-  They are enforced by the route, before the controller: `GET /overview` needs `overview`, `GET /markets` needs `markets`, `GET /alerts` needs `alerts` (and so do the three `devices` routes, since a phone that receives the alerts is part of them, and `GET /alerts/{id}`, which asks for the capability of each kind of entity besides),
+  They are enforced by the route, before the controller: `GET /overview` and `GET /figures` need `overview`, `GET /markets` needs `markets`, `GET /alerts` needs `alerts` (and so do the three `devices` routes, since a phone that receives the alerts is part of them, and `GET /alerts/{id}`, which asks for the capability of each kind of entity besides),
   `GET /audit-logs` needs `audit`, `GET /sessions`, `DELETE /sessions` and `DELETE /sessions/{id}` need `sessions`, `GET /health` needs `health`, `GET /reports` needs `reports`, `GET /exports/orders` needs `export`, and the four drill-down lists
   need `orders`, `returns`, `products` and `inventory`; `GET /sellers`, `GET /logistics` and `GET /configuration` need the capability of their own name.
   Nothing else is gated: **`GET /me`, `POST /auth/logout` and `POST /auth/step-up` are always allowed**, so the app can always read what the admin may do, prove the second factor again and sign out. A request for a part the grant does not include is
@@ -314,7 +314,7 @@ what matters is not which build is installed but whether it understands the answ
 | 422 | `invalid_legal_entity` | `legal_entity` is not the id of a company this market's orders were sold by, in this window: another market's company, a value that is not a whole number, or one no order names. The error carries `valid`, the ids that would have been taken |
 | 422 | `invalid_window` | `from` or `to` is not a date written `YYYY-MM-DD`, or `from` is after `to` |
 | 422 | `invalid_severity` | `severity` is not `info`, `warning` or `critical`; the error carries `valid` |
-| 422 | `invalid_field` | A field holds something the route does not take: the `condition` or the `id` of a list, a window or a company beside a `condition`, or a field of an act (section 5a). The error carries `field` and `expected`, and `allowed` where the field is one of a few words |
+| 422 | `invalid_field` | A field holds something the route does not take: the `condition` or the `id` of a list, a window or a company beside a `condition`, the `period` of the figures, or a field of an act (section 5a). The error carries `field` and `expected`, and `allowed` where the field is one of a few words |
 | 422 | `invalid_body` | A form of section 5b has fields that are missing or not allowed. `fields` says which, and why |
 | 422 | `one_market_only` | `market=all` was asked of an answer that is of ONE market: the report, the export and the orders list. The message names none of the three, because it is read by whoever asked |
 | 422 | `invalid_device_platform` | `platform` is not `android` or `ios`; the error carries `valid` |
@@ -516,6 +516,62 @@ ending today and is **never longer than 92 days** (longer is cut at the old end 
 * `unattributed` is `null` unless the admin is the platform owner asking for `all`. A single market, and a restricted admin, never see it: those orders might belong to a market
   the admin may not see.
 * `alerts` counts the market's alerts by severity.
+
+### `GET /figures?market=all|SA|AE|KW|QA|BH|OM&period=this_month&from=YYYY-MM-DD&to=YYYY-MM-DD`
+
+The orders and the sales of a period in each market as lines to be drawn, beside the period before it. It is the overview of the same days seen as they went, so it needs the capability
+`overview` and takes `market` as the overview does. `period` is `today`, `this_week`, `this_month` (when none is named), `this_year`, `everything` or `custom_date`; another one is
+`422 invalid_field`, which lists them in `allowed`. `from` and `to` are read for `custom_date` only, by the rules of the overview.
+
+```json
+{"data": {
+  "scope": "all", "market": "all", "generated_at": "2026-11-17T06:00:00Z",
+  "period": {
+    "type": "custom_date", "bucket": "day", "words": "11 – 17 November 2026", "before": "4 – 10 November 2026",
+    "labels": ["11", "12", "..."], "long_labels": ["Wednesday 11 November", "..."], "marks": ["11 November", "..."],
+    "before_labels": ["4", "5", "..."], "before_marks": ["4 November", "..."], "before_long_labels": ["Wednesday 4 November", "..."]
+  },
+  "window": {"from": "2026-11-11", "to": "2026-11-17", "days": 7, "clamped": false, "timezone": "Asia/Kuwait"},
+  "freshness": {"mode": "live", "cached": false},
+  "attribution": {
+    "orders": {"rule": "all_lines_one_market", "via": "order_details.product_id > products.storefront_country"},
+    "currency": {"per_order": true, "rule": "order_market_company_and_currency", "via": "orders.storefront_country, orders.legal_entity_id, orders.currency_code", "priced_when": "currency_rate = 1"}
+  },
+  "markets": [{
+    "market": "KW", "storefront_currency": "KWD", "active": false,
+    "orders": {"value": 3, "before": 0, "change": null, "series": [1, 1, 0, 0, 0, 1, 0], "series_before": [0, 0, 0, 0, 0, 0, 0]},
+    "sales": [{
+      "currency": "KWD", "legal_entity_id": 3, "legal_entity": "Lavkoo Kuwait W.L.L.", "orders": 3, "decimals": 3,
+      "value": 53.5, "before": 0, "series": [9.25, 31.5, 0, 0, 0, 12.75, 0], "series_before": [0, 0, 0, 0, 0, 0, 0],
+      "back": 9.25, "back_before": 0, "back_series": [9.25, 0, 0, 0, 0, 0, 0], "back_series_before": [0, 0, 0, 0, 0, 0, 0],
+      "text": "53.500KWD", "short": "KWD53.500", "before_text": "0.000KWD", "change": null,
+      "paid": 3, "paid_series": [1, 1, 0, 0, 0, 1, 0], "paid_series_before": [0, 0, 0, 0, 0, 0, 0],
+      "average": 17.833, "average_text": "17.833KWD", "average_before": null, "back_text": "9.250KWD"
+    }],
+    "unpriced": {"orders": 0, "reason": "order_currency_not_recorded"}
+  }],
+  "unattributed": {"orders": {"value": 4, "...": 0}, "sales": [], "unpriced": {"orders": 5, "reason": "order_currency_not_recorded"}, "reason": "no_single_market"},
+  "orders": {"value": 7, "before": 1, "change": 600, "series": [1, 1, 0, 1, 1, 1, 2], "series_before": [0, 0, 0, 0, 0, 0, 1]}
+}}
+```
+
+* **It says what the overview says.** For the days of its `window`, `orders.value` is the overview's `orders.total`, and `orders` and `value` of a block are the `orders` and the `gross` of
+  the overview's row of the same currency and company (a test holds the two against each other for every period). So `value` counts **every priced order, paid or not**, and
+  `unpriced` the orders whose currency cannot be honoured. The dashboard of the panel counts the paid ones, and its figure of the same days can be lower.
+* **Never more days than the overview reads.** A longer period is cut at its old end and `window` says `clamped: true`, while `period.type` stays what was asked for: `everything` is always
+  the last 92 days, and so is `this_year` once it is longer.
+* **A place of a line.** There is a value in every `series` for each of `period.labels`, and in every `series_before` for each of `period.before_labels`. A place that has not come yet is
+  `null` and one without an order is 0. `bucket` is `hour`, `weekday`, `day`, `month` or `year`. The labels and the words are in the language of the `Accept-Language` header, and
+  `this_week` begins on the first day that language gives a week here (Monday in English), which can be another day than in the panel: `period.long_labels` names the days that were counted.
+* **The period before** is the same length and ends where this one has got to: the first seventeen days of November stand beside the first seventeen of October, up to the same time of the day. `change` is
+  in percent, and `null` where there was nothing before. `everything` is held against nothing: each `before` is `null` and each `series_before` is empty.
+* **Money** is a block for each currency and selling company, never added up: also one for what sold only in the period before, with a `value` of 0. `value` and the lines are numbers rounded to
+  `decimals`, to be drawn; `text`, `short`, `before_text`, `average_text` and `back_text` are the same amounts to be read, and a currency the platform no longer keeps is written with its code.
+  `paid` is how many orders are behind `value` (here the same number as `orders`) and `average` what one of them comes to.
+* `back` is what did not stay sold: the orders that are now `returned`, `canceled` or `failed`, by the day they were placed. It is a part of `value`.
+* `sales` and `unpriced` are `null` while no order records its currency, and `attribution.currency` says so.
+* `orders` at the end is over the markets shown. `unattributed` is given as in the overview, to the platform owner who asks for all, and is not part of it.
+* Audited as `figures.view`, with the period among its parameters.
 
 ### `GET /alerts?market=&severity=&page=&per_page=`
 
@@ -996,10 +1052,10 @@ order_id,placed_on,status,market,legal_entity_id,currency,amount
 `{"data": [{"id", "admin_id", "action", "market", "token_id", "ip", "user_agent", "context", "created_at"}], "meta": {"scope", "page", "per_page", "has_more"}}`. Newest first, 25 to a
 page, at most 100, and the page number is at most 1000. The **platform owner reads every line; a restricted admin reads only their own.** It never counts the table. `action` is one
 of `auth.login` (a session was opened; its context says how: `mfa` is `totp` or `recovery_code` when the second factor was passed), `auth.login_failed`, `auth.logout`, `auth.mfa_challenge` (a good password, a challenge given),
-`auth.mfa_failed`, `auth.mfa_locked`, `mfa.recovery_code_used` (its context holds `recovery_codes_left`), `me.view`, `sessions.list`, `session.revoke`, `sessions.end_others`, `session.evicted`, `session.idle_ended`, `session.grant_expired`, `markets.view`, `overview.view`, `orders.view`, `returns.view`, `products.view`, `inventory.view`, `sellers.view`, `logistics.view`, `configuration.view`, `alerts.view`, `alerts.entities`,
+`auth.mfa_failed`, `auth.mfa_locked`, `mfa.recovery_code_used` (its context holds `recovery_codes_left`), `me.view`, `sessions.list`, `session.revoke`, `sessions.end_others`, `session.evicted`, `session.idle_ended`, `session.grant_expired`, `markets.view`, `overview.view`, `figures.view`, `orders.view`, `returns.view`, `products.view`, `inventory.view`, `sellers.view`, `logistics.view`, `configuration.view`, `alerts.view`, `alerts.entities`,
 `audit_logs.view`, `health.view`, `reports.view`, `exports.orders` (its context holds `rows`, `file`, `from`, `to`), `devices.list`, `devices.register` (context: `device_id`, `platform`, `topics`),
 `device.forget` (context: `device_id`, `removed`), `auth.step_up` (context: `method`, `fresh_minutes`), the daily-operations actions of section 5a -- `support_issues.view`, `support_issues.assign` (context: `issue_id`, `from`, `to`, and `before` and `after` as on every act), `stock_reviews.view`, `stock_reviews.ask` (context: `review_id`, `product_id`, `seller_id`), `alerts.acknowledge` (context: `acknowledgement_id`, `alert_code`, `severity`), `market_notes.view`, `market_notes.write` (context: `note_id`, `note_length` -- never the text), `market_settings.view`, `market_settings.write` (context: `change_id`, `setting`, `cleared` -- never a value), `seller_task_approvals.view`, `seller_task_approvals.decide` (context: `approval_id`, `seller_id`, `task`, `decision` -- never the note), the actions of section 5b (`market_readiness.view`, and the names in its table with the ids they are about) -- `grant.created`, `grant.updated`, `grant.reactivated`, `grant.revoked`, `tokens.revoked`, and the console's `mfa.enrolled`, `mfa.confirmed`, `mfa.confirm_failed`, `mfa.reset`, `mfa.status`, `audit.pruned`. The hashes of the chain are not part of a line as the API shows it.
-`context` of a request holds the status and the few parameters the API takes (`id`, `market`, `from`, `to`, `severity`, `condition`, `page`, `per_page`; `ended` for `sessions.end_others`) and, for an act of section 5a, what stood `before` it and what stands `after`; a `grant.*` line of a grant above level 1 holds `owner_approval`, where the owner's approval is written; never a password, a token, a challenge, a code, an e-mail or
+`context` of a request holds the status and the few parameters the API takes (`id`, `market`, `period`, `from`, `to`, `severity`, `condition`, `page`, `per_page`; `ended` for `sessions.end_others`) and, for an act of section 5a, what stood `before` it and what stands `after`; a `grant.*` line of a grant above level 1 holds `owner_approval`, where the owner's approval is written; never a password, a token, a challenge, a code, an e-mail or
 any other value the request carried. `ip` is as sent; `user_agent` is cut at 255 characters. A line of the console carries `operator` (`user`, `host`) in its context, which only the platform owner is shown. **The keys of a `context` are sorted at every depth**, and a list inside it keeps its order: the stored value is the one part of a line that no presenter builds, and MySQL 8's `json` type gives an object's keys back ordered by length and then bytewise, so sorting them is what makes the answer the same bytes whichever engine the platform runs on. It is the same canonicalisation the line's own hash is taken over.
 
 ## 5a. Daily operations (level 2)
@@ -1481,13 +1537,15 @@ one country, `products.storefront_country` (default `SA`), and never changes it.
 * **While `products.storefront_country` does not exist** (the products migration of the storefront stack has not run) every product belongs to the default storefront, which is what
   the storefront code itself assumes before that migration, and the answer says `products_country: "default_storefront"`. An order with no line or a deleted product is still
   unattributed.
-* **Money is not reported.** An order stores no currency, and its amounts are stored in the platform's base currency whatever the market it was sold in (the storefront prices are
-  not converted; GCC-05 is undecided). Adding them up under a market's currency, or under any, would be a guess; adding currencies would be wrong. So `sales` is `null` with the
-  reason `order_currency_not_recorded`, **no figure of money appears anywhere in the answer**, and `storefront_currency` is the configured currency of the storefront, not the
-  currency of an order. The contract keeps a place for it: when orders record their market and currency, `sales.by_currency` will become a list grouped per market and currency, and
-  `attribution.orders` will name the new rule. Nothing will ever be summed across currencies.
+* **Money is reported by currency and selling company.** Amounts of two currencies are added up only in `sales.combined`, and only when the owner has recorded the rates, their source and
+  their day (`gcc.platform_admin.reports.conversion`, empty as shipped); until then it is `null` and `sales.reason` says what is missing. An order that records its currency and was priced in it (`currency_rate = 1`) counts in the row of
+  its market, its company and its currency in `sales.by_currency`; an order whose currency cannot be honoured is counted in `sales.unpriced` with the reason
+  `order_currency_not_recorded`, and its amount is written nowhere. On an installation whose `orders` keep no currency yet, `sales.by_currency` is `null` with the same reason and **no
+  figure of money appears anywhere in the answer**: adding up amounts under a market's currency, or under any, would be a guess. `storefront_currency` is the configured currency of the
+  storefront, not the currency of an order.
 * Every figure is a **grouped aggregate in the database over a bounded range** (the window, or at most the last 92 days); nothing is loaded row by row, and the number of statements
-  does not grow with the data (a test adds sixty of everything and counts again). An overview reads the orders twice, an alerts call once. The held stock and the pools cost one
+  does not grow with the data (a test adds sixty of everything and counts again). An overview reads the orders twice, an alerts call once, and the figures of a period
+  four times: its orders and its sales, and those of the period before it. The held stock and the pools cost one
   grouped read each, and nothing at all on an installation whose tables are absent, where the figure is a reason instead.
 
 ## 7. Isolation and what is never done
@@ -1495,8 +1553,8 @@ one country, `products.storefront_country` (default `SA`), and never changes it.
 * **No storefront logic applies.** The routes are mapped under the `api` prefix but outside the `api` middleware group, so no telemetry row, no analytics, no response shape for
   the developer portal, no visitor cookie; and none of the storefront middleware. The market is only ever the validated `market` parameter. Nothing reads the product model, whose
   scopes would narrow a query to the storefront a request asks for. `StorefrontIsolationTest` asks every read route with 8 ways a storefront picks a country (`X-Storefront` for
-  another country, `?storefront=`, `?country=`, a currency, a session value, a cookie, language and CDN country headers) and 5 market values, and the answers do not change; a control
-  shows the header *would* narrow a product query on this very path.
+  another country, `?storefront=`, `?country=`, a currency, a session value, a cookie, language and CDN country headers) and 5 market values, and the answers do not change (the platform it asks is read in one
+  language, because the words of an answer and the day `this_week` begins on follow the language header); a control shows the header *would* narrow a product query on this very path.
 * **No server-side cache.** A cache entry would need a key for the market and for who asks, and level 1 has none; a test scans the code. Two admins with different scopes,
   alternated three times over every route, only ever see their own answer. Everything the browser or a proxy might keep is forbidden by the headers.
 * The developer portal lists every route as an internal admin endpoint with bearer authentication and **never to a partner** (`RoutesTest` builds the manifest).

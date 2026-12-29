@@ -1,17 +1,16 @@
+{{-- What a shop has to pack: the open box, the way into its order, and the goods with what they come to. --}}
 <div>
-    <div class="lk-mail-body">
-        <x-letter.opening icon="order">{{ $title }}</x-letter.opening>
-        <div class="view-mail-body">
-            {!! $body !!}
-        </div>
-        <div class="lk-mail-panel">
-            <h2>{{ translate('order_Info') }}</h2>
-            <h3>{{ translate('order_Summary') }}</h3>
-            <div>{{ translate('Order') }} <span dir="ltr">#{{ $data['order']->id ?? '432121' }}</span></div>
-            <div class="lk-mail-quiet"><span dir="ltr">{{ date('Y-m-d H:i', strtotime($data['order']->created_at ?? now())) }}</span></div>
+    <x-letter.opening scene="parcel_open" ground="street">
+        {{ $title }}
+    </x-letter.opening>
+    <x-letter.body>
+        <x-letter.words class="view-mail-body">{!! $body !!}</x-letter.words>
+        <x-letter.press :href="isset($data['order']) ? route('vendor.orders.details', ['id' => $data['order']->id]) : null">{{ translate('letter_open_the_order') }}</x-letter.press>
+        <x-letter.paper>
+            @include('admin-views.business-settings.email-template.partials-design.order-facts')
             @include('admin-views.business-settings.email-template.partials-design.order-figures')
-        </div>
+        </x-letter.paper>
         @include('admin-views.business-settings.email-template.partials-design.footer-note')
-    </div>
+    </x-letter.body>
     @include('admin-views.business-settings.email-template.partials-design.footer')
 </div>

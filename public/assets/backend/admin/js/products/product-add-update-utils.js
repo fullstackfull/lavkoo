@@ -32,9 +32,11 @@ $("#product-color-switcher").on("click", function() {
 });
 
 document.addEventListener("click", function(e) {
-    if (e.target.classList.contains("action-onclick-generate-number")) {
-        let getElement = e.target.dataset.input;
-        document.querySelector(getElement).value = generateRandomString(6);
+    const generateButton = e.target.closest(".action-onclick-generate-number");
+    if (generateButton) {
+        const generatedField = document.querySelector(generateButton.dataset.input);
+        generatedField.value = generateRandomString(6);
+        generatedField.dispatchEvent(new Event("input", { bubbles: true }));
         generateSKUPlaceHolder();
     }
 });
@@ -102,22 +104,23 @@ $(document).on('change', 'input[name^="choice_options_"]', function() {
     getUpdateSKUFunctionality();
 });
 
-function addMoreCustomerChoiceOption(index, name) {
+function addMoreCustomerChoiceOption(index, name, values = "") {
     let nameSplit = name.split(" ").join("");
-    let genHtml = `<div class="col-md-6"><div class="form-group mb-0">
-                <input type="hidden" name="choice_no[]" value="${index}">
-                    <label class="form-label">${nameSplit}</label>
-                    <input type="text" name="choice[]" value="${nameSplit}" hidden>
-                    <div class="">
-                        <input type="text" class="form-control alpha-numeric-input" name="choice_options_${index}[]"
-                        placeholder="${$("#message-enter-choice-values").data("text")}"
-                        data-role="tagsinput">
-                    </div>
-                </div>
+    let genHtml = `<div class="k-field">
+            <input type="hidden" name="choice_no[]" value="${index}">
+            <input type="hidden" name="choice[]" value="${nameSplit}">
+            <label class="k-field__label" for="choice-options-${index}">${name.trim().replace(/[<>"&]/g, "")}</label>
+            <input type="text" class="form-control alpha-numeric-input" id="choice-options-${index}" name="choice_options_${index}[]"
+                placeholder="${$("#message-enter-choice-values").data("text")}" data-role="tagsinput" value="${values}">
         </div>`;
 
     document.getElementById("customer-choice-options-container")
         .insertAdjacentHTML("beforeend", genHtml);
+    const known = document.querySelector(`template[data-k-known="${index}"]`);
+    const market = document.querySelector('select[name="storefront_country"]')?.value;
+    if (known && (!market || market === known.dataset.market)) {
+        document.getElementById(`choice-options-${index}`).parentElement.append(known.content.cloneNode(true));
+    }
 
     document.querySelectorAll("input[data-role=tagsinput], select[multiple][data-role=tagsinput]")
         .forEach(function(input) {
@@ -170,9 +173,9 @@ document.querySelectorAll(".product-discount-type").forEach(function(select) {
         const percent = symbolElement.dataset.percent;
 
         if (this.value.toString() === "flat") {
-            symbolElement.innerHTML = `(${currency})`;
+            symbolElement.textContent = currency;
         } else {
-            symbolElement.innerHTML = `(${percent})`;
+            symbolElement.textContent = percent;
         }
     });
 });
@@ -224,7 +227,7 @@ function ProductVariationFileUploadFunctionality() {
                 let maxFileSizeLimitIAsByte = maxFileSizeLimit * 1024 * 1024;
 
                 if (maxFileSizeLimitIAsByte && maxFileSizeLimitIAsByte < this.files[0]?.size) {
-                    toastMagic.error(this.files[0]?.name + ` exceeds ${maxFileSizeLimit}MB`);
+                    toastMagic.error(`${this.files[0]?.name}: ${inTheirWords("The file is larger than")} ${maxFileSizeLimit} MB`);
                 } else {
                     if (file) {
                         let variationUploadItem = this.closest(
@@ -286,20 +289,12 @@ $("#digital-product-type-select").on("change", function() {
 
 function addMoreDigitalProductChoiceOption(index, name) {
     let nameSplit = name.split(" ").join("");
-    let ExtensionText = $("#get-extension-text-message").data("text");
-    let genHtml =
-        `<div class="col-lg-6 extension-choice-section">
-                <div class="form-group mb-0">
-                    <input type="hidden" name="extensions_type[]" value="${index}">
-                    <label class="form-label">${nameSplit} ${ExtensionText}</label>
-                    <input type="text" name="extensions[]" value="${nameSplit}" hidden>
-                    <div class="">
-                        <input type="text" class="form-control" name="extensions_options_${index}[]"
-                        placeholder="` +
-        $("#message-enter-choice-values").data("text") +
-        `" data-role="tagsinput" onchange="getUpdateDigitalVariationFunctionality()">
-                    </div>
-                </div>
+    let genHtml = `<div class="k-field extension-choice-section">
+            <input type="hidden" name="extensions_type[]" value="${index}">
+            <input type="hidden" name="extensions[]" value="${nameSplit}">
+            <label class="k-field__label" for="extensions-${index}">${name.trim().replace(/[<>"&]/g, "")}</label>
+            <input type="text" class="form-control" id="extensions-${index}" name="extensions_options_${index}[]"
+                placeholder="${$("#message-enter-choice-values").data("text")}" data-role="tagsinput" onchange="getUpdateDigitalVariationFunctionality()">
         </div>`;
     $("#digital-product-type-choice-section").append(genHtml);
     $(
@@ -308,7 +303,10 @@ function addMoreDigitalProductChoiceOption(index, name) {
 }
 
 $(".product-title-default-language").on("change keyup keypress", function() {
-    $("#meta_title").val($(this).val());
+    // The name is offered as the title for the search engines until somebody has written one of his own (areas/making.js knows whether he has).
+    if (!$("#meta_title").data("manual")) {
+        $("#meta_title").val($(this).val());
+    }
     getUpdateDigitalVariationFunctionality();
     getUpdateSKUFunctionality();
 });

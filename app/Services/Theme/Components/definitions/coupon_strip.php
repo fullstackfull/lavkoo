@@ -5,6 +5,7 @@ return [
     'app' => ['version' => 1, 'engine' => 1],
     'preview' => 'coupon', 'label' => 'coupons', 'pages' => ['home'],
     'hint' => 'your_live_coupons_as_cards_the_customer_can_copy_with_one_tap',
+    'without' => ['image_ratio'],
     'schema' => [
         'eyebrow' => ['type' => 'text',   'label' => 'eyebrow', 'default' => ''],
         'title'   => ['type' => 'text',   'label' => 'title', 'default' => ''],

@@ -37,6 +37,11 @@ final class BannerMarkets extends SwitchedPromotionMarkets
         return 'published';
     }
 
+    protected function kindOf(Model $promotion): string
+    {
+        return (string) $promotion['banner_type'];
+    }
+
     protected function liveOnesOfTheKindOf(Model $promotion): Collection
     {
         return $promotion['banner_type'] === self::SHOWN_ONE_AT_A_TIME

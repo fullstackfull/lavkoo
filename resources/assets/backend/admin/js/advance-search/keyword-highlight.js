@@ -8,19 +8,13 @@ window.addEventListener("load", function () {
     if (!document.getElementById('kw-hl-inline-style')) {
         var style = document.createElement('style');
         style.id = 'kw-hl-inline-style';
-        // Warm orange (close to the system secondary accent) — high
-        // contrast against both white page backgrounds AND coloured pills
-        // / chips (active tabs, primary buttons), so the highlight stays
-        // visible everywhere without clashing with the primary blue.
-        // Forced `color: #1a1a1a` so the highlighted run stays readable
-        // even when the parent has white text (e.g. inside a primary
-        // blue pill button).
+        // A wash of the house's sand: it lies under dark and light text alike, on a page, a pill and a button.
         style.textContent = [
             'mark.kw-hl, .kw-hl-wrap mark, mark, .mark {',
             '    padding: 0 1px !important;',
             '    margin: 0 !important;',
-            '    background-color: #ff9d4a !important;',
-            '    color: #1a1a1a !important;',
+            '    background-color: color-mix(in srgb, var(--p-sand, #a8702f) 42%, transparent) !important;',
+            '    color: inherit !important;',
             '    border-radius: 2px;',
             '    font: inherit !important;',
             '    line-height: inherit !important;',
@@ -87,6 +81,7 @@ window.addEventListener("load", function () {
 
         while (walker.nextNode()) {
             const node = walker.currentNode;
+            regex.lastIndex = 0;
             if (regex.test(node.nodeValue)) {
                 nodesToReplace.push(node);
             }
@@ -95,7 +90,17 @@ window.addEventListener("load", function () {
         nodesToReplace.forEach(node => {
             const span = document.createElement("span");
             span.className = 'kw-hl-wrap';
-            span.innerHTML = node.nodeValue.replace(regex, '<mark class="kw-hl">$1</mark>');
+            // Built of text nodes: what a page printed as text never becomes markup here.
+            node.nodeValue.split(regex).forEach((part, index) => {
+                if (index % 2 === 0) {
+                    span.append(part);
+                    return;
+                }
+                const mark = document.createElement("mark");
+                mark.className = "kw-hl";
+                mark.textContent = part;
+                span.append(mark);
+            });
             node.parentNode.replaceChild(span, node);
         });
     }

@@ -105,7 +105,7 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
 
         $this->assertContains(self::KUWAITI_ORDER_IN_ITS_OWN_MONEY, $printed, 'the invoice states the dinars that were charged');
         $this->assertNotContains(self::KUWAITI_ORDER_AT_TODAYS_SAUDI_RATE, $printed, 'and never the riyals today would turn them into');
-        $this->assertStringContainsString('( KWD )', $document, 'and it names the currency its figures are in, next to the heading');
+        $this->assertStringContainsString('Invoice total KWD', $document, 'and it names the currency its figures are in, beside the total');
     }
 
     public function test_the_panel_invoice_of_a_kuwaiti_order_prints_dinars(): void
@@ -343,7 +343,7 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
             $this->theIncentiveFieldIn($screen),
             'the field offers the dinars the order recorded, not that figure multiplied by another market\'s rate',
         );
-        $this->assertStringContainsString('(KD)', $screen, 'and the sign beside it names the money the field is in');
+        $this->assertMatchesRegularExpression('/name="deliveryman_charge"[^>]*>\s*<span class="k-unit__of">KD<\/span>/', $screen, 'and the sign beside it names the money the field is in');
         $this->assertStringNotContainsString('(SAR)', $screen, 'never the platform sign over a dinar figure');
     }
 
@@ -571,8 +571,8 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
         // unconditionally, which is a difference in the FIGURE and not in its currency; it is older than this work and is recorded in the
         // audit rather than changed here, because changing a figure needs that figure measured.
         $documents = [
-            'the admin page' => ['resources/views/admin-views/report/order-index.blade.php', 10],
-            'the vendor page' => ['resources/views/vendor-views/report/order-report.blade.php', 8],
+            'the admin page' => ['resources/views/admin-views/report/partials/_order-lines.blade.php', 10],
+            'the vendor page' => ['resources/views/vendor-views/report/partials/_orders-of-the-shop.blade.php', 4],
             'the sheet both are downloaded as' => ['resources/views/file-exports/order-report-export.blade.php', 11],
         ];
 
@@ -682,14 +682,31 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
     public function test_no_document_whose_rows_are_settlements_converts_one_at_the_readers_own_rate(): void
     {
         $documents = [
-            'the order-transaction page' => ['resources/views/admin-views/transaction/order-list.blade.php', 16],
+            'the order-transaction page' => ['resources/views/admin-views/transaction/partials/_settlement-lines.blade.php', 4],
             'the order-transaction sheet' => ['resources/views/file-exports/order-transaction-report-export.blade.php', 16],
             "one vendor's transactions in the panel" => ['resources/views/admin-views/vendor/view/transaction.blade.php', 5],
-            'the expense page' => ['resources/views/admin-views/transaction/expense-list.blade.php', 1],
+            'the expense page' => ['resources/views/admin-views/transaction/partials/_expense-lines.blade.php', 1],
             'the expense sheet' => ['resources/views/file-exports/expense-transaction-report-export.blade.php', 2],
-            "the seller's own order-transaction page" => ['resources/views/vendor-views/transaction/order-list.blade.php', 13],
-            "the seller's own expense page" => ['resources/views/vendor-views/transaction/expense-list.blade.php', 1],
+            "the seller's own order-transaction page" => ['resources/views/vendor-views/transaction/partials/_settled.blade.php', 4],
+            "the seller's own expense page" => ['resources/views/vendor-views/transaction/partials/_stubs.blade.php', 1],
         ];
+
+        // The page shows three of its sixteen figures in the row and writes the other thirteen with one call, under the line that is opened.
+        $lines = (string) file_get_contents(resource_path('views/admin-views/transaction/partials/_settlement-lines.blade.php'));
+        foreach ([
+            'total_product_amount', 'product_discount', 'coupon_discount', 'referral_discount', 'discounted_amount', 'tax', 'shipping_charge', 'edit_due_amount',
+            'edit_return_amount', 'deliveryman_incentive', 'admin_discount', 'vendor_discount', 'admin_commission', 'order_amount', 'admin_net_income', 'vendor_net_income',
+        ] as $figure) {
+            $this->assertStringContainsString("'{$figure}'", $lines, "the order-transaction page lost {$figure}");
+        }
+        // The seller's page the same: three in the row and ten under the line that is opened.
+        $lines = (string) file_get_contents(resource_path('views/vendor-views/transaction/partials/_settled.blade.php'));
+        foreach ([
+            'total_product_amount', 'product_discount', 'coupon_discount', 'referral_discount', 'discounted_amount', 'tax', 'shipping_charge',
+            'deliveryman_incentive', 'admin_discount', 'vendor_discount', 'admin_commission', 'order_amount', 'vendor_net_income',
+        ] as $figure) {
+            $this->assertStringContainsString("'{$figure}'", $lines, "the seller's order-transaction page lost {$figure}");
+        }
 
         foreach ($documents as $which => [$path, $calls]) {
             $document = (string) file_get_contents(base_path($path));
@@ -713,9 +730,9 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
      * The pages where a row, or the whole page, is one claim, one refund, one delivery or one order, and the two sheets the refunds are
      * downloaded as. A person decides a claim by reading them, and 30 dinars asked back read 112.50SAR there and 30.000KD in the sheet.
      *
-     * The sale is read from the line that was sold and the claim from the claim, each of which records its own money, as the sheet does. What
-     * a page goes on converting at the reader's own rate is NAMED here, and it is a balance or a sum of many deliveries: anything else that
-     * turns up in that list is a figure of one sale, whatever its variable is called.
+     * The sale is read from the line that was sold and the claim from the claim, each of which records its own money, as the sheet does. No
+     * page converts anything at the reader's own rate any more: the last that did, the seller's page of a courier's earnings, writes what the
+     * courier may take out through riderMoney() since 2026-12-28.
      */
     public function test_no_page_of_one_sale_converts_a_figure_of_it_at_the_readers_own_rate(): void
     {
@@ -723,25 +740,22 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
             'the claims the platform decides' => ['admin-views/refund/list', '$refund', 1],
             'the claims a seller decides' => ['vendor-views/refund/index', '$refund', 1],
             'the sheet both are downloaded as' => ['file-exports/refund-request-list', '$item', 1],
-            'one claim, as the platform reads it: the sale' => ['admin-views/refund/details', '$refund->orderDetails', 7],
-            'one claim, as the platform reads it: the claim' => ['admin-views/refund/details', '$refund', 1],
-            'one claim, as its seller reads it: the sale' => ['vendor-views/refund/details', '$refund->orderDetails', 7],
-            'one claim, as its seller reads it: the claim' => ['vendor-views/refund/details', '$refund', 1],
+            'one claim, as the platform reads it: the sale' => ['admin-views/refund/partials/details/_decision', '$refund->orderDetails', 7],
+            'one claim, as the platform reads it: the claim' => ['admin-views/refund/partials/details/_decision', '$refund', 2],
+            'one claim, as its seller reads it: the sale' => ['vendor-views/refund/partials/details/_money', '$refund->orderDetails', 7],
+            'one claim, as its seller reads it: the claim' => ['vendor-views/refund/partials/details/_money', '$refund', 1],
             'the refunds that were paid' => ['admin-views/refund-transaction/list', '$refund_transaction', 1],
             'their sheet' => ['file-exports/refund-transaction-report', '$transaction', 1],
-            'the orders of a customer' => ['admin-views/customer/customer-view', '$order', 1, ["\$walletOfEachMarket['']"]],
+            'the orders of a customer' => ['admin-views/customer/customer-view', '$order', 1],
             'the orders of a vendor' => ['admin-views/vendor/view/order', '$order', 1],
             'the window the platform adds a product to an order from' => ['admin-views/order/partials/_quick-view-details', '$order', 3],
             'the window a seller adds a product to an order from' => ['vendor-views/order/partials/_quick-view-details', '$order', 3],
             "a courier's deliveries, as the platform reads them" => ['admin-views/delivery-man/earning-statement/_table', '$order', 1],
-            "a courier's deliveries, as their seller reads them" => [
-                'vendor-views/delivery-man/wallet/earning', '$order', 1,
-                ['$totalEarn', '$withdrawableBalance', '$deliveryMan->wallet->total_withdraw'],
-            ],
+            "a courier's deliveries, as their seller reads them" => ['vendor-views/delivery-man/wallet/earning', '$order', 1],
         ];
 
         foreach ($documents as $which => $counted) {
-            [$view, $row, $calls, $sums] = $counted + [3 => []];
+            [$view, $row, $calls] = $counted;
             $document = (string) file_get_contents(resource_path("views/{$view}.blade.php"));
 
             $this->assertSame(
@@ -752,7 +766,7 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
 
             preg_match_all('/usdToDefaultCurrency\(amount: *([^()]+)\)/', $document, $converted);
 
-            $this->assertSame($sums, $converted[1], "{$which} converts a figure of ONE sale at the rate of whichever currency is in force");
+            $this->assertSame([], $converted[1], "{$which} converts a figure of ONE sale at the rate of whichever currency is in force");
         }
     }
 
@@ -768,11 +782,11 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
     public function test_no_total_above_a_report_is_printed_at_the_readers_own_rate(): void
     {
         $screens = [
-            'admin-views/report/order-index' => [], 'admin-views/report/all-product' => [],
-            'admin-views/transaction/order-list' => [], 'admin-views/transaction/expense-list' => [],
-            'admin-views/report/seller-earning' => [],
-            'vendor-views/report/order-report' => [], 'vendor-views/report/all-product' => [],
-            'vendor-views/transaction/order-list' => [], 'vendor-views/transaction/expense-list' => [],
+            'admin-views/report/partials/_orders-stage' => [], 'admin-views/report/partials/_discount-given' => [], 'admin-views/report/partials/_how-it-was-paid' => [],
+            'admin-views/transaction/partials/_ledger-stage' => [], 'admin-views/transaction/partials/_borne-stage' => [],
+            'admin-views/report/partials/_river-stage' => [],
+            'vendor-views/report/partials/_till' => [], 'vendor-views/report/partials/_sold-in-all' => [],
+            'vendor-views/transaction/partials/_what-stays' => [], 'vendor-views/transaction/partials/_strip' => [],
         ];
 
         foreach ($screens as $screen => $balances) {
@@ -1018,12 +1032,12 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
         $this->assertSame(1, $received['count']);
         $this->assertStringContainsString(route('admin.orders.details', ['id' => $order->id]), $received['view']);
         $this->assertSame(['2.500KD'], $this->moneyPrintedIn($received['view']));
-        $this->assertStringContainsString(translate('received'), $received['view']);
-        $this->assertStringNotContainsString(translate('not_received'), $received['view']);
+        $this->assertStringContainsString(translate('is_theirs_now'), $received['view']);
+        $this->assertStringNotContainsString(translate('is_theirs_once_delivered_and_paid'), $received['view']);
 
         $other = $read(['order_status' => ['pending']]);
         $this->assertSame(0, $other['count']);
-        $this->assertStringContainsString(translate('no_data_to_show'), $other['view']);
+        $this->assertStringContainsString(translate('no_order_earned_them_anything_here'), $other['view']);
         $this->assertSame([], $this->moneyPrintedIn($other['view']));
 
         $this->giveTheDeliveryTo(courier: self::COURIER, order: $this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT), charge: 1.5);
@@ -1290,7 +1304,15 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
 
         $this->assertContains(self::KUWAITI_ORDER_AT_TODAYS_SAUDI_RATE, $printed, 'nothing about such an order is read, so nothing about it changes');
         $this->assertNotContains(self::KUWAITI_ORDER_IN_ITS_OWN_MONEY, $printed);
-        $this->assertStringContainsString('( SAR )', $document, 'and the heading still names the platform currency, which the session loader is what puts there');
+        $this->assertMatchesRegularExpression('~Invoice total</span><br><span[^>]*>' . preg_quote(self::KUWAITI_ORDER_AT_TODAYS_SAUDI_RATE, '~') . '</span>~', $document, 'the amount names its currency, and nothing says it twice');
+
+        DB::table('currencies')->where('code', 'SAR')->update(['symbol' => '﷼']);
+        clearWebConfigCacheKeys();
+        session()->forget(['currency_symbol', 'currency_code', 'currency_exchange_rate', 'system_default_currency_info']);
+        $this->assertStringContainsString('Invoice total SAR', $this->captureRender(
+            VIEW_FILE_NAMES['order_invoice'],
+            fn () => $this->get(route('generate-invoice', ['id' => $order->id])),
+        ), 'and the total still names the platform currency beside a sign that does not, which the session loader is what puts there');
     }
 
     /**
@@ -1665,7 +1687,7 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
     /** That the page prints those rows in each row's own money, which is the half of this the view owns. */
     public function test_the_vendor_report_screen_prints_each_row_in_the_money_of_that_row(): void
     {
-        $view = (string) file_get_contents(base_path('resources/views/admin-views/report/seller-product-sale.blade.php'));
+        $view = (string) file_get_contents(base_path('resources/views/admin-views/report/partials/_vendor-sales.blade.php'));
 
         foreach (['total_order_amount', 'total_admin_commission'] as $figure) {
             $this->assertStringContainsString(

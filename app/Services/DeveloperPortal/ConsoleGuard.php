@@ -70,7 +70,7 @@ class ConsoleGuard
     {
         $method = strtoupper($method);
 
-        if (!$this->settingEnabled('developer_console_enabled', 'console.enabled')) {
+        if (!$this->isOpen()) {
             return $this->refuse('the_api_console_is_switched_off_on_this_installation', 'DEVELOPER_CONSOLE_ENABLED=true');
         }
 
@@ -105,7 +105,7 @@ class ConsoleGuard
             return $this->refuse('this_endpoint_touches_money_identity_or_removal_so_the_console_never_sends_it', null);
         }
 
-        if (!$this->settingEnabled('developer_console_allow_writes', 'console.allow_writes')) {
+        if (!$this->mayWrite()) {
             return $this->refuse(
                 'this_endpoint_writes_and_writes_are_switched_off_for_the_console',
                 'DEVELOPER_CONSOLE_ALLOW_WRITES=true',
@@ -184,4 +184,13 @@ class ConsoleGuard
         return (bool) config('developer_portal.' . $configKey, PolicyRegistry::definition($policy)['default']);
     }
 
+    public function isOpen(): bool
+    {
+        return $this->settingEnabled('developer_console_enabled', 'console.enabled');
+    }
+
+    public function mayWrite(): bool
+    {
+        return $this->settingEnabled('developer_console_allow_writes', 'console.allow_writes');
+    }
 }

@@ -138,7 +138,7 @@ combination views of the add form have no product yet) passes when it is missing
 (a redirect, an error page): only the restricted employee's answers are uniform, because only theirs can leak.
 
 **A route of a covered controller that has no rule is refused to a restricted employee**, never let through, and a test fails for it, so a screen added later cannot widen
-anybody. The rules of the 45 routes:
+anybody. The rules of the 47 routes:
 
 | Rule | Meaning |
 |---|---|
@@ -193,6 +193,8 @@ anybody. The rules of the 45 routes:
 | `GET admin/products/search-all-product` | `ProductController::getSearchedAllProductsView` | `list` | none |
 | `GET admin/products/picker-options` | `ProductController::getProductPickerOptions` | `list` | none |
 | `GET admin/products/picker-labels` | `ProductController::getProductPickerLabels` | `list` | none |
+| `GET admin/products/quick-view/{id}` | `ProductController::getQuickView` | `route:id` | module:catalog |
+| `GET admin/products/price-as-met` | `ProductController::getPriceAsMet` | `none` | module:catalog |
 | `GET admin/marketplace/product-moderation` | `ProductModerationController::index` | `none` | module:marketplace |
 | `GET admin/marketplace/product-moderation/history/{productId}` | `ProductModerationController::history` | `route:productId` | module:marketplace |
 | `POST admin/marketplace/product-moderation/moderate` | `ProductModerationController::moderate` | `input:product_id` | module:marketplace |
@@ -294,7 +296,7 @@ the action **lists**.
 | `cart` | every product of the POS cart in use must be one of the employee's |
 | `edit:n` | every product of the edit of the order named by input `n` must be one of the employee's |
 
-The rules of the 52 routes:
+The rules of the 54 routes:
 
 | Route | Action | Rule | Permission |
 |---|---|---|---|
@@ -316,6 +318,7 @@ The rules of the 52 routes:
 | `POST admin/orders/customer-return-amount` | `OrderController::orderReturnAmountToCustomer` | `order.input:order_id` | module:orders |
 | `POST admin/orders/customer-due-amount` | `OrderController::orderDueAmountSwitchToCOD` | `order.input:order_id` | module:orders |
 | `POST admin/orders/customer-due-amount-mark-as-paid` | `OrderController::orderDueAmountMarkAsPaid` | `order.input:order_id` | module:orders |
+| `GET admin/orders/quick-view/{id}` | `OrderController::getQuickView` | `order.route:id` | module:orders |
 | `GET admin/orders/search-for-edit-order-product` | `OrderEditController::getSearchEditOrderProductsView` | `order.input:order_id` | module:orders |
 | `POST admin/orders/edit-order-product-modal-view` | `OrderEditController::getEditOrderProductModalView` | `order.input:order_id` + `product.input:product_id` | module:orders |
 | `POST admin/orders/edit-order-product-add` | `OrderEditController::addEditOrderProduct` | `order.input:order_id` + `product.input:product_id` | module:orders |
@@ -331,6 +334,7 @@ The rules of the 52 routes:
 | `GET admin/refund-section/refund/export/{status}` | `RefundController::exportList` | `list:refunds` | module:orders |
 | `GET admin/refund-section/refund/details/{id}` | `RefundController::getDetailsView` | `refund.route:id` | module:orders |
 | `POST admin/refund-section/refund/refund-status-update` | `RefundController::updateRefundStatus` | `refund.input:id` | module:orders |
+| `GET admin/refund-section/refund/quick-view/{id}` | `RefundController::getQuickView` | `refund.route:id` | module:orders |
 | `GET admin/pos` | `POSController::index` | `list:orders` | module:pos |
 | `GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS admin/pos/change-customer` | `POSController::changeCustomer` | `none` | module:pos |
 | `POST admin/pos/update-discount` | `POSController::updateDiscount` | `none` | module:pos |
@@ -466,6 +470,9 @@ constructors, after the sign-in check and the module permission of the route (th
 | `GET admin/dashboard/earning-statistics` | `DashboardController::getEarningStatistics` | `list:order_transactions` | module:dashboard |
 | `GET admin/dashboard/order-statistics` | `DashboardController::getOrderStatistics` | `list:orders` | module:dashboard |
 | `GET admin/dashboard/real-time-activities` | `DashboardController::getRealTimeActivities` | `list:orders` | none |
+| `GET admin/dashboard/sales` | `DashboardFiguresController::sales` | `list:orders` + `list:order_transactions` | module:dashboard |
+| `GET admin/dashboard/goods` | `DashboardFiguresController::goods` | `list:orders` + `list:order_lines` | module:dashboard |
+| `POST admin/dashboard/goal` | `DashboardFiguresController::setGoal` | `unavailable` | module:dashboard, module:system_settings |
 | `GET admin/analytics` | `AnalyticsController::index` | `unavailable` | module:reports |
 | `GET admin/analytics/live-feed` | `AnalyticsController::live` | `unavailable` | module:reports |
 | `GET admin/analytics/export/{dimension}` | `AnalyticsController::export` | `unavailable` | module:reports |
@@ -475,6 +482,7 @@ constructors, after the sign-in check and the module permission of the route (th
 | `GET admin/analytics/{section}` | `AnalyticsController::index` | `unavailable` | module:reports |
 | `GET admin/customer/list` | `CustomerController::index` | `list:orders` | module:people |
 | `GET admin/customer/view/{user_id}` | `CustomerController::getView` | `list:orders` + `list:refunds` | module:people |
+| `GET admin/customer/quick-view/{id}` | `CustomerController::getQuickView` | `list:orders` + `list:refunds` | module:people |
 | `GET admin/customer/order-list-export/{user_id}` | `CustomerController::exportOrderList` | `list:orders` | module:people |
 | `POST admin/customer/status-update` | `CustomerController::updateStatus` | `none` | module:people |
 | `POST admin/customer/bulk-status` | `CustomerController::bulkUpdateStatus` | `none` | module:people |
@@ -524,6 +532,7 @@ constructors, after the sign-in check and the module permission of the route (th
 | `GET admin/report/vendor-earning` | `ReportController::vendorEarning` | `unavailable` | module:reports |
 | `GET admin/report/vendor-earning-excel-export` | `ReportController::exportVendorEarning` | `list:orders` + `list:order_transactions` + `list:refund_transactions` | module:reports |
 | `GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS admin/report/set-date` | `ReportController::set_date` | `none` | module:reports |
+| `GET admin/dashboard/earnings` | `ReportController::earningFigures` | `list:orders` + `list:order_transactions` + `list:refund_transactions` | module:dashboard |
 | `GET admin/report/order` | `OrderReportController::order_list` | `list:orders` + `list:order_transactions` | module:reports |
 | `GET admin/report/order-report-excel` | `OrderReportController::orderReportExportExcel` | `list:orders` + `list:order_transactions` | module:reports |
 | `GET admin/report/order-report-pdf` | `OrderReportController::exportOrderReportInPDF` | `list:orders` + `list:order_transactions` | module:reports |
@@ -803,7 +812,7 @@ settlements, the brand registry and the commission rules -- the ledger PAYOUTS, 
 G-14's second criterion, and the gateway ROUTING RULES, the first screen of the slice judged by a market the row carries itself
 (`payment_routing_rules.storefront`, D2-06) rather than through a product. `ScopeMarketplaceToStaffCountries` is registered by their
 constructors, after the sign-in check and the module permission, and `App\Services\Staff\StaffMarketplaceRoutes` holds
-the rule of each of their 64 actions; a route of one of them without a rule is REFUSED to a restricted employee.
+the rule of each of their 65 actions; a route of one of them without a rule is REFUSED to a restricted employee.
 
 **These are writes, which is why they come before the rest of slice 5.** A restricted employee could place another market's product on a
 shelf, adjust its balance, write off its batch and receive a purchase order of it -- and every one of those changes a figure the other market
@@ -863,6 +872,7 @@ inventory lane. Nor does it reach the vendor panel, the seller API staff or a le
 | `GET admin/marketplace/batches` | `BatchController::index` | `product.input:product_id?` + `list` | module:marketplace |
 | `POST admin/marketplace/batches` | `BatchController::store` | `product.input:product_id` | module:marketplace |
 | `POST admin/marketplace/batches/{id}/write-off` | `BatchController::writeOff` | `batch.route:id` | module:marketplace |
+| `GET admin/marketplace/goods/find` | `GoodsController::find` | `list` | module:marketplace |
 | `GET admin/marketplace/warehouses` | `WarehouseController::index` | `product.input:product_id?` + `list` | module:marketplace |
 | `POST admin/marketplace/warehouses` | `WarehouseController::store` | `none` | module:marketplace |
 | `PUT admin/marketplace/warehouses/{id}` | `WarehouseController::update` | `none` | module:marketplace |
@@ -1039,8 +1049,8 @@ product manager, the products table, and a product id in a request. The first fo
 typed property or parameter of its own -- because a route whose service reads products reads products; the fifth is not, because one hop out `'product_ids'` is as likely to be
 the name of a field in a form's schema as a product a route was handed.
 
-**51 controllers: 3 scoped in slice 1, 5 scoped in slice 2, 9 scoped in slice 3, 10 scoped in slice 4, 8 scoped in slice 5, 10 scoped in slice 6, 6 not needed, 0 out of slice 6.**
-**164 routes read or name a product: 47 scoped in slice 1, 15 scoped in slice 2, 13 scoped in slice 3, 23 scoped in slice 4, 15 scoped in slice 5, 28 scoped in slice 6, 23 not needed, 0 out of slice 6.**
+**53 controllers: 3 scoped in slice 1, 5 scoped in slice 2, 9 scoped in slice 3, 9 scoped in slice 4, 8 scoped in slice 5, 11 scoped in slice 6, 8 not needed, 0 out of slice 6.**
+**172 routes read or name a product: 49 scoped in slice 1, 15 scoped in slice 2, 13 scoped in slice 3, 23 scoped in slice 4, 18 scoped in slice 5, 29 scoped in slice 6, 25 not needed, 0 out of slice 6.**
 
 The slices that follow slice 3 (the people, the dashboard, the reports and the shared layout), in the order proposed:
 
@@ -1052,16 +1062,15 @@ The slices that follow slice 3 (the people, the dashboard, the reports and the s
 
 | Controller | Admin routes | Routes that read or name a product | Status | Why |
 |---|---:|---:|---|---|
-| `Admin\Product\ProductController` | 41 | 41 | scoped in slice 1 | The product screens: lists, counters, pickers, exports, the add and edit forms, and every action on a product. Every action has a rule in StaffProductRoutes. |
+| `Admin\Product\ProductController` | 43 | 43 | scoped in slice 1 | The product screens: lists, counters, pickers, exports, the add and edit forms, and every action on a product. Every action has a rule in StaffProductRoutes. |
 | `Admin\Marketplace\ProductModerationController` | 4 | 4 | scoped in slice 1 | Approve, reject or suspend a seller product by its id, singly or in bulk, and read its history: an id route like the product screens. |
 | `Admin\Shipping\ProductDestinationPermissionController` | 2 | 2 | scoped in slice 1 | Which countries one product may be shipped to, and on whose authority (H1-03, H1-04). Reads the product by the id in the request and writes or withdraws its permissions, so both actions are judged by that id: granting another country's product permission to leave it is not a restricted employee's to do. |
-| `Admin\Product\BrandController` | 9 | 1 | not needed | Reads the products of a brand only to refuse deleting a brand that is in use. The answer must count every country's products, or a brand a product of another country uses could be deleted. |
-| `Admin\Product\CategoryController` | 7 | 2 | not needed | As the brands: the products of a category are read only to refuse deleting or moving a category that is in use, and that count must include every country. |
+| `Admin\Product\BrandController` | 9 | 1 | not needed | Reads the products of a brand to count them: beside its name in the list, and before it is deleted. It names no product. The count must take in every country, or a brand a product of another country uses would look as if nothing stood on it. |
+| `Admin\Product\CategoryController` | 7 | 2 | not needed | As the brands: the products of a category are counted beside its name and before it is deleted or moved, none is named, and that count must include every country. |
 | `Admin\Settings\BusinessSettingsController` | 15 | 2 | not needed | The product settings page is a setting of the shop (brands, digital products, approval). It reads no product row. |
 | `Modules\AI\Admin\AIProductController` | 8 | 8 | not needed | Writes a title, a description or the SEO text of a product from what is typed in the form. It reads no product row. |
 | `Modules\AI\API\V3\AIAuctionProductController` | 8 | 8 | not needed | As the product text generation, for the auction add-on, whose products are not in the products table. |
 | `Admin\SalesChannels\ChannelAccountOperationsController` | 8 | 2 | not needed | The two routes that mention a product are the Noon product group of a channel account, a setting of the account, and the read of the channel's own list of product types. Neither reads a product row. |
-| `Admin\Settings\SeoTranslationController` | 3 | 0 | scoped in slice 4 | Lists the products whose SEO text can be translated. Narrowed in slice 4: the screen is polymorphic, so `entity_id` is judged as a product id only when `entity_type` says `product`, and the twenty most recent overrides are narrowed through the product each hangs off (StaffCountryProductRowScope on SeoMetaTranslation, which leaves the overrides of a category, a brand, a shop or a page alone -- they have no market). |
 | `Admin\Promotion\FlashDealController` | 10 | 4 | scoped in slice 4 | The deal pages pick products and list the ones in a deal. Narrowed in slice 4: the pickers and the search list the employee's countries' products, a deal's product list and the count the deal list prints beside each deal hold only theirs (StaffCountryProductRowScope on FlashDealProduct), and adding or removing a product is judged by its id. The DEAL itself is judged by its own markets, which the storefronts read it through (a:234): the list shows the deals that run in a market of theirs, and its name, dates, markets and status are changed only by an employee every one of its markets belongs to. |
 | `Admin\Promotion\DealOfTheDayController` | 6 | 4 | scoped in slice 4 | Picks the product of the day. Narrowed in slice 4: the picker lists the employee's countries' products, the deal rows are narrowed through the product each names (StaffCountryProductRowScope), and an edit is judged at both ends -- the row's product and the product it is being changed to. |
 | `Admin\Promotion\CouponController` | 11 | 1 | scoped in slice 4 | The answers of the shops to the platform's offers name the products of a set. The coupons are narrowed by StaffCountryCouponScope, a set by the market of the theme it stands in, its products by the product scope, and a shop's agreement given beforehand is shown to whoever may see that shop; the history of every shop is for an employee of every market (PlatformOffers). |
@@ -1071,13 +1080,13 @@ The slices that follow slice 3 (the people, the dashboard, the reports and the s
 | `Admin\Settings\InhouseShopController` | 6 | 1 | scoped in slice 4 | The in-house shop page counts the in-house products, the reviews of those products and the in-house ORDERS. Narrowed in slice 4: the product and review counts by the product scope, the order count by the order subject the rule names (`list:orders`). |
 | `Admin\Settings\ThemeBuilderController` | 26 | 2 | scoped in slice 4 | The pickers of the theme builder list and name products. Narrowed in slice 4 twice over: the pickers hold the employee's countries' products, and every version, section, block and asset the builder names is judged by the MARKET of the theme it belongs to -- a theme has one of its own (`themes.storefront_country`, F-01), so unlike a promotion it does not wait for GCC-17. |
 | `Admin\Settings\SeoHealthController` | 1 | 1 | scoped in slice 4 | Audits the SEO of the products a storefront shows. Narrowed in slice 4: it reads them with the model, so the product scope holds the whole audit. |
-| `Admin\Order\OrderController` | 18 | 1 | scoped in slice 2 | Every order screen: the lists per status with their filters and counters, the exports, the details with the neighbours of an order, and every action on an order (status, payment, address, courier, invoice, bulk change). Every action has a rule in StaffOrderRoutes. |
+| `Admin\Order\OrderController` | 19 | 1 | scoped in slice 2 | Every order screen: the lists per status with their filters and counters, the exports, the details with the neighbours of an order, and every action on an order (status, payment, address, courier, invoice, bulk change). Every action has a rule in StaffOrderRoutes. |
 | `Admin\Order\OrderEditController` | 7 | 6 | scoped in slice 2 | The order edit: the product picker is narrowed by the product scope, the order is looked up by id and a product of another country is refused. Every action has a rule in StaffOrderRoutes. |
 | `Admin\POS\POSController` | 6 | 4 | scoped in slice 2 | The POS grid and search offer the products of the employee's countries (the product scope), and a product of another country is refused by id. Every action has a rule in StaffOrderRoutes. Its discount and coupon actions left this count when the two of them moved into `App\Services\Pos\TillCart`: each held a product read its own loop never used, and the collapse deleted it. The coupon action came back when the uses of a coupon began to be counted in one place: it reads the coupon and its uses, and names no product. |
 | `Admin\POS\CartController` | 9 | 3 | scoped in slice 2 | The POS cart takes, prices and counts a product by id: a product of another country is refused. Every action has a rule in StaffOrderRoutes. |
 | `Admin\POS\POSOrderController` | 4 | 1 | scoped in slice 2 | Places a POS order only when every product of the cart is the employee's, and forwards a reader of one POS order to the orders screen, which the order.route:id rule narrows before the forward. Every action has a rule in StaffOrderRoutes. Its product read is `App\Services\Pos\TillSaleWriter`'s rather than its own, so it was listed among the controllers found by hand while the scan read an action's own source alone; it is back in this table because the scan now follows the markers that name a call one delegation hop out. |
 | `Admin\DashboardController` | 5 | 2 | scoped in slice 3 | The counters of products, stock and restock requests, and the top lists of products, narrowed to the employee's countries (the request is bound). Every action has a rule in StaffOrderRoutes. |
-| `Admin\ReportController` | 6 | 1 | scoped in slice 3 | The earning and product counts of the reports are narrowed to the employee's countries. Every action has a rule in StaffOrderRoutes. |
+| `Admin\ReportController` | 7 | 1 | scoped in slice 3 | The earning and product counts of the reports are narrowed to the employee's countries. Every action has a rule in StaffOrderRoutes. |
 | `Admin\ProductReportController` | 2 | 2 | scoped in slice 3 | The all-products report and its export list the products of the employee's countries. Every action has a rule in StaffOrderRoutes. |
 | `Admin\ProductStockReportController` | 2 | 2 | scoped in slice 3 | The stock report and its export list the products of the employee's countries. Every action has a rule in StaffOrderRoutes. |
 | `Admin\ProductWishlistReportController` | 2 | 2 | scoped in slice 3 | The wishlist report and its export list the products of the employee's countries. Every action has a rule in StaffOrderRoutes. |
@@ -1090,8 +1099,8 @@ The slices that follow slice 3 (the people, the dashboard, the reports and the s
 | `Admin\Marketplace\BrandRegistryController` | 6 | 0 | scoped in slice 5 | Settled in slice 5 by a REFUSAL rather than a narrowing, and the difference is written out: a brand decision crosses every market by construction (approving a claim says who may sell under that brand everywhere) and the exposure counts beside it are platform totals read with the query builder. Every action is `unavailable` in StaffMarketplaceRoutes, so a restricted employee is answered like for a page that does not exist. |
 | `Admin\Marketplace\CommissionRuleController` | 5 | 1 | scoped in slice 5 | A commission rule can name a product. Narrowed in slice 5 the way a SEO override is, through the polymorphic pair (StaffCountryProductRowScope on scope_id where scope_type is product): a restricted employee lists their own countries' product rules, and writing one is judged by the product it names. A global, category or vendor rule names no product, so it is left on the list -- it has no market to be hidden by -- and is refused to that employee for every write, because it changes what the sellers of every market are charged. Every action has a rule in StaffMarketplaceRoutes. |
 | `Admin\Marketplace\InventoryAdjustmentController` | 2 | 2 | scoped in slice 5 | Adjusts the stock of a product by id. Narrowed in slice 5: the adjustment is judged by the product id it posts, and the movement history the screen lists is narrowed through the product of each movement (StaffCountryProductRowScope on StockMovement). |
-| `Admin\Marketplace\PurchaseOrderController` | 7 | 2 | scoped in slice 5 | A purchase order line names a product. Narrowed in slice 5: creating one is judged by every line that names a catalogue product, and opening, placing, receiving or cancelling one is judged by EVERY line's product -- the rule an order follows, because a purchase order can buy two markets' goods. One that buys nothing from the catalogue belongs to no market and is refused rather than guessed at. |
-| `Admin\Marketplace\ReturnLogisticsController` | 5 | 2 | scoped in slice 5 | A return names a product, an order, a line, or several of those. Narrowed in slice 5 by whichever it names -- the product directly, or every product of the order or line it points at -- and the queue is narrowed through the order each return is of (StaffCountryOrderScope on ReturnShipment, subject `returns`). A return that names neither a product nor an order belongs to no market and fails closed. Every action has a rule in StaffMarketplaceRoutes. |
+| `Admin\Marketplace\PurchaseOrderController` | 7 | 4 | scoped in slice 5 | A purchase order line names a product. Narrowed in slice 5: creating one is judged by every line that names a catalogue product, and opening, placing, receiving or cancelling one is judged by EVERY line's product -- the rule an order follows, because a purchase order can buy two markets' goods. One that buys nothing from the catalogue belongs to no market and is refused rather than guessed at. |
+| `Admin\Marketplace\ReturnLogisticsController` | 5 | 3 | scoped in slice 5 | A return names a product, an order, a line, or several of those. Narrowed in slice 5 by whichever it names -- the product directly, or every product of the order or line it points at -- and the queue is narrowed through the order each return is of (StaffCountryOrderScope on ReturnShipment, subject `returns`). A return that names neither a product nor an order belongs to no market and fails closed. Every action has a rule in StaffMarketplaceRoutes. |
 | `Admin\Marketplace\WarehouseController` | 5 | 3 | scoped in slice 5 | Places and transfers the stock of a product by id. Narrowed in slice 5: both writes are judged by the product id, and the per-shelf breakdown is narrowed through the product of each balance (StaffCountryProductRowScope on WarehouseStock). The WAREHOUSE itself carries no market -- inventory_locations gained one and the marketplace's own warehouses table did not -- so a restricted employee still sees every shelf on the list, which the survey says rather than implies. |
 | `Admin\Fulfillment\M5aznProductsController` | 3 | 3 | scoped in slice 6 | A row of M5azn's own catalogue names the country of the ACCOUNT that lists it, and joins products with the QUERY BUILDER, so no scope reaches it. Settled by the account the page is for (`carrier_account` in StaffIntegrationRoutes, g:342): a country's own list belongs to that country's employees, and the platform-wide list, which holds the products of every country that has no account of its own, is refused to anybody who is restricted. Slice 6 had left it to whoever holds the default storefront's market. |
 | `Admin\Fulfillment\TorodMatchingController` | 13 | 5 | scoped in slice 6 | The warehouse's items and the courier's cities are those of the ACCOUNT whose list they are in. Settled the same way as M5azn's, by the account the page is for: `carrier_account` for all thirteen actions, so the platform-wide list is refused to anybody who is restricted. |
@@ -1102,6 +1111,9 @@ The slices that follow slice 3 (the people, the dashboard, the reports and the s
 | `Admin\SalesChannels\ChannelOrderController` | 7 | 1 | scoped in slice 6 | A channel order belongs to its ACCOUNT: order_id stays NULL until we take responsibility for fulfilling it. Narrowed in slice 6 by the account. Every action has a rule in StaffIntegrationRoutes. |
 | `Admin\SalesChannels\ChannelRoutingController` | 4 | 1 | scoped in slice 6 | A routing rule is judged by the product or the country it names; one that names neither decides where every market's parcels go, so it stays on the list and every write of it is refused -- the rule a global commission rule follows. Every action has a rule in StaffIntegrationRoutes. |
 | `Admin\OperationalCosts\ProductCostController` | 4 | 4 | scoped in slice 6 | A cost layer is what one product cost us in one warehouse, so it follows the product (StaffCountryProductRowScope on InventoryCostLayer), and recording one is judged by the product AND the warehouse. Every action has a rule in StaffCostRoutes. |
+| `Admin\OperationalCosts\ProfitabilityController` | 3 | 1 | scoped in slice 6 | The profit page of ONE sale is judged by the sale it names and prints the names of its goods, those of the employee's countries only (ProductNames::readBy). The list and its export are refused together. Every action has a rule in StaffCostRoutes. |
+| `Admin\OperationalCosts\CostEntryController` | 6 | 1 | not needed | Prints beside the number of a product its name, and only of the products of the employee's countries (ProductNames::readBy asks the scope itself); the others keep their number. The entry carries no market and is not narrowed. |
+| `Admin\OperationalCosts\InvoiceController` | 9 | 1 | not needed | As the cost entries: a line of a supplier's invoice prints the name of a product of the employee's countries and the number of any other. The invoice carries no market and is not narrowed. |
 | `Admin\OperationalCosts\ReturnController` | 2 | 1 | scoped in slice 6 | A return decision is about a line of a channel order, so it follows that order's account (StaffCountryChannelAccountScope through external_order_mappings). Every action has a rule in StaffCostRoutes. |
 
 ### Routes that read or name a product, of the controllers that are not needed
@@ -1111,6 +1123,8 @@ The slices that follow slice 3 (the people, the dashboard, the reports and the s
 | `Admin\Product\BrandController` | `POST admin/brand/delete` |
 | `Admin\Product\CategoryController` | `POST admin/category/update`<br>`POST admin/category/delete` |
 | `Admin\Settings\BusinessSettingsController` | `GET admin/business-settings/product-settings`<br>`POST admin/business-settings/product-settings` |
+| `Admin\OperationalCosts\CostEntryController` | `GET admin/operational-costs/entries/{entry}` |
+| `Admin\OperationalCosts\InvoiceController` | `GET admin/operational-costs/invoices/{invoice}` |
 | `Modules\AI\Admin\AIProductController` | `GET admin/product/title-auto-fill`<br>`GET admin/product/description-auto-fill`<br>`GET admin/product/general-setup-auto-fill`<br>`GET admin/product/price-others-auto-fill`<br>`GET admin/product/seo-section-auto-fill`<br>`GET admin/product/variation-setup-auto-fill`<br>`POST admin/product/analyze-image-auto-fill`<br>`POST admin/product/generate-title-suggestions` |
 | `Modules\AI\API\V3\AIAuctionProductController` | `GET admin/auction/product/title-auto-fill`<br>`GET admin/auction/product/description-auto-fill`<br>`GET admin/auction/product/general-setup-auto-fill`<br>`GET admin/auction/product/shipping-policy-auto-fill`<br>`GET admin/auction/product/auction-info-auto-fill`<br>`GET admin/auction/product/seo-section-auto-fill`<br>`POST admin/auction/product/analyze-image-auto-fill`<br>`POST admin/auction/product/generate-title-suggestions` |
 | `Admin\SalesChannels\ChannelAccountOperationsController` | `POST admin/sales-channels/accounts/{account}/product-group/members` |
@@ -1144,7 +1158,6 @@ The slices that follow slice 3 (the people, the dashboard, the reports and the s
 
 | Controller | Routes that read or name a product |
 |---|---|
-| `Admin\Settings\SeoTranslationController` |  |
 | `Admin\Promotion\FlashDealController` | `POST admin/deal/delete-product`<br>`GET admin/deal/add-product/{deal_id}`<br>`POST admin/deal/add-product/{deal_id}`<br>`GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS admin/deal/search-product` |
 | `Admin\Promotion\DealOfTheDayController` | `GET admin/deal/day`<br>`POST admin/deal/day`<br>`GET admin/deal/day-update/{id}`<br>`POST admin/deal/day-update/{id}` |
 | `Admin\Promotion\CouponController` | `GET admin/coupon/agreements` |
@@ -1183,6 +1196,7 @@ A restricted employee who has the permission of one of these screens still sees 
 | `Admin\SalesChannels\ChannelOrderController` | `GET admin/sales-channels/orders/{mapping}` |
 | `Admin\SalesChannels\ChannelRoutingController` | `GET admin/sales-channels/routing` |
 | `Admin\OperationalCosts\ProductCostController` | `GET admin/operational-costs/product-costs`<br>`POST admin/operational-costs/product-costs`<br>`GET admin/operational-costs/product-costs/products/search`<br>`GET admin/operational-costs/product-costs/{layer}` |
+| `Admin\OperationalCosts\ProfitabilityController` | `GET admin/operational-costs/profit/orders/{type}/{id}` |
 | `Admin\OperationalCosts\ReturnController` | `GET admin/operational-costs/returns` |
 
 ### Blind spots of the scan, found by hand
@@ -1196,7 +1210,10 @@ still an admin controller, nothing more), with what is done about them:
 | `Admin\V2AdvancedSearchController` | scoped in slice 3 | The header search of the new layout is the same search (StaffSearchHits). |
 | `Admin\Commerce\CollectionController` | scoped in slice 4 | The preview of a collection resolves its products through CollectionResolver, which reads them with the model, so the product scope narrows the preview as soon as the request is bound. Scoped in slice 4; a collection itself has no market. |
 | `Admin\Order\RefundController` | scoped in slice 2 | A refund request follows the country of the product of the order line it is about. The refund lists, their exports, the details and the decision on a request go through the scope of the refund requests and the rules of StaffOrderRoutes. |
+| `Admin\DashboardFiguresController` | scoped in slice 3 | The best products and categories of a period and the state of the stock, read by `App\Services\Dashboard\GoodsFigures` in the copy that keeps its sums for the readers who see the same orders, narrowed to the employee's countries (the request is bound); the stock is told only to those who hold the catalogue. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Telemetry\AnalyticsController` | scoped in slice 3 | The analytics export by product counts the products of every country, so it is unavailable to a restricted employee (StaffOrderRoutes). |
+| `Admin\Marketplace\GoodsController` | scoped in slice 5 | Finds a product by its name for the forms of the marketplace desk that keep it by its number (GoodsByNumber, read with the model): `list` in StaffMarketplaceRoutes, so an employee finds the products of their own countries only. |
+| `Admin\Settings\SeoTranslationController` | scoped in slice 4 | Lists the products whose SEO text can be translated, finds one by its name and names the one that is open; `App\Services\Seo\WhatCanBeFound` asks the model, so the scan of the controller itself sees no product. Narrowed in slice 4: the screen is polymorphic, so `entity_id` is judged as a product id only when `entity_type` says `product`, and the twenty most recent overrides are narrowed through the product each hangs off (StaffCountryProductRowScope on SeoMetaTranslation, which leaves the overrides of a category, a brand, a shop or a page alone -- they have no market). |
 | `Admin\Settings\SiteMapController` | scoped in slice 4 | The site map lists the active products of every country, which `App\Services\Seo\PlatformSitemap` asks `StorefrontSitemap` for: two hops out, further than the scan reads. It is refused, not narrowed: a site map is a platform-wide artefact with no part a restricted employee owns, so every action of the screen is `unavailable` to them. |
 | `Admin\Order\DeliverySyriaDispatchController` | scoped in slice 2 | Dispatches an order to the Delivery Syria courier by its id: an order route like the order screens (StaffOrderRoutes). It reads no product. |
 | `Admin\Order\PayLaterOrderController` | scoped in slice 2 | Takes, sends back or gives up the money a buy-now-pay-later provider promised for one order, by the id of the order (StaffOrderRoutes). It reads no product. |
@@ -1232,8 +1249,8 @@ It walks the real route table and fails for an admin controller that reads any o
 The scan reads the models, the repositories, the tables, the relations, the services that hold the sums, the wallets, and an order id in a request, in the source of each action and
 in the file of each controller. The scoped controllers are exactly the ones that have rules in `StaffOrderRoutes`, and a test keeps this document in step.
 
-**39 controllers: 7 scoped in slice 2, 17 scoped in slice 3, 1 scoped in slice 4, 3 scoped in slice 5, 5 scoped in slice 6, 6 not needed, 0 out of slice 6.**
-**133 routes read or name an order: 39 scoped in slice 2, 58 scoped in slice 3, 1 scoped in slice 4, 5 scoped in slice 5, 15 scoped in slice 6, 15 not needed, 0 out of slice 6.**
+**43 controllers: 7 scoped in slice 2, 19 scoped in slice 3, 1 scoped in slice 4, 4 scoped in slice 5, 5 scoped in slice 6, 7 not needed, 0 out of slice 6.**
+**140 routes read or name an order: 41 scoped in slice 2, 61 scoped in slice 3, 1 scoped in slice 4, 6 scoped in slice 5, 15 scoped in slice 6, 16 not needed, 0 out of slice 6.**
 
 | Slice | What it takes |
 |---|---|
@@ -1245,20 +1262,21 @@ in the file of each controller. The scoped controllers are exactly the ones that
 
 | Controller | Admin routes | Routes that read or name an order | Status | Why |
 |---|---:|---:|---|---|
-| `Admin\Order\OrderController` | 18 | 18 | scoped in slice 2 | Every order screen: the lists per status with their filters and counters, the exports, the details with the neighbours of an order, and every action on an order. Every action has a rule in StaffOrderRoutes. |
+| `Admin\Order\OrderController` | 19 | 19 | scoped in slice 2 | Every order screen: the lists per status with their filters and counters, the exports, the details with the neighbours of an order, and every action on an order. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Order\OrderEditController` | 7 | 7 | scoped in slice 2 | The order edit: the order is looked up by id, the product picker is narrowed by the product scope and a product of another country is refused. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Order\DeliverySyriaDispatchController` | 1 | 1 | scoped in slice 2 | Dispatches an order to the Delivery Syria courier by its id: an order route like the order screens. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Order\PayLaterOrderController` | 3 | 3 | scoped in slice 2 | Takes, sends back or gives up the money a buy-now-pay-later provider promised for one order, by the id of the order. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Order\PayLaterPromiseController` | 4 | 4 | scoped in slice 3 | The buy-now-pay-later payments nobody's order explains: most have no order, so there is nothing to judge a restricted employee's countries by, and every action answers them that it is unavailable. |
-| `Admin\Order\RefundController` | 4 | 4 | scoped in slice 2 | The refund requests: the lists, their exports, the details and the decision follow the order line each request is about. Every action has a rule in StaffOrderRoutes. |
+| `Admin\Order\RefundController` | 5 | 5 | scoped in slice 2 | The refund requests: the lists, their exports, the details and the decision follow the order line each request is about. Every action has a rule in StaffOrderRoutes. |
 | `Admin\POS\POSController` | 6 | 2 | scoped in slice 2 | The POS grid lists the products of the employee's countries and the filter of the POS orders reads the orders of the scope. Every action has a rule in StaffOrderRoutes. |
 | `Admin\POS\POSOrderController` | 4 | 4 | scoped in slice 2 | Places a POS order only when every product of the cart is the employee's, and forwards a reader of one POS order to the orders screen, which the order.route:id rule narrows before the forward. Every action has a rule in StaffOrderRoutes. |
-| `Admin\Customer\CustomerController` | 15 | 2 | scoped in slice 3 | The list of customers counts the orders of each, the screen of one customer lists their orders and counts their refund requests, and the export holds their orders: all in the employee's countries. A customer belongs to no country, so the list of customers is not narrowed. Every action has a rule in StaffOrderRoutes. |
+| `Admin\Customer\CustomerController` | 16 | 3 | scoped in slice 3 | The list of customers counts the orders of each, the screen of one customer lists their orders and counts their refund requests, and the export holds their orders: all in the employee's countries. A customer belongs to no country, so the list of customers is not narrowed. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Deliveryman\DeliveryManController` | 15 | 8 | scoped in slice 3 | The orders, the earnings per order and the status history of a delivery man, and the status history of an order by its number, in the employee's countries. The wallet overview and the ratings of a delivery man are unavailable to a restricted employee. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Vendor\VendorController` | 17 | 7 | scoped in slice 3 | The orders of a vendor and their export, an order read by its number, the money records of a vendor and the order counts of the list of vendors, in the employee's countries. The request is bound for the whole controller, so the product tab of a vendor lists the employee's countries too. Every action has a rule in StaffOrderRoutes. |
 | `Admin\DashboardController` | 5 | 5 | scoped in slice 3 | The counters, earnings and graphs, the top lists and the real-time poller of the dashboard read the orders, lines, money records and refunds of the employee's countries. The wallets (the admin wallet, the top vendors by earning, the auction wallet) cannot be told apart by country and are not shown to a restricted employee. Every action has a rule in StaffOrderRoutes. |
+| `Admin\DashboardFiguresController` | 3 | 0 | scoped in slice 3 | What a period sold, how the money was shared, the stages, hours and channels of its orders and its best products, all counted from the orders and money records of the employee's countries. The goal of a market is set by those who see the whole platform. Every action has a rule in StaffOrderRoutes. |
 | `Admin\OrderReportController` | 3 | 3 | scoped in slice 3 | The order report, its totals and its charts sum the orders of the employee's countries. Every action has a rule in StaffOrderRoutes. |
-| `Admin\ReportController` | 6 | 5 | scoped in slice 3 | The earning reports sum the orders, their money records and refunds of the employee's countries, and its export by vendor does the same. The vendor earning report is made of the wallets of the vendors and is unavailable to a restricted employee. Every action has a rule in StaffOrderRoutes. |
+| `Admin\ReportController` | 7 | 6 | scoped in slice 3 | The earning reports sum the orders, their money records and refunds of the employee's countries, and its export by vendor does the same. The vendor earning report is made of the wallets of the vendors and is unavailable to a restricted employee. Every action has a rule in StaffOrderRoutes. |
 | `Admin\TransactionReportController` | 7 | 7 | scoped in slice 3 | The order transaction report lists and sums the money records of the orders of the employee's countries. The wallet bonus tab, its sheet and its paper read the customers' ledger, each row by the country it records. Every action has a rule in StaffOrderRoutes. |
 | `Admin\ExpenseTransactionReportController` | 4 | 4 | scoped in slice 3 | The expense transaction report lists and sums the discounts and delivery expenses of the orders of the employee's countries. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Report\RefundTransactionController` | 3 | 3 | scoped in slice 3 | The refund transaction report lists the money records of the refunds about a line of the employee's countries. Every action has a rule in StaffOrderRoutes. |
@@ -1267,7 +1285,7 @@ in the file of each controller. The scoped controllers are exactly the ones that
 | `Admin\Telemetry\AnalyticsController` | 7 | 1 | scoped in slice 3 | The analytics screens count visits, orders and revenue from rollups that carry no country of the shop, so they cannot be told apart by country: every action is unavailable to a restricted employee until the owner decides what they may see. Every action has a rule in StaffOrderRoutes. |
 | `Modules\TaxModule\Admin\Reports\AdminTaxReportController` | 4 | 0 | scoped in slice 3 | The tax report and its details and exports sum the taxes of the money records of the orders of the employee's countries. Every action has a rule in StaffOrderRoutes. |
 | `Modules\TaxModule\Admin\Reports\VendorTaxReportController` | 4 | 2 | scoped in slice 3 | The vendor tax reports and their exports sum the orders and taxes of the employee's countries; the raw sum over the orders table is narrowed by the same rule. Every action has a rule in StaffOrderRoutes. |
-| `Admin\Product\ProductController` | 41 | 2 | not needed | Counts the order lines of a product the employee works with: the lines of their own products, narrowed by the product scope of slice 1. It lists no order. |
+| `Admin\Product\ProductController` | 43 | 2 | not needed | Counts the order lines of a product the employee works with: the lines of their own products, narrowed by the product scope of slice 1. It lists no order. |
 | `Admin\Settings\BusinessSettingsController` | 15 | 2 | not needed | The refund setup page is a setting of the shop. It reads no order. |
 | `Admin\Settings\OrderSettingsController` | 2 | 2 | not needed | The order settings page is a setting of the shop. It reads no order. |
 | `Admin\Settings\AbandonedCartSettingsController` | 2 | 1 | not needed | The abandoned-cart reminder is one setting of the installation -- one idle window, one maximum age, one minimum cart value -- and the two figures the page shows are the platform's counts: the reminders sent, clicked and recovered, and how many carts are pending now. The pending count asks each candidate's orders whether they have already bought (AbandonedCartService), which is the order read the scan finds; it lists no order and names none, and the settings family of the admin panel is outside the six slices, as the refund setup and the order settings pages beside it are. |
@@ -1281,6 +1299,9 @@ in the file of each controller. The scoped controllers are exactly the ones that
 | `Admin\SalesChannels\ChannelOrderController` | 7 | 7 | scoped in slice 6 | A channel order belongs to its ACCOUNT, not to an order of ours: order_id stays NULL until we take responsibility for fulfilling it, so the account is the key the row always has. Narrowed in slice 6 by the account (StaffCountryChannelAccountScope). Every action has a rule in StaffIntegrationRoutes. |
 | `Admin\OperationalCosts\ProfitabilityController` | 3 | 1 | scoped in slice 6 | The profit page of ONE sale names an order of ours or a channel order and is judged by whichever it names. The LIST and its export are read by SaleDocumentReader with the query builder and the rollup has no market dimension, so both are refused together rather than narrowing a page whose export hands over every market. Every action has a rule in StaffCostRoutes. |
 | `Admin\Fulfillment\TorodMatchingController` | 13 | 2 | scoped in slice 6 | The Torod matching reads orders twice through the helpers of its own services: the city review reads the shipping-address snapshots of the HELD shipments whose city is unmapped (ProviderCityReview), and approving a match counts the orders still depending on the provider the product has now (ProductProviderAssignmentService::activeOperations). Both belong to the ACCOUNT the page is for, like the list they are about: every one of its thirteen actions is `carrier_account` in StaffIntegrationRoutes. |
+| `Admin\Commerce\SegmentController` | 4 | 1 | not needed | The page of the customer groups counts the customers of the whole shop in each group by their orders (SegmentSizes). Only an employee who holds every country and may open the customer screens is given the counts; an employee of some countries sees the groups without them. A group itself carries no market. |
+| `Admin\ChattingController` | 3 | 1 | scoped in slice 3 | Beside a conversation stand the figures of the person who writes: the orders a delivery man has on the way, what he delivered and his last orders, and a customer's own. WhatIsKnownOfWhoWrites reads them in the employee's countries, and only for an employee who may read orders at all; the conversations carry no country and are not narrowed. |
+| `Admin\Marketplace\SlaController` | 3 | 1 | scoped in slice 5 | The page of the deadlines counts the orders that still wait for their shop, by the time they have left. OrdersAgainstTheClock counts them in the employee's countries; the deadlines are one setting of the marketplace and the breaches are the shops' own. |
 | `Admin\MyFatoorah\SettingsController` | 10 | 4 | scoped in slice 6 | A payment ATTEMPT names a payment_request_id and not an order -- the order does not exist yet when the attempt is made -- so no row of this monitor can be told apart by market, while its actions refund money and re-run webhooks. Settled in slice 6 by a REFUSAL: every action is `unavailable` in StaffIntegrationRoutes. |
 | `Admin\Deliveryman\DeliveryManCashCollectController` | 2 | 2 | scoped in slice 3 | The platform takes the cash a rider is holding. A rider belongs to no market, so what is judged is the currency of the cash: with the money switch on an employee sees and collects a rider's cash in the currencies whose every market is theirs, and nothing of it while a rider has one wallet for the money of every market. With that switch off the screen names no order and is not narrowed. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Deliveryman\DeliverymanWithdrawController` | 5 | 1 | scoped in slice 3 | The withdrawal requests of riders: with the money switch on the list, its export, the details and the decision follow the currency the request names, and a request that names none is refused to a restricted employee. With that switch off they are not narrowed. Every action has a rule in StaffOrderRoutes. |
@@ -1293,8 +1314,9 @@ in the file of each controller. The scoped controllers are exactly the ones that
 | `Admin\Deliveryman\DeliveryManController` | `GET admin/delivery-man/list`<br>`GET admin/delivery-man/export`<br>`GET admin/delivery-man/earning-statement-overview/{id}`<br>`GET admin/delivery-man/order-wise-earning/{id}`<br>`GET admin/delivery-man/order-list-by-filer/{id}`<br>`GET admin/delivery-man/order-history-log/{id}`<br>`GET admin/delivery-man/order-history-log-export/{id}`<br>`GET admin/delivery-man/ajax-order-status-history/{order}` |
 | `Admin\Vendor\VendorController` | `GET admin/vendors/list`<br>`POST admin/vendors/add`<br>`GET admin/vendors/order-list-export/{vendor_id}`<br>`GET admin/vendors/export`<br>`GET admin/vendors/order-details/{order_id}/{vendor_id}`<br>`GET admin/vendors/view/{id}/{tab?}`<br>`POST admin/vendors/withdraw-status/{id}` |
 | `Admin\DashboardController` | `GET admin/dashboard`<br>`POST admin/dashboard/order-status`<br>`GET admin/dashboard/earning-statistics`<br>`GET admin/dashboard/order-statistics`<br>`GET admin/dashboard/real-time-activities` |
+| `Admin\DashboardFiguresController` | `GET admin/dashboard/sales` |
 | `Admin\OrderReportController` | `GET admin/report/order`<br>`GET admin/report/order-report-excel`<br>`GET admin/report/order-report-pdf` |
-| `Admin\ReportController` | `GET admin/report/admin-earning`<br>`GET admin/report/admin-earning-excel-export`<br>`POST admin/report/admin-earning-duration-download-pdf`<br>`GET admin/report/vendor-earning`<br>`GET admin/report/vendor-earning-excel-export` |
+| `Admin\ReportController` | `GET admin/report/admin-earning`<br>`GET admin/report/admin-earning-excel-export`<br>`POST admin/report/admin-earning-duration-download-pdf`<br>`GET admin/report/vendor-earning`<br>`GET admin/report/vendor-earning-excel-export`<br>`GET admin/dashboard/earnings` |
 | `Admin\TransactionReportController` | `GET admin/transaction/order-transaction-list`<br>`GET admin/transaction/pdf-order-wise-transaction`<br>`GET admin/transaction/order-transaction-export-excel`<br>`GET admin/transaction/order-transaction-summary-pdf`<br>`GET admin/transaction/wallet-bonus` |
 | `Admin\ExpenseTransactionReportController` | `GET admin/transaction/expense-transaction-list`<br>`GET admin/transaction/pdf-order-wise-expense-transaction`<br>`GET admin/transaction/expense-transaction-export-excel`<br>`GET admin/transaction/expense-transaction-summary-pdf` |
 | `Admin\Report\RefundTransactionController` | `GET admin/report/transaction/refund-transaction-list`<br>`GET admin/report/transaction/refund-transaction-export`<br>`GET admin/report/transaction/refund-transaction-summary-pdf` |
@@ -1304,14 +1326,16 @@ in the file of each controller. The scoped controllers are exactly the ones that
 | `Modules\TaxModule\Admin\Reports\AdminTaxReportController` |  |
 | `Modules\TaxModule\Admin\Reports\VendorTaxReportController` | `GET admin/report/vendor-tax-report`<br>`GET admin/report/vendor-tax-export` |
 | `Admin\Order\PayLaterPromiseController` | `GET admin/orders/pay-later-promises`<br>`POST admin/orders/pay-later-promises/{attempt}/ask-again`<br>`POST admin/orders/pay-later-promises/{attempt}/cancel`<br>`POST admin/orders/pay-later-promises/{attempt}/refund` |
+| `Admin\ChattingController` | `GET admin/messages/index/{type}` |
 
 ### Routes that read or name an order, of the controllers that are not needed
 
 | Controller | Routes that read or name an order |
 |---|---|
-| `Admin\Product\ProductController` | `GET admin/products/view/{addedBy}/{id}`<br>`GET admin/products/export-excel/{type}` |
+| `Admin\Product\ProductController` | `GET admin/products/view/{addedBy}/{id}`<br>`GET admin/products/export-excel/{type}`<br>`GET admin/products/price-as-met` |
 | `Admin\Settings\BusinessSettingsController` | `GET admin/business-settings/refund-setup`<br>`POST admin/business-settings/refund-setup` |
 | `Admin\Settings\OrderSettingsController` | `GET admin/business-settings/order-settings/index`<br>`POST admin/business-settings/order-settings/update-order-settings` |
+| `Admin\Commerce\SegmentController` | `GET admin/commerce/segments` |
 | `Admin\Settings\AbandonedCartSettingsController` | `GET admin/business-settings/abandoned-cart/index` |
 | `Admin\Marketplace\PurchaseOrderController` | `GET admin/marketplace/purchase-orders`<br>`GET admin/marketplace/purchase-orders/create`<br>`POST admin/marketplace/purchase-orders`<br>`GET admin/marketplace/purchase-orders/{id}`<br>`POST admin/marketplace/purchase-orders/{id}/place`<br>`POST admin/marketplace/purchase-orders/{id}/receive`<br>`POST admin/marketplace/purchase-orders/{id}/cancel` |
 | `Admin\Storefront\MarketSetupController` | `POST admin/storefronts/{country}/market/company` |
@@ -1322,12 +1346,11 @@ in the file of each controller. The scoped controllers are exactly the ones that
 |---|---|
 | `Admin\Settings\InhouseShopController` | `GET admin/business-settings/inhouse-shop` |
 
-### Routes that read or name an order, of the controllers that are out of slice 6
-
-A restricted employee who has the permission of one of these screens still sees the orders of every country there. Each is named for the slice that takes it, or for the owner.
+### Routes that read or name an order, of the controllers scoped in slices 5 and 6, and of the two screens of the riders' money
 
 | Controller | Routes that read or name an order |
 |---|---|
+| `Admin\Marketplace\SlaController` | `GET admin/marketplace/sla` |
 | `Admin\Marketplace\FulfillmentController` | `GET admin/marketplace/fulfillments`<br>`POST admin/marketplace/fulfillments` |
 | `Admin\Marketplace\ReturnLogisticsController` | `POST admin/marketplace/returns`<br>`POST admin/marketplace/returns/{id}/receive` |
 | `Admin\Product\ReviewController` | `GET admin/reviews/list` |
@@ -1352,6 +1375,7 @@ fails the day one reaches it.
 | `Admin\InhouseProductSaleController` | scoped in slice 3 | The in-house sales report counts the sales of the order lines of the employee's countries through the product repository, for their products. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Customer\CustomerWalletController` | scoped in slice 3 | The wallet report and a customer's wallet movements. The reason they were the owner's to decide -- "they carry no order and no country" -- stopped being true when wallet_transactions gained storefront_country: each row records its own market, so a restricted employee is shown the movements of their markets through StaffCountryLedgerScope. The bonus setup is the platform's own configuration and lists nothing. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Customer\CustomerLoyaltyController` | scoped in slice 3 | A customer's loyalty movements, narrowed the same way through loyalty_point_transactions.storefront_country. Every action has a rule in StaffOrderRoutes. |
+| `Admin\HelpAndSupport\SupportTicketController` | scoped in slice 3 | Beside a support ticket stand the orders, the refunds and the money of the customer who wrote it (WhatIsKnownOfWhoWrites through CustomerAtAGlance), read in the employee's countries as in the customer's own file; the tickets carry no country and are not narrowed. |
 | `Admin\Marketplace\SellerScorecardController` | scoped in slice 5 | The scorecard of a seller is made of its orders of every country, through SellerScorecardService, which reads them with the QUERY BUILDER so no scope reaches them -- and which market's orders count towards a seller's tier is a question nobody has answered. Settled in slice 5 by a REFUSAL: `unavailable` in StaffMarketplaceRoutes, so a restricted employee is answered like for a page that does not exist rather than shown a platform total. |
 | `Admin\Marketplace\SettlementController` | scoped in slice 5 | The settlements of the sellers are made of their orders of every country, through a vendor ledger keyed by seller, currency and legal entity and not by market (E-17.2 ships off), so a settlement cannot be split by country at all; and the separation of duties and the payment terms on that page change what happens in every market. Settled in slice 5 by a REFUSAL: every action is `unavailable` in StaffMarketplaceRoutes. |
 | `Admin\OperationalCosts\OverviewController` | scoped in slice 6 | The overview of the operational costs aggregates the profit of the orders of every country, and the rollup has no market dimension to narrow. Settled in slice 6 by a REFUSAL: `unavailable` in StaffCostRoutes, so an employee of one market is not shown a platform total as though it were theirs. |
@@ -1369,7 +1393,7 @@ These screens were in neither survey, so a screen that hands an employee the pow
 It walks the real route table and fails for an admin controller that reads any of those and is not in `tests/Support/StaffGovernanceInventory.php` with a reason. Writing an
 audit line is NOT part of it -- forty controllers record one, and that is G1-08's business rather than a screen that shows one.
 
-**14 controllers: 2 master-only, 1 scoped, 9 not needed, 2 out.**
+**16 controllers: 2 master-only, 1 scoped, 11 not needed, 2 out.**
 
 | Controller | Admin routes | Routes that read it | Status |
 |---|---:|---:|---|
@@ -1377,6 +1401,8 @@ audit line is NOT part of it -- forty controllers record one, and that is G1-08'
 | `Admin\Employee\CustomRoleController` | 7 | 7 | master only |
 | `Admin\Marketplace\AuditLogController` | 1 | 1 | scoped |
 | `Admin\Marketplace\ApprovalController` | 3 | 1 | not needed |
+| `Admin\Marketplace\ExchangeRateController` | 2 | 1 | not needed |
+| `Admin\Marketplace\SettlementController` | 9 | 1 | not needed |
 | `Admin\ProfileController` | 3 | 3 | not needed |
 | `Admin\Vendor\VendorController` | 17 | 1 | not needed |
 | `Admin\Settings\InhouseShopController` | 6 | 1 | not needed |

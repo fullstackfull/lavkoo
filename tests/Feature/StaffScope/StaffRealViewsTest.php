@@ -26,6 +26,7 @@ use ReflectionProperty;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsStaffReportWorld;
 use Tests\Support\BuildsStaffScopeWorld;
+use Tests\Support\BuildsWhatACustomerSaidAndHolds;
 use Tests\Support\Loyalty\LoyaltyTables;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\Support\StaffProbe\LayoutProbeController;
@@ -62,6 +63,7 @@ class StaffRealViewsTest extends TestCase
 {
     use BuildsStaffReportWorld;
     use BuildsStaffScopeWorld;
+    use BuildsWhatACustomerSaidAndHolds;
     use RestoresLanguageFiles;
 
     /** Holds `orders` and `pos`, and is given Kuwait below. */
@@ -298,7 +300,7 @@ class StaffRealViewsTest extends TestCase
         $page->assertOk('the route rate screen answered an error inside the real admin layout');
         $content = (string) $page->getContent();
         $this->assertStringContainsString('<!DOCTYPE html>', $content, 'the real layout did not render around it');
-        $this->assertStringContainsString('KW — KWD', $content, 'the destination does not say which money a route into it is priced in');
+        $this->assertStringContainsString('Kuwait (KWD)', $content, 'the destination does not say which money a route into it is priced in');
         $this->assertStringNotContainsString('SA — ', $content, 'the default market was offered a currency it does not have of its own');
     }
 
@@ -326,6 +328,7 @@ class StaffRealViewsTest extends TestCase
             'isRead' => false,
             'typeLists' => [],
             'typeChoices' => [],
+            'ourNames' => [\App\Services\SalesChannels\Listings\ChannelTaxonomyMap::PRODUCT_TYPE => ['41' => 'Care of the skin']],
         ]))->middleware(['web', 'admin']);
         $this->signInAsKuwaitEmployee();
 
@@ -335,6 +338,7 @@ class StaffRealViewsTest extends TestCase
         $content = (string) $page->getContent();
         $this->assertStringContainsString('<!DOCTYPE html>', $content, 'the real layout did not render around it');
         $this->assertStringContainsString('Cilt bakimi', $content, 'a recorded mapping is not listed');
+        $this->assertStringContainsString('Care of the skin', $content, 'and what it stands for in our shop is said by its name');
         $this->assertStringContainsString(
             e(translate('channel_taxonomy_is_not_being_read')),
             $content,
@@ -516,6 +520,7 @@ class StaffRealViewsTest extends TestCase
      */
     public function test_the_real_customer_page_tells_a_restricted_employee_nothing_about_points_below_zero(): void
     {
+        $this->buildWhatACustomerSaidAndHolds();
         $this->thePeopleEmployee();
         // The page names the in-house shop beside its orders, and every installation holds that row.
         DB::table('shops')->insert(['seller_id' => 0, 'author_type' => 'admin', 'name' => 'In-house shop']);

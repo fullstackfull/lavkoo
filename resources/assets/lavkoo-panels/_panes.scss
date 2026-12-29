@@ -1,0 +1,86 @@
+// The surfaces of a page. A pane is glass lit from the lamp above the page; a stage keeps the night on a light page too; the lamp is the one warm thing to do;
+// a corner may be cut out for a round button. motion.js tells every pane where the lamp is.
+
+.k-pane, .k-edge { position: relative; min-width: 0; isolation: isolate; }
+.k-pane::before, .k-edge::before { @include lit-edge; }
+.k-pane { border-radius: var(--p-r); background: var(--p-pane); box-shadow: var(--p-pane-shadow); color: var(--p-text); }
+.k-pane::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(760px 460px at var(--p-lamp-x, 50%) var(--p-lamp-y, -120px), color-mix(in srgb, var(--p-pane-lamp) calc(var(--p-near, 1) * 100%), transparent), transparent 78%);
+}
+
+.k-pane__head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; min-width: 0; }
+.k-pane__head > :last-child:not(:first-child):is(a, button, .k-segments) { margin-inline-start: auto; align-self: center; }
+.k-title { margin: 0; font-size: 15.5px; font-weight: 700; line-height: 1.35; color: var(--p-text); }
+.k-note { margin: 0; font-size: 13px; font-weight: 500; line-height: 1.45; color: var(--p-muted); }
+
+// A figure in the page: the amount large and light, its currency and its fraction a step behind.
+.k-figure { display: inline-flex; align-items: baseline; unicode-bidi: isolate; white-space: nowrap; }
+.k-figure__unit { font-size: max(.66em, 10.5px); font-weight: 600; letter-spacing: .02em; margin-inline-end: .42em; opacity: .82; }
+.k-figure__unit.is-after { margin-inline: .3em 0; }
+.k-figure__part { font-size: max(.72em, 11px); opacity: .74; }
+.is-counting .k-figure { font-variant-numeric: tabular-nums; }
+
+// ---- the stage: the night of the garden, on a light page as well
+.k-night.k-pane { background: radial-gradient(760px 460px at 78% -60px, rgb(240 205 150 / .2), transparent 74%), radial-gradient(900px 560px at 10% 118%, rgb(38 150 112 / .34), transparent 70%), linear-gradient(180deg, #0d3a29, #08291c 52%, #06221700), #07251a; }
+[dir="rtl"] .k-night.k-pane { background: radial-gradient(760px 460px at 22% -60px, rgb(240 205 150 / .2), transparent 74%), radial-gradient(900px 560px at 90% 118%, rgb(38 150 112 / .34), transparent 70%), linear-gradient(180deg, #0d3a29, #08291c 52%, #06221700), #07251a; }
+:root[data-k-theme="dark"] .k-night.k-pane { background: var(--p-pane); }
+.k-stage { border-radius: var(--p-r-stage); }
+
+// ---- the lamp: what waits for a hand now
+.k-lamp {
+  @include sand-lamp;
+  position: relative;
+  display: grid;
+  min-width: 0;
+  isolation: isolate;
+  padding: 14px 18px 16px;
+  border-radius: 26px;
+  background: var(--p-lamp);
+  box-shadow: var(--p-lamp-glow);
+  color: var(--p-lamp-ink);
+  text-decoration: none;
+}
+.k-lamp:hover { color: var(--p-lamp-ink); }
+.k-lamp__count { justify-self: start; direction: ltr; font-size: clamp(48px, 33cqi, 82px); font-weight: 250; line-height: .95; letter-spacing: -.06em; }
+.k-lamp__words { font-size: 18px; font-weight: 800; line-height: 1.25; }
+.k-lamp__more { display: flex; align-items: center; gap: 8px; margin-top: 7px; font-size: 13px; font-weight: 500; color: var(--p-lamp-ink-2); min-width: 0; }
+.k-lamp__more img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--p-lamp-flat); }
+.k-lamp__more img + img { margin-inline-start: -16px; }
+.k-lamp__go { position: absolute; top: 0; inset-inline-end: 0; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--p-lamp-button); color: var(--p-lamp-button-ink); transition: transform var(--p-base) var(--p-spring); }
+.k-lamp:hover .k-lamp__go, .k-lamp:focus-visible .k-lamp__go { transform: scale(1.08); }
+
+// ---- a corner that is cut out. Until the script has drawn it, the pane has an ordinary corner.
+.k-cut__ground, .k-cut__line { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.k-cut__line { width: 100%; height: 100%; overflow: visible; }
+.k-cut__line path { fill: none; stroke: var(--p-line-strong); stroke-width: 1; }
+.k-cut__button { position: absolute; top: 0; inset-inline-end: 0; z-index: 4; }
+.is-cut { background: none !important; box-shadow: none; overflow: visible; }
+.is-cut::before, .is-cut::after { content: none; }
+.is-cut > .k-cut__ground { background: var(--p-pane); }
+.is-cut.k-night > .k-cut__ground { background: radial-gradient(760px 460px at 78% -60px, rgb(240 205 150 / .2), transparent 74%), radial-gradient(900px 560px at 10% 118%, rgb(38 150 112 / .34), transparent 70%), linear-gradient(180deg, #0d3a29, #08291c 52%, #06221700), #07251a; }
+[dir="rtl"] .is-cut.k-night > .k-cut__ground { background: radial-gradient(760px 460px at 22% -60px, rgb(240 205 150 / .2), transparent 74%), radial-gradient(900px 560px at 90% 118%, rgb(38 150 112 / .34), transparent 70%), linear-gradient(180deg, #0d3a29, #08291c 52%, #06221700), #07251a; }
+:root[data-k-theme="dark"] .is-cut.k-night > .k-cut__ground { background: var(--p-pane); }
+.is-cut.k-lamp > .k-cut__ground { background: var(--p-lamp); }
+.is-cut.k-lamp > .k-cut__line path { stroke: transparent; }
+
+// ---- round buttons and quiet links of a pane
+.k-round { display: inline-grid; place-items: center; flex: none; width: var(--p-touch); height: var(--p-touch); padding: 0; border: 0; border-radius: 50%; background: var(--p-fill); color: var(--p-text); text-decoration: none; transition: background-color var(--p-fast), color var(--p-fast), box-shadow var(--p-fast); }
+.k-round:hover { background: var(--p-fill-2); color: var(--p-text); box-shadow: inset 0 0 0 1px var(--p-line-strong); }
+.k-round:active { filter: brightness(.93); }
+.k-round--lamp, .k-round--lamp:hover { background: var(--p-lamp); color: var(--p-lamp-ink); }
+.k-round--large { width: 48px; height: 48px; }
+.k-round--small { width: 36px; height: 36px; }
+
+// ---- a page laid out in twelve columns, where every part is as large as what it says
+.k-bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--p-gap); align-items: stretch; > * { grid-column: span 12; min-width: 0; } }
+@media (min-width: 1200px) {
+  @each $wide in 3, 4, 5, 6, 7, 8, 9 { .k-bento > .k-span-#{$wide} { grid-column: span #{$wide}; } }
+  .k-bento > .is-tall { grid-row: span 2; }
+}
+@media (min-width: 760px) and (max-width: 1199px) { .k-bento > :is(.k-span-3, .k-span-4, .k-span-5, .k-span-6) { grid-column: span 6; } }

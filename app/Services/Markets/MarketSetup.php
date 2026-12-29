@@ -99,7 +99,7 @@ final class MarketSetup
             ...$market,
             'steps' => array_map(fn (string $step): array => [
                 'key' => $step,
-                'name' => $this->nameOf(step: $step),
+                'name' => self::nameOf(step: $step),
                 'prerequisites' => $step === self::REVIEW ? $asked : array_values(array_intersect(self::STEPS[$step], $asked)),
                 'unmet' => $step === self::REVIEW ? $unmet : array_values(array_intersect(self::STEPS[$step], $unmet)),
             ], array_keys(self::STEPS)),
@@ -139,7 +139,7 @@ final class MarketSetup
         };
     }
 
-    private function nameOf(string $step): string
+    public static function nameOf(string $step): string
     {
         return match ($step) {
             'identity' => translate('market_step_identity'),
@@ -217,7 +217,7 @@ final class MarketSetup
     {
         $names = array_column((array) getWebConfig(name: 'language'), 'name', 'code');
 
-        return array_combine(LocalisedSettings::activeLocales(), array_map(static fn (string $code): string => (string) ($names[$code] ?? $code), LocalisedSettings::activeLocales()));
+        return array_combine(LocalisedSettings::activeLocales(), array_map(static fn (string $code): string => languageNameForItsReaders(code: $code, name: ucfirst((string) ($names[$code] ?? $code))), LocalisedSettings::activeLocales()));
     }
 
     /** The first code of a second shop nobody has taken, or null when all of them are. */

@@ -100,6 +100,10 @@ class ProductCodeLookupGuardTest extends TestCase
             'count' => 1, 'sites' => [], 'routed' => false,
             'reason' => 'Not a product: the `code` of a colour, found in a collection of colours.',
         ],
+        'app/Services/Marketplace/GoodsByNumber.php' => [
+            'count' => 1, 'sites' => ['C12'], 'routed' => false,
+            'reason' => 'The search behind the forms of the marketplace desk (code LIKE): a person reads the answers, each with the country of its product, and the form is saved by the picked id.',
+        ],
         'app/Services/SalesChannels/Inventory/LocationStockPage.php' => [
             'count' => 1, 'sites' => ['D8'], 'routed' => false,
             'reason' => 'The stock page filter (code LIKE): a list a person reads.',
@@ -154,31 +158,35 @@ class ProductCodeLookupGuardTest extends TestCase
         ],
         'C3' => [
             'resources/views/admin-views/pos/partials/_single-product.blade.php' => 'countryTag(',
-            'resources/views/admin-views/product/product-gallery.blade.php' => 'countryTag(',
-            'resources/views/admin-views/product/partials/offcanvas/_product-gallery-details-offcanvas.blade.php' => 'countryTag(',
+            'resources/views/admin-views/product/product-gallery.blade.php' => '$marketOf($product)',
+            'resources/views/admin-views/product/partials/offcanvas/_product-gallery-details-offcanvas.blade.php' => '$marketOf($product)',
             'resources/views/file-exports/product-list.blade.php' => 'countryColumn',
             'app/Http/Controllers/Admin/Product/ProductController.php' => 'countryColumn',
         ],
         'C4' => [
-            'resources/views/admin-views/order/partials/_search-product.blade.php' => 'countryTag(',
-            'resources/views/admin-views/deal/clearance-sale/partials/_search-product.blade.php' => 'countryTag(',
-            'resources/views/admin-views/deal/clearance-sale/partials/_select-product.blade.php' => 'countryTag(',
+            'resources/views/admin-views/order/partials/_search-product.blade.php' => 'admin-views.partials._market-of-a-product',
+            'resources/views/admin-views/deal/clearance-sale/partials/_search-product.blade.php' => 'admin-views.partials._market-of-a-product',
+            'resources/views/admin-views/deal/clearance-sale/partials/_select-product.blade.php' => 'admin-views.partials._market-of-a-product',
         ],
         'C5' => [
-            'resources/views/admin-views/partials/_search-product.blade.php' => 'countryTag(',
-            'resources/views/admin-views/partials/_select-product.blade.php' => 'countryTag(',
+            'resources/views/admin-views/partials/_search-product.blade.php' => 'admin-views.partials._market-of-a-product',
+            'resources/views/admin-views/partials/_select-product.blade.php' => 'admin-views.partials._market-of-a-product',
         ],
         'C6' => [
-            'resources/views/admin-views/partials/_search-product.blade.php' => 'countryTag(',
-            'resources/views/admin-views/partials/_select-product.blade.php' => 'countryTag(',
+            'resources/views/admin-views/partials/_search-product.blade.php' => 'admin-views.partials._market-of-a-product',
+            'resources/views/admin-views/partials/_select-product.blade.php' => 'admin-views.partials._market-of-a-product',
+        ],
+        'C12' => [
+            'app/Services/Marketplace/GoodsByNumber.php' => "'market' =>",
+            'resources/assets/lavkoo-panels/areas/supply.js' => 'product.market',
         ],
         'D7' => [
             'app/Http/Controllers/Admin/SalesChannels/Support/ProductDirectory.php' => 'tagPickerRows(',
-            'resources/views/admin-views/sales-channels/partials/_product-picker-script.blade.php' => 'country_tag',
+            'resources/assets/lavkoo-panels/areas/channels.js' => 'country_tag',
         ],
         'F1' => [
             'app/Http/Controllers/Admin/OperationalCosts/ProductCostController.php' => 'tagPickerRows(',
-            'resources/views/admin-views/operational-costs/product-costs/index.blade.php' => 'country_tag',
+            'resources/assets/lavkoo-panels/areas/costs.js' => 'country_tag',
         ],
     ];
 

@@ -171,8 +171,9 @@ $(".payment-status").on('click', function (e) {
 $("#order_status").on('change', function (e) {
     let value = $(this).val();
     const asked = value === 'canceled' ? PanelConfirmation.fieldsOf(document.getElementById('why-this-order-is-cancelled')) : null;
+    const named = $("#message-status-title-text").data('named');
     Swal.fire({
-        title: $("#message-status-title-text").data('text'),
+        title: named ? named.replace('{status}', $(this).find('option:selected').text().trim()) : $("#message-status-title-text").data('text'),
         text: $("#message-status-subtitle-text").data('text'),
         html: asked ? PanelConfirmation.under($("#message-status-subtitle-text").data('text'), asked) : undefined,
         showCancelButton: true,
@@ -279,12 +280,18 @@ $("#expected_delivery_date").on('change', function () {
     amountDateUpdate(this);
 });
 
+// A day is told as soon as it is chosen, so one that was not taken goes back to the day that is kept. A charge has its own button and stays to be sent once more.
+function showTheKeptDay(t) {
+    $(t).filter('[type="date"]').each(function () { this.value = this.defaultValue; });
+}
+
 function amountDateUpdate(t){
     let field_name = $(t).attr('name');
     let field_val = $(t).val();
 
     if (!field_val || Number(field_val) <= 0) {
         toastMagic.warning($("#amount-cannot-be-empty-message").data('message'));
+        showTheKeptDay(t);
         return;
     }
     $.ajaxSetup({
@@ -306,10 +313,12 @@ function amountDateUpdate(t){
                 location.reload();
             } else {
                 toastMagic.error($("#message-deliveryman-charge-error-text").data('text'));
+                showTheKeptDay(t);
             }
         },
         error: function () {
             toastMagic.error($("#message-deliveryman-charge-invalid-text").data('text'));
+            showTheKeptDay(t);
         }
     });
 }

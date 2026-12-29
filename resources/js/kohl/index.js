@@ -120,7 +120,7 @@ function toast({ title, text = null, tone = 'neutral', action = null, duration =
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'k-btn k-btn--ghost k-btn--icon k-btn--sm';
-    close.setAttribute('aria-label', 'Close');
+    close.setAttribute('aria-label', JSON.parse(document.getElementById('k-panel-words')?.textContent || '{}').close || 'Close');
     close.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
     close.addEventListener('click', () => dismiss());
 

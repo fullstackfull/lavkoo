@@ -1,5 +1,13 @@
 "use strict";
 
+// The validator of these forms leaves the text that is asked for to the server, which answers with a new page: the window is shut and the chosen pictures are gone.
+document.addEventListener('click', (event) => {
+    const button = event.target.closest('.lk-review [type="submit"], .lk-gives-back [type="submit"]');
+    if (button && !button.form.reportValidity()) {
+        event.preventDefault();
+    }
+});
+
 $('.action-get-refund-details').on('click', function (){
     let route = $(this).data('route');
     getRefundDetails(route)
@@ -16,7 +24,7 @@ function getRefundDetails(route) {
         }else{
             toastr.error(response.message);
         }
-    })
+    }).fail(() => toastr.error($("#refund_details_modal").data("not-there")));
 }
 
 $('.action-digital-product-download').on('click', function (){
@@ -35,10 +43,11 @@ function digitalProductDownload(link) {
         success: function (data) {
             if (data.status == 1 && data.file_path) {
                 downloadFileUsingFileUrl(data.file_path)
+            } else if (data.message) {
+                toastr.error(data.message);
             }
         },
-        error: function () {
-        },
+        error: () => toastr.error($("#refund_details_modal").data("went-wrong")),
         complete: function () {
             $('#loading').hide();
         },

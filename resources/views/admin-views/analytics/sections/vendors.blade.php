@@ -1,55 +1,49 @@
-@include('admin-views.analytics.sections._breakdown', ['breakdown' => $data['shops'], 'title' => translate('vendors'), 'label' => translate('vendor'), 'dimension' => 'vendor', 'window' => $window, 'showEngagement' => false])
+{{-- The shops as the stalls of a street: the more orders a shop took the higher its stall stands. Under it every shop by itself, and those whose own running needs somebody. --}}
+@php
+    use Illuminate\Support\Facades\Route;
 
-@php($attention = $data['attention'] ?? [])
+    $shops = collect($data['shops']['rows'] ?? [])->where('orders', '>', 0)->sortByDesc('orders')->values();
+    $stalls = $shops->where('deleted', false)->take(7)->values();
+    $most = max(1, (int) $stalls->max('orders'));
+    $attention = $data['attention'] ?? [];
+@endphp
+<section class="k-pane k-market-street" aria-label="{{ translate('vendors') }}">
+    @if ($stalls->isEmpty())
+        @include('admin-views.analytics.sections._empty', ['state' => $data['shops']['state'] ?? 'no_traffic'])
+    @else
+        <header class="k-market-street__head"><p>{{ translate('sold_most_often') }}<strong><bdi>{{ $stalls[0]['name'] }}</bdi></strong></p><p>{{ translate('shops_that_sold') }}<b class="k-num">{{ number_format($shops->count()) }}</b></p></header>
+        <ol class="k-market-street__row">
+            @foreach ($stalls as $shop)
+                <li style="--k-tall: {{ round(sqrt($shop['orders'] / $most), 3) }}; --k-turn: {{ $loop->index }}">
+                    <span class="k-market-street__sign"><strong><bdi>{{ $shop['name'] }}</bdi></strong></span>
+                    <i class="k-market-street__awning" aria-hidden="true"></i>
+                    <span class="k-market-street__stall"><img src="{{ $shop['picture'] }}" alt="" loading="lazy"><b class="k-num">{{ number_format($shop['orders']) }}</b><small>{{ translate('orders') }}</small></span>
+                </li>
+            @endforeach
+        </ol>
+    @endif
+</section>
+@includeWhen($shops->isNotEmpty(), 'admin-views.analytics.sections._breakdown', ['breakdown' => $data['shops'], 'title' => translate('vendors'), 'label' => translate('vendor'), 'dimension' => 'vendor', 'counts' => 'orders', 'counted' => translate('orders'), 'showEngagement' => false, 'showOrders' => false])
 
-{{-- Only shops with something wrong. A shop with nothing wrong is not a row of zeroes, and a
-     table of them would bury the two that need somebody. --}}
 @if (!empty($attention))
-    <div class="card mt-3">
-        <div class="card-header">
-            <h5 class="mb-0">{{ translate('shops_needing_attention') }}</h5>
-            <p class="fs-12 text-muted mb-0">{{ translate('operational_state_beside_the_traffic') }}.</p>
-        </div>
-        <div class="card-body p-0">
-            <div class="k-table-wrap">
-                <table class="k-table">
-                    <thead>
-                        <tr>
-                            <th>{{ translate('seller') }}</th>
-                            <th class="text-end">{{ translate('critical') }}</th>
-                            <th class="text-end">{{ translate('open_issues') }}</th>
-                            <th class="text-end">{{ translate('stopped_rules') }}</th>
-                            <th class="text-end">{{ translate('failing_endpoints') }}</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    @foreach ($attention as $sellerId => $state)
-                        <tr>
-                            <td>#{{ $sellerId }}</td>
-                            <td class="text-end">
-                                @if ($state['critical'] > 0)
-                                    <span class="k-badge k-badge--danger">{{ $state['critical'] }}</span>
-                                @else
-                                    0
-                                @endif
-                            </td>
-                            <td class="text-end">{{ $state['issues'] }}</td>
-                            <td class="text-end {{ $state['suspended_rules'] > 0 ? 'text-danger' : '' }}">{{ $state['suspended_rules'] }}</td>
-                            <td class="text-end {{ $state['failing_webhooks'] > 0 ? 'text-danger' : '' }}">{{ $state['failing_webhooks'] }}</td>
-                            <td class="text-end">
-                                @if (Route::has('admin.marketplace.seller-operations.index'))
-                                    <a class="btn btn--sm btn-outline-primary"
-                                       href="{{ route('admin.marketplace.seller-operations.automation', ['seller_id' => $sellerId]) }}">
-                                        {{ translate('open') }}
-                                    </a>
-                                @endif
-                            </td>
-                        </tr>
-                    @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
+    <section class="k-pane k-need" data-k-few aria-label="{{ translate('shops_needing_attention') }}">
+        <header class="k-pane__head"><h2 class="k-title">{{ translate('shops_needing_attention') }}</h2><span class="k-note">{{ translate('operational_state_beside_the_traffic') }}</span></header>
+        <ul>
+            @foreach ($attention as $sellerId => $state)
+                <li @if ($loop->index >= 8) hidden @endif>
+                    <strong><bdi>{{ $state['name'] ?? '#' . $sellerId }}</bdi></strong>
+                    <span class="k-need__why">
+                        @if ($state['critical'] > 0)<x-k.badge tone="danger">{{ translate('critical') }}: {{ $state['critical'] }}</x-k.badge>@endif
+                        @if ($state['issues'] > 0)<x-k.badge tone="neutral">{{ translate('open_issues') }}: {{ $state['issues'] }}</x-k.badge>@endif
+                        @if ($state['suspended_rules'] > 0)<x-k.badge tone="warning">{{ translate('stopped_rules') }}: {{ $state['suspended_rules'] }}</x-k.badge>@endif
+                        @if ($state['failing_webhooks'] > 0)<x-k.badge tone="warning">{{ translate('failing_endpoints') }}: {{ $state['failing_webhooks'] }}</x-k.badge>@endif
+                    </span>
+                    @if (Route::has('admin.marketplace.seller-operations.index'))
+                        <a class="k-btn k-btn--secondary" href="{{ route('admin.marketplace.seller-operations.automation', ['seller_id' => $sellerId]) }}">{{ translate('open') }}</a>
+                    @endif
+                </li>
+            @endforeach
+        </ul>
+        @if (count($attention) > 8)<button type="button" class="k-btn k-btn--ghost" data-k-few-more>{{ translate('show_all') }}: {{ count($attention) }}</button>@endif
+    </section>
 @endif

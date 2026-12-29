@@ -6,7 +6,9 @@ use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopePromotionsToStaffCountries;
 use App\Models\ExperiencePage;
 use App\Models\Theme;
+use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
+use App\Services\Commerce\CampaignResolver;
 use App\Services\Theme\BuilderReadiness;
 use App\Services\Theme\Channel;
 use App\Services\Theme\ExperiencePageService;
@@ -20,6 +22,7 @@ use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -76,6 +79,7 @@ class AppBuilderController extends BaseController
             'pages'   => $theme ? $this->pages->forChannel($theme->id, $channel) : [],
             'ready'   => $this->pages->isReady(),
             'draft'   => $theme ? $this->latestDraft($theme) : null,
+            'drawn'   => $theme ? $this->sectionsOnThePagesOf($theme) : [],
             'editable' => $this->permissions->canEdit(),
             // What this server can and cannot do right now — the checks features run for
             // themselves, gathered where the merchant will actually see them.
@@ -155,7 +159,7 @@ class AppBuilderController extends BaseController
     public function health(Request $request): View
     {
         $experienceHealth = app(\App\Services\Commerce\ExperienceHealth::class);
-        $campaigns = app(\App\Services\Commerce\CampaignResolver::class);
+        $campaigns = app(CampaignResolver::class);
 
         // Time-travel (§61): evaluate campaign windows as of a chosen moment. Parse failures
         // simply mean "now" — a bad date must not take the health page down.
@@ -184,18 +188,21 @@ class AppBuilderController extends BaseController
             $visibility = app(\App\Services\Theme\SectionVisibility::class);
             $segmentPreview = collect($this->publishedHomeSections())
                 ->map(fn (array $section) => [
-                    'label'  => $section['type'] . ' · #' . $section['sort_order'],
+                    'label'  => $section['type'] . ' #' . $section['sort_order'],
                     'shown'  => $visibility->passes($section, $viewer),
                     'reason' => $visibility->reasonFor($section, $viewer),
                 ])
                 ->all();
         }
 
+        $overrides = $campaigns->overridesFor('home', $at);
+
         return view('admin-views.app-builder.health', [
+            'homePage'       => $this->homePageDressedBy(campaigns: $campaigns, overrides: $overrides, segmentPreview: $segmentPreview),
             'channel'        => $this->channel($request),
             'findings'       => $experienceHealth->findings(),
             'infra'          => $this->readiness->checks(),
-            'overrides'      => $campaigns->overridesFor('home', $at),
+            'overrides'      => $overrides,
             'campaignNames'  => $campaignNames,
             'at'             => $at,
             'experiments'    => \Illuminate\Support\Facades\Schema::hasTable('experience_experiments')
@@ -210,6 +217,50 @@ class AppBuilderController extends BaseController
         ]);
     }
 
+    /**
+     * The home page of the app as it stands at the chosen moment, for a picture of it: its own sections, what the chosen kind of shopper is not shown,
+     * and the campaigns where the serving path puts them.
+     *
+     * @param  array<int, array{slot: string, section: array<string, mixed>, campaign_id: int}>  $overrides
+     * @param  array<int, array{label: string, shown: bool, reason: ?string}>|null  $segmentPreview
+     * @return array<int, array{type: string, shown: bool, campaign: ?int}>
+     */
+    private function homePageDressedBy(CampaignResolver $campaigns, array $overrides, ?array $segmentPreview): array
+    {
+        $sections = array_map(
+            static fn (array $section, int $position): array => [
+                'type' => $section['type'], 'shown' => $segmentPreview[$position]['shown'] ?? $section['is_visible'], 'campaign' => null,
+            ],
+            $stands = $this->publishedHomeSections(),
+            array_keys($stands),
+        );
+
+        return $campaigns->splice(
+            sections: $sections,
+            overrides: $overrides,
+            make: static fn (array $section, int $campaignId): array => ['type' => (string) ($section['type'] ?? ''), 'shown' => true, 'campaign' => $campaignId],
+            typeOf: static fn (array $section): string => $section['type'],
+        );
+    }
+
+    /**
+     * The names of the visible sections of each page of a theme, in their order, for a drawing of it: of the draft that is worked on, or of what is live where there is none.
+     *
+     * @return array<string, list<string>>
+     */
+    private function sectionsOnThePagesOf(Theme $theme): array
+    {
+        $version = $this->latestDraft($theme) ?? $this->themes->versionLiveFor(ThemeVersion::CHANNEL_APP, $theme);
+        if ($version === null) {
+            return [];
+        }
+
+        return ThemeSection::query()->where(['theme_version_id' => $version->id, 'is_visible' => true])->orderBy('sort_order')->get(['page', 'type'])
+            ->groupBy('page')
+            ->map(static fn (Collection $sections): array => $sections->pluck('type')->all())
+            ->all();
+    }
+
     /** @return array<int, array<string, mixed>> the published home, as visibility sees it */
     private function publishedHomeSections(): array
     {
@@ -221,7 +272,7 @@ class AppBuilderController extends BaseController
                 return [];
             }
 
-            return \App\Models\ThemeSection::query()
+            return ThemeSection::query()
                 ->where('theme_version_id', $versionId)
                 ->where('page', 'home')
                 ->orderBy('sort_order')

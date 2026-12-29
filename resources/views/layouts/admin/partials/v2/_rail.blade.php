@@ -16,7 +16,8 @@
 
 <aside class="v2-rail">
     <a class="v2-rail-mark" href="{{ route('admin.dashboard.index') }}" aria-label="{{ translate('dashboard') }}">
-        <img src="{{ dynamicAsset(path: 'public/assets/lavkoo/brand/lavkoo-monogram-ivory.svg') }}" alt="" width="44" height="24">
+        <img class="k-by-day" src="{{ dynamicAsset(path: 'public/assets/lavkoo/brand/lavkoo-monogram-green.svg') }}" alt="" width="46" height="25">
+        <img class="k-by-night" src="{{ dynamicAsset(path: 'public/assets/lavkoo/brand/lavkoo-monogram-ivory.svg') }}" alt="" width="46" height="25">
     </a>
     <div class="v2-rail-items">
         @if ($v2HasHome)
@@ -134,10 +135,9 @@
         <div class="v2-rail-foot">
             <button type="button" class="v2-rail-setup"
                     data-v2-setup-trigger
-                    data-label="{{ translate('Setup_Guide') }} · {{ $v2SetupRail['completePercent'] ?? 0 }}%"
+                    data-label="{{ translate('Setup_Guide') }} {{ $v2SetupRail['completePercent'] ?? 0 }}%"
                     aria-label="{{ translate('Setup_Guide') }} {{ $v2SetupRail['completePercent'] ?? 0 }}%">
-                <img src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/setup_guide.png') }}" alt="">
-                <span class="v2-rail-setup-badge">{{ $v2SetupRail['completePercent'] ?? 0 }}%</span>
+                @include('layouts.partials._setup-ring', ['percent' => $v2SetupRail['completePercent'] ?? 0])
             </button>
         </div>
     @endif

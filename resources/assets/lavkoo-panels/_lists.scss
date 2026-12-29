@@ -1,0 +1,173 @@
+// A list of a panel: its bar, its filters, its rows and its pages. It stands on the open ground without a box, and light falls on two rows only: the one under the hand and the one that is read beside the list.
+.k-view { border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+.k-view__toolbar { gap: 10px; padding: 4px 0 12px; border: 0; }
+.k-card__title { flex: none; max-width: 100%; font-size: 16px; font-weight: 700; }
+.k-view__toolbar:has(> .k-view__quick) { flex-wrap: nowrap; }
+.k-view__toolbar-grow { flex: 0 1 340px; min-width: 210px; }
+.k-view__quick { flex: 1 1 200px; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; > * { flex: none; } }
+.k-view__toolbar > .k-row { margin-inline-start: auto; }
+.k-quick { display: inline-flex; align-items: center; min-height: 38px; padding-inline: 16px; border: 1px solid var(--p-line-strong); border-radius: 19px; background: none; color: var(--p-text-2); font-size: 14px; font-weight: 600; white-space: nowrap; text-decoration: none; transition: background-color var(--p-fast), color var(--p-fast); }
+.k-quick:hover { background: var(--p-fill-2); color: var(--p-text); }
+.k-quick[aria-current] { background: var(--p-text); border-color: var(--p-text); color: var(--p-canvas); }
+.k-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding-inline: 5px; border-radius: 10px; background: var(--p-sand); color: var(--p-canvas); font-size: 12px; font-weight: 700; }
+.k-view__chips { gap: 6px; padding: 0 0 12px; border: 0; background: none; align-items: center; }
+.k-view .k-chip { min-height: 34px; padding-inline: 14px 8px; border: 0; border-radius: 17px; background: var(--p-accent-soft); color: var(--p-text); font-size: 13.5px; font-weight: 600; }
+.k-view .k-chip__key { color: var(--p-text-2); font-weight: 500; }
+.k-chip__remove { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: var(--p-text-2); &:hover { background: var(--p-fill-2); color: var(--p-text); } }
+.k-pager { border: 0; padding: 14px 4px 0; background: none; > div { min-width: 0; } .pagination { flex-wrap: wrap; } }
+
+// What is done to the chosen rows stands over the names of the columns, so that no row moves under the hand when the first one is chosen.
+.k-bulk { position: sticky; top: -6px; z-index: 6; min-height: 48px; margin-block-end: -48px; padding: 5px 16px; border: 0; border-radius: 24px; background: var(--p-text); color: var(--p-canvas); box-shadow: var(--p-float); &[hidden] { display: none; } }
+.k-bulk__count { color: inherit; }
+.k-bulk .k-btn { min-height: 38px; border: 0; background: color-mix(in srgb, var(--p-canvas) 16%, transparent); color: inherit; &:hover { background: color-mix(in srgb, var(--p-canvas) 30%, transparent); color: inherit; } }
+
+.k-table-wrap { scrollbar-width: thin; scrollbar-color: var(--p-line-strong) transparent; }
+.k-table { font-size: 14px; }
+.k-table :is(th, td) { padding: 9px 12px; color: var(--p-text-2); border-color: var(--p-line); }
+.k-table thead th { font-size: 13px; font-weight: 500; color: var(--p-muted); background: none; }
+.k-table tbody tr { background: none; }
+.k-table tbody tr:hover { background: var(--p-fill); }
+.k-table tbody tr[aria-selected="true"] { background: var(--p-tint); }
+.k-table-wrap.is-wide .k-table td:has(> .k-table__actions) { @media (min-width: 768px) { position: sticky; inset-inline-end: 0; z-index: 2; background: none; } }
+.k-table-wrap.is-wide .k-table__actions { @media (min-width: 768px) { width: max-content; margin-inline-start: auto; padding: 3px; border-radius: 22px; background: var(--p-glass-solid); box-shadow: var(--p-float); .k-btn { width: 34px; height: 34px; } } }
+[dir="rtl"] .k-table { --p-toward: -1; }
+.k-table tbody a { color: var(--p-text-2); }
+.k-table tbody a:hover { color: var(--p-link); text-decoration: underline; text-underline-offset: 3px; }
+.k-table__key { font-weight: 600; color: var(--p-text) !important; display: inline-block; max-inline-size: 220px; }
+.k-table__shop { display: block; max-inline-size: 220px; }
+.k-table__num { font-weight: 600; .k-num { color: var(--p-text); } }
+
+.k-row--tight { gap: 6px; }
+.k-table .k-table__actions { opacity: 1; }
+.k-table__actions .k-btn { color: var(--p-muted); width: 36px; height: 36px; border-radius: 50%; }
+.k-table__actions .k-btn:hover { background: var(--p-fill-2); color: var(--p-text); text-decoration: none; }
+@media (max-width: 767px) { .k-table__actions .k-btn { width: 44px; height: 44px; } .k-view__toolbar.k-view__toolbar { flex-wrap: wrap; } .k-view__toolbar-grow { flex: 1 1 100%; } }
+
+// A name in the other script stays at the beginning of its column, and is cut at its own end.
+[dir="rtl"] .k-table [dir="auto"] { text-align: right; }
+[dir="ltr"] .k-table [dir="auto"] { text-align: left; }
+:is([data-k-row-select], [data-k-select-all]) { appearance: none; position: relative; width: 20px; height: 20px; margin: 0; border: 1.5px solid var(--p-shade-lo); border-radius: 7px; background: none; cursor: pointer; transition: background-color var(--p-fast), border-color var(--p-fast); &::after { content: ""; position: absolute; left: 3.5px; top: 3.5px; width: 10px; height: 6px; border: solid var(--p-canvas); border-width: 0 0 2px 2px; rotate: -45deg; opacity: 0; } &:hover { border-color: var(--p-text); } &:checked { background: var(--p-text); border-color: var(--p-text); &::after { opacity: 1; } } &:indeterminate { background: var(--p-text); border-color: var(--p-text); &::after { top: 7.5px; height: 0; border-width: 0 0 2px; rotate: 0deg; opacity: 1; } } }
+
+// ---- rows that fold: a narrow list gives up its words first, then its columns, and on a phone every row is a card
+.k-table-wrap:has(> .k-table--folds) { container: k-rows / inline-size; overflow: visible; }
+.k-table--folds {
+  th, tbody td { padding: 4px 8px; border: 0; }
+  tbody td { height: 54px; border-block-start: 1px solid var(--p-line); transition: background-color var(--p-fast); }
+  tbody tr:first-child td, tbody tr:is(:hover, .is-beside, [aria-selected="true"]) td, tbody tr:is(:hover, .is-beside, [aria-selected="true"]) + tr td { border-color: transparent; }
+  tbody tr, tbody tr:hover, tbody tr[aria-selected="true"] { background: none; }
+  tbody tr:hover td { background: var(--p-fill); }
+  tbody tr[aria-selected="true"] td { background: var(--p-tint); }
+  tbody tr.is-beside td { background: var(--p-lit); }
+  :is(th, td):first-child { padding-inline-start: 14px; }
+  :is(th, td):last-child { padding-inline-end: 14px; }
+  tr:is(:hover, .is-beside, [aria-selected="true"]) > td:first-child, thead.is-stuck th:first-child { border-start-start-radius: 16px; border-end-start-radius: 16px; }
+  tr:is(:hover, .is-beside, [aria-selected="true"]) > td:last-child, thead.is-stuck th:last-child { border-start-end-radius: 16px; border-end-end-radius: 16px; }
+  thead th { top: -6px; z-index: 4; height: 40px; transition: background-color var(--p-fast); }
+  thead.is-stuck th { background: var(--p-glass-solid); box-shadow: 0 14px 18px -18px rgb(10 50 33 / .5); }
+  .k-table__under { display: block; font-size: 13px; font-weight: 500; line-height: 1.35; color: var(--p-muted); }
+  .k-table__key { line-height: 1.35; font-size: 14.5px; }
+  .k-cell--pick { width: 40px; input { display: block; } }
+  .k-cell--key { width: 1%; white-space: nowrap; }
+  .k-cell--grows { max-width: 0; width: 34%; :is(.k-table__key, .k-table__under, strong) { display: block; max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .k-table__under { width: fit-content; } }
+  .k-cell--goods, .k-cell--pay, .k-cell--state { width: 1%; white-space: nowrap; }
+  .k-cell--goods { padding-inline-end: 22px; }
+  .k-table__num { width: 1%; text-align: end; }
+  td.k-table__num { font-size: 15px; }
+}
+.k-goods { display: inline-flex; align-items: center; gap: 9px; img { flex: none; width: 34px; max-width: none; height: 34px; object-fit: cover; border-radius: 50%; box-shadow: 0 0 0 2px var(--p-ring-of-goods, var(--p-canvas)); filter: brightness(var(--p-photo)); transition: translate var(--p-base) var(--p-ease); } img + img { margin-inline-start: -20px; } }
+.k-goods__many { font-size: 13.5px; color: var(--p-muted); }
+.is-beside .k-goods { --p-ring-of-goods: var(--p-lit); }
+// Paid is a mark that is filled, owed is one that is only hatched: what is hatched is not in the hand yet.
+.k-pay { position: relative; display: inline-flex; align-items: center; gap: 9px; i { position: relative; flex: none; width: 18px; height: 18px; border-radius: 50%; background: repeating-linear-gradient(-45deg, var(--p-line-strong) 0 1.6px, transparent 1.6px 4.6px); box-shadow: inset 0 0 0 1.5px var(--p-muted); } }
+.k-pay.is-paid i { background: color-mix(in srgb, var(--p-em) 16%, transparent); box-shadow: inset 0 0 0 1.5px var(--p-em); &::after { content: ""; position: absolute; left: 5px; top: 5.4px; width: 8px; height: 4.6px; border: solid var(--p-em); border-width: 0 0 2px 2px; rotate: -45deg; } }
+.k-pay__words { display: grid; line-height: 1.3; font-weight: 600; color: var(--p-text); small { font-size: 13px; font-weight: 500; color: var(--p-muted); } }
+
+// ---- where an order stands: powder waits, satin is agreed, gloss is being packed, cream is on its way, a check has arrived. The phone draws the same marks.
+.k-mark { --k-size: 18px; position: relative; display: block; flex: none; width: var(--k-size); height: var(--k-size); border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--p-shade-lo); &::after { content: none; position: absolute; } }
+.k-mark:is(.k-mark--waiting, .k-mark--confirmed) { box-shadow: inset 0 0 0 1.5px var(--p-sand); }
+.k-mark--waiting { background: radial-gradient(circle at 50% 50%, var(--p-sand) 1.15px, transparent 1.5px) 0 0 / 4.5px 4.5px, color-mix(in srgb, var(--p-sand) 14%, transparent); }
+.k-mark--confirmed { background: repeating-linear-gradient(-45deg, var(--p-sand) 0 1.8px, transparent 1.8px 4.6px); }
+.k-mark--prepared { background: radial-gradient(ellipse 28% 18% at 36% 30%, rgb(255 255 255 / .85), transparent 78%), linear-gradient(145deg, var(--p-sand-lo), var(--p-sand) 60%, var(--p-before)); box-shadow: none; }
+.k-mark--on-the-road { background: var(--p-sand); box-shadow: none; }
+.k-mark--delivered { background: var(--p-em); box-shadow: none; &::after { content: ""; left: 27%; top: 30%; width: 46%; height: 26%; border: solid var(--p-canvas); border-width: 0 0 2px 2px; rotate: -45deg; box-sizing: border-box; } }
+.k-mark--gone { box-shadow: inset 0 0 0 1.5px var(--p-fall); &::after { content: ""; inset: calc(50% - 1px) 28%; border-radius: 1px; background: var(--p-fall); } }
+.k-state { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--p-text); &.is-gone { color: var(--p-text-2); } }
+
+// The way of one order: what was travelled is a line, what was not is a row of dots.
+.k-stages { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 4px 0 0; list-style: none; }
+.k-stages > li { margin: 0; }
+@media (max-width: 479px) { html:not([dir="rtl"]) .k-stages__stage { font-size: 12.5px; letter-spacing: -.03em; } }
+.k-stages__stage { position: relative; display: grid; justify-items: center; align-content: start; gap: 7px; min-width: 0; padding-inline: 3px; font-size: 13px; font-weight: 500; line-height: 1.3; text-align: center; color: var(--p-muted); .k-mark { --k-size: 26px; } time { font-size: 12.5px; font-weight: 500; line-height: 1.3; color: var(--p-muted); } }
+.k-stages__stage:not(:last-child)::before { content: ""; position: absolute; top: 12px; inset-inline-start: calc(50% + 18px); width: calc(100% - 36px); height: 2px; border-radius: 1px; background: radial-gradient(circle, var(--p-shade) 1px, transparent 1.3px) 0 50% / 7px 2px repeat-x; }
+.k-stages__stage.is-done { color: var(--p-text-2); &:not(:last-child)::before { background: var(--p-sand); } }
+.k-stages__stage.is-now { font-weight: 700; color: var(--p-text); .k-mark { outline: 1.5px solid var(--p-sand); outline-offset: 3px; filter: drop-shadow(0 0 9px color-mix(in srgb, var(--p-sand) 45%, transparent)); } }
+.k-stages__stage.is-left { font-weight: 700; color: var(--p-bad); .k-mark { outline: 1.5px solid var(--p-fall); outline-offset: 3px; } }
+
+@container k-rows (max-width: 1040px) { .k-table--folds .k-cell--grows { width: 46%; } }
+@container k-rows (max-width: 960px) { .k-table--folds .k-pay__words small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@container k-rows (max-width: 860px) { .k-table--folds .k-pay__words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@container k-rows (max-width: 700px) { .k-table--folds .k-cell--goods { display: none; } }
+// The name of a column puts the list in order. The arrow stands at the column that does it now, and comes to the others under the hand; pressed again it turns over.
+.k-sorts[aria-sort]:not([aria-sort="none"]) { color: var(--p-text); font-weight: 700; }
+.k-sort { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin-inline: -10px; padding-inline: 10px 7px; border-radius: 16px; color: inherit; text-decoration: none; transition: background-color var(--p-fast), color var(--p-fast); &:hover { background: var(--p-fill); color: var(--p-text); } }
+// The words of such a head stand on the line of the other heads, and over the figures of their own column.
+thead .k-sort { margin-block: -6px; }
+.k-table__num > .k-sort { flex-direction: row-reverse; padding-inline: 7px 10px; }
+.k-sort__way { display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%; opacity: 0; transition: opacity var(--p-fast); > svg { rotate: 90deg; } }
+// Over a column of figures the arrow stands before the word, so the word ends where the figures end.
+.k-table__num > .k-sort { flex-direction: row-reverse; padding-inline: 7px 10px; }
+.k-sort:is(:hover, :focus-visible) .k-sort__way { opacity: .55; }
+[aria-sort="ascending"] > .k-sort .k-sort__way > svg { rotate: -90deg; }
+[aria-sort]:not([aria-sort="none"]) > .k-sort .k-sort__way { opacity: 1; background: var(--p-sand); color: var(--p-canvas); > svg { animation: k-way-turns 420ms cubic-bezier(.22, 1, .36, 1) backwards; } }
+@keyframes k-way-turns { from { transform: rotate(180deg); } }
+@media (pointer: coarse) { .k-sort { min-height: 44px; } thead .k-sort { margin-block: -12px; } .k-sort__way { opacity: .4; } }
+
+.k-sort-by { position: relative; display: inline-flex; align-items: center; min-height: 38px; margin: 0; border: 1px solid var(--p-line-strong); border-radius: 19px; color: var(--p-text-2); cursor: pointer;
+  > svg { position: absolute; inset-inline-start: 13px; pointer-events: none; }
+  > select { appearance: none; max-width: 100%; height: 36px; padding-inline: 36px 16px !important; border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 600; text-overflow: ellipsis; cursor: pointer; > option { background: var(--p-canvas); color: var(--p-text); } }
+  &:hover { background: var(--p-fill-2); color: var(--p-text); }
+  &.is-asked { border-color: transparent; background: var(--p-accent-soft); color: var(--p-text); > svg { color: var(--p-accent); } }
+  &:focus-within { outline: 2px solid var(--p-focus, var(--p-accent)); outline-offset: 2px; > select { outline: 0; } }
+}
+.k-sort-by--folded { display: none; }
+@container k-rows (max-width: 599px) { .k-sort-by--folded { display: flex; width: fit-content; max-width: calc(100% - 60px); min-height: 44px; margin: 0 6px -44px auto; margin-inline: auto 6px; border-radius: 22px; z-index: 1; > select { height: 42px; } } }
+// A number to call under a name keeps the room of a finger and still stands close to the name it belongs to.
+@media (max-width: 767px) { .k-table--folds .k-cell--grows > .k-table__key + a.k-table__under { margin-block-start: -16px; } }
+// it stands beside "choose all"; in a list without one it has a line of its own
+@container k-rows (max-width: 599px) { .k-sort-by--folded:not(:has(~ .k-table thead .k-cell--pick)) { margin-block-end: 8px; } }
+
+// On a phone a row is read from top to bottom: what it is, then every other answer beside its own name (the head of its column, which panels.js writes to the cell),
+// then what can be done with it. A list with an arrangement of its own adds k-table--card, or its areas in the sheet of its page (.k-own.k-own tbody .k-cell--…).
+@container k-rows (max-width: 599px) {
+  .k-table.k-table--folds {
+    &, tbody { display: block; }
+    thead { display: block; tr { display: flex; } th { display: none; } .k-cell--pick { display: grid; align-content: center; } }
+    tbody tr { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 8px 10px; padding: 16px 6px 12px; &:not(:has(> .k-cell--pick)) { grid-template-columns: 0 minmax(0, 1fr) auto; column-gap: 0; } }
+    tbody tr + tr { border-block-start: 1px solid var(--p-line); }
+    tbody tr.is-beside { border-radius: 18px; background: var(--p-lit); }
+    tbody tr:is(:hover, .is-beside) td, tbody td { width: auto; height: auto; max-width: none; padding: 0 !important; border: 0; border-radius: 0 !important; background: none; }
+    tbody td { grid-column: 2 / -1; display: flex; align-items: center; justify-content: space-between; gap: 4px 16px; text-align: end; white-space: normal; }
+    tbody td[data-k-name]::before { content: attr(data-k-name); flex: none; max-width: 46%; font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--p-muted); text-align: start; }
+    // a cell that is itself a figure reads from left to right: its name still stands where the names stand
+    [dir="rtl"] & tbody td.k-num { flex-direction: row-reverse; }
+    tbody td:not([data-k-name]):empty { display: none; }
+    tbody .k-cell--pick { grid-row: 1; grid-column: 1; align-self: start; padding-block-start: 4px !important; }
+    tbody :is(.k-cell--key, .k-cell--grows) { grid-column: 2; display: block; text-align: start; &::before { display: none; } }
+    tbody .k-cell--grows:where(:not(.k-cell--key ~ .k-cell--grows)) { grid-row: 1; }
+    tbody :is(.k-cell--switch, .k-cell--state) { grid-row: 1; grid-column: 3; justify-self: end; &::before { display: none; } }
+    tbody .k-cell--do { justify-content: flex-end; &::before { display: none; } .k-table__actions { margin-inline-end: -10px; } }
+    .k-pay__words { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  }
+  .k-table.k-table--folds.k-table--card {
+    tbody tr { grid-template-columns: 34px minmax(0, 1fr) auto; grid-template-areas: "pick key num" "pick who state" "pick goods pay"; gap: 4px 10px; padding: 14px 6px; }
+    tbody td { display: block; text-align: start; &::before { display: none; } }
+    tbody .k-cell--pick { grid-area: pick; }
+    tbody .k-cell--key { grid-area: key; white-space: normal; }
+    tbody .k-cell--grows { grid-area: who; }
+    tbody .k-cell--goods { grid-area: goods; }
+    tbody .k-cell--pay { grid-area: pay; justify-self: end; }
+    tbody .k-cell--state { grid-area: state; justify-self: end; }
+    tbody .k-table__num { grid-area: num; justify-self: end; font-size: 16px; }
+    tbody :is(.k-cell--do, .k-cell--shop) { display: none; }
+  }
+}

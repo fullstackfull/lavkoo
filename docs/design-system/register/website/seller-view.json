@@ -1,0 +1,42 @@
+{
+    "resources/themes/default/web-views/seller-view/auth/register.blade.php": {
+        "name": "Vendor Apply",
+        "kind": "page",
+        "address": "/vendor/auth/registration/index",
+        "seen by": "a vendor",
+        "forms": [
+            "vendor.auth.registration.add"
+        ],
+        "fields": 11,
+        "uploads": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Opening a shop is a road of two steps and our answer; beside it stands the front of the shop, whose sign, window and door fill with the name, the logo and the pictures as they are chosen; mistakes stand beside their fields and the end says where the answer goes. Beneath it why, how, the app and the questions in the merchant's own words"
+    },
+    "resources/themes/default/web-views/seller-view/sellers.blade.php": {
+        "name": "Seller view: sellers",
+        "kind": "page",
+        "address": "/search-shop",
+        "seen by": "a visitor",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shops as a street of shop fronts: awning, window with the shop's picture or a dressed shelf where it has none, its sign, stars and the number of its products, a plate on the door of one that is shut; narrowed by a word and by what is sold there, in an order one chooses."
+    },
+    "resources/themes/default/web-views/seller-view/shopview.blade.php": {
+        "name": "Shop Page",
+        "kind": "page",
+        "forms": [
+            "messages",
+            "to its own address"
+        ],
+        "fields": 12,
+        "old look": 3,
+        "state": "composed",
+        "composed": "One shop from outside: the front with its awning, window and arched door with rating, orders and the least order, the letter to the shop as a drawer, and its products as the list of the shop.",
+        "keeps": "the crop, focal point and shape of the merchant's own picture of a head or a campaign are his numbers, given as variables; card is the name of its data"
+    }
+}

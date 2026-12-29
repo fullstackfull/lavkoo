@@ -48,8 +48,6 @@ $(".toggle-switch-dynamic-image").on("click", function(event) {
     event.preventDefault();
     const modalId = $(this).data("modal-id");
     const toggleId = $(this).data("toggle-id");
-    const onImage = $(this).data("on-image");
-    const offImage = $(this).data("off-image");
     const onTitle = $(this).data("on-title");
     const offTitle = $(this).data("off-title");
     const onMessage = $(this).data("on-message");
@@ -57,8 +55,6 @@ $(".toggle-switch-dynamic-image").on("click", function(event) {
     toggleModal(
         modalId,
         toggleId,
-        onImage,
-        offImage,
         onTitle,
         offTitle,
         onMessage,
@@ -68,11 +64,8 @@ $(".toggle-switch-dynamic-image").on("click", function(event) {
 
 $(document).on("click", ".toggle-switch-message", function(event) {
     event.preventDefault();
-    let rootPath = $("#get-root-path-for-toggle-modal-image").data("path");
     const modalId = $(this).data("modal-id");
     const toggleId = $(this).data("toggle-id");
-    const onImage = rootPath + "/" + $(this).data("on-image");
-    const offImage = rootPath + "/" + $(this).data("off-image");
     const onTitle = $(this).data("on-title");
     const offTitle = $(this).data("off-title");
     const onMessage = $(this).data("on-message");
@@ -87,8 +80,6 @@ $(document).on("click", ".toggle-switch-message", function(event) {
                 toggleModal(
                     modalId,
                     toggleId,
-                    onImage,
-                    offImage,
                     onTitle,
                     offTitle,
                     onMessage,
@@ -102,8 +93,6 @@ $(document).on("click", ".toggle-switch-message", function(event) {
         toggleModal(
             modalId,
             toggleId,
-            onImage,
-            offImage,
             onTitle,
             offTitle,
             onMessage,
@@ -117,38 +106,32 @@ $(document).on("click", ".toggle-switch-message", function(event) {
 function toggleModal(
     modalId,
     toggleId,
-    onImage = null,
-    offImage = null,
     onTitle,
     offTitle,
     onMessage,
     offMessage,
-    onBtnText,
-    offBtnText
+    onBtnText = CustomModalPlugin.word("turn_on"),
+    offBtnText = CustomModalPlugin.word("turn_off")
 ) {
     if ($("#" + toggleId).is(":checked")) {
-        $("#" + modalId + "-title")
-            .empty()
-            .append(onTitle);
+        $("#" + modalId + "-title").text(onTitle);
         $("#" + modalId + "-message")
             .empty()
             .append(onMessage);
         $("." + modalId + "-button-text")
             .empty()
             .append(onBtnText);
-        $("#" + modalId + "-image").attr("src", onImage);
+        $("#" + modalId + "-turn").attr("data-k-turn", "on");
         $("#" + modalId + "-ok-button").attr("toggle-ok-button", toggleId);
     } else {
-        $("#" + modalId + "-title")
-            .empty()
-            .append(offTitle);
+        $("#" + modalId + "-title").text(offTitle);
         $("#" + modalId + "-message")
             .empty()
             .append(offMessage);
         $("." + modalId + "-button-text")
             .empty()
             .append(offBtnText);
-        $("#" + modalId + "-image").attr("src", offImage);
+        $("#" + modalId + "-turn").attr("data-k-turn", "off");
         $("#" + modalId + "-ok-button").attr("toggle-ok-button", toggleId);
     }
     $("#" + modalId).modal("show");
@@ -393,9 +376,11 @@ function deleteDataWithoutForm() {
     $(".delete-data-without-form").on("click", function() {
         let getText = $("#get-confirm-and-cancel-button-text-for-delete");
         let dataFrom = $(this).data("from");
+        const asked = PanelConfirmation.fieldsOf(this);
         Swal.fire({
-            title: getText.data("sure"),
-            text: getText.data("text"),
+            title: $(this).data("sure") ?? getText.data("sure"),
+            text: $(this).data("text") ?? getText.data("text"),
+            html: asked ? PanelConfirmation.under(getText.data("text"), asked) : undefined,
             icon: "warning",
             showCancelButton: true,
             confirmButtonColor: "#1455AC",
@@ -414,7 +399,7 @@ function deleteDataWithoutForm() {
                 $.ajax({
                     url: $(this).data("action"),
                     method: "POST",
-                    data: { id: id },
+                    data: { id: id, ...PanelConfirmation.valuesOf(asked) },
                     success: function(response) {
                         if (dataFrom == "currency") {
                             if (response.status == 1) {
@@ -811,28 +796,11 @@ $(".action-select-onchange-get-view").on("change", function() {
 
 $(".action-upload-section-dot-area").on("change", function() {
     if (this.files && this.files[0]) {
-        let reader = new FileReader();
-        reader.onload = () => {
-            let imgName = this.files[0].name;
-            $(this)
+        $(this)
                 .closest("[data-title]")
-                .attr("data-title", imgName);
-        };
-        reader.readAsDataURL(this.files[0]);
+                .attr("data-title", this.files[0].name);
     }
 });
-
-$(".action-print-invoice").on("click", function() {
-    printDiv($(this).data("value"));
-});
-
-function printDiv(divName) {
-    let printContents = document.getElementById(divName).innerHTML;
-    let originalContents = document.body.innerHTML;
-    document.body.innerHTML = printContents;
-    window.print();
-    document.body.innerHTML = originalContents;
-}
 
 $(".form-system-language-tab").on("click", function(e) {
     e.preventDefault();
@@ -968,7 +936,7 @@ function updateProductQuantityByKeyUp() {
             total_qty += parseInt(qty_elements.eq(i).val());
             totalQtyCheck += qty_elements.eq(i).val();
         }
-        $('input[name="current_stock"]').val(total_qty);
+        $(this).closest("form").find('input[name="current_stock"]').val(total_qty);
         if (totalQtyCheck % 1) {
             toastMagic.warning(
                 $("#get-quantity-check-message").data("warning")
@@ -1060,7 +1028,7 @@ $(".form-submit").on("click", async function()  {
                         });
                     }
                     else {
-                        toastMagic.error(inTheirWords("Something went wrong!"));
+                        toastMagic.error((xhr.status === 403 && xhr.responseJSON?.message) || inTheirWords("Something went wrong!"));
                     }
                 },
                 complete: function() {
@@ -1237,7 +1205,7 @@ function productStockLimitStatus() {
                     $(".product-limited-stock-alert .image").attr("width", 50);
                     $(".product-limited-stock-alert .title")
                         .empty()
-                        .html(response.product.name);
+                        .text(response.product.name);
                     $(".product-limited-stock-alert .message")
                         .empty()
                         .html(getMessage.data("message-for-one-product"));
@@ -1458,12 +1426,12 @@ $(document).on("click", ".product-restock-request-alert-hide", function() {
 
 function productRestockStockLimitStatus(response) {
     let mainElement = $(".product-restock-stock-alert");
-    mainElement.find(".title").html(response?.title);
+    mainElement.find(".title").text(response?.title);
     mainElement
         .find(".image")
         .attr("width", 50)
         .attr("src", response?.image);
-    mainElement.find(".message").html(response?.body);
+    mainElement.find(".message").text(response?.body);
     mainElement.find(".product-link").attr("data-link", response?.route);
     mainElement.addClass("active");
 }
@@ -1687,8 +1655,8 @@ $("#payment-methods-settings-form").on("submit", function(event) {
                 location.reload();
             } else if (response?.status === "warning") {
                 let modal = $("#minimum-one-digital-payment");
-                modal.find(".modal-title").html(response?.title);
-                modal.find(".modal-message").html(response?.message);
+                modal.find(".modal-title").text(response?.title);
+                modal.find(".modal-message").text(response?.message);
 
                 if (response?.error_type === "minimum-one-digital-payment") {
                     $(".minimum-one-digital-payment").show();

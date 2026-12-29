@@ -7,6 +7,7 @@ use App\Services\Monitoring\Support\Clock;
 use App\Services\Monitoring\Support\MonitoringSettings;
 use App\Services\Monitoring\Support\Redactor;
 use App\Services\Monitoring\Support\SeriesReader;
+use App\Services\Monitoring\Support\WallOfDays;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
@@ -136,6 +137,7 @@ class SlaPanel implements Panel
         private readonly SeriesReader $reader,
         private readonly MonitoringSettings $settings,
         private readonly Redactor $redactor,
+        private readonly WallOfDays $wall,
     ) {
     }
 
@@ -163,6 +165,7 @@ class SlaPanel implements Panel
             ],
             'basis' => $this->basis($window, $availability, $history),
             'headline' => $this->headline($availability, $incidents),
+            'wall' => $this->wall->build(),
             'availability' => $availability,
             'excluded' => $this->excluded($history),
             'objective' => $objective,

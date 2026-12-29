@@ -18,6 +18,7 @@ class CapabilitiesTest extends PlatformAdminTestCase
     /** The capability each route needs. Anything not listed here must be in NEVER_GATED, or the test that reads the route table fails. */
     private const CAPABILITY_OF = [
         'platform_admin.overview.view' => 'overview',
+        'platform_admin.figures.view' => 'overview',
         'platform_admin.markets.view' => 'markets',
         'platform_admin.alerts.view' => 'alerts',
         // Reaching the answer takes the alerts; an entity named in it takes that entity's own capability besides (AnAlertLeadsToWhatItCountedTest).

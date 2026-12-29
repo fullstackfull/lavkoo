@@ -27,6 +27,7 @@ use Illuminate\Support\Facades\View;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsStaffScopeWorld;
+use Tests\Support\CountsQueries;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
 
@@ -46,6 +47,7 @@ use Tests\TestCase;
 class APromotionIsChangedOnlyByStaffOfItsMarketsTest extends TestCase
 {
     use BuildsStaffScopeWorld;
+    use CountsQueries;
     use RestoresLanguageFiles;
 
     private const SAUDI = 1;
@@ -261,6 +263,32 @@ class APromotionIsChangedOnlyByStaffOfItsMarketsTest extends TestCase
             self::EVERYWHERE => ['markets' => translate('every_market'), 'may change' => true],
             self::KUWAITI_AND_SAUDI => ['markets' => 'KW, SA', 'may change' => true],
         ], $this->listed($kind));
+    }
+
+    #[DataProvider('everyKind')]
+    public function test_the_list_asks_no_more_for_many_live_promotions_than_for_two(string $kind): void
+    {
+        $this->switchStaffScopesOn();
+        $this->signInAsStaff(adminId: self::MASTER_ADMIN);
+        $list = fn (): DOMXPath => $this->page(self::KINDS[$kind]['list']);
+        $this->livePromotions(like: $kind, from: 101, to: 102);
+        $list();
+        $ofTwo = $this->queriesOf($list);
+        $this->livePromotions(like: $kind, from: 103, to: 112);
+        $list();
+
+        $this->assertLessThanOrEqual($ofTwo, $this->queriesOf($list));
+        $this->assertCount(16, $this->listed($kind));
+    }
+
+    private function livePromotions(string $like, int $from, int $to): void
+    {
+        ['table' => $table, 'live' => $column, 'from' => $first, 'entity' => $entity] = self::KINDS[$like];
+        $stored = (array) DB::table($table)->find(self::SAUDI + $first);
+        foreach (range($from, $to) as $id) {
+            DB::table($table)->insert(['id' => $id, $column => 1] + $stored);
+            StorefrontVisibility::set(entityType: $entity, entityId: $id, countries: [$id % 2 === 0 ? 'KW' : 'SA']);
+        }
     }
 
     #[DataProvider('everyKind')]
@@ -635,12 +663,14 @@ class APromotionIsChangedOnlyByStaffOfItsMarketsTest extends TestCase
 
         foreach ($page->query('//input[@name="status" and @type="checkbox"]') as $switch) {
             /** @var DOMElement $switch */
-            $row = $page->query('ancestor::tr', $switch)->item(0);
+            $row = $page->query('ancestor::*[self::tr or self::article][1]', $switch)->item(0);
             $id = (int) $page->query('.//input[@name="id"]', $row)->item(0)?->getAttribute('value');
             $canEdit = $page->query('.//a[contains(@href, "' . self::KINDS[$kind]['editForm'] . $id . '")]', $row)->length > 0;
             $this->assertSame($canEdit, !$switch->hasAttribute('disabled'), 'the switch and the edit link of one row are for the same people');
             $badge = $page->query('.//span[contains(@class, "badge-soft-secondary")]', $row)->item(0);
-            $rows[$id - self::KINDS[$kind]['from']] = ['markets' => $badge === null ? null : trim($badge->textContent), 'may change' => $canEdit];
+            // A banner names its markets in the reader's language, and their codes beside it.
+            $named = $page->query('.//*[@data-markets]', $row)->item(0);
+            $rows[$id - self::KINDS[$kind]['from']] = ['markets' => $named?->getAttribute('data-markets') ?? ($badge === null ? null : trim($badge->textContent)), 'may change' => $canEdit];
         }
 
         ksort($rows);

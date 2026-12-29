@@ -98,31 +98,27 @@ function showEditOrderProductModal(productId, orderId) {
 $(document).on('submit', '.order-edit-add-to-cart-form', function (e) {
     e.preventDefault();
 
-    let form = $(this);
-
-    $.ajax({
-        url: form.attr("action"),
-        method: "POST",
-        data: form.serialize(),
-        headers: {
-            "X-CSRF-TOKEN": $('meta[name="_token"]').attr("content"),
-        },
-        success: function (response) {
-            if (response?.status?.toString() === 'success') {
-                toastMagic.success(response.message);
-                if (response?.product_list_view?.toString() !== '') {
-                    updateEditOrderProductsList(response?.product_list_view);
-                }
-                if (response?.edit_order_total_amount?.toString() !== '') {
-                    $('.edit-order-total-amount').empty().text(response.edit_order_total_amount);
-                }
-                if (response?.submit_button_text?.toString() !== '') {
-                    $('.submit-button-text').text(response?.submit_button_text?.toString())
-                }
-            } else {
-                toastMagic.error(response.message);
-            }
-        },
+    const form = $(this);
+    const button = form.find('[type="submit"]');
+    if (button.prop('disabled')) return;
+    button.prop('disabled', true);
+    if (theOpenedOrder.timer) tellTheLines($('.update-order-product-form'));
+    inTurnAtTheOrder(async () => {
+        const known = numbersOfTheOrder((line) => line.defaultValue);
+        try {
+            const response = await $.ajax({
+                url: form.attr("action"),
+                method: "POST",
+                data: form.serialize(),
+                headers: {
+                    "X-CSRF-TOKEN": $('meta[name="_token"]').attr("content"),
+                },
+                error: sayTheOrderDidNotAnswer,
+            });
+            if (drawTheOpenedOrder(response, known) && response.submit_button_text) $('.submit-button-text').text(response.submit_button_text);
+        } finally {
+            button.prop('disabled', false);
+        }
     });
 });
 
@@ -152,6 +148,11 @@ document.addEventListener('change', function (e) {
         beforeSend: function () {
             qtyInput.prop('disabled', true);
             qtyButtons.prop('disabled', true);
+        },
+        error: function () {
+            qtyInput.prop('disabled', false);
+            qtyButtons.prop('disabled', false);
+            toastMagic.error(inTheirWords('An unexpected error occurred. Please try again.'));
         },
         success: function (response) {
             const el = document.getElementById('product_quick_view_details');
@@ -229,8 +230,9 @@ document.addEventListener('keydown', function (e) {
 
 function updateQtyButtons(input) {
     const wrapper = input.closest('.product-quantity-group');
-    const minusBtn = wrapper.querySelector('[data-type="minus"]');
-    const plusBtn = wrapper.querySelector('[data-type="plus"]');
+    if (!wrapper) return;
+    const minusBtn = wrapper.querySelector('[data-type="minus"], [data-action="minus"]');
+    const plusBtn = wrapper.querySelector('[data-type="plus"], [data-action="plus"]');
 
     const value = parseInt(input.value);
     const min = parseInt(input.getAttribute('min')) || 1;
@@ -268,10 +270,6 @@ $(document).on('input', '.update-order-product-form .product-qty', function () {
     updateOrderProductForm(this);
 });
 
-$(document).on('click', '.update-order-product-form .qty-count', function () {
-    updateOrderProductForm(this);
-});
-
 function initTooltips(context = document) {
     if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
         context.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
@@ -297,67 +295,92 @@ function disposeTooltips(context = document) {
 }
 
 
-function updateOrderProductForm(el) {
-    const $form = $(el).closest('.update-order-product-form');
-    const $group = $(el).closest('.qty-input-group-design');
-    const $inputs = $group.find('button');
+// The lines of an opened order are told to the server one after the other, and saving waits for the last of them: the numbers on the screen are the numbers that are saved.
+// A number that was not taken goes back to the one that is kept. After an answer that never came nobody knows what the server holds, so the lines are told once more before the order is saved.
+const theOpenedOrder = {turn: Promise.resolve(), timer: null, isUntold: false, refusals: 0, wasChanged: false};
+const linesOfTheOrder = () => [...document.querySelectorAll('#edit-order-products-list input.product-qty')];
+const numbersOfTheOrder = (read) => Object.fromEntries(linesOfTheOrder().map((line) => [line.name, read(line)]));
 
-    disposeTooltips($form[0]);
+function inTurnAtTheOrder(ask) {
+    theOpenedOrder.wasChanged = true;
+    theOpenedOrder.turn = theOpenedOrder.turn.then(ask).catch(() => {});
+    return theOpenedOrder.turn;
+}
 
-    $inputs.prop('disabled', true);
-    setTimeout(() => {
-        $.ajax({
-            url: $form.data('update'),
-            type: 'POST',
-            data: $(el).closest('.update-order-product-form').serialize(),
-            beforeSend() {
-                // show loader
-            },
-            success(response) {
-                if (response?.status?.toString() === 'success') {
-                    toastMagic.success(response.message, '', true);
-                    if (response?.product_list_view?.toString() !== '') {
-                        updateEditOrderProductsList(response?.product_list_view);
-                    }
-                    if (response?.edit_order_total_amount?.toString() !== '') {
-                        $('.edit-order-total-amount').empty().text(response.edit_order_total_amount);
-                    }
-                } else {
-                    toastMagic.error(response.message, '', true);
-                }
-            },
-            complete() {
-                $inputs.prop('disabled', false);
-                initTooltips(document);
-            }
+function drawTheOpenedOrder(response, known) {
+    const isTaken = response?.status?.toString() === 'success';
+    toastMagic[isTaken ? 'success' : 'error'](response?.message, '', true);
+    if (!isTaken) theOpenedOrder.refusals++;
+    if (response?.product_list_view) {
+        const written = document.activeElement?.name;
+        const newer = linesOfTheOrder().filter((line) => line.value !== known[line.name]);
+        disposeTooltips(document.getElementById('edit-order-products-list'));
+        updateEditOrderProductsList(response.product_list_view);
+        linesOfTheOrder().forEach((line) => {
+            const kept = newer.find((one) => one.name === line.name);
+            if (kept) line.value = kept.value;
+            if (kept) updateQtyButtons(line);
+            if (written === line.name) line.focus();
         });
-    }, 100)
+        initTooltips(document);
+    }
+    if (response?.edit_order_total_amount) $('.edit-order-total-amount').text(response.edit_order_total_amount);
+    return isTaken;
+}
+
+function tellTheLines(form) {
+    clearTimeout(theOpenedOrder.timer);
+    theOpenedOrder.timer = null;
+    return inTurnAtTheOrder(async () => {
+        linesOfTheOrder().filter((line) => !line.readOnly).forEach((line) => {
+            const [min, max] = [parseInt(line.min) || 1, parseInt(line.max) || Infinity];
+            line.value = Math.max(min, Math.min(max, parseInt(line.value) || line.defaultValue));
+        });
+        const told = numbersOfTheOrder((line) => line.value);
+        const asked = $(linesOfTheOrder().filter((line) => line.value !== line.defaultValue)).closest('.qty-input-group-design').attr('aria-busy', 'true');
+        try {
+            const response = await $.ajax({url: $(form).data('update'), type: 'POST', data: $(form).serialize(), error: sayTheOrderDidNotAnswer});
+            if (!response?.status) throw sayTheOrderDidNotAnswer();
+            theOpenedOrder.isUntold = false;
+            drawTheOpenedOrder(response, told);
+        } catch {
+            theOpenedOrder.isUntold = true;
+            theOpenedOrder.refusals++;
+            linesOfTheOrder().filter((line) => line.value === told[line.name]).forEach((line) => {
+                line.value = line.defaultValue;
+                if (!line.readOnly) updateQtyButtons(line);
+            });
+        } finally {
+            asked.removeAttr('aria-busy');
+        }
+    });
+}
+
+function sayTheOrderDidNotAnswer(failure) {
+    toastMagic.error(failure?.responseJSON?.message || $("#text-validate-translate").data("something-went-wrong"), '', true);
+}
+
+addEventListener('pageshow', ({persisted}) => { if (persisted && theOpenedOrder.wasChanged) location.reload(); });
+
+function updateOrderProductForm(el) {
+    clearTimeout(theOpenedOrder.timer);
+    theOpenedOrder.timer = setTimeout(() => tellTheLines($(el).closest('.update-order-product-form')), 400);
 }
 
 $(document).on('click', '.edit-order-product-remove-js', function () {
     const $btn = $(this);
     $btn.prop('disabled', true);
-
-    $.ajax({
-        url: $btn.data('route'),
-        type: 'POST',
-        data: {
-            _token: $('meta[name="csrf-token"]').attr('content')
-        },
-        success(response) {
-            if (response?.status?.toString() === 'success') {
-                toastMagic.success(response.message, '', true);
-                if (response?.product_list_view?.toString() !== '') {
-                    updateEditOrderProductsList(response.product_list_view);
-                }
-                if (response?.edit_order_total_amount?.toString() !== '') {
-                    $('.edit-order-total-amount').empty().text(response.edit_order_total_amount);
-                }
-            } else {
-                toastMagic.error(response.message, '', true);
-            }
-        },
-        complete() {
+    if (theOpenedOrder.timer) tellTheLines($btn.closest('.update-order-product-form'));
+    inTurnAtTheOrder(async () => {
+        const known = numbersOfTheOrder((line) => line.defaultValue);
+        try {
+            drawTheOpenedOrder(await $.ajax({
+                url: $btn.data('route'),
+                type: 'POST',
+                data: {_token: $('meta[name="csrf-token"]').attr('content')},
+                error: sayTheOrderDidNotAnswer,
+            }), known);
+        } finally {
             $btn.prop('disabled', false);
         }
     });
@@ -382,7 +405,7 @@ document.addEventListener('click', function (e) {
     if (action === 'minus' && value > min) value--;
 
     input.value = value;
-    updateQtyButtons(group, value, min, max);
+    updateQtyButtons(input);
 
     // trigger ajax listeners
     input.dispatchEvent(new Event('input', {bubbles: true}));
@@ -392,17 +415,7 @@ document.addEventListener('input', function (e) {
     const input = e.target;
     if (!input.classList.contains('product-qty')) return;
 
-    const group = input.closest('.qty-input-group-js');
-    const min = parseInt(input.min) || 1;
-    const max = parseInt(input.max) || Infinity;
-
-    let value = parseInt(input.value.replace(/\D/g, '')) || min;
-
-    if (value < min) value = min;
-    if (value > max) value = max;
-
-    input.value = value;
-    updateQtyButtons(group, value, min, max);
+    updateQtyButtons(input);
 });
 
 document.addEventListener('keydown', function (e) {
@@ -427,47 +440,29 @@ $(document).on('submit', '.update-order-product-form', function (e) {
     const $form = $(this);
     const $btn = $form.find('.update-cart-btn');
     const $text = $btn.find('span');
-
     if ($btn.prop('disabled')) return;
 
     const originalText = $text.text();
-    const loadingText = $btn.data('loading-text') || 'Processing';
-
-    $.ajax({
-        url: $form.attr('action'),
-        type: 'POST',
-        data: $form.serialize(),
-
-        beforeSend() {
-            $btn.prop('disabled', true);
-            $text.html(`
-                <span class="spinner-border spinner-border-sm me-1"></span>
-                ${loadingText}
-            `);
-        },
-        success(response) {
-            if (response?.status?.toString() === 'success') {
-                toastMagic.success(response.message, '', true);
-
-                if (response?.redirect_url) {
-                    setTimeout(() => {
-                        window.location.href = response.redirect_url;
-                    }, 1000);
-                }
-            } else {
-                toastMagic.error(response.message, '', true);
-            }
-        },
-
-        error(xhr) {
-            toastMagic.error(
-                xhr.responseJSON?.message || $("#text-validate-translate").data("something-went-wrong"),
-                '',
-                true
-            );
-        },
-
-        complete() {
+    const refusals = theOpenedOrder.refusals;
+    let isSaved = false;
+    $btn.prop('disabled', true);
+    $text.html('<span class="spinner-border spinner-border-sm me-1"></span>').append(document.createTextNode($btn.data('loading-text') || 'Processing'));
+    if (theOpenedOrder.timer || theOpenedOrder.isUntold) tellTheLines($form);
+    inTurnAtTheOrder(async () => {
+        try {
+            if (theOpenedOrder.refusals !== refusals || theOpenedOrder.isUntold) return;
+            const response = await $.ajax({
+                url: $form.attr('action'),
+                type: 'POST',
+                data: $form.serialize(),
+                error: sayTheOrderDidNotAnswer,
+            });
+            isSaved = response?.status?.toString() === 'success';
+            toastMagic[isSaved ? 'success' : 'error'](response?.message, '', true);
+            if (isSaved && response.redirect_url) setTimeout(() => {window.location.href = response.redirect_url;}, 1000);
+        } finally {
+            // An order that was saved is not saved a second time while its page is on the way.
+            if (isSaved) return;
             $btn.prop('disabled', false);
             $text.text(originalText);
         }

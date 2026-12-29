@@ -5,7 +5,7 @@ return [
     'app' => ['version' => 1, 'engine' => 1],
     'preview' => 'showcase', 'label' => 'bundle_buy_the_set', 'pages' => ['home'],
     'hint' => 'pick_the_products_of_a_set_show_what_it_costs_and_add_them_all_with_one_button',
-    'without' => ['motion_stagger'],
+    'without' => ['image_ratio', 'motion_stagger'],
     'website_only' => ['discount' => 'the_app_does_not_write_the_price_of_the_set_its_basket_takes_the_discount_off', 'button_text' => 'each_product_of_the_set_has_its_own_button_in_the_app'],
     'schema' => [
         'eyebrow'     => ['type' => 'text',    'label' => 'eyebrow', 'default' => ''],

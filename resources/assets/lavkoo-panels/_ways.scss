@@ -1,0 +1,38 @@
+// Ways about: the pages beside this one, and the chapters of a long page on their string.
+
+// ---- pages that belong together. The strip fades where it goes on, the page that is open stands in its middle, and the round button opens them all.
+.k-way { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; margin-block: 0 18px; }
+.k-way__strip.k-segments { flex: 0 1 auto; min-width: 0; scroll-behavior: smooth; overscroll-behavior-x: contain; }
+:is(.k-way__strip, .k-view__quick).has-more-before { -webkit-mask: linear-gradient(90deg, transparent, #000 44px); mask: linear-gradient(90deg, transparent, #000 44px); }
+:is(.k-way__strip, .k-view__quick).has-more-after { -webkit-mask: linear-gradient(-90deg, transparent, #000 44px); mask: linear-gradient(-90deg, transparent, #000 44px); }
+:is(.k-way__strip, .k-view__quick).has-more-before.has-more-after { -webkit-mask: linear-gradient(90deg, transparent, #000 44px calc(100% - 44px), transparent); mask: linear-gradient(90deg, transparent, #000 44px calc(100% - 44px), transparent); }
+.k-way__all { position: static; flex: none; > summary { list-style: none; cursor: pointer; } > summary::-webkit-details-marker { display: none; } &:not([open]) > .k-way__list { display: none; } }
+.k-way:not(.is-long) > .k-way__all { display: none; }
+.k-way__list { position: absolute; inset-inline: 0; top: calc(100% + 8px); z-index: 12; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 4px; max-height: min(60dvh, 440px); overflow-y: auto; padding: 12px; border-radius: var(--p-r); background: var(--p-pane-over); box-shadow: var(--p-float); a { display: flex; align-items: center; min-height: 44px; padding: 6px 16px; border-radius: 22px; color: var(--p-text-2); font-size: 14px; font-weight: 700; text-decoration: none; transition: background-color var(--p-fast); } a:hover { background: var(--p-fill); color: var(--p-text); } a[aria-current="page"] { background: var(--p-lamp); color: var(--p-lamp-ink); } }
+
+// ---- the chapters of a long page: beads on a string. A bead fills with what is written in its chapter, and the one that is read is lit.
+.k-contents { position: sticky; top: 0; z-index: 5; min-width: 0; padding: 6px; border-radius: 26px; background: var(--p-glass); -webkit-backdrop-filter: blur(var(--p-blur)); backdrop-filter: blur(var(--p-blur)); box-shadow: 0 0 0 1px var(--p-glass-edge), var(--p-lift); overflow-x: auto; scrollbar-width: none; &[hidden] { display: none; } }
+.k-contents__title { display: none; }
+.k-contents ol.k-contents__list { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; li { margin: 0; } }
+.k-contents__list a { display: flex; align-items: center; gap: 9px; min-height: 40px; padding: 0 14px; border-radius: 20px; color: var(--p-text-2); font-size: 13.5px; font-weight: 600; white-space: nowrap; text-decoration: none; transition: color var(--p-fast), background-color var(--p-base); }
+.k-contents__list a::before { content: ""; flex: none; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle, var(--p-surface) 0 3px, transparent 3.6px), conic-gradient(var(--p-em) calc(var(--k-filled, 0) * 1%), var(--p-quiet-3) 0); transition: box-shadow var(--p-base), scale var(--p-slow) var(--p-spring); }
+.k-contents__list a:hover { color: var(--p-text); }
+.k-contents__list a[aria-current]:not([aria-current="false"]) { color: var(--p-text); background: var(--p-fill); font-weight: 800; &::before { background: radial-gradient(circle, var(--p-sand-hi) 0 4px, transparent 4.6px), conic-gradient(var(--p-sand) 100%, transparent 0); box-shadow: 0 0 0 4px color-mix(in srgb, var(--p-sand) 24%, transparent), 0 0 16px color-mix(in srgb, var(--p-sand) 60%, transparent); scale: 1.12; } }
+@mixin beads-on-a-string {
+  padding: 12px 8px 14px;
+  border-radius: var(--p-r);
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  overflow: visible;
+  .k-contents__title { display: block; padding: 0 12px 8px; font-size: 13.5px; font-weight: 700; color: var(--p-muted); }
+  ol.k-contents__list { position: relative; flex-direction: column; gap: 0; }
+  ol.k-contents__list::before { content: ""; position: absolute; inset-block: 21px; inset-inline-start: 18px; width: 1px; background: var(--p-line-strong); }
+  .k-contents__list a { position: relative; min-height: 42px; padding: 6px 12px; line-height: 1.35; white-space: normal; background: none; }
+}
+@container (min-width: 900px) { .k-bench__side > .k-contents { position: static; @include beads-on-a-string; } }
+.v2-main > .content:has(> .k-editor) { container-type: inline-size; }
+
+@media (max-width: 767px) { .k-contents__list a { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .k-way__strip.k-segments { scroll-behavior: auto; } }

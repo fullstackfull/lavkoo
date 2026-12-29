@@ -36,6 +36,7 @@ class OnlyTheSharedCheckReadsWhatARoleHoldsTest extends TestCase
         'app/Services/Fulfillment/Readiness/Compatibility/CompatibilitySpec.php' => 'lists the column among those the table must have',
         'resources/views/admin-views/custom-role/create.blade.php' => 'prints the roles beside the form of a new one',
         'resources/views/admin-views/custom-role/edit.blade.php' => 'ticks the boxes of the role being edited',
+        'resources/views/admin-views/employee/partials/_sheet.blade.php' => 'shows beside the form which doors the chosen role would open',
         'resources/views/admin-views/employee/view.blade.php' => 'prints the role of the employee being looked at',
         'resources/views/file-exports/employee-list.blade.php' => 'prints the role of every employee',
         'resources/views/file-exports/employee-role-list.blade.php' => 'prints every role',

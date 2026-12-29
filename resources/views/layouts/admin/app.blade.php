@@ -23,6 +23,8 @@
          surface. It styles nothing that does not opt in with a .k- class, so adding it
          cannot change an existing page. Built by `npm run prod` from resources/css/kohl. --}}
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/kohl/css/console.css') }}">
+    {{-- The first picture of a page is the whole page: until it stands, the page before stays on the screen. --}}
+    <link rel="expect" href="#k-page-stands" blocking="render">
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/css/panels.css') }}">
 
     @stack('css_or_js')
@@ -41,18 +43,16 @@
 @include('layouts.partials._panel-words')
 <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/change-by-post.js') }}"></script>
 <script src="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/js/panels.js') }}"></script>
+<script src="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/js/motion.js') }}"></script>
+<script src="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/js/charts.js') }}"></script>
+<script src="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/js/forms.js') }}"></script>
+<script src="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/js/side.js') }}"></script>
 <body class="k k-console {{ config('app.mode') == 'demo' ? 'demo' : '' }} v2-active">
 <script type="text/javascript">
     localStorage.getItem('aside-mini') === 'true' ? document.body.classList.add('aside-mini') : document.body.classList.remove('aside-mini');
 </script>
 
-<div class="row">
-    <div class="col-12 position-fixed loader-container mt-10rem">
-        <div id="loading" class="d--none">
-            <div id="loader"></div>
-        </div>
-    </div>
-</div>
+<div id="loading" class="k-page-waits d--none"><x-k.waiting /></div>
 
 @include('layouts.admin.partials.v2._body')
 

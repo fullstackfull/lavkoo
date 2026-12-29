@@ -3,58 +3,27 @@
 @section('title', translate('order_Complete'))
 
 @section('content')
-    <div class="container mt-5 mb-5 rtl __inline-53 text-align-direction">
-        <div class="row d-flex justify-content-center">
-            <div class="col-md-10 col-lg-10">
-                <div class="card">
-                    @if(auth('customer')->check() || session('guest_id'))
-                        <div class="card-body">
-                            <div class="mb-3 text-center" @if (!empty($order_ids)) data-lk-celebrate @endif>
-                                <i class="fa fa-check-circle __text-60px __color-0f9d58"></i>
-                            </div>
-
-                            <h6 class="font-black fw-bold text-center">
-                                @if(isset($isNewCustomerInSession) && $isNewCustomerInSession)
-                                    {{ translate('Order_Placed_&_Account_Created_Successfully') }}!
-                                @else
-                                    {{ translate('Order_Placed_Successfully') }}!
-                                @endif
-                            </h6>
-
-                            @if (isset($order_ids) && count($order_ids) > 0)
-                                <p class="text-center fs-12">
-                                    {{ translate('your_payment_has_been_successfully_processed_and_your_order') }} -
-                                    <span class="fw-bold text-primary">
-                                        @foreach ($order_ids as $key => $order)
-                                            {{ $order }}
-                                        @endforeach
-                                    </span>
-                                    {{ translate('has_been_placed.') }}
-                                </p>
-                            @else
-                                <p class="text-center fs-12">
-                                    {{ translate('your_order_is_being_processed_and_will_be_completed.') }}
-                                    {{ translate('You_will_receive_an_email_confirmation_when_your_order_is_placed.') }}
-                                </p>
-                            @endif
-
-                            <div class="row mt-4">
-                                <div class="col-12 text-center">
-                                    <a href="{{ route('track-order.index') }}"
-                                       class="btn btn--primary mb-3 text-center">
-                                        {{ translate('track_Order')}}
-                                    </a>
-                                </div>
-                                <div class="col-12 text-center">
-                                    <a href="{{route('home')}}" class="text-center">
-                                        {{ translate('Continue_Shopping') }}
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    @endif
+    <x-lk.area name="buying" />
+    <div class="container lk-buys lk-buys-end">
+        @if (auth('customer')->check() || session('guest_id'))
+            @if (isset($order_ids) && count($order_ids) > 0)
+                @include('web-views.partials._order-is-placed', ['numbers' => $order_ids, 'isNewCustomer' => $isNewCustomerInSession ?? false])
+            @else
+                {{-- The payment is through and the order is still being written. --}}
+                <div class="lk-placed">
+                    <x-lk.scene name="hourglass" :height="150" early />
+                    <h1 class="lk-placed__title">{{ isset($isNewCustomerInSession) && $isNewCustomerInSession ? translate('Order_Placed_&_Account_Created_Successfully') : translate('your_order_is_being_processed_and_will_be_completed.') }}</h1>
+                    <p class="lk-placed__text">{{ translate('You_will_receive_an_email_confirmation_when_your_order_is_placed.') }}</p>
+                    <div class="lk-placed__do">
+                        <x-lk.button kind="main" wide :href="route('track-order.index')">{{ translate('follow_the_order') }}</x-lk.button>
+                        <x-lk.button kind="text" :href="route('home')">{{ translate('continue_shopping') }}</x-lk.button>
+                    </div>
                 </div>
-            </div>
-        </div>
+            @endif
+        @else
+            <x-lk.empty scene="bag_empty" level="1" :title="translate('there_is_no_order_to_show_here')" :text="translate('look_for_it_with_its_number_and_your_telephone')">
+                <x-lk.button kind="main" :href="route('track-order.index')">{{ translate('follow_the_order') }}</x-lk.button>
+            </x-lk.empty>
+        @endif
     </div>
 @endsection

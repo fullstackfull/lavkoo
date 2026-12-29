@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Vendor;
 
-use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\DeliveryManRepositoryInterface;
 use App\Contracts\Repositories\OrderRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
@@ -14,9 +13,10 @@ use App\Contracts\Repositories\RestockProductRepositoryInterface;
 use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Vendor\WithdrawRequest;
-use App\Repositories\BrandRepository;
 use App\Repositories\OrderTransactionRepository;
 use App\Services\DashboardService;
+use App\Services\Marketplace\OpenDoors;
+use App\Services\Marketplace\PayoutService;
 use App\Services\Marketplace\VendorLedger;
 use App\Services\Marketplace\VendorWithdrawalMethod;
 use App\Services\Money\MoneyOfABalance;
@@ -30,6 +30,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use App\Services\Vendor\ParcelsOnTheTable;
 use App\Services\Vendor\VendorDashboardStatsService;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -43,8 +44,6 @@ class DashboardController extends BaseController
         private readonly ProductRepositoryInterface                  $productRepo,
         private readonly DeliveryManRepositoryInterface              $deliveryManRepo,
         private readonly OrderRepositoryInterface                    $orderRepo,
-        private readonly CustomerRepositoryInterface                 $customerRepo,
-        private readonly BrandRepository                             $brandRepo,
         private readonly VendorWalletRepositoryInterface             $vendorWalletRepo,
         private readonly VendorWalletService                         $vendorWalletService,
         private readonly WithdrawalMethodRepositoryInterface         $withdrawalMethodRepo,
@@ -55,6 +54,8 @@ class DashboardController extends BaseController
         private readonly VendorWithdrawMethodInfoRepositoryInterface $vendorWithdrawMethodInfoRepo,
         private readonly WhatABalanceIsCountedIn                     $countedIn,
         private readonly VendorLedger                                $ledger,
+        private readonly ParcelsOnTheTable                           $parcels,
+        private readonly PayoutService                               $payouts,
     )
     {
     }
@@ -96,18 +97,16 @@ class DashboardController extends BaseController
         )->take(DASHBOARD_DATA_LIMIT);
 
         $from = now()->startOfYear()->format('Y-m-d');
-        $to = now()->endOfYear()->format('Y-m-d');
+        $to = now()->endOfYear()->format('Y-m-d H:i:s');
         $range = range(1, 12);
+        $period = session('vendor_statistics_type', 'overall');
         $walletMoney = $this->countedIn->theWalletOfTheShop(sellerId: $vendorId);
         $vendorWallet = $this->vendorWalletRepo->getFirstWhere(params: ['seller_id' => $vendorId]);
         $label = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
         $dateType = 'yearEarn';
         $dashboardData = [
-            'orderStatus' => $this->getOrderStatusArray(type: 'overall'),
-            'customers' => $this->customerRepo->getList(dataLimit: 'all')->count(),
-            'products' => $this->productRepo->getListWhere(filters: ['seller_id' => $vendorId, 'added_by' => 'seller'])->count(),
-            'orders' => $this->orderRepo->getListWhere(filters: ['seller_id' => $vendorId, 'seller_is' => 'seller'])->count(),
-            'brands' => $this->brandRepo->getListWhere(dataLimit: 'all')->count(),
+            'orderStatus' => $this->getOrderStatusArray(type: $period),
+            'parcels' => $this->parcels->of(sellerId: (int) $vendorId, period: $period),
             'topSell' => $topSell,
             'topRatedProducts' => $topRatedProducts,
             'topRatedDeliveryMan' => $topRatedDeliveryMan,
@@ -161,6 +160,7 @@ class DashboardController extends BaseController
             'vendorWallet' => $vendorWallet,
             'walletMoney' => $walletMoney,
             'account' => $walletMoney->addsSeveralCurrencies() ? $this->ledger->account(sellerId: $vendorId) : [],
+            'whyClosed' => $this->payouts->whyTheOldWithdrawalIsClosed(sellerId: $vendorId),
             'withdrawRequests' => $withdrawRequests,
             'vendorWithdrawMethods' => $vendorWithdrawMethods,
 
@@ -180,9 +180,12 @@ class DashboardController extends BaseController
     public function getOrderStatus(string $type): JsonResponse
     {
         session()->put('vendor_statistics_type', $type);
-        $orderStatus = $this->getOrderStatusArray($type);
+
         return response()->json([
-            'view' => view('vendor-views.partials._dashboard-order-status', compact('orderStatus'))->render()
+            'view' => view('vendor-views.partials._dashboard-order-status', [
+                'orderStatus' => $this->getOrderStatusArray(type: $type),
+                'parcels' => $this->parcels->of(sellerId: (int) auth('seller')->id(), period: $type),
+            ])->render(),
         ]);
     }
 
@@ -193,6 +196,8 @@ class DashboardController extends BaseController
      */
     public function getEarningStatistics(Request $request): JsonResponse
     {
+        abort_unless(app(OpenDoors::class)->may('finance.view'), 403, translate('you_do_not_have_permission_for_this_action'));
+
         $dateType = $request->input('type', 'yearEarn');
         $dateTypeArray = $this->dashboardService->getDateTypeData(dateType: $dateType);
         $from = $dateTypeArray['from'];
@@ -430,27 +435,28 @@ class DashboardController extends BaseController
             filters: ['seller_is' => 'seller', 'seller_id' => auth('seller')->id(), 'checked' => 0],
             dataLimit: 'all'
         )->count();
-        $restockProductList = $this->restockProductRepo->getListWhere(filters: ['added_by' => 'seller', 'seller_id' => auth('seller')->id()], dataLimit: 'all')->groupBy('product_id');
+        $restockProductList = $this->restockProductRepo->getListWhere(filters: ['added_by' => 'seller', 'seller_id' => auth('seller')->id()], dataLimit: 'all')
+            ->where('restock_product_customers_count', '>', 0)->groupBy('product_id');
         $restockProduct = [];
         if (count($restockProductList) == 1) {
             $products = $this->restockProductRepo->getListWhere(
                 orderBy: ['updated_at' => 'desc'],
                 filters: ['added_by' => 'seller', 'seller_id' => auth('seller')->id()],
                 relations: ['product'],
-                dataLimit: 'all');
+                dataLimit: 'all')->where('restock_product_customers_count', '>', 0);
             $firstProduct = $products->first();
 
             $count = $products?->sum('restock_product_customers_count') ?? 0;
             $restockProduct = [
                 'title' => $firstProduct?->product?->name ?? '',
-                'body' => $count < 100 ? translate('This_product_has') . ' ' . $count . ' ' . translate('restock_request') : translate('This_product_has') . ' 99+ ' . translate('restock_request'),
+                'body' => strtr(translate('this_product_is_awaited_by_:customers'), [':customers' => $count < 100 ? countOf(of: 'customer', count: $count) : '99+ ' . countedWord(of: 'customer', count: 99)]),
                 'image' => getStorageImages(path: $firstProduct?->product?->thumbnail_full_url ?? '', type: 'product'),
                 'route' => route('vendor.products.request-restock-list')
             ];
         } elseif (count($restockProductList) > 1) {
             $restockProduct = [
                 'title' => translate('Restock_Request'),
-                'body' => (count($restockProductList) < 100 ? count($restockProductList) : '99 +') . ' ' . translate('more_products_have_restock_request'),
+                'body' => strtr(translate('customers_want_:products_back'), [':products' => count($restockProductList) < 100 ? countOf(of: 'product', count: count($restockProductList)) : '99+ ' . countedWord(of: 'product', count: 99)]),
                 'image' => dynamicAsset(path: 'public/assets/back-end/img/icons/restock-request-icon.svg'),
                 'route' => route('vendor.products.request-restock-list')
             ];

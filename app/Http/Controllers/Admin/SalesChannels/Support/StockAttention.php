@@ -70,18 +70,18 @@ final class StockAttention
 
         // First, because it is the one that means a unit is on sale here that is gone.
         if (($lag['storefront_refused'] ?? 0) > 0) {
-            $items[] = ['title' => translate('storefront_stock_nobody_could_correct'), 'detail' => $lag['storefront_refused'] . ' ' . translate('a_mapping_or_a_product_has_to_be_corrected_first'), 'url' => route('admin.sales-channels.inventory.index')];
+            $items[] = ['title' => translate('storefront_stock_nobody_could_correct'), 'detail' => countOf(of: 'change', count: $lag['storefront_refused']) . ': ' . translate('a_mapping_or_a_product_has_to_be_corrected_first'), 'url' => route('admin.sales-channels.inventory.index')];
         }
         if ($lag['dead'] > 0) {
-            $items[] = ['title' => translate('stock_changes_nobody_could_work'), 'detail' => $lag['dead'] . ' ' . translate('kept_for_you_until_somebody_deals_with_them'), 'url' => route('admin.sales-channels.inventory.index')];
+            $items[] = ['title' => translate('stock_changes_nobody_could_work'), 'detail' => countOf(of: 'change', count: $lag['dead']) . ': ' . translate('kept_for_you_until_somebody_deals_with_them'), 'url' => route('admin.sales-channels.inventory.index')];
         }
         if ($late) {
-            $items[] = ['title' => translate('stock_changes_waiting_too_long'), 'detail' => $lag['pending'] . ' ' . translate('changes_oldest_of_them_minutes_ago', ['minutes' => (int) floor($behind / 60)]), 'url' => route('admin.sales-channels.inventory.index')];
+            $items[] = ['title' => translate('stock_changes_waiting_too_long'), 'detail' => countOf(of: 'change', count: $lag['pending']) . ': ' . strtr(translate('changes_oldest_of_them_minutes_ago'), [':minutes' => countOf(of: 'minute', count: (int) floor($behind / 60))]), 'url' => route('admin.sales-channels.inventory.index')];
         }
         // Changes a pass attended to where a switch or an approval refused the send. Nothing failed — but nothing was published either, and an empty queue must never be
         // read as "everything is at the channels".
         if (($lag['not_sent'] ?? 0) > 0) {
-            $items[] = ['title' => translate('stock_changes_recomputed_but_not_sent'), 'detail' => $lag['not_sent'] . ' ' . translate('a_switch_or_an_approval_refused_the_send'), 'url' => route('admin.sales-channels.index')];
+            $items[] = ['title' => translate('stock_changes_recomputed_but_not_sent'), 'detail' => countOf(of: 'change', count: $lag['not_sent']) . ': ' . translate('a_switch_or_an_approval_refused_the_send'), 'url' => route('admin.sales-channels.index')];
         }
 
         return $this->section(
@@ -98,7 +98,7 @@ final class StockAttention
 
         return $this->section(translate('attention_stock_deficit'), $pools->count(), $pools->take(self::LIMIT)->map(fn (InventoryPool $pool): array => [
             'title' => $this->poolName($pool, $names),
-            'detail' => number_format($pool->deficit) . ' ' . translate('units_promised_beyond_the_stock') . $this->holdingOrders($pool),
+            'detail' => strtr(translate(':pieces_promised_beyond_the_stock'), [':pieces' => countOf(of: 'piece', count: $pool->deficit)]) . $this->holdingOrders($pool),
             'url' => route('admin.sales-channels.inventory.index', ['location' => $pool->location_id]),
         ])->values()->all());
     }
@@ -113,7 +113,7 @@ final class StockAttention
 
         return $this->section(translate('attention_stock_over_offered'), $pools->count(), $pools->take(self::LIMIT)->map(fn (InventoryPool $pool): array => [
             'title' => $this->poolName($pool, $names),
-            'detail' => translate('shown_on_channels') . ': ' . number_format($shown[(string) $this->key($pool)]) . ' · ' . translate('net_to_offer') . ': ' . number_format($pool->last_net),
+            'detail' => translate('shown_on_channels') . ': ' . number_format($shown[(string) $this->key($pool)]) . '. ' . translate('net_to_offer') . ': ' . number_format($pool->last_net),
             'url' => route('admin.sales-channels.inventory.index', ['location' => $pool->location_id]),
         ])->all());
     }
@@ -125,7 +125,7 @@ final class StockAttention
 
         return $this->section(translate('attention_stock_source_not_confirmed'), $showing->count(), $showing->take(self::LIMIT)->map(fn (SalesChannelProductMapping $listing): array => [
             'title' => $listing->listing_key,
-            'detail' => $this->labels->publishSkip((string) $listing->allocation['reason']) . ' · ' . translate('we_last_sent') . ': ' . (int) $listing->last_published_quantity,
+            'detail' => $this->labels->publishSkip((string) $listing->allocation['reason']) . '. ' . translate('we_last_sent') . ': ' . (int) $listing->last_published_quantity,
             'url' => route('admin.sales-channels.products.index', ['account' => $listing->account_id, 'q' => $listing->listing_key]),
         ])->all());
     }
@@ -143,7 +143,7 @@ final class StockAttention
 
         return $this->section(translate('attention_stock_not_updated'), $frozen->count(), $frozen->take(self::LIMIT)->map(fn (SalesChannelProductMapping $listing): array => [
             'title' => $listing->listing_key,
-            'detail' => $this->labels->publishSkip((string) $listing->allocation['reason']) . ' · ' . translate('the_channel_shows') . ': ' . $listing->shownQuantity(),
+            'detail' => $this->labels->publishSkip((string) $listing->allocation['reason']) . '. ' . translate('the_channel_shows') . ': ' . $listing->shownQuantity(),
             'url' => route('admin.sales-channels.products.index', ['account' => $listing->account_id, 'q' => $listing->listing_key]),
         ])->all());
     }
@@ -181,7 +181,7 @@ final class StockAttention
 
         return $this->section(translate('attention_stock_unattributed'), array_sum($units), collect($units)->take(self::LIMIT)->map(fn (int $count, int $accountId): array => [
             'title' => (string) ($accounts->firstWhere('id', $accountId)?->name ?? '#' . $accountId),
-            'detail' => number_format($count) . ' ' . translate('units_on_orders_linked_to_no_product_or_place'),
+            'detail' => strtr(translate(':pieces_on_orders_tied_to_no_product_or_place'), [':pieces' => countOf(of: 'piece', count: $count)]),
             'url' => route('admin.sales-channels.orders.index', ['review' => 1]),
         ])->values()->all(), route('admin.sales-channels.orders.index', ['review' => 1]));
     }
@@ -194,7 +194,7 @@ final class StockAttention
 
         return $this->section(translate('attention_stock_aged_holds'), (clone $holds)->count(), $oldest->map(fn (InventoryReservation $hold): array => [
             'title' => ($order = $orders->get($hold->external_order_mapping_id)) === null ? $hold->reservation_key : $order->external_order_id,
-            'detail' => number_format($hold->quantity) . ' ' . translate('units_held_since') . ' ' . $hold->reserved_at->format('Y-m-d'),
+            'detail' => strtr(translate(':pieces_held_since_:date'), [':pieces' => countOf(of: 'piece', count: $hold->quantity), ':date' => dateForItsReaders($hold->reserved_at, 'j F Y')]),
             'url' => $order === null ? route('admin.sales-channels.orders.index') : route('admin.sales-channels.orders.show', $order),
         ])->all());
     }
@@ -207,7 +207,7 @@ final class StockAttention
         $ids = ExternalOrderMapping::whereIn('id', $mappingIds)->pluck('external_order_id', 'id');
         $newestFirst = $mappingIds->map(static fn ($id): ?string => $ids[$id] ?? null)->filter()->implode(', ');
 
-        return $newestFirst === '' ? '' : ' · ' . translate('held_by_orders') . ': ' . $newestFirst;
+        return $newestFirst === '' ? '' : '. ' . translate('held_by_orders') . ': ' . $newestFirst;
     }
 
     /**
@@ -240,7 +240,7 @@ final class StockAttention
     /** @param Collection<int, \App\Models\Product> $names */
     private function poolName(InventoryPool $pool, Collection $names): string
     {
-        return ($names->get($pool->product_id)?->name ?? '#' . $pool->product_id) . ($pool->variant_key !== '' ? ' · ' . $pool->variant_key : '');
+        return ($names->get($pool->product_id)?->name ?? '#' . $pool->product_id) . ($pool->variant_key !== '' ? ', ' . $pool->variant_key : '');
     }
 
     /**

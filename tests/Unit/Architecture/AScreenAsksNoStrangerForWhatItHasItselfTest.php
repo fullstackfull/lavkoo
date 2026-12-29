@@ -47,7 +47,7 @@ class AScreenAsksNoStrangerForWhatItHasItselfTest extends TestCase
     {
         $filter = (string) file_get_contents(resource_path("views/$panel/product/partials/offcanvas/_restock-list-filter-offcanvas.blade.php"));
 
-        $this->assertMatchesRegularExpression('/<a class="btn btn-secondary w-100"\s+href="\{\{ url\(\)->current\(\) \}\}">\s*\{\{ translate\(\'Clear_Filter\'\) \}\}/', $filter);
+        $this->assertMatchesRegularExpression('/<a class="[^"]+"\s+href="\{\{ url\(\)->current\(\) \}\}">\s*\{\{ translate\(\'(?:Clear_Filter|clear_all)\'\) \}\}/', $filter);
     }
 
     /** @return array<string, array{0: string}> */

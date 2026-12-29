@@ -16,6 +16,7 @@ use App\Services\Marketing\MarketingStorefront;
 use App\Services\Marketing\MarketingUnsubscribeLink;
 use App\Services\Notification\CartMarketingMarkets;
 use App\Services\Notification\NotificationTypeRegistry;
+use App\Services\Notification\WhatsAppSenders;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Storefront\StorefrontMarketingStop;
@@ -30,7 +31,24 @@ class CartMarketingController extends Controller
         private readonly StorefrontCurrency $storefrontCurrency,
         private readonly CartMarketingMarkets $markets,
         private readonly MarketingConsentGate $consentGate,
+        private readonly WhatsAppSenders $senders,
     ) {
+    }
+
+    /**
+     * Whoever left their basket last stands first.
+     *
+     * @param list<array<string, mixed>> $customers
+     * @return Collection<string, Collection<int, array<string, mixed>>>
+     */
+    private function byWhenTheyLeft(array $customers): Collection
+    {
+        return collect($customers)->sortByDesc('last_activity')->groupBy(fn (array $customer): string => match (true) {
+            $customer['last_activity'] >= now()->subDay() => 'day',
+            $customer['last_activity'] >= now()->subWeek() => 'week',
+            $customer['last_activity'] >= now()->subDays(30) => 'month',
+            default => 'longer',
+        });
     }
 
     public function index(Request $request): View
@@ -51,6 +69,7 @@ class CartMarketingController extends Controller
         )->groupBy('customer_id');
 
         $customers = [];
+        $consentRequired = $this->consentGate->enabled();
 
         foreach ($carts as $customerId => $customerCarts) {
 
@@ -78,11 +97,15 @@ class CartMarketingController extends Controller
                     ($customer->f_name ?? '') . ' ' .
                     ($customer->l_name ?? '')
                 ),
+                'f_name' => $customer->f_name,
+                'l_name' => $customer->l_name,
+                'email' => $customer->email,
                 'phone' => $customer->phone,
                 'items_count' => $itemsCount,
                 'cart_total' => $cartTotal,
                 'currency_code' => $this->currencyOf(carts: $customerCarts),
                 'last_activity' => $lastActivity,
+                'agreed' => !$consentRequired || $this->theFirstShopThatMayWriteTo(customer: $customer, shops: MarketingStorefront::linesOfEachShop(cartLines: $customerCarts)) !== [],
             ];
         }
 
@@ -95,6 +118,8 @@ class CartMarketingController extends Controller
         return view(
             'admin-views.integrations.cart-marketing',
             compact('customers', 'templates') + [
+                'groups' => $this->byWhenTheyLeft(customers: $customers),
+                'senders' => $this->senders->of(markets: $market === null ? $this->markets->choices() : [$market]),
                 'marketChoices' => $this->markets->choices(),
                 'mayChooseEveryMarket' => $this->markets->mayChooseEveryMarket(),
                 'market' => $market,
@@ -139,7 +164,7 @@ if (!$mapping) {
         ->route('admin.integrations.cart-marketing.index')
         ->with(
             'error',
-            'Selected Cart Marketing template is not available or disabled.'
+            translate('the_chosen_template_is_not_there_or_is_switched_off')
         );
 }
 
@@ -280,11 +305,17 @@ $skippedNote = $skipped > 0
     ? ' ' . translate('skipped_for_lack_of_whatsapp_marketing_consent') . ": {$skipped}."
     : '';
 
+if ($sent === 0) {
+    return redirect()
+        ->route('admin.integrations.cart-marketing.index')
+        ->with('error', translate('nothing_was_sent') . '.' . $skippedNote);
+}
+
 return redirect()
     ->route('admin.integrations.cart-marketing.index')
     ->with(
         'success',
-        "Cart marketing sent successfully to {$sent} customer(s)." . $skippedNote
+        translate('the_message_was_handed_over_for_this_many_customers') . ": {$sent}." . $skippedNote
     );
 }
 

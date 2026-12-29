@@ -2,32 +2,15 @@
       enctype="multipart/form-data" class="form-advance-validation form-advance-file-validation non-ajax-form-validate"
       novalidate="novalidate">
     @csrf
-    <div class="offcanvas offcanvas-end"
-         tabindex="-1"
-         id="offcanvasEditImages"
-         aria-labelledby="offcanvasEditImagesLabel"
-         style="--bs-offcanvas-width: 500px">
-
-        <div class="offcanvas-header bg-body">
-            <h3 class="mb-0">{{ translate('Edit_Images') }}</h3>
-            <button type="button" class="btn btn-circle bg-white text-dark fs-10"
-                    style="--size: 1.5rem;" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}">
-                <i class="fi fi-rr-cross"></i>
-            </button>
+    <div class="offcanvas offcanvas-end k-photos" tabindex="-1" id="offcanvasEditImages" aria-labelledby="offcanvasEditImagesLabel">
+        <div class="offcanvas-header">
+            <h3 id="offcanvasEditImagesLabel">{{ translate('Edit_Images') }}</h3>
+            <button type="button" class="k-round" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"><x-k.icon name="close" :size="16" /></button>
         </div>
 
         <div class="offcanvas-body">
-            <div class="p-12 p-sm-20 bg-section rounded-10 mb-20">
-                <div class="px-2">
-                    <label class="form-label fw-semibold mb-1 d-flex gap-1">
-                        {{ translate('Product_thumbnail') }}
-                        <span class="text-danger">*</span>
-                    </label>
-
-                    <p class="mb-20">
-                        {{ translate('Edit_product_thumbnail_images_for_this_product.') }}
-                    </p>
-
+            <section class="k-photos__part">
+                <h4>{{ translate('Product_thumbnail') }} <span class="k-field__required" aria-hidden="true">*</span></h4>
                     <div class="upload-file">
                         <input type="file" data-picture="product"
                                name="image"
@@ -52,32 +35,21 @@
                         </label>
                         <div class="overlay">
                             <div class="d-flex gap-10 justify-content-center align-items-center h-100">
-                                <button type="button" class="btn btn-outline-info icon-btn edit_btn">
-                                    <i class="fi fi-rr-camera"></i>
-                                </button>
+                                <button type="button" class="k-round edit_btn" aria-label="{{ translate('Edit_Images') }}"><x-k.icon name="camera" :size="17" /></button>
                             </div>
                         </div>
 
                     </div>
                     <x-media-guide for="product" />
-                </div>
-            </div>
-            <div class="p-12 p-sm-20 bg-section rounded-10 mb-20">
-                <div class="px-2">
-
-                    <label class="form-label fw-semibold mb-1">
-                        {{ translate('additional_image') }}
-                    </label>
-
-                    <p class="mb-0">
-                        {{ translate('Edit_additional_images_for_this_product_from_here.') }}
-                    </p>
+            </section>
+            <section class="k-photos__part">
+                <h4>{{ translate('additional_image') }}</h4>
 
                     <x-media-guide for="product" />
                     <div class="position-relative">
 
                         <div data-picture="product" class="multi_image_picker space-need d-flex gap-4 pt-4 flex-wrap design_two"
-                             data-ratio="1/1"
+                             data-ratio="1/1" data-add-label="{{ translate('Add') }}"
                              data-field-name="images[]"
                              data-max-count=""
                              data-allowed-formats="{{ getFileUploadFormats(skip: '.svg,.gif') }}"
@@ -101,18 +73,18 @@
                                 <div class="upload-file m-0 position-relative" id="additional-section-{{ $key }}">
                                     @if(request('product-gallery'))
                                         <button type="button"
-                                                class="remove_btn btn btn-danger btn-circle w-20 h-20 fs-8 remove-existing-gallery"
+                                                class="remove_btn k-photos__off remove-existing-gallery"
                                                 data-section-remove-id="additional-section-{{ $key }}">
-                                            <i class="fi fi-sr-cross"></i>
+                                            <x-k.icon name="close" :size="12" />
                                         </button>
                                     @else
-                                        <a class="remove_btn btn btn-danger btn-circle w-20 h-20 fs-8"
+                                        <a class="remove_btn k-photos__off"
                                            data-by-post href="{{ route('admin.products.delete-image', [
                                             'id' => $product->id,
                                             'name' => $fileKey,
                                             'color' => $photo['color'] ?? null
                                         ]) }}">
-                                            <i class="fi fi-sr-cross"></i>
+                                            <x-k.icon name="close" :size="12" />
                                         </a>
                                     @endif
                                     <label class="upload-file__wrapper">
@@ -129,23 +101,12 @@
                                 </div>
                             @endforeach
                         </div>
-
-                    </div>
                 </div>
-            </div>
-
+            </section>
         </div>
-        <div class="offcanvas-footer shadow-popup">
-            <div class="d-flex justify-content-center flex-wrap gap-3 bg-white px-4 py-3">
-                <button type="button" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"
-                        class="btn btn-secondary flex-grow-1">
-                    {{ translate('Cancel') }}
-                </button>
-                <button type="submit" class="btn btn-primary flex-grow-1">
-                    {{ translate('Update') }}
-                </button>
-            </div>
+        <div class="offcanvas-footer k-asks__foot">
+            <button type="button" data-bs-dismiss="offcanvas" class="k-btn k-btn--secondary">{{ translate('Cancel') }}</button>
+            <button type="submit" class="k-btn k-btn--primary">{{ translate('Update') }}</button>
         </div>
     </div>
-
 </form>

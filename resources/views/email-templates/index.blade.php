@@ -7,6 +7,6 @@
     $footerText = $template['footer_text'] ?? null;
     $buttonName = $template['button_name'] ?? null;
 @endphp
-<x-letter :title="$title ?: translate('Email Verification')" :logo="LetterBrand::logoOf(template: $template)">
+<x-letter :title="$title ?: translate('Email Verification')" :logo="LetterBrand::logoOf(template: $template)" :glimpse="Str::limit(trim(preg_replace('/\s+/u', ' ', strip_tags(str_replace('</p>', ' ', (string) $body)))), 120)">
     @include('admin-views.business-settings.email-template.' . $template['user_type'] . '-mail-template.' . $template['template_design_name'])
 </x-letter>

@@ -17,13 +17,10 @@
     }
 @endphp
 <form action="{{ route($offcanvasRouteName, $offcanvasBaseParams) }}" method="GET">
-    <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasProductFilter"
-        aria-labelledby="offcanvasProductFilterLabel" style="--bs-offcanvas-width: 500px;">
-        <div class="offcanvas-header bg-body">
-            <h3 class="mb-0">{{ translate('Filter') }}</h3>
-            <button type="button" class="btn btn-circle bg-white text-dark fs-10" style="--size: 1.5rem;" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}">
-                <i class="fi fi-rr-cross"></i>
-            </button>
+    <div class="offcanvas offcanvas-end k-asks" tabindex="-1" id="offcanvasProductFilter" aria-labelledby="offcanvasProductFilterLabel">
+        <div class="offcanvas-header">
+            <h3 id="offcanvasProductFilterLabel">{{ translate('Filter') }}</h3>
+            <button type="button" class="k-round" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"><x-k.icon name="close" :size="16" /></button>
         </div>
         <div class="offcanvas-body">
             @php
@@ -49,15 +46,9 @@
                 'productCategories' => $categories
             ])
         </div>
-        <div class="offcanvas-footer shadow-popup">
-            <div class="d-flex justify-content-center gap-3 bg-white px-3 py-2">
-                <a class="btn btn-secondary w-100" href="{{ route($offcanvasRouteName, $offcanvasBaseParams) }}">
-                    {{ translate('Clear_Filter') }}
-                </a>
-                <button type="submit" class="btn btn-primary w-100">
-                    {{ translate('Apply') }}
-                </button>
-            </div>
+        <div class="offcanvas-footer k-asks__foot">
+            <a class="k-btn k-btn--secondary" href="{{ route($offcanvasRouteName, $offcanvasBaseParams) }}">{{ translate('Clear_Filter') }}</a>
+            <button type="submit" class="k-btn k-btn--primary">{{ translate('Apply') }}</button>
         </div>
     </div>
 </form>

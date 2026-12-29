@@ -1,0 +1,23 @@
+// The marketplaces the shop also sells in: the line that leads to them, the berth of each account, what comes and goes, and what waits for a hand.
+@import "../mixins";
+@import "channels/quay";
+@import "channels/linkfile";
+@import "channels/arrivals";
+@import "channels/couples";
+@import "channels/doors";
+@import "channels/trays";
+@import "channels/shelves";
+@import "channels/fall";
+@import "channels/threads";
+@import "channels/wire";
+
+.content.container-fluid form > .k-save { margin-inline: 0; }
+[dir="rtl"] .content.container-fluid bdi { text-align: right; }
+[dir="ltr"] .content.container-fluid bdi { text-align: left; }
+.content.container-fluid .k-badge { font-size: 12.5px; }
+
+// What is folded away opens by the same arrow everywhere here, not by the triangle of the browser.
+:is(.k-verdict, .k-orderpart > details, .k-bellline__which, .k-shelf details, .k-trays details, .k-fall__gate details, .k-wire details) {
+  > summary { list-style: none; &::-webkit-details-marker { display: none; } &::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-start: 10px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-3px) rotate(45deg); } }
+  &[open] > summary::after { transform: rotate(225deg); }
+}

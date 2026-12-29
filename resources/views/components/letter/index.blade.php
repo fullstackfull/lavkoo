@@ -1,27 +1,23 @@
-@use('App\Services\Storefront\MarketLanguage')
-@props(['title' => null, 'logo' => null])
+{{-- One letter of the shop. $glimpse is what a mail program shows of it beside its subject before it is opened. --}}
+@use('App\Services\Notification\LetterLook')
+@props(['title' => null, 'logo' => null, 'glimpse' => null])
 <!DOCTYPE html>
-<html lang="{{ getLanguageCode(country_code: getDefaultLanguage()) }}" dir="{{ MarketLanguage::directionOfLocale(locale: getDefaultLanguage()) }}">
+<html lang="{{ getLanguageCode(country_code: getDefaultLanguage()) }}" dir="{{ LetterLook::direction() }}">
 <head>
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light">
-    <meta name="supported-color-schemes" content="light">
+    <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+    <meta name="color-scheme" content="light dark">
+    <meta name="supported-color-schemes" content="light dark">
     <title>{{ $title ?: getWebConfig(name: 'company_name') }}</title>
-    <style>
-        @font-face { font-family: 'Tajawal'; font-weight: 400; src: url('{{ dynamicAsset(path: 'public/assets/lavkoo/fonts/tajawal-arabic-400-normal.woff2') }}') format('woff2'); unicode-range: U+0600-06FF, U+FE70-FEFF; }
-        @font-face { font-family: 'Tajawal'; font-weight: 700; src: url('{{ dynamicAsset(path: 'public/assets/lavkoo/fonts/tajawal-arabic-700-normal.woff2') }}') format('woff2'); unicode-range: U+0600-06FF, U+FE70-FEFF; }
-        @font-face { font-family: 'Tajawal'; font-weight: 400; src: url('{{ dynamicAsset(path: 'public/assets/lavkoo/fonts/tajawal-latin-400-normal.woff2') }}') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
-        @font-face { font-family: 'Tajawal'; font-weight: 700; src: url('{{ dynamicAsset(path: 'public/assets/lavkoo/fonts/tajawal-latin-700-normal.woff2') }}') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
-    </style>
-    <style>
-        body { margin: 0; padding: 0; background-color: #F7F4EA; }
-    </style>
+    @include('email-templates.partials.style')
+    <!--[if mso]><style>* { font-family: Tahoma, Arial, sans-serif !important; }</style><![endif]-->
 </head>
-<body bgcolor="#F7F4EA">
-<!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
+<body class="lk-mail-page" bgcolor="#e6ede3" style="margin:0;padding:0;background-color:#e6ede3;-webkit-text-size-adjust:100%;">
+@if ($glimpse)
+<div style="display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#e6ede3;mso-hide:all;">{{ $glimpse }}</div>
+@endif
 <x-letter.frame :logo="$logo">{{ $slot }}</x-letter.frame>
-<!--[if mso]></td></tr></table><![endif]-->
 </body>
 </html>

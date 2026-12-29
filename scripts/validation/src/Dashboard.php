@@ -137,7 +137,7 @@ final class Dashboard
             $rows[] = [$repository['name'], '`' . $repository['sha'] . '`', $repository['version'] ?? ''];
         }
 
-        return $this->section('ما الذي يُختبر', 'فرع `claude/system-validation` في المستودعات الثلاثة.', ['المستودع', 'Commit SHA', 'الإصدار'], $rows, empty: 'لم تُكتب نقطة الأساس بعد.');
+        return $this->section('ما الذي يُختبر', 'بدأ الاختبار من فرع `claude/system-validation` بهذه النسخ، ثم استمر على ما بُني بعدها إلى فرع التصميم الجديد. كل سطر في النتائج يحمل وقته.', ['المستودع', 'Commit SHA', 'الإصدار'], $rows, empty: 'لم تُكتب نقطة الأساس بعد.');
     }
 
     /** @param array<string, string> $names */

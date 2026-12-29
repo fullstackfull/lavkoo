@@ -30,7 +30,7 @@ class AIBlogController extends Controller
     {
         try {
             $result = $this->aiContentGeneratorService->generateContent(contentType: "blog_title", context: $request['title'], langCode: $request['langCode']);
-            return $this->successResponse(data: json_decode($result,true), status: 200);
+            return $this->successResponse(data: json_decode(json: $result, associative: true, flags: JSON_THROW_ON_ERROR), status: 200);
         } catch (Exception $e) {
             return $this->errorResponseFor($e);
         }
@@ -49,7 +49,7 @@ class AIBlogController extends Controller
     {
         try {
             $result = $this->aiContentGeneratorService->generateContent(contentType: "blog_seo_section", context: $request['title'], description: $request['description']);
-            return $this->successResponse(data: json_decode($result,true), status: 200);
+            return $this->successResponse(data: json_decode(json: $result, associative: true, flags: JSON_THROW_ON_ERROR), status: 200);
         } catch (Exception $e) {
             return $this->errorResponseFor($e);
         }
@@ -58,7 +58,7 @@ class AIBlogController extends Controller
     {
         try {
             $result = $this->aiContentGeneratorService->generateContent(contentType: "blog_title_suggestion", context: $request['keywords'], description: $request['description']);
-            $response = json_decode($result,true);
+            $response = json_decode(json: $result, associative: true, flags: JSON_THROW_ON_ERROR);
             return $this->successResponse(data: $response, status: 200);
         } catch (Exception $e) {
             return $this->errorResponseFor($e);

@@ -117,9 +117,9 @@ class AdminOperationalCostsEntriesTest extends AdminPagesTestCase
 
         $html = $this->list();
 
-        $this->assertMatchesRegularExpression('#2 ' . preg_quote(e(translate('entries')), '#') . '</span>\s*<strong class="k-num">50\.00 SAR#', $html, 'Two actual entries, 50.00 between them.');
-        $this->assertMatchesRegularExpression('#3 ' . preg_quote(e(translate('entries')), '#') . '</span>\s*<span class="fs-12 text-danger">' . preg_quote(e(translate('no_amount_a_missing_cost_is_not_a_zero')), '#') . '#', $html, 'Three missing costs, with no amount.');
-        $this->assertMatchesRegularExpression('#1 ' . preg_quote(e(translate('entries')), '#') . '</span>\s*<strong class="k-num">7\.00 SAR</strong>#', $html, 'The disputed charge is a line of its own.');
+        $this->assertMatchesRegularExpression('#' . preg_quote(e(translate('entries_in_the_book')), '#') . ': 2</span>\s*<strong class="k-num">50\.00 SAR#', $html, 'Two actual entries, 50.00 between them.');
+        $this->assertMatchesRegularExpression('#' . preg_quote(e(translate('entries_in_the_book')), '#') . ': 3</span>\s*<span class="k-book__none">' . preg_quote(e(translate('no_amount_a_missing_cost_is_not_a_zero')), '#') . '#', $html, 'Three missing costs, with no amount.');
+        $this->assertMatchesRegularExpression('#' . preg_quote(e(translate('entries_in_the_book')), '#') . ': 1</span>\s*<strong class="k-num">7\.00 SAR</strong>#', $html, 'The disputed charge is a line of its own.');
         $this->assertStringContainsString(e(translate('in_no_total_until_resolved')), $html);
     }
 
@@ -130,7 +130,7 @@ class AdminOperationalCostsEntriesTest extends AdminPagesTestCase
 
         $html = $this->list();
 
-        $this->assertMatchesRegularExpression('#2 ' . preg_quote(e(translate('entries')), '#') . '</span>\s*<strong class="k-num">10\.00 SAR</strong>#', $html);
+        $this->assertMatchesRegularExpression('#' . preg_quote(e(translate('entries_in_the_book')), '#') . ': 2</span>\s*<strong class="k-num">10\.00 SAR</strong>#', $html);
         $this->assertStringContainsString(e(CostLabels::filled(translate('entries_left_out_no_exchange_rate'), ['count' => 1])), $html);
     }
 

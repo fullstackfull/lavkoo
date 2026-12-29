@@ -3,219 +3,156 @@
 @section('title', translate('torod_product_matching'))
 
 @section('content')
+    @php
+        $searchProducts = $page->url('admin.fulfillment-providers.torod.products.search');
+        $searchCities = $page->url('admin.fulfillment-providers.torod.cities.search');
+        $free = $counts['staged'] - $counts['tied'];
+        $asked = (string) request('q', '');
+        $tabCounts = ['unmatched' => $free, 'matched' => $counts['tied'], 'all' => $counts['staged']];
+    @endphp
+    <x-k.area name="supply" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('torod_product_matching')" :subtitle="translate('torod_product_matching_subtitle')">
+        <x-k.page-header :title="translate('torod_product_matching')" :subtitle="translate('torod_product_matching_subtitle')" :back="$page->url('admin.fulfillment-providers.show', ['torod-point'])">
             <x-slot:actions>
-                <a class="btn btn-outline-secondary btn-sm" href="{{ $page->url('admin.fulfillment-providers.show', ['torod-point']) }}">{{ translate('settings') }}</a>
-                <form method="POST" action="{{ $page->url('admin.fulfillment-providers.sync', ['torod-point', 'products']) }}" class="d-inline">@csrf
-                    <button class="btn btn-primary btn-sm" type="submit">{{ translate('sync_warehouse_products_now') }}</button></form>
+                <x-k.button variant="secondary" icon="settings" :href="$page->url('admin.fulfillment-providers.show', ['torod-point'])">{{ translate('settings') }}</x-k.button>
+                <form method="POST" action="{{ $page->url('admin.fulfillment-providers.sync', ['torod-point', 'products']) }}">@csrf
+                    <button class="k-btn k-btn--secondary" type="submit"><x-k.icon name="refresh" :size="17" />{{ translate('sync_warehouse_products_now') }}</button></form>
             </x-slot:actions>
         </x-k.page-header>
 
         @include('admin-views.fulfillment.partials._account-choice', ['route' => 'admin.fulfillment-providers.torod.matching'])
-        <div class="alert alert-warning fs-12">{{ translate('torod_matching_rules') }}</div>
 
-        <div class="d-flex flex-wrap gap-2 mb-3">
-            @foreach (['unmatched', 'matched', 'all'] as $tab)
-                <a class="btn btn-sm {{ $status === $tab ? 'btn-primary' : 'btn-outline-secondary' }}" href="{{ $page->url('admin.fulfillment-providers.torod.matching', ['status' => $tab]) }}">{{ translate('matching_tab_' . $tab) }}</a>
-            @endforeach
-            <span class="ms-auto fs-12 text-muted align-self-center">{{ translate('warehouse_products_staged') }}: {{ $counts['staged'] }} · {{ translate('mapped') }}: {{ $counts['mapped'] }}</span>
+        <section class="k-pane k-night k-stage k-match__stands">
+            <div><b class="k-num">{{ $counts['staged'] }}</b><span>{{ translate('warehouse_products_staged') }}</span></div>
+            <i style="--k-tied: {{ $counts['staged'] > 0 ? round($counts['tied'] / $counts['staged'] * 100) : 0 }}%" aria-hidden="true"></i>
+            <div><b class="k-num">{{ $counts['tied'] }}</b><span>{{ translate('mapped') }}</span></div>
+            <p>{{ translate('torod_matching_rules') }}</p>
+        </section>
+
+        <div class="k-parcels__ask">
+            <form method="GET" class="k-parcels__find">
+                @foreach (request()->except(['q', 'page']) as $name => $value)@if (is_string($value))<input type="hidden" name="{{ $name }}" value="{{ $value }}">@endif @endforeach
+                <input class="form-control" type="search" name="q" value="{{ $asked }}" placeholder="{{ translate('its_name_its_sku_or_its_barcode') }}" aria-label="{{ translate('its_name_its_sku_or_its_barcode') }}">
+                <button class="k-round" type="submit" aria-label="{{ translate('search') }}"><x-k.icon name="search" :size="18" /></button>
+            </form>
+            <nav class="k-segments" data-k-segments aria-label="{{ translate('status') }}">
+                @foreach (['unmatched', 'matched', 'all'] as $tab)
+                    <a href="{{ $page->url('admin.fulfillment-providers.torod.matching', ['status' => $tab] + ($asked === '' ? [] : ['q' => $asked])) }}" @if ($status === $tab) aria-current="page" @endif>{{ translate('matching_tab_' . $tab) }} <span class="k-num">{{ $tabCounts[$tab] }}</span></a>
+                @endforeach
+            </nav>
         </div>
 
-        <x-k.card :title="translate('warehouse_products')" :padded="false" class="mb-3">
-            <div class="k-table-wrap">
-                <table class="k-table">
-                    <thead><tr><th>{{ translate('warehouse_product') }}</th><th>{{ translate('stock_reported') }}</th><th>{{ translate('suggestions') }}</th><th>{{ translate('approve_match') }}</th></tr></thead>
-                    <tbody>
-                    @forelse ($rows as $row)
-                        @php($item = $row['item'])
-                        <tr>
-                            <td>{{ $item->name }}<div class="fs-10 text-muted">{{ translate('warehouse_id') }} {{ $item->external_id }} · {{ $item->sku }} @if ($item->barcode)· {{ $item->barcode }}@endif</div></td>
-                            <td>{{ $item->stock ?? '—' }}<div class="fs-10 text-muted">{{ translate('stock_unconfirmed_field') }}</div></td>
-                            <td>
-                                @forelse ($row['suggestions'] as $suggestion)
-                                    <div class="fs-12">#{{ $suggestion['product_id'] }} {{ $suggestion['name'] }}
-                                        @foreach ($suggestion['reasons'] as $reason)<x-k.badge tone="info">{{ translate('match_reason_' . $reason) }}</x-k.badge>@endforeach</div>
-                                @empty
-                                    <span class="text-muted fs-12">{{ $row['matched'] ? translate('already_matched') : translate('no_suggestions') }}</span>
-                                @endforelse
-                            </td>
-                            <td>
-                                @unless ($row['matched'])
-                                    <form method="POST" action="{{ $page->url('admin.fulfillment-providers.torod.approve') }}" class="d-flex flex-column gap-1">@csrf
-                                        <input type="hidden" name="catalog_item_id" value="{{ $item->id }}">
-                                        <input class="form-control form-control-sm" type="number" min="1" name="product_id" placeholder="{{ translate('store_product_id') }}"
-                                               value="{{ $row['suggestions'][0]['product_id'] ?? '' }}" required>
-                                        <input class="form-control form-control-sm" type="text" name="variant_key" placeholder="{{ translate('variant_key_optional') }}">
-                                        <label class="fs-10 mb-0"><input type="checkbox" name="assign_to_provider" value="1"> {{ translate('also_assign_product_to_torod_point') }}</label>
-                                        <button class="btn btn-primary btn-sm" type="submit">{{ translate('approve_match') }}</button>
-                                    </form>
-                                @endunless
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="4"><x-k.empty icon="box" :title="translate('no_warehouse_products_staged')" :text="translate('no_warehouse_products_staged_help')" /></td></tr>
-                    @endforelse
-                    </tbody>
-                </table>
-            </div>
-            @if ($paginator->hasPages())
-                <x-slot:footer>{{ $paginator->links() }}</x-slot:footer>
+        @if ($rows->isEmpty())
+            @if ($asked !== '' || ($counts['staged'] > 0 && $status !== 'all'))
+                <x-k.empty :scene="$asked === '' ? 'rings_link' : 'search_none'" :title="translate($asked === '' ? 'nothing_waits_here' : 'nothing_by_this_name')" :text="translate($asked === '' ? 'every_product_of_this_list_has_been_seen_to' : 'try_another_name_or_its_number')" />
+            @else
+                <x-k.empty scene="rings_link" :title="translate('no_warehouse_products_staged')" :text="translate('no_warehouse_products_staged_help')" />
             @endif
-        </x-k.card>
+        @else
+            <ol class="k-match">
+                @foreach ($rows as $row)
+                    @php
+                        $item = $row['item'];
+                        $tied = $row['matched'] ? $mapped->firstWhere('external_id', $item->external_id) : null;
+                        $ours = $tied ? ($products[$tied->product_id] ?? null) : null;
+                    @endphp
+                    <li @class(['is-tied' => $row['matched']])>
+                        <article>
+                            <h2><bdi>{{ $item->name }}</bdi></h2>
+                            <p><span>{{ translate('warehouse_id') }}: <bdi class="k-num">{{ $item->external_id }}</bdi></span>@if ($item->sku)<span>{{ translate('SKU') }}: <bdi class="k-num">{{ $item->sku }}</bdi></span>@endif @if ($item->barcode)<span>{{ translate('barcode') }}: <bdi class="k-num">{{ $item->barcode }}</bdi></span>@endif</p>
+                            <p><span>{{ translate('stock_reported') }}: <b class="k-num">{{ $item->stock ?? '—' }}</b></span><small>{{ translate('stock_unconfirmed_field') }}</small></p>
+                        </article>
+                        <i class="k-match__thread" aria-hidden="true"></i>
+                        @if ($row['matched'])
+                            <div class="k-match__ours"><small>{{ translate('already_matched') }}</small>@if ($tied)<h3><bdi>{{ $ours->name ?? '#' . $tied->product_id }}</bdi></h3><p class="k-num">#{{ $tied->product_id }}</p>@endif</div>
+                        @endif
+                        @unless ($row['matched'])
+                            <form method="POST" action="{{ $page->url('admin.fulfillment-providers.torod.approve') }}" class="k-match__ask">@csrf
+                                <input type="hidden" name="catalog_item_id" value="{{ $item->id }}">
+                                @if ($row['suggestions'] === [])
+                                    <p>{{ translate('no_suggestions') }}</p>
+                                @else
+                                    <div class="k-match__like" role="group" aria-label="{{ translate('suggestions') }}">
+                                        @foreach ($row['suggestions'] as $suggestion)
+                                            <button type="button" data-k-gives="{{ json_encode(['id' => $suggestion['product_id'], 'name' => $suggestion['name']]) }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}"><b><bdi>{{ $suggestion['name'] }}</bdi></b><small><span class="k-num">#{{ $suggestion['product_id'] }}</span>@foreach ($suggestion['reasons'] as $reason)<span>{{ translate('match_reason_' . $reason) }}</span>@endforeach</small></button>
+                                        @endforeach
+                                    </div>
+                                @endif
+                                <label class="visually-hidden" for="match-{{ $item->id }}">{{ translate('store_product') }}</label>
+                                <x-k.pick :url="$searchProducts" :says="translate('our_product_by_its_name_or_its_number')" :known="isset($row['suggestions'][0]) ? ['id' => $row['suggestions'][0]['product_id'], 'name' => $row['suggestions'][0]['name']] : null"><input class="form-control" type="number" min="1" id="match-{{ $item->id }}" name="product_id" placeholder="{{ translate('store_product_id') }}" value="{{ $row['suggestions'][0]['product_id'] ?? '' }}" required></x-k.pick>
+                                <div class="k-match__end">
+                                    <input class="form-control" type="text" name="variant_key" placeholder="{{ translate('variant_key_optional') }}" aria-label="{{ translate('variant_key_optional') }}">
+                                    <label class="k-dock__forget"><input class="form-check-input" type="checkbox" name="assign_to_provider" value="1">{{ translate('also_assign_product_to_torod_point') }}</label>
+                                    <button class="k-btn k-btn--primary" type="submit"><x-k.icon name="link" :size="17" />{{ translate('approve_match') }}</button>
+                                </div>
+                            </form>
+                        @endunless
+                    </li>
+                @endforeach
+            </ol>
+            {{ $paginator->links() }}
+        @endif
 
-        <x-k.card :title="translate('approved_mappings')" :padded="false" class="mb-3">
-            <div class="k-table-wrap">
-                <table class="k-table">
-                    <thead><tr><th>{{ translate('store_product') }}</th><th>{{ translate('warehouse_id') }}</th><th>{{ translate('owner') }}</th><th>{{ translate('stock') }}</th><th>{{ translate('status') }}</th><th></th></tr></thead>
-                    <tbody>
-                    @forelse ($mapped as $mapping)
+        <section class="k-match__tied">
+            <h2 class="k-title">{{ translate('approved_mappings') }}</h2>
+            @if ($mapped->isEmpty())
+                <p class="k-rounds__quiet">{{ translate('no_mappings_yet') }}</p>
+            @else
+                <ul>
+                    @foreach ($mapped as $mapping)
                         @php($product = $products[$mapping->product_id] ?? null)
-                        <tr>
-                            <td>{{ $product->name ?? '#' . $mapping->product_id }}<div class="fs-10 text-muted">{{ $mapping->variant_key !== '' ? $mapping->variant_key . ' · ' : '' }}{{ $mapping->external_sku }}</div></td>
-                            <td>{{ $mapping->external_id }}</td>
-                            <td>{{ ($product->fulfillment_provider ?? null) === 'torod_point' ? translate('torod_point') : translate('not_assigned_to_torod_point') }}</td>
-                            <td>
-                                {{ $mapping->provider_stock ?? '—' }}<div class="fs-10 text-muted">{{ translate('stock_source_' . $mapping->stock_source->value) }}</div>
-                                <form method="POST" action="{{ $page->url('admin.fulfillment-providers.torod.stock') }}" class="d-flex gap-1 mt-1">@csrf
-                                    <input type="hidden" name="mapping_id" value="{{ $mapping->id }}">
-                                    <input class="form-control form-control-sm" style="width:90px" type="number" min="0" name="quantity" placeholder="{{ translate('manual_stock') }}">
-                                    <button class="btn btn-outline-secondary btn-sm" type="submit">{{ translate('save') }}</button></form>
-                            </td>
-                            <td><x-k.badge :tone="$mapping->status->value === 'approved' ? 'success' : 'neutral'">{{ translate('mapping_status_' . $mapping->status->value) }}</x-k.badge></td>
-                            <td>@if ($mapping->status->value === 'approved')
-                                    <form method="POST" action="{{ $page->url('admin.fulfillment-providers.torod.retire', [$mapping->id]) }}" onsubmit="return confirm(@js(translate('are_you_sure')))">@csrf
-                                        <button class="btn btn-outline-danger btn-sm" type="submit">{{ translate('retire') }}</button></form>@endif</td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="6" class="text-center text-muted py-3">{{ translate('no_mappings_yet') }}</td></tr>
-                    @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </x-k.card>
+                        <li @class(['is-over' => $mapping->status->value !== 'approved'])>
+                            <div><h3><bdi>{{ $product->name ?? '#' . $mapping->product_id }}</bdi></h3><p>@if ($mapping->variant_key !== '')<span>{{ $mapping->variant_key }}</span>@endif<span>{{ ($product->fulfillment_provider ?? null) === 'torod_point' ? translate('torod_point') : translate('not_assigned_to_torod_point') }}</span></p></div>
+                            <i class="k-match__thread" aria-hidden="true"></i>
+                            <div><p><span>{{ translate('warehouse_id') }}: <bdi class="k-num">{{ $mapping->external_id }}</bdi></span>@if ($mapping->external_sku)<span>{{ translate('SKU') }}: <bdi class="k-num">{{ $mapping->external_sku }}</bdi></span>@endif</p>
+                                <x-k.badge :tone="$mapping->status->value === 'approved' ? 'success' : 'neutral'">{{ translate('mapping_status_' . $mapping->status->value) }}</x-k.badge></div>
+                            <form method="POST" action="{{ $page->url('admin.fulfillment-providers.torod.stock') }}">@csrf
+                                <input type="hidden" name="mapping_id" value="{{ $mapping->id }}">
+                                <label for="stock-{{ $mapping->id }}">{{ translate('stock') }}: <b class="k-num">{{ $mapping->provider_stock ?? '—' }}</b> <small>{{ translate('stock_source_' . $mapping->stock_source->value) }}</small></label>
+                                <span><input class="form-control" id="stock-{{ $mapping->id }}" type="number" min="0" name="quantity" placeholder="{{ translate('manual_stock') }}">
+                                    <button class="k-round" type="submit" aria-label="{{ translate('save') }}" title="{{ translate('save') }}"><x-k.icon name="check" :size="17" /></button></span></form>
+                            @if ($mapping->status->value === 'approved')
+                                <form method="POST" action="{{ $page->url('admin.fulfillment-providers.torod.retire', [$mapping->id]) }}">@csrf
+                                    <button class="k-btn k-btn--quiet" type="submit" data-k-sure="{{ asked(translate('are_you_sure')) }}">{{ translate('retire') }}</button></form>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
 
         @if ($cityReview !== null)
             @include('admin-views.fulfillment.partials._city-review', ['cityReview' => $cityReview])
         @endif
 
-        <div class="row g-3">
-            <div class="col-lg-6">
-                <x-k.card :title="translate('city_mapping')">
-                    @if ($cityReview !== null)<div class="fs-12 text-muted mb-1">{{ translate('city_alias_legacy_note') }}</div>@endif
-                    <p class="fs-12 text-muted">{{ translate('city_mapping_help') }}</p>
-                    @if ($unmappedCities !== [])
-                        <div class="mb-2 fs-12"><strong>{{ translate('cities_waiting_for_a_match') }}:</strong>
-                            @foreach ($unmappedCities as $city)<x-k.badge tone="warning">{{ $city }}</x-k.badge>@endforeach</div>
-                    @endif
-                    <form method="POST" action="{{ $page->url('admin.fulfillment-providers.torod.alias') }}" class="row g-2">@csrf
-                        <div class="col-md-5"><input class="form-control form-control-sm" name="alias" placeholder="{{ translate('city_as_customers_write_it') }}" required></div>
-                        <div class="col-md-4"><input class="form-control form-control-sm" name="external_city_id" placeholder="{{ translate('torod_city_id') }}" required list="city-ids"></div>
-                        <div class="col-md-3"><button class="btn btn-primary btn-sm w-100" type="submit">{{ translate('save') }}</button></div>
-                    </form>
-                    <datalist id="city-ids"></datalist>
-                    <input class="form-control form-control-sm mt-2" id="city-search" placeholder="{{ translate('search_torod_cities') }}" data-url="{{ $page->url('admin.fulfillment-providers.torod.cities.search') }}">
-                    <div class="fs-12 mt-1" id="city-results"></div>
-                </x-k.card>
-            </div>
-            <div class="col-lg-6">
-                <x-k.card :title="translate('push_products_to_warehouse')">
-                    <p class="fs-12 text-muted">{{ translate('push_products_help') }}</p>
-                    <form method="POST" action="{{ $page->url('admin.fulfillment-providers.torod.push') }}" class="d-flex gap-2">@csrf
-                        <input class="form-control form-control-sm" name="product_ids[]" type="number" min="1" placeholder="{{ translate('store_product_id') }}" required>
-                        <button class="btn btn-outline-primary btn-sm" type="submit" @disabled(!$config->bool('push_products_enabled'))>{{ translate('push') }}</button>
-                    </form>
-                    @unless ($config->bool('push_products_enabled'))<div class="fs-12 text-muted mt-1">{{ translate('push_products_switched_off') }}</div>@endunless
-                </x-k.card>
-            </div>
+        <div class="k-match__apart">
+            <section>
+                <h2 class="k-title">{{ translate('city_mapping') }}</h2>
+                @if ($cityReview !== null)<p>{{ translate('city_alias_legacy_note') }}</p>@endif
+                <p>{{ translate('city_mapping_help') }}</p>
+                @if ($unmappedCities !== [])
+                    <p><b>{{ translate('cities_waiting_for_a_match') }}</b></p>
+                    <div class="k-match__typed" data-k-writes-one="city-alias">@foreach ($unmappedCities as $city)<button type="button"><bdi>{{ $city }}</bdi></button>@endforeach</div>
+                @endif
+                <form method="POST" action="{{ $page->url('admin.fulfillment-providers.torod.alias') }}">@csrf
+                    <x-k.field :label="translate('city_as_customers_write_it')" for="city-alias" required><input class="form-control" id="city-alias" name="alias" required></x-k.field>
+                    <x-k.field :label="translate('their_city')" for="alias-city" required>
+                        <x-k.pick :url="$searchCities" :says="translate('search_torod_cities')"><input class="form-control" type="text" id="alias-city" name="external_city_id" placeholder="{{ translate('torod_city_id') }}" required></x-k.pick>
+                    </x-k.field>
+                    <button class="k-btn k-btn--secondary" type="submit">{{ translate('save') }}</button>
+                </form>
+            </section>
+            <section>
+                <h2 class="k-title">{{ translate('push_products_to_warehouse') }}</h2>
+                <p>{{ translate('push_products_help') }}</p>
+                @unless ($config->bool('push_products_enabled'))<p><b>{{ translate('push_products_switched_off') }}</b></p>@endunless
+                <form method="POST" action="{{ $page->url('admin.fulfillment-providers.torod.push') }}">@csrf
+                    <x-k.field :label="translate('store_product')" for="push-product" required>
+                        <x-k.pick :url="$searchProducts" :says="translate('our_product_by_its_name_or_its_number')"><input class="form-control" id="push-product" name="product_ids[]" type="number" min="1" placeholder="{{ translate('store_product_id') }}" required></x-k.pick>
+                    </x-k.field>
+                    <button class="k-btn k-btn--secondary" type="submit" @disabled(!$config->bool('push_products_enabled'))><x-k.icon name="send" :size="17" />{{ translate('push') }}</button>
+                </form>
+            </section>
         </div>
     </div>
 @endsection
-
-@push('script')
-    <script>
-        (function () {
-            var input = document.getElementById('city-search');
-            if (!input) { return; }
-            var timer = null;
-            input.addEventListener('input', function () {
-                clearTimeout(timer);
-                timer = setTimeout(function () {
-                    fetch(input.dataset.url + (input.dataset.url.indexOf('?') === -1 ? '?q=' : '&q=') + encodeURIComponent(input.value), {headers: {'Accept': 'application/json'}})
-                        .then(function (response) { return response.json(); })
-                        .then(function (cities) {
-                            var box = document.getElementById('city-results');
-                            box.textContent = cities.map(function (city) { return city.id + ' — ' + city.name; }).join('  |  ');
-                        });
-                }, 250);
-            });
-        })();
-    </script>
-@endpush
-
-@if ($cityReview !== null)
-    @push('script')
-        <script>
-            (function () {
-                var form = document.getElementById('manual-city-match');
-                if (!form) { return; }
-
-                function picker(inputId, resultsId, chosenId, hiddenId, label) {
-                    var input = document.getElementById(inputId);
-                    var results = document.getElementById(resultsId);
-                    var chosen = document.getElementById(chosenId);
-                    var hidden = document.getElementById(hiddenId);
-                    var timer = null;
-                    var latest = 0;
-                    input.addEventListener('input', function () {
-                        hidden.value = '';
-                        chosen.textContent = '';
-                        form.querySelector('#manual-city-submit').disabled = true;
-                        clearTimeout(timer);
-                        latest++;
-                        timer = setTimeout(function () {
-                            var current = ++latest;
-                            fetch(input.dataset.url + (input.dataset.url.indexOf('?') === -1 ? '?q=' : '&q=') + encodeURIComponent(input.value), {headers: {'Accept': 'application/json'}})
-                                .then(function (response) {
-                                    if (!response.ok) { throw new Error('status ' + response.status); }
-                                    return response.json();
-                                })
-                                .then(function (found) {
-                                    if (current !== latest) { return; }
-                                    results.textContent = '';
-                                    found.forEach(function (item) {
-                                        var option = document.createElement('button');
-                                        option.type = 'button';
-                                        option.className = 'list-group-item list-group-item-action py-1';
-                                        option.textContent = label(item);
-                                        option.addEventListener('click', function () {
-                                            hidden.value = item.id;
-                                            chosen.textContent = label(item);
-                                            results.textContent = '';
-                                            form.querySelector('#manual-city-submit').disabled = !(document.getElementById('manual-city-id').value && document.getElementById('manual-provider-city-id').value);
-                                        });
-                                        results.appendChild(option);
-                                    });
-                                })
-                                .catch(function () {
-                                    if (current !== latest) { return; }
-                                    var failure = document.createElement('div');
-                                    failure.className = 'list-group-item text-danger py-1';
-                                    failure.textContent = form.dataset.error;
-                                    results.textContent = '';
-                                    results.appendChild(failure);
-                                });
-                        }, 250);
-                    });
-                }
-
-                picker('manual-city-search', 'manual-city-results', 'manual-city-chosen', 'manual-city-id', function (city) {
-                    return '#' + city.id + ' ' + city.name_ar + ' / ' + city.name_en + ' — ' + city.region;
-                });
-                picker('manual-provider-search', 'manual-provider-results', 'manual-provider-chosen', 'manual-provider-city-id', function (city) {
-                    return city.id + ' ' + city.name + ' — ' + city.region_id + ' ' + city.region + (city.prefix ? ' [' + city.prefix + ']' : '') + (city.selected ? ' ✓' : '');
-                });
-            })();
-        </script>
-    @endpush
-@endif

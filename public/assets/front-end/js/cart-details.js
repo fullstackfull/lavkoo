@@ -1,176 +1,48 @@
 "use strict";
 
 function updateCartQuantityList(minimum_order_qty, key, incr, e) {
-    let quantity_id = 'cart_quantity_web';
-    updateCartCommon(minimum_order_qty, key, incr, e, quantity_id);
-}
-
-function updateCartQuantityListMobile(minimum_order_qty, key, incr, e) {
-    let quantityId = 'cart_quantity_mobile';
-    updateCartCommon(minimum_order_qty, key, incr, e, quantityId);
-}
-
-function updateCartCommon(minimum_order_qty, key, incr, e, quantity_id) {
-    let quantity = parseInt($("#" + quantity_id + key).val()) + parseInt(incr);
-    let exQuantity = $("#" + quantity_id + key);
-
-    if (exQuantity.val() > exQuantity.data('current-stock') && e == 'minus') {
-        removeProductFromCartList(key)
-        return false;
+    const field = $("#cart_quantity_web" + key), shown = parseInt(field.val());
+    if (!field.length || (Number(incr) < 0 && (shown <= (Number(minimum_order_qty) || 1) || shown > field.data("current-stock")))) {
+        return isStillPressed(key) ? undefined : removeProductFromCartList(key);
     }
-
-    if (minimum_order_qty > quantity && e != 'delete') {
-        toastr.error($('#message-minimum-order-quantity-cannot-less-than').data('text') + minimum_order_qty);
-        $(".cartQuantity" + key).val(minimum_order_qty);
-        return false;
-    }
-    if (exQuantity.val() == exQuantity.data('min') && e == 'delete') {
-        removeProductFromCartList(key)
-    } else {
-        $.post($('#route-cart-updateQuantity').data('url'), {
-            _token: $('meta[name="_token"]').attr('content'),
-            key,
-            quantity
-        }, function (response) {
-            if (response.status == 0) {
-                toastr.error(response.message, {
-                    CloseButton: true,
-                    ProgressBar: true
-                });
-                $(".cartQuantity" + key).val(response['qty']);
-            } else {
-                updateNavCart();
-                $('#cart-summary').empty().html(response);
-                $('[data-toggle="tooltip"]').tooltip()
-                actionCheckoutFunctionInit()
-                couponCode()
-                setShippingIdFunctionCartDetails()
-            }
-        });
-    }
+    wantPieces(key, field, incr, {
+        url: $("#route-cart-updateQuantity").data("url"),
+        draw(response) {
+            putTheBasket(response);
+            updateNavCart();
+        },
+    });
 }
 
 function removeProductFromCartList(key) {
-    $.post($('#route-cart-remove').data('url'), {
-            _token: $('meta[name="_token"]').attr('content'),
-            key: key
-        },
-        function (response) {
-            updateNavCart();
-            toastr.info($('#message-item-has-been-removed-from-cart').data('text'), {
-                CloseButton: true,
-                ProgressBar: true
-            });
-            let segmentArray = window.location.pathname.split('/');
-            let segment = segmentArray[segmentArray.length - 1];
-            if (segment === 'checkout-payment' || segment === 'checkout-details') {
-                location.reload();
-            }
-            $('#cart-summary').empty().html(response.data)
-            $('[data-toggle="tooltip"]').tooltip()
-            actionCheckoutFunctionInit()
-            couponCode()
-            setShippingIdFunctionCartDetails();
-        });
+    takeOutOfTheBasket(key, document.querySelector(`#cart-summary [data-lk-line="${key}"]`), (response) => putTheBasket(response.data));
 }
-
-$('.qty_plus').on('click', function () {
-    var $qty = $(this).parent().find('input');
-    var currentVal = parseInt($qty.val());
-    if (!isNaN(currentVal)) {
-        $qty.val(currentVal + 1);
-    }
-    quantityListener();
-});
-
-
-$('.qty_minus').on('click', function () {
-    var $qty = $(this).parent().find('input');
-    var currentVal = parseInt($qty.val());
-    if (!isNaN(currentVal) && currentVal > 1) {
-        $qty.val(currentVal - 1);
-    }
-    quantityListener();
-});
-
-
-function quantityListener() {
-    $('.qty_input').each(function () {
-        var qty = $(this);
-        var minimumOrderQuantity = $(this).data('minimum-order') ?? 1;
-        var currentStockQuantity = $(this).data('current-stock') ?? 1000;
-        if (qty.val() == 1 || qty.val() == minimumOrderQuantity ) {
-            qty.siblings('.qty_minus').html('<i class="tio-delete text-danger"></i>')
-        } else {
-            qty.siblings('.qty_minus').html('<i class="fi fi-sr-minus fs-12 d-flex"></i>')
-        }
-
-        try {
-            if (qty.val() > currentStockQuantity) {
-                qty.siblings('.qty_minus').html('<i class="tio-delete text-danger"></i>')
-            }
-        }catch (e) {
-        }
-
-    });
-}
-
-quantityListener();
 
 cartQuantityInitialize();
 
-
-function setShippingId(id, cartGroupId) {
-    $.get({
-        url: $('#route-customer-set-shipping-method').data('url'),
-        dataType: 'json',
-        data: {
-            id: id,
-            cart_group_id: cartGroupId
+function setShippingId(id, cartGroupId, failed) {
+    tellTheBasket({
+        about: `way-${cartGroupId}`,
+        type: "GET",
+        url: $("#route-customer-set-shipping-method").data("url"),
+        data: { id, cart_group_id: cartGroupId },
+        heard(response) {
+            if (response.status == 0 && response.message) {
+                theBasket.wentWell = false;
+                toastr.error(response.message);
+            }
+            drawWhenNothingWaits(() => drawTheBasketAgain());
         },
-        beforeSend: function () {
-            $('#loading').show();
-        },
-        success: function () {
-            location.reload();
-        },
-        complete: function () {
-            $('#loading').hide();
-        },
+        failed,
     });
 }
 
-function setShippingIdFunctionCartDetails() {
-    $('.setShippingIdFunctionCartDetails').on('click', function(){
-        let id = $(this).data('id');
-        let cartGroupId = $(this).data('cart-group');
-        setShippingIdCartDetails(id, cartGroupId);
-    })
-
-    $('.set_shipping_onchange').on('change', function(){
-        let id = $(this).val();
-        setShippingIdCartDetails(id, 'all_cart_group');
-    })
-
-    function setShippingIdCartDetails(id, cart_group_id) {
-        $.get({
-            url: $('#route-set-shipping-id').data('url'),
-            dataType: 'json',
-            data: {
-                id: id,
-                cart_group_id: cart_group_id
-            },
-            beforeSend: function () {
-                $('#loading').addClass('d-grid');
-            },
-            success: function (data) {
-                location.reload();
-            },
-            complete: function () {
-                $('#loading').removeClass('d-grid');
-            },
-        });
-    }
-}
-
-setShippingIdFunctionCartDetails();
+$(document).on("click", ".setShippingIdFunctionCartDetails", function () {
+    const ways = $(this).siblings().addBack(), before = ways.filter("[aria-pressed=true]");
+    ways.attr("aria-pressed", "false");
+    $(this).attr("aria-pressed", "true");
+    setShippingId(this.dataset.id, this.dataset.cartGroup, () => {
+        ways.attr("aria-pressed", "false");
+        before.attr("aria-pressed", "true");
+    });
+});

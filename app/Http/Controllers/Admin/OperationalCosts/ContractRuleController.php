@@ -44,9 +44,7 @@ class ContractRuleController extends Controller
         try {
             $this->contracts->addRule($record, $request->ruleData(), auth('admin')->id());
         } catch (InvalidContractChange $exception) {
-            SafeToast::error('', $exception->getMessage());
-
-            return back()->withInput();
+            return back()->withInput()->withErrors(['refused' => RefusalInWords::of($exception)]);
         }
 
         ToastMagic::success(translate('rule_added'));
@@ -68,9 +66,7 @@ class ContractRuleController extends Controller
         try {
             $this->contracts->updateRule($this->rule($record, $rule), $request->ruleData(), auth('admin')->id());
         } catch (InvalidContractChange $exception) {
-            SafeToast::error('', $exception->getMessage());
-
-            return back()->withInput();
+            return back()->withInput()->withErrors(['refused' => RefusalInWords::of($exception)]);
         }
 
         ToastMagic::success(translate('rule_saved'));
@@ -85,7 +81,7 @@ class ContractRuleController extends Controller
         try {
             $this->contracts->removeRule($this->rule($record, $rule), auth('admin')->id());
         } catch (InvalidContractChange $exception) {
-            SafeToast::error('', $exception->getMessage());
+            SafeToast::error('', RefusalInWords::of($exception));
 
             return back();
         }

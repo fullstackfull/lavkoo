@@ -1,5 +1,5 @@
 // The panels stand on two Bootstraps, the theme of the platform and the token layer of Kohl. Their variables are pointed at ours, so that a page nobody touched takes the look by itself.
-:root, :root[data-bs-theme="light"], :root[data-bs-theme="dark"], :root:root[data-k-theme="light"], :root:root[data-k-theme="dark"] {
+:root, :root[data-bs-theme="light"], :root[data-bs-theme="dark"], :root:root[data-k-theme="light"], :root:root[data-k-theme="dark"], .k-night {
   --bs-primary: var(--p-primary);
   --bs-primary-rgb: var(--p-primary-rgb);
   --bs-primary-text-emphasis: var(--p-primary);
@@ -11,16 +11,16 @@
   --bs-tertiary-bg: var(--p-surface-2);
   --bs-tertiary-color: var(--p-muted);
   --bs-dark: var(--p-text);
-  --bs-dark-rgb: 11, 46, 34;
+  --bs-dark-rgb: 6, 41, 27;
   --bs-light: var(--p-surface-2);
-  --bs-light-rgb: 247, 244, 234;
+  --bs-light-rgb: 241, 246, 238;
   --bs-link-color: var(--p-link);
-  --bs-link-color-rgb: 30, 91, 76;
+  --bs-link-color-rgb: 11, 99, 72;
   --bs-link-hover-color: var(--p-primary);
   --bs-heading-color: var(--p-text);
   --bs-body-color: var(--p-text-2);
   --bs-body-bg: var(--p-surface);
-  --bs-body-bg-rgb: 255, 253, 247;
+  --bs-body-bg-rgb: 251, 253, 249;
   --bs-emphasis-color: var(--p-text);
   --bs-border-color: var(--p-line);
   --bs-border-color-translucent: var(--p-line);
@@ -90,10 +90,10 @@
 }
 
 :root[data-k-theme="dark"] {
-  --bs-body-bg-rgb: 10, 45, 33;
+  --bs-body-bg-rgb: 11, 39, 28;
   --bs-dark-rgb: 247, 244, 234;
-  --bs-light-rgb: 14, 53, 40;
-  --bs-link-color-rgb: 227, 203, 169;
+  --bs-light-rgb: 16, 49, 36;
+  --bs-link-color-rgb: 236, 208, 166;
 }
 
 .k-console { --k-control-height: var(--p-touch); --k-card-radius: var(--p-r); --k-table-head-bg: var(--p-surface-2); }
@@ -128,3 +128,5 @@
   --v2-shadow-lg: var(--p-float);
   --v2-font: var(--p-font);
 }
+// The old sheet of the shop's panel wrote every label With Capitals As Ornament.
+label { text-transform: none; }

@@ -12,6 +12,8 @@
 
     $v2ThemeRoutes = config('get_theme_routes') ?: [];
     $v2AddonAdminRoutes = config('addon_admin_routes') ?: [];
+    // The page of a shop's product stands where its list does: new, approved or denied.
+    $v2ReadsShopProduct = Request::is('admin/products/view/vendor/*') ? (int) data_get($product ?? null, 'request_status', 1) : null;
 @endphp
 
 <aside class="v2-ctxpanel" id="v2-ctxpanel">
@@ -97,7 +99,7 @@
 
             <div class="v2-ctx-group">
                 <div class="v2-ctx-group-head"><span>{{ translate('vendor_Products') }}</span></div>
-                <a class="v2-nav-item {{ str_contains(url()->current().'?request_status='.request()->get('request_status'),'admin/products/list/vendor?request_status=0') ? 'v2-is-active' : '' }}" data-item="vendor-new-products" href="{{ route('admin.products.list', ['vendor', 'request_status' => '0']) }}">
+                <a class="v2-nav-item {{ str_contains(url()->current().'?request_status='.request()->get('request_status'),'admin/products/list/vendor?request_status=0') || $v2ReadsShopProduct === 0 ? 'v2-is-active' : '' }}" data-item="vendor-new-products" href="{{ route('admin.products.list', ['vendor', 'request_status' => '0']) }}">
                     <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('new_Products_Requests') }}</span></span>
                     <div class="v2-nav-right">
                         <span data-v2-tag="danger">{{ getVendorProductsCount(type: 'new-product', panel: 'admin') }}</span>
@@ -113,14 +115,14 @@
                         </div>
                     </a>
                 @endif
-                <a class="v2-nav-item {{ str_contains(url()->current().'?request_status='.request()->get('request_status'),'/admin/products/list/vendor?request_status=1') ? 'v2-is-active' : '' }}" data-item="vendor-approved" href="{{ route('admin.products.list', ['vendor', 'request_status' => '1']) }}">
+                <a class="v2-nav-item {{ str_contains(url()->current().'?request_status='.request()->get('request_status'),'/admin/products/list/vendor?request_status=1') || $v2ReadsShopProduct === 1 ? 'v2-is-active' : '' }}" data-item="vendor-approved" href="{{ route('admin.products.list', ['vendor', 'request_status' => '1']) }}">
                     <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('approved_Products') }}</span></span>
                     <div class="v2-nav-right">
                         <span data-v2-tag="success">{{ getVendorProductsCount(type: 'approved', panel: 'admin') }}</span>
                         <button class="v2-pin-btn" type="button" data-pin="vendor-approved" aria-label="{{ translate('pin') }}"></button>
                     </div>
                 </a>
-                <a class="v2-nav-item {{ str_contains(url()->current().'?request_status='.request()->get('request_status'),'/admin/products/list/vendor?request_status=2') ? 'v2-is-active' : '' }}" data-item="vendor-denied" href="{{ route('admin.products.list', ['vendor', 'request_status' => '2']) }}">
+                <a class="v2-nav-item {{ str_contains(url()->current().'?request_status='.request()->get('request_status'),'/admin/products/list/vendor?request_status=2') || $v2ReadsShopProduct === 2 ? 'v2-is-active' : '' }}" data-item="vendor-denied" href="{{ route('admin.products.list', ['vendor', 'request_status' => '2']) }}">
                     <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('denied_Products') }}</span></span>
                     <div class="v2-nav-right">
                         <span data-v2-tag="danger">{{ getVendorProductsCount(type: 'denied', panel: 'admin') }}</span>
@@ -168,6 +170,18 @@
                 <a class="v2-nav-item {{ Request::is('admin/products/product-gallery') ? 'v2-is-active' : '' }}" data-item="product-gallery" href="{{ route('admin.products.product-gallery') }}">
                     <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Product_Gallery') }}</span></span>
                     <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="product-gallery" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            </div>
+
+            <div class="v2-ctx-group">
+                <div class="v2-ctx-group-head"><span>{{ translate('between_the_markets') }}</span></div>
+                <a class="v2-nav-item {{ Request::is('admin/shipping/cross-border-pairs*') ? 'v2-is-active' : '' }}" data-item="cross-border-selling" href="{{ route('admin.shipping.cross-border-pairs.index') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('cross_border_selling') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="cross-border-selling" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+                <a class="v2-nav-item {{ Request::is('admin/shipping/destination-permissions*') ? 'v2-is-active' : '' }}" data-item="shipping-permissions" href="{{ route('admin.shipping.destination-permissions.index') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('shipping_permissions') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="shipping-permissions" aria-label="{{ translate('pin') }}"></button></div>
                 </a>
             </div>
         </div>
@@ -442,6 +456,16 @@
                         <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('announcement') }}</span></span>
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="announcement" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
+                    @if (Helpers::module_permission_check('3rd_party_setup'))
+                        <a class="v2-nav-item {{ Request::is('admin/integrations/cart-marketing*') ? 'v2-is-active' : '' }}" data-item="cart-marketing" href="{{ route('admin.integrations.cart-marketing.index') }}">
+                            <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('cart_marketing') }}</span></span>
+                            <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="cart-marketing" aria-label="{{ translate('pin') }}"></button></div>
+                        </a>
+                        <a class="v2-nav-item {{ Request::is('admin/integrations/manual-message*') ? 'v2-is-active' : '' }}" data-item="manual-message" href="{{ route('admin.integrations.manual-message.index') }}">
+                            <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Manual_Message') }}</span></span>
+                            <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="manual-message" aria-label="{{ translate('pin') }}"></button></div>
+                        </a>
+                    @endif
                 </div>
             @endif
 
@@ -450,7 +474,7 @@
                     <div class="v2-ctx-group-head"><span>{{ translate('content') }}</span></div>
                     <div class="v2-nav-item v2-has-children {{ Request::is('admin/blog*') ? 'v2-is-active' : '' }}" data-item="blog">
                         <a class="v2-nav-btn" href="{{ route('admin.blog.view') }}">
-                            <span class="v2-nav-label">{{ translate('blog_setup') }}</span>
+                            <span class="v2-nav-label">{{ translate('Blog') }}</span>
                         </a>
                         <div class="v2-nav-right">
                             <button class="v2-pin-btn" type="button" data-pin="blog" aria-label="{{ translate('pin') }}"></button>
@@ -463,11 +487,11 @@
                     <div class="v2-nav-children v2-is-collapsed" data-children-for="blog">
                         <a class="v2-nav-child {{ Request::is('admin/blog/add') ? 'v2-is-on' : '' }}" href="{{ route('admin.blog.add') }}">
                             <span class="v2-nav-child-dot" data-tone="primary"></span>
-                            <span class="v2-nav-child-label">{{ translate('add_new') }}</span>
+                            <span class="v2-nav-child-label">{{ translate('write_an_article') }}</span>
                         </a>
                         <a class="v2-nav-child {{ (Request::is('admin/blog/view') || Request::is('admin/blog/app-download-setup') || Request::is('admin/blog/priority-setup')) ? 'v2-is-on' : '' }}" href="{{ route('admin.blog.view') }}">
                             <span class="v2-nav-child-dot" data-tone="primary"></span>
-                            <span class="v2-nav-child-label">{{ translate('blog_list') }}</span>
+                            <span class="v2-nav-child-label">{{ translate('the_articles') }}</span>
                         </a>
                     </div>
                 </div>
@@ -542,7 +566,7 @@
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="dm-add" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
                     <a class="v2-nav-item {{ (Request::is('admin/delivery-man/withdraw-list') || Request::is('admin/delivery-man/withdraw-view*')) ? 'v2-is-active' : '' }}" data-item="dm-withdraw" href="{{ route('admin.delivery-man.withdraw-list') }}">
-                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('withdraws') }}</span></span>
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('payouts_of_the_riders') }}</span></span>
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="dm-withdraw" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
                     <a class="v2-nav-item {{ Request::is('admin/delivery-man/emergency-contact') ? 'v2-is-active' : '' }}" data-item="dm-emergency" href="{{ route('admin.delivery-man.emergency-contact.index') }}">
@@ -617,6 +641,7 @@
                     ['costs-invoices', 'Invoices_&_Reconciliation', 'admin.operational-costs.invoices.index', 'admin/operational-costs/invoices*'],
                     ['costs-profit', 'Profitability', 'admin.operational-costs.profit.index', 'admin/operational-costs/profit*'],
                     ['costs-reports', 'Cost_Reports', 'admin.operational-costs.reports.index', 'admin/operational-costs/reports*'],
+                    ['costs-odoo', 'Odoo_Accounting', 'admin.accounting.odoo.index', 'admin/accounting/odoo*'],
                 ]];
             }
             if (\App\Services\Storefront\StorefrontPermissionService::canOpenTheScreens()) {
@@ -962,7 +987,7 @@
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="monitoring" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
                     <a class="v2-nav-item {{ Request::is('admin/developer*') ? 'v2-is-active' : '' }}" data-item="developer" href="{{ route('admin.developer.index') }}">
-                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Developer_Portal') }}</span></span>
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('developer_portal') }}</span></span>
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="developer" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
                 </div>
@@ -977,7 +1002,7 @@
             </div>
             <div class="v2-ctx-group">
                     <div class="v2-ctx-group-head"><span>{{ translate('Business_Settings') }}</span></div>
-                    <a class="v2-nav-item {{ (Request::is('admin/business-settings/web-config') || Request::is('admin/business-settings/refund-setup') || Request::is('admin/business-settings/website-setup') || Request::is('admin/business-settings/product-settings') || Request::is('admin/business-settings/payment-method/payment-option') || Request::is('admin/business-settings/vendor-settings') || Request::is('admin/business-settings/customer-settings') || Request::is('admin/business-settings/delivery-man-settings') || Request::is('admin/business-settings/shipping-method/update*') || Request::is('admin/business-settings/shipping-method/index') || Request::is('admin/business-settings/order-settings/index') || Request::is('admin/business-settings/invoice-settings') || Request::is('admin/business-settings/delivery-zone') || Request::is('admin/business-settings/auction-config')) ? 'v2-is-active' : '' }}" data-item="business-setup" href="{{ route('admin.business-settings.web-config.index') }}">
+                    <a class="v2-nav-item {{ (Request::is('admin/business-settings/web-config') || Request::is('admin/business-settings/refund-setup') || Request::is('admin/business-settings/abandoned-cart*') || Request::is('admin/business-settings/website-setup') || Request::is('admin/business-settings/product-settings') || Request::is('admin/business-settings/payment-method/payment-option') || Request::is('admin/business-settings/vendor-settings') || Request::is('admin/business-settings/customer-settings') || Request::is('admin/business-settings/delivery-man-settings') || Request::is('admin/business-settings/shipping-method/update*') || Request::is('admin/business-settings/shipping-method/index') || Request::is('admin/business-settings/order-settings/index') || Request::is('admin/business-settings/invoice-settings') || Request::is('admin/business-settings/delivery-zone') || Request::is('admin/business-settings/auction-config')) ? 'v2-is-active' : '' }}" data-item="business-setup" href="{{ route('admin.business-settings.web-config.index') }}">
                         <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Business_Setup') }}</span></span>
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="business-setup" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
@@ -1041,7 +1066,7 @@
                             <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="operating-rules" aria-label="{{ translate('pin') }}"></button></div>
                         </a>
                     @endif
-                    <a class="v2-nav-item {{ Request::is('admin/auction/company-reliability') || (Request::is('admin/pages-and-media/list') || Request::is('admin/pages-and-media/page*') || Request::is('admin/pages-and-media/privacy-policy') || Request::is('admin/pages-and-media/about-us') || Request::is('admin/helpTopic/index') || Request::is('admin/pages-and-media/features-section') || Request::is('admin/pages-and-media/company-reliability')) ? 'v2-is-active' : '' }}" data-item="business-pages" href="{{ route('admin.pages-and-media.list') }}">
+                    <a class="v2-nav-item {{ Request::is('admin/auction/company-reliability') || (Request::is('admin/pages-and-media/list', 'admin/pages-and-media/add', 'admin/pages-and-media/update') || Request::is('admin/pages-and-media/page*') || Request::is('admin/pages-and-media/privacy-policy') || Request::is('admin/pages-and-media/about-us') || Request::is('admin/helpTopic/index') || Request::is('admin/pages-and-media/features-section') || Request::is('admin/pages-and-media/company-reliability')) ? 'v2-is-active' : '' }}" data-item="business-pages" href="{{ route('admin.pages-and-media.list') }}">
                         <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('business_Pages') }}</span></span>
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="business-pages" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
@@ -1068,11 +1093,11 @@
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="login-settings" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
                     <a class="v2-nav-item {{ Request::is('admin/system-setup/email-templates/*') ? 'v2-is-active' : '' }}" data-item="email-template" href="{{ route('admin.system-setup.email-templates.view', ['admin', EmailTemplateKey::ADMIN_EMAIL_LIST[0]]) }}">
-                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Email_Template') }}</span></span>
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('letters_of_the_shop') }}</span></span>
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="email-template" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
                     <a class="v2-nav-item {{ Request::is('admin/system-setup/file-manager*') ? 'v2-is-active' : '' }}" data-item="file-gallery" href="{{ route('admin.system-setup.file-manager.index') }}">
-                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Gallery') }}</span></span>
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('file_manager') }}</span></span>
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="file-gallery" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
                 </div>
@@ -1095,7 +1120,7 @@
                         <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Firebase') }}</span></span>
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="firebase" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
-                    <a class="v2-nav-item {{ Request::is('admin/third-party/analytics-index') ? 'v2-is-active' : '' }}" data-item="marketing-tools" href="{{ route('admin.third-party.analytics-index') }}">
+                    <a class="v2-nav-item {{ Request::is('admin/third-party/analytics-index', 'admin/meta-app') ? 'v2-is-active' : '' }}" data-item="marketing-tools" href="{{ route('admin.third-party.analytics-index') }}">
                         <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Marketing_Tools') }}</span></span>
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="marketing-tools" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
@@ -1105,7 +1130,7 @@
                             <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="ai-setup" aria-label="{{ translate('pin') }}"></button></div>
                         </a>
                     @endif
-                    <a class="v2-nav-item {{ (Request::is('admin/third-party/mail') || Request::is('admin/third-party/sms-module') || Request::is('admin/third-party/social-login/view') || Request::is('admin/third-party/social-media-chat/view') || Request::is('admin/third-party/storage-connection-settings/index') || Request::is('admin/third-party/map-api')) ? 'v2-is-active' : '' }}" data-item="other-config" href="{{ route('admin.third-party.social-login.view') }}">
+                    <a class="v2-nav-item {{ (Request::is('admin/third-party/mail') || Request::is('admin/third-party/sms-module') || Request::is('admin/third-party/social-login/view') || Request::is('admin/third-party/social-media-chat/view') || Request::is('admin/third-party/storage-connection-settings/index') || Request::is('admin/third-party/map-api', 'admin/otp/settings', 'admin/third-party/delivery-syria', 'admin/notification-accounts')) ? 'v2-is-active' : '' }}" data-item="other-config" href="{{ route('admin.third-party.social-login.view') }}">
                         <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Other_Configuration') }}</span></span>
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="other-config" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
@@ -1226,12 +1251,11 @@
         <div class="v2-ctx-foot">
             <button type="button" class="v2-setup-guide" data-v2-setup-trigger aria-label="{{ translate('Setup_Guide') }} {{ $v2Setup['completePercent'] ?? 0 }}% {{ translate('complete') }}">
                 <div class="v2-setup-guide-icon">
-                    <img src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/setup_guide.png') }}"
-                         width="18" height="18" alt="">
+                    @include('layouts.partials._setup-ring', ['percent' => $v2Setup['completePercent'] ?? 0])
                 </div>
                 <div class="v2-setup-guide-body">
                     <span class="v2-setup-guide-title">{{ translate('Setup_Guide') }}</span>
-                    <span class="v2-setup-guide-sub">{{ $v2Setup['completePercent'] ?? 0 }}% {{ translate('complete') }}</span>
+                    <span class="v2-setup-guide-sub">{{ translate('complete') }}: <span class="k-num">{{ $v2Setup['completePercent'] ?? 0 }}%</span></span>
                 </div>
                 <div class="v2-setup-guide-chev">
                     <svg width="11" height="11" viewBox="0 0 20 20" fill="none" stroke="currentColor"
@@ -1249,23 +1273,3 @@
 </aside>
 
 <aside class="v2-rail-flyout" id="v2-rail-flyout" aria-hidden="true"></aside>
-
-{{-- Command palette (⌘K) --}}
-<div class="v2-palette-scrim" id="v2-palette-scrim" hidden>
-    <div class="v2-palette">
-        <div class="v2-palette-head">
-            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor"
-                 stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="9" cy="9" r="5"/><path d="m13 13 3.5 3.5"/>
-            </svg>
-            <input id="v2-palette-input" type="text" placeholder="{{ translate('Jump_to_anything') }} — {{ translate('orders_vendors_settings') }}…" autocomplete="off"/>
-            <span class="v2-kbd">esc</span>
-        </div>
-        <div class="v2-palette-list" id="v2-palette-list"></div>
-        <div class="v2-palette-foot">
-            <span class="v2-palette-hint"><span class="v2-kbd">↑</span><span class="v2-kbd">↓</span> {{ translate('navigate') }}</span>
-            <span class="v2-palette-hint"><span class="v2-kbd">↵</span> {{ translate('open') }}</span>
-            <span class="v2-palette-hint"><span class="v2-kbd">esc</span> {{ translate('close') }}</span>
-        </div>
-    </div>
-</div>

@@ -65,6 +65,7 @@ class SellerMarketScopeTest extends TestCase
             'exports' => ['get', 'seller-center/statement/export'],
             'reports' => ['get', 'seller-center/reports/orders'],
             'report exports' => ['get', 'seller-center/reports/orders/export'],
+            'figures' => ['get', 'seller-center/figures'],
             'bulk jobs' => ['get', 'seller-center/bulk-jobs'],
             'automation rules' => ['get', 'seller-center/automation/rules'],
             'audit logs' => ['get', 'seller-center/security/audit'],

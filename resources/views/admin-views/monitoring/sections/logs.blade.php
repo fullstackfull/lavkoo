@@ -1,372 +1,123 @@
 {{--
-    Logs: the lines the application wrote, read from the file it wrote them to.
-
-    Two things are said before any line is shown, because both change what an empty list means.
-    Which file is being read, and how much of it — the tail is capped, so "these are the last
-    entries" is a different claim from "this is the log". And the level threshold: at LOG_LEVEL
-    warning there is no info line to find, so a quiet page is a fact about the threshold rather
-    than about the shop.
-
-    Nothing is parsed here. The panel already split the file, redacted every message and context,
-    and decided what has a stack trace behind it.
+    Logs: what did the shop write in its diary? The diary is read as one: a day under its date, a line at its minute, the same line written many times
+    only once. How loud a line is stands in the margin. What belongs to a line (its trace) unfolds under it.
 --}}
 @php
-    $channel = $panel['channel'];
-    $file = $panel['file'];
-    $files = $panel['files'];
-    $scan = $panel['scan'];
-    $filters = $panel['filters'];
-    $entries = $panel['entries'];
-    $counts = $panel['counts'];
+    use App\Services\Monitoring\InWords;
 
-    $bytes = static function (?int $value) {
-        if ($value === null) {
-            return translate('no_data');
-        }
-        return match (true) {
-            $value >= 1073741824 => number_format($value / 1073741824, 2) . ' GB',
-            $value >= 1048576 => number_format($value / 1048576, 1) . ' MB',
-            $value >= 1024 => number_format($value / 1024, 1) . ' KB',
-            default => number_format($value) . ' B',
-        };
-    };
-
-    $ago = static function (?float $minutes) {
-        if ($minutes === null) {
-            return translate('no_data');
-        }
-        return match (true) {
-            $minutes < 1 => translate('Just_now'),
-            $minutes < 90 => round($minutes) . 'm ' . translate('ago'),
-            $minutes < 2880 => round($minutes / 60) . 'h ' . translate('ago'),
-            default => round($minutes / 1440) . 'd ' . translate('ago'),
-        };
-    };
-
-    // Filter state lives in the URL: a filtered log view is something people paste to each other
-    // during an incident, and it has to survive the paste.
-    $carried = array_filter([
-        'range' => $range,
-        'level' => $filters['level'],
-        'q' => $filters['q'],
-        'date' => $filters['date'],
-        'file' => $filters['file'],
-    ], static fn ($value) => $value !== null && $value !== '');
-
-    $linkTo = static fn (array $extra = []) => route(
-        'admin.monitoring.section',
-        array_merge(['section' => 'logs'], array_filter(array_merge($carried, $extra), static fn ($value) => $value !== null)),
-    );
-
+    ['channel' => $channel, 'files' => $files, 'file' => $file, 'scan' => $scan, 'filters' => $filters, 'entries' => $entries, 'counts' => $counts] = $panel;
+    $carried = array_filter(['section' => 'logs', 'range' => $range, 'level' => $filters['level'], 'q' => $filters['q'], 'date' => $filters['date'], 'file' => $filters['file']], fn ($value) => $value !== null && $value !== '');
+    $linkTo = fn (array $extra = []): string => route('admin.monitoring.section', array_filter(array_merge($carried, $extra), fn ($value) => $value !== null));
     $clearUrl = route('admin.monitoring.section', ['section' => 'logs', 'range' => $range]);
-
-    // Every level that appears in the portion read, plus the one being filtered on even when it
-    // does not: a chip that vanishes the moment it stops matching cannot be un-clicked.
-    $chipLevels = collect($panel['levels'])
-        ->filter(fn ($level) => ($counts[$level] ?? 0) > 0 || $filters['level'] === $level)
-        ->values();
+    $nameOf = fn (string $level): string => match ($level) {
+        'emergency' => translate('log_emergency'), 'alert' => translate('log_alert'), 'critical' => translate('log_critical'), 'error' => translate('log_error'),
+        'warning' => translate('log_warning'), 'notice' => translate('log_notice'), 'info' => translate('log_info'), 'debug' => translate('log_debug'), default => $level,
+    };
+    // A level somebody asked for stays, also when nothing of it was found: else it could not be taken back.
+    $levels = array_values(array_filter($panel['levels'], fn (string $level) => ($counts[$level] ?? 0) > 0 || $filters['level'] === $level));
+    $isFiltered = $filters['level'] !== null || $filters['q'] || $filters['date'];
+    // Lines that say the same one after the other are one line, written so many times.
+    $lines = [];
+    foreach ($entries['items'] ?? [] as $entry) {
+        $last = array_key_last($lines);
+        if ($last !== null && $lines[$last]['message'] === $entry['message'] && $lines[$last]['level'] === $entry['level'] && $lines[$last]['date'] === $entry['date']) {
+            $lines[$last]['times'][] = $entry['time'];
+            continue;
+        }
+        $lines[] = $entry + ['times' => [$entry['time']]];
+    }
+    $days = collect($lines)->groupBy(fn (array $entry) => $entry['date'] ?? '', preserveKeys: true);
 @endphp
 
-{{-- The channel writes nothing this page can read. Everything below would be an empty list with no
-     explanation, so the explanation comes first. --}}
-@if ($channel['state'] === 'not_supported' || $file['state'] === 'permission_denied' || $files['state'] === 'permission_denied')
-    <div class="mon-attention">
-        <div class="mon-attention__item mon-attention__item--critical">
-            <x-k.icon name="alert" :size="16" />
-            <span class="mon-attention__body">
-                <strong>
-                    {{ $channel['state'] === 'not_supported'
-                        ? translate('the_active_log_channel_does_not_write_a_file_on_this_server')
-                        : translate('the_log_file_cannot_be_read_by_this_process') }}
-                </strong>
-                <small>{{ $channel['note'] ?? $file['note'] ?? $files['note'] ?? '' }}</small>
-                @php($remedy = $channel['remedy'] ?? $file['remedy'] ?? $files['remedy'] ?? null)
-                @if ($remedy)
-                    <code>{{ $remedy }}</code>
-                @endif
-            </span>
-        </div>
-    </div>
-@endif
-
-{{-- The threshold, stated as a fact rather than left to be discovered. --}}
-@if ($channel['state'] === 'ok' && !empty($channel['never_written']))
-    <div class="mon-attention">
-        <div class="mon-attention__item mon-attention__item--info">
-            <x-k.icon name="info" :size="16" />
-            <span class="mon-attention__body">
-                <strong>
-                    {{ translate('log_level_is') }} {{ strtoupper($channel['level']) }} —
-                    {{ translate('these_levels_are_never_written_to_the_file') }}:
-                    {{ collect($channel['never_written'])->map(fn ($level) => translate($level))->implode(', ') }}
-                </strong>
-                <small>{{ translate('an_empty_log_here_is_a_statement_about_the_threshold_not_about_the_application') }}</small>
-                <code>LOG_LEVEL=debug — php artisan config:clear</code>
-            </span>
-        </div>
-    </div>
-@endif
-
-<div class="k-stats mon-stats">
-    <x-k.stat :label="translate('entries_shown')"
-              :value="$entries['state'] === 'ok' ? number_format($entries['returned']) : translate('no_data')"
-              icon="orders"
-              :caption="$entries['state'] === 'ok'
-                    ? number_format($entries['found']) . ' ' . translate('found_in_the_portion_read')
-                    : translate('nothing_matched_in_the_portion_read')" />
-
-    <x-k.stat :label="translate('log_file')"
-              :value="$file['name'] ?? translate('no_data')"
-              icon="reports"
-              :caption="$file['state'] === 'ok' ? $bytes($file['bytes']) : translate($file['state'])" />
-
-    {{-- Age leads, the stamp explains it. A log file untouched for two days on a shop taking
-         orders does not mean nothing went wrong — it usually means logging moved somewhere else. --}}
-    <x-k.stat :label="translate('last_written')"
-              :value="$file['state'] === 'ok' ? $ago($file['age_minutes']) : translate('no_data')"
-              icon="clock"
-              :caption="$file['modified_at'] ?? translate('nothing_has_been_written')" />
-
-    <x-k.stat :label="translate('read_from_the_end_of_the_file')"
-              :value="$scan['state'] === 'ok' ? $bytes($scan['bytes_read']) : translate('no_data')"
-              icon="download"
-              :caption="($scan['reached_start'] ?? false)
-                    ? translate('the_whole_file')
-                    : translate('the_tail_only_the_file_is') . ' ' . $bytes($scan['bytes_total'])" />
-
-    <x-k.stat :label="translate('log_channel')"
-              :value="$channel['state'] === 'ok' ? $channel['name'] . ' (' . $channel['driver'] . ')' : translate('not_supported')"
-              icon="settings"
-              :caption="$channel['path'] ?? translate('no_file_path')" />
-</div>
-
-<x-k.card :padded="false">
-    {{-- Level chips are links rather than a select: they carry a count each, and picking one is
-         the single most common thing done on this page. --}}
-    <div class="mon-log__levels">
-        <a class="mon-log__chip {{ $filters['level'] === null ? 'is-active' : '' }}" href="{{ $linkTo(['level' => null]) }}">
-            {{ translate('all_levels') }}
-            @if ($entries['found'] ?? 0)<i class="k-num">{{ number_format($entries['found']) }}</i>@endif
-        </a>
-        @foreach ($chipLevels as $level)
-            <a class="mon-log__chip mon-log__chip--{{ $level }} {{ $filters['level'] === $level ? 'is-active' : '' }}"
-               href="{{ $linkTo(['level' => $level]) }}">
-                {{ translate($level) }}
-                <i class="k-num">{{ number_format($counts[$level] ?? 0) }}</i>
-            </a>
-        @endforeach
-        @if ($chipLevels->isEmpty())
-            <span class="mon-note">{{ translate('no_level_appears_in_the_portion_read') }}</span>
-        @endif
-    </div>
-
-    {{-- Every control is wrapped in the toolbar's grow class rather than left bare, because
-         `.k-select` is 100% wide by design and three bare ones wrap onto three lines. --}}
-    <form method="get" class="k-view__toolbar" role="search">
+<div class="k-diary-page">
+    <form method="get" class="k-diary-ask" role="search">
         <input type="hidden" name="range" value="{{ $range }}">
-        @if ($filters['level'])
-            <input type="hidden" name="level" value="{{ $filters['level'] }}">
-        @endif
-
-        <div class="k-view__toolbar-grow">
-            <div class="k-search">
-                <x-k.icon name="search" :size="15" />
-                <input type="search" name="q" class="k-input" value="{{ $filters['q'] }}"
-                       placeholder="{{ translate('search_the_entries_that_were_read') }}"
-                       aria-label="{{ translate('search_the_entries_that_were_read') }}">
-            </div>
-        </div>
-
-        <div class="k-view__toolbar-grow">
-            <input type="date" name="date" class="k-input" value="{{ $filters['date'] }}"
-                   aria-label="{{ translate('date') }}">
-        </div>
-
-        <div class="k-view__toolbar-grow">
-            <select name="file" class="k-select" aria-label="{{ translate('log_file') }}">
-                <option value="">{{ translate('current_log_file') }}</option>
-                @foreach ($files['items'] as $item)
-                    <option value="{{ $item['name'] }}" @selected($filters['file'] === $item['name'])>
-                        {{ $item['name'] }} — {{ $bytes($item['bytes']) }}
-                    </option>
-                @endforeach
+        @if ($filters['level'])<input type="hidden" name="level" value="{{ $filters['level'] }}">@endif
+        <label class="k-search"><x-k.icon name="search" :size="17" /><input type="search" name="q" class="k-input" value="{{ $filters['q'] }}" placeholder="{{ translate('a_word_of_the_line') }}" aria-label="{{ translate('a_word_of_the_line') }}"></label>
+        <input type="date" name="date" class="k-input" value="{{ $filters['date'] }}" aria-label="{{ translate('the_day') }}">
+        @if (count($files['items'] ?? []) > 1 || $filters['file'])
+            <select name="file" class="k-select" aria-label="{{ translate('which_diary') }}">
+                <option value="">{{ translate('the_newest_diary') }}</option>
+                @foreach ($files['items'] as $item)<option value="{{ $item['name'] }}" @selected($filters['file'] === $item['name'])>{{ $item['name'] }}</option>@endforeach
             </select>
-        </div>
-
-        <div class="k-row">
-            <x-k.button type="submit" variant="primary" size="sm" icon="filter">{{ translate('apply') }}</x-k.button>
-            <x-k.button :href="$clearUrl" variant="ghost" size="sm">{{ translate('clear') }}</x-k.button>
-        </div>
+        @endif
+        <button type="submit" class="k-btn k-btn--primary">{{ translate('search') }}</button>
+        @if ($isFiltered || $filters['file'])<a class="k-btn k-btn--ghost" href="{{ $clearUrl }}">{{ translate('show_everything') }}</a>@endif
     </form>
 
-    @if ($filters['file_rejected'])
-        <div class="k-card__body">
-            <p class="mon-note mon-note--critical">
-                {{ translate('that_log_file_is_not_one_of_the_files_in_this_directory_so_the_current_one_was_read_instead') }}
-            </p>
-        </div>
+    @if ($levels)
+        <nav class="k-diary-levels" aria-label="{{ translate('how_loud') }}">
+            <a href="{{ $linkTo(['level' => null]) }}" @if ($filters['level'] === null) aria-current="true" @endif>{{ translate('every_line') }}</a>
+            @foreach ($levels as $level)<a href="{{ $linkTo(['level' => $level]) }}" data-level="{{ $level }}" @if ($filters['level'] === $level) aria-current="true" @endif><i aria-hidden="true"></i>{{ $nameOf($level) }} <span class="k-num">{{ InWords::figure(value: $counts[$level] ?? 0) }}</span></a>@endforeach
+        </nav>
     @endif
+    @if ($filters['file_rejected'])<p class="k-mr-warns" data-tone="warn">{{ translate('this_diary_is_not_here_so_the_newest_one_is_read') }}</p>@endif
 
-    @if ($entries['state'] === 'ok')
-        <ul class="mon-log">
-            @php($previousDate = null)
-            @foreach ($entries['items'] as $entry)
-                @if ($entry['date'] !== $previousDate)
-                    @php($previousDate = $entry['date'])
-                    <li class="mon-log__day">
-                        {{ $entry['date'] ?? translate('undated_entries') }}
-                        <small>{{ translate('shown_in') }} {{ $panel['window']['timezone'] }}</small>
-                    </li>
-                @endif
-
-                <li class="mon-log__row mon-log__row--{{ $entry['tone'] }}">
-                    <span class="mon-log__level mon-log__level--{{ $entry['level'] }}">{{ translate($entry['level']) }}</span>
-                    <span class="mon-log__time k-num" title="{{ $entry['at'] ?? $entry['raw_at'] }}">
-                        {{ $entry['time'] ?? '—' }}
-                    </span>
-
-                    <span class="mon-log__body">
-                        <span class="mon-log__message">{{ $entry['message'] ?? translate('this_entry_has_no_message') }}</span>
-
-                        <span class="mon-log__meta">
-                            <span class="mon-log__channel">{{ $entry['channel'] }}</span>
-                            @if ($entry['correlation_id'])
-                                {{-- The pivot: one correlation id ties this line to the request that
-                                     produced it, and to every other line that request wrote. --}}
-                                <code title="{{ translate('correlation_id') }}">{{ $entry['correlation_id'] }}</code>
-                            @endif
-                            @if ($entry['request_id'])
-                                <code title="{{ translate('request_id') }}">{{ $entry['request_id'] }}</code>
-                            @endif
-                            @if ($entry['has_trace'])
-                                <span class="mon-log__flag">{{ translate('stack_trace') }}</span>
-                            @endif
-                        </span>
-
-                        @if ($entry['detail'])
-                            <details class="mon-log__trace">
-                                <summary>
-                                    {{ $entry['has_trace'] ? translate('stack_trace_and_context') : translate('context') }}
-                                </summary>
-                                <pre class="mon-pre">{{ $entry['detail'] }}</pre>
-                            </details>
-                        @endif
-                    </span>
-                </li>
+    @if ($entries['state'] === 'ok' && $lines)
+        <article class="k-diary k-pane">
+            @foreach ($days as $day => $ofDay)
+                <section>
+                    <h2>{{ $day ? dateForItsReaders(date: $day, format: 'l j F') : translate('without_a_date') }}</h2>
+                    <ol>
+                        @foreach ($ofDay as $entry)
+                            <li data-level="{{ $entry['level'] }}" data-tone="{{ ['critical' => 'bad', 'warning' => 'warn'][$entry['tone']] ?? 'calm' }}">
+                                <time dir="ltr">{{ $entry['time'] ? substr($entry['time'], 0, 5) : '' }}</time>
+                                <div>
+                                    <p dir="ltr" lang="en">{{ $entry['message'] ?? translate('this_line_is_empty') }}</p>
+                                    <small>
+                                        <b>{{ $nameOf($entry['level']) }}</b>
+                                        @if (count($entry['times']) > 1)<span data-k-tip="{{ implode('  ', array_slice($entry['times'], 0, 12)) }}">{{ strtr(translate('written_:times'), [':times' => InWords::counted(of: 'time', count: count($entry['times']))]) }}</span>@endif
+                                        @if ($entry['correlation_id'])<span>{{ translate('belongs_to_request') }} <code dir="ltr">{{ $entry['correlation_id'] }}</code></span>@endif
+                                        @if ($entry['request_id'] && $entry['request_id'] !== $entry['correlation_id'])<code dir="ltr">{{ $entry['request_id'] }}</code>@endif
+                                    </small>
+                                    @if ($entry['detail'])<details class="k-mr-says"><summary>{{ $entry['has_trace'] ? translate('the_way_that_led_there') : translate('what_belongs_to_it') }}</summary><x-mon.raw :text="$entry['detail']" /></details>@endif
+                                </div>
+                            </li>
+                        @endforeach
+                    </ol>
+                </section>
             @endforeach
-        </ul>
-
-        <div class="k-card__body">
-            <p class="mon-note">
-                {{ translate('every_message_and_context_on_this_page_has_been_redacted_before_it_reached_the_screen') }}
-                @if ($entries['capped'])
-                    — {{ translate('the_newest') }} {{ number_format($scan['cap_entries']) }}
-                    {{ translate('entries_are_shown_the_portion_read_holds_more') }}
-                @elseif ($entries['scan_capped'])
-                    — {{ translate('the_filter_pass_stopped_after') }} {{ number_format($entries['examined']) }}
-                    {{ translate('entries_narrow_the_window_with_a_date_to_reach_further_back') }}
-                @endif
-            </p>
-            <p class="mon-note">
-                {{ translate('the_range_selector_does_not_narrow_this_section_a_log_file_is_not_bucketed_use_the_date_filter') }}
-            </p>
-        </div>
+            <footer>
+                @if ($entries['capped'])<p>{{ strtr(translate('the_newest_:count_lines_are_shown_choose_a_day_for_older_ones'), [':count' => InWords::figure(value: $scan['cap_entries'])]) }}</p>
+                @elseif ($entries['scan_capped'])<p>{{ strtr(translate('the_search_ended_after_:count_lines_choose_a_day_for_older_ones'), [':count' => InWords::figure(value: $entries['examined'])]) }}</p>
+                @elseif (!($scan['reached_start'] ?? true))<p>{{ strtr(translate('only_the_last_:part_of_:whole_was_read'), [':part' => InWords::weighs(bytes: $scan['bytes_read']), ':whole' => InWords::weighs(bytes: $scan['bytes_total'])]) }}</p>@endif
+                <p>{{ translate('passwords_and_names_are_covered_before_a_line_stands_here') }}</p>
+            </footer>
+        </article>
+    @elseif ($entries['state'] === 'unrecognised')
+        <x-mon.missing state="not_supported" :title="translate('this_file_is_not_a_diary_of_the_shop')" />
+    @elseif (in_array($entries['state'], ['permission_denied', 'not_supported', 'failed'], true))
+        <x-mon.missing :state="$entries['state']" :title="translate('the_diary_cannot_be_read')" :note="$channel['note'] ?? $file['note'] ?? $files['note'] ?? $entries['reason'] ?? null" :remedy="$channel['remedy'] ?? $file['remedy'] ?? $files['remedy'] ?? null" />
+    @elseif (($entries['reason'] ?? null) === 'filtered_out')
+        <x-k.empty icon="search" :title="translate('no_line_says_that')" :text="translate('the_diary_has_lines_but_none_like_this')"><x-slot:action><a class="k-btn k-btn--secondary" href="{{ $clearUrl }}">{{ translate('show_everything') }}</a></x-slot:action></x-k.empty>
     @else
-        <div class="k-card__body">
-            @if ($entries['state'] === 'permission_denied')
-                <x-k.empty icon="alert"
-                           :title="translate('the_log_file_cannot_be_read_by_this_process')"
-                           :text="$file['note'] ?? ''" />
-                @if (!empty($file['remedy']))
-                    <details class="mon-metric__remedy" open>
-                        <summary>{{ translate('how_to_fix_this') }}</summary>
-                        <code>{{ $file['remedy'] }}</code>
-                    </details>
-                @endif
-            @elseif ($entries['state'] === 'not_supported')
-                <x-k.empty icon="settings"
-                           :title="translate('this_log_channel_writes_no_file_to_read')"
-                           :text="$channel['note'] ?? ''" />
-                @if (!empty($channel['remedy']))
-                    <details class="mon-metric__remedy" open>
-                        <summary>{{ translate('how_to_enable_this') }}</summary>
-                        <code>{{ $channel['remedy'] }}</code>
-                    </details>
-                @endif
-            @elseif ($entries['state'] === 'unrecognised')
-                <x-k.empty icon="info"
-                           :title="translate('the_portion_read_holds_no_laravel_log_entry')"
-                           :text="translate('either_this_file_is_written_in_another_format_or_one_entry_is_longer_than_the_whole_tail_that_was_read')" />
-            @elseif ($entries['state'] === 'failed')
-                <p class="mon-note mon-note--critical">
-                    {{ translate('the_log_file_could_not_be_parsed') }}: {{ $entries['reason'] ?? '' }}
-                </p>
-            @elseif ($entries['reason'] === 'filtered_out')
-                <x-k.empty icon="filter"
-                           :title="translate('no_entry_matches_these_filters')"
-                           :text="translate('the_portion_read_does_hold_entries_they_are_just_not_the_ones_asked_for')">
-                    <x-slot:action>
-                        <x-k.button :href="$clearUrl" variant="secondary" size="sm">{{ translate('clear_filters') }}</x-k.button>
-                    </x-slot:action>
-                </x-k.empty>
+        <x-k.empty icon="check" :title="translate('the_diary_is_empty')" :text="translate('nothing_happened_that_the_shop_writes_down')" />
+    @endif
+
+    <div class="k-mr-folds">
+        <x-mon.fold :title="translate('all_diaries')" :said="InWords::figure(value: $files['total'] ?? null)" :lead="translate('a_diary_that_is_never_closed_fills_the_disk')">
+            @if ($files['state'] === 'ok' && !empty($files['items']))
+                <x-mon.table :columns="[translate('file'), translate('how_large'), translate('last_written'), translate('can_be_read')]"
+                             :rows="array_map(fn (array $item) => [
+                                 ['text' => $item['name'], 'href' => $item['readable'] ? $linkTo(['file' => $item['name']]) : null, 'small' => ($file['name'] ?? null) === $item['name'] ? translate('is_open_now') : null],
+                                 InWords::weighs(bytes: $item['bytes']),
+                                 $item['modified_at'] ? dateForItsReaders(date: $item['modified_at'], format: 'j M, H:i') : null,
+                                 $item['readable'] ? translate('yes') : ['text' => translate('no'), 'tone' => 'warn'],
+                             ], $files['items'])" />
             @else
-                <x-k.empty icon="check"
-                           :title="translate('nothing_has_been_logged')"
-                           :text="$file['note'] ?? translate('the_log_file_is_empty')" />
-                @if ($channel['state'] === 'ok' && !empty($channel['never_written']))
-                    <p class="mon-note">
-                        {{ translate('remember_that_only_these_levels_reach_the_file') }}:
-                        {{ collect($panel['levels'])->reject(fn ($level) => in_array($level, $channel['never_written'], true))->map(fn ($level) => translate($level))->implode(', ') }}
-                    </p>
-                @endif
+                <x-mon.missing :state="$files['state'] === 'ok' ? 'no_data' : $files['state']" :note="$files['note'] ?? null" :remedy="$files['remedy'] ?? null" />
             @endif
-        </div>
-    @endif
-</x-k.card>
-
-<x-k.card :title="translate('log_files_on_this_server')">
-    @if ($files['state'] === 'ok')
-        <div class="k-table-wrap">
-            <table class="k-table">
-                <thead>
-                <tr>
-                    <th>{{ translate('file') }}</th>
-                    <th class="k-table__num">{{ translate('size') }}</th>
-                    <th>{{ translate('last_written') }}</th>
-                    <th>{{ translate('readable') }}</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach ($files['items'] as $item)
-                    <tr class="{{ $item['readable'] ? '' : 'mon-row--muted' }}">
-                        <td>
-                            <a href="{{ $linkTo(['file' => $item['name']]) }}">{{ $item['name'] }}</a>
-                            @if (($file['name'] ?? null) === $item['name'])
-                                <span class="mon-pill mon-pill--ok">{{ translate('being_read') }}</span>
-                            @endif
-                        </td>
-                        <td class="k-table__num k-num">{{ $bytes($item['bytes']) }}</td>
-                        <td class="k-num">{{ $item['modified_at'] ?? translate('no_data') }}</td>
-                        <td>{{ $item['readable'] ? translate('yes') : translate('permission_denied') }}</td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-        </div>
-        <p class="mon-note">
-            {{ $files['directory'] }} — {{ number_format($files['total']) }} {{ translate('files') }}.
-            {{ translate('an_unrotated_log_file_is_the_most_common_way_a_healthy_server_runs_out_of_disk') }}
-        </p>
-    @else
-        <x-k.empty icon="info"
-                   :title="translate($files['state'])"
-                   :text="$files['note'] ?? ''" />
-        @if (!empty($files['remedy']))
-            <details class="mon-metric__remedy">
-                <summary>{{ translate('how_to_fix_this') }}</summary>
-                <code>{{ $files['remedy'] }}</code>
-            </details>
-        @endif
-    @endif
-    <p class="mon-metric__source">{{ $panel['source'] }}</p>
-</x-k.card>
+        </x-mon.fold>
+        <x-mon.fold :title="translate('what_the_shop_writes_down')" :said="$channel['state'] === 'ok' ? strtr(translate('from_:level_on'), [':level' => $nameOf($channel['level'])]) : null" :tone="empty($channel['never_written']) ? null : 'warn'">
+            <dl class="k-mr-facts">
+                @if (($file['state'] ?? null) === 'ok')<div><dt>{{ translate('last_written') }}</dt><dd>{{ InWords::ago(seconds: (int) round($file['age_minutes'] * 60)) }}</dd></div>@endif
+                @if ($channel['state'] === 'ok')
+                    <div><dt>{{ translate('kept_for') }}</dt><dd>{{ empty($channel['retention_days']) ? translate('ever') : InWords::counted(of: 'day', count: (int) $channel['retention_days']) }}</dd></div>
+                    <div><dt>{{ translate('channel') }}</dt><dd><bdi>{{ $channel['name'] }}</bdi></dd></div>
+                @endif
+            </dl>
+            @if (!empty($channel['never_written']))<p class="k-mr-lead">{{ translate('never_written_down') }} {{ implode(translate('list_comma'), array_map($nameOf, $channel['never_written'])) }}</p>@endif
+            <x-mon.server-says :note="$channel['note'] ?? null" :remedy="$channel['remedy'] ?? (empty($channel['never_written']) ? null : 'LOG_LEVEL=debug')" :source="$channel['source'] ?? null" />
+        </x-mon.fold>
+    </div>
+</div>

@@ -12,6 +12,7 @@ use App\Services\Theme\BuilderReadiness;
 use App\Services\Theme\PublishValidator;
 use App\Services\Theme\Starters\StarterContent;
 use App\Services\Theme\Starters\StarterThemeLibrary;
+use App\Services\Theme\Studio\ShopInItsFrames;
 use App\Services\Theme\Studio\ThemeMedia;
 use App\Services\Theme\StorefrontThemeResolver;
 use App\Services\Theme\ThemeScheduleClock;
@@ -58,6 +59,7 @@ class ThemeManagementController extends BaseController
         private readonly ThemeCopyToMarket         $copies,
         private readonly AuditLogger               $audit,
         private readonly StarterThemeLibrary       $starters,
+        private readonly ShopInItsFrames           $frames,
     )
     {
         // Slice 4 of the staff country scopes (GCC-14c; G-10): a theme belongs to a storefront (F-01), so a restricted employee reaches only
@@ -102,6 +104,7 @@ class ThemeManagementController extends BaseController
         $search = trim((string) $request?->get('searchValue'));
 
         return view('admin-views.theme.index', [
+            'frames'       => $theme === null || !Schema::hasColumn('theme_sections', 'uuid') || !$this->permissions->canView() ? [] : $this->frames->of(theme: $theme),
             'themes'       => $themes,
             'compatibility' => $compatibility,
             'readiness'    => $readiness,
@@ -231,7 +234,7 @@ class ThemeManagementController extends BaseController
             return;
         }
 
-        ToastMagic::info(translate('sections_were_left_out_because_the_shop_has_no_category_on_sale_for') . ': ' . implode('، ', StarterContent::namesOf(kinds: $kinds)));
+        ToastMagic::info(translate('sections_were_left_out_because_the_shop_has_no_category_on_sale_for') . ': ' . sideBySide(StarterContent::namesOf(kinds: $kinds)));
     }
 
     /** Which theme customers of its storefront see. A theme with nothing published has nothing to show them, so it cannot be chosen yet. */
@@ -376,7 +379,7 @@ class ThemeManagementController extends BaseController
 
         if ($findings['blocking'] !== []) {
             ToastMagic::error(
-                count($findings['blocking']) . ' ' . translate('sections_are_not_ready_to_publish') . '!',
+                strtr(translate('put_:sections_right_before_publishing'), [':sections' => countOf(of: 'section', count: count($findings['blocking']))]),
             );
 
             return $this->backToIndex()->with('theme_publish_findings', $findings);
@@ -466,7 +469,7 @@ class ThemeManagementController extends BaseController
         $findings = app(PublishValidator::class)->inspect($version);
         if ($findings['blocking'] !== []) {
             ToastMagic::error(
-                count($findings['blocking']) . ' ' . translate('sections_are_not_ready_to_publish') . '!',
+                strtr(translate('put_:sections_right_before_publishing'), [':sections' => countOf(of: 'section', count: count($findings['blocking']))]),
             );
 
             return $this->backToIndex()->with('theme_publish_findings', $findings);
@@ -870,13 +873,17 @@ class ThemeManagementController extends BaseController
      * Back to Theme Management, or to the builder page the action was fired from.
      *
      * The builder's go-live bar activates and publishes without leaving the canvas, so a merchant
-     * who clicks "publish" there stays on the page they were composing.
+     * who clicks "publish" there stays on the page they were composing: on this version while it is a
+     * draft or not worn yet, since the builder opened without a version shows the theme customers see.
      */
     private function backToIndex(): RedirectResponse
     {
         $builderPage = request('return_to_builder');
         if ($builderPage && in_array($builderPage, ['home', 'header', 'footer'], true)) {
-            return redirect()->route('admin.theme.builder.index', ['page' => $builderPage]);
+            $version = ThemeVersion::with('theme')->find(request('version_id'));
+            $isStillOnTheTable = $version !== null && $this->permissions->mayWorkOnTheThemeOf($version) && ($version->status === 'draft' || !$version->theme?->is_active);
+
+            return redirect()->route('admin.theme.builder.index', ['page' => $builderPage] + ($isStillOnTheTable ? ['version' => $version->id] : []));
         }
 
         return redirect()->route('admin.theme.index');

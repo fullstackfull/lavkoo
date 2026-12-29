@@ -54,7 +54,7 @@ final class TheLoyaltyReportNamesTheCustomersBelowZeroTest extends PanelAddressT
     {
         return [
             'English' => ['en', '4 customers have a points balance below zero, by 45.5 in all.'],
-            'Arabic' => ['sa', 'لدى 4 من العملاء رصيد نقاط أقل من الصفر، بمجموع 45.5 من النقاط.'],
+            'Arabic' => ['sa', 'عملاء رصيد نقاطهم أقل من الصفر: 4، ومجموع ما ينقصهم 45.5 من النقاط.'],
         ];
     }
 
@@ -106,7 +106,7 @@ final class TheLoyaltyReportNamesTheCustomersBelowZeroTest extends PanelAddressT
             'the eleventh is counted' => ['en', 11, '1 more customer is below zero.'],
             'the eleventh is counted, in Arabic' => ['sa', 11, 'وهناك عميل واحد آخر رصيده أقل من الصفر.'],
             'every other one is counted' => ['en', 13, '3 more customers are below zero.'],
-            'every other one is counted, in Arabic' => ['sa', 13, 'وهناك 3 من العملاء الآخرين رصيدهم أقل من الصفر.'],
+            'every other one is counted, in Arabic' => ['sa', 13, 'وغيرهم ممن رصيدهم أقل من الصفر: 3.'],
         ];
     }
 
@@ -177,7 +177,7 @@ final class TheLoyaltyReportNamesTheCustomersBelowZeroTest extends PanelAddressT
             array_map(static fn (array $row): array => array_slice($row, 0, 2), $panel['listed']),
         );
         $this->assertNull($panel['under the list']);
-        $this->assertSame(2, substr_count($this->reportIn(language: 'en'), '<div class="fs-12 text-muted">Kuwait</div>'));
+        $this->assertSame(2, substr_count($this->reportIn(language: 'en'), '<small>Kuwait</small>'));
     }
 
     /** What the report of every other shop was before the panel was written is what it still is. */
@@ -232,18 +232,18 @@ final class TheLoyaltyReportNamesTheCustomersBelowZeroTest extends PanelAddressT
         $document = new DOMDocument();
         $document->loadHTML('<?xml encoding="UTF-8">' . $this->reportIn(language: $language), LIBXML_NOERROR | LIBXML_NOWARNING);
         $page = new DOMXPath($document);
-        $panels = $page->query('//div[contains(@class, "k-card")][div/h3[normalize-space() = "' . self::TITLES[$language] . '"]]');
+        $panels = $page->query('//section[h2[normalize-space() = "' . self::TITLES[$language] . '"]]');
         $this->assertCount(1, $panels, 'the panel is on the page once');
         $panel = $panels->item(0);
-        $underTheList = $page->query('.//div[@class = "k-card__foot"]', $panel)->item(0);
+        $underTheList = $page->query('.//p[@class = "k-owes__more"]', $panel)->item(0);
 
         return [
-            'sentence' => $this->textOf($page->query('.//div[contains(@class, "bg-warning")]//span', $panel)->item(0)),
+            'sentence' => $this->textOf($page->query('.//p[@class = "k-owes__said"]', $panel)->item(0)),
             'listed' => array_map(function (DOMElement $row) use ($page): array {
                 $link = $page->query('.//a', $row)->item(0);
 
                 return [$this->textOf($link), $this->textOf($page->query('.//span[@class = "k-num"]', $row)->item(0)), $link->getAttribute('href')];
-            }, iterator_to_array($page->query('.//tbody/tr', $panel), false)),
+            }, iterator_to_array($page->query('.//li', $panel), false)),
             'under the list' => $underTheList === null ? null : $this->textOf($underTheList),
         ];
     }

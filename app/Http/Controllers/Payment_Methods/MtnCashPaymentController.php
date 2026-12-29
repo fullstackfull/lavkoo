@@ -84,7 +84,7 @@ public function payment(Request $request)
             'payment-methods.mtn-cash.payment',
             [
                 'payment' => $payment,
-                'fatalError' => 'MTN Cash currently supports SYP payments only.',
+                'fatalError' => translate('mtn_cash_takes_only_syrian_pounds'),
             ],
             422
         );
@@ -97,7 +97,7 @@ public function payment(Request $request)
             'payment-methods.mtn-cash.payment',
             [
                 'payment' => $payment,
-                'fatalError' => 'MTN Cash terminal is not ready.',
+                'fatalError' => translate('mtn_cash_cannot_be_used_right_now'),
             ],
             422
         );
@@ -138,7 +138,7 @@ public function initiate(Request $request)
     if ((int) $payment->is_paid === 1) {
         return response()->json([
             'status' => true,
-            'message' => 'تم دفع هذه العملية مسبقاً.',
+            'message' => 'تم دفع هذه العملية مسبقًا.',
             'redirect_url' => $this->getPaymentRedirectUrl($payment, 'success'),
         ]);
     }
@@ -164,7 +164,7 @@ public function initiate(Request $request)
     if (!$terminal) {
         return response()->json([
             'status' => false,
-            'message' => 'بوابة MTN Cash غير جاهزة حالياً.',
+            'message' => 'بوابة MTN Cash غير جاهزة حاليًا.',
         ], 503);
     }
 
@@ -415,7 +415,7 @@ public function confirm(Request $request)
     if ((int) $payment->is_paid === 1) {
         return response()->json([
             'status' => true,
-            'message' => 'تم الدفع مسبقاً.',
+            'message' => 'تم الدفع مسبقًا.',
             'redirect_url' => $this->getPaymentRedirectUrl(
                 $payment,
                 'success'
@@ -436,7 +436,7 @@ public function confirm(Request $request)
     ) {
         return response()->json([
             'status' => false,
-            'message' => 'يجب إرسال رمز التحقق أولاً.',
+            'message' => 'يجب إرسال رمز التحقق أولًا.',
         ], 422);
     }
 
@@ -984,13 +984,13 @@ private function mtnErrorMessage(array $data): string
             'طرفية MTN Cash محظورة. يرجى التواصل مع MTN.',
 
         403 =>
-            'محفظة العميل محظورة مؤقتاً.',
+            'محفظة العميل محظورة مؤقتًا.',
 
         404 =>
             'رقم الهاتف غير مرتبط بمحفظة MTN Cash صالحة.',
 
         409 =>
-            'تم دفع هذه الفاتورة مسبقاً.',
+            'تم دفع هذه الفاتورة مسبقًا.',
 
         603 =>
             'فاتورة MTN Cash مغلقة.',

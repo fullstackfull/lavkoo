@@ -81,11 +81,7 @@ function _defineProperty(e, t, r) {
                 e.popovers(),
                 e.toasts(),
                 e.disableDropdownAutohide(),
-                e.carousel(),
-                e.gallery(),
                 e.productGallery(),
-                e.imageZoom(),
-                e.videoPopupBtn(),
                 e.ajaxifySubscribeForm(),
                 e.rangeSlider(),
                 e.filterList(),
@@ -281,12 +277,16 @@ function _defineProperty(e, t, r) {
             );
         },
         smoothScroll: function () {
-            new SmoothScroll("[data-scroll]", {
-                speed: 800,
-                speedAsDuration: !0,
-                offset: 40,
-                header: "[data-scroll-header]",
-                updateURL: !1,
+            document.addEventListener("click", function (event) {
+                var link = event.target.closest("a[data-scroll]"), name = link && link.getAttribute("href");
+                if (!name || name.charAt(0) !== "#") return;
+                var target = document.getElementById(name.slice(1));
+                if (!target && name !== "#top") return;
+                event.preventDefault();
+                window.scrollTo({
+                    top: target ? target.getBoundingClientRect().top + window.pageYOffset - 40 : 0,
+                    behavior: document.documentElement.dataset.lkMotion === "off" ? "auto" : "smooth",
+                });
             });
         },
         scrollTopButton: function () {
@@ -348,53 +348,6 @@ function _defineProperty(e, t, r) {
                     e.stopPropagation();
                 });
         },
-        carousel: function () {
-            !(function (e, t, r) {
-                for (var n = 0; n < e.length; n++) t.call(r, n, e[n]);
-            })(
-                document.querySelectorAll(".cz-carousel .cz-carousel-inner"),
-                function (e, t) {
-                    var r,
-                        n = {
-                            container: t,
-                            controlsText: [
-                                '<i class="czi-arrow-left"></i>',
-                                '<i class="czi-arrow-right"></i>',
-                            ],
-                            navPosition: "bottom",
-                            mouseDrag: !0,
-                            speed: 500,
-                            autoplayHoverPause: !0,
-                            autoplayButtonOutput: !1,
-                        };
-                    null != t.dataset.carouselOptions &&
-                        (r = JSON.parse(t.dataset.carouselOptions));
-                    var o = _objectSpread(_objectSpread({}, n), r);
-                    tns(o);
-                }
-            );
-        },
-        gallery: function () {
-            var e = document.querySelectorAll(".cz-gallery");
-            if (e.length)
-                for (var t = 0; t < e.length; t++)
-                    lightGallery(e[t], {
-                        selector: ".gallery-item",
-                        download: !1,
-                        videojs: !0,
-                        youtubePlayerParams: {
-                            modestbranding: 1,
-                            showinfo: 0,
-                            rel: 0,
-                            controls: 0,
-                        },
-                        vimeoPlayerParams: {
-                            byline: 0,
-                            portrait: 0,
-                            color: "fe696a",
-                        },
-                    });
-        },
         productGallery: function () {
             var s = document.querySelectorAll(".cz-product-gallery");
             if (s.length)
@@ -453,35 +406,6 @@ function _defineProperty(e, t, r) {
                     t++
                 )
                     e(t);
-        },
-        imageZoom: function () {
-            let elements = document.querySelectorAll(".cz-image-zoom");
-            for (let i = 0; i < elements.length; i++) {
-                new Drift(elements[i], {
-                    paneContainer: elements[i].parentElement.querySelector(".cz-image-zoom-pane"),
-                });
-            }
-        },
-        videoPopupBtn: function () {
-            var e = document.querySelectorAll(".video-popup-btn");
-            if (e.length)
-                for (var t = 0; t < e.length; t++)
-                    lightGallery(e[t], {
-                        selector: "this",
-                        download: !1,
-                        videojs: !0,
-                        youtubePlayerParams: {
-                            modestbranding: 1,
-                            showinfo: 0,
-                            rel: 0,
-                            controls: 0,
-                        },
-                        vimeoPlayerParams: {
-                            byline: 0,
-                            portrait: 0,
-                            color: "fe696a",
-                        },
-                    });
         },
         ajaxifySubscribeForm: function () {
             var i = document.querySelectorAll(".cz-subscribe-form");
@@ -876,9 +800,9 @@ function _defineProperty(e, t, r) {
         function tick() {
             var m = Math.floor(seconds / 60);
             var s = seconds % 60;
-            seconds--;
             counter.html(m + ":" + (s < 10 ? "0" : "") + String(s));
             if (seconds > 0) {
+                seconds--;
                 setTimeout(tick, 1000);
                 $(".resend-otp-button").attr("disabled", true);
                 $(".resend_otp_custom").slideDown();

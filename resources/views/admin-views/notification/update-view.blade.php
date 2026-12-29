@@ -3,83 +3,30 @@
 @section('title', translate('update_Notification'))
 
 @section('content')
-    <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{translate('push_notification_update')}}
-            </h1>
-        </div>
-        <div class="card">
-            <div class="card-body">
-                <form action="{{route('admin.notification.update',[$notification['id']])}}" method="post" class="text-start form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate"
-                        enctype="multipart/form-data" novalidate="novalidate">
-                    @csrf
-                    <div class="row gy-4">
-                        <div class="col-md-6">
-                            <div class="h-100">
-                                <div class="form-group">
-                                    <label class="form-label" for="exampleFormControlInput1">{{translate('title')}}</label>
-                                    <input type="text" value="{{$notification['title']}}" name="title" class="form-control"
-                                            placeholder="{{translate('new_notification')}}" required>
-                                </div>
-                                <div class="form-group mb-0">
-                                    <label class="form-label" for="exampleFormControlInput1">{{translate('description')}}</label>
-                                    <textarea name="description" class="form-control text-area-max-min" rows="4"
-                                                required>{{$notification['description']}}</textarea>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="d-flex justify-content-center align-items-center bg-section rounded-8 p-20 w-100 h-100">
-                                <div class="d-flex flex-column gap-30 w-100">
-                                    <div class="text-center">
-                                        <label for="" class="form-label fw-semibold mb-0">
-                                            {{translate('image')}}                                        </label>
-                                    </div>
-                                    <div class="upload-file">
-                                        <input type="file" data-picture="notification" name="image" class="upload-file__input single_file_input"
-                                               data-max-size="{{ getFileUploadMaxSize() }}"
-                                               accept="{{getFileUploadFormats(skip: '.svg,.gif')}}"   value="">
-                                        <label
-                                            class="upload-file__wrapper">
-                                            <div class="upload-file-textbox text-center">
-                                                <img width="34" height="34" class="svg" src="{{dynamicAsset(path: 'public/assets/new/back-end/img/svg/image-upload.svg')}}" alt="image upload">
-                                                <h6 class="mt-1 fw-medium lh-base text-center">
-                                                    <span class="text-info">{{ translate('Click to upload') }}</span>
-                                                    <br>
-                                                    {{ translate('or drag and drop') }}
-                                                </h6>
-                                            </div>
-                                            <img class="upload-file-img" loading="lazy"
-                                                src="{{ getStorageImages(path: $notification->image_full_url, type: 'backend-basic') }}"
-                                                data-default-src="{{ getStorageImages(path: $notification->image_full_url, type: 'backend-basic') }}"
-                                                alt=""
-                                                >
-                                        </label>
-                                        <div class="overlay">
-                                            <div class="d-flex gap-10 justify-content-center align-items-center h-100">
-                                                <button type="button" class="btn btn-outline-info icon-btn view_btn">
-                                                    <i class="fi fi-sr-eye"></i>
-                                                </button>
-                                                <button type="button" class="btn btn-outline-info icon-btn edit_btn">
-                                                    <i class="fi fi-rr-camera"></i>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <x-media-guide for="notification" />
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-12">
-                            <div class="d-flex justify-content-end flex-wrap gap-3">
-                                <button type="reset" class="btn btn-secondary">{{translate('reset')}}</button>
-                                <button type="submit" class="btn btn-primary">{{translate('update')}}</button>
-                            </div>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
+    @php
+        use App\Services\SellerCenter\Moment;
+
+        $picture = empty($notification['image']) ? null : getStorageImages(path: $notification->image_full_url, type: 'backend-basic');
+    @endphp
+    <x-k.area name="messages" script />
+    <div class="content container-fluid k-messages">
+        <x-k.page-header :title="translate('push_notification_update')" :back="route('admin.notification.index')" :backLabel="translate('what_was_sent')" />
+        <x-k.word tone="info">{{ translate('the_phones_that_rang_keep_the_old_words_and_the_list_of_the_app_shows_the_new_ones') }}</x-k.word>
+        <x-k.bench>
+            <form action="{{route('admin.notification.update',[$notification['id']])}}" data-k-needs method="post" enctype="multipart/form-data"
+                  class="k-pane k-sheet form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate">
+                @csrf
+                @include('admin-views.notification.partials._fields')
+                <x-k.save>
+                    <button type="reset" class="btn btn-secondary px-4">{{ translate('reset') }}</button>
+                    <button type="submit" class="btn btn-primary px-4">{{ translate('save_Changes') }}</button>
+                </x-k.save>
+            </form>
+            <x-slot:side>
+                @component('admin-views.notification.partials._phone', ['title' => $notification['title'], 'text' => $notification['description'], 'picture' => $picture])
+                    <p class="k-lockscreen__to"><span>{{ translate('it_went_to') }}</span><b>{{ $sentTo }}</b><span class="k-lockscreen__when">{{ Moment::stamp($notification['created_at'], withYear: true) }}</span></p>
+                @endcomponent
+            </x-slot:side>
+        </x-k.bench>
     </div>
 @endsection

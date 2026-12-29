@@ -133,6 +133,7 @@ class RulePresenter
             // Lower-cased here rather than in the browser: it is the same rule `Copy::clause()`
             // applies, and it belongs where the language decision is made.
             'then' => lcfirst((string) translate('automation_then_' . $action)),
+            'minutes' => (string) translate('n_minutes'),
         ];
     }
 
@@ -169,12 +170,12 @@ class RulePresenter
             $rest = count($scope[$field]) - count($shown);
 
             $parts[] = Copy::line('automation_scope_' . $kind, [
-                'names' => $shown === [] ? Copy::line('n_selected', ['count' => count($scope[$field])]) : implode('، ', $shown),
+                'names' => $shown === [] ? Copy::line('n_selected', ['count' => count($scope[$field])]) : implode(translate('list_comma'), $shown),
                 'more' => $rest > 0 ? Copy::line('and_n_more', ['count' => $rest]) : '',
             ]);
         }
 
-        return trim(implode(' · ', $parts));
+        return trim(implode(translate('list_comma'), $parts));
     }
 
     /**

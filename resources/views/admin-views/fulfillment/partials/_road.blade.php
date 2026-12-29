@@ -1,0 +1,11 @@
+{{-- The road of one parcel, a stop for every place it comes to. Expects $parcel. --}}
+@php
+    use App\Services\Fulfillment\RoadOfAParcel;
+
+    $road = RoadOfAParcel::of(parcel: $parcel);
+@endphp
+<ol @class(['k-ledge', 'is-' . $road['tone']]) aria-label="{{ translate(RoadOfAParcel::STOPS[$road['at']]) }}">
+    @foreach (RoadOfAParcel::STOPS as $place => $stop)
+        <li @class(['is-past' => $place < $road['at'], 'is-here' => $place === $road['at']]) @if ($place === $road['at']) aria-current="step" @endif></li>
+    @endforeach
+</ol>

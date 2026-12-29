@@ -1,0 +1,19 @@
+{
+    "resources/views/admin-views/notification-accounts/index.blade.php": {
+        "name": "Notification accounts per market",
+        "kind": "page",
+        "address": "/admin/notification-accounts",
+        "seen by": "the head office",
+        "windows": [
+            "'mail-account-' . $code"
+        ],
+        "forms": [
+            "admin.notification-accounts.mail.save",
+            "admin.notification-accounts.mail.test"
+        ],
+        "fields": 9,
+        "old look": 0,
+        "state": "composed",
+        "composed": "All markets hang from one voice: a gold thread is an account of its own, a dotted one leads to the shared account; below each market is one line that unfolds, and undelivered messages lie as papers that came back with a reason."
+    }
+}

@@ -504,7 +504,7 @@ class AdminStepUpTest extends TestCase
      */
     private const CREDENTIAL_FORMS = [
         'resources/views/admin-views/third-party/payment-method/_payment-gateways-offcanvas.blade.php' => 'payment-method.addon-payment-set',
-        'resources/views/admin-views/third-party/sms-index.blade.php' => 'third-party.addon-sms-set',
+        'resources/views/admin-views/third-party/sms/_provider.blade.php' => 'third-party.addon-sms-set',
     ];
 
     /** @var array<string, string> the route of each credential write, against the URL it is driven at */
@@ -804,7 +804,7 @@ class AdminStepUpTest extends TestCase
      */
     private function fieldNamesOfTheFormPosting(string $page, string $action): array
     {
-        $opening = '#<form[^>]*action="[^"]*' . preg_quote($action, '#') . '"[^>]*>#';
+        $opening = '#<form(?![^>]*method="get")[^>]*action="[^"]*' . preg_quote($action, '#') . '"[^>]*>#i';
 
         $this->assertSame(1, preg_match($opening, $page, $matched, PREG_OFFSET_CAPTURE), "the screen shows a form posting to {$action}");
         $body = $this->upToTheEndOfTheForm(page: $page, from: $matched[0][1] + strlen((string) $matched[0][0]));

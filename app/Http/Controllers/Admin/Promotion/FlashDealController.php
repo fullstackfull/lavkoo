@@ -14,9 +14,13 @@ use App\Http\Middleware\ScopePromotionsToStaffCountries;
 use App\Http\Requests\Admin\FlashDealAddRequest;
 use App\Http\Requests\Admin\FlashDealUpdateRequest;
 use App\Http\Requests\Admin\ProductIDRequest;
+use App\Services\Deals\DealCalendar;
+use App\Services\Deals\DealsByTheirDays;
 use App\Services\FlashDealService;
 use App\Services\SeoMetaInfoService;
 use App\Services\Storefront\FlashDealMarkets;
+use App\Services\Storefront\ProductCountry;
+use App\Services\Storefront\StorefrontCatalog;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -59,12 +63,22 @@ class FlashDealController extends BaseController
         $flashDeals = $this->flashDealRepo->getListWithRelations(
             orderBy: ['id' => 'desc'],
             searchValue: requestString('searchValue') ?: null,
-            filters: ['deal_type' => 'flash_deal'],
+            filters: ['deal_type' => 'flash_deal', ...(requestString('days') !== '' ? ['days' => requestString('days')] : [])],
             withCount: ['products' => 'products'],
             dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         $flashDealPriority = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'flash_deal_priority'])['value'] ?? '');
-        return view('admin-views.deal.flash-index', compact('flashDeals', 'flashDealPriority') + ['promotionMarkets' => $this->markets]);
+        $running = DealsByTheirDays::running(kind: 'flash_deal');
+        $flashDeals->loadMissing('storage');
+        $markets = $this->markets->forTheList(promotions: $flashDeals->getCollection()->concat($running));
+
+        return view('admin-views.deal.flash-index', compact('flashDeals', 'flashDealPriority') + [
+            'promotionMarkets' => $markets,
+            'howMany' => DealsByTheirDays::count(kind: 'flash_deal'),
+            'runningDeals' => $markets->listedFor(promotions: $running->loadMissing('storage')),
+            'nextDeal' => DealsByTheirDays::next(kind: 'flash_deal'),
+            'calendar' => DealCalendar::of(deals: $flashDeals->getCollection()),
+        ]);
     }
 
     public function getAddView(Request $request): View
@@ -153,16 +167,17 @@ class FlashDealController extends BaseController
 
     public function getAddProductView($deal_id): View
     {
+        $deal = $this->flashDealRepo->getFirstWhere(params: ['id' => $deal_id], relations: ['products.product']);
+        $marketsOfTheDeal = $deal && ProductCountry::isTracked() ? $this->markets->of($deal) : [];
         $products = $this->productRepo->getListWithScope(
             scope: "active",
+            whereIn: $marketsOfTheDeal === [] ? [] : [StorefrontCatalog::COLUMN => $marketsOfTheDeal],
             relations: ['brand', 'category', 'seller.shop'],
             dataLimit: 20);
 
         $flashDealProducts = $this->flashDealProductRepo
             ->getListWhere(filters: ['flash_deal_id' => $deal_id], dataLimit: 'all')
             ->pluck('product_id')->toArray();
-
-        $deal = $this->flashDealRepo->getFirstWhere(params: ['id' => $deal_id], relations: ['products.product']);
 
         $dealProducts = $this->productRepo->getListWithScope(
             orderBy: ['id' => 'desc'],

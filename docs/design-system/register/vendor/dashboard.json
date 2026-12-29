@@ -1,0 +1,18 @@
+{
+    "resources/views/vendor-views/dashboard/index.blade.php": {
+        "name": "Dashboard",
+        "kind": "page",
+        "address": "/vendor/dashboard",
+        "seen by": "a vendor",
+        "windows": [
+            "balance-modal"
+        ],
+        "forms": [
+            "vendor.dashboard.withdraw-request"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The packing table of the back room at night: the shop's own oldest orders stand on it as slips, open and taped boxes, each a link to its file, with the period, the counts of every stage and the van at its end; then the month so far with two bottles for the stock, income standing over the commission one currency at a time, a jar per currency with the window to withdraw, the best sellers in niches, the loved goods and the riders; whoever may not read the money sees a whole page without it"
+    }
+}

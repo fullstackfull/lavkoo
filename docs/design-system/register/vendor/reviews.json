@@ -1,0 +1,20 @@
+{
+    "resources/views/vendor-views/reviews/index.blade.php": {
+        "name": "Review List",
+        "kind": "page",
+        "address": "/vendor/reviews/index",
+        "seen by": "a vendor",
+        "windows": [
+            "reviewFilterOffcanvas"
+        ],
+        "forms": [
+            "vendor.reviews.add-review-reply",
+            "vendor.reviews.index",
+            "vendor.reviews.update-status"
+        ],
+        "fields": 7,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The visitors' book of the shop: its green cover says how the stars spread and turns the pages to them, a ribbon hangs out of it with what waits for an answer, and beside it lie the words of the customers, each with the answer of the shop or the place to write it"
+    }
+}

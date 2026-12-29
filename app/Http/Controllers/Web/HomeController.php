@@ -33,6 +33,15 @@ class HomeController extends Controller
 
     public function index(): View
     {
+        return view(VIEW_FILE_NAMES['home'], [
+            'robotsMetaContentData' => $this->robotsMetaContentRepo->getFirstWhere(params: ['page_name' => 'default']),
+            'plainHome' => fn (): array => $this->plainHome(),
+        ]);
+    }
+
+    /** What the panel holds, asked for by the page only where nobody composed a home. */
+    private function plainHome(): array
+    {
         $brands = $this->cachePriorityWiseBrandList();
         $homeCategories = $this->cacheHomeCategoriesList();
         $topRatedProducts = $this->cacheTopRatedProductList();
@@ -71,8 +80,6 @@ class HomeController extends Controller
             ->latest('deal_of_the_days.id')
             ->first();
 
-        $robotsMetaContentData = $this->robotsMetaContentRepo->getFirstWhere(params: ['page_name' => 'default']);
-
         $auctionProducts = getWebConfig(name: 'auction_feature_status') ? $this->getHomePageAuctionProductsList() : null;
         if ($auctionProducts && auth('customer')->check()) {
             $auctionProducts->load(['myBid', 'myParticipation']);
@@ -89,13 +96,11 @@ class HomeController extends Controller
             ? collect()
             : $bannerPlacement->getHomePromoBanners();
 
-        return view(VIEW_FILE_NAMES['home'],
-            compact(
-                'flashDeal', 'featuredProductsList', 'topRatedProducts', 'bestSellProduct', 'latestProductsList', 'categories', 'brands',
-                'dealOfTheDay', 'topVendorsList', 'homeCategories', 'bannerTypeMainBanner', 'bannerTypeMainSectionBanner',
-                'current_date', 'recommendedProduct', 'bannerTypeFooterBanner', 'newArrivalProducts', 'clearanceSaleProducts', 'robotsMetaContentData', 'auctionProducts',
-                'categorySectionBanners', 'homePromoBanners'
-            )
+        return compact(
+            'flashDeal', 'featuredProductsList', 'topRatedProducts', 'bestSellProduct', 'latestProductsList', 'categories', 'brands',
+            'dealOfTheDay', 'topVendorsList', 'homeCategories', 'bannerTypeMainBanner', 'bannerTypeMainSectionBanner',
+            'current_date', 'recommendedProduct', 'bannerTypeFooterBanner', 'newArrivalProducts', 'clearanceSaleProducts', 'auctionProducts',
+            'categorySectionBanners', 'homePromoBanners'
         );
     }
 

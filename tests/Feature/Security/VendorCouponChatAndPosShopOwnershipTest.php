@@ -162,6 +162,9 @@ class VendorCouponChatAndPosShopOwnershipTest extends VendorPanelTestCase
 
     public function test_the_sellers_own_delivery_man_is_still_messaged_and_shows_his_card(): void
     {
+        Schema::table('orders', static function (Blueprint $table): void {
+            $table->unsignedBigInteger('delivery_man_id')->nullable();
+        });
         Event::fake([ChattingEvent::class]);
 
         $sent = $this->signInAs(self::SELLER)->postJson('/vendor/messages/message', ['delivery_man_id' => self::OWN_DRIVER, 'message' => 'Hello driver'])->assertOk();
@@ -180,6 +183,10 @@ class VendorCouponChatAndPosShopOwnershipTest extends VendorPanelTestCase
     {
         Schema::table('sellers', static function (Blueprint $table): void {
             $table->string('country_code')->nullable();
+        });
+        Schema::table('orders', static function (Blueprint $table): void {
+            $table->string('currency_code', 8)->nullable();
+            $table->decimal('currency_rate', 40, 20)->nullable();
         });
         Schema::create('colors', static function (Blueprint $table): void {
             $table->id();

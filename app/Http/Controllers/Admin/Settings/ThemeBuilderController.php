@@ -487,7 +487,7 @@ class ThemeBuilderController extends BaseController
 
         return [
             'accessibility' => array_map(static fn (string $note): string => translate("component_{$note}"), $definition['accessibility']),
-            'performance' => translate("component_{$definition['performance']}"),
+            'performance' => translate('how_heavy_it_makes_the_page') . ': ' . translate("component_{$definition['performance']}"),
             'app' => is_array($definition['app']) ? $definition['app']['engine'] : 0,
             'app_reason' => is_array($definition['app']) ? null : translate($definition['app']),
         ];
@@ -541,7 +541,7 @@ class ThemeBuilderController extends BaseController
                 ->map(fn ($category) => [
                     'value' => $category->id,
                     // The level tells a merchant why two categories share a name.
-                    'label' => $category->name . ($category->position ? ' · ' . translate('Sub_category') : ''),
+                    'label' => $category->name . ($category->position ? ' (' . translate('Sub_category') . ')' : ''),
                 ]),
             'brand' => $this->selection->narrowOffered(\App\Models\Brand::query(), \App\Services\Storefront\StorefrontVisibility::BRAND)
                 ->when($term !== '', fn ($query) => $query->where('name', 'like', $like))
@@ -555,14 +555,15 @@ class ThemeBuilderController extends BaseController
                 ->map(fn ($product) => ['value' => $product->id, 'label' => $product->name]),
             // A shop belongs to no market yet (B-09), so every shop is still offered; what is narrowed is the figure beside it, which an
             // operator reads as "how much of this storefront's catalogue this shop fills" and which used to be the platform's total.
+            // Those that sell here stand first, for a shop that does not sell here shows nothing on this storefront.
             'shop' => \App\Models\Shop::active()
                 ->when($term !== '', fn ($query) => $query->where('name', 'like', $like))
                 ->withCount(['products' => fn ($query) => $this->selection->narrowProducts($query->active())])
-                ->orderBy('name')
+                ->orderByRaw('(products_count > 0) desc')->orderBy('name')
                 ->take($limit)->get()
                 ->map(fn ($shop) => [
                     'value' => $shop->id,
-                    'label' => $shop->name . ' · ' . $shop->products_count . ' ' . translate('products'),
+                    'label' => $shop->name . ' (' . countOf(of: 'product', count: $shop->products_count) . ')',
                 ]),
             'flash_deal' => $this->selection->narrowOffered(\App\Models\FlashDeal::where('deal_type', 'flash_deal'), \App\Services\Storefront\StorefrontVisibility::FLASH_DEAL)
                 ->when($term !== '', fn ($query) => $query->where('title', 'like', $like))
@@ -570,7 +571,7 @@ class ThemeBuilderController extends BaseController
                 ->take($limit)->get(['id', 'title', 'status', 'end_date'])
                 ->map(fn ($deal) => [
                     'value' => $deal->id,
-                    'label' => $deal->title . ' · ' . ($deal->status ? translate('active') : translate('inactive')),
+                    'label' => $deal->title . ' (' . ($deal->status ? translate('active') : translate('inactive')) . ')',
                 ]),
             // Dynamic collections a section can be sourced from (Phase 3.1). Live ones only:
             // offering a disabled collection would compose a section that renders nothing.
@@ -582,7 +583,7 @@ class ThemeBuilderController extends BaseController
                     ->take($limit)->get(['id', 'name', 'sort_by'])
                     ->map(fn ($row) => [
                         'value' => $row->id,
-                        'label' => $row->name . ' · ' . translate($row->sort_by),
+                        'label' => $row->name . ' (' . translate($row->sort_by) . ')',
                     ]),
 
             // Pages the merchant composed. Valued by slug rather than id: the slug is what both
@@ -598,7 +599,7 @@ class ThemeBuilderController extends BaseController
                     // header and footer are fragments of other pages, not destinations.
                     && $page['kind'] === \App\Models\ExperiencePage::KIND_CUSTOM
                     && ($term === '' || str_contains(strtolower($page['title'] . ' ' . $page['slug']), strtolower($term))))
-                ->map(fn (array $page) => ['value' => $page['slug'], 'label' => $page['title'] . ' · /p/' . $page['slug']])
+                ->map(fn (array $page) => ['value' => $page['slug'], 'label' => $page['title'] . ' (/p/' . $page['slug'] . ')'])
                 ->values(),
 
             default => collect(),

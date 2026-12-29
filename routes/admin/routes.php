@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\ChattingController;
 use App\Http\Controllers\Admin\POS\CartController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DashboardFiguresController;
 use App\Http\Controllers\Admin\Auth\LoginController;
 use App\Http\Controllers\Admin\Order\OrderController;
 use App\Http\Controllers\Admin\OrderReportController;
@@ -121,6 +122,7 @@ use App\Http\Controllers\Admin\ManualMessageController;
 use App\Http\Controllers\Admin\AppCarouselController;
 use App\Http\Controllers\Admin\ZenderSettingController;
 use App\Http\Middleware\EnsureMasterAdmin;
+use App\Http\Middleware\LeavesTheSessionAsItStands;
 use App\Services\Approvals\ApprovalAccess;
 /*
 | Lynomia/Zender OTP gateway settings, app carousel, manual messages and cart marketing.
@@ -232,6 +234,14 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
                 Route::get('order-statistics', 'getOrderStatistics')->name('order-statistics');
             });
         });
+        Route::middleware('module:dashboard')->group(function () {
+            Route::middleware(LeavesTheSessionAsItStands::class)->group(function () {
+                Route::get('sales', [DashboardFiguresController::class, 'sales'])->name('sales');
+                Route::get('goods', [DashboardFiguresController::class, 'goods'])->name('goods');
+                Route::get('earnings', [ReportController::class, 'earningFigures'])->name('earnings');
+            });
+            Route::post('goal', [DashboardFiguresController::class, 'setGoal'])->middleware('module:system_settings')->name('goal');
+        });
     });
 
     // One searchable index over every settings page. The 71 templates under
@@ -303,6 +313,8 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
     // system is reviewable in the real admin shell — in light/dark and LTR/RTL —
     // rather than discovered later on a production screen.
     Route::view('design-system', 'admin-views.kohl.gallery')->name('design-system');
+    // The same for the website: its parts inside the shop's own frame, in the look that is published.
+    Route::view('design-system/shop', 'admin-views.kohl.shop')->name('design-system.shop');
 
     /*
     | Developer portal: the live API surface for the app teams, the vendor app and any outside
@@ -449,6 +461,8 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::get('add', 'getAddView')->name('add');
             Route::post('add', 'add')->name('store');
             Route::get('view/{addedBy}/{id}', 'getView')->name('view');
+            Route::get('quick-view/{id}', 'getQuickView')->name('quick-view')->whereNumber('id');
+            Route::get('price-as-met', 'getPriceAsMet')->name('price-as-met');
             Route::post('sku-combination', 'getSkuCombinationView')->name('sku-combination');
             Route::post('digital-variation-combination', 'getDigitalVariationCombinationView')->name('digital-variation-combination');
             Route::post('digital-variation-file-delete', 'deleteDigitalVariationFile')->name('digital-variation-file-delete');
@@ -527,6 +541,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             // Opened from the order screens (orders), the POS order screen (pos) and the customer and vendor views (people): the list takes the place of the group's permission.
             Route::get('generate-invoice/{id}', 'generateInvoice')->name('generate-invoice')->withoutMiddleware(['module:orders'])->middleware('module:orders,pos,people');
             Route::get('details/{id}', 'getView')->name('details');
+            Route::get('quick-view/{id}', 'getQuickView')->name('quick-view')->whereNumber('id');
             Route::post('address-update', 'updateAddress')->name('address-update'); // update address from order details
             Route::post('update-deliver-info', 'updateDeliverInfo')->name('update-deliver-info');
             Route::post('add-delivery-man/{order_id}/{d_man_id}', 'addDeliveryMan')->name('add-delivery-man');
@@ -648,6 +663,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
         Route::controller(CustomerController::class)->group(function () {
             Route::get('list', 'index')->name('list');
             Route::get('view/{user_id}', 'getView')->name('view');
+            Route::get('quick-view/{id}', 'getQuickView')->name('quick-view')->whereNumber('id');
             Route::get('order-list-export/{user_id}', 'exportOrderList')->name('order-list-export');
             Route::post('status-update', 'updateStatus')->name('status-update');
             // Bulk block / unblock. Delegates per customer so each one still has their
@@ -878,6 +894,9 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
                 Route::post('{id}/cancel', 'cancel')->whereNumber('id')->name('cancel');
             });
         });
+
+        // Finds a product by its name for the forms of this desk that keep it by its number.
+        Route::get('goods/find', [\App\Http\Controllers\Admin\Marketplace\GoodsController::class, 'find'])->name('goods.find');
 
         // Inventory adjustments + movement log (Stage C): reasoned stock changes with an auditable
         // history, seeded here and by purchase-order receipts.
@@ -2035,6 +2054,7 @@ Route::post(
                 Route::get('list/{status}', 'index')->name('list');
                 Route::get('export/{status}', 'exportList')->name('export');
                 Route::get('details/{id}', 'getDetailsView')->name('details');
+                Route::get('quick-view/{id}', 'getQuickView')->name('quick-view')->whereNumber('id');
                 Route::post('refund-status-update', 'updateRefundStatus')->name('refund-status-update');
             });
         });

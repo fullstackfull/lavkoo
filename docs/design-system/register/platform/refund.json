@@ -1,0 +1,47 @@
+{
+    "resources/views/admin-views/refund/details.blade.php": {
+        "name": "Refund details",
+        "kind": "page",
+        "address": "/admin/refund-section/refund/details/119",
+        "seen by": "the head office",
+        "windows": [
+            "approveModal-{{ $refund['id'] }}",
+            "refundModal-{{ $refund['id'] }}",
+            "rejectModal-{{ $refund['id'] }}"
+        ],
+        "forms": [
+            "admin.refund-section.refund.refund-status-update"
+        ],
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A road from the customer's door back to the shop with the moment of each stop; on a light table the customer's photographs, words and the product; a dark pane with the sum that goes back, how it is made up line by line, and three different answers with their own windows; the pictures open in one gallery."
+    },
+    "resources/views/admin-views/refund/list.blade.php": {
+        "name": "Refund Requests",
+        "kind": "page",
+        "address": "/admin/refund-section/refund/list/pending",
+        "seen by": "the head office",
+        "windows": [
+            "PendingRefundRequestFilter",
+            "approveModal-{{ $refund['id'] }}",
+            "refundModal-{{ $refund['id'] }}",
+            "rejectModal-{{ $refund['id'] }}"
+        ],
+        "forms": [
+            "admin.refund-section.refund.list",
+            "admin.refund-section.refund.refund-status-update"
+        ],
+        "fields": 8,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The road back is the filter with its counts; every request is a line with the customer's print or the product, the reason as a quotation, who asked, when, the sum and the answers; search, a filter drawer with chips, an answer when nothing is there."
+    },
+    "resources/views/admin-views/refund/partials/_glance.blade.php": {
+        "name": "Glance",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "A return read beside its list: the photographs the customer sent, what happened to it as a story, and the decision under them."
+    }
+}

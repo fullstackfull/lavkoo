@@ -8,6 +8,7 @@ return [
     'blocks' => ['price_band'],
     'hint' => 'tiles_that_lead_to_a_price_filtered_listing',
     'picture' => ['as' => 'tile', 'height' => 118],
+    'without' => ['image_ratio'],
     'schema' => [
         'eyebrow' => ['type' => 'text',   'label' => 'eyebrow', 'default' => ''],
         'title'   => ['type' => 'text',   'label' => 'title', 'default' => ''],

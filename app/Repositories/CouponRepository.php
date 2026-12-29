@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Contracts\Repositories\CouponRepositoryInterface;
 use App\Models\Coupon;
+use App\Services\Coupon\CouponsByTheirDays;
 use App\Services\Coupon\CouponsOfAShop;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -85,9 +86,14 @@ class CouponRepository implements CouponRepositoryInterface
             ->when(isset($filters['status']), function ($query) use ($filters) {
                 return $query->where('status', $filters['status']);
             })
+            ->when(in_array($filters['days'] ?? null, CouponsByTheirDays::ALL, true), function ($query) use ($filters) {
+                return CouponsByTheirDays::narrow(coupons: $query, days: $filters['days']);
+            })
             ->withCount('order')
             ->when(!empty($orderBy), function ($query) use ($orderBy) {
-                $query->orderBy(key($orderBy), current($orderBy));
+                foreach ($orderBy as $column => $direction) {
+                    $query->orderBy($column, $direction);
+                }
             });
         $filters += ['searchValue' => $searchValue];
         return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit)->appends($filters);

@@ -3,133 +3,107 @@
 @section('title', translate('commission_rules'))
 
 @section('content')
+    <x-k.area name="trade" script />
     <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-badge-percent"></i> {{ translate('commission_rules') }}</h1>
-            <p class="mb-0 fs-12">{{ translate('set_the_marketplace_commission_by_scope_and_priority_with_no_active_rule_the_legacy_flat_percentage_applies') }}.</p>
+        <x-k.page-header :title="translate('commission_rules')" :subtitle="translate('the_first_rule_from_the_top_that_fits_is_taken')">
+            <x-slot:actions>
+                <button type="button" class="k-btn k-btn--primary" data-bs-toggle="offcanvas" data-bs-target="#new-rule" aria-controls="new-rule"><x-k.icon name="plus" :size="16" />{{ translate('add_rule') }}</button>
+            </x-slot:actions>
+        </x-k.page-header>
+
+        <div class="k-rulebook">
+            <section>
+                <ol class="k-ladder">
+                    @foreach ($running as $rule)
+                        @include('admin-views.marketplace.partials._rung', ['isTaken' => $preview && ($preview['result']['rule_id'] ?? null) === $rule->id])
+                    @endforeach
+                    <li class="k-rung is-last {{ $preview && ($preview['result']['rule_id'] ?? null) === null ? 'is-taken' : '' }}">
+                        <span class="k-rung__place" aria-hidden="true"></span>
+                        <p class="k-rung__said"><b>{{ translate('if_no_rule_fits') }}</b> {{ translate('the_rate_of_the_shop_itself_counts_or_the_rate_for_all') }}</p>
+                    </li>
+                </ol>
+                @if ($resting->isNotEmpty())
+                    <h2 class="k-title">{{ translate('rules_that_rest') }}</h2>
+                    <ol class="k-ladder is-resting">
+                        @foreach ($resting as $rule)
+                            @include('admin-views.marketplace.partials._rung', ['isTaken' => false])
+                        @endforeach
+                    </ol>
+                @endif
+            </section>
+
+            <aside class="k-tried">
+                <h2 class="k-title">{{ translate('try_a_sale') }}</h2>
+                <form method="get">
+                    <x-k.field :label="translate('commissionable_amount')" for="preview-amount">
+                        <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="preview_amount" id="preview-amount" value="{{ $preview['input']['preview_amount'] ?? '' }}" class="form-control" min="0" required>
+                    </x-k.field>
+                    <x-k.field :label="translate('product_id')" for="preview-product"><input type="number" name="preview_product_id" id="preview-product" value="{{ $preview['input']['preview_product_id'] ?? '' }}" class="form-control" min="1"></x-k.field>
+                    <x-k.field :label="translate('seller_id')" for="preview-seller"><input type="number" name="preview_seller_id" id="preview-seller" value="{{ $preview['input']['preview_seller_id'] ?? '' }}" class="form-control" min="1"></x-k.field>
+                    <x-k.field :label="translate('category_id')" for="preview-category"><input type="number" name="preview_category_id" id="preview-category" value="{{ $preview['input']['preview_category_id'] ?? '' }}" class="form-control" min="1"></x-k.field>
+                    <button class="k-btn k-btn--secondary">{{ translate('work_it_out') }}</button>
+                </form>
+                @if ($preview)
+                    <div class="k-tried__slip" aria-live="polite">
+                        <p><span>{{ translate('the_sale') }}</span><b class="k-num">{{ amountWithoutCode(amount: $preview['result']['commissionable_amount'] ?? 0) }}</b></p>
+                        <p><span>{{ translate('the_marketplace_takes') }}<small>{{ isset($preview['result']['rule_label']) ? translateIfKnown($preview['result']['rule_label']) : translate('none') }}</small></span><b class="k-num">{{ amountWithoutCode(amount: $preview['result']['commission_amount'] ?? 0) }}</b></p>
+                        <p><span>{{ translate('the_shop_keeps') }}</span><b class="k-num">{{ amountWithoutCode(amount: $preview['result']['seller_net_amount'] ?? 0) }}</b></p>
+                    </div>
+                @endif
+            </aside>
         </div>
+    </div>
 
-        <div class="k-desk">
-            <div class="k-desk__make">
-                <div class="card mb-3">
-                    <div class="card-header"><h5 class="mb-0">{{ translate('add_rule') }}</h5></div>
-                    <div class="card-body">
-                        <form action="{{ route('admin.marketplace.commission-rules.store') }}" method="post" class="row g-2">
-                            @csrf
-                            <div class="col-12"><label class="form-label fs-12">{{ translate('label') }}</label>
-                                <input type="text" name="label" class="form-control form-control-sm" maxlength="191" placeholder="{{ translate('e_g_default_rate') }}"></div>
-                            <div class="col-6"><label class="form-label fs-12">{{ translate('scope') }} *</label>
-                                <select name="scope_type" class="form-control form-control-sm">
-                                    @foreach ($scopeTypes as $scope)
-                                        <option value="{{ $scope }}">{{ translate($scope) }}</option>
-                                    @endforeach
-                                </select></div>
-                            <div class="col-6"><label class="form-label fs-12">{{ translate('scope_id') }} <span class="text-muted">({{ translate('blank_for_global') }})</span></label>
-                                <input type="number" name="scope_id" class="form-control form-control-sm" min="1" placeholder="—"></div>
-                            <div class="col-12"><label class="form-label fs-12">{{ translate('rate_type') }} *</label>
-                                <select name="rate_type" class="form-control form-control-sm">
-                                    @foreach ($rateTypes as $rate)
-                                        <option value="{{ $rate }}">{{ translate($rate) }}</option>
-                                    @endforeach
-                                </select></div>
-                            <div class="col-6"><label class="form-label fs-12">{{ translate('percentage') }} (%)</label>
-                                <input type="number" step="0.01" name="percentage" class="form-control form-control-sm" min="0" max="100" value="0"></div>
-                            <div class="col-6"><label class="form-label fs-12">{{ translate('fixed_amount') }}</label>
-                                <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="fixed_amount" class="form-control form-control-sm" min="0" value="0"></div>
-                            <div class="col-6"><label class="form-label fs-12">{{ translate('min_amount') }}</label>
-                                <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="min_amount" class="form-control form-control-sm" min="0" placeholder="—"></div>
-                            <div class="col-6"><label class="form-label fs-12">{{ translate('max_amount') }}</label>
-                                <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="max_amount" class="form-control form-control-sm" min="0" placeholder="—"></div>
-                            <div class="col-6"><label class="form-label fs-12">{{ translate('priority') }}</label>
-                                <input type="number" name="priority" class="form-control form-control-sm" min="0" value="10"></div>
-                            <div class="col-6 d-flex align-items-end">
-                                <div class="form-check">
-                                    <input type="checkbox" name="is_active" value="1" class="form-check-input" id="is_active" checked>
-                                    <label class="form-check-label fs-12" for="is_active">{{ translate('active') }}</label>
-                                </div>
-                            </div>
-                            <div class="col-6"><label class="form-label fs-12">{{ translate('starts_at') }}</label>
-                                <input type="date" name="starts_at" class="form-control form-control-sm"></div>
-                            <div class="col-6"><label class="form-label fs-12">{{ translate('ends_at') }}</label>
-                                <input type="date" name="ends_at" class="form-control form-control-sm"></div>
-                            <div class="col-12 d-flex justify-content-end"><button class="btn btn-primary btn-sm">{{ translate('save') }}</button></div>
-                        </form>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-header"><h5 class="mb-0">{{ translate('resolution_preview') }}</h5></div>
-                    <div class="card-body">
-                        <form method="get" class="row g-2">
-                            <div class="col-6"><input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="preview_amount" value="{{ $preview['input']['preview_amount'] ?? '' }}" class="form-control form-control-sm" placeholder="{{ translate('commissionable_amount') }}"></div>
-                            <div class="col-6"><input type="number" name="preview_product_id" value="{{ $preview['input']['preview_product_id'] ?? '' }}" class="form-control form-control-sm" placeholder="{{ translate('product_id') }}"></div>
-                            <div class="col-6"><input type="number" name="preview_seller_id" value="{{ $preview['input']['preview_seller_id'] ?? '' }}" class="form-control form-control-sm" placeholder="{{ translate('seller_id') }}"></div>
-                            <div class="col-6"><input type="number" name="preview_category_id" value="{{ $preview['input']['preview_category_id'] ?? '' }}" class="form-control form-control-sm" placeholder="{{ translate('category_id') }}"></div>
-                            <div class="col-12 d-flex justify-content-end"><button class="btn btn-outline-primary btn-sm">{{ translate('preview') }}</button></div>
-                        </form>
-                        @if ($preview)
-                            <div class="mt-3 fs-12">
-                                <div>{{ translate('rule') }}: <strong>{{ isset($preview['result']['rule_label']) ? translateIfKnown($preview['result']['rule_label']) : translate('none') }}</strong> ({{ $preview['result']['rule_scope_type'] ?? translate('legacy') }})</div>
-                                <div>{{ translate('commission') }}: <strong>{{ amountWithoutCode(amount: $preview['result']['commission_amount'] ?? 0) }}</strong></div>
-                                <div>{{ translate('seller_net') }}: <strong>{{ amountWithoutCode(amount: $preview['result']['seller_net_amount'] ?? 0) }}</strong></div>
-                            </div>
-                        @endif
-                    </div>
-                </div>
-            </div>
-
-            <div class="k-desk__list">
-                <div class="card">
-                    <div class="card-header"><h5 class="mb-0">{{ translate('rules') }}</h5></div>
-                    <div class="card-body p-0">
-                        <div class="k-table-wrap">
-                            <table class="k-table">
-                                <thead>
-                                    <tr>
-                                        <th>{{ translate('label') }}</th>
-                                        <th>{{ translate('scope') }}</th>
-                                        <th>{{ translate('rate') }}</th>
-                                        <th>{{ translate('priority') }}</th>
-                                        <th>{{ translate('status') }}</th>
-                                        <th class="text-end">{{ translate('action') }}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @forelse ($rules as $rule)
-                                        <tr>
-                                            <td>{{ $rule->label ?: '—' }}</td>
-                                            <td>{{ translate($rule->scope_type) }}{{ $rule->scope_id ? ' #'.$rule->scope_id : '' }}</td>
-                                            <td>
-                                                @if ($rule->rate_type === 'fixed') {{ amountWithoutCode(amount: $rule->fixed_amount) }}
-                                                @elseif ($rule->rate_type === 'percentage_plus_fixed') {{ $rule->percentage }}% + {{ amountWithoutCode(amount: $rule->fixed_amount) }}
-                                                @else {{ $rule->percentage }}% @endif
-                                            </td>
-                                            <td>{{ $rule->priority }}</td>
-                                            <td>
-                                                <span class="k-badge {{ $rule->is_active ? 'k-badge--success' : '' }}">
-                                                    {{ $rule->is_active ? translate('active') : translate('inactive') }}
-                                                </span>
-                                            </td>
-                                            <td class="text-end">
-                                                <form action="{{ route('admin.marketplace.commission-rules.toggle', $rule->id) }}" method="post" class="d-inline">
-                                                    @csrf
-                                                    <button class="btn btn-sm btn-outline-secondary">{{ $rule->is_active ? translate('disable') : translate('enable') }}</button>
-                                                </form>
-                                                <form action="{{ route('admin.marketplace.commission-rules.destroy', $rule->id) }}" method="post" class="d-inline" onsubmit="return confirm('{{ translate('delete_this_rule') }}?')">
-                                                    @csrf @method('DELETE')
-                                                    <button class="btn btn-sm btn-outline-danger">{{ translate('delete') }}</button>
-                                                </form>
-                                            </td>
-                                        </tr>
-                                    @empty
-                                        <tr><td colspan="6" class="text-center text-muted py-4">{{ translate('no_rules_yet_the_legacy_flat_percentage_applies') }}</td></tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="new-rule" aria-labelledby="new-rule-title" @if (session()->hasOldInput('rate_type')) data-k-sent-back @endif>
+        <div class="offcanvas-header">
+            <h2 class="offcanvas-title" id="new-rule-title">{{ translate('add_rule') }}</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('close') }}"></button>
         </div>
+        <form class="offcanvas-body k-newrule" action="{{ route('admin.marketplace.commission-rules.store') }}" method="post">
+            @csrf
+            <x-k.field :label="translate('label')" for="rule-label">
+                <input type="text" name="label" id="rule-label" class="form-control" maxlength="191" placeholder="{{ translate('e_g_default_rate') }}" value="{{ old('label') }}">
+            </x-k.field>
+            <fieldset class="k-newrule__part">
+                <legend id="scope-name">{{ translate('what_it_is_for') }}</legend>
+                <x-k.choose for="scope_type" look="words">
+                    @foreach ($scopeTypes as $scope)
+                        <x-k.choice :value="$scope">{{ translate($scope) }}</x-k.choice>
+                    @endforeach
+                </x-k.choose>
+                <select name="scope_type" id="scope_type" class="form-control" aria-labelledby="scope-name">
+                    @foreach ($scopeTypes as $scope)
+                        <option value="{{ $scope }}" @selected(old('scope_type') === $scope)>{{ translate($scope) }}</option>
+                    @endforeach
+                </select>
+                <x-k.field class="k-newrule__which" :label="translate('its_number')" for="rule-scope-id"><input type="number" name="scope_id" id="rule-scope-id" class="form-control" min="1" value="{{ old('scope_id') }}"></x-k.field>
+            </fieldset>
+            <fieldset class="k-newrule__part">
+                <legend id="rate-name">{{ translate('how_much_it_takes') }}</legend>
+                <x-k.choose for="rate_type" look="words">
+                    @foreach ($rateTypes as $rate)
+                        <x-k.choice :value="$rate">{{ translate($rate) }}</x-k.choice>
+                    @endforeach
+                </x-k.choose>
+                <select name="rate_type" id="rate_type" class="form-control" aria-labelledby="rate-name">
+                    @foreach ($rateTypes as $rate)
+                        <option value="{{ $rate }}" @selected(old('rate_type') === $rate)>{{ translate($rate) }}</option>
+                    @endforeach
+                </select>
+                <div class="k-newrule__two">
+                    <x-k.field class="k-newrule__percent" :label="translate('percentage') . ' (%)'" for="rule-percentage"><input type="number" step="0.01" name="percentage" id="rule-percentage" class="form-control" min="0" max="100" value="{{ old('percentage', '0') }}"></x-k.field>
+                    <x-k.field class="k-newrule__fixed" :label="translate('fixed_amount')" for="rule-fixed"><input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="fixed_amount" id="rule-fixed" class="form-control" min="0" value="{{ old('fixed_amount', '0') }}"></x-k.field>
+                    <x-k.field :label="translate('min_amount')" for="rule-min"><input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="min_amount" id="rule-min" class="form-control" min="0" value="{{ old('min_amount') }}"></x-k.field>
+                    <x-k.field :label="translate('max_amount')" for="rule-max"><input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="max_amount" id="rule-max" class="form-control" min="0" value="{{ old('max_amount') }}"></x-k.field>
+                </div>
+            </fieldset>
+            <div class="k-newrule__two">
+                <x-k.field :label="translate('starts_at')" for="rule-starts"><input type="date" name="starts_at" id="rule-starts" class="form-control" data-k-day="{{ translate('at_once') }}" value="{{ old('starts_at') }}"></x-k.field>
+                <x-k.field :label="translate('ends_at')" for="rule-ends"><input type="date" name="ends_at" id="rule-ends" class="form-control" data-k-day="{{ translate('without_an_end') }}" value="{{ old('ends_at') }}"></x-k.field>
+            </div>
+            <x-k.field :label="translate('priority')" for="rule-priority" :hint="translate('the_higher_number_is_read_first')"><input type="number" name="priority" id="rule-priority" class="form-control" min="0" value="{{ old('priority', '10') }}"></x-k.field>
+            <label class="k-yesno" for="is_active"><b>{{ translate('active') }}</b><input type="checkbox" name="is_active" value="1" class="k-switch" id="is_active" @checked(! session()->hasOldInput() || old('is_active'))></label>
+            <button class="k-btn k-btn--primary">{{ translate('save') }}</button>
+        </form>
     </div>
 @endsection

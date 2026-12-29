@@ -111,6 +111,8 @@ class CiStrictModeSplitRunsEveryDirectoryTest extends TestCase
      * @var list<string>
      */
     private const ADDED_SINCE_THE_SPLIT = [
+        'tests/Feature/Banner',
+        'tests/Unit/Catalog',
         'tests/Unit/Loyalty',
         'tests/Feature/Shipping',
         'tests/Unit/Theme',
@@ -128,6 +130,13 @@ class CiStrictModeSplitRunsEveryDirectoryTest extends TestCase
         'tests/Feature/Vendor',
         'tests/Unit/Commerce',
         'tests/Unit/DeliveryMan',
+        'tests/Feature/Dashboard',
+        'tests/Unit/Reports',
+        'tests/Feature/AI',
+        'tests/Feature/Analytics',
+        'tests/Feature/Deals',
+        'tests/Feature/Support',
+        'tests/Unit/Analytics',
     ];
 
     public function test_the_job_declares_three_cells_and_each_names_the_part_it_runs(): void

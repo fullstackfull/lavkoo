@@ -160,7 +160,15 @@ class Analytics
         ));
     }
 
-    public function paymentAttempted(string $gateway, string $outcome, float $amount, ?int $orderId = null, ?string $failureReason = null): void
+    /** @param ?string $currency the currency the payment's own record names */
+    public function paymentAttempted(
+        string $gateway,
+        string $outcome,
+        float $amount,
+        ?int $orderId = null,
+        ?string $failureReason = null,
+        ?string $currency = null,
+    ): void
     {
         $name = match ($outcome) {
             'succeeded' => AnalyticsEvent::PAYMENT_SUCCEEDED,
@@ -173,7 +181,7 @@ class Analytics
             entityType: 'gateway',
             entityId: mb_substr($gateway, 0, 40),
             value: $amount,
-            currency: $this->currency(),
+            currency: $currency ?? $this->currency(),
             properties: array_filter([
                 'order_id' => $orderId,
                 // The gateway's own words, redacted on the way in like everything else.
@@ -214,7 +222,7 @@ class Analytics
         ));
     }
 
-    public function orderStatusChanged(int $orderId, string $status, ?float $amount = null): void
+    public function orderStatusChanged(int $orderId, string $status, ?float $amount = null, ?string $currency = null): void
     {
         $name = match ($status) {
             'canceled', 'cancelled' => AnalyticsEvent::ORDER_CANCELLED,
@@ -232,7 +240,7 @@ class Analytics
             entityType: 'order',
             entityId: (string) $orderId,
             value: $amount,
-            currency: $this->currency(),
+            currency: $currency ?? $this->currency(),
             dedupeKey: "order:{$orderId}:{$status}",
         ));
     }
@@ -417,10 +425,9 @@ class Analytics
         return mb_strtolower($term);
     }
 
+    /** The code of the money the page is in, or none where the shop cannot say it: what is written down for a report never stops a sale. */
     private function currency(): ?string
     {
-        $currency = config('currency_code') ?? getWebConfig(name: 'currency_model');
-
-        return is_string($currency) ? mb_substr($currency, 0, 8) : null;
+        return rescue(static fn (): string => getCurrencyCode(), rescue: null, report: false);
     }
 }

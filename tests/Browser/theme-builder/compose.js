@@ -135,7 +135,7 @@ async function fillIn(wanted) {
     /* The preview is drawn again while the one before it is still coming in. */
     page.on('pageerror', (error) => /Transition was skipped/.test(error.message) || errors.push(error.message));
     /* A new order of the test shop asks for attention wherever the admin is. */
-    await page.addLocatorHandler(page.locator('#popup-modal.show'), (box) => box.locator('button, a').first().click());
+    await page.addLocatorHandler(page.locator('#popup-modal.show'), (box) => box.locator('.ignore-check-order').click());
     const began = Date.now();
     await page.goto(`${BASE}/admin/theme/builder?version=${plan.version}&page=${zone}`, { waitUntil: 'load', timeout: 90000 });
     await page.waitForFunction(() => window.themeBuilder && document.querySelector('.tb-app').dataset.busy === '0');

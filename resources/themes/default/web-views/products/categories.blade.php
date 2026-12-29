@@ -14,58 +14,41 @@
 @endpush
 
 @section('content')
-    <div class="container pb-3 mb-2 mb-md-4 rtl __inline-52 text-align-direction">
+    <x-lk.area name="browse" script />
+    <x-lk.area name="street" />
+    @php
+        $__word = is_string(request('search')) ? trim(request('search')) : '';
+        $__shownAtOnce = 5;
+    @endphp
+    <div class="container lk-find">
+        @include('web-views.products.partials._doors-head', ['title' => translate('Categories'), 'count' => count($categories), 'address' => route('categories'), 'field' => 'search', 'word' => $__word, 'asks' => translate('Search_Categories')])
 
-        <div class="bg-primary-light rounded-10 my-4 p-3 p-sm-4" data-bg-img="{{ theme_asset(path: 'public/assets/front-end/img/media/bg.png') }}">
-             <div class="row align-items-center g-3">
-                <div class="col-xl-8 col-lg-7 col-md-6">
-                    <div class="d-flex flex-column gap-1 text-primary">
-                        <h4 class="mb-0 text-start fw-bold text-primary text-uppercase">
-                            {{ translate('Categories') }}
-                        </h4>
-                        <p class="fs-14 fw-semibold mb-0">
-                            {{ translate('Find_your_favorite_categories') }}
-                        </p>
-                    </div>
-                </div>
-                <div class="col-xl-4 col-lg-5 col-md-6">
-                    <form action="{{ route('categories') }}" method="GET">
-                       <div class="d-flex align-items-center gap-2 position-relative search-rounded-10" style="--radius: 10px;">
-                           <input class="form-control appended-form-control pe-5rem search-page-button-input" type="search" autocomplete="off"
-                               placeholder="{{ translate('Search_Categories') }}" name="search" value="{{ request('search') }}">
-                           <button class="input-group-append-overlay search_button d-md-block search-page-button" aria-label="{{ translate('search') }}" data-name="name">
-                               <span class="input-group-text">
-                                   <i class="czi-search text-absolute-white"></i>
-                               </span>
-                           </button>
-                       </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-
-        @if(count($categories) > 0)
-            <div class="brand_div-wrap">
-                @foreach($categories as $categoryKey => $category)
-                    <a href="{{ route('category-products', ['slug' => $category['slug']]) }}" class="brand_div">
-                        <img src="{{ getStorageImages(path: $category->icon_full_url, type: 'category') }}" alt="{{ $category['name'] }}">
-                        <div>{{ $category['name'] }}</div>
-                    </a>
+        @if (count($categories) > 0)
+            {{-- An arcade: every department is a niche on the same floor. One that holds departments of its own is wider, and they are written on its wall. --}}
+            <div class="lk-arcade">
+                @foreach ($categories as $category)
+                    @php($__address = route('category-products', ['slug' => $category['slug']]))
+                    <section @class(['lk-bay', 'is-wide' => $category->childes->isNotEmpty()])>
+                        <x-lk.arch class="lk-bay__niche" :href="$__address" :src="getStorageImages(path: $category->icon_full_url, type: 'category')" :width="400" :height="500" :early="$loop->index < 2" tabindex="-1" aria-hidden="true" />
+                        @if ($category->childes->isNotEmpty())
+                            <ul class="lk-bay__wall">
+                                @foreach ($category->childes->take($__shownAtOnce) as $child)
+                                    <li><a href="{{ route('category-products', ['slug' => $child['slug']]) }}" dir="auto">{{ $child['name'] }}</a></li>
+                                @endforeach
+                                @if ($category->childes->count() > $__shownAtOnce)<li><a class="is-all" href="{{ $__address }}">{{ translate('show_all') }}: <bdi>{{ $category->childes->count() }}</bdi></a></li>@endif
+                            </ul>
+                        @endif
+                        <div class="lk-bay__said">
+                            <h2 dir="auto"><a href="{{ $__address }}">{{ $category['name'] }}</a></h2>
+                            @if ($category['product_count'] > 0)<p>{{ translate('products') }}: <bdi>{{ $category['product_count'] }}</bdi></p>@endif
+                        </div>
+                    </section>
                 @endforeach
             </div>
         @else
-            <div class="d-flex justify-content-center align-items-center pt-3">
-                <div class="d-flex flex-column justify-content-center align-items-center gap-3">
-                    <img src="{{ dynamicAsset(path: 'public/assets/front-end/img/empty-icons/empty-category.svg') }}"
-                         alt="{{ translate('category') }}" class="img-fluid" width="100">
-                    <h5 class="text-muted fs-14 font-semi-bold text-center">{{ translate('There_is_no_category') }}</h5>
-                </div>
-            </div>
+            <x-lk.empty scene="search_none" :title="$__word !== '' ? strtr(translate('nothing_was_found_for_a_word'), [':word' => $__word]) : translate('There_is_no_category')">
+                @if ($__word !== '')<x-lk.button kind="main" :href="route('categories')">{{ translate('all_categories') }}</x-lk.button>@endif
+            </x-lk.empty>
         @endif
-
     </div>
 @endsection
-
-@push('script')
-    <script src="{{ dynamicAsset(path: 'public/assets/front-end/js/categories.js') }}"></script>
-@endpush

@@ -74,6 +74,25 @@ trait BuildsStaffScopeWorld
         ]);
     }
 
+    /** What the shelf over the product list asks about beside the products: the running clearance sales, and the limit from which a shop calls its goods low. */
+    protected function buildWhatTheShelfReads(): void
+    {
+        Schema::dropIfExists('stock_clearance_setups');
+        Schema::create('stock_clearance_setups', function (Blueprint $table) {
+            $table->id();
+            $table->boolean('is_active')->default(false);
+            $table->dateTime('duration_start_date')->nullable();
+            $table->dateTime('duration_end_date')->nullable();
+            $table->string('offer_active_time')->nullable();
+            $table->time('offer_active_range_start')->nullable();
+            $table->time('offer_active_range_end')->nullable();
+        });
+        Schema::table('stock_clearance_products', function (Blueprint $table) {
+            $table->string('added_by')->default('admin');
+            $table->integer('setup_id')->nullable();
+        });
+    }
+
     /**
      * The tables the product screens read for the tests that make real requests to them: the products with the column the real migration adds, what a list of
      * them loads (translations, reviews, clearance offers), the restock requests, and the sellers, shops, brands and categories of the list page.
@@ -192,6 +211,7 @@ trait BuildsStaffScopeWorld
         Schema::create('sellers', function (Blueprint $table) {
             $table->id();
             $table->string('status')->nullable();
+            $table->integer('stock_limit')->default(0);
             $table->softDeletes();
         });
         Schema::create('shops', function (Blueprint $table) {

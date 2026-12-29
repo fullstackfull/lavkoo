@@ -20,7 +20,13 @@ final class CostFormat
         }
         $text = Money::of($amount)->toScale(blank($currency) ? moneyDecimals() : app(StorefrontCurrency::class)->decimalsWrittenIn($currency));
 
-        return $currency === null || $currency === '' ? $text : $text . ' ' . $currency;
+        return besideItsCode(written: self::grouped($text), currencyCode: $currency);
+    }
+
+    /** 1234567.50 is read as 1,234,567.50. The files that are downloaded keep the plain figure: they do not come from here. */
+    private static function grouped(string $text): string
+    {
+        return (string) preg_replace('/(?<!\.)\B(?=(?:\d{3})+(?:\.|$))/', ',', $text);
     }
 
     /** Is there an amount, and is it more than nothing? An absent amount and a zero both say no. */
@@ -32,6 +38,12 @@ final class CostFormat
     public static function percent(Money|string|null $percent): string
     {
         return $percent === null || $percent === '' ? self::DASH : Money::of($percent)->toDisplay() . '%';
+    }
+
+    /** What is left of a sale, named: the sign stays after its figure inside an Arabic sentence. */
+    public static function margin(Money|string|null $percent): string
+    {
+        return translate('margin') . ': ' . "\u{2066}" . self::percent(percent: $percent) . "\u{2069}";
     }
 
     /** A figure typed into a rule (a weight, a limit, a percentage) without the padding zeros of storage: 2.500000 is shown as 2.5. */

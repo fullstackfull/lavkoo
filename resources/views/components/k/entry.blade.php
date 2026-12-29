@@ -20,7 +20,10 @@
 <main id="content" class="k-entry__frame">
     <section class="k-entry__brand">
         <img class="k-entry__mark" src="{{ dynamicAsset(path: 'public/assets/lavkoo/brand/lavkoo-monogram-ivory.svg') }}" alt="">
-        <p class="k-entry__line">{{ $line }}</p>
+        <div>
+            <p class="k-entry__line">{{ $line }}</p>
+            {{ $under ?? '' }}
+        </div>
     </section>
     <section class="k-entry__door">
         <div class="k-entry__form">
@@ -32,7 +35,7 @@
                 <p class="k-entry__lead">{{ $lead }}</p>
             @endif
             {{ $slot }}
-            <p class="k-entry__foot">© {{ date('Y') }} {{ getWebConfig(name: 'company_name') }}</p>
+            <p class="k-entry__foot"><bdi dir="ltr">© {{ date('Y') }} {{ getWebConfig(name: 'company_name') }}</bdi></p>
         </div>
     </section>
 </main>

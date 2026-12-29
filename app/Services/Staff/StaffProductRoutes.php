@@ -35,6 +35,7 @@ final class StaffProductRoutes
             'getAddView' => 'none',
             'add' => 'new',
             'getView' => 'route:id',
+            'getQuickView' => 'route:id',
             'getSkuCombinationView' => 'input:product_id?',
             'getDigitalVariationCombinationView' => 'input:product_id?',
             'deleteDigitalVariationFile' => 'input:product_id',
@@ -42,6 +43,8 @@ final class StaffProductRoutes
             'downloadDigitalVariationFile' => 'variation:id',
             'updateFeaturedStatus' => 'input:id',
             'getCategories' => 'none',
+            // What a customer will read as the price while it is still being typed: it names no product and reads none.
+            'getPriceAsMet' => 'none',
             'updateStatus' => 'input:id',
             'bulkUpdateStatus' => 'inputs:ids',
             'getBarcodeView' => 'route:id',

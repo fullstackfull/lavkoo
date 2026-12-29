@@ -36,7 +36,8 @@ const theMarket = async (browser, market) => {
         const held = (await owed()).withdrawable;
         check('the shop\'s website: its money is asked for in the money of the market and set aside', [['POST', '/vendor/business-settings/payouts']], [wanted, currency, true, coins(before.withdrawable - wanted)], [coins(amount), money, !['paid', 'rejected'].includes(status), coins(held)], { role: 'seller', note: answer });
         await go(page, '/vendor/business-settings/payouts');
-        await send(page, `form[action$="/payouts/${id}/cancel"]`, {}, 'button');
+        await page.locator(`form[action$="/payouts/${id}/cancel"] button`).click();
+        await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), page.locator('.swal2-confirm').click()]);
         const after = (await owed()).withdrawable;
         check('the shop\'s website: the request is taken back and the money is there again', [['POST', '/vendor/business-settings/payouts/1/cancel']], ['rejected', coins(before.withdrawable)], [request().status, coins(after)], { role: 'seller' });
     }

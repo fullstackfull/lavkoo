@@ -29,9 +29,27 @@ class TheRuleScreensSpeakTheLanguageOfThePanelTest extends TestCase
     public function test_the_four_screens_take_their_words_from_there(): void
     {
         foreach (['campaigns', 'collections', 'segments', 'experiments'] as $screen) {
-            $page = file_get_contents(resource_path("views/admin-views/commerce/{$screen}.blade.php"));
-            $this->assertStringContainsString('CommerceWords::all()', $page);
+            $page = $this->withItsPieces("admin-views.commerce.{$screen}");
+            $this->assertMatchesRegularExpression('/\b(CommerceWords|RuleWords|ExperimentVersions)::/', $page, $screen);
             $this->assertStringNotContainsString("replace(/_/g, ' ')", $page);
+            $this->assertStringNotContainsString("str_replace('_', ' '", $page);
         }
+    }
+
+    /** @param array<string, true> $read */
+    private function withItsPieces(string $view, array &$read = []): string
+    {
+        if (isset($read[$view])) {
+            return '';
+        }
+        $read[$view] = true;
+        $page = file_get_contents(resource_path('views/' . str_replace('.', '/', $view) . '.blade.php'));
+        preg_match_all("/@include\('(admin-views\.commerce\.[\w.-]+)'/", $page, $pieces);
+
+        foreach ($pieces[1] as $piece) {
+            $page .= $this->withItsPieces(view: $piece, read: $read);
+        }
+
+        return $page;
     }
 }

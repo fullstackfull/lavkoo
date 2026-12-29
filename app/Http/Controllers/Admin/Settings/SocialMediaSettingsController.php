@@ -30,13 +30,13 @@ class SocialMediaSettingsController extends BaseController
      */
     public function index(Request|null $request, ?string $type = null): View
     {
-        $socialMediaLinks = $this->socialMediaRepo->getListWhere(orderBy: ['id' => 'desc'], filters: ['status' => 1], dataLimit: 10);
+        $socialMediaLinks = $this->socialMediaRepo->getListWhere(orderBy: ['id' => 'asc'], dataLimit: 'all');
         return view('admin-views.pages-and-media.social-media.index', compact('socialMediaLinks'));
     }
 
     public function add(SocialMediaRequest $request, SocialMediaService $socialMediaService): JsonResponse
     {
-        $this->socialMediaRepo->add(data: ['name' => $request['name'], 'link' => $request['link'], 'icon' => $socialMediaService->getIcon(request: $request)]);
+        $this->socialMediaRepo->add(data: ['name' => $request['name'], 'link' => $request['link'], 'icon' => $socialMediaService->getIcon(request: $request), 'status' => 1, 'active_status' => 1]);
         return response()->json(['status' => 'success']);
     }
 
@@ -61,7 +61,7 @@ class SocialMediaSettingsController extends BaseController
 
     public function updateStatus(Request $request): RedirectResponse
     {
-        $this->socialMediaRepo->update(id: $request['id'], data: ['active_status' => $request['status']]);
+        $this->socialMediaRepo->update(id: $request['id'], data: ['active_status' => (int) $request['status']]);
         ToastMagic::success(translate('status_updated_successfully'));
         return back();
     }

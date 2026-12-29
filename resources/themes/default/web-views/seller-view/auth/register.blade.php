@@ -1,199 +1,86 @@
 @extends('layouts.front-end.app')
 
 @section('title', translate('vendor_Apply'))
-@push('css_or_js')
-    <link href="{{ theme_asset(path: 'public/assets/back-end/css/select2.min.css') }}" rel="stylesheet" />
-    <link href="{{ theme_asset(path: 'public/assets/back-end/css/croppie.css') }}" rel="stylesheet">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="stylesheet"
-        href="{{ theme_asset(path: 'public/assets/front-end/plugin/intl-tel-input/css/intlTelInput.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/daterangepicker.css') }}">
-@endpush
 
+@push('css_or_js')
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/plugin/intl-tel-input/css/intlTelInput.css') }}">
+@endpush
 
 @section('content')
-    <form id="seller-registration" action="{{ route('vendor.auth.registration.add') }}" method="POST" class="form-advance-validation form-advance-file-validation"
-        enctype="multipart/form-data">
-        @csrf
-        <div class="py-5">
-            <div class="first-el">
-                <section>
-                    <div class="container">
-                        <div class="lk-join">
-                            <div class="row">
-                                @include('web-views.seller-view.auth.partial.header')
-                                <div class="col-lg-8">
-                                    <div class="lk-join__form">
-                                        <h4 class="mb-4 text text-capitalize">{{ translate('create_an_account') }}</h4>
-                                        <div class="row">
-                                            <div class="col-sm-6">
-                                                <div class="mb-4">
-                                                    <label for="email">
-                                                        {{ translate('email') }}
-                                                        <span class="text-danger">*</span>
-                                                        <span class="text-danger fs-12 mail-error"></span>
-                                                    </label>
-                                                    <input class="form-control" type="email" id="email" name="email"
-                                                        placeholder="{{ translate('Ex: example@gmail.com') }}" required>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="mb-4">
-                                                    <label for="tel">
-                                                        {{ translate('phone') }}
-                                                        <span class="text-danger">*</span>
-                                                        <span class="text-danger fs-12 phone-error"></span>
-                                                    </label>
-                                                    <div>
-                                                        <input
-                                                            class="form-control form-control-user phone-input-with-country-picker"
-                                                            type="tel" name="phone"
-                                                            placeholder="{{ translate('enter_phone_number') }}" required>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="mb-4">
-                                                    <label for="password">
-                                                        {{ translate('password') }}
-                                                        <span class="text-danger">*</span>
-                                                        <span class="text-danger fs-12 password-error"></span>
-                                                    </label>
-                                                    <div class="password-toggle rtl">
-                                                        <input class="form-control text-align-direction password-check"
-                                                            name="password" type="password" id="password"
-                                                            placeholder="{{ translate('minimum_8_characters_long') }}"
-                                                            required>
-                                                        <label class="password-toggle-btn">
-                                                            <input class="custom-control-input" type="checkbox"><i
-                                                                class="tio-hidden password-toggle-indicator"></i>
-                                                            <span class="sr-only">{{ translate('show_password') }} </span>
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="mb-4">
-                                                    <label for="password" class="text-capitalize">
-                                                        {{ translate('confirm_password') }}
-                                                        <span class="text-danger">*</span>
-                                                    </label>
-                                                    <div class="password-toggle rtl">
-                                                        <input class="form-control text-align-direction"
-                                                            name="confirm_password" type="password" id="confirm_password"
-                                                            placeholder="{{ translate('confirm_password') }}" required>
-                                                        <label class="password-toggle-btn">
-                                                            <input class="custom-control-input " type="checkbox"><i
-                                                                class="tio-hidden password-toggle-indicator"></i><span
-                                                                class="sr-only">{{ translate('show_password') }} </span>
-                                                        </label>
-                                                    </div>
-                                                    <small class="text-danger confirm-password-error"></small>
-                                                </div>
-                                            </div>
-                                            <div class="col-12">
-                                                <div class="d-flex justify-content-end">
-                                                    <button type="button"
-                                                        class="btn btn--primary proceed-to-next-btn text-capitalize">{{ translate('proceed_to_next') }}</button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-                @include('web-views.seller-view.auth.partial.why-with-us')
-                @include('web-views.seller-view.auth.partial.business-process')
-                @include('web-views.seller-view.auth.partial.download-app')
-                @include('web-views.seller-view.auth.partial.faq')
-            </div>
+    <x-lk.area name="forms" script />
+    <x-lk.area name="join" script />
+    <div class="container lk-join">
+        @include('web-views.seller-view.auth.partial.header')
+
+        <form id="seller-registration" class="lk-join__form" action="{{ route('vendor.auth.registration.add') }}" method="POST" enctype="multipart/form-data" novalidate
+              data-lk-asks="{{ translate('this_number_is_not_complete_look_at_it_again') }}">
+            @csrf
+            <ol class="lk-join__way">
+                @foreach ([['the_way_in', 'mail_phone_and_a_password', 'user'], ['your_shop', 'its_name_its_place_and_three_pictures', 'store']] as $place => [$name, $need, $icon])
+                    <li @if ($place === 0) aria-current="step" @endif><button type="button" data-step="{{ $place }}">
+                        <span class="lk-join__mark" aria-hidden="true"><x-lk.icon :name="$icon" /><x-lk.icon name="check" /></span>
+                        <b>{{ translate($name) }}</b><small>{{ translate($need) }}</small>
+                    </button></li>
+                @endforeach
+                <li><div><span class="lk-join__mark" aria-hidden="true"><x-lk.icon name="mail" /></span><b>{{ translate('then_our_answer') }}</b><small>{{ translate('we_read_it_and_write_to_you') }}</small></div></li>
+            </ol>
+            <x-lk.notice kind="wrong" class="lk-join__trouble" hidden data-lk-trouble data-old="{{ translate('this_page_stood_open_for_long_open_it_again') }}" data-many="{{ translate('you_have_tried_many_times_wait_a_minute_and_try_again') }}"><p></p></x-lk.notice>
+
+            <section class="lk-join__step first-el" data-lk-step>
+                <h2 tabindex="-1">{{ translate('create_an_account') }}</h2>
+                <div class="lk-join__fields">
+                    <x-lk.field :label="translate('email')" for="email" icon="mail" needed>
+                        <input type="email" id="email" name="email" dir="ltr" autocomplete="email" maxlength="190" required>
+                    </x-lk.field>
+                    <x-lk.field :label="translate('phone')" for="vendor-phone" needed>
+                        <input class="phone-input-with-country-picker" type="tel" id="vendor-phone" name="phone" autocomplete="tel" placeholder="{{ translate('enter_phone_number') }}" required>
+                    </x-lk.field>
+                    <x-lk.field :label="translate('password')" for="password" icon="lock" needed :hint="translate('at_least_8_signs_with_a_large_and_a_small_letter_a_number_and_a_mark')">
+                        <input class="password-check" name="password" type="password" id="password" autocomplete="new-password" required><x-lk.eye />
+                    </x-lk.field>
+                    <x-lk.field :label="translate('confirm_password')" for="confirm_password" icon="lock" needed>
+                        <input name="confirm_password" type="password" id="confirm_password" autocomplete="new-password" required><x-lk.eye />
+                    </x-lk.field>
+                </div>
+                <div class="lk-join__go"><x-lk.button kind="main" class="proceed-to-next-btn">{{ translate('next_your_shop') }}</x-lk.button></div>
+            </section>
             @include('web-views.seller-view.auth.partial.vendor-information-form')
-        </div>
-    </form>
+        </form>
 
-
-    <div class="modal fade registration-success-modal" tabindex="-1" aria-labelledby="toggle-modal" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content shadow-lg">
-                <div class="modal-header border-0 pb-0 d-flex justify-content-end">
-                    <button type="button" class="btn-close border-0" data-dismiss="modal" aria-label="{{ translate('Close') }}"><i
-                            class="tio-clear"></i></button>
-                </div>
-                <div class="modal-body px-4 px-sm-5 pt-0">
-                    <div class="d-flex flex-column align-items-center text-center gap-2 mb-2">
-                        <img src="{{ theme_asset(path: 'public/assets/front-end/img/congratulations.png') }}"
-                            width="70" class="mb-3 mb-20" alt="">
-                        <h5 class="modal-title">{{ translate('congratulations') }}</h5>
-                        <div class="text-center">
-                            {{ translate('your_registration_is_successful') . ', ' . translate('please-wait_for_admin_approval') . '.' . translate(' you_will_get_a_mail_soon') }}
-                        </div>
-                    </div>
-                </div>
+        <div class="lk-front" data-lk-front data-lk-scheme="dark">
+            <span class="lk-front__glow" aria-hidden="true"></span>
+            <div class="lk-front__house" aria-hidden="true">
+                <span class="lk-front__logo"><x-lk.icon name="store" /></span>
+                <span class="lk-front__sign"><bdi data-of="shop_name" data-empty="{{ translate('the_name_of_your_shop') }}">{{ translate('the_name_of_your_shop') }}</bdi></span>
+                <span class="lk-front__awning"></span>
+                <span class="lk-front__window"><x-lk.scene name="shelf" :height="120" early /></span>
+                <span class="lk-front__door"></span>
             </div>
+            <p>{{ translate('your_shop_front_fills_as_you_write') }}</p>
         </div>
+
+        <section class="lk-join__done registration-success-modal" hidden>
+            <div data-lk-scheme="dark" class="lk-join__arch"><x-lk.scene name="door" :height="230" /></div>
+            <div>
+                <h2 tabindex="-1">{{ translate('your_shop_is_with_us') }}</h2>
+                <p>{{ translate('we_read_what_you_wrote_and_our_answer_comes_to') }} <bdi dir="ltr" data-lk-mail></bdi></p>
+                <x-lk.button kind="line" :href="route('vendor.auth.login')">{{ translate('to_the_door_of_the_sellers') }}</x-lk.button>
+            </div>
+        </section>
     </div>
-    <span id="get-confirm-and-cancel-button-text" data-sure ="{{ translate('are_you_sure') . '?' }}"
-        data-message="{{ translate('want_to_apply_as_a_vendor') . '?' }}" data-confirm="{{ translate('yes') }}"
-        data-cancel="{{ translate('no') }}"></span>
-    <span id="proceed-to-next-validation-message" data-mail-error="{{ translate('please_enter_your_email') . '.' }}"
-        data-phone-error="{{ translate('please_enter_your_phone_number') . '.' }}"
-        data-valid-mail="{{ translate('please_enter_a_valid_email_address') . '.' }}"
-        data-enter-password="{{ translate('please_enter_your_password') . '.' }}"
-        data-enter-confirm-password="{{ translate('please_enter_your_confirm_password') . '.' }}"
-        data-password-not-match="{{ translate('passwords_do_not_match') . '.' }}">
-    </span>
+
+    <div class="lk-join__tale">
+        @include('web-views.seller-view.auth.partial.why-with-us')
+        @include('web-views.seller-view.auth.partial.business-process')
+        @include('web-views.seller-view.auth.partial.download-app')
+        @include('web-views.seller-view.auth.partial.faq')
+    </div>
+
+    <span id="get-confirm-and-cancel-button-text" data-sure="{{ translate('do_we_send_your_request') }}"
+        data-message="{{ translate('we_read_it_then_write_to_your_mail_go_back_to_change_something') }}" data-confirm="{{ translate('send_the_request') }}"
+        data-cancel="{{ translate('back') }}"></span>
 @endsection
-
-@push('script')
-    <script src="{{ theme_asset(path: 'public/assets/front-end/js/vendor-registration.js') }}"></script>
-    <script src="{{ theme_asset(path: 'public/assets/front-end/js/moment.min.js') }}"></script>
-    <script src="{{ theme_asset(path: 'public/assets/front-end/js/daterangepicker.min.js') }}"></script>
-    <script src="{{ theme_asset(path: 'public/assets/front-end/js/file-upload/pdf.min.js') }}"></script>
-    <script src="{{ theme_asset(path: 'public/assets/front-end/js/file-upload/pdf-worker.min.js') }}"></script>
-    <script src="{{ theme_asset(path: 'public/assets/front-end/js/file-upload/multiple-document-upload.js') }}"></script>
-    <script>
-        $(document).ready(function() {
-            $(".js-daterangepicker_single-date-with-placeholder").daterangepicker({
-                singleDatePicker: true,
-                autoUpdateInput: false,
-                locale: {
-                    cancelLabel: 'Clear'
-                }
-            });
-
-            $(".js-daterangepicker_single-date-with-placeholder").on('apply.daterangepicker', function(ev, picker) {
-                $(this).val(picker.startDate.format('MM/DD/YYYY'));
-            });
-
-            $(".js-daterangepicker_single-date-with-placeholder").on('cancel.daterangepicker', function(ev,
-                picker) {
-                $(this).val('');
-            });
-
-            $('#vendor-apply-submit').on('click', function(e) {
-                e.preventDefault();
-                submitRegistration();
-            });
-
-        });
-
-        function checkPasswordMatch() {
-            const password = $('#password').val();
-            const confirmPassword = $('#confirm_password').val();
-
-            if (confirmPassword.length > 0 && password !== confirmPassword) {
-                $('.confirm-password-error').text($('#proceed-to-next-validation-message').data('password-not-match'));
-            } else {
-                $('.confirm-password-error').text('');
-            }
-        }
-        $('#user_password, #confirm_password').on('keyup change', function () {
-            checkPasswordMatch();
-        });
-    </script>
-@endpush
 
 @push('phone_input_assets')
     @include('layouts.front-end.partials._phone-input-assets')

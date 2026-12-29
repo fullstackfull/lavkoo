@@ -1,0 +1,127 @@
+{
+    "Modules/Blog/resources/views/admin-views/blog/_priority-setup.blade.php": {
+        "name": "Priority Setup",
+        "kind": "page",
+        "address": "/admin/blog/priority-setup",
+        "seen by": "the head office",
+        "forms": [
+            "admin.blog.priority-setup.index"
+        ],
+        "fields": 10,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The first page of the blog lies in the middle as a printed list of contents with the categories as marks at its edge; the two questions beside it move its lines at once, and the page says whether it shows today or what follows once you save"
+    },
+    "Modules/Blog/resources/views/admin-views/blog/app-download-setup.blade.php": {
+        "name": "App Download Setup",
+        "kind": "page",
+        "address": "/admin/blog/app-download-setup",
+        "seen by": "the head office",
+        "forms": [
+            "admin.blog.app-download-setup",
+            "admin.blog.app-download-setup-status"
+        ],
+        "fields": 6,
+        "uploads": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The card that brings readers to the app stands lit in its place beside a dimmed article, in the language being written, with its two pictures and the store buttons as they are chosen; it goes dark when it is switched off"
+    },
+    "Modules/Blog/resources/views/admin-views/blog/create.blade.php": {
+        "name": "Create New Blog",
+        "kind": "page",
+        "address": "/admin/blog/add",
+        "seen by": "the head office",
+        "windows": [
+            "aiAssistantModalBlog",
+            "offcanvasCategory",
+            "toggle-status-publish-modal"
+        ],
+        "forms": [
+            "#search-form",
+            "admin.blog.category.add",
+            "admin.blog.category.status-update",
+            "admin.blog.category.update",
+            "admin.blog.store"
+        ],
+        "fields": 25,
+        "uploads": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "An article is written on the sheet it is printed on: the cover, the title as large as the reader sees it, a line for the writer, the category and the day, and the tools at hand; beside it words, minutes and the headings as a contents list, and one press shows it as a phone or a computer does"
+    },
+    "Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php": {
+        "name": "Draft Blog",
+        "kind": "page",
+        "address": "/admin/blog/draft-edit/3",
+        "seen by": "the head office",
+        "windows": [
+            "aiAssistantModalBlog",
+            "offcanvasCategory",
+            "throw-the-draft-away",
+            "toggle-status-publish-modal"
+        ],
+        "forms": [
+            "#search-form",
+            "admin.blog.category.add",
+            "admin.blog.category.status-update",
+            "admin.blog.category.update",
+            "admin.blog.update"
+        ],
+        "fields": 25,
+        "uploads": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The same sheet with the words that are not out yet; it says what is still missing before the article can be published and shows the draft as a phone or a computer will"
+    },
+    "Modules/Blog/resources/views/admin-views/blog/edit.blade.php": {
+        "name": "Edit blog",
+        "kind": "page",
+        "address": "/admin/blog/edit?id=1",
+        "seen by": "the head office",
+        "windows": [
+            "aiAssistantModalBlog",
+            "offcanvasCategory",
+            "toggle-status-publish-modal"
+        ],
+        "forms": [
+            "#search-form",
+            "admin.blog.category.add",
+            "admin.blog.category.status-update",
+            "admin.blog.category.update",
+            "admin.blog.update"
+        ],
+        "fields": 25,
+        "uploads": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The same sheet with the article on it: beside it stands whether readers see it, when it was saved last and its headings, and the bar at the foot names what was changed before it is published or kept as a draft"
+    },
+    "Modules/Blog/resources/views/admin-views/blog/index.blade.php": {
+        "name": "Blog",
+        "kind": "page",
+        "address": "/admin/blog/view",
+        "seen by": "the head office",
+        "windows": [
+            "offcanvas-name-of-the-magazine",
+            "offcanvas-which-articles"
+        ],
+        "forms": [
+            "admin.blog.blog-status-update",
+            "admin.blog.intro",
+            "admin.blog.status-update",
+            "to its own address"
+        ],
+        "fields": 9,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The blog lies open as a magazine with its newest article on two pages, its contents are the filter and the other articles are laid out large and small with a ribbon as long as they are read; while something is looked for it is shut into one low row, so that what was found stands in sight"
+    },
+    "Modules/Blog/resources/views/admin-views/layouts/blog-master.blade.php": {
+        "name": "Layouts: blog master",
+        "kind": "frame",
+        "old look": 0,
+        "state": "apart",
+        "why": "An empty frame that no page extends; it draws nothing"
+    }
+}

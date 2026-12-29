@@ -1,0 +1,28 @@
+{
+    "resources/views/admin-views/theme-features/most-demanded/edit.blade.php": {
+        "name": "Edit most demanded",
+        "kind": "page",
+        "forms": [
+            "admin.most-demanded.update"
+        ],
+        "fields": 1,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Which product and which picture, two questions, with the niche beside them in which both stand as they will."
+    },
+    "resources/views/admin-views/theme-features/most-demanded/view.blade.php": {
+        "name": "Most demanded",
+        "kind": "page",
+        "forms": [
+            "admin.most-demanded.index",
+            "admin.most-demanded.status-update",
+            "admin.most-demanded.store"
+        ],
+        "fields": 4,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One lit niche holds the one product customers see, large, with its wide picture; the others wait small beneath it, and the new one is dressed in the same niche."
+    }
+}

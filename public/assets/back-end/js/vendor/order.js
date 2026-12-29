@@ -8,8 +8,6 @@ $('input[name=deliveryman_charge]').mousewheel(function(event) {
     event.preventDefault();
 });
 $(document).ready(function () {
-    $('#dataTable').DataTable();
-
     let delivery_type = $("#delivery-type").data('type');
     if (delivery_type === 'self_delivery') {
         $('.choose_delivery_man').show();
@@ -248,6 +246,11 @@ $("#expected_delivery_date").on('change', function () {
     amountDateUpdate(this);
 });
 
+// A day is told as soon as it is chosen, so one that was not taken goes back to the day that is kept. A charge has its own button and stays to be sent once more.
+function showTheKeptDay(t) {
+    $(t).filter('[type="date"]').each(function () { this.value = this.defaultValue; });
+}
+
 function amountDateUpdate(t){
     let field_name = $(t).attr('name');
     let field_val = $(t).val();
@@ -271,10 +274,12 @@ function amountDateUpdate(t){
                 location.reload();
             } else {
                 toastMagic.error($("#message-deliveryman-charge-error-text").data('text'));
+                showTheKeptDay(t);
             }
         },
         error: function () {
             toastMagic.error($("#message-deliveryman-charge-invalid-text").data('text'));
+            showTheKeptDay(t);
         }
     });
 }
@@ -505,9 +510,11 @@ async function locationShowingMap() {
 /*End Show location on map*/
 
 async function mapCallBackFunction() {
-    shippingAddressMap();
-    billingAddressMap();
-    locationShowingMap();
+    // A window that is not on the page has no map: an order that was delivered keeps its address.
+    const isHere = (canvas) => document.getElementById(canvas) !== null;
+    if (isHere("location_map_canvas_shipping")) shippingAddressMap();
+    if (isHere("location_map_canvas_billing")) billingAddressMap();
+    if (isHere("location_map_canvas")) locationShowingMap();
 }
 
 

@@ -166,6 +166,22 @@ class EveryComponentIsCompleteTest extends TestCase
         $this->assertSame([], array_filter($registry->editableSchemaFor(type: 'spacer'), static fn (array $field): bool => $field['group'] === CommonFields::MOTION));
     }
 
+    /** What a kind has no heading or no picture for is not asked, and is kept where it was set before. */
+    public function test_only_what_a_component_has_is_asked_about_it(): void
+    {
+        $registry = app(SectionRegistry::class);
+        $asks = static fn (string $setting): array => array_values(array_filter(array_keys($registry->types()), static fn (string $type): bool => isset($registry->editableSchemaFor(type: $type)[$setting])));
+
+        $this->assertSame([], array_intersect(['usp_strip', 'promotional_banner', 'rich_text', 'custom_html', 'button_group', 'divider', 'spacer'], $asks('heading_style')));
+        $this->assertSame([], array_intersect(['hero_banner', 'countdown', 'faq', 'newsletter', 'usp_strip', 'divider', 'bundle'], $asks('image_ratio')));
+        $this->assertSame([], array_diff(['newsletter', 'product_slider', 'faq', 'section_heading'], $asks('heading_style')));
+        $this->assertSame([], array_diff(['product_slider', 'promotional_banner', 'category_grid', 'blog_posts', 'vendor_slider', 'image_gallery', 'routine'], $asks('image_ratio')));
+        foreach (['usp_strip', 'hero_banner', 'spacer'] as $type) {
+            $kept = $registry->normalizeSettings($type, ['heading_style' => 'compact', 'image_ratio' => 'tall']);
+            $this->assertSame(['compact', 'tall'], [$kept['heading_style'], $kept['image_ratio']], $type);
+        }
+    }
+
     public function test_a_number_somebody_sets_is_brought_inside_its_bounds_and_one_that_was_there_before_is_left(): void
     {
         $registry = app(SectionRegistry::class);

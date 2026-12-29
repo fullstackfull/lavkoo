@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\SalesChannels;
 
+use App\Http\Controllers\Admin\SalesChannels\ChannelLabels;
 use App\Models\InventoryLocation;
 use App\Models\InventoryPool;
 use App\Models\InventoryReservation;
@@ -66,7 +67,7 @@ class AdminSalesChannelsStockAttentionTest extends AdminSalesChannelsTestCase
 
         $this->assertStringContainsString(e(translate('attention_stock_deficit')), $html);
         $this->assertStringContainsString('Product 50', $html);
-        $this->assertStringContainsString('1 ' . e(translate('units_promised_beyond_the_stock')), $html);
+        $this->assertStringContainsString(e(strtr(translate(':pieces_promised_beyond_the_stock'), [':pieces' => countOf(of: 'piece', count: 1)])), $html);
         $this->assertStringContainsString(e(translate('held_by_orders')) . ': ORD-B, ORD-A', $html, 'the order that arrived last is first');
         $this->assertSame(0, InventoryReservation::where('state', 'released')->count(), 'the hub only reads');
         Http::assertNothingSent();
@@ -85,7 +86,7 @@ class AdminSalesChannelsStockAttentionTest extends AdminSalesChannelsTestCase
         $html = $this->hub();
 
         $this->assertStringContainsString(e(translate('attention_stock_over_offered')), $html);
-        $this->assertStringContainsString(e(translate('shown_on_channels')) . ': 20 · ' . e(translate('net_to_offer')) . ': 10', $html);
+        $this->assertStringContainsString(e(translate('shown_on_channels')) . ': 20. ' . e(translate('net_to_offer')) . ': 10', $html);
         $this->assertNotNull($first->id + $second->id);
     }
 
@@ -118,9 +119,9 @@ class AdminSalesChannelsStockAttentionTest extends AdminSalesChannelsTestCase
         $html = $this->hub();
 
         $this->assertStringContainsString(e(translate('attention_stock_over_offered')), $html);
-        $this->assertStringContainsString(e(translate('shown_on_channels')) . ': 10 · ' . e(translate('net_to_offer')) . ': 2', $html, 'A still shows 5 and cannot be lowered from here, B shows 5 until it is lowered: more than the 2 left');
+        $this->assertStringContainsString(e(translate('shown_on_channels')) . ': 10. ' . e(translate('net_to_offer')) . ': 2', $html, 'A still shows 5 and cannot be lowered from here, B shows 5 until it is lowered: more than the 2 left');
         $this->assertStringContainsString(e(translate('attention_stock_not_updated')), $html);
-        $this->assertStringContainsString(e(translate('publish_skip_outside_the_pool')) . ' · ' . e(translate('the_channel_shows')) . ': 5', $html);
+        $this->assertStringContainsString(e(translate('publish_skip_outside_the_pool')) . '. ' . e(translate('the_channel_shows')) . ': 5', $html);
     }
 
     public function test_the_hub_lists_a_listing_a_rule_now_refuses_while_its_channel_still_shows_the_quantity_it_was_given(): void
@@ -134,7 +135,7 @@ class AdminSalesChannelsStockAttentionTest extends AdminSalesChannelsTestCase
 
         $this->assertStringContainsString(e(translate('attention_stock_not_updated')), $html);
         $this->assertStringContainsString('WHOLE', $html);
-        $this->assertStringContainsString(e(translate('publish_skip_variant_key_required')) . ' · ' . e(translate('the_channel_shows')) . ': 8', $html, 'it shows 8 and will not be updated again');
+        $this->assertStringContainsString(e(translate('publish_skip_variant_key_required')) . '. ' . e(translate('the_channel_shows')) . ': 8', $html, 'it shows 8 and will not be updated again');
         $this->assertNotNull($listing->refresh()->allocation);
     }
 
@@ -170,7 +171,7 @@ class AdminSalesChannelsStockAttentionTest extends AdminSalesChannelsTestCase
         $html = $this->hub();
 
         $this->assertStringContainsString(e(translate('attention_stock_unattributed')), $html);
-        $this->assertStringContainsString('4 ' . e(translate('units_on_orders_linked_to_no_product_or_place')), $html);
+        $this->assertStringContainsString(e(strtr(translate(':pieces_on_orders_tied_to_no_product_or_place'), [':pieces' => countOf(of: 'piece', count: 4)])), $html);
     }
 
     public function test_the_hub_lists_reservations_held_for_days(): void
@@ -185,7 +186,7 @@ class AdminSalesChannelsStockAttentionTest extends AdminSalesChannelsTestCase
 
         $this->assertStringContainsString(e(translate('attention_stock_aged_holds')), $html);
         $this->assertStringContainsString('ORD-OLD', $html);
-        $this->assertStringContainsString('2 ' . e(translate('units_held_since')) . ' ' . now()->subDays(10)->format('Y-m-d'), $html);
+        $this->assertStringContainsString(e(strtr(translate(':pieces_held_since_:date'), [':pieces' => countOf(of: 'piece', count: 2), ':date' => dateForItsReaders(now()->subDays(10), 'j F Y')])), $html);
         $this->assertNotNull($mapping);
     }
 
@@ -240,7 +241,7 @@ class AdminSalesChannelsStockAttentionTest extends AdminSalesChannelsTestCase
         $html = $this->hub();
 
         $this->assertStringContainsString(e(translate('attention_stock_over_offered')), $html);
-        $this->assertStringContainsString(e(translate('shown_on_channels')) . ': 22 · ' . e(translate('net_to_offer')) . ': 20', $html);
+        $this->assertStringContainsString(e(translate('shown_on_channels')) . ': 22. ' . e(translate('net_to_offer')) . ': 20', $html);
         $this->assertStringContainsString('Product ' . self::KUWAITI_PRODUCT, $html);
     }
 
@@ -269,7 +270,7 @@ class AdminSalesChannelsStockAttentionTest extends AdminSalesChannelsTestCase
         $html = $this->hub();
 
         $this->assertStringContainsString(e(translate('attention_stock_over_offered')), $html);
-        $this->assertStringContainsString(e(translate('shown_on_channels')) . ': 20 · ' . e(translate('net_to_offer')) . ': 10', $html);
+        $this->assertStringContainsString(e(translate('shown_on_channels')) . ': 20. ' . e(translate('net_to_offer')) . ': 10', $html);
     }
 
     /** The markets the products, the shelves and the pools carry, and the switch that makes anything read them. */
@@ -328,8 +329,8 @@ class AdminSalesChannelsStockAttentionTest extends AdminSalesChannelsTestCase
 
         $html = $this->get(route('admin.sales-channels.inventory.index', ['location' => $this->torodLocation()->id]))->assertOk()->getContent();
 
-        $this->assertMatchesRegularExpression('/<td class="fs-12 k-table__num">20<\/td>\s*<td class="fs-12 k-table__num">2(?:<div.*?<\/div>)*<\/td>\s*<td class="fs-12 k-table__num">0<\/td>\s*<td class="fs-12 k-table__num">16/s', $html, '20, less 2 held, less the pool\'s buffer of 2: 16');
-        $this->assertStringContainsString('trendyol: 2', $html, 'what each channel promised');
+        $this->assertMatchesRegularExpression('/<div class="is-first"><dt>[^<]*<\/dt><dd class="k-num">20<\/dd><\/div>\s*<div class="is-orders"><dt>[^<]*<\/dt><dd class="k-num">2<\/dd>(?:<small>[^<]*<\/small>)*<\/div>\s*<div class="is-store"><dt>[^<]*<\/dt><dd class="k-num">0<\/dd><\/div>\s*<div class="is-net"><dt>[^<]*<\/dt><dd class="k-num">16</s', $html, '20, less 2 held, less the pool\'s buffer of 2: 16');
+        $this->assertStringContainsString(e(app(ChannelLabels::class)->outlet('trendyol')) . ': 2', $html, 'what each channel promised');
         $this->assertStringContainsString(e(translate('pool_buffer')) . ': 2', $html);
         $this->assertStringContainsString(e(translate('listings_sharing_this_stock')) . ' (2)', $html);
         foreach (['BAR-A', 'BAR-B', $first->name] as $shown) {

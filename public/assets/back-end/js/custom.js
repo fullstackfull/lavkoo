@@ -399,8 +399,6 @@ $(".toggle-switch-dynamic-image").on("click", function (event) {
     event.preventDefault();
     const modalId = $(this).data("modal-id");
     const toggleId = $(this).data("toggle-id");
-    const onImage = $(this).data("on-image");
-    const offImage = $(this).data("off-image");
     const onTitle = $(this).data("on-title");
     const offTitle = $(this).data("off-title");
     const onMessage = $(this).data("on-message");
@@ -408,8 +406,6 @@ $(".toggle-switch-dynamic-image").on("click", function (event) {
     toggleModal(
         modalId,
         toggleId,
-        onImage,
-        offImage,
         onTitle,
         offTitle,
         onMessage,
@@ -419,11 +415,8 @@ $(".toggle-switch-dynamic-image").on("click", function (event) {
 
 $(document).on("click", ".toggle-switch-message", function (event) {
     event.preventDefault();
-    let rootPath = $("#get-root-path-for-toggle-modal-image").data("path");
     const modalId = $(this).data("modal-id");
     const toggleId = $(this).data("toggle-id");
-    const onImage = rootPath + "/" + $(this).data("on-image");
-    const offImage = rootPath + "/" + $(this).data("off-image");
     const onTitle = $(this).data("on-title");
     const offTitle = $(this).data("off-title");
     const onMessage = $(this).data("on-message");
@@ -438,8 +431,6 @@ $(document).on("click", ".toggle-switch-message", function (event) {
                 toggleModal(
                     modalId,
                     toggleId,
-                    onImage,
-                    offImage,
                     onTitle,
                     offTitle,
                     onMessage,
@@ -453,8 +444,6 @@ $(document).on("click", ".toggle-switch-message", function (event) {
         toggleModal(
             modalId,
             toggleId,
-            onImage,
-            offImage,
             onTitle,
             offTitle,
             onMessage,
@@ -468,38 +457,34 @@ $(document).on("click", ".toggle-switch-message", function (event) {
 function toggleModal(
     modalId,
     toggleId,
-    onImage = null,
-    offImage = null,
     onTitle,
     offTitle,
     onMessage,
     offMessage,
-    onBtnText,
-    offBtnText
+    onBtnText = CustomModalPlugin.word("turn_on"),
+    offBtnText = CustomModalPlugin.word("turn_off")
 ) {
     if ($("#" + toggleId).is(":checked")) {
-        $("#" + modalId + "-title")
-            .empty()
-            .append(onTitle);
+        $("#" + modalId + "-title").text(onTitle);
         $("#" + modalId + "-message")
             .empty()
             .append(onMessage);
         $("." + modalId + "-button-text")
             .empty()
             .append(onBtnText);
-        $("#" + modalId + "-image").attr("src", onImage);
+        $("#" + modalId + "-turn").attr("data-k-turn", "on");
+        $("#" + modalId + "-ok-button").text(onBtnText);
         $("#" + modalId + "-ok-button").attr("toggle-ok-button", toggleId);
     } else {
-        $("#" + modalId + "-title")
-            .empty()
-            .append(offTitle);
+        $("#" + modalId + "-title").text(offTitle);
         $("#" + modalId + "-message")
             .empty()
             .append(offMessage);
         $("." + modalId + "-button-text")
             .empty()
             .append(offBtnText);
-        $("#" + modalId + "-image").attr("src", offImage);
+        $("#" + modalId + "-turn").attr("data-k-turn", "off");
+        $("#" + modalId + "-ok-button").text(offBtnText);
         $("#" + modalId + "-ok-button").attr("toggle-ok-button", toggleId);
     }
     $("#" + modalId).modal("show");
@@ -706,6 +691,10 @@ function submitStatusUpdateForm(formId) {
                     }, 2500);
                     break;
                 default:
+                    if (/\/reviews\/update-status\/\d+\/[01]$/.test(form.attr("action"))) {
+                        // The address says what the switch will do, so once it did, it says the other.
+                        form.attr("action", (_, address) => address.replace(/[01]$/, (now) => String(1 - now)));
+                    }
                     if (data?.message?.toString() !== '') {
                         toastMagic.success(data.message);
                     } else {
@@ -1202,7 +1191,12 @@ getRequestFunctionalityRender();
 
 function getRequestFunctionality(getUrlPrefix, id, getElementType) {
     let message = $("#message-select-word").data("text");
+    // What belonged to the former choice goes at once, and an answer that a later choice overtook is not drawn.
+    const isSelect = getElementType === "select";
+    const turn = (getRequestFunctionality.turns[id] || 0) + 1;
+    getRequestFunctionality.turns[id] = turn;
     $("#sub-sub-category-select")
+        .add(isSelect ? "#" + id : [])
         .empty()
         .append(
             `<option value="null" selected disabled>---` +
@@ -1217,7 +1211,7 @@ function getRequestFunctionality(getUrlPrefix, id, getElementType) {
             $("#loading").fadeIn();
         },
         success: function (data) {
-            if (getElementType === "select") {
+            if (isSelect && turn === getRequestFunctionality.turns[id]) {
                 $("#" + id)
                     .empty()
                     .append(data.select_tag);
@@ -1232,22 +1226,32 @@ function getRequestFunctionality(getUrlPrefix, id, getElementType) {
                 }
             }
         },
+        // The list did not come: the product keeps the sub category it stands in, by its number, so that saving does not take it away.
+        error: function () {
+            const kept = new URLSearchParams(getUrlPrefix.split("?")[1]).get("sub_category");
+            if (isSelect && Number(kept) && turn === getRequestFunctionality.turns[id]) {
+                $("#" + id).empty().append(new Option("#" + kept, kept, true, true));
+            }
+        },
         complete: function () {
             $("#loading").fadeOut();
         },
     });
 }
+getRequestFunctionality.turns = {};
 
 $(".action-print-invoice").on("click", function () {
     printDiv($(this).data("value"));
 });
 
+// The page itself is laid aside while the sheet is printed and put back as it was, with everything that listens on it.
 function printDiv(divName) {
-    let printContents = document.getElementById(divName).innerHTML;
-    let originalContents = document.body.innerHTML;
-    document.body.innerHTML = printContents;
+    const printed = document.getElementById(divName).cloneNode(true);
+    const page = document.createDocumentFragment();
+    page.append(...document.body.childNodes);
+    document.body.append(...printed.childNodes);
     window.print();
-    document.body.innerHTML = originalContents;
+    document.body.replaceChildren(page);
 }
 
 $(".form-system-language-tab").on("click", function (e) {
@@ -1376,7 +1380,7 @@ function updateProductQuantityByKeyUp() {
             total_qty += parseInt(qty_elements.eq(i).val());
             totalQtyCheck += qty_elements.eq(i).val();
         }
-        $('input[name="current_stock"]').val(total_qty);
+        $(this).closest("form").find('input[name="current_stock"]').val(total_qty);
         if (totalQtyCheck % 1) {
             toastMagic.warning($("#get-quantity-check-message").data("warning"));
             $(this).val(parseInt($(this).val()));
@@ -1631,8 +1635,7 @@ function productStockLimitStatus() {
                         .attr("src", response.thumbnail);
                     $(".product-limited-stock-alert .image").attr("width", 50);
                     $(".product-limited-stock-alert .title")
-                        .empty()
-                        .html(response.product.name);
+                        .text(response.product.name);
                     $(".product-limited-stock-alert .message")
                         .empty()
                         .html(getMessage.data("message-for-one-product"));
@@ -1850,9 +1853,9 @@ $(document).on("click", ".product-restock-request-alert-hide", function () {
 
 function productRestockStockLimitStatus(response) {
     let mainElement = $(".product-restock-stock-alert");
-    mainElement.find(".title").html(response?.title);
+    mainElement.find(".title").text(response?.title);
     mainElement.find(".image").attr("width", 50).attr("src", response?.image);
-    mainElement.find(".message").html(response?.body);
+    mainElement.find(".message").text(response?.body);
     mainElement.find(".product-link").attr("data-link", response?.route);
     mainElement.addClass("active");
 }
@@ -1985,15 +1988,16 @@ $(".clearance-product-add-submit").on("click", function () {
 
 $(".stock-clearance-delete-data").on("click", function () {
     let getText = $("#get-confirm-and-cancel-button-text-for-delete");
+    let ofItsOwn = $(this).data();
     Swal.fire({
-        title: getText.data("sure"),
-        text: getText.data("text"),
+        title: ofItsOwn.sure ?? getText.data("sure"),
+        text: ofItsOwn.text ?? getText.data("text"),
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#1455AC",
         cancelButtonColor: "#d33",
         cancelButtonText: getText.data("cancel"),
-        confirmButtonText: getText.data("confirm"),
+        confirmButtonText: ofItsOwn.confirm ?? getText.data("confirm"),
         reverseButtons: true,
     }).then((result) => {
         if (result.value) {
@@ -2076,8 +2080,8 @@ $("#payment-methods-settings-form").on("submit", function (event) {
                 location.reload();
             } else if (response?.status === "warning") {
                 let modal = $("#minimum-one-digital-payment");
-                modal.find(".modal-title").html(response?.title);
-                modal.find(".modal-message").html(response?.message);
+                modal.find(".modal-title").text(response?.title);
+                modal.find(".modal-message").text(response?.message);
 
                 if (response?.error_type === "minimum-one-digital-payment") {
                     $(".minimum-one-digital-payment").show();

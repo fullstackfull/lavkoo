@@ -116,50 +116,67 @@ class SellerScorecardService
             return self::TIER_NEW;
         }
 
-        $cancel = (float) ($m['cancellation_rate'] ?? 0);
-        $return = (float) ($m['return_rate'] ?? 0);
-        $refund = (float) ($m['refund_rate'] ?? 0);
-        $rating = $m['avg_rating'] !== null ? (float) $m['avg_rating'] : null;
-        $strikes = (int) ($m['moderation_strikes'] ?? 0);
-        $ratedEnough = $reviewCount >= 5; // one bad review should not sink a seller
+        $crossed = array_values($this->crossed(m: $m));
 
-        // The bands the marketplace set. They were fixed here while the SLA thresholds beside them
-        // were editable, so an operator could raise the return ceiling to 10% and still watch every
-        // seller who passed 5% — two policies about the same number, one of them invisible.
+        return match (true) {
+            in_array(self::TIER_AT_RISK, $crossed, true) => self::TIER_AT_RISK,
+            in_array(self::TIER_WATCH, $crossed, true) => self::TIER_WATCH,
+            default => self::TIER_GOOD,
+        };
+    }
+
+    /**
+     * Which of the marks lie over a line, and over which one: the reason of the tier.
+     *
+     * @return array<string, string> self::TIER_WATCH or self::TIER_AT_RISK by the name of the mark
+     */
+    public function crossed(array $m): array
+    {
+        $rating = ($m['avg_rating'] ?? null) !== null ? (float) $m['avg_rating'] : null;
+        $isRatedEnough = (int) ($m['review_count'] ?? 0) >= 5; // one bad review should not sink a seller
+        $crossed = [];
+
+        foreach ($this->lines() as $tier => $line) {
+            $crossed += array_fill_keys(array_keys(array_filter([
+                'cancellation' => (float) ($m['cancellation_rate'] ?? 0) > $line['cancellation'],
+                'return' => (float) ($m['return_rate'] ?? 0) > $line['return'],
+                'refund' => (float) ($m['refund_rate'] ?? 0) > $line['refund'],
+                'strikes' => (int) ($m['moderation_strikes'] ?? 0) >= $line['strikes'],
+                'rating' => $isRatedEnough && $rating !== null && $rating < $line['rating'],
+            ])), $tier);
+        }
+
+        return $crossed;
+    }
+
+    /**
+     * The lines the marketplace set, the graver first. They were fixed here while the SLA thresholds beside them were editable, so an operator could raise the
+     * return ceiling to 10% and still watch every seller who passed 5% — two policies about the same number, one of them invisible.
+     *
+     * @return array<string, array{cancellation: float, return: float, refund: float, rating: float, strikes: int}>
+     */
+    public function lines(): array
+    {
         $policy = app(Policy::class);
 
         // Written out rather than built by concatenation: a settings key assembled from pieces is
         // one nothing can find, and the whole point of the registry is that every rule is locatable.
-        $bands = [
+        return [
             self::TIER_AT_RISK => [
-                'cancellation' => 'health_at_risk_cancellation_rate',
-                'return' => 'health_at_risk_return_rate',
-                'refund' => 'health_at_risk_refund_rate',
-                'rating' => 'health_at_risk_rating',
-                'strikes' => 'health_at_risk_strikes',
+                'cancellation' => $policy->float('health_at_risk_cancellation_rate'),
+                'return' => $policy->float('health_at_risk_return_rate'),
+                'refund' => $policy->float('health_at_risk_refund_rate'),
+                'rating' => $policy->float('health_at_risk_rating'),
+                'strikes' => $policy->int('health_at_risk_strikes'),
             ],
             self::TIER_WATCH => [
-                'cancellation' => 'health_watch_cancellation_rate',
-                'return' => 'health_watch_return_rate',
-                'refund' => 'health_watch_refund_rate',
-                'rating' => 'health_watch_rating',
-                'strikes' => 'health_watch_strikes',
+                'cancellation' => $policy->float('health_watch_cancellation_rate'),
+                'return' => $policy->float('health_watch_return_rate'),
+                'refund' => $policy->float('health_watch_refund_rate'),
+                'rating' => $policy->float('health_watch_rating'),
+                'strikes' => $policy->int('health_watch_strikes'),
             ],
         ];
-
-        foreach ($bands as $tier => $keys) {
-            $crossed = $cancel > $policy->float($keys['cancellation'])
-                || $return > $policy->float($keys['return'])
-                || $refund > $policy->float($keys['refund'])
-                || $strikes >= $policy->int($keys['strikes'])
-                || ($ratedEnough && $rating !== null && $rating < $policy->float($keys['rating']));
-
-            if ($crossed) {
-                return $tier;
-            }
-        }
-
-        return self::TIER_GOOD;
     }
 
     // ---- the individual metrics, each from a measured column ----

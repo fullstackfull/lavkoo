@@ -2,9 +2,11 @@
 
 namespace App\Repositories;
 
+use App\Enums\PagedList;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Models\CustomerMarketLoyaltyAccount;
 use App\Models\User;
+use App\Services\Customer\CustomersByTheirOrders;
 use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Utils\DateRangeFilter;
 use Carbon\Carbon;
@@ -85,9 +87,7 @@ class CustomerRepository implements CustomerRepositoryInterface
             ->when(isset($filters['withCount']), function ($query) use ($filters) {
                 return $query->withCount($filters['withCount']);
             })
-            ->when(isset($filters['avoid_walking_customer']) && $filters['avoid_walking_customer'] == 1, function ($query) use ($filters) {
-                return $query->whereNot('email', 'walking@customer.com');
-            })
+            ->when(isset($filters['avoid_walking_customer']) && $filters['avoid_walking_customer'] == 1, fn ($query) => $query->withoutTheTillsOwnAccount())
             ->when(!empty($orderBy), function ($query) use ($orderBy) {
                 $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
             });
@@ -96,7 +96,7 @@ class CustomerRepository implements CustomerRepositoryInterface
 
     public function getCountForDashboard(?Carbon $startDate, ?Carbon $endDate): int
     {
-        return $this->user->whereNot('email', 'walking@customer.com')
+        return $this->user->withoutTheTillsOwnAccount()
             ->when($startDate && $endDate, function ($q) use ($startDate, $endDate) {
                 $q->whereBetween('created_at', [$startDate, $endDate]);
             })
@@ -126,6 +126,9 @@ class CustomerRepository implements CustomerRepositoryInterface
             ->when(isset($filters['is_active']) && in_array($filters['is_active'], ['0', '1']), function ($query) use ($filters) {
                 return $query->where('is_active', $filters['is_active']);
             })
+            ->when(in_array($filters['buys'] ?? null, CustomersByTheirOrders::ALL, true), function ($query) use ($filters) {
+                return CustomersByTheirOrders::narrow(customers: $query, standing: $filters['buys']);
+            })
             ->when(!empty($whereBetween) && !empty($whereBetweenFilters), function ($query) use ($whereBetween, $whereBetweenFilters) {
                 $query->whereBetween($whereBetween, $whereBetweenFilters);
             })
@@ -135,13 +138,12 @@ class CustomerRepository implements CustomerRepositoryInterface
             ->when(isset($filters['sort_by']) && $filters['sort_by'] == 'order_amount', function ($query) use ($filters) {
                 return $query->withSum('orders', 'order_amount')->orderBy('orders_sum_order_amount', 'desc');
             })
-            ->when(isset($filters['avoid_walking_customer']) && $filters['avoid_walking_customer'] == 1, function ($query) {
-                return $query->where(function ($q) {
-                    $q->whereNull('email')->orWhere('email', '!=', 'walking@customer.com');
-                });
-            })
+            ->when(isset($filters['avoid_walking_customer']) && $filters['avoid_walking_customer'] == 1, fn ($query) => $query->withoutTheTillsOwnAccount())
             ->when(!empty($orderBy), function ($query) use ($orderBy) {
-                $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
+                $query->when(isset($orderBy['orders_count']), fn ($query) => $query->withCount('orders'));
+                foreach ($orderBy as $column => $direction) {
+                    $query->orderBy($column, $direction);
+                }
             });
 
         if (!empty($takeItem) && $dataLimit == 'all') {
@@ -149,7 +151,7 @@ class CustomerRepository implements CustomerRepositoryInterface
         } else if (!empty($takeItem) && $dataLimit != 'all') {
             $allResults = $query->limit((int) $takeItem)->get();
             $page = request('page') ?? 1;
-            $perPage = $dataLimit;
+            $perPage = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
             $paginator = new LengthAwarePaginator(
                 items: $allResults->forPage($page, $perPage)->values(),
                 total: $allResults->count(),
@@ -210,11 +212,7 @@ class CustomerRepository implements CustomerRepositoryInterface
             ->when(!empty($skipIds) && count($skipIds) > 0, function ($query) use ($skipIds) {
                 $query->whereNotIn('id', $skipIds);
             })
-            ->when(isset($request['avoid_walking_customer']) && $request['avoid_walking_customer'] == 1, function ($query) {
-                $query->where(function ($q) {
-                    $q->whereNull('email')->orWhere('email', '!=', 'walking@customer.com');
-                });
-            })
+            ->when(isset($request['avoid_walking_customer']) && $request['avoid_walking_customer'] == 1, fn ($query) => $query->withoutTheTillsOwnAccount())
             ->when($searchValue, function ($query) use ($searchValue) {
                 $query->where(function ($query) use ($searchValue) {
                     foreach ($searchValue as $value) {

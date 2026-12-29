@@ -2,108 +2,81 @@
 
 @section('title', translate('batches_and_expiry'))
 
+@php
+    $names = ['past' => translate('their_day_has_passed'), 'soon' => translate('their_day_comes_soon'), 'later' => translate('there_is_time'), 'no_day' => translate('without_a_day'), 'used_up' => translate('used_up')];
+    $said = ['past' => translate('take_them_off_the_shelf'), 'soon' => translate('within_days') . ': ' . $horizon];
+@endphp
+
 @section('content')
+    <x-k.area name="supply" script />
     <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-calendar-clock"></i> {{ translate('batches_and_expiry') }}</h1>
-            <p class="mb-0 fs-12">{{ translate('track_batch_expiry_and_write_off_expired_stock') }}.</p>
-        </div>
+        <x-k.page-header :title="translate('batches_and_expiry')" :subtitle="translate('batches_track_expiry_they_do_not_change_sellable_stock')">
+            <x-slot:actions>
+                <button type="button" class="k-btn k-btn--primary" data-bs-toggle="offcanvas" data-bs-target="#new-batch" aria-controls="new-batch"><x-k.icon name="plus" :size="16" />{{ translate('record_a_batch') }}</button>
+            </x-slot:actions>
+        </x-k.page-header>
 
-        <div class="row mb-1">
-            <div class="col-sm-6 col-lg-3 mb-2">
-                <div class="card"><div class="card-body py-2 d-flex justify-content-between align-items-center">
-                    <span class="fs-12 text-muted">{{ translate('expiring_within_30_days') }}</span>
-                    <span class="h4 mb-0 text-warning">{{ $expiringCount }}</span>
-                </div></div>
+        <form method="get" class="k-sieve">
+            <div class="k-sieve__which">
+                <x-k.choose for="batch-filter" look="words" :label="translate('which_batches')">
+                    <x-k.choice value="all">{{ translate('all') }}</x-k.choice>
+                    <x-k.choice value="expired">{{ translate('expired') }}: <span class="k-num">{{ number_format($expiredCount) }}</span></x-k.choice>
+                    <x-k.choice value="expiring">{{ translate('expiring') }}: <span class="k-num">{{ number_format($expiringCount) }}</span></x-k.choice>
+                    <x-k.choice value="active">{{ translate('still_on_the_shelf') }}</x-k.choice>
+                </x-k.choose>
+                <select name="filter" id="batch-filter" class="form-control" onchange="this.form.submit()" aria-label="{{ translate('which_batches') }}">
+                    @foreach (['all', 'active', 'expiring', 'expired'] as $f)<option value="{{ $f }}" @selected($filter === $f)>{{ translate($f) }}</option>@endforeach
+                </select>
             </div>
-            <div class="col-sm-6 col-lg-3 mb-2">
-                <div class="card"><div class="card-body py-2 d-flex justify-content-between align-items-center">
-                    <span class="fs-12 text-muted">{{ translate('expired') }}</span>
-                    <span class="h4 mb-0 text-danger">{{ $expiredCount }}</span>
-                </div></div>
+            <div class="k-sieve__goods">
+                <label class="visually-hidden" for="batch-of">{{ translate('product') }}</label>
+                @include('admin-views.marketplace.partials.supply._find', ['id' => 'batch-of', 'value' => $productId, 'known' => $goods[$productId] ?? null, 'goes' => true])
+                <button class="k-round" aria-label="{{ translate('filter') }}"><x-k.icon name="search" :size="18" /></button>
             </div>
-        </div>
+        </form>
 
-        <div class="k-desk">
-            <div class="k-desk__make">
-                <div class="card mb-3">
-                    <div class="card-header"><h5 class="mb-0">{{ translate('record_a_batch') }}</h5></div>
-                    <div class="card-body">
-                        <form action="{{ route('admin.marketplace.batches.store') }}" method="post">
-                            @csrf
-                            <div class="mb-2"><label class="form-label fs-12">{{ translate('product_id') }} *</label>
-                                <input type="number" name="product_id" class="form-control" min="1" required value="{{ $productId }}"></div>
-                            <div class="mb-2"><label class="form-label fs-12">{{ translate('batch_number') }}</label>
-                                <input type="text" name="batch_number" class="form-control" maxlength="120"></div>
-                            <div class="row">
-                                <div class="col-7 mb-2"><label class="form-label fs-12">{{ translate('expiry_date') }}</label>
-                                    <input type="date" name="expiry_date" class="form-control"></div>
-                                <div class="col-5 mb-2"><label class="form-label fs-12">{{ translate('quantity') }} *</label>
-                                    <input type="number" name="quantity" class="form-control" min="0" value="0" required></div>
-                            </div>
-                            <div class="mb-2"><label class="form-label fs-12">{{ translate('note') }}</label>
-                                <input type="text" name="note" class="form-control" maxlength="512"></div>
-                            <button class="btn btn-primary w-100">{{ translate('save') }}</button>
-                            <small class="text-muted d-block mt-2">{{ translate('batches_track_expiry_they_do_not_change_sellable_stock') }}.</small>
-                        </form>
-                    </div>
-                </div>
-            </div>
-
-            <div class="k-desk__list">
-                <div class="card">
-                    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                        <h5 class="mb-0">{{ translate('batches') }}</h5>
-                        <form method="get" class="d-flex gap-2">
-                            <input type="number" name="product_id" value="{{ $productId }}" class="form-control form-control-sm" placeholder="{{ translate('product_id') }}" style="width:110px">
-                            <select name="filter" class="form-control form-control-sm" onchange="this.form.submit()">
-                                @foreach (['all','active','expiring','expired'] as $f)
-                                    <option value="{{ $f }}" {{ $filter === $f ? 'selected' : '' }}>{{ translate($f) }}</option>
-                                @endforeach
-                            </select>
-                        </form>
-                    </div>
-                    <div class="card-body p-0">
-                        <div class="k-table-wrap">
-                            <table class="k-table">
-                                <thead><tr>
-                                    <th>{{ translate('product') }}</th><th>{{ translate('batch_number') }}</th>
-                                    <th>{{ translate('expiry_date') }}</th><th class="text-end">{{ translate('quantity') }}</th>
-                                    <th>{{ translate('status') }}</th><th class="text-end">{{ translate('action') }}</th>
-                                </tr></thead>
-                                <tbody>
-                                @forelse ($batches as $b)
-                                    @php($expired = $b->isExpired())
-                                    <tr class="{{ $expired && $b->status === 'active' ? 'table-danger' : '' }}">
-                                        <td>#{{ $b->product_id }}</td>
-                                        <td>{{ $b->batch_number ?: '—' }}</td>
-                                        <td class="fs-12">{{ $b->expiry_date?->toDateString() ?: '—' }}
-                                            @if($expired && $b->status === 'active')<span class="k-badge k-badge--danger fs-10">{{ translate('expired') }}</span>@endif
-                                        </td>
-                                        <td class="text-end">{{ $b->quantity }}</td>
-                                        <td><span class="k-badge k-badge--{{ $b->status === 'active' ? 'success' : 'secondary' }}">{{ translate($b->status) }}</span></td>
-                                        <td class="text-end">
-                                            @if ($b->status === 'active' && $b->quantity > 0)
-                                                <form action="{{ route('admin.marketplace.batches.write-off', $b->id) }}" method="post" onsubmit="return confirm('{{ translate('write_off_this_batch_from_sellable_stock') }}?')">
-                                                    @csrf <button class="btn btn-sm btn-outline-danger">{{ translate('write_off') }}</button>
-                                                </form>
-                                            @else
-                                                <span class="text-muted fs-12">—</span>
-                                            @endif
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr><td colspan="6" class="text-center text-muted py-4">{{ translate('no_batches_yet') }}</td></tr>
-                                @endforelse
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                    @if ($paginator && $paginator->hasPages())
-                        <div class="card-footer">{{ $paginator->links() }}</div>
-                    @endif
-                </div>
-            </div>
+        <div class="k-shelves">
+        @forelse ($shelves as $shelf => $standing)
+            <section @class(['k-shelf-of', 'is-' . $shelf, 'is-short' => $standing->count() < 3, 'k-pane k-night' => $shelf === 'past'])>
+                <h2>{{ $names[$shelf] }}@isset($said[$shelf])<small>{{ $said[$shelf] }}</small>@endisset</h2>
+                <ul>@foreach ($standing as $b)@include('admin-views.marketplace.partials.supply._batch')@endforeach</ul>
+            </section>
+        @empty
+            <x-k.empty scene="bottle_full" :title="translate($productId || $filter !== 'all' ? 'no_batch_is_like_this' : 'no_batches_yet')" :text="translate('write_down_the_day_a_delivery_expires_and_it_stands_here_in_its_place')">
+                @if ($productId || $filter !== 'all')
+                    <x-slot:action><a class="k-btn k-btn--secondary" href="{{ route('admin.marketplace.batches.index') }}">{{ translate('show_all') }}</a></x-slot:action>
+                @endif
+            </x-k.empty>
+        @endforelse
         </div>
+        @if ($paginator && $paginator->hasPages()){{ $paginator->links() }}@endif
+    </div>
+
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="new-batch" aria-labelledby="new-batch-title" @if ($errors->any()) data-k-sent-back @endif>
+        <div class="offcanvas-header">
+            <h2 class="offcanvas-title" id="new-batch-title">{{ translate('record_a_batch') }}</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('close') }}"></button>
+        </div>
+        <form class="offcanvas-body k-newone" action="{{ route('admin.marketplace.batches.store') }}" method="post">
+            @csrf
+            <x-k.field :label="translate('which_product')" for="new-batch-product" required :error="$errors->first('product_id')">
+                @include('admin-views.marketplace.partials.supply._find', ['id' => 'new-batch-product', 'value' => old('product_id', $productId), 'known' => $goods[old('product_id', $productId)] ?? null, 'required' => true])
+            </x-k.field>
+            <x-k.field :label="translate('expiry_date')" for="new-batch-day" name="new-batch-day-name" :hint="translate('as_it_is_printed_on_the_box')" :error="$errors->first('expiry_date')">
+                <label class="k-day k-day--field"><b class="k-day__said">{{ translate('choose_a_day') }}</b><x-k.icon name="calendar" :size="16" /><input type="date" name="expiry_date" id="new-batch-day" value="{{ old('expiry_date') }}" aria-label="{{ translate('expiry_date') }}"></label>
+            </x-k.field>
+            <div class="k-newone__two">
+                <x-k.field :label="translate('quantity')" for="new-batch-quantity" required :error="$errors->first('quantity')">
+                    <input type="number" name="quantity" id="new-batch-quantity" class="form-control" min="0" value="{{ old('quantity', 0) }}" required inputmode="numeric">
+                </x-k.field>
+                <x-k.field :label="translate('batch_number')" for="new-batch-number" :error="$errors->first('batch_number')">
+                    <input type="text" name="batch_number" id="new-batch-number" class="form-control" maxlength="120" value="{{ old('batch_number') }}" dir="ltr">
+                </x-k.field>
+            </div>
+            <x-k.field :label="translate('note')" for="new-batch-note" :error="$errors->first('note')">
+                <input type="text" name="note" id="new-batch-note" class="form-control" maxlength="512" value="{{ old('note') }}">
+            </x-k.field>
+            <button class="k-btn k-btn--primary">{{ translate('put_it_on_the_shelf') }}</button>
+        </form>
     </div>
 @endsection

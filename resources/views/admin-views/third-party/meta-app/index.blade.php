@@ -2,257 +2,79 @@
 
 @section('title', translate('Meta_App_Tracking'))
 
+@php
+    // The road of a customer through the app; each station is told to Meta or kept.
+    $events = [
+        'app_open' => ['name' => translate('opens_the_app'), 'icon' => 'smartphone'],
+        'complete_registration' => ['name' => translate('makes_an_account'), 'icon' => 'user-plus'],
+        'search' => ['name' => translate('looks_for_something'), 'icon' => 'search'],
+        'view_content' => ['name' => translate('looks_at_a_product'), 'icon' => 'eye'],
+        'add_to_cart' => ['name' => translate('lays_it_in_the_basket'), 'icon' => 'cart'],
+        'initiate_checkout' => ['name' => translate('goes_to_pay'), 'icon' => 'card'],
+        'purchase' => ['name' => translate('has_bought'), 'icon' => 'receipt'],
+    ];
+    $savedEvents = $integration?->events ?? [];
+    $isTold = $integration?->is_active && filled($integration?->meta_app_id);
+@endphp
+
 @section('content')
-<div class="content container-fluid">
+    <x-k.area name="connections" script />
+    <div class="content container-fluid">
+        <x-k.page-header :title="translate('Meta_App_Tracking')">
+            <x-slot:actions><a class="k-btn k-btn--secondary" href="{{ route('admin.third-party.analytics-index') }}">{{ translate('Marketing_Tools') }}</a></x-slot:actions>
+        </x-k.page-header>
+        <x-k.way :label="translate('platform')">
+            <x-k.way-to :href="route('admin.meta-app.index', ['app_type' => $appType, 'platform' => 'android'])" :open="$platform === 'android'">Android</x-k.way-to>
+            <x-k.way-to :href="route('admin.meta-app.index', ['app_type' => $appType, 'platform' => 'ios'])" :open="$platform === 'ios'">iOS</x-k.way-to>
+        </x-k.way>
 
-    <div class="mb-3">
-        <h1 class="h1 mb-0">
-            {{ translate('Meta_App_Tracking') }}
-        </h1>
-    </div>
+        <form action="{{ route('admin.meta-app.store') }}" method="POST">
+            @csrf
+            <input type="hidden" name="app_type" value="{{ $appType }}">
+            <input type="hidden" name="platform" value="{{ $platform }}">
 
-    <div class="bg-info bg-opacity-10 fs-12 px-12 py-10 text-dark rounded mb-3">
-        {{ translate('Configure_Meta_SDK_settings_and_choose_which_app_events_should_be_sent_to_Meta.') }}
-    </div>
-
-    <div class="card">
-        <div class="card-body">
-
-            @php
-                $events = [
-                    'app_open' => 'App Open',
-                    'complete_registration' => 'Complete Registration',
-                    'search' => 'Search',
-                    'view_content' => 'View Content',
-                    'add_to_cart' => 'Add To Cart',
-                    'initiate_checkout' => 'Initiate Checkout',
-                    'purchase' => 'Purchase',
-                ];
-
-                $savedEvents = $integration?->events ?? [];
-            @endphp
-
-            <form action="{{ route('admin.meta-app.store') }}" method="POST">
-                @csrf
-
-                <div class="row g-3">
-
-                    {{-- App Type --}}
-                    <div class="col-md-6">
-                        <label class="form-label">
-                            {{ translate('App_Type') }}
-                        </label>
-
-                        <select
-                            name="app_type"
-                            id="app_type"
-                            class="form-control"
-                            required
-                            onchange="reloadMetaSettings()"
-                        >
-                            <option
-                                value="customer"
-                                {{ $appType === 'customer' ? 'selected' : '' }}
-                            >
-                                {{ translate('customer_app') }}
-                            </option>
-
-                          <!--   <option
-                                value="vendor"
-                                {{ $appType === 'vendor' ? 'selected' : '' }}
-                            >
-                                {{ translate('vendor_app') }}
-                            </option>
-
-                            <option
-                                value="delivery"
-                                {{ $appType === 'delivery' ? 'selected' : '' }}
-                            >
-                                {{ translate('Delivery_App') }}
-                            </option> -->
-                      
-                      
-                      
-                        </select>
+            <section class="k-pane k-night k-stage k-wayfare" aria-labelledby="k-wayfare-name">
+                <div class="k-wayfare__head">
+                    <div>
+                        <h2 id="k-wayfare-name">{{ translate('what_the_app_tells_meta_about_a_customers_way') }}</h2>
+                        <p>{{ $isTold ? translate('every_lit_station_is_told') : translate('nothing_is_told_now_the_stations_are_kept_for_later') }}</p>
                     </div>
-
-                    {{-- Platform --}}
-                    <div class="col-md-6">
-                        <label class="form-label">
-                            {{ translate('platform') }}
-                        </label>
-
-                        <select
-                            name="platform"
-                            id="platform"
-                            class="form-control"
-                            required
-                            onchange="reloadMetaSettings()"
-                        >
-                            <option
-                                value="android"
-                                {{ $platform === 'android' ? 'selected' : '' }}
-                            >
-                                Android
-                            </option>
-
-                            <option
-                                value="ios"
-                                {{ $platform === 'ios' ? 'selected' : '' }}
-                            >
-                                iOS
-                            </option>
-                        </select>
-                    </div>
-
-                    {{-- Meta App ID --}}
-                    <div class="col-md-12">
-                        <label class="form-label">
-                            {{ translate('Meta_App_ID') }}
-                        </label>
-
-                        <input
-                            type="text"
-                            name="meta_app_id"
-                            class="form-control"
-                            value="{{ old('meta_app_id', $integration?->meta_app_id) }}"
-                            placeholder="123456789012345"
-                        >
-                    </div>
-
-
-
-                    {{-- Meta Client Token --}}
-<div class="col-md-12">
-    <label class="form-label">
-        {{ translate('Meta_Client_Token') }}
-    </label>
-
-    <input
-        type="text"
-        name="client_token"
-        class="form-control"
-        value="{{ old('client_token', $integration?->client_token) }}"
-        placeholder="{{ translate('Enter_Meta_Client_Token') }}"
-    >
-</div>
-
-
-                    {{-- Android Package Name --}}
-                    @if($platform === 'android')
-                        <div class="col-md-12">
-                            <label class="form-label">
-                                {{ translate('Android_Package_Name') }}
-                            </label>
-
-                            <input
-                                type="text"
-                                name="package_name"
-                                class="form-control"
-                                value="{{ old('package_name', $integration?->package_name) }}"
-                                placeholder="com.example.app"
-                            >
-                        </div>
-                    @endif
-
-                    {{-- iOS Bundle ID --}}
-                    @if($platform === 'ios')
-                        <div class="col-md-12">
-                            <label class="form-label">
-                                {{ translate('iOS_Bundle_ID') }}
-                            </label>
-
-                            <input
-                                type="text"
-                                name="bundle_id"
-                                class="form-control"
-                                value="{{ old('bundle_id', $integration?->bundle_id) }}"
-                                placeholder="com.example.app"
-                            >
-                        </div>
-                    @endif
-
-                </div>
-
-                <hr class="my-4">
-
-                {{-- Events --}}
-                <h4 class="mb-3">
-                    {{ translate('App_Events') }}
-                </h4>
-
-                <div class="row g-3">
-                    @foreach($events as $key => $label)
-                        <div class="col-md-4">
-                            <label class="d-flex align-items-center gap-2">
-                                <input
-                                    type="checkbox"
-                                    name="events[{{ $key }}]"
-                                    value="1"
-                                    {{ !empty($savedEvents[$key]) ? 'checked' : '' }}
-                                >
-
-                                <span>
-                                    {{ $label }}
-                                </span>
-                            </label>
-                        </div>
-                    @endforeach
-                </div>
-
-                <hr class="my-4">
-
-                {{-- Active --}}
-                <div class="d-flex align-items-center gap-3">
-                    <label class="switcher">
-                        <input
-                            class="switcher_input"
-                            type="checkbox"
-                            name="is_active"
-                            value="1"
-                            {{ $integration?->is_active ? 'checked' : '' }}
-                        >
-
-                        <span class="switcher_control"></span>
+                    <label class="k-wayfare__switch"><span>{{ translate('Enable_Meta_App_Tracking') }}</span>
+                        <span class="switcher"><input class="switcher_input" type="checkbox" name="is_active" value="1" {{ $integration?->is_active ? 'checked' : '' }}><span class="switcher_control"></span></span>
                     </label>
-
-                    <span>
-                        {{ translate('Enable_Meta_App_Tracking') }}
-                    </span>
                 </div>
+                <ol class="k-wayfare__stations" aria-label="{{ translate('App_Events') }}">
+                    @foreach ($events as $key => $event)
+                        <li><label><input type="checkbox" name="events[{{ $key }}]" value="1" {{ !empty($savedEvents[$key]) ? 'checked' : '' }}><span class="k-wayfare__stop"><x-k.icon :name="$event['icon']" :size="22" /></span><b>{{ $event['name'] }}</b></label></li>
+                    @endforeach
+                </ol>
+            </section>
 
-                {{-- Save --}}
-                <div class="mt-4">
-                    <x-k.step-up id="meta-app" action="credential_change" />
-                    <button
-                        type="submit"
-                        class="btn btn-primary px-4"
-                    >
-                        {{ translate('Save') }}
-                    </button>
-                </div>
-
-            </form>
-
-        </div>
+            <div class="k-sheet">
+                <x-k.part :title="translate('the_app_as_meta_knows_it')" :lead="translate('Configure_Meta_SDK_settings_and_choose_which_app_events_should_be_sent_to_Meta.')">
+                    <x-k.line :label="translate('Meta_App_ID')" for="meta-app-id">
+                        <input type="text" id="meta-app-id" dir="ltr" inputmode="numeric" name="meta_app_id" class="form-control" value="{{ old('meta_app_id', $integration?->meta_app_id) }}" placeholder="123456789012345">
+                    </x-k.line>
+                    <x-k.line :label="translate('Meta_Client_Token')" for="meta-client-token">
+                        <div class="input-group" dir="ltr">
+                            <input type="password" id="meta-client-token" autocomplete="off" name="client_token" class="form-control" value="{{ app(\App\Services\Settings\MaskedCredentials::class)->shown(key: 'client_token', value: $integration?->client_token) }}">
+                            <div class="input-group-append changePassTarget"><a class="k-round k-round--small" href="javascript:" aria-label="{{ translate('show_password') }}"><x-k.icon name="eye" :size="17" /></a></div>
+                        </div>
+                    </x-k.line>
+                    @if($platform === 'android')
+                        <x-k.line :label="translate('Android_Package_Name')" for="meta-package">
+                            <input type="text" id="meta-package" dir="ltr" name="package_name" class="form-control" value="{{ old('package_name', $integration?->package_name) }}" placeholder="com.example.app">
+                        </x-k.line>
+                    @endif
+                    @if($platform === 'ios')
+                        <x-k.line :label="translate('iOS_Bundle_ID')" for="meta-bundle">
+                            <input type="text" id="meta-bundle" dir="ltr" name="bundle_id" class="form-control" value="{{ old('bundle_id', $integration?->bundle_id) }}" placeholder="com.example.app">
+                        </x-k.line>
+                    @endif
+                </x-k.part>
+                <x-k.step-up id="meta-app" action="credential_change" />
+                <x-k.save><button type="submit" class="k-btn k-btn--primary">{{ translate('Save') }}</button></x-k.save>
+            </div>
+        </form>
     </div>
-
-</div>
-
-<script>
-    function reloadMetaSettings() {
-        const appType = document.getElementById('app_type').value;
-        const platform = document.getElementById('platform').value;
-
-        const url = new URL(
-            "{{ route('admin.meta-app.index') }}",
-            window.location.origin
-        );
-
-        url.searchParams.set('app_type', appType);
-        url.searchParams.set('platform', platform);
-
-        window.location.href = url.toString();
-    }
-</script>
 @endsection

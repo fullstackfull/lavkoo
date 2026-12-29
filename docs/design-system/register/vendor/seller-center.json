@@ -1,0 +1,220 @@
+{
+    "resources/views/seller-views/audit/index.blade.php": {
+        "name": "Nav audit",
+        "kind": "page",
+        "address": "/vendor/audit",
+        "seen by": "a vendor",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The diary of the shop by day: who did what in words, repeated entries told once, changes as was and is; what was done is told in words"
+    },
+    "resources/views/seller-views/automation/builder.blade.php": {
+        "name": "Automation: builder",
+        "kind": "page",
+        "address": "/vendor/automation/new",
+        "seen by": "a vendor",
+        "windows": [
+            "k-rule-goes"
+        ],
+        "forms": [
+            "#sc-rule-form",
+            "to its own address"
+        ],
+        "fields": 10,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the shop watches and what it then does are chosen by their pictures; the rule stands as one sentence on the night stage with its number to fill in"
+    },
+    "resources/views/seller-views/automation/history.blade.php": {
+        "name": "Nav automation history",
+        "kind": "page",
+        "address": "/vendor/automation/history",
+        "seen by": "a vendor",
+        "windows": [
+            "sc-run"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "old look": 0,
+        "state": "composed",
+        "composed": "The runs by day as a thread; one run opens in a drawer with what it changed and why it stopped; the filter of the centre wears the same sheet as the other lists"
+    },
+    "resources/views/seller-views/automation/index.blade.php": {
+        "name": "Nav automation rules",
+        "kind": "page",
+        "address": "/vendor/automation?action=new",
+        "seen by": "a vendor",
+        "forms": [
+            "to its own address"
+        ],
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every rule told as a sentence with the thing it watches, what it did, and its buttons."
+    },
+    "resources/views/seller-views/automation/preview.blade.php": {
+        "name": "Preview matches",
+        "kind": "page",
+        "address": "/vendor/automation/1/preview",
+        "seen by": "a vendor",
+        "forms": [
+            "to its own address"
+        ],
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the rule would do now: the sentence, the count and each product turning from one state to the other, and nothing is changed."
+    },
+    "resources/views/seller-views/control-tower.blade.php": {
+        "name": "Nav control tower",
+        "kind": "page",
+        "address": "/vendor/control-tower",
+        "seen by": "a vendor",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Lamps by area over the four queues; every cause is one line of time on which its orders lie as beads before and after now, opened in place; the scale reads whole in English on a small desk"
+    },
+    "resources/views/seller-views/foundation.blade.php": {
+        "name": "Foundation",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The sheet of parts of the centre, lamps, clocks and bottles, and its empty lists; seen with debug on only."
+    },
+    "resources/views/seller-views/help.blade.php": {
+        "name": "Help",
+        "kind": "page",
+        "address": "/vendor/help",
+        "seen by": "a vendor",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Ask a person first, then where things are, then the keys drawn as keys."
+    },
+    "resources/views/seller-views/home.blade.php": {
+        "name": "Nav seller home",
+        "kind": "page",
+        "address": "/vendor/overview?period=7d",
+        "seen by": "a vendor",
+        "old look": 0,
+        "state": "composed",
+        "composed": "What was sold stands day by day beside the same days earlier, one currency at a time with its own sum; the lamp beside it says what needs the seller today, the best sellers stand in niches, the purses are jars and three meters show how near the limits are; money is drawn only for whoever may read it"
+    },
+    "resources/views/seller-views/inventory/index.blade.php": {
+        "name": "Nav inventory",
+        "kind": "page",
+        "address": "/vendor/inventory?action=adjust",
+        "seen by": "a vendor",
+        "windows": [
+            "k-asks"
+        ],
+        "forms": [
+            "#k-asks-form"
+        ],
+        "tables": 1,
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Four bottles say what the shop holds; every product stands beside its own bottle, full with a month of sales"
+    },
+    "resources/views/seller-views/inventory/movements.blade.php": {
+        "name": "Nav movements",
+        "kind": "page",
+        "address": "/vendor/inventory/movements?type=receipt",
+        "seen by": "a vendor",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The movements as a journal: what went in or out, why, by whom and what was left after it."
+    },
+    "resources/views/seller-views/issues/index.blade.php": {
+        "name": "Nav issue center",
+        "kind": "page",
+        "address": "/vendor/issues",
+        "seen by": "a vendor",
+        "windows": [
+            "k-asks"
+        ],
+        "forms": [
+            "#k-asks-form"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What is alike stands together: the gravest matter on a night stage with its number and a row of labels gone through one by one, two more beside each other, the rest folded; one kind opens as a list of faces"
+    },
+    "resources/views/seller-views/issues/show.blade.php": {
+        "name": "Issues: show",
+        "kind": "page",
+        "address": "/vendor/issues/1",
+        "seen by": "a vendor",
+        "old look": 0,
+        "state": "composed",
+        "composed": "One issue as an opened letter: stamp, why it matters, what to do, what it covers and its story."
+    },
+    "resources/views/seller-views/opportunities/index.blade.php": {
+        "name": "Nav opportunities",
+        "kind": "page",
+        "address": "/vendor/opportunities",
+        "seen by": "a vendor",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each chance with its own drawn thing, the number of products, their faces in arches and one step."
+    },
+    "resources/views/seller-views/orders/index.blade.php": {
+        "name": "Nav all orders",
+        "kind": "page",
+        "address": "/vendor/orders",
+        "seen by": "a vendor",
+        "windows": [
+            "k-asks"
+        ],
+        "forms": [
+            "#k-asks-form",
+            "seller.orders."
+        ],
+        "tables": 1,
+        "fields": 8,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Three clocks for the hour each order has to leave, tabs with their counts, rows that begin with the time left; filters in a drawer, a bar for the chosen, folded into order cards on the phone; its filter is the floating sheet of the other lists, a bottom sheet on the phone, and names stay whole in English on a small desk"
+    },
+    "resources/views/seller-views/orders/labels.blade.php": {
+        "name": "Orders: labels",
+        "kind": "page",
+        "tables": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A label of ten by fifteen centimetres: from, to, barcode, number and what the courier collects, as a paper of the same hand."
+    },
+    "resources/views/seller-views/orders/show.blade.php": {
+        "name": "Orders: show",
+        "kind": "page",
+        "address": "/vendor/orders/124060",
+        "seen by": "a vendor",
+        "tables": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The promised hour and the whole road of the order stand on one night stage over the receipt and the parcel"
+    },
+    "resources/views/seller-views/permission-denied.blade.php": {
+        "name": "Access Denied",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "A closed bag, whom to ask and which right is missing, inside the shell."
+    },
+    "resources/views/seller-views/products/index.blade.php": {
+        "name": "Nav products",
+        "kind": "page",
+        "address": "/vendor/products?ids=41%2C87%2C153%2C14%2C90%2C51%2C63%2C64%2C33%2C68%2C48%2C80",
+        "seen by": "a vendor",
+        "windows": [
+            "k-asks"
+        ],
+        "forms": [
+            "#k-asks-form"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every offer a line with its face in an arch, what is missing in words beside a bar, price and stock; filters in a drawer, cards on the phone."
+    }
+}

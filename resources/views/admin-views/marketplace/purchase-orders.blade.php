@@ -3,59 +3,70 @@
 @section('title', translate('purchase_orders'))
 
 @php
-    $statusMap = ['draft' => 'secondary', 'ordered' => 'info', 'partially_received' => 'warning', 'received' => 'success', 'canceled' => 'danger'];
+    $states = ['draft' => 'it_is_written', 'ordered' => 'it_is_ordered', 'partially_received' => 'some_of_it_came', 'received' => 'all_of_it_came', 'canceled' => 'it_was_called_off'];
+    $stops = $arrivals->groupBy(static fn (array $arrival): string => $arrival['order']->expected_at?->toDateString() ?? '');
 @endphp
 
 @section('content')
+    <x-k.area name="supply" script />
     <div class="content container-fluid">
-        <div class="mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
-            <h1 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-inbox-in"></i> {{ translate('purchase_orders') }}</h1>
-            <div class="d-flex gap-2">
-                <a href="{{ route('admin.marketplace.suppliers.index') }}" class="btn btn-outline-primary btn-sm">{{ translate('suppliers') }}</a>
-                <a href="{{ route('admin.marketplace.purchase-orders.create') }}" class="btn btn-primary btn-sm">{{ translate('new_purchase_order') }}</a>
-            </div>
-        </div>
+        <x-k.page-header :title="translate('purchase_orders')" :subtitle="translate('what_you_ordered_from_your_suppliers_and_when_it_comes')">
+            <x-slot:actions>
+                <a href="{{ route('admin.marketplace.suppliers.index') }}" class="k-btn k-btn--secondary">{{ translate('suppliers') }}</a>
+                <a href="{{ route('admin.marketplace.purchase-orders.create') }}" class="k-btn k-btn--primary"><x-k.icon name="plus" :size="16" />{{ translate('new_purchase_order') }}</a>
+            </x-slot:actions>
+        </x-k.page-header>
 
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <h5 class="mb-0">{{ translate('all_Orders') }}</h5>
-                <form method="get">
-                    <select name="status" class="form-control form-control-sm" onchange="this.form.submit()">
-                        <option value="">{{ translate('all_statuses') }}</option>
-                        @foreach (array_keys($statusMap) as $s)
-                            <option value="{{ $s }}" {{ $status === $s ? 'selected' : '' }}>{{ translate($s) }}</option>
-                        @endforeach
-                    </select>
-                </form>
+        @if ($arrivals->isNotEmpty())
+            <section class="k-pane k-night k-stage k-coming" aria-labelledby="coming-title">
+                <h2 id="coming-title">{{ translate('what_is_coming') }}</h2>
+                <ol>
+                    @foreach ($stops as $day => $loads)
+                        <li @class(['is-late' => $loads->first()['late'], 'is-some-day' => $day === ''])>
+                            <strong>@if ($day === ''){{ translate('without_a_day') }}@elseif ($day === now()->toDateString()){{ translate('today') }}@else{{ dateForItsReaders($day, 'j M') }}@endif</strong>
+                            <small>@if ($loads->first()['late']){{ translate('it_should_have_come') }}@elseif ($day !== '' && $day !== now()->toDateString()){{ dateForItsReaders($day, 'l') }}@endif</small>
+                            @foreach ($loads as $load)
+                                <a class="k-crate" href="{{ route('admin.marketplace.purchase-orders.show', $load['order']->id) }}">
+                                    <span class="k-crate__goods" aria-hidden="true">
+                                        @forelse (array_slice($load['products'], 0, 3) as $product)<img src="{{ $goods[$product]['picture'] ?? '' }}" alt="" width="40" height="48" loading="lazy">@empty<x-k.icon name="catalog" :size="22" />@endforelse
+                                    </span>
+                                    <b><bdi>{{ $load['order']->supplier->name ?? $load['order']->reference }}</bdi></b>
+                                    <span>{{ translate('pieces') }}: <b class="k-num">{{ number_format($load['pieces']) }}</b></span>
+                                </a>
+                            @endforeach
+                        </li>
+                    @endforeach
+                </ol>
+            </section>
+        @endif
+
+        <form method="get" class="k-sieve">
+            <div class="k-sieve__which">
+                <x-k.choose for="order-status" look="words" :label="translate('which_orders')">
+                    <x-k.choice value="">{{ translate('all') }}</x-k.choice>
+                    @foreach ($states as $state => $word)<x-k.choice :value="$state">{{ translate($word) }}</x-k.choice>@endforeach
+                </x-k.choose>
+                <select name="status" id="order-status" class="form-control" onchange="this.form.submit()" aria-label="{{ translate('which_orders') }}">
+                    <option value="">{{ translate('all_statuses') }}</option>
+                    @foreach ($states as $state => $word)<option value="{{ $state }}" @selected($status === $state)>{{ translate($word) }}</option>@endforeach
+                </select>
             </div>
-            <div class="card-body p-0">
-                <div class="k-table-wrap">
-                    <table class="k-table">
-                        <thead><tr>
-                            <th>{{ translate('reference') }}</th><th>{{ translate('supplier') }}</th>
-                            <th>{{ translate('status') }}</th><th class="text-end">{{ translate('total') }}</th>
-                            <th>{{ translate('expected') }}</th><th class="text-end">{{ translate('action') }}</th>
-                        </tr></thead>
-                        <tbody>
-                        @forelse ($orders as $o)
-                            <tr>
-                                <td><a href="{{ route('admin.marketplace.purchase-orders.show', $o->id) }}">{{ $o->reference }}</a></td>
-                                <td>{{ $o->supplier->name ?? '—' }}</td>
-                                <td><span class="k-badge k-badge--{{ $statusMap[$o->status] ?? 'secondary' }}">{{ translate($o->status) }}</span></td>
-                                <td class="text-end">{{ amountWithoutCode(amount: $o->total, currencyCode: $o->currency) }}</td>
-                                <td class="fs-12">{{ $o->expected_at?->toDateString() ?: '—' }}</td>
-                                <td class="text-end"><a href="{{ route('admin.marketplace.purchase-orders.show', $o->id) }}" class="btn btn-sm btn-outline-primary">{{ translate('open') }}</a></td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="6" class="text-center text-muted py-4">{{ translate('no_purchase_orders_yet') }}</td></tr>
-                        @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            @if ($paginator && $paginator->hasPages())
-                <div class="card-footer">{{ $paginator->links() }}</div>
-            @endif
-        </div>
+        </form>
+
+        @forelse ($orders as $o)
+            @if ($loop->first)<ul class="k-sheets">@endif
+            <li @class(['k-sheet-of', 'is-off' => $o->status === 'canceled'])>
+                <a class="k-sheet-of__name" href="{{ route('admin.marketplace.purchase-orders.show', $o->id) }}"><b><bdi>{{ $o->supplier->name ?? translate('supplier') }}</bdi></b><small class="k-num">{{ $o->reference }}</small></a>
+                @include('admin-views.marketplace.partials.supply._paper-road')
+                <span class="k-sheet-of__when">@if ($o->expected_at && ! in_array($o->status, ['received', 'canceled'], true))<small>{{ translate('expected_on') }}</small>{{ dateForItsReaders($o->expected_at, 'j M Y') }}@elseif ($o->received_at)<small>{{ translate('it_came_on') }}</small>{{ dateForItsReaders($o->received_at, 'j M Y') }}@endif</span>
+                <span class="k-sheet-of__sum"><small>{{ translate('total') }}</small>{{ amountWithCode(amount: $o->total, currencyCode: $o->currency) }}@if (blank($o->currency))<small>{{ translate('currency') }}: {{ translate('not_said') }}</small>@endif</span>
+            </li>
+            @if ($loop->last)</ul>@endif
+        @empty
+            <x-k.empty scene="receipt" :title="translate($status ? 'no_order_stands_here' : 'no_purchase_orders_yet')" :text="translate($status ? 'choose_another_place_on_the_road' : 'write_down_what_you_need_and_from_whom')">
+                <x-slot:action><a href="{{ route('admin.marketplace.purchase-orders.' . ($status ? 'index' : 'create')) }}" class="k-btn k-btn--secondary">{{ translate($status ? 'show_all' : 'new_purchase_order') }}</a></x-slot:action>
+            </x-k.empty>
+        @endforelse
+        @if ($paginator && $paginator->hasPages()){{ $paginator->links() }}@endif
     </div>
 @endsection

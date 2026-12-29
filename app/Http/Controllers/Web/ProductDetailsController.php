@@ -76,7 +76,9 @@ class ProductDetailsController extends Controller
             $productPublishingHouseInfo = $this->productService->getProductPublishingHouseInfo(product: $product);
 
             $overallRating = getOverallRating(reviews: $product?->reviews);
-            $wishlistStatus = $this->wishlistRepo->getListWhereCount(filters: ['product_id' => $product['id'], 'customer_id' => auth('customer')->id()]);
+            $wishlistStatus = auth('customer')->check()
+                ? $this->wishlistRepo->getListWhereCount(filters: ['product_id' => $product['id'], 'customer_id' => auth('customer')->id()])
+                : 0;
             $productReviews = $this->reviewRepo->getListWhere(
                 orderBy: ['id' => 'desc'],
                 filters: ['product_id' => $product['id']],
@@ -97,6 +99,7 @@ class ProductDetailsController extends Controller
                 scope: 'active',
                 filters: ['added_by' => $product['added_by'] == 'admin' ? 'in_house' : $product['added_by'], 'seller_id' => $product['user_id']],
                 whereNotIn: ['id' => [$product['id']]],
+                relations: ['reviews' => 'reviews', 'clearanceSale' => 'clearanceSale'],
                 dataLimit: 5,
                 offset: 1
             );
@@ -125,7 +128,7 @@ class ProductDetailsController extends Controller
                 scope: 'active',
                 filters: ['category_id' => $product['category_id']],
                 whereNotIn: ['id' => [$product['id']]],
-                relations: ['reviews' => 'reviews', 'brand' => 'brand'],
+                relations: ['reviews' => 'reviews', 'brand' => 'brand', 'clearanceSale' => 'clearanceSale'],
                 dataLimit: 12,
                 offset: 1
             );

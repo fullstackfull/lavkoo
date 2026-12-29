@@ -1,55 +1,42 @@
-{{--
-    Category landing header: the category's merchandising banner (inherited from
-    the nearest ancestor when the open category has none) and its sub-categories
-    as an entry strip. Both come from CategoryPageService; either half renders on
-    its own, and the whole block disappears when the category has neither.
---}}
-@php($categoryBanner = $categoryPageHeader['banner'] ?? null)
-@php($categorySubCategories = $categoryPageHeader['subCategories'] ?? collect())
-
-@if ($categoryBanner || $categorySubCategories->count() > 0)
-    <div class="category-header mb-3 mb-md-4" dir="{{ session('direction') }}">
-        @if ($categoryBanner)
-            {{-- Links to this category's own page rather than the generic listing url
-                 the banner CRUD generates, which is a second route to the same
-                 products with no header on it. --}}
-            <a class="category-header__banner d-block"
-               href="{{ route('category-products', ['slug' => $categoryPageHeader['category']['slug']]) }}">
-                {{-- The header banner is the page's largest paint. --}}
-                <img loading="eager" fetchpriority="high"
-                     src="{{ getStorageImages(path: $categoryBanner->photo_full_url, type: 'banner') }}"
-                     alt="{{ $categoryBanner['title'] ?? $categoryPageHeader['category']['name'] }}">
-                @if (!empty($categoryBanner['title']) || !empty($categoryBanner['sub_title']))
-                    <span class="category-header__banner-copy">
-                        @if (!empty($categoryBanner['title']))
-                            <span class="category-header__banner-title">{{ $categoryBanner['title'] }}</span>
-                        @endif
-                        @if (!empty($categoryBanner['sub_title']))
-                            <span class="category-header__banner-subtitle">{{ $categoryBanner['sub_title'] }}</span>
-                        @endif
-                    </span>
-                @endif
-            </a>
+{{-- The head of a department: its name, large, and what stands under it as arches on one shelf. Its photograph, or the nearest ancestor's, fades into the page. Both come from CategoryPageService. --}}
+@php
+    $__department = $categoryPageHeader['category'] ?? null;
+    $__banner = $categoryPageHeader['banner'] ?? null;
+    $__parts = $categoryPageHeader['subCategories'] ?? collect();
+@endphp
+@if ($__department)
+    @php
+        $__above = $__department['parent_id'] ? \App\Models\Category::with('parent')->find($__department['parent_id']) : null;
+        $__way = [translate('categories') => route('categories')];
+        foreach (array_filter([$__above?->parent, $__above]) as $__one) {
+            $__way[$__one['name']] = route('category-products', ['slug' => $__one['slug']]);
+        }
+        $__own = category_icon_url($__department);
+    @endphp
+    <header @class(['lk-dept', 'has-photo' => $__banner])>
+        @if ($__banner)
+            <span class="lk-dept__photo"><img loading="eager" fetchpriority="high" width="1200" height="400" src="{{ getStorageImages(path: $__banner->photo_full_url, type: 'banner') }}" alt=""></span>
         @endif
-
-        @if ($categorySubCategories->count() > 0)
-            <nav class="category-header__subs" aria-label="{{ translate('sub_categories') }}">
-                @foreach ($categorySubCategories as $subCategory)
-                    <a class="category-header__sub" href="{{ route('category-products', ['slug' => $subCategory['slug']]) }}">
-                        {{-- Sub-categories often carry no artwork of their own; a row of identical
-                             grey placeholders reads as broken, so those show a letter chip. --}}
-                        @php($subCategoryIcon = category_icon_url($subCategory))
-                        <span class="category-header__sub-img {{ $subCategoryIcon ? '' : 'is-letter' }}">
-                            @if ($subCategoryIcon)
-                                <img loading="lazy" src="{{ $subCategoryIcon }}" alt="{{ $subCategory['name'] }}">
-                            @else
-                                <span aria-hidden="true">{{ mb_substr(trim((string) $subCategory['name']), 0, 1) }}</span>
-                            @endif
-                        </span>
-                        <span class="category-header__sub-name">{{ $subCategory['name'] }}</span>
+        <div class="lk-dept__said">
+            <x-lk.trail :to="$__way + [$__department['name'] => null]" />
+            <h1 class="lk-dept__name" dir="auto">{{ $__department['name'] }}</h1>
+            @if (!empty($__banner['title']) || !empty($__banner['sub_title']))
+                <p class="lk-dept__text" dir="auto">{{ implode(' ', array_filter([$__banner['title'], $__banner['sub_title']])) }}</p>
+            @endif
+        </div>
+        @if (!$__banner && $__own)
+            <x-lk.arch class="lk-dept__own" :src="$__own" :width="320" :height="400" early />
+        @endif
+        @if ($__parts->isNotEmpty())
+            <nav class="lk-shelf" aria-label="{{ translate('sub_categories') }}">
+                @foreach ($__parts as $__part)
+                    @php($__icon = category_icon_url($__part))
+                    <a class="lk-shelf__one" href="{{ route('category-products', ['slug' => $__part['slug']]) }}">
+                        @if ($__icon)<x-lk.arch :src="$__icon" :width="200" :height="250" />@else<span class="lk-arch is-letter" aria-hidden="true">{{ mb_substr(trim((string) $__part['name']), 0, 1) }}</span>@endif
+                        <span dir="auto">{{ $__part['name'] }}</span>
                     </a>
                 @endforeach
             </nav>
         @endif
-    </div>
+    </header>
 @endif

@@ -8,13 +8,16 @@ use App\Http\Controllers\Vendor\Product\ProductController as VendorProductContro
 use App\Models\Seller;
 use App\Utils\Helpers;
 use Illuminate\Contracts\View\View as ViewContract;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\Support\BuildsProductCatalog;
 use Tests\Support\BuildsTaxModuleWorld;
 use Tests\Support\RestoresLanguageFiles;
+use Tests\Support\TeachesSqliteTheDateFunctionsOfMysql;
 use Tests\TestCase;
 
 /**
@@ -41,6 +44,7 @@ class AProductPageIsServedWhereNoPageSizeIsConfiguredTest extends TestCase
     use BuildsProductCatalog;
     use BuildsTaxModuleWorld;
     use RestoresLanguageFiles;
+    use TeachesSqliteTheDateFunctionsOfMysql;
 
     private const THE_SELLER = 9;
 
@@ -57,6 +61,14 @@ class AProductPageIsServedWhereNoPageSizeIsConfiguredTest extends TestCase
         $this->buildCatalogTables();
         $this->createTaxModuleTables();
         $this->seedCatalog();
+        // The file of a product says what it sold in the last month.
+        Schema::dropIfExists('orders');
+        Schema::create('orders', static function (Blueprint $table): void {
+            $table->id();
+            $table->string('order_status')->default('pending');
+            $table->timestamps();
+        });
+        $this->teachSqliteTheDateFunctionsOfMysql();
         $this->withPageSize(null);
     }
 

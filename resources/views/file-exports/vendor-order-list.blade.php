@@ -1,32 +1,18 @@
-<html>
+@use('App\Services\Documents\SheetFacts')
+@php
+    $facts = [
+        translate('vendor_Info') => [
+            translate('Shop_Name') => $data['shop']->name,
+            translate('shop_Phone') => $data['shop']->contact,
+            translate('shop_address') => $data['shop']->address,
+            translate('total_Order') => count($data['orders']),
+        ],
+        translate('order_Status') => SheetFacts::side(counts: collect($data['statusArray'])->mapWithKeys(fn (int|string $count, string $status): array => [translate($status === 'failed' ? 'failed_to_deliver' : $status) => $count])->all()),
+    ];
+@endphp
 <table>
     <thead>
-    <tr>
-        <th style="font-size: 18px">{{translate('vendor_Order_List')}}</th>
-    </tr>
-    <tr>
-
-        <th>{{ translate('vendor_Info').' '.'-' }}</th>
-        <th></th>
-        <th>
-            {{translate('Shop_Name').' '.'-'.' '.ucwords($data['shop']->name)}}
-            <br>
-            {{translate('shop_Phone').' '.'-'.' '.$data['shop']->contact ?? translate('data_not_found')}}
-            <br>
-            {{translate('shop_address').' '.'-'.' '.$data['shop']->address ?? translate('data_not_found')}}
-            <br>
-            {{translate('total_Order').' '.'-'.' '.count($data['orders']) }}
-        </th>
-    </tr>
-    <tr>
-        <th>{{translate('order_Status')}}</th>
-        <th></th>
-        <th>
-            @foreach ($data['statusArray'] as $key=>$value)
-                {{translate($key != 'failed' ? $key : 'failed_to_deliver').' '.'-'.' '.$value}}
-            @endforeach
-        </th>
-    </tr>
+    <x-sheet.head :title="translate('vendor_Order_List')" :facts="$facts"/>
     <tr>
         <th> {{translate('SL')}}    </th>
         <th> {{translate('Order_ID')}}    </th>
@@ -52,4 +38,3 @@
     @endforeach
     </tbody>
 </table>
-</html>

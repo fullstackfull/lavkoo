@@ -1,67 +1,63 @@
-@use('App\Services\Theme\Experience\ExperienceStyles')
-{{-- Equal tiles in a responsive grid — the classic promotional row, with an optional text overlay. --}}
+@use('App\Services\Theme\Studio\PictureTones')
+{{-- The promotional banners: tiles in a grid, a row that is pushed along (`rail`, `swipe`), or tiles that stand a step apart (`overlap`). The words of a tile stand on the
+     ground its own photograph ends in. --}}
 @php
     $cards = array_values(array_filter($cards ?? [], fn ($card) => !empty($card['image']) || !empty($card['title'])));
-    $columns = max(1, (int) ($columns ?? 2));
+    // Fewer banners than places share the row; none stands beside an empty one.
+    $columns = min(max(1, (int) ($columns ?? 2)), max(1, count($cards)));
     $gap = max(0, (int) ($gap ?? 24));
     $ratio = $settings['ratio'] ?? 'wide';
-    $showText = (bool) ($settings['overlay'] ?? true);
     $aspect = match ($ratio) {
-        'square'   => '1 / 1',
+        'square' => '1 / 1',
         'portrait' => '3 / 4',
-        'auto'     => 'auto',
-        default    => '16 / 9',
+        'auto' => 'auto',
+        default => '16 / 9',
     };
-@endphp
-
-@php
-    // Three arrangements of the same tiles: a grid, a scrolling rail for more banners than fit, and
-    // an overlapping stagger that reads as a composition instead of a table.
+    $showText = (bool) ($settings['overlay'] ?? true);
     $style = $style ?? ($settings['style'] ?? 'tiles');
-@endphp
-
-@php
-    // swipe = one horizontally snap-scrolling row, the same gesture the mosaic offers, available to
-    // every banner section that shows more than one card. Unlike 'rail' (which scrolls only when
-    // the tiles overflow), swipe is a deliberate carousel: fixed card width, snap points, touch.
+    // 'rail' runs on when the tiles are more than fit; 'swipe' is one row of a chosen height, each tile as wide as its own shape.
     $swipe = $style === 'swipe';
     $rotateMs = max(1500, (int) ($settings['rotate_ms'] ?? 4000));
+    $isAlone = $style === 'tiles' && count($cards) === 1;
+    // One banner left over for the last row stands in the middle of it.
+    $isOver = $style === 'tiles' && $columns > 1 && count($cards) > $columns && count($cards) % $columns === 1;
+    // The photographs of the shop leave their right side free, in both languages, unless the merchant has them turned round with the language.
+    $wordsStandLeft = \App\Services\Theme\Experience\ExperienceStyles::turned(section: $settings) !== '' && session('direction') !== 'rtl';
+    $tones = app(PictureTones::class);
 @endphp
 
 @if (count($cards))
-    <div class="{{ $swipe ? 'ml-mswipe' : ($style === 'rail' ? 'ml-rail' : 'ml-mosaic') }} ml-banners--{{ $style }} {{ $style === 'tiles' && count($cards) === 1 ? 'is-alone' : '' }} @if (empty($settings['columns_mobile'])) {{ $columns > 2 ? 'is-many' : ($ratio === 'wide' ? 'is-wide' : '') }} @endif"
+    <div class="{{ $swipe ? 'ml-mswipe' : ($style === 'rail' ? 'ml-rail' : 'ml-mosaic') }} ml-banners--{{ $style }} lk-items {{ $isAlone ? 'is-alone' . ($wordsStandLeft ? ' is-left' : '') : '' }} {{ ($settings['columns_tablet'] ?? '') !== '' && (int) $settings['columns_tablet'] < count($cards) ? 'is-counted-on-a-tablet' : '' }} {{ $isOver ? 'is-over' : '' }} @if (empty($settings['columns_mobile'])) {{ $columns > 2 ? 'is-many' : ($ratio === 'wide' ? 'is-wide' : '') }} @endif"
          @if ($swipe)
              style="--ml-sh:{{ max(120, (int) ($settings['height'] ?? 240)) }}px;gap:{{ $gap }}px"
          @elseif ($style !== 'rail')
-             style="grid-template-columns:repeat(var(--tb-cols,{{ $columns }}),minmax(0,1fr));gap:{{ $gap }}px"
+             style="grid-template-columns:repeat({{ count($cards) <= $columns ? $columns : "var(--tb-cols,{$columns})" }},minmax(0,1fr));gap:{{ $gap }}px{{ $isOver ? ';--lk-one:calc((100% - ' . ($columns - 1) * $gap . "px) / {$columns})" : '' }}"
+         @else
+             style="--tb-gap:{{ $gap }}px"
          @endif>
         @foreach ($cards as $card)
             @php
-                // Extra frames travel with the card everywhere, not just in the mosaic: a banner
-                // with three pictures crossfades wherever it is placed.
                 $frames = array_values(array_filter($card['images'] ?? [$card['image'] ?? null]));
-                $shape = in_array($card['span'] ?? null, ['small', 'square', 'wide', 'tall', 'large', 'strip'], true)
-                    ? $card['span'] : null;
+                $shape = in_array($card['span'] ?? null, ['small', 'square', 'wide', 'tall', 'large', 'strip'], true) ? $card['span'] : null;
+                $picture = ($card['image'] ?? null) ?: ($frames[0] ?? null);
+                $tone = count($frames) > 1 ? '' : ($isAlone
+                    ? $tones->style(address: $picture, edge: 'right', as: '-wide') . $tones->style(address: ($card['image_mobile'] ?? null) ?: $picture, edge: 'bottom')
+                    : $tones->style(address: $picture, edge: 'bottom'));
+                $isSaid = $showText && (!empty($card['title']) || !empty($card['subtitle']));
             @endphp
             <a class="ml-tile ml-reveal {{ count($frames) > 1 ? 'ml-tile--frames' : '' }} {{ $swipe && $shape ? 'ml-tile--' . $shape : '' }}"
                data-delay="{{ $loop->index % 6 }}" @if (count($frames) > 1) data-rotate="{{ $rotateMs }}" @endif
                @if (!empty($card['link'])) href="{{ $card['link'] }}" @endif
-               style="{{ $aspect !== 'auto' && !$swipe ? 'aspect-ratio:' . $aspect . ';' : '' }}">
-                @if (count($frames) < 2)
-                    @include('theme-sections.partials.picture', ['card' => $card, 'section' => $settings, 'placeholder' => $placeholder, 'class' => 'ml-tile__frame is-on'])
-                @else
-                    @foreach ($frames as $frame)
-                        <img src="{{ $frame }}" alt="{{ ($card['image_alt'] ?? null) ?: ($card['title'] ?? '') }}" loading="lazy" @if ($picture = ExperienceStyles::picture(card: $card, section: $settings)) style="{{ $picture }}" @endif
-                             class="{{ count($frames) > 1 ? 'ml-tile__frame ' . ($loop->first ? 'is-on' : '') : '' }}">
-                    @endforeach
-                @endif
+               style="{{ $tone }}{{ $aspect !== 'auto' && !$swipe ? "--lk-shape:{$aspect}" : '' }}">
+                @include('theme-sections.partials.tile-picture')
                 @if (!empty($card['badge']))<span class="ml-tile__badge">{{ $card['badge'] }}</span>@endif
-                @if ($showText && (!empty($card['title']) || !empty($card['subtitle'])))
-                    <span class="ml-tile__scrim"></span>
+                @if ($isSaid)
                     <span class="ml-tile__body">
-                        @if (!empty($card['title']))<h4>{{ $card['title'] }}</h4>@endif
-                        @if (!empty($card['subtitle']))<p>{{ $card['subtitle'] }}</p>@endif
-                        @if (!empty($card['button_text']))<span class="ml-btn ml-btn-light">{{ $card['button_text'] }}</span>@endif
+                        <span class="ml-tile__words">
+                            @if (!empty($card['title']))<h4>{{ $card['title'] }}</h4>@endif
+                            @if (!empty($card['subtitle']))<p>{{ $card['subtitle'] }}</p>@endif
+                        </span>
+                        @if (!empty($card['button_text']))<span class="ml-btn">{{ $card['button_text'] }}</span>@endif
                     </span>
                 @endif
             </a>

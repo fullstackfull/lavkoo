@@ -43,6 +43,8 @@ class StorefrontIsolationTest extends PlatformAdminTestCase
         $this->seedMarketScenario();
         $this->buildStorefrontLegalDocumentsTable();
         config(['gcc.storefronts.enabled' => true, 'gcc.storefronts.countries.AE.active' => true, 'gcc.storefronts.countries.KW.active' => true]);
+        // The platform is read in one language here, so a header that names another changes no word of an answer, and what it did change would be the market.
+        DB::table('business_settings')->insert(['type' => 'language', 'value' => json_encode([['id' => 1, 'name' => 'english', 'code' => 'en', 'direction' => 'ltr', 'status' => 1, 'default' => true]])]);
         $this->emiratiAlert = collect(app(PlatformAlertService::class)->forMarkets(selected: ['AE']))->firstWhere('code', 'legal_not_ready')['id'];
     }
 

@@ -20,7 +20,7 @@
      NOT propagated here — v2 stays on its design colours. --}}
 
 <a class="v2-skip" href="#content">{{ translate('skip_to_the_page') }}</a>
-<div class="app-v2" id="appV2">
+<div class="app-v2" id="appV2" @if (request()->routeIs('admin.dashboard.index')) data-starts-folded @endif>
     @include('layouts.admin.partials.v2._header')
     @include('layouts.admin.partials.v2._rail')
     @include('layouts.admin.partials.v2._side-bar')
@@ -36,6 +36,17 @@
          no separate pattern map to maintain. --}}
     <script>
     (function () {
+        var shell = document.getElementById('appV2');
+        try {
+            if (localStorage.getItem('6v_v2_collapsed') === 'true' || (shell.hasAttribute('data-starts-folded') && localStorage.getItem('6v_v2_collapsed_by_hand') !== 'true')) shell.classList.add('v2-collapsed');
+        } catch (e) {}
+        // The places under the one that is open stand there before the first paint too, or the menu grows while it is being read.
+        document.querySelectorAll('#v2-ctxpanel .v2-nav-children').forEach(function (places) {
+            if (!places.querySelector('.v2-nav-child.v2-is-on')) return;
+            places.classList.remove('v2-is-collapsed');
+            var arrow = places.previousElementSibling ? places.previousElementSibling.querySelector('.v2-nav-chev') : null;
+            if (arrow) arrow.classList.add('v2-is-open');
+        });
         var path = window.location.pathname;
         var sections = document.querySelectorAll('#v2-ctxpanel .v2-ctx-section');
         if (!sections.length) return;
@@ -68,6 +79,7 @@
         @yield('content')
     </main>
 </div>
+<i id="k-page-stands" hidden></i>
 
 {{-- Re-use project modals (sign-out, image, toggle). v1 uses its own setup popover (below) instead of the v0 modal. --}}
 @include('layouts.admin.partials._toggle-modal')
@@ -86,6 +98,7 @@
 
 {{-- Kohl toast region: one queue for the whole panel, on every admin page. --}}
 <x-k.toasts />
+@include('layouts.partials._side-panel')
 
 {{-- Server-side pin shortcuts: load the current admin's saved pin list
      so the v2 JS can render the pin section on first paint without an

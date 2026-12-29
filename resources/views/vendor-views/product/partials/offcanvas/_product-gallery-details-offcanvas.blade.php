@@ -1,382 +1,96 @@
+@use('App\Services\Fulfillment\Support\HtmlSanitizer')
+{{-- One product of the wall, taken out of its niche and read before another is made like it. --}}
+@php
+    $imageSources = ($product->product_type === 'physical' && !empty($product->color_image) && count($product->color_images_full_url) > 0)
+        ? $product->color_images_full_url
+        : $product->images_full_url;
+    $photographs = array_map(static fn ($photo): string => getStorageImages(path: $photo['image_name'] ?? $photo, type: 'backend-product'), array_values((array) $imageSources));
+    $photographs = $photographs ?: [getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product')];
 
-    <div class="offcanvas-sidebar" id="offcanvasProductGalleryDetails{{$product->id}}"
-        aria-labelledby="offcanvasProductGalleryDetails{{ $product->id }}Label" style="--bs-offcanvas-width: 560px;">
-        <div class="offcanvas-overlay" data-dismiss="offcanvas"></div>
-
-        <div class="offcanvas-content bg-white d-flex flex-column">
-            <div class="offcanvas-header bg-light d-flex justify-content-between align-items-center p-3">
-                <h3 class="text-capitalize m-0">{{ translate('product_details') }}</h3>
-                <button type="button" class="btn btn-circle bg-white text-dark fs-10" style="--size: 1.5rem;" data-dismiss="offcanvas" aria-label="{{ translate('Close') }}">
-                    <i class="fi fi-rr-cross d-flex"></i>
-                </button>
+    $colorNames = array_map(static fn ($code) => getColorNameByCode(code: $code) ?: $code, json_decode($product->colors ?? '[]', true) ?: []);
+    $choiceOptions = ($product->product_type === 'physical' && $product->choice_options)
+        ? json_decode($product->choice_options)
+        : [];
+    $digitalExtensions = ($product->product_type === 'digital' && !empty($product->digital_product_extensions))
+        ? $product->digital_product_extensions
+        : [];
+@endphp
+<div class="offcanvas-sidebar k-asks k-pattern" id="offcanvasProductGalleryDetails{{ $product->id }}">
+    <div class="offcanvas-overlay" data-dismiss="offcanvas"></div>
+    <div class="offcanvas-content" role="dialog" aria-modal="true" aria-labelledby="offcanvasProductGalleryDetails{{ $product->id }}Label">
+        <div class="offcanvas-header">
+            <h3 id="offcanvasProductGalleryDetails{{ $product->id }}Label" dir="auto">{{ $product['name'] }}</h3>
+            <button type="button" class="k-round" data-dismiss="offcanvas" aria-label="{{ translate('Close') }}"><x-k.icon name="close" :size="16" /></button>
+        </div>
+        <div class="offcanvas-body" id="product-gallery-offcanvas-item-{{ $product->id }}">
+            <div class="k-pattern__seen">
+                @foreach ($photographs as $photograph)
+                    <a href="{{ $photograph }}" data-lightbox="gallery-of-{{ $product->id }}"><img src="{{ $photograph }}" alt="" width="220" height="264" loading="lazy"></a>
+                @endforeach
             </div>
 
-            <div class="offcanvas-body p-3 overflow-auto flex-grow-1">
-                <div class="mb-4" id="product-gallery-offcanvas-item-{{ $product->id }}">
-                    <div class="pd-img-wrap position-relative d-flex gap-4 gap-sm-3 flex-column flex-sm-row">
-                        <div class="">
-                            <div class="quickviewSlider2 swiper-container border rounded aspect-1 inline-size-100 max-w-130 mx-auto position-relative" id="offcanvasQuickviewSlider2-{{ $product->id }}">
-                                <div class="swiper-wrapper">
-                                    @php
-                                        $imageSources = ($product->product_type === 'physical' && !empty($product->color_image) && count($product->color_images_full_url) > 0)
-                                            ? $product->color_images_full_url
-                                            : $product->images_full_url;
-                                    @endphp
+            <strong class="k-pattern__price k-num">{{ productMoney(product: $product, amount: $product->unit_price) }}</strong>
 
-                                    @foreach ($imageSources as $key => $photo)
-                                        @php
-                                            $imagePath = isset($photo['image_name'])
-                                                ? getStorageImages(path: $photo['image_name'], type: 'backend-product')
-                                                : getStorageImages(path: $photo, type: 'backend-product');
-                                        @endphp
-                                        <div class="swiper-slide position-relative rounded border aspect-1">
-                                            <div class="easyzoom easyzoom--overlay is-ready">
-                                                <a href="{{ $imagePath }}">
-                                                    <img class="h-100 aspect-1 rounded min-w-130" alt="" src="{{ $imagePath }}">
-                                                </a>
-                                            </div>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        </div>
-                        <div class="d-flex flex-column gap-3">
-                            <h4 class="text-capitalize mb-0">{{ $product['name'] }}</h4>
-                            @if ($product?->tags->count() > 0)
-                                <div class="d-flex gap-2 align-items-center text-dark">
-                                    <div>{{ translate('Tag') }}:</div>
+            @if (trim(strip_tags((string) $product['details'])) !== '')
+                <details class="k-pattern__words"><summary>{{ translate('description') }} <x-k.icon name="chevron-down" :size="16" /></summary><div class="rich-editor-html-content" dir="auto">{!! HtmlSanitizer::ofAnEditor($product['details']) !!}</div></details>
+            @endif
 
-                                    <div class="d-flex flex-wrap gap-2 align-items-center fs-12 collapse-tag-div">
-
-                                        @foreach ($product->tags->take(4) as $tag)
-                                            <span class="bg-section2 rounded max-w-70 px-2 py-1 line-1">
-                                                {{ $tag->tag }}
-                                            </span>
-                                        @endforeach
-
-                                        @foreach ($product->tags->skip(4) as $tag)
-                                            <span class="bg-section2 rounded max-w-70 px-2 py-1 line-1 extra-tag d-none">
-                                                {{ $tag->tag }}
-                                            </span>
-                                        @endforeach
-
-                                        @if ($product->tags->count() > 4)
-                                            <button type="button" class="fw-semibold fs-12 border-0 bg-transparent p-0 collapse-tag-count">
-                                                {{ $product->tags->count() - 4 }}+
-                                            </button>
-                                        @endif
-                                    </div>
-                                </div>
-                            @endif
-
-                            <div class="mt-1 user-select-none">
-                                <div class="quickviewSliderThumb2 swiper-container position-relative active-border" id="offcanvasQuickviewSliderThumb2-{{ $product->id }}">
-                                    <div class="swiper-wrapper auto-item-width side__slider-custom justify-content-start">
-                                        @foreach ($imageSources as $key => $photo)
-                                            @php
-                                                $imagePath = isset($photo['image_name'])
-                                                    ? getStorageImages(path: $photo['image_name'], type: 'backend-product')
-                                                    : getStorageImages(path: $photo, type: 'backend-product');
-                                            @endphp
-                                            <div class="swiper-slide position-relative rounded border aspect-1" role="group" style="--size: 40px;">
-                                                <img class="aspect-1" alt="" src="{{ $imagePath }}">
-                                            </div>
-                                        @endforeach
-                                    </div>
-
-                                    <div class="swiper-button-next" id="offcanvas-swiper-button-next-{{ $product->id }}" style="--size: 20px;"></div>
-                                    <div class="swiper-button-prev" id="offcanvas-swiper-button-prev-{{ $product->id }}" style="--size: 20px;"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="p-10px bg-section rounded mb-3 overflow-wrap-anywhere">
-                    <div class="view--more rich-editor-html-content">
-                        <div class="d-flex flex-column gap-1 fs-12">
-                            {!! $product['details'] !!}
-                        </div>
-                        <button type="button" class="expandable-btn d-none h-auto p-0">
-                            <span class="btn btn-outline--primary btn-sm bg-white text--primary mb-3">
-                                <span class="more">{{ translate('See_More') }}</span>
-                                <span class="less d-none">{{ translate('See_Less') }}</span>
-                            </span>
-                        </button>
-                    </div>
-                </div>
-                <div class="p-10px bg-section rounded mb-3 overflow-wrap-anywhere">
-                    <h5 class="mb-2">{{ translate('General_Information') }}</h5>
-                    <table class="fs-12">
-                        <tbody>
-                        <tr>
-                            <td class="py-1 text-nowrap min-w-120">{{ translate('product_Type') }}</td>
-                            <td class="py-1 px-2">:</td>
-                            <td class="py-1 text-dark fw-medium overflow-wrap-anywhere">
-                                {{ translate($product->product_type) }}
-                            </td>
-                        </tr>
-                        @if (!empty($product->category?->default_name))
-                            <tr>
-                                <td class="py-1 text-nowrap min-w-120">{{ translate('Category') }}</td>
-                                <td class="py-1 px-2">:</td>
-                                <td class="py-1 text-dark fw-medium overflow-wrap-anywhere">
-                                    {{ $product->category->default_name }}
-                                </td>
-                            </tr>
-                        @endif
-                        @if (!empty($product->subCategory?->default_name))
-                            <tr>
-                                <td class="py-1 text-nowrap min-w-120">{{ translate('Sub_category') }}</td>
-                                <td class="py-1 px-2">:</td>
-                                <td class="py-1 text-dark fw-medium overflow-wrap-anywhere">
-                                    {{ $product->subCategory->default_name }}
-                                </td>
-                            </tr>
-                        @endif
-                        @if ($product->product_type == 'physical' && !empty($product->brand?->default_name))
-                            <tr>
-                                <td class="py-1 text-nowrap min-w-120">{{ translate('Brand') }}</td>
-                                <td class="py-1 px-2">:</td>
-                                <td class="py-1 text-dark fw-medium overflow-wrap-anywhere">
-                                    {{ $product->brand->default_name }}
-                                </td>
-                            </tr>
-                        @endif
-                        @if ($product->product_type == 'physical')
-                            <tr>
-                                <td class="py-1 text-nowrap min-w-120">{{ translate('Unit') }}</td>
-                                <td class="py-1 px-2">:</td>
-                                <td class="py-1 text-dark fw-medium overflow-wrap-anywhere">
-                                    {{ $product->unit }}
-                                </td>
-                            </tr>
-                            @if( $product->current_stock > 0)
-                            <tr>
-                                <td class="py-1 text-nowrap min-w-120">{{ translate('Current_Stock') }}</td>
-                                <td class="py-1 px-2">:</td>
-                                <td class="py-1 text-dark fw-medium overflow-wrap-anywhere">
-                                    {{ $product->current_stock }}
-                                </td>
-                            </tr>
-                            @endif
-                        @endif
-                        <tr>
-                            <td class="py-1 text-nowrap min-w-120">{{ translate('Product_SKU') }}</td>
-                            <td class="py-1 px-2">:</td>
-                            <td class="py-1 text-dark fw-medium overflow-wrap-anywhere">
-                                {{ $product->code }}
-                            </td>
-                        </tr>
-                        @if ($product->barcode)
-                            <tr>
-                                <td class="py-1 text-nowrap min-w-120">{{ translate('product_barcode') }}</td>
-                                <td class="py-1 px-2">:</td>
-                                <td class="py-1 text-dark fw-medium overflow-wrap-anywhere direction-ltr">
-                                    {{ $product->barcode }}
-                                </td>
-                            </tr>
-@endif
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="p-10px bg-section rounded mb-3 overflow-wrap-anywhere">
-                    <h5 class="mb-2">{{ translate('Price_Information') }}</h5>
-                    <table class="fs-12">
-                        <tbody>
-                        <tr>
-                            <td class="py-1 text-nowrap min-w-120">{{ translate('Unit_Price') }}</td>
-                            <td class="py-1 px-2">:</td>
-                            <td class="py-1 text-dark fw-medium overflow-wrap-anywhere">
-                                {{ productMoney(product: $product, amount: $product->unit_price) }}
-                            </td>
-                        </tr>
-                        @if ($product->product_type == 'physical')
-                            <tr>
-                                <td class="py-1 text-nowrap min-w-120">{{ translate('Shipping_Cost') }}</td>
-                                <td class="py-1 px-2">:</td>
-                                <td class="py-1 text-dark fw-medium overflow-wrap-anywhere">
-                                    {{ productMoney(product: $product, amount: $product->shipping_cost) }}
-                                    @if ($product->multiply_qty == 1)
-                                        ({{ translate('multiply_with_quantity') }})
-                                    @endif
-                                </td>
-                            </tr>
-                        @endif
-                        @if (getProductPriceByType(product: $product, type: 'discount', result: 'value') > 0)
-                            <tr>
-                                <td class="py-1 text-nowrap min-w-120">{{ translate('Discount') }}</td>
-                                <td class="py-1 px-2">:</td>
-                                <td class="py-1 text-dark fw-medium overflow-wrap-anywhere">
-                                    {{ withinTheMarketOfProduct(
-                                        product: $product,
-                                        callback: fn () => getProductPriceByType(product: $product, type: 'discount', result: 'string'),
-                                    ) }}
-                                </td>
-                            </tr>
-                        @endif
-                        </tbody>
-                    </table>
-                </div>
-                @php
-                    $colors = json_decode($product->colors ?? '[]', true);
-                    $colorNames = [];
-                    foreach ($colors as $c) {
-                        $name = getColorNameByCode(code: $c);
-                        $colorNames[] = $name ?: $c;
-                    }
-                    $choiceOptions = ($product->product_type === 'physical' && $product->choice_options)
-                        ? json_decode($product->choice_options)
-                        : [];
-                    $digitalExtensions = ($product->product_type === 'digital'
-                        && !empty($product->digital_product_extensions))
-                        ? $product->digital_product_extensions
-                        : [];
-                    $hasVariations =count($colorNames) > 0 ||count($choiceOptions) > 0 || count($digitalExtensions) > 0;
-                @endphp
-
-                @if ($hasVariations && (count($colorNames) > 0 || count($choiceOptions) > 0 || count($digitalExtensions) > 0))
-                    <div class="p-10px bg-section rounded mb-3 overflow-wrap-anywhere">
-                        <h5 class="mb-2">{{ translate('Available_Variations') }}</h5>
-
-                        <table class="fs-12">
-                            <tbody>
-                            @if (count($colorNames) > 0)
-                                <tr>
-                                    <td class="py-1 text-nowrap">{{ translate('Color') }}</td>
-                                    <td class="py-1 px-2">:</td>
-                                    <td class="py-1 text-dark fw-medium overflow-wrap-anywhere">
-                                        {{ implode(', ', $colorNames) }}
-                                    </td>
-                                </tr>
-                            @endif
-                            @foreach ($choiceOptions as $choice)
-                                <tr>
-                                    <td class="py-1 text-nowrap">{{ $choice->title }}</td>
-                                    <td class="py-1 px-2">:</td>
-                                    <td class="py-1 text-dark fw-medium overflow-wrap-anywhere">
-                                        {{ implode(', ', $choice->options) }}
-                                    </td>
-                                </tr>
-                            @endforeach
-                            @foreach ($digitalExtensions as $extensionKey => $extensionGroup)
-                                <tr>
-                                    <td class="py-1 text-nowrap text-capitalize">{{ translate($extensionKey) }}</td>
-                                    <td class="py-1 px-2">:</td>
-                                    <td class="py-1 text-dark fw-medium overflow-wrap-anywhere">
-                                        {{ implode(', ', $extensionGroup) }}
-                                    </td>
-                                </tr>
-                            @endforeach
-                            </tbody>
-                        </table>
-                    </div>
+            <x-k.facts lines>
+                <div><dt>{{ translate('product_Type') }}</dt><dd>{{ translate($product->product_type) }}</dd></div>
+                @if (!empty($product->category?->default_name))
+                    <div><dt>{{ translate('Category') }}</dt><dd>{{ $product->category->default_name }}</dd></div>
                 @endif
-
-                @if ((!empty($product['variation']) && count(json_decode($product['variation'])) > 0) || !empty($product->digitalVariation) && count($product->digitalVariation) > 0)
-                <div class="p-10px bg-section rounded mb-3 overflow-wrap-anywhere">
-                    @if(!empty($product['variation']) && count(json_decode($product['variation'])) >0)
-                        <div class="card border-0">
-                                <div class="card-body p-0">
-                                    <div class="k-table-wrap">
-                                        <table
-                                            class="k-table">
-                                            <thead>
-                                            <tr>
-                                                <th class="text-center">{{ translate('SKU') }}</th>
-                                                <th class="text-center text-capitalize">{{ translate('variation_wise_price') }}</th>
-                                                <th class="text-center">{{ translate('stock') }}</th>
-                                                <th></th>
-                                            </tr>
-                                            </thead>
-                                            <tbody>
-                                            @foreach(json_decode($product['variation']) as $key=>$value)
-                                                <tr>
-                                                    <td class="text-center">
-                                                        <span class="py-1">{{$value->sku}}</span>
-                                                    </td>
-                                                    <td class="text-center">
-                                                <span class="py-1">
-                                                    {{productMoney(product: $product, amount: $value->price)}}
-                                                </span>
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <span class="py-1">{{($value->qty)}}</span>
-                                                    </td>
-                                                    <td></td>
-                                                </tr>
-                                            @endforeach
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-                    @endif
-
-                    @if(!empty($product->digitalVariation) && count($product->digitalVariation) > 0)
-                        <div class="card border-0">
-                                <div class="card-body p-0">
-                                    <div class="k-table-wrap">
-                                        <table
-                                            class="k-table">
-                                            <thead>
-                                            <tr>
-                                                <th class="text-center">{{ translate('SL') }}</th>
-                                                <th class="text-center">{{ translate('Variation_Name') }}</th>
-                                                <th class="text-center">{{ translate('SKU') }}</th>
-                                                <th class="text-center">{{ translate('price') }}</th>
-                                                @if($product->digital_product_type == 'ready_product')
-                                                    <th class="text-center">{{ translate('Action') }}</th>
-                                                @endif
-                                            </tr>
-                                            </thead>
-                                            <tbody>
-                                            @foreach($product->digitalVariation as $key=> $variation)
-                                                <tr>
-                                                    <td class="text-center">
-                                                        {{ $key+1 }}
-                                                    </td>
-                                                    <td class="text-center text-capitalize">
-                                                        <span class="py-1">{{ $variation->variant_key ?? '-' }}</span>
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <span class="py-1">{{$variation->sku}}</span>
-                                                    </td>
-                                                    <td class="text-center">
-                                                <span class="py-1">
-                                                    {{productMoney(product: $product, amount: $variation->price)}}
-                                                </span>
-                                                    </td>
-
-                                                    @if($product->digital_product_type == 'ready_product')
-                                                        <td class="text-center">
-                                                    <span class="btn p-0 getDownloadFileUsingFileUrl"
-                                                          data-toggle="tooltip"
-                                                          title="{{ !is_null($variation->file_full_url['path']) ? translate('download') : translate('File_not_found') }}"
-                                                          data-file-path="{{ $variation->file_full_url['path'] }}"
-                                                          download>
-                                                        <img
-                                                            src="{{ asset(path: 'public/assets/back-end/img/icons/download-green.svg') }}"
-                                                            alt="">
-                                                    </span>
-                                                        </td>
-                                                    @endif
-
-                                                </tr>
-                                            @endforeach
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-                    @endif
-                </div>
+                @if (!empty($product->subCategory?->default_name))
+                    <div><dt>{{ translate('Sub_category') }}</dt><dd>{{ $product->subCategory->default_name }}</dd></div>
                 @endif
-            </div>
+                @if ($product->product_type == 'physical' && !empty($product->brand?->default_name))
+                    <div><dt>{{ translate('Brand') }}</dt><dd>{{ $product->brand->default_name }}</dd></div>
+                @endif
+                @if ($product->product_type == 'physical')
+                    <div><dt>{{ translate('Unit') }}</dt><dd>{{ $product->unit }}</dd></div>
+                    @if( $product->current_stock > 0)
+                        <div><dt>{{ translate('Current_Stock') }}</dt><dd class="k-num">{{ number_format($product->current_stock) }}</dd></div>
+                    @endif
+                @endif
+                <div><dt>{{ translate('Product_SKU') }}</dt><dd class="k-num">{{ $product->code }}</dd></div>
+                @if ($product->barcode)
+                    <div><dt>{{ translate('product_barcode') }}</dt><dd class="k-num">{{ $product->barcode }}</dd></div>
+                @endif
+                @if ($product->product_type == 'physical')
+                    <div><dt>{{ translate('Shipping_Cost') }}</dt><dd><span class="k-num">{{ productMoney(product: $product, amount: $product->shipping_cost) }}</span>@if ($product->multiply_qty == 1) <small>{{ translate('multiply_with_quantity') }}</small>@endif</dd></div>
+                @endif
+                @if (getProductPriceByType(product: $product, type: 'discount', result: 'value') > 0)
+                    <div><dt>{{ translate('Discount') }}</dt><dd class="k-num">{{ withinTheMarketOfProduct(
+                        product: $product,
+                        callback: fn () => getProductPriceByType(product: $product, type: 'discount', result: 'string'),
+                    ) }}</dd></div>
+                @endif
+                @if (count($colorNames) > 0)
+                    <div><dt>{{ translate('Color') }}</dt><dd>{{ implode(', ', $colorNames) }}</dd></div>
+                @endif
+                @foreach ($choiceOptions as $choice)
+                    <div><dt>{{ $choice->title }}</dt><dd>{{ implode(', ', $choice->options) }}</dd></div>
+                @endforeach
+                @foreach ($digitalExtensions as $extensionKey => $extensionGroup)
+                    <div><dt>{{ translate($extensionKey) }}</dt><dd>{{ implode(', ', $extensionGroup) }}</dd></div>
+                @endforeach
+            </x-k.facts>
 
-            <div class="offcanvas-footer offcanvas-footer-sticky shadow-popup d-flex gap-3 bg-white px-3 px-sm-4 py-3">
-                <button type="reset" class="btn btn-secondary w-100 px-2 fs-12-mobile" data-dismiss="offcanvas">{{ translate('Cancel') }}</button>
-                <a href="{{ route('vendor.products.update', ['id' => $product['id'], 'product-gallery' => 1])}}" class="btn btn--primary w-100 px-2 fs-12-mobile">{{ translate('Use_this_product_info') }}</a>
-            </div>
+            @if (!empty($product['variation']) && count(json_decode($product['variation'])) > 0)
+                @include('admin-views.product.partials.file._kinds')
+            @endif
+            @if (!empty($product->digitalVariation) && count($product->digitalVariation) > 0)
+                @include('admin-views.product.partials.file._files')
+            @endif
+
+            @if ($product?->tags->count() > 0)
+                <h4 class="k-file__tags">{{ translate('tags') }}</h4>
+                <p class="k-file__tags">@foreach ($product->tags as $tag)<bdi>{{ $tag->tag }}</bdi>@endforeach</p>
+            @endif
+        </div>
+        <div class="offcanvas-footer k-asks__foot">
+            <button type="reset" class="k-btn k-btn--secondary" data-dismiss="offcanvas">{{ translate('close') }}</button>
+            <a href="{{ route('vendor.products.update', ['id' => $product['id'], 'product-gallery' => 1])}}" class="k-btn k-btn--primary">{{ translate('make_one_like_it') }}</a>
         </div>
     </div>
+</div>

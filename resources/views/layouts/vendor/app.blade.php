@@ -19,6 +19,8 @@
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/back-end/css/vendor-v2.css') }}">
     {{-- Kohl console tokens + components, same layer the admin shell loads. --}}
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/kohl/css/console.css') }}">
+    {{-- The first picture of a page is the whole page: until it stands, the page before stays on the screen. --}}
+    <link rel="expect" href="#k-page-stands" blocking="render">
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/css/panels.css') }}">
 
     @stack('css_or_js')
@@ -30,21 +32,19 @@
 @include('layouts.partials._panel-words')
 <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/change-by-post.js') }}"></script>
 <script src="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/js/panels.js') }}"></script>
+<script src="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/js/motion.js') }}"></script>
+<script src="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/js/charts.js') }}"></script>
+<script src="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/js/forms.js') }}"></script>
+<script src="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/js/side.js') }}"></script>
 <body class="k k-console footer-offset {{ config('app.mode')=='demo'?'demo':'' }} v2-active" id="{{ config('app.mode')=='demo'?'demo':'' }}">
 
 @if(config('app.mode')=='demo')
     <!-- Google Tag Manager (noscript) -->
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TTLMKMHQ"
-                      height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+                      height="0" width="0" class="d-none"></iframe></noscript>
     <!-- End Google Tag Manager (noscript) -->
 @endif
-<div class="row">
-    <div class="col-12 position-fixed z-9999 mt-10rem">
-        <div id="loading" class="d--none">
-            <div id="loader"></div>
-        </div>
-    </div>
-</div>
+<div id="loading" class="k-page-waits d--none"><x-k.waiting /></div>
 @include('layouts.vendor.partials.v2._body')
 
     <span class="d-none" id="text-validate-translate"
@@ -84,37 +84,6 @@
         <script src="{{ dynamicAsset(path: 'public/js/demo.js')}}"></script>
     @endif
 
-    <script>
-        $('.notification-data-view').on('click',function (){
-            let id= $(this).data('id');
-            $.ajaxSetup({
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                }
-            });
-            $.post({
-                url: "{{route('vendor.notification.index')}}",
-                data: {
-                    _token: '{{csrf_token()}}',
-                    id: id,
-                },
-                beforeSend: function () {
-                },
-                success: function (data) {
-                    $('.notification_data_new_badge'+id).fadeOut();
-                    $('#NotificationModalContent').empty().html(data.view);
-                    $('#NotificationModal').modal('show');
-                    let notificationDataCount = $('.notification_data_new_count');
-                    let notificationCount = parseInt(data.notification_count);
-                    notificationCount === 0 ? notificationDataCount.fadeOut() : notificationDataCount.html(notificationCount);
-                },
-                complete: function () {
-                },
-            });
-        })
-        if (/MSIE \d|Trident.*rv:/.test(navigator.userAgent)) document.write(
-            '<script src="{{ dynamicAsset(path: 'public/assets/back-end') }}/vendor/babel-polyfill/polyfill.min.js"><\/script>');
-    </script>
     @if(config('app.mode') == 'demo')
         <script>
             'use strict'

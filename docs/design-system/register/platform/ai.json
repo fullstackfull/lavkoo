@@ -1,0 +1,51 @@
+{
+    "Modules/AI/resources/views/admin-views/ai-setting/customers-usage-limits.blade.php": {
+        "name": "Setup AI Usage Limit For Customers",
+        "kind": "page",
+        "address": "/admin/third-party/ai-setting/customers-usage-limits",
+        "seen by": "the head office",
+        "windows": [
+            "offcanvasSetupGuide"
+        ],
+        "forms": [
+            "admin.third-party.ai-setting.customers-usage-limits-update"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Two booklets of paper leaves: the limit is written by hand on the first leaf of each, and with 0 the booklet is empty and says that it is closed for everybody."
+    },
+    "Modules/AI/resources/views/admin-views/ai-setting/index.blade.php": {
+        "name": "AI Configuration",
+        "kind": "page",
+        "address": "/admin/third-party/ai-setting",
+        "seen by": "the head office",
+        "windows": [
+            "ai-setting",
+            "offcanvasSetupGuide"
+        ],
+        "forms": [
+            "admin.third-party.ai-setting.store"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A product page that writes itself while the AI is on and lies empty while it rests; beside it the switch and what each vendor may use, below the account at OpenAI."
+    },
+    "Modules/AI/resources/views/admin-views/ai-setting/vendors-usage-limits.blade.php": {
+        "name": "Setup AI Usage Limit For Vendors",
+        "kind": "page",
+        "address": "/admin/third-party/ai-setting/vendors-usage-limits",
+        "seen by": "the head office",
+        "windows": [
+            "offcanvasSetupGuide"
+        ],
+        "forms": [
+            "admin.third-party.ai-setting.vendors-usage-limits-update"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Two glasses, words and pictures: the rim is the limit of one vendor, the filling is what the busiest account has used, and 0 is said to be closed for everybody."
+    }
+}

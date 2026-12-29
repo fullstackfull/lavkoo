@@ -36,6 +36,8 @@ use App\Services\Fulfillment\OrderPaymentStatusByHand;
 use App\Services\OrderAddressUpdateService;
 use App\Services\OrderEditReturnAmountService;
 use App\Services\OrderEditService;
+use App\Services\Panel\MarketsOfTheReader;
+use App\Services\Panel\OrderOfAList;
 use App\Services\ProductService;
 use App\Services\RefundStatusService;
 use App\Services\RefundTransactionService;
@@ -47,11 +49,14 @@ use App\Traits\PdfGenerator;
 use Illuminate\Http\Request;
 use App\Enums\GlobalConstant;
 use App\Traits\CustomerTrait;
+use App\Services\Orders\OrderAtAGlance;
+use App\Services\Orders\OrdersByTheirWait;
 use App\Services\OrderService;
 use App\Events\OrderStatusEvent;
 use App\Models\ReferralCustomer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Maatwebsite\Excel\Facades\Excel;
@@ -129,6 +134,8 @@ class OrderController extends BaseController
         private readonly CancellationRefund                              $cancellationRefund,
         private readonly WhatAnEditGivesBack                             $editReturn,
         private readonly MoneyHeldUntilDelivery                          $moneyHeld,
+        private readonly MarketsOfTheReader                              $marketsOfTheReader,
+        private readonly OrdersByTheirWait                               $ordersByTheirWait,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -163,8 +170,9 @@ class OrderController extends BaseController
         }
 
         $dateType = $request['date_type'];
-        $paymentPaidStatus = $request['payment_status'] ?? [];
-        $orderStatus = $request['order_current_status'] ?? [];
+        $paymentPaidStatus = Arr::wrap($request['payment_status']);
+        $orderStatus = Arr::wrap($request['order_current_status']);
+        [$markets, $market, $sorting] = $this->marketAndOrderAsked(request: $request);
 
         $filters = [
             'order_status' => $status === 'all' ? $orderStatus : $status,
@@ -176,6 +184,7 @@ class OrderController extends BaseController
             'customer_id' => $request['customer_id'],
             'seller_id' => $vendorId,
             'seller_is' => $vendorIs,
+            'storefront_country' => $market,
         ];
         $orderAmountSettlement = $request->input('order_amount_settlement', []);
 
@@ -189,7 +198,7 @@ class OrderController extends BaseController
             $filterWhereIn['order_status'] = $orderStatus;
         }
 
-        $orderTypes = $request['order_types'] ?? [];
+        $orderTypes = Arr::wrap($request['order_types']);
         if (!empty($orderTypes)) {
             $filterWhereIn['order_type'] = $orderTypes;
         }
@@ -197,9 +206,11 @@ class OrderController extends BaseController
         $statusCounts = $this->orderRepo->getStatusCounts(
             filters: $filters,
             whereIn: $filterWhereIn,
+            searchValue: $searchValue,
         );
 
         $allOrdersInfo = [
+            'all_orders' => array_sum($statusCounts),
             'pending_order' => $statusCounts['pending'] ?? 0,
             'confirmed_order' => $statusCounts['confirmed'] ?? 0,
             'processing_order' => $statusCounts['processing'] ?? 0,
@@ -211,7 +222,7 @@ class OrderController extends BaseController
         ];
 
         $orders = $this->orderRepo->getListWhereIn(
-            orderBy: ['id' => 'desc'],
+            orderBy: $sorting->orderBy(),
             searchValue: $searchValue,
             filters: $filters,
             whereIn: $filterWhereIn,
@@ -238,8 +249,15 @@ class OrderController extends BaseController
             return response()->json(['orders' => $orders]);
         }
 
+        $orders->loadMissing(['details.productAllStatus', 'details.productAllStatus.translations' => fn ($translations) => $translations->where(['locale' => getDefaultLanguage(), 'key' => 'name'])]);
+        $waiting = $this->ordersByTheirWait->of(stage: $status, filters: $filters, whereIn: $filterWhereIn, searchValue: $searchValue);
+        $deliveryMan = $request['delivery_man_id'] ? $this->deliveryManRepo->getFirstWhere(params: ['id' => $request['delivery_man_id']]) : null;
+
         return view('admin-views.order.list', compact(
             'orders',
+            'markets',
+            'market',
+            'sorting',
             'searchValue',
             'from',
             'to',
@@ -255,6 +273,8 @@ class OrderController extends BaseController
             'orderStatus',
             'customers',
             'orderTypes',
+            'deliveryMan',
+            'waiting',
         ));
     }
 
@@ -451,6 +471,18 @@ class OrderController extends BaseController
         return redirect()->back();
     }
 
+    /** @return array{0: list<string>, 1: string|null, 2: OrderOfAList} the markets whose orders are read here, the one the list is asked for, and the order it stands in */
+    private function marketAndOrderAsked(Request $request): array
+    {
+        $markets = $this->marketsOfTheReader->of(admin: auth('admin')->user());
+        $market = in_array($request['storefront'], $markets, true) ? $request['storefront'] : null;
+
+        return [$markets, $market, OrderOfAList::asked(request: $request, columns: [
+            'number' => ['id', OrderOfAList::DAYS],
+            'amount' => $this->marketsOfTheReader->shareOneMoney(markets: $markets, chosen: $market) ? ['order_amount', OrderOfAList::FIGURES] : null,
+        ], byItself: '-number')];
+    }
+
     public function exportList(Request $request, $status): BinaryFileResponse|RedirectResponse
     {
         $vendorId = $request['seller_id'] == '0' ? 1 : $request['seller_id'];
@@ -464,6 +496,8 @@ class OrderController extends BaseController
             $vendorIs = 'seller';
         }
 
+        [, $market, $sorting] = $this->marketAndOrderAsked(request: $request);
+
         $filters = [
             'order_status' => $status,
             'filter' => $request['filter'] ?? 'all',
@@ -474,18 +508,19 @@ class OrderController extends BaseController
             'customer_id' => $request['customer_id'],
             'seller_id' => $vendorId,
             'seller_is' => $vendorIs,
+            'storefront_country' => $market,
         ];
 
         $dateType = $request['date_type'];
-        $paymentPaidStatus = $request['payment_status'] ?? [];
-        $orderStatus = $request['order_current_status'] ?? [];
+        $paymentPaidStatus = Arr::wrap($request['payment_status']);
+        $orderStatus = Arr::wrap($request['order_current_status']);
 
         $filterWhereIn['payment_status'] = $paymentPaidStatus;
         if ($status == 'all') {
             $filterWhereIn['order_status'] = $orderStatus;
         }
 
-        $orderTypes = $request['order_types'] ?? [];
+        $orderTypes = Arr::wrap($request['order_types']);
         if (!empty($orderTypes)) {
             $filterWhereIn['order_type'] = $orderTypes;
             $filters['order_type'] = $orderTypes;
@@ -495,7 +530,7 @@ class OrderController extends BaseController
         if (!empty($orderAmountSettlement)) {
             $filters['has_order_edit_settlement'] = $orderAmountSettlement;
         }
-        $orders = $this->orderRepo->getListWhereIn(orderBy: ['id' => 'desc'], searchValue: requestString('searchValue') ?: null, filters: $filters, whereIn: $filterWhereIn, relations: ['customer', 'seller.shop', 'details', 'orderDetails'], dataLimit: 'all');
+        $orders = $this->orderRepo->getListWhereIn(orderBy: $sorting->orderBy(), searchValue: requestString('searchValue') ?: null, filters: $filters, whereIn: $filterWhereIn, relations: ['customer', 'seller.shop', 'details', 'orderDetails'], dataLimit: 'all');
 
         /** order status count  */
         $status_array = [
@@ -638,7 +673,7 @@ class OrderController extends BaseController
         ]);
         $sellerId = ($order['seller_is'] === 'seller' && $order['shipping_responsibility'] === 'sellerwise_shipping') ? $order['seller_id'] : 0;
 
-        $deliveryMen = $this->deliveryManRepo->getListWhere(filters: ['is_active' => 1, 'seller_id' => $sellerId], dataLimit: 'all');
+        $deliveryMen = $this->deliveryManRepo->getListWhere(filters: ['is_active' => 1, 'seller_id' => $sellerId], dataLimit: 'all')->loadMissing('storage');
         $isOrderOnlyDigital = $orderService->getCheckIsOrderOnlyDigital(order: $order);
         $previousOrder = $this->orderRepo->getPreviousFirstOrderWhere(id: $id);
         $nextOrder = $this->orderRepo->getNextFirstOrderWhere(id: $id);
@@ -683,6 +718,22 @@ class OrderController extends BaseController
             'allProductsList', 'isOrderEditable', 'orderProductsSession',
             'editOrderSummary', 'orderEditPaymentHistory'
         ));
+    }
+
+    /** The order as it is read beside its list. The page of the order writes when it is opened (what the order first came to, the edit it forgets); this one does not. */
+    public function getQuickView(Request $request, string|int $id, OrderAtAGlance $glance): JsonResponse
+    {
+        $order = $this->orderRepo->getFirstWhere(params: ['id' => $id], relations: OrderAtAGlance::RELATIONS);
+        abort_if(boolean: is_null($order), code: 404);
+
+        return response()->json([
+            'title' => translate('Order') . ' ' . $order['id'],
+            'name' => (string) $order['id'],
+            'href' => route('admin.orders.details', ['id' => $order['id']]),
+            'status' => $order['order_status'],
+            'state' => view('admin-views.order.partials._state', ['status' => $order['order_status']])->render(),
+            'view' => view('admin-views.order.partials._glance', $glance->of(order: $order) + ['moves' => $request->boolean('moves')])->render(),
+        ]);
     }
 
     public function generateInvoice(string|int $id)
@@ -924,7 +975,7 @@ class OrderController extends BaseController
         if (count($ids) > self::BULK_LIMIT) {
             return response()->json([
                 'status' => 0,
-                'message' => translate('select_no_more_than') . ' ' . self::BULK_LIMIT . ' ' . translate('orders'),
+                'message' => translate('select_no_more_than') . ' ' . countOf(of: 'order', count: self::BULK_LIMIT),
             ], 422);
         }
 
@@ -958,7 +1009,7 @@ class OrderController extends BaseController
             'updated' => $updated,
             'skipped' => $skipped,
             'message' => $updated > 0
-                ? $updated . ' ' . translate('orders_updated')
+                ? strtr(translate('updated_:things'), [':things' => countOf(of: 'order', count: $updated)])
                 : translate('no_orders_could_be_updated'),
         ]));
     }

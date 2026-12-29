@@ -4,43 +4,74 @@
 
 @section('content')
     @php
+        use App\Services\Catalog\ProductShelf;
         use App\Services\Fulfillment\ProductSource;
         use App\Services\Storefront\ProductCountry;
-        use Illuminate\Support\Str;
+        use Illuminate\Support\Arr;
 
         $isInHouse = $type == 'in_house';
         $tracksCountry = ProductCountry::isTracked();
         $tracksSource = ProductSource::isTracked();
         $title = $isInHouse ? translate('in_House_Product_List') : translate('vendor_Product_List');
+        $atShelf = ProductShelf::asked(state: request('shelf'));
 
-        $currentFilters = [
+        // Everything the shelf, the export and the pages have to carry, so that each of them shows the rows this list is narrowed to.
+        $currentFilters = array_filter([
             'request_status'       => request('request_status'),
-            'searchValue'          => request('searchValue'),
+            'searchValue'          => requestString('searchValue'),
             'seller_id'            => request('seller_id'),
-            'filter_sort_by'       => request('filter_sort_by'),
+            'shelf'                => $atShelf,
+            'filter_sort_by'       => $sorting->isAsked() ? null : request('filter_sort_by'),
             'filter_product_types' => request('filter_product_types'),
             'product_status'       => request('product_status'),
+            'filter_shop_ids'      => request('filter_shop_ids'),
             'filter_brand_ids'     => request('filter_brand_ids'),
             'filter_category_ids'  => request('filter_category_ids'),
+            'filter_sub_category_ids'     => request('filter_sub_category_ids'),
+            'filter_sub_sub_category_ids' => request('filter_sub_sub_category_ids'),
         ] + ($tracksCountry ? ['filter_storefront_countries' => request('filter_storefront_countries')] : [])
-          + ($tracksSource ? ['filter_fulfillment_sources' => request('filter_fulfillment_sources')] : []);
-        $hasFilters = collect([
-            request('filter_sort_by'), request('filter_product_types'), request('product_status'),
-            request('filter_shop_ids'), request('filter_brand_ids'), request('filter_category_ids'),
-            $tracksCountry ? request('filter_storefront_countries') : null,
-            $tracksSource ? request('filter_fulfillment_sources') : null,
-        ])->filter(fn ($value) => !empty($value))->isNotEmpty();
+          + ($tracksSource ? ['filter_fulfillment_sources' => request('filter_fulfillment_sources')] : []), static fn ($value) => !in_array($value, [null, '', []], true));
+
+        // The list itself, before anything was asked of it: whose goods, and for the goods of the shops which of the three piles.
+        $ofThisList = ['type' => request('type')] + array_intersect_key($currentFilters, array_flip(['request_status', 'seller_id']));
+        $list = static fn (array $filters): string => route('admin.products.list', $ofThisList + $filters + (isset($filters['filter_sort_by']) ? [] : $sorting->inTheAddress()));
+        $without = static fn (string ...$names): array => array_diff_key($currentFilters, array_flip($names));
+
+        // What is asked for most stands open, one press each; the rest is behind the button.
+        $quick = [
+            [translate('best_selling'), ['filter_sort_by' => 'best-selling']],
+            [translate('Most_Popular_Products'), ['filter_sort_by' => 'most-favorite']],
+            [translate('Digital'), ['filter_product_types' => ['digital']]],
+        ];
+        $isAsked = static fn (array $wanted): bool => array_intersect_key($currentFilters, $wanted) == $wanted;
+        $openlyAsked = array_merge(...array_column(array_filter($quick, static fn (array $one): bool => $isAsked($one[1])), 1));
+
+        $say = static fn (string $asked, array $names): string => implode(' / ', array_map(static fn ($value) => $names[$value] ?? $value, Arr::wrap(request($asked))));
+        $applied = array_filter([
+            'searchValue' => [translate('search'), requestString('searchValue')],
+            'filter_sort_by' => request('filter_sort_by') === 'latest' ? null : [translate('Sorting'), $say('filter_sort_by', ['oldest' => translate('Show_Older_First')])],
+            'filter_product_types' => [translate('product_Type'), $say('filter_product_types', ['physical' => translate('Physical'), 'digital' => translate('Digital')])],
+            'product_status' => [translate('Status'), $say('product_status', ['1' => translate('Active'), '0' => translate('Inactive')])],
+            'filter_brand_ids' => [translate('Brand'), $say('filter_brand_ids', collect($brands)->pluck('defaultname', 'id')->all())],
+            'filter_category_ids' => [translate('Category'), $say('filter_category_ids', collect($categories)->pluck('defaultname', 'id')->all())],
+            'filter_storefront_countries' => $tracksCountry ? [translate('product_country'), implode(' / ', array_map(static fn ($country) => ProductCountry::label(country: (string) $country), Arr::wrap(request('filter_storefront_countries'))))] : null,
+            'filter_fulfillment_sources' => $tracksSource ? [translate('fulfillment_source'), implode(' / ', array_map(static fn ($source) => ProductSource::label(source: (string) $source), Arr::wrap(request('filter_fulfillment_sources'))))] : null,
+        ]);
+        $applied = array_diff_key(array_intersect_key($applied, $currentFilters), $openlyAsked);
+        $hasFilters = array_diff_key($currentFilters, $ofThisList) !== [];
 
         // A vendor product awaiting approval, or denied, cannot be published or
         // featured — the same rule the endpoints enforce.
         $awaitingApproval = request()->has('request_status') && (request('request_status') === '0' || request('request_status') === '2');
+        $title = $isInHouse || !$awaitingApproval ? $title : (request('request_status') === '0' ? translate('new_Products_Requests') : translate('denied_Products'));
     @endphp
 
+    <x-k.area name="shelf" />
     <div class="content container-fluid">
         <x-k.page-header :title="$title">
             <x-slot:actions>
                 <x-k.button variant="secondary" icon="download"
-                            :href="route('admin.products.export-excel', ['type' => request('type')] + $currentFilters)">
+                            :href="route('admin.products.export-excel', ['type' => request('type')] + $currentFilters + $sorting->inTheAddress())">
                     {{ translate('export') }}
                 </x-k.button>
                 @if ($isInHouse)
@@ -51,228 +82,95 @@
             </x-slot:actions>
         </x-k.page-header>
 
-        <x-k.data-view :title="translate('product_List')" :count="$products->total()" :selectable="true"
+        @if (!$isInHouse)
+            <x-k.way :label="$title">
+                @foreach ([1 => translate('approved_Products'), 0 => translate('new_Products_Requests'), 2 => translate('denied_Products')] as $answer => $name)
+                    <x-k.way-to :href="route('admin.products.list', ['type' => request('type'), 'request_status' => $answer] + array_intersect_key($currentFilters, ['seller_id' => 1]))" :open="request('request_status') === (string) $answer">{{ $name }} <span class="k-num">{{ number_format($requests[$answer] ?? 0) }}</span></x-k.way-to>
+                @endforeach
+            </x-k.way>
+        @endif
+
+        @if (!$awaitingApproval)
+            @include('admin-views.product.partials.list._shelf')
+        @endif
+
+        <x-k.data-view class="k-shelf-list" :title="translate('product_List')" :count="number_format($products->total())" :selectable="!$awaitingApproval" :order="$sorting" :names="['stock' => translate('stock')]"
                        searchName="searchValue" :searchValue="requestString('searchValue')"
                        :searchPlaceholder="translate('search_by_Product_Name')">
 
+            <x-slot:quick>
+                @foreach ($quick as [$label, $wanted])
+                    @php $isOn = $isAsked($wanted); @endphp
+                    <a class="k-quick" @if ($isOn) aria-current="true" @endif href="{{ $list($without(...array_keys($wanted)) + ($isOn ? [] : $wanted)) }}">{{ $label }}</a>
+                @endforeach
+            </x-slot:quick>
+
             <x-slot:actions>
-                <div class="position-relative">
-                    @if ($hasFilters)
-                        <span class="position-absolute top-n1 inset-inline-end-n1 btn-circle bg-danger border border-white border-2"
-                              style="--size: 10px;"></span>
-                    @endif
-                    <x-k.button variant="secondary" icon="filter" data-bs-toggle="offcanvas"
-                                data-bs-target="#offcanvasProductFilter">
-                        {{ translate('Filter') }}
-                    </x-k.button>
-                </div>
+                <x-k.button variant="secondary" icon="filter" data-bs-toggle="offcanvas" data-bs-target="#offcanvasProductFilter">
+                    {{ translate('Filter') }}
+                    @if ($applied)<span class="k-count k-num">{{ count($applied) }}</span>@endif
+                </x-k.button>
             </x-slot:actions>
 
-            <x-slot:bulk>
-                @if ($awaitingApproval)
-                    <span class="k-field__hint">{{ translate('Non_approved_products_cannot_be_featured') }}</span>
-                @else
-                    <x-k.button variant="secondary" size="sm" icon="check" data-k-bulk-action="publish">
-                        {{ translate('publish') }}
-                    </x-k.button>
-                    <x-k.button variant="secondary" size="sm" icon="eye-off" data-k-bulk-action="unpublish">
-                        {{ translate('unpublish') }}
-                    </x-k.button>
-                    <x-k.button variant="secondary" size="sm" icon="sparkles" data-k-bulk-action="feature">
-                        {{ translate('toggle_featured') }}
-                    </x-k.button>
-                @endif
-            </x-slot:bulk>
+            @if ($applied)
+                <x-slot:filters>
+                    @foreach ($applied as $name => [$label, $asked])
+                        <x-k.chip :key="$label" :without="$list($without($name, ...($name === 'filter_category_ids' ? ['filter_sub_category_ids', 'filter_sub_sub_category_ids'] : [])))">{{ $asked }}</x-k.chip>
+                    @endforeach
+                    <a class="k-btn k-btn--ghost k-btn--sm" href="{{ $list([]) }}">{{ translate('clear_all') }}</a>
+                </x-slot:filters>
+            @endif
 
-            <table class="k-table" id="datatable">
-                <thead>
-                <tr>
-                    <th style="inline-size:44px">
-                        <input type="checkbox" data-k-select-all aria-label="{{ translate('select_all') }}">
-                    </th>
-                    <th>{{ translate('product Name') }}</th>
-                    <th>{{ translate('product Type') }}</th>
-                    @if ($tracksCountry)
-                        <th>{{ translate('product_country') }}</th>
-                    @endif
-                    @if ($tracksSource)
-                        <th>{{ translate('fulfillment_source') }}</th>
-                    @endif
-                    <th class="k-table__num">{{ translate('unit_price') }}</th>
-                    <th class="k-table__num">{{ translate('stock') }}</th>
-                    @if ($productWiseTax)
-                        <th>{{ translate('Vat/Tax') }}</th>
-                    @endif
-                    <th title="{{ translate('Highlight_this_product_on_the_homepage_by_marking_it_as_featured') }}">
-                        {{ translate('show_as_featured') }}
-                    </th>
-                    <th>{{ translate('status') }}</th>
-                    <th></th>
-                </tr>
-                </thead>
+            @unless ($awaitingApproval)
+                <x-slot:bulk>
+                    <x-k.button variant="secondary" size="sm" icon="check" data-k-bulk-action="publish" data-k-sure="{{ translate('press_again_to_confirm') }}"><span>{{ translate('publish') }}</span></x-k.button>
+                    <x-k.button variant="secondary" size="sm" icon="eye-off" data-k-bulk-action="unpublish" data-k-sure="{{ translate('press_again_to_confirm') }}"><span>{{ translate('unpublish') }}</span></x-k.button>
+                    <x-k.button variant="secondary" size="sm" icon="star" data-k-bulk-action="feature" data-k-sure="{{ translate('press_again_to_confirm') }}"><span>{{ translate('toggle_featured') }}</span></x-k.button>
+                </x-slot:bulk>
+            @endunless
 
-                <tbody>
-                @foreach ($products as $product)
-                    @php
-                        $viewUrl = route('admin.products.view', [
-                            'addedBy' => $product['added_by'] == 'seller' ? 'vendor' : 'in-house',
-                            'id' => $product['id'],
-                        ]);
-                    @endphp
+            @if ($awaitingApproval)
+                <ul class="k-askeds">
+                    @foreach ($products as $product)
+                        @include('admin-views.product.partials.list._paper')
+                    @endforeach
+                </ul>
+            @else
+                <table class="k-table k-table--folds k-wares" id="datatable">
+                    <thead>
                     <tr>
-                        <td>
-                            <input type="checkbox" data-k-row-select value="{{ $product['id'] }}"
-                                   aria-label="{{ translate('select_product') }} {{ $product['id'] }}">
-                        </td>
-
-                        <td>
-                            <a href="{{ $viewUrl }}" class="k-row" style="gap:var(--k-size-3)">
-                                <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}"
-                                     alt="" width="38" height="38"
-                                     style="border-radius:var(--k-radius-sm);object-fit:cover;border:1px solid var(--k-border);flex:0 0 auto">
-                                <span style="min-inline-size:0">
-                                    <span class="k-row" style="gap:var(--k-size-1)">
-                                        <span class="k-truncate" style="max-inline-size:240px" title="{{ $product['name'] }}">
-                                            {{ Str::limit($product['name'], 40) }}
-                                        </span>
-                                        @if ($product?->clearanceSale)
-                                            <span class="k-text-subtle" title="{{ translate('Clearance_Sale') }}">
-                                                <x-k.icon name="sparkles" :size="13" />
-                                            </span>
-                                        @endif
-                                    </span>
-                                    <span class="k-text-subtle" style="font-size:var(--k-text-sm)">
-                                        {{ translate('Id') }} #<span class="k-num">{{ $product['id'] }}</span>
-                                    </span>
-                                </span>
-                            </a>
-                        </td>
-
-                        <td class="k-text-muted">{{ translate(str_replace('_', ' ', $product['product_type'])) }}</td>
-
+                        <th class="k-cell--pick"><input type="checkbox" data-k-select-all aria-label="{{ translate('select_all') }}"></th>
+                        <th class="k-cell--grows">{{ translate('product') }}</th>
+                        <th class="k-cell--kind">{{ translate('product_Type') }}</th>
                         @if ($tracksCountry)
-                            <td class="k-text-muted k-num">{{ $product['storefront_country'] }}</td>
+                            <th class="k-cell--land">{{ translate('product_country') }}</th>
                         @endif
-
-                        @if ($tracksSource)
-                            {{-- A source this installation does not know is shown AS unknown, never as in-house:
-                                 the panel is where an operator would find out, and "in house" would hide it. --}}
-                            @php($source = ProductSource::of($product['fulfillment_provider'] ?? null))
-                            <td class="k-text-muted">
-                                @if ($source === ProductSource::UNKNOWN)
-                                    <x-k.badge tone="danger">{{ ProductSource::label($source) }}</x-k.badge>
-                                @else
-                                    {{ ProductSource::label($source) }}
-                                @endif
-                            </td>
-                        @endif
-
-                        <td class="k-table__num k-num">
-                            {{ productMoney($product, $product['unit_price']) }}
-                        </td>
-
-                        <td class="k-table__num">
-                            @if ($product['product_type'] === 'physical')
-                                {{-- Stock reads as a state, not just a number: a badge makes "out" and
-                                     "low" scannable down the column instead of read one row at a time. --}}
-                                @if ($product->current_stock <= 0)
-                                    <x-k.badge tone="danger">{{ translate('Out_of_Stock') }}</x-k.badge>
-                                @elseif ($product->current_stock <= 20)
-                                    <x-k.badge tone="warning"><span class="k-num">{{ $product->current_stock }}</span> · {{ translate('Low_Stock') }}</x-k.badge>
-                                @else
-                                    <span class="k-num">{{ $product->current_stock }}</span>
-                                @endif
-                            @else
-                                <span class="k-text-subtle">—</span>
-                            @endif
-                        </td>
-
+                        <th class="k-table__num">{{ translate('unit_price') }}</th>
+                        <x-k.sort :order="$sorting" by="stock" class="k-cell--stock">{{ translate('stock') }}</x-k.sort>
                         @if ($productWiseTax)
-                            <td class="k-text-muted" style="font-size:var(--k-text-sm)">
-                                @forelse ($product?->taxVats as $taxVat)
-                                    <div>{{ $taxVat?->tax?->name }} <span class="k-num">({{ $taxVat?->tax?->tax_rate }}%)</span></div>
-                                @empty
-                                    <span class="k-text-subtle">{{ translate('N/A') }}</span>
-                                @endforelse
-                            </td>
+                            <th class="k-cell--tax">{{ translate('Vat/Tax') }}</th>
                         @endif
-
-                        <td>
-                            <div title="{{ $awaitingApproval ? translate('Non_approved_products_cannot_be_featured') : '' }}">
-                                <input type="checkbox"
-                                       class="product-status-checkbox form-check-input checkbox--input checkbox--input_lg"
-                                       data-id="{{ $product['id'] }}"
-                                       data-action="{{ route('admin.products.featured-status') }}"
-                                       {{ $product['featured'] == 1 ? 'checked' : '' }}
-                                       {{ $awaitingApproval ? 'disabled' : '' }}>
-                            </div>
-                        </td>
-
-                        <td>
-                            {{-- Kept as the project's confirm-modal switcher: turning a product off
-                                 removes it from the storefront, so it keeps its confirmation step. --}}
-                            <form action="{{ route('admin.products.status-update') }}" method="post"
-                                  id="product-status{{ $product['id'] }}-form" class="admin-product-status-form">
-                                @csrf
-                                <input type="hidden" name="id" value="{{ $product['id'] }}">
-                                <label class="switcher" for="products-status-update-{{ $product['id'] }}">
-                                    <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="status"
-                                           id="products-status-update-{{ $product['id'] }}"
-                                           {{ $product['status'] == 1 ? 'checked' : '' }}
-                                           data-modal-type="input-change-form"
-                                           data-modal-form="#product-status{{ $product['id'] }}-form"
-                                           data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/product-status-on.png') }}"
-                                           data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/product-status-off.png') }}"
-                                           data-on-title="{{ translate('Want_to_Turn_ON') . ' ' . str_replace("'", '`', $product['name']) . ' ' . translate('status') }}"
-                                           data-off-title="{{ translate('Want_to_Turn_OFF') . ' ' . str_replace("'", '`', $product['name']) . ' ' . translate('status') }}"
-                                           data-on-message="<p>{{ translate('if_enabled_this_product_will_be_available_on_the_website_and_customer_app') }}</p>"
-                                           data-off-message="<p>{{ translate('if_disabled_this_product_will_be_hidden_from_the_website_and_customer_app') }}</p>">
-                                    <span class="switcher_control"></span>
-                                </label>
-                            </form>
-                        </td>
-
-                        <td>
-                            <div class="k-table__actions">
-                                <a class="k-btn k-btn--ghost k-btn--sm k-btn--icon" title="{{ translate('barcode') }}"
-                                   href="{{ route('admin.products.barcode', [$product['id']]) }}">
-                                    <x-k.icon name="grip" :size="15" />
-                                </a>
-                                <a class="k-btn k-btn--ghost k-btn--sm k-btn--icon" title="{{ translate('view') }}" href="{{ $viewUrl }}">
-                                    <x-k.icon name="eye" :size="15" />
-                                </a>
-                                <a class="k-btn k-btn--ghost k-btn--sm k-btn--icon" title="{{ translate('edit') }}"
-                                   href="{{ route('admin.products.update', [$product['id']]) }}">
-                                    <x-k.icon name="edit" :size="15" />
-                                </a>
-                                <span class="k-btn k-btn--ghost k-btn--sm k-btn--icon delete-data"
-                                      title="{{ translate('delete') }}" data-id="product-{{ $product['id'] }}"
-                                      style="color:var(--k-danger)">
-                                    <x-k.icon name="trash" :size="15" />
-                                </span>
-                            </div>
-                            <form action="{{ route('admin.products.delete', [$product['id']]) }}"
-                                  method="post" id="product-{{ $product['id'] }}">
-                                @csrf @method('delete')
-                            </form>
-                        </td>
+                        <th class="k-cell--star" title="{{ translate('Highlight_this_product_on_the_homepage_by_marking_it_as_featured') }}">{{ translate('featured') }}</th>
+                        <th class="k-cell--switch">{{ translate('status') }}</th>
+                        <th class="k-cell--do"><span class="visually-hidden">{{ translate('action') }}</span></th>
                     </tr>
-                @endforeach
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody data-k-rows>
+                    @foreach ($products as $product)
+                        @include('admin-views.product.partials.list._row')
+                    @endforeach
+                    </tbody>
+                </table>
+            @endif
 
             @if (count($products) == 0)
-                <x-k.empty icon="catalog" :title="translate('no_product_found')"
-                           :text="$hasFilters ? translate('no_product_matches_the_filters_you_applied') : translate('add_your_first_product_to_see_it_here')">
+                <x-k.empty :scene="$hasFilters ? 'search_none' : ($awaitingApproval ? 'door' : 'shelf')" :title="$awaitingApproval && !$hasFilters ? translate('nothing_waits_here') : translate('no_product_found')"
+                           :text="$hasFilters ? translate('no_product_matches_the_filters_you_applied') : ($isInHouse ? translate('add_your_first_product_to_see_it_here') : null)">
                     <x-slot:action>
                         @if ($hasFilters)
-                            <x-k.button variant="secondary" :href="route('admin.products.list', [$type])">
-                                {{ translate('clear_all') }}
-                            </x-k.button>
+                            <x-k.button variant="secondary" :href="$list([])">{{ translate('clear_all') }}</x-k.button>
                         @elseif ($isInHouse)
-                            <x-k.button variant="primary" icon="plus" :href="route('admin.products.add')">
-                                {{ translate('Add_New_Product') }}
-                            </x-k.button>
+                            <x-k.button variant="primary" icon="plus" :href="route('admin.products.add')">{{ translate('Add_New_Product') }}</x-k.button>
                         @endif
                     </x-slot:action>
                 </x-k.empty>
@@ -283,9 +181,9 @@
                     <span class="k-pager__info">
                         {{ translate('showing') }}
                         <span class="k-num">{{ $products->firstItem() }}–{{ $products->lastItem() }}</span>
-                        {{ translate('of') }} <span class="k-num">{{ $products->total() }}</span>
+                        {{ translate('of') }} <span class="k-num">{{ number_format($products->total()) }}</span>
                     </span>
-                    <div>{!! $products->appends($currentFilters)->links() !!}</div>
+                    <div>{!! $products->appends($currentFilters + $sorting->inTheAddress())->links() !!}</div>
                 </x-slot:pager>
             @endif
         </x-k.data-view>
@@ -306,8 +204,6 @@
             var endpoint = @json(route('admin.products.bulk-product-status'));
             var csrf = document.querySelector('meta[name="csrf-token"]');
             var labels = {
-                confirm: @json(translate('apply_this_to')),
-                products: @json(translate('products')),
                 working: @json(translate('updating_products')),
                 failed: @json(translate('could_not_update_the_products')),
                 skipped: @json(translate('skipped')),
@@ -319,7 +215,6 @@
 
                 var ids = Kohl.selectedIds(view);
                 if (!ids.length) return;
-                if (!confirm(labels.confirm + ' ' + ids.length + ' ' + labels.products + '?')) return;
 
                 trigger.disabled = true;
                 Kohl.toast({title: labels.working, duration: 2000});

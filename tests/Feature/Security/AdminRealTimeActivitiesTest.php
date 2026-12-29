@@ -101,13 +101,13 @@ class AdminRealTimeActivitiesTest extends TestCase
     public function test_the_holder_of_the_catalog_is_told_which_product_when_only_one_has_restock_requests(): void
     {
         DB::table('restock_products')->where('product_id', 12)->delete();
-        DB::table('restock_product_customers')->insert([['restock_product_id' => 1, 'customer_id' => 5], ['restock_product_id' => 1, 'customer_id' => 6]]);
+        DB::table('restock_product_customers')->insert(['restock_product_id' => 1, 'customer_id' => 6]);
 
         $this->poll(employee: $this->employeeHolding(modules: ['catalog']))->assertOk()->assertJson([
             'restockProductCount' => 1,
             'restockProduct' => [
                 'title' => 'First product',
-                'body' => translate('This_product_has') . ' 2 ' . translate('restock_request'),
+                'body' => strtr(translate('this_product_is_awaited_by_:customers'), [':customers' => countOf(of: 'customer', count: 2)]),
                 'route' => route('admin.products.request-restock-list'),
             ],
         ]);
@@ -121,6 +121,13 @@ class AdminRealTimeActivitiesTest extends TestCase
         return $this->actingAs($employee, 'admin')->getJson(self::POLLER);
     }
 
+    public function test_a_product_nobody_waits_for_is_no_news(): void
+    {
+        DB::table('restock_product_customers')->delete();
+
+        $this->assertAnswer(response: $this->poll(employee: $this->employeeHolding(modules: ['catalog'])), orders: false, restock: false, chat: false);
+    }
+
     private function assertAnswer(TestResponse $response, bool $orders, bool $restock, bool $chat): void
     {
         $response->assertOk()->assertJson([
@@ -128,7 +135,7 @@ class AdminRealTimeActivitiesTest extends TestCase
             'new_order_count' => $orders ? 2 : 0,
             'restockProductCount' => $restock ? 2 : 0,
             'newMessagesExist' => $chat ? 2 : 0,
-            'message' => $chat ? '2 ' . translate('New_Message') : translate('New_Message'),
+            'message' => $chat ? strtr(translate('you_have_:messages_to_read'), [':messages' => countOf(of: 'message', count: 2)]) : translate('New_Message'),
         ]);
         $this->assertEquals($restock ? $this->restockAlert() : [], $response->json('restockProduct'));
     }
@@ -138,7 +145,7 @@ class AdminRealTimeActivitiesTest extends TestCase
     {
         return [
             'title' => translate('Restock_Request'),
-            'body' => '2 ' . translate('products_have_restock_request'),
+            'body' => strtr(translate('customers_want_:products_back'), [':products' => countOf(of: 'product', count: 2)]),
             'image' => dynamicAsset(path: 'public/assets/back-end/img/icons/restock-request-icon.svg'),
             'route' => route('admin.products.request-restock-list'),
         ];
@@ -193,6 +200,7 @@ class AdminRealTimeActivitiesTest extends TestCase
             ['id' => 12, 'name' => 'Second product', 'added_by' => 'admin'],
         ]);
         DB::table('restock_products')->insert([['product_id' => 11], ['product_id' => 12]]);
+        DB::table('restock_product_customers')->insert([['restock_product_id' => 1, 'customer_id' => 5], ['restock_product_id' => 2, 'customer_id' => 5]]);
         DB::table('chattings')->insert([
             ['admin_id' => 0, 'notification_receiver' => 'admin', 'seen_notification' => 0, 'seen_by_admin' => 0],
             ['admin_id' => 0, 'notification_receiver' => 'admin', 'seen_notification' => 0, 'seen_by_admin' => 0],

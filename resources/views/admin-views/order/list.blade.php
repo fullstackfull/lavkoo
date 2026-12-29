@@ -4,7 +4,10 @@
 
 @section('content')
     @php
+        use App\Services\Storefront\StorefrontChoice;
         use App\Utils\OrderManager;
+        use Illuminate\Support\Arr;
+        use Illuminate\Support\Carbon;
 
         $statusHeading = match ($status) {
             'all' => translate('orders_list_all'),
@@ -19,24 +22,28 @@
             default => translate('order_List'),
         };
 
-        // Everything the export link and the pagination have to carry so a filtered
-        // view exports and paginates the same rows it is showing.
-        $currentFilters = [
+        // Everything the parts of the road, the export link and the pagination have to carry, so that
+        // each of them shows the rows this list is narrowed to.
+        $currentFilters = array_filter([
             'delivery_man_id'          => request('delivery_man_id'),
             'from'                     => $from,
             'to'                       => $to,
             'filter'                   => $filter,
             'searchValue'              => $searchValue,
-            'seller_id'                => $vendorId,
+            'seller_id'                => request('seller_id'),
             'customer_id'              => $customerId,
             'date_type'                => $dateType,
-            'payment_status'           => request('payment_status'),
-            'order_current_status'     => request('order_current_status'),
+            'payment_status'           => $paymentPaidStatus,
+            'order_current_status'     => $orderStatus,
             'order_amount_settlement'  => request('order_amount_settlement'),
-        ];
-        $hasFilters = collect($currentFilters)->filter(fn ($value) => !is_null($value) && $value !== '' && $value !== [])->isNotEmpty();
+            'order_types'              => $orderTypes,
+            'storefront'               => $market,
+        ], fn ($value) => !in_array($value, [null, '', [], 'all'], true));
 
-        $stage = fn (string $key, string $label, string $counted): array => ['label' => $label, 'count' => $allOrdersInfo[$counted], 'href' => route('admin.orders.list', [$key])];
+        $list = fn (array $filters, ?string $part = null): string => route('admin.orders.list', ['status' => $part ?? $status] + $filters + $sorting->inTheAddress());
+        $without = fn (string ...$names): array => array_diff_key($currentFilters, array_flip($names));
+
+        $stage = fn (string $key, string $label, string $counted): array => ['key' => $key, 'label' => $label, 'count' => $allOrdersInfo[$counted], 'href' => $list($without('order_current_status'), $key)];
         $stages = [
             $stage('pending', translate('Pending'), 'pending_order'),
             $stage('confirmed', translate('Confirmed'), 'confirmed_order'),
@@ -45,13 +52,50 @@
             $stage('delivered', translate('Delivered'), 'delivered_order'),
         ];
         $exits = [
-            $stage('canceled', translate('Canceled'), 'canceled_order'),
-            $stage('returned', translate('Returned'), 'returned_order'),
-            $stage('failed', translate('Failed_to_Deliver'), 'failed_order'),
+            $stage('canceled', translate('Canceled'), 'canceled_order') + ['after' => 0],
+            $stage('failed', translate('Failed_to_Deliver'), 'failed_order') + ['after' => 3],
+            $stage('returned', translate('Returned'), 'returned_order') + ['after' => 4],
         ];
+        $placeNames = array_column([...$stages, ...$exits], 'label', 'key');
+
+        // The filters that are asked for most stand open, one press each; the rest is behind the button.
+        $quick = array_filter([
+            [translate('Today'), ['date_type' => 'today']],
+            [translate('this_Week'), ['date_type' => 'this_week']],
+            [translate('Paid'), ['payment_status' => ['paid']]],
+            [translate('Unpaid'), ['payment_status' => ['unpaid']]],
+            in_array($status, ['all', 'delivered'], true) && !request()->has('delivery_man_id') ? [translate('POS'), ['order_types' => ['pos']]] : null,
+        ]);
+        $isAsked = fn (array $wanted): bool => array_intersect_key($currentFilters, $wanted) == $wanted;
+        $openlyAsked = array_merge(...array_column(array_filter($quick, fn (array $one): bool => $isAsked($one[1])), 1));
+
+        // What the list is narrowed to, in the words of the filter itself: [what it is called, what is asked, what goes with it when it is taken out].
+        $say = fn (mixed $values, array $names): string => implode(' / ', array_map(fn ($value) => $names[$value] ?? $value, Arr::wrap($values)));
+        $applied = array_filter([
+            'searchValue' => [translate('search'), $searchValue],
+            'date_type' => match ($dateType) {
+                'today' => [translate('Date_Type'), translate('Today')],
+                'this_week' => [translate('Date_Type'), translate('this_Week')],
+                'this_month' => [translate('Date_Type'), translate('this_Month')],
+                'this_year' => [translate('Date_Type'), translate('this_Year')],
+                'custom_date' => [translate('Date_Type'), dateForItsReaders($from, 'j M Y') . ' – ' . dateForItsReaders($to, 'j M Y')],
+                default => null,
+            },
+            'payment_status' => [translate('Payment_Status'), $say($paymentPaidStatus, ['paid' => translate('Paid'), 'unpaid' => translate('Unpaid')])],
+            'order_types' => [translate('order_type'), $say($orderTypes, ['pos' => translate('Only_POS_Orders'), 'default_type' => translate('Only_Website_Orders')])],
+            'filter' => [translate('Show_Order_For'), $say($filter, ['admin' => translate('In-house_Order'), 'seller' => translate('Vendor_Order')])],
+            'seller_id' => [translate('Vendor'), $sellers->firstWhere('id', request('seller_id'))?->shop?->name ?? getInHouseShopConfig(key: 'name')],
+            'order_current_status' => [translate('Order_Status'), $say($orderStatus, $placeNames)],
+            'order_amount_settlement' => [translate('Edit_Order_Amount_Settlement'), $say(request('order_amount_settlement', []), ['return' => translate('Has_Return_Amount'), 'due' => translate('Has_due_Amount')])],
+            'customer_id' => [translate('Customer'), is_object($customer) ? $customer['f_name'] . ' ' . $customer['l_name'] : $customerId],
+            'storefront' => [translate('market'), $market ? StorefrontChoice::nameOf(country: $market) : null],
+            'delivery_man_id' => [translate('delivery_man'), $deliveryMan ? $deliveryMan['f_name'] . ' ' . $deliveryMan['l_name'] : request('delivery_man_id')],
+        ]);
+        $applied = array_diff_key(array_intersect_key($applied, $currentFilters), $openlyAsked);
 
         // A bulk action may only set statuses that need no per-order input; the
         // endpoint enforces the same list.
+        $nameOnTheLine = fn (?object $line): string => (string) (json_decode((string) $line?->getRawOriginal('product_details'), true)['name'] ?? translate('not_found'));
         $bulkStatuses = [
             'confirmed'        => translate('Confirmed'),
             'processing'       => translate('Packaging'),
@@ -59,54 +103,51 @@
             'delivered'        => translate('Delivered'),
             'canceled'         => translate('Canceled'),
         ];
-
-        $statusTone = fn ($value) => match ($value) {
-            'delivered', 'confirmed' => 'success',
-            'processing', 'out_for_delivery' => 'warning',
-            'pending' => 'info',
-            default => 'danger',
-        };
     @endphp
 
+    <x-k.area name="orders" />
     <div class="content container-fluid">
         <x-k.page-header :title="$statusHeading">
             <x-slot:actions>
                 <x-k.button variant="secondary" icon="download"
-                            :href="route('admin.orders.export-excel', ['status' => $status] + $currentFilters)">
+                            :href="route('admin.orders.export-excel', ['status' => $status] + $currentFilters + $sorting->inTheAddress())">
                     {{ translate('export') }}
                 </x-k.button>
             </x-slot:actions>
         </x-k.page-header>
 
-        @if ($status == 'all')
-            <x-k.journey class="mb-3" :steps="$stages" :exits="$exits" aria-label="{{ translate('where_the_orders_are') }}" />
+        <x-k.journey :all="['label' => translate('all'), 'count' => $allOrdersInfo['all_orders'], 'href' => $list($currentFilters, 'all')]"
+                     :at="$status" :steps="$stages" :exits="$exits" aria-label="{{ translate('where_the_orders_are') }}" />
+
+        @if ($waiting)
+            @include('admin-views.order.partials._waiting', ['waiting' => $waiting, 'list' => $list, 'without' => $without])
         @endif
 
-        <x-k.data-view :title="translate('order_List')" :count="$orders->total()" :selectable="true"
+        <x-k.data-view :selectable="true" :order="$sorting" :names="['number' => translate('order_Date'), 'amount' => translate('amount')]"
                        searchName="searchValue" :searchValue="$searchValue"
-                       :searchPlaceholder="translate('search_by_Order_ID')">
+                       :searchPlaceholder="translate('search_by_order_number_name_or_phone')">
+
+            <x-slot:quick>
+                @foreach ($quick as [$label, $wanted])
+                    @php $isOn = $isAsked($wanted); @endphp
+                    <a class="k-quick" @if ($isOn) aria-current="true" @endif
+                       href="{{ $list($isOn ? $without(...array_keys($wanted)) : $wanted + $without(...array_keys($wanted), ...(isset($wanted['date_type']) ? ['from', 'to'] : []))) }}">{{ $label }}</a>
+                @endforeach
+            </x-slot:quick>
 
             <x-slot:actions>
-                <div class="position-relative">
-                    @if ($hasFilters)
-                        {{-- A filtered list that looks unfiltered is how people misread a report. --}}
-                        <span class="position-absolute inset-inline-end-0 top-0 mt-n1 me-n1 btn-circle bg-danger border border-white border-2"
-                              style="--size: 10px;"></span>
-                    @endif
-                    <x-k.button variant="secondary" icon="filter" data-bs-toggle="offcanvas"
-                                data-bs-target="#offcanvasOrderFilter">
-                        {{ translate('Filter') }}
-                    </x-k.button>
-                </div>
+                <x-k.button variant="secondary" icon="filter" data-bs-toggle="offcanvas"
+                            data-bs-target="#offcanvasOrderFilter">
+                    {{ translate('Filter') }}
+                    {{-- A filtered list that looks unfiltered is how people misread a report. --}}
+                    @if ($applied)<span class="k-count k-num">{{ count($applied) }}</span>@endif
+                </x-k.button>
             </x-slot:actions>
 
-            @if ($hasFilters)
+            @if ($applied)
                 <x-slot:filters>
-                    @foreach ($currentFilters as $key => $value)
-                        @continue(is_null($value) || $value === '' || $value === [])
-                        <x-k.chip :key="translate(str_replace('_', ' ', $key))" :removable="false">
-                            {{ is_array($value) ? implode(', ', $value) : $value }}
-                        </x-k.chip>
+                    @foreach ($applied as $name => [$label, $asked])
+                        <x-k.chip :key="$label" :without="$list($without($name, ...($name === 'date_type' ? ['from', 'to'] : [])))">{{ $asked }}</x-k.chip>
                     @endforeach
                     <a class="k-btn k-btn--ghost k-btn--sm" href="{{ route('admin.orders.list', [$status]) }}">
                         {{ translate('clear_all') }}
@@ -122,36 +163,48 @@
                 @endforeach
             </x-slot:bulk>
 
-            <table class="k-table" id="order-table">
+            <table class="k-table k-table--folds k-parcels" id="order-table">
                 <thead>
                 <tr>
-                    <th style="inline-size:44px">
+                    <th class="k-cell--pick">
                         <input type="checkbox" data-k-select-all aria-label="{{ translate('select_all') }}">
                     </th>
-                    <th>{{ translate('order_ID') }}</th>
-                    <th>{{ translate('order_date') }}</th>
-                    <th>{{ translate('customer_info') }}</th>
-                    <th>{{ translate('Store') }}</th>
-                    <th class="k-table__num">{{ translate('total_amount') }}</th>
-                    <th>{{ $status == 'all' ? translate('order_status') : translate('payment_method') }}</th>
-                    <th></th>
+                    <x-k.sort :order="$sorting" by="number">{{ translate('order') }}</x-k.sort>
+                    <th class="k-cell--goods">{{ translate('products') }}</th>
+                    <th class="k-parcel__ends">{{ translate('from_the_shop_to_the_customer') }}</th>
+                    <x-k.sort :order="$sorting" by="amount" class="k-parcel__money">{{ translate('amount') }}</x-k.sort>
+                    @if ($status == 'all')
+                        <th class="k-cell--state">{{ translate('status') }}</th>
+                    @elseif ($waiting)
+                        <th class="k-cell--state">{{ translate('time_in_the_line') }}</th>
+                    @endif
+                    <th class="k-cell--do"></th>
                 </tr>
                 </thead>
 
-                <tbody>
+                <tbody data-k-rows>
                 @foreach ($orders as $key => $order)
-                    @php $orderTotalPriceSummary = OrderManager::getOrderTotalPriceSummary(order: $order); @endphp
-                    <tr class="status-{{ $order['order_status'] }} class-all">
-                        <td>
+                    @php
+                        $orderTotalPriceSummary = OrderManager::getOrderTotalPriceSummary(order: $order);
+                        $placedOn = Carbon::parse($order['created_at']);
+                        $goods = $order->details;
+                    @endphp
+                    <tr class="status-{{ $order['order_status'] }} class-all" data-k-row="{{ $order['id'] }}"
+                        data-k-side="{{ route('admin.orders.quick-view', ['id' => $order['id'], 'moves' => 1]) }}" data-k-side-page="{{ route('admin.orders.details', ['id' => $order['id']]) }}"
+                        data-k-side-title="{{ translate('order') }} {{ $order['id'] }}" data-k-side-name="{{ $order['id'] }}" data-k-status="{{ $order['order_status'] }}">
+                        <td class="k-cell--pick">
                             <input type="checkbox" data-k-row-select value="{{ $order['id'] }}"
                                    aria-label="{{ translate('select_order') }} {{ $order['id'] }}">
                         </td>
 
-                        <td>
-                            <div class="k-row k-row--tight">
+                        <td class="k-cell--key">
+                            <span class="k-row k-row--tight">
                                 <a class="k-table__key k-num" href="{{ route('admin.orders.details', ['id' => $order['id']]) }}">{{ $order['id'] }}</a>
                                 @if ($order->order_type == 'POS')
                                     <x-k.badge tone="dark" :dot="false">{{ translate('POS') }}</x-k.badge>
+                                @endif
+                                @if ($order->edited_status == 1)
+                                    <x-k.badge tone="info" :dot="false">{{ translate('Edited') }}</x-k.badge>
                                 @endif
                                 @if ($order->edited_status == 1 && $order?->latestEditHistory?->order_due_payment_status == 'unpaid' && $order?->latestEditHistory?->order_due_payment_method != 'offline_payment' && $order?->latestEditHistory?->order_due_payment_method != 'cash_on_delivery' && $order?->latestEditHistory?->order_due_amount > 0)
                                     <span title="{{ translate('customer_will_pay_due_the_amount') }}" class="k-text-subtle">
@@ -162,44 +215,33 @@
                                         <x-k.icon name="refresh" :size="14" />
                                     </span>
                                 @endif
-                            </div>
-                            @if ($order->edited_status == 1)
-                                <x-k.badge tone="info" :dot="false">{{ translate('Edited') }}</x-k.badge>
-                            @endif
+                                @if ($status != 'all')<span data-k-state></span>@endif
+                            </span>
+                            <time class="k-table__under" datetime="{{ $placedOn->toIso8601String() }}" title="{{ dateForItsReaders($placedOn, 'l j F Y, g:i A') }}">{{ dateForItsReaders($placedOn, $placedOn->isToday() ? 'g:i A' : ($placedOn->isCurrentYear() ? 'j M, g:i A' : 'j M Y')) }}</time>
                         </td>
 
-                        <td class="k-text-muted">
-                            <div>{{ date('d M Y', strtotime($order['created_at'])) }}</div>
-                            <div class="k-text-subtle">{{ date('h:i A', strtotime($order['created_at'])) }}</div>
-                        </td>
-
-                        <td>
-                            @if ($order->is_guest)
-                                <strong>{{ translate('guest_customer') }}</strong>
-                            @elseif ($order->customer_id == 0)
-                                <strong>{{ translate('Walk-In-Customer') }}</strong>
-                            @elseif ($order->customer)
-                                <span class="k-row">
-                                    <x-k.avatar :name="$order->customer['f_name'] . ' ' . $order->customer['l_name']" />
-                                    <span class="k-table__who">
-                                        <a class="k-table__key k-truncate" href="{{ route('admin.customer.view', ['user_id' => $order->customer['id']]) }}">
-                                            {{ $order->customer['f_name'] . ' ' . $order->customer['l_name'] }}
-                                        </a>
-                                        @if ($order->customer['phone'])
-                                            <a class="k-text-subtle" dir="ltr" href="tel:{{ $order->customer['phone'] }}">{{ $order->customer['phone'] }}</a>
-                                        @else
-                                            <a class="k-text-subtle" href="mailto:{{ $order->customer['email'] }}">{{ $order->customer['email'] }}</a>
-                                        @endif
-                                    </span>
+                        <td class="k-cell--goods">
+                            <span class="k-parcel__goods">
+                                <span class="k-goods">
+                                    @foreach ($goods->take(3) as $line)
+                                        <img src="{{ getStorageImages(path: $line->productAllStatus?->thumbnail_full_url, type: 'backend-product') }}" alt="" width="42" height="52" loading="lazy" data-k-flies>
+                                    @endforeach
                                 </span>
-                            @else
-                                <x-k.badge tone="danger">{{ translate('Customer_not_found!') }}</x-k.badge>
-                            @endif
+                                <span class="k-parcel__what">
+                                    <b dir="auto">{{ $goods->first()?->productAllStatus?->nameForItsReader() ?? $nameOnTheLine($goods->first()) }}</b>
+                                    <small>
+                                        <span class="k-goods__many k-num" title="{{ translate('quantity') }}">× {{ $goods->sum('qty') }}</span>
+                                        @if ($goods->count() > 1)<span>{{ translate('and_others') }}: <span class="k-num">{{ $goods->count() - 1 }}</span></span>@endif
+                                    </small>
+                                </span>
+                            </span>
                         </td>
 
-                        <td>
+                        <td class="k-parcel__ends">
+                            <span class="k-parcel__end">
+                                <x-k.icon name="store" :size="16" />
                             @if (isset($order->seller_id) && isset($order->seller_is))
-                                <a class="k-table__shop k-truncate"
+                                <a class="k-table__shop k-truncate" dir="auto"
                                    href="{{ $order->seller_is == 'seller' && $order->seller?->shop ? route('admin.vendors.view', ['id' => $order->seller->shop->id]) : route('admin.business-settings.inhouse-shop') }}">
                                     @if ($order->seller_is == 'seller')
                                         {{ $order->seller?->shop?->name ?? translate('Store_not_found') }}
@@ -210,20 +252,47 @@
                             @else
                                 {{ translate('Store_not_found') }}
                             @endif
-                        </td>
-
-                        <td class="k-table__num">
-                            <div class="k-num">{{ orderMoney(order: $order, amount: $orderTotalPriceSummary['totalAmount']) }}</div>
-                            @if ($order->payment_status == 'paid')
-                                <span class="k-table__paid">{{ translate('paid') }}</span>
+                        
+                            </span>
+                            <span class="k-parcel__end">
+                                <x-k.icon name="home" :size="16" />
+                                <span class="k-parcel__who">
+                            @if ($order->is_guest)
+                                <strong>{{ translate('guest_customer') }}</strong>
+                            @elseif ($order->customer_id == 0)
+                                <strong>{{ translate('Walk-In-Customer') }}</strong>
+                            @elseif ($order->customer)
+                                <a class="k-table__key k-truncate" dir="auto" href="{{ route('admin.customer.view', ['user_id' => $order->customer['id']]) }}">
+                                    {{ $order->customer['f_name'] . ' ' . $order->customer['l_name'] }}
+                                </a>
+                                @if ($order->customer['phone'])
+                                    <a class="k-table__under" dir="ltr" href="tel:{{ $order->customer['phone'] }}">{{ $order->customer['phone'] }}</a>
+                                @else
+                                    <a class="k-table__under" href="mailto:{{ $order->customer['email'] }}">{{ $order->customer['email'] }}</a>
+                                @endif
                             @else
-                                <span class="k-table__unpaid">{{ translate('unpaid') }}</span>
+                                <x-k.badge tone="danger">{{ translate('Customer_not_found!') }}</x-k.badge>
                             @endif
+                        
+                                </span>
+                            </span>
                         </td>
 
-                        <td>
-                            @if ($status == 'all')
-                                <x-k.badge :tone="$statusTone($order['order_status'])">
+                        <td class="k-parcel__money">
+                            <b class="k-num">{{ orderMoney(order: $order, amount: $orderTotalPriceSummary['totalAmount']) }}</b>
+                            @if ($order->payment_status == 'paid')
+                                <span class="k-pay is-paid" title="{{ translate(str_replace('_', ' ', $order['payment_method'])) }}"><i aria-hidden="true"></i><span class="k-pay__words"><span>{{ translate('paid') }}</span>
+                            @else
+                                <span class="k-pay" title="{{ translate(str_replace('_', ' ', $order['payment_method'])) }}"><i aria-hidden="true"></i><span class="k-pay__words"><span>{{ translate('unpaid') }}</span>
+                            @endif
+                                <small>{{ translate(str_replace('_', ' ', $order['payment_method'])) }}</small></span></span>
+                        
+                        </td>
+
+                        @if ($status == 'all')
+                            <td class="k-cell--state">
+                                <span data-k-state>
+                                <x-k.state :status="$order['order_status']">
                                     @if ($order['order_status'] == 'processing')
                                         {{ translate('packaging') }}
                                     @elseif ($order['order_status'] == 'failed')
@@ -231,28 +300,34 @@
                                     @else
                                         {{ translate(str_replace('_', ' ', $order['order_status'])) }}
                                     @endif
-                                </x-k.badge>
-                            @else
-                                <span class="k-text-muted">{{ translate(str_replace('_', ' ', $order['payment_method'])) }}</span>
-                            @endif
-                        </td>
+                                </x-k.state>
+                                </span>
+                                <i class="k-parcel__way" aria-hidden="true"></i>
+                            </td>
+                        @elseif ($waiting)
+                            @php $days = (int) $placedOn->copy()->startOfDay()->diffInDays(now()->startOfDay()); @endphp
+                            <td class="k-cell--state">
+                                <b class="k-parcel__waits">{{ match ($days) { 0 => translate('less_than_a_day'), 1 => translate('one_day'), 2 => translate('two_days'), default => countOf(of: 'day', count: $days) } }}</b>
+                                <i class="k-parcel__wait" style="--k-part:{{ min(100, $days / 14 * 100) }}" aria-hidden="true"></i>
+                            </td>
+                        @endif
 
-                        <td>
+                        <td class="k-cell--do">
                             <div class="k-table__actions">
                                 @if ($order->edited_status == 1 && $order?->edit_return_amount > 0)
                                     <button type="button" class="k-btn k-btn--ghost k-btn--sm k-btn--icon"
                                             title="{{ translate('Return_Amount') }}"
                                             data-bs-toggle="modal" data-bs-target="#returnDueAmountModal-{{ $order['id'] }}">
-                                        <x-k.icon name="refresh" :size="15" />
+                                        <x-k.icon name="refresh" :size="16" />
                                     </button>
                                 @endif
-                                <a class="k-btn k-btn--ghost k-btn--sm k-btn--icon" title="{{ translate('view') }}"
-                                   href="{{ route('admin.orders.details', ['id' => $order['id']]) }}">
-                                    <x-k.icon name="eye" :size="15" />
-                                </a>
                                 <a class="k-btn k-btn--ghost k-btn--sm k-btn--icon" target="_blank" title="{{ translate('invoice') }}"
                                    href="{{ route('admin.orders.generate-invoice', [$order['id']]) }}">
-                                    <x-k.icon name="download" :size="15" />
+                                    <x-k.icon name="download" :size="16" />
+                                </a>
+                                <a class="k-btn k-btn--ghost k-btn--sm k-btn--icon" title="{{ translate('view') }}" data-k-side-open aria-controls="k-side" aria-expanded="false"
+                                   href="{{ route('admin.orders.details', ['id' => $order['id']]) }}">
+                                    <x-k.icon name="eye" :size="16" />
                                 </a>
                             </div>
                         </td>
@@ -262,9 +337,9 @@
             </table>
 
             @if (count($orders) == 0)
-                <x-k.empty icon="orders" :title="translate('no_order_found')"
-                           :text="$hasFilters ? translate('no_order_matches_the_filters_you_applied') : translate('orders_will_appear_here_as_soon_as_a_customer_checks_out')">
-                    @if ($hasFilters)
+                <x-k.empty :scene="$currentFilters ? 'search_none' : 'bag_empty'" :title="translate('no_order_found')"
+                           :text="$currentFilters ? translate('no_order_matches_the_filters_you_applied') : translate('orders_will_appear_here_as_soon_as_a_customer_checks_out')">
+                    @if ($currentFilters)
                         <x-slot:action>
                             <x-k.button variant="secondary" :href="route('admin.orders.list', [$status])">
                                 {{ translate('clear_all') }}
@@ -281,7 +356,7 @@
                         <span class="k-num">{{ $orders->firstItem() }}–{{ $orders->lastItem() }}</span>
                         {{ translate('of') }} <span class="k-num">{{ $orders->total() }}</span>
                     </span>
-                    <div>{!! $orders->appends($currentFilters)->links() !!}</div>
+                    <div>{!! $orders->appends($currentFilters + $sorting->inTheAddress())->links() !!}</div>
                 </x-slot:pager>
             @endif
         </x-k.data-view>
@@ -310,8 +385,7 @@
             var endpoint = @json(route('admin.orders.bulk-status'));
             var csrf = document.querySelector('meta[name="csrf-token"]');
             var labels = {
-                confirm: @json(translate('change_the_status_of')),
-                orders: @json(translate('orders')),
+                confirm: @json(translate('change_the_status_of_the_:count_chosen_orders')),
                 working: @json(translate('updating_orders')),
                 failed: @json(translate('could_not_update_the_orders')),
                 skipped: @json(translate('skipped')),
@@ -319,23 +393,12 @@
                 why: @json(app(\App\Services\Approvals\RefundApproval::class)->aCancellationMayAskWhy() ? translate('type_why_this_order_is_cancelled_its_money_goes_back_to_the_customer') : null),
             };
 
-            view.addEventListener('click', function (event) {
-                var trigger = event.target.closest('[data-k-bulk-status]');
-                if (!trigger) return;
-
-                var ids = Kohl.selectedIds(view);
-                if (!ids.length) return;
-
-                // State-changing and hard to walk back: name the count and the target
-                // status before doing it.
-                var status = trigger.getAttribute('data-k-bulk-status');
-                var question = labels.confirm + ' ' + ids.length + ' ' + labels.orders + '?';
+            // Both the bar over the list and the panel beside it send orders on through here. `after` is what follows where the page stays as it is.
+            var move = function (ids, status, trigger, reason, after) {
                 var asksWhy = status === 'canceled' && labels.why !== null;
-                var reason = asksWhy ? prompt(question + '\n' + labels.why) : (confirm(question) ? '' : null);
-                if (reason === null) return;
 
                 trigger.disabled = true;
-                Kohl.toast({title: labels.working, tone: 'neutral', duration: 2000});
+                if (!after) Kohl.toast({title: labels.working, tone: 'neutral', duration: 2000});
 
                 fetch(endpoint, {
                     method: 'POST',
@@ -355,7 +418,7 @@
                         // skipped, and the operator needs to know which and why.
                         var skipped = body.skipped || [];
                         var skippedOrders = skipped.length
-                            ? labels.skipped + ': #' + skipped.map(function (s) { return asksWhy ? s.id + ' ' + s.reason : s.id; }).join(', #')
+                            ? labels.skipped + ': #' + skipped.map(function (s) { return asksWhy || after ? s.id + ' ' + s.reason : s.id; }).join(', #')
                             : null;
 
                         // Money somebody still has to give back by hand stays on the screen until it is read: a toast leaves with the page.
@@ -366,6 +429,8 @@
                             }).then(function () { location.reload(); });
                             return;
                         }
+
+                        if (after && body.updated) return after();
 
                         Kohl.toast({
                             title: body.message || labels.failed,
@@ -379,6 +444,50 @@
                         Kohl.toast({title: labels.failed, tone: 'danger'});
                         trigger.disabled = false;
                     });
+            };
+
+            view.addEventListener('click', function (event) {
+                var trigger = event.target.closest('[data-k-bulk-status]');
+                if (!trigger) return;
+
+                var ids = Kohl.selectedIds(view);
+                if (!ids.length) return;
+
+                // State-changing and hard to walk back: name the count and the target
+                // status before doing it.
+                var status = trigger.getAttribute('data-k-bulk-status');
+                var question = labels.confirm.replace(':count', ids.length);
+                var asksWhy = status === 'canceled' && labels.why !== null;
+                var reason = asksWhy ? prompt(question + '\n' + labels.why) : (confirm(question) ? '' : null);
+                if (reason === null) return;
+
+                move(ids, status, trigger, reason);
+            });
+
+            // The road over the list counts again as the server does, and the list itself stays where it is read.
+            var countAgain = function () {
+                fetch(location.href).then(function (answer) { return answer.text(); }).then(function (text) {
+                    var page = new DOMParser().parseFromString(text, 'text/html');
+                    document.querySelectorAll('[data-k-stage]').forEach(function (figure) {
+                        var now = page.querySelector('[data-k-stage="' + figure.dataset.kStage + '"]');
+                        if (now && now.textContent !== figure.textContent) lavkooPanels.turn(figure, now.textContent);
+                    });
+                });
+            };
+            document.getElementById('k-side').addEventListener('click', function (event) {
+                var trigger = event.target.closest('[data-k-move]');
+                if (!trigger) return;
+                move([trigger.value], trigger.dataset.kMove, trigger, '', function () {
+                    trigger.classList.add('is-done');
+                    setTimeout(lavkooPanels.side.again, lavkooPanels.isStill() ? 0 : 620);
+                    countAgain();
+                });
+            });
+            document.addEventListener('k-side:filled', function (event) {
+                var place = event.detail.row.querySelector('[data-k-state]');
+                var isMoved = event.detail.said.status !== event.detail.row.dataset.kStatus;
+                if (place && isMoved) place.innerHTML = event.detail.said.state;
+                event.detail.row.dataset.kStatus = event.detail.said.status;
             });
         })();
     </script>

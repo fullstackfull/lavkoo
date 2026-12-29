@@ -108,15 +108,23 @@ const theMarket = async (browser, owner, market, desks) => {
 
     // The reports, in the money of the market.
     const symbols = [currency, one(`select symbol from currencies where code = '${currency}'`).symbol];
+    // A report stands in one money at a time, and the others are a press away.
+    const inTheMoneyOfTheMarket = async () => {
+        const choice = owner.locator(`[data-k-money] button:text-is("${currency}")`);
+        await choice.click();
+        await owner.waitForFunction((button) => button.getAttribute('aria-pressed') === 'true', await choice.elementHandle());
+    };
     const YEAR = 'year(created_at) = year(now())';
     const sums = one(`select sum(case when order_status = 'delivered' then order_amount else 0 end) settled, sum(case when order_status in ('pending','confirmed','processing','out_for_delivery') then order_amount else 0 end) due from orders where currency_code = '${currency}' and ${YEAR}`);
     await go(owner, '/admin/report/order?date_type=this_year&seller_id=all');
+    await inTheMoneyOfTheMarket();
     const report = figuresIn(await textOf(owner), symbols);
     // The panel cuts what is below the coin off a sum.
     const near = (figures, wantedSum) => figures.some((figure) => Math.abs(figure - Number(wantedSum)) < 1.01 / 10 ** decimals);
     check('the report of the orders: due and settled in this money are the sums of its orders', [['GET', '/admin/report/order']], [true, true], [near(report, sums.settled), near(report, sums.due)], { ...DESK, note: JSON.stringify([sums, report.slice(0, 12)]) });
     const earned = one(`select sum(t.admin_commission) commission from order_transactions t where t.currency_code = '${currency}' and t.seller_is = 'seller' and t.status = 'disburse' and year(t.created_at) = year(now())`);
     await go(owner, '/admin/report/admin-earning?date_type=this_year');
+    await inTheMoneyOfTheMarket();
     const earning = figuresIn(await textOf(owner), symbols);
     check('the report of the earnings: the commission of this money is the sum of its books', [['GET', '/admin/report/admin-earning']], true, near(earning, earned.commission), { ...DESK, note: JSON.stringify([earned, earning.slice(0, 14)]) });
 
@@ -149,6 +157,8 @@ const theMarket = async (browser, owner, market, desks) => {
     await markets.context().close();
 
     await go(owner, '/admin/marketplace/audit-log?search=order.refund_decided');
+    // A line of the trail is a sentence. The name of the action stands with the details that it opens.
+    await owner.locator('.k-line-of-trail__told > details:not(.k-line-of-trail__more) > summary').first().click();
     check('the audit log names the refund', [['GET', '/admin/marketplace/audit-log']], [true, true], [(await textOf(owner)).includes('order.refund_decided'), Number(one(`select count(*) n from audit_logs where action like '%refund%' and storefront_country = '${market}'`)?.n ?? 0) > 0], { ...DESK });
 
     return { market, checks: count(), faults: faults().length };
@@ -191,6 +201,8 @@ const theMarket = async (browser, owner, market, desks) => {
     const helper = 'second@world.test';
     if (!one(`select id from admins where email = '${helper}'`)) {
         await go(owner, '/admin/custom-role/add');
+        // The form for a new role is folded away behind its button until it is asked for.
+        if (await owner.locator('.k-maker:not(.is-open)').count()) await owner.locator('[data-k-make]').first().click();
         for (const module of ['dashboard', 'orders', 'reports']) await owner.locator(`form[action$="/custom-role/add"] [name="modules[]"][value="${module}"]`).check({ force: true });
         const role = await send(owner, 'form[action$="/custom-role/add"]', { name: 'Second in the office', 'modules[]': 'system_settings' });
         await go(owner, '/admin/employee/add');
@@ -207,7 +219,7 @@ const theMarket = async (browser, owner, market, desks) => {
     const setAmounts = async (amount) => {
         await go(owner, `/admin/settings/policies/${desk}`);
 
-        return send(owner, `form[action$="/policies/${desk}"]`, Object.fromEntries(['sar', 'aed', 'kwd', 'qar', 'bhd', 'omr'].map((code) => [`second_approver_refund_amount_${code}`, amount])), 'button.btn-primary');
+        return send(owner, `form[action$="/policies/${desk}"]`, Object.fromEntries(['sar', 'aed', 'kwd', 'qar', 'bhd', 'omr'].map((code) => [`second_approver_refund_amount_${code}`, amount])), '.k-save button[type=submit]');
     };
     const answer = await setAmounts('0.01');
     check('the amount from which a refund needs two people is set in the panel', [['POST', '/admin/settings/policies/{group}']], '0.01', String(Number(one("select value from business_settings where type = 'second_approver_refund_amount_kwd'")?.value)), { ...DESK, note: `${desk} ${answer}` });

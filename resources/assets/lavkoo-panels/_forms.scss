@@ -1,0 +1,234 @@
+// Forms. A field is a niche with a shelf: what is written stands on the shelf, and the niche is lit while somebody writes in it.
+// A page of settings is one sheet in chapters, a setting to a line: what it is at the start, its answer at the end.
+
+// ---- the niche, for the names the old pages use and for the new ones
+$fields: ".form-control:not([type='color'], [type='file'], [type='checkbox'], [type='radio']), .form-select, .custom-select, .k-input, .k-select, .k-textarea, .tagify, .bootstrap-tagsinput, .select2-container .select2-selection--single, .select2-container .select2-selection--multiple";
+body.v2-active :is(#{$fields}) {
+  height: auto;
+  min-height: 44px;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 14px;
+  background-color: var(--p-well);
+  box-shadow: inset 0 -1.5px 0 var(--p-shelf);
+  color: var(--p-text);
+  font: 500 14.5px/1.55 var(--p-font);
+  transition: background-color var(--p-slow), box-shadow var(--p-fast);
+}
+body.v2-active :is(#{$fields}):hover { background-color: var(--p-well-2); }
+body.v2-active :is(.form-control:not([type="color"]), .form-select, .custom-select, .k-input, .k-select, .k-textarea):focus,
+body.v2-active :is(.tagify--focus, .bootstrap-tagsinput:focus-within, .select2-container--focus .select2-selection, .select2-container--open .select2-selection) {
+  border-color: transparent !important;
+  background-color: var(--p-lit);
+  box-shadow: inset 0 0 0 2px var(--p-focus), 0 14px 30px -18px color-mix(in srgb, var(--p-focus) 60%, transparent) !important;
+  outline: 0;
+}
+body.v2-active :is(#{$fields}):is(:disabled, [readonly]:not([data-toggle], [class*="js-daterangepicker"], .flatpickr-input)) { background-color: transparent !important; box-shadow: inset 0 0 0 1px var(--p-line-strong); color: var(--p-text-2); opacity: 1; cursor: default; }
+body.v2-active :is(.form-control, .form-select, .custom-select, .k-input, .k-select, .k-textarea):is(.is-invalid, .error, [aria-invalid="true"]) { background-image: none; box-shadow: inset 0 0 0 1.5px var(--p-bad) !important; }
+body.v2-active textarea[class]:is(.form-control, .k-textarea) { min-height: 76px; line-height: 1.65; resize: vertical; field-sizing: content; max-height: 420px; }
+body.v2-active :is(input, textarea)[class]::placeholder { color: var(--p-muted); opacity: .8; }
+// an empty field that finds its direction by its words has none yet: its hint is written as the page is
+[dir="rtl"] body.v2-active :is(input, textarea)[dir="auto"]:placeholder-shown { direction: rtl; }
+body.v2-active :is(select.form-select, select.k-select, select.form-control, select.custom-select):not([multiple]) {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-inline-end: 40px !important;
+  background-image: var(--p-chevron);
+  background-repeat: no-repeat;
+  // the old sheet of a shop's panel says both for every list of answers, with !important
+  background-size: 12px !important;
+  background-position: calc(100% - 15px) 50% !important;
+  option { background: var(--p-pane-over); color: var(--p-text); }
+}
+[dir="rtl"] body.v2-active :is(select.form-select, select.k-select, select.form-control, select.custom-select):not([multiple], [dir="ltr"]) { background-position: 15px 50% !important; }
+// the old frame round a choice drew an arrow of its own beside the field: the field has one
+body.v2-active .select-wrapper { &::after { content: none; } > .form-select { margin-inline-end: 0; } }
+body.v2-active .select2-container--default .select2-selection--single .select2-selection__rendered { padding: 0; padding-inline-end: 22px; line-height: 26px; color: var(--p-text); }
+body.v2-active .select2-container--default .select2-selection--single .select2-selection__arrow, body.v2-active .select2-container--default .select2-selection--multiple .select2-selection__arrow { top: 0; height: 44px; width: 38px; b { border: 0; width: 7px; height: 7px; margin: -5px 0 0 -4px; border-inline-end: 1.8px solid var(--p-text-2); border-bottom: 1.8px solid var(--p-text-2); transform: rotate(45deg); transition: transform var(--p-base) var(--p-ease), margin var(--p-base) var(--p-ease); } }
+[dir="rtl"] body.v2-active .select2-container--default .select2-selection--single .select2-selection__arrow b, [dir="rtl"] body.v2-active .select2-container--default .select2-selection--multiple .select2-selection__arrow b { transform: rotate(-45deg); }
+body.v2-active .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b, body.v2-active .select2-container--default.select2-container--open .select2-selection--multiple .select2-selection__arrow b { border-color: var(--p-text) !important; border-width: 0; border-inline-end-width: 1.8px; border-bottom-width: 1.8px; margin-top: -1px; transform: rotate(225deg); }
+[dir="rtl"] body.v2-active .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b, [dir="rtl"] body.v2-active .select2-container--default.select2-container--open .select2-selection--multiple .select2-selection__arrow b { transform: rotate(135deg); }
+
+// Fields of the old libraries: what stands joined to a field, what a field opens, and the editor's frame.
+body.v2-active .input-group { flex-wrap: nowrap; border-radius: 14px; > :not(:first-child):not(.dropdown-menu) { margin-inline-start: 0; } > :is(.form-control, .form-select, .custom-select) { border-radius: 14px; &:not(:first-child) { border-start-start-radius: 0; border-end-start-radius: 0; } &:not(:last-child) { border-start-end-radius: 0; border-end-end-radius: 0; } } }
+body.v2-active .input-group-text { min-height: 44px; border: 0; border-radius: 14px; background: var(--p-well-2); box-shadow: inset 0 -1.5px 0 var(--p-shelf); color: var(--p-text-2); font-size: 14px; font-weight: 600; }
+body.v2-active .input-group > :is(.input-group-text, .input-group-prepend, .input-group-append):not(:last-child), body.v2-active .input-group-prepend .input-group-text { border-start-end-radius: 0; border-end-end-radius: 0; }
+body.v2-active .input-group > :is(.input-group-text, .input-group-append):not(:first-child), body.v2-active .input-group-append .input-group-text { border-start-start-radius: 0; border-end-start-radius: 0; }
+body.v2-active :is(.custom-file-label, .note-editor.note-frame, .ql-container.ql-snow, .ql-toolbar.ql-snow) { border-color: var(--p-line-strong); color: var(--p-text); font-size: 14px; }
+body.v2-active .custom-file-label { min-height: 44px; border-radius: 14px; background-color: var(--p-well); }
+body.v2-active :is(.select2-dropdown, .daterangepicker, .flatpickr-calendar, .tagify__dropdown__wrapper) { overflow: hidden; padding: 6px; border: 0; border-radius: 18px; background: var(--p-pane-over); box-shadow: var(--p-float); color: var(--p-text); }
+body.v2-active :is(.select2-results__option, .tagify__dropdown__item) { padding: 9px 12px; border-radius: 12px; font-size: 14px; }
+body.v2-active .select2-container--default .select2-results__option:is([aria-selected="true"], .select2-results__option--selected) { background: var(--p-tint); color: var(--p-text); font-weight: 700; }
+body.v2-active .select2-container--default .select2-results__option:is(.select2-results__option--highlighted[aria-selected], .select2-results__option--highlighted.select2-results__option--selectable), body.v2-active .tagify__dropdown__item--active { background: var(--p-lamp); color: var(--p-lamp-ink); }
+body.v2-active .select2-search__field { min-height: 40px; padding: 8px 14px; border: 0 !important; border-radius: 12px; background: var(--p-well) !important; color: var(--p-text); }
+body.v2-active .select2-selection--multiple .select2-search__field { min-height: 26px; padding: 0; background: none !important; }
+body.v2-active .select2-selection--multiple .select2-selection__choice { margin: 2px 0; margin-inline-end: 5px; padding-block: 3px; border: 0 !important; border-radius: 14px !important; background: var(--p-tint) !important; color: var(--p-text) !important; }
+body.v2-active .custom-control-input:checked ~ .custom-control-label::before { border-color: var(--p-lamp-flat); background-color: var(--p-lamp-flat); }
+body.v2-active input[type="range"] { accent-color: var(--p-em); }
+
+// To look for something is not to write something down: a pill without a shelf, and the glass inside it.
+body.v2-active .k-search .k-input { min-height: 40px; text-overflow: ellipsis; padding: 7px 16px; padding-inline-start: 42px; border-radius: 22px; background-color: var(--p-fill); box-shadow: inset 0 0 0 1px var(--p-line); }
+body.v2-active .k-search .k-input:focus { background-color: var(--p-lit); }
+
+// What a field is called, what it is for, and what is wrong with it.
+.k-field { display: grid; align-content: start; gap: 6px; min-width: 0; }
+.k-field__label, .k-line__name, body.v2-active .v2-main .form-label { font-size: 14px; font-weight: 700; line-height: 1.45; color: var(--p-text); }
+.k-field__required { margin-inline-start: 4px; }
+.k-field__required, .k-line__must { color: var(--p-bad); font-weight: 700; }
+.k-field__hint, .k-line__hint { margin: 0; font-size: 13px; font-weight: 500; line-height: 1.55; color: var(--p-muted); max-width: 62ch; }
+.k-field__error, body.v2-active .v2-main :is(label.error, span.error, .invalid-feedback, .input-required-message) { font-size: 13px; font-weight: 600; color: var(--p-bad); }
+// What stands beside the name of a field: a question mark, and at the end what writes into it.
+// A name with a question mark or a counter beside it is no taller than a name alone: fields that share a line begin at one height.
+.k-field__named { display: flex; align-items: center; gap: 4px; min-width: 0; > :where(:not(.k-field__label)) { margin-block: -5px; } > .k-field__label { margin: 0; } > :last-child:not(.k-field__label, .k-help) { margin-inline-start: auto; } }
+[dir="rtl"] .k-field__named > .k-room:last-child { margin-inline: 0 auto; }
+.k-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--k-field, 230px)), 1fr)); gap: 18px 16px; align-items: start; > .is-whole { grid-column: 1 / -1; } }
+
+body.v2-active .k-short { max-width: 190px; }
+.k-with-switch { display: flex; align-items: flex-start; gap: 14px; > :first-child { flex: 1; min-width: 0; } > .switcher { margin-top: 8px; } }
+
+// What a round button does to a field stands beside it.
+.k-joined { display: flex; align-items: center; gap: 8px; > input { flex: 1; min-width: 0; } > .k-round > svg { transition: rotate var(--p-slow) var(--p-spring); } > .k-round:active > svg { rotate: 180deg; } }
+
+// A unit stands in the niche beside the figure.
+.k-unit { position: relative; display: flex; align-items: stretch; min-width: 0; > :is(input, select) { flex: 1; min-width: 0; } }
+.k-unit__of { position: absolute; inset-block: 0; inset-inline-end: 6px; display: grid; place-items: center; min-width: 34px; padding-inline: 8px; pointer-events: none; font-size: 13px; font-weight: 700; color: var(--p-sand); }
+body.v2-active .k-unit > input[class] { padding-inline-end: 62px; }
+.k-unit.is-before { .k-unit__of { inset-inline: 6px auto; } }
+body.v2-active .k-unit.is-before > input[class] { padding-inline: 62px 16px; }
+
+// ---- the lamp switch: out it is a hollow ring, on it burns
+body.v2-active .switcher { position: relative; display: inline-flex; flex: none; align-items: center; width: 50px; height: 28px; margin: 0; cursor: pointer; }
+body.v2-active .switcher_input { position: absolute; inset: -8px; width: auto; height: auto; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+body.v2-active .switcher_control, body.v2-active .k-switch { position: relative; display: block; flex: none; width: 50px; height: 28px; margin: 0; border: 0; border-radius: 14px; background: var(--p-well); box-shadow: inset 0 0 0 1.5px var(--p-shelf); cursor: pointer; transition: background-color var(--p-base), box-shadow var(--p-base); }
+body.v2-active :is(.switcher_control, .k-switch)::after { content: ""; position: absolute; top: 5px; left: auto; right: auto; inset-inline-start: 5px; width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--p-shelf); transform: none; transition: transform var(--p-slow) var(--p-spring), background-color var(--p-base), box-shadow var(--p-base); }
+body.v2-active :is(.switcher_input:checked ~ .switcher_control, .switcher_input:checked + .switcher_control, .k-switch:checked) { background: var(--p-lamp); box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--p-lamp-flat) 90%, transparent); }
+body.v2-active :is(.switcher_input:checked ~ .switcher_control, .switcher_input:checked + .switcher_control, .k-switch:checked)::after { inset-inline-start: 5px; background: var(--p-lamp-button); box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-lamp-button) 24%, transparent), 0 0 14px color-mix(in srgb, var(--p-lamp-button) 80%, transparent); transform: translateX(22px); }
+[dir="rtl"] body.v2-active :is(.switcher_input:checked ~ .switcher_control, .switcher_input:checked + .switcher_control, .k-switch:checked)::after { transform: translateX(-22px); }
+body.v2-active .switcher:has(.switcher_input:focus-visible) .switcher_control { outline: 2px solid var(--p-focus); outline-offset: 3px; }
+body.v2-active :is(.switcher:has(:disabled) .switcher_control, .k-switch:disabled) { opacity: .5; cursor: not-allowed; }
+
+// ---- ticks and choices
+body.v2-active :is(.form-check-input, .k-tick):not(.switcher_input) {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--p-well) center / 0 no-repeat;
+  box-shadow: inset 0 0 0 1.5px var(--p-shelf);
+  cursor: pointer;
+  transition: background-size var(--p-slow) var(--p-spring), box-shadow var(--p-fast);
+}
+body.v2-active :is(.form-check-input, .k-tick)[type="checkbox"] { border-radius: 7px; }
+body.v2-active :is(.form-check-input, .k-tick)[type="radio"] { border-radius: 50%; }
+body.v2-active :is(.form-check-input, .k-tick):not(.switcher_input):checked { background-color: var(--p-lamp-flat); background-size: 16px; box-shadow: none; filter: none; }
+body.v2-active :is(.form-check-input, .k-tick)[type="checkbox"]:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='none' stroke='%23f7f4ea' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.6' d='m4.5 10.5 3.6 3.6 7.4-8'/%3E%3C/svg%3E"); }
+body.v2-active :is(.form-check-input, .k-tick)[type="radio"]:checked { background-image: radial-gradient(circle, #f7f4ea 0 4px, transparent 4.6px); background-size: 100%; }
+:root[data-k-theme="dark"] body.v2-active :is(.form-check-input, .k-tick)[type="checkbox"]:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='none' stroke='%230a2a1e' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.6' d='m4.5 10.5 3.6 3.6 7.4-8'/%3E%3C/svg%3E"); }
+:root[data-k-theme="dark"] body.v2-active :is(.form-check-input, .k-tick)[type="radio"]:checked { background-image: radial-gradient(circle, #0a2a1e 0 4px, transparent 4.6px); }
+body.v2-active :is(.form-check-input, .k-tick):not(.switcher_input):focus-visible { outline: 2px solid var(--p-focus); outline-offset: 3px; }
+body.v2-active :is(.form-check-input, .k-tick):not(.switcher_input):disabled { opacity: .5; }
+
+// One answer out of a few, each with its picture and what it means. The whole plate is pressed.
+.k-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--k-choice, 210px)), 1fr)); gap: 10px; }
+.k-choice { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 4px 12px; min-width: 0; padding: 14px 16px; border-radius: 18px; background: var(--p-fill); color: var(--p-text-2); cursor: pointer; transition: background-color var(--p-fast), box-shadow var(--p-base); }
+// the older library of the shop's panel hangs the mark outside of its tile
+.k-choice > .form-check-input { margin: .2em 0 0; }
+.k-choice:where(:not(.k-choice--pictured)) > .form-check-input { position: relative; }
+.k-choice:hover { background: var(--p-fill-2); }
+.k-choice:has(> :is(input, .form-check) input:checked), .k-choice:has(> input:checked) { background: var(--p-lit); box-shadow: inset 0 0 0 2px var(--p-lamp-flat), 0 16px 32px -24px var(--p-lamp-flat); color: var(--p-text); }
+.k-choice:has(input:focus-visible) { outline: 2px solid var(--p-focus); outline-offset: 2px; }
+.k-choice > label, .k-choice__name { margin: 0; font-size: 14.5px; font-weight: 700; line-height: 1.5; color: var(--p-text); cursor: pointer; }
+.k-choice > label::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.k-choice > :is(p, .k-choice__more) { grid-column: 2; margin: 0; font-size: 13px; line-height: 1.55; color: var(--p-muted); }
+.k-choice a { position: relative; z-index: 1; font-weight: 700; color: var(--p-link); text-decoration: underline; text-underline-offset: 3px; }
+.k-choice > .k-scene { grid-row: 1 / span 3; grid-column: 1; margin: -4px 0; opacity: .72; transition: opacity var(--p-base); }
+.k-choice:has(input:checked) > .k-scene { opacity: 1; }
+.k-choice--pictured > input { position: absolute; top: 14px; inset-inline-end: 14px; }
+.k-choice--pictured > label { padding-inline-end: 30px; }
+// Where there is no room for them side by side they are rows, with the picture before the words.
+@container (max-width: 520px) { .k-choices--many.k-choices--many .k-choice--pictured { grid-template-columns: 78px minmax(0, 1fr); align-items: center; column-gap: 12px; padding: 8px 46px 8px 12px; > .k-scene { grid-row: 1 / span 2; grid-column: 1; width: 78px; height: 54px; margin: 0; object-fit: contain; } > :is(label, p) { grid-column: 2; } > input { top: 50%; translate: 0 -50%; } } [dir="rtl"] .k-choices--many.k-choices--many .k-choice--pictured { padding: 8px 12px 8px 46px; } }
+.k-choices--many { --k-choice: 178px; .k-choice { grid-template-columns: minmax(0, 1fr); gap: 3px; padding: 12px 16px 15px; } .k-choice > .k-scene { grid-row: auto; margin: 0 0 6px; } .k-choice > :is(p, .k-choice__more) { grid-column: 1; } .k-choice > label { padding: 0; } }
+
+// ---- one sheet in chapters
+.k-sheet { position: relative; display: grid; min-width: 0; padding: 4px clamp(16px, 2.4vw, 28px); }
+// The sheet of a form is paper, not glass: a niche in it is seen from the first line to the last.
+:root:not([data-k-theme="dark"]) .k-pane.k-sheet:not(.k-night) { background: linear-gradient(180deg, #fefffd, #f8fbf6); }
+.k-part { position: relative; min-width: 0; padding-block: 24px 10px; scroll-margin-top: calc(var(--p-under-bar) + 8px); }
+.k-part + .k-part { border-top: 1px solid var(--p-line-strong); }
+.k-part__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 16px; min-height: 44px; margin-bottom: 8px; }
+.k-part__title { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.35; letter-spacing: -.005em; color: var(--p-text); }
+.k-part__lead { grid-column: 1; margin: 0; max-width: 64ch; font-size: 13.5px; line-height: 1.6; color: var(--p-muted); }
+.k-part__beside { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: 10px; }
+.k-part__beside .k-scene { margin-block: -10px; }
+
+.k-part__fields { padding-block: 8px 14px; }
+
+.k-line { display: grid; grid-template-columns: minmax(0, 13fr) minmax(0, 20fr); align-items: start; gap: 6px 28px; min-width: 0; padding-block: 15px; &.k-line { margin: 0; } }
+.k-line + .k-line { border-top: 1px solid var(--p-line); }
+.k-line__ask { display: grid; gap: 3px; min-width: 0; padding-top: 10px; label { margin: 0; } }
+.k-line__name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin: 0; }
+.k-field.form-group.k-field { margin: 0; }
+.k-line__answer { min-width: 0; > .form-group { margin: 0; } }
+.k-line--whole { grid-template-columns: minmax(0, 1fr); gap: 10px; .k-line__ask { padding-top: 0; } }
+.k-line--switch { grid-template-columns: minmax(0, 1fr) auto; align-items: center; .k-line__ask { padding-top: 0; } .k-line__answer > .switcher { vertical-align: top; } }
+.k-line--middle { align-items: center; .k-line__ask { padding-top: 0; } }
+.k-line.has-changed .k-line__name::after, .k-field.has-changed > .k-field__label::after { content: ""; align-self: center; display: inline-block; width: 7px; height: 7px; margin-inline-start: 6px; border-radius: 50%; background: var(--p-sand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-sand) 26%, transparent); }
+@container (max-width: 620px) { .k-line:not(.k-line--switch) { grid-template-columns: minmax(0, 1fr); gap: 8px; .k-line__ask { padding-top: 0; } } .k-part__beside .k-scene { display: none; } }
+.k-help { display: inline-grid; place-items: center; width: 22px; height: 22px; margin: -2px 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--p-muted); font-size: 13px; line-height: 1; cursor: help; &:hover { color: var(--p-text); background: var(--p-fill); } }
+
+// A word beside a chapter: something to know, or something that will not work as it stands.
+.k-word { display: flex; align-items: flex-start; gap: 10px; margin: 6px 0 12px; padding: 11px 16px; border-radius: 16px; background: var(--p-fill); color: var(--p-text-2); font-size: 13.5px; line-height: 1.6; > svg { flex: none; margin-top: 2px; color: var(--p-sand); } p { margin: 0; } a { font-weight: 700; color: var(--p-link); text-decoration: underline; text-underline-offset: 3px; } }
+.k-word ul { margin-bottom: 0; }
+.k-word--danger { background: var(--p-bad-soft); color: var(--p-bad); > svg { color: inherit; } }
+.k-word--warning { background: var(--p-warn-soft); color: var(--p-warn); > svg { color: inherit; } }
+.k-word--good { background: var(--p-ok-soft); color: var(--p-ok); > svg { color: inherit; } }
+
+// The languages a text is asked for in, on one strip: the bead of each fills with what is written in it.
+.k-langs { display: flex; align-items: center; gap: 2px; width: fit-content; max-width: 100%; margin: 0 0 14px; padding: 4px; border-radius: 999px; background: var(--p-fill); overflow-x: auto; scrollbar-width: none; &::-webkit-scrollbar { display: none; } > :is(ul, li, .nav-item) { display: contents; } }
+.k-langs.k-langs :is(a, button, span, label).nav-link { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; margin: 0; padding: 0 14px 0 12px; border: 0; border-radius: 18px; background: none; box-shadow: none; color: var(--p-text-2); font-size: 13.5px; font-weight: 600; line-height: 1.2; white-space: nowrap; cursor: pointer; transition: color var(--p-fast), background-color var(--p-base); &:hover { color: var(--p-text); } &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: -2px; } }
+.k-langs.k-langs .nav-link::before { content: ""; position: static; flex: none; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle, var(--p-surface) 0 2.6px, transparent 3.2px), conic-gradient(var(--p-em) calc(var(--k-filled, 0) * 1%), var(--p-quiet-3) 0); }
+.k-langs.k-langs .nav-link.active { background: var(--p-surface); color: var(--p-text); font-weight: 700; box-shadow: var(--p-lift); }
+[dir="rtl"] .k-langs.k-langs .nav-link { padding: 0 12px 0 14px; }
+@media (pointer: coarse) { .k-langs.k-langs .nav-link { min-height: 40px; border-radius: 20px; } }
+
+// How much of a text is used: a ring that fills.
+.k-room { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--p-muted); direction: ltr; }
+.k-room__ring { width: 18px; height: 18px; border-radius: 50%; background: conic-gradient(var(--p-em) calc(var(--k-used, 0) * 1%), var(--p-fill-2) 0); -webkit-mask: radial-gradient(circle, transparent 5.6px, #000 6.2px); mask: radial-gradient(circle, transparent 5.6px, #000 6.2px); }
+.k-room.is-full { color: var(--p-bad); .k-room__ring { background: var(--p-bad); } }
+
+// ---- the bar that saves. It rests at the end of the form, rises with the first change, says what was changed, and stays in reach until it is saved.
+.k-save { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; margin: 14px calc(clamp(16px, 2.4vw, 28px) * -1 + 10px) 10px; padding: 8px 8px 8px 20px; border-radius: 32px; background: var(--p-glass); border: 1px solid var(--p-glass-edge); -webkit-backdrop-filter: blur(var(--p-blur)); backdrop-filter: blur(var(--p-blur)); }
+// A sticky bar counts from inside the foot of the page, and that foot already holds 32px, the notice and the thumbs free: 14px above them is 18px into it.
+.k-save.has-changes { position: sticky; bottom: -18px; z-index: 20; box-shadow: var(--p-float); animation: k-save-rises var(--p-slow) var(--p-spring); }
+@keyframes k-save-rises { from { transform: translateY(28px); } }
+[dir="rtl"] .k-save { padding: 8px 20px 8px 8px; }
+.k-save__said { flex: 1 1 116px; display: flex; align-items: center; gap: 10px; min-width: 0; margin: 0; font-size: 13.5px; font-weight: 600; line-height: 1.4; color: var(--p-muted); span { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } b { color: var(--p-text); font-weight: 700; } }
+.k-save__mark { flex: none; width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--p-shelf); transition: background-color var(--p-base), box-shadow var(--p-base); }
+.k-save.has-changes .k-save__mark { background: var(--p-sand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--p-sand) 26%, transparent); }
+.k-save--making.is-ready .k-save__mark { background: var(--p-em); box-shadow: 0 0 0 4px color-mix(in srgb, var(--p-em) 24%, transparent); }
+.k-save .btn, .k-save .k-btn { min-height: 44px; margin: 0; padding-inline: 22px; }
+.k-save:not(.has-changes) :is([type="reset"], .is-undo) { visibility: hidden; position: absolute; }
+@media (max-width: 767px) { .k-save { justify-content: stretch; border-radius: 26px; } .k-save.has-changes { bottom: -22px; } .k-save .btn, .k-save .k-btn { flex: 1; justify-content: center; } .k-save:not(.has-changes) .k-save__said { display: none; } .k-save.k-save { padding: 8px; } .k-save .k-save__said { flex: 1 0 100%; padding: 4px 8px 0; } .k-save .btn, .k-save .k-btn { padding-inline: 14px; white-space: nowrap; } }
+
+:is(.offcanvas, .modal) .k-save.has-changes { bottom: 14px; }
+@media (prefers-reduced-motion: reduce) { body.v2-active :is(.switcher_control, .k-switch)::after, .k-choice, .k-choice > .k-scene { transition: none; } .k-save.has-changes { animation: none; } }
+@media print { .k-save { display: none; } }
+
+// ---- what a list is narrowed to: one question under the other, every answer a word that is pressed
+.k-asks__part { min-width: 0; margin: 0; padding: 18px 0; border: 0; + .k-asks__part { border-top: 1px solid var(--p-line); } &:first-of-type { padding-top: 4px; } > legend { float: inline-start; width: 100%; margin: 0 0 10px; padding: 0; font-size: 15px; font-weight: 700; line-height: 1.5; color: var(--p-text); } > legend + * { clear: both; } }
+.k-answers { display: flex; flex-wrap: wrap; gap: 8px; + div:last-child { margin-top: 10px; } }
+.k-answer { position: relative; display: inline-flex; margin: 0; cursor: pointer; > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; } > input + span { display: inline-flex; align-items: center; min-height: 38px; padding: 4px 16px; border-radius: 19px; background: var(--p-fill); color: var(--p-text-2); font-size: 14px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; transition: background-color var(--p-fast), color var(--p-fast); } &:hover > span { background: var(--p-fill-2); } > input:checked + span { background: var(--p-text); color: var(--p-canvas); } > input:focus-visible + span { outline: 2px solid var(--p-focus); outline-offset: 2px; } }
+.k-asks .k-tree__row { min-height: 44px; > input { appearance: none; flex: none; position: relative; width: 20px; height: 20px; margin: 0; border: 1.5px solid var(--p-muted); border-radius: 7px; background: none; cursor: pointer; &::after { content: ""; position: absolute; left: 3.5px; top: 3.5px; width: 10px; height: 6px; border: solid var(--p-canvas); border-width: 0 0 2px 2px; rotate: -45deg; opacity: 0; } &:checked { background: var(--p-text); border-color: var(--p-text); &::after { opacity: 1; } } &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 2px; } } > label { flex: 1; margin: 0; cursor: pointer; } > .arrow-icon { flex: none; display: grid; transition: transform var(--p-base) var(--p-ease); } }
+[dir="rtl"] .k-asks .category-header.active .arrow-icon { transform: rotate(-90deg); }
+.k-asks .k-tree ul { padding-top: 0; li { margin-bottom: 0; } }
+// At the foot of every drawer: what clears or goes back is as wide as its word, what does it takes the rest.
+:is(.k-asks__foot, .k-asks__end) { display: flex; gap: 10px; border-top: 1px solid var(--p-line); .k-btn { justify-content: center; min-height: 46px; border-radius: 23px; } :is(.k-btn--primary, .k-btn:only-child) { flex: 1; } }
+@media (max-width: 767px) { .k-answer > input + span { min-height: 44px; border-radius: 22px; } }
+
+// ---- what search engines may do with a page: of a product, and of any page of the shop
+.k-engines { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; > legend { float: inline-start; width: 100%; margin: 0; font-size: 14px; font-weight: 700; color: var(--p-text); } }
+.k-engines__more { > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 14px; font-weight: 700; color: var(--p-link); cursor: pointer; list-style: none; &::-webkit-details-marker { display: none; } > svg { transition: rotate var(--p-base) var(--p-ease); } } &[open] > summary > svg { rotate: 180deg; } }
+.k-engines__most { display: flex; align-items: center; gap: 12px; > input.form-control { width: 104px; } > select.form-select { width: 134px; } }

@@ -374,6 +374,7 @@ class StaffReportScreensTest extends TestCase
     public function test_each_kind_of_news_in_the_header_is_read_with_its_own_permission(): void
     {
         DB::table('restock_products')->insert([['id' => 1, 'product_id' => 1], ['id' => 2, 'product_id' => 2], ['id' => 3, 'product_id' => 3]]);
+        DB::table('restock_product_customers')->insert(array_map(static fn (int $request): array => ['restock_product_id' => $request, 'customer_id' => 1], [1, 2, 3]));
         DB::table('chattings')->insert(['id' => 1, 'user_id' => 1, 'admin_id' => 0, 'seen_by_admin' => 0, 'notification_receiver' => 'admin', 'seen_notification' => 0]);
 
         $this->signInWithARoleForEachCountry(roles: ['KW' => ['orders'], 'SA' => ['catalog', 'people']]);

@@ -109,16 +109,25 @@ const intoTheBasket = async (site, market, slug, { option = null, quantity = 1 }
     return { total, answer: await added.json() };
 };
 
+/** Ticks a box or takes a choice the way a hand does: the control itself is a point nobody sees, its mark in the label is pressed. */
+const tick = async (control) => {
+    if (await control.isChecked()) return;
+    const label = control.locator('xpath=ancestor::label[1]');
+    const mark = label.locator('.lk-choice__mark');
+    await (await mark.count() ? mark : label).first().click();
+    if (!await control.isChecked()) throw new Error(`${control} was pressed and is not chosen`);
+};
+
 const NEXT = '.action-checkout-function:visible, .proceed_to_next_button:visible';
 
 /** From the basket, by the buttons, to the page of the address. */
 const toTheAddress = async (site, market, method = 1) => {
     await open(site, `${shopOf(market)}/shop-cart`);
     await ready(site);
-    const sending = site.locator('select.action-set-shipping-id:visible').first();
+    const sending = site.locator('.setShippingIdFunctionCartDetails:visible').nth(method - 1);
     if (await sending.count()) {
-        await Promise.all([site.waitForNavigation({ waitUntil: 'domcontentloaded' }), sending.selectOption({ index: method })]);
-        await ready(site);
+        await Promise.all([site.waitForResponse((answer) => answer.url().includes('set-shipping-method')), sending.click()]);
+        await site.waitForFunction(() => !document.querySelector('[data-lk-sums].is-counting'));
     }
     const basket = await site.locator('body').innerText();
     await after(site, /checkout-details/, () => site.locator(NEXT).first().click());
@@ -127,8 +136,17 @@ const toTheAddress = async (site, market, method = 1) => {
     return basket;
 };
 
+/** Agrees to the terms of the page of the payment, once, on the box that stands in sight: its other place, beside the receipt or under the thumb, follows it. */
+const agreeToTheTerms = async (site) => {
+    await site.locator('.lk-choice:has(.payment-input-checkbox:not(:checked)) .lk-choice__mark:visible').first().click();
+    await site.waitForFunction(() => [...document.querySelectorAll('.payment-input-checkbox')].every((box) => box.checked), null, { timeout: 5000 });
+};
+
 /** Writes a new address the way a person does: the country the page offers is left as it is. */
 const writeAddress = async (site, market, { name, number, email }) => {
+    // Whoever has saved addresses is shown those, and writes a new one behind the blank label.
+    const blank = site.locator('[data-lk-new-address="shipping"]:visible');
+    if (await blank.count()) await blank.click();
     await site.fill('#name', name);
     await site.fill('#phone', phoneOf(market, number));
     if (email) await site.fill('#email', email);
@@ -139,7 +157,7 @@ const writeAddress = async (site, market, { name, number, email }) => {
 const toThePayment = async (site) => {
     await after(site, /checkout-payment/, () => site.locator(NEXT).first().click());
     await ready(site);
-    for (const box of await site.locator('.payment-input-checkbox').all()) await box.check({ force: true });
+    await agreeToTheTerms(site);
 
     return site.locator('body').innerText();
 };
@@ -155,16 +173,17 @@ const payOnTheSite = {
         await after(site, isBack, () => site.locator(NEXT).first().click());
     },
     wallet: async (site) => {
-        await site.locator('[data-target="#wallet_submit_button"]').click();
-        await after(site, isBack, () => site.locator('#wallet_submit_button button[type=submit]:visible').click());
+        await site.locator('#wallet').check({ force: true });
+        await after(site, isBack, () => site.locator(NEXT).first().click());
     },
     offline: async (site) => {
         await site.locator('#pay_offline').check({ force: true });
-        await site.locator('.offline_payment_button').first().click();
-        const form = site.locator('#selectPaymentMethod form');
+        // The only way to pay by hand is opened by itself; of several one is chosen.
+        if (await site.locator('.offline_payment_button').count() > 1) await site.locator('.offline_payment_button').first().click();
+        const form = site.locator('#pay_offline_form');
         await form.locator('input[type=text]:visible').first().waitFor();
         for (const field of await form.locator('input[type=text]:visible').all()) await field.fill('TEST-REFERENCE-1');
-        await after(site, isBack, () => form.locator('button[type=submit]:visible').click());
+        await after(site, isBack, () => site.locator(NEXT).first().click());
     },
 };
 
@@ -172,4 +191,10 @@ const payOnTheSite = {
 const ordersAfter = (market, number) => rows(`select * from orders where id > ${number} and storefront_country = '${market}' order by id`);
 const lastOrder = () => Number(rows('select coalesce(max(id), 0) as last from orders')[0].last);
 
-module.exports = { ask, askPanel, signIn, fill, buy, words, OF, phoneOf, amounts, shopOf, open, ready, after, signInOnTheSite, intoTheBasket, toTheAddress, writeAddress, toThePayment, payOnTheSite, ordersAfter, lastOrder };
+/** What a customer owns in a market. The market the platform started in keeps it with the customer; the account beside it is a copy that is switched off there. */
+const HOME = 'SA';
+const walletOf = (market, customer) => Number((market === HOME
+    ? rows(`select wallet_balance as balance from users where id = ${customer}`)
+    : rows(`select balance from customer_market_wallet_accounts where market = '${market}' and customer_id = ${customer}`))[0]?.balance ?? 0);
+
+module.exports = { walletOf, ask, askPanel, signIn, fill, buy, words, OF, phoneOf, amounts, shopOf, open, ready, after, signInOnTheSite, intoTheBasket, tick, toTheAddress, writeAddress, agreeToTheTerms, toThePayment, payOnTheSite, ordersAfter, lastOrder };

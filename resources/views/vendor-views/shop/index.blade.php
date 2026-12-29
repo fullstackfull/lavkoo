@@ -3,235 +3,116 @@
 @section('title', translate('Shop_Settings'))
 
 @section('content')
-    <div class="content container-fluid">
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
-            <div class="">
-                <h1 class="h1 mb-0 text-capitalize d-flex">{{ translate('Shop_Settings') }}</h1>
-                @include('vendor-views.shop.inline-menu')
-            </div>
+    @php
+        use App\Services\Marketplace\OpenDoors;
+        use Illuminate\Support\Carbon;
 
-            <div class="d-flex gap-2 alert alert-soft-warning max-w-500" role="alert">
-                <i class="fi fi-sr-lightbulb-on"></i>
-                <p class="fs-12 mb-0 text-dark">
-                    {{ translate('here_you_can_setup_you_shop_decoration_and_basic_information.') }}
-                    {{ translate('to_create_new_product_got_to_product_add') }}
-                    <a href="{{ route('vendor.products.add') }}" class="text-underline font-weight-bold"
-                       target="_blank">
-                        {{ translate('New_Product') }}
-                    </a>
+        $doors = app(OpenDoors::class);
+        $mayChange = $doors->may('shop_settings.manage');
+
+        $isAway = (bool) checkVendorAbility(type: 'vendor', status: 'vacation_status', vendor: $shop);
+        $stands = $shop?->temporary_close == 1 ? 'closed' : ($isAway ? 'holiday' : 'open');
+        $hasDays = $shop->vacation_duration_type !== 'until_change' && $shop->vacation_start_date && $shop->vacation_end_date;
+        $leaves = $hasDays ? Carbon::parse($shop->vacation_start_date) : null;
+        $returns = $hasDays ? Carbon::parse($shop->vacation_end_date) : null;
+        $isPlanned = $shop->vacation_status == 1 && !$isAway && $leaves?->isFuture();
+        $cover = getStorageImages(path: $shop->banner_full_url, type:'backend-banner', source: dynamicAsset('public/assets/new/back-end/img/inhouse-banner.webp'));
+        $face = $shop->image == 'def.png' ? dynamicAsset(path: 'public/assets/back-end/img/placeholder/shop.png') : getStorageImages(path: $shop->image_full_url,type: 'backend-basic');
+    @endphp
+    <x-k.area name="shop-self" script />
+    <div class="content container-fluid">
+        <x-k.page-header :title="translate('Shop_Settings')">
+            <x-slot:actions>
+                <x-k.button :href="route('vendor-shop',['slug' => $shop['slug']])" target="_blank" icon="external">{{ translate('Visit_Website') }}</x-k.button>
+            </x-slot:actions>
+        </x-k.page-header>
+        @include('vendor-views.shop.inline-menu')
+
+        <section class="k-meets is-{{ $stands }}" aria-labelledby="shop-name">
+            <div class="k-meets__cover">
+                <img src="{{ $cover }}" alt="" width="1600" height="600">
+                <i class="k-meets__shutter" aria-hidden="true"></i>
+                @if ($mayChange)<a class="k-meets__change" href="{{ route('vendor.shop.update', [$shop->id]) }}#shop-cover"><x-k.icon name="camera" :size="17" /><span>{{ translate('change_the_cover') }}</span></a>@endif
+            </div>
+            <p class="k-meets__sign"><span>{{ ['open' => translate('open_for_customers'), 'closed' => translate('closed_now'), 'holiday' => translate('on_holiday')][$stands] }}</span></p>
+            <div class="k-meets__face">
+                <a @if ($mayChange) href="{{ route('vendor.shop.update', [$shop->id]) }}#shop-logo" @endif aria-label="{{ translate('change_the_picture_of_the_shop') }}"><img src="{{ $face }}" alt="" width="152" height="176">@if ($mayChange)<i aria-hidden="true"><x-k.icon name="camera" :size="17" /></i>@endif</a>
+            </div>
+            <div class="k-meets__who">
+                <h2 id="shop-name" dir="auto">{{ $shop['name'] }}</h2>
+                <p>
+                    @if ($averageRating > 0)
+                        <span class="k-meets__stars" style="--k-stars: {{ round($averageRating / 5 * 100, 1) }}%"><i aria-hidden="true"></i><b class="k-num">{{ number_format($averageRating, 1) }}</b><span class="visually-hidden">{{ translate('of') }} 5</span></span>
+                    @endif
+                    <span>{{ translate('in_the_street_since') }} {{ dateForItsReaders(Carbon::parse($shop['created_at'] ?? $shop['updated_at']), 'j F Y') }}</span>
                 </p>
             </div>
-        </div>
+            @if ($mayChange)<x-k.button class="k-meets__edit" variant="primary" icon="edit" :href="route('vendor.shop.update', [$shop->id])">{{ translate('Edit_Information') }}</x-k.button>@endif
+            <ul class="k-meets__holds">
+                @if ($doors->may('products.view'))<li><a href="{{ route('vendor.products.list', ['type' => 'all']) }}"><b class="k-num">{{ number_format($totalProducts) }}</b><span>{{ translate('products') }}</span></a></li>@endif
+                @if ($doors->may('orders.view'))<li><a href="{{ route('vendor.orders.list', ['all']) }}"><b class="k-num">{{ number_format($totalOrders) }}</b><span>{{ translate('orders') }}</span></a></li>@endif
+                @if ($doors->may('reviews.view'))<li><a href="{{ route('vendor.reviews.index') }}"><b class="k-num">{{ number_format($totalReviews) }}</b><span>{{ translate('reviews_in_all') }}</span></a></li>@endif
+                @if($shop?->tax_identification_number && $shop?->tin_expire_date)
+                    <li class="k-meets__tax"><a href="{{ route('vendor.shop.other-setup') }}#tax"><b><bdi>{{ $shop?->tax_identification_number }}</bdi></b><span>{{ translate('TIN') }}, {{ translate('Exp') }} {{ dateForItsReaders($shop?->tin_expire_date, 'j F Y') }}</span></a></li>
+                @endif
+                @if ($doors->may('products.manage'))<li class="k-meets__new"><a href="{{ route('vendor.products.add') }}" target="_blank"><i><x-k.icon name="plus" :size="18" /></i><span>{{ translate('New_Product') }}</span></a></li>@endif
+            </ul>
+        </section>
 
-        <div class="card mb-3">
-            <div class="card-body">
-                <div class="row justify-content-between align-items-center">
-                    <div class="col-md-6">
-                        <h3>{{ translate('Store_Availability') }}</h3>
-                        <p class="fs-12">
-                            {{ translate('disabling_this_option_will_temporarily_close_the_shop_on_the_customer_app_and_website') }}
-                        </p>
+        {{-- Shutting the shop and planning its days away belong to whoever may change the shop. --}}
+        @if ($mayChange)
+            <div class="k-latch">
+                <form action="{{ route('vendor.shop.close-shop-temporary') }}" method="POST" id="vendor-temporary-close-form" class="k-latch__part">
+                    @csrf
+                    <input type="hidden" name="id" value="{{ $shop->id }}">
+                    <div class="k-latch__head">
+                        <h2><label for="shop-is-open">{{ $shop?->temporary_close == 1 ? translate('your_shop_is_closed') : ($isAway ? translate('your_shop_takes_orders_again_after_the_holiday') : translate('your_shop_takes_orders')) }}</label></h2>
+                        <label class="switcher">
+                            <input type="checkbox" class="switcher_input custom-modal-plugin" id="shop-is-open"
+                                   name="status" value="1"
+                                   {{ !isset($shop->temporary_close) || $shop->temporary_close != 1 ? 'checked' : '' }}
+                                   data-modal-type="input-change-form"
+                                   data-modal-form="#vendor-temporary-close-form"
+                                   data-on-title="{{ asked(translate('open_the_shop_again')) }}"
+                                   data-off-title="{{ asked(translate('close_the_shop_for_now')) }}"
+                                   data-on-message="<p>{{ translate('customers_see_your_products_and_can_order_from_you') }}</p>"
+                                   data-off-message="<p>{{ translate('customers_see_that_you_are_closed_and_cannot_order_until_you_open_again') }}</p>"
+                                   data-on-button-text="{{ translate('open_the_shop') }}"
+                                   data-off-button-text="{{ translate('close_the_shop') }}">
+                            <span class="switcher_control"></span>
+                        </label>
                     </div>
-                    <div class="col-md-4">
-                        <form action="{{ route('vendor.shop.close-shop-temporary') }}" method="POST"
-                              id="vendor-temporary-close-form">
-                            @csrf
-                            <div
-                                class="border rounded border-color-c1 px-4 py-3 d-flex justify-content-between gap-3 mb-1 ">
-                                <h5 class="mb-0 d-flex gap-1 c1">
-                                    {{ translate('status') }}
-                                </h5>
-                                <input type="hidden" name="id" value="{{ $shop->id }}">
-                                <div class="position-relative">
-                                    <label class="switcher">
-                                        <input type="checkbox" class="switcher_input custom-modal-plugin"
-                                               name="status" value="1"
-                                               {{ !isset($shop->temporary_close) || $shop->temporary_close != 1 ? 'checked' : '' }}
-                                               data-modal-type="input-change-form"
-                                               data-modal-form="#vendor-temporary-close-form"
-                                               data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/store-temporary-close-off.png') }}"
-                                               data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/store-temporary-close-on.png') }}"
-                                               data-on-title="{{ translate('want_to_disable_the_Temporary_Close').'?' }}"
-                                               data-off-title="{{ translate('want_to_enable_the_Temporary_Close').'?' }}"
-                                               data-on-message="<p>{{ translate('if_you_disable_this_option_your_shop_will_be_open_in_the_user_app_and_website_and_customers_can_add_products_from_your_shop') }}</p>"
-                                               data-off-message="<p>{{ translate('if_you_enable_this_option_your_shop_will_be_shown_as_temporarily_closed_in_the_user_app_and_website_and_customers_cannot_add_products_from_your_shop') }}</p>">
-                                        <span class="switcher_control"></span>
-                                    </label>
-                                </div>
-                            </div>
-                        </form>
+                    @if($shop->vacation_status != 1 && $shop?->temporary_close != 1)
+                        <p>{{ translate('customers_see_your_products_and_can_order_from_you') }}</p>
+                    @endif
+                    @if($shop?->temporary_close == 1)
+                        <p>{{ translate('customers_see_that_you_are_closed_and_cannot_order_until_you_open_again') }}</p>
+                    @elseif ($shop->vacation_status == 1)
+                        <p>{{ $isAway ? translate('the_holiday_beside_this_holds_the_orders_back') : translate('customers_see_your_products_and_can_order_from_you') }}</p>
+                    @endif
+                </form>
+
+                <section class="k-latch__part">
+                    <div class="k-latch__head">
+                        <h2>{{ $isAway ? translate('the_shop_is_on_holiday') : ($isPlanned ? translate('a_holiday_is_planned') : translate('no_holiday_is_planned')) }}</h2>
+                        <x-k.button data-toggle="offcanvas" data-target=".offcanvas-vacation-mode" icon="calendar">{{ $isAway || $isPlanned ? translate('change_the_holiday') : translate('plan_a_holiday') }}</x-k.button>
                     </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="card-header flex-wrap gap-3">
-                <div>
-                    <h3 class="text-capitalize">{{ translate('shop_Details') }}</h3>
-                    <p class="fs-12 mb-0">
-                        {{ translate('basic_information_about_this_shop_for_your_quick_review') }}
-                    </p>
-                </div>
-
-                <div class="d-inline-flex gap-3 flex-wrap">
-                    <button class="btn btn-outline-primary text-capitalize" data-toggle="offcanvas"
-                            data-target=".offcanvas-vacation-mode">
-                        <i class="fi fi-sr-umbrella-beach"></i>
-                        {{ translate('vacation_mode') }}
-                    </button>
-
-                    <a class="btn btn-primary px-4 text-white" href="{{ route('vendor.shop.update', [$shop->id]) }}">
-                        <i class="fi fi-sr-pen-circle"></i>
-                        {{ translate('Edit_Information') }}
-                    </a>
-                </div>
+                    @if($shop->vacation_status == 1 && date('Y-m-d') >= $shop->vacation_start_date && date('Y-m-d') <= $shop->vacation_end_date)
+                        <p>{{ translate('customers_see_your_products_but_cannot_order_until') }} <b>{{ dateForItsReaders(Carbon::parse($shop->vacation_end_date), 'j F') }}</b></p>
+                    @elseif ($isAway)
+                        <p>{{ $returns ? translate('customers_see_your_products_but_cannot_order_until') . ' ' . dateForItsReaders($returns, 'j F') : translate('customers_see_your_products_but_cannot_order_until_you_end_it') }}</p>
+                    @elseif ($isPlanned)
+                        <p>{{ translate('it_goes_on_holiday_on') }} <b>{{ dateForItsReaders($leaves, 'j F') }}</b> {{ translate('until') }} <b>{{ dateForItsReaders($returns, 'j F') }}</b></p>
+                    @else
+                        <p>{{ translate('choose_the_days_and_the_shop_stops_and_begins_again_by_itself') }}</p>
+                    @endif
+                    @include('vendor-views.shop.partials._days-away', ['away' => $isAway || $isPlanned, 'from' => $leaves, 'to' => $returns])
+                </section>
             </div>
 
-            <div class="card-body">
-
-                @if($shop->vacation_status != 1 && $shop?->temporary_close != 1)
-                    <div class="d-flex gap-2 alert alert-soft-warning" role="alert">
-                        <i class="fi fi-sr-info"></i>
-                        <p class="fs-12 mb-0 text-dark">
-                            {{ translate('Your_shop_is_now_on_live_status.') }}
-                            {{ translate('All_functions_are_work_properly.') }}
-                            {{ translate('To_turn_vacation_mode_click_go_vacation_mode_button.') }}
-                        </p>
-                    </div>
-                @endif
-
-                @if($shop?->temporary_close == 1)
-                    <div class="d-flex gap-2 alert alert-soft-warning" role="alert">
-                        <i class="fi fi-sr-info"></i>
-                        <p class="fs-12 mb-0 text-dark">
-                            {{ translate('your_shop_is_not_live_now.') }}
-                            {{ translate('shop_availability_status_switch_is_turned_off.') }}
-                        </p>
-                    </div>
-                @endif
-
-                @if($shop->vacation_status == 1 && date('Y-m-d') >= $shop->vacation_start_date && date('Y-m-d') <= $shop->vacation_end_date)
-                    <div class="d-flex gap-2 alert alert-soft-danger" role="alert">
-                        <i class="fi fi-sr-info"></i>
-                        <p class="fs-12 mb-0 text-dark">
-                            <span>
-                                {{ translate('your_shop_is_now_vacation_mode_from') }}
-                                    <span class="text-danger font-weight-bold">
-                                        {{ Carbon\Carbon::parse($shop->vacation_start_date)?->format('d M Y') }}
-                                        - {{ Carbon\Carbon::parse($shop->vacation_end_date)?->format('d M Y') }}.
-                                    </span>
-                                    {{ translate('to_turn_off_vacation_mode_click')}}
-                                    <strong>{{ translate('Go_Vacation_Mode') }}</strong>
-                                {{ translate('_button_and_turn_the_status_switch_off.') }}
-                            </span>
-                        </p>
-                    </div>
-                @endif
-
-                <div class="position-relative">
-                    <div class="cover-img h-550 h-md-350">
-                        <img class="w-100 h-100 object-fit-cover rounded-10" alt=""
-                             src="{{ getStorageImages(path: $shop->banner_full_url, type:'backend-banner', source: dynamicAsset('public/assets/new/back-end/img/inhouse-banner.webp')) }}">
-                    </div>
-
-                    <div class="d-flex align-items-start column-gap-4 px-2 px-sm-4 bg-blur position-absolute bottom-0 start-0 w-100 z-1">
-                        @if($shop->image == 'def.png')
-                            <div class="position-relative z-1 h-120 aspect-1 d-none d-lg-block">
-                                <img class="img-fluid shadow-lg rounded mt-n8 p-2"
-                                    src="{{ dynamicAsset(path: 'public/assets/back-end/img/placeholder/shop.png') }}" alt="">
-                            </div>
-                        @else
-                            <div class="position-relative z-1 h-120 aspect-1 d-none d-lg-block overflow-hidden">
-                                <img class="aspect-1 bg-white img-fluid overflow-hidden p-2 rounded shadow-lg"
-                                    src="{{ getStorageImages(path: $shop->image_full_url,type: 'backend-basic') }}" alt="">
-                            </div>
-                        @endif
-
-                        <div class="flex-grow-1 py-2 py-lg-4">
-                            <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-4">
-                                <div class="d-flex align-items-center gap-2">
-                                    @if($shop->image == 'def.png')
-                                        <div class="position-relative z-1 w-80px aspect-1 mt-n5 d-block d-lg-none">
-                                            <img class="img-fluid shadow-lg rounded bg-white p-1"
-                                                src="{{ dynamicAsset(path: 'public/assets/back-end/img/placeholder/shop.png') }}" alt="">
-                                        </div>
-                                    @else
-                                        <div class="position-relative z-1 w-80px aspect-1 mt-n5 d-block d-lg-none">
-                                            <img class="img-fluid shadow-lg rounded bg-white p-1"
-                                                src="{{ getStorageImages(path: $shop->image_full_url,type: 'backend-basic') }}" alt="">
-                                        </div>
-                                    @endif
-                                    <div class="flex-grow-1">
-                                        <h3 class="text-capitalize fs-14-mobile">{{ $shop['name'] }}</h3>
-                                        <p class="fs-12 mb-0">
-                                            {{ translate('created_at') }} {{ date('d M, Y', strtotime($shop['created_at'] ?? $shop['updated_at'])) }}
-                                        </p>
-                                    </div>
-                                </div>
-                                <a class="btn btn-outline-primary text-capitalize" target="_blank"
-                                href="{{ route('vendor-shop',['slug' => $shop['slug']]) }}">
-                                    {{ translate('Visit_Website') }}
-                                    <i class="fi fi-rr-exit"></i>
-                                </a>
-                            </div>
-
-                            <div class="row gy-1">
-                                <div class="col-sm-6 col-lg-4 col-xl-3">
-                                    <div class="media gap-10">
-                                        <img width="36" height="36"
-                                            src="{{ dynamicAsset(path: 'public/assets/back-end/img/svg/tp.svg') }}" alt="">
-                                        <div class="media-body">
-                                            <h5>{{ translate('Total_Products') }} </h5>
-                                            <h6>{{ $totalProducts }}</h6>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-sm-6 col-lg-4 col-xl-3">
-                                    <div class="media gap-10">
-                                        <img width="36" height="36"
-                                            src="{{ dynamicAsset(path: 'public/assets/back-end/img/svg/to.svg') }}" alt="">
-                                        <div class="media-body">
-                                            <h5>{{ translate('Total_Orders') }} </h5>
-                                            <h6>{{ $totalOrders }}</h6>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-sm-6 col-lg-4 col-xl-3">
-                                    <div class="media gap-10">
-                                        <img width="36" height="36"
-                                            src="{{ dynamicAsset(path: 'public/assets/back-end/img/svg/tr.svg') }}" alt="">
-                                        <div class="media-body">
-                                            <h5>{{ translate('Total_Reviews') }} </h5>
-                                            <h6>{{ $totalReviews }}</h6>
-                                        </div>
-                                    </div>
-                                </div>
-                                @if($shop?->tax_identification_number && $shop?->tin_expire_date)
-                                    <div class="col-sm-6 col-lg-4 col-xl-3">
-                                        <div class="media gap-10">
-                                            <img width="36" height="36"
-                                                 src="{{ dynamicAsset(path: 'public/assets/back-end/img/svg/tin-icon.svg') }}" alt="">
-                                            <div class="media-body">
-                                                <h5>
-                                                    {{ translate('TIN') }}: {{ $shop?->tax_identification_number }}
-                                                </h5>
-                                                <h6 class="opacity--80">
-                                                    {{ translate('Exp') }} : {{ $shop?->tin_expire_date->format('d M Y') }}
-                                                </h6>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        @include("vendor-views.shop.partials._vacation-mode-offcanvas")
-        @include("layouts.vendor.partials.offcanvas._shop_settings")
+            @include("vendor-views.shop.partials._vacation-mode-offcanvas")
+            @include("layouts.vendor.partials.offcanvas._shop_settings")
+        @endif
     </div>
 @endsection
 

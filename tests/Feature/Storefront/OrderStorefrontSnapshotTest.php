@@ -349,6 +349,11 @@ class OrderStorefrontSnapshotTest extends TestCase
             // of them. The value stays beside the amount as the figure's pseudo-order, which is what `orderMoney()` prints it through. Writes
             // nothing and touches no column.
             'Modules/TaxModule/app/Services/TaxReportMoney.php',
+            // Says, in the shape of its answer, that the days and sums of the money that went back carry the rate beside the currency. Writes nothing.
+            'app/Contracts/Repositories/RefundTransactionRepositoryInterface.php',
+            // Says in its answers' shapes that each sum the figures of a dashboard are made of comes with the currency and the rate of its group. Reads and
+            // writes nothing itself.
+            'app/Contracts/Repositories/SalesFiguresRepositoryInterface.php',
             // Reads the rate as part of the KEY that keeps one vendor's earnings in one currency apart from the same vendor's in another:
             // the eight tables of the vendor earning report are joined by a string, so the rate is normalised into it rather than compared
             // as a float. Also carries it onto the formatted row so the screen and the Excel export can print each line in its own money.
@@ -360,19 +365,23 @@ class OrderStorefrontSnapshotTest extends TestCase
             // Asks for the column beside the currency, on the courier's list of deliveries, so that the service below can say whose money each of
             // them is; and only while a courier's money is kept in each currency (d:145). Writes nothing.
             'app/Http/Controllers/RestAPI/v3/seller/DeliveryManController.php',
+            // Asks for the column beside the currency on the order behind each refund request, so that the app prints the request in the money it was paid in.
+            // Writes nothing.
+            'app/Http/Controllers/RestAPI/v3/seller/RefundController.php',
             // `app/Http/Controllers/Vendor/TransactionReportController.php` was here: it carried the order's rate onto the seller's copy
             // of the settlement row itself. It stopped naming the column at 67c9da8c, which collapsed its forty inline lines into the one
             // row builder its own SCREEN already asked -- `TransactionReportService`, listed below, which reads the rate for it now. The
             // entry came out because this test failed on it: the list is only a guarantee while a name that leaves it fails here too.
             // d:144: a line's share of a coupon and an edit of an order carry a currency_rate of their OWN, copied from the order by the snapshot.
             // Both name the column in a docblock. Neither reads or writes orders.currency_rate.
-            // Asks for the column beside the currency on the order behind each refund request, so that the app prints the request in the money it was paid in.
-            // Writes nothing.
-            'app/Http/Controllers/RestAPI/v3/seller/RefundController.php',
             'app/Models/OrderDetailsRewards.php',
             'app/Models/OrderEditHistory.php',
             // Reads the order's rate to decide whether the row's stored amount can be shown in the order's own currency; writes nothing.
             'app/Models/RefundTransaction.php',
+            // Asks for the column beside the currency, where the settlements have both, so that the sums of a shop are one row for each money. Writes nothing.
+            'app/Repositories/OrderTransactionRepository.php',
+            // Reads the rate a refund recorded into the GROUP BY of the sums by day, so that two moneys are never one figure. Writes nothing.
+            'app/Repositories/RefundTransactionRepository.php',
             // CARRIES the rate of each per-currency block of the two EXPENSE summary documents on to the view, as the block's pseudo-order --
             // the expense half of owner-register decision §3.7, whose order half is `TransectionReportPdfService` below. Which block an order
             // belongs in is `TotalsInCurrencyBlocks`'s to say, listed further down. Writes nothing and touches no column.
@@ -410,6 +419,16 @@ class OrderStorefrontSnapshotTest extends TestCase
             // proving that by comparing the sum of order_amount before and after. Those four properties are why a backfill does not make the
             // record stop meaning what it says -- it fills rows that said nothing, and says so where it cannot know.
             'app/Services/Checkout/OrderCurrencyBackfill.php',
+            // READ the rate as half of the key that keeps two moneys of one customer apart: the size of an order on the line of time is measured against the
+            // orders of its own money, and what a customer bought is one sum for each money. Write nothing.
+            'app/Services/Customer/OrdersOnALine.php',
+            'app/Services/Customer/WhatACustomerBought.php',
+            // Not the rate of an order: what went in and out of the wallets, handed to the money helpers as the pair they read, at a rate of one. Writes nothing.
+            'app/Services/Customer/WhatFlowedThroughTheWallets.php',
+            // Names the rate in the shape of the report it is handed, one block for each currency, and gives the block on to `FiguresInMoney`. Writes nothing.
+            'app/Services/Dashboard/EarningFigures.php',
+            // Not the rate of an order: the pair the money helpers read for a figure of the dashboard, at a rate of one. Writes nothing.
+            'app/Services/Dashboard/FiguresInMoney.php',
             // READS it to decide which of a courier's balances an order's cash goes to: at a rate of one the order's own currency, and at any other
             // the wallet, which is the platform's own money (d:145). Writes nothing.
             'app/Services/DeliveryManBalanceService.php',
@@ -419,15 +438,22 @@ class OrderStorefrontSnapshotTest extends TestCase
             // READS it off the settled sales behind a wallet, as every document reads it: a rate other than one says nothing that is honoured,
             // so the sale counts as the store's own money. Decides only which currency a balance is labelled with (d:144). Writes nothing.
             'app/Services/Money/WhatABalanceIsCountedIn.php',
+            // Not the rate of an order: asks whether a currency can be printed at all, with the pair the money helpers read, at a rate of one. Writes nothing.
+            'app/Services/PlatformAdmin/PlatformFiguresService.php',
             // READS it to decide whether a stored amount may be counted as money of the recorded currency: an amount is priced only while the
-            // rate is one, and any other rate is counted UNPRICED rather than re-scaled by a conversion rule nobody has approved.
+            // rate is one, and any other rate is counted UNPRICED rather than re-scaled by a conversion rule nobody has approved. It also names it in
+            // the PUBLISHED rule beside the figure (`priced_when: currency_rate = 1`), so a reader of the number knows what makes it safe to read.
             'app/Services/PlatformAdmin/PlatformMarketFigures.php',
-            // Names it in the PUBLISHED rule beside the figure (`priced_when: currency_rate = 1`), so a reader of the number knows what makes
-            // it safe to read. A string in an answer, not a query.
-            'app/Services/PlatformAdmin/PlatformOverviewService.php',
+            // Reads the rate into the GROUP BY of what a till sold today: sales of one currency at two rates are one sum at the last of them. Writes nothing.
+            'app/Services/Pos/CounterOfAShop.php',
+            // CARRIES the rate of each block of one money on to the page of the refunds, as the block's pseudo-order. Writes nothing and touches no column.
+            'app/Services/Refund/WhatFlowedBack.php',
             // Hands the rate of each group of refunds on to the summary paper as the block's pseudo-order, or null for the one figure that paper
             // prints while totals are not taken apart. Reads what `RowsByCurrency` below grouped by; writes nothing.
             'app/Services/RefundTransactionService.php',
+            // READS the rate off the blocks and rows of a report screen, as half of the key that says which of the currencies on the page is open.
+            // Queries nothing and writes nothing.
+            'app/Services/Reports/MoneyOnThePage.php',
             // READS the rate off the rows it is given, as half of the key that keeps two currencies out of one total: one currency recorded at
             // two rates prints in two currencies, so the two are two groups. Queries nothing and writes nothing.
             'app/Services/Reports/RowsByCurrency.php',
@@ -438,6 +464,10 @@ class OrderStorefrontSnapshotTest extends TestCase
             'app/Services/Reports/TotalsInCurrencyBlocks.php',
             // CARRIES the rate `WalletRowMoney` answers for each sum of the bonuses on to the page, as half of the block's pseudo-order. Writes nothing.
             'app/Services/Reports/WalletBonusReport.php',
+            // Reads the rate off the order behind each settlement as half of the key of a block, and carries it on to the view. Writes nothing.
+            'app/Services/Reports/WhatStaysWithAShop.php',
+            // READS the rate as half of the currency a day's sales are drawn in, so that a skyline is never made of two currencies. Writes nothing.
+            'app/Services/Reports/WhatWasSoldOverTime.php',
             // A WRITER, on the orders row it creates and nowhere else. It is one of the four paths in this application that create an
             // `orders` row ({@see \Tests\Feature\Storefront\StorefrontOrderWritersTest}), and the only one that cannot call the snapshot
             // first: a channel order is INSERTED whole, so there is no row for the snapshot to stamp until it exists. It therefore records

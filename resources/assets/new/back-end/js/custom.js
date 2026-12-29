@@ -311,8 +311,24 @@ function robotsMetaContentPageSelect() {
     $("#robotsMetaContentPageUrl").val(routePath);
 }
 
-$('.no-reload-form').on('submit', function (e) {
+/**
+ * Both classes submit a panel form over AJAX and report the answer in a toast. A refusal arrives as 200 with a
+ * falsy `status`, or `fail` 1, because these screens had no `error` branch to show a 4xx with -- so the success
+ * callback has to read the answer rather than assume it. Without that, "You can not disable all currencies." and
+ * "Review not found" were painted as a green success, and `product_not_found`'s 404 showed the operator nothing.
+ * A response carrying neither key is a success, which is what most of these routes answer.
+ */
+$('.no-reload-form, .status-update-form').on('submit', function (e) {
     e.preventDefault();
+    const $form = $(this);
+    // A form that is only a switch: what it shows is what is kept, so a switch that was refused goes back.
+    const fields = $form.find('input, select, textarea').not('[hidden], [type="hidden"], [type="submit"], [type="button"]').get();
+    const switched = fields.length === 1 && fields[0].type === 'checkbox' ? fields[0] : null;
+    const settle = (isKept) => {
+        if (!switched) return;
+        if (isKept) switched.defaultChecked = switched.checked;
+        else switched.checked = switched.defaultChecked;
+    };
 
     $.ajaxSetup({
         headers: {
@@ -321,11 +337,49 @@ $('.no-reload-form').on('submit', function (e) {
     });
 
     $.ajax({
-        url: $(this).attr('action'),
+        url: $form.attr('action'),
         method: 'POST',
-        data: $(this).serialize(),
+        data: $form.serialize(),
         success: function (response) {
-            toastMagic.success(response.message);
+            const answer = response || {};
+            const refused = Boolean(answer.fail) || (answer.status !== undefined && !answer.status);
+            settle(!refused);
+
+            if (refused) {
+                toastMagic.warning(answer.message);
+            } else {
+                toastMagic.success(answer.message);
+            }
+
+            if ($form.hasClass('reload-true')) {
+                setTimeout(() => location.reload(), 2000);
+            }
+        },
+        error: function (xhr) {
+            const answer = xhr.responseJSON;
+            settle(false);
+
+            if (xhr.status === 422 && answer && answer.errors) {
+                Object.keys(answer.errors).forEach(function (field) {
+                    answer.errors[field].forEach(function (message) {
+                        toastMagic.error(message);
+                    });
+                });
+                return;
+            }
+            if (answer && answer.message) {
+                toastMagic.error(answer.message);
+                return;
+            }
+            if (xhr.status === 500) {
+                toastMagic.error($("#text-validate-translate").data("server-error"));
+                return;
+            }
+            if (xhr.status === 0) {
+                toastMagic.error($("#text-validate-translate").data("network-error"));
+                return;
+            }
+            toastMagic.error($("#text-validate-translate").data("something-went-wrong"));
         },
     });
 });

@@ -1,0 +1,492 @@
+{
+    "resources/views/admin-views/marketplace/approvals.blade.php": {
+        "name": "Approvals",
+        "kind": "page",
+        "address": "/admin/marketplace/approvals",
+        "seen by": "the head office",
+        "forms": [
+            "admin.marketplace.approvals.approve",
+            "admin.marketplace.approvals.reject",
+            "to its own address"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A tray: the pile at the side, the oldest on top, and the paper being read lies large with its reason, a place for each signature and two keys; an answered one wears a stamp."
+    },
+    "resources/views/admin-views/marketplace/audit-log.blade.php": {
+        "name": "Audit log",
+        "kind": "page",
+        "address": "/admin/marketplace/audit-log",
+        "seen by": "the head office",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The trail told as a story: a day, and in it who did what to which thing in one sentence; what one hand did several times is told once, and which field became what unfolds under it. The kind of person is chosen by one press."
+    },
+    "resources/views/admin-views/marketplace/batches.blade.php": {
+        "name": "Batches and expiry",
+        "kind": "page",
+        "address": "/admin/marketplace/batches",
+        "seen by": "the head office",
+        "windows": [
+            "new-batch"
+        ],
+        "forms": [
+            "admin.marketplace.batches.store",
+            "admin.marketplace.batches.write-off",
+            "to its own address"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Bottles on shelves by the day they expire: what is past its day stands first with the key to take it out of the stock, then what comes soon and what has time; what has no day and what is used up share the last row; each bottle is as full as its batch still is."
+    },
+    "resources/views/admin-views/marketplace/brand-registry.blade.php": {
+        "name": "Brand registry",
+        "kind": "page",
+        "address": "/admin/marketplace/brand-registry",
+        "seen by": "the head office",
+        "forms": [
+            "admin.marketplace.brand-registry.approve",
+            "admin.marketplace.brand-registry.enforcement",
+            "admin.marketplace.brand-registry.reject",
+            "admin.marketplace.brand-registry.revoke",
+            "to its own address"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Seals in wax: a shop's word about a brand, what it showed for it and how many listings a seal would touch; asked for is a dotted place, given is wax, refused is broken. Claims for brands that no longer exist lie folded away."
+    },
+    "resources/views/admin-views/marketplace/category-governance.blade.php": {
+        "name": "Category governance",
+        "kind": "page",
+        "address": "/admin/marketplace/category-governance",
+        "seen by": "the head office",
+        "forms": [
+            "admin.marketplace.category-governance.update"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A tree: the return rule of the whole shop at its root, a category on every branch with a leaf for each rule of its own, and the form unfolding at the branch it changes."
+    },
+    "resources/views/admin-views/marketplace/commission-rules.blade.php": {
+        "name": "Commission rules",
+        "kind": "page",
+        "address": "/admin/marketplace/commission-rules",
+        "seen by": "the head office",
+        "windows": [
+            "new-rule"
+        ],
+        "forms": [
+            "admin.marketplace.commission-rules.destroy",
+            "admin.marketplace.commission-rules.store",
+            "admin.marketplace.commission-rules.toggle",
+            "to its own address"
+        ],
+        "fields": 16,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A ladder of sentences, the rule that is asked first on the top rung; a sale tried beside it is worked out by the server and lights the rung that took it. A new rule is written in a drawer, which opens again with what was written when something in it was wrong."
+    },
+    "resources/views/admin-views/marketplace/exchange-rates.blade.php": {
+        "name": "Exchange rates",
+        "kind": "page",
+        "address": "/admin/marketplace/exchange-rates",
+        "seen by": "the head office",
+        "forms": [
+            "admin.marketplace.exchange-rates.bulk-update"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A bureau of exchange: one coin that everything is measured by, the other currencies beside it with the day and the way of their rate, one bar that names the currencies changed, and what was changed told as a line of days."
+    },
+    "resources/views/admin-views/marketplace/fulfillments.blade.php": {
+        "name": "Fulfilment",
+        "kind": "page",
+        "address": "/admin/marketplace/fulfillments",
+        "seen by": "the head office",
+        "windows": [
+            "new-parcel"
+        ],
+        "forms": [
+            "admin.marketplace.fulfillments.advance",
+            "admin.marketplace.fulfillments.cancel",
+            "admin.marketplace.fulfillments.store",
+            "to its own address"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A packing table in the lamplight with four stations, waiting, gathered, packed, ready; every parcel stands at its own with its products and the one thing to do next, and what has left stands below."
+    },
+    "resources/views/admin-views/marketplace/inventory-adjustments.blade.php": {
+        "name": "Inventory adjustments",
+        "kind": "page",
+        "address": "/admin/marketplace/inventory-adjustments",
+        "seen by": "the head office",
+        "forms": [
+            "admin.marketplace.inventory-adjustments.adjust",
+            "to its own address"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A count is put right beside the bottle it changes, whose level falls or rises before anything is written; under it the book of the stock, day by day, with what moved, why, what was left, and for a transfer from which house to which."
+    },
+    "resources/views/admin-views/marketplace/payment-routing.blade.php": {
+        "name": "Payment routing",
+        "kind": "page",
+        "address": "/admin/marketplace/payment-routing",
+        "seen by": "the head office",
+        "windows": [
+            "new-rule"
+        ],
+        "forms": [
+            "admin.marketplace.payment-routing.destroy",
+            "admin.marketplace.payment-routing.store",
+            "to its own address"
+        ],
+        "fields": 10,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Threads from every open market to the company that takes its money, worked out by the same answer as the payment page; a rule thickens, dots or cuts a thread and stands below as a sentence. An order is tried beside, a new rule is written in a drawer."
+    },
+    "resources/views/admin-views/marketplace/payouts.blade.php": {
+        "name": "Seller payouts",
+        "kind": "page",
+        "address": "/admin/marketplace/payouts",
+        "seen by": "the head office",
+        "windows": [
+            "'fail-' . $payout->id",
+            "'pay-' . $payout->id",
+            "'reject-' . $payout->id"
+        ],
+        "forms": [
+            "admin.marketplace.payouts.approve",
+            "admin.marketplace.payouts.mark-failed",
+            "admin.marketplace.payouts.mark-paid",
+            "admin.marketplace.payouts.reissue",
+            "admin.marketplace.payouts.reject"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A queue of transfer slips, who waits longest first, each torn at a stub that carries what can be done with it now; what is over lies beneath as plain lines."
+    },
+    "resources/views/admin-views/marketplace/product-moderation.blade.php": {
+        "name": "Product moderation",
+        "kind": "page",
+        "address": "/admin/marketplace/product-moderation",
+        "seen by": "the head office",
+        "forms": [
+            "admin.marketplace.product-moderation.index",
+            "admin.marketplace.product-moderation.moderate"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The product in the shop's niche as a customer meets it, with what is missing said beside it, and the decision as four keys beneath; those that wait stand in small niches, the oldest first."
+    },
+    "resources/views/admin-views/marketplace/purchase-order-create.blade.php": {
+        "name": "New purchase order",
+        "kind": "page",
+        "address": "/admin/marketplace/purchase-orders/create",
+        "seen by": "the head office",
+        "forms": [
+            "admin.marketplace.purchase-orders.store"
+        ],
+        "fields": 9,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One order paper with a torn foot: from whom, when and in which money at the head, a line for each product, and the count of lines and pieces beside the button that writes the draft"
+    },
+    "resources/views/admin-views/marketplace/purchase-order-show.blade.php": {
+        "name": "Marketplace: purchase order show",
+        "kind": "page",
+        "address": "/admin/marketplace/purchase-orders/1",
+        "seen by": "the head office",
+        "forms": [
+            "admin.marketplace.purchase-orders.cancel",
+            "admin.marketplace.purchase-orders.place",
+            "admin.marketplace.purchase-orders.receive"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The paper travels its road, written, ordered, some of it, all of it, with the one next step beside it; each line is counted against what came and can be taken in there."
+    },
+    "resources/views/admin-views/marketplace/purchase-orders.blade.php": {
+        "name": "Purchase orders",
+        "kind": "page",
+        "address": "/admin/marketplace/purchase-orders",
+        "seen by": "the head office",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The road of the coming days with a crate at each stop, the late one first, and under it the papers, each with the place it has reached between written and come."
+    },
+    "resources/views/admin-views/marketplace/reconciliation.blade.php": {
+        "name": "Reconciliation",
+        "kind": "page",
+        "address": "/admin/marketplace/reconciliation",
+        "seen by": "the head office",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Two columns that must say the same, tied by two rings where they agree and with the gap written between them where they do not; every difference names its shop or settlement and leads to it."
+    },
+    "resources/views/admin-views/marketplace/returns.blade.php": {
+        "name": "Returns",
+        "kind": "page",
+        "address": "/admin/marketplace/returns",
+        "seen by": "the head office",
+        "windows": [
+            "new-return"
+        ],
+        "forms": [
+            "admin.marketplace.returns.receive",
+            "admin.marketplace.returns.reject",
+            "admin.marketplace.returns.store",
+            "admin.marketplace.returns.transit",
+            "to its own address"
+        ],
+        "fields": 9,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The way back as a lit road from the customer's door to the shelf, with how many returns stand at each place; below it each thing with its reason, how far it has come and what can be done with it."
+    },
+    "resources/views/admin-views/marketplace/seller-operations/automation.blade.php": {
+        "name": "Seller automation",
+        "kind": "page",
+        "address": "/admin/marketplace/seller-operations/automation",
+        "seen by": "the head office",
+        "forms": [
+            "admin.marketplace.seller-operations.release-rule",
+            "admin.marketplace.seller-operations.suspend-rule",
+            "to its own address"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every rule is one sentence, when this then that, with how often it ran, what it changed and who stopped it; beside it runs the story of what the rules did, product by product."
+    },
+    "resources/views/admin-views/marketplace/seller-operations/bulk-jobs.blade.php": {
+        "name": "Bulk operations",
+        "kind": "page",
+        "address": "/admin/marketplace/seller-operations/bulk-jobs",
+        "seen by": "the head office",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each change of many products is a line with its real progress: what is done, what did not change and what is left."
+    },
+    "resources/views/admin-views/marketplace/seller-operations/index.blade.php": {
+        "name": "Seller operations",
+        "kind": "page",
+        "address": "/admin/marketplace/seller-operations",
+        "seen by": "the head office",
+        "old look": 0,
+        "state": "composed",
+        "composed": "What waits for the marketplace stands as lit sentences with their numbers, each opening the page that can act; under it the shops, the one with the worst issue first, with how much of theirs cannot wait."
+    },
+    "resources/views/admin-views/marketplace/seller-operations/integrations.blade.php": {
+        "name": "Keys and webhooks",
+        "kind": "page",
+        "address": "/admin/marketplace/seller-operations/integrations",
+        "seen by": "the head office",
+        "forms": [
+            "admin.marketplace.seller-operations.disable-webhook",
+            "admin.marketplace.seller-operations.revoke-key",
+            "to its own address"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Keys and addresses are passes with their shop, what they may do or are told in words, when they were last used, and whether they still work."
+    },
+    "resources/views/admin-views/marketplace/seller-operations/issues.blade.php": {
+        "name": "Open seller issues",
+        "kind": "page",
+        "address": "/admin/marketplace/seller-operations/issues",
+        "seen by": "the head office",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A mailroom: trays by what a letter is about, and the letters sorted by how long they can wait, each told in one sentence with its shop, its time and its weight."
+    },
+    "resources/views/admin-views/marketplace/seller-operations/team.blade.php": {
+        "name": "Seller staff",
+        "kind": "page",
+        "address": "/admin/marketplace/seller-operations/team",
+        "seen by": "the head office",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The people of each shop stand beside it with their first letter in a niche, a green light for who is signed in, and their role, or that they have none."
+    },
+    "resources/views/admin-views/marketplace/seller-scorecard.blade.php": {
+        "name": "Seller scorecard",
+        "kind": "page",
+        "address": "/admin/marketplace/seller-scorecard",
+        "seen by": "the head office",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each shop is a bottle filled as far as its orders arrived, and beside it a ruler for each mark with the marketplace's two lines, so the reason of its state is read at once."
+    },
+    "resources/views/admin-views/marketplace/seller-verification.blade.php": {
+        "name": "Seller verification",
+        "kind": "page",
+        "address": "/admin/marketplace/seller-verification",
+        "seen by": "the head office",
+        "windows": [
+            "kyc-settings"
+        ],
+        "forms": [
+            "admin.marketplace.seller-verification.approve",
+            "admin.marketplace.seller-verification.reject",
+            "admin.marketplace.seller-verification.settings",
+            "to its own address"
+        ],
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A folder for each shop, who waits longest on top: its papers lie side by side, a paper never sent is a dotted line, and the gate at the head says what every shop must show and whether payouts wait for it; the papers are chosen by their names."
+    },
+    "resources/views/admin-views/marketplace/settlements/index.blade.php": {
+        "name": "Vendor settlements",
+        "kind": "page",
+        "address": "/admin/marketplace/settlements?status=calculated",
+        "seen by": "the head office",
+        "windows": [
+            "maker-checker",
+            "payment-terms",
+            "payment-terms-drawer"
+        ],
+        "forms": [
+            "admin.marketplace.settlements.calculate",
+            "admin.marketplace.settlements.terms",
+            "admin.marketplace.settlements.toggle-maker-checker"
+        ],
+        "tables": 1,
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The way of a shop's money as a chain of rings, each ring the filter of the list; the periods of the statements lie over one strip of time; terms and separation of duties wait in a drawer."
+    },
+    "resources/views/admin-views/marketplace/settlements/ledger.blade.php": {
+        "name": "Vendor ledger",
+        "kind": "page",
+        "address": "/admin/marketplace/ledger/1",
+        "seen by": "the head office",
+        "old look": 0,
+        "state": "composed",
+        "composed": "An open book: what came in on one page, what went out on the other, the balance down the fold; above it the four places the money lies in, per currency, as the filter."
+    },
+    "resources/views/admin-views/marketplace/settlements/show.blade.php": {
+        "name": "Settlement",
+        "kind": "page",
+        "address": "/admin/marketplace/settlements/1",
+        "seen by": "the head office",
+        "forms": [
+            "admin.marketplace.settlements.approve",
+            "admin.marketplace.settlements.cancel",
+            "admin.marketplace.settlements.mark-paid"
+        ],
+        "tables": 1,
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A statement on paper, opening to closing with a line for each kind of entry, beside the chain it hangs on, which carries the one thing that can be done now."
+    },
+    "resources/views/admin-views/marketplace/shipping-zones.blade.php": {
+        "name": "Shipping zones",
+        "kind": "page",
+        "address": "/admin/marketplace/shipping-zones",
+        "seen by": "the head office",
+        "windows": [
+            "new-zone"
+        ],
+        "forms": [
+            "admin.marketplace.shipping-zones.destroy",
+            "admin.marketplace.shipping-zones.store",
+            "admin.marketplace.shipping-zones.toggle",
+            "to its own address"
+        ],
+        "fields": 11,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The zones stand along a road from the shop's door, in the order they are asked, each with its places and its price; beside it a parcel to try, which lights the zone it falls into."
+    },
+    "resources/views/admin-views/marketplace/sla.blade.php": {
+        "name": "Seller sla",
+        "kind": "page",
+        "address": "/admin/marketplace/sla",
+        "seen by": "the head office",
+        "forms": [
+            "admin.marketplace.sla.evaluate",
+            "admin.marketplace.sla.settings",
+            "to its own address"
+        ],
+        "fields": 12,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The clock of an order drawn with its green, amber and red hours, and beside it how many orders are in time, running out and late; the shops over a limit show how far past the mark they are."
+    },
+    "resources/views/admin-views/marketplace/suppliers.blade.php": {
+        "name": "Suppliers",
+        "kind": "page",
+        "address": "/admin/marketplace/suppliers",
+        "seen by": "the head office",
+        "windows": [
+            "new-supplier",
+            "without a name"
+        ],
+        "forms": [
+            "admin.marketplace.suppliers.destroy",
+            "admin.marketplace.suppliers.store",
+            "admin.marketplace.suppliers.update",
+            "to its own address"
+        ],
+        "fields": 8,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Ivory plates at the end of a road: who sends the goods, and beside each the van with its products, how many pieces are still to come and on which day."
+    },
+    "resources/views/admin-views/marketplace/warehouses.blade.php": {
+        "name": "Warehouses",
+        "kind": "page",
+        "address": "/admin/marketplace/warehouses",
+        "seen by": "the head office",
+        "windows": [
+            "new-warehouse"
+        ],
+        "forms": [
+            "admin.marketplace.warehouses.place",
+            "admin.marketplace.warehouses.store",
+            "admin.marketplace.warehouses.transfer",
+            "to its own address"
+        ],
+        "fields": 10,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A street of buildings at night, each with the boxes that stand in it, the lamp over the first one and its shutters down where it is closed; one product, found by its name, is followed through all of them and put or moved from there."
+    }
+}

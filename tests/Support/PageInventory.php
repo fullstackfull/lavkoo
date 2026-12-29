@@ -41,7 +41,7 @@ final class PageInventory
     /** Scripts of the application itself, whose selectors make an id or a class more than decoration. */
     private const SCRIPTS = [
         'public/assets/back-end/js', 'public/assets/backend', 'public/assets/kohl/js', 'public/assets/new/back-end/js',
-        'public/assets/lavkoo/js', 'resources/themes/default/public/assets', 'resources/themes/default/public/js',
+        'public/assets/lavkoo/js', 'public/assets/lavkoo-panels/js', 'resources/themes/default/public/assets', 'resources/themes/default/public/js',
     ];
 
     private const BLADE_ECHO = '\{\{.*?\}\}|\{!!.*?!!\}';
@@ -52,16 +52,18 @@ final class PageInventory
     /** What makes a condition a matter of function: a right, a state, a setting or an add-on, and not the last row of a loop. */
     private const CONDITION_OF_A_FUNCTION = '/permission|status|publish|config|setting|module|role|auth|enable|allow|active|payment|refund|type/i';
 
-    private function __construct(private readonly string $root)
+    /** @param list<string> $folders */
+    private function __construct(private readonly string $root, private readonly array $folders)
     {
     }
 
     /**
+     * @param list<string>|null $folders the folders of templates to read; without them, those of AREAS
      * @return array<string, array{in: list<string>, has: list<string>}> per template, what it includes and what it holds
      */
-    public static function of(string $root): array
+    public static function of(string $root, ?array $folders = null): array
     {
-        return (new self(rtrim($root, '/')))->read();
+        return (new self(rtrim($root, '/'), $folders ?? array_keys(self::AREAS)))->read();
     }
 
     /**
@@ -127,11 +129,33 @@ final class PageInventory
         return $holds;
     }
 
+    /**
+     * Whether a page draws this file, in itself or through whatever it includes.
+     *
+     * @param array<string, array{in: list<string>, has: list<string>}> $inventory
+     */
+    public static function draws(array $inventory, string $page, string $file): bool
+    {
+        $seen = [];
+        $open = [$page];
+        while (($next = array_pop($open)) !== null) {
+            if ($next === $file) {
+                return true;
+            }
+            if (!isset($seen[$next])) {
+                $seen[$next] = true;
+                array_push($open, ...($inventory[$next]['in'] ?? []));
+            }
+        }
+
+        return false;
+    }
+
     /** @return array<string, array{in: list<string>, has: list<string>}> */
     private function read(): array
     {
         $texts = [];
-        foreach (array_keys(self::AREAS) as $area) {
+        foreach ($this->folders as $area) {
             foreach ($this->files($area, '.blade.php') as $file) {
                 $texts[$file] = $this->withoutComments((string) file_get_contents($this->root . '/' . $file));
             }
@@ -269,9 +293,15 @@ final class PageInventory
         }
         $path = str_replace('.', '/', $view) . '.blade.php';
 
-        return str_starts_with($from, 'resources/themes/default') && is_file($this->root . '/resources/themes/default/' . $path)
-            ? 'resources/themes/default/' . $path
-            : 'resources/views/' . $path;
+        // A page of the shop looks in its theme first; a shared component finds there what it does not have beside it.
+        $places = str_starts_with($from, 'resources/themes/default') ? ['resources/themes/default/', 'resources/views/'] : ['resources/views/', 'resources/themes/default/'];
+        foreach ($places as $place) {
+            if (is_file($this->root . '/' . $place . $path)) {
+                return $place . $path;
+            }
+        }
+
+        return 'resources/views/' . $path;
     }
 
     /**
@@ -351,13 +381,17 @@ final class PageInventory
                 yield 'opens ' . $this->short($opens);
             }
         }
+        if ($tag === 'details' && isset($attributes['id'])) {
+            yield 'opens ' . $this->short('#' . $attributes['id']);
+        }
         if (isset($attributes['download'])) {
             yield 'download ' . $this->short($attributes['href'] ?? '');
         }
         if (isset($attributes['id'], $ids[$attributes['id']])) {
             yield '#' . $attributes['id'];
         }
-        $plain = (string) preg_replace('/' . self::BLADE_ECHO . '/s', ' ', $attributes['class'] ?? '');
+        $written = $tag === 'x-lk.price' ? ' ' . ($attributes['written'] ?? '') : '';
+        $plain = (string) preg_replace('/' . self::BLADE_ECHO . '/s', ' ', ($attributes['class'] ?? '') . $written);
         foreach (preg_split('/\s+/', $plain, -1, PREG_SPLIT_NO_EMPTY) as $class) {
             if (isset($classes[$class])) {
                 yield '.' . $class;

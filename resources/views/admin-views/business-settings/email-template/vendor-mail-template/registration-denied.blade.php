@@ -1,10 +1,11 @@
+{{-- Rings that did not join, and where to ask. --}}
 <div>
-    <div class="lk-mail-body">
-        <x-letter.opening icon="denied" :image="$template->image_full_url['path'] ?? null">{{ $title }}</x-letter.opening>
-        <div class="view-mail-body">
-            {!! $body !!}
-        </div>
+    <x-letter.opening scene="rings_apart" ground="dusk" :image="$template->image_full_url['path'] ?? null">
+        {{ $title }}
+    </x-letter.opening>
+    <x-letter.body>
+        <x-letter.words class="view-mail-body">{!! $body !!}</x-letter.words>
         @include('admin-views.business-settings.email-template.partials-design.footer-note')
-    </div>
+    </x-letter.body>
     @include('admin-views.business-settings.email-template.partials-design.footer')
 </div>

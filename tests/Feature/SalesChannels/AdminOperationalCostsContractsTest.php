@@ -8,6 +8,7 @@ use App\Models\OperationalCostContract;
 use App\Models\OperationalCostContractRevision;
 use App\Models\OperationalCostRule;
 use App\Services\OperationalCosts\ContractService;
+use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\CreatesOperationalCostData;
 
@@ -206,15 +207,21 @@ class AdminOperationalCostsContractsTest extends AdminPagesTestCase
         $this->assertStringContainsString('>v1<', $page);
         $this->assertStringContainsString('>v2<', $page);
         $this->assertStringContainsString(e(translate('contract_status_superseded')), $page);
-        $this->assertStringContainsString('2026-01-01 → 2026-06-30', $page, 'The first version ends the day before the second starts.');
+        $this->assertStringContainsString($this->writtenDay('2026-01-01') . ' – ' . $this->writtenDay('2026-06-30'), $page, 'The first version ends the day before the second starts.');
 
         $inMarch = $this->get($this->showUrl($first) . '?on=2026-03-01')->getContent();
-        $this->assertStringContainsString('2026-03-01: <a href="' . $this->showUrl($first) . '">v1</a>', $inMarch);
+        $this->assertStringContainsString($this->writtenDay('2026-03-01') . ': <a href="' . $this->showUrl($first) . '">v1</a>', $inMarch);
         $inAugust = $this->get($this->showUrl($first) . '?on=2026-08-01')->getContent();
-        $this->assertStringContainsString('2026-08-01: <a href="' . $this->showUrl($second) . '">v2</a>', $inAugust);
+        $this->assertStringContainsString($this->writtenDay('2026-08-01') . ': <a href="' . $this->showUrl($second) . '">v2</a>', $inAugust);
         $before = $this->get($this->showUrl($first) . '?on=2025-12-31')->getContent();
         $this->assertStringContainsString(e(translate('no_version_of_this_contract_was_in_force_on_that_day')), $before);
         $this->get($this->showUrl($first) . '?on=not-a-date')->assertOk();
+    }
+
+    /** A day as the page writes it: in words for the reader, and as it is stored for everything else. */
+    private function writtenDay(string $day): string
+    {
+        return '<time datetime="' . $day . '">' . dateForItsReaders(Carbon::parse($day), 'j M Y') . '</time>';
     }
 
     /** @return array<string, array{array<string, mixed>, array<string, mixed>}> */
@@ -323,16 +330,16 @@ class AdminOperationalCostsContractsTest extends AdminPagesTestCase
         $contract = $this->draftContract();
 
         $this->addRule($contract, ['service_type' => 'shipping', 'calc_method' => 'percent', 'percent' => '150']);
-        $this->assertContains('A percentage cannot be more than 100.', $this->flashedToasts());
+        $this->assertSame(['A percentage cannot be more than 100.'], session('errors')?->get('refused'));
 
         $this->addRule($contract, ['service_type' => 'shipping', 'calc_method' => 'by_weight', 'weight_steps' => [['limit' => '5', 'amount' => '1'], ['limit' => '3', 'amount' => '2']]]);
-        $this->assertContains('Steps must be in increasing order without repeating a limit.', $this->flashedToasts());
+        $this->assertSame(['Steps must be in increasing order without repeating a limit.'], session('errors')?->get('refused'));
 
         $this->addRule($contract, ['service_type' => 'shipping', 'calc_method' => 'by_zone', 'zones' => [['name' => 'Nowhere', 'cities' => '', 'countries' => '', 'amount' => '3']]]);
-        $this->assertContains('A zone needs at least one city or country.', $this->flashedToasts());
+        $this->assertSame(['A zone needs at least one city or country.'], session('errors')?->get('refused'));
 
         $this->addRule($contract, ['service_type' => 'shipping', 'calc_method' => 'tiered_value', 'value_tiers' => [['from' => '0', 'to' => '10', 'amount' => '1', 'percent' => '2']]]);
-        $this->assertContains('Each value tier has either an amount or a percentage.', $this->flashedToasts());
+        $this->assertSame(['Each value tier has either an amount or a percentage.'], session('errors')?->get('refused'));
 
         $this->assertSame(0, OperationalCostRule::count());
     }
@@ -343,7 +350,7 @@ class AdminOperationalCostsContractsTest extends AdminPagesTestCase
         $rule = $contract->rules()->firstOrFail();
 
         $this->addRule($contract, ['service_type' => 'picking', 'calc_method' => 'fixed', 'amount' => '1']);
-        $this->assertContains('This contract is in force and cannot be edited: start a new version instead.', $this->flashedToasts());
+        $this->assertSame(['This contract is in force and cannot be edited: start a new version instead.'], session('errors')?->get('refused'));
         $this->from($this->showUrl($contract))->post(route('admin.operational-costs.contracts.rules.update', [$contract->id, $rule->id]), ['service_type' => 'shipping', 'calc_method' => 'fixed', 'amount' => '99']);
         $this->from($this->showUrl($contract))->post(route('admin.operational-costs.contracts.rules.destroy', [$contract->id, $rule->id]));
 
@@ -446,7 +453,7 @@ class AdminOperationalCostsContractsTest extends AdminPagesTestCase
         $this->from($this->showUrl($contract))->post($url, ['effective_from' => '2026-07-01', 'reason' => ''])->assertSessionHasErrors('reason');
         $this->from($this->showUrl($contract))->post($url, ['effective_from' => 'soon', 'reason' => 'x'])->assertSessionHasErrors('effective_from');
         $this->from($this->showUrl($contract))->post($url, ['effective_from' => '2025-12-01', 'reason' => 'too early']);
-        $this->assertContains('A new version must start after the version it replaces.', $this->flashedToasts());
+        $this->assertSame(['A new version must start after the version it replaces.'], session('errors')?->get('refused'));
         $this->assertSame(1, OperationalCostContract::count());
 
         $this->from($this->showUrl($contract))->post($url, ['effective_from' => '2026-07-01', 'reason' => 'prices change in July']);
@@ -459,7 +466,7 @@ class AdminOperationalCostsContractsTest extends AdminPagesTestCase
         $this->assertStringContainsString('prices change in July', OperationalCostContractRevision::where('contract_id', $draft->id)->firstOrFail()->reason);
 
         $this->from($this->showUrl($contract))->post($url, ['effective_from' => '2026-09-01', 'reason' => 'again']);
-        $this->assertContains('This contract already has a draft version: finish that one first.', $this->flashedToasts());
+        $this->assertSame(['This contract already has a draft version: finish that one first.'], session('errors')?->get('refused'));
         $this->assertSame(2, OperationalCostContract::count());
     }
 
@@ -503,7 +510,7 @@ class AdminOperationalCostsContractsTest extends AdminPagesTestCase
         $this->from($this->showUrl($contract))->post(route('admin.operational-costs.contracts.update', $contract->id), $this->headerPayload(['party_name' => 'Renamed']));
 
         $this->assertSame('Test company torod_point', $contract->fresh()->party_name);
-        $this->assertContains('This contract is in force and cannot be edited: start a new version instead.', $this->flashedToasts());
+        $this->assertSame(['This contract is in force and cannot be edited: start a new version instead.'], session('errors')?->get('refused'));
     }
 
     public function test_unknown_contracts_and_rules_are_not_found(): void

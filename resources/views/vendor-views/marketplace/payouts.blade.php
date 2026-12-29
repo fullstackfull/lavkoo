@@ -2,145 +2,119 @@
 
 @section('title', translate('payouts'))
 
-@php
-    $statusTones = [
-        'requested' => 'info', 'under_review' => 'warning', 'approved' => 'accent',
-        'processing' => 'accent', 'paid' => 'success', 'rejected' => 'danger', 'failed' => 'danger',
-    ];
-@endphp
-
 @section('content')
+    @php
+        $hasPayoutCurrencies = isset($payoutCurrencies) && $payoutCurrencies->count() > 1;
+        $choosesBalance = count($balances) > 1;
+        $nothingToAskFor = $inCoolingPeriod || ($choosesBalance ? max(array_column($balances, 'withdrawable')) <= 0 : $withdrawable <= 0);
+        $isInSeveralCurrencies = !$choosesBalance && count(array_filter($account, static fn (array $held): bool => $held['withdrawable'] > 0)) > 0 && $withdrawable === null;
+        $isInASettlement = collect($account)->contains(static fn (array $held): bool => \App\Services\Marketplace\VendorLedger::rowsOf(held: $held)['settling'] > 0);
+        $road = ['requested' => translate('you_asked_for_this_payout'), 'under_review' => translate('under_review'), 'approved' => translate('approved'), 'processing' => translate('is_being_sent'), 'paid' => translate('sent_to_you')];
+    @endphp
+    <x-k.area name="shop-day" />
+    <x-k.area name="shop-self" script />
     <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 d-flex align-items-center gap-2">
-                <i class="fi fi-rr-coins"></i>
-                {{ translate('payouts') }}
-            </h1>
-            <p class="mb-0 fs-12">{{ translate('request_a_payout_of_your_available_balance') }}</p>
-        </div>
+        <x-k.page-header :title="translate('payouts')" :subtitle="translate('how_much_is_yours_and_how_far_each_request_has_come')" />
 
-        {{-- The four buckets, with the one number that decides everything: withdrawable. --}}
-        <div class="k-stats" style="margin-block-end:16px">
-            <x-k.stat :label="translate('pending_in_return_window')" :value="accountMoneyOfEach($account, 'pending')" icon="clock" />
-            <x-k.stat :label="translate('available')" :value="accountMoneyOfEach($account, 'available')" icon="check" />
-            <x-k.stat :label="translate('reserved_for_payouts')" :value="accountMoneyOfEach($account, 'reserved')" icon="info" />
-            <x-k.stat :label="translate('withdrawable_now')" :value="accountMoneyOfEach($account, 'withdrawable')" icon="sparkles" />
-        </div>
+        <section class="k-mine k-night {{ count($account) > 1 ? 'is-many' : '' }}" aria-label="{{ translate('vendor_Wallet') }}">
+            @foreach ($account ?: ['' => ['pending' => 0, 'available' => 0, 'reserved' => 0, 'withdrawable' => 0, 'balance' => 0]] as $code => $held)
+                @include('vendor-views.partials._account-held', ['code' => (string) $code])
+            @endforeach
+        </section>
 
         @if ($inCoolingPeriod)
-            <div class="alert alert-warning">
-                <i class="fi fi-rr-info"></i>
-                {{ translate('your_bank_details_changed_recently_so_payouts_are_paused_briefly_for_your_security') }}
-            </div>
+            <p class="k-payout-shut"><x-k.scene name="lock" :height="86" />{{ translate('your_bank_details_changed_recently_so_payouts_are_paused_briefly_for_your_security') }}</p>
+        @elseif ($isInSeveralCurrencies)
+            <p class="k-payout-shut"><x-k.scene name="lock" :height="86" />{{ translate('your_money_is_in_more_than_one_currency_and_cannot_be_asked_for_here_yet_write_to_the_administration') }}</p>
+        @elseif ($nothingToAskFor)
+            <p class="k-payout-shut"><x-k.scene name="sand_turn" :height="86" />{{ $isInASettlement ? translate('your_earnings_are_in_a_settlement_that_the_administration_is_preparing_and_reach_you_with_it') : translate('there_is_nothing_to_ask_for_today_your_earnings_open_when_the_return_period_of_each_order_ends') }}</p>
+        @else
+            <form action="{{ route('vendor.business-settings.payouts.store') }}" method="post" class="k-pane k-payout-ask" data-k-bench>
+                @csrf
+                <h2>{{ translate('ask_for_your_money') }}</h2>
+                @if ($choosesBalance)
+                    <div class="k-payout-ask__from">
+                        <label class="form-label" for="account" id="account-name">{{ translate('balance_to_be_paid_from') }}</label>
+                        <select class="form-control" id="account" name="account" required>
+                            @foreach ($balances as $balance)
+                                <option value="{{ $balance['key'] }}" @selected(old('account') === $balance['key'])>{{ accountMoney($balance['currency'], $balance['withdrawable']) }}{{ $balance['company'] ? ' (' . $balance['company'] . ')' : '' }}</option>
+                            @endforeach
+                        </select>
+                        <x-k.choose for="account">
+                            @foreach ($balances as $balance)
+                                <x-k.choice :value="$balance['key']" :more="$balance['company']">{{ accountMoney($balance['currency'], $balance['withdrawable']) }}</x-k.choice>
+                            @endforeach
+                        </x-k.choose>
+                    </div>
+                @endif
+                <x-k.field :label="translate('how_much')" for="amount" required :hint="$choosesBalance ? null : translate('you_can_ask_for') . ': ' . accountMoney((string) array_key_first($account), $withdrawable)">
+                    <input type="number" step="{{ $choosesBalance ? 'any' : withinTheCurrencyOf(array_key_first($account), fn () => smallestUnitOfTheDefaultCurrency()) }}" min="{{ $choosesBalance ? 0 : '0.01' }}" max="{{ $choosesBalance ? '' : $withdrawable }}"
+                           class="form-control k-payout-ask__amount" id="amount" name="amount" inputmode="decimal" value="{{ old('amount') }}" required>
+                </x-k.field>
+                <x-k.field :label="translate('how_shall_it_reach_you')" for="method">
+                    <select class="form-control" id="method" name="method">
+                        <option value="bank_transfer">{{ translate('bank_transfer') }}</option>
+                        <option value="manual">{{ translate('by_hand') }}</option>
+                    </select>
+                </x-k.field>
+                @if ($hasPayoutCurrencies)
+                    <x-k.field :label="translate('pay_in_currency')" for="payout_currency">
+                        <select class="form-control" id="payout_currency" name="payout_currency">
+                            @foreach ($payoutCurrencies as $code)
+                                <option value="{{ $code }}">{{ $code }}</option>
+                            @endforeach
+                        </select>
+                    </x-k.field>
+                @endif
+                <x-k.button type="submit" variant="primary" size="lg">{{ translate('Send_Request') }}</x-k.button>
+            </form>
         @endif
 
-        {{-- Request form, disabled when there is nothing to withdraw or a cooling window is open. --}}
-        <div class="card mb-3">
-            <div class="card-body">
-                @php($hasPayoutCurrencies = isset($payoutCurrencies) && $payoutCurrencies->count() > 1)
-                @php($choosesBalance = count($balances) > 1)
-                @php($nothingToAskFor = $inCoolingPeriod || ($choosesBalance ? max(array_column($balances, 'withdrawable')) <= 0 : $withdrawable <= 0))
-                <form action="{{ route('vendor.business-settings.payouts.store') }}" method="post" class="row g-2 align-items-end">
-                    @csrf
-                    @if ($choosesBalance)
-                        <div class="col-12">
-                            <label class="form-label" for="account">{{ translate('balance_to_be_paid_from') }}</label>
-                            <select class="form-control" id="account" name="account" {{ $nothingToAskFor ? 'disabled' : '' }} required>
-                                @foreach ($balances as $balance)
-                                    <option value="{{ $balance['key'] }}" @selected(old('account') === $balance['key'])>
-                                        {{ accountMoney($balance['currency'], $balance['withdrawable']) }}{{ $balance['company'] ? ' — ' . $balance['company'] : '' }}
-                                    </option>
-                                @endforeach
-                            </select>
+        <section class="k-pane k-draws-of" aria-labelledby="k-draws-name">
+            <header><h2 id="k-draws-name">{{ translate('your_requests') }}</h2></header>
+            <ul class="k-draws is-long">
+                @foreach ($requests as $payout)
+                    @php
+                        $refused = in_array($payout->status, ['rejected', 'failed'], true);
+                        $takenBack = $payout->wasTakenBack();
+                        $moments = ['requested' => $payout->created_at, 'approved' => $payout->reviewed_at, 'paid' => $payout->paid_at];
+                        $stops = $refused
+                            ? [[$road['requested'], $payout->created_at], [$takenBack ? translate('you_took_it_back') : ($payout->status === 'failed' ? translate('did_not_arrive') : translate('denied')), $payout->reviewed_at ?? $payout->updated_at]]
+                            : array_map(static fn (string $stop): array => [$road[$stop], $moments[$stop] ?? null], array_keys($road));
+                    @endphp
+                    <li>
+                        <div class="k-draws__what">
+                            <b class="k-num">{{ accountMoney($payout->currency, $payout->amount) }}</b>
+                            @if ($payout->payout_currency && $payout->payout_amount)
+                                <small>{{ translate('paid_as') }}: <span class="k-num">{{ amountWithCode($payout->payout_amount, $payout->payout_currency) }}</span></small>
+                            @endif
+                            <small>{{ $payout->method === 'manual' ? translate('by_hand') : translate($payout->method ?? 'bank_transfer') }}</small>
+                            <small><bdi class="k-num">{{ $payout->reference }}</bdi></small>
                         </div>
-                    @endif
-                    <div class="{{ $hasPayoutCurrencies ? 'col-sm-3' : 'col-sm-4' }}">
-                        <label class="form-label" for="amount">{{ translate('amount') }}</label>
-                        <input type="number" step="{{ $choosesBalance ? 'any' : withinTheCurrencyOf(array_key_first($account), fn () => smallestUnitOfTheDefaultCurrency()) }}" min="{{ $choosesBalance ? 0 : '0.01' }}" max="{{ $choosesBalance ? '' : $withdrawable }}"
-                               class="form-control" id="amount" name="amount"
-                               {{ $nothingToAskFor ? 'disabled' : '' }} required>
-                    </div>
-                    <div class="{{ $hasPayoutCurrencies ? 'col-sm-3' : 'col-sm-4' }}">
-                        <label class="form-label" for="method">{{ translate('method') }}</label>
-                        <select class="form-control" id="method" name="method" {{ $nothingToAskFor ? 'disabled' : '' }}>
-                            <option value="bank_transfer">{{ translate('bank_transfer') }}</option>
-                            <option value="manual">{{ translate('manual') }}</option>
-                        </select>
-                    </div>
-                    @if ($hasPayoutCurrencies)
-                        <div class="col-sm-3">
-                            <label class="form-label" for="payout_currency">{{ translate('pay_in_currency') }}</label>
-                            <select class="form-control" id="payout_currency" name="payout_currency" {{ $nothingToAskFor ? 'disabled' : '' }}>
-                                @foreach ($payoutCurrencies as $code)
-                                    <option value="{{ $code }}">{{ $code }}</option>
-                                @endforeach
-                            </select>
+                        @include('vendor-views.partials._road-of-a-payout', [
+                            'stops' => $stops,
+                            'at' => $refused ? 1 : (int) array_search($payout->status, array_keys($road), true),
+                            'end' => $refused ? ($takenBack ? 'back' : 'refused') : ($payout->status === 'paid' ? 'paid' : null),
+                        ])
+                        <div class="k-draws__do">
+                            @if ($payout->isOpen())
+                                <form action="{{ route('vendor.business-settings.payouts.cancel', $payout->id) }}" method="post" id="k-take-back-{{ $payout->id }}">
+                                    @csrf
+                                    <button type="button" class="k-round show-delete-data-alert" aria-label="{{ translate('take_the_request_back') }}: {{ $payout->reference }}" data-k-tip="{{ translate('take_the_request_back') }}"
+                                            data-alert-title="{{ translate('do_you_take_this_request_back') }}"
+                                            data-alert-text="{{ translate('the_amount_returns_to_your_balance_and_you_can_ask_for_it_again') }}"
+                                            data-alert-confirm="{{ translate('yes_take_it_back') }}" data-alert-cancel="{{ translate('leave_the_request') }}"
+                                            data-id="k-take-back-{{ $payout->id }}"><x-k.icon name="trash" :size="17" /></button>
+                                </form>
+                            @endif
                         </div>
-                    @endif
-                    <div class="{{ $hasPayoutCurrencies ? 'col-sm-3' : 'col-sm-4' }}">
-                        <button type="submit" class="btn btn-primary w-100"
-                                {{ $nothingToAskFor ? 'disabled' : '' }}>
-                            <i class="fi fi-rr-paper-plane"></i> {{ translate('request_payout') }}
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <x-k.card :title="translate('my_payout_requests')" :padded="false">
-            <div class="k-table-wrap">
-                <table class="k-table">
-                    <thead>
-                        <tr>
-                            <th>{{ translate('reference') }}</th>
-                            <th>{{ translate('date') }}</th>
-                            <th class="k-table__num">{{ translate('amount') }}</th>
-                            <th>{{ translate('method') }}</th>
-                            <th>{{ translate('status') }}</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($requests as $payout)
-                            <tr>
-                                <td><span class="k-num">{{ $payout->reference }}</span></td>
-                                <td><span class="k-num">{{ $payout->created_at?->format('d M Y H:i') }}</span></td>
-                                <td class="k-table__num">
-                                    <span class="k-num">{{ accountMoney($payout->currency, $payout->amount) }}</span>
-                                    @if ($payout->payout_currency && $payout->payout_amount)
-                                        <span class="d-block k-text-subtle k-num">→ {{ amountWithCode($payout->payout_amount, $payout->payout_currency) }}</span>
-                                    @endif
-                                </td>
-                                <td>{{ translate($payout->method ?? 'bank_transfer') }}</td>
-                                <td>
-                                    <x-k.badge :tone="$statusTones[$payout->status] ?? 'neutral'">
-                                        {{ translate($payout->status) }}
-                                    </x-k.badge>
-                                </td>
-                                <td>
-                                    <div class="k-table__actions">
-                                        @if ($payout->isOpen())
-                                            <form action="{{ route('vendor.business-settings.payouts.cancel', $payout->id) }}" method="post"
-                                                  onsubmit="return confirm('{{ translate('cancel_this_payout_request') }}?');">
-                                                @csrf
-                                                <button class="k-btn k-btn--secondary k-btn--sm">{{ translate('cancel') }}</button>
-                                            </form>
-                                        @else
-                                            <span class="k-text-subtle">—</span>
-                                        @endif
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
+                    </li>
+                @endforeach
+            </ul>
             @if ($requests->isEmpty())
-                <x-k.empty icon="reports" :title="translate('no_payout_requests_yet')" />
+                <x-k.empty scene="card" :title="translate('you_have_not_asked_for_anything_yet')" :text="translate('here_you_see_how_far_each_request_has_come')" />
             @endif
-            <x-slot:footer>
-                {!! $requests->links() !!}
-            </x-slot:footer>
-        </x-k.card>
+            {!! $requests->links() !!}
+        </section>
     </div>
 @endsection

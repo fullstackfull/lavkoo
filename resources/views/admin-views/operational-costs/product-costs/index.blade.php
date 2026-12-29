@@ -1,235 +1,135 @@
 @extends('layouts.admin.app')
 
-@use('App\Models\InventoryCostLayer')
 @use('App\Http\Controllers\Admin\OperationalCosts\CostFormat')
 @use('App\Http\Controllers\Admin\OperationalCosts\CostLabels')
-@use('App\Http\Controllers\Admin\OperationalCosts\CostTones')
+@use('App\Models\InventoryCostLayer')
+@use('App\Services\OperationalCosts\Reports\CostStep')
+@use('App\Services\OperationalCosts\Support\Money')
 
 @section('title', translate('product_costs'))
 
 @section('content')
-    <div class="content container-fluid">
-        <x-k.page-header :title="translate('product_costs')" :subtitle="translate('product_costs_subtitle')">
-            <x-slot:actions>
-                <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.operational-costs.index') }}">{{ translate('operational_costs_overview') }}</a>
-            </x-slot:actions>
-        </x-k.page-header>
+    <x-k.area name="costs" script />
+    @php
+        $narrowed = $filters['q'] !== null || $filters['location'] !== null || $filters['open'];
+        $worth = $layers->getCollection()->mapWithKeys(static fn ($layer): array => [$layer->id => $beside[$layer->id]->whole()->times(max(1, (int) $layer->quantity_received))]);
+        $heaviest = $worth->reduce(static fn (Money $most, Money $one): Money => $most->max($one), Money::zero());
+    @endphp
+    <div class="content container-fluid k-costs k-overview">
+        <x-k.page-header :title="translate('product_costs')" :subtitle="translate('product_costs_subtitle')" :back="route('admin.operational-costs.index')" :back-label="translate('operational_costs_overview')" />
 
         @include('admin-views.operational-costs.partials._module-state')
 
-        <div class="alert alert-info fs-12" role="note">
-            <p class="mb-1"><strong>{{ translate('a_purchase_is_stock_not_an_expense') }}</strong> {{ translate('a_purchase_is_stock_not_an_expense_help') }}</p>
-            <p class="mb-0"><strong>{{ translate('moving_stock_is_a_transfer_not_a_sale') }}</strong> {{ translate('moving_stock_is_a_transfer_not_a_sale_help') }}</p>
-        </div>
+        <section class="k-stocked" aria-label="{{ translate('stock_value_at_cost') }}">
+            <div class="k-stocked__worth">
+                <h2>{{ translate('stock_value_at_cost') }}</h2>
+                <strong class="k-num">{{ CostFormat::amount($stock['value'], $currency) }}</strong>
+                <p><span>{{ translate('units_in_stock_at_cost') }}:</span> <b class="k-num">{{ $stock['units'] }}</b></p>
+                <small>{{ translate('landed_cost_included') }}</small>
+            </div>
+            @if ($layers->isNotEmpty())
+                <div class="k-stocked__shelf">
+                    <ol>
+                        @foreach ($layers->reverse() as $layer)
+                            @php $named = $products->get($layer->product_id)?->name ?? $productNames[$layer->product_id] ?? '#' . $layer->product_id; @endphp
+                            <li style="--k-worth:{{ CostStep::share(part: $worth[$layer->id], whole: $heaviest) }};--k-left:{{ CostStep::share(part: Money::of((int) $layer->quantity_remaining), whole: Money::of(max(1, (int) $layer->quantity_received))) }};--k-turn:{{ $loop->index }}">
+                                <a href="{{ route('admin.operational-costs.product-costs.show', $layer->id) }}" aria-label="{{ $named }}" data-k-tip="{{ $named }}"><i></i></a>
+                            </li>
+                        @endforeach
+                    </ol>
+                    <p>{{ translate('each_box_is_a_cost_layer_as_wide_as_its_value_and_filled_with_what_is_left') }}</p>
+                </div>
+            @endif
+        </section>
 
-        @if ($errors->any())
-            <div class="alert alert-danger fs-12" role="alert"><ul class="mb-0">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
+        @if ($withoutACost['count'] > 0)
+            <section class="k-costless" aria-labelledby="costless">
+                <header><h2 id="costless">{{ translate('goods_in_stock_without_a_cost') }}: <b class="k-num">{{ $withoutACost['count'] }}</b></h2><p>{{ translate('goods_in_stock_without_a_cost_help') }}</p></header>
+                <ul>
+                    @foreach ($withoutACost['first'] as $product)
+                        <li>
+                            <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="52" height="62" loading="lazy">
+                            <span><b dir="auto">{{ $product->name }}</b><small>{{ translate('units_in_stock_at_cost') }}: <span class="k-num">{{ (int) $product->current_stock }}</span></small></span>
+                            <a class="k-btn" href="#receiving" data-k-cost-of="{{ $product->id }}" data-k-named="{{ $product->name }}">{{ translate('record_its_cost') }}</a>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
         @endif
 
-        <div class="k-stats mb-3">
-            <x-k.stat :label="translate('units_in_stock_at_cost')" :value="$stock['units']" :caption="translate('open_layers_of_the_list_below')" />
-            <x-k.stat :label="translate('stock_value_at_cost')" :value="CostFormat::amount($stock['value'], $currency)" :caption="translate('landed_cost_included')" />
-        </div>
+        <details class="k-receiving" id="receiving" @if ($errors->any()) open @endif>
+            <summary class="k-btn k-btn--primary"><x-k.icon name="plus" :size="17" />{{ translate('record_a_purchase_cost') }}</summary>
+            @include('admin-views.operational-costs.partials._purchase-form', ['locations' => $locations, 'currencyCodes' => $currencyCodes, 'sourceTypes' => $sourceTypes])
+        </details>
 
-        <x-k.card :title="translate('record_a_purchase_cost')" class="mb-3">
-            <p class="fs-12 text-muted">{{ translate('record_a_purchase_cost_help') }}</p>
-            <form method="POST" action="{{ route('admin.operational-costs.product-costs.store') }}" autocomplete="off" class="row g-3">
-                @csrf
-                <div class="col-md-4">
-                    <label class="form-label" for="location_id">{{ translate('location') }}</label>
-                    <select class="form-select" id="location_id" name="location_id" required>
-                        <option value="">{{ translate('choose') }}</option>
-                        @foreach ($locations as $location)
-                            <option value="{{ $location->id }}" @selected((int) old('location_id') === (int) $location->id)>{{ $location->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label" for="product-search">{{ translate('find_a_product') }}</label>
-                    <input class="form-control" type="search" id="product-search" data-product-search data-url="{{ route('admin.operational-costs.product-costs.product-search') }}" placeholder="{{ translate('name_code_or_barcode') }}">
-                    <ul class="list-group mt-1" id="product-results" hidden></ul>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label" for="product_id">{{ translate('product_id') }}</label>
-                    <input class="form-control" type="number" min="1" step="1" id="product_id" name="product_id" value="{{ old('product_id') }}" required>
-                    <div class="fs-12 text-muted" id="product-chosen" aria-live="polite"></div>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label" for="variant_key">{{ translate('variant_key') }}</label>
-                    <input class="form-control" id="variant_key" name="variant_key" maxlength="191" value="{{ old('variant_key') }}">
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label" for="quantity">{{ translate('quantity') }}</label>
-                    <input class="form-control" type="number" min="1" step="1" id="quantity" name="quantity" value="{{ old('quantity') }}" required>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label" for="unit_cost">{{ translate('unit_cost') }}</label>
-                    <input class="form-control" type="number" min="0" step="any" id="unit_cost" name="unit_cost" value="{{ old('unit_cost') }}" required>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label" for="landed_unit_cost">{{ translate('landed_cost_per_unit') }}</label>
-                    <input class="form-control" type="number" min="0" step="any" id="landed_unit_cost" name="landed_unit_cost" value="{{ old('landed_unit_cost') }}">
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label" for="currency">{{ translate('Currency') }}</label>
-                    <input class="form-control" id="currency" name="currency" maxlength="8" value="{{ old('currency') }}" required list="currency-codes" dir="ltr">
-                    <datalist id="currency-codes">
-                        @foreach ($currencyCodes as $currencyCode)<option value="{{ $currencyCode }}"></option>@endforeach
-                    </datalist>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label" for="received_at">{{ translate('received_on') }}</label>
-                    <input class="form-control" type="date" id="received_at" name="received_at" value="{{ old('received_at', now()->toDateString()) }}" required>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label" for="source_type">{{ translate('source') }}</label>
-                    <select class="form-select" id="source_type" name="source_type" required>
-                        @foreach ($sourceTypes as $sourceType)
-                            <option value="{{ $sourceType }}" @selected(old('source_type') === $sourceType)>{{ CostLabels::of('layer_source', $sourceType) }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label" for="reference">{{ translate('reference') }}</label>
-                    <input class="form-control" id="reference" name="reference" maxlength="120" value="{{ old('reference') }}" required>
-                    <div class="fs-12 text-muted">{{ translate('purchase_reference_help') }}</div>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label" for="supplier_name">{{ translate('supplier') }}</label>
-                    <input class="form-control" id="supplier_name" name="supplier_name" maxlength="160" value="{{ old('supplier_name') }}">
-                </div>
-                @if ($errors->has('confirm_separate_purchase') || old('confirm_separate_purchase'))
-                    <div class="col-12">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="confirm_separate_purchase" name="confirm_separate_purchase" value="1" @checked(old('confirm_separate_purchase'))>
-                            <label class="form-check-label" for="confirm_separate_purchase">{{ translate('this_is_a_separate_purchase') }}</label>
-                        </div>
-                    </div>
+        <section class="k-batches" aria-labelledby="batches">
+            <h2 id="batches">{{ translate('cost_layers') }}</h2>
+            <form method="GET" action="{{ route('admin.operational-costs.product-costs.index') }}" class="k-cost-ask k-book-ask">
+                <label class="k-book-ask__find" for="filter-q"><x-k.icon name="search" :size="17" /><span class="visually-hidden">{{ translate('search') }}</span>
+                    <input id="filter-q" name="q" value="{{ $filters['q'] }}" placeholder="{{ translate('product_sku_or_reference') }}" autocomplete="off"></label>
+                <select class="k-pick" id="filter-location" name="location" aria-label="{{ translate('location') }}">
+                    <option value="">{{ translate('location') }}: {{ translate('all') }}</option>
+                    @foreach ($locations as $location)
+                        <option value="{{ $location->id }}" @selected($filters['location'] === (int) $location->id)>{{ $location->name }}</option>
+                    @endforeach
+                </select>
+                @include('admin-views.operational-costs.partials._seller-filter', ['sellers' => $sellers, 'selected' => $filters['seller']])
+                <label class="k-book-ask__past" for="filter-open"><input class="form-check-input" type="checkbox" id="filter-open" name="open" value="1" @checked($filters['open'])>{{ translate('open_layers_only') }}</label>
+                <button class="k-btn k-btn--primary" type="submit">{{ translate('filter') }}</button>
+                <a class="k-round" href="{{ route('admin.operational-costs.product-costs.index') }}" aria-label="{{ translate('reset') }}" data-k-tip="{{ translate('reset') }}"><x-k.icon name="undo" :size="17" /></a>
+            </form>
+
+            @if ($layers->isEmpty())
+                @if ($narrowed)
+                    <x-k.empty scene="search_none" :title="translate('nothing_here_matches_the_filters')" :text="translate('nothing_here_matches_the_filters_help')" />
+                @else
+                    <x-k.empty scene="shelf" :title="translate('no_cost_layers_yet')" :text="translate('no_cost_layers_yet_help')" />
                 @endif
-                <div class="col-12">
-                    <button class="btn btn-primary" type="submit">{{ translate('record_purchase_cost') }}</button>
-                </div>
-            </form>
-        </x-k.card>
-
-        <x-k.card class="mb-3">
-            <form method="GET" action="{{ route('admin.operational-costs.product-costs.index') }}" class="row g-2 align-items-end">
-                <div class="col-md-3">
-                    <label class="form-label fs-12" for="filter-q">{{ translate('search') }}</label>
-                    <input class="form-control form-control-sm" id="filter-q" name="q" value="{{ $filters['q'] }}" placeholder="{{ translate('product_sku_or_reference') }}">
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label fs-12" for="filter-location">{{ translate('location') }}</label>
-                    <select class="form-select form-select-sm" id="filter-location" name="location">
-                        <option value="">{{ translate('all') }}</option>
-                        @foreach ($locations as $location)
-                            <option value="{{ $location->id }}" @selected($filters['location'] === (int) $location->id)>{{ $location->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    @include('admin-views.operational-costs.partials._seller-filter', ['sellers' => $sellers, 'selected' => $filters['seller']])
-                </div>
-                <div class="col-md-2">
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="filter-open" name="open" value="1" @checked($filters['open'])>
-                        <label class="form-check-label fs-12" for="filter-open">{{ translate('open_layers_only') }}</label>
-                    </div>
-                </div>
-                <div class="col-md-2 d-flex gap-2">
-                    <button class="btn btn-primary btn-sm" type="submit">{{ translate('filter') }}</button>
-                    <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.operational-costs.product-costs.index') }}">{{ translate('reset') }}</a>
-                </div>
-            </form>
-        </x-k.card>
-
-        <x-k.card :title="translate('cost_layers')" :padded="false">
-            <div class="k-table-wrap table-responsive">
-                <table class="k-table">
-                    <thead><tr>
-                        <th>{{ translate('received') }}</th><th>{{ translate('product') }}</th><th>{{ translate('location') }}</th><th>{{ translate('source') }}</th>
-                        <th class="k-table__num">{{ translate('quantity_remaining_of_received') }}</th><th class="k-table__num">{{ translate('unit_cost') }}</th>
-                        <th>{{ translate('paid_in') }}</th><th>{{ translate('status') }}</th><th>{{ translate('books_of') }}</th><th></th>
-                    </tr></thead>
-                    <tbody>
-                    @forelse ($layers as $layer)
-                        <tr>
-                            <td class="fs-12 k-num">{{ $layer->received_at?->format('Y-m-d') }}</td>
-                            <td>
-                                <a href="{{ route('admin.operational-costs.product-costs.show', $layer->id) }}">{{ $productNames[$layer->product_id] ?? '#' . $layer->product_id }}</a>
-                                <div class="fs-10 text-muted">#{{ $layer->product_id }}@if ($layer->variant_key !== '') · {{ $layer->variant_key }}@endif @if ($layer->sku) · {{ $layer->sku }}@endif</div>
-                            </td>
-                            <td>{{ $locationNames[$layer->inventory_location_id] ?? '#' . $layer->inventory_location_id }}</td>
-                            <td>
-                                {{ CostLabels::of('layer_source', $layer->source_type) }}
-                                <div class="fs-10 text-muted">{{ $layer->source_ref ?? '—' }}@if ($layer->supplier_name) · {{ $layer->supplier_name }}@endif</div>
-                            </td>
-                            <td class="k-table__num k-num">{{ $layer->quantity_remaining }} / {{ $layer->quantity_received }}</td>
-                            <td class="k-table__num k-num">
-                                {{ CostFormat::amount($layer->unit_cost, $layer->currency) }}
-                                @if (CostFormat::isPositive($layer->landed_unit_cost))<div class="fs-10 text-muted">+ {{ CostFormat::amount($layer->landed_unit_cost, $layer->currency) }} {{ translate('landed') }}</div>@endif
-                            </td>
-                            <td class="fs-12 k-num">
+            @else
+                <p class="k-batches__reads"><span><i></i>{{ translate('unit_cost') }}</span><span class="is-way-in"><i></i>{{ translate('landed_cost_per_unit') }}</span><span class="is-price"><i></i>{{ translate('selling_price_before_any_discount') }}</span></p>
+                <ol class="k-batches__list">
+                    @foreach ($layers as $layer)
+                        @php
+                            $product = $products->get($layer->product_id);
+                            $isOpen = $layer->status === InventoryCostLayer::OPEN;
+                        @endphp
+                        <li @class(['is-over' => !$isOpen])>
+                            <img src="{{ getStorageImages(path: $product?->thumbnail_full_url, type: 'backend-product') }}" alt="" width="56" height="66" loading="lazy">
+                            <div class="k-batches__what">
+                                <a href="{{ route('admin.operational-costs.product-costs.show', $layer->id) }}" dir="auto">{{ $product?->name ?? $productNames[$layer->product_id] ?? '#' . $layer->product_id }}</a>
+                                <p>
+                                    @if ($layer->variant_key !== '')<b dir="auto">{{ $layer->variant_key }}</b>@endif
+                                    <span dir="auto">{{ $locationNames[$layer->inventory_location_id] ?? '#' . $layer->inventory_location_id }}</span>
+                                    <time datetime="{{ $layer->received_at?->toDateString() }}">{{ dateForItsReaders($layer->received_at, 'j M Y') }}</time>
+                                    @if ($filters['seller'] !== 0)<span>@include('admin-views.operational-costs.partials._seller', ['seller' => $layer->seller_id])</span>@endif
+                                </p>
+                                <p>
+                                    <span>{{ CostLabels::of('layer_source', $layer->source_type) }}</span>
+                                    @if ($layer->source_ref)<bdi>{{ CostLabels::layerReference($layer->source_ref) }}</bdi>@endif
+                                    @if ($layer->supplier_name)<bdi>{{ $layer->supplier_name }}</bdi>@endif
+                                    @if ($layer->sku)<bdi>{{ $layer->sku }}</bdi>@endif
+                                </p>
+                            </div>
+                            <div class="k-batches__left">
+                                <b class="k-num">{{ $layer->quantity_remaining }} / {{ $layer->quantity_received }}</b>
+                                <small>{{ $isOpen ? translate('quantity_remaining_of_received') : CostLabels::of('layer_status', $layer->status) }}</small>
+                            </div>
+                            <div class="k-batches__unit">
+                                @include('admin-views.operational-costs.partials._beside-price', ['beside' => $beside[$layer->id], 'currency' => $layer->currency])
                                 @if ($layer->original_currency)
-                                    {{ CostFormat::amount($layer->original_unit_cost, $layer->original_currency) }}
-                                    <div class="fs-10 text-muted">{{ translate('rate') }} {{ CostFormat::figure($layer->fx_rate) }}</div>
-                                @else
-                                    <span class="text-muted">{{ translate('reporting_currency') }}</span>
+                                    <p>{{ translate('paid_in') }}: <span class="k-num">{{ CostFormat::amount($layer->original_unit_cost, $layer->original_currency) }}</span>, {{ translate('rate') }}: <span class="k-num">{{ CostFormat::figure($layer->fx_rate) }}</span></p>
                                 @endif
-                            </td>
-                            <td><x-k.badge :tone="CostTones::layer($layer->status)">{{ CostLabels::of('layer_status', $layer->status) }}</x-k.badge></td>
-                            <td class="fs-12">@include('admin-views.operational-costs.partials._seller', ['seller' => $layer->seller_id])</td>
-                            <td><a class="btn btn-outline-primary btn-sm" href="{{ route('admin.operational-costs.product-costs.show', $layer->id) }}">{{ translate('view') }}</a></td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="10"><x-k.empty icon="catalog" :title="translate('no_cost_layers_yet')" :text="translate('no_cost_layers_yet_help')" /></td></tr>
-                    @endforelse
-                    </tbody>
-                </table>
-            </div>
-            @if ($layers->hasPages())
-                <x-slot:footer>{{ $layers->links() }}</x-slot:footer>
+                            </div>
+                        </li>
+                    @endforeach
+                </ol>
+                {{ $layers->links() }}
             @endif
-        </x-k.card>
+        </section>
+
+        <aside class="k-counted-so" aria-label="{{ translate('how_goods_are_counted') }}">
+            <p><x-k.icon name="layers" :size="20" /><span><b>{{ translate('a_purchase_is_stock_not_an_expense') }}</b> {{ translate('a_purchase_is_stock_not_an_expense_help') }}</span></p>
+            <p><x-k.icon name="truck" :size="20" /><span><b>{{ translate('moving_stock_is_a_transfer_not_a_sale') }}</b> {{ translate('moving_stock_is_a_transfer_not_a_sale_help') }}</span></p>
+        </aside>
     </div>
 @endsection
-
-@push('script')
-    <script>
-        (function () {
-            var input = document.querySelector('[data-product-search]');
-            if (!input) { return; }
-            var results = document.getElementById('product-results');
-            var idField = document.getElementById('product_id');
-            var chosen = document.getElementById('product-chosen');
-            var timer = null;
-
-            input.addEventListener('input', function () {
-                clearTimeout(timer);
-                if (input.value.trim().length < 2) { results.hidden = true; return; }
-                timer = setTimeout(function () {
-                    fetch(input.dataset.url + '?q=' + encodeURIComponent(input.value.trim()), {headers: {'Accept': 'application/json'}})
-                        .then(function (response) { return response.json(); })
-                        .then(function (products) {
-                            results.textContent = '';
-                            products.forEach(function (product) {
-                                var item = document.createElement('li');
-                                var button = document.createElement('button');
-                                button.type = 'button';
-                                button.className = 'list-group-item list-group-item-action fs-12';
-                                button.textContent = '#' + product.id + ' ' + product.name + (product.code ? ' · ' + product.code : '') + (product.country_tag || '');
-                                button.addEventListener('click', function () {
-                                    idField.value = product.id;
-                                    chosen.textContent = product.name + (product.country_tag || '');
-                                    results.hidden = true;
-                                });
-                                item.appendChild(button);
-                                results.appendChild(item);
-                            });
-                            results.hidden = products.length === 0;
-                        });
-                }, 250);
-            });
-        })();
-    </script>
-@endpush
