@@ -1985,6 +1985,26 @@
             "path": "docs/final-validation/defects.jsonl",
             "line": 890,
             "reason": "A made-up example in the text of one defect (DEF-PORT-29), in one commit of this change; the next commit says it in words. It shows the zero that was kept after a country code and is not anyone's number."
+        },
+        {
+            "rule": "binary-not-scanned",
+            "path": "public/assets/product_bulk_format.xlsx",
+            "reason": "The sheet a seller fills in to add many products, opened and read: the names of its columns and two made-up products, a serum and a cream. Nothing of any shop or person."
+        },
+        {
+            "rule": "binary-not-scanned",
+            "path": "public/assets/product_bulk_format_without_data.xlsx",
+            "reason": "The sheet a seller fills in to add many products, opened and read: the names of its columns and no row. Nothing of any shop or person."
+        },
+        {
+            "rule": "binary-not-scanned",
+            "path": "resources/assets/product_bulk_format.xlsx",
+            "reason": "The sheet a seller fills in to add many products, opened and read: the names of its columns and two made-up products, a serum and a cream. Nothing of any shop or person."
+        },
+        {
+            "rule": "binary-not-scanned",
+            "path": "resources/assets/product_bulk_format_without_data.xlsx",
+            "reason": "The sheet a seller fills in to add many products, opened and read: the names of its columns and no row. Nothing of any shop or person."
         }
     ]
 }
