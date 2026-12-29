@@ -6,7 +6,7 @@
             "shared": 0,
             "staff": 1,
             "developer": 0,
-            "not reached": 120
+            "not reached": 116
         },
         "ae": {
             "customer": 0,
@@ -36,50 +36,50 @@
             "customer": 0,
             "seller": 1,
             "shared": 0,
-            "staff": 5568,
-            "developer": 143,
+            "staff": 3540,
+            "developer": 23,
             "not reached": 273
         },
         "es": {
             "customer": 0,
             "seller": 1,
             "shared": 0,
-            "staff": 5675,
-            "developer": 144,
+            "staff": 3606,
+            "developer": 23,
             "not reached": 382
         },
         "in": {
             "customer": 0,
             "seller": 1,
             "shared": 0,
-            "staff": 5570,
-            "developer": 143,
+            "staff": 3540,
+            "developer": 23,
             "not reached": 346
         }
     },
     "in English": {
         "sa": {
             "customer": 2,
-            "seller": 2,
+            "seller": 1,
             "shared": 0,
-            "staff": 16,
-            "developer": 1,
-            "not reached": 81
+            "staff": 14,
+            "developer": 0,
+            "not reached": 78
         },
         "ae": {
             "customer": 2,
-            "seller": 2,
+            "seller": 1,
             "shared": 0,
-            "staff": 16,
-            "developer": 1,
-            "not reached": 183
+            "staff": 14,
+            "developer": 0,
+            "not reached": 176
         },
         "ks": {
             "customer": 2,
-            "seller": 2,
+            "seller": 1,
             "shared": 0,
-            "staff": 16,
-            "developer": 1,
+            "staff": 14,
+            "developer": 0,
             "not reached": 4
         },
         "en": {
@@ -91,26 +91,26 @@
             "not reached": 0
         },
         "bd": {
-            "customer": 2,
+            "customer": 1,
             "seller": 4,
             "shared": 0,
-            "staff": 309,
+            "staff": 258,
             "developer": 1,
             "not reached": 70
         },
         "es": {
-            "customer": 915,
-            "seller": 1172,
-            "shared": 97,
-            "staff": 3315,
+            "customer": 559,
+            "seller": 848,
+            "shared": 92,
+            "staff": 2209,
             "developer": 1,
-            "not reached": 40
+            "not reached": 36
         },
         "in": {
-            "customer": 2,
+            "customer": 1,
             "seller": 1,
             "shared": 0,
-            "staff": 298,
+            "staff": 251,
             "developer": 1,
             "not reached": 0
         }

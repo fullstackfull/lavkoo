@@ -1,6 +1,6 @@
 @extends('layouts.front-end.app')
 
-@section('title', translate('My_Support_Tickets'))
+@section('title', translate('support_requests'))
 
 @section('content')
     <x-lk.area name="letters" script />

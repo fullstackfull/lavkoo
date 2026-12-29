@@ -88,10 +88,10 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      * Six more were decided on 2026-12-26 (F-051): the sheets of the Seller Center name a movement and an order by what the row holds, as the screens they are
      * the sheets of do. {@see EveryWordOfAStockMovementHasATextTest} holds the words of a movement.
      *
-     * Seventeen more were decided on 2026-12-28 (F-061): the pages of the platform are composed anew, and what a row is called, the state of an order, of a
-     * settlement or of an account, is said where its picture stands as well as in its row. Each of these names comes from a closed list of the platform.
+     * Three hundred fewer stand since 2026-12-28 (F-061): the pages of the platform were composed anew. What a row is called, and the state of an order, of a
+     * settlement or of an account, is said where its picture stands too; each of these names comes from a closed list of the platform.
      */
-    private const CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME = 1587;
+    private const CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME = 1281;
 
     /** @var array{asked: array<string, list<string>>, dynamic: array<string, string>}|null the tree is read once for all the questions of this class */
     private static ?array $callsOfTheTree = null;
@@ -828,7 +828,6 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
         'this_setup_ensures_smooth_app_opening_experience_through_links_on_both_platforms' => 'the page of the links that open the app draws what a tap does instead of telling it',
         'JPG,_JPEG,_PNG_image_size_:_max_2_MB' => 'F-035: what fits an upload field is written beside it from one table, with the size, the shape, the formats and the weight the server takes',
         'to_save_the_changes.' => 'F-061: the guide of the page that adds a transfer account tells how a transfer goes in four moments, and its first moment is one sentence of its own',
-        'Write_Something...' => 'the box beneath a talk between a shop and a customer says whom the message goes to: write_a_message_to',
     ];
 
     public function test_no_key_is_asked_for_in_a_case_no_language_file_holds_while_another_case_is_held(): void
