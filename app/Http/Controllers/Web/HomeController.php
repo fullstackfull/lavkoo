@@ -17,7 +17,6 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Modules\Auction\app\Enums\AuctionStatus;
-use Throwable;
 
 class HomeController extends Controller
 {
@@ -34,31 +33,13 @@ class HomeController extends Controller
 
     public function index(): View
     {
-        $themedHome = $this->composedHome();
-
         return view(VIEW_FILE_NAMES['home'], [
-            'themedHome' => $themedHome,
             'robotsMetaContentData' => $this->robotsMetaContentRepo->getFirstWhere(params: ['page_name' => 'default']),
-            ...($themedHome === '' ? $this->plainHome() : []),
+            'plainHome' => fn (): array => $this->plainHome(),
         ]);
     }
 
-    /**
-     * The sections of the published theme, or nothing where none are composed. They are drawn here, before the page opens a section of its own: a view that throws inside one takes the whole state of the views with it, and the
-     * page would answer 500 instead of falling back to the plain home.
-     */
-    private function composedHome(): string
-    {
-        try {
-            return trim(view('theme-sections.home')->render());
-        } catch (Throwable $exception) {
-            report($exception);
-
-            return '';
-        }
-    }
-
-    /** What the panel holds, asked for only by a shop whose home nobody composed. */
+    /** What the panel holds, asked for by the page only where nobody composed a home. */
     private function plainHome(): array
     {
         $brands = $this->cachePriorityWiseBrandList();

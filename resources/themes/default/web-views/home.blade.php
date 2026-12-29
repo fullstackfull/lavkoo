@@ -1,6 +1,21 @@
 @extends('layouts.front-end.app')
 
-{{-- The sections of the published theme replace the plain home below: one theme on the page, never two stacked. HomeController draws them (composedHome) and gathers what the plain home needs only where there are none. --}}
+{{-- The sections of the published theme replace the plain home below: one theme on the page, never two stacked.
+
+     They are drawn here, before any section or stack is opened. A view that throws inside an open section takes the state of all views with it, and the page would answer 500 instead of falling back to the plain home. And they
+     are drawn in this view, not in the controller: a view drawn by itself forgets its stacks when it is done, and with them the sheets and scripts its sections asked for. --}}
+@php
+    try {
+        $themedHome = trim(view('theme-sections.home')->render());
+    } catch (\Throwable $themeSectionsError) {
+        report($themeSectionsError);
+        $themedHome = '';
+    }
+    if ($themedHome === '') {
+        extract($plainHome());
+    }
+@endphp
+
 @section('title', $web_config['meta_title'])
 @php
     $__auctions = function_exists('getCheckAddonPublishedStatus') && getCheckAddonPublishedStatus(moduleName: 'Auction') && getWebConfig(name: 'auction_feature_status');
