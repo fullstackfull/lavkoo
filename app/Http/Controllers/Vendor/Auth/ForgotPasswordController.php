@@ -156,55 +156,23 @@ class ForgotPasswordController extends BaseController
                         $smsErrorMsg = translate('something_went_wrong.') . ' ' . translate('please_try_again_after_sometime');
 
                     }
- } else {
-
-
-
-
-
-    $zender = ZenderSetting::first();
-
-    if ($zender && $zender->enabled) {
-
-        $sent = app(ZenderOtpService::class)->send(
-            $vendor['phone'],
-            $token
-        );
-
-        $response = $sent ? 'success' : 'not_found';
-
-    } else {
-
-        $response = SMSModule::sendCentralizedSMS(
-            $vendor['phone'],
-            $token
-        );
-    }
-
-    if (config('app.mode') == 'dev') {
-       $response = 'success';
-    }
-}
-               
-                $this->passwordResetRepo->add($this->passwordResetService->getAddData(identity: $request['identity'], token: $token, userType: 'seller'));
-
-
-
-
-
-                if (config('app.mode') == 'live') {
-                    if ($request->ajax()) {
-                        return response()->json([
-                            'verificationBy' => 'phone',
-                            'redirectRoute' => route('vendor.auth.forgot-password.otp-verification'),
-                            'success' => translate('Check_your_phone') . ', ' . translate('password_reset_otp_sent'),
-                        ]);
+                } else {
+                    $zender = ZenderSetting::first();
+                    if ($zender && $zender->enabled) {
+                        $response = app(ZenderOtpService::class)->send($vendor['phone'], $token) ? 'success' : 'not_found';
+                    } else {
+                        $response = SMSModule::sendCentralizedSMS($vendor['phone'], $token);
                     }
-                    ToastMagic::success(translate('Check_your_phone') . ', ' . translate('password_reset_otp_sent'));
-                    return redirect()->route('vendor.auth.forgot-password.otp-verification');
+
+                    if (config('app.mode') == 'dev') {
+                        $response = 'success';
+                    }
                 }
 
-                if ($response === "not_found") {
+                $this->passwordResetRepo->add($this->passwordResetService->getAddData(identity: $request['identity'], token: $token, userType: 'seller'));
+
+                // Whoever waits for a code that never left has nothing to go on: what the gateway refused is said here as it is to a customer.
+                if ($response !== 'success') {
                     if ($request->ajax()) {
                         return response()->json([
                             'error' => $smsErrorMsg,

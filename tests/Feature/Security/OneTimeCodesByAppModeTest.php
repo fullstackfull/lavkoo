@@ -311,6 +311,27 @@ class OneTimeCodesByAppModeTest extends ApiAddressTestCase
         $this->postJson('/vendor/auth/forgot-password/index', ['identity' => 'seller@example.test'])->assertRedirectToRoute('vendor.auth.forgot-password.otp-verification');
     }
 
+    /** The panel said "look at your phone" whatever the gateway answered, so a vendor whose code never left waited for it. */
+    #[DataProvider('whatAGatewayAnswers')]
+    public function test_a_vendor_is_told_whether_the_code_left(bool $left): void
+    {
+        config(['app.mode' => 'live']);
+        DB::table('zender_settings')->insert(['enabled' => true]);
+        $this->mock(ZenderOtpService::class)->shouldReceive('send')->once()->andReturn($left);
+
+        $answer = $this->postJson('/vendor/auth/forgot-password/index', ['identity' => self::PHONE], ['X-Requested-With' => 'XMLHttpRequest'])->assertOk();
+
+        $this->assertSame($left, $answer->json('success') !== null);
+        $this->assertSame(!$left, $answer->json('error') !== null);
+        $this->assertSame($left, $answer->json('redirectRoute') !== null);
+    }
+
+    /** @return array<string, array{bool}> */
+    public static function whatAGatewayAnswers(): array
+    {
+        return ['it left' => [true], 'it was refused' => [false]];
+    }
+
     /**
      * @return array<string, array{0: string, 1: string, 2: string, 3: string}> the way a code is asked for, the shape of a random code, the fixed code and the mode that keeps it
      */
