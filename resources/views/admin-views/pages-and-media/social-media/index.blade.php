@@ -53,6 +53,7 @@
                         <input type="url" name="link" class="form-control" id="link" dir="ltr" data-required-msg="{{ translate('social_media_link_is_required') }}" placeholder="https://" required>
                     </x-k.field>
                     <footer>
+                        <button type="reset" class="btn btn-secondary">{{ translate('reset') }}</button>
                         <button type="submit" id="actionBtn" class="btn btn-primary">{{ translate('save') }}</button>
                     </footer>
                 </form>

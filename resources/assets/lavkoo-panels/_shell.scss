@@ -266,6 +266,8 @@ body.v2-active::before {
   scrollbar-color: var(--p-line-strong) transparent;
 }
 [dir="rtl"] .app-v2 > .v2-main { padding: var(--p-under-bar) 16px calc(32px + var(--p-notice, 0px) + var(--p-thumbs, 0px)) var(--p-frame) !important; }
+// Whoever walks through a form with the keys sees the field they are in: it stops above the bar that floats at the foot.
+.app-v2 > .v2-main:has(.k-save.has-changes) { --k-save-takes: 96px; scroll-padding-bottom: calc(var(--k-save-takes) + var(--p-notice, 0px) + var(--p-thumbs, 0px)); @media (max-width: 767px) { --k-save-takes: 136px; } }
 .app-v2 > .v2-main > .content { padding: 4px 4px 0; max-width: 1760px; margin-inline: auto; }
 .v2-tooltip, .v2-tooltip::before { background: #053522; }
 .v2-tooltip { font-family: var(--p-font); color: #f7f4ea; }

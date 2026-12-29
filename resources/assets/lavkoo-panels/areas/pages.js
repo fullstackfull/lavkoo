@@ -63,6 +63,8 @@
             sessionStorage.setItem('k-hearth', mark.dataset.kNetwork || mark.querySelector('span:not(:first-child)').textContent);
         };
         marks.forEach((mark) => mark.addEventListener('click', () => open(mark)));
+        // A link that is typed afresh still belongs to the mark that is open.
+        hearth.addEventListener('reset', () => setTimeout(() => open(marks.find((mark) => mark.getAttribute('aria-expanded') === 'true'))));
         const last = sessionStorage.getItem('k-hearth');
         const first = marks.find((mark) => last && [mark.dataset.kNetwork, mark.querySelector('span:not(:first-child)').textContent].includes(last)) || marks[0];
         if (first) open(first);

@@ -1474,7 +1474,7 @@ function stockStatus(quantity, buttonDisableOrEnableClassName, inputQuantityClas
         $(".pos-alert-message").addClass("d-none");
         elementStockStatusInQuickView.removeClass("is-gone").text(stockInMessage);
         buttonDisableOrEnableFunction(buttonDisableOrEnableClassName, false);
-        $(".btn-number[data-type='minus']").attr("disabled", false);
+        $(".btn-number[data-type='minus']").attr("disabled", Number(inputQuantity.val()) <= (Number(inputQuantity.attr("min")) || 1));
     }
 }
 
