@@ -85,14 +85,14 @@ Read from `config/gcc.php`. A market being configured is not a market being open
 
 | market | code | path | currency | in the registry |
 |---|---|---|---|---|
-| Saudi Arabia | `SA` | `/sa` | SAR | **active** |
+| Saudi Arabia | `SA` | `/sa` | SAR | configured, inactive |
 | United Arab Emirates | `AE` | `/ae` | AED | configured, inactive |
 | Kuwait | `KW` | `/kw` | KWD | configured, inactive |
 | Qatar | `QA` | `/qa` | QAR | configured, inactive |
 | Bahrain | `BH` | `/bh` | BHD | configured, inactive |
 | Oman | `OM` | `/om` | OMR | configured, inactive |
 
-1 of 6 markets ship active. The other 5 are built and dormant: the resolver ignores an inactive market in query, header and path, and
+0 of 6 markets ship active. The other 6 are built and dormant: the resolver ignores an inactive market in query, header and path, and
 the whole six-country body of work is written to be switched on a market at a time rather than all at once.
 
 ## 6. The G0 launch gates
