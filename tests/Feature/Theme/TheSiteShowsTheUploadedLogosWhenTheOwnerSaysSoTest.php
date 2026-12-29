@@ -101,14 +101,15 @@ final class TheSiteShowsTheUploadedLogosWhenTheOwnerSaysSoTest extends TestCase
         $this->assertSame($kept, (string) DB::table('business_settings')->where('type', UploadedLogos::SETTING)->value('value'));
     }
 
-    /** The picture shown while a page opens is a matter of taste: nothing marks it as asked for, the server saves without it, and still the whole page was refused in a shop that has none. */
-    public function test_a_shop_without_a_picture_for_the_opening_is_not_asked_for_one(): void
+    /** A shop without the picture shown while a page opens could not save the page, and nothing on it said that this one is asked for as well. */
+    public function test_a_picture_that_is_asked_for_says_so_beside_its_name(): void
     {
         $page = view('admin-views.business-settings.website-setup._marks', ['businessSetting' => [UploadedLogos::SETTING => 0]])->render();
 
-        foreach (['loader_gif' => false, 'company_fav_icon' => true] as $field => $isAskedFor) {
-            $this->assertSame(1, preg_match('#<input[^>]*name="' . $field . '".*?>#s', $page, $input), $field);
-            $this->assertSame($isAskedFor, str_contains($input[0], ' required'), $field);
+        preg_match_all('#<input[^>]*type="file"[^>]*name="(\w+)"[^>]*id="([\w-]+)" required#s', $page, $asked, PREG_SET_ORDER);
+        $this->assertContains('loader_gif', array_column($asked, 1));
+        foreach ($asked as [, $field, $id]) {
+            $this->assertMatchesRegularExpression('#<label class="k-worn__name" for="' . $id . '">[^<]+<span class="k-line__must"#', $page, $field);
         }
     }
 
