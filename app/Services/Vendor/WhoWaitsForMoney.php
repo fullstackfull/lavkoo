@@ -23,7 +23,7 @@ class WhoWaitsForMoney
      */
     public function stacks(): Collection
     {
-        $requests = WithdrawRequest::query()->whereNull('delivery_man_id')->where('approved', 0)->get(['id', 'seller_id', 'amount', 'currency_code', 'created_at']);
+        $requests = WithdrawRequest::query()->whereNull('delivery_man_id')->where('approved', 0)->get();
         $money = $this->countedIn->theRequests(requests: $requests);
 
         return $requests->toBase()

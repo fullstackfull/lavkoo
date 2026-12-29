@@ -30,7 +30,6 @@ class TheFiguresOfTheDashboardStayInTheEmployeesCountriesTest extends TestCase
 
         $this->teachSqliteTheDateFunctionsOfMysql();
         $this->buildStaffReportTables();
-        Schema::table('sellers', static fn (Blueprint $table) => $table->integer('stock_limit')->default(0));
         $this->insertStaffProduct(id: 1, country: 'SA', extra: ['product_type' => 'physical', 'current_stock' => 90]);
         $this->insertStaffProduct(id: 2, country: 'KW', extra: ['product_type' => 'physical', 'current_stock' => 0]);
         $this->insertStaffOrder(id: 101, products: [1], extra: ['payment_status' => 'paid', 'order_status' => 'delivered', 'order_amount' => 300]);

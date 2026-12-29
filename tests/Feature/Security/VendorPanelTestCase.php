@@ -156,6 +156,7 @@ abstract class VendorPanelTestCase extends TestCase
         Schema::create('brands', static function (Blueprint $table): void {
             $table->id();
             $table->string('name')->nullable();
+            $table->boolean('status')->default(true);
             $table->timestamps();
         });
 

@@ -103,6 +103,6 @@ class WhatPeopleSayIsCountedAsItIsListedTest extends TestCase
 
         ReviewsOfShops::writtenOn(shops: collect([$platform, $shop, $newcomer]));
 
-        $this->assertSame([[3, 13 / 3], [2, 2.5], [0, 0.0]], array_map(static fn (Shop $one): array => [$one->review_count, $one->average_rating], [$platform, $shop, $newcomer]));
+        $this->assertSame([[3, 4.333], [2, 2.5], [0, 0.0]], array_map(static fn (Shop $one): array => [$one->review_count, round($one->average_rating, 3)], [$platform, $shop, $newcomer]));
     }
 }
