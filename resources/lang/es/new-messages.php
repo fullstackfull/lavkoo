@@ -20317,4 +20317,5 @@ return [
 	'Redirects' => 'Redirecciones',
 	'offline_payment_methods' => 'Métodos de pago manual',
 	'withdrawal_methods' => 'Métodos de retiro',
+	'only_a_package_made_for_this_shop_belongs_here' => 'Aquí solo va un paquete hecho para esta tienda. Uno de cualquier otro sitio sobrescribiría su aspecto, sus textos y sus arreglos.',
 ];

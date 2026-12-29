@@ -12991,4 +12991,5 @@ return [
 	'this_is_still_offered_for_another_country_so_turn_it_off_first' => 'यह अब भी किसी दूसरे देश के लिए उपलब्ध है। पहले इसे बंद करें या हटाएँ',
 	'wallet_bonus' => 'वॉलेट बोनस',
 	'Redirects' => 'रीडायरेक्ट',
+	'only_a_package_made_for_this_shop_belongs_here' => 'यहाँ केवल इसी दुकान के लिए बना पैकेज डालें। कहीं और का पैकेज दुकान का रूप, पाठ और सुधार मिटा देगा।',
 ];

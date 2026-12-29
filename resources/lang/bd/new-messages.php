@@ -13140,4 +13140,5 @@ return [
 	'this_is_still_offered_for_another_country_so_turn_it_off_first' => 'এটি এখনও অন্য দেশের জন্য দেওয়া হচ্ছে। আগে এটি বন্ধ করুন বা মুছুন',
 	'wallet_bonus' => 'ওয়ালেট বোনাস',
 	'Redirects' => 'রিডাইরেক্ট',
+	'only_a_package_made_for_this_shop_belongs_here' => 'এখানে শুধু এই দোকানের জন্য তৈরি প্যাকেজ দিন। অন্য জায়গার প্যাকেজ দোকানের চেহারা, লেখা ও সংশোধন মুছে দেবে।',
 ];

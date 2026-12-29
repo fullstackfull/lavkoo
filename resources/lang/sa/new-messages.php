@@ -21321,4 +21321,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'this_link_is_incomplete_or_no_longer_works' => 'هذا الرابط غير مكتمل أو لم يعد صالحًا.',
 	'marketplace_ids_help_with_that_of_the_country' => 'معرّف واحد أو أكثر لأسواق أمازون، يُفصل بينها بفواصل (مثل :id لسوق :country). المعرّف الأول هو معرّف السوق الأساسي.',
 	'this_is_still_offered_for_another_country_so_turn_it_off_first' => 'ما زال هذا معروضًا لبلد آخر، فأوقفه أو احذفه أولًا',
+	'only_a_package_made_for_this_shop_belongs_here' => 'ضع هنا حزمة أُعدّت لهذا المتجر فقط. أي حزمة من مكان آخر تستبدل شكله ونصوصه وإصلاحاته.',
 ];
