@@ -32332,6 +32332,228 @@ One line of a letter is not a text of the language files: the comma between the 
 @php($comma = MarketLanguage::directionOfLocale(locale: getDefaultLanguage()) === 'rtl' ? '، ' : ', ')
 ```
 
+### The premium redesign
+
+What stands in the code of the redesign, each line under its file as it is written there. Most of it is no text for a reader: the comma of the Arabic script between two facts,
+the Arabic digits and letters a search reads, and names that only a comment tells.
+
+```
+app/Http/Controllers/Admin/OperationalCosts/CostLabels.php
+return implode(Session::get('direction') === 'rtl' ? '، ' : ', ', $parts);
+app/Http/Controllers/Payment_Methods/MtnCashPaymentController.php
+تم دفع هذه العملية مسبقًا.
+app/Http/Controllers/Payment_Methods/MtnCashPaymentController.php
+بوابة MTN Cash غير جاهزة حاليًا.
+app/Http/Controllers/Payment_Methods/MtnCashPaymentController.php
+تم الدفع مسبقًا.
+app/Http/Controllers/Payment_Methods/MtnCashPaymentController.php
+يجب إرسال رمز التحقق أولًا.
+app/Http/Controllers/Payment_Methods/MtnCashPaymentController.php
+'محفظة العميل محظورة مؤقتًا.',
+app/Http/Controllers/Payment_Methods/MtnCashPaymentController.php
+'تم دفع هذه الفاتورة مسبقًا.',
+app/Packages/AdvanceSearch/FoundRow.php
+return implode(Session::get('direction') === 'rtl' ? '، ' : ', ', array_filter(array_map(trim(...), array_map(strval(...), $said)))) ?: null;
+app/Packages/AdvanceSearch/TypedWords.php
+* the code of the country. Arabic digits are read as the western ones the tables hold, and the letters Arabic writers interchange (أ إ آ and ا, ة and ه, ى and ي)
+app/Packages/AdvanceSearch/TypedWords.php
+public const ONE_SPELLING = ['أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ة' => 'ه', 'ى' => 'ي'];
+app/Packages/AdvanceSearch/TypedWords.php
+0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9
+app/Packages/AdvanceSearch/TypedWords.php
+0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9
+app/Packages/AdvanceSearch/TypedWords.php
+return strtr(preg_quote(strtr($word, self::ONE_SPELLING), '/'), ['ا' => '[اأإآ]', 'ه' => '[هة]', 'ي' => '[يى]']);
+app/Services/Catalogue/BrandLetters.php
+$name = strtr(mb_strtolower(trim($name)), ['أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ٱ' => 'ا']);
+app/Services/Commerce/RuleWords.php
+default => implode(isReadFromTheRight() ? '، ' : ', ', array_map($written, $value)),
+app/Services/DiscountShares/AgreementWords.php
+return implode(isReadFromTheRight() ? '، ' : ', ', array_filter([
+app/Services/EmailTemplateService.php
+'footer_text' => translate('please_contact_us_for_any_queries') . (LetterLook::direction() === 'rtl' ? '،' : ',') . translate('_we_are_always_happy_to_help') . '.',
+app/Services/Localization/HowFarALanguageIs.php
+return mb_strtoupper((string) grapheme_substr(Str::chopStart($itsName, 'ال') ?: $name, 0, 1));
+app/Services/Notification/BroadcastMarkets.php
+: implode(Session::get('direction') === 'rtl' ? '، ' : ', ', array_map(StorefrontChoice::nameOf(...), $markets));
+app/Services/Shipping/DaysOnTheRoad.php
+* How long a way of sending takes, read out of the words its duration was written in ("2 to 4 days", "من يومين إلى ٤ أيام", "24 hours"), so that a list can draw a
+app/Services/Shipping/DaysOnTheRoad.php
+'/hour|\bhrs?\b|ساع/iu' => 1 / 24,
+app/Services/Shipping/DaysOnTheRoad.php
+'/week|أسبوع|اسبوع|أسابيع|اسابيع/iu' => 7,
+app/Services/Shipping/DaysOnTheRoad.php
+'/month|شهر|أشهر|اشهر|شهور/iu' => 30,
+app/Services/Shipping/DaysOnTheRoad.php
+$written = strtr((string) $duration, array_combine(mb_str_split('٠١٢٣٤٥٦٧٨٩'), array_map('strval', range(0, 9))));
+app/Services/Theme/Starters/definitions/beauty_house/screens.php
+'shop-categories' => [$band('silk_sage', ['ar' => 'الأقسام', 'en' => 'Categories'], ['ar' => 'كل ما في المتجر، مرتّبًا.', 'en' => 'Everything in the shop, in order.']), ['page_core', ['page_heading' => 'plain']], $best],
+app/Services/Theme/Starters/pages/help.php
+['qa', ['question' => ['ar' => 'كيف أطلب إرجاع منتج؟', 'en' => 'How do I ask for a return?'], 'answer' => ['ar' => 'افتح الطلب من حسابك واطلب إرجاعه. الشروط والمدد مكتوبة في سياسة الإرجاع.', 'en' => 'Open the order in your account and ask for a refund. The conditions and periods are written in the refund policy.']]],
+app/Services/Theme/Starters/parts.php
+['usp', ['icon' => 'returns', 'title' => ['ar' => 'إرجاع واضح', 'en' => 'Clear returns'], 'subtitle' => ['ar' => 'الشروط مكتوبة في سياسة الإرجاع', 'en' => 'The conditions are in the refund policy']]],
+app/Utils/language.php
+return $locale === 'ar' ? str_replace(',', '،', $written) : $written;
+app/Utils/language.php
+/** How long somebody still has to wait, as the reader says it: "دقيقتين 5 ثواني". The shop's Arabic is called `sa`, which is Sanskrit to the library that writes the times. */
+app/Utils/language.php
+return implode(Session::get('direction') === 'rtl' ? '، ' : ', ', array_filter($facts, static fn (string|int|float|null $fact): bool => trim((string) $fact) !== ''));
+app/Utils/language.php
+return preg_replace('/[\s?؟.!:]+$/u', '', (string) $question) . (Session::get('direction') === 'rtl' ? '؟' : '?');
+app/Utils/language.php
+/** The word beside a number in the form its language asks for: "أيام" beside 5, "يومًا" beside 14, "day" beside 1. */
+app/Utils/language.php
+/** The number and its word: "5 أيام", "14 يومًا", "1 day". Arabic says one and two with the word alone and writes no figure: "يوم واحد", "يومين". */
+app/Utils/language.php
+$isFeminine = str_ends_with($forms[0], 'ة');
+app/Utils/language.php
+$dual = in_array($of, ['second', 'minute', 'hour', 'day', 'week', 'month', 'time'], true) ? 'ين' : 'ان';
+app/Utils/language.php
+return $count == 1 ? $forms[0] . "\u{00A0}" . ($isFeminine ? 'واحدة' : 'واحد') : ($isFeminine ? mb_substr($forms[0], 0, -1) . 'ت' : $forms[0]) . $dual;
+database/seeders/TestWorld/MarketPromotions.php
+$said = ['Arrived on time.', 'الرائحة لطيفة.', 'The size is as written.', 'وصل الطلب كاملًا.', 'I ordered it again.', 'التغليف جيد.'];
+resources/assets/lavkoo-panels/_parts.scss
+// A figure is an island in its line. Its first letter says which way the island reads, so "SAR 12.50" stays as it is and "13 يوليو 2026" is not turned round.
+resources/assets/lavkoo-panels/areas/delivery.js
+const UNITS = [[/hour|\bhrs?\b|ساع/i, 1 / 24], [/week|[أا]سبوع|[أا]سابيع/i, 7], [/month|شهر|[أا]شهر|شهور/i, 30]];
+resources/assets/lavkoo-panels/areas/delivery.js
+const numbers = (said.replace(/[٠-٩]/g, (figure) => '٠١٢٣٤٥٦٧٨٩'.indexOf(figure)).match(/\d+(?:[.,]\d+)?/g) || []).map((number) => Number(number.replace(',', '.')));
+resources/assets/lavkoo-panels/areas/delivery.js
+const plain = (text) => text.toLowerCase().replace(/[\u064b-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+resources/assets/lavkoo-panels/areas/matrix.js
+const words = create('bdi', '', parts.join(isRtl() ? '، ' : ', '));
+resources/assets/lavkoo-panels/areas/shops.js
+put('[data-k-blank-for]', Array.from(bench.querySelectorAll('[data-k-who]:checked')).map(function (box) { return box.dataset.kWho; }).join(document.documentElement.dir === 'rtl' ? '، ' : ', '));
+resources/assets/lavkoo-panels/areas/system.js
+said.textContent = chosen.length ? `${form.dataset.kTables}: ${count(chosen.length)}، ${form.dataset.kRows}: ${count(rows)}`.replace('،', document.documentElement.dir === 'rtl' ? '،' : ',') : said.dataset.kNone;
+resources/assets/lavkoo-panels/areas/trade.scss
+.k-shopreport p em { font-style: normal; color: var(--p-text); & + em::before { content: "، "; } [dir="ltr"] & + em::before { content: ", "; } }
+resources/assets/lavkoo-panels/forms.js
+if (field.tagName === 'SELECT') return [...field.selectedOptions].filter((option) => option.value !== '').map((option) => option.dataset.kSays ?? option.textContent.trim()).join(isRtl() ? '، ' : ', ');
+resources/assets/lavkoo-panels/forms.js
+// The word beside a typed number follows it: 5 أيام, 14 يومًا, 1 day (the forms stand on the word, `countedWord()` in PHP chooses the same way).
+resources/assets/lavkoo-panels/forms.js
+said.replaceChildren(`${isNew ? bar.dataset.kMissing : bar.dataset.kSaid} `, create('b', '', names.slice(0, NAMED_AT_MOST).join(isRtl() ? '، ' : ', ')), ...(names.length > NAMED_AT_MOST ? [' ', create('bdi', '', `+${names.length - NAMED_AT_MOST}`)] : []));
+resources/assets/lavkoo/areas/browse.js
+const plain = (words) => words.toLocaleLowerCase().normalize("NFKD").replace(/[\u064B-\u065F\u0670\u0300-\u036f\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").trim();
+resources/assets/lavkoo/media.js
+find("ts-media-facts").textContent = [item.isDemo ? words.demonstration_picture : "", item.type, item.width ? `${item.width} × ${item.height}` : "", item.size].filter(Boolean).join(document.documentElement.dir === "rtl" ? "، " : ", ");
+resources/assets/lavkoo/workshop.js
+text.append(make("strong", "", part.name), make("span", "", part.types.map((type) => data.labels[type] || type).join(document.documentElement.dir === "rtl" ? "، " : ", ")));
+resources/views/admin-views/app-builder/sections.blade.php
+<span>{{ collect($type['variants'])->map(static fn (string $variant): string => translate($variant))->implode(getDefaultLanguage() === 'sa' ? '، ' : ', ') }}</span>
+resources/views/admin-views/attribute/partials/_names.blade.php
+data-required-msg="{{ translate('Attribute_name_is_required') }}" placeholder="{{ in_array($lang, ['ar', 'sa']) ? 'المقاس' : 'Size' }}"
+resources/views/admin-views/banner/partials/_rail.blade.php
+<p class="k-frame__markets" data-markets="{{ implode(', ', $runsIn) ?: translate('every_market') }}">{{ $runsIn ? implode(Session::get('direction') === 'rtl' ? '، ' : ', ', array_map(StorefrontChoice::nameOf(...), $runsIn)) : translate('every_market') }}</p>
+resources/views/admin-views/banner/placement-guide.blade.php
+@if ($grid)<p class="k-widths__for">{{ implode(Session::get('direction') === 'rtl' ? '، ' : ', ', array_map(fn ($place) => $bannerTypes[$place], $grid)) }}</p>@endif
+resources/views/admin-views/brand/partials/_fields.blade.php
+placeholder="{{ translate('ex') }}: {{ in_array($lang, ['ar', 'sa']) ? 'بيت زهرة' : 'Bayt Zahra' }}" {{ $lang == $defaultLanguage ? 'required' : '' }}
+resources/views/admin-views/business-settings/partials/_shop-door.blade.php
+<time datetime="{{ $maintenanceStartDate->toIso8601String() }}">{{ dateForItsReaders($maintenanceStartDate, 'j M، g:i A') }}</time>
+resources/views/admin-views/business-settings/partials/_shop-door.blade.php
+<time datetime="{{ $maintenanceEndDate->toIso8601String() }}">{{ dateForItsReaders($maintenanceEndDate, 'j M، g:i A') }}</time>
+resources/views/admin-views/category/partials/_fields.blade.php
+$example = [['Skin care', 'العناية بالبشرة'], ['Serum', 'سيروم'], ['Vitamin C', 'فيتامين سي']][$height];
+resources/views/admin-views/commerce/partials/_experiment.blade.php
+{{ translate('what_differs') }}: {{ implode(isReadFromTheRight() ? '، ' : ', ', array_map(static fn (string $field): string => ExperimentVersions::wordOf(field: $field), $version['changes'])) }}
+resources/views/admin-views/coupon/agreements.blade.php
+<small><bdi>{{ $agreement->decided_by_name }}</bdi>{{ isReadFromTheRight() ? '،' : ',' }} {{ dateForItsReaders(date: $agreement->created_at, format: 'j M Y, H:i') }}</small>
+resources/views/admin-views/coupon/partials/_offer-to-the-shops.blade.php
+<small>{{ AgreementWords::ofTheHand(decision: $shop['offer']->decision) }}{{ isReadFromTheRight() ? '،' : ',' }} {{ dateForItsReaders(date: $shop['offer']->decision->created_at, format: 'j M Y, H:i') }}</small>
+resources/views/admin-views/custom-role/create.blade.php
+$comma = session('direction') === 'rtl' ? '، ' : ', ';
+resources/views/admin-views/customer/wallet/partials/_rule-of-a-bonus.blade.php
+$atTheMost = str_ends_with($sentence, ':bonus') ? preg_replace('/^[،,\s]+/u', '', translate('and_this_at_the_most')) : translate('and_this_at_the_most');
+resources/views/admin-views/customer/wallet/partials/_rule-of-a-bonus.blade.php
+<span id="max-bonus-amount-area" @class(['begins-with-a-comma' => preg_match('/^[،,]/u', trim($atTheMost)) === 1]) data-k-when="bonus_type=percentage" @if ($isFixed) hidden @endif>
+resources/views/admin-views/delivery-man/partials/_road.blade.php
+$comma = session('direction') === 'rtl' ? '، ' : ', ';
+resources/views/admin-views/employee/partials/_door-plate.blade.php
+<p class="k-doorplate__names" data-k-names="{{ session('direction') === 'rtl' ? '، ' : ', ' }}" data-k-nothing="{{ translate('choose_a_role_and_its_doors_light_up') }}"></p>
+resources/views/admin-views/kohl/partials/_colours.blade.php
+<p class="k-writing__large" lang="ar" dir="rtl">الجمال يبدأ بلمسة</p>
+resources/views/admin-views/kohl/partials/_to-ask.blade.php
+@foreach (['ar' => 'العربية', 'en' => 'English', 'es' => 'Español'] as $code => $language)
+resources/views/admin-views/kohl/partials/_to-ask.blade.php
+<div class="tab-pane active" id="k-demo-ar"><x-k.field :label="translate('product_name')" for="k-demo-ar-name"><input id="k-demo-ar-name" name="k-demo-ar-name" class="k-input" type="text" dir="rtl" value="سيروم الليل"></x-k.field></div>
+resources/views/admin-views/kohl/partials/_to-show.blade.php
+['id' => '100249', 'name' => 'سارة الأمير', 'at' => now()->subHours(5), 'status' => 'delivered', 'said' => translate('delivered'), 'total' => 320.00],
+resources/views/admin-views/kohl/partials/_to-show.blade.php
+['id' => '100248', 'name' => 'نورة سالم', 'at' => now()->subDay(), 'status' => 'processing', 'said' => translate('processing'), 'total' => 210.00],
+resources/views/admin-views/marketplace/seller-operations/integrations.blade.php
+<div><dt>{{ translate('what_it_may_do') }}</dt><dd>{{ empty($key->scopes) ? translate('nothing_at_all') : implode('، ', array_map(WordsOfTheShopsTools::allowed(...), $key->scopes)) }}</dd></div>
+resources/views/admin-views/marketplace/seller-operations/integrations.blade.php
+<dl><div><dt>{{ translate('it_is_told') }}</dt><dd>{{ empty($webhook->events) ? translate('nothing_at_all') : implode('، ', array_map(WordsOfTheShopsTools::told(...), $webhook->events)) }}</dd></div></dl>
+resources/views/admin-views/order/partials/_glance.blade.php
+$comma = Session::get('direction') === 'rtl' ? '، ' : ', ';
+resources/views/admin-views/order/partials/details/_goods.blade.php
+<a class="k-num" href="{{ route('admin.orders.details', [$linked['id']]) }}">{{$linked['id'] }}</a>{{ $loop->last ? '' : (session('direction') === 'rtl' ? '،' : ',') }}
+resources/views/admin-views/order/partials/details/_story.blade.php
+$comma = Session::get('direction') === 'rtl' ? '، ' : ', ';
+resources/views/admin-views/push-notification/partials/instructions.blade.php
+@php $comma = Session::get('direction') === 'rtl' ? '، ' : ', '; @endphp
+resources/views/admin-views/refund/partials/details/_story.blade.php
+:when="($hands[$status->change_by] ?? $status->change_by) . (Session::get('direction') === 'rtl' ? '، ' : ', ') . dateForItsReaders($status['created_at'], 'j F Y, g:i A')">
+resources/views/admin-views/seo-settings/translations.blade.php
+<x-k.part :title="$entityName ?? $kindNames[$entityType] . ' ' . $entityId" :lead="$kindNames[$entityType] . '، ' . $nameOfLanguage($language)">
+resources/views/admin-views/system-setup/currency/partials/_questions.blade.php
+:lead="translate('a_way_to_pay_that_is_on_takes_no_other_currency_that_is_on') . ': ' . implode('، ', array_map(static fn (string $way): string => \App\Services\Payments\NameOfAGateway::shown(key: $way), $currency->supported_gateway)) . '.'" scene="lock">
+resources/views/admin-views/telemetry/developer/debugger.blade.php
+<p class="k-note">{{ translate('kept_because') }}: {{ translate($trace['captured_because']) }}@if ($trace['release'])، {{ translate('release') }} <bdi>{{ $trace['release'] }}</bdi>@endif</p>
+resources/views/admin-views/telemetry/developer/overview.blade.php
+<p>{{ translate('the_last_one') }}: <b dir="auto">{{ $data['latest_snapshot']->label }}</b>، {{ \Carbon\Carbon::parse($data['latest_snapshot']->captured_at)->diffForHumans() }}، {{ translate('endpoints') }}: <b class="k-num">{{ number_format($data['latest_snapshot']->endpoint_count) }}</b></p>
+resources/views/admin-views/theme/partials/_ready-made-themes.blade.php
+<small>{{ translate('pages') }}: {{ collect($about['pages'])->map(static fn (array $title): string => $title[$wordsOfStarters])->prepend(translate('Home'))->implode($wordsOfStarters === 'ar' ? '، ' : ', ') }}</small>
+resources/views/admin-views/third-party/offline-payment-method/index.blade.php
+<small>@if ($accounts > 0)<x-k.icon name="check" :size="13" /><bdi>{{ implode(Session::get('direction') === 'rtl' ? '، ' : ', ', $market['transfers']) }}</bdi>@elseif ($market['ways'][Ways::TRANSFER] === Ways::SHUT){{ translate('shut_for_customers') }}@else{{ translate('no_account_to_transfer_to') }}@endif</small>
+resources/views/admin-views/third-party/payment-method/_ways-in-each-market.blade.php
+$comma = Session::get('direction') === 'rtl' ? '، ' : ', ';
+resources/views/admin-views/third-party/payment-method/index.blade.php
+$namesOf = static fn (array $keys): string => $gatewaysOfThePage->whereIn('gateway.key_name', $keys)->pluck('gatewayName')->implode(Session::get('direction') === 'rtl' ? '، ' : ', ');
+resources/views/admin-views/vendor/withdraw-methods-list.blade.php
+$comma = Session::get('direction') === 'rtl' ? '، ' : ', ';
+resources/views/components/k/avatar.blade.php
+->map(fn ($part) => mb_strtoupper(mb_substr(preg_replace('/^ال(?=\S{2})/u', '', $part), 0, 1)))      // the article begins every second Arabic name and tells nobody apart
+resources/views/components/k/counted.blade.php
+{{-- The word behind a field for a number. It follows what is typed, because a language gives it more than one form: "5 أيام", "14 يومًا", "1 day". --}}
+resources/views/components/k/data-view.blade.php
+'names' => [],          // what its columns are called there: ['amount' => 'المبلغ']
+resources/views/components/k/sort-by.blade.php
+'names',    // what each column is called: ['amount' => 'المبلغ']
+resources/views/components/lk/price.blade.php
+$parts = preg_match('/^(\D*)([\d,٬٠-٩]+)([.٫][\d٠-٩]+)?(\D*)$/u', trim((string) $now), $found) ? array_slice($found, 1) + ['', '', '', ''] : ['', (string) $now, '', ''];
+resources/views/layouts/seller/partials/_topbar.blade.php
+<a href="{{ route('seller.preferences.direction', ['value' => 'rtl', 'back' => request()->fullUrl()]) }}" lang="ar" @if (Shell::isRtl()) aria-current="true" @endif aria-label="العربية">ع</a>
+resources/views/layouts/seller/partials/_topbar.blade.php
+<a href="{{ route('seller.preferences.direction', ['value' => 'rtl', 'back' => request()->fullUrl()]) }}" lang="ar" @if (Shell::isRtl()) aria-current="true" @endif>العربية</a>
+resources/views/partials/till/_in-hand.blade.php
+$isMeasured = static fn (string $option): bool => preg_match('/^\s*[\d.,]+\s*(ml|l|cl|g|kg|oz|مل|لتر|غ|غرام|كغ)\s*$/iu', $option) === 1;
+resources/views/partials/till/_receipt.blade.php
+<p>{{ translate('Powered_by') }} {{ getWebConfig(name: 'company_name') }}{{ session('direction') === 'rtl' ? '،' : ',' }} {{ translate('phone') }}: <span dir="ltr">{{ getWebConfig('company_phone') }}</span></p>
+resources/views/vendor-views/order/partials/_glance.blade.php
+$comma = Session::get('direction') === 'rtl' ? '، ' : ', ';
+resources/views/vendor-views/order/partials/details/_story.blade.php
+$comma = Session::get('direction') === 'rtl' ? '، ' : ', ';
+resources/views/vendor-views/partials/notification-modal.blade.php
+<small>@if ($companyName !== ''){{ translate('from') }} <bdi>{{ $companyName }}</bdi>{{ isReadFromTheRight() ? '،' : ',' }} @endif{{ $data->created_at->diffforHumans() }}</small>
+resources/views/vendor-views/product/partials/_why-it-came-back.blade.php
+@if ($said['reasons']){{ implode(Session::get('direction') === 'rtl' ? '، ' : ', ', array_map(static fn (string $reason): string => translate($reason), $said['reasons'])) }}@endif
+resources/views/vendor-views/promotion/partials/_contract.blade.php
+<small>{{ AgreementWords::ofTheHand(decision: $standing) }}{{ isReadFromTheRight() ? '،' : ',' }} {{ dateForItsReaders(date: $standing->created_at, format: 'j M Y, g:i A') }}</small>
+resources/views/vendor-views/promotion/partials/_contract.blade.php
+<p>{{ translate('on_a_piece_sold_for_100_with_a_discount_of') }} <b class="k-num" data-k-contract-off>{{ $off }}%</b>{{ isReadFromTheRight() ? '،' : ',' }} {{ RuleWords::within(translate('your_shop_pays_at_most')) }} <b class="k-num" data-k-contract-share>{{ $share }}</b></p>
+resources/views/vendor-views/promotion/partials/_envelope.blade.php
+<small>{{ AgreementWords::ofTheHand(decision: $offer->decision) }}{{ isReadFromTheRight() ? '،' : ',' }} {{ dateForItsReaders(date: $offer->decision->created_at, format: 'j M Y, g:i A') }}</small>
+resources/views/vendor-views/promotion/partials/_letter.blade.php
+<small>{{ translate('your_products_in_the_set') }}: <bdi>{{ collect($offer->products)->pluck('name')->implode(isReadFromTheRight() ? '، ' : ', ') }}</bdi></small>
+resources/views/vendor-views/refund/partials/details/_story.blade.php
+:when="($hands[$status->change_by] ?? $status->change_by) . (Session::get('direction') === 'rtl' ? '، ' : ', ') . dateForItsReaders($status['created_at'], 'j F Y, g:i A')">
+resources/views/vendor-views/shop/partials/_pay-card.blade.php
+<p class="k-paycard__kind"><x-k.icon :name="Str::contains(Str::lower($kindOf), ['bank', 'iban', 'بنك', 'بنكي']) ? 'bank' : 'wallet'" :size="19" /><span dir="auto">{{ $kindOf !== '' ? $kindOf : translate('this_way_is_not_offered_any_more') }}</span></p>
+```
+
 ## Open pull requests
 
 **This heading overstates one thing: pull request 220 is CLOSED, not merged** (`state=closed`, `merged=false`, head `gcc/r15-bnpl-platform-core`). The tool reads
