@@ -91,9 +91,6 @@ trait BuildsStaffScopeWorld
             $table->string('added_by')->default('admin');
             $table->integer('setup_id')->nullable();
         });
-        Schema::table('sellers', function (Blueprint $table) {
-            $table->integer('stock_limit')->default(0);
-        });
     }
 
     /**
@@ -214,6 +211,7 @@ trait BuildsStaffScopeWorld
         Schema::create('sellers', function (Blueprint $table) {
             $table->id();
             $table->string('status')->nullable();
+            $table->integer('stock_limit')->default(0);
             $table->softDeletes();
         });
         Schema::create('shops', function (Blueprint $table) {

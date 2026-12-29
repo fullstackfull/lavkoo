@@ -147,9 +147,9 @@ class SellerStatusAccessTest extends TestCase
         return DB::table('shops')->where('seller_id', $sellerId)->value('setup_guide_app');
     }
 
-    private function assertToastedError(TestResponse $response, string $translationKey): void
+    private function assertToastedError(TestResponse $response, string $message): void
     {
-        $response->assertSessionHas('laravel-toaster-magic::messages', static fn (array $messages): bool => $messages[0]['type'] === 'error' && $messages[0]['message'] === translate($translationKey) . '!');
+        $response->assertSessionHas('laravel-toaster-magic::messages', static fn (array $messages): bool => $messages[0]['type'] === 'error' && $messages[0]['message'] === $message);
     }
 
     #[DataProvider('statusesThatAreNotApproved')]
@@ -282,7 +282,7 @@ class SellerStatusAccessTest extends TestCase
         $response = $this->signInOnTheWeb(self::EMAIL);
 
         $this->assertGuest('seller');
-        $this->assertToastedError($response, 'Not_approve_yet');
+        $this->assertToastedError($response, translate('Not_approve_yet') . '!');
     }
 
     public function test_an_approved_seller_signs_in_on_the_web_even_when_another_sellers_phone_looks_like_their_email(): void
@@ -312,7 +312,7 @@ class SellerStatusAccessTest extends TestCase
         $response = $this->signInOnTheWeb(self::EMAIL)->assertRedirect();
 
         $this->assertGuest('seller');
-        $this->assertToastedError($response, 'Not_approve_yet');
+        $this->assertToastedError($response, translate('Not_approve_yet') . '!');
     }
 
     public function test_an_approved_seller_with_the_wrong_password_does_not_sign_in_on_the_web(): void
@@ -322,7 +322,7 @@ class SellerStatusAccessTest extends TestCase
         $response = $this->signInOnTheWeb(self::EMAIL, 'Wrong1!password')->assertRedirect();
 
         $this->assertGuest('seller');
-        $this->assertToastedError($response, 'credentials_doesnt_match');
+        $this->assertToastedError($response, translate('credentials_doesnt_match'));
     }
 
     #[DataProvider('statusesThatAreNotApproved')]
