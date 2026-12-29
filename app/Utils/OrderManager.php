@@ -1792,8 +1792,47 @@ class OrderManager
             );
         }
 
+        // Every line carries its own commission by now, so where a rule charged one the order says what they add up to.
+        self::syncOrderCommissionFromLines(orderId: $orderId);
+
         if (PointsRecordedOnTheLines::areInForce()) {
             app(PointsRecordedOnTheLines::class)->record(orderId: $orderId, surface: 'order_placed');
+        }
+    }
+
+    /**
+     * Makes the commission of an order the sum of what its lines were charged, wherever a commission rule charged one of them.
+     *
+     * An order is given its commission before it exists: the percentage of its seller, of all that is in the basket. Its lines are charged one by one by the
+     * CommissionEngine, which knows the rule of a product, a category or a shop. The payment to the seller is counted from the order's figure, so a seller
+     * was paid by a percentage while their books named the rule. The lines are right: they say which rule was applied to what, and are given back one by one.
+     *
+     * An order no rule had a say in is charged the same percentage in both places, and keeps the figure it has. So does one whose lines recorded nothing,
+     * since that means the engine did not run and never that there is nothing to charge.
+     *
+     * The sum is kept to the four places the lines are written in. Two would take the fils off a commission in dinars.
+     */
+    public static function syncOrderCommissionFromLines(int|string $orderId): void
+    {
+        try {
+            if (!Schema::hasTable('order_item_commissions') || !Schema::hasTable('orders')) {
+                return;
+            }
+
+            $charged = DB::table('order_item_commissions')
+                ->where('order_id', $orderId)
+                ->selectRaw('COUNT(commission_rule_id) as by_a_rule, SUM(commission_amount) as commission')
+                ->first();
+
+            if ((int) $charged?->by_a_rule === 0) {
+                return;
+            }
+
+            DB::table('orders')->where('id', $orderId)
+                ->update(['admin_commission' => round((float) $charged->commission, 4)]);
+        } catch (\Throwable $exception) {
+            // Never the reason an order fails to be placed.
+            Log::warning('Commission aggregate sync failed for order ' . $orderId . ': ' . $exception->getMessage());
         }
     }
 
@@ -2222,6 +2261,8 @@ class OrderManager
             
             
             
+            // What the seller is owed is counted from the commission the lines were charged, which is settled only once they are written.
+            $ordersData['admin_commission'] = (float) (DB::table('orders')->where('id', $ordersData['id'])->value('admin_commission') ?? $ordersData['admin_commission']);
             OrderManager::getAddOrderTransactionsOnGenerateOrder(order: $order, ordersData: $ordersData);
 
             // Analytics. Every order in this application is written here, by every caller — the web
