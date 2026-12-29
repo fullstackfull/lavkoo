@@ -42,6 +42,12 @@ final class SettingVersions
         return CommonFields::schema()['markets']['options'];
     }
 
+    /** The name a setting's value for one market is stored under. */
+    public static function nameFor(string $key, string $market): string
+    {
+        return "{$key}_" . self::MARKET . $market;
+    }
+
     /**
      * The settings as one market's website or app reads them. The market is asked for only where a setting holds a value for one.
      *

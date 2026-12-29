@@ -617,7 +617,7 @@
         var holder = document.createElement('details');
         holder.className = 'tb-versions';
         var names = [['mobile', words["for_a_phone"]], ['app', words["for_the_app"]], ['dark', words["for_dark_mode"]]]
-            .concat(Object.keys(DATA.markets).map(function (market) { return ['market_' + market, DATA.markets[market]]; }));
+            .concat(Object.keys(field.markets || {}).map(function (market) { return ['market_' + market, field.markets[market]]; }));
         var set = names.filter(function (name) { return settings[key + '_' + name[0]]; }).length;
         var title = document.createElement('summary');
         title.textContent = words["other_versions_of_this_picture"] + (set ? ' (' + set + ')' : '');
