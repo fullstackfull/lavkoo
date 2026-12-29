@@ -13135,4 +13135,5 @@ return [
 	'location_type_torod_warehouse' => 'Torod Point-এর গুদাম',
 	'location_type_m5azn_supplier' => 'সরবরাহকারী M5AZN-এর মজুত',
 	'location_type_own_warehouse' => 'নিজস্ব গুদাম',
+	'this_link_is_incomplete_or_no_longer_works' => 'এই লিঙ্কটি অসম্পূর্ণ বা আর কাজ করে না।',
 ];

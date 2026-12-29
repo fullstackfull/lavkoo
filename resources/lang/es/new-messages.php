@@ -20310,4 +20310,5 @@ return [
 	'location_type_torod_warehouse' => 'Almacén de Torod Point',
 	'location_type_m5azn_supplier' => 'Existencias del proveedor M5AZN',
 	'location_type_own_warehouse' => 'Almacén propio',
+	'this_link_is_incomplete_or_no_longer_works' => 'Este enlace está incompleto o ya no funciona.',
 ];

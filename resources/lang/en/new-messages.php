@@ -23845,4 +23845,5 @@ return [
 	'Refund_Policy' => 'Refund Policy',
 	'Cancellation_Policy' => 'Cancellation Policy',
 	'Shipping_Policy' => 'Shipping Policy',
+	'this_link_is_incomplete_or_no_longer_works' => 'This link is incomplete or no longer works.',
 ];

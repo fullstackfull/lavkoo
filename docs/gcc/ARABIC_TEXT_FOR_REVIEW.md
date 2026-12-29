@@ -61595,7 +61595,7 @@ scripts/validation/src/Dashboard.php
 return $this->section('ما الذي يُختبر', 'بدأ الاختبار من فرع `claude/system-validation` بهذه النسخ، ثم استمر على ما بُني بعدها إلى فرع التصميم الجديد. كل سطر في النتائج يحمل وقته.', ['المستودع', 'Commit SHA', 'الإصدار'], $rows, empty: 'لم تُكتب نقطة الأساس بعد.');
 ```
 
-### The shops of one country (124)
+### The shops of one country (125)
 
 `app/Services/Address/AddressCountry.php`
 
@@ -61732,6 +61732,7 @@ const ALSO_CALLED = { ar: { ps: "فلسطين" } };
 'withdraw_request_denied' => 'لم تتم الموافقة على طلب السحب',
 'what_is_not_written_arrives_with_a_ready_sentence' => 'ما لم يُكتب يصل بجملة جاهزة كما تراها على الهاتف.',
 'Master_Admin' => 'المدير الرئيسي',
+'this_link_is_incomplete_or_no_longer_works' => 'هذا الرابط غير مكتمل أو لم يعد صالحًا.',
 ```
 
 `resources/views/admin-views/attribute/partials/_names.blade.php`

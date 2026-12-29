@@ -8,6 +8,7 @@ use App\Services\Theme\Experience\ExperienceContract;
 use App\Services\Theme\StorefrontThemeRenderer;
 use App\Services\Theme\ThemeManager;
 use Illuminate\Cookie\CookieValuePrefix;
+use Illuminate\Routing\Exceptions\InvalidSignatureException;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -53,6 +54,16 @@ final class LonePage
             $session->setId($id);
             $session->start();
         }
+    }
+
+    /** In the words of whoever refused; the two sentences the framework has of its own are English in every language, so they are said here. */
+    public static function whyItIsRefused(Throwable $refusal): string
+    {
+        return match (true) {
+            $refusal instanceof InvalidSignatureException => translate('this_link_is_incomplete_or_no_longer_works'),
+            in_array($refusal->getMessage(), ['', 'This action is unauthorized.'], true) => translate('it_belongs_to_somebody_else_or_asks_for_a_right_you_do_not_have'),
+            default => __($refusal->getMessage()),
+        };
     }
 
     /** @return array<string, mixed> */

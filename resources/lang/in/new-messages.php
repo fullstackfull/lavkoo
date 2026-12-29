@@ -12986,4 +12986,5 @@ return [
 	'location_type_torod_warehouse' => 'Torod Point का गोदाम',
 	'location_type_m5azn_supplier' => 'आपूर्तिकर्ता M5AZN का स्टॉक',
 	'location_type_own_warehouse' => 'अपना गोदाम',
+	'this_link_is_incomplete_or_no_longer_works' => 'यह लिंक अधूरा है या अब काम नहीं करता।',
 ];

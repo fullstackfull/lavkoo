@@ -30724,4 +30724,5 @@ return [
 	'market_IT' => 'إيطاليا',
 	'market_FR' => 'فرنسا',
 	'Master_Admin' => 'المدير الرئيسي',
+	'this_link_is_incomplete_or_no_longer_works' => 'هذا الرابط غير مكتمل أو لم يعد صالحًا.',
 ];
