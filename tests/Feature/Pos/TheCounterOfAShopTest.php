@@ -71,7 +71,7 @@ class TheCounterOfAShopTest extends PosTillTestCase
     private function sale(float $amount, string $currency, array $but = []): void
     {
         DB::table('orders')->insert([
-            'seller_is' => 'seller', 'seller_id' => self::SELLER_ID, 'order_type' => 'POS', 'order_status' => 'delivered', 'order_amount' => $amount,
+            'id' => DB::table('orders')->max('id') + 1, 'seller_is' => 'seller', 'seller_id' => self::SELLER_ID, 'order_type' => 'POS', 'order_status' => 'delivered', 'order_amount' => $amount,
             'currency_code' => $currency, 'currency_rate' => 1, 'created_at' => now(), 'updated_at' => now(), ...$but,
         ]);
     }
