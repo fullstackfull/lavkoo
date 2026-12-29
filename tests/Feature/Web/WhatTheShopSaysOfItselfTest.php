@@ -88,6 +88,7 @@ class WhatTheShopSaysOfItselfTest extends TestCase
         DB::table('robots_meta_contents')->insert(['page_name' => 'default', 'meta_title' => 'Perfumes "made" by hand', 'meta_description' => 'From Riyadh to your door.']);
         $page = $this->homeOfAShopThatWrote(self::ABOUT);
 
+        $this->assertSame('Perfumes "made" by hand', $this->nameOfTheTab($page));
         $this->assertSame(array_fill(0, 3, 'Perfumes "made" by hand'), $this->titlesOf($page));
         $this->assertSame(array_fill(0, 3, 'From Riyadh to your door.'), $this->descriptionsOf($page));
     }
@@ -111,6 +112,24 @@ class WhatTheShopSaysOfItselfTest extends TestCase
         $inKuwait = new StorefrontContext(country: 'KW', currency: 'KWD', storefrontsEnabled: true);
 
         $this->assertSame('Lavkoo Kuwait', $inKuwait->serve(static fn (): string => app(StorefrontBrand::class)->dress(webConfig: ['meta_title' => 'Lavkoo'])['meta_title']));
+    }
+
+    public function test_a_page_carries_one_title_and_the_words_written_for_it_come_before_its_name(): void
+    {
+        DB::table('robots_meta_contents')->insert([
+            ['page_name' => 'default', 'meta_title' => 'Perfumes made by hand'],
+            ['page_name' => 'brands', 'meta_title' => 'The "houses" we sell'],
+        ]);
+        DB::table('categories')->insert(['id' => 90, 'name' => 'Night creams', 'slug' => 'night-creams', 'parent_id' => 0, 'position' => 0]);
+        DB::table('seo_meta_info')->insert(['seoable_type' => 'App\\Models\\Category', 'seoable_id' => 90, 'title' => 'Creams for the night']);
+        $this->bootTheWebsite();
+
+        foreach (['/' => 'Perfumes made by hand', '/brands' => 'The "houses" we sell', '/category/night-creams' => 'Creams for the night', '/categories' => 'All Categories', '/contacts' => 'Contact us'] as $address => $title) {
+            $page = (string) $this->get($address)->assertOk()->getContent();
+
+            $this->assertSame($title, $this->nameOfTheTab($page), $address);
+            $this->assertSame(1, preg_match_all('#<title>#', strstr($page, '</head>', true)), $address);
+        }
     }
 
     private function homeOfAShopThatWrote(?string $aboutUs): string

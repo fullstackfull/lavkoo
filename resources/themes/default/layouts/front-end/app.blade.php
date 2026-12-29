@@ -4,7 +4,7 @@
 
 <head>
     <meta charset="utf-8">
-    <title>@yield('title')</title>
+    <title>@include('web-views.partials._name-of-the-page')</title>
     <meta name="_token" content="{{csrf_token()}}">
     <meta property="og:site_name" content="{{ $web_config['company_name'] }}" />
 

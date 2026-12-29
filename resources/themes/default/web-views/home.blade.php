@@ -16,7 +16,7 @@
     }
 @endphp
 
-@section('title', $web_config['meta_title'])
+@section('title', ($robotsMetaContentData ?? null)?->meta_title ?: $web_config['meta_title'])
 @php
     $__auctions = function_exists('getCheckAddonPublishedStatus') && getCheckAddonPublishedStatus(moduleName: 'Auction') && getWebConfig(name: 'auction_feature_status');
 @endphp

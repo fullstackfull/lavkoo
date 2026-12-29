@@ -16,7 +16,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="{{ $web_config['fav_icon']['path'] ?? '' }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ $web_config['fav_icon']['path'] ?? '' }}">
 
-    <title>@yield('title')</title>
+    <title>@include('web-views.partials._name-of-the-page')</title>
 
     @stack('css_or_js')
 

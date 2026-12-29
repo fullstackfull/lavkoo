@@ -6,9 +6,8 @@
 
 <head>
     <meta charset="utf-8">
-    <title>@yield('title')</title>
+    <title>@include('web-views.partials._name-of-the-page')</title>
     <meta name="_token" content="{{csrf_token()}}">
-    <meta name="robots" content="index, follow">
     <meta property="og:site_name" content="{{ $web_config['company_name'] }}" />
 
     <meta name="google-site-verification" content="{{getWebConfig('google_search_console_code')}}">
