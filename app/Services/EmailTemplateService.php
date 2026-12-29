@@ -3,8 +3,11 @@
 namespace App\Services;
 
 use App\Enums\EmailTemplateKey;
+use App\Models\EmailTemplate;
 use App\Services\Notification\LetterLook;
+use App\Services\Notification\MarketEmailTemplate;
 use App\Services\Notification\MessageLanguage;
+use App\Services\Storefront\StorefrontResolver;
 use App\Traits\FileManagerTrait;
 
 class EmailTemplateService
@@ -16,11 +19,24 @@ class EmailTemplateService
         EmailTemplateKey::ACCOUNT_ACTIVATION, EmailTemplateKey::ACCOUNT_SUSPENDED, EmailTemplateKey::ACCOUNT_UNBLOCK, EmailTemplateKey::ACCOUNT_BLOCK,
     ];
 
-    /** The first twelve signs of the sha1 of each body a row was filled with before the words were kept in the language files. */
-    private const BODIES_SHIPPED_BEFORE = [
-        '428c7699731d', '3cdd71c0e3eb', '32658ad36dc4', '38888c1618e6', 'd4de07324558', '24825b329b51', '6d92ee8babb6',
-        '13603f5ca94c', '7c6f73e5df80', '442955f41285', 'b18fc1a966ee', 'e1948059f8f9', '9c944bdf51fa', 'cc47d25cc5bd',
-        'b43a85ad1a84', '0a8aeabaedc8', '79d3790e2fed',
+    /**
+     * The first twelve signs of the sha1 of what the rows were filled with before the words were kept in the language files. The name and the address of the shop and the year stood in them written
+     * out; they are counted here as the placeholders they are today.
+     */
+    private const SHIPPED_BEFORE = [
+        'title' => [
+            'ab7971a532a9', 'd506e21debdb', '79a512a0c87e', 'c3525a14713c', '57dba99e922e', 'aef7e434b0ff', '973379edc2df',
+            '2cb7302ae16f', '8150e384faa2', '73880a92adee', 'c379747e4a20', '2d49ac65015d', '376e0912ad11', 'f7c6c03c49ae',
+            '71bd6eb5237f',
+        ],
+        'body' => [
+            '428c7699731d', '3cdd71c0e3eb', '32658ad36dc4', '38888c1618e6', 'd4de07324558', '24825b329b51', '6d92ee8babb6',
+            '13603f5ca94c', '7c6f73e5df80', '442955f41285', 'b18fc1a966ee', 'e1948059f8f9', '9c944bdf51fa', 'cc47d25cc5bd',
+            'b43a85ad1a84', '0a8aeabaedc8', '79d3790e2fed', 'e4b66405f11c', 'd5512e5ffd03', 'dc10e67a3724', '663aad3eb2f2',
+            'b808b735a7bf', 'f1f0492b9faf',
+        ],
+        'footer_text' => ['724609137053', '09267093516e', '03c9f308a45f', 'd0772a165857', '0ebc03a4edc4'],
+        'copyright_text' => ['a6bc7d4869f4', '70674e1b8529', 'a541ebffd1a8', '70b5179ffb3e', '276740f1ab22'],
     ];
 
     public function getEmailTemplateData($userType): array
@@ -187,10 +203,92 @@ class EmailTemplateService
             : $body;
     }
 
+    /** @return array<string, mixed> all that a row of this letter is filled with, in the language in force */
+    public function getNewRow(string $userType, string $templateName): array
+    {
+        return $this->getAddData(
+            userType: $userType,
+            templateName: $templateName,
+            hideField: $this->getHiddenField(userType: $userType, templateName: $templateName),
+            title: $this->getTitleData(userType: $userType, templateName: $templateName),
+            body: $this->getBodyData(userType: $userType, templateName: $templateName),
+        );
+    }
+
     /** Whether a stored body is one the platform came with, which nobody has written over. */
     public function isAsShipped(string $userType, string $templateName, ?string $body): bool
     {
-        return in_array(substr(sha1((string) $body), 0, 12), self::BODIES_SHIPPED_BEFORE, true)
-            || $body === app(MessageLanguage::class)->write(language: 'en', callback: fn (): string => $this->getBodyData(userType: $userType, templateName: $templateName));
+        return $this->fieldsAsShipped(words: ['body' => (string) $body], userType: $userType, templateName: $templateName) === ['body'];
+    }
+
+    /**
+     * The fields of a stored letter that still say what its row was filled with. The body decides: once somebody has written it, the letter is theirs as a whole. Beside a shipped body a title,
+     * a foot or a copyright line that somebody has changed by so much as one word is not among them.
+     *
+     * @return list<string>
+     */
+    public function fieldsNobodyWroteOver(EmailTemplate $template): array
+    {
+        $userType = (string) $template->getRawOriginal('user_type');
+        $templateName = (string) $template->getRawOriginal('template_name');
+
+        if (!in_array($templateName, $this->getEmailTemplateData(userType: $userType), true)) {
+            return [];
+        }
+
+        $words = [];
+        $writtenOut = $this->writtenOutWhenTheRowsWereFilled(template: $template);
+        foreach (array_keys(self::SHIPPED_BEFORE) as $field) {
+            $words[$field] = strtr((string) $template->getRawOriginal($field), $writtenOut);
+        }
+        $unchanged = $this->fieldsAsShipped(words: $words, userType: $userType, templateName: $templateName);
+
+        return in_array('body', $unchanged, true) ? $unchanged : [];
+    }
+
+    /**
+     * @param array<string, string> $words by the name of their field
+     * @return list<string> the names of those that say what a row is filled with now or was filled with before
+     */
+    private function fieldsAsShipped(array $words, string $userType, string $templateName): array
+    {
+        $ofToday = app(MessageLanguage::class)->write(language: 'en', callback: fn (): array => $this->getNewRow(userType: $userType, templateName: $templateName));
+
+        return array_values(array_filter(
+            array_keys($words),
+            static fn (string $field): bool => $words[$field] === $ofToday[$field] || in_array(substr(sha1($words[$field]), 0, 12), self::SHIPPED_BEFORE[$field], true),
+        ));
+    }
+
+    /**
+     * The name and the address of the shop and the year, as they stand written out in the rows of an older script, each beside its placeholder. What the shop was called then and where it stood
+     * is read off the rows nobody has saved since they were filled: in any other row a name that is not the shop's own may be the owner's word, and stays his.
+     *
+     * @return array<string, string>
+     */
+    private function writtenOutWhenTheRowsWereFilled(EmailTemplate $template): array
+    {
+        $platformsName = StorefrontResolver::fromConfig()->contextOfTheMarketItStartedIn()->serve(callback: static fn (): string => (string) getWebConfig(name: 'company_name'));
+        $writtenOut = [$platformsName => '{companyName}', url('/') => '{websiteUrl}'];
+        $neverSaved = EmailTemplate::query()
+            ->where(app(MarketEmailTemplate::class)->thePlatformsOwnRow())
+            ->whereColumn('created_at', 'updated_at')
+            ->toBase()
+            ->get(['body', 'copyright_text', 'created_at']);
+
+        foreach ($neverSaved as $row) {
+            if (preg_match('/ ' . substr((string) $row->created_at, 0, 4) . ' (.+)\. [^.]+\.$/u', (string) $row->copyright_text, $line) === 1) {
+                $writtenOut[$line[1]] = '{companyName}';
+            }
+            if (preg_match('#<a href="(https?://[^"]+)" target="_blank">\1</a>#', (string) $row->body, $link) === 1) {
+                $writtenOut[$link[1]] = '{websiteUrl}';
+            }
+        }
+        if ($template->created_at !== null) {
+            $writtenOut[$template->created_at->format('Y')] = '{currentYear}';
+        }
+        unset($writtenOut['']);
+
+        return $writtenOut;
     }
 }

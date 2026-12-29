@@ -202,17 +202,18 @@ trait EmailTemplateTrait
 
     /**
      * A stored template keeps the English it was filled with. Until the operator writes it over or adds the recipient's language to it, the
-     * recipient reads the same words in the language they chose.
+     * recipient reads the same words in the language they chose. What the operator did write, a title or one word of the foot, goes out as it stands.
      */
     private function useTheShippedWordsNobodyWroteOver(EmailTemplate $template, string $userType, string $templateName): void
     {
-        if (!$template->exists || !(new EmailTemplateService)->isAsShipped(userType: $userType, templateName: $templateName, body: $template->getRawOriginal('body'))) {
+        $unwritten = $template->exists ? (new EmailTemplateService)->fieldsNobodyWroteOver(template: $template) : [];
+        if ($unwritten === []) {
             return;
         }
 
         $shipped = $this->asShipped(userType: $userType, templateName: $templateName);
-        $written = $template->translationCurrentLanguage->pluck('key')->all();
-        foreach (array_diff(['title', 'body', 'footer_text', 'copyright_text'], $written) as $field) {
+        $translated = $template->translationCurrentLanguage->pluck('key')->all();
+        foreach (array_diff($unwritten, $translated) as $field) {
             $template[$field] = $shipped?->{$field} ?? $template[$field];
         }
     }
@@ -229,13 +230,7 @@ trait EmailTemplateTrait
         }
 
         return new EmailTemplate([
-            ...$templates->getAddData(
-                userType: $userType,
-                templateName: $templateName,
-                hideField: $templates->getHiddenField(userType: $userType, templateName: $templateName),
-                title: $templates->getTitleData(userType: $userType, templateName: $templateName),
-                body: $templates->getBodyData(userType: $userType, templateName: $templateName),
-            ),
+            ...$templates->getNewRow(userType: $userType, templateName: $templateName),
             'status' => 1,
             'button_content_status' => 1,
             'product_information_status' => 1,
@@ -258,11 +253,7 @@ trait EmailTemplateTrait
         foreach ($emailTemplateArray as $value) {
             $checkKey = $emailTemplates->where('template_name', $value)->first();
             if ($checkKey === null) {
-                $hideField = (new EmailTemplateService)->getHiddenField(userType: $userType, templateName: $value);
-                $title = (new EmailTemplateService)->getTitleData(userType: $userType, templateName: $value);
-                $body = (new EmailTemplateService)->getBodyData(userType: $userType, templateName: $value);
-                $addData = (new EmailTemplateService)->getAddData(userType: $userType, templateName: $value, hideField: $hideField, title: $title, body: $body);
-                EmailTemplate::create($addData);
+                EmailTemplate::create((new EmailTemplateService)->getNewRow(userType: $userType, templateName: $value));
             }
         }
         foreach ($emailTemplates as $value) {
