@@ -45,6 +45,11 @@ class ProductListController extends Controller
 
     public function products(Request $request)
     {
+        $pageOfOne = $this->pageOfWhatTheAddressNames(request: $request);
+        if ($pageOfOne) {
+            return $pageOfOne;
+        }
+
         $pageTitle = translate('Products');
         if ($request->has('publishing_house_id')) {
             $pageTitle = PublishingHouse::firstWhere('id', $request['publishing_house_id'])?->name .' '.translate('Products');
@@ -56,15 +61,38 @@ class ProductListController extends Controller
         return self::default_theme(request: $request, pageType: 'default', pageTitle: $pageTitle);
     }
 
+    /**
+     * An address that holds the number of a department or of a brand is the page of that department or brand: the tiles of a composed home page lead here
+     * like that, and so do the banners. Its number is read at whatever depth the department stands. A list drawn from something else stays what it is.
+     */
+    private function pageOfWhatTheAddressNames(Request $request): View|JsonResponse|Redirector|RedirectResponse|null
+    {
+        $drawnFrom = $request['data_from'] ?: 'default';
+
+        $category = in_array($drawnFrom, ['default', 'category'], true) ? $this->categoryPageService->resolveCategory(request: $request) : null;
+        if ($category) {
+            return $this->pageOfACategory(request: $request, category: $category);
+        }
+
+        $brand = in_array($drawnFrom, ['default', 'brand'], true) && is_numeric($request['brand_id']) ? Brand::active()->find($request['brand_id']) : null;
+
+        return $brand ? $this->pageOfABrand(request: $request, brand: $brand) : null;
+    }
+
     public function getBrandProductsView(Request $request, $slug)
     {
-        $dataForm = 'brand';
         $brand = Brand::active()->ledToBy($slug)->with(['seo'])->first();
         if (!$brand) {
             Toastr::warning(translate('brand_not_found'));
             return $this->leaveTheMissingPage();
         }
 
+        return $this->pageOfABrand(request: $request, brand: $brand);
+    }
+
+    private function pageOfABrand(Request $request, Brand $brand): View|JsonResponse|Redirector|RedirectResponse
+    {
+        $dataForm = 'brand';
         $request->merge(['data_from' => $dataForm]);
         $request->merge(['brand_id' => $brand['id']]);
         return self::getProductsListPage(
@@ -84,6 +112,11 @@ class ProductListController extends Controller
             return $this->leaveTheMissingPage();
         }
 
+        return $this->pageOfACategory(request: $request, category: $category);
+    }
+
+    private function pageOfACategory(Request $request, Category $category): View|JsonResponse|Redirector|RedirectResponse
+    {
         $dataForm = 'category';
         $request->merge(['data_from' => $dataForm]);
 
