@@ -134,8 +134,8 @@ class SaudiLiteralsAllowListTest extends TestCase
             'SA' => ['count' => 2, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'config/home.php', 'why' => 'asks whether the shop is a Saudi one, so that a number typed without a code is read as Saudi only there'],
             '966' => ['count' => 3, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'M2-19; H1 couriers', 'why' => 'the normaliser that turns every spelling of a Saudi number into one form; a non-Saudi number must not be given to it. Three occurrences: the Saudi row of the trunk-zero dialling-code list, the prefix the normaliser reads, and the prefix the two-spellings comparison refuses to answer for'],
         ],
-        'app/Services/MyFatoorah/PaymentInitiationService.php' => [
-            '966' => ['count' => 3, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'M2-19; D2 payment gateways', 'why' => 'splitting a Saudi number into its dialling code and local part, longest prefix first'],
+        'app/Services/Platform/PolicyRegistry.php' => [
+            'SAR' => ['count' => 1, 'category' => self::MARKET_LIST, 'owner' => 'G-14', 'why' => 'the money of one of the amounts above which a refund waits for a second person: one row for each money a market sells in, beside the dirham, the dinars and the pound'],
         ],
         'app/Services/SalesChannels/Dispatch/ChannelRecipient.php' => [
             'SA' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'M2-19; H2 sales channels', 'why' => 'the market whose number is refused under the reason code it has always had; every other market has the general one, and which country a recipient may be in is asked of ChannelOrderMarket'],
