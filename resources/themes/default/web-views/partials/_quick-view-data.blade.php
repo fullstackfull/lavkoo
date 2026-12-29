@@ -10,7 +10,7 @@
     <div class="lk-item__pictures" data-lk-scheme="dark">
         @include('web-views.products.partials._gallery', ['at' => 'quick-', 'isKept' => $wishlist_status == 1])
     </div>
-    <div class="lk-item__buy details">
+    <div class="lk-item__buy">
         @include('web-views.products.partials._about', ['at' => 'quick-'])
         <form class="addToCartDynamicForm add-to-cart-details-form lk-buy">
             @csrf

@@ -1623,7 +1623,7 @@ return [
     "Wishlist" => "Wishlist",
     "user_profile" => "user profile",
     "my_Profile" => 'My profile',
-    "my_Order" => "my Order",
+    "my_Order" => 'My orders',
     "hello" => "hello",
     "search_by_name" => "search by name",
     "top_rated" => "top rated",
