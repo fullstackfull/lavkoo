@@ -91,16 +91,16 @@ class AMarketShowsItsOwnReviewsAndItsOwnDealOfTheDayTest extends TestCase
         }
         Schema::create('stock_clearance_products', static function (Blueprint $table): void {
             $table->id();
-            $table->unsignedBigInteger('product_id');
-            $table->unsignedBigInteger('setup_id')->nullable();
+            $table->string('added_by')->default('vendor');
+            $table->integer('product_id')->nullable();
+            $table->integer('setup_id')->nullable();
             $table->boolean('is_active')->default(false);
-            $table->string('added_by')->nullable();
         });
         Schema::create('stock_clearance_setups', static function (Blueprint $table): void {
             $table->id();
             $table->boolean('is_active')->default(false);
-            $table->date('duration_start_date')->nullable();
-            $table->date('duration_end_date')->nullable();
+            $table->timestamp('duration_start_date')->nullable();
+            $table->timestamp('duration_end_date')->nullable();
             $table->string('offer_active_time')->nullable();
             $table->time('offer_active_range_start')->nullable();
             $table->time('offer_active_range_end')->nullable();
