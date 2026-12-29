@@ -17,6 +17,12 @@ class RulesForSearchEngines
         'no_archive' => ['meta_no_archive', 'noarchive'],
     ];
 
+    /** A rule nobody asked for on a page that is hidden: "no" to every reader, and not empty {@see \App\Traits\IsHiddenOnlyByAChoice}. */
+    private const LEFT_OPEN = '0';
+
+    /** The sizes the form offers for a picture, where the search engines call them by another name. */
+    private const SIZES = ['medium' => 'standard', 'small' => 'standard'];
+
     /** The rules kept as they are sent. */
     private const KEPT_AS_SENT = [
         'no_snippet' => 'meta_no_snippet',
@@ -42,9 +48,26 @@ class RulesForSearchEngines
             return [];
         }
 
-        return ['index' => in_array(self::word($request, 'meta_index'), [self::HIDDEN, '0'], true) ? self::HIDDEN : '']
-            + array_map(static fn (array $rule): string => self::isAsked($request, $rule[0]) ? $rule[1] : '', self::KEPT_BY_A_WORD)
+        $isHidden = in_array(self::word($request, 'meta_index'), [self::HIDDEN, '0'], true);
+
+        return ['index' => $isHidden ? self::HIDDEN : '']
+            + array_map(static fn (array $rule): string => self::isAsked($request, $rule[0]) ? $rule[1] : ($isHidden ? self::LEFT_OPEN : ''), self::KEPT_BY_A_WORD)
             + array_map(static fn (string $field): string|int => self::word($request, $field) ?: 0, self::KEPT_AS_SENT);
+    }
+
+    /** What the head of a page says to every search engine, in one line: a rule that asks for a number or a size and has none is left out. */
+    public static function saidBy(Model $row): string
+    {
+        return implode(', ', array_filter([
+            $row->index === self::HIDDEN ? 'noindex' : 'index',
+            $row->no_follow ? 'nofollow' : 'follow',
+            $row->no_image_index ? 'noimageindex' : '',
+            $row->no_archive ? 'noarchive' : '',
+            $row->no_snippet ? 'nosnippet' : '',
+            $row->max_snippet && $row->max_snippet_value ? 'max-snippet:' . $row->max_snippet_value : '',
+            $row->max_video_preview && $row->max_video_preview_value ? 'max-video-preview:' . $row->max_video_preview_value : '',
+            $row->max_image_preview && $row->max_image_preview_value ? 'max-image-preview:' . (self::SIZES[$row->max_image_preview_value] ?? $row->max_image_preview_value) : '',
+        ]));
     }
 
     /** The apps send "follow" and a nought where a rule is not asked for. */

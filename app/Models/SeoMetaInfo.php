@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Traits\CacheManagerTrait;
+use App\Traits\IsHiddenOnlyByAChoice;
 use App\Traits\StorageTrait;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
@@ -34,7 +35,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class SeoMetaInfo extends Model
 {
-    use StorageTrait, CacheManagerTrait;
+    use StorageTrait, CacheManagerTrait, IsHiddenOnlyByAChoice;
 
     protected $table = 'seo_meta_info';
 

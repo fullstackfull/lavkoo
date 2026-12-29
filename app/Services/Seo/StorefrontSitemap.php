@@ -3,11 +3,13 @@
 namespace App\Services\Seo;
 
 use App\Contracts\Repositories\ProductRepositoryInterface;
+use App\Models\ProductSeo;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Storefront\StorefrontUrl;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * The sitemap of one storefront (B-17).
@@ -127,7 +129,8 @@ final class StorefrontSitemap
 
     /**
      * The products one storefront sells, read through the catalogue narrowed to it, so the sitemap can hold no product the
-     * storefront's own pages would not show.
+     * storefront's own pages would not show. A product somebody keeps out of the search engines is left out: a map that names a
+     * page which asks not to be shown is a mistake to them.
      *
      * @return Collection<int, Model>
      */
@@ -139,9 +142,11 @@ final class StorefrontSitemap
             return new Collection();
         }
 
+        $hidden = Schema::hasTable('product_seos') ? ProductSeo::query()->hiddenByAChoice()->pluck('product_id')->flip() : collect();
+
         return $context->serve(callback: fn (): Collection => Collection::make(
             $this->productRepo->getWebListWithScope(scope: 'active', dataLimit: 'all'),
-        ));
+        ))->reject(static fn (Model $product): bool => $hidden->has($product->id));
     }
 
     /**

@@ -5,6 +5,7 @@ namespace App\Services\Seo;
 use App\Contracts\Repositories\ShopRepositoryInterface;
 use App\Models\BusinessPage;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
@@ -138,7 +139,7 @@ final class PlatformSitemap
     private function addressesFromTheDatabase(): array
     {
         return [
-            ...Blog::active()->where('is_published', 1)->pluck('slug')->map(static fn (string $slug): string => route('frontend.blog.details', ['slug' => $slug])),
+            ...Blog::active()->where('is_published', 1)->whereDoesntHave('seoInfo', static fn (Builder $seo) => $seo->where('index', RulesForSearchEngines::HIDDEN))->pluck('slug')->map(static fn (string $slug): string => route('frontend.blog.details', ['slug' => $slug])),
             route('vendors'),
             route('vendor-shop', ['slug' => getInHouseShopConfig(key: 'slug')]),
             ...$this->shopRepo->getListWithScope(scope: 'active', dataLimit: 'all')->pluck('slug')->map(static fn (string $slug): string => route('vendor-shop', ['slug' => $slug])),

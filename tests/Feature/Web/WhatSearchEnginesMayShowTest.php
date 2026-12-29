@@ -3,10 +3,14 @@
 namespace Tests\Feature\Web;
 
 use App\Models\Admin;
+use App\Services\Seo\PlatformSitemap;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Spatie\Sitemap\Sitemap;
+use Spatie\Sitemap\SitemapGenerator;
 use Tests\Support\PublicAnswers\OpensTheWholeShop;
 use Tests\Support\PublicAnswers\WholeShop;
 use Tests\TestCase;
@@ -87,6 +91,83 @@ class WhatSearchEnginesMayShowTest extends TestCase
         foreach (['/brand/rose', '/category/creams', '/category/night', '/flash-deals/' . DB::table('flash_deals')->where('title', 'Autumn')->value('id')] as $page) {
             $this->assertSame(['index, follow'], $this->robotsOf($page), $page);
         }
+    }
+
+    /** @return array<string, array{array<string, string>, string, bool}> a row as it is kept, what its page says to a search engine, and whether the map names the page */
+    public static function rowsAsTheyAreKept(): array
+    {
+        $open = ['no_follow' => '', 'no_image_index' => '', 'no_archive' => '', 'no_snippet' => '0'];
+        $set = ['no_follow' => 'nofollow', 'no_image_index' => 'noimageindex', 'no_archive' => 'noarchive', 'no_snippet' => '1'];
+
+        return [
+            'the word the older app left on every product' => [['index' => 'noindex'] + $open, 'index, follow', true],
+            'hidden by somebody' => [['index' => 'noindex'] + $set, 'noindex, nofollow, noimageindex, noarchive, nosnippet', false],
+            'shown, with rules of its own' => [['index' => '', 'max_snippet' => '1', 'max_snippet_value' => '50', 'max_image_preview' => '1', 'max_image_preview_value' => 'medium'] + $open, 'index, follow, max-snippet:50, max-image-preview:standard', true],
+            'a rule without its number' => [['index' => '', 'max_video_preview' => '1', 'max_video_preview_value' => '0'] + $open, 'index, follow', true],
+        ];
+    }
+
+    /** @param array<string, string> $row */
+    #[DataProvider('rowsAsTheyAreKept')]
+    public function test_a_product_is_hidden_where_somebody_asked_for_it_and_the_map_agrees(array $row, string $said, bool $isInTheMap): void
+    {
+        DB::table('product_seos')->where('product_id', WholeShop::PRODUCT)->update($row + ['max_snippet' => '0', 'max_video_preview' => '0', 'max_image_preview' => '0']);
+
+        $this->assertSame([$said], $this->robotsOf('/product/lamp-' . WholeShop::PRODUCT));
+        $this->assertSame($isInTheMap, str_contains($this->mapOfTheShop(), '/product/lamp-' . WholeShop::PRODUCT . '<'));
+        $this->assertStringContainsString('/product/lamp-' . WholeShop::OTHER_PRODUCT . '<', $this->mapOfTheShop());
+    }
+
+    public function test_a_product_hidden_with_every_further_rule_left_open_stays_hidden(): void
+    {
+        $this->saveInTheSellerApp(WholeShop::PRODUCT, ['meta_index' => 'noindex', 'meta_no_follow' => '0', 'meta_no_image_index' => '0', 'meta_no_archive' => '0', 'meta_no_snippet' => '0']);
+
+        $this->assertSame(['noindex, follow'], $this->robotsOf('/product/lamp-' . WholeShop::PRODUCT));
+        $this->assertStringNotContainsString('/product/lamp-' . WholeShop::PRODUCT . '<', $this->mapOfTheShop());
+    }
+
+    public function test_a_brand_kept_with_the_word_nobody_asked_for_is_shown_again(): void
+    {
+        DB::table('seo_meta_info')->insert(['seoable_type' => 'App\Models\Brand', 'seoable_id' => 1, 'index' => 'noindex', 'no_follow' => '', 'no_image_index' => '', 'no_archive' => '', 'no_snippet' => '0']);
+
+        $this->assertSame(['index, follow'], $this->robotsOf('/brand/brand-1'));
+    }
+
+    /** The form of a post always asked, so the word is a choice there. */
+    public function test_a_post_that_was_hidden_says_so_and_stands_in_no_map(): void
+    {
+        $this->assertStringContainsString('/blog/a-post<', $this->mapOfTheShop());
+
+        DB::table('blog_seos')->updateOrInsert(['blog_id' => 1], ['index' => 'noindex', 'no_follow' => '', 'no_image_index' => '', 'no_archive' => '', 'no_snippet' => '0', 'max_snippet' => '0', 'max_video_preview' => '0', 'max_image_preview' => '0']);
+
+        $this->assertSame(['noindex, follow'], $this->robotsOf(route('frontend.blog.details', ['slug' => 'a-post'])));
+        $this->assertStringNotContainsString('/blog/a-post<', $this->mapOfTheShop());
+    }
+
+    /** The map the panel writes, without the walk through the pages of the shop. */
+    private function mapOfTheShop(): string
+    {
+        Artisan::shouldReceive('call')->with('file:permission');
+        $this->app->bind(SitemapGenerator::class, fn () => new class extends SitemapGenerator {
+            public function __construct()
+            {
+            }
+
+            public function setUrl(string $urlToBeCrawled): static
+            {
+                return $this;
+            }
+
+            public function getSitemap(): Sitemap
+            {
+                return new Sitemap();
+            }
+        });
+        $file = storage_path('app/public/sitemap/' . app(PlatformSitemap::class)->write(isPublished: false));
+        $map = (string) file_get_contents($file);
+        unlink($file);
+
+        return $map;
     }
 
     /** @param array<string, ?string> $sent */
