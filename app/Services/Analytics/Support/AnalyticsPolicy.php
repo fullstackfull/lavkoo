@@ -79,7 +79,7 @@ class AnalyticsPolicy
     /** The header a CDN writes the visitor's country in; empty where nothing in front of the shop writes one. */
     public function countryHeader(): string
     {
-        return (string) (config('analytics.privacy.country_header') ?? config('services.visitor_country.header'));
+        return (string) (config('analytics.privacy.country_header') ?: config('services.visitor_country.header'));
     }
 
     public function respectDoNotTrack(): bool
