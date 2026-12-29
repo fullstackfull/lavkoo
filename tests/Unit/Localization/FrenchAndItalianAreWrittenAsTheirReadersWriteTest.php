@@ -125,6 +125,11 @@ class FrenchAndItalianAreWrittenAsTheirReadersWriteTest extends TestCase
         }
     }
 
+    public function test_a_line_of_the_receipt_does_not_break_its_word(): void
+    {
+        $this->assertMatchesRegularExpression('/\.lk-receipt__line>:first-child,[^{}]*\{[^}]*word-break:normal/', File::get(public_path('assets/lavkoo/css/signature.css')), '"Spedizione" stood as "Spedizion" and "e"');
+    }
+
     #[TestWith(['fr', 'fr-FR'])]
     #[TestWith(['it', 'it-IT'])]
     #[TestWith(['en', null])]
