@@ -15294,7 +15294,7 @@ return [
 	'refusal_payment_method_not_switchable' => 'Payment method :1 cannot be switched off by a shop',
 	'refusal_whatsapp_account_off' => 'The WhatsApp connection through Lynomia Chat is not switched on',
 	'refusal_whatsapp_account_incomplete' => 'The details of the WhatsApp connection through Lynomia Chat are incomplete',
-	'refusal_phone_needs_country_code' => 'The phone number must start with the country code, for example +966512345678',
+	'refusal_phone_needs_country_code' => 'The phone number must start with the country code, for example :number',
 	'refusal_customer_has_no_phone' => 'The customer does not exist or has no phone number',
 	'refusal_customer_cart_empty' => 'The customer\'s basket is empty',
 	'refusal_customer_cart_market_closed' => 'The customer\'s basket is in a shop that is not selling',

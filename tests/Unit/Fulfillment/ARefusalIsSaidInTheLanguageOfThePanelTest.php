@@ -36,6 +36,15 @@ class ARefusalIsSaidInTheLanguageOfThePanelTest extends TestCase
         }
     }
 
+    /** The sentence showed a number of Saudi Arabia to the staff of a shop in another country, who then typed theirs with that code. */
+    public function test_a_number_without_its_country_is_refused_with_one_of_the_shops_own_country_as_the_example(): void
+    {
+        $this->assertStringEndsWith('+9665xxxxxxxx', RefusalInWords::of('Phone number must include country code.'));
+
+        config(['home.mobiles_begin_with' => '7', 'home.phone.country_code' => '964', 'home.phone.national_length' => 10]);
+        $this->assertStringEndsWith('+9647xxxxxxxxx', RefusalInWords::of('Phone number must include country code.'));
+    }
+
     public function test_what_a_refusal_names_stays_in_it_and_is_escaped(): void
     {
         $this->assertSame('اختر دولة المتجر من: SA, <b>AE</b> أو اتركها فارغة', RefusalInWords::of('The storefront country must be one of: SA, <b>AE</b>, or empty.'));

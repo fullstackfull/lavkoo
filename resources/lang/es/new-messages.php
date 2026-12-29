@@ -11674,7 +11674,7 @@ return [
 	'refusal_payment_method_not_switchable' => 'La tienda no puede desactivar el método de pago :1',
 	'refusal_whatsapp_account_off' => 'La conexión de WhatsApp por Lynomia Chat no está activada',
 	'refusal_whatsapp_account_incomplete' => 'Faltan datos de la conexión de WhatsApp por Lynomia Chat',
-	'refusal_phone_needs_country_code' => 'El teléfono debe empezar por el prefijo del país, por ejemplo +966512345678',
+	'refusal_phone_needs_country_code' => 'El teléfono debe empezar por el prefijo del país, por ejemplo :number',
 	'refusal_customer_has_no_phone' => 'El cliente no existe o no tiene teléfono',
 	'refusal_customer_cart_empty' => 'La cesta del cliente está vacía',
 	'refusal_customer_cart_market_closed' => 'La cesta del cliente está en una tienda que no vende ahora',

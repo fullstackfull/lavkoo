@@ -4367,7 +4367,7 @@ return [
 	'refusal_payment_method_not_switchable' => 'दुकान भुगतान विधि :1 बंद नहीं कर सकती',
 	'refusal_whatsapp_account_off' => 'Lynomia Chat का WhatsApp कनेक्शन चालू नहीं है',
 	'refusal_whatsapp_account_incomplete' => 'Lynomia Chat के WhatsApp कनेक्शन की जानकारी अधूरी है',
-	'refusal_phone_needs_country_code' => 'फ़ोन नंबर देश के कोड से शुरू होना चाहिए, जैसे +966512345678',
+	'refusal_phone_needs_country_code' => 'फ़ोन नंबर देश के कोड से शुरू होना चाहिए, जैसे :number',
 	'refusal_customer_has_no_phone' => 'ग्राहक नहीं है या उसका फ़ोन नंबर नहीं है',
 	'refusal_customer_cart_empty' => 'ग्राहक की टोकरी खाली है',
 	'refusal_customer_cart_market_closed' => 'ग्राहक की टोकरी ऐसी दुकान में है जो अभी नहीं बेचती',

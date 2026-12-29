@@ -4517,7 +4517,7 @@ return [
 	'refusal_payment_method_not_switchable' => 'পেমেন্ট পদ্ধতি :1 দোকান বন্ধ করতে পারে না',
 	'refusal_whatsapp_account_off' => 'Lynomia Chat-এর হোয়াটসঅ্যাপ সংযোগ চালু নেই',
 	'refusal_whatsapp_account_incomplete' => 'Lynomia Chat-এর হোয়াটসঅ্যাপ সংযোগের তথ্য অসম্পূর্ণ',
-	'refusal_phone_needs_country_code' => 'ফোন নম্বর দেশের কোড দিয়ে শুরু হতে হবে, যেমন +966512345678',
+	'refusal_phone_needs_country_code' => 'ফোন নম্বর দেশের কোড দিয়ে শুরু হতে হবে, যেমন :number',
 	'refusal_customer_has_no_phone' => 'গ্রাহক নেই বা ফোন নম্বর নেই',
 	'refusal_customer_cart_empty' => 'গ্রাহকের ঝুড়ি খালি',
 	'refusal_customer_cart_market_closed' => 'গ্রাহকের ঝুড়ি এমন দোকানে যা এখন বিক্রি করে না',

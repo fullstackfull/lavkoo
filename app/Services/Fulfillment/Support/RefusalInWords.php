@@ -2,6 +2,7 @@
 
 namespace App\Services\Fulfillment\Support;
 
+use App\Services\Storefront\HomeCountry;
 use Throwable;
 
 /**
@@ -142,7 +143,7 @@ final class RefusalInWords
     public static function of(string $refusal): string
     {
         if (isset(self::KNOWN[$refusal])) {
-            return translate(self::KNOWN[$refusal]);
+            return strtr(translate(self::KNOWN[$refusal]), [':number' => '+' . HomeCountry::diallingCode() . HomeCountry::numberLike()]);
         }
 
         foreach (self::KNOWN as $written => $key) {

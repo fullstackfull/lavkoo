@@ -12638,7 +12638,7 @@ ____________________________________________________on_search_engines_and_see_th
 	'refusal_payment_method_not_switchable' => 'طريقة الدفع :1 لا يمكن إيقافها من المتجر',
 	'refusal_whatsapp_account_off' => 'ربط واتساب عبر Lynomia Chat غير مفعّل',
 	'refusal_whatsapp_account_incomplete' => 'بيانات ربط واتساب عبر Lynomia Chat ناقصة',
-	'refusal_phone_needs_country_code' => 'يجب أن يبدأ رقم الهاتف برمز الدولة، مثل ‎+966512345678',
+	'refusal_phone_needs_country_code' => 'يجب أن يبدأ رقم الهاتف برمز الدولة، مثل ‎:number',
 	'refusal_customer_has_no_phone' => 'العميل غير موجود أو ليس له رقم هاتف',
 	'refusal_customer_cart_empty' => 'سلة العميل فارغة',
 	'refusal_customer_cart_market_closed' => 'سلة العميل في متجر متوقف عن البيع',
