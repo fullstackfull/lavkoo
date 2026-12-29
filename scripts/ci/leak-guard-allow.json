@@ -1979,6 +1979,12 @@
             "path": "docs/gcc/reviews/R5-arabic-texts-of-the-platform.md",
             "line": 9787,
             "reason": "The made-up example number of one sentence of the panel, which this list of sentences has always held: the list was written anew and the row moved, so the guard read an old line as a new one. The sentence now takes its example from the shop's own country and carries no digits, so this entry covers the history alone. It was never anyone's number."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/final-validation/defects.jsonl",
+            "line": 890,
+            "reason": "A made-up example in the text of one defect (DEF-PORT-29), in one commit of this change; the next commit says it in words. It shows the zero that was kept after a country code and is not anyone's number."
         }
     ]
 }
