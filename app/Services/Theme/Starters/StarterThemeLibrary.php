@@ -19,6 +19,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class StarterThemeLibrary
 {
+    /** A theme keeps the name it was added under, whatever language the panel is read in, so every look is named in one. */
+    private const NAMED_IN = 'en';
+
     public function __construct(
         private readonly ThemePortabilityService $portability,
         private readonly StorefrontThemeResolver $themes,
@@ -38,7 +41,7 @@ final class StarterThemeLibrary
         foreach ($ready += ExperiencePresets::all() as $starter => $about) {
             $slugs = array_keys(StarterDefinitions::theme($starter)['pages']);
             $ready[$starter] = [
-                'name' => str($about['label'])->headline()->replace('Lavkoo', 'LAVKOO')->value(),
+                'name' => trans(key: "new-messages.{$about['label']}", locale: self::NAMED_IN),
                 'label' => $about['label'],
                 'hint' => $about['hint'],
                 'pages' => array_combine($slugs, array_map(static fn (string $slug): array => StarterDefinitions::pageOf($starter, $slug)['title'], $slugs)),
