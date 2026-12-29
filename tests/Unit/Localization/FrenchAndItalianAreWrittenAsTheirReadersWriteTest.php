@@ -2,11 +2,16 @@
 
 namespace Tests\Unit\Localization;
 
+use App\Services\Address\AddressSnapshot;
 use App\Services\Documents\SheetValue;
+use App\Services\Installation\OpeningWords;
 use App\Services\Localization\DateInWords;
 use App\Services\Localization\NumberInWords;
 use App\Services\SellerCenter\Moment;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
@@ -54,5 +59,30 @@ class FrenchAndItalianAreWrittenAsTheirReadersWriteTest extends TestCase
     {
         $this->assertSame([$thousand, $half, '10'], array_map(static fn (int|float $number): string => NumberInWords::figure(number: $number, language: $language), [1200, 1.5, 10]));
         $this->assertSame($places, array_map(static fn (int|float $count): int => NumberInWords::placeOfItsForm(count: $count, forms: 2, language: $language), [0, 1, 1.5, 2]));
+    }
+
+    public function test_an_order_names_its_city_in_the_letters_of_the_reader(): void
+    {
+        $order = ['city_name_ar' => 'روما', 'city_name_en' => 'Roma', 'region_name_ar' => 'لاتسيو', 'region_name_en' => 'Lazio'];
+
+        foreach (['fr' => ['Roma', 'Lazio'], 'it' => ['Roma', 'Lazio'], 'en' => ['Roma', 'Lazio'], 'ar' => ['روما', 'لاتسيو'], 'sa' => ['روما', 'لاتسيو']] as $language => $names) {
+            $this->assertSame($names, [AddressSnapshot::cityName($order, $language), AddressSnapshot::regionName($order, $language)], $language);
+        }
+    }
+
+    public function test_the_pages_before_there_is_a_shop_speak_a_language_the_shop_has_texts_in(): void
+    {
+        $asks = static fn (string $languages): OpeningWords => OpeningWords::for(Request::create(uri: '/', server: ['HTTP_ACCEPT_LANGUAGE' => $languages]));
+        $texts = sys_get_temp_dir() . '/' . Str::uuid();
+        array_map(static fn (string $folder): bool => File::makeDirectory("$texts/$folder", recursive: true), ['fr', 'en']);
+        $this->app->useLangPath($texts);
+
+        try {
+            $this->assertSame(['fr', 'ltr'], [$asks('fr-FR,fr;q=0.9')->code, $asks('fr-FR,fr;q=0.9')->direction()]);
+            $this->assertSame('en', $asks('it-IT,it;q=0.9')->code, 'a shop without Italian texts would show the keys of its texts');
+            $this->assertSame('fr', $asks('it-IT,fr;q=0.8,en;q=0.5')->code);
+        } finally {
+            File::deleteDirectory($texts);
+        }
     }
 }
