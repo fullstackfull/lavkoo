@@ -9,8 +9,10 @@ use App\Services\Storefront\StorefrontContext;
 use App\Services\Theme\StorefrontBrand;
 use App\Services\Theme\UploadedLogos;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\SetsAnOperatingRule;
 use Tests\TestCase;
 
@@ -104,6 +106,39 @@ final class WhatLeavesTheShopCarriesTheLogoOfTheSiteTest extends TestCase
 
             $this->assertNull(PaperLogo::path());
         }
+    }
+
+    /** The PNG for mail programs is kept beside the uploaded logo and outlives it. */
+    #[DataProvider('waysALogoIsGone')]
+    public function test_the_png_of_a_logo_that_is_gone_stands_on_nothing(?array $row): void
+    {
+        Storage::disk('public')->delete('company/' . self::UPLOADED);
+        $this->operatingRule(key: 'company_web_logo', value: $row ?? '');
+
+        foreach ([0, 1] as $isWorn) {
+            $this->operatingRule(key: UploadedLogos::SETTING, value: $isWorn);
+
+            $this->assertSame(array_fill_keys(array_keys($this->headsOfAll()), $this->markOfTheLook), $this->headsOfAll());
+        }
+    }
+
+    /** @return array<string, array{0: array<string, string>|null}> what the row of the uploaded logo still says */
+    public static function waysALogoIsGone(): array
+    {
+        return [
+            'its file is gone' => [['image_name' => self::UPLOADED, 'storage' => 'public']],
+            'its row is empty' => [null],
+        ];
+    }
+
+    public function test_a_png_that_never_had_a_logo_of_the_site_beside_it_stays_on_the_papers_alone(): void
+    {
+        DB::table('business_settings')->where('type', 'company_web_logo')->delete();
+        Cache::flush();
+
+        $heads = $this->headsOfAll();
+
+        $this->assertSame([$this->markOfTheLook, self::ITS_PNG, self::ITS_PNG], [$heads['a letter'], $heads['a paper'], $heads['an invoice']]);
     }
 
     public function test_a_country_with_a_logo_of_its_own_writes_its_letters_under_it_and_its_papers_under_the_one_of_the_company(): void

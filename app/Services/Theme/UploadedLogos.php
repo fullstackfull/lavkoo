@@ -30,14 +30,14 @@ final readonly class UploadedLogos
 
     /**
      * Those of these pictures of the uploaded logo that may stand at the head of a letter, a paper or a receipt: none while the owner keeps his logo off the site, because what leaves the shop
-     * carries the mark its site wears. A PNG beside no picture for the site is kept off nothing, and the papers go on printing it.
+     * carries the mark its site wears, and none where the logo itself is gone, whatever was kept beside it.
      *
      * @param list<mixed> $pictures as the settings hold them, the preferred one first
      * @return list<mixed>
      */
     public function onWhatLeavesTheShop(array $pictures): array
     {
-        return $this->isThere() && !$this->areWorn() ? [] : $pictures;
+        return $this->areWorn() ? $pictures : [];
     }
 
     /**
@@ -51,14 +51,20 @@ final readonly class UploadedLogos
     }
 
     /**
-     * The same for a paper. The company that sells signs it and not the brand of a country (F-14), so it carries the platform's logo wherever the order was placed.
+     * The same for a paper. The company that sells signs it and not the brand of a country (F-14), so it carries the platform's logo wherever the order was placed. A PNG in a shop that never had
+     * a logo for its site was put there for its papers, and they print it.
      *
      * @return list<mixed>
      */
     public function onAPaper(): array
     {
         return StorefrontResolver::fromConfig()->contextOfTheMarketItStartedIn()->serve(
-            callback: fn (): array => $this->onWhatLeavesTheShop(pictures: [getWebConfig(name: 'company_web_logo_png'), getWebConfig(name: 'company_web_logo')]),
+            callback: function (): array {
+                $forTheSite = getWebConfig(name: 'company_web_logo');
+                $forPapers = getWebConfig(name: 'company_web_logo_png');
+
+                return $forTheSite === null ? [$forPapers] : $this->onWhatLeavesTheShop(pictures: [$forPapers, $forTheSite]);
+            },
         );
     }
 
