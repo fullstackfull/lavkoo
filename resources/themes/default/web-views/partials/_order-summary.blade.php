@@ -110,14 +110,7 @@ $goOn = match (true) {
             @include('web-views.partials._mixed-provider-notice', ['cartProductIds' => $cart->where('is_checked', 1)->pluck('product_id')])
             <label class="lk-choice is-many is-plain lk-sums__terms">
                 <input type="checkbox" class="payment-input-checkbox"><span class="lk-choice__mark" aria-hidden="true"></span>
-                <span class="lk-choice__said"><span>{{ translate('i_agree_to_Your') }}
-                    <a target="_blank" href="{{ businessPageUrl(slug: 'terms-and-conditions') }}">{{ translate('terms_and_condition') }}</a>
-                    @foreach ($web_config['business_pages']->where('default_status', 1) as $businessPage)
-                        @if ($businessPage['slug'] == 'privacy-policy' || $businessPage['slug'] == 'refund-policy')
-                            <a target="_blank" href="{{ businessPageUrl(slug: $businessPage['slug']) }}">{{ translate(str_replace('-', '_', $businessPage['slug'])) }}</a>
-                        @endif
-                    @endforeach
-                </span></span>
+                <span class="lk-choice__said">@include('web-views.partials._texts-agreed-to')</span>
             </label>
         @endif
 
@@ -143,14 +136,7 @@ $goOn = match (true) {
     @if (str_contains(request()->url(), 'checkout-payment'))
         <label class="lk-choice is-many is-plain">
             <input type="checkbox" class="payment-input-checkbox"><span class="lk-choice__mark" aria-hidden="true"></span>
-            <span class="lk-choice__said"><span>{{ translate('i_agree_to_Your') }}
-                <a target="_blank" href="{{ businessPageUrl(slug: 'terms-and-conditions') }}">{{ translate('terms_and_condition') }}</a>
-                @foreach ($web_config['business_pages']->where('default_status', 1) as $businessPage)
-                    @if ($businessPage['slug'] == 'privacy-policy' || $businessPage['slug'] == 'refund-policy')
-                        <a target="_blank" href="{{ businessPageUrl(slug: $businessPage['slug']) }}">{{ translate(str_replace('-', '_', $businessPage['slug'])) }}</a>
-                    @endif
-                @endforeach
-            </span></span>
+            <span class="lk-choice__said">@include('web-views.partials._texts-agreed-to')</span>
         </label>
     @endif
     <div class="lk-thumb__row">

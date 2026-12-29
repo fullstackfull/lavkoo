@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Commerce\RuleWords;
 use App\Services\Localization\NamesOfTheMonths;
 use App\Utils\RequestArea;
 use Carbon\CarbonInterval;
@@ -583,6 +584,18 @@ if (!function_exists('sideBySide')) {
     function sideBySide(array $facts): string
     {
         return implode(Session::get('direction') === 'rtl' ? '، ' : ', ', array_filter($facts, static fn (string|int|float|null $fact): bool => trim((string) $fact) !== ''));
+    }
+}
+
+if (!function_exists('beforeOneNamedInASentence')) {
+    /** What parts the things a sentence names, "one, two and three", as it stands before the one at $place of $all. Arabic writes its "and" onto the word that follows. */
+    function beforeOneNamedInASentence(int $place, int $all): string
+    {
+        return match (true) {
+            $place === 0 => '',
+            $place === $all - 1 => ' ' . RuleWords::andThen(),
+            default => Session::get('direction') === 'rtl' ? '، ' : ', ',
+        };
     }
 }
 
