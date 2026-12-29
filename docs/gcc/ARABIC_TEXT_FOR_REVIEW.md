@@ -32552,6 +32552,48 @@ resources/views/vendor-views/refund/partials/details/_story.blade.php
 :when="($hands[$status->change_by] ?? $status->change_by) . (Session::get('direction') === 'rtl' ? '، ' : ', ') . dateForItsReaders($status['created_at'], 'j F Y, g:i A')">
 resources/views/vendor-views/shop/partials/_pay-card.blade.php
 <p class="k-paycard__kind"><x-k.icon :name="Str::contains(Str::lower($kindOf), ['bank', 'iban', 'بنك', 'بنكي']) ? 'bank' : 'wallet'" :size="19" /><span dir="auto">{{ $kindOf !== '' ? $kindOf : translate('this_way_is_not_offered_any_more') }}</span></p>
+resources/lang/ae/new-messages.php
+تغيّرت حالة الرسالة
+resources/lang/ae/new-messages.php
+لا يمكن أن يزيد مبلغ الخصم على سعر أرخص خيار من خيارات المنتج
+resources/lang/ae/new-messages.php
+لا يمكن أن يزيد مبلغ الخصم على سعر المنتج
+resources/lang/ae/new-messages.php
+أضيفت قواعد التنبيه الجاهزة
+resources/lang/ae/new-messages.php
+حُفظت قاعدة التنبيه
+resources/lang/ae/new-messages.php
+لم تعد هذه القاعدة موجودة. حدّث الصفحة لترى القواعد الحالية
+resources/lang/ae/new-messages.php
+لم يصل الملف كاملًا. ارفعه مرة أخرى
+resources/lang/ks/messages.php
+تغيّرت حالة الرسالة
+resources/lang/ks/new-messages.php
+لا يمكن أن يزيد مبلغ الخصم على سعر أرخص خيار من خيارات المنتج
+resources/lang/ks/new-messages.php
+لا يمكن أن يزيد مبلغ الخصم على سعر المنتج
+resources/lang/ks/new-messages.php
+أضيفت قواعد التنبيه الجاهزة
+resources/lang/ks/new-messages.php
+حُفظت قاعدة التنبيه
+resources/lang/ks/new-messages.php
+لم تعد هذه القاعدة موجودة. حدّث الصفحة لترى القواعد الحالية
+resources/lang/ks/new-messages.php
+لم يصل الملف كاملًا. ارفعه مرة أخرى
+resources/lang/sa/messages.php
+تغيّرت حالة الرسالة
+resources/lang/sa/new-messages.php
+لا يمكن أن يزيد مبلغ الخصم على سعر أرخص خيار من خيارات المنتج
+resources/lang/sa/new-messages.php
+لا يمكن أن يزيد مبلغ الخصم على سعر المنتج
+resources/lang/sa/new-messages.php
+أضيفت قواعد التنبيه الجاهزة
+resources/lang/sa/new-messages.php
+حُفظت قاعدة التنبيه
+resources/lang/sa/new-messages.php
+لم تعد هذه القاعدة موجودة. حدّث الصفحة لترى القواعد الحالية
+resources/lang/sa/new-messages.php
+لم يصل الملف كاملًا. ارفعه مرة أخرى
 ```
 
 ## Open pull requests
@@ -32560,12 +32602,12 @@ resources/views/vendor-views/shop/partials/_pay-card.blade.php
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-29846 lines in 2 pull requests.
+29867 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 283 | 29774 | The premium redesign: every page of the panels, the website and the papers composed anew |
+| 283 | 29795 | The premium redesign: every page of the panels, the website and the papers composed anew |
 
 ## PR 220
 
@@ -32972,6 +33014,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `add_Delivery_Man` | إضافة مندوب |
 | `resources/lang/ae/new-messages.php` | `order_List` | قائمة الطلبات |
 | `resources/lang/ae/new-messages.php` | `want_to_change_status` | هل تريد تغيير الحالة |
+| `resources/lang/ae/new-messages.php` | `contact_status_changed_successfully` | تغيّرت حالة الرسالة |
 | `resources/lang/ae/new-messages.php` | `Restock_Requests` | طلبات التنبيه عند التوفر |
 | `resources/lang/ae/new-messages.php` | `order_is_on_the_way` | الطلب في الطريق |
 | `resources/lang/ae/new-messages.php` | `flash_deals` | العروض الخاطفة |
@@ -42575,6 +42618,12 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `the_requests_you_sent_from_your_wallet_and_what_became_of_each` | طلباتك من محفظتك وما صار إليه كل طلب |
 | `resources/lang/ae/new-messages.php` | `return_an_item` | إرجاع منتج |
 | `resources/lang/ae/new-messages.php` | `complete_the_marked_fields` | أكمل الحقول المحددة. |
+| `resources/lang/ae/new-messages.php` | `Discount_amount_can_not_be_greater_than_any_variation_product_unit_price` | لا يمكن أن يزيد مبلغ الخصم على سعر أرخص خيار من خيارات المنتج |
+| `resources/lang/ae/new-messages.php` | `Discount_amount_can_not_be_greater_than_unit_price` | لا يمكن أن يزيد مبلغ الخصم على سعر المنتج |
+| `resources/lang/ae/new-messages.php` | `the_shipped_alert_rules_were_installed` | أضيفت قواعد التنبيه الجاهزة |
+| `resources/lang/ae/new-messages.php` | `the_alert_rule_was_saved` | حُفظت قاعدة التنبيه |
+| `resources/lang/ae/new-messages.php` | `that_rule_is_no_longer_configured` | لم تعد هذه القاعدة موجودة. حدّث الصفحة لترى القواعد الحالية |
+| `resources/lang/ae/new-messages.php` | `the_upload_failed` | لم يصل الملف كاملًا. ارفعه مرة أخرى |
 | `resources/lang/ks/messages.php` | `set_the_marketplace_commission_by_scope_and_priority_with_no_active_rule_the_legacy_flat_percentage_applies` | حدد عمولة السوق حسب النطاق والأولوية؛ وبدون قاعدة نشطة تُطبق النسبة الثابتة القديمة |
 | `resources/lang/ks/messages.php` | `blank_for_global` | اتركه فارغًا ليكون عامًا |
 | `resources/lang/ks/messages.php` | `rate_type` | نوع المعدل |
@@ -43269,6 +43318,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/messages.php` | `confirm_payments_before_change_the_status` | أكّد الدفع قبل تغيير الحالة |
 | `resources/lang/ks/messages.php` | `connect_3rd_party_login_system_from_here` | اربط الدخول بالحسابات الخارجية من هنا |
 | `resources/lang/ks/messages.php` | `contact` | التواصل |
+| `resources/lang/ks/messages.php` | `contact_status_changed_successfully` | تغيّرت حالة الرسالة |
 | `resources/lang/ks/messages.php` | `coupon` | كوبون |
 | `resources/lang/ks/messages.php` | `coupon_Add` | إضافة كوبون |
 | `resources/lang/ks/messages.php` | `coupon_Discount_Amount` | مبلغ خصم الكوبون |
@@ -53186,6 +53236,12 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `the_requests_you_sent_from_your_wallet_and_what_became_of_each` | طلباتك من محفظتك وما صار إليه كل طلب |
 | `resources/lang/ks/new-messages.php` | `return_an_item` | إرجاع منتج |
 | `resources/lang/ks/new-messages.php` | `complete_the_marked_fields` | أكمل الحقول المحددة. |
+| `resources/lang/ks/new-messages.php` | `Discount_amount_can_not_be_greater_than_any_variation_product_unit_price` | لا يمكن أن يزيد مبلغ الخصم على سعر أرخص خيار من خيارات المنتج |
+| `resources/lang/ks/new-messages.php` | `Discount_amount_can_not_be_greater_than_unit_price` | لا يمكن أن يزيد مبلغ الخصم على سعر المنتج |
+| `resources/lang/ks/new-messages.php` | `the_shipped_alert_rules_were_installed` | أضيفت قواعد التنبيه الجاهزة |
+| `resources/lang/ks/new-messages.php` | `the_alert_rule_was_saved` | حُفظت قاعدة التنبيه |
+| `resources/lang/ks/new-messages.php` | `that_rule_is_no_longer_configured` | لم تعد هذه القاعدة موجودة. حدّث الصفحة لترى القواعد الحالية |
+| `resources/lang/ks/new-messages.php` | `the_upload_failed` | لم يصل الملف كاملًا. ارفعه مرة أخرى |
 | `resources/lang/sa/messages.php` | `3rd-party_storage_means_you_keep_your_product_pictures_on_a_different_online_storage_place_(like_google_cloud_or_amazon_s3)_instead_of_directly_on_servers.` | التخزين الخارجي يعني أنك تحتفظ بصور منتجك في مكان تخزين مختلف عبر الإنترنت (مثل google cloud أو amazon s3) بدلًا من وضعها مباشرة على الخوادم. |
 | `resources/lang/sa/messages.php` | `404_logs` | سجلات أخطاء 404 |
 | `resources/lang/sa/messages.php` | `Add` | إضافة |
@@ -53393,6 +53449,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/messages.php` | `changing_some_settings_will_take_time_to_show_effect_please_clear_session_or_wait_for_60_minutes_else_browse_from_incognito_mode` | قد يتأخر ظهور بعض التغييرات حتى ساعة. لتراها فورًا افتح المتجر في نافذة خاصة |
 | `resources/lang/sa/messages.php` | `clean_database` | تفريغ قاعدة البيانات |
 | `resources/lang/sa/messages.php` | `come_back_soon` | تم تسجيل خروجك، نراك قريبًا |
+| `resources/lang/sa/messages.php` | `contact_status_changed_successfully` | تغيّرت حالة الرسالة |
 | `resources/lang/sa/messages.php` | `coupon_not_applicable_to_selected_vendors` | لا يسري الكوبون على المتاجر المختارة |
 | `resources/lang/sa/messages.php` | `create_Role` | إنشاء دور |
 | `resources/lang/sa/messages.php` | `created_at` | أُنشئ في |
@@ -62410,6 +62467,12 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `the_requests_you_sent_from_your_wallet_and_what_became_of_each` | طلباتك من محفظتك وما صار إليه كل طلب |
 | `resources/lang/sa/new-messages.php` | `return_an_item` | إرجاع منتج |
 | `resources/lang/sa/new-messages.php` | `complete_the_marked_fields` | أكمل الحقول المحددة. |
+| `resources/lang/sa/new-messages.php` | `Discount_amount_can_not_be_greater_than_any_variation_product_unit_price` | لا يمكن أن يزيد مبلغ الخصم على سعر أرخص خيار من خيارات المنتج |
+| `resources/lang/sa/new-messages.php` | `Discount_amount_can_not_be_greater_than_unit_price` | لا يمكن أن يزيد مبلغ الخصم على سعر المنتج |
+| `resources/lang/sa/new-messages.php` | `the_shipped_alert_rules_were_installed` | أضيفت قواعد التنبيه الجاهزة |
+| `resources/lang/sa/new-messages.php` | `the_alert_rule_was_saved` | حُفظت قاعدة التنبيه |
+| `resources/lang/sa/new-messages.php` | `that_rule_is_no_longer_configured` | لم تعد هذه القاعدة موجودة. حدّث الصفحة لترى القواعد الحالية |
+| `resources/lang/sa/new-messages.php` | `the_upload_failed` | لم يصل الملف كاملًا. ارفعه مرة أخرى |
 | `resources/lang/sa/validation.php` | `approved_note` | مذكرة الموافقة |
 | `resources/lang/sa/validation.php` | `code` | الرمز |
 | `resources/lang/sa/validation.php` | `digital_product_type` | نوع التسليم |

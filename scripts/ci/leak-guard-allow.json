@@ -1883,6 +1883,96 @@
             "path": "resources/views/vendor-views/pos/order/order-details.blade.php",
             "line": 19,
             "reason": "The invented address of the account the till sells to, a constant of the platform since before. Nobody's mailbox."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Browser/validation/j1-admin-b.js",
+            "line": 662,
+            "reason": "An invented number (0500000… or 0550000…) typed by the walk in the test world, where no message leaves the machine."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Browser/validation/j1-admin-b.js",
+            "line": 709,
+            "reason": "An invented number (0500000… or 0550000…) typed by the walk in the test world, where no message leaves the machine."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Browser/validation/j1-admin-b.js",
+            "line": 749,
+            "reason": "An invented number (0500000… or 0550000…) typed by the walk in the test world, where no message leaves the machine."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Browser/validation/j1-admin-b.js",
+            "line": 1549,
+            "reason": "An invented number (0500000… or 0550000…) typed by the walk in the test world, where no message leaves the machine."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Browser/validation/j1-admin-b.js",
+            "line": 1551,
+            "reason": "An invented number (0500000… or 0550000…) typed by the walk in the test world, where no message leaves the machine."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Browser/validation/j1-admin-b.js",
+            "line": 1560,
+            "reason": "An invented number (0500000… or 0550000…) typed by the walk in the test world, where no message leaves the machine."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Browser/validation/j1-vendor.js",
+            "line": 383,
+            "reason": "An invented number (0500000… or 0550000…) typed by the walk in the test world, where no message leaves the machine."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Browser/validation/j1-vendor.js",
+            "line": 384,
+            "reason": "An invented number (0500000… or 0550000…) typed by the walk in the test world, where no message leaves the machine."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Browser/validation/j1-vendor.js",
+            "line": 463,
+            "reason": "An invented number (0500000… or 0550000…) typed by the walk in the test world, where no message leaves the machine."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Browser/validation/j1-vendor.js",
+            "line": 653,
+            "reason": "An invented number (0500000… or 0550000…) typed by the walk in the test world, where no message leaves the machine."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Browser/validation/j1-vendor.js",
+            "line": 672,
+            "reason": "An invented number (0500000… or 0550000…) typed by the walk in the test world, where no message leaves the machine."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Browser/validation/j1-vendor.js",
+            "line": 680,
+            "reason": "An invented number (0500000… or 0550000…) typed by the walk in the test world, where no message leaves the machine."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Browser/validation/j1-vendor.js",
+            "line": 691,
+            "reason": "An invented number (0500000… or 0550000…) typed by the walk in the test world, where no message leaves the machine."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Browser/validation/j1-vendor.js",
+            "line": 857,
+            "reason": "An invented number (0500000… or 0550000…) typed by the walk in the test world, where no message leaves the machine."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Browser/validation/j1-website-studio.js",
+            "line": 1399,
+            "reason": "An invented number (0500000… or 0550000…) typed by the walk in the test world, where no message leaves the machine."
         }
     ]
 }
