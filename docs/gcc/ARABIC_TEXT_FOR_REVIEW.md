@@ -61595,7 +61595,7 @@ scripts/validation/src/Dashboard.php
 return $this->section('ما الذي يُختبر', 'بدأ الاختبار من فرع `claude/system-validation` بهذه النسخ، ثم استمر على ما بُني بعدها إلى فرع التصميم الجديد. كل سطر في النتائج يحمل وقته.', ['المستودع', 'Commit SHA', 'الإصدار'], $rows, empty: 'لم تُكتب نقطة الأساس بعد.');
 ```
 
-### The shops of one country (126)
+### The shops of one country (127)
 
 `app/Services/Address/AddressCountry.php`
 
@@ -61735,6 +61735,7 @@ const ALSO_CALLED = { ar: { ps: "فلسطين" } };
 'this_link_is_incomplete_or_no_longer_works' => 'هذا الرابط غير مكتمل أو لم يعد صالحًا.',
 'this_is_still_offered_for_another_country_so_turn_it_off_first' => 'ما زال هذا معروضًا لبلد آخر، فأوقفه أو احذفه أولًا',
 'only_a_package_made_for_this_shop_belongs_here' => 'ضع هنا حزمة أُعدّت لهذا المتجر فقط. أي حزمة من مكان آخر تستبدل شكله ونصوصه وإصلاحاته.',
+'enter_a_currency_code_such_as_sar' => 'اكتب رمز العملة من ثلاثة أحرف، مثل :currency.',
 ```
 
 `resources/views/admin-views/attribute/partials/_names.blade.php`

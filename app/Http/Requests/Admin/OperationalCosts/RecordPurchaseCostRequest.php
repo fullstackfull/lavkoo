@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin\OperationalCosts;
 
 use App\Http\Controllers\Admin\OperationalCosts\DecimalRules;
+use App\Services\Storefront\HomeCountry;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -66,7 +67,7 @@ class RecordPurchaseCostRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'currency.regex' => translate('enter_a_currency_code_such_as_sar'),
+            'currency.regex' => strtr(translate('enter_a_currency_code_such_as_sar'), [':currency' => HomeCountry::currency()]),
             'regex' => translate('enter_a_plain_number_such_as_12_50'),
         ];
     }

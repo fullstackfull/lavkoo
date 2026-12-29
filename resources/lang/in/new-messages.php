@@ -8480,7 +8480,7 @@ return [
 	'what_came_in_was_worth' => 'जो आया उसका मूल्य',
 	'returned_to_the_layer' => 'परत में लौटाई गईं',
 	'came_into_stock' => 'स्टॉक में आया',
-	'enter_a_currency_code_such_as_sar' => 'मुद्रा का तीन अक्षर का कोड लिखें, जैसे SAR।',
+	'enter_a_currency_code_such_as_sar' => 'मुद्रा का तीन अक्षर का कोड लिखें, जैसे :currency।',
 	'markets_that_sell_now' => 'अभी बिक्री कर रहे बाज़ार',
 	'no_end_is_known_yet' => 'समाप्ति का समय अभी पता नहीं',
 	'not_known_yet' => 'अभी पता नहीं',
