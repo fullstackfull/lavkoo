@@ -10,12 +10,14 @@ use Illuminate\Support\ViewErrorBag;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\PublicAnswers\OpensTheWholeShop;
 use Tests\Support\PublicAnswers\WholeShop;
+use Tests\Support\TeachesSqliteTheDateFunctionsOfMysql;
 use Tests\TestCase;
 
 /** What a shop, a visitor or a customer wrote is read by others: on a page, in a letter and in a sheet it stays words. */
 final class WhatOthersWroteIsPrintedAsWordsTest extends TestCase
 {
     use OpensTheWholeShop;
+    use TeachesSqliteTheDateFunctionsOfMysql;
 
     private const WORDS = '<p class="ql-align-center">كريم</p><img src="https://lavkoo.test/a.png" onerror="written()"><script>written()</script></textarea>';
 
@@ -54,7 +56,7 @@ final class WhatOthersWroteIsPrintedAsWordsTest extends TestCase
     public function test_the_panel_shows_them_and_runs_none_of_them(string $address): void
     {
         $this->actingAs((new Admin())->forceFill(['id' => 1, 'admin_role_id' => 1, 'status' => 1, 'name' => 'Owner']), 'admin')->withoutMiddleware();
-        DB::connection()->getPdo()->sqliteCreateFunction('DATE_FORMAT', static fn (string $date, string $format): string => date('Y-m', strtotime($date)));
+        $this->teachSqliteTheDateFunctionsOfMysql();
 
         $this->assertNothingRuns((string) $this->get($address)->assertOk()->getContent());
     }

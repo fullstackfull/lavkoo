@@ -52,6 +52,9 @@ class InboxNameIsTextTest extends TestCase
 
         $this->buildCoreSchema();
         $this->buildTheInboxTables();
+        Schema::table('orders', static function (Blueprint $table): void {
+            $table->unsignedBigInteger('delivery_man_id')->nullable();
+        });
         $this->withoutMiddleware([
             Localization::class, DetectMobile::class, ApplySeoRedirects::class, NoIndexThemePreview::class, RecordHttpTelemetry::class,
             MonitorRequest::class, RecordAnalytics::class, ActivationCheckMiddleware::class, MaintenanceModeMiddleware::class,
