@@ -120,7 +120,7 @@ class TheEarningDocumentIsPrintedInTheMoneyOfItsRowTest extends ApiAddressTestCa
         yield 'riyals alone' => [[self::RIYALS], "1,234.50\u{00A0}SAR", 'SAR'];
         yield 'sales that record nothing' => [[self::NOTHING_RECORDED], "1,234.50\u{00A0}SAR", 'SAR'];
         yield 'dinars alone' => [[self::DINARS], "1,234.500\u{00A0}KD", 'KD'];
-        yield 'both' => [[self::RIYALS, self::DINARS], '1,234.500 (Several currencies added together)', 'Several currencies added together'];
+        yield 'both' => [[self::RIYALS, self::DINARS], '1,234.500', 'Several currencies added together'];
     }
 
     /** @param list<array<string, mixed>> $moneys */
@@ -138,7 +138,8 @@ class TheEarningDocumentIsPrintedInTheMoneyOfItsRowTest extends ApiAddressTestCa
         $page = $this->get(route('admin.report.vendor-earning'))->assertOk()->getContent();
 
         $this->assertStringContainsString('<b>' . $written . '</b>', $page);
-        $this->assertStringContainsString('<b dir="ltr">' . (count($moneys) > 1 ? '' : $sign) . '1.2K+</b>', $page, 'the sum in the middle of the ring');
+        $this->assertStringContainsString('<b dir="ltr">' . (count($moneys) > 1 ? '' : $sign) . '1.2K+</b>', $page, 'the sum over the ribbon');
+        $this->assertSame(count($moneys) > 1, str_contains($page, '<span>' . $sign . '</span>'), 'a sum over two currencies says that it is one');
     }
 
     // ---------------------------------------------------------------- reading the page

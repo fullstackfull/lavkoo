@@ -57,11 +57,12 @@ class CustomerProductReadsAreNarrowedTest extends TestCase
 
     /**
      * What the scan read when this register was written. Both can only move in one direction, and the messages say which. One less of each since
-     * the coupons offered to an app are asked of the basket itself, which reads its products once.
+     * the coupons offered to an app are asked of the basket itself, which reads its products once,
+     * and one less since the search in the head of the website asks only for what it shows, and no more for the goods of the shops it names.
      */
-    private const STARTS_READ = 92;
+    private const STARTS_READ = 91;
 
-    private const NARROWED = 82;
+    private const NARROWED = 81;
 
     public function test_no_customer_facing_product_read_bypasses_the_narrowing_without_a_verdict_in_this_file(): void
     {

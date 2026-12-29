@@ -75,8 +75,8 @@ final class WhatFlowedThroughTheWallets
     /** @return Collection<int, array{day: string, currency: string, source: string, came: float, went: float, movements: int}> what one day, one source and one money had */
     private static function parts(array $filters): Collection
     {
-        $model = new WalletTransaction();
-        $has = Schema::getColumnListing($model->getTable());
+        $movements = WalletTransaction::query();
+        $has = Schema::getColumnListing($movements->getModel()->getTable());
         // What WalletRowMoney reads of a movement; a movement of a time before a column existed names nothing there.
         $told = array_values(array_intersect(['transaction_type', 'currency_code', 'source_type', MarketBalanceKind::MARKET_COLUMN], $has));
         // Thousands of rows tell a few dozen things: whether a market keeps its balances itself is asked once for each of them, and is forgotten with this answer.
@@ -86,7 +86,7 @@ final class WhatFlowedThroughTheWallets
         };
         $bonus = in_array(self::BONUS, $has, true) ? 'sum(admin_bonus)' : '0';
 
-        return $model->newQuery()
+        return $movements
             ->tap(static fn (Builder $query): Builder => DateRangeFilter::keepDays(query: $query, from: $filters['from'] ?? null, to: $filters['to'] ?? null))
             ->when(!in_array($filters['transaction_type'] ?? null, [null, '', 'all'], true), static fn (Builder $query): Builder => $query->where('transaction_type', $filters['transaction_type']))
             ->when(!in_array($filters['customer_id'] ?? null, [null, '', 'all'], true), static fn (Builder $query): Builder => $query->where('user_id', $filters['customer_id']))
