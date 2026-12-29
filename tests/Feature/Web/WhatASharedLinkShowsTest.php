@@ -130,6 +130,60 @@ class WhatASharedLinkShowsTest extends TestCase
         $this->assertSame(['A lamp for <reading>', 'Brass, made by hand.'], $this->saidOf(self::PRODUCT, 'og:title', 'og:description'));
     }
 
+    /** @return array<string, array{string}> */
+    public static function lists(): array
+    {
+        return [
+            'a department' => ['/category/category-1'],
+            'a brand' => ['/brand/brand-1'],
+            'every product' => ['/products'],
+            'the departments' => ['/categories'],
+            'the brands' => ['/brands'],
+            'an offer that ends soon' => ['/flash-deals/1'],
+            'the shops' => ['/vendors'],
+        ];
+    }
+
+    #[DataProvider('lists')]
+    public function test_the_link_of_a_list_names_the_list_in_the_language_of_the_reader(string $page): void
+    {
+        DB::table('flash_deals')->update(['title' => 'عروض "الخريف"']);
+
+        $this->withSession(['local' => 'sa', 'direction' => 'rtl']);
+        $name = $this->nameOfTheTab($page);
+
+        $this->assertMatchesRegularExpression('/^\p{Arabic}/u', $name);
+        $this->assertSame([$name, $name], $this->saidOf($page, 'og:title', 'twitter:title'));
+    }
+
+    /** @return array<string, array{string, string, array<string, int|string>, string}> a list, where the panel keeps what is written for it, and the folder of its picture */
+    public static function listsWithWordsOfTheirOwn(): array
+    {
+        return [
+            'a department' => ['/category/category-1', 'seo_meta_info', ['seoable_type' => 'App\Models\Category', 'seoable_id' => 1, 'title' => 'Creams & oils', 'description' => 'For every skin.', 'image' => 'chosen.png'], 'seo-meta-info'],
+            'the brands' => ['/brands', 'robots_meta_contents', ['page_name' => 'brands', 'meta_title' => 'Creams & oils', 'meta_description' => 'For every skin.', 'meta_image' => 'chosen.png'], 'robots-meta-content'],
+        ];
+    }
+
+    /** @param array<string, int|string> $row */
+    #[DataProvider('listsWithWordsOfTheirOwn')]
+    public function test_the_link_of_a_list_shows_what_the_owner_wrote_and_chose_for_it(string $page, string $table, array $row, string $folder): void
+    {
+        DB::table($table)->insert($row);
+        Storage::disk('public')->put($folder . '/chosen.png', 'a picture');
+
+        $this->assertSame(array_fill(0, 2, 'Creams & oils'), $this->saidOf($page, 'og:title', 'twitter:title'));
+        $this->assertSame(array_fill(0, 2, 'For every skin.'), $this->saidOf($page, 'og:description', 'twitter:description'));
+        $this->assertPictureOf($page, 'storage/app/public/' . $folder . '/chosen.png');
+    }
+
+    private function nameOfTheTab(string $page): string
+    {
+        preg_match('#<title>(.*?)</title>#s', (string) $this->get($page)->assertOk()->getContent(), $said);
+
+        return html_entity_decode($said[1] ?? '', ENT_QUOTES);
+    }
+
     private function assertPictureOf(string $page, string $picture): void
     {
         $this->assertSame(array_fill(0, 2, dynamicStorage($picture)), $this->saidOf($page, 'og:image', 'twitter:image'), $page);
