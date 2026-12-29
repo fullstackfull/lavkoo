@@ -7,6 +7,9 @@ use App\Utils\Helpers;
 use App\Utils\SMSModule;
 use App\Events\EmailVerificationEvent;
 use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 
 class CustomerAuthService
@@ -111,6 +114,19 @@ class CustomerAuthService
             $keepReturnUrl = session('keep_customer_login_redirect_url');
         }
         return $keepReturnUrl;
+    }
+
+    /** Who signs out stays where anybody may stand: a page of the account would send them to the sign-in and ask for it. */
+    public function getAddressAfterSigningOut(): string
+    {
+        $address = $this->getCustomerAuthReturnURL();
+        try {
+            $isOnlyForCustomers = in_array('customer', Route::getRoutes()->match(Request::create($address))->gatherMiddleware(), true);
+        } catch (HttpException) {
+            $isOnlyForCustomers = true;
+        }
+
+        return $isOnlyForCustomers ? route('home') : $address;
     }
 
     /**

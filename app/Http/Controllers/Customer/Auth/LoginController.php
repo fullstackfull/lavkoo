@@ -195,14 +195,14 @@ class LoginController extends Controller
 
     public function logout(Request $request)
     {
-        $authAttemptRedirectUrl = $this->customerAuthService->getCustomerAuthReturnURL();
+        $address = $this->customerAuthService->getAddressAfterSigningOut();
         auth()->guard('customer')->user()?->update(['cm_firebase_token_web' => null]);
         auth()->guard('customer')->logout();
         session()->forget('wish_list');
         session()->forget('customer_fcm_topic');
         $this->customerAuthService->forgetPendingSocialLogin();
         Toastr::success(translate('come_back_soon') . '!');
-        return redirect($authAttemptRedirectUrl);
+        return redirect($address);
     }
 
     public function getLoginModalView(Request $request): JsonResponse

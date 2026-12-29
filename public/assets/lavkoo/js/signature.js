@@ -284,11 +284,12 @@
     addEventListener("load", stepAside);
     stepAside();
 
-    const fixed = [...document.querySelectorAll(".lk-dock, .product-details-sticky")];
-    const clear = () => root.style.setProperty("--lk-bars", Math.max(0, ...fixed.map((one) => one.offsetHeight ? innerHeight - one.offsetTop : 0)) + "px");
+    // The bar of the basket is drawn anew with every change, so the bars are asked for each time.
+    const fixed = () => [...document.querySelectorAll(".lk-dock, .product-details-sticky, .lk-thumb")];
+    const clear = () => root.style.setProperty("--lk-bars", Math.max(0, ...fixed().map((one) => one.offsetHeight ? innerHeight - one.offsetTop : 0)) + "px");
     if (window.ResizeObserver) {
         const watcher = new ResizeObserver(() => requestAnimationFrame(clear));
-        fixed.forEach((one) => watcher.observe(one));
+        fixed().forEach((one) => watcher.observe(one));
     }
     addEventListener("resize", clear, { passive: true });
     clear();
