@@ -253,7 +253,7 @@ final class TheLoyaltyQuoteComesFromOnePlaceTest extends TestCase
         WalletTables::setSetting('currency_model', $currencyModel);
         config(['gcc.loyalty.point_value' => $rule]);
 
-        $this->assertStringContainsString(self::POINTS . ' ' . translate('point') . " = {$printed}", $this->thePage());
+        $this->assertStringContainsString(countOf('point', self::POINTS) . " = {$printed}", $this->thePage());
 
         if ($isWhatIsPaid) {
             PointConversions::onTheWebsite(customerId: self::CUSTOMER_ID, points: self::POINTS);

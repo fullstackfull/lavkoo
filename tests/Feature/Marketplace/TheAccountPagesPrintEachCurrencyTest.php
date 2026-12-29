@@ -80,7 +80,7 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
         $this->earnAndAskForAPayout(currency: 'KWD', cleared: 12.22, commission: 0.917, pending: 7.005, asked: 5.125, paidAs: ['BHD', 6.278, 1.225]);
 
         $this->assertPageSays(
-            ['Waiting for the return period to end 7.005KD', 'Past its return period 11.303KD', 'Reserved for payouts 5.125KD', 'You can ask for 6.178KD', '5.125KD Paid as: 6.278 BHD'],
+            ['In its return period 7.005KD', 'Past its return period 11.303KD', 'Reserved for payouts 5.125KD', 'You can ask for 6.178KD', '5.125KD Paid as: 6.278 BHD'],
             $this->payoutsOfTheVendorPanel(),
         );
         $this->assertPageSays(['5.125KD 6.278 BHD Exchange rate: 1.225'], $this->payoutsOfTheAdminPanel());
@@ -95,7 +95,7 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
         );
         $this->assertPageSays(['6.178KD Withdrawable', 'Pending 7.005KD'], $this->overviewOfTheVendorPanel());
         $this->assertPageSays(
-            ['6.178KD Withdrawable now Past its return period 11.303KD', 'Waiting for the return period to end 7.005KD', 'Reserved for payouts 5.125KD'],
+            ['6.178KD Withdrawable now Past its return period 11.303KD', 'In its return period 7.005KD', 'Reserved for payouts 5.125KD'],
             $this->homeOfTheSellerCenter(),
         );
     }
@@ -105,7 +105,7 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
         $this->earnAndAskForAPayout(currency: 'SAR', cleared: 98.4, commission: 7.38, pending: 1200.55, asked: 41.01, paidAs: ['USD', 10.9361, 0.266667]);
 
         $this->assertPageSays(
-            ['Waiting for the return period to end 1,200.55SR', 'Past its return period 91.02SR', 'Reserved for payouts 41.01SR', 'You can ask for 50.01SR', '41.01SR Paid as: 10.94 USD'],
+            ['In its return period 1,200.55SR', 'Past its return period 91.02SR', 'Reserved for payouts 41.01SR', 'You can ask for 50.01SR', '41.01SR Paid as: 10.94 USD'],
             $this->payoutsOfTheVendorPanel(),
         );
         $this->assertPageSays(['41.01SR 10.94 USD Exchange rate: 0.266667'], $this->payoutsOfTheAdminPanel());
@@ -120,7 +120,7 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
         );
         $this->assertPageSays(['50.01SR Withdrawable', 'Pending 1,200.55SR'], $this->overviewOfTheVendorPanel());
         $this->assertPageSays(
-            ['50.01SR Withdrawable now Past its return period 91.02SR', 'Waiting for the return period to end 1,200.55SR', 'Reserved for payouts 41.01SR'],
+            ['50.01SR Withdrawable now Past its return period 91.02SR', 'In its return period 1,200.55SR', 'Reserved for payouts 41.01SR'],
             $this->homeOfTheSellerCenter(),
         );
     }

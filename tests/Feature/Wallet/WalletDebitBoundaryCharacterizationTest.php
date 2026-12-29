@@ -232,7 +232,7 @@ class WalletDebitBoundaryCharacterizationTest extends TestCase
         $response = $this->placePosWalletSale(customer: $customer, amount: 100);
 
         $response->assertOk();
-        $this->assertSame(['Order placed successfully'], $this->toastMessages());
+        $this->assertSame(['The sale is done'], $this->toastMessages());
         $order = DB::table('orders')->where('id', 100001)->first();
         $this->assertSame(['wallet', 'paid', 'POS'], [$order->payment_method, $order->payment_status, $order->order_type]);
         $this->assertEquals([100, 100], [$order->order_amount, $order->paid_amount]);
