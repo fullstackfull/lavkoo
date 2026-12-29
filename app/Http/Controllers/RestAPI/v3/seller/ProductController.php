@@ -44,6 +44,7 @@ use App\Services\Marketplace\BrandRegistryService;
 use App\Services\ProductBarcodeSheetService;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\ProductService;
+use App\Services\Seo\RulesForSearchEngines;
 use App\Services\StockClearanceProductService;
 use App\Traits\AnswersAProductToItsForm;
 use App\Traits\CacheManagerTrait;
@@ -1347,17 +1348,7 @@ class ProductController extends Controller
             "product_id" => $product['id'],
             "title" => $request['meta_title'] ?? ($product ? $product['meta_title'] : null),
             "description" => $request['meta_description'] ?? ($product ? $product['meta_description'] : null),
-            "index" => $request['meta_index'] == 'index' ? '' : 'noindex',
-            "no_follow" => $request['meta_no_follow'] == 'nofollow' ? 'nofollow' : '',
-            "no_image_index" => $request['meta_no_image_index'] ? 'noimageindex' : '',
-            "no_archive" => $request['meta_no_archive'] ? 'noarchive' : '',
-            "no_snippet" => $request['meta_no_snippet'] ?? 0,
-            "max_snippet" => $request['meta_max_snippet'] ?? 0,
-            "max_snippet_value" => $request['meta_max_snippet_value'] ?? 0,
-            "max_video_preview" => $request['meta_max_video_preview'] ?? 0,
-            "max_video_preview_value" => $request['meta_max_video_preview_value'] ?? 0,
-            "max_image_preview" => $request['meta_max_image_preview'] ?? 0,
-            "max_image_preview_value" => $request['meta_max_image_preview_value'] ?? 0,
+            ...RulesForSearchEngines::sentIn(request: $request, kept: $product?->seoInfo),
             "image" => $request->meta_image ?? ($product ? ($product->seoInfo->image ?? $product['meta_image']) : null),
             "created_at" => now(),
             "updated_at" => now(),
