@@ -35,4 +35,13 @@ class TheTextsOfTheCheckoutAreNamedInASentenceTest extends TestCase
         self::assertSame($read, trim(html_entity_decode(strip_tags($sentence))));
         self::assertSame(1 + count($pages), substr_count($sentence, '<a '));
     }
+
+    /** Every link of the shop is a box, and a line may end before a box: the "and" that Arabic writes onto a word stood alone at the end of its line. */
+    public function test_a_named_text_is_a_word_of_its_line(): void
+    {
+        $sheet = (string) file_get_contents(public_path('assets/lavkoo/css/areas/buying.css'));
+
+        self::assertStringContainsString('.lk-sums__terms a,body.lk .lk-sums .lk-thumb a{display:inline;', $sheet);
+        self::assertStringContainsString('body.lk .lk-thumb.lk-thumb .lk-choice a{display:inline;', $sheet);
+    }
 }

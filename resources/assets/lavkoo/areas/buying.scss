@@ -39,7 +39,7 @@ body.lk .lk-sums { width: 100%; max-width: none; margin: 0; padding: 0; @media (
   &__name { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.5; } &__many { color: var(--lk-second-ink); white-space: nowrap; }
   &__coupon { &.lk-ticket { filter: none; } label { margin: 0; } input { width: 100%; min-width: 0; height: 32px; padding: 0; border: 0; background: none; color: inherit; font-size: 16px; font-weight: 600; &:focus { outline: none; box-shadow: none; } } &:has(input:focus-visible) { outline: 3px solid var(--lk-focus, var(--lk-primary)); outline-offset: 2px; border-radius: 20px; } &.lk-ticket > * { padding-block: 14px; } b { font-size: calc(18px * var(--lk-scale, 1)); letter-spacing: .04em; overflow-wrap: anywhere; } &.is-taken { animation: lk-torn-in .55s var(--lk-ease) both; } }
   &__refused { margin: 8px 4px 0; color: var(--lk-error); font-size: calc(14px * var(--lk-scale, 1)); font-weight: 600; } form { margin: 0; }
-  &__terms a, .lk-thumb a { text-decoration: underline; text-underline-offset: 3px; }
+  &__terms a, .lk-thumb a { display: inline; text-decoration: underline; text-underline-offset: 3px; }
   &__on { justify-self: center; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--lk-second-ink); font-size: calc(14.5px * var(--lk-scale, 1)); font-weight: 600; }
   &__promises { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin: 0; padding: 16px 0 0; border-top: 1px solid var(--lk-hair); list-style: none; li { display: flex; align-items: center; gap: 10px; color: var(--lk-second-ink); font-size: calc(13.5px * var(--lk-scale, 1)); line-height: 1.5; } img { flex: none; width: 26px; height: 26px; object-fit: contain; } }
 }
@@ -50,7 +50,7 @@ html[data-lk-mode="dark"] body.lk .lk-sums__promises img { filter: invert(.88); 
 // Under the thumb: what it comes to and the next step, until the button of the page is in sight.
 body.lk .lk-thumb.lk-thumb { position: fixed; inset: auto 0 0; z-index: 1030; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 26px 26px 0 0; box-shadow: 0 -16px 34px -24px var(--lk-shade); @include sheet-of-glass; transition: transform var(--lk-swift) var(--lk-ease), visibility var(--lk-swift);
   &.stick { height: auto; opacity: 1; visibility: hidden; transform: translateY(105%); }
-  .lk-choice { min-height: 44px; padding: 0 0 8px; border: 0; background: none; font-size: calc(13.5px * var(--lk-scale, 1)); a { text-decoration: underline; text-underline-offset: 3px; } }
+  .lk-choice { min-height: 44px; padding: 0 0 8px; border: 0; background: none; font-size: calc(13.5px * var(--lk-scale, 1)); a { display: inline; text-decoration: underline; text-underline-offset: 3px; } }
 }
 body.lk .lk-thumb__row { display: flex; align-items: center; justify-content: space-between; gap: 16px; .lk-btn { flex: 1 1 auto; max-width: 60%; } }
 body.lk .lk-thumb__sum { display: grid; min-width: 0; --lk-price: 21px; .lk-price { font-variant-numeric: normal; } small { color: var(--lk-second-ink); } }
