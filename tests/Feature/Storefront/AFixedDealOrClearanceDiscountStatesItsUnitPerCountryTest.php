@@ -27,6 +27,9 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
     use SellsOneProductInTwoMarkets;
 
     /** One product in each of the six markets, and the unit its amounts have to be in. */
+    private const MORE_THAN_THE_PRICE = 'Discount_amount_can_not_be_greater_than_unit_price';
+    private const MORE_THAN_THE_CHEAPEST_KIND = 'Discount_amount_can_not_be_greater_than_any_variation_product_unit_price';
+
     private const THE_SIX_MARKETS = [
         'SA' => ['id' => self::IN_SAUDI_ARABIA, 'symbol' => 'SAR', 'currency' => null, 'decimals' => null],
         'KW' => ['id' => self::IN_KUWAIT, 'symbol' => 'KD', 'currency' => 'KWD', 'decimals' => 3],
@@ -138,7 +141,7 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
 
         $answer = $this->postDiscounts($screen, [$productId => $amount], type: 'flat', typedAgain: $typedAgain);
 
-        $this->assertStringContainsString('can not be greater than', $answer->json('message'), $screen . ' took ' . $amount . ' off a price below it');
+        $this->assertSame(translate($byVariant ? self::MORE_THAN_THE_CHEAPEST_KIND : self::MORE_THAN_THE_PRICE), $answer->json('message'), $screen . ' took ' . $amount . ' off a price below it');
         $this->assertSame($typedAgain ? [1.0] : [], DB::table('stock_clearance_products')->pluck('discount_amount')->map(floatval(...))->all());
     }
 
@@ -168,7 +171,7 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
             }
 
             $refused = $this->postDiscounts($screen, [$productId => $above], type: 'flat', typedAgain: $typedAgain);
-            $this->assertStringContainsString('can not be greater than', $refused->json('message'), $screen . ' took ' . $above . ' off a file of ' . $upTo);
+            $this->assertSame(translate(self::MORE_THAN_THE_CHEAPEST_KIND), $refused->json('message'), $screen . ' took ' . $above . ' off a file of ' . $upTo);
             $this->assertSame($typedAgain ? 1.0 : 0.0, (float) $this->discountOf($productId));
 
             $this->assertSaved($this->postDiscounts($screen, [$productId => $upTo], type: 'flat', typedAgain: $typedAgain), by: $screen);
@@ -183,7 +186,7 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
         $this->openTheSale($screen);
 
         $refused = $this->postDiscounts($screen, [self::IN_KUWAIT => '7.501'], type: 'flat', typedAgain: false);
-        $this->assertStringContainsString('can not be greater than', $refused->json('message'));
+        $this->assertSame(translate(self::MORE_THAN_THE_PRICE), $refused->json('message'));
 
         $this->type($screen, [self::IN_KUWAIT => '7.5']);
         $this->assertStoredAmount(7.5, $this->discountOf(self::IN_KUWAIT), $screen . ' was typed 7.5 dinars');
