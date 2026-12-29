@@ -21,6 +21,8 @@
         <server name="APP_ENV" value="testing"/>
         <!-- The reference tests describe the shop the platform was written for. What another shop's own country changes is tested by name. -->
         <server name="STORE_HOME_COUNTRY" value="SA"/>
+        <!-- The answers recorded for the two apps were written on this clock. Which clock a shop goes by is tested by name. -->
+        <server name="APP_TIMEZONE" value="Asia/Dhaka"/>
         <server name="STORE_WRITES_DECIMALS_AS_TYPED" value="false"/>
         <server name="BCRYPT_ROUNDS" value="4"/>
         <!-- The cost module ships off (config/operational_costs.php); its tests run with the master switch on and say so where they test the off state. -->

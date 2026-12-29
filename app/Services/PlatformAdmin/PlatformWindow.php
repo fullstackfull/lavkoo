@@ -10,9 +10,9 @@ use Carbon\CarbonImmutable;
  * No query of the API reads further back than the longest window. A window that asks for more is cut at its old end, and says so; one that
  * cannot be read, or whose end comes before its start, is refused.
  *
- * The days are those of the zone the rows were stamped in, which is the PHP default zone and not `app.timezone`: Eloquent writes `created_at` with
- * the wall clock of `Carbon::now()`, and the application sets that zone at boot from the merchant's own `timezone` setting (ConfigServiceProvider),
- * so it can differ from `app.timezone`. A window built in `app.timezone` would then be hours away from the orders it counts.
+ * The days are those of the zone the rows were stamped in, which is the PHP default zone: Eloquent writes `created_at` with the wall clock of
+ * `Carbon::now()`, and the application sets that zone at boot from the merchant's own `timezone` setting (ConfigServiceProvider). A window built in
+ * any other zone would be hours away from the orders it counts.
  */
 final readonly class PlatformWindow
 {

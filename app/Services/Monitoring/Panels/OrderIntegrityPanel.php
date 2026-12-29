@@ -1513,9 +1513,8 @@ class OrderIntegrityPanel implements Panel
      * A stamp the shop wrote, in the timezone the dashboard renders in.
      *
      * The shop writes its timestamps in config('app.timezone'); monitoring stores its own in UTC.
-     * Reading an order's created_at as UTC would put every order six hours away from the truth on
-     * this deployment, so the source zone is the process zone, exactly as the queue panel does for
-     * failed_jobs.
+     * Reading an order's created_at as UTC would put every order hours away from the truth, so the
+     * source zone is the process zone, exactly as the queue panel does for failed_jobs.
      */
     private function shopStamp(mixed $stored): ?string
     {
@@ -1537,8 +1536,8 @@ class OrderIntegrityPanel implements Panel
     /**
      * A UTC bound turned into the literal the shop's own columns are comparable with.
      *
-     * The same six-hour error in the other direction: a window computed in UTC and compared against
-     * a column written in Asia/Dhaka silently reads the wrong six hours.
+     * The same error in the other direction: a window computed in UTC and compared against a column
+     * written on the shop's own clock silently reads the wrong hours.
      */
     private function shopBound(Carbon $moment): string
     {

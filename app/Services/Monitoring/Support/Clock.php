@@ -7,11 +7,12 @@ use Illuminate\Support\Carbon;
 /**
  * One clock for the whole monitoring system, and it runs on UTC.
  *
- * This class exists because of a bug that silently emptied every chart. This deployment has
- * `app.timezone` set to Asia/Dhaka while the PHP process default is Asia/Kuwait — so
+ * This class exists because of a bug that silently emptied every chart. `app.timezone` was
+ * Asia/Dhaka while the PHP process default was Asia/Kuwait, the zone chosen in the panel — so
  * `Carbon::now()` returned 03:49 while `Carbon::createFromTimestamp()` returned 00:49 for the same
  * instant. Buckets were therefore WRITTEN three hours away from where they were later LOOKED FOR,
  * and every "last 15 minutes" query came back empty on a system that was recording perfectly.
+ * The two are one zone now (ConfigServiceProvider); a process may still be started in another.
  *
  * Nothing about that failure is visible: no error, no exception, just a dashboard that says there
  * has been no traffic. So the rule is absolute — every timestamp that monitoring stores or

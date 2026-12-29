@@ -328,7 +328,7 @@ class SchedulerCollector implements Collector
             // Cron expressions are evaluated in the SCHEDULER's timezone — the one Laravel uses when
             // it decides to run a task — and the result is then converted to UTC for comparison
             // against stored run times. Evaluating "daily at 02:00" in UTC on a shop configured for
-            // Asia/Dhaka would call a task late by six hours every single day.
+            // Asia/Riyadh would call a task late by three hours every single day.
             $local = $now->copy()->setTimezone(config('app.timezone', 'UTC'));
 
             return Clock::parse(Carbon::instance((new \Cron\CronExpression($expression))->getPreviousRunDate($local, 0, true)));

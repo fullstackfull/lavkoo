@@ -451,8 +451,7 @@ class ThemeManagementController extends BaseController
         }
 
         // On the clock of the theme's own market (F-08). The form sends a `datetime-local` value, which carries no zone, and this platform
-        // has ONE zone for every market -- `Asia/Dhaka` -- so "publish at nine" typed on the Emirati screen used to mean nine in Dhaka,
-        // i.e. six in the morning in Dubai.
+        // has ONE zone for every market, so "publish at nine" typed on the Emirati screen used to mean nine o'clock where the platform is.
         $clock = app(ThemeScheduleClock::class);
         // Read with a rescue, because this path tolerates a theme read that throws on purpose (StorefrontThemeScheduledPublishTest) and a
         // clock that made the read load-bearing would turn a tolerated failure into a 500. No theme means the platform's own clock, which

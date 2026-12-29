@@ -11,10 +11,9 @@ use Illuminate\Support\Carbon;
  * so an instant left in UTC would come back shifted by that zone's UTC offset — and every
  * "is this event older than the last one?" comparison afterwards would be wrong by hours.
  *
- * Which zone that is matters: config('app.timezone') is only where it starts. This store's merchant setting
+ * Which zone that is matters: it starts as the clock of the shop's own country, and the merchant's setting
  * (BusinessSetting `timezone`, applied by ConfigServiceProvider with date_default_timezone_set()) overrides it
- * at runtime, and the two differ on this deployment. Carbon reads the database back in the zone that is
- * actually in force, so that is the one used here.
+ * at runtime. Carbon reads the database back in the zone that is actually in force, so that is the one used here.
  *
  * Every provider time is converted here, once, before it is stored or compared.
  */

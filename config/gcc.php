@@ -545,8 +545,8 @@ return [
         'landing_country' => null,
 
         // `timezone` is the market's own clock, for the times an operator of that market TYPES (F-08). `config/app.php` sets one zone for
-        // the whole platform (`Asia/Dhaka`, which is the upstream vendor's), so "publish at nine" entered on the Emirati screen meant nine
-        // o'clock in Dhaka -- six in the morning in Dubai. The stored moment stays absolute and in the platform's zone, as every other
+        // the whole platform, that of the shop's own country or the one chosen in the panel, so "publish at nine" entered on the Emirati
+        // screen meant nine o'clock where the platform is. The stored moment stays absolute and in the platform's zone, as every other
         // timestamp of this database is; what the market's zone decides is how the operator's wall clock is read and written back to them.
         // The six are the GCC's, none of which observes daylight saving, so no market's schedule moves twice a year.
         //

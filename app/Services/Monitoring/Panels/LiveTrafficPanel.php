@@ -122,10 +122,10 @@ class LiveTrafficPanel implements Panel
      * The same instant as Clock, written the way the shop's own tables wrote theirs.
      *
      * visit_sessions and telemetry_requests are stamped by TelemetryRecorder with Carbon::now(),
-     * which resolves to the PHP process timezone — not to UTC, and on this deployment not even to
-     * app.timezone. Monitoring's tables are UTC. Comparing a UTC boundary against a column written
-     * in local wall time is precisely the failure Clock exists to prevent: here it is a three-hour
-     * error, which on a five-minute window returns nothing at all while the shop is busy.
+     * which resolves to the PHP process timezone and not to UTC. Monitoring's tables are UTC.
+     * Comparing a UTC boundary against a column written in local wall time is precisely the failure
+     * Clock exists to prevent: here it is a three-hour error, which on a five-minute window returns
+     * nothing at all while the shop is busy.
      *
      * So the instant still comes from Clock and only its presentation changes, once, here.
      * date_default_timezone_get() is not a clock read — it is the zone Carbon::now() resolves in,

@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\BusinessSetting;
+use App\Services\Storefront\HomeCountry;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
 
@@ -27,8 +28,8 @@ class LocalDatabaseRefresh extends Command
      */
     public function handle(): void
     {
-        $this->upsertBusinessSetting('timezone', 'Asia/Dhaka');
-        $this->upsertBusinessSetting('country_code', 'BD');
+        $this->upsertBusinessSetting('timezone', (string) config('home.timezone'));
+        $this->upsertBusinessSetting('country_code', HomeCountry::code());
 
         Artisan::call('optimize:clear');
         $this->info('Local database settings refreshed successfully.');

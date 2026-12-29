@@ -25,11 +25,12 @@ use Illuminate\Support\Str;
  *
  * Two things here are about honesty rather than convenience.
  *
- * The log file's timestamps are NOT UTC. Monolog writes them in the process timezone, which
- * Laravel sets from app.timezone — Asia/Dhaka on this deployment — while everything monitoring
- * stores is UTC. Parsing a log line as if it were UTC would shift every entry by six hours and
- * line it up against the wrong deploy, which is the same class of bug Clock exists to prevent. So
- * each line is parsed in the log's own timezone and converted once, through Clock::display().
+ * The log file's timestamps are NOT UTC. Monolog writes them in the process timezone, which is
+ * app.timezone — that of the shop's own country, or the one chosen in the panel — while everything
+ * monitoring stores is UTC. Parsing a log line as if it were UTC would shift every entry by the
+ * hours between the two and line it up against the wrong deploy, which is the same class of bug
+ * Clock exists to prevent. So each line is parsed in the log's own timezone and converted once,
+ * through Clock::display().
  *
  * And LOG_LEVEL decides what is in the file at all. At `warning` there is no info or debug line to
  * find, so a quiet log is not evidence that nothing happened — it is evidence about the threshold.
@@ -657,7 +658,7 @@ class LogsPanel implements Panel
     }
 
     /**
-     * The timezone Monolog stamped the file in: PHP's default, which Laravel sets from app.timezone.
+     * The timezone Monolog stamped the file in: PHP's default, which is kept equal to app.timezone.
      */
     private function logTimezone(): string
     {

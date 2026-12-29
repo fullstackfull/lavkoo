@@ -1,5 +1,8 @@
 <?php
 
+// The country this shop is a shop of says which clock it goes by. Loaded as a file because the configuration is not there yet while this one is read.
+$home = require __DIR__ . '/home.php';
+
 return [
 
     /*
@@ -61,13 +64,13 @@ return [
     | Application Timezone
     |--------------------------------------------------------------------------
     |
-    | Here you may specify the default timezone for your application, which
-    | will be used by the PHP date and date-time functions. The timezone
-    | is set to "UTC" by default as it is suitable for most use cases.
+    | The clock of the shop's own country (config/home.php), or the one the
+    | server names. The time zone the owner chooses in the panel takes its
+    | place as the application starts (App\Providers\ConfigServiceProvider).
     |
     */
 
-    'timezone' => 'Asia/Dhaka',
+    'timezone' => env('APP_TIMEZONE') ?: $home['timezone'],
 
     /*
     |--------------------------------------------------------------------------

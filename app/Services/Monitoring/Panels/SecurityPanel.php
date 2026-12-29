@@ -1371,10 +1371,10 @@ class SecurityPanel implements Panel
      * The same instant as Clock, written the way the shop's own tables wrote theirs.
      *
      * telemetry_requests and audit_logs are stamped with Carbon::now(), which resolves in the PHP
-     * process timezone — not UTC, and on this deployment not app.timezone either. Monitoring's own
-     * tables are UTC. Comparing a UTC boundary against a column written in local wall time is the
-     * exact failure Clock exists to prevent: here it is a several-hour error, which returns an
-     * empty security page while the shop is being probed.
+     * process timezone and not in UTC. Monitoring's own tables are UTC. Comparing a UTC boundary
+     * against a column written in local wall time is the exact failure Clock exists to prevent:
+     * here it is a several-hour error, which returns an empty security page while the shop is
+     * being probed.
      */
     private function shopWindowStart(int $minutes): Carbon
     {
