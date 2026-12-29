@@ -7,7 +7,7 @@
 </x-k.field>
 <x-k.field :label="translate('what_the_customer_pays_for_it')" for="k-way-cost" required>
     <span class="k-draw__money">
-        <input type="number" min="0" step="{{ smallestUnitOfTheDefaultCurrency() }}" max="1000000" name="cost" id="k-way-cost" value="{{ old('cost', isset($method) ? currencyConverter($method['cost']) : '') }}" class="form-control" placeholder="{{ translate('ex') . ': ' . usdToDefaultCurrency('10') }}" inputmode="decimal" required>
+        <input type="number" min="0" step="{{ smallestUnitOfTheDefaultCurrency() }}" max="1000000" name="cost" id="k-way-cost" value="{{ old('cost', isset($method) ? usdToDefaultCurrencyForEditing(amount: $method['cost']) : '') }}" class="form-control" placeholder="{{ translate('ex') . ': ' . usdToDefaultCurrency('10') }}" inputmode="decimal" required>
         <span>{{ getCurrencySymbol(currencyCode: getCurrencyCode(type: 'default')) }}</span>
     </span>
 </x-k.field>

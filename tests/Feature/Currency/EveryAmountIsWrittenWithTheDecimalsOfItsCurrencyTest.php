@@ -5,6 +5,7 @@ namespace Tests\Feature\Currency;
 use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\ViewErrorBag;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsStorefrontMoneyWorld;
 use Tests\TestCase;
@@ -134,6 +135,20 @@ final class EveryAmountIsWrittenWithTheDecimalsOfItsCurrencyTest extends TestCas
                 $this->assertSame($stored, currencyConverter(amount: usdToDefaultCurrencyForEditing(amount: $stored)));
             }
         });
+    }
+
+    /** The price of a way of sending stands in the form of the shop as its customers read it, so saving the form unchanged changes nothing. */
+    public function test_the_price_of_a_way_of_sending_survives_the_form_of_the_shop(): void
+    {
+        config(['gcc.storefronts.enabled' => false, 'gcc.storefronts.currency.enabled' => false]);
+        $this->setTheSetting('system_default_currency', DB::table('currencies')->where('code', 'SAR')->value('id'));
+        $stored = 12.0;
+
+        $form = view('vendor-views.shipping-method._fields', ['method' => ['title' => 'By hand', 'duration' => '2 days', 'cost' => $stored], 'errors' => new ViewErrorBag()])->render();
+        preg_match('/name="cost"[^>]*value="([^"]*)"/', $form, $shown);
+
+        $this->assertSame(45.0, (float) $shown[1]);
+        $this->assertEqualsWithDelta($stored, currencyConverter(amount: (float) $shown[1]), 0.0000001);
     }
 
     /**
