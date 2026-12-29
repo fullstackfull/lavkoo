@@ -3,6 +3,6 @@
 <section class="tbs is-home">
     <div class="container">
         @include('theme-sections.partials.heading', ['s' => [], 'head' => ['title' => $title, 'subtitle' => $under ?? '', 'way' => $way ?? null, 'row' => ($rail ?? true) ? $__shelfId : null]])
-        @include('theme-sections.partials.shelf', ['s' => [], 'rail' => $rail ?? true, 'id' => $__shelfId, 'products' => $products])
+        @include('theme-sections.partials.shelf', ['s' => [], 'rail' => $rail ?? true, 'id' => $__shelfId, 'products' => $products, 'quickView' => true])
     </div>
 </section>

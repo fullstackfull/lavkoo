@@ -21,6 +21,6 @@
                 @endforeach
             </div>
         </div>
-        @include('theme-sections.partials.shelf', ['s' => [], 'rail' => true, 'id' => 'ml-home-flash', 'class' => 'ml-flash__shelf', 'products' => $__dealProducts])
+        @include('theme-sections.partials.shelf', ['s' => [], 'rail' => true, 'id' => 'ml-home-flash', 'class' => 'ml-flash__shelf', 'products' => $__dealProducts, 'quickView' => true])
     </div>
 </section>
