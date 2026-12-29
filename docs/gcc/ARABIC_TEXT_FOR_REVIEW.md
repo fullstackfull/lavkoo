@@ -32594,6 +32594,8 @@ resources/lang/sa/new-messages.php
 لم تعد هذه القاعدة موجودة. حدّث الصفحة لترى القواعد الحالية
 resources/lang/sa/new-messages.php
 لم يصل الملف كاملًا. ارفعه مرة أخرى
+scripts/validation/src/Dashboard.php
+return $this->section('ما الذي يُختبر', 'بدأ الاختبار من فرع `claude/system-validation` بهذه النسخ، ثم استمر على ما بُني بعدها إلى فرع التصميم الجديد. كل سطر في النتائج يحمل وقته.', ['المستودع', 'Commit SHA', 'الإصدار'], $rows, empty: 'لم تُكتب نقطة الأساس بعد.');
 ```
 
 ## Open pull requests
