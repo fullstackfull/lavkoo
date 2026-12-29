@@ -12899,4 +12899,5 @@ return [
 	'the_site_shows_these_three_pictures' => 'साइट पर ये तीन चित्र दिखते हैं',
 	'switched_off_it_shows_the_logo_drawn_with_its_look' => 'बंद होने पर साइट के डिज़ाइन के साथ बना लोगो दिखता है।',
 	'by_night_and_on_a_dark_ground_stands_the_logo_of_the_foot' => 'डार्क मोड में और गहरी पृष्ठभूमि पर फ़ुटर का लोगो दिखता है।',
+	'last_7_days' => 'पिछले 7 दिन',
 ];

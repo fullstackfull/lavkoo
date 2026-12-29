@@ -1,3 +1,4 @@
+@use('App\Services\Localization\LanguageOfAFolder')
 @use('App\Services\Notification\LetterBrand')
 @use('App\Services\Notification\WhatALetterIsFor')
 @php
@@ -68,4 +69,7 @@
 @push('script')
     <script src="{{ dynamicAsset(path: 'public/assets/back-end/js/admin/business-setting/email-template.js') }}"></script>
     <script src="{{ dynamicAsset(path: 'public/assets/backend/libs/summernote/summernote-bs5.min.js') }}"></script>
+    @if (LanguageOfAFolder::isArabic(getDefaultLanguage()))
+        <script src="{{ dynamicAsset(path: 'public/assets/backend/libs/summernote/lang/summernote-ar-AR.js') }}"></script>
+    @endif
 @endpush

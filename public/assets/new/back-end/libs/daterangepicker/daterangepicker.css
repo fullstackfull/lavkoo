@@ -425,3 +425,55 @@
         clear: none !important;
     }
 }
+
+/* A language read from right to left: the earlier month stands on the right beside the ranges, a week runs to the left and the arrows point outwards. */
+.daterangepicker.rtl,
+.daterangepicker.rtl .ranges {
+    direction: rtl;
+    text-align: right;
+}
+
+.daterangepicker.rtl .drp-selected {
+    padding: 0 0 0 8px;
+    direction: ltr;
+}
+
+.daterangepicker.rtl .drp-buttons {
+    text-align: left;
+}
+
+.daterangepicker.rtl .calendar-table .next span {
+    transform: rotate(135deg);
+    -webkit-transform: rotate(135deg);
+}
+
+.daterangepicker.rtl .calendar-table .prev span {
+    transform: rotate(-45deg);
+    -webkit-transform: rotate(-45deg);
+}
+
+.daterangepicker.rtl td.start-date:not(.end-date) {
+    border-radius: 0 4px 4px 0;
+}
+
+.daterangepicker.rtl td.end-date:not(.start-date) {
+    border-radius: 4px 0 0 4px;
+}
+
+.daterangepicker.show-ranges.rtl .drp-calendar.left {
+    border-right: 1px solid #ddd;
+}
+
+.daterangepicker.show-ranges.rtl:not(.single) .drp-calendar.right {
+    border-right: 0;
+}
+
+@media (min-width: 564px) {
+    .daterangepicker.rtl .drp-calendar {
+        float: right;
+    }
+
+    .daterangepicker.rtl .drp-calendar.left {
+        clear: right;
+    }
+}

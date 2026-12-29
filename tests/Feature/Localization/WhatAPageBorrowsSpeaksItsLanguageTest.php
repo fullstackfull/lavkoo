@@ -3,12 +3,14 @@
 namespace Tests\Feature\Localization;
 
 use App\Services\Localization\LanguageOfAFolder;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Finder\Finder;
 use Tests\TestCase;
 
 /**
- * The list with a search, the picture that fills the screen and the field of a telephone number are borrowed, and speak English until a page lends them words.
+ * The list with a search, the picture that fills the screen, the calendar, the editor of a letter and the field of a telephone number are borrowed, and speak
+ * English until a page lends them words.
  * On an Arabic page the countries of a telephone number stood in English, a search that found nothing said «No results found», and a form that was cleared
  * put the number into Saudi Arabia, whatever the country of the shop.
  */
@@ -50,7 +52,10 @@ final class WhatAPageBorrowsSpeaksItsLanguageTest extends TestCase
             preg_match_all('/data-([a-z]+)="([^"]*)"/', view(self::WORDS)->render(), $lent);
             $words = array_combine($lent[1], $lent[2]);
 
-            $this->assertSame(['nothing', 'choose', 'loading', 'search', 'remove', 'clear', 'photo', 'previous', 'next', 'countries', 'country'], array_keys($words));
+            $this->assertSame([
+                'nothing', 'choose', 'loading', 'search', 'remove', 'clear', 'photo', 'previous', 'next',
+                'apply', 'cancel', 'empty', 'chosen', 'today', 'yesterday', 'week', 'days', 'month', 'before', 'countries', 'country',
+            ], array_keys($words));
             foreach ($words as $what => $word) {
                 $this->assertMatchesRegularExpression($ofIt, $word, "$what in $language");
             }
@@ -64,6 +69,8 @@ final class WhatAPageBorrowsSpeaksItsLanguageTest extends TestCase
         yield 'the start of a telephone field' => ['backend/libs/intl-tel-input/js/intlTelInout-validation.js', ['"sa"', "'sa'"]];
         yield 'the photographs of a product' => ['front-end/js/custom.js', []];
         yield 'the countries of the checkout' => ['front-end/js/bootstrap-select.min.js', []];
+        yield 'the start of the calendar' => ['new/back-end/libs/daterangepicker/daterangepicker-init.js', []];
+        yield 'the Arabic of the editor of a letter' => ['backend/libs/summernote/lang/summernote-ar-AR.js', []];
     }
 
     #[DataProvider('scripts')]
@@ -82,6 +89,34 @@ final class WhatAPageBorrowsSpeaksItsLanguageTest extends TestCase
         $script = (string) file_get_contents(public_path('assets/front-end/js/custom.js'));
 
         $this->assertStringContainsString('a11y: { prevSlideMessage: $(previous).attr("aria-label"), nextSlideMessage: $(next).attr("aria-label") }', $script);
+    }
+
+    public function test_the_calendar_names_its_ranges_and_buttons_by_the_words_the_page_lends(): void
+    {
+        $start = (string) file_get_contents(public_path('assets/new/back-end/libs/daterangepicker/daterangepicker-init.js'));
+        $words = (string) file_get_contents(public_path('assets/backend/words-of-borrowed-parts.js'));
+
+        preg_match_all('/called\(["\']([^"\']+)["\']\)/', $start, $asked);
+        $this->assertSame(['Today', 'Yesterday', 'Last 7 Days', 'Last 30 Days', 'This Month', 'Last Month', 'Clear'], array_values(array_unique($asked[1])));
+        foreach ($asked[1] as $word) {
+            $this->assertMatchesRegularExpression('/"' . $word . '": words\.[a-z]+/', $words);
+        }
+        $this->assertDoesNotMatchRegularExpression('/^\s*(?:"[A-Z][^"]*"|[A-Z][a-z]+): \[|cancelLabel: ["\']/m', $start, 'a range or a button is named in English');
+    }
+
+    public function test_the_editor_of_a_letter_has_an_arabic_word_for_every_one_it_asks_for(): void
+    {
+        $page = (string) file_get_contents(resource_path('views/admin-views/business-settings/email-template/index.blade.php'));
+        $editor = (string) file_get_contents(public_path('assets/backend/libs/summernote/summernote-bs4.js'));
+        $arabic = (string) file_get_contents(public_path('assets/backend/libs/summernote/lang/summernote-ar-AR.js'));
+
+        $this->assertMatchesRegularExpression('~summernote-bs5\.min\.js.*isArabic\(getDefaultLanguage\(\)\).*summernote/lang/summernote-ar-AR\.js~s', $page);
+        $english = Str::betweenFirst($editor, "'en-US': {", "\n  }\n});");
+        preg_match_all("/^ {6}'?([\w.]+)'?: '/m", $english, $asked);
+        $this->assertGreaterThan(120, count($asked[1]));
+        foreach (array_count_values($asked[1]) as $word => $times) {
+            $this->assertSame($times, preg_match_all('/(?<![\w.])"?' . preg_quote($word, '/') . '"?: "/', $arabic), "the editor lacks Arabic for $word");
+        }
     }
 
     /** A closed list has nothing to draw: it stopped with an error whenever a telephone was turned at the address of the checkout. Its makers repaired it so in 1.13.3. */

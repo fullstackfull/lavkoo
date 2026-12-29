@@ -1,8 +1,8 @@
 "use strict";
 
 /**
- * What a page borrows from others speaks English until the page lends it words: the list with a search, the picture that fills the screen and the field of a
- * telephone number. It stands behind the list and the field and before what starts them, and has the words on its own tag.
+ * What a page borrows from others speaks English until the page lends it words: the list with a search, the picture that fills the screen, the calendar and the
+ * field of a telephone number. It stands behind the list and the field and before what starts them, and has the words on its own tag.
  */
 (function () {
     const words = document.currentScript.dataset;
@@ -36,7 +36,32 @@
             window.jQuery.fn.selectpicker.defaults = { noneSelectedText: words.choose, noneResultsText: words.nothing };
         }
     });
+    window.jQuery?.(() => {
+        if (window.jQuery.fn.daterangepicker) {
+            window.jQuery.fn.daterangepicker.defaultOptions = wordsOfTheCalendar();
+        }
+    });
     window.jQuery?.(document).on("loaded.bs.select", ({ target }) => target.closest(".bootstrap-select")?.querySelector(".bs-searchbox input")?.setAttribute("aria-label", words.search));
+
+    /** The days a calendar writes into a field stay as the server reads them; only what is read on it changes. */
+    function wordsOfTheCalendar() {
+        const name = (form, day) => new Intl.DateTimeFormat(`${language}-u-ca-gregory`, { ...form, timeZone: "UTC" }).format(day);
+        const itsOwnNames = {
+            daysOfWeek: Array.from({ length: 7 }, (_, day) => name({ weekday: "narrow" }, Date.UTC(2023, 0, 1 + day))),
+            monthNames: Array.from({ length: 12 }, (_, month) => name({ month: "short" }, Date.UTC(2023, month, 1))),
+        };
+
+        return {
+            called: {
+                "Today": words.today, "Yesterday": words.yesterday, "Last 7 Days": words.week, "Last 30 Days": words.days,
+                "This Month": words.month, "Last Month": words.before, "Clear": words.empty,
+            },
+            locale: {
+                direction: document.documentElement.dir || "ltr", applyLabel: words.apply, cancelLabel: words.cancel, customRangeLabel: words.chosen,
+                ...(language.startsWith("en") ? {} : itsOwnNames),
+            },
+        };
+    }
 
     if (window.intlTelInputGlobals) {
         nameTheCountriesOfATelephoneNumber(window.intlTelInputGlobals);

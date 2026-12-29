@@ -13048,4 +13048,5 @@ return [
 	'the_site_shows_these_three_pictures' => 'সাইটে এই তিনটি ছবি দেখানো হয়',
 	'switched_off_it_shows_the_logo_drawn_with_its_look' => 'বন্ধ থাকলে সাইটের নকশার সঙ্গে আঁকা লোগোটি দেখা যায়।',
 	'by_night_and_on_a_dark_ground_stands_the_logo_of_the_foot' => 'ডার্ক মোডে ও গাঢ় পটভূমিতে ফুটারের লোগো দেখা যায়।',
+	'last_7_days' => 'গত ৭ দিন',
 ];
