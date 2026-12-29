@@ -208,10 +208,10 @@
     ["pointerdown", "keydown", "focusin"].forEach((touch) => addEventListener(touch, () => document.body.classList.add("is-woken"), { once: true, passive: true }));
 
     /** One part of the page after the other is laid out for good while the page has nothing else to do, and all of them at once for whoever moves on or comes back to where they stood. */
-    const waiting = [...document.querySelectorAll(".tbs ~ .tbs, .lk-foot")];
-    const layOutAll = () => waiting.splice(0).forEach((part) => part.classList.add("is-laid"));
-    const layOutNext = () => waiting.length && (window.requestIdleCallback || setTimeout)(() => {
-        waiting.splice(0, 1).forEach((part) => part.classList.add("is-laid"));
+    const notLaid = [...document.querySelectorAll(".tbs ~ .tbs, .lk-foot")];
+    const layOutAll = () => notLaid.splice(0).forEach((part) => part.classList.add("is-laid"));
+    const layOutNext = () => notLaid.length && (window.requestIdleCallback || setTimeout)(() => {
+        notLaid.splice(0, 1).forEach((part) => part.classList.add("is-laid"));
         layOutNext();
     });
     if (location.hash || performance.getEntriesByType("navigation")[0]?.type !== "navigate") layOutAll();
