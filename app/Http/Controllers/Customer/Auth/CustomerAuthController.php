@@ -7,6 +7,7 @@ use App\Services\Identity\CustomerPhone;
 use App\Services\Identity\OneTimeCodeNumber;
 use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Utils\Helpers;
+use App\Utils\RequestText;
 use App\Utils\SMSModule;
 use App\Utils\CartManager;
 use Illuminate\Http\Request;
@@ -358,20 +359,16 @@ class CustomerAuthController extends Controller
         }
 
         $token = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $this->identityFrom($request)]);
-        $otpResendTime = app(OneTimeCodeResendInterval::class)->seconds();
-        if ($token) {
-            $token_time = Carbon::parse($token['created_at']);
-            $convertTime = $token_time->addSeconds((int)$otpResendTime);
-            $getTimeInSecond = $convertTime > Carbon::now() ? Carbon::now()->diffInSeconds($convertTime) : 0;
-        } else {
-            $getTimeInSecond = 0;
-        }
+        $resendInterval = app(OneTimeCodeResendInterval::class);
+        // Counted from the moment the door of this page counts from: resendPhoneOTPRequest() reads the last change of the row, the others its making.
+        $isForANewPassword = base64_decode(RequestText::of($request['action'])) === 'password-reset';
+        $getTimeInSecond = $token ? $resendInterval->remainingSecondsAfter(issuedAt: $token[$isForANewPassword ? 'updated_at' : 'created_at']) : 0;
         $userVerify = 0;
 
         return view(VIEW_FILE_NAMES['customer_auth_verify_otp_login'], [
             'userVerify' => $userVerify,
             'identity' => $request['identity'],
-            'otpResendTime' => $otpResendTime,
+            'otpResendTime' => $resendInterval->seconds(),
             'getTimeInSecond' => $getTimeInSecond,
             'otpFromType' => $request['action'] ?? '',
         ]);

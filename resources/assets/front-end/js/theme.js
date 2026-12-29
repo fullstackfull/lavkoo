@@ -800,9 +800,9 @@ function _defineProperty(e, t, r) {
         function tick() {
             var m = Math.floor(seconds / 60);
             var s = seconds % 60;
-            seconds--;
             counter.html(m + ":" + (s < 10 ? "0" : "") + String(s));
             if (seconds > 0) {
+                seconds--;
                 setTimeout(tick, 1000);
                 $(".resend-otp-button").attr("disabled", true);
                 $(".resend_otp_custom").slideDown();

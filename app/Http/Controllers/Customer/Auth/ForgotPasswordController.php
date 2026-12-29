@@ -273,10 +273,7 @@ class ForgotPasswordController extends Controller
             return redirect()->route('customer.auth.recover-password');
         }
 
-        $otp_resend_time = app(OneTimeCodeResendInterval::class)->seconds();
-        $token_time = Carbon::parse($token_info->created_at);
-        $convert_time = $token_time->addSeconds((int)$otp_resend_time);
-        $time_count = $convert_time > Carbon::now() ? Carbon::now()->diffInSeconds($convert_time) : 0;
+        $time_count = app(OneTimeCodeResendInterval::class)->remainingSecondsAfter(issuedAt: $token_info->created_at);
 
         return view(VIEW_FILE_NAMES['otp_verification'], compact('time_count'));
     }

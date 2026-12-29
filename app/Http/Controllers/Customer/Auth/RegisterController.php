@@ -208,7 +208,6 @@ class RegisterController extends Controller
         $phoneVerification = getLoginConfig(key: 'phone_verification');
         $emailVerification = getLoginConfig(key: 'email_verification');
 
-        $getTime = 0;
         $userVerify = 1;
         $verifyType = '';
         if ($phoneVerification && !$user['is_phone_verified']) {
@@ -221,12 +220,7 @@ class RegisterController extends Controller
 
         $OTPIdentity = $request['type'] && base64_decode($request['type']) == 'phone_verification' ? $user['phone'] : $user['email'];
         $token = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $OTPIdentity]);
-        if ($token) {
-            $otpResendTime = app(OneTimeCodeResendInterval::class)->seconds();
-            $tokenTime = Carbon::parse($token['created_at']);
-            $convertTime = $tokenTime->addSeconds((int)$otpResendTime);
-            $getTime = $convertTime > Carbon::now() ? Carbon::now()->diffInSeconds($convertTime) : 0;
-        }
+        $getTime = $token ? app(OneTimeCodeResendInterval::class)->remainingSecondsAfter(issuedAt: $token['created_at']) : 0;
 
         return view(VIEW_FILE_NAMES['customer_auth_verify'], [
             'user' => $user,

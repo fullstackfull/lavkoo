@@ -325,7 +325,6 @@ $("#customerOtpVerify").click(function () {
                 function new_tick() {
                     let minutes = Math.floor(newSeconds / 60);
                     let seconds = newSeconds % 60;
-                    newSeconds--;
                     newCounter.html(
                         minutes +
                         ":" +
@@ -333,6 +332,7 @@ $("#customerOtpVerify").click(function () {
                         String(seconds)
                     );
                     if (newSeconds > 0) {
+                        newSeconds--;
                         setTimeout(new_tick, 1000);
                         $(".resend-otp-button").attr("disabled", true);
                         $(".resend_otp_custom").slideDown();

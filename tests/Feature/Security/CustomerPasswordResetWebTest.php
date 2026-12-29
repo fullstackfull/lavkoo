@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Security;
 
+use App\Http\Controllers\Customer\Auth\CustomerAuthController;
 use App\Services\Identity\OneTimeCodeResendInterval;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -288,6 +290,25 @@ class CustomerPasswordResetWebTest extends CustomerPasswordResetTestCase
         $this->assertPasswordWasChanged($this->submitNewPassword(base64_decode($query['identity']), $query['token']));
 
         $this->assertTookPassword($owner);
+    }
+
+    /** The button that asks for another code opens in the second the door opens in, also for who asked for a code before: the page counts from what the door counts from. */
+    public function test_the_page_counts_down_to_the_second_the_door_opens_in(): void
+    {
+        $this->textMessagesThroughZender();
+        $this->customer(self::OWNER_PHONE, self::OWNER_EMAIL);
+        $this->requestCode(self::OWNER_PHONE);
+        $this->travel(OneTimeCodeResendInterval::WHAT_THE_APPS_ARE_TOLD + 30)->seconds();
+        $this->requestCode(self::OWNER_PHONE);
+        $this->travel(10)->seconds();
+
+        $page = app(CustomerAuthController::class)->loginVerifyPhone(new Request(['identity' => base64_encode(self::OWNER_PHONE), 'action' => base64_encode('password-reset')]));
+        $wait = $page->getData()['getTimeInSecond'];
+        $this->assertEqualsWithDelta(OneTimeCodeResendInterval::WHAT_THE_APPS_ARE_TOLD - 10, $wait, 1);
+
+        $this->travel($wait)->seconds();
+        $this->resendCode(self::OWNER_PHONE);
+        $this->assertCount(3, Http::recorded(fn ($request): bool => $request['phone'] === self::OWNER_PHONE));
     }
 
     /**
