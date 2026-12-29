@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('vendor_registration'))
+@section('title', translate('Why_Sell_With_Us'))
 @section('content')
     <x-k.area name="pages" script />
     <div class="content container-fluid k-invite">

@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('vendor_registration'))
+@section('title', translate('business_Process'))
 
 @section('content')
     <x-k.area name="pages" script />

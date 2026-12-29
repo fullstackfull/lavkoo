@@ -33,6 +33,8 @@ class GenerateAdminRoutesJson extends Command
         'admin/business-settings/inhouse-shop/setup' => 'Shop_Settings',
         'admin/delivery-man/withdraw-list' => 'delivery_Man_Withdraw_Request_List',
         'admin/pages-and-media/add' => 'Add_New_Page',
+        'admin/pages-and-media/vendor-registration-settings/business-process' => 'business_Process',
+        'admin/pages-and-media/vendor-registration-settings/download-app' => 'download_App',
         'admin/pages-and-media/vendor-registration-settings/faq' => 'questions_a_new_vendor_asks',
         'admin/pages-and-media/vendor-registration-settings/index' => 'vendor_Registration',
         'admin/pages-and-media/vendor-registration-settings/with-us' => 'Why_Sell_With_Us',

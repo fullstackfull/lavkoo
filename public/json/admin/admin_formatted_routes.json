@@ -1906,8 +1906,8 @@
         "type": "page"
     },
     {
-        "page_title": "vendor_registration",
-        "page_title_value": "vendor_registration",
+        "page_title": "business_Process",
+        "page_title_value": "business_Process",
         "key": "YWRtaW4vcGFnZXMtYW5kLW1lZGlhL3ZlbmRvci1yZWdpc3RyYXRpb24tc2V0dGluZ3MvYnVzaW5lc3MtcHJvY2Vzcw==",
         "uri": "admin/pages-and-media/vendor-registration-settings/business-process",
         "uri_count": 4,
@@ -1917,8 +1917,8 @@
         "type": "page"
     },
     {
-        "page_title": "vendor_registration",
-        "page_title_value": "vendor_registration",
+        "page_title": "download_App",
+        "page_title_value": "download_App",
         "key": "YWRtaW4vcGFnZXMtYW5kLW1lZGlhL3ZlbmRvci1yZWdpc3RyYXRpb24tc2V0dGluZ3MvZG93bmxvYWQtYXBw",
         "uri": "admin/pages-and-media/vendor-registration-settings/download-app",
         "uri_count": 4,
