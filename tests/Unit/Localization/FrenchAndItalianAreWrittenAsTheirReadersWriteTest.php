@@ -11,6 +11,7 @@ use App\Services\Search\ArabicTextNormalizer;
 use App\Services\SellerCenter\Moment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -121,6 +122,24 @@ class FrenchAndItalianAreWrittenAsTheirReadersWriteTest extends TestCase
         $this->assertStringContainsString('...(["fr", "it"].includes(language) ? { firstDay: 1 } : {})', File::get(public_path('assets/backend/words-of-borrowed-parts.js')));
         foreach (['lavkoo-panels/css/panels.css', 'lavkoo/css/signature.css'] as $sheet) {
             $this->assertMatchesRegularExpression('/:is\(\[lang=fr\], ?\[lang=it\]\) body[^{}]*\.text-capitalize\)?\{text-transform:none !important\}/', File::get(public_path("assets/$sheet")), $sheet);
+        }
+    }
+
+    #[TestWith(['fr', 'fr-FR'])]
+    #[TestWith(['it', 'it-IT'])]
+    #[TestWith(['en', null])]
+    #[TestWith(['sa', null])]
+    public function test_the_editor_of_a_page_is_given_its_words(string $language, ?string $words): void
+    {
+        session()->put('local', $language);
+        $page = File::get(resource_path('views/admin-views/pages-and-media/page.blade.php'));
+        $script = Blade::render(Str::between($page, "@push('script')", '@endpush'));
+
+        $this->assertSame($words !== null, str_contains($script, 'summernote/lang/'));
+        if ($words !== null) {
+            $this->assertStringContainsString("lang/summernote-$words.min.js", $script);
+            $this->assertStringContainsString("lang: \"$words\"", $script);
+            $this->assertFileExists(public_path("assets/back-end/plugins/summernote/lang/summernote-$words.min.js"));
         }
     }
 
