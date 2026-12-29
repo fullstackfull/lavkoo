@@ -21312,4 +21312,7 @@ ____________________________________________________on_search_engines_and_see_th
 	'the_letters_the_invoices_and_the_receipts_carry_the_logo_of_the_site' => 'تحمل رسائل البريد والفواتير وإيصالات نقطة البيع الشعار نفسه الذي يظهر في الموقع.',
 	'seller_tax_number' => 'الرقم الضريبي للبائع',
 	'from_one_day_to_another' => 'من :from إلى :to',
+	'the_name_the_courier_gave_your_shop' => 'اسم متجرك لدى شركة التوصيل',
+	'it_goes_with_every_parcel_so_that_the_courier_knows_it_is_yours_ask_the_courier_for_it' => 'يُرسل مع كل شحنة لتعرف الشركة أنها من متجرك. اطلبه من الشركة.',
+	'write_the_name_the_courier_gave_your_shop_before_you_switch_it_on' => 'اكتب اسم متجرك لدى شركة التوصيل قبل التفعيل.',
 ];

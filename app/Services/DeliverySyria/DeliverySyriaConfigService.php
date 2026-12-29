@@ -24,8 +24,11 @@ class DeliverySyriaConfigService
 
     public const DEFAULT_BASE_URL = 'https://deliverysyria.com';
 
-    /** X-Platform value we send on outbound calls (note the spelling — it differs from the inbound one). */
-    public const DEFAULT_PLATFORM = 'pharmacyesyria';
+    /**
+     * X-Platform value a shop goes on sending that switched the courier on before the panel asked for a name (note the spelling — it differs from the inbound one).
+     * It is the name of one shop at the courier, so it is offered to no other.
+     */
+    private const PLATFORM_OF_A_SHOP_THAT_NAMED_NONE = 'pharmacyesyria';
 
     /** X-Platform value the courier sends us on the inbound status webhook. */
     public const INBOUND_PLATFORM = 'deliverysyria';
@@ -70,11 +73,21 @@ class DeliverySyriaConfigService
         return $url !== '' ? rtrim($url, '/') : self::DEFAULT_BASE_URL;
     }
 
+    /** The X-Platform value of outbound calls: the name the courier knows this shop by. */
     public function platform(): string
     {
-        $platform = trim((string) ($this->raw()['platform'] ?? ''));
+        return $this->platformSaved() ?: self::PLATFORM_OF_A_SHOP_THAT_NAMED_NONE;
+    }
 
-        return $platform !== '' ? $platform : self::DEFAULT_PLATFORM;
+    /** The name as the panel shows it: the one that was saved, or the one the parcels go out under while the courier is on. Empty where somebody still has to write it. */
+    public function platformForThePanel(): string
+    {
+        return $this->isEnabled() ? $this->platform() : $this->platformSaved();
+    }
+
+    private function platformSaved(): string
+    {
+        return trim($this->get('platform'));
     }
 
     /** A default operational field (hub_id, delivery_type_id, packaging_id, pickup_*) as a string. */

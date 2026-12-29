@@ -39,7 +39,7 @@ class DeliverySyriaController extends BaseController
             'hasSecret' => $this->config->secretToken() !== '',
             'hasWebhookToken' => $this->config->webhookToken() !== '',
             'baseUrl' => $this->config->baseUrl(),
-            'platform' => $this->config->platform(),
+            'platform' => $this->config->platformForThePanel(),
             'hubId' => $this->config->get('hub_id'),
             'deliveryTypeId' => $this->config->get('delivery_type_id', '1'),
             'packagingId' => $this->config->get('packaging_id', '1'),
@@ -81,12 +81,18 @@ class DeliverySyriaController extends BaseController
             return back();
         }
 
+        if ($status === 1 && blank($request['platform'])) {
+            ToastMagic::error(translate('write_the_name_the_courier_gave_your_shop_before_you_switch_it_on'));
+
+            return back();
+        }
+
         $this->config->save([
             'status' => $status,
             'secret_token' => $request['secret_token'] ?? null,
             'webhook_token' => $request['webhook_token'] ?? null,
             'base_url' => $request['base_url'] ?? DeliverySyriaConfigService::DEFAULT_BASE_URL,
-            'platform' => $request['platform'] ?? DeliverySyriaConfigService::DEFAULT_PLATFORM,
+            'platform' => $request['platform'] ?? '',
             'hub_id' => $request['hub_id'] ?? '',
             'delivery_type_id' => $request['delivery_type_id'] ?? '1',
             'packaging_id' => $request['packaging_id'] ?? '1',

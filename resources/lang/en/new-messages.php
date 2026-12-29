@@ -23835,4 +23835,7 @@ return [
 	'the_letters_the_invoices_and_the_receipts_carry_the_logo_of_the_site' => 'Emails, invoices and till receipts carry the same logo as the site.',
 	'seller_tax_number' => 'Seller\'s tax number',
 	'from_one_day_to_another' => 'From :from to :to',
+	'the_name_the_courier_gave_your_shop' => 'The name the courier gave your shop',
+	'it_goes_with_every_parcel_so_that_the_courier_knows_it_is_yours_ask_the_courier_for_it' => 'It goes with every parcel, so that the courier knows it is yours. Ask the courier for it.',
+	'write_the_name_the_courier_gave_your_shop_before_you_switch_it_on' => 'Write the name the courier gave your shop before you switch it on.',
 ];

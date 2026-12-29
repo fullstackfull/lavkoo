@@ -20266,4 +20266,7 @@ return [
 	'the_letters_the_invoices_and_the_receipts_carry_the_logo_of_the_site' => 'Los correos, las facturas y los recibos de caja llevan el mismo logotipo que el sitio.',
 	'seller_tax_number' => 'Número fiscal del vendedor',
 	'from_one_day_to_another' => 'Del :from al :to',
+	'the_name_the_courier_gave_your_shop' => 'El nombre que la empresa de reparto dio a tu tienda',
+	'it_goes_with_every_parcel_so_that_the_courier_knows_it_is_yours_ask_the_courier_for_it' => 'Va con cada paquete, para que la empresa sepa que es tuyo. Pídeselo a la empresa.',
+	'write_the_name_the_courier_gave_your_shop_before_you_switch_it_on' => 'Escribe el nombre que la empresa dio a tu tienda antes de activarla.',
 ];

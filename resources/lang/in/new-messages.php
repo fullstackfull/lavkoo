@@ -12948,4 +12948,7 @@ return [
 	'the_letters_the_invoices_and_the_receipts_carry_the_logo_of_the_site' => 'ईमेल, इनवॉइस और काउंटर की रसीदों पर साइट वाला ही लोगो होता है।',
 	'seller_tax_number' => 'विक्रेता का कर नंबर',
 	'from_one_day_to_another' => ':from से :to तक',
+	'the_name_the_courier_gave_your_shop' => 'कूरियर ने आपकी दुकान को जो नाम दिया है',
+	'it_goes_with_every_parcel_so_that_the_courier_knows_it_is_yours_ask_the_courier_for_it' => 'यह हर पार्सल के साथ जाता है, ताकि कूरियर जान सके कि वह आपका है। इसे कूरियर से पूछ लें।',
+	'write_the_name_the_courier_gave_your_shop_before_you_switch_it_on' => 'चालू करने से पहले वह नाम लिखें जो कूरियर ने आपकी दुकान को दिया है।',
 ];

@@ -13097,4 +13097,7 @@ return [
 	'the_letters_the_invoices_and_the_receipts_carry_the_logo_of_the_site' => 'ইমেইল, ইনভয়েস ও কাউন্টারের রসিদে সাইটের একই লোগো থাকে।',
 	'seller_tax_number' => 'বিক্রেতার কর নম্বর',
 	'from_one_day_to_another' => ':from থেকে :to পর্যন্ত',
+	'the_name_the_courier_gave_your_shop' => 'কুরিয়ার আপনার দোকানকে যে নাম দিয়েছে',
+	'it_goes_with_every_parcel_so_that_the_courier_knows_it_is_yours_ask_the_courier_for_it' => 'প্রতিটি পার্সেলের সঙ্গে এটি যায়, যাতে কুরিয়ার বোঝে সেটি আপনার। কুরিয়ারের কাছ থেকে জেনে নিন।',
+	'write_the_name_the_courier_gave_your_shop_before_you_switch_it_on' => 'চালু করার আগে কুরিয়ার আপনার দোকানকে যে নাম দিয়েছে তা লিখুন।',
 ];
