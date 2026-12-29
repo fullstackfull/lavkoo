@@ -63,6 +63,39 @@
     // ---- figures. The page, or the server, writes the amount; here it is only split into its currency, its whole part and its fraction, and counted up to.
     // It ends on exactly the words it was given.
     const AMOUNT = /^(\D*?)([\d,]+)(\.\d+)?(\D*)$/;
+
+    // The style sheets work the size of a figure out from its digits, and leave the room a short currency takes in the letters they were drawn with. A longer sum,
+    // another currency or other letters take more: what is still wider than its place is written that much smaller, and never runs under its neighbour. It is
+    // measured as it counts, in figures of one width, which is the widest it gets.
+    const LEAST_OF_ITS_SIZE = .5;
+    const widths = new WeakMap();
+    const fit = (element) => {
+        const isCounting = element.classList.contains('is-counting');
+        // For whoever asked for less movement every change begins, for an instant, at the size there was: that is not the size to measure.
+        element.style.setProperty('transition', 'none', 'important');
+        element.style.removeProperty('--k-fit');
+        element.classList.add('is-counting');
+        const [needed, given] = [element.scrollWidth, element.clientWidth];
+        const currency = [...element.querySelectorAll('.k-figure__unit')].reduce((sum, unit) => sum + unit.getBoundingClientRect().width, 0);
+        element.classList.toggle('is-counting', isCounting);
+        element.style.removeProperty('transition');
+        widths.set(element, element.parentElement?.clientWidth);
+        if (given && needed > given) element.style.setProperty('--k-fit', Math.max(LEAST_OF_ITS_SIZE, (given - currency) / (needed - currency) - .01));
+    };
+    const figures = new Map();
+    const places = new ResizeObserver((changed) => requestAnimationFrame(() => changed.forEach(({ target }) => figures.get(target)?.forEach((element) => {
+        if (!element.isConnected) figures.get(target).delete(element);
+        else if (widths.get(element) !== target.clientWidth) fit(element);
+    }))));
+    const keepFitting = (element) => {
+        const place = element.parentElement;
+        fit(element);
+        if (!place || figures.get(place)?.has(element)) return;
+        if (!figures.has(place)) { figures.set(place, new Set()); places.observe(place); }
+        figures.get(place).add(element);
+    };
+    // The letters may arrive after the figure, and are then wider or narrower than those it was measured in.
+    document.fonts?.addEventListener('loadingdone', () => figures.forEach((elements) => elements.forEach(fit)));
     const writeFigure = (element, words) => {
         const [, before = '', whole, fraction = '', after = ''] = String(words).trim().match(AMOUNT) || [];
         if (whole === undefined) { element.textContent = words; return null; }
@@ -82,6 +115,7 @@
         line.append(...parts);
         element.replaceChildren(line);
         element.style.setProperty('--k-digits', whole.length + fraction.length * .5);
+        keepFitting(element);
         return { whole, fraction, wholeText, fractionText, shown: Number(whole.replaceAll(',', '') + fraction) };
     };
     const counters = new WeakMap();

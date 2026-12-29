@@ -18,7 +18,7 @@
 .k-lead { display: grid; justify-items: start; gap: 4px; min-width: 0; padding-inline-end: 64px; container-type: inline-size; }
 .k-lead__name > svg { display: inline-block; vertical-align: -2px; margin-inline-start: 4px; color: var(--p-muted); }
 .k-lead__name { margin: 0; font-size: 15.5px; font-weight: 600; line-height: 1.4; color: var(--p-text-2); }
-.k-lead__value { font-size: clamp(30px, min(7.4cqi, 74cqi / var(--k-digits, 8)), 68px); font-weight: 250; letter-spacing: -.05em; line-height: 1.12; color: var(--p-text); .k-figure__unit { font-size: 16px; font-weight: 600; letter-spacing: 0; color: var(--p-muted); } }
+.k-lead__value { font-size: calc(clamp(30px, min(7.4cqi, 74cqi / var(--k-digits, 8)), 68px) * var(--k-fit, 1)); font-weight: 250; letter-spacing: -.05em; line-height: 1.12; color: var(--p-text); .k-figure__unit { font-size: 16px; font-weight: 600; letter-spacing: 0; color: var(--p-muted); } }
 .k-lead__facts { display: flex; flex-wrap: wrap; gap: 2px 20px; font-size: 14px; color: var(--p-muted); b { font-weight: 600; color: var(--p-text-2); } }
 
 // ---- how a sum came to be: each part begins where the one before it ended, what is taken away hangs back, and the last column is what stays
