@@ -31,7 +31,7 @@
     <dl>
         <div><dt>{{ translate('order_ID') }}</dt><dd class="k-num">{{ $order['id'] }}</dd></div>
         @include('partials.till._number', ['isOnlyRead' => $isOnlyRead])
-        <div><dt>{{ translate('date') }}</dt><dd><span dir="ltr">{{ date('d/m/Y h:i A', strtotime($order['created_at'])) }}</span></dd></div>
+        <div><dt>{{ translate('date') }}</dt><dd><bdi>{{ dateForItsReaders(date: $order['created_at'], format: 'd/m/Y h:i A') }}</bdi></dd></div>
         @if ($order->customer)
             <div><dt>{{ translate('customer_name') }}</dt><dd><bdi>{{ $order->customer['f_name'] . ' ' . $order->customer['l_name'] }}</bdi></dd></div>
             @if ($order->customer->id != 0)<div><dt>{{ translate('phone') }}</dt><dd><span dir="ltr">{{ $order->customer['phone'] }}</span></dd></div>@endif
@@ -47,7 +47,7 @@
             @endphp
             @continue(!$sold)
             <li>
-                <b><bdi>{{ Str::limit($sold['name'], 200) }}</bdi></b>
+                <b><bdi>{{ Str::limit($detail->product?->nameForItsReader() ?? $sold['name'], 200) }}</bdi></b>
                 @foreach ($chosen as $name => $value)<small><bdi>{{ translate($name) }}: {{ $value }}</bdi></small>@endforeach
                 <span><span class="k-num">{{ $detail['qty'] }} × {{ $money($detail['price']) }}</span> <strong class="k-num">{{ $money($detail['price'] * $detail['qty'] - $detail['discount']) }}</strong></span>
                 @if ($detail['discount'] > 0)<small>{{ translate('discount') }}: <span class="k-num">{{ $money($detail['discount']) }}</span></small>@endif

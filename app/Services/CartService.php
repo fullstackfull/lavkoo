@@ -230,7 +230,7 @@ class CartService
             'customerOnHold' => false,
             'quantity' => $quantity,
             'price' => $price,
-            'name' => $product['name'],
+            'name' => $product->nameForItsReader(),
             'productType' => $product['product_type'],
             'image' => $product->thumbnail_full_url,
             'discount' => $discount,

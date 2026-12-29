@@ -2,7 +2,7 @@
 <button type="button" class="k-found select-product-item action-select-search-product" data-id="{{ $product['id'] }}" data-code="{{ $product->code }}">
     <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="46" height="54" loading="lazy">
     <span class="k-found__said">
-        <b class="product-name" dir="auto">{{ $product['name'] }}</b>
+        <b class="product-name" dir="auto">{{ $product->nameForItsReader() }}</b>
         <span>
             @if ($soldIn)<i title="{{ $soldIn }}"><x-k.flag :market="$product['storefront_country']" size="16" /><span class="visually-hidden">{{ $soldIn }}</span></i>@endif
             <bdi class="k-found__code">{{ $product->code ?? translate('sku_not_found') }}</bdi>
