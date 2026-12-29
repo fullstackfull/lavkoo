@@ -145,6 +145,8 @@ class MarketDependentCacheKeysTest extends TestCase
             'app/Http/Controllers/Admin/Settings/AuthenticationSecurityController.php',
             'app/Services/Approvals/SecondApproverRelease.php',
             'app/Services/Platform/Policy.php',
+            // Whether the shop sells in several countries or in one: what was kept for one answer is not the answer of the other.
+            'app/Services/Storefront/MultiCountryMode.php',
         ], $flushes, 'a place that empties the whole cache was added or moved: it loses every market\'s copy, which is safe but worth knowing');
     }
 
