@@ -61,6 +61,23 @@ class CustomerPasswordResetService
         return $customers->count() === 1 ? $customers->first() : null;
     }
 
+    /**
+     * Whether what was typed is answered by a link in the mail or by a code on the telephone.
+     *
+     * The shop chooses the mail in its settings, and a mail address is then answered there. A telephone number is answered with a code whatever that setting
+     * says: the choice was offered and never read, so customers of shops where it says "mail" have been using their telephones all along.
+     */
+    public function kindOf(string $identity): string
+    {
+        return str_contains($identity, '@') && $this->answersMails() ? self::EMAIL : self::PHONE;
+    }
+
+    /** Whether the shop sends a link to a customer who writes a mail address, as its settings say. */
+    public function answersMails(): bool
+    {
+        return getWebConfig(name: 'forgot_password_verification') === self::EMAIL;
+    }
+
     /** Records the code the server has just sent (or mailed) to the phone or e-mail of $customer, in place of the one sent before. */
     public function issueCode(User $customer, string $kind, string|int $code): void
     {

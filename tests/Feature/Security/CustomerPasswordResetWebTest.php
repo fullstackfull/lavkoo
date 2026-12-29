@@ -2,15 +2,19 @@
 
 namespace Tests\Feature\Security;
 
+use App\Events\PasswordResetEvent;
 use App\Http\Controllers\Customer\Auth\CustomerAuthController;
 use App\Services\Identity\OneTimeCodeResendInterval;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\View;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\BecomesAShopOfAnotherCountry;
 
 /**
  * The website's twin of the app's reset: forgot-password sends the code, verify-recover-password takes it, and reset-password takes the
@@ -21,6 +25,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
  */
 class CustomerPasswordResetWebTest extends CustomerPasswordResetTestCase
 {
+    use BecomesAShopOfAnotherCountry;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -360,6 +366,72 @@ class CustomerPasswordResetWebTest extends CustomerPasswordResetTestCase
         $this->assertTrue($this->canSignInOnTheWebsite(self::OWNER_PHONE, self::NEW_PASSWORD));
         $this->loginWithTheApp(self::OWNER_EMAIL, self::NEW_PASSWORD, 'email')->assertOk()->assertJsonStructure(['token']);
         $this->assertPasswordWasNotChanged($this->submitNewPassword($identity, $token));
+    }
+
+    /**
+     * The settings offer the mail as the way a customer is reached, and nothing read the choice: a mail address was looked for among the telephone numbers and
+     * the customer was told that nobody of that name exists.
+     */
+    public function test_a_shop_that_answers_mails_sends_its_customer_a_link_that_resets_the_password(): void
+    {
+        $this->theShopAnswersMails();
+        $owner = $this->customer(self::OWNER_PHONE, self::OWNER_EMAIL);
+        $bystander = $this->customer('+966500000002', 'bystander@example.test');
+
+        $this->requestCode(self::OWNER_EMAIL)->assertRedirect('/customer/auth/recover-password');
+        $token = $this->resetTokenMailedTo(self::OWNER_EMAIL);
+        $identity = base64_decode($this->resetIdentityMailedTo(self::OWNER_EMAIL));
+        $this->openTheResetPage($identity, $token)->assertOk();
+        $this->assertPasswordWasChanged($this->submitNewPassword($identity, $token));
+
+        $this->assertTookPassword($owner);
+        $this->assertKeepsPassword($bystander);
+    }
+
+    public function test_a_shop_that_answers_mails_still_sends_a_code_to_a_telephone(): void
+    {
+        $this->theShopAnswersMails();
+        $this->textMessagesThroughZender();
+        $owner = $this->customer(self::OWNER_PHONE, self::OWNER_EMAIL);
+
+        $this->requestCode(self::OWNER_PHONE);
+        $query = $this->assertSentOnToTheResetPage($this->enterCode(self::OWNER_PHONE, $this->codeTextedTo(self::OWNER_PHONE)));
+        $this->assertPasswordWasChanged($this->submitNewPassword(base64_decode($query['identity']), $query['token']));
+
+        $this->assertTookPassword($owner);
+        Event::assertNotDispatched(PasswordResetEvent::class);
+    }
+
+    public function test_a_shop_that_answers_telephones_only_mails_nothing(): void
+    {
+        $this->customer(self::OWNER_PHONE, self::OWNER_EMAIL);
+
+        $this->requestCode(self::OWNER_EMAIL)->assertRedirect('/customer/auth/recover-password');
+
+        Event::assertNotDispatched(PasswordResetEvent::class);
+        $this->assertSame(0, DB::table('password_resets')->count());
+    }
+
+    /** What the page asks for is what the shop answers, and the number it shows as an example begins with the code of the shop's own country. */
+    public function test_the_page_asks_for_what_the_shop_answers(): void
+    {
+        $this->get('/customer/auth/recover-password')->assertOk()
+            ->assertSee('placeholder="+966"', false)
+            ->assertSee('inputmode="tel"', false);
+
+        $this->theShopAnswersMails();
+        $this->becomeAShopOf('IQ');
+
+        $this->get('/customer/auth/recover-password')->assertOk()
+            ->assertSee('placeholder="+964"', false)
+            ->assertSee('inputmode="email"', false)
+            ->assertDontSee('966', false);
+    }
+
+    private function theShopAnswersMails(): void
+    {
+        DB::table('business_settings')->insert(['type' => 'forgot_password_verification', 'value' => 'email']);
+        Cache::flush();
     }
 
     public function test_the_firebase_flow_of_the_website_still_resets_the_password(): void
