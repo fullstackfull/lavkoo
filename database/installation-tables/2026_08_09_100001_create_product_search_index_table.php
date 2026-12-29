@@ -45,7 +45,7 @@ return new class extends Migration
             // 191 chars keeps the key inside the 767-byte limit on older utf8mb4 setups. A prefix
             // index is enough: it serves the "starts with" tier, which is the one that has to be
             // fast. The contains tier scans, and scans a table far narrower than `products`.
-            $table->index([DB::raw('name_normalized(191)')], 'psi_name_prefix_index');
+            $table->index([Schema::getConnection()->getDriverName() === 'sqlite' ? 'name_normalized' : DB::raw('name_normalized(191)')], 'psi_name_prefix_index');
 
             $table->foreign('product_id')->references('id')->on('products')->cascadeOnDelete();
         });

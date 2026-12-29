@@ -35,6 +35,9 @@ return new class extends Migration
             return;
         }
 
+        // A shop that has the state already has moved its rows on since, and the old columns no longer say where they stand.
+        $speaksOfStates = Schema::hasColumn('seller_insights', 'status');
+
         Schema::table('seller_insights', function (Blueprint $table) {
             if (!Schema::hasColumn('seller_insights', 'category')) {
                 /** The domain this belongs to: orders, inventory, catalog, pricing, returns, shipping, finance, integrations. */
@@ -109,7 +112,9 @@ return new class extends Migration
             }
         });
 
-        $this->backfill();
+        if (!$speaksOfStates) {
+            $this->backfill();
+        }
         $this->addIndexes();
     }
 
