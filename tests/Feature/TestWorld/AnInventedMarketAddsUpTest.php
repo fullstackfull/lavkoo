@@ -15,7 +15,7 @@ use Database\Seeders\TestWorld\PlatformWorld;
 use Database\Seeders\TestWorld\Rows;
 use Database\Seeders\TestWorld\WorldSize;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\{Cache, DB};
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -136,6 +136,7 @@ class AnInventedMarketAddsUpTest extends TestCase
     private function startOver(): void
     {
         DB::purge('sqlite');
+        Cache::flush();
         $this->made = [];
 
         DB::connection()->beforeExecuting(function (string $query): void {
