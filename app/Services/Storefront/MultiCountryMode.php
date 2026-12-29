@@ -22,7 +22,8 @@ use Throwable;
  * **It opens no country.** Every country but the shop's own stays closed until its papers are complete and a person opens it, as before.
  *
  * Two refusals: it is not turned on while the shop's own country would stop selling by it, because then a shop that sold this morning refuses its orders; and it is
- * not turned off while another country holds products or orders ({@see LegacyModeSafety}), because with the switches off those rows are read as the shop's own.
+ * not turned off while another country holds products or orders, or still offers a way of sending, of paying or a coupon ({@see LegacyModeSafety}), because
+ * with the switches off those rows are read as the shop's own.
  */
 #[Singleton]
 final class MultiCountryMode
@@ -140,8 +141,36 @@ final class MultiCountryMode
         }
 
         $countries = array_keys($this->safety->rowsOfOtherMarkets());
+        $offers = $countries === [] ? $this->offersOfOtherCountries() : [];
 
-        return $countries === [] ? null : translate('these_countries_hold_products_or_orders_so_pause_them_instead_of_turning_this_off') . ': ' . implode(', ', $countries);
+        return match (true) {
+            $countries !== [] => translate('these_countries_hold_products_or_orders_so_pause_them_instead_of_turning_this_off') . ': ' . implode(', ', $countries),
+            $offers !== [] => translate('this_is_still_offered_for_another_country_so_turn_it_off_first') . ': ' . sideBySide($offers),
+            default => null,
+        };
+    }
+
+    /** @return list<string> what other countries still offer their customers and shops, in words: a courier of 1.500 dinars would cost 1.50 of the shop's own money, with the switch off */
+    private function offersOfOtherCountries(): array
+    {
+        $rows = app(StorefrontMarketRows::class);
+        $storefronts = StorefrontResolver::fromConfig();
+        $others = array_diff($storefronts->configuredCountries(), [$storefronts->defaultCountry()]);
+        $offers = [];
+
+        foreach ([
+            ['shipping_methods', 'status', translate('shipping_methods')],
+            ['offline_payment_methods', 'status', translate('offline_payment_methods')],
+            ['withdrawal_methods', 'is_active', translate('withdrawal_methods')],
+            ['coupons', 'status', translate('coupons')],
+            ['add_fund_bonus_categories', 'is_active', translate('wallet_bonus')],
+            ['redirects', 'is_active', translate('Redirects')],
+        ] as [$table, $isOffered, $name]) {
+            $countries = array_filter($others, static fn (string $country): bool => $rows->marketOwnsRows(table: $table, country: $country, activeColumn: $isOffered));
+            $offers[] = $countries === [] ? '' : "$name (" . implode(', ', $countries) . ')';
+        }
+
+        return array_values(array_filter($offers));
     }
 
     private function refusalOfTheWords(string $by, string $reason): ?string

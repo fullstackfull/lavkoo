@@ -12988,4 +12988,7 @@ return [
 	'location_type_own_warehouse' => 'अपना गोदाम',
 	'this_link_is_incomplete_or_no_longer_works' => 'यह लिंक अधूरा है या अब काम नहीं करता।',
 	'marketplace_ids_help_with_that_of_the_country' => 'कॉमा से अलग किए गए एक या अधिक Amazon मार्केटप्लेस ID (जैसे :country के लिए :id)। पहला ID मुख्य मार्केटप्लेस है।',
+	'this_is_still_offered_for_another_country_so_turn_it_off_first' => 'यह अब भी किसी दूसरे देश के लिए उपलब्ध है। पहले इसे बंद करें या हटाएँ',
+	'wallet_bonus' => 'वॉलेट बोनस',
+	'Redirects' => 'रीडायरेक्ट',
 ];

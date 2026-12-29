@@ -23847,4 +23847,5 @@ return [
 	'Shipping_Policy' => 'Shipping Policy',
 	'this_link_is_incomplete_or_no_longer_works' => 'This link is incomplete or no longer works.',
 	'marketplace_ids_help_with_that_of_the_country' => 'One or more Amazon marketplace IDs, separated by commas (for example :id for :country). The first one is the primary marketplace.',
+	'this_is_still_offered_for_another_country_so_turn_it_off_first' => 'This is still offered for another country. Turn it off or delete it first',
 ];

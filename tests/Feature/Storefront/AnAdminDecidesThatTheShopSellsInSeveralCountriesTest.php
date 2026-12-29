@@ -122,6 +122,37 @@ class AnAdminDecidesThatTheShopSellsInSeveralCountriesTest extends AdminStorefro
         $this->assertSame([], $this->auditLines('storefront.multi_country.turned_off'));
     }
 
+    /** With the switch off a way of sending of Kuwait stood at the checkout of the shop's own country, its 1.500 dinars asked for as 1.50 of the shop's own money. */
+    public function test_it_is_not_turned_off_while_another_country_still_offers_a_way_of_sending_or_a_coupon(): void
+    {
+        app(MultiCountryMode::class)->turnOn(by: 'Owner', reason: self::REASON);
+        $this->tablesOfOffers();
+        DB::table('shipping_methods')->insert(['title' => 'Kuwait courier', 'cost' => 1.5, 'status' => 1, 'storefront_country' => 'KW']);
+        DB::table('coupons')->insert(['code' => 'EID', 'status' => 1, 'storefront_country' => 'AE']);
+
+        $this->post(route('admin.storefronts.several-countries.off'), ['reason' => 'It was a trial']);
+
+        $this->assertToastContains(translate('this_is_still_offered_for_another_country_so_turn_it_off_first'));
+        $this->assertToastContains(translate('shipping_methods') . ' (KW)');
+        $this->assertToastContains(translate('coupons') . ' (AE)');
+        $this->assertTrue(app(MultiCountryMode::class)->isOn());
+    }
+
+    public function test_what_is_switched_off_or_is_of_the_shops_own_country_does_not_keep_it_on(): void
+    {
+        app(MultiCountryMode::class)->turnOn(by: 'Owner', reason: self::REASON);
+        $this->tablesOfOffers();
+        DB::table('shipping_methods')->insert([
+            ['title' => 'Kuwait courier', 'cost' => 1.5, 'status' => 0, 'storefront_country' => 'KW'],
+            ['title' => 'Our own courier', 'cost' => 9, 'status' => 1, 'storefront_country' => HomeCountry::code()],
+            ['title' => 'The courier from before', 'cost' => 9, 'status' => 1, 'storefront_country' => null],
+        ]);
+
+        app(MultiCountryMode::class)->turnOff(by: 'Owner', reason: 'It was a trial');
+
+        $this->assertFalse(app(MultiCountryMode::class)->isOn());
+    }
+
     public function test_it_is_refused_where_the_shops_own_country_would_stop_selling(): void
     {
         config(['gcc.storefronts.legal.grandfathered' => []]);
@@ -176,6 +207,27 @@ class AnAdminDecidesThatTheShopSellsInSeveralCountriesTest extends AdminStorefro
     {
         config([...array_fill_keys(config('gcc.multi_country.turns_on'), false), 'gcc.multi_country.turned_on' => []]);
         app()->forgetInstance(MultiCountryMode::class);
+    }
+
+    private function tablesOfOffers(): void
+    {
+        foreach (['shipping_methods', 'coupons'] as $table) {
+            Schema::dropIfExists($table);
+            $this->beforeApplicationDestroyed(static fn () => Schema::dropIfExists($table));
+        }
+        Schema::create('shipping_methods', static function ($table): void {
+            $table->id();
+            $table->string('title', 100)->nullable();
+            $table->decimal('cost', 40, 20)->default(0);
+            $table->boolean('status')->default(true);
+            $table->char('storefront_country', 2)->nullable();
+        });
+        Schema::create('coupons', static function ($table): void {
+            $table->id();
+            $table->string('code', 15)->nullable();
+            $table->boolean('status')->default(true);
+            $table->char('storefront_country', 2)->nullable();
+        });
     }
 
     private function aTableThatHoldsARowOf(string $country): void

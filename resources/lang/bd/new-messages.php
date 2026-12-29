@@ -13137,4 +13137,7 @@ return [
 	'location_type_own_warehouse' => 'নিজস্ব গুদাম',
 	'this_link_is_incomplete_or_no_longer_works' => 'এই লিঙ্কটি অসম্পূর্ণ বা আর কাজ করে না।',
 	'marketplace_ids_help_with_that_of_the_country' => 'কমা দিয়ে আলাদা করা এক বা একাধিক Amazon মার্কেটপ্লেস ID (যেমন :country-এর জন্য :id)। প্রথমটি প্রধান মার্কেটপ্লেস।',
+	'this_is_still_offered_for_another_country_so_turn_it_off_first' => 'এটি এখনও অন্য দেশের জন্য দেওয়া হচ্ছে। আগে এটি বন্ধ করুন বা মুছুন',
+	'wallet_bonus' => 'ওয়ালেট বোনাস',
+	'Redirects' => 'রিডাইরেক্ট',
 ];
