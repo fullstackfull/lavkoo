@@ -133,7 +133,11 @@ final class ConcurrentRunner
     /** The settings phpunit.mysql.xml gives the test process through <server>, which a child process does not inherit. */
     private static function environment(): array
     {
-        return ['APP_ENV' => 'testing', 'BCRYPT_ROUNDS' => '4', 'CACHE_DRIVER' => 'array', 'MAIL_DRIVER' => 'array', 'QUEUE_CONNECTION' => 'sync', 'SESSION_DRIVER' => 'array'];
+        return [
+            'APP_ENV' => 'testing', 'BCRYPT_ROUNDS' => '4', 'CACHE_DRIVER' => 'array', 'MAIL_DRIVER' => 'array', 'QUEUE_CONNECTION' => 'sync', 'SESSION_DRIVER' => 'array',
+            'APP_TIMEZONE' => (string) config('app.timezone'), 'STORE_HOME_COUNTRY' => (string) config('home.country'),
+            'STORE_WRITES_DECIMALS_AS_TYPED' => config('home.writes_decimals_as_typed') ? 'true' : 'false',
+        ];
     }
 
     /**
