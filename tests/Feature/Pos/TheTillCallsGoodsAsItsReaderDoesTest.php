@@ -48,7 +48,7 @@ final class TheTillCallsGoodsAsItsReaderDoesTest extends PosTillTestCase
 
         $receipt = view('partials.till._receipt', ['order' => $sold])->render();
         self::assertStringContainsString("<bdi>{$isCalled}</bdi>", $receipt);
-        self::assertStringContainsString("<bdi>{$soldAt}</bdi>", $receipt);
+        self::assertStringContainsString("<span dir=\"ltr\">{$soldAt}</span>", $receipt);
 
         $onTheShelf = view('partials.till._found', ['product' => Product::findOrFail(self::PRODUCT), 'soldIn' => null])->render();
         self::assertStringContainsString(">{$isCalled}</b>", $onTheShelf);
