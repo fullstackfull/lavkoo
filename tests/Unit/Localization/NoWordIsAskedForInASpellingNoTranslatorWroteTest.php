@@ -1256,7 +1256,7 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
                 . ' owner\'s own question in section 2d on this track\'s judgement. If a translator wrote it, say so in the commit and'
                 . ' take the row out of section 2d.');
 
-            $this->assertCount(7, $this->localesHoldingTextFor(key: $sibling), "'{$sibling}' is no longer held by all seven locales,"
+            $this->assertSame([], array_values(array_diff($this->locales(), $this->localesHoldingTextFor(key: $sibling))), "'{$sibling}' is no longer held by every locale,"
                 . " so section 2d offers the owner a destination that would leave some reader worse off than '{$key}' does. Re-measure"
                 . ' the row before it is answered.');
         }
@@ -1322,6 +1322,15 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
         }
 
         return array_values(array_unique($locales));
+    }
+
+    /** @return list<string> the languages of this shop: seven where a shop was made for the Gulf, and one more where it was made for Iraq or for Syria */
+    private function locales(): array
+    {
+        $locales = array_map(basename(...), glob(base_path('resources/lang/*'), GLOB_ONLYDIR));
+        $this->assertGreaterThanOrEqual(7, count($locales));
+
+        return $locales;
     }
 
     /** @return array<string, string> the spelling that was asked for => the spelling section 2c records it as having moved to */

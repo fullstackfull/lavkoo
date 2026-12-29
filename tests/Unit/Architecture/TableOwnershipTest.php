@@ -53,6 +53,9 @@ class TableOwnershipTest extends TestCase
     /** The section for the tables no migration of this tree creates and the application uses all the same. */
     private const INSTALLATION = 'tables_of_the_installation';
 
+    /** What the dump of the installation creates and nothing in the application names. */
+    private const ONLY_THE_INSTALLATION = 'tables_only_the_installation_names';
+
     /** Two lists name every model there is, used or not: whose changes are observed, and what each is called in the audit trail. */
     private const LISTS_OF_MODELS = ['ObserverServiceProvider.php', 'AuditTrail.php'];
 
@@ -598,15 +601,16 @@ class TableOwnershipTest extends TestCase
     /**
      * Every table the application touches has an answer, whoever creates it (a:230).
      *
-     * The platform's first schema arrives from `installation/backup/database.sql`, which is not in version control, so the scan of the migrations is
+     * The platform's first schema arrives from `installation/backup/database.sql`, which is not in version control here, so the scan of the migrations is
      * silent about it. For a year this file stated that boundary and stopped there. The application itself names those tables, though -- a model
      * points at one, a query is built on one -- and that is what is read here: a table nobody creates in this tree and somebody uses in it is
      * recorded in `tables_of_the_installation`, with its scope, what carries it and why.
+     *
+     * A shop that keeps that dump in its tree answers for every table of it as well, whether the code names the table or not: the two that nothing
+     * names are in `tables_only_the_installation_names`.
      */
     public function test_every_table_a_model_or_a_query_names_has_a_recorded_owner(): void
     {
-        $this->assertFileDoesNotExist($this->basePath() . '/installation/backup/database.sql', 'The platform dump is in the tree after all: read the tables from it.');
-
         $used = $this->tablesTheApplicationNames();
 
         $this->assertSame(
@@ -614,7 +618,31 @@ class TableOwnershipTest extends TestCase
             array_values(array_diff(['users', 'shops', 'orders', 'blogs', 'monitoring_traces', 'analytics_daily', 'support_tickets'], array_keys($used))),
             'the scan of the models and the queries no longer finds tables that are certainly used, so its silence proves nothing',
         );
-        $this->assertSame([], $this->withoutAnAnswer($used, $this->register()), 'Give each a scope, what carries it and a reason, in the section that speaks for it.');
+        $dump = $this->basePath() . '/installation/backup/database.sql';
+        $installed = is_file($dump) ? $this->tablesCreatedIn((string) file_get_contents($dump)) : [];
+
+        $this->assertSame([], $this->withoutAnAnswer($used + $installed, $this->register()), 'Give each a scope, what carries it and a reason, in the section that speaks for it.');
+    }
+
+    /** The reader of a dump finds each table it creates, and a table without an answer is caught whether or not the code names it. */
+    public function test_a_table_that_only_the_dump_names_needs_an_answer_too(): void
+    {
+        $installed = $this->tablesCreatedIn("CREATE TABLE `sellers` (\n  `id` bigint\n);\nCREATE TABLE IF NOT EXISTS `personal_access_tokens` (`id` int);\n-- CREATE TABLE `a_remark` (\nCREATE TABLE `nobody_answers_for_it` (`id` int);\n");
+
+        $this->assertSame(['nobody_answers_for_it', 'personal_access_tokens', 'sellers'], array_keys($installed));
+        $this->assertSame(['nobody_answers_for_it' => 'no entry; named by the dump of the installation'], $this->withoutAnAnswer($installed, $this->register()));
+    }
+
+    /** The tables nothing but the installation names have a reason each, and no other section and no code speaks for them. */
+    public function test_the_tables_only_the_installation_names_are_named_by_nothing_else(): void
+    {
+        $register = $this->register();
+        $only = $register[self::ONLY_THE_INSTALLATION];
+
+        $this->assertNotSame([], $only);
+        $this->assertSame([], array_values(array_filter(array_keys($only), fn (string $table): bool => mb_strlen(trim($only[$table]['why'] ?? '')) < self::A_REASON_NOT_A_WORD)));
+        $this->assertSame([], array_intersect_key($only, $this->tablesTheApplicationNames()), 'the code names it now: give it a scope among the tables of the installation');
+        $this->assertSame([], array_intersect_key($only, $register['tables'] + $register[self::GIVEN] + $register[self::THROUGH_THE_MAPPING] + $register[self::INSTALLATION]['tables']));
     }
 
     /** The two ways to be without an answer are both caught: no entry, and an entry that gives no reason. */
@@ -706,7 +734,7 @@ class TableOwnershipTest extends TestCase
         $missing = [];
 
         foreach (array_keys($used) as $table) {
-            if (isset($register['tables'][$table]) || isset($register[self::GIVEN][$table]) || isset($register[self::THROUGH_THE_MAPPING][$table])) {
+            if (isset($register['tables'][$table]) || isset($register[self::GIVEN][$table]) || isset($register[self::THROUGH_THE_MAPPING][$table]) || isset($register[self::ONLY_THE_INSTALLATION][$table])) {
                 continue;
             }
             $entry = $register[self::INSTALLATION]['tables'][$table] ?? null;
@@ -720,6 +748,16 @@ class TableOwnershipTest extends TestCase
         ksort($missing);
 
         return $missing;
+    }
+
+    /** @return array<string, list<string>> table => who names it, in the order of the names */
+    private function tablesCreatedIn(string $dump): array
+    {
+        preg_match_all('/^CREATE TABLE (?:IF NOT EXISTS )?`([a-z0-9_]+)`/mi', $dump, $created);
+        $tables = array_fill_keys($created[1], ['the dump of the installation']);
+        ksort($tables);
+
+        return $tables;
     }
 
     /** @return array<string, list<string>> table => the models that point at it and the files whose queries name it */

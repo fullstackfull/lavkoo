@@ -812,6 +812,14 @@
             }
         }
     },
+    "tables_only_the_installation_names": {
+        "personal_access_tokens": {
+            "why": "Made by the installation for the tokens of Laravel Sanctum, which is in `composer.json` and which no guard of `config/auth.php` uses: a customer's token is in `oauth_access_tokens`, a seller's in `sellers` and an administrator's in `platform_admin_tokens`. Nothing writes a row; the cleaning page never offers the table and a staging copy empties it, so there is no row whose owner could be asked for."
+        },
+        "soft_credentials": {
+            "why": "Made by the installation: a key and a value, for the credentials of outside services in the first versions of the platform. They stand in `business_settings` and `addon_settings` now and nothing reads or writes a row here. The cleaning page never offers it, so what an old shop still holds in it stays where it is."
+        }
+    },
     "owned_through_the_visibility_mapping": {
         "attributes": {
             "scope": "storefronts",
