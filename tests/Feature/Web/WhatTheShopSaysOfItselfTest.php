@@ -4,6 +4,7 @@ namespace Tests\Feature\Web;
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\OpensRealWebsitePages;
 use Tests\TestCase;
 
@@ -44,6 +45,32 @@ class WhatTheShopSaysOfItselfTest extends TestCase
         $page = $this->homeOfAShopThatWrote('<p>Perfumes&nbsp;and care,</p><p>chosen by hand &lt;since 1998&gt;.</p>');
 
         $this->assertSame('Perfumes and care, chosen by hand <since 1998>.', $this->saidInTheFoot($page));
+    }
+
+    #[DataProvider('pagesNobodyWrote')]
+    public function test_a_shop_whose_owner_has_not_written_the_page_says_nothing_in_its_place(?string $aboutUs): void
+    {
+        $page = $this->homeOfAShopThatWrote($aboutUs);
+
+        $this->assertNull($this->saidInTheFoot($page));
+        $this->assertSame(['', '', ''], $this->descriptionsOf($page));
+    }
+
+    public static function pagesNobodyWrote(): array
+    {
+        return [
+            'the sentence of the installer' => ['<p>this is about us page. hello and hi from about page description..</p>'],
+            'the same without its markup' => ['This is about us page. Hello and hi from about page description'],
+            'an empty page' => ['<p><br></p>'],
+            'no words at all' => [null],
+        ];
+    }
+
+    public function test_what_the_owner_wrote_beside_that_sentence_is_said(): void
+    {
+        $page = $this->homeOfAShopThatWrote('<p>this is about us page. hello and hi from about page description.. We mix our perfumes ourselves.</p>');
+
+        $this->assertStringContainsString('We mix our perfumes ourselves.', (string) $this->saidInTheFoot($page));
     }
 
     private function homeOfAShopThatWrote(?string $aboutUs): string

@@ -8,7 +8,6 @@ use App\Services\Marketplace\InsightsInTheGrant;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Lang;
 use App\Listeners\Security\RecordAuthenticationEvents;
-use App\Models\BusinessPage;
 use App\Models\BusinessSetting;
 use App\Models\Contact;
 use App\Models\Currency;
@@ -30,8 +29,8 @@ use App\Services\AuditLogger;
 use App\Services\Localization\LanguageFileOfTheReader;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Staff\StaffModuleAccess;
-use App\Services\Seo\BeginningOfAText;
 use App\Services\Seo\StorefrontPageMeta;
+use App\Services\Seo\WordsOfTheShop;
 use App\Services\Storefront\AccountAtAGlance;
 use App\Services\Theme\StorefrontBrand;
 use App\Services\SellerIntelligence\Producers\BrandComplianceProducer;
@@ -306,7 +305,7 @@ class AppServiceProvider extends ServiceProvider
                         'firebase_otp_verification' => $firebaseOTPVerification,
                         'firebase_otp_verification_status' => $firebaseOTPVerificationStatus,
                         'meta_title' => getWebConfig(name: 'company_name') . ' ' . translate('Online_Shopping') . ' | ' . getWebConfig(name: 'company_name') . ' ' . translate('ecommerce'),
-                        'meta_description' => BeginningOfAText::inPlainWords(written: BusinessPage::where('slug', 'about-us')->first()?->description),
+                        'meta_description' => WordsOfTheShop::description(),
                     ];
 
                     if (!RequestArea::isPanel()) {
