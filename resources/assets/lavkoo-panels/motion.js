@@ -10,7 +10,13 @@
     const isStill = () => prefersStill.matches || 'kStill' in root.dataset;
     const isRtl = (element = root) => (element === root && root.dir ? root.dir === 'rtl' : getComputedStyle(element).direction === 'rtl');
     // How a day is written for the reader. Where the country is what names the months, the page says which one it is (NamesOfTheMonths); the digits are those of every other figure.
-    const dayWords = () => (isRtl() ? `${root.dataset.dates || 'ar'}-u-nu-latn-ca-gregory` : 'en-GB');
+    const language = root.lang.split('-')[0] || 'en';
+    const dayWords = () => {
+        if (isRtl()) return `${root.dataset.dates || 'ar'}-u-nu-latn-ca-gregory`;
+        return ['ar', 'en'].includes(language) ? 'en-GB' : `${language}-u-nu-latn-ca-gregory`;
+    };
+    // The hour of a moment: English and Arabic say it with its half of the day, every other language as it does itself.
+    const HOUR = { hour: 'numeric', minute: '2-digit', ...(isRtl() || ['ar', 'en'].includes(language) ? { hour12: true } : {}) };
     const clamp = (value, least, most) => Math.min(most, Math.max(least, value));
     const mix = (from, to, share) => from + (to - from) * share;
     const neat = (value) => Math.round(value * 100) / 100;
@@ -514,7 +520,7 @@
         if (document.readyState !== 'loading') begin(document, selector, act);
     };
 
-    Object.assign(panels, { isStill, isRtl, dayWords, clamp, mix, neat, create, keepDrawn, follow, writeFigure, count, turn, change, waits, rearrange, light, sweep, tip, untip, canvas, onStart, start });
+    Object.assign(panels, { isStill, isRtl, dayWords, HOUR, clamp, mix, neat, create, keepDrawn, follow, writeFigure, count, turn, change, waits, rearrange, light, sweep, tip, untip, canvas, onStart, start });
 
     // ---- pictures at their full size: the one that was pressed comes first, and the button keeps the one that is seen
     const gallery = (host) => {

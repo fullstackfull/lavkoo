@@ -7,6 +7,7 @@ use App\Services\Documents\SheetValue;
 use App\Services\Installation\OpeningWords;
 use App\Services\Localization\DateInWords;
 use App\Services\Localization\NumberInWords;
+use App\Services\Search\ArabicTextNormalizer;
 use App\Services\SellerCenter\Moment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -84,5 +85,34 @@ class FrenchAndItalianAreWrittenAsTheirReadersWriteTest extends TestCase
         } finally {
             File::deleteDirectory($texts);
         }
+    }
+
+    public function test_a_name_is_found_without_the_letters_nobody_has_a_key_for(): void
+    {
+        $normalizer = new ArabicTextNormalizer();
+
+        $this->assertSame($normalizer->normalize('Soin COEUR de rose'), $normalizer->normalize('Soin Cœur de rose'));
+        $this->assertSame('حمايه', $normalizer->normalize('حماية'));
+    }
+
+    #[TestWith(['fr', '29 décembre à 20:12', 'one,one,few'])]
+    #[TestWith(['it', '29 dicembre alle ore 20:12', 'few,one,few'])]
+    #[TestWith(['en', '29 December at 8:12 pm', 'few,one,few'])]
+    public function test_the_scripts_of_the_panels_write_as_the_page_does(string $language, string $moment, string $forms): void
+    {
+        $node = trim((string) shell_exec('command -v node'));
+        if ($node === '') {
+            $this->markTestSkipped('node is not installed');
+        }
+
+        $of = static fn (string $script, string $from, string $to): string => $from . Str::betweenFirst(File::get(public_path("assets/lavkoo-panels/js/$script.js")), $from, $to);
+        $script = "const root = { lang: '$language', dir: 'ltr', dataset: {} }, document = { documentElement: root };"
+            . $of('motion', 'const isRtl', 'const clamp') . $of('panels', 'const plain', "\n") . $of('forms', 'const formFor', 'const countWords')
+            . "const day = new Date(2026, 11, 29, 20, 12).toLocaleString(dayWords(), { day: 'numeric', month: 'long', ...HOUR });"
+            . "console.log([day, [0, 1, 2].map((count) => formFor(['one', 'few'], count)), plain(' Crème Cœur ')].join('|'));";
+        exec(escapeshellarg($node) . ' -e ' . escapeshellarg($script) . ' 2>&1', $said, $status);
+
+        $this->assertSame(0, $status, implode("\n", $said));
+        $this->assertSame("$moment|$forms|creme coeur", preg_replace('/\p{Zs}/u', ' ', $said[0]));
     }
 }

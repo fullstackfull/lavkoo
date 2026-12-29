@@ -2,7 +2,7 @@
 (() => {
     'use strict';
 
-    const { dayWords, onStart, isStill, valueOf, whenChanged } = window.lavkooPanels;
+    const { dayWords, HOUR, onStart, isStill, valueOf, whenChanged } = window.lavkooPanels;
 
     onStart('[data-k-shopfront]', (front) => {
         const bench = front.closest('[data-k-bench]');
@@ -11,7 +11,7 @@
         const tell = () => {
             const timeZone = valueOf('timezone', bench);
             try {
-                clock.textContent = new Date().toLocaleTimeString(dayWords(), { hour: 'numeric', minute: '2-digit', hour12: true, ...(timeZone ? { timeZone } : {}) });
+                clock.textContent = new Date().toLocaleTimeString(dayWords(), { ...HOUR, ...(timeZone ? { timeZone } : {}) });
             } catch { clock.textContent = ''; }
         };
         const show = () => {

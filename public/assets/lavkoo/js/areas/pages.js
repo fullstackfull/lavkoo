@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (sent) sent.closest(".lk-letter").scrollIntoView({ block: "center" });
 
     /* ---- a question by its words: an alef is an alef, whatever stands on it ------------------------------------------------------------------------------------- */
-    const plain = (text) => text.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, "").replace(/[\u0623\u0625\u0622]/g, "\u0627").replace(/\u0629/g, "\u0647").replace(/\u0649/g, "\u064A");
+    const plain = (text) => text.toLowerCase().replace(/œ/g, "oe").normalize("NFKD").replace(/[\u0300-\u036f\u064B-\u0655\u0640]/g, "").replace(/[\u0623\u0625\u0622]/g, "\u0627").replace(/\u0629/g, "\u0647").replace(/\u0649/g, "\u064A");
     const find = document.querySelector("[data-lk-find]");
     if (find) {
         const list = document.querySelector(find.dataset.lkFind), none = document.querySelector("[data-lk-none]");

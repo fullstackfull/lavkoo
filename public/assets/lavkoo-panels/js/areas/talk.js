@@ -220,9 +220,9 @@
 
         const search = parley.querySelector('#myInput'), nobody = parley.querySelector('[data-k-nobody]');
         const find = () => {
-            const sought = search.value.trim().toLowerCase();
+            const sought = panels.plain(search.value);
             const shown = people.filter((person) => {
-                const isSought = person.textContent.toLowerCase().includes(sought);
+                const isSought = panels.plain(person.textContent).includes(sought);
                 person.closest('li').hidden = !isSought;
                 return isSought;
             });

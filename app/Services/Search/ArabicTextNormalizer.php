@@ -28,7 +28,7 @@ namespace App\Services\Search;
  * conservative and reversible in intent: it never merges two words a reader would consider
  * different.
  *
- * Latin text passes through lowercased and otherwise untouched, so a mixed catalogue — this one is
+ * Latin text passes through lowercased and otherwise untouched but for œ and æ, so a mixed catalogue — this one is
  * "MEDEE RETINOL 30 ml" alongside "ميدي ريتينول ٣٠ مل" — works from one code path.
  */
 class ArabicTextNormalizer
@@ -51,6 +51,8 @@ class ArabicTextNormalizer
         '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
         // persian kaf/yeh, which Arabic readers type interchangeably with the Arabic forms
         'ك' => 'ك', 'ک' => 'ك',
+        // the two letters written as one, which nobody has a key for: "coeur" finds "cœur" (the accents are folded by the collation of the column, which compares letter by letter)
+        'œ' => 'oe', 'Œ' => 'oe', 'æ' => 'ae', 'Æ' => 'ae',
     ];
 
     /**

@@ -2,7 +2,7 @@
 (() => {
     'use strict';
 
-    const { onStart, start, create, isStill, whenChanged, valueOf, pour } = window.lavkooPanels;
+    const { onStart, start, create, isStill, plain, whenChanged, valueOf, pour } = window.lavkooPanels;
     const $ = window.jQuery;
     const EASE = 'cubic-bezier(.2, .8, .2, 1)';
     const lead = (element, block = 'center') => element.scrollIntoView({ block, behavior: isStill() ? 'auto' : 'smooth' });
@@ -245,8 +245,8 @@
             }));
         };
         const narrow = () => {
-            const asked = find.value.trim().toLowerCase();
-            [...all.children].forEach((swatch) => { swatch.hidden = !swatch.textContent.toLowerCase().includes(asked); });
+            const asked = plain(find.value);
+            [...all.children].forEach((swatch) => { swatch.hidden = !plain(swatch.textContent).includes(asked); });
             none.hidden = [...all.children].some((swatch) => !swatch.hidden);
         };
         find.addEventListener('input', (event) => { event.stopPropagation(); narrow(); });

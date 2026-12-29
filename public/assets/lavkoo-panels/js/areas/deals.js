@@ -2,7 +2,7 @@
 (() => {
     'use strict';
 
-    const { dayWords, isStill, onStart, valueOf, whenChanged } = window.lavkooPanels;
+    const { dayWords, HOUR, isStill, onStart, plain, valueOf, whenChanged } = window.lavkooPanels;
     const two = (figure) => String(Math.floor(figure)).padStart(2, '0');
 
     // ---- a clock runs from the seconds the server counted, not from the clock of the reader's computer
@@ -159,7 +159,7 @@
             ribbon.classList.toggle('is-bare', !(long > 0));
             show('[data-k-ribbon-left]', false);
         };
-        const theHour = new Intl.DateTimeFormat(dayWords(), { hour: 'numeric', minute: '2-digit', hour12: true });
+        const theHour = new Intl.DateTimeFormat(dayWords(), HOUR);
         const hours = () => {
             const isSome = rules.elements.offer_active_time.value === 'specific_time';
             const isKnown = isSome && Boolean(opens.value && closes.value);
@@ -257,8 +257,8 @@
     const queue = (part) => {
         const [line, beside, search] = ['line', 'beside', 'search'].map((one) => part.querySelector(`[data-k-queue-${one}]`));
         const sift = () => {
-            const wanted = search.value.trim().toLowerCase();
-            [...beside.children].forEach((shop) => { shop.hidden = !shop.dataset.kShop.toLowerCase().includes(wanted); });
+            const wanted = plain(search.value);
+            [...beside.children].forEach((shop) => { shop.hidden = !plain(shop.dataset.kShop).includes(wanted); });
         };
         const go = (shop, change, next) => {
             window.lavkooPanels.rearrange(line, change);

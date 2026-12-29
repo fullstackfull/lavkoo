@@ -806,15 +806,17 @@
         });
     });
 
+    /* Arabic is typed with and without its small marks, and with one alef for another; French without its accents. */
+    const plain = (words) => words.toLowerCase().replace(/œ/g, "oe").normalize("NFKD").replace(/[\u0300-\u036f\u0640\u064b-\u0655\u0670]/g, "").replace(/\u0649/g, "\u064a").replace(/\u0629/g, "\u0647").trim();
     document.querySelectorAll("[data-lk-brands]").forEach((directory) => {
         const field = directory.querySelector("input[type=search]");
         if (!field) return;
         field.addEventListener("input", () => {
-            const wanted = field.value.trim().toLowerCase();
+            const wanted = plain(field.value);
             let found = 0;
             directory.querySelectorAll(".lk-brands__letter").forEach((letter) => {
                 const names = [...letter.querySelectorAll("li")];
-                names.forEach((name) => { name.hidden = !name.dataset.name.includes(wanted); });
+                names.forEach((name) => { name.hidden = !plain(name.dataset.name).includes(wanted); });
                 const left = names.filter((name) => !name.hidden).length;
                 letter.hidden = left === 0;
                 found += left;
@@ -823,8 +825,6 @@
         });
     });
 
-    /* Arabic is typed with and without its small marks, and with one alef for another. */
-    const plain = (words) => words.normalize("NFKD").replace(/[\u0300-\u036f\u0640\u064b-\u0655\u0670]/g, "").replace(/\u0649/g, "\u064a").replace(/\u0629/g, "\u0647").toLowerCase().trim();
     document.querySelectorAll("[data-lk-asked]").forEach((asked) => {
         const by = asked.querySelector(".lk-asked__by"), field = by.querySelector("input"), subjects = [...by.querySelectorAll("button")];
         const none = asked.querySelector(".lk-asked__none"), questions = [...asked.querySelectorAll("details")].map((one) => ({ one, says: plain(one.textContent) }));

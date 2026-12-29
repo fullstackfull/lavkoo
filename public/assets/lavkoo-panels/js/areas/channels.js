@@ -2,7 +2,7 @@
 (() => {
     'use strict';
 
-    const { onStart } = window.lavkooPanels;
+    const { onStart, plain } = window.lavkooPanels;
 
     // One step of the stair is open at a time; the address remembers which.
     onStart('[data-k-climb]', (stair) => {
@@ -104,8 +104,8 @@
         number.addEventListener('input', sayItsName);
         window.lavkooPanels.whenChanged(kind, sayItsName);
         search.addEventListener('input', () => {
-            const asked = search.value.trim().toLocaleLowerCase();
-            const fitting = asked === '' ? [] : ofThisKind().filter(([, name]) => name.toLocaleLowerCase().includes(asked)).slice(0, 8);
+            const asked = plain(search.value);
+            const fitting = asked === '' ? [] : ofThisKind().filter(([, name]) => plain(name).includes(asked)).slice(0, 8);
             found.replaceChildren(...(asked !== '' && fitting.length === 0 ? [seeker.dataset.kNone] : fitting.map(choiceOf)));
         });
     });

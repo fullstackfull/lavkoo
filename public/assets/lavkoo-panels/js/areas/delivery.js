@@ -2,7 +2,7 @@
 (() => {
     'use strict';
 
-    const { create, isStill, onStart, valueOf, whenChanged } = window.lavkooPanels;
+    const { create, isStill, onStart, plain, valueOf, whenChanged } = window.lavkooPanels;
 
     // A choice that asks first is made in the window and says nothing: whoever draws it is told when the window has gone.
     onStart('[data-k-carry]', (stage) => {
@@ -173,7 +173,6 @@
         const items = [...house.querySelectorAll('[data-k-settings-item]')];
         const rooms = [...house.querySelectorAll('[data-k-settings-group]')];
         const counter = house.querySelector('#k-settings-count');
-        const plain = (text) => text.toLowerCase().replace(/[\u064b-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
         const kept = items.map((item) => plain(item.dataset.keywords));
         const find = () => {
             const words = plain(input.value.trim()).split(/\s+/).filter(Boolean);

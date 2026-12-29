@@ -4,7 +4,7 @@
     'use strict';
 
     const panels = window.lavkooPanels;
-    const { create, dayWords, isRtl, isStill, onStart } = panels;
+    const { create, dayWords, HOUR, isRtl, isStill, onStart } = panels;
     const LINE = '.k-line, .k-field, .form-group';
 
     // ---- fields. A field is asked for by its id or its name; of several with one name the one that is chosen, or the first that can be seen, answers.
@@ -88,7 +88,8 @@
     const formFor = (forms, count) => {
         const [one, few, many] = forms;
         const lastTwo = Math.trunc(Math.abs(count)) % 100;
-        if (many === undefined) return few === undefined || count === 1 ? one : few;
+        const isOne = count === 1 || (document.documentElement.lang === 'fr' && Math.abs(count) < 2);
+        if (many === undefined) return few === undefined || isOne ? one : few;
         return !Number.isInteger(count) || lastTwo < 3 ? one : lastTwo <= 10 ? few : many;
     };
     const countWords = (scope) => scope.querySelectorAll('[data-k-counted]').forEach((word) => {
@@ -372,7 +373,6 @@
     // ---- a day as its reader writes it. The browser writes a day in the language it was installed in (mm/dd/yyyy), so the day stands in words over its field, and the field
     // only opens the calendar and takes what is typed. A script of the page may change the field without a word: what is written over it follows every change.
     const DAYS = [DAY, { ...DAY, month: 'short' }, { day: 'numeric', month: 'numeric', year: 'numeric' }];
-    const HOUR = { hour: 'numeric', minute: '2-digit', hour12: true };
     const WORDS = JSON.parse(document.getElementById('k-panel-words')?.textContent || '{}');
     const followsItsDay = (field, tell) => {
         const own = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');

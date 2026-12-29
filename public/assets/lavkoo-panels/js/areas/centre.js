@@ -319,8 +319,8 @@
     onStart('[data-k-picks]', (part) => {
         const asks = part.querySelector('[data-k-picks-asks]'), none = part.querySelector('[data-k-picks-none]'), lines = [...part.querySelectorAll('li')];
         asks.addEventListener('input', () => {
-            const asked = asks.value.trim().toLocaleLowerCase();
-            lines.forEach((line) => { line.hidden = asked !== '' && !line.textContent.toLocaleLowerCase().includes(asked); });
+            const asked = panels.plain(asks.value);
+            lines.forEach((line) => { line.hidden = asked !== '' && !panels.plain(line.textContent).includes(asked); });
             none.hidden = lines.some((line) => !line.hidden);
         });
         asks.addEventListener('keydown', (event) => { if (event.key === 'Enter') event.preventDefault(); });
