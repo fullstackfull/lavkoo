@@ -46,7 +46,15 @@ const home = '/qa';
     const theme = sql(`select id from themes where name='${NAME}' order by id desc limit 1`);
     const draft = studio.version;
     console.log(`theme ${theme} draft ${draft}`);
-    const open = () => studio.open({ version: draft, zone: 'home', market: MARKET });
+    const lastVersion = (states) => sql(`select coalesce(max(id), '') from theme_versions where theme_id=${theme} and status in (${states})`);
+    const open = async () => {
+        // The acts of the versions publish the draft of the theme; the acts after them edit a new one.
+        if (!lastVersion("'draft'")) {
+            await go(page, `/admin/theme?storefront=${MARKET}`);
+            await send(page, `form[action$="/version/restore"]:has([name=version_id][value="${lastVersion("'archived'")}"])`);
+        }
+        return studio.open({ version: lastVersion("'draft'"), zone: 'home', market: MARKET });
+    };
 
     if (groups.includes('sections')) {
         let heading;
@@ -233,7 +241,9 @@ const home = '/qa';
         await step('a planned publication happens at its time and not before', async () => {
             await go(page, `/admin/theme?storefront=${MARKET}`);
             const form = `form[action$="/version/schedule"]:has([name=version_id][value="${second}"])`;
-            if (!await page.locator(form).count()) return `NOT OFFERED: ${(await page.textContent('body')).includes('cron') ? 'the server cron is not seen' : 'no form'}`;
+            // The plan is offered once the server cron has been seen; after a reset that takes the scheduler a few minutes.
+            for (let looked = 0; looked < 30 && !await page.locator(form).count(); looked += 1) { await page.waitForTimeout(10000); await go(page, `/admin/theme?storefront=${MARKET}`); }
+            need(await page.locator(form).count(), `no plan is offered; the server cron was seen last at ${sql("select value from business_settings where type='scheduler_last_run_at'")}`);
             const clock = execFileSync('date', ['+%Y-%m-%dT%H:%M', '-d', 'tomorrow'], { encoding: 'utf8', env: { ...process.env, TZ: 'Asia/Qatar' } }).trim();
             await send(page, form, { publish_at: clock });
             need(status(second) === 'draft' && sql(`select publish_at is not null from theme_versions where id=${second}`) === '1', 'it is not planned');
@@ -351,8 +361,13 @@ const home = '/qa';
             return need(!wide.length, `wider than the screen: ${wide.join(', ')}`);
         });
         await step('a section whose category has no products shows no empty frame to customers', async () => {
-            const empty = sql('select c.id from categories c left join products p on p.category_id=c.id where p.id is null and c.position=0 limit 1');
-            if (!empty) return 'NOT TESTED: every category of the world has products';
+            const withoutProducts = () => sql('select c.id from categories c left join products p on p.category_id=c.id where p.id is null and c.position=0 limit 1');
+            // Where every category has products, one without any is laid down for the length of this act.
+            if (!withoutProducts()) {
+                sql("insert into categories (name, slug, parent_id, position, status, icon, icon_storage_type, home_status, priority, created_at, updated_at) select 'Shelf without goods', 'shelf-without-goods', 0, 0, 1, icon, icon_storage_type, 0, 99, now(), now() from categories order by id limit 1");
+                artisan('cache:clear');
+            }
+            const empty = withoutProducts();
             await open(); const id = await studio.add('category_showcase'); await page.click('#tb-tabs [data-tab="content"]');
             const box = page.locator('#tb-inspector .tb-field', { has: page.locator('[data-key="category_id"]') }).first();
             await box.locator('.tb-picker input[type="search"]').click(); await box.locator('.tb-picker input[type="search"]').pressSequentially(sql(`select name from categories where id=${empty}`)); await box.locator(`.tb-picker__results button[data-value="${empty}"]`).click(); await studio.saved();
@@ -363,6 +378,8 @@ const home = '/qa';
             await studio.select(id); await page.click('#tb-delete'); await studio.settled();
             return need(Number(kept) > 0 && !height, `category ${kept}, a frame of ${height} px stands in the page and says: ${words}`) && `yes; the list of the studio says: ${told}`;
         });
+        sql("delete from categories where slug='shelf-without-goods'");
+        artisan('cache:clear');
     }
 
     if (studio.errors.length) console.log('ERRORS OF SCRIPTS', [...new Set(studio.errors)].join(' | '));

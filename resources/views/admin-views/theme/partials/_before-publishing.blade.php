@@ -73,7 +73,7 @@
                     @csrf
                     <input type="hidden" name="version_id" value="{{ $latestDraft->id }}">
                     <input type="hidden" name="cancel" value="1">
-                    <p class="k-going__when"><x-k.icon name="clock" :size="17" /> <span dir="auto">{{ $clock->onTheMarketsClock($theme, $latestDraft->publish_at)?->toDayDateTimeString() }}</span></p>
+                    <p class="k-going__when"><x-k.icon name="clock" :size="17" /> <span dir="auto">{{ dateForItsReaders(date: $clock->onTheMarketsClock($theme, $latestDraft->publish_at), format: 'l j M Y, H:i') }}</span></p>
                     <button type="submit" class="k-btn k-btn--secondary k-btn--block">{{ translate('cancel_scheduled_publish') }}</button>
                 </form>
             @elseif ($schedulerOk)

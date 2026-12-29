@@ -33,6 +33,7 @@
         <footer>
             <x-k.button icon="trash" data-bs-toggle="modal" :data-bs-target="'#deleteModal' . $socialMediaLink['id']">{{ translate('delete') }}</x-k.button>
             <x-k.button icon="external" :href="$socialMediaLink['link']" target="_blank" rel="noopener">{{ translate('try_the_link') }}</x-k.button>
+            <button type="reset" class="btn btn-secondary">{{ translate('reset') }}</button>
             <button type="submit" class="btn btn-primary">{{ translate('save') }}</button>
         </footer>
     </form>

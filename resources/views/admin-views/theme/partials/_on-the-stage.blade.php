@@ -22,13 +22,13 @@
             @foreach ($archivedVersions as $archived)
                 <li class="k-chain__link">
                     <span class="k-chain__name">{{ translate('version') }} <span class="k-num">{{ $archived->id }}</span></span>
-                    <span class="k-chain__note" dir="auto">{{ $archived->change_note ?: ($archived->published_at ? dateForItsReaders($archived->published_at) : translate('never_published')) }}</span>
+                    <span class="k-chain__note" dir="auto">{{ $archived->change_note ?: ($archived->published_at ? dateForItsReaders(date: $archived->published_at, format: 'j M Y') : translate('never_published')) }}</span>
                     <form action="{{ route('admin.theme.version.restore') }}" method="post"
                           onsubmit="return confirm('{{ asked(translate('restore_this_version_into_a_new_draft')) }}')">
                         @csrf
                         <input type="hidden" name="version_id" value="{{ $archived->id }}">
                         <button type="submit" class="k-chain__do"
-                                title="{{ $archived->change_note ?: ($archived->published_at?->toDayDateTimeString() ?? translate('never_published')) }}"><x-k.icon name="history" :size="15" /> {{ translate('restore') }}<span class="visually-hidden"> #{{ $archived->id }}</span></button>
+                                title="{{ $archived->change_note ?: ($archived->published_at ? dateForItsReaders(date: $archived->published_at, format: 'j M Y, H:i') : translate('never_published')) }}"><x-k.icon name="history" :size="15" /> {{ translate('restore') }}<span class="visually-hidden"> #{{ $archived->id }}</span></button>
                     </form>
                 </li>
             @endforeach
@@ -58,7 +58,7 @@
                              absolute and in the platform's zone; this is the operator's wall clock. --}}
                         <span class="k-chain__note" dir="auto">
                             {{ translate('publishes') }}
-                            {{ $clock->onTheMarketsClock($theme, $latestDraft->publish_at)?->toDayDateTimeString() }}
+                            {{ dateForItsReaders(date: $clock->onTheMarketsClock($theme, $latestDraft->publish_at), format: 'l j M Y, H:i') }}
                             ({{ $clock->labelOf($theme) }})
                         </span>
                         @if ($publishesPerChannel && $latestDraft->scheduled_channel)

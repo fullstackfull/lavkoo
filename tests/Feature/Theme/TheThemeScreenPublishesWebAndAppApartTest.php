@@ -173,6 +173,28 @@ class TheThemeScreenPublishesWebAndAppApartTest extends TestCase
         );
     }
 
+    public function test_a_version_that_was_replaced_is_listed_with_the_day_it_was_published(): void
+    {
+        config(['gcc.theme.publish_per_channel' => false]);
+        DB::table('theme_versions')->where('id', self::LIVE_EVERYWHERE)->update(['published_at' => '2026-12-05 09:30:00']);
+        $this->publish(versionId: self::DRAFT, channel: null);
+
+        $this->assertStringContainsString('5 Dec 2026', $this->theScreen());
+    }
+
+    public function test_a_version_published_from_the_builder_stays_open_while_customers_see_another_theme(): void
+    {
+        $fields = ['version_id' => self::DRAFT, 'return_to_builder' => 'home'];
+        $theBuilder = static fn (array $of): string => route('admin.theme.builder.index', ['page' => 'home'] + $of);
+
+        DB::table('themes')->insert(['id' => self::THEME + 1, 'name' => 'Worn', 'slug' => 'worn', 'is_active' => true]);
+        $this->version(self::DRAFT)->theme->update(['is_active' => false]);
+        $this->post(route('admin.theme.version.publish'), $fields)->assertRedirect($theBuilder(['version' => self::DRAFT]));
+
+        $this->version(self::DRAFT)->theme->update(['is_active' => true]);
+        $this->post(route('admin.theme.version.publish'), $fields)->assertRedirect($theBuilder([]));
+    }
+
     private function publish(int $versionId, ?string $channel): void
     {
         $this->post(route('admin.theme.version.publish'), array_filter([
