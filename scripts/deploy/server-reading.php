@@ -30,7 +30,9 @@ if (isset($options['commit']) && preg_match('/^[0-9a-f]{7,40}$/', (string) $opti
     stop('--commit is a commit of the repository: 7 to 40 hexadecimal digits.', 2);
 }
 
-[$commit, $source] = commitOf($app, (string) ($options['deployments'] ?? dirname($app) . '/pharmacy-deploy-backups'), $options['commit'] ?? null);
+$earlier = dirname($app) . '/pharmacy-deploy-backups';
+$kept = is_dir($earlier) ? $earlier : dirname($app) . '/shop-deploy-backups';
+[$commit, $source] = commitOf($app, (string) ($options['deployments'] ?? $kept), $options['commit'] ?? null);
 
 try {
     $database = databaseOf($app);

@@ -768,7 +768,10 @@ final class Deploy
     /** @param array<string, string|true> $options */
     private function backupDirectory(string $app, array $options): string
     {
-        $root = $this->canonical(isset($options['backup-dir']) ? (string) $options['backup-dir'] : dirname($app) . '/pharmacy-deploy-backups/' . gmdate('Ymd-His'));
+        $earlier = dirname($app) . '/pharmacy-deploy-backups';
+        // Deployments recorded in the folder of the earlier name go on there: one that did not finish is looked for beside the next.
+        $kept = is_dir($earlier) ? $earlier : dirname($app) . '/shop-deploy-backups';
+        $root = $this->canonical(isset($options['backup-dir']) ? (string) $options['backup-dir'] : $kept . '/' . gmdate('Ymd-His'));
         if (str_starts_with($root . '/', $app . '/') && !isset($options['allow-backup-inside-app'])) {
             throw new RuntimeException("The backup directory {$root} is inside the application tree, which may be served to the web. Choose a directory outside it.");
         }
