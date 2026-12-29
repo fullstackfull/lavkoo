@@ -134,3 +134,6 @@ body.lk .lk-placed { display: grid; justify-items: center; gap: 14px; width: 100
   &__waiting { li { width: 72px; } display: flex; justify-content: center; align-items: center; gap: 10px; margin: 8px 0; padding: 0; list-style: none; .is-more { min-width: 44px; font-weight: 600; } }
   &__do { display: grid; justify-items: center; gap: 8px; width: 100%; max-width: 360px; margin-top: 10px; } }
 body.lk .lk-placed-window { justify-items: center; padding: 34px 26px 24px; .lk-placed { margin-inline: auto; } &__shut { position: absolute; top: 18px; inset-inline-end: 18px; z-index: 2; } }
+
+// Who buys without an account sees that the door is open, before they write their address once more.
+body.lk .lk-addressed__door { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: -10px 0; color: var(--lk-muted-text); }

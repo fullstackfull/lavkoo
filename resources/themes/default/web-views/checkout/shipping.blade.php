@@ -24,6 +24,9 @@
         </x-lk.page-head>
         <div class="lk-buying">
             <div class="lk-addressed checkout_details">
+                @guest('customer')
+                    <p class="lk-addressed__door"><x-lk.icon name="user" size="18" />{{ translate('do_you_have_an_account') }} <a class="lk-btn is-text" href="{{ route('customer.auth.login') }}">{{ translate('sign_in') }}</a></p>
+                @endguest
                 @if ($physical_product_view)
                     @php($shippingAddresses = $shipping_addresses)
                     <input type="hidden" id="physical_product" name="physical_product" value="{{ $physical_product_view ? 'yes':'no' }}">

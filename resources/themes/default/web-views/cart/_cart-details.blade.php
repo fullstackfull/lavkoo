@@ -89,7 +89,7 @@
                             ?>
                             <li class="lk-line {{ $checkProductStatus == 0 ? 'is-gone' : '' }}" data-lk-line="{{ $cartItem['id'] }}" data-product-id="{{ $cartItem['product_id'] }}" data-lk-again="{{ json_encode(array_filter($again)) }}">
                                 <div class="lk-line__photo">
-                                    <a @if ($checkProductStatus == 1) href="{{ route('product', $cartItem['slug']) }}" @endif tabindex="-1" aria-hidden="true"><x-lk.arch :src="getStorageImages(path: $cartItem?->product?->thumbnail_full_url, type: 'product')" :width="112" :height="140" /></a>
+                                    <a @if ($checkProductStatus == 1) href="{{ route('product', $cartItem['slug']) }}" @endif tabindex="-1" aria-hidden="true"><x-lk.arch :src="getStorageImages(path: $cartItem?->product?->thumbnail_full_url, type: 'product')" :width="112" :height="140" :early="$loop->parent->first && $loop->index < 2" /></a>
                                     <label class="lk-tick"><input type="checkbox" class="shop-item-check" autocomplete="off" aria-label="{{ translate('select') }}: {{ $cartItem['name'] }}" value="{{ $cartItem['id'] }}" @checked($cartItem['is_checked'])><span class="lk-tick__mark" aria-hidden="true"><x-lk.icon name="check" /></span></label>
                                 </div>
                                 <div class="lk-line__said">
