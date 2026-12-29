@@ -61639,12 +61639,12 @@ placeholder="{{ translate('ex') }}: {{ \App\Services\Localization\LanguageOfAFol
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-159 lines in 2 pull requests.
+162 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 284 | 87 | The switch of several countries names both of its addresses in its form |
+| 284 | 90 | The registers of the storefront's readers and of the Saudi literals name what this branch moved |
 
 ## PR 220
 
@@ -61727,6 +61727,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 
 | File | Key | Text |
 |---|---|---|
+| `resources/lang/ae/new-messages.php` | `refusal_phone_needs_country_code` | يجب أن يبدأ رقم الهاتف برمز الدولة، مثل ‎:number |
 | `resources/lang/ae/new-messages.php` | `selling_in_several_countries` | البيع في أكثر من بلد |
 | `resources/lang/ae/new-messages.php` | `it_is_on_and_each_country_below_is_opened_or_paused_on_its_own` | مفعّل. كل بلد في القائمة أدناه يُفتح أو يُوقف وحده. |
 | `resources/lang/ae/new-messages.php` | `it_is_off_so_the_shop_sells_in_one_country_and_nobody_is_asked_to_choose_one` | معطّل. المتجر يبيع في بلد واحد، ولا يُطلب من أحد اختيار بلد |
@@ -61756,6 +61757,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `refund_amount_from_which_a_second_person_approves_iqd` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (دينار عراقي) |
 | `resources/lang/ae/new-messages.php` | `refund_amount_from_which_a_second_person_approves_syp` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ليرة سورية) |
 | `resources/lang/ae/new-messages.php` | `task_asks_whether_everything_the_shop_stands_on_answers` | التحقق من استجابة كل ما يعتمد عليه المتجر |
+| `resources/lang/ks/new-messages.php` | `refusal_phone_needs_country_code` | يجب أن يبدأ رقم الهاتف برمز الدولة، مثل ‎:number |
 | `resources/lang/ks/new-messages.php` | `selling_in_several_countries` | البيع في أكثر من بلد |
 | `resources/lang/ks/new-messages.php` | `it_is_on_and_each_country_below_is_opened_or_paused_on_its_own` | مفعّل. كل بلد في القائمة أدناه يُفتح أو يُوقف وحده. |
 | `resources/lang/ks/new-messages.php` | `it_is_off_so_the_shop_sells_in_one_country_and_nobody_is_asked_to_choose_one` | معطّل. المتجر يبيع في بلد واحد، ولا يُطلب من أحد اختيار بلد |
@@ -61785,6 +61787,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `refund_amount_from_which_a_second_person_approves_iqd` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (دينار عراقي) |
 | `resources/lang/ks/new-messages.php` | `refund_amount_from_which_a_second_person_approves_syp` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ليرة سورية) |
 | `resources/lang/ks/new-messages.php` | `task_asks_whether_everything_the_shop_stands_on_answers` | التحقق من استجابة كل ما يعتمد عليه المتجر |
+| `resources/lang/sa/new-messages.php` | `refusal_phone_needs_country_code` | يجب أن يبدأ رقم الهاتف برمز الدولة، مثل ‎:number |
 | `resources/lang/sa/new-messages.php` | `selling_in_several_countries` | البيع في أكثر من بلد |
 | `resources/lang/sa/new-messages.php` | `it_is_on_and_each_country_below_is_opened_or_paused_on_its_own` | مفعّل. كل بلد في القائمة أدناه يُفتح أو يُوقف وحده. |
 | `resources/lang/sa/new-messages.php` | `it_is_off_so_the_shop_sells_in_one_country_and_nobody_is_asked_to_choose_one` | معطّل. المتجر يبيع في بلد واحد، ولا يُطلب من أحد اختيار بلد |

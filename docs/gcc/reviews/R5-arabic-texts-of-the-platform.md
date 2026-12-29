@@ -9784,7 +9784,7 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 9759 | اكتب ملاحظة مع القرار، فهي تُحفظ في سجل التدقيق | Write a note with the decision: it is kept in the audit trail | a shared part of the platform | `refusal_resolution_needs_a_note` (sa, ae, ks) | | |
 | 9760 | ربط واتساب عبر Lynomia Chat غير مفعّل | The WhatsApp connection through Lynomia Chat is not switched on | a shared part of the platform | `refusal_whatsapp_account_off` (sa, ae, ks) | | |
 | 9761 | بيانات ربط واتساب عبر Lynomia Chat ناقصة | The details of the WhatsApp connection through Lynomia Chat are incomplete | the panel of the platform | `refusal_whatsapp_account_incomplete` (sa, ae, ks) | | |
-| 9762 | يجب أن يبدأ رقم الهاتف برمز الدولة، مثل ‎+966512345678 | The phone number must start with the country code, for example +966512345678 | a shared part of the platform | `refusal_phone_needs_country_code` (sa, ae, ks) | | |
+| 9762 | يجب أن يبدأ رقم الهاتف برمز الدولة، مثل ‎:number | The phone number must start with the country code, for example :number | a shared part of the platform | `refusal_phone_needs_country_code` (sa, ae, ks) | | |
 | 9763 | العميل غير موجود أو ليس له رقم هاتف | The customer does not exist or has no phone number | a shared part of the platform | `refusal_customer_has_no_phone` (sa, ae, ks) | | |
 | 9764 | سلة العميل فارغة | The customer's basket is empty | a shared part of the platform | `refusal_customer_cart_empty` (sa, ae, ks) | | |
 | 9765 | سلة العميل في متجر متوقف عن البيع | The customer's basket is in a shop that is not selling | a shared part of the platform | `refusal_customer_cart_market_closed` (sa, ae, ks) | | |
