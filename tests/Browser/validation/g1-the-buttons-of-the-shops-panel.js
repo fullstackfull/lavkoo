@@ -15,30 +15,32 @@ let browser;
 
 /** A page that is still answering an earlier press gives way to this one. */
 const go = (visitor, address) => open(visitor, address).catch(async (fault) => { if (!String(fault).includes('ERR_ABORTED')) throw fault; await visitor.waitForTimeout(1500); await open(visitor, address); });
-const button = (id) => page.locator(`[data-feature="${id}"]`);
+// What is drawn with a part of the design system carries no mark of its own: it is said as [the feature it opens or belongs to, where it stands].
+const featureOf = (id) => [id].flat()[0];
+const button = (id) => page.locator(Array.isArray(id) ? id[1] : `[data-feature="${id}"]`);
 const seen = (id) => button(id).locator('visible=true').first();
 const pause = (time) => page.waitForTimeout(time);
 const isShown = (selector) => page.locator(selector).locator('visible=true').count().then((many) => many > 0);
 const step = async (id, scenario, expected, act) => {
-    if (onlySteps && !onlySteps.includes(id)) return;
-    try { check(scenario, [['id', id]], expected, await act()); } catch (fault) { check(scenario, [['id', id]], expected, `stopped: ${`${String(fault.message).split('\n')[0]} ${String(fault.message).match(/(waiting for .*|<.* intercepts pointer events)/g)?.pop() || ''}`.slice(0, 380)}`); }
+    if (onlySteps && !onlySteps.includes(featureOf(id))) return;
+    try { check(scenario, [['id', featureOf(id)]], expected, await act()); } catch (fault) { check(scenario, [['id', featureOf(id)]], expected, `stopped: ${`${String(fault.message).split('\n')[0]} ${String(fault.message).match(/(waiting for .*|<.* intercepts pointer events)/g)?.pop() || ''}`.slice(0, 380)}`); }
 };
 /** What a button says it opens: the window it names, or the list that hangs from it. */
-const whatItOpens = (id) => seen(id).evaluate((element) => {
+const whatItOpens = (id) => seen(id).evaluate((element, feature) => {
     const names = element.closest('[data-target]') || element;
     const name = names.dataset.target || element.dataset.bsTarget || (element.getAttribute('href') || '').replace(/^[^#]*/, '');
     const opened = name.length > 1 ? document.querySelector(name) : element.parentElement.querySelector('.dropdown-menu, .offcanvas, .modal');
     if (!opened) return null;
-    opened.setAttribute('data-opened-by', element.dataset.feature);
+    opened.setAttribute('data-opened-by', feature);
 
     return name || 'the list under it';
-});
+}, featureOf(id));
 const opens = (id, address, before = async () => {}) => step(id, `the button on ${address} opens what it names`, [false, true], async () => {
     await go(page, address);
     await pause(700);
     await before();
     if (await whatItOpens(id) === null) throw new Error('it names nothing that is on the page');
-    const opened = () => page.locator(`[data-opened-by="${id}"]`).evaluate((element) => [element, ...element.querySelectorAll('*')].some((part) => {
+    const opened = () => page.locator(`[data-opened-by="${featureOf(id)}"]`).evaluate((element) => [element, ...element.querySelectorAll('*')].some((part) => {
         const box = part.getBoundingClientRect();
         if (box.width < 40 || box.height < 16) return false;
 
@@ -54,12 +56,13 @@ const opens = (id, address, before = async () => {}) => step(id, `the button on 
 const groups = {
     windows: async () => {
         const reviewed = one("SELECT r.product_id FROM reviews r JOIN products p ON p.id=r.product_id WHERE p.added_by='seller' AND p.user_id=1 AND p.storefront_country='SA' AND p.request_status=1 GROUP BY 1 ORDER BY COUNT(*) DESC, 1 DESC LIMIT 1");
-        for (const [id, address] of Object.entries({
-            'BT-bc6a98af8c': '/vendor/report/get-vat-report', 'BT-846be059e8': '/vendor/report/get-vat-report', 'BT-37668ecf16': '/vendor/products/product-gallery', 'BT-4109b7b518': '/vendor/products/product-gallery',
-            'BT-dcd0634212': '/vendor/products/request-restock-list', 'BT-0e15417db6': `/vendor/products/view/${reviewed}`, 'BT-f4bc85e36f': '/vendor/refund/index/approved', 'BT-6659dd9aa9': '/vendor/reviews/index',
-            'BT-4bb74b66f6': '/vendor/shop/index', 'BT-05cc05b44a': '/vendor/shop/payment-information',         })) await opens(id, address);
+        for (const [id, address] of [
+            ['BT-ffc38a5f3b', '/vendor/report/get-vat-report'], ['BT-37668ecf16', '/vendor/products/product-gallery'], [['FL-cbcb0a38c8', '[data-target="#offcanvasProductGalleryFilter"]'], '/vendor/products/product-gallery'],
+            [['FL-9a06796e69', '[data-target="#offcanvasRestockFilter"]'], '/vendor/products/request-restock-list'], ['BT-9ddd2b3fd8', `/vendor/products/view/${reviewed}`], ['BT-f4bc85e36f', '/vendor/refund/index/approved'], ['BT-6659dd9aa9', '/vendor/reviews/index'],
+            [['FM-659de8d158', '[data-target=".offcanvas-vacation-mode"]'], '/vendor/shop/index'], ['BT-4b03fdd4eb', '/vendor/shop/payment-information'],
+        ]) await opens(id, address);
         rows("UPDATE order_edit_histories SET order_due_payment_method=NULL, order_due_payment_info=NULL WHERE order_id=124001");
-        await opens('BT-eaa64feb4b', '/vendor/orders/details/124001');
+        await opens('BT-21eded9c27', '/vendor/orders/details/124001');
     },
     product: async () => {
         const id = one("SELECT r.product_id FROM reviews r JOIN products p ON p.id=r.product_id WHERE p.added_by='seller' AND p.user_id=1 AND p.storefront_country='SA' AND p.request_status=1 GROUP BY 1 ORDER BY COUNT(*) DESC, 1 DESC LIMIT 1");
@@ -69,14 +72,14 @@ const groups = {
         const review = one(`SELECT id FROM reviews WHERE product_id=${id} ORDER BY id LIMIT 1`);
         rows(`DELETE FROM review_replies WHERE review_id=${review}`);
         rows(`INSERT INTO review_replies (review_id, added_by, added_by_id, reply_text, created_at, updated_at) VALUES (${review}, 'seller', 1, 'Thank you', NOW(), NOW())`);
-        await opens('BT-19bbf5af83', address);
-        await opens('BT-16b106cef0', address);
-        await opens('BT-054636edda', address);
-        await opens('BT-14b62dcfe3', address, async () => { await button('BT-14b62dcfe3').first().locator('xpath=ancestor::*[contains(@class,"hover")or contains(@class,"upload")or contains(@class,"position-relative")][1]').hover(); await pause(400); });
-        await step('BT-0b7c68aeb3', 'the other language of a product is shown on its page', [true, true], async () => {
+        await opens('BT-af24340f0b', address);
+        await opens('BT-8c92232a07', address);
+        await opens('BT-d4d59ae193', address);
+        await opens('BT-32b75989c1', address);
+        await step('BT-669b22f303', 'the other language of a product is shown on its page', [true, true], async () => {
             await go(page, address);
             await pause(600);
-            const tabs = button('BT-0b7c68aeb3');
+            const tabs = button('BT-669b22f303');
             const texts = [];
             for (let at = 0; at < 2; at++) {
                 await tabs.nth(at).click();
@@ -86,7 +89,7 @@ const groups = {
 
             return [texts[0].length > 0, texts[0] !== texts[1]];
         });
-        await step('FM-3dfba06fe5', 'the switch on the page of a product turns it off and on', [1, 0], async () => {
+        await step('FM-53c179bdf0', 'the switch on the page of a product turns it off and on', [1, 0], async () => {
             rows(`UPDATE products SET status=1 WHERE id=${id}`);
             const seenNow = [];
             for (let time = 0; time < 1; time++) {
@@ -141,9 +144,9 @@ const groups = {
             await page.locator('[data-target^="#withdrawInfoViewOffcanvas"]').locator('visible=true').first().click();
             await pause(900);
         };
-        await step('BT-534b775f1e', 'the details of a request open its correction, and the new amount is kept', [true, '55'], async () => {
+        await step('BT-a5cf5eee25', 'the details of a request open its correction, and the new amount is kept', [true, '55'], async () => {
             await look();
-            await seen('BT-534b775f1e').click();
+            await seen('BT-a5cf5eee25').click();
             await pause(900);
             const form = page.locator('[data-feature="FM-bf7e29fb5d"]').locator('visible=true').first();
             const open = await form.isVisible();
@@ -153,9 +156,9 @@ const groups = {
 
             return [open, String(Number(asked()[0].amount))];
         });
-        await step('BT-5bcf73061f', 'a request is deleted from its details, and the money is free again', [0, 0], async () => {
+        await step('BT-2c8de5e4cb', 'a request is deleted from its details, and the money is free again', [0, 0], async () => {
             await look();
-            await seen('BT-5bcf73061f').click();
+            await seen('BT-2c8de5e4cb').click();
             await pause(700);
             await page.locator('.swal2-confirm, .modal.show .btn--primary, .modal.show .btn-danger').locator('visible=true').first().click();
             await pause(3000);
@@ -163,13 +166,14 @@ const groups = {
 
             return [asked().length, Number(wallet.pending_withdraw) - Number(kept.pending_withdraw)];
         });
-        await step('BT-f5feb815ba', 'without a balance the button says why nothing can be asked for', true, async () => {
+        const closed = ['FM-e212e7940b', '.k-mine__ask [data-k-tip]'];
+        await step(closed, 'without a balance the button says why nothing can be asked for', true, async () => {
             rows(`UPDATE seller_wallets SET total_earning=0 WHERE seller_id=${ONE_MONEY}`);
             await go(page, address);
             await pause(700);
-            await seen('BT-f5feb815ba').hover({ force: true });
+            await page.locator(closed[1]).hover({ force: true });
             await pause(700);
-            const said = await page.locator('.tooltip').innerText().catch(() => '');
+            const said = await page.locator('.k-tip, .tooltip').locator('visible=true').first().innerText().catch(() => '');
             rows(`UPDATE seller_wallets SET total_earning=${kept.total_earning} WHERE seller_id=${ONE_MONEY}`);
 
             return said.length > 5;
@@ -185,7 +189,7 @@ const groups = {
             const before = many();
             await go(page, address);
             await pause(700);
-            await seen('BT-05cc05b44a').click();
+            await seen('BT-4b03fdd4eb').click();
             await pause(900);
             const form = page.locator('#add-payment-info-form');
             await form.locator('select').first().evaluate((box) => { box.value = [...box.options].map((option) => option.value).find(Boolean); window.jQuery(box).trigger('change'); });
@@ -197,20 +201,17 @@ const groups = {
 
             return many() - before;
         });
-        const openMenu = async () => {
-            await page.locator('.dynamic_dropdown_btn').locator('visible=true').first().click();
-            await pause(500);
-        };
-        await opens('BT-0abec5473b', address, openMenu);
-        await step('BT-bff99f0e75', 'the account is corrected and kept', 1, async () => {
+        await opens('BT-da489390d6', address);
+        await step('BT-b57630fab8', 'the account is corrected and kept', 1, async () => {
             await go(page, address);
             await pause(700);
-            await openMenu();
-            await seen('BT-0abec5473b').click();
+            await seen('BT-da489390d6').click();
             await pause(900);
             const form = page.locator('.edit-payment-info-form').locator('visible=true').first();
             await form.locator('input[name=method_name]').fill('Tick account corrected');
-            await form.locator('[data-feature="BT-bff99f0e75"]').click();
+            // The account the test world wrote lacks what this way of paying asks for.
+            for (const field of await form.locator('input[name^="method_info"]:visible').all()) if (!await field.inputValue()) await field.fill('1234567890');
+            await form.locator('[data-feature="BT-b57630fab8"]').click();
             await pause(3000);
 
             return Number(one("SELECT COUNT(*) FROM vendor_withdraw_method_infos WHERE user_id=1 AND method_name='Tick account corrected'"));
@@ -221,7 +222,7 @@ const groups = {
     shell: async () => {
         const address = '/vendor/analytics';
         const theme = () => page.evaluate(() => [document.documentElement.getAttribute('data-bs-theme'), document.documentElement.getAttribute('data-k-theme'), document.body.className, getComputedStyle(document.body).backgroundColor].join('|'));
-        for (const [id, place] of [['BT-032e044512', address], ['BT-0d6aa8fe90', '/vendor/audit']]) {
+        for (const [id, place] of [['BT-032e044512', address], ['BT-759b05c7ea', '/vendor/audit']]) {
             await step(id, `the moon of ${place} darkens the panel and gives the light back`, [true, true], async () => {
                 await go(page, place);
                 await pause(900);
@@ -259,11 +260,11 @@ const groups = {
             return [open, await button('BT-220f78026c').first().isVisible()];
         });
         await page.setViewportSize({ width: 390, height: 844 });
-        for (const id of ['BT-c22737c6f5', 'BT-8853151d92']) await step(id, 'on a phone the button opens the menu of the panel', [false, true], async () => {
+        for (const id of ['BT-f309ed239d', 'BT-b5dc4aa8d3']) await step(id, 'on a phone the button opens the menu of the panel', [false, true], async () => {
             await go(page, '/vendor/audit');
             await pause(900);
             const open = () => page.evaluate(() => { const link = [...document.querySelectorAll('nav a, aside a, nav button, aside button, nav summary, aside summary')].filter((one) => { const box = one.getBoundingClientRect(); return box.width > 60 && box.left >= -2 && box.right <= innerWidth + 2 && box.top > 60 && box.top < innerHeight - 120 && one.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)); }); return link.length > 3; });
-            const before = await shelf();
+            const before = await open();
             await seen(id).click();
             await pause(900);
 
@@ -289,23 +290,23 @@ const groups = {
             }
         };
         const chosen = () => page.locator('#selected-products input[name="productIds[]"]').count();
-        await step('BT-434a3969e7', 'a chosen product is taken out before it is added', [2, 1], async () => {
+        await step('BT-c63921f88a', 'a chosen product is taken out before it is added', [2, 1], async () => {
             await put(2);
             const before = await chosen();
-            await button('BT-434a3969e7').locator('visible=true').first().click();
+            await button('BT-c63921f88a').locator('visible=true').first().click();
             await pause(900);
 
             return [before, await chosen()];
         });
-        await step('BT-e637f63dc6', 'the chosen products are added to the clearance', 2, async () => {
+        await step('BT-d28ba0c1ce', 'the chosen products are added to the clearance', 2, async () => {
             await put(2);
             for (const field of await page.locator('#selected-products input[type=number]:visible').all()) await field.fill('5');
-            await seen('BT-e637f63dc6').click();
+            await seen('BT-d28ba0c1ce').click();
             await pause(3000);
 
             return Number(one("SELECT COUNT(*) FROM stock_clearance_products WHERE user_id=1 AND added_by='vendor'"));
         });
-        await opens('BT-2f0ae0eb6e', '/vendor/clearance-sale');
+        await opens('BT-a00fcf4927', '/vendor/clearance-sale');
         const remove = async (id) => {
             await go(page, '/vendor/clearance-sale');
             await pause(700);
@@ -317,20 +318,20 @@ const groups = {
 
             return [before, Number(one("SELECT COUNT(*) FROM stock_clearance_products WHERE user_id=1 AND added_by='vendor'"))];
         };
-        await step('FL-17c07cbe2b', 'the search of the clearance keeps the products it names', [2, 1], async () => {
+        await step('FL-5d5815dec9', 'the search of the clearance keeps the products it names', [2, 1], async () => {
             const [first] = rows("SELECT p.name FROM products p JOIN stock_clearance_products c ON c.product_id=p.id WHERE c.user_id=1 AND c.added_by='vendor' LIMIT 1");
             await go(page, '/vendor/clearance-sale');
             await pause(700);
             const many = () => page.locator('.stock-clearance-delete-data:visible').count();
             const before = await many();
-            await page.locator('#datatableSearch_:visible').fill(first.name);
-            await Promise.all([page.waitForNavigation(), page.locator('#datatableSearch_:visible').press('Enter')]);
+            await page.locator('[data-feature="FL-5d5815dec9"] input[type=search]').fill(first.name);
+            await Promise.all([page.waitForNavigation(), page.locator('[data-feature="FL-5d5815dec9"] input[type=search]').press('Enter')]);
             await pause(700);
 
             return [before, await many()];
         });
-        await step('BT-faa8191559', 'one product leaves the clearance', [2, 1], () => remove('BT-faa8191559'));
-        await step('BT-929c956597', 'all products leave the clearance', [1, 0], () => remove('BT-929c956597'));
+        await step('BT-c9569f7409', 'one product leaves the clearance', [2, 1], () => remove('BT-c9569f7409'));
+        await step('BT-cea3d2cf03', 'all products leave the clearance', [1, 0], () => remove('BT-cea3d2cf03'));
     },
     till: async () => {
         const till = async (query = '') => { await go(page, `/vendor/pos${query}`); await pause(1200); };
@@ -344,17 +345,17 @@ const groups = {
         const fill = async () => {
             await shelf();
             await pause(1800);
-            await seen('BT-345ca27a1c').click();
+            await seen('BT-0f5fa52ba8').click();
             await pause(1800);
             await till();
         };
-        await step('BT-5d4ef14c81', 'an empty basket cannot be cleared', true, async () => {
+        await step('BT-264c034f6a', 'an empty basket cannot be cleared', true, async () => {
             await go(page, '/vendor/pos/clear-cart-ids');
             await till();
 
-            return seen('BT-5d4ef14c81').isDisabled();
+            return seen('BT-264c034f6a').isDisabled();
         });
-        await step('BT-8eb56e9dfc', 'an empty basket cannot be held', true, async () => { await till(); return seen('BT-8eb56e9dfc').isDisabled(); });
+        await step('BT-aef07566e6', 'an empty basket cannot be held', true, async () => { await till(); return seen('BT-aef07566e6').isDisabled(); });
         await step('FL-033d5bdb0e', 'the search of the till keeps the product it names', [true, true], async () => {
             await till();
             const before = await named();
@@ -389,53 +390,53 @@ const groups = {
 
             return await brands() > before;
         });
-        await step('BT-c630590a44', 'plus and minus of the product window count up and down', [2, 1], async () => {
+        await step('BT-d2ef9f8560', 'plus and minus of the product window count up and down', [2, 1], async () => {
             await go(page, '/vendor/pos/clear-cart-ids');
             await shelf();
             await pause(1800);
             const counted = () => page.locator('#add-to-cart-form [name=quantity]').first().inputValue().then(Number);
-            await seen('BT-c630590a44').click();
+            await seen('BT-d2ef9f8560').click();
             await pause(900);
             const up = await counted();
-            await seen('BT-8586e228b0').click();
+            await seen('BT-ce8ec8fbd4').click();
             await pause(900);
 
             return [up, await counted()];
         });
-        await step('BT-8586e228b0', 'at one the minus of the product window is closed', true, async () => seen('BT-8586e228b0').isDisabled());
-        await step('FL-6e3a2b84dd', 'the product window puts the product in the basket', 1, async () => {
+        await step('BT-ce8ec8fbd4', 'at one the minus of the product window is closed', true, async () => seen('BT-ce8ec8fbd4').isDisabled());
+        await step('FL-4e4e9a2749', 'the product window puts the product in the basket', 1, async () => {
             await go(page, '/vendor/pos/clear-cart-ids');
             await fill();
 
             return page.locator('.product-qty').count();
         });
-        await step('BT-d525120347', 'the plus of the basket takes one more', [1, 2], async () => {
+        await step('BT-1036b0e7c0', 'the plus of the basket takes one more', [1, 2], async () => {
             const before = await quantity();
-            await seen('BT-d525120347').click();
+            await seen('BT-1036b0e7c0').click();
             await pause(1800);
 
             return [before, await quantity()];
         });
-        await step('FL-e9e52c02ac', 'clear cart empties the basket after the question', 0, async () => {
+        await step('BT-bb57b16606', 'clear cart empties the basket after the question', 0, async () => {
             await page.locator('[data-target="#clearCartModal"]:visible').first().click();
             await pause(700);
-            await page.locator('[data-feature="FL-e9e52c02ac"] button[type=submit]').click();
+            await seen('BT-bb57b16606').click();
             await pause(2500);
 
             return page.locator('.product-qty').count();
         });
-        await step('BT-cd32b25a51', 'a held order is cancelled', [1, 0], async () => {
+        await step('BT-07d93a388c', 'a held order is cancelled', [1, 0], async () => {
             await fill();
             await page.locator('[data-target="#holdOrderModal"]:visible').first().click();
             await pause(700);
             await page.locator('#holdOrderModal button[type=submit], #holdOrderModal .action-new-order, #holdOrderModal .btn--primary, #holdOrderModal .btn-info').locator('visible=true').last().click();
             await pause(2500);
-            const held = async () => { await till(); await page.locator('.action-view-all-hold-orders:visible').first().click(); await pause(1800); return button('BT-cd32b25a51').count(); };
+            const held = async () => { await till(); await page.locator('.action-view-all-hold-orders:visible').first().click(); await pause(1800); return button('BT-07d93a388c').count(); };
             const before = await held();
-            await seen('BT-cd32b25a51').click();
-            await pause(1200);
-            const sure = page.locator('.swal2-confirm, .modal.show .btn-danger').locator('visible=true').first();
-            if (await sure.count()) await sure.click();
+            await seen('BT-07d93a388c').click();
+            await pause(600);
+            // The button itself asks whether it is meant, and takes the second press as the answer.
+            if (await seen('BT-07d93a388c').count()) await seen('BT-07d93a388c').click();
             await pause(2000);
 
             return [before, await held()];
@@ -466,8 +467,8 @@ const groups = {
 
             return [Number(approved), written];
         };
-        await step('BT-e18e019fc2', 'the request of a rider is approved with a note', [1, 'Sent today'], answer('BT-e18e019fc2', 'FM-8a91f04992', 'Sent today'));
-        await step('FM-8a91f04992', 'the note of an approval is kept', [1, 'Sent by bank'], answer('BT-e18e019fc2', 'FM-8a91f04992', 'Sent by bank'));
+        await step('BT-74abb1f4d5', 'the request of a rider is approved with a note', [1, 'Sent today'], answer('BT-74abb1f4d5', 'FM-8a91f04992', 'Sent today'));
+        await step('FM-8a91f04992', 'the note of an approval is kept', [1, 'Sent by bank'], answer('BT-74abb1f4d5', 'FM-8a91f04992', 'Sent by bank'));
         await step('BT-2ae885e057', 'the request of a rider is refused with a note', [2, 'Ask again'], answer('BT-2ae885e057', 'FM-65425e95b3', 'Ask again'));
         await step('FM-65425e95b3', 'the note of a refusal is kept', [2, 'The account is not yours'], answer('BT-2ae885e057', 'FM-65425e95b3', 'The account is not yours'));
         rows(`UPDATE deliveryman_wallets SET cash_in_hand=90, pending_withdraw=${kept.pending_withdraw}, total_withdraw=${kept.total_withdraw}, current_balance=${kept.current_balance} WHERE delivery_man_id=${rider}`);
@@ -498,10 +499,9 @@ const groups = {
             for (const stars of [5, 2]) rows(`INSERT INTO reviews (product_id, customer_id, delivery_man_id, order_id, comment, rating, status, created_at, updated_at) VALUES (0, 1, ${rider}, 100000, 'Tick', ${stars}, 1, NOW(), NOW())`);
             try {
                 await go(page, `/vendor/delivery-man/rating/${rider}`);
-                const many = () => page.locator('table tbody tr:visible', { hasText: 'Tick' }).count();
+                const many = () => page.locator('.k-heard__words article:visible', { hasText: 'Tick' }).count();
                 const before = await many();
-                await page.locator('[data-feature="FL-c48ec7d03c"] [name=rating]').evaluate((list) => { list.value = '5'; list.dispatchEvent(new Event('change', { bubbles: true })); });
-                await Promise.all([page.waitForNavigation(), page.locator('[data-feature="FL-c48ec7d03c"] button[type=submit]').click()]);
+                await Promise.all([page.waitForNavigation(), page.locator('.k-heard__stars:has([data-feature="FL-c48ec7d03c"]) a[href*="rating=5"]').click()]);
                 await pause(700);
 
                 return [before, await many()];
@@ -527,26 +527,27 @@ const groups = {
             return [was, await large()];
         });
         const view = `/vendor/products/view/${id}`;
-        await enlarges('BT-af9fd3d79c', view);
+        await enlarges('BT-aed3c1f515', view);
+        // The page shows this picture only when its file is there.
+        artisan('tinker', `--execute=$disk=Illuminate\\Support\\Facades\\Storage::disk("public"); $disk->put("product/meta/${picture}", $disk->get("product/${picture}"));`);
         rows(`UPDATE products SET meta_image='${picture}' WHERE id=${id}`);
-        await enlarges('BT-39a97a9a06', view);
+        await enlarges('BT-1cc6d5b20b', view);
         rows(`UPDATE products SET meta_image=${meta ? `'${meta}'` : 'NULL'} WHERE id=${id}`);
-        await enlarges('BT-9a05cb9111', view);
+        await enlarges('BT-c22dde0eaa', view);
         const reviews = `/vendor/reviews/index?product_id=${id}`;
-        await enlarges('BT-937baae8c1', reviews);
-        await enlarges('BT-a341b344f8', reviews);
-        await step('BT-65e37dd337', 'the picture in the window of an answered review opens large', true, async () => {
+        // The picture of the product on a review leads to the product, where it opens large.
+        await enlarges('BT-aed3c1f515', reviews, async () => { await Promise.all([page.waitForNavigation(), page.locator('.k-entry__of:visible').first().click()]); await pause(900); });
+        await enlarges('BT-25dd624d03', reviews);
+        await step('BT-b1585ed250', 'the picture in the window of an answered review opens large', true, async () => {
             await go(page, view);
             await pause(900);
-            if (!await button('BT-65e37dd337').count()) await go(page, reviews);
-            await pause(900);
-            await button('BT-65e37dd337').first().evaluate((element) => element.click());
+            await button('BT-b1585ed250').first().evaluate((element) => element.click());
             await pause(1800);
 
             return page.locator('#lightbox .lb-image').first().isVisible();
         });
         rows(`UPDATE reviews SET attachment=${attached ? `'${attached}'` : 'NULL'} WHERE id=${review}`);
-        await opens('BT-a904e70d05', '/vendor/reviews/index', async () => { await page.locator('[data-target*="ilter"]:visible').first().click(); await pause(900); });
+        await opens('BT-40e3026e38', '/vendor/reviews/index', async () => { await page.locator('[data-target*="ilter"]:visible').first().click(); await pause(900); });
         const plain = one("SELECT id FROM products WHERE added_by='seller' AND user_id=1 AND storefront_country='SA' AND request_status=1 AND colors='[]' AND JSON_LENGTH(images)=3 ORDER BY id LIMIT 1");
         const its = one(`SELECT images FROM products WHERE id=${plain}`);
         const kept = () => JSON.parse(one(`SELECT images FROM products WHERE id=${plain}`)).length;
@@ -564,30 +565,30 @@ const groups = {
 
             return [was, kept()];
         });
-        await takeAway('BT-69c640e0e7', `/vendor/products/update/${plain}`);
+        await takeAway('BT-ec60e760ed', `/vendor/products/update/${plain}`);
         await takeAway('BT-261b2624f9', `/vendor/products/view/${plain}`, async () => { await page.locator('[data-target="#offcanvasEditImages"]').first().evaluate((element) => element.click()); await pause(900); });
         rows(`UPDATE products SET images='${its}' WHERE id=${plain}`);
-        await step('BT-a1d043391d', 'the eye on a picture of the form shows it large', [false, true], async () => {
+        await step(['BT-ec60e760ed', '#additional_Image_Section .view_btn'], 'the eye on a picture of the form shows it large', [false, true], async () => {
             await go(page, `/vendor/products/update/${plain}`);
             await pause(1200);
             const large = () => page.locator('.modal.show img, .imageModal.show img').locator('visible=true').count().then((many) => many > 0);
             const was = await large();
-            await button('BT-a1d043391d').first().evaluate((element) => element.click());
+            await page.locator('#additional_Image_Section .view_btn').first().evaluate((element) => element.click());
             await pause(1200);
 
             return [was, await large()];
         });
-        await step('BT-cadc62714f', 'a picture is left out of the copy made from the gallery', [3, 2], async () => {
+        await step('BT-3329fc90f5', 'a picture is left out of the copy made from the gallery', [3, 2], async () => {
             await go(page, `/vendor/products/update/${plain}?product-gallery=1`);
             await pause(1200);
-            const many = () => button('BT-cadc62714f').count();
+            const many = () => button('BT-3329fc90f5').count();
             const was = await many();
-            await button('BT-cadc62714f').last().evaluate((element) => element.click());
+            await button('BT-3329fc90f5').last().evaluate((element) => element.click());
             await pause(900);
 
             return [was, await many()];
         });
-        await step('BT-655f836540', 'the long description is read in the other language', [true, true], async () => {
+        await step('BT-7dac496640', 'the long description is read in the other language', [true, true], async () => {
             const details = one(`SELECT details FROM products WHERE id=${id}`);
             rows(`UPDATE products SET details=CONCAT('<p>', REPEAT('A long description of an invented product. ', 200), '</p>') WHERE id=${id}`);
             try {
@@ -596,7 +597,7 @@ const groups = {
                 await page.locator('[data-target="#offcanvasProductDetails"], [data-target*="escription"]').locator('visible=true').first().click();
                 await pause(900);
                 const tab = page.locator('.action-for-lang-tab-offcanvas:not(.active)').locator('visible=true').first();
-                const other = await tab.getAttribute('data-target-tab');
+                const other = `.language-wise-offcanvas-details[data-k-told="${await tab.getAttribute('data-k-tongue')}"]`;
                 await tab.click();
                 await pause(700);
 
@@ -617,32 +618,40 @@ const groups = {
         const id = one("SELECT id FROM products WHERE added_by='seller' AND user_id=1 AND storefront_country='SA' AND request_status=1 ORDER BY id LIMIT 1");
         const rider = one('SELECT id FROM delivery_men WHERE seller_id=1 ORDER BY id LIMIT 1');
         const shop = one('SELECT id FROM shops WHERE seller_id=1 ORDER BY id LIMIT 1');
-        for (const [feature, address] of Object.entries({
-            'BT-d83598f110': '/vendor/delivery-man/index', 'BT-8855b77d62': `/vendor/delivery-man/update/${rider}`, 'BT-de8eb024d3': '/vendor/products/add', 'BT-6204a028cf': '/vendor/products/add',
-            'BT-3de22115b6': `/vendor/products/view/${id}`, 'BT-ce5d2f51ab': `/vendor/products/update/${id}`, 'BT-2b03d8a197': `/vendor/products/update/${id}`, 'BT-748d8c3d1a': '/vendor/clearance-sale', 'BT-3d75383a8e': `/vendor/shop/update/${shop}`,
-        })) await pencil(feature, address);
+        // Every place for a picture has the same pencil: it is found beside the field it stands over.
+        const over = (field) => ['BT-2a9a949027', `.upload-file:has(input[type=file][name="${field}"]) .edit_btn`];
+        for (const [feature, address] of [
+            [over('image'), '/vendor/delivery-man/index'], [over('image'), `/vendor/delivery-man/update/${rider}`], [over('image'), '/vendor/products/add'], [over('meta_image'), '/vendor/products/add'],
+            ['BT-344978f693', `/vendor/products/view/${id}`], [over('image'), `/vendor/products/update/${id}`], [over('meta_image'), `/vendor/products/update/${id}`], [over('image'), '/vendor/clearance-sale'], [over('image'), `/vendor/shop/update/${shop}`],
+        ]) await pencil(feature, address);
     },
     desk: async () => {
         const submits = async (id, wait = 2500) => { await button(id).locator('visible=true').first().locator('button[type=submit], button:not([type])').first().click(); await pause(wait); };
         const held = rows('SELECT seller_id, staff_id, country FROM seller_market_scopes WHERE seller_id=1');
         rows('DELETE FROM seller_market_scopes WHERE seller_id=1');
-        await step('FM-12f3e610e3', 'a role is made and deleted', [1, 0], async () => {
+        await step('FM-4364ef9a32', 'a role is made and deleted', [1, 0], async () => {
             const roles = () => Number(one("SELECT COUNT(*) FROM seller_roles WHERE seller_id=1 AND name='Tick role'"));
             await go(page, '/vendor/business-settings/staff');
+            await page.locator('[data-target=".k-new-role"]').first().click();
+            await pause(900);
             const make = page.locator('form:has([name="permissions[]"])').first();
             await make.locator('[name=name]').fill('Tick role');
             await make.locator('[name="permissions[]"]').first().check();
             await make.locator('button').last().click();
             await pause(2500);
             const made = roles();
-            await page.locator('tr', { hasText: 'Tick role' }).locator('[data-feature="FM-12f3e610e3"] button').first().click();
+            await page.locator('li', { hasText: 'Tick role' }).locator('[data-feature="FM-4364ef9a32"] button').first().click();
+            await pause(700);
+            await page.locator('.swal2-confirm:visible').click();
             await pause(2500);
 
             return [made, roles()];
         });
-        await step('FM-7231b9506b', 'a member of staff is added and deleted', [1, 0], async () => {
+        await step('FM-345de17052', 'a member of staff is added and deleted', [1, 0], async () => {
             const members = () => Number(one("SELECT COUNT(*) FROM seller_staff WHERE seller_id=1 AND email='tick.staff@world.test'"));
             await go(page, '/vendor/business-settings/staff');
+            await page.locator('[data-target=".k-new-person"]').first().click();
+            await pause(900);
             const add = page.locator('form:has([name=seller_role_id])').first();
             await add.locator('[name=name]').fill('Tick staff');
             await add.locator('[name=email]').fill('tick.staff@world.test');
@@ -650,25 +659,27 @@ const groups = {
             await add.locator('button').last().click();
             await pause(2500);
             const added = members();
-            await page.locator('tr', { hasText: 'tick.staff@world.test' }).locator('[data-feature="FM-7231b9506b"] button').first().click();
+            await page.locator('li', { hasText: 'tick.staff@world.test' }).locator('[data-feature="FM-345de17052"] button').first().click();
+            await pause(700);
+            await page.locator('.swal2-confirm:visible').click();
             await pause(2500);
 
             return [added, members()];
         });
         held.forEach(({ seller_id: shop, staff_id: member, country }) => rows(`INSERT INTO seller_market_scopes (seller_id, staff_id, country, created_at, updated_at) VALUES (${shop}, ${member}, '${country}', NOW(), NOW())`));
         const agreements = () => rows("SELECT source, decision FROM discount_agreements WHERE seller_id=1 ORDER BY id DESC LIMIT 1")[0];
-        await step('FM-a8945a7514', 'an offer of the platform is refused by the shop and the answer is kept', true, async () => {
+        await step('FM-5e2f7abd34', 'an offer of the platform is refused by the shop and the answer is kept', true, async () => {
             rows("INSERT INTO coupons (added_by, coupon_type, coupon_bearer, seller_id, customer_id, title, code, start_date, expire_date, min_purchase, max_discount, discount, discount_type, status, `limit`, storefront_country, created_at, updated_at) VALUES ('admin','discount_on_purchase','seller',1,0,'Tick offer','TICKOFFER',CURDATE(),DATE_ADD(CURDATE(), INTERVAL 9 DAY),1,5,10,'percentage',1,1,'SA',NOW(),NOW())");
             try {
                 const before = Number(one('SELECT COUNT(*) FROM discount_agreements WHERE seller_id=1'));
                 await go(page, '/vendor/platform-offers');
-                await page.locator('.k-letter', { hasText: 'TICKOFFER' }).first().locator('[data-feature="FM-a8945a7514"] button[value=refused]').click();
+                await page.locator('.k-letter', { hasText: 'TICKOFFER' }).first().locator('[data-feature="FM-5e2f7abd34"] button[value=refused]').click();
                 await pause(2500);
 
                 return Number(one('SELECT COUNT(*) FROM discount_agreements WHERE seller_id=1')) === before + 1 && agreements().decision === 'refused';
             } finally { rows("DELETE FROM coupons WHERE code='TICKOFFER'"); }
         });
-        await step('FM-99d65bdd3d', 'what the shop agreed to beforehand is ended', [true, false], async () => {
+        await step('FM-b99fab4da3', 'what the shop agreed to beforehand is ended', [true, false], async () => {
             await go(page, '/vendor/platform-offers');
             const form = page.locator('form:has([name=shop_percent_up_to])');
             await form.locator('[name=shop_percent_up_to]').fill('20');
@@ -677,9 +688,9 @@ const groups = {
             await form.locator('[name=agree]').check();
             await form.locator('button[type=submit]').click();
             await pause(2500);
-            const stands = () => button('FM-99d65bdd3d').count().then((many) => many > 0);
+            const stands = () => button('FM-b99fab4da3').count().then((many) => many > 0);
             const agreed = await stands();
-            await submits('FM-99d65bdd3d');
+            await submits('FM-b99fab4da3');
 
             return [agreed, await stands()];
         });
@@ -726,10 +737,10 @@ const groups = {
         page.on('dialog', (dialog) => dialog.accept());
         const held = rows('SELECT seller_id, staff_id, country FROM seller_market_scopes WHERE seller_id=1');
         rows('DELETE FROM seller_market_scopes WHERE seller_id=1');
-        await step('BT-40884f88a9', 'the bank of the shop is corrected and kept', 'Tick bank', async () => {
+        await step('BT-d53b37fb59', 'the bank of the shop is corrected and kept', 'Tick bank', async () => {
             await go(page, '/vendor/profile/update-bank-info/1');
             for (const [name, value] of Object.entries({ bank_name: 'Tick bank', branch: 'Riyadh', holder_name: 'World', account_no: '1234567890' })) await page.locator(`[name=${name}]`).fill(value);
-            await seen('BT-40884f88a9').click();
+            await seen('BT-d53b37fb59').click();
             await confirmed();
 
             return vendor().bank_name;
@@ -740,8 +751,8 @@ const groups = {
             await go(page, `/vendor/products/barcode/${id}`);
             const drawn = () => page.locator('.barcode_image, .barcodea4 .item, [class*=barcode] .item').count();
             const was = await drawn();
+            // The sheet is drawn anew while the number is typed.
             await page.locator('[data-feature="FL-79c18ca683"] [name=limit]').fill('9');
-            await Promise.all([page.waitForNavigation(), page.locator('[data-feature="FL-79c18ca683"] button[type=submit]').first().click()]);
             await pause(700);
 
             return await drawn() / was;
@@ -753,8 +764,6 @@ const groups = {
             const was = await many();
             await page.locator('[data-target="#offcanvasRestockFilter"]:visible').first().click();
             await pause(900);
-            await page.locator('.date-type-select:visible').first().selectOption('custom');
-            await pause(500);
             await page.locator('[data-feature="FL-9a06796e69"] [name=to]').fill('2020-01-01');
             await Promise.all([page.waitForNavigation(), page.locator('[data-feature="FL-9a06796e69"] button[type=submit]').click()]);
             await pause(700);
@@ -764,28 +773,28 @@ const groups = {
         await step('FL-c915a366e5', 'the search of the chats keeps the name it is given', true, async () => {
             await go(page, '/vendor/messages/index/customer');
             await pause(900);
-            const people = () => page.locator('.chat_list:visible, .chat_people:visible, .get-ajax-message-view:visible').count();
+            const people = () => page.locator('.k-parley__one:visible').count();
             const was = await people();
             await page.locator('#myInput').pressSequentially('zzzz');
             await pause(1500);
 
             return was > 0 && await people() === 0;
         });
-        await step('EX-309bfa1345', 'a film a customer sent is seen in the window of its message', true, async () => {
+        await step('BT-e1b6696aa7', 'a film a customer sent is seen in the window of its message', true, async () => {
             await go(page, '/vendor/messages/index/customer');
             await pause(1500);
-            const film = page.locator('[data-feature="EX-309bfa1345"]:has(video)').first();
+            const film = page.locator('[data-feature="BT-e1b6696aa7"]:has(video)').first();
             const target = await film.getAttribute('data-target');
             await film.evaluate((one) => one.click());
             await pause(900);
 
             return await page.locator(`${target}.show`).count() === 1;
         });
-        await step('FL-0de7c5d471', 'a message to a customer is sent and kept', 'Tick message', async () => {
+        await step('FM-7a03a26c50', 'a message to a customer is sent and kept', 'Tick message', async () => {
             await go(page, '/vendor/messages/index/customer');
             await pause(900);
-            await page.locator('[data-feature="FL-0de7c5d471"] textarea').first().fill('Tick message');
-            await page.locator('[data-feature="FL-0de7c5d471"] button[type=submit], [data-feature="FL-0de7c5d471"] #msgSendBtn').first().click();
+            await page.locator('[data-feature="FM-7a03a26c50"] textarea').first().fill('Tick message');
+            await page.locator('[data-feature="FM-7a03a26c50"] button[type=submit], [data-feature="FM-7a03a26c50"] #msgSendBtn').first().click();
             await pause(2500);
             const sent = one("SELECT message FROM chattings WHERE seller_id=1 AND sent_by_seller=1 ORDER BY id DESC LIMIT 1");
             rows("DELETE FROM chattings WHERE message='Tick message'");
@@ -834,6 +843,7 @@ const groups = {
         });
         const due = rows("SELECT id, payment_method, edit_due_amount FROM orders WHERE id=124001")[0];
         await step('FM-ec84991e11', 'what is still due on an order is moved to cash on delivery', 'cash_on_delivery', async () => {
+            rows(`UPDATE order_edit_histories SET order_due_payment_method=NULL, order_due_payment_info=NULL WHERE order_id=${due.id}`);
             await go(page, `/vendor/orders/details/${due.id}`);
             await pause(700);
             await page.locator('[data-target="#switchToCODModal"]:visible').first().click();
@@ -845,14 +855,14 @@ const groups = {
 
             return moved;
         });
-        await step('BT-a3e4a28cbf', 'an order whose goods cannot be changed says why', true, async () => {
+        await step('BT-7bedc4a24d', 'an order whose goods cannot be changed says why', true, async () => {
             await go(page, `/vendor/orders/details/${one("SELECT id FROM orders WHERE seller_id=1 AND seller_is='seller' AND order_status='delivered' AND order_type='default_type' AND storefront_country='SA' ORDER BY id DESC LIMIT 1")}`);
             await pause(700);
-            const reason = await seen('BT-a3e4a28cbf').evaluate((element) => element.getAttribute('title') || element.dataset.originalTitle || '');
-            await seen('BT-a3e4a28cbf').hover();
+            const reason = await seen('BT-7bedc4a24d').evaluate((element) => element.dataset.kTip || '');
+            await seen('BT-7bedc4a24d').hover();
             await pause(700);
 
-            return reason.length > 5 && (await page.locator('.tooltip.show').innerText()).includes(reason);
+            return reason.length > 5 && (await page.locator('.k-tip:visible').innerText()).includes(reason);
         });
         rows("INSERT INTO shipping_methods (creator_id, creator_type, title, cost, duration, status, created_at, updated_at) VALUES (1,'seller','Tick way',10,'2 days',1,NOW(),NOW())");
         const way = one("SELECT id FROM shipping_methods WHERE title='Tick way' ORDER BY id DESC LIMIT 1");
@@ -874,12 +884,12 @@ const groups = {
             return await page.locator('#inputFile').inputValue() || 'no file is chosen';
         });
         rows("INSERT INTO attribute_option_values (attribute_id, market, value, sort_order, is_active, created_at, updated_at) VALUES (1,'','777 ml',0,1,NOW(),NOW())");
-        await step('BT-19bbc80cbb', 'a recorded size is added to the sizes of the product', [false, true], async () => {
+        await step('BT-0b87cf1430', 'a recorded size is added to the sizes of the product', [false, true], async () => {
             await go(page, '/vendor/products/update/51');
             await pause(1500);
             const has = () => page.locator('.bootstrap-tagsinput .tag', { hasText: '777 ml' }).count().then((many) => many > 0);
             const was = await has();
-            await page.locator('[data-feature="BT-19bbc80cbb"]', { hasText: '777 ml' }).first().click();
+            await page.locator('[data-feature="BT-0b87cf1430"]', { hasText: '777 ml' }).first().click();
             await pause(900);
 
             return [was, await has()];
@@ -897,31 +907,31 @@ const groups = {
 
             return was > 0 && await many() < was ? true : [was, await many()];
         });
-        await counted('FL-3e0ce17762', '/vendor/transaction/order-list?date_type=this_year', 'table tbody tr', async (form) => {
-            await form.locator('[name=status]').evaluate((list) => { list.value = 'hold'; });
-            await form.locator('button[type=submit]').first().click();
+        await counted('FL-04ceb3821d', '/vendor/transaction/order-list?date_type=this_year', '.k-settled > tbody > tr:visible', async (form) => {
+            await form.locator('[name=status]').evaluate((list) => { list.value = 'hold'; window.jQuery(list).trigger('change'); });
         });
-        await counted('FL-56b5297a5a', '/vendor/reviews/index', 'table tbody tr', async (form) => {
+        await counted('FL-56b5297a5a', '/vendor/reviews/index', '.k-entry', async (form) => {
             await page.locator('[data-target="#reviewFilterOffcanvas"]:visible').first().click();
             await pause(900);
-            await form.locator('.date-type-select').selectOption('custom');
             await form.locator('[name=to]').fill('2020-01-01');
             await form.locator('button[type=submit]').click();
         });
-        await counted('FL-5a7f8434fa', '/vendor/business-settings/shipping-method/index', '#category_wise_shipping table tbody tr, table tbody tr', async (form) => {
+        await counted('FL-5a7f8434fa', '/vendor/business-settings/shipping-method/index', '#update_category_shipping_cost li', async (form) => {
             await form.locator('[name=searchValue]').evaluate((box) => { box.value = 'zzzz'; box.form.submit(); });
         });
-        await counted('FL-baf0e124b7', '/vendor/report/get-vat-report', 'table tbody tr', async (form) => {
+        await counted('FL-5d5815dec9', '/vendor/report/get-vat-report', 'table tbody tr', async (form) => {
             await form.locator('[name=search]').fill('zzzz');
             await form.locator('[name=search]').press('Enter');
         });
         await step('FL-9d557bd591', 'the VAT report is of the days that are asked for', '01/01/2020 - 01/31/2020', async () => {
             await go(page, '/vendor/report/get-vat-report');
             const form = button('FL-9d557bd591');
-            await form.locator('[name=dates]').evaluate((box) => { box.value = '01/01/2020 - 01/31/2020'; });
+            await form.locator('input[type=date]').first().fill('2020-01-01');
+            await form.locator('input[type=date]').last().fill('2020-01-31');
             await Promise.all([page.waitForNavigation(), form.locator('button[type=submit]').click()]);
 
-            return page.locator('[name=dates]').first().inputValue();
+            // The page writes the two days as 2020-01-01; the check reads them as it always did.
+            return (await page.locator('[name=dates]').first().inputValue()).replace(/(\d{4})-(\d\d)-(\d\d)/g, '$2/$3/$1');
         });
         const paper = (id, address, before = async () => {}) => step(id, `the file of ${address.split('?')[0]} is taken`, true, async () => {
             await go(page, address);
@@ -935,12 +945,15 @@ const groups = {
 
             return size > 1000 ? true : `${file.suggestedFilename()} ${size}`;
         });
-        await paper('EX-4d9cea2d8f', '/vendor/report/order-report?date_type=this_month');
-        await paper('EX-af1452bf89', '/vendor/transaction/expense-list?date_type=this_month');
-        await paper('EX-a667b3292b', '/vendor/transaction/order-list?date_type=this_month');
+        await paper('EX-e0724983b1', '/vendor/report/order-report?date_type=this_month');
+        await paper('EX-025cdc2679', '/vendor/transaction/expense-list?date_type=this_month');
+        await paper('EX-38c0c93c95', '/vendor/transaction/order-list?date_type=this_month');
         await paper('EX-e0e8bc804f', '/vendor/products/bulk-import');
+        // The two kinds of file that hung under one button of the VAT report stand there themselves.
+        await paper('EX-9921d3c4a1', '/vendor/report/get-vat-report');
         rows("UPDATE order_details SET digital_file_after_sell='tick.zip' WHERE id=19");
-        await paper('EX-e0db71bb4b', '/vendor/refund/details/2');
+        artisan('tinker', '--execute=Illuminate\\Support\\Facades\\Storage::disk("public")->put("product/digital-product/tick.zip", str_repeat("tick", 500));');
+        await paper('EX-8c19832dc2', '/vendor/refund/details/2');
         rows('UPDATE order_details SET digital_file_after_sell=NULL WHERE id=19');
     },
     last: async () => {
@@ -956,7 +969,8 @@ const groups = {
         });
         const freeDelivery = (status, whose) => {
             rows(`UPDATE business_settings SET value=${status} WHERE type='free_delivery_status'`);
-            rows(`UPDATE business_settings SET value=${whose} WHERE type='free_delivery_responsibility'`);
+            rows("DELETE FROM business_settings WHERE type='free_delivery_responsibility'");
+            if (whose !== 'NULL') rows(`INSERT INTO business_settings (type, value, created_at, updated_at) VALUES ('free_delivery_responsibility', ${whose}, NOW(), NOW())`);
             artisan('cache:clear');
         };
         if (!onlySteps || onlySteps.includes('BT-7e723393e2')) freeDelivery(1, "'seller'");
@@ -973,15 +987,15 @@ const groups = {
             return await on() !== was;
         });
         if (!onlySteps || onlySteps.includes('BT-7e723393e2')) freeDelivery(0, 'NULL');
-        await step('BT-a8eb137035', 'the pencil of the tax certificate opens the window that chooses a file', 'a file can be chosen', async () => {
+        await step('BT-496a06d60e', 'the pencil of the tax certificate opens the window that chooses a file', 'a file can be chosen', async () => {
             await go(page, '/vendor/shop/other-setup');
             await pause(900);
             const chooser = page.waitForEvent('filechooser', { timeout: 8000 });
-            await button('BT-a8eb137035').first().evaluate((element) => element.click());
+            await button('BT-496a06d60e').first().evaluate((element) => element.click());
 
             return await chooser.then(() => 'a file can be chosen');
         });
-        await step('BT-70087d3181', 'minus takes one from what is put into an order', ['3', '2'], async () => {
+        await step('BT-a181699ebe', 'minus takes one from what is put into an order', ['3', '2'], async () => {
             await go(page, '/vendor/orders/details/102580');
             await pause(900);
             await page.locator('[data-target="#confirm-edit-order-modal"]:visible').first().click();
@@ -993,41 +1007,48 @@ const groups = {
             await pause(2500);
             await page.locator('.select-order-edit-product-item').locator('visible=true').first().click();
             await pause(2500);
-            await button('BT-e13b7c1318').locator('visible=true').first().click();
+            await button('BT-a758451689').locator('visible=true').first().click();
             await pause(300);
-            await button('BT-e13b7c1318').locator('visible=true').first().click();
+            await button('BT-a758451689').locator('visible=true').first().click();
             await pause(500);
             const many = () => page.locator('#quick-view [name=quantity], .cart-qty-field:visible').first().inputValue();
             const was = await many();
-            await seen('BT-70087d3181').click();
+            await seen('BT-a181699ebe').click();
             await pause(500);
 
             return [was, await many()];
         });
-        await step('BT-e19d1932e9', 'the notice of a restock request leads to the requests', true, async () => {
+        const notice = ['RT-f7e58c3d05', '.product-restock-stock-alert .get-view-by-onclick'];
+        await step(notice, 'the notice of a restock request leads to the requests', true, async () => {
             rows("INSERT INTO restock_products (product_id, variant, created_at, updated_at) SELECT id, '', NOW(), NOW() FROM products WHERE added_by='seller' AND user_id=1 AND storefront_country='SA' AND request_status=1 ORDER BY id LIMIT 1");
             await page.context().clearCookies({ name: '6valley_restock_request_status' });
             await go(page, '/vendor/products/list/all');
             await page.evaluate(() => window.getInitialDataForPanel());
-            await page.locator('.product-restock-stock-alert.active').waitFor({ timeout: 9000 });
-            await Promise.all([page.waitForNavigation(), seen('BT-e19d1932e9').click()]);
+            await page.locator('.product-restock-stock-alert.active').waitFor({ state: 'attached', timeout: 9000 });
+            await pause(900);
+            // A new order is told of in a window of its own, which is answered first.
+            if (await isShown('#popup-modal')) { await page.locator('#popup-modal .k-dialog__close').click(); await page.locator('#popup-modal').waitFor({ state: 'hidden' }); }
+            // The notices show themselves once; after that they wait behind their button.
+            if (!await seen(notice).count()) { await page.locator('[data-k-standing] [data-v2-dropdown-toggle]').click(); await pause(900); }
+            await Promise.all([page.waitForNavigation(), seen(notice).click()]);
 
             return /restock/.test(page.url());
         });
-        await step('EX-0f43a0477e', 'a picture of a refund request can be taken', true, async () => {
+        await step('EX-cc971e4bbf', 'a picture of a refund request can be taken', true, async () => {
             const kept = one("SELECT COALESCE(images,'') FROM refund_requests WHERE id=2");
             rows(`UPDATE refund_requests SET images='[{"image_name":"tick.webp","storage":"public"}]' WHERE id=2`);
+            artisan('tinker', '--execute=$disk=Illuminate\\Support\\Facades\\Storage::disk("public"); $disk->put("refund/tick.webp", $disk->get("refund/world-picture.webp"));');
             await go(page, '/vendor/refund/details/2');
             await pause(900);
             await page.locator('[data-target="#imgViewModal"]:visible').first().click();
             await pause(1200);
-            const address = await seen('EX-0f43a0477e').getAttribute('href');
+            const address = await page.locator('#imgViewModal [data-feature="EX-cc971e4bbf"]').getAttribute('href');
             rows(`UPDATE refund_requests SET images=${kept ? `'${kept}'` : 'NULL'} WHERE id=2`);
 
             return address.includes('tick.webp') && (await page.request.get(address)).ok();
         });
         const count = () => Number(one("SELECT COUNT(*) FROM products WHERE user_id=1 AND added_by='seller'"));
-        await step('FM-c96797394d', 'a product is deleted from its own page', 1, async () => {
+        await step('FM-c8474aaf3d', 'a product is deleted from its own page', 1, async () => {
             const copied = rows('SELECT * FROM products WHERE id=68')[0];
             const names = Object.keys(copied).filter((name) => !['id', 'slug', 'code'].includes(name)).map((name) => `\`${name}\``).join(',');
             rows(`INSERT INTO products (slug, code, ${names}) SELECT 'tick-copy', 'TICKCOPY', ${names} FROM products WHERE id=68`);

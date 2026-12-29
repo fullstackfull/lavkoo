@@ -103,13 +103,16 @@ const theMarket = async (browser, market) => {
         // A deal of the day or a flash deal lowers the price of its own goods, and says so.
         const onOffer = new Set(rows(`select p.slug from flash_deal_products f join products p on p.id = f.product_id union select p.slug from deal_of_the_days d join products p on p.id = d.product_id`).map(({ slug }) => slug));
         check('all goods: a card says the price of the database', [['GET', '/products']], [], wrong.filter(({ slug }) => !onOffer.has(slug)));
-        const results = Number((await page.locator('body').innerText()).match(/(\d+)\s*(?:نتيجة|نتائج|result|item)/i)?.[1]);
+        const results = Number((await page.locator('.view-page-item-count:visible').first().innerText()).replaceAll(',', ''));
         check('all goods: as many as may be bought in the market', [['GET', '/products']], goods.length, results);
 
         const prices = async () => (await cards()).map(({ price: said }) => S.amounts(said).at(-1));
         const upwards = (list) => [...list].sort((one, other) => one - other);
         await S.ready(page);
+        // The list is asked for beside the page: it is read once it no longer says that it is busy.
+        const listed = () => page.waitForFunction(() => !document.querySelector('#ajax-products-view').hasAttribute('aria-busy'));
         await S.after(page, /sort_by=low-high/, () => page.locator('select[name=sort_by]').first().selectOption('low-high', { force: true }));
+        await listed();
         const cheapFirst = await prices();
         check('sorted from the cheapest', [['GET', '/products']], upwards(cheapFirst), cheapFirst);
         if (width > 990) {
@@ -117,7 +120,7 @@ const theMarket = async (browser, market) => {
             const upTo = Math.ceil(upwards(goods.map((product) => price(product)))[Math.floor(goods.length / 2)]);
             await page.fill('#max_price', String(upTo));
             await Promise.all([page.waitForResponse((answer) => answer.url().includes('max_price=')), page.locator('.action-search-products-by-price:visible').first().click()]);
-            await page.waitForTimeout(800);
+            await listed();
             const within = await prices();
             check('filtered by price: nothing dearer', [['GET', '/products']], true, within.length > 0 && within.every((amount) => amount <= upTo), { actual: `${within.length} products up to ${upTo}: ${within.join(' ')}` });
             check('filtered by price: the chosen order stays', [['GET', '/products']], upwards(within), within);
@@ -176,13 +179,16 @@ const theMarket = async (browser, market) => {
         await page.locator('#customer-register-form input[type=tel]').fill(S.phoneOf(market, Number(run) + 1));
         await page.fill('[name=password]', PASSWORD);
         await page.fill('[name=con_password]', PASSWORD);
-        await page.locator('#inputChecked').check({ force: true });
-        await page.locator('input[type=checkbox][name=marketing_consent_email]').check({ force: true });
+        await S.tick(page.locator('#inputChecked'));
+        await S.tick(page.locator('input[type=checkbox][name=marketing_consent_email]'));
         await evidence(page, 'sign-up');
         await Promise.all([page.waitForResponse((answer) => answer.url().endsWith('/customer/auth/sign-up') && answer.request().method() === 'POST'), page.locator('#sign-up').click()]);
         await page.waitForTimeout(2500);
         const [account] = rows(`select id, phone, f_name from users where email = '${email}'`);
         check('a new account is kept with the phone of the market', [['POST', '/customer/auth/sign-up']], true, account?.phone?.endsWith(S.phoneOf(market, Number(run) + 1)) ?? false, { actual: account?.phone ?? 'no account' });
+        // The page left behind still tells what was looked at, and the answer to that would bring its session back over the one of the sign-in.
+        await page.goto('about:blank');
+        await page.waitForTimeout(1500);
         await page.context().clearCookies();
         await S.signInOnTheSite(page, market, { email });
         const token = (await S.ask(market, 'POST', '/auth/login', { email_or_phone: email, password: PASSWORD, type: 'email', guest_id: '1' })).said.token;

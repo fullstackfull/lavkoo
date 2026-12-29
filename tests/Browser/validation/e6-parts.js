@@ -59,7 +59,7 @@ const groups = {
     async cards(browser) {
         const page = await visitor(browser);
         await open(page, '/');
-        for (const [about, part, wanted] of [['BT-2e4acfd8f5', '.tbs-price_tiles a.ml-price-tile', /max_price=50|50/], ['BT-944c48dd51', '.tbs-blog_posts a[data-delay], .tbs-blog_posts a.ml-reveal', /blog\/e6-/]]) {
+        for (const [about, part, wanted] of [['SC-6d36443693', '.tbs-price_tiles a.ml-price-tile', /max_price=50|50/], ['BT-944c48dd51', '.tbs-blog_posts a[data-delay], .tbs-blog_posts a.ml-reveal', /blog\/e6-/]]) {
             await open(page, '/');
             const card = page.locator(part).first();
             const address = await card.getAttribute('href');
@@ -110,7 +110,7 @@ const groups = {
         const page = await visitor(browser);
         const titles = () => page.locator('a[href*="/blog/e6-"]').evaluateAll((all) => [...new Set(all.map((one) => one.getAttribute('href').split('/').pop().split('?')[0]))].sort());
         const app = '/app';
-        for (const [about, address, form] of [['FL-13322c4bec', `${app}/blog?locale=sa`, '#search-form'], ['FL-4922a47e80', `${app}/popular-blog?locale=sa`, '#popular-search-form']]) {
+        for (const [about, address, form] of [['SC-21d42299fc', `${app}/blog?locale=sa`, '#search-form'], ['SC-ee1a1fdbf6', `${app}/popular-blog?locale=sa`, '#popular-search-form']]) {
             await open(page, address);
             const all = await titles();
             await page.locator(`${form} [name="search"]`).evaluate((one) => { one.value = 'المكياج مقال 2'; });
@@ -121,7 +121,7 @@ const groups = {
             check(`${address}: the search of the articles leaves what was asked for`, id(about), [true, true, false], [all.length > 1, list.includes('المكياج مقال 2'), list.includes('العناية مقال 3')], { note: `${all.join(' ')} ${page.url().replace(/\?.*/, '')}` });
         }
         await open(page, '/blog/e6-care-1');
-        for (const [about, network] of [['BT-cc77e9c886', 'facebook.com'], ['BT-fccc616099', 'twitter.com'], ['BT-ef367a37cc', 'linkedin.com'], ['BT-ef367a37cc', 'api.whatsapp.com']]) {
+        for (const [about, network] of [['SC-0c9f44a5b4', 'facebook.com'], ['SC-0c9f44a5b4', 'twitter.com'], ['SC-0c9f44a5b4', 'linkedin.com'], ['SC-0c9f44a5b4', 'api.whatsapp.com']]) {
             const address = await shared(page, page.locator(`.share-on-social-media[data-social-media-name^="${network}"]`));
             check(`an article is shared on ${network}`, id(about), [true, true], [address.startsWith(`https://${network}`), address.includes('/blog/e6-care-1')], { note: address.slice(0, 120) });
         }
@@ -136,7 +136,7 @@ const groups = {
         await view.locator('form').first().waitFor({ state: 'attached', timeout: 10000 });
         await page.waitForTimeout(600);
         const all = await view.locator('.share-on-social-media').evaluateAll((every) => every.map((one) => one.dataset.socialMediaName));
-        for (const [about, network] of [['BT-e1541b0338', 'facebook.com'], ['BT-e389d418c6', 'twitter.com'], ['BT-e389d418c6', 'linkedin.com'], ['BT-7ab5f65c4d', 'api.whatsapp.com']]) {
+        for (const [about, network] of [['SC-eb67d19724', 'facebook.com'], ['SC-eb67d19724', 'twitter.com'], ['SC-eb67d19724', 'linkedin.com'], ['SC-eb67d19724', 'api.whatsapp.com']]) {
             const address = await shared(page, view.locator(`.share-on-social-media[data-social-media-name^="${network}"]`));
             check(`a product is shared from the quick view on ${network}`, id(about), [true, true], [address.startsWith(`https://${network}`), address.includes(goods.slug)], { note: all.join(' ').slice(0, 160) });
         }

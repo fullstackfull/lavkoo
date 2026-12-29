@@ -13,14 +13,16 @@ const REGISTER = [['POST', '/admin/storefronts/markets']];
 
 (async () => {
     const browser = await launch();
-    const { check, faults, count } = judge('e3-new-market', { market: CODE, device: 'desktop 1440, the apps by their API' });
+    // The results know the eight markets of the test world: a ninth one belongs to the platform and is named in the words.
+    const { check: judged, faults, count } = judge('e3-new-market', { market: 'all', device: 'desktop 1440, the apps by their API' });
+    const check = (scenario, ...rest) => judged(`a ninth shop, Jordan: ${scenario}`, ...rest);
     const shop = async () => (await fetch(`${BASE}/jo`, { redirect: 'manual', headers: { Accept: 'text/html' } })).status;
     const ask = async (method, address, body, token) => {
         const answer = await fetch(`${BASE}/api/v1${address}`, { method, headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-Storefront': CODE, lang: 'en', ...(token && { Authorization: `Bearer ${token}` }) }, body: body && JSON.stringify(body) });
         const text = await answer.text();
         try { return { status: answer.status, said: JSON.parse(text) }; } catch { return { status: answer.status, said: text.slice(0, 200) }; }
     };
-    const row = (code = CODE) => one(`select country, state from storefront_lifecycles where country = '${code}'`);
+    const row = (code = CODE) => one(`select value from business_settings where type = 'storefront_lifecycle_${code.toLowerCase()}'`)?.value;
     const [markets, owner] = [await signIn(browser, 'markets'), await signIn(browser, 'owner')];
     const move = async (step, fields) => {
         await go(markets, '/admin/storefronts');
@@ -41,6 +43,8 @@ const REGISTER = [['POST', '/admin/storefronts/markets']];
     const isMade = await isThere(markets, `/admin/storefronts/${CODE}/market/identity`);
     check('the market is made in the panel, with its money, its tax, its company, its texts and its ways to send and pay', REGISTER, [true, 404], [isMade, await shop()], DESK);
     // Goods and a price, from the phone: a market with nothing to sell is not declared ready.
+    // A world that was emptied before 2026-12-27 lost the one row its migration had written for the chain of the trail.
+    rows('insert ignore into platform_admin_audit_tail (id) values (1)');
     grant(1, '--confirm-owner', '--level=2', '--capabilities=markets,own_products,product_drafts,product_figures,product_prices,product_stock,product_visibility', '--owner-approval=docs/gcc/DECISIONS.md, 2026-12-26, a walk through the test world');
     const operates = await operator('owner@world.test', enrol(1));
     await operates.prove();

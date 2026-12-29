@@ -1509,7 +1509,7 @@
         {
             "rule": "saudi-mobile-number",
             "path": "docs/gcc/reviews/R5-arabic-texts-of-the-platform.md",
-            "line": 9782,
+            "line": 9784,
             "reason": "The made-up example number inside the text of a refusal, copied from the translation files into the sheet of its reader. Nobody's number."
         },
         {
