@@ -31,7 +31,7 @@ final class LonePage
         }
 
         $speaksEnglish = str_starts_with((string) request()->getPreferredLanguage(), 'en');
-        session()->now('local', $speaksEnglish ? 'en' : LanguageOfAFolder::ofTheShopsArabic());
+        session()->now('local', $speaksEnglish ? 'en' : LanguageOfAFolder::arabicWithoutAShopToAsk());
         session()->now('direction', $speaksEnglish ? 'ltr' : 'rtl');
     }
 

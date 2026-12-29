@@ -798,7 +798,7 @@ class CustomerController extends Controller
         $user = Helpers::getCustomerInformation($request);
 
         if ($user != 'offline') {
-            $user->app_language = LanguageOfAFolder::isArabic($request->current_language) ? LanguageOfAFolder::ofTheShopsArabic() : $request->current_language;
+            $user->app_language = LanguageOfAFolder::inThisShop($request->current_language);
             $user->save();
         }
 

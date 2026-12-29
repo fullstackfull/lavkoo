@@ -35,7 +35,7 @@
                                     @if (count($type['variants'] ?? []) > 1)
                                         <details class="k-specimen__styles">
                                             <summary>{{ translate('styles') }}: <span class="k-num">{{ count($type['variants']) }}</span></summary>
-                                            <span>{{ collect($type['variants'])->map(static fn (string $variant): string => translate($variant))->implode(getDefaultLanguage() === 'sa' ? '، ' : ', ') }}</span>
+                                            <span>{{ collect($type['variants'])->map(static fn (string $variant): string => translate($variant))->implode(isReadFromTheRight() ? '، ' : ', ') }}</span>
                                         </details>
                                     @endif
                                 </div>

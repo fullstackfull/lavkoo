@@ -22,7 +22,7 @@ final readonly class OpeningWords
         foreach ($request->getLanguages() as $language) {
             $code = strtolower(substr($language, 0, 2));
             if (array_key_exists($code, self::SPOKEN)) {
-                return new self(code: $code, folder: self::SPOKEN[$code] ?? LanguageOfAFolder::ofTheShopsArabic());
+                return new self(code: $code, folder: self::SPOKEN[$code] ?? LanguageOfAFolder::arabicWithoutAShopToAsk());
             }
         }
 

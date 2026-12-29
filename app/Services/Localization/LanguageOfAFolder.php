@@ -3,6 +3,7 @@
 namespace App\Services\Localization;
 
 use App\Services\Storefront\HomeCountry;
+use App\Services\Theme\LocalisedSettings;
 
 /**
  * Which language a shop's own code for one stands for. A shop files its languages under codes of its own choosing: its Arabic is `sa` in one, `iq`, `sy` or `ks`
@@ -27,12 +28,33 @@ final class LanguageOfAFolder
         return in_array($family, self::ARABIC, true) ? 'ar' : (self::OTHERS[$family] ?? $code);
     }
 
-    /** The folder this shop keeps its own Arabic texts in, for a reader who asked for Arabic and for no country. */
+    /**
+     * The folder this shop keeps its own Arabic texts in, for a reader who asked for Arabic and for no country: the Arabic on its list of languages, whatever code it
+     * goes by there. Of several it is the one of the shop's country, then the one the shop opens in, then the first.
+     */
     public static function ofTheShopsArabic(): string
     {
-        $home = ['KW' => 'ks'][HomeCountry::code()] ?? strtolower(HomeCountry::code());
+        $listed = array_filter(LocalisedSettings::activeLocales(), self::isArabic(...));
+        $ownFirst = array_intersect([self::ofTheHomeCountry(), LocalisedSettings::defaultLocale(), ...$listed], $listed);
 
-        return is_dir(resource_path("lang/{$home}")) ? $home : 'sa';
+        return reset($ownFirst) ?: self::arabicWithoutAShopToAsk();
+    }
+
+    /** The Arabic of a page that stands where no list of languages can be read: before the shop is installed, or while its database is away. */
+    public static function arabicWithoutAShopToAsk(): string
+    {
+        return is_dir(resource_path('lang/' . self::ofTheHomeCountry())) ? self::ofTheHomeCountry() : 'sa';
+    }
+
+    /** The folder this shop keeps the language in that an app or a reader named: the very one where the shop lists it, and its own Arabic for every other code of Arabic. */
+    public static function inThisShop(?string $code): ?string
+    {
+        return !self::isArabic($code) || in_array($code, LocalisedSettings::activeLocales(), true) ? $code : self::ofTheShopsArabic();
+    }
+
+    private static function ofTheHomeCountry(): string
+    {
+        return ['KW' => 'ks'][HomeCountry::code()] ?? strtolower(HomeCountry::code());
     }
 
     public static function isArabic(?string $code): bool

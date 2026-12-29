@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\RestAPI\v3\seller;
 
 use App\Http\Middleware\SellerApiAuthMiddleware;
+use App\Services\Localization\LanguageOfAFolder;
 use App\Services\Marketplace\AccountInTheGrant;
 use App\Services\Marketplace\SellerDevices;
 use App\Services\Marketplace\SellerMarketScope;
@@ -933,7 +934,7 @@ class SellerController extends Controller
         }
 
         Seller::where('id', $seller['id'])->update([
-           'app_language' => $request['current_language'],
+           'app_language' => LanguageOfAFolder::inThisShop($request['current_language']),
         ]);
         return response()->json(['message' => 'Successfully change'], 200);
     }
