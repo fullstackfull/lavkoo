@@ -144,7 +144,7 @@ class GoLiveReadiness
             fn (string $capability): bool => !$this->fieldMaps->get($provider, $capability)->verified,
         ));
 
-        return $this->item('field_maps_verified', $unverified === [], sideBySide(array_map(static fn (string $capability): string => translate('field_map_' . $capability), $unverified)));
+        return $this->item('field_maps_verified', $unverified === [], sideBySide(array_map($this->nameOfTheFieldMap(...), $unverified)));
     }
 
     /** Products of the shops this account serves, matched in its own list. */
@@ -265,7 +265,30 @@ class GoLiveReadiness
     {
         $isKnownToBeOff = $capability?->isUsable() === false;
 
-        return $this->item($key, $capability?->isUsable() ?? false, $isKnownToBeOff ? translate('capability_state_' . $capability->state) : '', $advisory, $capability?->reason);
+        return $this->item($key, $capability?->isUsable() ?? false, $isKnownToBeOff ? $this->nameOfTheState($capability->state) : '', $advisory, $capability?->reason);
+    }
+
+    private function nameOfTheState(string $state): string
+    {
+        return match ($state) {
+            CapabilityState::READY_DISABLED => translate('capability_state_ready_disabled'),
+            CapabilityState::NEEDS_CONFIGURATION => translate('capability_state_needs_configuration'),
+            CapabilityState::UNVERIFIED => translate('capability_state_unverified'),
+            CapabilityState::UNDOCUMENTED => translate('capability_state_undocumented'),
+            CapabilityState::NOT_USED => translate('capability_state_not_used'),
+            default => $state,
+        };
+    }
+
+    private function nameOfTheFieldMap(string $capability): string
+    {
+        return match ($capability) {
+            'orders' => translate('field_map_orders'),
+            'products' => translate('field_map_products'),
+            'inventory' => translate('field_map_inventory'),
+            'catalog' => translate('field_map_catalog'),
+            default => $capability,
+        };
     }
 
     /** The field of the settings form that is still empty, by the name it has on the form. */

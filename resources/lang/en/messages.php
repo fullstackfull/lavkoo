@@ -4177,7 +4177,7 @@ return [
     "unit_is_required!" => "Unit is required!",
     "minimum_order_quantity_is_required!" => "Minimum order quantity is required!",
     "minimum_order_quantity_must_be_positive!" => "Minimum order quantity must be positive!",
-    "product_request_approved_message" => "A product was approved",
+    "product_request_approved_message" => "Product request approved message",
     "product_request_approved" => "Product request approved",
     "this_is_a_short_message_shown_on_the_website_to_let_visitors_know_that_the_site_uses_cookies_to_collect_information_and_improve_their_browsing_experience." => "This is a short message shown on the website to let visitors know that the site uses cookies to collect information and improve their browsing experience.",
     "if_this_option_is_enabled_vendors_can_sell_digital_products_(such_as_software,_ebooks,_activation_keys,_jpg,_png_etc.)_in_their_shops." => "If this option is enabled vendors can sell digital products (such as software, ebooks, activation keys, jpg, png etc.) in their shops.",

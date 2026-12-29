@@ -44,9 +44,12 @@ final class WhatAMessageSays
     /** What the shop wrote for the readers of this language alone. */
     public function writtenFor(string $language, NotificationMessage $message): ?string
     {
-        $textIn = fn (?string $code): ?string => $this->written(message: $message, text: $message->translations->firstWhere('locale', $code)?->value);
+        $inIt = $this->written(message: $message, text: $message->translations->firstWhere('locale', $language)?->value);
+        $code = $this->codeOfTheShop($language);
 
-        return $textIn($language) ?? $textIn($this->codeOfTheShop($language));
+        return $inIt !== null || $code === null || $code === $language
+            ? $inIt
+            : $this->written(message: $message, text: $message->translations()->where('locale', $code)->value('value'));
     }
 
     /** The text itself, or null where nobody wrote one. */

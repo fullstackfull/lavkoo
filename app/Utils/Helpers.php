@@ -466,7 +466,7 @@ class Helpers
                 'fund_added_by_admin_message' => 'fund_added_by_admin_message',
                 'delivery_man_charge' => 'delivery_man_charge',
             ];
-            $message = NotificationMessage::with('translations')->where(['key' => $notification_key[$key], 'user_type' => $user_type])->first();
+            $message = NotificationMessage::with(['translations' => fn ($texts) => $texts->where('locale', $lang)])->where(['key' => $notification_key[$key], 'user_type' => $user_type])->first();
 
             return $message?->status ? app(WhatAMessageSays::class)->to(language: $lang, message: $message) : 0;
         } catch (Exception $exception) {
