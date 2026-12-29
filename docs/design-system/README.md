@@ -202,7 +202,7 @@ Rules: choose the form by the question, the colour last. One axis. Colours in th
 
 - Every text through `translate('key')`, with its text in all seven languages in `resources/lang/<language>/new-messages.php`. A key has no dot in it and never differs from another only by capitals. Look for an existing word first.
 - Amounts are written by the shared money writer in the currency of the order, product, coupon or market they belong to; amounts of different currencies are never added, they stand in a block per currency. A sheet or a script never formats money.
-- Dates through `dateForItsReaders()`. Times in the zone of the shop.
+- Dates through `dateForItsReaders()`, in a script of a panel through `dayWords()`: the months are called as the country calls them (`App\Services\Localization\NamesOfTheMonths`), «كانون الأول» in Iraq and in Syria, «ديسمبر» in the Gulf. Times in the zone of the shop.
 - Names in another script than the page: `dir="auto"` on the element, `<bdi>` in the middle of a line.
 
 ## 8. Both directions, every width, both lights

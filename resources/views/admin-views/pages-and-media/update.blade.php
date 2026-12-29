@@ -45,7 +45,7 @@
                         @endif
                         <dl class="k-folio-side__facts">
                             <div><dt>{{ translate('its_address') }}</dt><dd dir="ltr">/business-page/{{ $businessPage['slug'] }}</dd></div>
-                            @if($businessPage['updated_at'])<div><dt>{{ translate('last_changed') }}</dt><dd class="k-num">{{ $businessPage['updated_at']->translatedFormat('j F Y') }}</dd></div>@endif
+                            @if($businessPage['updated_at'])<div><dt>{{ translate('last_changed') }}</dt><dd class="k-num">{{ dateForItsReaders($businessPage['updated_at'], 'j F Y') }}</dd></div>@endif
                         </dl>
                         @unless ($addressStays)<p class="k-folio-side__note" data-k-title-moves="{{ $businessPage['title'] }}" hidden>{{ translate('a_new_title_makes_a_new_address_and_links_to_the_old_one_stop_opening') }}</p>@endunless
                         <x-k.step-up id="page-text" action="legal_page" class="k-folio-side__proof" />

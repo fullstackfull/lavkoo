@@ -112,7 +112,7 @@
                         @endforeach
                     </span>
                     <span>@if ($permission->clearance_reference){{ translate('clearance_reference') }}: <bdi>{{ $permission->clearance_reference }}</bdi>@endif</span>
-                    <span>{{ $permission->recorded_at ? \Illuminate\Support\Carbon::parse($permission->recorded_at)->translatedFormat('j F Y') : '' }}</span>
+                    <span>{{ dateForItsReaders($permission->recorded_at, 'j F Y') }}</span>
                     <form action="{{ route('admin.shipping.destination-permissions.record') }}" method="POST">
                         @csrf
                         <input type="hidden" name="product_id" value="{{ $product->id }}">

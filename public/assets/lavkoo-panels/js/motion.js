@@ -9,6 +9,8 @@
     const prefersStill = matchMedia('(prefers-reduced-motion: reduce)');
     const isStill = () => prefersStill.matches || 'kStill' in root.dataset;
     const isRtl = (element = root) => (element === root && root.dir ? root.dir === 'rtl' : getComputedStyle(element).direction === 'rtl');
+    // How a day is written for the reader. Where the country is what names the months, the page says which one it is (NamesOfTheMonths); the digits are those of every other figure.
+    const dayWords = () => (isRtl() ? `${root.dataset.dates || 'ar'}-u-nu-latn-ca-gregory` : 'en-GB');
     const clamp = (value, least, most) => Math.min(most, Math.max(least, value));
     const mix = (from, to, share) => from + (to - from) * share;
     const neat = (value) => Math.round(value * 100) / 100;
@@ -512,7 +514,7 @@
         if (document.readyState !== 'loading') begin(document, selector, act);
     };
 
-    Object.assign(panels, { isStill, isRtl, clamp, mix, neat, create, keepDrawn, follow, writeFigure, count, turn, change, waits, rearrange, light, sweep, tip, untip, canvas, onStart, start });
+    Object.assign(panels, { isStill, isRtl, dayWords, clamp, mix, neat, create, keepDrawn, follow, writeFigure, count, turn, change, waits, rearrange, light, sweep, tip, untip, canvas, onStart, start });
 
     // ---- pictures at their full size: the one that was pressed comes first, and the button keeps the one that is seen
     const gallery = (host) => {

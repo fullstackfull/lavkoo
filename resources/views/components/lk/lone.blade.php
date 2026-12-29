@@ -7,7 +7,7 @@
     $home = \App\Services\Storefront\LonePage::home();
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ session()->get('direction') ?? 'ltr' }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ session()->get('direction') ?? 'ltr' }}"{{ \App\Services\Localization\NamesOfTheMonths::onAPage() }}>
 <head>
     <meta charset="utf-8">
     <title>{{ $title }}</title>

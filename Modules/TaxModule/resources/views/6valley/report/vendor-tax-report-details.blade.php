@@ -6,7 +6,7 @@
     <x-k.area name="delivery" />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('VAT_Details') . ' ' . $shop['name']"
-            :subtitle="$startDate->translatedFormat('j F Y') . ' – ' . $endDate->translatedFormat('j F Y')"
+            :subtitle="dateForItsReaders($startDate, 'j F Y') . ' – ' . dateForItsReaders($endDate, 'j F Y')"
             :back="route('admin.report.vendor-wise-taxes', array_filter(['dates' => requestString('dates')]))" :backLabel="translate('Back_to_List')" />
 
         @include('taxmodule::6valley.report.partials._moneys', ['orders' => $orderTransactions->total(), 'columns' => [
@@ -42,7 +42,7 @@
                     <tr>
                         <td class="k-cell--place k-cell--key">
                             <a class="k-num" target="_blank" href="{{ route('admin.orders.details', ['id' => $orderTransaction['order_id']]) }}">{{ '#'.$orderTransaction['order_id'] }}</a>
-                            <small>{{ $orderTransaction?->order?->created_at?->translatedFormat('j F Y') ?? '–' }}</small>
+                            <small>{{ dateForItsReaders($orderTransaction?->order?->created_at, 'j F Y') ?: '–' }}</small>
                         </td>
                         <td class="k-table__num">{{ orderMoney(order: $reportMoney->recordOf(transaction: $orderTransaction), amount: $orderTransaction['order_amount']) }}</td>
                         <td>

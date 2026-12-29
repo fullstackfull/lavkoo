@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ \App\Services\Localization\LanguageOfAFolder::of(str_replace('_', '-', app()->getLocale())) }}" dir="{{ Session::get('direction') }}">
+<html lang="{{ \App\Services\Localization\LanguageOfAFolder::of(str_replace('_', '-', app()->getLocale())) }}" dir="{{ Session::get('direction') }}"{{ \App\Services\Localization\NamesOfTheMonths::onAPage() }}>
 
 <head>
     <meta charset="utf-8">

@@ -3,16 +3,16 @@
     $wave = static fn (int $place, int $shift): int => (int) round(5200 + 2600 * sin(($place + $shift) / 3.1) + 900 * cos($place * 1.7) + $place * 90);
     $sky = [
         'words' => translate('last_30_days'),
-        'labels' => $days->map(static fn ($day): string => $day->translatedFormat('j F'))->all(),
+        'labels' => $days->map(static fn ($day): string => dateForItsReaders($day, 'j F'))->all(),
         'marks' => $days->map(static fn ($day): string => $day->format('j'))->all(),
-        'before_labels' => $days->map(static fn ($day): string => $day->copy()->subDays(28)->translatedFormat('j F'))->all(),
+        'before_labels' => $days->map(static fn ($day): string => dateForItsReaders($day->copy()->subDays(28), 'j F'))->all(),
         'before_marks' => $days->map(static fn ($day): string => $day->copy()->subDays(28)->format('j'))->all(),
         'values' => $days->keys()->map(static fn (int $place): int => $wave($place, 0))->all(),
         'before' => $days->keys()->map(static fn (int $place): int => (int) round($wave($place, 4) * .82))->all(),
         'orders' => $days->keys()->map(static fn (int $place): int => (int) round($wave($place, 0) / 190))->all(),
         'orders_before' => $days->keys()->map(static fn (int $place): int => (int) round($wave($place, 4) * .82 / 190))->all(),
     ];
-    $week = collect(range(0, 6))->map(static fn (int $day): string => now()->startOfWeek()->addDays($day)->translatedFormat('D'))->all();
+    $week = collect(range(0, 6))->map(static fn (int $day): string => dateForItsReaders(now()->startOfWeek()->addDays($day), 'D'))->all();
     $hours = collect(range(0, 6))->map(static fn (int $day): array => collect(range(0, 23))->map(static fn (int $hour): int => max(0, (int) round(9 * sin(($hour - 8) / 5) + 5 * sin(($day + $hour) / 2) )))->all())->all();
     $data = [
         'sky' => $sky,

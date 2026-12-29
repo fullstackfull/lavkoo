@@ -6,7 +6,7 @@
     <x-k.area name="delivery" />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('Tax_Report') . ' ' . translate($taxSource)"
-            :subtitle="$startDate->translatedFormat('j F Y') . ' – ' . $endDate->translatedFormat('j F Y')"
+            :subtitle="dateForItsReaders($startDate, 'j F Y') . ' – ' . dateForItsReaders($endDate, 'j F Y')"
             :back="route('admin.report.get-tax-report', request()->except(['source', 'totalTaxAmount', 'search', 'page']))" />
 
         @include('taxmodule::6valley.report.partials._moneys', ['orders' => $totalOrderCount, 'columns' => [
@@ -49,7 +49,7 @@
                         </td>
                         <td>
                             <span class="k-num">{{ Str::upper($transaction['transaction_id']) }}</span>
-                            <small>{{ $transaction['created_at']?->translatedFormat('j F Y') }}</small>
+                            <small>{{ dateForItsReaders($transaction['created_at'], 'j F Y') }}</small>
                         </td>
                         <td class="k-table__num">
                             @if($taxSource == 'admin_commission')

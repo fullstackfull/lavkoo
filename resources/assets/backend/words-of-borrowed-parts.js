@@ -45,7 +45,7 @@
 
     /** The days a calendar writes into a field stay as the server reads them; only what is read on it changes. */
     function wordsOfTheCalendar() {
-        const name = (form, day) => new Intl.DateTimeFormat(`${language}-u-ca-gregory`, { ...form, timeZone: "UTC" }).format(day);
+        const name = (form, day) => new Intl.DateTimeFormat(`${document.documentElement.dataset.dates || language}-u-ca-gregory`, { ...form, timeZone: "UTC" }).format(day);
         const itsOwnNames = {
             daysOfWeek: Array.from({ length: 7 }, (_, day) => name({ weekday: "narrow" }, Date.UTC(2023, 0, 1 + day))),
             monthNames: Array.from({ length: 12 }, (_, month) => name({ month: "short" }, Date.UTC(2023, month, 1))),

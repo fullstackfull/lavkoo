@@ -2,7 +2,7 @@
 (() => {
     'use strict';
 
-    const { isStill, onStart, valueOf, whenChanged } = window.lavkooPanels;
+    const { dayWords, isStill, onStart, valueOf, whenChanged } = window.lavkooPanels;
     const two = (figure) => String(Math.floor(figure)).padStart(2, '0');
 
     // ---- a clock runs from the seconds the server counted, not from the clock of the reader's computer
@@ -101,7 +101,7 @@
             (window.matchMedia('(max-width: 991px)').matches ? page.querySelector(`.k-last__${turn.dataset.kTurn}`) : page).scrollIntoView({ behavior: isStill() ? 'auto' : 'smooth', block: 'start' });
         }));
         const [tag, rules] = ['.k-tag', '[data-k-rules]'].map((part) => page.querySelector(part));
-        const [dial, asTheySay] = [tag.querySelector('[data-k-dial]'), new Intl.DateTimeFormat(`${document.documentElement.lang || 'en'}-u-nu-latn`, { day: 'numeric', month: 'long', year: 'numeric' })];
+        const [dial, asTheySay] = [tag.querySelector('[data-k-dial]'), new Intl.DateTimeFormat(dayWords(), { day: 'numeric', month: 'long', year: 'numeric' })];
         const show = (part, isShown) => tag.querySelectorAll(part).forEach((one) => { one.hidden = !isShown; });
         const partOfTheDay = (hour) => { const [, h, m, , half] = hour.match(/(\d+):(\d+):(\d+) (AM|PM)/) || []; return h ? ((Number(h) % 12) + (half === 'PM' ? 12 : 0)) * 60 + Number(m) : null; };
         const clock = (minutes) => `${two(minutes / 60)}:${two(minutes % 60)}`;
@@ -140,7 +140,7 @@
         const [front, rules] = ['.k-front', '[data-k-rules]'].map((part) => page.querySelector(part));
         const [first, last, opens, closes] = ['clearance_first_day', 'clearance_last_day', 'clearance_opens', 'clearance_closes'].map((id) => page.querySelector(`#${id}`));
         const [ribbon, today, wrong] = [front.querySelector('[data-k-ribbon]'), front.querySelector('[data-k-ribbon-today]'), rules.querySelector('[data-k-hours-wrong]')];
-        const inWords = new Intl.DateTimeFormat(`${document.documentElement.lang || 'en'}-u-nu-latn`, { day: 'numeric', month: 'long', year: 'numeric' });
+        const inWords = new Intl.DateTimeFormat(dayWords(), { day: 'numeric', month: 'long', year: 'numeric' });
         const american = (day) => { const [year, month, date] = day.split('-'); return `${month}/${date}/${year}`; };
         const twelve = (clock, seconds) => { const [hour, minute] = clock.split(':').map(Number); return `${two(hour % 12 || 12)}:${two(minute)}:${seconds} ${hour < 12 ? 'AM' : 'PM'}`; };
         const show = (part, isShown) => front.querySelectorAll(part).forEach((one) => { one.hidden = !isShown; });
@@ -159,7 +159,7 @@
             ribbon.classList.toggle('is-bare', !(long > 0));
             show('[data-k-ribbon-left]', false);
         };
-        const theHour = new Intl.DateTimeFormat(`${document.documentElement.lang || 'en'}-u-nu-latn`, { hour: 'numeric', minute: '2-digit', hour12: true });
+        const theHour = new Intl.DateTimeFormat(dayWords(), { hour: 'numeric', minute: '2-digit', hour12: true });
         const hours = () => {
             const isSome = rules.elements.offer_active_time.value === 'specific_time';
             const isKnown = isSome && Boolean(opens.value && closes.value);

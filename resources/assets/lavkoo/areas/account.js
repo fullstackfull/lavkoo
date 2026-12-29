@@ -16,8 +16,8 @@
             range.value = from ? written(from) + " - " + written(until) : "";
             chips.forEach(function (chip) { chip.setAttribute("aria-pressed", String(!!from && chip.dataset.days === from + "/" + until)); });
         };
-        // A browser writes a day in its own language; the reader reads theirs.
-        var said = new Intl.DateTimeFormat(document.documentElement.lang + "-u-nu-latn-ca-gregory", { day: "numeric", month: "short", year: "numeric" });
+        // A browser writes a day in its own language; the reader reads theirs, with the months as their country names them.
+        var said = new Intl.DateTimeFormat((document.documentElement.dataset.dates || document.documentElement.lang) + "-u-nu-latn-ca-gregory", { day: "numeric", month: "short", year: "numeric" });
         var faces = days.map(function (day) {
             var holder = day.parentElement, face = holder.querySelector("span");
             holder.dataset.said = "";

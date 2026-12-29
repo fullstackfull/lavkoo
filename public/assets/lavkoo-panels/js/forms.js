@@ -4,7 +4,7 @@
     'use strict';
 
     const panels = window.lavkooPanels;
-    const { create, isRtl, isStill, onStart } = panels;
+    const { create, dayWords, isRtl, isStill, onStart } = panels;
     const LINE = '.k-line, .k-field, .form-group';
 
     // ---- fields. A field is asked for by its id or its name; of several with one name the one that is chosen, or the first that can be seen, answers.
@@ -31,8 +31,7 @@
         return field.value ?? '';
     };
     const DAY = { day: 'numeric', month: 'long', year: 'numeric' };
-    const language = () => (isRtl() ? 'ar-u-nu-latn-ca-gregory' : 'en-GB');
-    const asDay = (value) => { const day = new Date(/^\d{4}-\d\d-\d\d$/.test(value) ? `${value}T00:00` : value); return Number.isNaN(day.getTime()) ? value : value.length === 10 ? day.toLocaleDateString(language(), DAY) : day.toLocaleString(language(), { ...DAY, hour: 'numeric', minute: '2-digit' }); };
+    const asDay = (value) => { const day = new Date(/^\d{4}-\d\d-\d\d$/.test(value) ? `${value}T00:00` : value); return Number.isNaN(day.getTime()) ? value : value.length === 10 ? day.toLocaleDateString(dayWords(), DAY) : day.toLocaleString(dayWords(), { ...DAY, hour: 'numeric', minute: '2-digit' }); };
     const saidBy = (name, near, as) => {
         const field = answering(fieldsOf(name, near));
         if (!field) return '';
@@ -402,7 +401,7 @@
             const at = field.value && new Date(hasHour ? field.value : `${field.value}T00:00`);
             holder.classList.toggle('is-empty', !at);
             face.textContent = at ? '' : nothing;
-            if (at) DAYS.some((way) => { face.textContent = at.toLocaleString(language(), hasHour ? { ...way, ...HOUR } : way); return face.scrollWidth <= face.clientWidth; });
+            if (at) DAYS.some((way) => { face.textContent = at.toLocaleString(dayWords(), hasHour ? { ...way, ...HOUR } : way); return face.scrollWidth <= face.clientWidth; });
         };
         face.setAttribute('aria-hidden', 'true');
         field.before(holder);

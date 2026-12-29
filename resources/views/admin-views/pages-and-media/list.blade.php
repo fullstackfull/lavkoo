@@ -37,7 +37,7 @@
                                     <x-k.badge :tone="$businessPage['status'] == 1 ? 'success' : 'neutral'">{{ $businessPage['status'] == 1 ? translate('customers_read_it') : translate('only_the_panel_sees_it') }}</x-k.badge>
                                     @if($businessPage['default_status'])<span>{{ translate('it_came_with_the_shop') }}</span>@endif
                                 </p>
-                                @if($businessPage['updated_at'])<p>{{ translate('last_changed') }}: <time class="k-num" datetime="{{ $businessPage['updated_at']->toDateString() }}">{{ $businessPage['updated_at']->translatedFormat('j F Y') }}</time></p>@endif
+                                @if($businessPage['updated_at'])<p>{{ translate('last_changed') }}: <time class="k-num" datetime="{{ $businessPage['updated_at']->toDateString() }}">{{ dateForItsReaders($businessPage['updated_at'], 'j F Y') }}</time></p>@endif
                             </div>
                             <div class="k-folio__do">
                                 @if (in_array($businessPage['slug'], ['terms-and-conditions', 'about-us', 'privacy-policy']))

@@ -2,6 +2,7 @@
 
 namespace App\Services\Documents;
 
+use App\Services\Localization\NamesOfTheMonths;
 use DateTime;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
@@ -104,10 +105,10 @@ final class SheetValue
         return null;
     }
 
-    /** An Arabic sheet names the month in Arabic: C01 is the Gregorian calendar with the names Egypt gives its months. */
+    /** An Arabic sheet names the month in Arabic, as the country does. */
     private static function formatOfADay(bool $hasHour): string
     {
-        $day = getLanguageCode(country_code: getDefaultLanguage()) === 'ar' ? '[$-C01]d mmmm yyyy' : 'd mmm yyyy';
+        $day = getLanguageCode(country_code: getDefaultLanguage()) === 'ar' ? '[$-' . NamesOfTheMonths::numberForASheet() . ']d mmmm yyyy' : 'd mmm yyyy';
 
         return $hasHour ? $day . ' h:mm AM/PM' : $day;
     }

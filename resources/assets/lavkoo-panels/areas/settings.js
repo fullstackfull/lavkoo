@@ -2,7 +2,7 @@
 (() => {
     'use strict';
 
-    const { onStart, isRtl, isStill, valueOf, whenChanged } = window.lavkooPanels;
+    const { dayWords, onStart, isStill, valueOf, whenChanged } = window.lavkooPanels;
 
     onStart('[data-k-shopfront]', (front) => {
         const bench = front.closest('[data-k-bench]');
@@ -11,7 +11,7 @@
         const tell = () => {
             const timeZone = valueOf('timezone', bench);
             try {
-                clock.textContent = new Date().toLocaleTimeString(isRtl() ? 'ar-u-nu-latn' : 'en-GB', { hour: 'numeric', minute: '2-digit', hour12: true, ...(timeZone ? { timeZone } : {}) });
+                clock.textContent = new Date().toLocaleTimeString(dayWords(), { hour: 'numeric', minute: '2-digit', hour12: true, ...(timeZone ? { timeZone } : {}) });
             } catch { clock.textContent = ''; }
         };
         const show = () => {
@@ -137,7 +137,7 @@
         const moments = [...page.querySelectorAll('[data-k-moment]')].map((said) => ({ said, field: document.getElementById(said.dataset.kMoment), nothing: said.textContent }));
         const tell = () => moments.forEach(({ said, field, nothing }) => {
             const at = new Date(field.value);
-            said.textContent = Number.isNaN(at.getTime()) ? nothing : at.toLocaleString(isRtl() ? 'ar-u-nu-latn-ca-gregory' : 'en-GB', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
+            said.textContent = Number.isNaN(at.getTime()) ? nothing : at.toLocaleString(dayWords(), { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
         });
         moments.forEach(({ field }) => field.addEventListener('click', () => { if (!field.readOnly) field.showPicker?.(); }));
         whenChanged(page, tell);

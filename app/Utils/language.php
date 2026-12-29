@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Localization\NamesOfTheMonths;
 use App\Utils\RequestArea;
 use Carbon\CarbonInterval;
 use Illuminate\Support\Carbon;
@@ -559,7 +560,7 @@ if (!function_exists('dateForItsReaders')) {
         }
 
         $locale = getLanguageCode(country_code: getDefaultLanguage());
-        $written = Carbon::parse($date)->locale($locale)->translatedFormat($format);
+        $written = NamesOfTheMonths::in(Carbon::parse($date)->locale($locale)->translatedFormat($format));
 
         return $locale === 'ar' ? str_replace(',', '،', $written) : $written;
     }
