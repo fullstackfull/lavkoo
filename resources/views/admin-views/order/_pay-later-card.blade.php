@@ -57,7 +57,7 @@
                     <div class="k-order__promised">
                         <span class="w-120 flex-shrink-0">{{ translate('valid_until') }}</span>
                         <span>:</span>
-                        <span class="fw-semibold">{{ dateForItsReaders($promise->expires_at, 'j F Y, g:i A') }}</span>
+                        <span class="fw-semibold">{{ dateForItsReaders($promise->expires_at, 'd M, Y h:i A') }}</span>
                     </div>
                 @endif
                 @if ($paidLater->othersOfTheSamePromise()->isNotEmpty())
