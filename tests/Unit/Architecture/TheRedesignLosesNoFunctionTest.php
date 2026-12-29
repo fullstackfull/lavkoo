@@ -412,6 +412,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_ROAD_OF_AN_ORDER = 'OrderOnItsRoad reads the stations, their times and what ended the way from the same history; orders/_state writes the state with its mark and orders/_road draws it';
 
+    private const THE_SHARED_PRICE_KNOWS_BOTH = 'getProductPriceByType(type: \'discount\') writes a percentage as a percentage and an amount as money, for a running clearance as well, and the small cards of a shop ask it like every other card';
     private const WHAT_IT_WAS_BOUGHT_FOR = 'beside a bought piece stood what the product is reduced by today; the file of an order says the price and the discount it was bought at (orders/_things, _piece, _back)';
 
     private const ASKED_BY_ONE_FORM_FOR_A_GUEST = 'order/_ask is the one form with the same two fields and the same name on its button; what was wrong is written beside it and not in a box one closes, and the road opens #order-details by its first button';
@@ -802,6 +803,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/themes/default/web-views/partials/_quick-view-data.blade.php :: when $product->product_type == "physical"' => self::A_THING_ONE_CAN_HOLD_IS_NOT_SAID_BY_A_LORRY,
         'resources/themes/default/web-views/partials/_quick-view-data.blade.php :: when ($product->added_by == \'admin\' && (checkVendorAbility(type: \'inhouse\', status: \'temporary_close\') || checkVendorAbility(type: \'inhouse\', st…' => self::ASKED_ONCE_BY_THE_PART_OF_THE_PAGE_AND_THE_BAR,
         'resources/themes/default/web-views/products/details.blade.php :: data-placement' => self::A_THING_ONE_CAN_HOLD_IS_NOT_SAID_BY_A_LORRY,
+        'resources/themes/default/web-views/products/details.blade.php :: when $product->discount_type == \'percent\'' => self::THE_SHARED_PRICE_KNOWS_BOTH,
+        'resources/themes/default/web-views/products/details.blade.php :: when $product->discount_type ==\'flat\'' => self::THE_SHARED_PRICE_KNOWS_BOTH,
         'resources/themes/default/web-views/products/details.blade.php :: when $product->product_type == "physical"' => self::A_THING_ONE_CAN_HOLD_IS_NOT_SAID_BY_A_LORRY,
         'resources/themes/default/web-views/products/details.blade.php :: when $productDetails[\'product_type\'] == \'digital\' && $productDetails[\'digital_product_file_types\'] && count($productDetails[\'digital_product_fil…' => self::ASKED_ONCE_BY_THE_PART_OF_THE_PAGE_AND_THE_BAR,
         'resources/themes/default/web-views/products/details.blade.php :: when ($productDetails[\'product_type\'] == \'physical\')' => self::ASKED_ONCE_BY_THE_PART_OF_THE_PAGE_AND_THE_BAR,
