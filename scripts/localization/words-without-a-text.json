@@ -62,7 +62,7 @@
             "customer": 2,
             "seller": 1,
             "shared": 0,
-            "staff": 14,
+            "staff": 13,
             "developer": 0,
             "not reached": 78
         },
@@ -70,7 +70,7 @@
             "customer": 2,
             "seller": 1,
             "shared": 0,
-            "staff": 14,
+            "staff": 13,
             "developer": 0,
             "not reached": 176
         },
@@ -78,7 +78,7 @@
             "customer": 2,
             "seller": 1,
             "shared": 0,
-            "staff": 14,
+            "staff": 13,
             "developer": 0,
             "not reached": 4
         },
@@ -94,15 +94,15 @@
             "customer": 1,
             "seller": 4,
             "shared": 0,
-            "staff": 258,
+            "staff": 257,
             "developer": 1,
             "not reached": 70
         },
         "es": {
             "customer": 559,
-            "seller": 848,
+            "seller": 847,
             "shared": 92,
-            "staff": 2209,
+            "staff": 2208,
             "developer": 1,
             "not reached": 36
         },
@@ -110,7 +110,7 @@
             "customer": 1,
             "seller": 1,
             "shared": 0,
-            "staff": 251,
+            "staff": 250,
             "developer": 1,
             "not reached": 0
         }
