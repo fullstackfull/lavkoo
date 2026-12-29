@@ -126,6 +126,8 @@ class StorefrontSessionIsolationTest extends TestCase
     /** Filing a visitor's own state must never be done with a cookie of its own: one session cookie, as today. */
     public function test_filing_writes_no_cookie(): void
     {
+        // The count of visits writes a cookie of its own (`k_vid`), and it writes the same one whether a session is filed or not. It is off here, so that whatever is left is the filing's.
+        config(['telemetry.enabled' => false, 'analytics.enabled' => false]);
         $this->switchOn();
 
         $response = $this->probe('KW', self::KUWAITI_COUPON);
