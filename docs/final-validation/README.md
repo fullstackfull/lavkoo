@@ -93,7 +93,7 @@
 | P0 | 0 | 0 | 0 |
 | P1 | 37 | 37 | 0 |
 | P2 | 185 | 185 | 0 |
-| P3 | 180 | 179 | 1 |
+| P3 | 181 | 180 | 1 |
 | UX | 48 | 47 | 1 |
 | Performance | 3 | 3 | 0 |
 | Compatibility | 2 | 2 | 0 |
@@ -576,6 +576,7 @@
 | DEF-PORT-29 | P3 | The number kept with an address could not be called from another country | all | the code was put before the number as it was written, with the zero that is dialled at home | `the zero is left out when the address is kept; what is no number of the country stays as it was written` | PASSED |
 | DEF-PORT-30 | P2 | A migration stopped on a shop that already had what it adds | all | the column was looked at before it was added and its index was not | `the index is looked at as well, and the files are tried over the tables they make, with a row in each, on SQLite, MySQL and MariaDB` | PASSED |
 | DEF-PORT-31 | P3 | The field of a telephone number showed the flag Syria had before, or every flag blurred | all | three copies of the same sheet of flags were served; two were never brought up to date, and in the third the sheet of the sharp screens had been replaced by the small one | `one sheet for each density, with the flag of today, in all three places` | PASSED |
+| DEF-PORT-32 | P3 | The shop told telephones to trust the demonstration app of the platform's maker, and the page of the app links took it for a published app | all | the two files of the platform's maker came with the first commit and were never emptied | `the two files name no app until the owner publishes the shop's own from the page` | PASSED |
 | DEF-SEC-01 | Security | Guesses at the password of one shop or one rider were counted per address of the network only | SA, AE, KW, QA, BH, OM, EG, SY | RouteServiceProvider limiter auth | `8abae13c4` | PASSED: refused with 429 after thirty tries on one account from different addresses |
 | DEF-SEC-02 | Security | No answer told the browser how the page may be used (frames, type guessing, referrer) | SA, AE, KW, QA, BH, OM, EG, SY | no middleware wrote the headers | `8abae13c4` | PASSED: WhatEveryAnswerTellsTheBrowserTest |
 | DEF-SEC-03 | P2 | Five addresses answered 500 to a request without its fields or with a page size that is no number | SA, AE, KW, QA, BH, OM, EG, SY | the fields were read before they were asked for | `8abae13c4` | PASSED: they answer 422, 403 or 200 |
