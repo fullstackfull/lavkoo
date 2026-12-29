@@ -2,7 +2,7 @@
 
 هذه الصفحة مولّدة من ملفات النتائج بالأمر `php scripts/validation/dashboard.php`، ولا يُكتب فيها رقم باليد. النسخة المرئية: [`dashboard.html`](dashboard.html)، ونقطة الاستعادة: [`BASELINE.md`](BASELINE.md)، وطريقة إضافة نتيجة: [`RESULTS.md`](RESULTS.md).
 
-**اختُبرت 8,418 من 8,418 وظيفة قابلة للاختبار الآن (100%)، ونجح منها 8,418، وفشل 0؛ والمجموع 9,188.**
+**اختُبرت 8,418 من 8,427 وظيفة قابلة للاختبار الآن (99.9%)، ونجح منها 8,418، وفشل 0؛ والمجموع 9,197.**
 
 - هذه نسبة ما اختُبر، وليست نسبة ما كُتب من الكود. ما كُتب من الكود في آخر الصفحة وحده.
 - فُتحت 0 وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).
@@ -25,14 +25,14 @@
 | الواجهة | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | موقع العميل | 691 | 471 | 0 | 0 | 0 | 186 | 0 | 34 | 0 |
-| لوحة الإدارة | 3328 | 3127 | 0 | 0 | 0 | 136 | 0 | 65 | 383 |
+| لوحة الإدارة | 3333 | 3127 | 0 | 0 | 5 | 136 | 0 | 65 | 383 |
 | لوحة البائع | 896 | 811 | 0 | 0 | 0 | 36 | 0 | 49 | 119 |
 | تطبيق العميل | 580 | 513 | 0 | 0 | 0 | 24 | 0 | 43 | 0 |
 | تطبيق البائع | 672 | 633 | 0 | 0 | 0 | 35 | 0 | 4 | 0 |
 | إدارة المنصة من الجوال | 321 | 314 | 0 | 0 | 0 | 2 | 5 | 0 | 0 |
 | استوديو الثيم | 1359 | 1357 | 0 | 0 | 0 | 1 | 0 | 1 | 21 |
 | واجهة المندوب | 40 | 40 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| المنصة نفسها | 1301 | 1152 | 0 | 0 | 0 | 119 | 11 | 19 | 0 |
+| المنصة نفسها | 1305 | 1152 | 0 | 0 | 4 | 119 | 11 | 19 | 0 |
 
 ## حسب السوق
 
@@ -40,36 +40,36 @@
 
 | السوق | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| السعودية (SA) | 6641 | 4602 | 0 | 129 | 1369 | 418 | 16 | 107 |
-| الإمارات (AE) | 6639 | 356 | 0 | 279 | 5578 | 365 | 4 | 57 |
-| الكويت (KW) | 6639 | 590 | 0 | 291 | 5324 | 373 | 4 | 57 |
-| قطر (QA) | 6639 | 370 | 0 | 291 | 5552 | 365 | 4 | 57 |
-| البحرين (BH) | 6639 | 332 | 0 | 291 | 5589 | 366 | 4 | 57 |
-| عُمان (OM) | 6639 | 335 | 0 | 290 | 5587 | 366 | 4 | 57 |
-| مصر (EG) | 6639 | 314 | 0 | 291 | 5607 | 366 | 4 | 57 |
-| سوريا (SY) | 6639 | 280 | 0 | 299 | 5633 | 366 | 4 | 57 |
+| السعودية (SA) | 6646 | 4602 | 0 | 129 | 1374 | 418 | 16 | 107 |
+| الإمارات (AE) | 6644 | 356 | 0 | 279 | 5583 | 365 | 4 | 57 |
+| الكويت (KW) | 6644 | 590 | 0 | 291 | 5329 | 373 | 4 | 57 |
+| قطر (QA) | 6644 | 370 | 0 | 291 | 5557 | 365 | 4 | 57 |
+| البحرين (BH) | 6644 | 332 | 0 | 291 | 5594 | 366 | 4 | 57 |
+| عُمان (OM) | 6644 | 335 | 0 | 290 | 5592 | 366 | 4 | 57 |
+| مصر (EG) | 6644 | 314 | 0 | 291 | 5612 | 366 | 4 | 57 |
+| سوريا (SY) | 6644 | 280 | 0 | 299 | 5638 | 366 | 4 | 57 |
 
 ## حسب نوع الوظيفة
 
 | النوع | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| عناوين الخادم | 2338 | 2231 | 0 | 0 | 0 | 95 | 0 | 12 | 523 |
+| عناوين الخادم | 2340 | 2231 | 0 | 0 | 2 | 95 | 0 | 12 | 523 |
 | بنود القوائم | 292 | 229 | 0 | 0 | 0 | 16 | 0 | 47 | 0 |
 | شاشات اللوحات والموقع | 548 | 501 | 0 | 0 | 0 | 10 | 0 | 37 | 0 |
-| نماذج | 744 | 680 | 0 | 0 | 0 | 59 | 0 | 5 | 0 |
+| نماذج | 745 | 680 | 0 | 0 | 1 | 59 | 0 | 5 | 0 |
 | مرشحات | 176 | 166 | 0 | 0 | 0 | 9 | 0 | 1 | 0 |
 | تبويبات | 85 | 46 | 0 | 0 | 0 | 39 | 0 | 0 | 0 |
 | أزرار | 1203 | 1041 | 0 | 0 | 0 | 144 | 0 | 18 | 0 |
 | تصدير وطباعة | 105 | 98 | 0 | 0 | 0 | 5 | 0 | 2 | 0 |
 | إعدادات | 201 | 163 | 0 | 0 | 0 | 12 | 0 | 26 | 0 |
-| سياسات | 91 | 91 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| سياسات | 93 | 91 | 0 | 0 | 2 | 0 | 0 | 0 | 0 |
 | مفاتيح تشغيل | 295 | 292 | 0 | 0 | 0 | 1 | 0 | 2 | 0 |
 | مكونات الثيم | 96 | 96 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | إعدادات مكونات الثيم | 695 | 695 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | إعدادات مظهر الثيم | 136 | 136 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | ثيمات جاهزة | 13 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | صفحات الثيم | 19 | 19 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| مهام مجدولة | 51 | 51 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| مهام مجدولة | 52 | 51 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | مهام خلفية | 29 | 28 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | أوامر الخادم | 161 | 161 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | أحداث | 24 | 24 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -82,7 +82,7 @@
 | مسارات تطبيق العميل | 78 | 70 | 0 | 0 | 0 | 2 | 0 | 6 | 0 |
 | شاشات التطبيقين | 268 | 230 | 0 | 0 | 0 | 4 | 0 | 34 | 0 |
 | طلبات التطبيقين من الخادم | 437 | 405 | 0 | 0 | 0 | 25 | 0 | 7 | 0 |
-| متطلبات الخطة | 646 | 614 | 0 | 0 | 0 | 15 | 16 | 1 | 0 |
+| متطلبات الخطة | 649 | 614 | 0 | 0 | 3 | 15 | 16 | 1 | 0 |
 
 ## العيوب حسب الفئة
 
@@ -91,14 +91,14 @@
 | الفئة | وُجد | أُصلح | باقٍ |
 | --- | --- | --- | --- |
 | P0 | 0 | 0 | 0 |
-| P1 | 32 | 32 | 0 |
-| P2 | 172 | 172 | 0 |
-| P3 | 170 | 169 | 1 |
+| P1 | 37 | 37 | 0 |
+| P2 | 184 | 184 | 0 |
+| P3 | 178 | 177 | 1 |
 | UX | 48 | 47 | 1 |
 | Performance | 3 | 3 | 0 |
 | Compatibility | 2 | 2 | 0 |
-| Security | 13 | 13 | 0 |
-| Financial | 12 | 12 | 0 |
+| Security | 15 | 15 | 0 |
+| Financial | 13 | 13 | 0 |
 
 ## قائمة العيوب
 
@@ -545,6 +545,34 @@
 | DEF-M-11 | Financial | A price changed while the customer pays at the provider: the order is written at the new price and marked paid, and the difference is only reported | SA, AE, KW, QA, BH, OM, EG, SY | The order is built from today's prices when the payment is confirmed. A rule for the owner: keep the figures of the start of the payment? | `8abae13c4` | PASSED: the order keeps the price the payment began with |
 | DEF-M-14 | P1 | A cancelled wallet order of an invited customer gave back more than was paid |  | The debit was corrected to come after the referral discount and the class that works out what an order still holds went on adding the discount | `5b8664ffd` | PASSED |
 | DEF-PERF-01 | Performance | The home page and the lists of products read whole catalogues, and every visitor filled an expired list again | SA, AE, KW, QA, BH, OM, EG, SY | app/Traits/CacheManagerTrait.php, app/Utils/settings.php, and no index of products began with the market | `9d7a4aa29` | PASSED: 3.4 requests a second became 10.5 with four visitors, the home page 1,506 ms became 477 ms (median) |
+| DEF-PORT-01 | P1 | A new server cannot be built from the repository: about ninety tables and five configuration files are missing | all | the first commit was a copy of a running server, taken without 92 migrations, config/monitoring.php and four more configuration files, and the monitoring connection | `the tables are made before the migrations that alter them; each migration looks for its table first and removes nothing` | PASSED |
+| DEF-PORT-02 | P1 | A shop of one country outside Saudi Arabia was read as a Saudi one wherever nothing named a country | all | the country, currency, zone and telephone code were written as SA, SAR and 966 in some forty places | `config/home.php says it once and everything that names no country reads it from there; the Saudi figures are what they were` | PASSED |
+| DEF-PORT-03 | P2 | Several countries could only be opened in the server's configuration | all | the master switch was read from the environment alone | `a switch beside the list of countries, off as shipped, with a master account and its password; it cannot be turned off while another country holds an order or a product` | PASSED |
+| DEF-PORT-04 | P2 | What was cached for another country could be served again after the switch was moved | all | the switch changed the setting and left the cache as it was | `moving the switch either way empties the cache` | PASSED |
+| DEF-PORT-05 | P2 | The switch of several countries did not reach the apps | all | the apps knew it from the way they were built alone, and the server did not say it | `the settings of the shop carry sells_in_several_countries in both states and both apps go by it; a server that does not say leaves an app as it was built` | PASSED |
+| DEF-PORT-06 | P2 | Arabic kept under a country's own code was drawn from left to right, and seller mail fell back to another language | all | four different lists of Arabic codes were written into the pages, and the switch of the seller's language fell back to sy | `one helper knows the language and the direction of every code a shop keeps` | PASSED |
+| DEF-PORT-07 | P2 | A number proven with its country code did not match the same number typed without it | all | the comparison cut 966 from the front and nothing else | `the code of the shop's own country is compared` | PASSED |
+| DEF-PORT-08 | P2 | A new password by mail was offered in the settings and never sent | all | nothing read the setting | `the shop that chose mail sends a link that resets the password; a telephone still gets its code; the app asks for what the shop answers` | PASSED |
+| DEF-PORT-09 | P2 | A vendor was told that a code was sent whatever the gateway answered | all | the answer of the gateway was not looked at | `a code that did not leave is said not to have left` | PASSED |
+| DEF-PORT-10 | P3 | The assistant that writes product texts ignored the model and the temperature the shop chose | all | the two fields and what reads them were not in the repository's first copy | `both are kept and sent; a temperature of nought is a choice; a shop that chose nothing is written for as before` | PASSED |
+| DEF-PORT-11 | P2 | A shop that Paymera knows by a user name could not pay, and a refused payment did not say why | SY | only a key was read, and the answer of a refusal was thrown away | `both ways of being known work, and a refusal names what is missing and never a value` | PASSED |
+| DEF-PORT-12 | P3 | Every failed payment was kept under the name unknown | all | the name was read where the payment does not keep it | `gateway, sum and order are the payment's own` | PASSED |
+| DEF-PORT-13 | Financial | The payment to a seller was counted from their percentage while their books named a commission rule | all | the sum of the lines was never written on the order | `an order whose lines a rule charged is charged what they add up to; an order no rule had a say in keeps its figure` | PASSED |
+| DEF-PORT-14 | P3 | The two questions about taxes were answered in the panel's default language whatever language the app speaks | all | Modules/TaxModule/routes/api/v1/api.php did not read the language header as every other address of the api does | `the header is read there too` | PASSED |
+| DEF-PORT-15 | P3 | The health checks of the clock never ran while seven panels said they do | all | their line stood commented out | `they run every five minutes and stand in every register of the clock's tasks` | PASSED |
+| DEF-PORT-16 | P3 | A refused telephone number was answered with a Saudi example in every shop | all | the example stood in the sentence | `the example is a number of the shop's own country` | PASSED |
+| DEF-PORT-17 | P3 | A blank line for the visitor's country header hid the shop's other setting for it | all | a blank value was taken for an answer | `a blank line is no answer and the other setting is read` | PASSED |
+| DEF-PORT-18 | P2 | A worker that was already running did not hear that several countries were turned on | all | the decision was read once, as the process started | `a worker reads it before each job, and a job within a request keeps that request's` | PASSED |
+| DEF-PORT-19 | P3 | The MySQL run of the suite did not pin the country of the shop | all | the line that pins it stood in phpunit.xml alone | `both files pin it` | PASSED |
+| DEF-PORT-20 | P1 | A form that reached nobody turned for ever | all | the upload had no limit and nothing answered its failure; a page in the place of an answer broke the account's form | `each of them waits as long as a file of its size may take and then says what happened in the customer's language` | PASSED |
+| DEF-PORT-21 | P2 | A visitor was signed out by any refusal | all | every 401 was answered by clearing the device | `only a customer whose sign-in has ended is signed out; a page in the place of an answer is read without a crash` | PASSED |
+| DEF-PORT-22 | Security | The downloader of the customer app did not check the server's certificate | all | it was opened with the check turned off | `the certificate is checked in every build` | PASSED |
+| DEF-PORT-23 | P1 | The app stopped before its first page on a telephone that had opened Firebase by its own settings | all | the second opening was not expected | `an opening that is there already is used` | PASSED |
+| DEF-PORT-24 | Security | What a customer read stayed in the app for the next person | all | signing out did not empty them | `signing out empties each of them` | PASSED |
+| DEF-PORT-25 | P2 | The customer app took Saudi Arabia for the home of every shop and counted an early sale in Syrian pounds | all | the country was a constant and the currency of the first report was SYP | `HomeCountry says it once; Iraq and Syria are called by their names` | PASSED |
+| DEF-PORT-26 | P2 | The seller app took Saudi Arabia for the home of every shop | all | both were constants | `HomeCountry says it once: code, currency and dialling code; the shop's own country is among the markets` | PASSED |
+| DEF-PORT-27 | P1 | A form of the seller app that reached nobody turned for ever | all | the upload had no limit | `a file that is sent has a limit and its failure is said` | PASSED |
+| DEF-PORT-28 | P3 | One test of the customer app passed and failed in turn with the speed of the computer | all | it waited in real time, long enough for a picture to ask the telephone for a folder no test answered | `it has a folder of its own; nothing it checks was taken out` | PASSED |
 | DEF-SEC-01 | Security | Guesses at the password of one shop or one rider were counted per address of the network only | SA, AE, KW, QA, BH, OM, EG, SY | RouteServiceProvider limiter auth | `8abae13c4` | PASSED: refused with 429 after thirty tries on one account from different addresses |
 | DEF-SEC-02 | Security | No answer told the browser how the page may be used (frames, type guessing, referrer) | SA, AE, KW, QA, BH, OM, EG, SY | no middleware wrote the headers | `8abae13c4` | PASSED: WhatEveryAnswerTellsTheBrowserTest |
 | DEF-SEC-03 | P2 | Five addresses answered 500 to a request without its fields or with a page size that is no number | SA, AE, KW, QA, BH, OM, EG, SY | the fields were read before they were asked for | `8abae13c4` | PASSED: they answer 422, 403 or 200 |
