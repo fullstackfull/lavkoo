@@ -2,10 +2,14 @@
 
 namespace Tests\Feature\Reports;
 
+use App\Enums\ExportFileNames\Admin\Report;
+use App\Exports\HouseSheet;
 use App\Http\Controllers\Admin\ReportController;
+use App\Services\Reports\ReportWindow;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\View;
 use Illuminate\View\View as PageView;
+use Maatwebsite\Excel\Facades\Excel;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\BuildsReportScreenSales;
@@ -60,6 +64,51 @@ final class AStatementNamesItsPeriodInTheLanguageOfItsReaderTest extends ApiAddr
             '/ - من 1 \p{Arabic}+( \p{Arabic}+)? 2026 إلى 9 \p{Arabic}+( \p{Arabic}+)? 2026$/u',
             $this->titleOf($paper),
         );
+    }
+
+    /** A report covers three years at the most, from the earlier of the two days on. @see ReportWindow */
+    #[DataProvider('daysThatAreNotTheOnesCounted')]
+    public function test_the_order_report_of_a_seller_names_the_days_its_figures_are_of(string $from, string $to, string $first, string $last): void
+    {
+        $paper = $this->paperOf(
+            panel: 'vendor', route: 'vendor.report.order-report-pdf', page: 'admin-views.transaction.total_orders_report_pdf',
+            asked: ['date_type' => 'custom_date', 'from' => $from, 'to' => $to],
+        );
+        $days = strtr(translate('from_one_day_to_another'), [
+            ':from' => dateForItsReaders(date: $first, format: 'j F Y'),
+            ':to' => dateForItsReaders(date: $last, format: 'j F Y'),
+        ]);
+
+        $this->assertStringEndsWith(' - ' . $days, $this->titleOf($paper));
+        $this->assertSame(2, substr_count($paper, $days));
+    }
+
+    #[DataProvider('daysThatAreNotTheOnesCounted')]
+    public function test_the_sheets_of_a_seller_name_the_days_their_rows_are_of(string $from, string $to, string $first, string $last): void
+    {
+        Excel::fake();
+        $this->openThePanel(of: 'vendor');
+        $this->read();
+
+        foreach (['vendor.report.order-report-excel' => Report::ORDER_REPORT_LIST, 'vendor.report.all-product-excel' => 'Product-Report-List.xlsx'] as $route => $file) {
+            $this->get(route($route, ['date_type' => 'custom_date', 'from' => $from, 'to' => $to]))->assertOk();
+
+            Excel::assertDownloaded($file, static function (HouseSheet $sheet) use ($first, $last): bool {
+                $words = html_entity_decode(strip_tags($sheet->view()->render()));
+                $firstStands = mb_strpos($words, dateForItsReaders(date: $first, format: 'j F Y'));
+
+                return $firstStands !== false && mb_strpos($words, dateForItsReaders(date: $last, format: 'j F Y'), $firstStands + 1) !== false;
+            });
+        }
+    }
+
+    /** @return array<string, array{0: string, 1: string, 2: string, 3: string}> the days asked for, and the days counted */
+    public static function daysThatAreNotTheOnesCounted(): array
+    {
+        return [
+            'more than three years' => ['2020-01-01', '2026-12-09', '2020-01-01', '2023-01-01'],
+            'the later day first' => ['2026-12-09', '2026-01-01', '2026-01-01', '2026-12-09'],
+        ];
     }
 
     public function test_a_month_of_the_earning_report_is_named_as_the_screen_names_it(): void

@@ -86,8 +86,8 @@ class OrderReportController extends Controller
                 ->get(),
             'search' => $this->search($request),
             'vendor' => $this->vendorRepo->getFirstWhere(params: ['id' => auth('seller')->id()]),
-            'from' => $request['from'],
-            'to' => $request['to'],
+            'from' => $window->from->toDateString(),
+            'to' => $window->to->toDateString(),
             'dateType' => $window->type,
         ]), Report::ORDER_REPORT_LIST);
     }
@@ -118,8 +118,8 @@ class OrderReportController extends Controller
             'search' => $this->search($request),
             'seller' => $seller->f_name . ' ' . $seller->l_name,
             'type' => 'seller',
-            'from' => $request['from'],
-            'to' => $request['to'],
+            'from' => $window->from->toDateString(),
+            'to' => $window->to->toDateString(),
             'company_name' => getWebConfig(name: 'company_name'),
             'company_email' => getWebConfig(name: 'company_email'),
             'company_phone' => getWebConfig(name: 'company_phone'),
