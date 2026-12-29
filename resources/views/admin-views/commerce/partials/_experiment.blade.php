@@ -49,7 +49,7 @@
                         @if ($loop->first)
                             {{ translate('as_the_shop_shows_it_today') }}
                         @else
-                            {{ translate('what_differs') }}: {{ implode(getDefaultLanguage() === 'en' ? ', ' : '، ', array_map(static fn (string $field): string => ExperimentVersions::wordOf(field: $field), $version['changes'])) }}
+                            {{ translate('what_differs') }}: {{ implode(isReadFromTheRight() ? '، ' : ', ', array_map(static fn (string $field): string => ExperimentVersions::wordOf(field: $field), $version['changes'])) }}
                         @endif
                     </span>
                 </figcaption>

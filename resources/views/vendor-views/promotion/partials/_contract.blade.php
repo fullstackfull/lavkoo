@@ -18,7 +18,7 @@
                     <strong>{{ translate('in_force_until') }} {{ dateForItsReaders(date: $standing->terms['until'], format: 'j F Y') }}</strong>
                     <p>{{ translate('the_most_your_shop_pays_of_a_discount') }}: <b class="k-num">{{ $standing->terms['shop_percent_up_to'] + 0 }}%</b></p>
                     <p>{{ translate('the_largest_discount') }}: <b class="k-num">{{ $standing->terms['discount_percent_up_to'] + 0 }}%</b></p>
-                    <small>{{ AgreementWords::ofTheHand(decision: $standing) }}{{ getDefaultLanguage() === 'en' ? ',' : '،' }} {{ dateForItsReaders(date: $standing->created_at, format: 'j M Y, g:i A') }}</small>
+                    <small>{{ AgreementWords::ofTheHand(decision: $standing) }}{{ isReadFromTheRight() ? '،' : ',' }} {{ dateForItsReaders(date: $standing->created_at, format: 'j M Y, g:i A') }}</small>
                     @if ($isTheOwner)
                         <form action="{{ route('vendor.platform-offers.end-the-agreement') }}" method="post">
                             @csrf
@@ -31,7 +31,7 @@
         @endif
         @if ($isTheOwner)
             <div class="k-contract__example">
-                <p>{{ translate('on_a_piece_sold_for_100_with_a_discount_of') }} <b class="k-num" data-k-contract-off>{{ $off }}%</b>{{ getDefaultLanguage() === 'en' ? ',' : '،' }} {{ RuleWords::within(translate('your_shop_pays_at_most')) }} <b class="k-num" data-k-contract-share>{{ $share }}</b></p>
+                <p>{{ translate('on_a_piece_sold_for_100_with_a_discount_of') }} <b class="k-num" data-k-contract-off>{{ $off }}%</b>{{ isReadFromTheRight() ? '،' : ',' }} {{ RuleWords::within(translate('your_shop_pays_at_most')) }} <b class="k-num" data-k-contract-share>{{ $share }}</b></p>
                 @include('vendor-views.promotion.partials._who-pays', ['parts' => [
                     ['who' => 'the_customer', 'weight' => 100 - $off, 'written' => 100 - $off],
                     ['who' => 'the_platform', 'weight' => round($off - $share, 2), 'written' => round($off - $share, 2)],

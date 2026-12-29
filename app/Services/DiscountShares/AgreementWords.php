@@ -23,7 +23,7 @@ final class AgreementWords
     /** Whose hand gave the answer: "Layan, owner of the shop, in the vendor panel". */
     public static function ofTheHand(DiscountAgreement $decision): string
     {
-        return implode(getDefaultLanguage() === 'en' ? ', ' : '، ', array_filter([
+        return implode(isReadFromTheRight() ? '، ' : ', ', array_filter([
             $decision->decided_by_name,
             $decision->decided_by_type === 'seller' ? RuleWords::within(translate('owner_of_the_shop')) : RuleWords::within(translate('staff_of_the_platform')),
             match ($decision->decided_through) {

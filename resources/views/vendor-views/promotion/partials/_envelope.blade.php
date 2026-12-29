@@ -15,7 +15,7 @@
         <p class="k-envelope__answer"><strong>{{ translate('offer_' . $offer->state) }}</strong>
             <span>{{ translate($offer->theShopPaysNow() ? 'your_shop_pays' : 'the_platform_pays_all_of_it') }}@if ($offer->theShopPaysNow()) <b class="k-num">{{ $terms->shopPercent + 0 }}%</b>@endif</span></p>
         @if ($offer->decision !== null)
-            <small>{{ AgreementWords::ofTheHand(decision: $offer->decision) }}{{ getDefaultLanguage() === 'en' ? ',' : '،' }} {{ dateForItsReaders(date: $offer->decision->created_at, format: 'j M Y, g:i A') }}</small>
+            <small>{{ AgreementWords::ofTheHand(decision: $offer->decision) }}{{ isReadFromTheRight() ? '،' : ',' }} {{ dateForItsReaders(date: $offer->decision->created_at, format: 'j M Y, g:i A') }}</small>
         @endif
         <form action="{{ route('vendor.platform-offers.answer') }}" method="post">
             @csrf

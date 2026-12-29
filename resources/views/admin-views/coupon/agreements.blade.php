@@ -42,7 +42,7 @@
                             <div>
                                 <h3><bdi>{{ $agreement->seller?->shop?->name }}</bdi></h3>
                                 <p>{{ translate('it_pays_up_to') }} <b class="k-num">{{ $agreement->terms['shop_percent_up_to'] }}%</b> {{ RuleWords::within(translate('of_any_discount_that_is_not_larger_than')) }} <b class="k-num">{{ $agreement->terms['discount_percent_up_to'] }}%</b> {{ RuleWords::within(translate('until')) }} {{ dateForItsReaders(date: $agreement->terms['until'], format: 'j M Y') }}</p>
-                                <small><bdi>{{ $agreement->decided_by_name }}</bdi>{{ getDefaultLanguage() === 'en' ? ',' : '،' }} {{ dateForItsReaders(date: $agreement->created_at, format: 'j M Y, H:i') }}</small>
+                                <small><bdi>{{ $agreement->decided_by_name }}</bdi>{{ isReadFromTheRight() ? '،' : ',' }} {{ dateForItsReaders(date: $agreement->created_at, format: 'j M Y, H:i') }}</small>
                             </div>
                         </li>
                     @endforeach

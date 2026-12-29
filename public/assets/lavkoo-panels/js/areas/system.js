@@ -51,7 +51,7 @@
             const rows = chosen.reduce((sum, line) => sum + Number(line.dataset.kInIt), 0);
             const said = form.querySelector('[data-k-emptying-said]');
             const list = form.querySelector('[data-k-emptying-list]');
-            said.textContent = chosen.length ? `${form.dataset.kTables}: ${count(chosen.length)}، ${form.dataset.kRows}: ${count(rows)}`.replace('،', document.documentElement.lang === 'en' ? ',' : '،') : said.dataset.kNone;
+            said.textContent = chosen.length ? `${form.dataset.kTables}: ${count(chosen.length)}، ${form.dataset.kRows}: ${count(rows)}`.replace('،', document.documentElement.dir === 'rtl' ? '،' : ',') : said.dataset.kNone;
             form.classList.toggle('is-choosing', chosen.length > 0);
             const go = form.querySelector('[data-k-emptying-go]');
             if (go) go.disabled = chosen.length === 0;

@@ -7,7 +7,7 @@
     <img class="k-dialog__picture" src="{{ getStorageImages(path: $data->image_full_url, type: 'backend-basic') }}" alt="">
 @endif
 <header class="k-dialog__head k-dialog__notice">
-    <small>@if ($companyName !== ''){{ translate('from') }} <bdi>{{ $companyName }}</bdi>{{ getDefaultLanguage() === 'en' ? ',' : '،' }} @endif{{ $data->created_at->diffforHumans() }}</small>
+    <small>@if ($companyName !== ''){{ translate('from') }} <bdi>{{ $companyName }}</bdi>{{ isReadFromTheRight() ? '،' : ',' }} @endif{{ $data->created_at->diffforHumans() }}</small>
     <h2><bdi>{{ $said === '' ? translate('the_website_has_a_new_look') : translateIfKnown($data->title) }}</bdi></h2>
     @if ($said === '')
         <p>{{ translate('open_your_shop_and_see_whether_its_pictures_still_fit_a_picture_that_does_not_can_be_cut_and_uploaded_again') }}</p>

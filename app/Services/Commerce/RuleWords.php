@@ -104,7 +104,7 @@ final class RuleWords
             ($rule['operator'] ?? '') === 'within_last_days' && is_numeric($value) => countOf(of: 'day', count: (int) $value),
             !is_array($value) => $written($value),
             ($rule['operator'] ?? '') === 'between' => implode(' ' . self::within(translate('and')) . ' ', array_map($written, $value)),
-            default => implode(getDefaultLanguage() === 'en' ? ', ' : '، ', array_map($written, $value)),
+            default => implode(isReadFromTheRight() ? '، ' : ', ', array_map($written, $value)),
         };
     }
 

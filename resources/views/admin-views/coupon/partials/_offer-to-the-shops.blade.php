@@ -24,7 +24,7 @@
                     <h3><bdi>{{ $shop['seller']->shop?->name ?? $shop['seller']->f_name }}</bdi></h3>
                     <p>{{ AgreementWords::ofTheState(state: $shop['offer']->state) }}</p>
                     @if ($shop['offer']->decision !== null)
-                        <small>{{ AgreementWords::ofTheHand(decision: $shop['offer']->decision) }}{{ getDefaultLanguage() === 'en' ? ',' : '،' }} {{ dateForItsReaders(date: $shop['offer']->decision->created_at, format: 'j M Y, H:i') }}</small>
+                        <small>{{ AgreementWords::ofTheHand(decision: $shop['offer']->decision) }}{{ isReadFromTheRight() ? '،' : ',' }} {{ dateForItsReaders(date: $shop['offer']->decision->created_at, format: 'j M Y, H:i') }}</small>
                     @endif
                 </div>
             </li>

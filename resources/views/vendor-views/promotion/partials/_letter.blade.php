@@ -28,7 +28,7 @@
                         <small>{{ $label }}: <span class="k-num">{{ $value }}</span></small>
                     @endforeach
                     @if ($offer->products !== [])
-                        <small>{{ translate('your_products_in_the_set') }}: <bdi>{{ collect($offer->products)->pluck('name')->implode(getDefaultLanguage() === 'en' ? ', ' : '، ') }}</bdi></small>
+                        <small>{{ translate('your_products_in_the_set') }}: <bdi>{{ collect($offer->products)->pluck('name')->implode(isReadFromTheRight() ? '، ' : ', ') }}</bdi></small>
                     @endif
                 </dd>
             </div>
