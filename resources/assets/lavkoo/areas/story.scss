@@ -49,11 +49,11 @@ body.lk .ml-sections .ml-banners--tiles {
     .ml-tile__body { flex-direction: column; align-items: flex-start; justify-content: center; gap: 22px; } .ml-tile__words { flex: none; }
     @media (min-width: 768px) { aspect-ratio: 3 / 1; border-radius: calc(var(--lk-r-glass) * 1.15);
       &:has(.ml-tile__body) { --lk-foot: var(--lk-foot-wide, var(--lk-evening-soft)); --lk-said: var(--lk-said-wide, #FFFDF7); > .lk-picture { position: absolute; inset: 0; } > .ml-tile__body { position: absolute; inset: 0 0 0 auto; width: 48%; padding: 24px clamp(28px, 5vw, 84px) 24px 0; } }
-      &:not([style*="foot-wide"]):has(.ml-tile__body) > .lk-picture { inset-inline: 0 auto; right: 28%; left: 0; width: 72%; @include melts(to right, 42%); }
+      &:not([style*="foot-wide"]):has(.ml-tile__body) > .lk-picture { inset-inline: 0 auto; right: 28%; left: 0; width: 72%; @include melts(to var(--lk-from, right), 42%); }
     }
     @media (max-width: 767.98px) { &:has(.ml-tile__body) { display: grid; aspect-ratio: auto; > .lk-picture { aspect-ratio: var(--lk-shape, 16 / 9); margin-bottom: -26px; @include melts(to bottom, 90px); } > .ml-tile__body { position: relative; z-index: 2; gap: 16px; padding: 0 18px 22px; } } }
   }
-  @media (min-width: 768px) { &.is-left > .ml-tile > .ml-tile__body.ml-tile__body { inset: 0 auto 0 0; padding: 24px 0 24px clamp(28px, 5vw, 84px); } }
+  @media (min-width: 768px) { &.is-left > .ml-tile { > .ml-tile__body.ml-tile__body { inset: 0 auto 0 0; padding: 24px 0 24px clamp(28px, 5vw, 84px); } &:not([style*="foot-wide"]):has(.ml-tile__body) > .lk-picture { --lk-from: left; right: 0; left: auto; } } }
 }
 body.lk .ml-sections {
   @media (min-width: 992px) { .is-over > .ml-tile:last-child { grid-column: 1 / -1; justify-self: center; width: var(--lk-one); } }
@@ -173,7 +173,7 @@ body.lk .lk-edit {
     &.is-over .lk-edit__cover:not(.is-bare) { --lk-foot: var(--lk-foot-wide, var(--lk-evening-soft)); --lk-said: var(--lk-said-wide, #FFFDF7); .lk-edit__media { @include melts(to bottom, 24%); } &::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(to left, color-mix(in srgb, var(--lk-foot) 82%, transparent), transparent 56%); } [dir="ltr"] &:has(.lk-turned-ltr)::before { scale: -1 1; } }
     // No frame and no ground: the photograph begins at the edge of the screen and goes over into the page.
     &.is-wide .lk-edit__cover:not(.is-bare) { overflow: visible; min-height: var(--tb-h, 480px); border-radius: 0; background: none; color: var(--lk-text); .ml-btn { --lk-primary: inherit; --lk-on-primary: inherit; }
-      .lk-edit__media { inset: 0 auto 0 calc(50% - 50vw); width: 66vw; $m: linear-gradient(to right, #000 52%, rgb(0 0 0 / .5) 74%, transparent), linear-gradient(transparent, #000 16%, #000 84%, transparent); -webkit-mask: $m; -webkit-mask-composite: source-in; mask: $m; mask-composite: intersect; } [dir="ltr"] &:has(.lk-turned-ltr) .lk-edit__media { scale: -1 1; inset: 0 calc(50% - 50vw) 0 auto; img { scale: -1 1; } }
+      .lk-edit__media { inset: 0 auto 0 calc(50% - 50vw); width: 66vw; $m: linear-gradient(to right, #000 52%, rgb(0 0 0 / .5) 74%, transparent), linear-gradient(transparent, #000 16%, #000 84%, transparent); -webkit-mask: $m; -webkit-mask-composite: source-in; mask: $m; mask-composite: intersect; } [dir="ltr"] &:has(.lk-turned-ltr) .lk-edit__media { scale: -1 1; inset: 0 calc(50% - 50vw) 0 auto; img { scale: none; } }
       .lk-edit__words { width: 42%; padding-inline: 0; h2 { font-size: clamp(2rem, 1.2rem + 2.8vw, 3.8rem); } } }
     // In the dark the page is far from the tone of a pale photograph, and a light that fades looks like fog there: the photograph keeps its edge.
     html[data-lk-mode="dark"] &.is-wide .lk-edit__cover:not(.is-bare) .lk-edit__media { width: 56vw; -webkit-mask: none; mask: none; overflow: hidden; border-radius: 0 var(--lk-r-glass) var(--lk-r-glass) 0; }

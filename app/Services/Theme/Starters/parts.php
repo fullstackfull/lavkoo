@@ -8,7 +8,7 @@ return [
     ],
     'first_screen' => [
         'title' => ['ar' => 'واجهة بشريحتين', 'en' => 'First screen with two slides'],
-        'section' => ['hero_banner', ['height' => 560, 'height_mobile' => 480], [
+        'section' => ['hero_banner', ['height' => 560, 'height_mobile' => 480, 'mirror' => 'in_left_to_right'], [
             ['slide', ['image' => ['picture' => 'wide-forest'], 'title' => ['ar' => 'جمال منتقى... عناية أرقى.', 'en' => 'Curated Beauty. Elevated Care.'], 'subtitle' => ['ar' => 'عناية ومكياج وعطور من علامات مختارة.', 'en' => 'Care, make-up and fragrance from selected brands.'], 'button_text' => ['ar' => 'تسوّق الآن', 'en' => 'Shop now'], 'link' => ['to' => 'collection', 'of' => 'all']]],
             ['slide', ['image' => ['picture' => 'wide-sage'], 'eyebrow' => ['ar' => 'العناية بالبشرة', 'en' => 'Skin care'], 'title' => ['ar' => 'روتين هادئ يبدأ من هنا', 'en' => 'A calm routine starts here'], 'button_text' => ['ar' => 'اكتشف العناية بالبشرة', 'en' => 'Discover skin care'], 'link' => ['to' => 'category', 'of' => 'skin']]],
         ]],
