@@ -6,6 +6,7 @@ namespace App\Packages\AdvanceSearch;
 
 use App\Packages\AdvanceSearch\Traits\AdminMenuWithRoutesTrait;
 use App\Packages\AdvanceSearch\Traits\ModelsWithRoutesTrait;
+use App\Services\DeliverySyria\DeliverySyriaConfigService;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Database\Eloquent\Model;
@@ -82,6 +83,7 @@ class AdvanceSearch
             'admin/brand/add-new',
             ...StorefrontResolver::fromConfig()->isEnabled() ? [] : self::PAGES_BETWEEN_COUNTRIES,
             ...config('gcc.shipping.cross_border_rates.screen', false) ? [] : [self::PAGE_OF_THE_ROUTE_RATES],
+            ...app(DeliverySyriaConfigService::class)->isOfferedToThisShop() ? [] : [DeliverySyriaConfigService::PAGE],
         ];
     }
 

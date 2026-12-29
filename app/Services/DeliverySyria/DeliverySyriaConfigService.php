@@ -3,6 +3,7 @@
 namespace App\Services\DeliverySyria;
 
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
+use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 
@@ -23,6 +24,12 @@ class DeliverySyriaConfigService
     public const SETTING_KEY = 'delivery_syria';
 
     public const DEFAULT_BASE_URL = 'https://deliverysyria.com';
+
+    /** Where its own page of the panel stands. */
+    public const PAGE = 'admin/third-party/delivery-syria';
+
+    /** The one country it delivers in. */
+    private const COUNTRY = 'SY';
 
     /**
      * X-Platform value a shop goes on sending that switched the courier on before the panel asked for a name (note the spelling — it differs from the inbound one).
@@ -47,6 +54,14 @@ class DeliverySyriaConfigService
         $config = getWebConfig(name: self::SETTING_KEY);
 
         return is_array($config) ? $config : [];
+    }
+
+    /** Whether the panel leads to this courier: in the shop of the country it delivers in, in one that sells in several, and wherever something about it is stored. */
+    public function isOfferedToThisShop(): bool
+    {
+        $storefronts = StorefrontResolver::fromConfig();
+
+        return $storefronts->isEnabled() || $storefronts->defaultCountry() === self::COUNTRY || $this->raw() !== [];
     }
 
     public function isEnabled(): bool
