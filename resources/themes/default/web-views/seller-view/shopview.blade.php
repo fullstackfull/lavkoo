@@ -14,11 +14,13 @@
     @endif
 
     @if($shopInfoArray['author_type'] != "admin")
-        <meta property="twitter:card" content="{{ $shopInfoArray['image_full_url']['path'] }}"/>
+        <meta property="twitter:image" content="{{ $shopInfoArray['image_full_url']['path'] }}"/>
+        <meta property="twitter:card" content="summary_large_image"/>
         <meta property="twitter:title" content="{{ $shopInfoArray['name'] }}"/>
         <meta property="twitter:url" content="{{ route('vendor-shop',['slug' => $shopInfoArray['slug']]) }}">
     @else
-        <meta property="twitter:card" content="{{ getStorageImages(path: getInHouseShopConfig(key: 'image_full_url'), type: 'shop') }}"/>
+        <meta property="twitter:image" content="{{ getStorageImages(path: getInHouseShopConfig(key: 'image_full_url'), type: 'shop') }}"/>
+        <meta property="twitter:card" content="summary_large_image"/>
         <meta property="twitter:title" content="{{ $shopInfoArray['name'] }}"/>
         <meta property="twitter:url" content="{{ route('vendor-shop',['slug' => $shopInfoArray['slug']]) }}">
     @endif

@@ -57,7 +57,8 @@ final class TheHeadOfEveryStorefrontPageIndexesSettingsThatMayHaveNoRowTest exte
         'themes/default/web-views/order/tracking-page.blade.php' => 2,
         'themes/default/web-views/order/digital-product-download.blade.php' => 1,
         'themes/default/web-views/seller-view/sellers.blade.php' => 2,
-        'themes/default/web-views/partials/_robotsMetaContentData.blade.php' => 3,
+        // Two: the picture and the picture for X. A third line wrote the address where the kind of the card belongs.
+        'themes/default/web-views/partials/_robotsMetaContentData.blade.php' => 2,
     ];
 
     /** The page that shows one deal, the one its address names. */

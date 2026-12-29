@@ -7,7 +7,8 @@
     <meta property="og:title" content="Categories of {{$web_config['company_name']}} "/>
     <meta property="og:url" content="{{url()->current()}}">
     <meta property="og:description" content="{{ $web_config['meta_description'] }}">
-    <meta property="twitter:card" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
+    <meta property="twitter:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
+    <meta property="twitter:card" content="summary_large_image"/>
     <meta property="twitter:title" content="Categories of {{$web_config['company_name']}}"/>
     <meta property="twitter:url" content="{{url()->current()}}">
     <meta property="twitter:description" content="{{ $web_config['meta_description'] }}">
