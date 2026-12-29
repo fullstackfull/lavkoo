@@ -350,7 +350,7 @@ class WebsiteDirectionTest extends ApiAddressTestCase
             'resources/views/payment/layouts/master.blade.php',
             'resources/views/payment/myfatoorah-pending.blade.php',
         ], array_keys($templates), 'a template of the website opens a page that this list does not know');
-        $this->assertStringContainsString("(session('direction') ?? 'ltr') === 'rtl'", (string) file_get_contents(resource_path('views/components/paper/invoice.blade.php')), 'the invoice, which every one who opens it shares, reads the same session');
+        $this->assertStringContainsString('$isRightToLeft = isReadFromTheRight();', (string) file_get_contents(resource_path('views/components/paper/invoice.blade.php')), 'the invoice, which every one who opens it shares, asks for the language of the visit before its direction');
 
         foreach ($templates as $file => $source) {
             $this->assertSame(1, preg_match('/<html\b[^\n]*?\sdir="\{\{\s*(?<expression>.+?)\s*\}\}"/', $source, $match), "{$file} has no dir written from the session");

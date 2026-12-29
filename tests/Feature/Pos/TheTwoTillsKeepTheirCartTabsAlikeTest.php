@@ -142,7 +142,7 @@ final class TheTwoTillsKeepTheirCartTabsAlikeTest extends PosTillTestCase
 
         $response->assertRedirect($this->theTillsOwnIndex($till));
         $this->assertSame('saved-customer-77', session(SessionKey::CURRENT_USER));
-        $this->assertSame('saved-customer-77 Order is now resumed', $this->theFlashes()['success'] ?? null);
+        $this->assertSame('The sale is back on the receipt', $this->theFlashes()['success'] ?? null);
     }
 
     #[DataProvider('theTwoTills')]

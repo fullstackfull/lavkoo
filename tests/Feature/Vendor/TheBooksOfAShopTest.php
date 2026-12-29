@@ -94,7 +94,7 @@ class TheBooksOfAShopTest extends ApiAddressTestCase
         $chosen = $this->get('/vendor/analytics?' . http_build_query(['from' => now()->subDays(41)->toDateString(), 'to' => now()->subDays(39)->toDateString()]))->assertOk();
         $this->assertSame(1, $chosen->viewData('data')['summary']['product_views']);
 
-        $week = $this->get('/vendor/analytics?range=7d')->assertOk()->assertDontSee('Of another shop')->assertSee('#' . $foreign);
+        $week = $this->get('/vendor/analytics?range=7d')->assertOk()->assertDontSee('Of another shop')->assertSeeInOrder([translate('a_product_you_no_longer_have'), $foreign]);
         $this->assertSame(2, $week->viewData('data')['summary']['product_views']);
         $this->assertSame([$own], $week->viewData('goods')->keys()->all());
     }

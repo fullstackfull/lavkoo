@@ -88,10 +88,10 @@ final class PointsOnStrings
     /** @return Collection<int, array{day: string, market: string, given: float, used: float}> */
     private function parts(array $filters): Collection
     {
-        $model = new LoyaltyPointTransaction();
-        $market = Schema::hasColumn($model->getTable(), MarketBalanceKind::MARKET_COLUMN) ? [MarketBalanceKind::MARKET_COLUMN] : [];
+        $movements = LoyaltyPointTransaction::query();
+        $market = Schema::hasColumn($movements->getModel()->getTable(), MarketBalanceKind::MARKET_COLUMN) ? [MarketBalanceKind::MARKET_COLUMN] : [];
 
-        return $model->newQuery()
+        return $movements
             ->tap(static fn (Builder $query): Builder => DateRangeFilter::keepDays(query: $query, from: $filters['from'] ?? null, to: $filters['to'] ?? null))
             ->when(!in_array($filters['transaction_type'] ?? null, [null, '', 'all'], true), static fn (Builder $query): Builder => $query->where('transaction_type', $filters['transaction_type']))
             ->when(!in_array($filters['customer_id'] ?? null, [null, '', 'all'], true), static fn (Builder $query): Builder => $query->where('user_id', $filters['customer_id']))

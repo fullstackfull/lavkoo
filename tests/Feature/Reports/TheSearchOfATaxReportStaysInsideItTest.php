@@ -116,8 +116,7 @@ class TheSearchOfATaxReportStaysInsideItTest extends TestCase
     private function assertSearches(array $found, callable $search): void
     {
         foreach ($found as $word => $orders) {
-            $listed = html_entity_decode(strip_tags($search((string) $word)->assertOk()->getContent()));
-            preg_match_all('~#\s*(\d{3})\b~', $listed, $numbers);
+            preg_match_all('~/orders/details/(\d{3})\b~', $search((string) $word)->assertOk()->getContent(), $numbers);
 
             $this->assertSame($orders, array_map(intval(...), array_values(array_unique($numbers[1]))), 'searching for "' . $word . '"');
         }

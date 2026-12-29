@@ -47,6 +47,8 @@ final class AGuestsOrderNamesNoRegisteredCustomerToASellerTest extends TestCase
             $table->unsignedBigInteger('user_id')->nullable();
             $table->boolean('request_status')->default(false);
             $table->boolean('status')->default(true);
+            $table->string('product_type', 20)->default('physical');
+            $table->integer('current_stock')->nullable();
         });
         DB::table('users')->insert([
             'id' => self::STRANGER, 'f_name' => 'Dana', 'l_name' => 'Khalil', 'email' => 'dana@example.test', 'phone' => '+966550000103',

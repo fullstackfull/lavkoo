@@ -328,6 +328,7 @@ class StaffRealViewsTest extends TestCase
             'isRead' => false,
             'typeLists' => [],
             'typeChoices' => [],
+            'ourNames' => [\App\Services\SalesChannels\Listings\ChannelTaxonomyMap::PRODUCT_TYPE => ['41' => 'Care of the skin']],
         ]))->middleware(['web', 'admin']);
         $this->signInAsKuwaitEmployee();
 
@@ -337,6 +338,7 @@ class StaffRealViewsTest extends TestCase
         $content = (string) $page->getContent();
         $this->assertStringContainsString('<!DOCTYPE html>', $content, 'the real layout did not render around it');
         $this->assertStringContainsString('Cilt bakimi', $content, 'a recorded mapping is not listed');
+        $this->assertStringContainsString('Care of the skin', $content, 'and what it stands for in our shop is said by its name');
         $this->assertStringContainsString(
             e(translate('channel_taxonomy_is_not_being_read')),
             $content,

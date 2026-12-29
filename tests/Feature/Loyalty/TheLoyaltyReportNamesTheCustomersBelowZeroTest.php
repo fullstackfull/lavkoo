@@ -54,7 +54,7 @@ final class TheLoyaltyReportNamesTheCustomersBelowZeroTest extends PanelAddressT
     {
         return [
             'English' => ['en', '4 customers have a points balance below zero, by 45.5 in all.'],
-            'Arabic' => ['sa', 'لدى 4 من العملاء رصيد نقاط أقل من الصفر، بمجموع 45.5 من النقاط.'],
+            'Arabic' => ['sa', 'عملاء رصيد نقاطهم أقل من الصفر: 4، ومجموع ما ينقصهم 45.5 من النقاط.'],
         ];
     }
 
@@ -106,7 +106,7 @@ final class TheLoyaltyReportNamesTheCustomersBelowZeroTest extends PanelAddressT
             'the eleventh is counted' => ['en', 11, '1 more customer is below zero.'],
             'the eleventh is counted, in Arabic' => ['sa', 11, 'وهناك عميل واحد آخر رصيده أقل من الصفر.'],
             'every other one is counted' => ['en', 13, '3 more customers are below zero.'],
-            'every other one is counted, in Arabic' => ['sa', 13, 'وهناك 3 من العملاء الآخرين رصيدهم أقل من الصفر.'],
+            'every other one is counted, in Arabic' => ['sa', 13, 'وغيرهم ممن رصيدهم أقل من الصفر: 3.'],
         ];
     }
 

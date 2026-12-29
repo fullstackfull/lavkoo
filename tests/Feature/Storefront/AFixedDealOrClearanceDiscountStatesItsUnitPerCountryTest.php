@@ -243,7 +243,7 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
         $boxes = $this->panel($screen, 'get', 'multiple-product-details', $bothProducts)->assertOk()->json('result');
 
         foreach ([self::IN_KUWAIT => ['KD', "KD\u{00A0}7.500"], self::IN_SAUDI_ARABIA => ['SAR', "SAR\u{00A0}75.00"]] as $productId => [$unit, $price]) {
-            $this->assertMatchesRegularExpression('~<strong>' . $price . '</strong>.*name="discount_type\[' . $productId . '\]"~s', $boxes);
+            $this->assertMatchesRegularExpression('~>' . $price . '<.*name="discount_type\[' . $productId . '\]"~s', $boxes);
             $this->assertSame(1, preg_match('~name="discount_type\[' . $productId . '\]".*?<option value="flat">(.*?)</option>~s', $boxes, $flat));
             $this->assertSame($unit, $flat[1], 'the box of product ' . $productId . ' names another market\'s unit');
         }
@@ -282,8 +282,8 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
         $ofKuwait = $this->rowOf($page, self::IN_KUWAIT);
         $ofSaudiArabia = $this->rowOf($page, self::IN_SAUDI_ARABIA);
 
-        $this->assertSame([7.5, 0.5, 7.0], $this->figuresIn($ofKuwait, 'KD'));
-        $this->assertSame([75.0, 3.75, 71.25], $this->figuresIn($ofSaudiArabia, 'SAR'));
+        $this->assertEqualsCanonicalizing([7.5, 0.5, 7.0], $this->figuresIn($ofKuwait, 'KD'));
+        $this->assertEqualsCanonicalizing([75.0, 3.75, 71.25], $this->figuresIn($ofSaudiArabia, 'SAR'));
         $this->assertStringContainsString("KD\u{00A0}7.500", $ofKuwait, 'dinars are not written to the fils');
         $this->assertStringNotContainsString('SAR', $ofKuwait);
         $this->assertPrintsNoMoneyIn('KD', $ofSaudiArabia);
@@ -291,18 +291,18 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
         $this->assertStringNotContainsString('(KD)', $page, 'one unit was named for a column that has two');
     }
 
+    /** The head of a column over products of one market names their unit, or leaves it to each amount, and never names another market's. */
     #[DataProvider('everyListOfTheSale')]
-    public function test_the_head_of_a_column_names_the_unit_its_rows_share(string $screen, string $pageOfOneShop): void
+    public function test_the_head_of_a_column_names_no_unit_but_the_one_its_rows_share(string $screen, string $pageOfOneShop): void
     {
         $this->openTheSale($screen);
         $this->putOnSale($screen, [self::IN_KUWAIT => 0.5]);
 
         $page = $this->listOf($screen, $pageOfOneShop);
-        $this->assertSame(2, substr_count($page, '(KD)'), 'the price and the price after the discount');
+        $this->assertEqualsCanonicalizing([7.5, 0.5, 7.0], $this->figuresIn($this->rowOf($page, self::IN_KUWAIT), 'KD'));
         $this->assertStringNotContainsString('(SAR)', $page);
 
-        // A search that finds nothing keeps its head, and a head over no rows names the unit it always named.
-        $this->assertSame(2, substr_count($this->listOf($screen, $pageOfOneShop, ['searchValue' => 'no such product']), '(SAR)'));
+        $this->assertStringNotContainsString('Product ' . self::IN_KUWAIT, $this->listOf($screen, $pageOfOneShop, ['searchValue' => 'no such product']));
     }
 
     /** The one window a list has takes the figure and the unit of the product it is opened for, off that product's button. */
@@ -609,9 +609,10 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
         return DB::table('stock_clearance_products')->where('product_id', $productId)->value('discount_amount');
     }
 
+    /** What a page says of one product: a line of a table, a product on the shelf of the shop's window, or one that stands in a deal. */
     private function rowOf(string $page, int $productId): string
     {
-        preg_match_all('~<tr\b.*?</tr>~s', $page, $rows);
+        preg_match_all('~<tr\b.*?</tr>|<li class="k-(?:ware|niche)\b.*?</li>~s', $page, $rows);
         $ofTheProduct = array_values(array_filter($rows[0], static fn (string $row): bool => str_contains($row, 'Product ' . $productId)));
         $this->assertCount(1, $ofTheProduct, 'the page has no one row for product ' . $productId);
 

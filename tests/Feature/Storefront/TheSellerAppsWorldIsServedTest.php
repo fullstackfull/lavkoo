@@ -47,7 +47,10 @@ class TheSellerAppsWorldIsServedTest extends TestCase
     private const PASSWORD = 'password-of-the-test';
 
     /** What an operator turns on. The five new markets are closed in the configuration, so the Emirates are open by the record alone. */
-    private const SWITCHES = ['GCC_STOREFRONTS_ENABLED' => 'true', 'GCC_LIFECYCLE_OPENS_A_MARKET' => 'true', 'GCC_SELLER_MARKET_SCOPES' => 'true'];
+    /** Each market keeps its own money, as in the customer app's world: a product of the Emirates is told in dirhams. */
+    private const SWITCHES = [
+        'GCC_STOREFRONTS_ENABLED' => 'true', 'GCC_LIFECYCLE_OPENS_A_MARKET' => 'true', 'GCC_SELLER_MARKET_SCOPES' => 'true', 'GCC_STOREFRONT_CURRENCY' => 'true',
+    ];
 
     protected function setUp(): void
     {
@@ -135,7 +138,7 @@ class TheSellerAppsWorldIsServedTest extends TestCase
         $this->assertSame([self::DUBAI_PRODUCT], $this->productsOf($address, 'AE'));
         $this->assertSame([self::RIYADH_PRODUCT], $this->productsOf($address, 'SA'));
 
-        $added = $this->askTheServedWorld($address . '/api/v3/seller/products/add', $this->asTheShopIn('AE'), $this->addProductBody());
+        $added = $this->askTheServedWorld($address . '/api/v3/seller/products/add', $this->asTheShopIn('AE'), $this->addProductBody(['currency' => 'AED']));
         $this->assertSame(200, $added['status'], json_encode($added['body']));
 
         $this->assertCount(2, $this->productsOf($address, 'AE'), 'the product is the Emirates\'');

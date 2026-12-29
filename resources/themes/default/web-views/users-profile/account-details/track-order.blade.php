@@ -9,7 +9,8 @@
             @include('web-views.partials._profile-aside')
             <section class="col-lg-9">
                 @include('web-views.users-profile.account-details.partial',['order'=>$orderDetails])
-                @if($orderDetails->order_type == 'POS')
+                {{-- What a rider carries has a road and a code to say, wherever it was sold. --}}
+                @if($orderDetails->order_type == 'POS' && !$orderDetails->delivery_man_id)
                     @include('web-views.users-profile.orders._counter', ['order' => $orderDetails])
                 @else
                     @push('beside-the-road')
