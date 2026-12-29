@@ -31,8 +31,14 @@ final class StarterContent
         'body' => ['العناية الشخصية', 'الجسم', 'استحمام', 'personal care', 'body', 'bath'],
     ];
 
-    /** A section that stands on one of these is left out where the shop has nothing for it. */
-    private const STANDS_ON = ['category_id', 'source_id', 'brand_id'];
+    /** A section that stands on one of these is left out where the shop has nothing for it, and so is one with a card that does. */
+    private const STANDS_ON = ['category_id', 'source_id', 'brand_id', 'min', 'max'];
+
+    /** How much of what the shop sells costs less than a price a card names. */
+    private const SHARES = ['a_third' => 1 / 3, 'two_thirds' => 2 / 3];
+
+    /** The figures a price is said with: 17,350 is "up to 20,000" for whoever chooses by budget. */
+    private const ROUND_FIGURES = [1, 1.5, 2, 2.5, 3, 4, 5, 7.5, 10];
 
     /** @var array<string, array{id: ?int}> */
     private array $found = [];
@@ -41,6 +47,9 @@ final class StarterContent
     private array $missing = [];
 
     private ?Collection $categories = null;
+
+    /** @var array<string, int|float>|null the price of each share, or none where the prices of the shop do not make three bands */
+    private ?array $prices = null;
 
     public function __construct(private readonly LinkComposer $links, private readonly SectionRegistry $registry)
     {
@@ -58,19 +67,23 @@ final class StarterContent
         foreach ($written as $name => $section) {
             [$type, $settings, $cards] = (is_string($name) ? $this->part(name: ltrim($name, '@'), wears: $section) : $section) + [2 => []];
             $settings = $this->bound(array_replace($settings, $wears[$type] ?? []), schema: $this->registry->schemaFor($type));
-            if (in_array(null, array_intersect_key($settings, array_flip(self::STANDS_ON)), true)) {
+            $blocks = array_map(fn (array $card, int $position): array => [
+                'type' => $card[0], 'sort_order' => $position + 1, 'is_visible' => true, 'settings' => $this->bound($card[1], schema: $this->registry->blockSchemaFor($card[0])),
+            ], $cards, array_keys($cards));
+            if (array_filter([$settings, ...array_column($blocks, 'settings')], self::hasNothingToStandOn(...)) !== []) {
                 continue;
             }
 
-            $sections[] = [
-                'page' => $page, 'type' => $type, 'sort_order' => count($sections) + 1, 'is_visible' => true, 'settings' => $settings,
-                'blocks' => array_map(fn (array $card, int $position): array => [
-                    'type' => $card[0], 'sort_order' => $position + 1, 'is_visible' => true, 'settings' => $this->bound($card[1], schema: $this->registry->blockSchemaFor($card[0])),
-                ], $cards, array_keys($cards)),
-            ];
+            $sections[] = ['page' => $page, 'type' => $type, 'sort_order' => count($sections) + 1, 'is_visible' => true, 'settings' => $settings, 'blocks' => $blocks];
         }
 
         return $sections;
+    }
+
+    /** @param  array<string, mixed>  $settings */
+    private static function hasNothingToStandOn(array $settings): bool
+    {
+        return in_array(null, array_intersect_key($settings, array_flip(self::STANDS_ON)), true);
     }
 
     /** @param  array{ar: string, en: string}  $words */
@@ -150,6 +163,8 @@ final class StarterContent
                 if ($bound[$key] === null) {
                     $this->missing[] = $value['category'];
                 }
+            } elseif (isset($value['price_of'])) {
+                $bound[$key] = $this->pricesOfTheShop()[$value['price_of']] ?? null;
             } elseif (isset($value['to'])) {
                 $bound[$key] = $this->addressOf($value);
             }
@@ -180,6 +195,40 @@ final class StarterContent
     private function firstBrand(): ?int
     {
         return Brand::query()->where('status', 1)->whereIn('id', Product::query()->active()->select('brand_id'))->orderBy('id')->value('id');
+    }
+
+    /**
+     * The prices that part what this shop sells into three bands. They are of its own shelves: 50 and 150 say something in riyals, and in dinars or pounds they
+     * would send everybody to an empty list.
+     *
+     * @return array<string, int|float>
+     */
+    private function pricesOfTheShop(): array
+    {
+        if ($this->prices !== null) {
+            return $this->prices;
+        }
+
+        $priced = Product::query()->active()->where('unit_price', '>', 0);
+        $count = (clone $priced)->count();
+        $prices = array_map(static fn (float $share): int|float => self::roundPrice((float) (clone $priced)->orderBy('unit_price')->offset((int) floor($count * $share))->value('unit_price')), self::SHARES);
+
+        return $this->prices = $prices['a_third'] < $prices['two_thirds'] ? $prices : [];
+    }
+
+    private static function roundPrice(float $price): int|float
+    {
+        if ($price <= 0) {
+            return 0;
+        }
+        $size = 10 ** floor(log10($price));
+        foreach (self::ROUND_FIGURES as $figure) {
+            if ($figure * $size >= $price) {
+                return $figure * $size;
+            }
+        }
+
+        return 10 * $size;
     }
 
     private function mainCategories(): Collection

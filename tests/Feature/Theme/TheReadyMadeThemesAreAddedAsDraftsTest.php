@@ -151,6 +151,30 @@ class TheReadyMadeThemesAreAddedAsDraftsTest extends TestCase
         $this->assertSame('signature_glass', $installed['version']->settings['experience']['preset']);
     }
 
+    /** Fifty and a hundred and fifty say something in riyals. In a shop that sells in dinars or pounds they sent whoever chose by budget to an empty list. */
+    public function test_choosing_by_budget_parts_what_this_shop_sells_in_three(): void
+    {
+        foreach ([1500, 2750, 4000, 9200, 12000, 17350, 32000, 48000, 115000] as $place => $price) {
+            $this->insertStaffProduct(id: 31 + $place, country: 'SA', extra: ['category_id' => self::SKIN, 'unit_price' => $price]);
+        }
+        DB::table('products')->where('id', 21)->update(['unit_price' => 0]);
+
+        $this->assertSame([[0, 10000], [10000, 40000], [40000, 0]], $this->budgetsOf('beauty_house'));
+    }
+
+    public function test_a_shop_whose_prices_make_no_three_bands_is_not_asked_to_choose_by_budget(): void
+    {
+        $this->assertNull($this->budgetsOf('beauty_house'));
+    }
+
+    /** @return array<int, array{0: int, 1: int}>|null from and to of each card, or null where the section was left out */
+    private function budgetsOf(string $starter): ?array
+    {
+        $tiles = collect(app(StarterThemeLibrary::class)->payload($starter)['sections'])->firstWhere('type', 'price_tiles');
+
+        return $tiles === null ? null : array_map(static fn (array $card): array => [(int) $card['settings']['min'], (int) $card['settings']['max']], $tiles['blocks']);
+    }
+
     public function test_a_card_that_promises_a_guide_opens_one_and_every_page_a_link_names_is_there(): void
     {
         $payload = app(StarterThemeLibrary::class)->payload('beauty_house');
