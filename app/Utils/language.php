@@ -603,7 +603,13 @@ if (!function_exists('asked')) {
     /** A question with exactly one mark at its end, in the script the page is read in, whether its text already has one, two or none. */
     function asked(?string $question): string
     {
-        return preg_replace('/[\s?؟.!:]+$/u', '', (string) $question) . (Session::get('direction') === 'rtl' ? '؟' : '?');
+        $mark = match (true) {
+            Session::get('direction') === 'rtl' => '؟',
+            Session::get('local') === 'fr' => "\u{00A0}?",
+            default => '?',
+        };
+
+        return preg_replace('/[\s?؟.!:]+$/u', '', (string) $question) . $mark;
     }
 }
 
