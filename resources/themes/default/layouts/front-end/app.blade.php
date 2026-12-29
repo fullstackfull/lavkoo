@@ -1,6 +1,6 @@
 @php($__screen = app(\App\Services\Theme\ShopScreenFrame::class)->of(request: request()))
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ session()->get('direction') ?? 'ltr' }}">
+<html lang="{{ \App\Services\Localization\LanguageOfAFolder::of(str_replace('_', '-', app()->getLocale())) }}" dir="{{ session()->get('direction') ?? 'ltr' }}">
 
 <head>
     <meta charset="utf-8">

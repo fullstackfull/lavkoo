@@ -17,7 +17,7 @@
                     <div class="tab-pane fade {{ $lang == $defaultLanguage ? 'show active' : '' }}" id="{{ $lang }}-form" aria-labelledby="{{ $lang }}-link" role="tabpanel">
                         <x-k.field :label="translate('brand_name')" :for="$lang . '-name'" :required="$lang == $defaultLanguage">
                             <input type="text" name="name[]" id="{{ $lang }}-name" class="form-control k-says-the-name" dir="auto" data-required-msg="{{ translate('brand_name_is_required') }}"
-                                   placeholder="{{ translate('ex') }}: {{ in_array($lang, ['ar', 'sa']) ? 'بيت زهرة' : 'Bayt Zahra' }}" {{ $lang == $defaultLanguage ? 'required' : '' }}
+                                   placeholder="{{ translate('ex') }}: {{ \App\Services\Localization\LanguageOfAFolder::isArabic($lang) ? 'بيت زهرة' : 'Bayt Zahra' }}" {{ $lang == $defaultLanguage ? 'required' : '' }}
                                    value="{{ old('name.' . $loop->index, $brand ? $toldIn[$lang] ?? ($lang == $defaultLanguage ? $brand->getRawOriginal('name') : '') : '') }}">
                         </x-k.field>
                         <input type="hidden" name="lang[]" value="{{ $lang }}">

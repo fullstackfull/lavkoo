@@ -29,7 +29,7 @@
                         <x-k.field :label="translate($called)" :for="$lang . '-name'" :required="$lang == $defaultLanguage">
                             <x-slot:beside><x-k.room most="50" /></x-slot:beside>
                             <input type="text" name="name[]" id="{{ $lang }}-name" class="form-control k-says-the-name" data-maxlength="50" dir="auto" data-required-msg="{{ translate($isNamed) }}"
-                                   placeholder="{{ translate('ex') }}: {{ $example[$lang === 'ar' || $lang === 'sa' ? 1 : 0] }}" {{ $lang == $defaultLanguage ? 'required' : '' }}
+                                   placeholder="{{ translate('ex') }}: {{ $example[\App\Services\Localization\LanguageOfAFolder::isArabic($lang) ? 1 : 0] }}" {{ $lang == $defaultLanguage ? 'required' : '' }}
                                    value="{{ old('name.' . $loop->index, $lang == $defaultLanguage ? ($category['name'] ?? '') : ($toldIn[$lang] ?? '')) }}">
                         </x-k.field>
                     </div>

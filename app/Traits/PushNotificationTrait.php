@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use App\Enums\SellerPushSubject;
+use App\Services\Localization\LanguageOfAFolder;
 use App\Services\Marketplace\SellerDevices;
 use App\Services\Notification\NotificationAttemptLog;
 use App\Services\Notification\NotificationProfiles;
@@ -307,7 +308,7 @@ trait PushNotificationTrait
     {
         $language = app()->getLocale();
 
-        return now()->locale(in_array($language, ['sa', 'ae', 'sy', 'ks'], true) ? 'ar' : $language)->diffForHumans();
+        return now()->locale(LanguageOfAFolder::of($language))->diffForHumans();
     }
 
     /**

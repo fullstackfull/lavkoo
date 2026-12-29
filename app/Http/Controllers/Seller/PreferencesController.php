@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Seller;
 
+use App\Services\Localization\LanguageOfAFolder;
 use App\Services\SellerCenter\Shell;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -48,7 +49,7 @@ class PreferencesController extends SellerCenterController
             }
         }
 
-        return $direction === 'rtl' ? 'sy' : 'en';
+        return $direction === 'rtl' ? LanguageOfAFolder::ofTheShopsArabic() : 'en';
     }
 
     /** Only ever back to this panel: a `back` parameter is an open-redirect if it is trusted. */

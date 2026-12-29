@@ -5,6 +5,7 @@ namespace App\Services\Theme\Starters;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\Localization\LanguageOfAFolder;
 use App\Services\Theme\Components\ComponentSamples;
 use App\Services\Theme\LinkComposer;
 use App\Services\Theme\LocalisedSettings;
@@ -20,8 +21,6 @@ use Illuminate\Support\Collection;
  */
 final class StarterContent
 {
-    private const ARABIC = ['sa', 'ae', 'ar'];
-
     /** What a category of this kind is called, in the languages shops name theirs in. */
     private const KINDS = [
         'skin' => ['بشرة', 'skin'],
@@ -88,7 +87,7 @@ final class StarterContent
 
     public static function isArabic(string $locale): bool
     {
-        return in_array($locale, self::ARABIC, true);
+        return LanguageOfAFolder::isArabic($locale);
     }
 
     /** @return array<int, string> the kinds of category this shop has none of, for which a section was left out since this was last asked */

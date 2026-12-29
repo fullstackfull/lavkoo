@@ -4,7 +4,7 @@
     @foreach ($language as $lang)
         <x-k.field :label="languageNameForItsReaders(code: $lang, name: ucfirst(getLanguageName($lang)))" :for="'name-' . $lang" :required="$lang == $defaultLanguage">
             <input type="text" name="name[]" id="name-{{ $lang }}" class="form-control attribute-name-input" data-lang="{{ $lang }}" dir="auto" autocomplete="off"
-                   data-required-msg="{{ translate('Attribute_name_is_required') }}" placeholder="{{ in_array($lang, ['ar', 'sa']) ? 'المقاس' : 'Size' }}"
+                   data-required-msg="{{ translate('Attribute_name_is_required') }}" placeholder="{{ \App\Services\Localization\LanguageOfAFolder::isArabic($lang) ? 'المقاس' : 'Size' }}"
                    value="{{ old('name.' . $loop->index, $attribute ? $told[$lang] ?? ($lang == $defaultLanguage ? $attribute->getRawOriginal('name') : '') : '') }}" {{ $lang == $defaultLanguage ? 'required' : '' }}>
         </x-k.field>
         <input type="hidden" name="lang[]" value="{{ $lang }}">

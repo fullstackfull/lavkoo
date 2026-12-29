@@ -1,7 +1,7 @@
 @props(['title', 'heading', 'lead' => null, 'line', 'panel' => 'vendor'])
 @php($themeKey = $panel === 'admin' ? 'k-theme' : '6v_vendor_v2_theme')
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ session('direction') === 'rtl' || in_array(app()->getLocale(), ['ar', 'sy', 'sa', 'ae', 'fa', 'ur']) ? 'rtl' : 'ltr' }}">
+<html lang="{{ \App\Services\Localization\LanguageOfAFolder::of(str_replace('_', '-', app()->getLocale())) }}" dir="{{ session('direction') === 'rtl' || \App\Services\Localization\LanguageOfAFolder::isWrittenFromRightToLeft(app()->getLocale()) ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="robots" content="nofollow, noindex">

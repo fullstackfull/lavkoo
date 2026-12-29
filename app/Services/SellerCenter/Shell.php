@@ -2,6 +2,7 @@
 
 namespace App\Services\SellerCenter;
 
+use App\Services\Localization\LanguageOfAFolder;
 use App\Services\Marketplace\OpenDoors;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
@@ -31,7 +32,7 @@ class Shell
             return $stored;
         }
 
-        return in_array(self::language(), ['sy', 'sa', 'ar'], true) ? 'rtl' : 'ltr';
+        return LanguageOfAFolder::isWrittenFromRightToLeft(self::language()) ? 'rtl' : 'ltr';
     }
 
     public static function isRtl(): bool
@@ -47,12 +48,7 @@ class Shell
     /** The BCP-47 tag for `lang`, which is not the same thing as this install's language folder. */
     public static function locale(): string
     {
-        return match (self::language()) {
-            'sy', 'sa' => 'ar',
-            'bd' => 'bn',
-            'in' => 'hi',
-            default => self::language(),
-        };
+        return LanguageOfAFolder::of(self::language());
     }
 
     public static function density(): string

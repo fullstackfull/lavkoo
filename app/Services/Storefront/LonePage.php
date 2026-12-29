@@ -2,6 +2,7 @@
 
 namespace App\Services\Storefront;
 
+use App\Services\Localization\LanguageOfAFolder;
 use App\Services\Theme\Experience\ExperienceContract;
 use App\Services\Theme\StorefrontThemeRenderer;
 use App\Services\Theme\ThemeManager;
@@ -26,7 +27,7 @@ final class LonePage
         }
 
         $speaksEnglish = str_starts_with((string) request()->getPreferredLanguage(), 'en');
-        session()->now('local', $speaksEnglish ? 'en' : 'sa');
+        session()->now('local', $speaksEnglish ? 'en' : LanguageOfAFolder::ofTheShopsArabic());
         session()->now('direction', $speaksEnglish ? 'ltr' : 'rtl');
     }
 

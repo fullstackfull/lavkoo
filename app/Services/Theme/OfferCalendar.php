@@ -2,6 +2,7 @@
 
 namespace App\Services\Theme;
 
+use App\Services\Localization\LanguageOfAFolder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\App;
 
@@ -16,9 +17,6 @@ final class OfferCalendar
 
     /** What is on stands before what is coming, and that before what is over. */
     private const ORDER = [self::NOW => 0, self::COMING => 1, self::OVER => 2];
-
-    /** The languages this shop keeps under the name of a country, as dates are written in them. */
-    private const LANGUAGES = ['sa' => 'ar', 'ae' => 'ar', 'ks' => 'ar', 'bd' => 'bn', 'in' => 'hi'];
 
     /**
      * @param  array<string, mixed>  $settings
@@ -86,6 +84,6 @@ final class OfferCalendar
     {
         $locale = App::getLocale();
 
-        return $moment?->locale(self::LANGUAGES[$locale] ?? $locale)->translatedFormat($moment->isCurrentYear() ? 'j F' : 'j F Y');
+        return $moment?->locale(LanguageOfAFolder::of($locale))->translatedFormat($moment->isCurrentYear() ? 'j F' : 'j F Y');
     }
 }

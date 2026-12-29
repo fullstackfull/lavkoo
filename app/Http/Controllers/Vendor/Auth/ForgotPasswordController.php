@@ -181,7 +181,7 @@ class ForgotPasswordController extends BaseController
         );
     }
 
-    if (env('APP_MODE') == 'live') {
+    if (config('app.mode') == 'dev') {
        $response = 'success';
     }
 }
