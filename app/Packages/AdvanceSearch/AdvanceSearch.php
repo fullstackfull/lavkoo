@@ -6,6 +6,7 @@ namespace App\Packages\AdvanceSearch;
 
 use App\Packages\AdvanceSearch\Traits\AdminMenuWithRoutesTrait;
 use App\Packages\AdvanceSearch\Traits\ModelsWithRoutesTrait;
+use App\Services\Address\AddressSchema;
 use App\Services\DeliverySyria\DeliverySyriaConfigService;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Storefront\StorefrontResolver;
@@ -31,6 +32,11 @@ class AdvanceSearch
     private const PAGES_BETWEEN_COUNTRIES = ['admin/shipping/cross-border-pairs', 'admin/shipping/destination-permissions', self::PAGE_OF_THE_ROUTE_RATES];
 
     private const PAGE_OF_THE_ROUTE_RATES = 'admin/shipping/route-rates';
+
+    /** The regions and cities of the Saudi addresses, found where the menu leads to them. */
+    private const PAGES_OF_THE_ADDRESS_SYSTEM = [
+        'admin/address-system', 'admin/address-system/regions', 'admin/address-system/cities', 'admin/address-system/legacy', 'admin/address-system/import',
+    ];
 
     /** Pages of several markets that a shop of one country still needs, by the name they carry there. */
     private const NAMES_IN_ONE_COUNTRY = ['admin/notification-accounts' => 'messages_that_were_never_delivered'];
@@ -84,6 +90,7 @@ class AdvanceSearch
             ...StorefrontResolver::fromConfig()->isEnabled() ? [] : self::PAGES_BETWEEN_COUNTRIES,
             ...config('gcc.shipping.cross_border_rates.screen', false) ? [] : [self::PAGE_OF_THE_ROUTE_RATES],
             ...app(DeliverySyriaConfigService::class)->isOfferedToThisShop() ? [] : [DeliverySyriaConfigService::PAGE],
+            ...AddressSchema::isOfferedToThisShop() ? [] : self::PAGES_OF_THE_ADDRESS_SYSTEM,
         ];
     }
 

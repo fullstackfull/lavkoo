@@ -18,8 +18,6 @@
     $v2ReadsShopProduct = Request::is('admin/products/view/vendor/*') ? (int) data_get($product ?? null, 'request_status', 1) : null;
     // A shop of one country is shown no page about what goes from one country to another.
     $v2SeveralCountries = StorefrontResolver::fromConfig()->isEnabled();
-    // The address system holds Saudi addresses, so a shop is led to it when it sells there and wherever it is used already.
-    $v2SaudiAddresses = in_array('SA', StorefrontResolver::fromConfig()->countriesOffered(), true) || AddressSchema::configuredMode() !== AddressSchema::MODE_OFF || AddressSchema::hasCities();
 @endphp
 
 <aside class="v2-ctxpanel" id="v2-ctxpanel">
@@ -1015,7 +1013,7 @@
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="business-setup" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
 
-                    @if ($v2SaudiAddresses && Route::has('admin.address-system.index'))
+                    @if (AddressSchema::isOfferedToThisShop() && Route::has('admin.address-system.index'))
                         <a class="v2-nav-item {{ Request::is('admin/address-system*') ? 'v2-is-active' : '' }}" data-item="address-system" href="{{ route('admin.address-system.index') }}">
                             <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('address_system') }}</span></span>
                             <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="address-system" aria-label="{{ translate('pin') }}"></button></div>

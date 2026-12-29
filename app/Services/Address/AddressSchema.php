@@ -4,6 +4,7 @@ namespace App\Services\Address;
 
 use App\Models\AddressCity;
 use App\Models\BusinessSetting;
+use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
@@ -136,6 +137,14 @@ final class AddressSchema
     public static function enabled(): bool
     {
         return self::mode() !== self::MODE_OFF;
+    }
+
+    /** Whether the panel speaks of the address system: it holds Saudi addresses, so a shop is led to it when it sells there and wherever it is used already. */
+    public static function isOfferedToThisShop(): bool
+    {
+        return array_filter(StorefrontResolver::fromConfig()->countriesOffered(), AddressCountry::isSaudi(...)) !== []
+            || self::configuredMode() !== self::MODE_OFF
+            || self::hasCities();
     }
 
     public static function strict(): bool

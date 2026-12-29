@@ -73,6 +73,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Models/WithdrawalMethod.php' => 'a shop is paid by the company of a country',
         'app/Services/Accounting/Odoo/OdooConnections.php' => 'a set of books is a company\'s, and the company is a country\'s',
         'app/Services/Address/AddressCatalog.php' => 'the regions and cities a customer chooses from are the country\'s',
+        'app/Services/Address/AddressSchema.php' => 'the national address of one country has pages of its own, and the panel leads to them where the shop stands in that country',
         'app/Services/Address/AddressCountry.php' => 'a new address starts in the country the shop stands in',
         'app/Services/Address/CheckoutAddressGuard.php' => 'a sale crosses a border when the country of the shop is not the country of the address',
         'app/Services/Address/CityAliasNamespace.php' => 'a city is called the same in every shop of a country',
@@ -183,7 +184,6 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'resources/themes/default/web-views/blogs/blog-layouts.blade.php' => 'the dialling code a phone number starts with is the country\'s',
         'resources/views/vendor-views/auth/forgot-password/index.blade.php' => 'the dialling code a telephone number starts with is the country\'s',
         'resources/views/admin-views/settings/partials/_days-by-country.blade.php' => 'the field that asks each country for how long it keeps a record',
-        'resources/views/layouts/admin/partials/v2/_side-bar.blade.php' => 'the national address of one country has a page of its own, and the menu names it where the shop stands in that country',
     ];
 
     /** @var array<string, string> the readers that mean the SHOP itself, and why */

@@ -11,6 +11,7 @@ use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Models\Admin;
+use App\Services\Address\AddressSchema;
 use App\Services\DeliverySyria\DeliverySyriaConfigService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Request as RequestFacade;
@@ -37,6 +38,8 @@ class ThePanelLeadsAShopToNoPageOfAnotherCountryTest extends TestCase
     use RestoresLanguageFiles;
 
     private const COURIER = 'admin/third-party/delivery-syria';
+
+    private const ADDRESS_SYSTEM = 'admin/address-system';
 
     protected function setUp(): void
     {
@@ -91,6 +94,44 @@ class ThePanelLeadsAShopToNoPageOfAnotherCountryTest extends TestCase
         app(DeliverySyriaConfigService::class)->save(['status' => 0, 'hub_id' => '7']);
         $this->assertTrue($this->isATab(self::COURIER));
         $this->assertContains(self::COURIER, $this->pagesFoundFor('Delivery syria'));
+    }
+
+    #[DataProvider('shopsAndTheSaudiAddresses')]
+    public function test_the_search_finds_the_system_of_the_saudi_addresses_where_the_menu_leads_to_it(string $home, bool $isOffered): void
+    {
+        $this->becomeAShopOf($home);
+        $itsPages = array_filter($this->pagesOfTheIndex(), static fn (string $page): bool => str_starts_with($page, self::ADDRESS_SYSTEM));
+        $this->assertCount(5, $itsPages);
+
+        $this->assertSame($isOffered, AddressSchema::isOfferedToThisShop());
+        $this->assertSame($isOffered ? $itsPages : [], array_intersect($itsPages, [
+            ...$this->pagesFoundFor('address system'), ...$this->pagesFoundFor('regions'), ...$this->pagesFoundFor('cities'), ...$this->pagesFoundFor('legacy'), ...$this->pagesFoundFor('import'),
+        ]));
+    }
+
+    /** @return array<string, array{0: string, 1: bool}> */
+    public static function shopsAndTheSaudiAddresses(): array
+    {
+        return ['Saudi Arabia' => ['SA', true], 'Iraq' => ['IQ', false], 'Kuwait' => ['KW', false], 'Syria' => ['SY', false]];
+    }
+
+    public function test_the_saudi_addresses_stay_within_reach_of_a_shop_that_uses_them_or_sells_in_several_countries(): void
+    {
+        $this->becomeAShopOf('KW');
+        config(['gcc.storefronts.enabled' => true]);
+        $this->assertContains(self::ADDRESS_SYSTEM, $this->pagesFoundFor('address system'));
+
+        config(['gcc.storefronts.enabled' => false]);
+        $this->assertNotContains(self::ADDRESS_SYSTEM, $this->pagesFoundFor('address system'));
+
+        AddressSchema::setMode(AddressSchema::MODE_SOFT);
+        $this->assertContains(self::ADDRESS_SYSTEM, $this->pagesFoundFor('address system'));
+    }
+
+    /** @return list<string> */
+    private function pagesOfTheIndex(): array
+    {
+        return array_column(json_decode((string) file_get_contents(public_path('json/admin/admin_formatted_routes.json')), true), 'uri');
     }
 
     private function openThePage(string $address): void
