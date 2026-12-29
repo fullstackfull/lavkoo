@@ -92,8 +92,8 @@
 | --- | --- | --- | --- |
 | P0 | 0 | 0 | 0 |
 | P1 | 41 | 41 | 0 |
-| P2 | 194 | 194 | 0 |
-| P3 | 194 | 193 | 1 |
+| P2 | 195 | 195 | 0 |
+| P3 | 196 | 195 | 1 |
 | UX | 53 | 52 | 1 |
 | Performance | 3 | 3 | 0 |
 | Compatibility | 2 | 2 | 0 |
@@ -608,9 +608,12 @@
 | DEF-PORT-79 | P2 | The page that asks for an update had no way out | all | the platform is delivered with a lowest version and an empty address | `the page of the app in Google Play is found by the id the app is built with` | PASSED |
 | DEF-PORT-80 | P3 | An address of the page of roles that names one role ended in an error page | all | the question for one role asked for admin_role_id, which is the column of the accounts; in the table of the roles it is id. No link of the panel carries a role, so nobody met it while working | `the role is asked for by its own number, on the page and in the file` | PASSED |
 | DEF-PORT-81 | P3 | The shop in small on the page of the logos was shown in colours no customer sees | all | the look of the site goes before the two colours of that page, and the small site did not know it | `the small site wears the look that is published, and the two colours of the page only where there is no look` | PASSED |
-| DEF-PORT-82 | P2 | On MySQL 5.7 a visit began at its last page, and one mistyped code ended the second step of a sign-in | all | such a server makes the first timestamp of a table renew itself at every change of its row, unless the migration says that it may be empty or what it is otherwise; thirty tables had such a moment, and the tests run on servers that do not do this | `the moments the migrations left open are told to stay, also in a shop that has the tables already; a later migration that leaves one open fails a test` | PASSED |
+| DEF-PORT-82 | P2 | On MySQL 5.7 a visit began at its last page, and one mistyped code ended the second step of a sign-in | all | such a server makes the first timestamp of a table renew itself at every change of its row, unless the migration says that it may be empty or what it is otherwise; thirty tables had such a moment, and the tests run on servers that do not do this | `every migrate ends by telling the moments that older servers let renew themselves to stay, also in a shop that has the tables already; a later migration that leaves one open fails a test` | PASSED |
+| DEF-PORT-83 | P3 | A paper could fail because another was written in the same moment | all | the library of the papers clears the old files of its folder after every paper, and fails on a file that the paper beside it has already taken away | `the shop clears that folder itself before a paper, and minds no file that is gone` | PASSED |
 | DEF-PORT-90 | P3 | The Arabic of Kuwait had a broken picture in place of its flag in both panels | all | the pictures of the flags go by the code of the language, and there was none for ks; in the shop of Kuwait the flag of the country was missing as well | `the flag stands under both codes, and a test asks for the flag of every language and of every country the platform can sell in` | PASSED |
 | DEF-PORT-91 | UX | The first words of the ready theme Celebration were written white on almost white | all | the words in that frame are white and the shade under them is as strong as the theme asks; the theme stands on a pale picture and asked for none of its own | `both themes ask for the shade their picture needs, and a test measures the first picture of every ready theme` | PASSED |
+| DEF-PORT-92 | P3 | A customer whose account was blocked was signed out at once only in a build of the developers | all | the lines that sign the person out stood inside the block that prints for a developer, which is not in an app from the store | `the app acts on that notice in every build, and a test refuses anything the app does under kDebugMode` | PASSED |
+| DEF-PORT-93 | P2 | A shop of another country could show its prices as Syrian pounds | all | the app was first written for a shop of Syria and took the pound wherever it came before the currency the panel names | `the pound is taken first only in a shop of Syria; everywhere else the app shows the currency the panel names` | PASSED |
 | DEF-SEC-01 | Security | Guesses at the password of one shop or one rider were counted per address of the network only | SA, AE, KW, QA, BH, OM, EG, SY | RouteServiceProvider limiter auth | `8abae13c4` | PASSED: refused with 429 after thirty tries on one account from different addresses |
 | DEF-SEC-02 | Security | No answer told the browser how the page may be used (frames, type guessing, referrer) | SA, AE, KW, QA, BH, OM, EG, SY | no middleware wrote the headers | `8abae13c4` | PASSED: WhatEveryAnswerTellsTheBrowserTest |
 | DEF-SEC-03 | P2 | Five addresses answered 500 to a request without its fields or with a page size that is no number | SA, AE, KW, QA, BH, OM, EG, SY | the fields were read before they were asked for | `8abae13c4` | PASSED: they answer 422, 403 or 200 |
