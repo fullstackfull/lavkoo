@@ -34,6 +34,8 @@ final readonly class MarketProfile
             'towns' => ['Cairo' => 'القاهرة', 'Alexandria' => 'الإسكندرية', 'Giza' => 'الجيزة', 'Mansoura' => 'المنصورة', 'Aswan' => 'أسوان']],
         'SY' => ['name' => 'Syria', 'arabic' => 'سوريا', 'currency' => 'SYP', 'decimals' => 2, 'price' => 3000.0, 'coin' => 50000, 'dial' => '963', 'mobile' => ['93', '94', '99'], 'digits' => 9, 'tax' => 0, 'timezone' => 'Asia/Damascus',
             'towns' => ['Damascus' => 'دمشق', 'Aleppo' => 'حلب', 'Homs' => 'حمص', 'Latakia' => 'اللاذقية', 'Hama' => 'حماة']],
+        'IQ' => ['name' => 'Iraq', 'arabic' => 'العراق', 'currency' => 'IQD', 'decimals' => 2, 'price' => 350.0, 'coin' => 25000, 'dial' => '964', 'mobile' => ['75', '77', '78'], 'digits' => 10, 'tax' => 0, 'timezone' => 'Asia/Baghdad',
+            'towns' => ['Baghdad' => 'بغداد', 'Basra' => 'البصرة', 'Mosul' => 'الموصل', 'Erbil' => 'أربيل', 'Najaf' => 'النجف']],
     ];
 
     /** @param array<string, string> $towns the name in Arabic by the name in English

@@ -53,6 +53,9 @@ php artisan world:reconcile                                # the money, the stoc
 scripts/staging-world/snapshot.sh clean
 ```
 
+A shop that sells in one country fills the world of that country alone (`world:build --markets=` and its code, which `config/home.php` names). The build itself wants the switches of
+`world.env.template`; the shop is then served with its own, so that the pages are those of a shop of one country.
+
 `--size=full` is 20 shops, 2,000 products, 5,000 customers and 3,000 orders a market. The same `--seed` with the same `--as-of` makes the same world, to the last amount. `world:empty`
 takes out what was done and leaves the platform, its markets and their settings. `world:build` and `world:empty` refuse to run unless `LAVKOO_TEST_WORLD` names the database that is connected, that database is called
 `lavkoo_...`, and the environment is `staging`, `testing` or `local`.

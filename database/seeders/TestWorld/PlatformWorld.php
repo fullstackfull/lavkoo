@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Database\Seeders\TestWorld;
 
 use App\Http\Controllers\InstallController;
+use App\Services\Localization\LanguageOfAFolder;
+use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\StorefrontPermissionService;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -44,8 +46,11 @@ final class PlatformWorld
         'Seller care' => ['dashboard', 'marketplace'],
     ];
 
-    /** The riyal is first: it is the platform's own currency, and every other market keeps its amounts in its own. */
+    /** The money of the shop's own country is written first: it is the platform's own, and every other market keeps its amounts in its own. */
     private const CURRENCIES = ['SAR' => 'Saudi Riyal', 'USD' => 'US Dollar', 'AED' => 'UAE Dirham', 'KWD' => 'Kuwaiti Dinar', 'QAR' => 'Qatari Riyal', 'BHD' => 'Bahraini Dinar', 'OMR' => 'Omani Rial'];
+
+    /** The money of a home that is no market the platform ships with. */
+    private const OF_ANOTHER_HOME = ['IQD' => 'Iraqi Dinar', 'SYP' => 'Syrian Pound'];
 
     public function __construct(private readonly Rows $rows, private readonly string $password, private readonly string $now)
     {
@@ -79,9 +84,21 @@ final class PlatformWorld
 
     private function currencies(): void
     {
-        foreach (self::CURRENCIES as $code => $name) {
-            $this->rows->add('currencies', ['name' => $name, 'symbol' => $code, 'code' => $code, 'exchange_rate' => '1', 'status' => 1] + $this->stamps());
+        $home = HomeCountry::currency();
+        $there = DB::table('currencies')->pluck('code')->all();
+
+        foreach (array_diff_key([$home => (self::CURRENCIES + self::OF_ANOTHER_HOME)[$home]] + self::CURRENCIES, array_flip($there)) as $code => $name) {
+            DB::table('currencies')->insert(['name' => $name, 'symbol' => $code, 'code' => $code, 'exchange_rate' => '1', 'status' => 1] + $this->stamps());
         }
+    }
+
+    /** @return list<array<string, mixed>> the languages the shop has, and its own Arabic where the first dump of a shop knows English alone */
+    private function languages(): array
+    {
+        $there = json_decode((string) DB::table('business_settings')->where('type', 'language')->value('value'), true) ?: [];
+        $hasArabic = array_filter($there, static fn (array $language): bool => LanguageOfAFolder::isArabic($language['code'])) !== [];
+
+        return $hasArabic ? $there : [...$there, ['id' => (string) (count($there) + 1), 'name' => 'Arabic', 'direction' => 'rtl', 'code' => LanguageOfAFolder::ofTheShopsArabic(), 'status' => 1, 'default' => false]];
     }
 
     /** What the platform is set to. Written at every build, so that a setting added here reaches a world that already stands. */
@@ -92,7 +109,8 @@ final class PlatformWorld
             'digital_payment' => ['status' => 1], 'offline_payment' => ['status' => 1], 'cash_on_delivery' => ['status' => 1],
             'digital_product' => 1, 'loyalty_point_for_each_order' => 1, 'loyalty_point_each_order_status' => 1, 'sales_commission' => 10, 'new_product_approval' => 0, 'product_wise_shipping_cost_approval' => 0, 'seller_pos' => 1,
             'add_funds_to_wallet' => 1, 'minimum_add_fund_amount' => 1, 'maximum_add_fund_amount' => 100000, 'wallet_add_refund' => 1, 'guest_checkout' => 1, 'refund_day_limit' => 14, 'blog_feature_active_status' => 0, 'theme_builder_status' => 1,
-            'storage_connection_type' => 'public', 'pagination_limit' => 25, 'pnc_language' => ['en', 'sa'],
+            'storage_connection_type' => 'public', 'pagination_limit' => 25, 'pnc_language' => ['en', LanguageOfAFolder::ofTheShopsArabic()], 'language' => $this->languages(),
+            'system_default_currency' => DB::table('currencies')->where('code', HomeCountry::currency())->value('id'),
             // Everybody who works in the world comes from one address, and the platform counts the sign-ins of an address.
             'auth_attempts_per_minute' => 300,
             'push_notification_key' => $this->pushAccount(),
@@ -151,7 +169,7 @@ final class PlatformWorld
         foreach (self::STAFF_ROLES as $name => $modules) {
             $this->rows->add('admin_roles', ['name' => $name, 'module_access' => json_encode($modules), 'status' => 1] + $this->stamps());
         }
-        $this->rows->add('shops', self::shop(sellerId: 0, authorType: 'admin', name: 'LAVKOO', slug: 'lavkoo', address: 'Invented building 1, Example Street', contact: null, picture: Pictures::nameOf(scene: 'premium', number: 0)) + $this->stamps());
+        $this->rows->add('shops', self::shop(sellerId: 0, authorType: 'admin', name: 'LAVKOO', slug: 'lavkoo', address: 'Invented building 1, Example Street', contact: '', picture: Pictures::nameOf(scene: 'premium', number: 0)) + $this->stamps());
     }
 
     /** @return array<string, mixed> */
@@ -162,13 +180,13 @@ final class PlatformWorld
 
     private function admin(string $who, string $name, int $role): void
     {
-        $this->rows->add('admins', ['name' => $name, 'f_name' => $name, 'l_name' => 'Test', 'email' => self::mailOf($who), 'admin_role_id' => $role, 'password' => $this->hash(), 'phone' => null, 'image' => null, 'status' => 1] + $this->stamps());
+        $this->rows->add('admins', ['name' => $name, 'f_name' => $name, 'l_name' => 'Test', 'email' => self::mailOf($who), 'admin_role_id' => $role, 'password' => $this->hash(), 'phone' => null, 'image' => 'def.png', 'status' => 1] + $this->stamps());
     }
 
     /** The tax of the market the platform started in is the platform's own. */
     private function platformTax(): void
     {
-        $tax = $this->rows->add('taxes', ['name' => 'VAT', 'tax_rate' => MarketProfile::of('SA')->taxPercent, 'country_code' => null, 'is_default' => 1, 'is_active' => 1] + $this->stamps());
+        $tax = $this->rows->add('taxes', ['name' => 'VAT', 'tax_rate' => MarketProfile::of(HomeCountry::code())->taxPercent, 'country_code' => null, 'is_default' => 1, 'is_active' => 1] + $this->stamps());
         $this->rows->add('system_tax_setups', ['tax_type' => 'order_wise', 'country_code' => null, 'tax_payer' => 'vendor', 'tax_ids' => json_encode([(string) $tax]), 'is_default' => 1, 'is_active' => 1, 'is_included' => 0] + $this->stamps());
     }
 
@@ -211,7 +229,7 @@ final class PlatformWorld
     private function inArabic(string $type, int $id, array $words): void
     {
         foreach ($words as $key => $value) {
-            $this->rows->add('translations', ['translationable_type' => $type, 'translationable_id' => $id, 'locale' => 'sa', 'key' => $key, 'value' => $value]);
+            $this->rows->add('translations', ['translationable_type' => $type, 'translationable_id' => $id, 'locale' => LanguageOfAFolder::ofTheShopsArabic(), 'key' => $key, 'value' => $value]);
         }
     }
 
