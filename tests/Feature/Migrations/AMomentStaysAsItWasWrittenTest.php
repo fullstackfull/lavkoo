@@ -91,6 +91,22 @@ class AMomentStaysAsItWasWrittenTest extends TestCase
         $this->assertTrue($this->renewsItself('visit_sessions'));
     }
 
+    public function test_a_shell_that_only_pretends_changes_nothing_when_nothing_is_left_to_migrate(): void
+    {
+        $this->onlyWhereAMomentCanRenewItself();
+        $this->makeAsAnOlderServerDoes('visit_sessions', 'started_at');
+        $typed = $_SERVER['argv'] ?? [];
+
+        try {
+            $_SERVER['argv'] = ['artisan', 'migrate', '--force', '--pretend'];
+            event(new NoPendingMigrations('up'));
+        } finally {
+            $_SERVER['argv'] = $typed;
+        }
+
+        $this->assertTrue($this->renewsItself('visit_sessions'));
+    }
+
     public function test_a_moment_that_is_meant_to_renew_itself_is_left_alone(): void
     {
         $this->onlyWhereAMomentCanRenewItself();

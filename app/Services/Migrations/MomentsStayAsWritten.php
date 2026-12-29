@@ -8,6 +8,7 @@ use Illuminate\Database\Events\NoPendingMigrations;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Symfony\Component\Console\Input\ArgvInput;
 
 /**
  * MySQL 5.7, and MariaDB before 10.10, make the first `timestamp` of a table renew itself at every change of its row, unless its migration says that it may be empty or what it is otherwise.
@@ -66,7 +67,7 @@ final class MomentsStayAsWritten
     /** A database with nothing left to migrate is looked at as well: it may have come from an older server with its dump. */
     public function handle(MigrationsEnded|NoPendingMigrations $done): void
     {
-        if ($done->method !== 'up' || ($done->options['pretend'] ?? false)) {
+        if ($done->method !== 'up' || ($done->options['pretend'] ?? $this->theShellOnlyPretends())) {
             return;
         }
 
@@ -82,6 +83,12 @@ final class MomentsStayAsWritten
                 context: ['moments' => $told],
             );
         }
+    }
+
+    /** The framework says that nothing is left to migrate without the options of the run. */
+    private function theShellOnlyPretends(): bool
+    {
+        return (new ArgvInput())->hasParameterOption(values: '--pretend', onlyParams: true);
     }
 
     /** @return list<string> the moments that were told, as table.moment */
