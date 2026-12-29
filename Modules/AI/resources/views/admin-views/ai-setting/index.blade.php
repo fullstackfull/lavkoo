@@ -65,6 +65,14 @@
                                data-required-msg="{{ translate('organization_id_field_is_required') }}"
                                value="{{ showDemoModeInputValue(value: $AiSetting->organization_id ?? '') }}" placeholder="{{ translate('Type_Organization_Id') }}" required>
                     </x-k.line>
+                    <x-k.line :label="translate('model')" for="ai_model" :hint="translate('left_empty_the_shipped_default_is_used') . '.'">
+                        <input type="text" dir="ltr" id="ai_model" name="model" class="form-control" maxlength="96"
+                               value="{{ $AiSetting->model ?? '' }}" placeholder="{{ \Modules\AI\AIProviders\OpenAIProvider::DEFAULT_MODEL }}">
+                    </x-k.line>
+                    <x-k.line :label="translate('temperature') . ' (0–2)'" for="ai_temperature" :hint="translate('lower_is_more_literal_higher_is_more_inventive') . '.'">
+                        <input type="number" step="0.1" min="0" max="2" dir="ltr" id="ai_temperature" name="temperature" class="form-control"
+                               value="{{ $AiSetting->temperature ?? '' }}" placeholder="{{ \Modules\AI\AIProviders\OpenAIProvider::DEFAULT_TEMPERATURE }}">
+                    </x-k.line>
                 </x-k.part>
                 <x-k.step-up id="ai-setting" action="credential_change" />
                 <x-k.save>

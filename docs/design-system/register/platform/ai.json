@@ -27,7 +27,7 @@
         "forms": [
             "admin.third-party.ai-setting.store"
         ],
-        "fields": 3,
+        "fields": 5,
         "old look": 0,
         "state": "composed",
         "composed": "A product page that writes itself while the AI is on and lies empty while it rests; beside it the switch and what each vendor may use, below the account at OpenAI."

@@ -5,12 +5,18 @@ namespace Modules\AI\AIProviders;
 use GuzzleHttp\Client;
 use Modules\AI\app\Contracts\AIProviderInterface;
 use Modules\AI\app\Exceptions\AIProviderException;
+use Modules\AI\app\Models\AISetting;
 use OpenAI;
 use Psr\Http\Client\ClientInterface;
 use TypeError;
 
 class OpenAIProvider implements AIProviderInterface
 {
+    /** What a text is written with while the operator has chosen nothing. */
+    public const DEFAULT_MODEL = 'gpt-4o';
+
+    public const DEFAULT_TEMPERATURE = 0.3;
+
     /** A long text with a picture takes the model most of a minute; the client on its own waits for ever, and a person of the office with it. */
     private const SECONDS_TO_ANSWER = 90;
 
@@ -49,16 +55,17 @@ class OpenAIProvider implements AIProviderInterface
                 'image_url' => ['url' => $imageUrl],
             ];
         }
+        $settings = AISetting::first();
         try {
             $response = $client->chat()->create([
-                'model' => 'gpt-4o',
+                'model' => $settings?->model ?: self::DEFAULT_MODEL,
                 'messages' => [
                     [
                         'role' => 'user',
                         'content' => $content,
                     ],
                 ],
-                'temperature' => 0.3,
+                'temperature' => $settings?->temperature !== null ? (float) $settings->temperature : self::DEFAULT_TEMPERATURE,
             ]);
 
             return $response->choices[0]->message->content;

@@ -23,6 +23,8 @@ class AISettingRequest extends FormRequest
         return [
             'api_key' => ['nullable', 'required_if:status,1', 'string'],
             'organization_id' => ['nullable', 'required_if:status,1', 'string'],
+            'model' => ['nullable', 'string', 'max:96'],
+            'temperature' => ['nullable', 'numeric', 'min:0', 'max:2'],
         ];
     }
 
