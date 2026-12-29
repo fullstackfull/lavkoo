@@ -15,6 +15,7 @@ use App\Models\Theme;
 use App\Models\ThemeBlock;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
+use App\Services\Theme\Experience\ExperienceContract;
 use App\Services\Theme\LocalisedSettings;
 use App\Services\Theme\PublishValidator;
 use App\Services\Theme\StorefrontThemeRenderer;
@@ -310,6 +311,18 @@ class ThemeStudioTest extends TestCase
         $this->assertSame('#053522', strtoupper($signature['colors']['primary']));
         $this->assertSame('elegant', $signature['experience']['motion']['level']);
         $this->assertArrayNotHasKey('columns_desktop', $signature['experience']['layout']);
+    }
+
+    /** The site is drawn from these where its theme cannot be read, and an address left from an older shop drew it in that shop's violet. */
+    public function test_where_no_theme_can_be_read_the_site_keeps_the_colours_of_its_own_look(): void
+    {
+        $look = ExperienceContract::defaults();
+        $colours = app(ThemeManager::class)->defaultSettings()['colors'];
+
+        $this->assertSame(
+            [$look['light']['primary'], $look['light']['accent'], $look['light']['highlight'], $look['light']['background'], $look['light']['text']],
+            [$colours['primary'], $colours['secondary'], $colours['accent'], $colours['background'], $colours['text']],
+        );
     }
 
     public function test_the_look_travels_with_an_exported_theme_and_a_foreign_file_brings_only_what_the_contract_knows(): void

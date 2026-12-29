@@ -23,20 +23,15 @@ class ThemeManager
     /** Baseline theme configuration. A version's `settings` override any subset of these. */
     public function defaultSettings(): array
     {
+        $looks = app(ExperienceResolver::class);
+
         return [
             'branding' => [
                 'logo' => null, 'mobile_logo' => null, 'favicon' => null,
                 'logo_width' => 140, 'logo_height' => 40,
             ],
-            // The storefront's design language: a violet -> blue gradient on a light, tinted
-            // canvas. Every one of these is editable in Theme Settings; they are only the
-            // starting point a fresh theme publishes with.
-            'colors' => [
-                'primary' => '#7B3FE4', 'secondary' => '#26ABF2', 'accent' => '#BF23CD',
-                'background' => '#ffffff', 'surface' => '#F7F5FD', 'text' => '#14082E',
-                'muted_text' => '#8B84A3', 'border' => '#E4DFF2',
-                'success' => '#1E9E5A', 'warning' => '#d97706', 'error' => '#E23A3A',
-            ],
+            // The colours of the look as it ships. They are what the site is drawn in where no theme can be read at all, so they are never those of another shop.
+            'colors' => $looks->colorsOf($looks->resolve(own: [])),
             'typography' => [
                 'heading_font' => 'inherit', 'body_font' => 'inherit',
                 'heading_font_ar' => 'inherit', 'body_font_ar' => 'inherit',
