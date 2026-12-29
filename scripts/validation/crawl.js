@@ -122,6 +122,8 @@ const reads = () => {
     const label = (element) => (element.innerText || element.title || element.textContent.trim() || element.getAttribute('aria-label') || element.querySelector('img')?.alt || '').replace(/\s+/g, ' ').trim().slice(0, 60);
     const place = (element) => element.tagName.toLowerCase() + (element.id ? `#${element.id}` : '') + (typeof element.className === 'string' && element.className.trim() ? '.' + element.className.trim().split(/\s+/).slice(0, 4).join('.') : '');
     const anchors = [...document.querySelectorAll('a')];
+    // A link inside a drawing (svg) keeps its address in an object of its own.
+    const addressOf = (anchor) => (typeof anchor.href === 'string' ? anchor.href : new URL(anchor.href.baseVal, document.baseURI).href);
     const goesNowhere = (anchor) => /^(#.*|javascript:.*|)$/i.test((anchor.getAttribute('href') || '').trim());
     const targets = (anchor) => { const href = anchor.getAttribute('href') || ''; return href.length > 1 && href[0] === '#' && document.getElementById(href.slice(1)); };
     const controls = [...document.querySelectorAll('button, [role=button]'), ...anchors.filter((anchor) => goesNowhere(anchor) && !targets(anchor) && (anchor.hasAttribute('href') || anchor.className))];
@@ -131,8 +133,8 @@ const reads = () => {
         title: document.title.trim(),
         heading: (document.querySelector('h1, h2, .page-title')?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 100),
         isWhole: Boolean(document.querySelector('aside, nav, #appV2, .main-content, header')),
-        menu: [...new Set([...document.querySelectorAll('aside a[href], nav a[href], [class*=inline-menu] a[href], [class*=inline-page-menu] a[href]')].map((anchor) => anchor.href))],
-        links: [...new Set(anchors.filter((anchor) => !goesNowhere(anchor)).map((anchor) => anchor.href))],
+        menu: [...new Set([...document.querySelectorAll('aside a[href], nav a[href], [class*=inline-menu] a[href], [class*=inline-page-menu] a[href]')].map(addressOf))],
+        links: [...new Set(anchors.filter((anchor) => !goesNowhere(anchor)).map(addressOf))],
         forms: [...document.querySelectorAll('form')].map((form) => ({
             action: form.getAttribute('action') === null ? null : new URL(form.getAttribute('action') || '', document.baseURI).href,
             method: (form.querySelector('input[name=_method]')?.value || form.getAttribute('method') || 'get').toUpperCase(),
