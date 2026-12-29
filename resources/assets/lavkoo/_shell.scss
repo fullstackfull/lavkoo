@@ -315,4 +315,4 @@ body.lk .cookie-section, body.lk .lk-cookie { position: fixed; z-index: 1240; in
 // What nobody sees yet is not laid out before the first picture stands: the shut menu of a phone and the shut basket wait for the first touch, and what lies further down for the moment the page has nothing else to do (signature.js). On a wide page the menu is no drawer: it stands in the head and is read at once.
 @include narrow { html.lk-js body.lk:not(.is-woken) #navbarCollapse:not(.show, .collapsing) { content-visibility: hidden; } }
 html.lk-js body.lk:not(.is-woken, .k-cart-open) .lk-bag.lk-bag { content-visibility: hidden; }
-html.lk-js body.lk :is(.tbs ~ .tbs, .lk-foot):not(.is-laid) { content-visibility: auto; contain-intrinsic-size: auto 700px; overflow-clip-margin: 60px; }
+html.lk-js body.lk :is(.tbs ~ .tbs, .lk-screen ~ .theme-builder-sections > .tbs, .lk-item__more, .lk-item__like, .lk-foot):not(.is-laid) { content-visibility: auto; contain-intrinsic-size: auto 700px; overflow-clip-margin: 60px; }

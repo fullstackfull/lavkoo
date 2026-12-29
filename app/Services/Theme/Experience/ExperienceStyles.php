@@ -10,7 +10,7 @@ namespace App\Services\Theme\Experience;
  */
 final class ExperienceStyles
 {
-    private const FONTS = ['tajawal' => '"Tajawal"', 'montserrat' => '"Montserrat"', 'system' => 'system-ui'];
+    private const FONTS = ['tajawal' => '"Tajawal", "Tajawal stand-in"', 'montserrat' => '"Montserrat", "Montserrat stand-in"', 'system' => 'system-ui'];
 
     private const IMAGE_RATIOS = ['square' => '1 / 1', 'portrait' => '4 / 5', 'tall' => '3 / 4'];
 
