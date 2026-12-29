@@ -51,6 +51,7 @@ class TheClockRunsEachTaskAtItsHourTest extends TestCase
         'channels:decisions' => '*/5 * * * *',
         'scheduler-heartbeat' => '*/5 * * * *',
         'monitoring:flush' => '* * * * *',
+        'monitoring:check' => '*/5 * * * *',
         'monitoring:evaluate' => '* * * * *',
         'monitoring:rollup' => '3 * * * *',
         'monitoring:rollup --prune' => '45 1 * * *',

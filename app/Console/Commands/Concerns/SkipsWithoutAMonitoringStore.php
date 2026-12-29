@@ -7,9 +7,9 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
 /**
- * For a scheduled command of monitoring on a host that has nowhere to keep its measurements. Neither `config/monitoring.php` nor a migration of the
- * `monitoring_*` tables is in this repository, so a host has them only where they were laid by hand. Without them the command says what is missing,
- * writes it to the log one time and not every minute, and ends well.
+ * For a scheduled command of monitoring on a host that has nowhere to keep its measurements: its migrations were not run yet, or the connection that
+ * `config/monitoring.php` names is not in `config/database.php`. The command says what is missing, writes it to the log one time and not every minute,
+ * and ends well.
  */
 trait SkipsWithoutAMonitoringStore
 {
