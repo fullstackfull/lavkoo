@@ -21,6 +21,9 @@ final class OrderInvoiceIssuer
         'commercial_registration_number' => 'commercial_registration_number',
     ];
 
+    /** The numbers a shop is registered under, by the names the invoice settings store. */
+    private const IDENTITIES = ['Tax ID', 'Commercial Registration Number'];
+
     /**
      * The lines of the issuer block of an invoice, or null when the invoice prints the shop's own settings.
      *
@@ -61,11 +64,22 @@ final class OrderInvoiceIssuer
         };
     }
 
-    /** The name of the number the invoice settings print: one of the three the settings offer in the reader's language, anything else as it was stored. */
+    /**
+     * The numbers the invoice settings offer, and beside them the one a shop chose while they offered others: its invoices still print it.
+     *
+     * @return list<string>
+     */
+    public static function identitiesOffered(?string $kept): array
+    {
+        return array_values(array_unique(array_filter([...self::IDENTITIES, $kept])));
+    }
+
+    /** The name of the number the invoice settings print: one the settings offer or have offered in the reader's language, anything else as it was stored. */
     public static function wordsOfIdentity(?string $identity): string
     {
         return match ($identity) {
             'Tax ID' => translate('tax_Id'),
+            'Commercial Registration Number' => translate('commercial_registration_number'),
             'Bin Number' => translate('bin_Number'),
             'Musak' => translate('musak'),
             default => (string) $identity,

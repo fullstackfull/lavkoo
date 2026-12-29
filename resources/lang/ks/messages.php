@@ -5302,7 +5302,7 @@ return [
 	"identity_type" => "نوع الهوية",
 	"if_Flat,_discount_amount_will_be_set_as_fixed_amount._If_Percentage,_discount_amount_will_be_set_as_percentage" => "إذا كان ثابتًا، فسيتم تعيين مبلغ الخصم كمبلغ ثابت. إذا كانت النسبة المئوية، فسيتم تعيين مبلغ الخصم كنسبة مئوية",
 	"if_Flat,_discount_amount_will_be_set_as_fixed_amount._If_Percentage,_discount_amount_will_be_set_as_percentage." => "إذا كان ثابتًا، فسيتم تعيين مبلغ الخصم كمبلغ ثابت. إذا كانت النسبة المئوية، فسيتم تعيين مبلغ الخصم كنسبة مئوية.",
-	"if_GST_number_is_disabled_here_it_will_not_show_in_invoice" => 'لن يظهر رقم ضريبة السلع والخدمات في الفاتورة',
+	"if_GST_number_is_disabled_here_it_will_not_show_in_invoice" => 'لن يظهر الرقم الضريبي في الفاتورة',
 	"if_a_country_name_is_not_entered,_it_will_not_appear_as_an_option_for_shipping_in_that_country." => 'الدولة التي لم تُضَف هنا لا يستطيع العميل اختيارها للتوصيل.',
 	"if_a_postal_code_is_not_listed,_you_will_not_deliver_there." => "إذا لم يكن الرمز البريدي مدرجًا، فلن تقوم بالتسليم هناك.",
 	"if_a_theme_was_not_activated_upon_upload,_activation_is_required_after_selection." => "إذا لم يتم تنشيط السمة عند التحميل، فإن التنشيط مطلوب بعد التحديد.",

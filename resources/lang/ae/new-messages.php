@@ -5448,7 +5448,7 @@ return [
 	'Enter_Validity' => 'أدخل الصلاحية',
 	'owner_name' => 'اسم المالك',
 	'bank_information' => 'معلومات البنك',
-	'if_GST_number_is_disabled_here_it_will_not_show_in_invoice' => 'لن يظهر رقم ضريبة السلع والخدمات في الفاتورة',
+	'if_GST_number_is_disabled_here_it_will_not_show_in_invoice' => 'لن يظهر الرقم الضريبي في الفاتورة',
 	'Add_a_note_for_the_admin_that_will_be_displayed_while_you_are_in_vacation_mode.' => 'أضف ملاحظة للمسؤول سيتم عرضها أثناء وجودك في وضع الإجازة.',
 	'refunded_request_updated_successfully!!' => 'تم تحديث طلب الاسترداد بنجاح!!',
 	'Select_the_preferred_vacation_dates_when_you_will_not_be_available_to_fulfill_orders' => 'حدد تواريخ الإجازة المفضلة عندما لا تكون متاحًا لتلبية الطلبات',
@@ -30716,4 +30716,5 @@ return [
 	'withdraw_request_denied' => 'لم تتم الموافقة على طلب السحب',
 	'what_is_not_written_arrives_with_a_ready_sentence' => 'ما لم يُكتب يصل بجملة جاهزة كما تراها على الهاتف.',
 	'the_letters_the_invoices_and_the_receipts_carry_the_logo_of_the_site' => 'تحمل رسائل البريد والفواتير وإيصالات نقطة البيع الشعار نفسه الذي يظهر في الموقع.',
+	'seller_tax_number' => 'الرقم الضريبي للبائع',
 ];

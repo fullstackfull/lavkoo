@@ -3994,7 +3994,7 @@ return [
 	"identity_type" => "पहचान प्रकार",
 	"if_Flat,_discount_amount_will_be_set_as_fixed_amount._If_Percentage,_discount_amount_will_be_set_as_percentage" => "यदि फ्लैट है, तो छूट राशि निश्चित राशि के रूप में निर्धारित की जाएगी। यदि प्रतिशत है, तो छूट राशि प्रतिशत के रूप में निर्धारित की जाएगी",
 	"if_Flat,_discount_amount_will_be_set_as_fixed_amount._If_Percentage,_discount_amount_will_be_set_as_percentage." => "यदि फ्लैट है, तो छूट राशि निश्चित राशि के रूप में निर्धारित की जाएगी। यदि प्रतिशत है, तो छूट राशि प्रतिशत के रूप में निर्धारित की जाएगी।",
-	"if_GST_number_is_disabled_here_it_will_not_show_in_invoice" => "यदि जीएसटी नंबर यहां अक्षम है तो यह चालान में दिखाई नहीं देगा",
+	"if_GST_number_is_disabled_here_it_will_not_show_in_invoice" => 'चालान पर कर नंबर नहीं दिखेगा',
 	"if_a_country_name_is_not_entered,_it_will_not_appear_as_an_option_for_shipping_in_that_country." => "यदि किसी देश का नाम दर्ज नहीं किया गया है, तो यह उस देश में शिपिंग के विकल्प के रूप में दिखाई नहीं देगा।",
 	"if_a_postal_code_is_not_listed,_you_will_not_deliver_there." => "यदि कोई पोस्टल कोड सूचीबद्ध नहीं है, तो आप वहां डिलीवरी नहीं करेंगे।",
 	"if_a_theme_was_not_activated_upon_upload,_activation_is_required_after_selection." => "यदि कोई थीम अपलोड करने पर सक्रिय नहीं हुई थी, तो चयन के बाद सक्रियण आवश्यक है।",

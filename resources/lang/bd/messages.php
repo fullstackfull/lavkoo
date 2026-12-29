@@ -3994,7 +3994,7 @@ return [
 	"identity_type" => "পরিচয় প্রকার",
 	"if_Flat,_discount_amount_will_be_set_as_fixed_amount._If_Percentage,_discount_amount_will_be_set_as_percentage" => "ফ্ল্যাট হলে, ছাড়ের পরিমাণ নির্দিষ্ট পরিমাণ হিসাবে সেট করা হবে। শতাংশ হলে, ছাড়ের পরিমাণ শতাংশ হিসাবে সেট করা হবে",
 	"if_Flat,_discount_amount_will_be_set_as_fixed_amount._If_Percentage,_discount_amount_will_be_set_as_percentage." => "ফ্ল্যাট হলে, ছাড়ের পরিমাণ নির্দিষ্ট পরিমাণ হিসাবে সেট করা হবে। শতাংশ হলে, ছাড়ের পরিমাণ শতাংশ হিসাবে সেট করা হবে।",
-	"if_GST_number_is_disabled_here_it_will_not_show_in_invoice" => "যদি এখানে GST নম্বর নিষ্ক্রিয় করা হয় তবে এটি চালানে দেখাবে না",
+	"if_GST_number_is_disabled_here_it_will_not_show_in_invoice" => 'চালানে কর নম্বর দেখানো হবে না',
 	"if_a_country_name_is_not_entered,_it_will_not_appear_as_an_option_for_shipping_in_that_country." => "একটি দেশের নাম প্রবেশ করানো না হলে, এটি সেই দেশে শিপিংয়ের বিকল্প হিসাবে প্রদর্শিত হবে না।",
 	"if_a_postal_code_is_not_listed,_you_will_not_deliver_there." => "যদি একটি পোস্টাল কোড তালিকাভুক্ত না হয়, আপনি সেখানে বিতরণ করবেন না।",
 	"if_a_theme_was_not_activated_upon_upload,_activation_is_required_after_selection." => "একটি থিম আপলোড করার সময় সক্রিয় না হলে, নির্বাচনের পরে সক্রিয়করণ প্রয়োজন।",

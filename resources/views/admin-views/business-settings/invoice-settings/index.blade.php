@@ -1,4 +1,5 @@
 @extends('layouts.admin.app')
+@use('App\Services\Storefront\OrderInvoiceIssuer')
 
 @section('title', translate('invoice_Settings'))
 
@@ -9,6 +10,7 @@
         @include('admin-views.business-settings.business-setup-inline-menu')
         @php
             $isWithIdentity = isset($invoiceSettings['business_identity_status']) && $invoiceSettings['business_identity_status'] == 1;
+            $identity = ($invoiceSettings['business_identity'] ?? null) ?: OrderInvoiceIssuer::identitiesOffered(kept: null)[0];
             $isWithLogo = isset($invoiceSettings['invoice_logo_status']) && $invoiceSettings['invoice_logo_status'] == 1;
             $logoType = $invoiceSettings['invoice_logo_type'] ?? 'default';
             $imagePath = storageLink('company', $invoiceSettings['image']['image_name'] ?? $invoiceSettings['image'], $invoiceSettings['image']['storage'] ?? 'public');
@@ -62,7 +64,7 @@
 
                 <section class="k-invoice__part k-invoice__part--who" data-k-part="{{ translate('Business_Identity') }}">
                     <p class="k-invoice__line" data-k-follows="business_identity_status" aria-hidden="true">
-                        <b><bdi class="identity-number">{{ \App\Services\Storefront\OrderInvoiceIssuer::wordsOfIdentity($invoiceSettings['business_identity'] ?? 'Tax ID') }}</bdi>:</b>
+                        <b><bdi class="identity-number">{{ OrderInvoiceIssuer::wordsOfIdentity($identity) }}</bdi>:</b>
                         <span class="k-num" data-k-mirror="business_identity_value" data-k-empty="—">{{ $invoiceSettings['business_identity_value'] ?? '' }}</span>
                     </p>
                     <div class="k-invoice__set">
@@ -83,9 +85,9 @@
                         <div class="k-invoice__pair">
                             <div class="form-group">
                                 <div class="k-segments k-segments--fields" data-k-segments role="radiogroup" aria-label="{{ translate('Choose_Business_Identity') }}">
-                                    <label for="identity-tax"><input class="visually-hidden business-identity" type="radio" name="business_identity" id="identity-tax" value="Tax ID" {{ empty($invoiceSettings['business_identity']) || $invoiceSettings['business_identity'] == 'Tax ID' ? 'checked' : '' }}>{{ translate('tax_Id') }}</label>
-                                    <label for="identity-bin"><input class="visually-hidden business-identity" type="radio" name="business_identity" id="identity-bin" value="Bin Number" {{ isset($invoiceSettings['business_identity']) && $invoiceSettings['business_identity'] == 'Bin Number' ? 'checked' : '' }}>{{ translate('bin_Number') }}</label>
-                                    <label for="identity-musak"><input class="visually-hidden business-identity" type="radio" name="business_identity" id="identity-musak" value="Musak" {{ isset($invoiceSettings['business_identity']) && $invoiceSettings['business_identity'] == 'Musak' ? 'checked' : '' }}>{{ translate('musak') }}</label>
+                                    @foreach (OrderInvoiceIssuer::identitiesOffered(kept: $identity) as $offered)
+                                        <label for="identity-{{ Str::slug($offered) }}"><input class="visually-hidden business-identity" type="radio" name="business_identity" id="identity-{{ Str::slug($offered) }}" value="{{ $offered }}" {{ $identity === $offered ? 'checked' : '' }}>{{ OrderInvoiceIssuer::wordsOfIdentity($offered) }}</label>
+                                    @endforeach
                                 </div>
                             </div>
                             <x-k.field :label="translate('the_number')" for="business-identity-value">

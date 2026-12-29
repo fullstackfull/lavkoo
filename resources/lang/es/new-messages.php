@@ -2418,7 +2418,7 @@ return [
 	'if_enabled_the_Business_Identity_information_will_be_show_in_the_invoice' => 'if enabled the Business Identity information will be show in the invoice',
 	'if_disabled_the_Business_Identity_information_will_be_hidden_from_the_invoice' => 'if disabled the Business Identity information will be hidden from the invoice',
 	'Choose_Business_Identity' => 'Choose Business Identity',
-	'tax_Id' => 'tax Id',
+	'tax_Id' => 'Número fiscal',
 	'bin_Number' => 'bin Number',
 	'musak' => 'musak',
 	'Tax_Number' => 'Tax Number',
@@ -5458,7 +5458,7 @@ return [
 	'Enter_Validity' => 'Enter Validity',
 	'owner_name' => 'Owner name',
 	'bank_information' => 'Bank information',
-	'if_GST_number_is_disabled_here_it_will_not_show_in_invoice' => 'If GST number is disabled here it will not show in invoice',
+	'if_GST_number_is_disabled_here_it_will_not_show_in_invoice' => 'El número fiscal no aparecerá en la factura',
 	'Add_a_note_for_the_admin_that_will_be_displayed_while_you_are_in_vacation_mode.' => 'Add a note for the admin that will be displayed while you are in vacation mode.',
 	'refunded_request_updated_successfully!!' => 'Refunded request updated successfully!!',
 	'Select_the_preferred_vacation_dates_when_you_will_not_be_available_to_fulfill_orders' => 'Select the preferred vacation dates when you will not be available to fulfill orders',
@@ -20264,4 +20264,5 @@ return [
 	'withdraw_request_denied' => 'Solicitud de retiro rechazada',
 	'what_is_not_written_arrives_with_a_ready_sentence' => 'Lo que falta llega con una frase ya preparada, como la ve en el teléfono.',
 	'the_letters_the_invoices_and_the_receipts_carry_the_logo_of_the_site' => 'Los correos, las facturas y los recibos de caja llevan el mismo logotipo que el sitio.',
+	'seller_tax_number' => 'Número fiscal del vendedor',
 ];

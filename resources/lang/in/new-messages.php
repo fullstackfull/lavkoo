@@ -12946,4 +12946,5 @@ return [
 	'withdraw_request_denied' => 'निकासी अनुरोध अस्वीकृत',
 	'what_is_not_written_arrives_with_a_ready_sentence' => 'जो नहीं लिखा गया, वह एक तैयार वाक्य के साथ पहुँचता है, जैसा आप फ़ोन पर देख रहे हैं।',
 	'the_letters_the_invoices_and_the_receipts_carry_the_logo_of_the_site' => 'ईमेल, इनवॉइस और काउंटर की रसीदों पर साइट वाला ही लोगो होता है।',
+	'seller_tax_number' => 'विक्रेता का कर नंबर',
 ];

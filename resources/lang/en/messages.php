@@ -5446,7 +5446,7 @@ return [
     "Enter_Validity" => "Enter Validity",
     "owner_name" => "Owner name",
     "bank_information" => "Bank information",
-    "if_GST_number_is_disabled_here_it_will_not_show_in_invoice" => "If GST number is disabled here it will not show in invoice",
+    "if_GST_number_is_disabled_here_it_will_not_show_in_invoice" => 'The tax number will not be shown on the invoices of this vendor',
     "Add_a_note_for_the_admin_that_will_be_displayed_while_you_are_in_vacation_mode." => "Add a note for the admin that will be displayed while you are in vacation mode.",
     "refunded_request_updated_successfully!!" => "Refunded request updated successfully!!",
     "Select_the_preferred_vacation_dates_when_you_will_not_be_available_to_fulfill_orders" => "Select the preferred vacation dates when you will not be available to fulfill orders",
