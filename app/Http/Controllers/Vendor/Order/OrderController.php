@@ -519,7 +519,7 @@ class OrderController extends BaseController
 
     public function getCustomers(Request $request): JsonResponse
     {
-        $allCustomer = ['id' => 'all', 'text' => 'All Customer'];
+        $allCustomer = ['id' => 'all', 'text' => translate('All_Customer')];
         $customers = $this->customerRepo->getCustomerNameList(request: $request, servedBySeller: app(CustomersASellerMayServe::class)->panelSeller())->toArray();
         array_unshift($customers, $allCustomer);
 

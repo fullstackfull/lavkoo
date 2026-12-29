@@ -30,7 +30,7 @@
                         @endif
                         <span class="k-parcel__said">
                             <b class="k-num">{{ $order['id'] }}</b>
-                            <bdi>{{ $order['is_guest'] ? translate('guest_customer') : trim($order->customer?->f_name . ' ' . $order->customer?->l_name) }}</bdi>
+                            <bdi>{{ $order['is_guest'] ? translate('guest_customer') : nameForItsReaders(trim($order->customer?->f_name . ' ' . $order->customer?->l_name)) }}</bdi>
                             <span class="k-num">{{ orderMoney(order: $order, amount: OrderManager::getOrderTotalPriceSummary(order: $order)['totalAmount']) }}</span>
                             <small>{{ dateForItsReaders($order['created_at'], 'j M') }}</small>
                         </span>

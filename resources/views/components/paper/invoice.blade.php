@@ -24,7 +24,7 @@
     $isCustomerKnown = $customer && $customer['id'] != 0;
     $customerName = match (true) {
         (bool) $order->is_guest => translate('guest_User'),
-        $customer !== null => trim($customer['f_name'] . ' ' . $customer['l_name']),
+        $customer !== null => nameForItsReaders(trim($customer['f_name'] . ' ' . $customer['l_name'])),
         $isTillSale => translate('walking_customer'),
         default => translate('name_not_found'),
     };

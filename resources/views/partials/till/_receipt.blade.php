@@ -34,7 +34,7 @@
         @include('partials.till._number', ['isOnlyRead' => $isOnlyRead])
         <div><dt>{{ translate('date') }}</dt><dd><span dir="ltr">{{ dateForItsReaders(date: date('Y-m-d H:i:s', strtotime($order['created_at'])), format: 'd/m/Y h:i A') }}</span></dd></div>
         @if ($order->customer)
-            <div><dt>{{ translate('customer_name') }}</dt><dd><bdi>{{ $order->customer['f_name'] . ' ' . $order->customer['l_name'] }}</bdi></dd></div>
+            <div><dt>{{ translate('customer_name') }}</dt><dd><bdi>{{ nameForItsReaders($order->customer['f_name'] . ' ' . $order->customer['l_name']) }}</bdi></dd></div>
             @if ($order->customer->id != 0)<div><dt>{{ translate('phone') }}</dt><dd><span dir="ltr">{{ $order->customer['phone'] }}</span></dd></div>@endif
         @endif
     </dl>

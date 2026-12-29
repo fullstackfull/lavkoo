@@ -1135,7 +1135,7 @@ class OrderController extends BaseController
 
     public function getCustomers(Request $request): JsonResponse
     {
-        $allCustomer = ['id' => 'all', 'text' => 'All Customer'];
+        $allCustomer = ['id' => 'all', 'text' => translate('All_Customer')];
         // Narrowed before it is cut to one page of names, or a customer of the employee's orders would be cut for one who is not.
         $found = $this->customerRepo->getCustomerNameList(
             request: $request,

@@ -197,7 +197,7 @@
         {{-- Profile --}}
         <div class="v2-dropdown">
             <button class="v2-avatar-wrap" type="button" data-v2-dropdown-toggle
-                    data-v2-tooltip="{{ auth('admin')->user()->name }}" aria-label="{{ auth('admin')->user()->name }} {{ ucwords(auth('admin')->user()?->role?->name ?? '') }}">
+                    data-v2-tooltip="{{ auth('admin')->user()->name }}" aria-label="{{ auth('admin')->user()->name }} {{ ucwords(nameForItsReaders(auth('admin')->user()?->role?->name)) }}">
                 <span class="v2-avatar">
                     <img src="{{ getStorageImages(path: auth('admin')->user()->image_full_url, type: 'backend-profile') }}"
                          alt="{{ translate('image_description') }}">
@@ -205,7 +205,7 @@
                 </span>
                 <span class="v2-profile-inline" aria-hidden="true">
                     <span class="v2-profile-inline-name" dir="auto">{{ auth('admin')->user()->name }}</span>
-                    <span class="v2-profile-inline-role">{{ ucwords(auth('admin')->user()?->role?->name ?? '') }}</span>
+                    <span class="v2-profile-inline-role">{{ ucwords(nameForItsReaders(auth('admin')->user()?->role?->name)) }}</span>
                 </span>
                 <span class="v2-avatar-caret" aria-hidden="true">
                     <svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor"
@@ -218,7 +218,7 @@
                          alt="{{ translate('image_description') }}">
                     <div>
                         <div class="v2-profile-name">{{ auth('admin')->user()->name }}</div>
-                        <div class="v2-profile-role">{{ ucwords(auth('admin')->user()?->role?->name ?? '') }}</div>
+                        <div class="v2-profile-role">{{ ucwords(nameForItsReaders(auth('admin')->user()?->role?->name)) }}</div>
                     </div>
                 </div>
                 <a class="v2-dropdown-item"

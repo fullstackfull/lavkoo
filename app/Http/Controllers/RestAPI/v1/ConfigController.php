@@ -33,6 +33,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\AI\app\Traits\AIModuleManager;
 use Modules\TaxModule\app\Models\SystemTaxSetup;
 use function App\Utils\payment_gateways;
+use App\Models\BusinessPage;
 use App\Models\LoginSetup;
 use App\Models\MetaAppIntegration;
 class ConfigController extends Controller
@@ -448,6 +449,8 @@ $metaAppTracking = MetaAppIntegration::where('app_type', 'customer')
         if ($request['type'] == 'pages') {
             $businessPages = $businessPages?->where('default_status', 0);
         }
-        return $businessPages->values();
+
+        // Copies, because the pages came out of the cache the website reads the same rows from.
+        return $businessPages->map(static fn (BusinessPage $page): BusinessPage => (clone $page)->setAttribute('title', nameForItsReaders($page->title)))->values();
     }
 }

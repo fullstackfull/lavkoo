@@ -23840,4 +23840,9 @@ return [
 	'write_the_name_the_courier_gave_your_shop_before_you_switch_it_on' => 'Write the name the courier gave your shop before you switch it on.',
 	'market_IT' => 'Italy',
 	'market_FR' => 'France',
+	'Master_Admin' => 'Master Admin',
+	'About_Us' => 'About Us',
+	'Refund_Policy' => 'Refund Policy',
+	'Cancellation_Policy' => 'Cancellation Policy',
+	'Shipping_Policy' => 'Shipping Policy',
 ];

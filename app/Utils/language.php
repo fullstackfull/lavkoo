@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\Commerce\RuleWords;
+use App\Services\Localization\NamesAnInstallationGives;
 use App\Services\Localization\NamesOfTheMonths;
 use App\Utils\RequestArea;
 use Carbon\CarbonInterval;
@@ -109,6 +110,16 @@ if (!function_exists('translateIfKnown')) {
         $isKnown = array_key_exists($key, messagesOfLanguageFile(path: "$folder/messages.php")) || array_key_exists($key, messagesOfLanguageFile(path: "$folder/new-messages.php"));
 
         return $isKnown ? (string) translate($key) : (string) $text;
+    }
+}
+
+if (!function_exists('nameForItsReaders')) {
+    /** A name out of a row of the shop, for whoever reads the page: one an installation gave in English is said in their language, and one somebody wrote stays as it is. */
+    function nameForItsReaders(?string $name): string
+    {
+        $said = getDefaultLanguage() === 'en' ? null : NamesAnInstallationGives::inTheLanguageOfThePage(name: (string) $name);
+
+        return $said ?? (string) $name;
     }
 }
 

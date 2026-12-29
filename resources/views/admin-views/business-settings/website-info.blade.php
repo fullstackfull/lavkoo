@@ -1,5 +1,6 @@
 @php
     use App\Enums\GlobalConstant;
+    use App\Services\Address\AddressCountry;
     use App\Services\Storefront\HomeCountry;
     use App\Services\Storefront\StorefrontCurrency;
 
@@ -44,8 +45,8 @@
                     <x-k.line :label="translate('Country')" for="country" required>
                         <select class="custom-select" id="country" name="country_code" data-placeholder="{{ translate('Select_from_dropdown') }}">
                             <option></option>
-                            @foreach (COUNTRIES as $country)
-                                <option value="{{ $country['code'] }}" {{ $countryCode ? ($countryCode == $country['code'] ? 'selected' : '') : '' }}>{{ $country['name'] }}</option>
+                            @foreach (AddressCountry::inTheLanguageOfThePage(countries: COUNTRIES) as $country)
+                                <option value="{{ $country['code'] }}" {{ $countryCode ? ($countryCode == $country['code'] ? 'selected' : '') : '' }}>{{ $country['label'] }}</option>
                             @endforeach
                         </select>
                     </x-k.line>

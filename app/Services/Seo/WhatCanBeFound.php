@@ -45,7 +45,9 @@ class WhatCanBeFound
         }
         [$model, $column] = self::KINDS[$kind];
 
-        return $model::query()->find($id)?->{$column};
+        $name = $model::query()->find($id)?->{$column};
+
+        return $name === null ? null : nameForItsReaders($name);
     }
 
     /** Those of one kind whose name has the words in it, the newest first; all of them when there are no words. @return Collection<int, string> names by id */
@@ -55,6 +57,6 @@ class WhatCanBeFound
 
         return $model::query()
             ->when($words !== '', fn ($query) => $query->where($column, 'like', '%' . addcslashes($words, '%_\\') . '%'))
-            ->latest('id')->limit(self::MOST)->get()->pluck($column, 'id');
+            ->latest('id')->limit(self::MOST)->get()->pluck($column, 'id')->map(nameForItsReaders(...));
     }
 }

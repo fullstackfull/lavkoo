@@ -9,7 +9,7 @@
 @foreach (app(CreditNotes::class)->issue($order) as $creditNote)
     @php
         $payer = !empty((array) $order->billing_address_data) ? $order->billing_address_data : $order->shipping_address_data;
-        $payerName = $payer->contact_person_name ?? ($order->customer ? trim($order->customer['f_name'] . ' ' . $order->customer['l_name']) : '');
+        $payerName = $payer->contact_person_name ?? ($order->customer ? nameForItsReaders(trim($order->customer['f_name'] . ' ' . $order->customer['l_name'])) : '');
     @endphp
     <x-paper.invoice-style/>
     <pagebreak @if ($sheetOfTheNote ?? null) page-selector="{{ $sheetOfTheNote }}" @endif/>

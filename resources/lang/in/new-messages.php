@@ -12982,4 +12982,8 @@ return [
 	'field_map_catalog' => 'कैटलॉग की प्रतिक्रिया',
 	'market_IT' => 'इटली',
 	'market_FR' => 'फ़्रांस',
+	'Master_Admin' => 'मुख्य व्यवस्थापक',
+	'location_type_torod_warehouse' => 'Torod Point का गोदाम',
+	'location_type_m5azn_supplier' => 'आपूर्तिकर्ता M5AZN का स्टॉक',
+	'location_type_own_warehouse' => 'अपना गोदाम',
 ];

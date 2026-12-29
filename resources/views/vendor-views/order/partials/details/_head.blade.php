@@ -55,7 +55,7 @@
         @if(!$order->is_guest && $order->customer)
             <span class="k-order__face"><img src="{{ getStorageImages(path: $order->customer->image_full_url , type: 'backend-basic') }}" alt="" width="46" height="46"></span>
             <div>
-                <b class="k-order__who" dir="auto">{{$order->customer['f_name'].' '.$order->customer['l_name']}}</b>
+                <b class="k-order__who" dir="auto">{{ nameForItsReaders($order->customer['f_name'].' '.$order->customer['l_name']) }}</b>
                 @if($order?->customer?->email !== User::EMAIL_OF_THE_TILLS_OWN_ACCOUNT)
                     <span class="k-order__known">{{translate('orders')}}: <b class="k-num">{{ $orderCount }}</b></span>
                 @endif

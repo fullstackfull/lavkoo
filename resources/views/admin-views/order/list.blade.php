@@ -87,7 +87,7 @@
             'seller_id' => [translate('Vendor'), $sellers->firstWhere('id', request('seller_id'))?->shop?->name ?? getInHouseShopConfig(key: 'name')],
             'order_current_status' => [translate('Order_Status'), $say($orderStatus, $placeNames)],
             'order_amount_settlement' => [translate('Edit_Order_Amount_Settlement'), $say(request('order_amount_settlement', []), ['return' => translate('Has_Return_Amount'), 'due' => translate('Has_due_Amount')])],
-            'customer_id' => [translate('Customer'), is_object($customer) ? $customer['f_name'] . ' ' . $customer['l_name'] : $customerId],
+            'customer_id' => [translate('Customer'), is_object($customer) ? nameForItsReaders($customer['f_name'] . ' ' . $customer['l_name']) : $customerId],
             'storefront' => [translate('market'), $market ? StorefrontChoice::nameOf(country: $market) : null],
             'delivery_man_id' => [translate('delivery_man'), $deliveryMan ? $deliveryMan['f_name'] . ' ' . $deliveryMan['l_name'] : request('delivery_man_id')],
         ]);

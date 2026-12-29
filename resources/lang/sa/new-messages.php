@@ -21317,4 +21317,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'write_the_name_the_courier_gave_your_shop_before_you_switch_it_on' => 'اكتب اسم متجرك لدى شركة التوصيل قبل التفعيل.',
 	'market_IT' => 'إيطاليا',
 	'market_FR' => 'فرنسا',
+	'Master_Admin' => 'المدير الرئيسي',
 ];

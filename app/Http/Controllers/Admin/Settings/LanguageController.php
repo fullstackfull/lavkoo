@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Settings;
 
 use Illuminate\Http\Request;
+use App\Services\Address\AddressCountry;
 use App\Services\LanguageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Contracts\View\View;
@@ -43,12 +44,12 @@ class LanguageController extends BaseController
 
         $languageCodes = [];
         $languageFlags = File::files(base_path('public/assets/front-end/img/flags'));
-        $countries = collect(COUNTRIES);
+        $countries = collect(AddressCountry::inTheLanguageOfThePage(countries: COUNTRIES));
         foreach ($languageFlags as $languageFlag) {
             if (in_array(strtoupper(pathinfo($languageFlag)['filename']), $countries->pluck('code')->toArray())) {
                 $countryInfo = $countries->where('code', strtoupper(pathinfo($languageFlag)['filename']))->first();
                 $languageCodes[] = [
-                    'name' => $countryInfo['name'],
+                    'name' => $countryInfo['label'],
                     'iso2' => $countryInfo['code'],
                     'language_code' => strtolower(pathinfo($languageFlag)['filename']),
                     'flag' => dynamicAsset(path: 'public/assets/front-end/img/flags/'.pathinfo($languageFlag)['filename'].'.png'),

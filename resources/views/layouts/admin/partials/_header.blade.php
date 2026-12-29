@@ -260,7 +260,7 @@
                                             {{ auth('admin')->user()->name }}
                                         </h4>
                                         <p class="fs-12 text-body-light fw-medium max-w-200 text-truncate">
-                                            {{ ucwords(auth('admin')->user()?->role?->name) ?? '' }}
+                                            {{ ucwords(nameForItsReaders(auth('admin')->user()?->role?->name)) }}
                                         </p>
                                     </div>
                                 </div>

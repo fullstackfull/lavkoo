@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('Update') . ': ' . $businessPage['title'])
+@section('title', translate('Update') . ': ' . nameForItsReaders($businessPage['title']))
 
 @push('css_or_js')
     <link href="{{ dynamicAsset(path: 'public/assets/back-end/libs/quill-editor/quill-editor.css') }}" rel="stylesheet">
@@ -9,7 +9,7 @@
 @section('content')
     <x-k.area name="pages" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('Update') . ': ' . $businessPage['title']" :subtitle="translate('write_it_as_customers_will_read_it')" :back="route('admin.pages-and-media.list')" :backLabel="translate('Business_Pages')">
+        <x-k.page-header :title="translate('Update') . ': ' . nameForItsReaders($businessPage['title'])" :subtitle="translate('write_it_as_customers_will_read_it')" :back="route('admin.pages-and-media.list')" :backLabel="translate('Business_Pages')">
             <x-slot:actions>
                 @if ($businessPage['status'] != 1)
                     <x-k.button icon="external" disabled>{{ translate('View_URL') }}</x-k.button>

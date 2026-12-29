@@ -10,7 +10,7 @@
     <div class="k-mycard">
         <span class="k-mycard__face" aria-hidden="true"><x-k.icon name="user" :size="30" /><img data-k-mirror-picture="image" @if ($face) src="{{ $face }}" @else hidden @endif alt=""></span>
         <img class="k-mycard__mark" src="{{ dynamicAsset(path: 'public/assets/lavkoo/brand/lavkoo-monogram-green.svg') }}" alt="">
-        <p><b dir="auto" data-k-mirror="name"></b><span dir="auto">{{ $admin->role?->name ?? translate('role_not_found') }}</span></p>
+        <p><b dir="auto" data-k-mirror="name"></b><span dir="auto">{{ $admin->role ? nameForItsReaders($admin->role->name) : translate('role_not_found') }}</span></p>
         <p class="k-mycard__reach"><bdi dir="ltr" data-k-mirror="phone"></bdi><bdi dir="ltr" data-k-mirror="email"></bdi></p>
     </div>
     <div class="k-mine__opens">

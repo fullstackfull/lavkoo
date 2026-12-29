@@ -28,8 +28,8 @@
                 </x-k.field>
                 <x-k.field class="is-whole" :label="translate('country')" :for="$window . '-country'">
                     <select name="country" id="{{ $window }}-country" class="form-control">
-                        @forelse($countries as $country)
-                            <option value="{{ $country['name'] }}" {{ $country['name'] == $savedCountry || ($unifiedAddress && AddressCountry::isSaudi($country['name']) && AddressCountry::isSaudi($savedCountry)) ? 'selected'  : ''}}>{{ $country['name'] }}</option>
+                        @forelse(AddressCountry::inTheLanguageOfThePage(countries: $countries) as $country)
+                            <option value="{{ $country['name'] }}" {{ $country['name'] == $savedCountry || ($unifiedAddress && AddressCountry::isSaudi($country['name']) && AddressCountry::isSaudi($savedCountry)) ? 'selected'  : ''}}>{{ $country['label'] }}</option>
                         @empty
                             <option value="">{{ translate('no_country_to_deliver') }}</option>
                         @endforelse

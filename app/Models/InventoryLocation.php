@@ -48,6 +48,12 @@ class InventoryLocation extends Model
         'legal_entity_id' => 'integer',
     ];
 
+    /** The place as its reader calls it. The first shelves of every shop, and the one a market is given, were named in English by the platform itself. */
+    public function getNameAttribute(?string $name): string
+    {
+        return preg_match('/^(Own warehouse)( \([A-Z]{2}\))$/', (string) $name, $ofAMarket) === 1 ? nameForItsReaders($ofAMarket[1]) . $ofAMarket[2] : nameForItsReaders($name);
+    }
+
     public function balances(): HasMany
     {
         return $this->hasMany(InventoryLocationBalance::class, 'location_id');

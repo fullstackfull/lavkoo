@@ -89,7 +89,7 @@
                                 </span>
                             </td>
                             <td class="k-cell--grows">
-                                <strong dir="auto">{{ !$order->is_guest && $order->customer ? trim($order->customer->f_name . ' ' . $order->customer->l_name) : translate('walk_in_customer') }}</strong>
+                                <strong dir="auto">{{ !$order->is_guest && $order->customer ? nameForItsReaders(trim($order->customer->f_name . ' ' . $order->customer->l_name)) : translate('walk_in_customer') }}</strong>
                                 @if ($city = $order->deliveryCity())<span class="k-table__under" dir="auto">{{ $city }}</span>@endif
                             </td>
                             <td class="k-cell--pay">

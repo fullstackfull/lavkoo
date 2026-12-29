@@ -30,7 +30,7 @@
             <td> {{++$key}}	</td>
             <td> {{$order->id}}	</td>
             <td> {{date('d M, Y h:i A',strtotime($order->created_at))}}</td>
-            <td> {{ucwords($order->is_guest == 0 ? (($order?->customer?->f_name ?? translate('not_found')) .' '. $order?->customer?->l_name) : translate('guest_customer'))}}	</td>
+            <td> {{ucwords($order->is_guest == 0 ? nameForItsReaders(($order?->customer?->f_name ?? translate('not_found')) .' '. $order?->customer?->l_name) : translate('guest_customer'))}}	</td>
             <td> {{orderMoney(order: $order, amount: $order['order_amount'] ?? 0)}}</td>
             <td> {{translate($order->payment_status)}}</td>
             <td> {{translate($order->order_status)}}</td>

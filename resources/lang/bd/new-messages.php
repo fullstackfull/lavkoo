@@ -13131,4 +13131,8 @@ return [
 	'field_map_catalog' => 'ক্যাটালগের উত্তর',
 	'market_IT' => 'ইতালি',
 	'market_FR' => 'ফ্রান্স',
+	'Master_Admin' => 'প্রধান প্রশাসক',
+	'location_type_torod_warehouse' => 'Torod Point-এর গুদাম',
+	'location_type_m5azn_supplier' => 'সরবরাহকারী M5AZN-এর মজুত',
+	'location_type_own_warehouse' => 'নিজস্ব গুদাম',
 ];

@@ -67,7 +67,7 @@
             <td> {{++$key}}    </td>
             <td> {{$order->id}}    </td>
             <td> {{date('d M, Y h:i A',strtotime($order->created_at)) }}</td>
-            <td> {{ucwords($order->is_guest == 0 ? (($order?->customer?->f_name ?? translate('not_found')) .' '. $order?->customer?->l_name) : translate('guest_customer')) }}    </td>
+            <td> {{ucwords($order->is_guest == 0 ? nameForItsReaders(($order?->customer?->f_name ?? translate('not_found')) .' '. $order?->customer?->l_name) : translate('guest_customer')) }}    </td>
             @if(isset($data['data-from']) && $data['data-from'] == 'admin')
                 <td> {{ucwords($order?->seller_is == 'seller' ? ($order?->seller?->shop->name ?? translate('not_found')) : translate('inhouse')) }}    </td>
             @endif

@@ -205,7 +205,7 @@
                                             <li class="widget-list-item text-capitalize mb-1">
                                                 <a class="widget-list-link"
                                                    href="{{ route('business-page.view', ['slug' => $businessPage['slug']]) }}">
-                                                    {{ Str::limit($businessPage['title'], 25, '...') }}
+                                                    {{ Str::limit(nameForItsReaders($businessPage['title']), 25, '...') }}
                                                 </a>
                                             </li>
                                     @endforeach
@@ -365,7 +365,7 @@
                                         <li class="opacity-70">
                                             <a class="widget-list-link"
                                                href="{{ route('business-page.view', ['slug' => $businessPage['slug']]) }}">
-                                                <span class="d-flex gap-2 align-items-center">{{ Str::limit($businessPage['title'], 25, '...') }}</span>
+                                                <span class="d-flex gap-2 align-items-center">{{ Str::limit(nameForItsReaders($businessPage['title']), 25, '...') }}</span>
                                             </a>
                                         </li>
                                     @endforeach

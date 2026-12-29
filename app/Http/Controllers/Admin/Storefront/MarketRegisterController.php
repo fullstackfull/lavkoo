@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\Storefront\MarketRequest;
 use App\Http\Requests\Admin\Storefront\NewMarketRequest;
 use App\Http\Requests\Admin\Storefront\StorefrontDefaultRequest;
 use App\Models\Market;
+use App\Services\Address\AddressCountry;
 use App\Services\Markets\MarketRegisterWriter;
 use App\Services\Markets\MarketSetup;
 use App\Services\Storefront\StorefrontPermissionService;
@@ -44,7 +45,7 @@ class MarketRegisterController extends StorefrontAdminController
 
         return view('admin-views.storefronts.markets.create', [
             ...$this->choices(),
-            'countries' => array_column(GlobalConstant::COUNTRIES, 'name', 'code'),
+            'countries' => array_column(AddressCountry::inTheLanguageOfThePage(countries: GlobalConstant::COUNTRIES), 'label', 'code'),
             'served' => StorefrontResolver::fromConfig()->countriesServed(),
         ]);
     }
