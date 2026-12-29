@@ -61691,18 +61691,40 @@ data-required-msg="{{ translate('Attribute_name_is_required') }}" placeholder="{
 placeholder="{{ translate('ex') }}: {{ \App\Services\Localization\LanguageOfAFolder::isArabic($lang) ? 'بيت زهرة' : 'Bayt Zahra' }}" {{ $lang == $defaultLanguage ? 'required' : '' }}
 ```
 
+### Words of the ready themes, written in their definitions (5)
+
+`app/Services/Theme/Starters/definitions/beauty_house/pages.php`
+
+```php
+['price_band', ['label' => ['ar' => 'لمسات صغيرة', 'en' => 'Small touches'], 'min' => 0, 'max' => ['price_of' => 'a_third']]],
+['price_band', ['label' => ['ar' => 'اختيارات متوسطة', 'en' => 'In between'], 'min' => ['price_of' => 'a_third'], 'max' => ['price_of' => 'two_thirds']]],
+['price_band', ['label' => ['ar' => 'هدايا مميزة', 'en' => 'Special presents'], 'min' => ['price_of' => 'two_thirds'], 'max' => 0]],
+```
+
+`app/Services/Theme/Starters/definitions/celebration.php`
+
+```php
+['slide', ['image' => ['picture' => 'wide-sand'], 'eyebrow' => ['ar' => 'لأيامكم الجميلة', 'en' => 'For your beautiful days'], 'title' => ['ar' => 'فرحة تستحق أن تُهدى', 'en' => 'A joy worth giving'], 'button_text' => ['ar' => 'اختر هدية', 'en' => 'Choose a gift'], 'link' => ['to' => 'page', 'of' => 'gifts'], 'align' => 'center', 'overlay' => 60]],
+```
+
+`app/Services/Theme/Starters/definitions/forest.php`
+
+```php
+['slide', ['image' => ['picture' => 'wide-forest'], 'eyebrow' => ['ar' => 'لافكو فورست', 'en' => 'LAVKOO Forest'], 'title' => ['ar' => 'عمق الطبيعة في عنايتك', 'en' => 'The depth of nature in your care'], 'button_text' => ['ar' => 'ادخل عالمنا', 'en' => 'Step inside'], 'link' => ['to' => 'collection', 'of' => 'all'], 'align' => 'center', 'overlay' => 50]],
+```
+
 ## Open pull requests
 
 **This heading overstates one thing: pull request 220 is CLOSED, not merged** (`state=closed`, `merged=false`, head `gcc/r15-bnpl-platform-core`). The tool reads
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-162 lines in 2 pull requests.
+210 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 284 | 90 | The registers of the storefront's readers and of the Saudi literals name what this branch moved |
+| 284 | 138 | fix(themes): the first words of two ready themes can be read over their pictures |
 
 ## PR 220
 
@@ -61785,6 +61807,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 
 | File | Key | Text |
 |---|---|---|
+| `resources/lang/ae/new-messages.php` | `decimals_are_those_of_each_currency_and_this_number_is_for_a_currency_without_its_own` | تُكتب الأسعار بعدد الخانات العشرية لعملتها. يُستخدم هذا الرقم فقط لعملة لا يعرف المتجر خاناتها العشرية. |
 | `resources/lang/ae/new-messages.php` | `refusal_phone_needs_country_code` | يجب أن يبدأ رقم الهاتف برمز الدولة، مثل ‎:number |
 | `resources/lang/ae/new-messages.php` | `selling_in_several_countries` | البيع في أكثر من بلد |
 | `resources/lang/ae/new-messages.php` | `it_is_on_and_each_country_below_is_opened_or_paused_on_its_own` | مفعّل. كل بلد في القائمة أدناه يُفتح أو يُوقف وحده. |
@@ -61815,6 +61838,22 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `refund_amount_from_which_a_second_person_approves_iqd` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (دينار عراقي) |
 | `resources/lang/ae/new-messages.php` | `refund_amount_from_which_a_second_person_approves_syp` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ليرة سورية) |
 | `resources/lang/ae/new-messages.php` | `task_asks_whether_everything_the_shop_stands_on_answers` | التحقق من استجابة كل ما يعتمد عليه المتجر |
+| `resources/lang/ae/new-messages.php` | `number_of_days` | عدد الأيام |
+| `resources/lang/ae/new-messages.php` | `the_shop_sells_in_one_country` | المتجر يبيع في بلد واحد |
+| `resources/lang/ae/new-messages.php` | `there_is_nothing_to_set_between_countries_until_the_shop_sells_in_several` | هذه الصفحة للمتاجر التي تبيع في أكثر من بلد. لا يوجد ما يُضبط هنا. |
+| `resources/lang/ae/new-messages.php` | `channel_taxonomy_record_help_of_one_country` | صف واحد لكل مطابقة: القناة، وما يخصّه الصف، ومعرّفنا، والمعرّف الذي تعرفه القناة به. |
+| `resources/lang/ae/new-messages.php` | `your_customers_can_pay` | يستطيع عملاؤك الدفع. |
+| `resources/lang/ae/new-messages.php` | `not_counted_on_whole_orders` | لا تُحسب على الطلب كاملًا |
+| `resources/lang/ae/new-messages.php` | `no_undelivered_messages` | لا توجد رسائل لم تُسلَّم |
+| `resources/lang/ae/new-messages.php` | `it_is_not_recorded_whether_messages_arrive` | لا يُسجَّل ما إذا كانت الرسائل تصل |
+| `resources/lang/ae/new-messages.php` | `its_payments_go_through_the_platforms_own_gateway_settings` | تُستقبل مدفوعاته عبر إعدادات بوابات الدفع العامة للمنصة. |
+| `resources/lang/ae/new-messages.php` | `one_flash_deal_runs_at_a_time` | يعمل عرض خاطف واحد في الوقت نفسه؛ تشغيل عرض آخر يوقف الذي قبله. |
+| `resources/lang/ae/new-messages.php` | `a_shelf_of_chosen_products_that_stands_for_some_days_one_at_a_time` | رفّ من منتجات مختارة يُعرض أيامًا محددة. رفّ واحد في الوقت نفسه. |
+| `resources/lang/ae/new-messages.php` | `these_are_not_the_legal_documents_a_customer_accepts_those_are_in_business_pages` | هذه ليست المستندات القانونية التي يوافق عليها العميل؛ تلك موجودة في صفحات الأعمال |
+| `resources/lang/ae/new-messages.php` | `the_site_shows_these_three_pictures` | يعرض الموقع هذه الصور الثلاث |
+| `resources/lang/ae/new-messages.php` | `switched_off_it_shows_the_logo_drawn_with_its_look` | عند إيقافه يظهر الشعار المرسوم مع تصميم الموقع. |
+| `resources/lang/ae/new-messages.php` | `by_night_and_on_a_dark_ground_stands_the_logo_of_the_foot` | في الوضع الداكن وعلى الخلفيات الداكنة يظهر شعار أسفل الموقع. |
+| `resources/lang/ks/new-messages.php` | `decimals_are_those_of_each_currency_and_this_number_is_for_a_currency_without_its_own` | تُكتب الأسعار بعدد الخانات العشرية لعملتها. يُستخدم هذا الرقم فقط لعملة لا يعرف المتجر خاناتها العشرية. |
 | `resources/lang/ks/new-messages.php` | `refusal_phone_needs_country_code` | يجب أن يبدأ رقم الهاتف برمز الدولة، مثل ‎:number |
 | `resources/lang/ks/new-messages.php` | `selling_in_several_countries` | البيع في أكثر من بلد |
 | `resources/lang/ks/new-messages.php` | `it_is_on_and_each_country_below_is_opened_or_paused_on_its_own` | مفعّل. كل بلد في القائمة أدناه يُفتح أو يُوقف وحده. |
@@ -61845,6 +61884,22 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `refund_amount_from_which_a_second_person_approves_iqd` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (دينار عراقي) |
 | `resources/lang/ks/new-messages.php` | `refund_amount_from_which_a_second_person_approves_syp` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ليرة سورية) |
 | `resources/lang/ks/new-messages.php` | `task_asks_whether_everything_the_shop_stands_on_answers` | التحقق من استجابة كل ما يعتمد عليه المتجر |
+| `resources/lang/ks/new-messages.php` | `number_of_days` | عدد الأيام |
+| `resources/lang/ks/new-messages.php` | `the_shop_sells_in_one_country` | المتجر يبيع في بلد واحد |
+| `resources/lang/ks/new-messages.php` | `there_is_nothing_to_set_between_countries_until_the_shop_sells_in_several` | هذه الصفحة للمتاجر التي تبيع في أكثر من بلد. لا يوجد ما يُضبط هنا. |
+| `resources/lang/ks/new-messages.php` | `channel_taxonomy_record_help_of_one_country` | صف واحد لكل مطابقة: القناة، وما يخصّه الصف، ومعرّفنا، والمعرّف الذي تعرفه القناة به. |
+| `resources/lang/ks/new-messages.php` | `your_customers_can_pay` | يستطيع عملاؤك الدفع. |
+| `resources/lang/ks/new-messages.php` | `not_counted_on_whole_orders` | لا تُحسب على الطلب كاملًا |
+| `resources/lang/ks/new-messages.php` | `no_undelivered_messages` | لا توجد رسائل لم تُسلَّم |
+| `resources/lang/ks/new-messages.php` | `it_is_not_recorded_whether_messages_arrive` | لا يُسجَّل ما إذا كانت الرسائل تصل |
+| `resources/lang/ks/new-messages.php` | `its_payments_go_through_the_platforms_own_gateway_settings` | تُستقبل مدفوعاته عبر إعدادات بوابات الدفع العامة للمنصة. |
+| `resources/lang/ks/new-messages.php` | `one_flash_deal_runs_at_a_time` | يعمل عرض خاطف واحد في الوقت نفسه؛ تشغيل عرض آخر يوقف الذي قبله. |
+| `resources/lang/ks/new-messages.php` | `a_shelf_of_chosen_products_that_stands_for_some_days_one_at_a_time` | رفّ من منتجات مختارة يُعرض أيامًا محددة. رفّ واحد في الوقت نفسه. |
+| `resources/lang/ks/new-messages.php` | `these_are_not_the_legal_documents_a_customer_accepts_those_are_in_business_pages` | هذه ليست المستندات القانونية التي يوافق عليها العميل؛ تلك موجودة في صفحات الأعمال |
+| `resources/lang/ks/new-messages.php` | `the_site_shows_these_three_pictures` | يعرض الموقع هذه الصور الثلاث |
+| `resources/lang/ks/new-messages.php` | `switched_off_it_shows_the_logo_drawn_with_its_look` | عند إيقافه يظهر الشعار المرسوم مع تصميم الموقع. |
+| `resources/lang/ks/new-messages.php` | `by_night_and_on_a_dark_ground_stands_the_logo_of_the_foot` | في الوضع الداكن وعلى الخلفيات الداكنة يظهر شعار أسفل الموقع. |
+| `resources/lang/sa/new-messages.php` | `decimals_are_those_of_each_currency_and_this_number_is_for_a_currency_without_its_own` | تُكتب الأسعار بعدد الخانات العشرية لعملتها. يُستخدم هذا الرقم فقط لعملة لا يعرف المتجر خاناتها العشرية. |
 | `resources/lang/sa/new-messages.php` | `refusal_phone_needs_country_code` | يجب أن يبدأ رقم الهاتف برمز الدولة، مثل ‎:number |
 | `resources/lang/sa/new-messages.php` | `selling_in_several_countries` | البيع في أكثر من بلد |
 | `resources/lang/sa/new-messages.php` | `it_is_on_and_each_country_below_is_opened_or_paused_on_its_own` | مفعّل. كل بلد في القائمة أدناه يُفتح أو يُوقف وحده. |
@@ -61875,6 +61930,21 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `refund_amount_from_which_a_second_person_approves_iqd` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (دينار عراقي) |
 | `resources/lang/sa/new-messages.php` | `refund_amount_from_which_a_second_person_approves_syp` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ليرة سورية) |
 | `resources/lang/sa/new-messages.php` | `task_asks_whether_everything_the_shop_stands_on_answers` | التحقق من استجابة كل ما يعتمد عليه المتجر |
+| `resources/lang/sa/new-messages.php` | `number_of_days` | عدد الأيام |
+| `resources/lang/sa/new-messages.php` | `the_shop_sells_in_one_country` | المتجر يبيع في بلد واحد |
+| `resources/lang/sa/new-messages.php` | `there_is_nothing_to_set_between_countries_until_the_shop_sells_in_several` | هذه الصفحة للمتاجر التي تبيع في أكثر من بلد. لا يوجد ما يُضبط هنا. |
+| `resources/lang/sa/new-messages.php` | `channel_taxonomy_record_help_of_one_country` | صف واحد لكل مطابقة: القناة، وما يخصّه الصف، ومعرّفنا، والمعرّف الذي تعرفه القناة به. |
+| `resources/lang/sa/new-messages.php` | `your_customers_can_pay` | يستطيع عملاؤك الدفع. |
+| `resources/lang/sa/new-messages.php` | `not_counted_on_whole_orders` | لا تُحسب على الطلب كاملًا |
+| `resources/lang/sa/new-messages.php` | `no_undelivered_messages` | لا توجد رسائل لم تُسلَّم |
+| `resources/lang/sa/new-messages.php` | `it_is_not_recorded_whether_messages_arrive` | لا يُسجَّل ما إذا كانت الرسائل تصل |
+| `resources/lang/sa/new-messages.php` | `its_payments_go_through_the_platforms_own_gateway_settings` | تُستقبل مدفوعاته عبر إعدادات بوابات الدفع العامة للمنصة. |
+| `resources/lang/sa/new-messages.php` | `one_flash_deal_runs_at_a_time` | يعمل عرض خاطف واحد في الوقت نفسه؛ تشغيل عرض آخر يوقف الذي قبله. |
+| `resources/lang/sa/new-messages.php` | `a_shelf_of_chosen_products_that_stands_for_some_days_one_at_a_time` | رفّ من منتجات مختارة يُعرض أيامًا محددة. رفّ واحد في الوقت نفسه. |
+| `resources/lang/sa/new-messages.php` | `these_are_not_the_legal_documents_a_customer_accepts_those_are_in_business_pages` | هذه ليست المستندات القانونية التي يوافق عليها العميل؛ تلك موجودة في صفحات الأعمال |
+| `resources/lang/sa/new-messages.php` | `the_site_shows_these_three_pictures` | يعرض الموقع هذه الصور الثلاث |
+| `resources/lang/sa/new-messages.php` | `switched_off_it_shows_the_logo_drawn_with_its_look` | عند إيقافه يظهر الشعار المرسوم مع تصميم الموقع. |
+| `resources/lang/sa/new-messages.php` | `by_night_and_on_a_dark_ground_stands_the_logo_of_the_foot` | في الوضع الداكن وعلى الخلفيات الداكنة يظهر شعار أسفل الموقع. |
 
 ## The Flutter apps
 
