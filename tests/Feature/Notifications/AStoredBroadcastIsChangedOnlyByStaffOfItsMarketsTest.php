@@ -137,6 +137,18 @@ class AStoredBroadcastIsChangedOnlyByStaffOfItsMarketsTest extends TestCase
         }
     }
 
+    /** An unticked switch is not sent by the browser: what is kept then is "off". */
+    public function test_a_broadcast_that_is_switched_off_is_kept_as_off(): void
+    {
+        $this->actAs('the master admin');
+        $broadcast = array_key_first(self::MARKETS_OF);
+
+        $this->through('POST', '/admin/notification/update-status', ['id' => '{id}'], $broadcast)->assertOk();
+
+        $this->assertSame(0, (int) DB::table('notifications')->where('id', $broadcast)->value('status'));
+        $this->assertNotNull(DB::table('notifications')->where('id', $broadcast)->value('status'));
+    }
+
     #[DataProvider('everyDoorToAStoredBroadcast')]
     public function test_a_broadcast_that_is_not_there_is_answered_the_same(string $method, string $uri, array $form): void
     {
@@ -221,7 +233,7 @@ class AStoredBroadcastIsChangedOnlyByStaffOfItsMarketsTest extends TestCase
             $table->text('description')->nullable();
             $table->unsignedInteger('notification_count')->default(0);
             $table->string('image')->nullable();
-            $table->boolean('status')->default(true);
+            $table->boolean('status')->nullable()->default(true);
             $table->timestamps();
         });
         Schema::dropIfExists('notification_seens');

@@ -170,9 +170,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         // Tagsinput wraps the .alpha-numeric-input and the user actually
         // types into a child input inside .bootstrap-tagsinput, so this
-        // branch is what governs values like "size-32".
+        // branch is what governs values like "size-32". The comma stays: it is
+        // what ends one tag and parts a pasted list.
         if (input.closest(".bootstrap-tagsinput")) {
-            input.value = input.value.replace(/[^\p{L}\p{N}._\- ]/gu, "");
+            input.value = input.value.replace(/[^\p{L}\p{N}._\- ,]/gu, "");
         }
     });
 
@@ -190,7 +191,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (input.closest(".bootstrap-tagsinput")) {
             const isSingleChar = event.key.length === 1;
-            const isValidChar = /^[\p{L}\p{N}._\- ]$/u.test(event.key);
+            const isValidChar = /^[\p{L}\p{N}._\- ,]$/u.test(event.key);
 
             if (isSingleChar && !isValidChar) {
                 event.preventDefault();

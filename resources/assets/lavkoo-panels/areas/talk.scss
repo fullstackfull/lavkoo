@@ -43,7 +43,7 @@
 .k-urgency[data-k-level="4"] > span { font-weight: 700; color: var(--p-bad); }
 
 // A ticket is ticked off.
-.k-ticked { display: inline-flex; align-items: center; gap: 9px; margin: 0; cursor: pointer; > input { position: absolute; width: 1px; height: 1px; opacity: 0; } }
+.k-ticked { position: relative; display: inline-flex; align-items: center; gap: 9px; margin: 0; cursor: pointer; > input { position: absolute; width: 1px; height: 1px; opacity: 0; } }
 .k-ticked__mark { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1.6px var(--p-shelf); color: transparent; transition: background-color var(--p-base), color var(--p-base), box-shadow var(--p-base); }
 .k-ticked:hover .k-ticked__mark { color: var(--p-text-2); background: var(--p-fill-2); }
 .k-ticked > input:not(:checked) ~ .k-ticked__mark { background: var(--p-em); box-shadow: none; color: var(--p-lit); }

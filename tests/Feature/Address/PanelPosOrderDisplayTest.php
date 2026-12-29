@@ -73,4 +73,17 @@ class PanelPosOrderDisplayTest extends PanelAddressTestCase
 
         $this->assertSame(['Sara Alharbi', '0551234567', 'King Fahd Rd 12', 'Region: Riyadh', 'City: Riyadh', 'District: Al Olaya', 'National Address: RAGI2929', 'Zip code: 12211'], $this->addressLines($view, $order));
     }
+
+    /** A sale the shop sends to the customer's house itself opens like any other, with the choice of who carries it. */
+    public function test_a_sale_the_shop_delivers_itself_offers_who_carries_it(): void
+    {
+        $order = $this->orderWithCopies($this->legacySnapshot(['zip' => '']), null, ['order_type' => 'POS', 'order_status' => 'processing', 'shipping_responsibility' => 'sellerwise_shipping']);
+
+        $html = View::make('vendor-views.pos.order.order-details', [
+            'order' => $order, 'orderCount' => 1, 'totalDelivered' => 0, 'previousOrder' => null, 'nextOrder' => null,
+            'isOrderEditable' => ['status' => false, 'message' => ''], 'editOrderSummary' => ['order_amount' => 0], 'deliveryMen' => collect(), 'physicalProduct' => true, 'isOrderOnlyDigital' => false,
+        ])->render();
+
+        $this->assertStringContainsString('id="choose_delivery_type"', $html);
+    }
 }

@@ -60,6 +60,7 @@
                     <x-slot:action>
                         <form action="{{ route('admin.theme.store') }}" method="post">
                             @csrf
+                            <input type="hidden" name="storefront" value="{{ $selectedStorefront }}">
                             <button type="submit" class="k-btn k-btn--primary k-btn--lg">{{ translate('start_the_design_of_this_storefront') }}</button>
                         </form>
                     </x-slot:action>

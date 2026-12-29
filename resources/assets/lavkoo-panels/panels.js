@@ -173,7 +173,7 @@
             if (words && !hasAName(hint)) hint.setAttribute('aria-label', words);
         });
         // These are links to other pages and not the tabs of one.
-        document.querySelectorAll('.v2-main [role=tablist]:not(:has([role=tab]))').forEach((links) => {
+        document.querySelectorAll('.v2-main [role=tablist]:not([data-k-langs], :has([role=tab]))').forEach((links) => {
             links.removeAttribute('role');
             links.querySelectorAll('[role=presentation]').forEach((item) => item.removeAttribute('role'));
         });

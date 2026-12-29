@@ -9,6 +9,7 @@
 @endpush
 
 @php
+    use App\Services\Marketplace\OpenDoors;
     use App\Services\Orders\FileOfAnOrder;
     use App\Services\Vendor\NextStepOfAParcel;
     use App\Utils\OrderManager;
@@ -22,6 +23,7 @@
     $canMove = $order['is_guest'] || $customer;
     $next = $canMove ? app(NextStepOfAParcel::class)->of(order: $order) : null;
     $isNoted = $sums['paidAmount'] > 0;
+    $mayWork = app(OpenDoors::class)->may('orders.manage');
 @endphp
 
 @section('content')

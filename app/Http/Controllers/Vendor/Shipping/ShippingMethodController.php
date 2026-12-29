@@ -120,7 +120,7 @@ class ShippingMethodController extends BaseController
         if (!$this->ownedByCurrentSeller($request['id'])) {
             return response()->json(['message' => translate('access_Denied'), 'success' => 0], 403);
         }
-        $this->shippingMethodRepo->update(id: $request['id'], data: ['status' => $request['status']]);
+        $this->shippingMethodRepo->update(id: $request['id'], data: ['status' => $request->get('status', 0)]);
         return response()->json([
             'message' => translate('Shipping_method_status_updated_successfully'),
             'success' => 1,

@@ -158,7 +158,7 @@ class NotificationController extends BaseController
     public function updateStatus(Request $request): JsonResponse
     {
         $notification = $this->theirBroadcast(id: $request['id']);
-        $this->notificationRepo->update(id: $notification['id'], data: ['status' => $request['status']]);
+        $this->notificationRepo->update(id: $notification['id'], data: ['status' => $request->get('status', 0)]);
         return response()->json([
             'message' => translate('Status_updated_successfully')
         ]);

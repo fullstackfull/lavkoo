@@ -33,6 +33,12 @@
         if (stair.scrollWidth > stair.clientWidth) stair.scrollLeft += chosen.getBoundingClientRect().left - stair.getBoundingClientRect().left - stair.clientWidth / 3;
     });
 
+    // The address the channel writes to is taken along with one press.
+    onStart('[data-k-copy]', (button) => button.addEventListener('click', async () => {
+        await navigator.clipboard?.writeText(button.dataset.kCopy);
+        window.toastMagic?.success(button.dataset.kCopied);
+    }));
+
     // Finds one of our products by its name or code. What comes back is written as text, never as markup; the number can always be typed.
     onStart('[data-product-picker]', (picker) => {
         const search = picker.querySelector('[data-product-search]');

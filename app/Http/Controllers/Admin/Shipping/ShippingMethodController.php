@@ -133,7 +133,7 @@ class ShippingMethodController extends BaseController
      */
     public function updateStatus(Request $request): JsonResponse
     {
-        $this->shippingMethodRepo->update(id: $request['id'], data: ['status' => $request['status']]);
+        $this->shippingMethodRepo->update(id: $request['id'], data: ['status' => $request->get('status', 0)]);
         updateSetupGuideCacheKey(key: 'shipping_method', panel: 'admin');
         return response()->json(['success' => 1, 'message' => translate('Status_updated_successfully')], status: 200);
     }

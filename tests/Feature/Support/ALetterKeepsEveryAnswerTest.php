@@ -113,6 +113,16 @@ class ALetterKeepsEveryAnswerTest extends TestCase
         $this->assertStringNotContainsString('Noura', $answer->json('view'));
     }
 
+    public function test_a_letter_is_found_by_the_words_that_stand_in_it(): void
+    {
+        DB::table('contacts')->where('id', self::LETTER)->update(['subject' => 'A broken jar', 'message' => 'The serum leaked.']);
+
+        foreach (['broken jar', 'serum'] as $words) {
+            $this->postJson(route('admin.contact.filter'), ['searchValue' => $words])->assertOk()->assertJsonPath('count', 1);
+        }
+        $this->postJson(route('admin.contact.filter'), ['searchValue' => 'nobody wrote this'])->assertOk()->assertJsonPath('count', 0);
+    }
+
     private function answer(string $words): TestResponse
     {
         return $this->from(route('admin.contact.view', self::LETTER))->post(route('admin.contact.send-mail', self::LETTER), ['subject' => 'Re: A question', 'mail_body' => $words]);

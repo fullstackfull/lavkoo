@@ -873,13 +873,17 @@ class ThemeManagementController extends BaseController
      * Back to Theme Management, or to the builder page the action was fired from.
      *
      * The builder's go-live bar activates and publishes without leaving the canvas, so a merchant
-     * who clicks "publish" there stays on the page they were composing.
+     * who clicks "publish" there stays on the page they were composing: on this version while it is a
+     * draft or not worn yet, since the builder opened without a version shows the theme customers see.
      */
     private function backToIndex(): RedirectResponse
     {
         $builderPage = request('return_to_builder');
         if ($builderPage && in_array($builderPage, ['home', 'header', 'footer'], true)) {
-            return redirect()->route('admin.theme.builder.index', ['page' => $builderPage]);
+            $version = ThemeVersion::with('theme')->find(request('version_id'));
+            $isStillOnTheTable = $version !== null && $this->permissions->mayWorkOnTheThemeOf($version) && ($version->status === 'draft' || !$version->theme?->is_active);
+
+            return redirect()->route('admin.theme.builder.index', ['page' => $builderPage] + ($isStillOnTheTable ? ['version' => $version->id] : []));
         }
 
         return redirect()->route('admin.theme.index');
