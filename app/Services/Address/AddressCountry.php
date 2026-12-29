@@ -9,6 +9,7 @@ use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use Collator;
 use Locale;
+use ResourceBundle;
 
 /**
  * Is a stored or submitted country value Saudi Arabia? The address book has always held the English name ("Saudi Arabia"), and
@@ -114,7 +115,45 @@ final class AddressCountry
             }
         }
 
-        return null;
+        return self::codesByOwnName()[$key] ?? null;
+    }
+
+    /** What an address calls a country where the language data of the server has another name for it. */
+    private const ALSO_CALLED = ['فلسطين' => 'PS', 'دولة فلسطين' => 'PS'];
+
+    /** @var array<string, string>|null */
+    private static ?array $codesByOwnName = null;
+
+    /**
+     * The code of every country by its Arabic name and by the name it gives itself: «لبنان», «Türkiye». The telephone picker of the apps names a country that way, and an address that was begun
+     * with it keeps it. Made once, and only when a text is no code, no English name and no market.
+     *
+     * @return array<string, string>
+     */
+    private static function codesByOwnName(): array
+    {
+        if (self::$codesByOwnName !== null) {
+            return self::$codesByOwnName;
+        }
+
+        $languagesOf = [];
+        foreach (ResourceBundle::getLocales('') as $locale) {
+            $languagesOf[Locale::getRegion($locale)][] = Locale::getPrimaryLanguage($locale);
+        }
+
+        // Two countries that are no more (AN, CS) are named as the ones that came after them; those stand later in the list, and theirs is the code that is kept.
+        $codeOf = [];
+        foreach (array_column(GlobalConstant::COUNTRIES, 'code') as $code) {
+            foreach (['ar', ...($languagesOf[$code] ?? [])] as $language) {
+                $codeOf[Locale::getDisplayRegion("-{$code}", $language)] = $code;
+            }
+        }
+
+        foreach ([...$codeOf, ...self::ALSO_CALLED] as $name => $code) {
+            self::$codesByOwnName[self::compact($name)] = $code;
+        }
+
+        return self::$codesByOwnName;
     }
 
     /**
