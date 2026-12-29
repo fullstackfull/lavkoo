@@ -23724,4 +23724,6 @@ return [
 	'the_requests_you_sent_from_your_wallet_and_what_became_of_each' => 'The requests you sent from your wallet, and what became of each',
 	'return_an_item' => 'Return an item',
 	'complete_the_marked_fields' => 'Please complete the marked fields.',
+	'Discount_amount_can_not_be_greater_than_any_variation_product_unit_price' => 'The discount can not be more than the price of the cheapest kind of this product',
+	'Discount_amount_can_not_be_greater_than_unit_price' => 'The discount can not be more than the price of the product',
 ];

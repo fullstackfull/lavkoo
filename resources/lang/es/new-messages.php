@@ -20164,4 +20164,6 @@ return [
 	'the_requests_you_sent_from_your_wallet_and_what_became_of_each' => 'Las solicitudes que enviaste desde tu cartera y en qué quedó cada una',
 	'return_an_item' => 'Devolver un artículo',
 	'complete_the_marked_fields' => 'Completa los campos marcados.',
+	'Discount_amount_can_not_be_greater_than_any_variation_product_unit_price' => 'El descuento no puede ser mayor que el precio de la variante más barata de este producto',
+	'Discount_amount_can_not_be_greater_than_unit_price' => 'El descuento no puede ser mayor que el precio del producto',
 ];

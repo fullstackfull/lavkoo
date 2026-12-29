@@ -20165,4 +20165,6 @@ return [
 	'the_requests_you_sent_from_your_wallet_and_what_became_of_each' => 'طلباتك من محفظتك وما صار إليه كل طلب',
 	'return_an_item' => 'إرجاع منتج',
 	'complete_the_marked_fields' => 'أكمل الحقول المحددة.',
+	'Discount_amount_can_not_be_greater_than_any_variation_product_unit_price' => 'لا يمكن أن يزيد مبلغ الخصم على سعر أرخص خيار من خيارات المنتج',
+	'Discount_amount_can_not_be_greater_than_unit_price' => 'لا يمكن أن يزيد مبلغ الخصم على سعر المنتج',
 ];

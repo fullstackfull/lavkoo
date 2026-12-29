@@ -12995,4 +12995,6 @@ return [
 	'the_requests_you_sent_from_your_wallet_and_what_became_of_each' => 'আপনার ওয়ালেট থেকে পাঠানো অনুরোধ এবং প্রতিটির অবস্থা',
 	'return_an_item' => 'একটি পণ্য ফেরত দিন',
 	'complete_the_marked_fields' => 'চিহ্নিত ঘরগুলো পূরণ করুন।',
+	'Discount_amount_can_not_be_greater_than_any_variation_product_unit_price' => 'ছাড়ের পরিমাণ এই পণ্যের সবচেয়ে কম দামের ধরনের দামের চেয়ে বেশি হতে পারে না',
+	'Discount_amount_can_not_be_greater_than_unit_price' => 'ছাড়ের পরিমাণ পণ্যের দামের চেয়ে বেশি হতে পারে না',
 ];
