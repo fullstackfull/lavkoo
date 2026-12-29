@@ -52,8 +52,11 @@ final class SheetDress
 
     private int $lastRow;
 
-    /** @param list<SheetPicture> $pictures one for each row of the table, for its second column, or none */
-    public function __construct(private readonly Worksheet $sheet, private readonly array $pictures = [])
+    /**
+     * @param list<SheetPicture> $pictures one for each row of the table, for its second column, or none
+     * @param bool $isCsv the sheet ends as a file of commas, whose writer knows the months in English alone
+     */
+    public function __construct(private readonly Worksheet $sheet, private readonly array $pictures = [], private readonly bool $isCsv = false)
     {
         $this->isRightToLeft = isReadFromTheRight();
     }
@@ -228,7 +231,13 @@ final class SheetDress
             ]);
 
             foreach ($texts as $row => $text) {
-                $this->cell(address: $letter . $row, text: $text, value: $values[$row], isFigures: $isFigures);
+                $value = $values[$row];
+
+                if ($this->isCsv && $value?->isDay) {
+                    [$text, $value] = [$value->dayInWords(), null];
+                }
+
+                $this->cell(address: $letter . $row, text: $text, value: $value, isFigures: $isFigures);
                 $this->raise(row: $row, lines: $this->linesOf(text: $text, width: $width));
             }
 

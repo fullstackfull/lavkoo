@@ -139,7 +139,7 @@ class TaxReportController extends Controller
         if ($request->export_type == 'excel') {
             return Excel::download(new VendorTaxExport($data), ($shop['name'] ?? '') . 's TaxExport.xlsx');
         } else if ($request->export_type == 'csv') {
-            return Excel::download(new VendorTaxExport($data), ($shop['name'] ?? '') . 's TaxExport.csv');
+            return Excel::download(new VendorTaxExport($data, isCsv: true), ($shop['name'] ?? '') . 's TaxExport.csv');
         }
     }
 

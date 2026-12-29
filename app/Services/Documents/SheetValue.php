@@ -42,6 +42,12 @@ final class SheetValue
         return self::day(written: $written) ?? self::figure(written: $written, currencies: $currencies);
     }
 
+    /** The day as its reader says it, for a file that cannot name a month by itself. */
+    public function dayInWords(): string
+    {
+        return dateForItsReaders(date: Date::excelToDateTimeObject($this->value), format: str_contains($this->format, 'h:mm') ? 'j M Y g:i A' : 'j M Y');
+    }
+
     /** @param list<string> $currencies */
     private static function figure(string $written, array $currencies): ?self
     {

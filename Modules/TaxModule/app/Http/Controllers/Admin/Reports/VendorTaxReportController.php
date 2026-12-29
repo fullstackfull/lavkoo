@@ -285,7 +285,7 @@ class VendorTaxReportController extends Controller
         if ($request->export_type == 'excel') {
             return Excel::download(new VendorTaxExport($data), $fileName . '.xlsx');
         } else if ($request->export_type == 'csv') {
-            return Excel::download(new VendorTaxExport($data), $fileName . '.csv');
+            return Excel::download(new VendorTaxExport($data, isCsv: true), $fileName . '.csv');
         }
     }
 
