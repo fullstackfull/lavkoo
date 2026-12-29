@@ -45,7 +45,8 @@ return [
             'delimiter'              => ',',
             'enclosure'              => '"',
             'line_ending'            => PHP_EOL,
-            'use_bom'                => false,
+            // Excel reads the letters of a CSV by the mark at its head; without it Arabic opens as unreadable signs.
+            'use_bom'                => true,
             'include_separator_line' => false,
             'excel_compatibility'    => false,
             'output_encoding'        => '',

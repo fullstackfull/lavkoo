@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\VendorLedgerEntry;
 use App\Services\DeveloperPortal\ApiDoc;
 use App\Services\Marketplace\SellerLedgerStatementService;
+use App\Services\OperationalCosts\Reports\CsvExporter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -87,6 +88,7 @@ class SellerStatementController extends Controller
 
         return response()->streamDownload(function () use ($rows, $currencies, $namesTheCurrency) {
             $handle = fopen('php://output', 'w');
+            fwrite($handle, CsvExporter::BYTE_ORDER_MARK);
             fputcsv($handle, [
                 translate('date'), translate('type'), translate('description'), translate('order'),
                 translate('credit'), translate('debit'), translate('balance'), translate('status'),
