@@ -4,7 +4,10 @@ namespace App\Providers;
 
 use App\Services\Migrations\MigrationRehearsal;
 use App\Services\Migrations\MigrationWatch;
+use App\Services\Migrations\MomentsStayAsWritten;
+use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Database\Events\MigrationStarted;
+use Illuminate\Database\Events\NoPendingMigrations;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
@@ -20,6 +23,7 @@ class MigrationServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Event::listen(MigrationStarted::class, MigrationWatch::class);
+        Event::listen([MigrationsEnded::class, NoPendingMigrations::class], MomentsStayAsWritten::class);
 
         // The tables some installations are born with and others are not, run in the order of their dates among the rest.
         $this->loadMigrationsFrom(database_path('installation-tables'));
