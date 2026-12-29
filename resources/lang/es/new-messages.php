@@ -20166,4 +20166,8 @@ return [
 	'complete_the_marked_fields' => 'Completa los campos marcados.',
 	'Discount_amount_can_not_be_greater_than_any_variation_product_unit_price' => 'El descuento no puede ser mayor que el precio de la variante más barata de este producto',
 	'Discount_amount_can_not_be_greater_than_unit_price' => 'El descuento no puede ser mayor que el precio del producto',
+	'the_shipped_alert_rules_were_installed' => 'Se añadieron las reglas de alerta ya preparadas',
+	'the_alert_rule_was_saved' => 'La regla de alerta se guardó',
+	'that_rule_is_no_longer_configured' => 'Esta regla ya no existe. Recargue la página para ver las reglas actuales',
+	'the_upload_failed' => 'El archivo no llegó completo. Vuelva a subirlo',
 ];

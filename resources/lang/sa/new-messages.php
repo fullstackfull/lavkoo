@@ -21202,4 +21202,8 @@ ____________________________________________________on_search_engines_and_see_th
 	'complete_the_marked_fields' => 'أكمل الحقول المحددة.',
 	'Discount_amount_can_not_be_greater_than_any_variation_product_unit_price' => 'لا يمكن أن يزيد مبلغ الخصم على سعر أرخص خيار من خيارات المنتج',
 	'Discount_amount_can_not_be_greater_than_unit_price' => 'لا يمكن أن يزيد مبلغ الخصم على سعر المنتج',
+	'the_shipped_alert_rules_were_installed' => 'أضيفت قواعد التنبيه الجاهزة',
+	'the_alert_rule_was_saved' => 'حُفظت قاعدة التنبيه',
+	'that_rule_is_no_longer_configured' => 'لم تعد هذه القاعدة موجودة. حدّث الصفحة لترى القواعد الحالية',
+	'the_upload_failed' => 'لم يصل الملف كاملًا. ارفعه مرة أخرى',
 ];

@@ -3022,7 +3022,7 @@ return [
 	"contact_number" => 'رقم التواصل',
 	"contact_person" => "شخص الاتصال",
 	"contact_person_name" => "اسم جهة الاتصال",
-	"contact_status_changed_successfully" => "تم تغيير حالة الاتصال بنجاح",
+	"contact_status_changed_successfully" => 'تغيّرت حالة الرسالة',
 	"contact_us" => "اتصل بنا",
 	"contact_with" => "الاتصال مع",
 	"contact_your_email_service_provider_or_IT_administrator_to_obtain_the_SMTP_server_details_such_as_hostname_port_username_and_password" => "اتصل بمزود خدمة البريد الإلكتروني أو مسؤول تكنولوجيا المعلومات للحصول على تفاصيل خادم SMTP مثل اسم مستخدم منفذ اسم المضيف وكلمة المرور",

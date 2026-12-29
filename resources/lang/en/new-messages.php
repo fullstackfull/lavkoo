@@ -23726,4 +23726,8 @@ return [
 	'complete_the_marked_fields' => 'Please complete the marked fields.',
 	'Discount_amount_can_not_be_greater_than_any_variation_product_unit_price' => 'The discount can not be more than the price of the cheapest kind of this product',
 	'Discount_amount_can_not_be_greater_than_unit_price' => 'The discount can not be more than the price of the product',
+	'the_shipped_alert_rules_were_installed' => 'The ready-made alert rules were added',
+	'the_alert_rule_was_saved' => 'The alert rule was saved',
+	'that_rule_is_no_longer_configured' => 'This rule is no longer there. Reload the page to see the present rules',
+	'the_upload_failed' => 'The file did not arrive whole. Upload it again',
 ];

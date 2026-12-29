@@ -12997,4 +12997,8 @@ return [
 	'complete_the_marked_fields' => 'চিহ্নিত ঘরগুলো পূরণ করুন।',
 	'Discount_amount_can_not_be_greater_than_any_variation_product_unit_price' => 'ছাড়ের পরিমাণ এই পণ্যের সবচেয়ে কম দামের ধরনের দামের চেয়ে বেশি হতে পারে না',
 	'Discount_amount_can_not_be_greater_than_unit_price' => 'ছাড়ের পরিমাণ পণ্যের দামের চেয়ে বেশি হতে পারে না',
+	'the_shipped_alert_rules_were_installed' => 'তৈরি সতর্কতার নিয়মগুলো যোগ করা হয়েছে',
+	'the_alert_rule_was_saved' => 'সতর্কতার নিয়মটি সংরক্ষণ করা হয়েছে',
+	'that_rule_is_no_longer_configured' => 'এই নিয়মটি আর নেই। বর্তমান নিয়মগুলো দেখতে পৃষ্ঠাটি আবার লোড করুন',
+	'the_upload_failed' => 'ফাইলটি পুরোপুরি পৌঁছায়নি। আবার আপলোড করুন',
 ];

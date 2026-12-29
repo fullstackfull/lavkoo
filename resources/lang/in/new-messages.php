@@ -12848,4 +12848,8 @@ return [
 	'complete_the_marked_fields' => 'चिह्नित फ़ील्ड पूरे करें।',
 	'Discount_amount_can_not_be_greater_than_any_variation_product_unit_price' => 'छूट की राशि इस उत्पाद के सबसे सस्ते प्रकार की कीमत से अधिक नहीं हो सकती',
 	'Discount_amount_can_not_be_greater_than_unit_price' => 'छूट की राशि उत्पाद की कीमत से अधिक नहीं हो सकती',
+	'the_shipped_alert_rules_were_installed' => 'तैयार चेतावनी नियम जोड़ दिए गए',
+	'the_alert_rule_was_saved' => 'चेतावनी नियम सहेज लिया गया',
+	'that_rule_is_no_longer_configured' => 'यह नियम अब मौजूद नहीं है। मौजूदा नियम देखने के लिए पेज फिर से लोड करें',
+	'the_upload_failed' => 'फ़ाइल पूरी नहीं पहुँची। इसे फिर से अपलोड करें',
 ];

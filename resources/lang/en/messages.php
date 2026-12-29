@@ -1612,7 +1612,7 @@ return [
     "no_contact_found" => "no contact found",
     "want_to_change_status" => "want to change status",
     "contact_information_Table" => "contact information Table",
-    "contact_status_changed_successfully" => "contact status changed successfully",
+    "contact_status_changed_successfully" => 'The state of the message was changed',
     "0%" => "0%",
     "Know_about_our_company_more." => "Know about our company more.",
     "about_us" => "about us",
