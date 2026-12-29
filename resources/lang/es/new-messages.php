@@ -20218,4 +20218,11 @@ return [
 	'switched_off_it_shows_the_logo_drawn_with_its_look' => 'Si está apagado, muestra el logotipo dibujado con su diseño.',
 	'by_night_and_on_a_dark_ground_stands_the_logo_of_the_foot' => 'En modo oscuro y sobre fondos oscuros muestra el logotipo del pie.',
 	'last_7_days' => 'Últimos 7 días',
+	'myfatoorah_ready_to_take_payments' => 'MyFatoorah está lista para cobrar',
+	'myfatoorah_switched_off_on_this_page' => 'MyFatoorah está desactivada en esta página',
+	'myfatoorah_digital_payment_is_off_for_the_whole_store' => 'El pago digital está desactivado en toda la tienda',
+	'myfatoorah_no_api_key_saved_for_the_selected_mode' => 'No hay clave guardada para la cuenta elegida',
+	'myfatoorah_no_webhook_secret_saved' => 'No hay secreto de webhook guardado y sin él no se puede confiar en un aviso del proveedor',
+	'myfatoorah_store_currency_is_not_settled_by_this_account' => 'Esta cuenta no liquida en la moneda de la tienda',
+	'myfatoorah_address_for_real_payments_in_this_country_is_not_entered_yet' => 'La dirección donde MyFatoorah cobra los pagos reales de este país aún no está registrada en este servidor',
 ];

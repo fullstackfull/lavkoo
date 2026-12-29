@@ -10,7 +10,7 @@
 | `key_name` is `fatoorah`. Nothing here is a secret, so this file is safe to commit.
 |
 | That row, `hosts`, `allowed_hosts` and `currency` below are the PLATFORM's one connection, which is
-| the Saudi account and the default for every payment that names no other. A company with a gateway
+| the account of the shop's own country and the default for every payment that names no other. A company with a gateway
 | account of its own (GCC-21, `payment_gateway_accounts`) brings its own key and webhook secret, is
 | called on the host `account_hosts` lists for its country, and is charged in its market's currency.
 |
@@ -22,6 +22,39 @@
 | side by side and only some v3 paths are documented. A path that moves can be corrected by
 | deployment without a code change.
 */
+
+/*
+| The one host a COMPANY's gateway account is called on: storefront country => environment => host.
+|
+| A security gate like the list above, and for the same reason it lives here and never in the
+| database: an account names its country and its environment, and nothing on an account, on a panel
+| screen or in a stored row can name a host. A country and environment with no host listed is refused
+| with a reason BEFORE the account's key is used -- no payment starts, nothing is looked up and no
+| refund is sent -- and it is never answered with another country's host.
+|
+| Shipped with the two hosts this integration already calls. The sandbox is one and the same for every
+| country, so it is listed for all six. For production only Saudi Arabia is listed: the provider serves
+| each country from a host of its own, and a host goes in here once somebody has read it in the
+| company's own MyFatoorah agreement or portal, because a wrong one is where a live key would be sent.
+| To open one: 'KW' => ['test' => ..., 'live' => 'https://<the host MyFatoorah gave for Kuwait>'].
+| To close it again: take the line out; payments already taken through it are then refused until it is
+| put back, and are never sent anywhere else.
+*/
+$accountHosts = [
+    'SA' => ['test' => 'https://apitest.myfatoorah.com', 'live' => 'https://api-sa.myfatoorah.com'],
+    'AE' => ['test' => 'https://apitest.myfatoorah.com'],
+    'KW' => ['test' => 'https://apitest.myfatoorah.com'],
+    'QA' => ['test' => 'https://apitest.myfatoorah.com'],
+    'BH' => ['test' => 'https://apitest.myfatoorah.com'],
+    'OM' => ['test' => 'https://apitest.myfatoorah.com'],
+];
+
+/*
+| The platform's own account belongs to the country of the shop (config/home.php), so its production host is the one listed above for that country and no other.
+| Where none is listed the live mode is refused before its key is used, exactly as a company's account of that country is.
+*/
+$home = require __DIR__ . '/home.php';
+$liveAtHome = $accountHosts[$home['country']]['live'] ?? null;
 
 return [
 
@@ -64,43 +97,16 @@ return [
     */
     'hosts' => [
         'test' => env('MYFATOORAH_TEST_HOST', 'https://apitest.myfatoorah.com'),
-        'live' => env('MYFATOORAH_LIVE_HOST', 'https://api-sa.myfatoorah.com'),
+        'live' => env('MYFATOORAH_LIVE_HOST', $liveAtHome),
     ],
 
     /*
     | Only these hosts may ever be called with the PLATFORM's key, whatever the stored configuration
     | says. A typo or a tampered settings row cannot make the server post an API token to somewhere else.
     */
-    'allowed_hosts' => [
-        'apitest.myfatoorah.com',
-        'api-sa.myfatoorah.com',
-    ],
+    'allowed_hosts' => array_values(array_filter(['apitest.myfatoorah.com', parse_url((string) $liveAtHome, PHP_URL_HOST)])),
 
-    /*
-    | The one host a COMPANY's gateway account is called on: storefront country => environment => host.
-    |
-    | A security gate like the list above, and for the same reason it lives here and never in the
-    | database: an account names its country and its environment, and nothing on an account, on a panel
-    | screen or in a stored row can name a host. A country and environment with no host listed is refused
-    | with a reason BEFORE the account's key is used -- no payment starts, nothing is looked up and no
-    | refund is sent -- and it is never answered with another country's host.
-    |
-    | Shipped with the two hosts this integration already calls. The sandbox is one and the same for every
-    | country, so it is listed for all six. For production only Saudi Arabia is listed: the provider serves
-    | each country from a host of its own, and a host goes in here once somebody has read it in the
-    | company's own MyFatoorah agreement or portal, because a wrong one is where a live key would be sent.
-    | To open one: 'KW' => ['test' => ..., 'live' => 'https://<the host MyFatoorah gave for Kuwait>'].
-    | To close it again: take the line out; payments already taken through it are then refused until it is
-    | put back, and are never sent anywhere else.
-    */
-    'account_hosts' => [
-        'SA' => ['test' => 'https://apitest.myfatoorah.com', 'live' => 'https://api-sa.myfatoorah.com'],
-        'AE' => ['test' => 'https://apitest.myfatoorah.com'],
-        'KW' => ['test' => 'https://apitest.myfatoorah.com'],
-        'QA' => ['test' => 'https://apitest.myfatoorah.com'],
-        'BH' => ['test' => 'https://apitest.myfatoorah.com'],
-        'OM' => ['test' => 'https://apitest.myfatoorah.com'],
-    ],
+    'account_hosts' => $accountHosts,
 
     /*
     | Endpoint paths. The v3 paths below are the ones MyFatoorah documents literally; refunds have both
@@ -136,7 +142,7 @@ return [
     | never in this one. Either way a mismatch between what we charged and what MyFatoorah captured is
     | treated as a failure to verify, never as a payment.
     */
-    'currency' => env('MYFATOORAH_CURRENCY', (require __DIR__ . '/home.php')['currency']),
+    'currency' => env('MYFATOORAH_CURRENCY', $home['currency']),
 
     /*
     | HTTP behaviour. `connect_timeout` and `timeout` are seconds. A payment creation is never retried

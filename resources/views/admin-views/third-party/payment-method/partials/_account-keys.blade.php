@@ -8,7 +8,11 @@
         <input type="radio" name="mode" id="mode-{{ $mode }}" value="{{ $mode }}" required @checked($config['mode'] === $mode)>
         <label class="k-account__name" for="mode-{{ $mode }}">{{ $name }}</label>
         <span class="k-account__takes">{{ translate('takes_the_payments') }}</span>
-        <code class="k-account__host" dir="ltr">{{ $host }}</code>
+        @if ($host)
+            <code class="k-account__host" dir="ltr">{{ $host }}</code>
+        @else
+            <span class="k-account__host">{{ translate('myfatoorah_address_for_real_payments_in_this_country_is_not_entered_yet') }}</span>
+        @endif
     </div>
     @foreach ([
         ['api_key', $file['has_api_key'], $mode === 'test' ? translate('test_api_key') : translate('live_api_key')],
@@ -32,7 +36,7 @@
                 <b>{{ translate('never_tried_yet') }}</b>
             @endif
         </p>
-        <button type="submit" form="myfatoorah-test-{{ $mode }}" class="k-btn k-btn--secondary k-btn--sm" title="{{ translate('tries_the_key_that_is_saved') }}" @disabled(!$environmentEnabled)>
+        <button type="submit" form="myfatoorah-test-{{ $mode }}" class="k-btn k-btn--secondary k-btn--sm" title="{{ translate('tries_the_key_that_is_saved') }}" @disabled(!$environmentEnabled || !$host)>
             <x-k.icon name="plug" :size="15" />{{ $mode === 'test' ? translate('test_sandbox_connection') : translate('test_live_connection') }}
         </button>
     </div>

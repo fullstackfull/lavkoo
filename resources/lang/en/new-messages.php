@@ -23789,4 +23789,9 @@ return [
 	'the_latest_came_:when' => 'The latest came :when',
 	'shipments_that_wait_for_a_decision_:count' => 'Shipments that wait for a decision: :count',
 	'the_cash_on_delivery_settlement_is_not_verified' => 'The cash on delivery settlement is not verified',
+	'myfatoorah_digital_payment_is_off_for_the_whole_store' => 'Digital payment is switched off for the whole shop',
+	'myfatoorah_no_api_key_saved_for_the_selected_mode' => 'No API key is saved for the account that is chosen',
+	'myfatoorah_no_webhook_secret_saved' => 'No webhook secret is saved, so a message of the provider could not be trusted',
+	'myfatoorah_store_currency_is_not_settled_by_this_account' => 'This account does not settle in the currency of the shop',
+	'myfatoorah_address_for_real_payments_in_this_country_is_not_entered_yet' => 'The address MyFatoorah takes real payments of this country at is not entered on this server yet',
 ];

@@ -12900,4 +12900,11 @@ return [
 	'switched_off_it_shows_the_logo_drawn_with_its_look' => 'बंद होने पर साइट के डिज़ाइन के साथ बना लोगो दिखता है।',
 	'by_night_and_on_a_dark_ground_stands_the_logo_of_the_foot' => 'डार्क मोड में और गहरी पृष्ठभूमि पर फ़ुटर का लोगो दिखता है।',
 	'last_7_days' => 'पिछले 7 दिन',
+	'myfatoorah_ready_to_take_payments' => 'माईफ़ातूराह भुगतान लेने के लिए तैयार है',
+	'myfatoorah_switched_off_on_this_page' => 'इस पृष्ठ पर माईफ़ातूराह बंद है',
+	'myfatoorah_digital_payment_is_off_for_the_whole_store' => 'पूरी दुकान में डिजिटल भुगतान बंद है',
+	'myfatoorah_no_api_key_saved_for_the_selected_mode' => 'चुने गए खाते की कोई कुंजी सहेजी नहीं गई है',
+	'myfatoorah_no_webhook_secret_saved' => 'वेबहुक की गुप्त कुंजी सहेजी नहीं गई है, इसलिए प्रदाता के संदेश पर भरोसा नहीं किया जा सकता',
+	'myfatoorah_store_currency_is_not_settled_by_this_account' => 'यह खाता दुकान की मुद्रा में निपटान नहीं करता',
+	'myfatoorah_address_for_real_payments_in_this_country_is_not_entered_yet' => 'इस देश के असली भुगतान लेने का माईफ़ातूराह पता इस सर्वर पर अभी दर्ज नहीं है',
 ];

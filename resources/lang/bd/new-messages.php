@@ -13049,4 +13049,11 @@ return [
 	'switched_off_it_shows_the_logo_drawn_with_its_look' => 'বন্ধ থাকলে সাইটের নকশার সঙ্গে আঁকা লোগোটি দেখা যায়।',
 	'by_night_and_on_a_dark_ground_stands_the_logo_of_the_foot' => 'ডার্ক মোডে ও গাঢ় পটভূমিতে ফুটারের লোগো দেখা যায়।',
 	'last_7_days' => 'গত ৭ দিন',
+	'myfatoorah_ready_to_take_payments' => 'মাইফাতুরাহ পেমেন্ট নেওয়ার জন্য প্রস্তুত',
+	'myfatoorah_switched_off_on_this_page' => 'এই পাতায় মাইফাতুরাহ বন্ধ আছে',
+	'myfatoorah_digital_payment_is_off_for_the_whole_store' => 'পুরো দোকানে ডিজিটাল পেমেন্ট বন্ধ আছে',
+	'myfatoorah_no_api_key_saved_for_the_selected_mode' => 'নির্বাচিত অ্যাকাউন্টের কোনো কী সংরক্ষিত নেই',
+	'myfatoorah_no_webhook_secret_saved' => 'ওয়েবহুকের গোপন কী সংরক্ষিত নেই, তাই সেবাদাতার বার্তা বিশ্বাস করা যায় না',
+	'myfatoorah_store_currency_is_not_settled_by_this_account' => 'এই অ্যাকাউন্ট দোকানের মুদ্রায় নিষ্পত্তি করে না',
+	'myfatoorah_address_for_real_payments_in_this_country_is_not_entered_yet' => 'এই দেশের আসল পেমেন্ট নেওয়ার মাইফাতুরাহ ঠিকানা এই সার্ভারে এখনো দেওয়া হয়নি',
 ];

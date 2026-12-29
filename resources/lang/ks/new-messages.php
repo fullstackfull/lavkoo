@@ -20229,4 +20229,11 @@ return [
 	'the_latest_came_:when' => 'وصل آخرها :when',
 	'shipments_that_wait_for_a_decision_:count' => 'شحنات بانتظار قرار: :count',
 	'the_cash_on_delivery_settlement_is_not_verified' => 'تسوية الدفع عند الاستلام غير موثّقة',
+	'myfatoorah_ready_to_take_payments' => 'ماي فاتورة جاهزة لاستقبال الدفعات',
+	'myfatoorah_switched_off_on_this_page' => 'ماي فاتورة متوقفة من هذه الصفحة',
+	'myfatoorah_digital_payment_is_off_for_the_whole_store' => 'الدفع الإلكتروني متوقف في المتجر كله',
+	'myfatoorah_no_api_key_saved_for_the_selected_mode' => 'لا يوجد مفتاح محفوظ للحساب المختار',
+	'myfatoorah_no_webhook_secret_saved' => 'المفتاح السري لإشعارات الشركة غير محفوظ، ولا يمكن الوثوق بإشعار من دونه',
+	'myfatoorah_store_currency_is_not_settled_by_this_account' => 'هذا الحساب لا يسوّي المبالغ بعملة المتجر',
+	'myfatoorah_address_for_real_payments_in_this_country_is_not_entered_yet' => 'عنوان ماي فاتورة للدفعات الحقيقية في هذا البلد غير مسجّل على هذا الخادم بعد',
 ];

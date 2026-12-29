@@ -115,6 +115,9 @@ class GatewayConfigRepository
      * attacker would want from it is to point the API key at a host of their own. The configured host is
      * therefore checked against `myfatoorah.allowed_hosts` and, if it is not there, the documented
      * default is used instead of it.
+     *
+     * For real payments that default is the host listed for the shop's own country, and none where none
+     * is listed: a key goes to the host of its own country or nowhere.
      */
     private function baseUrlFor(string $mode): string
     {
@@ -128,7 +131,7 @@ class GatewayConfigRepository
             return rtrim($configured, '/');
         }
 
-        return $mode === 'live' ? 'https://api-sa.myfatoorah.com' : 'https://apitest.myfatoorah.com';
+        return $mode === 'live' ? (string) AccountHosts::baseUrlFor(country: HomeCountry::code(), environment: $mode) : 'https://apitest.myfatoorah.com';
     }
 
     private function decodeValues(?object $row, string $mode): array
