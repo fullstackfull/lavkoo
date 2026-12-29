@@ -27,6 +27,7 @@ use Tests\TestCase;
  * the default currency once more, because its decimals are read from the currency. No amount, row, answer, file or push moved.
  *
  * Seven headings of the two files were written again the same day, in plainer words. Every figure under them is still the one recorded then.
+ * The hint in the empty box of a withdrawal reads "Enter amount to withdraw" since the words of the panels were read once more.
  */
 class ARidersOneWalletIsWhatItWasTest extends TestCase
 {

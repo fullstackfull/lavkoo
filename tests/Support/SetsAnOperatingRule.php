@@ -33,7 +33,8 @@ trait SetsAnOperatingRule
                 match (true) {
                     $column === 'id' => $table->id(),
                     str_ends_with($column, '_at') || str_ends_with($column, '_until') => $table->timestamp($column)->nullable(),
-                    preg_match('/(_id|_by|count|attempts|failures|qty|quantity|stock|units)$/', $column) === 1 => $table->bigInteger($column)->nullable(),
+                    in_array($column, ['visitor_id', 'entity_id'], true) => $table->string($column, 191)->nullable(),
+                    preg_match('/(_id|count|attempts|failures|qty|quantity|stock|units)$/', $column) === 1 => $table->bigInteger($column)->nullable(),
                     preg_match('/(price|amount|rate|cost|rating|balance)$/', $column) === 1 => $table->decimal($column, 24, 4)->nullable(),
                     preg_match('/^(details|payload|metadata|action_params|before|after|images)$/', $column) === 1 => $table->longText($column)->nullable(),
                     default => $table->string($column, 191)->nullable(),

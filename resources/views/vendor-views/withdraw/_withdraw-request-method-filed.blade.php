@@ -1,7 +1,6 @@
 @if(!$withdrawalMethod)
     <div class="alert alert-soft-warning mb-0" role="alert">{{ translate('payout_method_is_no_longer_offered') }}</div>
-    @php(return)
-@endif
+@else
 
 @if($method_type == 'custom' && isset($vendorWithdrawMethod))
     @php($methodInfo = is_array($vendorWithdrawMethod->method_info) ? $vendorWithdrawMethod->method_info : json_decode($vendorWithdrawMethod->method_info, true))
@@ -69,3 +68,4 @@
            @endif
            >
 </div>
+@endif
