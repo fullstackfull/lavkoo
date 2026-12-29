@@ -53,7 +53,7 @@ return new class extends Migration
 
         // Indexed separately: adding an index inside the same closure as the column that backs it
         // fails on MySQL, which resolves the whole ALTER before the index sees the new column.
-        if (Schema::hasColumn('theme_sections', 'uuid')) {
+        if (Schema::hasColumn('theme_sections', 'uuid') && !Schema::hasIndex('theme_sections', 'theme_sections_uuid_index')) {
             Schema::table('theme_sections', function (Blueprint $table) {
                 $table->index('uuid', 'theme_sections_uuid_index');
             });
