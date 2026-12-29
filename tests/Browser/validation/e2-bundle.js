@@ -60,7 +60,9 @@ const PERCENT = 15;
         check(`the set: ${PERCENT} of a hundred off both goods in the basket`, [['GET', '/api/v1/cart']], coins(plain - expected), near(coins(plain - expected), coins(sold)), { note: `the basket asks ${coins(sold)}` });
         const site = await (await browser.newContext({ locale: 'ar', viewport: { width: 1440, height: 900 } })).newPage();
         const page = await S.open(site, S.shopOf(market) || '/').catch(() => null);
-        await site.getByText('مجموعة العناية').first().scrollIntoViewIfNeeded().catch(() => null);
+        await site.locator('.ml-bundle').first().scrollIntoViewIfNeeded().catch(() => null);
+        // The part comes into view with a movement: what it says is read once it stands still.
+        await site.waitForTimeout(1500);
         const words = page && page.status() === 200 ? await site.locator('body').innerText() : '';
         check('the set: the first page says what the set costs', [['GET', '/']], true, S.amounts(words).some((figure) => Math.abs(figure - coins(sold)) < 0.0005), { actual: page ? `${page.status()} ${coins(sold)} is not among ${S.amounts(words).slice(0, 12)}` : 'the page did not open', evidence: await shot(site, `e2-bundle-${market}`) });
         await site.context().close();

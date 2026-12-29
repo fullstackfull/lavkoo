@@ -97,7 +97,7 @@ const theMarket = async (browser, market) => {
             seen.push(text);
             await evidence(page, name.replace(' ', '-'));
         }
-        const cards = () => page.locator('.product-single-hover').evaluateAll((boxes) => boxes.map((box) => ({ slug: box.querySelector('a[href*="/product/"]').href.split('/product/')[1], price: box.querySelector('.product-price .text-accent').innerText })));
+        const cards = () => page.locator('.product-single-hover').evaluateAll((boxes) => boxes.map((box) => ({ slug: box.querySelector('a[href*="/product/"]').href.split('/product/')[1], price: box.querySelector('.lk-price__now').innerText })));
         const inDatabase = new Map(goods.map((product) => [product.slug, product]));
         const wrong = (await cards()).filter(({ slug, price: said }) => !inDatabase.get(slug) || S.amounts(said).at(-1) !== price(inDatabase.get(slug)));
         // A deal of the day or a flash deal lowers the price of its own goods, and says so.
