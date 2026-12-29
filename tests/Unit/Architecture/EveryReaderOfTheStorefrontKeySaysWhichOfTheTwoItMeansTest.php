@@ -94,6 +94,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/Fulfillment/Support/MarketPostalCode.php' => 'how a postal code is written is a rule of the country',
         'app/Services/Fulfillment/Support/ProductsOfAnAccount.php' => 'a country\'s warehouse counts the stock of every shop in it',
         'app/Services/Identity/CustomerPhone.php' => 'a local number is completed with the dialling code of the country',
+        'app/Services/Localization/NamesOfTheMonths.php' => 'the months are called as the country calls them, in every shop of it',
         'app/Services/Marketing/MarketingConsent.php' => 'a second shop of a country is a market of its own for a consent',
         'app/Services/Marketing/MarketingMarket.php' => 'a refusal that names no shop is filed under every one, the second shops of a country too',
         'app/Services/Analytics/Reporting/WordsOfTheVisits.php' => 'the market whose own money a visit was counted in is named by its country',
