@@ -2,7 +2,7 @@
 
 namespace App\Services\Documents;
 
-use Illuminate\Support\Facades\File;
+use Mpdf\Cache;
 use Mpdf\Config\ConfigVariables;
 use Mpdf\Config\FontVariables;
 use Mpdf\Mpdf;
@@ -40,14 +40,11 @@ final class Paper
 
     /**
      * The library puts its drawings into one folder and clears the old ones away after every paper. Two papers written at once then reach for the
-     * same file, and the second failed because the first had already taken it: the shop clears the folder itself and minds no file that is gone.
+     * same file, and the second was lost because the first had already taken it. So the folder is cleared before a paper is begun, and a file that is
+     * gone ends the clearing and not the paper: whoever took it is clearing the folder.
      */
     private static function clearWhatOldPapersLeft(string $folder): void
     {
-        foreach (File::glob("{$folder}/*") ?: [] as $left) {
-            if (!is_dir($left) && @filemtime($left) < time() - self::AN_HOUR) {
-                File::delete($left);
-            }
-        }
+        rescue(static fn () => (new Cache(basePath: $folder, cleanupInterval: self::AN_HOUR))->clearOld(), report: false);
     }
 }
