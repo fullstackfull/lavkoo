@@ -30,6 +30,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\BuildsStaffScopeWorld;
@@ -311,6 +312,19 @@ class ThemeStudioTest extends TestCase
         $this->assertSame('#053522', strtoupper($signature['colors']['primary']));
         $this->assertSame('elegant', $signature['experience']['motion']['level']);
         $this->assertArrayNotHasKey('columns_desktop', $signature['experience']['layout']);
+    }
+
+    /** The page of the logos shows the site in small. It wore the two colours of that page, which the look of the site goes before, so a shop saw colours no customer sees. */
+    public function test_the_shop_in_small_wears_the_look_customers_see(): void
+    {
+        $inSmall = static fn (): string => view('admin-views.business-settings.partials._face', ['businessSetting' => ['primary_color' => '#1b7fed', 'secondary_color' => '#000000']])->render();
+
+        $this->publishLook('SA', ['light' => ['primary' => '#5A2036', 'accent' => '#A07040']]);
+        $this->assertStringContainsString('data-k-face="look" style="--k-one: #5A2036; --k-two: #A07040"', $inSmall());
+
+        Schema::drop('theme_versions');
+        $this->forgetWhatTheThemeResolverLearnt();
+        $this->assertStringContainsString('data-k-face="colours" style="--k-one: #1b7fed; --k-two: #000000"', $inSmall());
     }
 
     /** The site is drawn from these where its theme cannot be read, and an address left from an older shop drew it in that shop's violet. */
