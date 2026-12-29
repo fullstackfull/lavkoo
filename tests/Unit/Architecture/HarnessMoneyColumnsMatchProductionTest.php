@@ -156,6 +156,10 @@ class HarnessMoneyColumnsMatchProductionTest extends TestCase
             'count' => 1,
             'why' => 'it builds every table of the platform from `tests/Fixtures/whole-shop-structure.json`; each amount is declared decimal(40,20)',
         ],
+        'tests/Support/Structure/TheInstallation.php' => [
+            'count' => 1,
+            'why' => 'it builds the tables of an installation from its own dump, and each amount has the precision the dump gives it',
+        ],
     ];
 
     /** @var ?array<string, array{current: array{0: int, 1: int}, states: array<string, string>}> */
