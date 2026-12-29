@@ -286,7 +286,7 @@ trait  SmsGateway
         if (isset($config) && $config['status'] == 1) {
 
             $receiver = str_replace("+", "", $receiver);
-            $message = str_replace("#OTP#", $otp, "Your otp is #OTP#.");
+            $message = str_replace("#OTP#", $otp, self::wordsOfTheCode(config: $config));
 
             $postRequest = array(
                 "sender" => $config['sender_id'],
@@ -321,7 +321,7 @@ trait  SmsGateway
         $response = 'error';
         if (isset($config) && $config['status'] == 1) {
 
-            $message = str_replace("#OTP#", $otp, "Your otp is #OTP#.");
+            $message = str_replace("#OTP#", $otp, self::wordsOfTheCode(config: $config));
 
             $ch = curl_init();
             curl_setopt($ch, CURLOPT_URL, "https://" . $config['space_url'] . "/api/laml/2010-04-01/Accounts/" . $config['project_id'] . "/Messages");
@@ -332,7 +332,7 @@ trait  SmsGateway
             ]);
             curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
             curl_setopt($ch, CURLOPT_USERPWD, $config['project_id'] . ':' . $config['token']);
-            curl_setopt($ch, CURLOPT_POSTFIELDS, "From=" . $config['from'] . "&To=" . $receiver . "&Body=" . $message);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, "From=" . $config['from'] . "&To=" . $receiver . "&Body=" . urlencode($message));
 
             $response = curl_exec($ch);
             $error = curl_error($ch);
@@ -605,6 +605,14 @@ trait  SmsGateway
             }
         }
         return $response;
+    }
+
+    /** A text without the sign of the code would leave the customer without a code, so it counts as none. */
+    private static function wordsOfTheCode(array $config): string
+    {
+        $saved = (string) ($config['otp_template'] ?? '');
+
+        return str_contains($saved, '#OTP#') ? $saved : 'Your otp is #OTP#.';
     }
 
     public static function get_settings($name)
