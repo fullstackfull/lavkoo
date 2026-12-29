@@ -70,7 +70,7 @@
                                 <a href="{{ route('product', $product->slug) }}" class="lk-hero-product">
                                     <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}" alt="" width="64" height="64" @if (!$early) loading="lazy" @endif decoding="async">
                                     <span class="lk-hero-product__name">{{ $product->name }}</span>
-                                    <x-lk.price :now="webCurrencyConverter(amount: $now)" :before="$now < $before ? webCurrencyConverter(amount: $before) : null" />
+                                    <x-lk.price :now="getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'string')" :before="$now < $before ? webCurrencyConverter(amount: $before) : null" />
                                 </a>
                             @endif
                         </div>

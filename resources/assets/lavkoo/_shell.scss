@@ -53,6 +53,7 @@ body.lk .lk-top__cart > .lk-top__tool { display: inline-flex; align-items: cente
 body.lk .lk-top__sum { display: none; font-family: var(--lk-font-en), var(--lk-font); font-size: calc(14.5px * var(--lk-scale, 1)); font-weight: 600; white-space: nowrap; }
 @media (min-width: 1360px) { body.lk .lk-top__cart > .lk-top__tool { width: auto; padding-inline: 12px 16px; gap: 12px; border-radius: 999px; background: var(--lk-fill); .lk-top__lamp { inset-inline: 24px auto; } } body.lk .lk-top__sum { display: inline; } }
 body.lk .lk-top__face { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--lk-pane-over); }
+body.lk b.lk-top__face { display: grid; place-items: center; background: var(--lk-lamp); color: var(--lk-lamp-ink); font-size: calc(16px * var(--lk-scale, 1)); font-weight: 700; line-height: 1; }
 body.lk .lk-top__place { display: inline-flex; align-items: center; gap: 9px; flex: none; min-height: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--lk-text); text-align: start; cursor: pointer; transition: background-color var(--lk-press); > span { display: grid; line-height: 1.35; } b { max-width: 130px; overflow: hidden; font-size: calc(13.5px * var(--lk-scale, 1)); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; } small { color: var(--lk-second-ink); font-size: calc(12.5px * var(--lk-scale, 1)); white-space: nowrap; } @media (hover: hover) { &:hover { background: var(--lk-fill-strong); } } }
 
 // What drops out of the header: the account, the brands, the offers
@@ -310,6 +311,7 @@ body.lk .btn-scroll-top:not(.show) { opacity: 0; visibility: hidden; } body.lk .
 body.lk .cookie-section, body.lk .lk-cookie { position: fixed; z-index: 1240; inset: auto auto 20px; inset-inline-start: 20px; display: grid; gap: 14px; width: min(400px, calc(100vw - 24px)); padding: 20px 22px; border: 1px solid var(--lk-side-edge); border-top-color: var(--lk-lit-edge); border-radius: 26px; background: var(--lk-pane-over); color: var(--lk-text); box-shadow: 0 34px 60px -26px rgb(3 17 11 / .55); h2 { margin: 0 0 4px; font-size: calc(17px * var(--lk-scale, 1)); } .cookie-text { color: var(--lk-second-ink); line-height: 1.7; } > div:last-child { display: flex; gap: 8px; > * { flex: 1 1 0; } } }
 @include phone { body.lk .lk-cookie { inset-inline: 12px; bottom: calc(var(--lk-bars, 74px) + 12px); width: auto; } }
 
-// What nobody sees yet is not laid out before the first picture stands: the shut menu and the shut basket wait for the first touch, and what lies further down for the moment the page has nothing else to do (signature.js).
-body.lk:not(.is-woken) #navbarCollapse:not(.show, .collapsing), body.lk:not(.is-woken, .k-cart-open) .lk-bag.lk-bag { content-visibility: hidden; }
-body.lk :is(.tbs ~ .tbs, .lk-foot):not(.is-laid) { content-visibility: auto; contain-intrinsic-size: auto 700px; overflow-clip-margin: 60px; }
+// What nobody sees yet is not laid out before the first picture stands: the shut menu of a phone and the shut basket wait for the first touch, and what lies further down for the moment the page has nothing else to do (signature.js). On a wide page the menu is no drawer: it stands in the head and is read at once.
+@include narrow { html.lk-js body.lk:not(.is-woken) #navbarCollapse:not(.show, .collapsing) { content-visibility: hidden; } }
+html.lk-js body.lk:not(.is-woken, .k-cart-open) .lk-bag.lk-bag { content-visibility: hidden; }
+html.lk-js body.lk :is(.tbs ~ .tbs, .lk-foot):not(.is-laid) { content-visibility: auto; contain-intrinsic-size: auto 700px; overflow-clip-margin: 60px; }

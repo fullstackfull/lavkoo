@@ -21692,7 +21692,7 @@ return [
 	'talk_to_us_as_you_like' => 'Talk to us the way you like',
 	'a_call_a_chat_or_a_letter_people_of_the_shop_answer' => 'A call, a chat or a letter. The team of the shop answers you.',
 	'something_wrong_with_an_order' => 'Something wrong with an order',
-	'open_a_support_ticket' => 'Open a support ticket',
+	'open_a_support_ticket' => 'Open a support request',
 	'your_letter_has_reached_us' => 'Your letter has reached us',
 	'we_read_it_and_answer_to_the_mail_address_you_wrote' => 'We read it and answer you at the email address you wrote.',
 	'write_another_letter' => 'Write another letter',

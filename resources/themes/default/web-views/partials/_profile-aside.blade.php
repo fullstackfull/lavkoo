@@ -4,6 +4,6 @@
     <div class="__customer-sidebar lk-pane lk-aside" id="shop-sidebar">
         @include('web-views.partials._account-who')
         @include('web-views.partials._account-doors')
-        <a class="lk-aside__out" href="{{ route('customer.auth.logout') }}"><x-lk.icon name="power" />{{ translate('logout') }}</a>
+        <a class="lk-aside__out" href="{{ route('customer.auth.logout') }}"><x-lk.icon name="power" />{{ translate('sign_out') }}</a>
     </div>
 </div>

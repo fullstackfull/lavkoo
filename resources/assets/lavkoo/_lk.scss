@@ -109,6 +109,11 @@ body.lk .lk-line-of-tabs { display: flex; gap: 2px; max-width: 100%; width: fit-
   :is(a, button) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 6px 20px; border: 0; border-radius: 999px; background: none; color: var(--lk-text); font-size: calc(14.5px * var(--lk-scale, 1)); font-weight: 600; text-decoration: none; white-space: nowrap; transition: color var(--lk-swift); @include press; &:active { transform: none; } }
   :is(.active, .is-active, [aria-selected="true"], [aria-current]) { color: var(--lk-lamp-ink); } &:not(.has-pill) :is(.active, .is-active, [aria-selected="true"], [aria-current]) { background: var(--lk-lamp); }
 }
+// Where the row runs on under the edge it fades there, so that one sees there is more; at its end it stands clear.
+@property --lk-fade-in { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --lk-fade-out { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes lk-runs-on { 0% { --lk-fade-in: 0px; --lk-fade-out: 44px; } 15%, 85% { --lk-fade-in: 44px; --lk-fade-out: 44px; } 100% { --lk-fade-in: 44px; --lk-fade-out: 0px; } }
+@supports (animation-timeline: scroll(self inline)) { body.lk .lk-line-of-tabs { --lk-to: right; -webkit-mask: linear-gradient(to var(--lk-to), transparent, #000 var(--lk-fade-in) calc(100% - var(--lk-fade-out)), transparent); mask: linear-gradient(to var(--lk-to), transparent, #000 var(--lk-fade-in) calc(100% - var(--lk-fade-out)), transparent); animation: lk-runs-on 1s linear both; animation-timeline: scroll(self inline); } [dir="rtl"] body.lk .lk-line-of-tabs, body.lk[dir="rtl"] .lk-line-of-tabs { --lk-to: left; } }
 @media (max-width: 767.98px) { body.lk .lk-pager { .is-far { display: none; } .is-last { display: flex; align-items: center; &::before { content: "…"; margin-inline-end: 6px; color: var(--lk-muted-text); } } } }
 body.lk .lk-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; @include quiet-list; font-family: var(--lk-font-en);
   li > * { display: grid; place-items: center; min-width: 46px; height: 46px; padding: 0 6px; border: 0; border-radius: 46px; background: none; color: var(--lk-text); font-size: calc(15px * var(--lk-scale, 1)); font-weight: 500; text-decoration: none; }

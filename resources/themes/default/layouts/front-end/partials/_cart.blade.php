@@ -30,8 +30,8 @@
             $sub_total = 0;
             $totalSavedAmount = 0;
             foreach ($cart as $cartItem) {
-                $sub_total += ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'];
-                $totalSavedAmount += $cartItem->discount * $cartItem->quantity;
+                $sub_total += $cartItem['price'] * $cartItem['quantity'] - \App\Services\Checkout\WholeCoins::of(amount: $cartItem['discount'] * $cartItem['quantity']);
+                $totalSavedAmount += \App\Services\Checkout\WholeCoins::of(amount: $cartItem->discount * $cartItem->quantity);
             }
             if (session()->has('coupon_discount') && session('coupon_discount') > 0 && session('coupon_type') != 'free_delivery') {
                 $totalSavedAmount += session('coupon_discount');
@@ -62,23 +62,23 @@
                         <li class="lk-line {{ !$product || $product->status == 0 ? 'is-gone' : '' }}" data-lk-line="{{ $cartItem['id'] }}" data-lk-again="{{ json_encode(array_filter($again)) }}">
                             <a class="lk-line__photo" href="{{ route('product', $cartItem['slug']) }}" tabindex="-1" aria-hidden="true"><x-lk.arch :src="getStorageImages(path: $product?->thumbnail_full_url, type: 'backend-product')" :width="72" :height="90" /></a>
                             <div class="lk-line__said">
-                                <a class="lk-line__name" href="{{ route('product', $cartItem['slug']) }}">{{ $cartItem['name'] }}</a>
+                                <a class="lk-line__name" href="{{ route('product', $cartItem['slug']) }}">{{ $product?->name ?: $cartItem['name'] }}</a>
                                 @if (!empty($cartItem['variant']))<span class="lk-line__kind"><bdi>{{ $cartItem['variant'] }}</bdi></span>@endif
                                 @if (!$product || $product->status == 0)<span class="lk-line__wrong"><x-lk.icon name="alert" size="16" />{{ translate('product_not_available_right_now') }}</span>@endif
                             </div>
                             <div class="lk-line__many">
                                 @if (isset($product->status) && $product->status == 1)
                                     <x-lk.stepper :label="translate('quantity')" class="{{ $isTheLeast ? 'is-the-least' : '' }}">
-                                        <button type="button" class="quantity__minus action-update-cart-quantity" aria-label="{{ translate('less') }}: {{ $cartItem['name'] }}" data-cart-id="{{ $cartItem['id'] }}" data-product-id="{{ $cartItem['product_id'] }}" data-action="-1" data-event="minus"><x-lk.icon name="minus" /><x-lk.icon name="trash" /></button>
-                                        <input type="text" inputmode="numeric" class="lk-stepper__of cart-qty-input cartQuantity{{ $cartItem['id'] }} action-update-cart-quantity" value="{{ $cartItem['quantity'] }}" name="quantity" id="cartQuantity{{ $cartItem['id'] }}" aria-label="{{ translate('quantity') }}: {{ $cartItem['name'] }}"
+                                        <button type="button" class="quantity__minus action-update-cart-quantity" aria-label="{{ translate('less') }}: {{ $product?->name ?: $cartItem['name'] }}" data-cart-id="{{ $cartItem['id'] }}" data-product-id="{{ $cartItem['product_id'] }}" data-action="-1" data-event="minus"><x-lk.icon name="minus" /><x-lk.icon name="trash" /></button>
+                                        <input type="text" inputmode="numeric" class="lk-stepper__of cart-qty-input cartQuantity{{ $cartItem['id'] }} action-update-cart-quantity" value="{{ $cartItem['quantity'] }}" name="quantity" id="cartQuantity{{ $cartItem['id'] }}" aria-label="{{ translate('quantity') }}: {{ $product?->name ?: $cartItem['name'] }}"
                                                data-cart-id="{{ $cartItem['id'] }}" data-product-id="{{ $cartItem['product_id'] }}" data-action="0" data-event="" data-current-stock="{{ $getProductCurrentStock }}" data-min="{{ $least }}" autocomplete="off" required>
-                                        <button type="button" class="quantity__plus action-update-cart-quantity" aria-label="{{ translate('more') }}: {{ $cartItem['name'] }}" data-cart-id="{{ $cartItem['id'] }}" data-product-id="{{ $cartItem['product_id'] }}" data-action="1" data-event=""><x-lk.icon name="plus" /></button>
+                                        <button type="button" class="quantity__plus action-update-cart-quantity" aria-label="{{ translate('more') }}: {{ $product?->name ?: $cartItem['name'] }}" data-cart-id="{{ $cartItem['id'] }}" data-product-id="{{ $cartItem['product_id'] }}" data-action="1" data-event=""><x-lk.icon name="plus" /></button>
                                     </x-lk.stepper>
                                 @else
                                     <x-lk.button kind="back" :small="true" icon="trash" class="action-update-cart-quantity" data-cart-id="{{ $cartItem['id'] }}" data-product-id="{{ $cartItem['product_id'] }}" data-action="-1" data-event="minus">{{ translate('remove') }}</x-lk.button>
                                 @endif
                             </div>
-                            <x-lk.price class="lk-line__sum" :now="webCurrencyConverter(amount: ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'])" written="discount_price_of_{{ $cartItem['id'] }}" />
+                            <x-lk.price class="lk-line__sum" :now="webCurrencyConverter(amount: $cartItem['price'] * $cartItem['quantity'] - \App\Services\Checkout\WholeCoins::of(amount: $cartItem['discount'] * $cartItem['quantity']))" written="discount_price_of_{{ $cartItem['id'] }}" />
                         </li>
                     @endforeach
                 </ul>

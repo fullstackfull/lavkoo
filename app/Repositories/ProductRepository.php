@@ -344,6 +344,7 @@ class ProductRepository implements ProductRepositoryInterface
                     return $query->active();
                 });
             })
+            ->when(isset($relations['brand']), static fn ($query) => $query->with($relations['brand']))
             ->when(isset($relations['seller.shop']), function ($query) use ($relations) {
                 return $query->with($relations['seller.shop']);
             })

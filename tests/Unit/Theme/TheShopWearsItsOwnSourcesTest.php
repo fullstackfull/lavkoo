@@ -135,6 +135,17 @@ class TheShopWearsItsOwnSourcesTest extends TestCase
         }
     }
 
+    /** The menu of a phone is a drawer and may wait for the first touch. On a wide page it stands in the head, and held back it was an empty band there until somebody clicked. */
+    public function test_the_menu_is_held_back_only_where_it_is_a_drawer(): void
+    {
+        $held = preg_grep('~#navbarCollapse[^{}]*\{[^{}]*content-visibility:\s*hidden~', explode('@media', $this->read(public_path('assets/lavkoo/css/signature.css'))));
+
+        $this->assertNotSame([], $held);
+        foreach ($held as $rules) {
+            $this->assertMatchesRegularExpression('~^\s*\(max-width:\s*991\.98px\)~', $rules);
+        }
+    }
+
     /** The families are written after the look, or a page would draw itself with the look alone. */
     public function test_the_frame_writes_the_sheet_of_the_page_last(): void
     {

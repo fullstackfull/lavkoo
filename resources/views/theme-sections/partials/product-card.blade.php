@@ -18,7 +18,7 @@
     $__saved = max(0, $__unitPrice - (float) $__price);
     // Told as a share, computed from the two prices, so that a saving of a fixed amount reads the same way.
     $__off = $__unitPrice > 0 && $__saved > 0 ? (int) round($__saved / $__unitPrice * 100) : 0;
-    $__shownPrice = webCurrencyConverter(amount: $__price);
+    $__shownPrice = getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'string');
 
     $__rating = getOverallRating($product->reviews);
     // A list that did not ask for the brands of its products does not ask for them one by one.

@@ -4,6 +4,7 @@ namespace App\Services\Theme;
 
 use App\Models\Attribute;
 use App\Models\Product;
+use App\Services\Checkout\WholeCoins;
 
 /**
  * What the look of the shop shows beside the choices on a product's page: its shades in a list of their own, and what each option costs. Both are read from the
@@ -105,7 +106,7 @@ final class ProductChoices
         $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $price);
 
         return [
-            'price' => webCurrencyConverter(amount: $price - $discount),
+            'price' => webCurrencyConverter(amount: $price - WholeCoins::of(amount: $discount)),
             'before' => $discount > 0 ? webCurrencyConverter(amount: $price) : null,
             'is_there' => $product->product_type !== 'physical' || $stock >= $quantity,
         ];

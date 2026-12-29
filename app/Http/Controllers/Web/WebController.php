@@ -1356,7 +1356,7 @@ class WebController extends Controller
 
         $wishlists = Wishlist::with([
                 'productFullInfo' => function ($query) {
-                    $query->with(['digitalVariation','seller.shop', 'clearanceSale' => function ($query) {
+                    $query->with(['brand', 'digitalVariation', 'seller.shop', 'clearanceSale' => function ($query) {
                         $query->active();
                     }]);
                 },

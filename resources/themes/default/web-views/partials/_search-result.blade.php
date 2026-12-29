@@ -8,7 +8,7 @@
                 <a class="search-result-product" href="{{ route('product', $product['slug']) }}" data-product-name="{{ $product['name'] }}">
                     <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}" alt="" width="52" height="60" decoding="async">
                     <span class="lk-found__said"><b dir="auto">{{ $product['name'] }}</b>@if ($product->brand?->name)<small dir="auto">{{ $product->brand->name }}</small>@endif</span>
-                    <x-lk.price size="small" :now="webCurrencyConverter(amount: $__now)" :before="$__now < $product['unit_price'] ? webCurrencyConverter(amount: $product['unit_price']) : null" />
+                    <x-lk.price size="small" :now="getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'string')" :before="$__now < $product['unit_price'] ? webCurrencyConverter(amount: $product['unit_price']) : null" />
                 </a>
             </li>
         @endforeach

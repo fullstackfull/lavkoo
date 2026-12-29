@@ -80,7 +80,7 @@
         <div class="lk-foot__ways">
             {{-- Shop --}}
             <details class="lk-foot__way" open>
-                <summary>{{ translate('sections') }}<x-lk.icon name="chevron-down" /></summary>
+                <summary>{{ translate('products') }}<x-lk.icon name="chevron-down" /></summary>
                 <ul>
                     <li><a href="{{ route('products') }}">{{ translate('all_products') }}</a></li>
                     @if (getWebConfig(name: 'product_brand') && \Illuminate\Support\Facades\Route::has('brands'))

@@ -47,7 +47,7 @@ html:not(.lk-js) body.lk .lk-narrow__tree ul { display: block; }
 body.lk .lk-narrow__box { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border: 1.5px solid var(--lk-hair-strong); border-radius: 7px; transition: background-color var(--lk-press), border-color var(--lk-press); &::after { @include icon(check); font-size: 15px; color: var(--lk-on-primary); transform: scale(0); transition: transform var(--lk-swift) var(--lk-ease); } }
 body.lk a:is([aria-current], [aria-checked="true"]) > .lk-narrow__box { border-color: var(--lk-primary); background: var(--lk-primary); &::after { transform: none; } }
 body.lk .lk-narrow__names:not([data-lk-many]) .lk-narrow__box { display: none; }
-body.lk .lk-narrow .lk-chip { padding-inline: 14px; }
+body.lk .lk-narrow .lk-chip { padding-inline: 14px 8px; -moz-appearance: textfield; appearance: textfield; font-size: calc(15px * var(--lk-scale, 1)); &::-webkit-inner-spin-button { display: none; } }
 body.lk .lk-narrow [hidden] { display: none; }
 body.lk .lk-narrow__none { margin: 6px 0; color: var(--lk-second-ink); }
 body.lk .lk-narrow__more { min-height: 44px; padding: 0; border: 0; background: none; color: var(--lk-text); font-weight: 600; text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--lk-hair-strong); &:hover { text-decoration-color: currentColor; } &:focus-visible { outline: 2.5px solid var(--lk-primary); outline-offset: 3px; border-radius: 6px; } }
@@ -73,7 +73,7 @@ body.lk .lk-between__ends { display: grid; grid-template-columns: 1fr 1fr auto; 
   body.lk .lk-list__side { flex: 0; width: 0; } body.lk .lk-list { gap: 0; }
 }
 @media (max-width: 767.98px) {
-  body.lk #ajax-products-view { --in-a-row: var(--lk-columns, 2); }
+  body.lk #ajax-products-view { --in-a-row: var(--lk-columns, 2); column-gap: calc(var(--lk-gap) * .65); row-gap: calc(var(--lk-gap) * .8); }
   body.lk .lk-list-top__tools { flex-wrap: wrap; } body.lk .lk-list-top__search { flex: 1 0 100%; max-width: none; }
   body.lk .lk-sort { flex: 1 1 0; min-width: 0; > span { display: none; } select { flex: 1; min-width: 0; max-width: none; } }
   body.lk .lk-list-which { width: auto; margin-inline: calc(var(--lk-gutter, 15px) * -1); border-radius: 0; background: none; padding-inline: var(--lk-gutter, 15px); max-width: none; }

@@ -13,7 +13,7 @@
 @if ($cart->count() > 0)
     @foreach ($cart as $key => $cartItem)
         @php($subTotal += $cartItem['price'] * $cartItem['quantity'])
-        @php($totalDiscountOnProduct += $cartItem['discount'] * $cartItem['quantity'])
+        @php($totalDiscountOnProduct += \App\Services\Checkout\WholeCoins::of(amount: $cartItem['discount'] * $cartItem['quantity']))
     @endforeach
 
     @if (session()->missing('coupon_type') || session('coupon_type') != 'free_delivery')
@@ -61,7 +61,7 @@ $goOn = match (true) {
             @if (!$isInTheBasket && $cart->count() > 0)
                 <ul class="lk-sums__goods">
                     @foreach ($cart as $cartItem)
-                        <li><x-lk.arch :src="getStorageImages(path: $cartItem?->product?->thumbnail_full_url, type: 'product')" :width="44" :height="55" /><span class="lk-sums__name">{{ $cartItem['name'] }}</span><bdi class="lk-sums__many">× {{ $cartItem['quantity'] }}</bdi></li>
+                        <li><x-lk.arch :src="getStorageImages(path: $cartItem?->product?->thumbnail_full_url, type: 'product')" :width="44" :height="55" /><span class="lk-sums__name">{{ $cartItem->product?->name ?? $cartItem['name'] }}</span><bdi class="lk-sums__many">× {{ $cartItem['quantity'] }}</bdi></li>
                     @endforeach
                 </ul>
             @endif

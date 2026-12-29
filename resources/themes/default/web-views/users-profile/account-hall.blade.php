@@ -28,7 +28,7 @@
             <div class="lk-hall__rooms">
                 @include('web-views.partials._account-doors', ['roomy' => true])
                 <div class="lk-hall__leave">
-                    <x-lk.button kind="line" icon="power" :href="route('customer.auth.logout')">{{ translate('logout') }}</x-lk.button>
+                    <x-lk.button kind="line" icon="power" :href="route('customer.auth.logout')">{{ translate('sign_out') }}</x-lk.button>
                     <x-lk.button kind="text" data-lk-open="account-goes">{{ translate('delete_account') }}</x-lk.button>
                 </div>
             </div>

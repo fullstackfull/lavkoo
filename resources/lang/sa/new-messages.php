@@ -19166,7 +19166,7 @@ ____________________________________________________on_search_engines_and_see_th
 	'talk_to_us_as_you_like' => 'تواصل معنا كما يريحك',
 	'a_call_a_chat_or_a_letter_people_of_the_shop_answer' => 'مكالمة أو محادثة أو رسالة، ويجيبك فريق المتجر.',
 	'something_wrong_with_an_order' => 'مشكلة في طلب',
-	'open_a_support_ticket' => 'افتح تذكرة دعم',
+	'open_a_support_ticket' => 'افتح طلب دعم',
 	'your_letter_has_reached_us' => 'وصلتنا رسالتك',
 	'we_read_it_and_answer_to_the_mail_address_you_wrote' => 'نقرؤها ونرد عليك على البريد الإلكتروني الذي كتبته.',
 	'write_another_letter' => 'اكتب رسالة أخرى',

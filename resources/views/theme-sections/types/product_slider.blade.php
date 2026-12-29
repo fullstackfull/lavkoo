@@ -34,7 +34,7 @@
                             @if (!empty($product->brand?->name))<small>{{ $product->brand->name }}</small>@endif
                             <b>{{ $product->name }}</b>
                         </span>
-                        <x-lk.price class="ml-plist__price" :now="webCurrencyConverter(amount: getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'value'))" />
+                        <x-lk.price class="ml-plist__price" :now="getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'string')" />
                     </a>
                 </li>
             @endforeach

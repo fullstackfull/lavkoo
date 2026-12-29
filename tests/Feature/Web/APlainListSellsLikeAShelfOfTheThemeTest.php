@@ -83,6 +83,22 @@ class APlainListSellsLikeAShelfOfTheThemeTest extends TestCase
         $this->assertNotSame(webCurrencyConverter(amount: 100), $lower);
     }
 
+    /** 48.75 less 30 % is 34.125: the basket counts what is taken off in whole coins, and a card that rounded the rest by itself said one coin more. */
+    public function test_a_price_is_the_same_to_the_coin_wherever_the_product_is_met(): void
+    {
+        $product = $this->product(settings: ['product_type' => 'digital', 'unit_price' => 48.75, 'discount' => 30, 'discount_type' => 'percent', 'colors' => '[]', 'choice_options' => '[]']);
+        $product->setRelation('clearanceSale', null);
+        $product->setRelation('reviews', collect());
+
+        $onACard = strip_tags($this->card(product: $product));
+        $onTheShelfOfAShop = strip_tags(view()->file(resource_path('themes/default/web-views/partials/_seller-products-product-details.blade.php'), ['product' => $product])->render());
+
+        foreach ([$onACard, $onTheShelfOfAShop] as $written) {
+            $this->assertStringContainsString('34.12', $written);
+            $this->assertStringNotContainsString('34.13', $written);
+        }
+    }
+
     public function test_the_wishes_of_a_customer_are_asked_for_once_however_many_cards_there_are(): void
     {
         $wishes = Mockery::mock(SectionDataResolver::class)->makePartial();

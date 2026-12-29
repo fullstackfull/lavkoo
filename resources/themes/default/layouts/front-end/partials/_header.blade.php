@@ -78,14 +78,21 @@
                     <div class="lk-top__me dropdown">
                         {{-- href keeps the toggle reachable by the keyboard. --}}
                         <a class="lk-top__tool" href="#" id="profileDropdownButton" role="button" data-toggle="dropdown" data-display="static" aria-haspopup="true" aria-expanded="false" aria-label="{{ translate('account') }}">
-                            <img class="lk-top__face" alt="" width="36" height="36" src="{{ getStorageImages(path: auth('customer')->user()->image_full_url, type: 'avatar') }}">
+                            @php($me = auth('customer')->user())
+                            @if (($me->image_full_url['status'] ?? 404) == 200)
+                                <img class="lk-top__face" alt="" width="36" height="36" src="{{ getStorageImages(path: $me->image_full_url, type: 'avatar') }}">
+                            @elseif (trim($me['f_name'] . $me['l_name']) !== '')
+                                <b class="lk-top__face" aria-hidden="true">{{ mb_strtoupper(mb_substr(trim($me['f_name'] . $me['l_name']), 0, 1)) }}</b>
+                            @else
+                                <x-lk.icon name="user" size="21" />
+                            @endif
                         </a>
                         <div class="lk-drop is-end dropdown-menu" aria-labelledby="profileDropdownButton">
                             <p class="lk-drop__hello">{{ translate('hello')}} <b dir="auto">{{ Str::limit(auth('customer')->user()->f_name, 10) }}</b></p>
                             <a href="{{ route('my-account') }}"><x-lk.icon name="grid" />{{ translate('account')}}</a>
                             <a href="{{ route('account-oder') }}"><x-lk.icon name="orders" />{{ translate('my_Order')}}</a>
                             <a href="{{ route('user-account') }}"><x-lk.icon name="user" />{{ translate('my_Profile')}}</a>
-                            <a class="is-apart" href="{{ route('customer.auth.logout') }}"><x-lk.icon name="power" />{{ translate('logout')}}</a>
+                            <a class="is-apart" href="{{ route('customer.auth.logout') }}"><x-lk.icon name="power" />{{ translate('sign_out')}}</a>
                         </div>
                     </div>
                 @else
@@ -288,7 +295,7 @@
                         <button type="button" data-lk-toggle="mode" aria-pressed="false"><x-lk.icon name="bulb" />{{ translate('dark_mode') }}<span class="lk-switch__way" aria-hidden="true"></span></button>
                     @endif
                     @if(auth('customer')->check())
-                        <a href="{{route('customer.auth.logout')}}"><x-lk.icon name="power" />{{ translate('logout')}}</a>
+                        <a href="{{route('customer.auth.logout')}}"><x-lk.icon name="power" />{{ translate('sign_out')}}</a>
                     @endif
                 </div>
             </div>

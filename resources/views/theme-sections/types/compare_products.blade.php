@@ -20,7 +20,7 @@
                     @foreach ($compared as $product)
                         <td>
                             @switch($fact)
-                                @case('price')<x-lk.price :now="webCurrencyConverter(amount: getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'value'))" />@break
+                                @case('price')<x-lk.price :now="getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'string')" />@break
                                 @case('brand'){{ $product->brand->name ?? '' }}@break
                                 @case('category'){{ $product->category->name ?? '' }}@break
                                 @case('rating')@if (count($product->reviews) > 0)<x-lk.stars :value="getOverallRating($product->reviews)[0]" :count="count($product->reviews)" />@else<span class="is-quiet">{{ translate('no_ratings_yet') }}</span>@endif @break

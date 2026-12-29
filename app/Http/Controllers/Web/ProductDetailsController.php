@@ -99,6 +99,7 @@ class ProductDetailsController extends Controller
                 scope: 'active',
                 filters: ['added_by' => $product['added_by'] == 'admin' ? 'in_house' : $product['added_by'], 'seller_id' => $product['user_id']],
                 whereNotIn: ['id' => [$product['id']]],
+                relations: ['reviews' => 'reviews', 'clearanceSale' => 'clearanceSale'],
                 dataLimit: 5,
                 offset: 1
             );
@@ -127,7 +128,7 @@ class ProductDetailsController extends Controller
                 scope: 'active',
                 filters: ['category_id' => $product['category_id']],
                 whereNotIn: ['id' => [$product['id']]],
-                relations: ['reviews' => 'reviews', 'brand' => 'brand'],
+                relations: ['reviews' => 'reviews', 'brand' => 'brand', 'clearanceSale' => 'clearanceSale'],
                 dataLimit: 12,
                 offset: 1
             );
