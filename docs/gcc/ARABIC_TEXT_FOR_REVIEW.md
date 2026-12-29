@@ -61595,7 +61595,7 @@ scripts/validation/src/Dashboard.php
 return $this->section('ما الذي يُختبر', 'بدأ الاختبار من فرع `claude/system-validation` بهذه النسخ، ثم استمر على ما بُني بعدها إلى فرع التصميم الجديد. كل سطر في النتائج يحمل وقته.', ['المستودع', 'Commit SHA', 'الإصدار'], $rows, empty: 'لم تُكتب نقطة الأساس بعد.');
 ```
 
-### The shops of one country (84)
+### The shops of one country (123)
 
 `app/Services/Address/AddressCountry.php`
 
@@ -61692,6 +61692,45 @@ const ALSO_CALLED = { ar: { ps: "فلسطين" } };
 'the_latest_came_:when' => 'وصل آخرها :when',
 'shipments_that_wait_for_a_decision_:count' => 'شحنات بانتظار قرار: :count',
 'the_cash_on_delivery_settlement_is_not_verified' => 'تسوية الدفع عند الاستلام غير موثّقة',
+'push_we_have_received_your_order' => 'استلمنا طلبك رقم {orderId}. شكرًا لك.',
+'push_your_order_is_confirmed' => 'تم تأكيد طلبك رقم {orderId}.',
+'push_we_are_preparing_your_order' => 'نجهّز الآن طلبك رقم {orderId}.',
+'push_your_order_is_on_its_way' => 'طلبك رقم {orderId} في الطريق إليك.',
+'push_your_order_has_been_delivered' => 'وصل طلبك رقم {orderId}. شكرًا لتسوّقك معنا.',
+'push_an_order_has_been_delivered' => 'تم تسليم الطلب رقم {orderId}.',
+'push_your_order_has_been_returned' => 'تم إرجاع طلبك رقم {orderId}.',
+'push_your_order_could_not_be_delivered' => 'تعذّر تسليم طلبك رقم {orderId}. يُرجى التواصل معنا.',
+'push_your_order_has_been_canceled' => 'تم إلغاء طلبك رقم {orderId}.',
+'push_an_order_has_been_canceled' => 'تم إلغاء الطلب رقم {orderId}.',
+'push_your_order_has_been_changed' => 'تم تعديل طلبك رقم {orderId}. التفاصيل في صفحة الطلب.',
+'push_an_order_has_been_changed' => 'تم تعديل الطلب رقم {orderId}. التفاصيل في صفحة الطلب.',
+'push_the_difference_has_been_returned_to_you' => 'أُعيد إليك فرق المبلغ بعد تعديل طلبك رقم {orderId}.',
+'push_the_customer_has_chosen_how_to_pay_the_rest' => 'اختار العميل طريقة دفع المبلغ المتبقي من الطلب رقم {orderId}.',
+'push_your_refund_has_been_made' => 'رُدّ إليك المبلغ الذي طلبت استرداده من الطلب رقم {orderId}.',
+'push_the_refund_of_an_order_has_been_made' => 'رُدّ إلى العميل المبلغ الذي طلب استرداده من الطلب رقم {orderId}.',
+'push_a_customer_asks_for_a_refund' => 'يطلب أحد العملاء استرداد مبلغ من الطلب رقم {orderId}.',
+'push_your_refund_request_was_not_accepted' => 'لم يُقبل طلب الاسترداد الخاص بطلبك رقم {orderId}. التفاصيل في صفحة الطلب.',
+'push_a_refund_request_was_not_accepted' => 'لم يُقبل طلب الاسترداد الخاص بالطلب رقم {orderId}.',
+'push_there_is_news_of_a_refund_request' => 'هناك جديد في طلب استرداد من الطلب رقم {orderId}.',
+'push_you_have_a_new_order' => 'لديك طلب جديد رقم {orderId}.',
+'push_an_order_is_yours_to_deliver' => 'أُسند إليك توصيل الطلب رقم {orderId}.',
+'push_the_administration_has_chosen_a_rider' => 'عيّنت الإدارة مندوبًا لتوصيل الطلب رقم {orderId}.',
+'push_your_pay_for_a_delivery_has_been_set' => 'تم تحديد أجرك عن توصيل الطلب رقم {orderId}.',
+'push_the_day_of_a_delivery_has_been_set' => 'موعد تسليم الطلب رقم {orderId} هو {time}.',
+'push_a_delivery_has_been_put_off' => 'تأجّل تسليم الطلب رقم {orderId}.',
+'push_a_message_from_the_administration' => 'لديك رسالة جديدة من إدارة المتجر.',
+'push_a_message_from_a_shop' => 'لديك رسالة جديدة من {shopName}',
+'push_a_message_from_a_customer' => 'لديك رسالة جديدة من {userName}',
+'push_a_message_from_a_rider' => 'لديك رسالة جديدة من {deliveryManName}',
+'push_a_friend_you_invited_has_ordered' => 'قدّم أحد الأصدقاء الذين دعوتهم طلبًا.',
+'push_a_friend_you_invited_has_got_the_order' => 'وصل طلب أحد الأصدقاء الذين دعوتهم.',
+'push_your_product_has_been_accepted' => 'وافقت الإدارة على منتجك.',
+'push_your_product_was_not_accepted' => 'لم توافق الإدارة على منتجك. يُرجى مراجعة صفحة المنتج.',
+'push_the_administration_has_received_your_cash' => 'استلمت الإدارة النقد الذي حصّلته.',
+'push_the_shop_has_received_your_cash' => 'استلم المتجر النقد الذي حصّلته.',
+'push_your_withdrawal_request_has_an_answer' => 'وصل الرد على طلب السحب. التفاصيل في محفظتك.',
+'withdraw_request_denied' => 'لم تتم الموافقة على طلب السحب',
+'what_is_not_written_arrives_with_a_ready_sentence' => 'ما لم يُكتب يصل بجملة جاهزة كما تراها على الهاتف.',
 ```
 
 `resources/views/admin-views/attribute/partials/_names.blade.php`

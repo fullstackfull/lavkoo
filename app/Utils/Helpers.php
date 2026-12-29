@@ -22,6 +22,7 @@ use App\Services\Documents\Paper;
 use App\Traits\CommonTrait;
 use App\Models\User;
 use App\Services\Catalog\ProductAsOthersReadIt;
+use App\Services\Notification\WhatAMessageSays;
 use App\Services\Payments\PaymentSettlementScope;
 use App\Services\Staff\StaffModuleAccess;
 use App\Services\Storefront\StorefrontCurrency;
@@ -465,17 +466,9 @@ class Helpers
                 'fund_added_by_admin_message' => 'fund_added_by_admin_message',
                 'delivery_man_charge' => 'delivery_man_charge',
             ];
-            $data = NotificationMessage::with(['translations' => function ($query) use ($lang) {
-                $query->where('locale', $lang);
-            }])->where(['key' => $notification_key[$key], 'user_type' => $user_type])->first() ?? ["status" => 0, "message" => "", "translations" => []];
-            if ($data) {
-                if ($data['status'] == 0) {
-                    return 0;
-                }
-                return count($data->translations) > 0 ? $data->translations[0]->value : $data['message'];
-            } else {
-                return false;
-            }
+            $message = NotificationMessage::with('translations')->where(['key' => $notification_key[$key], 'user_type' => $user_type])->first();
+
+            return $message?->status ? app(WhatAMessageSays::class)->to(language: $lang, message: $message) : 0;
         } catch (Exception $exception) {
         }
     }

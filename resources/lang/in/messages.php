@@ -5253,7 +5253,7 @@ return [
 	"product_removed_successfully" => "उत्पाद सफलतापूर्वक हटा दिया गया",
 	"product_report" => "उत्पाद रिपोर्ट",
 	"product_request_approved" => "उत्पाद अनुरोध स्वीकृत",
-	"product_request_approved_message" => "उत्पाद अनुरोध स्वीकृत संदेश",
+	"product_request_approved_message" => "उत्पाद स्वीकृत",
 	"product_restock_removed_successfully" => "उत्पाद का पुनः स्टॉक सफलतापूर्वक हटा दिया गया",
 	"product_reviews" => "उत्पाद समीक्षाएँ",
 	"product_seos" => "उत्पाद एसईओ",

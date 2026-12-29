@@ -3,7 +3,6 @@
 namespace App\Services\Notification;
 
 use App\Models\NotificationMessage;
-use App\Models\Translation;
 use App\Services\Notification\Contracts\HoldsAMarketsOwnRow;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontResolver;
@@ -24,7 +23,8 @@ use Illuminate\Support\Facades\Schema;
  *     recipient's language does not send them another language's words;
  *  3. the market's own untranslated message -- once no language matches at all, the market's own words beat the platform's. This step is a
  *     refinement of "then the global text" and is stated here rather than left to be inferred;
- *  4. the global untranslated message, which is what every send does today.
+ *  4. the global untranslated message, which is what every send does today;
+ *  5. a ready sentence in the recipient's language where nobody has written anything ({@see WhatAMessageSays}).
  *
  * **A market may switch a message OFF for itself, and that beats the global switch.** Where the market has a row of its own, its `status`
  * is the answer: a market that has turned one message off sends nothing, whatever the global row says, because the override is the whole of
@@ -53,6 +53,10 @@ final class MarketNotificationText implements HoldsAMarketsOwnRow
 
     /** The same question asked once for good, for the narrowing below: see {@see columnExists()} for why the two differ. */
     private ?bool $columnEverSeen = null;
+
+    public function __construct(private readonly WhatAMessageSays $words)
+    {
+    }
 
     /** Whether a market may have wording of its own at all: the switch is on and the migration has run. */
     public function isEnabled(): bool
@@ -90,10 +94,10 @@ final class MarketNotificationText implements HoldsAMarketsOwnRow
 
         $global = $this->rowFor(key: $key, userType: $userType, market: null);
 
-        return $this->translationOf(row: $override, language: $language)
-            ?? ($global === null ? null : $this->translationOf(row: $global, language: $language))
-            ?? $this->messageOf($override)
-            ?? ($global === null ? null : $this->messageOf($global));
+        return $this->words->writtenFor(language: $language, message: $override)
+            ?? ($global === null ? null : $this->words->writtenFor(language: $language, message: $global))
+            ?? $this->words->written(message: $override, text: $override->message)
+            ?? $this->words->to(language: $language, message: $global ?? $override);
     }
 
     /**
@@ -161,25 +165,6 @@ final class MarketNotificationText implements HoldsAMarketsOwnRow
             ->when($market === null, fn ($query) => $query->whereNull(self::COLUMN), fn ($query) => $query->where(self::COLUMN, $market))
             ->orderBy('id')
             ->first();
-    }
-
-    private function translationOf(NotificationMessage $row, string $language): ?string
-    {
-        $value = Translation::query()
-            ->where('translationable_type', NotificationMessage::class)
-            ->where('translationable_id', $row->id)
-            ->where('locale', $language)
-            ->orderBy('id')
-            ->value('value');
-
-        return is_string($value) && trim($value) !== '' ? $value : null;
-    }
-
-    private function messageOf(NotificationMessage $row): ?string
-    {
-        $message = $row->getAttribute('message');
-
-        return is_string($message) && trim($message) !== '' ? $message : null;
     }
 
     private function columnReady(): bool

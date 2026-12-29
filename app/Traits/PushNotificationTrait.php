@@ -12,6 +12,7 @@ use App\Services\Notification\MessageIdentity;
 use App\Services\Notification\SellerPhone;
 use App\Services\Notification\SellerPhones;
 use App\Services\Notification\SendsWithinABudget;
+use App\Services\Notification\WhatAMessageSays;
 use App\Services\Storefront\OrderNotificationContext;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Models\NotificationMessage;
@@ -398,20 +399,12 @@ trait PushNotificationTrait
             // The PLATFORM's own row, and not whichever row the planner returns first: a market's override shares `(user_type, key)` with
             // it and this table has no unique key, so without the narrowing an override could be sent WHILE THE SWITCH IS OFF. The filter
             // is empty until the column exists, so this is the query it has always been on an installation without the migration.
-            $data = NotificationMessage::with(['translations' => function ($query) use ($lang) {
-                $query->where('locale', $lang);
-            }])->where(array_merge(
+            $message = NotificationMessage::with('translations')->where(array_merge(
                 ['key' => $notificationKey[$key], 'user_type' => $userType],
                 app(MarketNotificationText::class)->thePlatformsOwnRow(),
-            ))->first() ?? ["status" => 0, "message" => "", "translations" => []];
-            if ($data) {
-                if ($data['status'] == 0) {
-                    return false;
-                }
-                return count($data->translations) > 0 ? $data->translations[0]->value : $data['message'];
-            } else {
-                return false;
-            }
+            ))->first();
+
+            return $message?->status ? app(WhatAMessageSays::class)->to(language: $lang, message: $message) : false;
         } catch (Exception $exception) {
 
         }

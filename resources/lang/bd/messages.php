@@ -5253,7 +5253,7 @@ return [
 	"product_removed_successfully" => "পণ্য সফলভাবে সরানো হয়েছে",
 	"product_report" => "পণ্য রিপোর্ট",
 	"product_request_approved" => "পণ্য অনুরোধ অনুমোদিত",
-	"product_request_approved_message" => "পণ্য অনুরোধ অনুমোদিত বার্তা",
+	"product_request_approved_message" => "পণ্য অনুমোদিত হয়েছে",
 	"product_restock_removed_successfully" => "পণ্য পুনঃস্টক সফলভাবে সরানো হয়েছে",
 	"product_reviews" => "পণ্য পর্যালোচনা",
 	"product_seos" => "পণ্য seos",

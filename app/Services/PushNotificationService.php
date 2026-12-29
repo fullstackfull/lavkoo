@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Services\Notification\WhatAMessageSays;
 use Exception;
 
 class PushNotificationService
@@ -117,13 +118,14 @@ class PushNotificationService
         return [
             'user_type' => $userType,
             'key' => $value,
-            'message' => $this->getDefaultMessage($value),
+            'message' => $this->getDefaultMessage(userType: $userType, key: $value),
             'created_at' => now(),
             'updated_at' => now(),
         ];
     }
 
-    private function getDefaultMessage(string $key): string
+    /** The English sentence a message is sent with until somebody writes one, or a note to the owner where there is none. */
+    private function getDefaultMessage(string $userType, string $key): string
     {
         $auctionDefaults = [
             'auction_went_live'                      => 'The auction you joined is now live! Start bidding now.',
@@ -148,7 +150,7 @@ class PushNotificationService
             'auction_withdrawal_rejected'             => 'Your withdrawal request has been rejected.',
         ];
 
-        return $auctionDefaults[$key] ?? ('customize your ' . str_replace('_', ' ', $key) . ' message');
+        return $auctionDefaults[$key] ?? (app(WhatAMessageSays::class)->readySentence(userType: $userType, key: $key, language: 'en') ?: WhatAMessageSays::noteOf($key));
     }
     public function getUpdateData(object $request, string $message, string $status, string $lang): array
     {

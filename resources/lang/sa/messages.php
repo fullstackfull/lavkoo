@@ -5254,7 +5254,7 @@ return [
 	"product_removed_successfully" => "تمت إزالة المنتج بنجاح",
 	"product_report" => "تقرير المنتجات",
 	"product_request_approved" => "تمت الموافقة على طلب المنتج",
-	"product_request_approved_message" => "رسالة الموافقة على طلب المنتج",
+	"product_request_approved_message" => "الموافقة على منتج",
 	"product_restock_removed_successfully" => "تمت إزالة طلب إعادة التوفير للمنتج بنجاح",
 	"product_reviews" => 'تقييمات المنتج',
 	"product_seos" => "سيو المنتج",
