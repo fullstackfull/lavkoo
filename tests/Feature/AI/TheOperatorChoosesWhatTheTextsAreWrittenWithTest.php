@@ -9,6 +9,7 @@ use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Modules\AI\AIProviders\AIProviderManager;
 use Modules\AI\AIProviders\OpenAIProvider;
 use Modules\AI\app\Http\Controllers\Admin\AISettingController;
 use Modules\AI\app\Http\Requests\AISettingRequest;
@@ -79,9 +80,7 @@ class TheOperatorChoosesWhatTheTextsAreWrittenWithTest extends TestCase
         $answer = ['id' => 'x', 'object' => 'chat.completion', 'created' => 1, 'model' => 'x', 'choices' => [['index' => 0, 'message' => ['role' => 'assistant', 'content' => 'Night care'], 'finish_reason' => 'stop']], 'usage' => ['prompt_tokens' => 1, 'completion_tokens' => 1, 'total_tokens' => 2]];
         $handlers = HandlerStack::create(new MockHandler([new Response(200, ['Content-Type' => 'application/json'], json_encode($answer))]));
         $handlers->push(Middleware::history($asked));
-        $provider = new OpenAIProvider(new Client(['handler' => $handlers]));
-        $provider->setApiKey('a-key-of-nobody');
-        $provider->setOrganization('org-of-nobody');
+        $provider = (new AIProviderManager([new OpenAIProvider(new Client(['handler' => $handlers]))]))->getAvailableProviderObject();
 
         $this->assertSame('Night care', $provider->generate('Write a title'));
 

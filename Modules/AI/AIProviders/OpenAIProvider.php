@@ -5,7 +5,6 @@ namespace Modules\AI\AIProviders;
 use GuzzleHttp\Client;
 use Modules\AI\app\Contracts\AIProviderInterface;
 use Modules\AI\app\Exceptions\AIProviderException;
-use Modules\AI\app\Models\AISetting;
 use OpenAI;
 use Psr\Http\Client\ClientInterface;
 use TypeError;
@@ -24,6 +23,10 @@ class OpenAIProvider implements AIProviderInterface
 
     protected string $apiKey;
     protected ?string $organization;
+
+    private string $model = self::DEFAULT_MODEL;
+
+    private float $temperature = self::DEFAULT_TEMPERATURE;
 
     public function __construct(private readonly ?ClientInterface $httpClient = null)
     {
@@ -44,6 +47,13 @@ class OpenAIProvider implements AIProviderInterface
         $this->organization = $organization;
     }
 
+    /** The model and the temperature the operator chose; what was left empty keeps the shipped one. */
+    public function writeWith(?string $model, float|string|null $temperature): void
+    {
+        $this->model = $model ?: self::DEFAULT_MODEL;
+        $this->temperature = $temperature !== null ? (float) $temperature : self::DEFAULT_TEMPERATURE;
+    }
+
     public function generate(string $prompt, ?string $imageUrl = null, array $options = []): string
     {
         $client = OpenAI::factory()->withApiKey($this->apiKey)->withOrganization($this->organization)
@@ -55,17 +65,16 @@ class OpenAIProvider implements AIProviderInterface
                 'image_url' => ['url' => $imageUrl],
             ];
         }
-        $settings = AISetting::first();
         try {
             $response = $client->chat()->create([
-                'model' => $settings?->model ?: self::DEFAULT_MODEL,
+                'model' => $this->model,
                 'messages' => [
                     [
                         'role' => 'user',
                         'content' => $content,
                     ],
                 ],
-                'temperature' => $settings?->temperature !== null ? (float) $settings->temperature : self::DEFAULT_TEMPERATURE,
+                'temperature' => $this->temperature,
             ]);
 
             return $response->choices[0]->message->content;

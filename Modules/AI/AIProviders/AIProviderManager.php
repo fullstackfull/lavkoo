@@ -33,6 +33,7 @@ class AIProviderManager
             if ($activeAiProvider->ai_name === $provider->getName()) {
                 $provider->setApiKey($activeAiProvider->api_key);
                 $provider->setOrganization($activeAiProvider->organization_id);
+                $provider->writeWith(model: $activeAiProvider->model, temperature: $activeAiProvider->temperature);
                 return $provider;
             }
         }
