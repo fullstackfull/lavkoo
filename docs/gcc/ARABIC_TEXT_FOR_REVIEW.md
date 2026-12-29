@@ -61595,7 +61595,7 @@ scripts/validation/src/Dashboard.php
 return $this->section('ما الذي يُختبر', 'بدأ الاختبار من فرع `claude/system-validation` بهذه النسخ، ثم استمر على ما بُني بعدها إلى فرع التصميم الجديد. كل سطر في النتائج يحمل وقته.', ['المستودع', 'Commit SHA', 'الإصدار'], $rows, empty: 'لم تُكتب نقطة الأساس بعد.');
 ```
 
-### The shops of one country (129)
+### The shops of one country (131)
 
 `app/Services/Address/AddressCountry.php`
 
@@ -61738,6 +61738,8 @@ const ALSO_CALLED = { ar: { ps: "فلسطين" } };
 'enter_a_currency_code_such_as_sar' => 'اكتب رمز العملة من ثلاثة أحرف، مثل :currency.',
 'product_has_no_category' => 'ليس في أي قسم، فلا يمكن تحديد نوع منتج القناة ولا الحكم بقواعد المنتجات الخاضعة للتنظيم.',
 'regulated_product_clearance_help' => 'قواعد المالك تعدّ هذا المنتج من المنتجات الخاضعة للتنظيم: لا يُعرض حتى يُسجّل هنا مرجع الترخيص أو التسجيل أو القرار الذي يسمح به. ولا يُسجّله إلا مدير يملك وحدة قنوات البيع.',
+'two_parts_as_the_two_rings_of_the_name' => 'جزآن متصلان',
+'the_two_rings_run_while_something_is_fetched' => 'ما يظهر أثناء الجلب',
 ```
 
 `resources/views/admin-views/attribute/partials/_names.blade.php`
