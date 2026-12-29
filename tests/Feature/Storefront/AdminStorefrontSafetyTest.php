@@ -52,6 +52,8 @@ class AdminStorefrontSafetyTest extends AdminStorefrontScreenTestCase
         // are allowed a tenth of the lifecycle's attempts and carry admin_step_up besides.
         'admin.storefronts.default.change' => 'storefront-default',
         'admin.storefronts.default.withdraw' => 'storefront-default',
+        'admin.storefronts.several-countries.on' => 'storefront-default',
+        'admin.storefronts.several-countries.off' => 'storefront-default',
         // The register of markets and the setup of one. The legal side of the setup shares the buckets the legal texts have.
         'admin.storefronts.markets.store' => 'storefront-market',
         'admin.storefronts.markets.update' => 'storefront-market',
