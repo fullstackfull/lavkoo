@@ -52,7 +52,8 @@ final class PlatformWorld
     /** The money of a home that is no market the platform ships with. */
     private const OF_ANOTHER_HOME = ['IQD' => 'Iraqi Dinar', 'SYP' => 'Syrian Pound'];
 
-    public function __construct(private readonly Rows $rows, private readonly string $password, private readonly string $now)
+    /** @param int $decimals how many the money of its markets counts in */
+    public function __construct(private readonly Rows $rows, private readonly string $password, private readonly string $now, private readonly int $decimals)
     {
         if (strlen($password) < 8) {
             throw new RuntimeException('Refused: the accounts of the test world need a password of at least eight characters in LAVKOO_TEST_WORLD_PASSWORD.');
@@ -114,8 +115,8 @@ final class PlatformWorld
             // Everybody who works in the world comes from one address, and the platform counts the sign-ins of an address.
             'auth_attempts_per_minute' => 300,
             'push_notification_key' => $this->pushAccount(),
-            // A market that counts in thousandths may not open while the platform shows less.
-            'decimal_point_settings' => 3,
+            // A market that counts in thousandths may not open while the platform shows less; a shop without one goes on with the number it was installed with.
+            'decimal_point_settings' => max($this->decimals, (int) DB::table('business_settings')->where('type', 'decimal_point_settings')->value('value')),
         ];
 
         foreach ($settings as $type => $value) {
