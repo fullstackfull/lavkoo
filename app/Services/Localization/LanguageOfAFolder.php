@@ -4,6 +4,7 @@ namespace App\Services\Localization;
 
 use App\Services\Storefront\HomeCountry;
 use App\Services\Theme\LocalisedSettings;
+use Illuminate\Support\Str;
 
 /**
  * Which language a shop's own code for one stands for. A shop files its languages under codes of its own choosing: its Arabic is `sa` in one, `iq`, `sy` or `ks`
@@ -50,6 +51,12 @@ final class LanguageOfAFolder
     public static function inThisShop(?string $code): ?string
     {
         return !self::isArabic($code) || in_array($code, LocalisedSettings::activeLocales(), true) ? $code : self::ofTheShopsArabic();
+    }
+
+    /** The country whose flag stands beside a language. The shop's own Arabic wears the flag of its country, whatever code it is filed under; every other language the one its code names. */
+    public static function flagOf(string $code): string
+    {
+        return strtolower($code === self::ofTheShopsArabic() ? HomeCountry::code() : Str::before($code, '-'));
     }
 
     private static function ofTheHomeCountry(): string

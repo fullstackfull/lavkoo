@@ -1,5 +1,6 @@
 @php
     use App\Models\Seller;
+    use App\Services\Localization\LanguageOfAFolder;
     use Illuminate\Support\Facades\Session;
     $v2Vendor = Seller::with(['shop'])->where('id', auth('seller')->id())->first();
     // Whoever signed in stands here: an employee reads their own name and role, not the name and the address of the owner.
@@ -27,15 +28,11 @@
     $v2BrandLogoAlt = !empty($v2Vendor?->shop?->name) ? $v2Vendor->shop->name : translate('logo');
     // Resolve the currently-active language entry from the DB-backed
     // business_settings → language row (the same source v1 uses).
-    // Display name + flag code for the trigger both come from that row
+    // The display name for the trigger comes from that row
     // so there's no client-side guessing.
-    $v2LocalFlag = $v2Local;
     $v2LocalLangName = '';
     foreach ($v2Languages as $v2LangItem) {
         if (($v2LangItem['code'] ?? '') === $v2Local) {
-            $v2LocalFlag = \Illuminate\Support\Str::contains($v2LangItem['code'], '-')
-                ? strtolower(explode('-', $v2LangItem['code'])[0])
-                : strtolower($v2LangItem['code']);
             $v2LocalLangName = $v2LangItem['name'] ?? '';
         }
     }
@@ -334,7 +331,7 @@
             <button class="v2-lang-btn" type="button" data-v2-dropdown-toggle
                     aria-label="{{ translate('Language') }}: {{ $v2LocalLangName ? translate($v2LocalLangName) : strtoupper($v2Local) }}">
                 <img class="v2-flag-img" width="18" height="18"
-                     src="{{ dynamicAsset(path: 'public/assets/front-end/img/flags/' . $v2LocalFlag . '.png') }}"
+                     src="{{ dynamicAsset(path: 'public/assets/front-end/img/flags/' . LanguageOfAFolder::flagOf($v2Local) . '.png') }}"
                      alt="{{ $v2Local }}">
                 <span class="v2-lang-name">{{ $v2LocalLangName ? translate($v2LocalLangName) : strtoupper($v2Local) }}</span>
                 <svg class="v2-lang-caret" width="10" height="10" viewBox="0 0 20 20" fill="none"
@@ -344,19 +341,14 @@
             </button>
             <div class="v2-dropdown-menu">
                 @foreach ($v2Languages as $v2Lang)
-                    @php
-                        $v2LangCode = $v2Lang['code'] ?? '';
-                        $v2LangFlagCode = \Illuminate\Support\Str::contains($v2LangCode, '-')
-                            ? strtolower(explode('-', $v2LangCode)[0])
-                            : strtolower($v2LangCode);
-                    @endphp
+                    @php $v2LangCode = $v2Lang['code'] ?? ''; @endphp
                     @if (($v2Lang['status'] ?? 0) == 1)
                         <a class="v2-dropdown-item change-language {{ $v2LangCode == $v2Local ? 'v2-is-active' : '' }}"
                            href="javascript:"
                            data-action="{{ route('change-language') }}"
                            data-language-code="{{ $v2LangCode }}">
                             <img width="20" height="20" style="border-radius:50%;object-fit:cover;"
-                                 src="{{ dynamicAsset(path: 'public/assets/front-end/img/flags/' . $v2LangFlagCode . '.png') }}"
+                                 src="{{ dynamicAsset(path: 'public/assets/front-end/img/flags/' . LanguageOfAFolder::flagOf($v2LangCode) . '.png') }}"
                                  alt="{{ $v2Lang['name'] ?? $v2LangCode }}">
                             <span class="text-capitalize">{{ $v2Lang['name'] ?? $v2LangCode }}</span>
                         </a>
