@@ -319,6 +319,7 @@ class CustomerController extends BaseController
     public function exportOrderList(Request $request, $id): BinaryFileResponse
     {
         $customer = $this->customerRepo->getFirstWhere(params: ['id' => $id]);
+        abort_if(boolean: is_null($customer), code: 404);
         $orders = $this->askedOrdersOf(request: $request, customerId: $id, dataLimit: 'all');
         $data = [
             'customer' => $customer,

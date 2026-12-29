@@ -299,6 +299,7 @@ class BannerController extends BaseController
     {
         $bannerTypes = $this->bannerService->getBannerTypes();
         $banner = $this->bannerRepo->getFirstWhere(params: ['id' => $id]);
+        abort_if(boolean: is_null($banner), code: 404);
         // A category page banner heads whichever page the shopper is standing on —
         // main, sub or sub-sub — so the picker offers the whole tree, each entry
         // labelled with its ancestry.

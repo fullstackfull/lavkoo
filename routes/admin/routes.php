@@ -1394,7 +1394,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::group(['prefix' => 'email-templates', 'as' => 'email-templates.', 'middleware' => ['module:system_settings']], function () {
                 Route::controller(EmailTemplatesController::class)->group(function () {
                     Route::get('index', 'index')->name('index');
-                    Route::get('/' . '/{type}' . '/{tab}', 'getView')->name('view');
+                    Route::get('/' . '/{type}' . '/{tab}', 'getView')->where('type', 'admin|customer|vendor|delivery-man')->name('view');
                     Route::post('update/{type}' . '/{tab}', 'update')->name('update');
                     Route::post( 'update-status/{type}' . '/{tab}', 'updateStatus')->name('update-status');
                     Route::post('forget-market/{type}' . '/{tab}', 'forgetMarketTemplate')->name('forget-market');

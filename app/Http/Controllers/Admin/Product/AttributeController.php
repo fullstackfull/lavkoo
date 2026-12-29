@@ -74,6 +74,7 @@ class AttributeController extends BaseController
     public function getTranslationData(string|int $id):JsonResponse
     {
         $attribute = $this->attributeRepo->getFirstWhere(params: ['id' => $id], relations: ['translations']);
+        abort_if(boolean: is_null($attribute), code: 404);
         return response()->json([
             'id' => $attribute['id'],
             'name' => $attribute['name'],

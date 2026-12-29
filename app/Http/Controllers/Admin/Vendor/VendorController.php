@@ -316,6 +316,7 @@ class VendorController extends BaseController
     public function exportOrderList(Request $request, $vendorId): BinaryFileResponse
     {
         $shop = $this->shopRepo->getFirstWhere(params: ['seller_id' => $vendorId]);
+        abort_if(boolean: is_null($shop), code: 404);
         $orders = $this->orderRepo->getListWhere(orderBy: $this->orderOfTheSales(request: $request, sellerId: $vendorId)->orderBy(), searchValue: requestString('searchValue') ?: null, filters: ['seller_id' => $vendorId, 'seller_is' => 'seller', 'order_status' => $request['order_status']], dataLimit: 'all');
         $statusArray = [
             'pending' => 0,

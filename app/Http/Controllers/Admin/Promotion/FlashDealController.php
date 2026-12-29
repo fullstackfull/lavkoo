@@ -116,6 +116,7 @@ class FlashDealController extends BaseController
         $language = webConfigList(name: 'pnc_language');
         $defaultLanguage = $language[0] ?? getDefaultLanguage();
         $deal = $this->flashDealRepo->getFirstWhereWithoutGlobalScope(params: ['id' => $deal_id], relations: ['translations', 'seo']);
+        abort_if(boolean: is_null($deal), code: 404);
         return view('admin-views.deal.flash-update', compact('language', 'defaultLanguage', 'deal') + ['promotionMarkets' => $this->markets]);
     }
 
@@ -168,7 +169,8 @@ class FlashDealController extends BaseController
     public function getAddProductView($deal_id): View
     {
         $deal = $this->flashDealRepo->getFirstWhere(params: ['id' => $deal_id], relations: ['products.product']);
-        $marketsOfTheDeal = $deal && ProductCountry::isTracked() ? $this->markets->of($deal) : [];
+        abort_if(boolean: is_null($deal), code: 404);
+        $marketsOfTheDeal = ProductCountry::isTracked() ? $this->markets->of($deal) : [];
         $products = $this->productRepo->getListWithScope(
             scope: "active",
             whereIn: $marketsOfTheDeal === [] ? [] : [StorefrontCatalog::COLUMN => $marketsOfTheDeal],
