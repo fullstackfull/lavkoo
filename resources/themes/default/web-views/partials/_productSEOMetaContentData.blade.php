@@ -27,8 +27,9 @@
         <meta name="author" content="{{$web_config['company_name']}}">
     @endif
 
-    <meta property="og:image" content="{{ $metaContentData?->image_full_url['path'] }}">
-    <meta name="twitter:image" content="{{ $metaContentData?->image_full_url['path'] }}">
+    @php($__picture = \App\Services\Seo\PictureOnASharedLink::firstOf($metaContentData?->image_full_url, $productDetails->thumbnail_full_url))
+    <meta property="og:image" content="{{ $__picture }}">
+    <meta name="twitter:image" content="{{ $__picture }}">
 
     <meta property="og:url" content="{{ route('product', [$productDetails->slug]) }}">
     <meta name="twitter:url" content="{{ route('product', [$productDetails->slug]) }}">

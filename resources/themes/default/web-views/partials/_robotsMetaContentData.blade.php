@@ -48,8 +48,8 @@
         <meta name="twitter:image" content="{{ $robotsMetaContentData?->image_full_url['path'] }}">
         <meta name="twitter:card" content="summary_large_image">
     @elseif($web_config['default_meta_content'])
-        <meta property="og:image" content="{{ $web_config['default_meta_content']?->meta_image_full_url['path'] }}"/>
-        <meta name="twitter:image" content="{{ $web_config['default_meta_content']?->meta_image_full_url['path'] }}"/>
+        <meta property="og:image" content="{{ \App\Services\Seo\PictureOnASharedLink::firstOf($web_config['default_meta_content']->meta_image_full_url) }}"/>
+        <meta name="twitter:image" content="{{ \App\Services\Seo\PictureOnASharedLink::firstOf($web_config['default_meta_content']->meta_image_full_url) }}"/>
         <meta name="twitter:card" content="summary_large_image"/>
     @else
         <meta property="og:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>

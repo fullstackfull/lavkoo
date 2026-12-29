@@ -23,8 +23,9 @@
 
     <meta name="author" content="{{ $blogDetails->writer }}">
 
-    <meta property="og:image" content="{{ $metaContentData?->image_full_url['path'] }}">
-    <meta name="twitter:image" content="{{ $metaContentData?->image_full_url['path'] }}">
+    @php($__picture = \App\Services\Seo\PictureOnASharedLink::firstOf($metaContentData?->image_full_url, $blogDetails->thumbnail_full_url))
+    <meta property="og:image" content="{{ $__picture }}">
+    <meta name="twitter:image" content="{{ $__picture }}">
 
     <meta property="og:url" content="{{ route('frontend.blog.details', [$blogDetails->slug]) }}">
     <meta name="twitter:url" content="{{ route('frontend.blog.details', [$blogDetails->slug]) }}">
