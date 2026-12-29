@@ -21,11 +21,11 @@
     <div class="lk-phone-departments__held">
         @foreach ($departments as $department)
             <div role="tabpanel" id="lk-department-{{ $department->id }}-held" aria-labelledby="lk-department-{{ $department->id }}" @if (!$loop->first) hidden @endif>
-                <a class="lk-phone-departments__all" href="{{ route('category-products', ['slug' => $department->slug]) }}"><span>{{ $department->name }}</span><span>{{ translate('view_all') }}</span></a>
+                <a class="lk-phone-departments__all" href="{{ route('category-products', ['slug' => $department->wordInItsAddress()]) }}"><span>{{ $department->name }}</span><span>{{ translate('view_all') }}</span></a>
                 @if ($department->childes->isNotEmpty())
                     <div class="lk-phone-departments__grid">
                         @foreach ($department->childes as $held)
-                            <a href="{{ route('category-products', ['slug' => $held->slug]) }}">
+                            <a href="{{ route('category-products', ['slug' => $held->wordInItsAddress()]) }}">
                                 <img loading="lazy" width="120" height="120" src="{{ getStorageImages(path: $held->icon_full_url, type: 'category') }}" alt="">
                                 <span>{{ $held->name }}</span>
                             </a>

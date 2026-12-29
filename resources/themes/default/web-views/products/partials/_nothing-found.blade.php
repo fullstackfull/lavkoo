@@ -11,7 +11,7 @@
     @if ($__departments->isNotEmpty())
         <nav class="lk-shelf" aria-label="{{ translate('categories') }}">
             @foreach ($__departments as $__department)
-                <a class="lk-shelf__one" href="{{ route('category-products', ['slug' => $__department['slug']]) }}"><x-lk.arch :src="getStorageImages(path: $__department->icon_full_url, type: 'category')" :width="200" :height="250" /><span dir="auto">{{ $__department['name'] }}</span></a>
+                <a class="lk-shelf__one" href="{{ route('category-products', ['slug' => $__department->wordInItsAddress()]) }}"><x-lk.arch :src="getStorageImages(path: $__department->icon_full_url, type: 'category')" :width="200" :height="250" /><span dir="auto">{{ $__department['name'] }}</span></a>
             @endforeach
         </nav>
     @endif

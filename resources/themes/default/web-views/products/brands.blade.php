@@ -38,7 +38,7 @@
             <ul class="lk-wall">
                 @foreach ($brands as $brand)
                     <li>
-                        <a class="lk-wall__plate" href="{{ route('brand-products', ['slug' => $brand['slug']]) }}">
+                        <a class="lk-wall__plate" href="{{ route('brand-products', ['slug' => $brand->wordInItsAddress()]) }}">
                             <img src="{{ getStorageImages(path: $brand->image_full_url, type: 'brand') }}" alt="" width="160" height="160" @if ($loop->index > 8) loading="lazy" @endif decoding="async">
                             <span dir="auto">{{ $brand->name }}</span>
                         </a>

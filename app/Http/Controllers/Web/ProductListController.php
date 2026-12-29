@@ -59,7 +59,7 @@ class ProductListController extends Controller
     public function getBrandProductsView(Request $request, $slug)
     {
         $dataForm = 'brand';
-        $brand = Brand::active()->where('slug', $slug)->with(['seo'])->first();
+        $brand = Brand::active()->ledToBy($slug)->with(['seo'])->first();
         if (!$brand) {
             Toastr::warning(translate('brand_not_found'));
             return $this->leaveTheMissingPage();
@@ -78,7 +78,7 @@ class ProductListController extends Controller
 
     public function getCategoryProductsView(Request $request, $slug)
     {
-        $category = Category::where('slug', $slug)->with(['seo'])->first();
+        $category = Category::ledToBy($slug)->with(['seo'])->first();
         if (!$category) {
             Toastr::warning(translate('category_not_found'));
             return $this->leaveTheMissingPage();

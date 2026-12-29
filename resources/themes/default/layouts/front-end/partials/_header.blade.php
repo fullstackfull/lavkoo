@@ -146,13 +146,13 @@
                                         <details class="lk-nav__inside" name="lk-inside">
                                             <summary><span class="lk-arch"><img loading="lazy" width="44" height="54" src="{{ getStorageImages(path: $category?->icon_full_url, type: 'category') }}" alt=""></span>{{ $category['name'] }}<x-lk.icon name="chevron-down" size="18" /></summary>
                                             <ul>
-                                                <li><a class="is-whole" href="{{ route('category-products', ['slug' => $category['slug']]) }}">{{ translate('view_all') }}</a></li>
+                                                <li><a class="is-whole" href="{{ route('category-products', ['slug' => $category->wordInItsAddress()]) }}">{{ translate('view_all') }}</a></li>
                                                 @foreach($category['childes'] as $subCategory)
-                                                    <li><a href="{{ route('category-products', ['slug' => $subCategory['slug']]) }}">{{$subCategory['name']}}</a>
+                                                    <li><a href="{{ route('category-products', ['slug' => $subCategory->wordInItsAddress()]) }}">{{$subCategory['name']}}</a>
                                                         @if($subCategory->childes->count()>0)
                                                             <ul>
                                                                 @foreach($subCategory['childes'] as $subSubCategory)
-                                                                    <li><a href="{{ route('category-products', ['slug' => $subSubCategory['slug']]) }}">{{ $subSubCategory['name'] }}</a></li>
+                                                                    <li><a href="{{ route('category-products', ['slug' => $subSubCategory->wordInItsAddress()]) }}">{{ $subSubCategory['name'] }}</a></li>
                                                                 @endforeach
                                                             </ul>
                                                         @endif
@@ -161,7 +161,7 @@
                                             </ul>
                                         </details>
                                     @else
-                                        <a href="{{ route('category-products', ['slug' => $category['slug']]) }}"><span class="lk-arch"><img loading="lazy" width="44" height="54" src="{{ getStorageImages(path: $category?->icon_full_url, type: 'category') }}" alt=""></span>{{ $category['name'] }}</a>
+                                        <a href="{{ route('category-products', ['slug' => $category->wordInItsAddress()]) }}"><span class="lk-arch"><img loading="lazy" width="44" height="54" src="{{ getStorageImages(path: $category?->icon_full_url, type: 'category') }}" alt=""></span>{{ $category['name'] }}</a>
                                     @endif
                                 </li>
                             @endforeach
@@ -318,17 +318,17 @@
                         @endif
                         @foreach ($categories as $key=>$category)
                             <li class="lk-department">
-                                <a class="lk-department__way" href="{{ route('category-products', ['slug' => $category['slug']]) }}">
+                                <a class="lk-department__way" href="{{ route('category-products', ['slug' => $category->wordInItsAddress()]) }}">
                                     <span class="lk-arch"><img loading="lazy" width="160" height="200" src="{{ getStorageImages(path: $category?->icon_full_url, type: 'category') }}" alt=""></span>
                                     <span class="lk-department__name">{{ $category->name }}</span>
                                 </a>
                                 @if ($category->childes->count() > 0)
                                     <div class="mega_menu">
                                         @foreach ($category->childes as $sub_category)
-                                            <a href="{{ route('category-products', ['slug' => $sub_category['slug']]) }}">{{ $sub_category->name }}</a>
+                                            <a href="{{ route('category-products', ['slug' => $sub_category->wordInItsAddress()]) }}">{{ $sub_category->name }}</a>
                                             @if ($sub_category->childes->count() >0)
                                                 @foreach ($sub_category->childes as $sub_sub_category)
-                                                    <a class="is-deeper" href="{{ route('category-products', ['slug' => $sub_sub_category['slug']]) }}">{{ $sub_sub_category->name }}</a>
+                                                    <a class="is-deeper" href="{{ route('category-products', ['slug' => $sub_sub_category->wordInItsAddress()]) }}">{{ $sub_sub_category->name }}</a>
                                                 @endforeach
                                             @endif
                                         @endforeach

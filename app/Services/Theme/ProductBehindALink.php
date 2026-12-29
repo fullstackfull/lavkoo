@@ -56,8 +56,8 @@ final class ProductBehindALink
         try {
             return match (Str::contains($path, '/') ? Str::of($path)->beforeLast('/')->afterLast('/')->value() : '') {
                 'product' => Product::active()->with(SectionDataResolver::whatACardTells())->where('slug', $name)->take(1)->get(),
-                'category' => $this->of(kind: 'category', id: Category::where('slug', $name)->value('id')),
-                'brand' => $this->of(kind: 'brand', id: Brand::where('slug', $name)->value('id')),
+                'category' => $this->of(kind: 'category', id: Category::ledToBy($name)->value('id')),
+                'brand' => $this->of(kind: 'brand', id: Brand::ledToBy($name)->value('id')),
                 'flash-deals' => $this->products->flashDealProducts(dealId: (int) $name, limit: 4),
                 'p' => $this->onAComposedPage(slug: $name),
                 default => match ($name) {

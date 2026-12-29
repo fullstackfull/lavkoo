@@ -4,9 +4,9 @@
     @if ($sectionBanners->count() > 0)
         <section class="tbs is-home is-before-its-shelf">
             <div class="container">
-                @include('web-views.partials._banner-grid', ['banners' => $sectionBanners, 'fallbackUrl' => route('category-products', ['slug' => $category['slug']])])
+                @include('web-views.partials._banner-grid', ['banners' => $sectionBanners, 'fallbackUrl' => route('category-products', ['slug' => $category->wordInItsAddress()])])
             </div>
         </section>
     @endif
-    @include('web-views.partials._home-shelf', ['id' => 'category-' . $category['id'], 'title' => $category['name'], 'way' => route('category-products', ['slug' => $category['slug']]), 'products' => $category['products']->take(8)])
+    @include('web-views.partials._home-shelf', ['id' => 'category-' . $category['id'], 'title' => $category['name'], 'way' => route('category-products', ['slug' => $category->wordInItsAddress()]), 'products' => $category['products']->take(8)])
 @endif

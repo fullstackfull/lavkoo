@@ -9,7 +9,7 @@
         $__above = $__department['parent_id'] ? \App\Models\Category::with('parent')->find($__department['parent_id']) : null;
         $__way = [translate('categories') => route('categories')];
         foreach (array_filter([$__above?->parent, $__above]) as $__one) {
-            $__way[$__one['name']] = route('category-products', ['slug' => $__one['slug']]);
+            $__way[$__one['name']] = route('category-products', ['slug' => $__one->wordInItsAddress()]);
         }
         $__own = category_icon_url($__department);
     @endphp
@@ -31,7 +31,7 @@
             <nav class="lk-shelf" aria-label="{{ translate('sub_categories') }}">
                 @foreach ($__parts as $__part)
                     @php($__icon = category_icon_url($__part))
-                    <a class="lk-shelf__one" href="{{ route('category-products', ['slug' => $__part['slug']]) }}">
+                    <a class="lk-shelf__one" href="{{ route('category-products', ['slug' => $__part->wordInItsAddress()]) }}">
                         @if ($__icon)<x-lk.arch :src="$__icon" :width="200" :height="250" />@else<span class="lk-arch is-letter" aria-hidden="true">{{ mb_substr(trim((string) $__part['name']), 0, 1) }}</span>@endif
                         <span dir="auto">{{ $__part['name'] }}</span>
                     </a>

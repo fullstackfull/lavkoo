@@ -6,6 +6,7 @@ use App\Services\Storefront\StorefrontVisibility;
 use App\Traits\CacheManagerTrait;
 use App\Traits\FoundUnderTheNameItIsReadBy;
 use App\Traits\HasStorefrontVisibility;
+use App\Traits\LedToByItsWordOrItsNumber;
 use App\Traits\StorageTrait;
 use App\Utils\RequestArea;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,7 +32,7 @@ use Modules\TaxModule\app\Models\Taxable;
  */
 class Category extends Model
 {
-    use StorageTrait, CacheManagerTrait, FoundUnderTheNameItIsReadBy, HasStorefrontVisibility;
+    use StorageTrait, CacheManagerTrait, FoundUnderTheNameItIsReadBy, HasStorefrontVisibility, LedToByItsWordOrItsNumber;
 
     public const STOREFRONT_ENTITY_TYPE = StorefrontVisibility::CATEGORY;
 
