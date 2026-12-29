@@ -28,6 +28,8 @@
     <php>
         <server name="APP_ENV" value="testing"/>
         <server name="BCRYPT_ROUNDS" value="4"/>
+        <!-- The reference tests describe the shop the platform was written for. What another shop's own country changes is tested by name. -->
+        <server name="STORE_HOME_COUNTRY" value="SA"/>
         <!-- The cost module ships off (config/operational_costs.php); its tests run with the master switch on and say so where they test the off state. -->
         <server name="OPERATIONAL_COSTS_ENABLED" value="true"/>
         <server name="CACHE_DRIVER" value="array"/>

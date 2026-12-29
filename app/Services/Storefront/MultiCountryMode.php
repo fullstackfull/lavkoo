@@ -54,6 +54,17 @@ final class MultiCountryMode
         return (bool) config(self::MASTER_SWITCH);
     }
 
+    /**
+     * What an app is told as it starts: it offers its customer a country, and its seller a market, only where there are several. Said while there is one as well, so
+     * that an app can tell a shop of one country from a server that does not know the question.
+     *
+     * @return array{sells_in_several_countries: bool}
+     */
+    public function toldToTheApps(): array
+    {
+        return ['sells_in_several_countries' => $this->isOn()];
+    }
+
     /** Whether the server's own configuration sells in several countries, in which case the panel cannot take it back. */
     public function isSetByTheServer(): bool
     {
