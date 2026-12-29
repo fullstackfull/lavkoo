@@ -6749,9 +6749,10 @@
     },
     {
         "key": "YWRtaW4vdGhpcmQtcGFydHkvcGF5bWVudC1tZXRob2QvbXlmYXRvb3JhaA==",
-        "page_title": "MyFatoorah_Saudi_Arabia",
-        "page_title_value": "MyFatoorah_Saudi_Arabia",
+        "page_title": "MyFatoorah",
+        "page_title_value": "MyFatoorah",
         "keywords": {
+            "MyFatoorah": "MyFatoorah",
             "MyFatoorah_Saudi_Arabia": "MyFatoorah Saudi Arabia",
             "back_to_payment_gateways": "Back to payment gateways",
             "live_production": "Live production",

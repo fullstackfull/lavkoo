@@ -41,6 +41,8 @@ class ThePanelLeadsAShopToNoPageOfAnotherCountryTest extends TestCase
 
     private const ADDRESS_SYSTEM = 'admin/address-system';
 
+    private const GATEWAY = 'admin/third-party/payment-method/myfatoorah';
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -128,6 +130,24 @@ class ThePanelLeadsAShopToNoPageOfAnotherCountryTest extends TestCase
         $this->assertContains(self::ADDRESS_SYSTEM, $this->pagesFoundFor('address system'));
     }
 
+    #[DataProvider('shopsAndTheNameOfTheGateway')]
+    public function test_the_search_calls_the_gateway_of_myfatoorah_as_its_own_page_does(string $home, string $name, bool $isFoundAsSaudi): void
+    {
+        $this->becomeAShopOf($home);
+
+        $this->assertSame([$name], $this->namesFoundFor('MyFatoorah', self::GATEWAY));
+        $this->assertSame($isFoundAsSaudi ? [$name] : [], $this->namesFoundFor('Saudi', self::GATEWAY));
+    }
+
+    /** @return array<string, array{0: string, 1: string, 2: bool}> */
+    public static function shopsAndTheNameOfTheGateway(): array
+    {
+        return [
+            'Saudi Arabia' => ['SA', 'MyFatoorah — Saudi Arabia', true], 'Iraq' => ['IQ', 'MyFatoorah', false],
+            'Kuwait' => ['KW', 'MyFatoorah', false], 'Syria' => ['SY', 'MyFatoorah', false],
+        ];
+    }
+
     /** @return list<string> */
     private function pagesOfTheIndex(): array
     {
@@ -151,8 +171,20 @@ class ThePanelLeadsAShopToNoPageOfAnotherCountryTest extends TestCase
     /** @return list<string> the addresses the search of the panel answers with */
     private function pagesFoundFor(string $typed): array
     {
+        return array_column($this->foundFor($typed), 'uri');
+    }
+
+    /** @return list<string> the names under which the search of the panel offers this page */
+    private function namesFoundFor(string $typed, string $page): array
+    {
+        return array_column(array_filter($this->foundFor($typed), static fn (array $hit): bool => $hit['uri'] === $page), 'page_title_value');
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function foundFor(string $typed): array
+    {
         $answer = $this->actingAs(Admin::query()->findOrFail(1), 'admin')->getJson('/admin/v2/advanced-search?' . http_build_query(['keyword' => $typed]))->assertOk();
 
-        return array_column(array_merge([], ...array_values($answer->json('result') ?? [])), 'uri');
+        return array_merge([], ...array_values($answer->json('result') ?? []));
     }
 }
