@@ -13028,4 +13028,5 @@ return [
 	'market_SY' => 'সিরিয়া',
 	'refund_amount_from_which_a_second_person_approves_iqd' => 'যে ফেরত পরিমাণ থেকে দ্বিতীয় একজনের অনুমোদন লাগে (IQD)',
 	'refund_amount_from_which_a_second_person_approves_syp' => 'যে ফেরত পরিমাণ থেকে দ্বিতীয় একজনের অনুমোদন লাগে (SYP)',
+	'task_asks_whether_everything_the_shop_stands_on_answers' => 'দোকান যা যার ওপর চলে তার সব সাড়া দিচ্ছে কি না দেখে',
 ];

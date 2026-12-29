@@ -12879,4 +12879,5 @@ return [
 	'market_SY' => 'सीरिया',
 	'refund_amount_from_which_a_second_person_approves_iqd' => 'रिफ़ंड की वह राशि जिससे दूसरे व्यक्ति की स्वीकृति लगती है (IQD)',
 	'refund_amount_from_which_a_second_person_approves_syp' => 'रिफ़ंड की वह राशि जिससे दूसरे व्यक्ति की स्वीकृति लगती है (SYP)',
+	'task_asks_whether_everything_the_shop_stands_on_answers' => 'जाँचता है कि दुकान जिन पर चलती है वे सब जवाब दे रहे हैं',
 ];

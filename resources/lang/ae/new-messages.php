@@ -30639,4 +30639,5 @@ return [
 	'market_SY' => 'سوريا',
 	'refund_amount_from_which_a_second_person_approves_iqd' => 'قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (دينار عراقي)',
 	'refund_amount_from_which_a_second_person_approves_syp' => 'قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ليرة سورية)',
+	'task_asks_whether_everything_the_shop_stands_on_answers' => 'التحقق من استجابة كل ما يعتمد عليه المتجر',
 ];

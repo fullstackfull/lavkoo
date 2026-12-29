@@ -46,6 +46,7 @@ final class ScheduleInWords
             'gcc:platform-admin:alerts:push' => translate('task_sends_alarms_to_the_phones_of_the_team'),
             'marketplace:evaluate-sla' => translate('task_judges_how_punctual_the_shops_are'),
             'marketplace:settle --release' => translate('task_releases_the_money_of_the_shops'),
+            'monitoring:check' => translate('task_asks_whether_everything_the_shop_stands_on_answers'),
             'monitoring:evaluate' => translate('task_looks_for_reasons_to_alarm'),
             'monitoring:flush' => translate('task_writes_the_measurements_down'),
             'monitoring:rollup' => translate('task_adds_up_the_measurements'),

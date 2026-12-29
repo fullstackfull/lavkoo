@@ -23757,4 +23757,5 @@ return [
 	'market_SY' => 'Syria',
 	'refund_amount_from_which_a_second_person_approves_iqd' => 'Refund amount from which a second person approves (IQD)',
 	'refund_amount_from_which_a_second_person_approves_syp' => 'Refund amount from which a second person approves (SYP)',
+	'task_asks_whether_everything_the_shop_stands_on_answers' => 'Asks whether everything the shop runs on answers',
 ];

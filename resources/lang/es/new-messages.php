@@ -20197,4 +20197,5 @@ return [
 	'market_SY' => 'Siria',
 	'refund_amount_from_which_a_second_person_approves_iqd' => 'Importe de reembolso a partir del cual aprueba una segunda persona (IQD)',
 	'refund_amount_from_which_a_second_person_approves_syp' => 'Importe de reembolso a partir del cual aprueba una segunda persona (SYP)',
+	'task_asks_whether_everything_the_shop_stands_on_answers' => 'Comprueba que responde todo lo que la tienda necesita',
 ];
