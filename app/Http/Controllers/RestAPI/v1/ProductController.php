@@ -758,8 +758,8 @@ class ProductController extends Controller
                 ->withCount(['wishList' => function ($query) use ($user) {
                     $query->where('customer_id', $user != 'offline' ? $user->id : '0');
                 }])
-                ->whereHas('orderDetails.order', function ($query) use ($request) {
-                    $query->where(['customer_id' => $request->user()->id]);
+                ->whereHas('orderDetails.order', function ($query) use ($user) {
+                    $query->ownedByCustomer(customerId: $user->id);
                 })
                 ->select('id', 'name', 'slug', 'thumbnail', 'unit_price', 'purchase_price', 'added_by', 'user_id')
                 ->inRandomOrder()->take(12)->get();
