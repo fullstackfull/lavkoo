@@ -35,7 +35,7 @@ class ASuspendedProductIsPutBackByThePlatformAloneTest extends VendorPanelTestCa
         parent::setUp();
 
         $this->buildAuditLogTable();
-        Schema::table('sellers', static fn (Blueprint $table) => $table->string('auth_token')->nullable());
+        Schema::table('sellers', static fn (Blueprint $table) => $table->text('auth_token')->nullable());
         DB::table('sellers')->where('id', self::SELLER)->update(['auth_token' => self::TOKEN]);
         if (!Schema::hasTable('product_moderation_events')) {
             (require database_path('installation-tables/2026_08_09_500003_create_product_moderation_events_table.php'))->up();

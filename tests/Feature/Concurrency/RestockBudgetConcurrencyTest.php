@@ -166,9 +166,10 @@ class RestockBudgetConcurrencyTest extends TestCase
     {
         DB::table('business_settings')->where('type', GoodsThatCameBack::SWITCH)->delete();
         Schema::table('orders', static function (Blueprint $table): void {
-            $table->string('seller_is')->default('seller');
-            $table->unsignedBigInteger('seller_id')->default(5);
+            $table->string('seller_is')->nullable();
+            $table->unsignedBigInteger('seller_id')->nullable();
         });
+        DB::table('orders')->where('id', 1)->update(['seller_is' => 'seller', 'seller_id' => 5]);
         Schema::table('products', static fn (Blueprint $table) => $table->string('product_type')->default('physical'));
         $rma = $this->returnOf(lineQty: 3, returnQty: 1, stock: 10);
 
