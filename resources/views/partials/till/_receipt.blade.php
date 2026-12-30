@@ -2,12 +2,13 @@
     That page gives $isOnlyRead, because reading a sale hands out no number and names the tax it was sold with whatever is set today, and $shopOfTheSale when a vendor sold. --}}
 @php
     use App\Services\Notification\LetterBrand;
+    use App\Services\Pos\WholeCoinsOfATillSale;
     use App\Services\Storefront\OrderInvoiceIssuer;
     use App\Utils\OrderManager;
     use Milon\Barcode\Facades\DNS1DFacade;
 
     $isOnlyRead ??= false;
-    $summary = OrderManager::getOrderTotalPriceSummary(order: $order);
+    $summary = WholeCoinsOfATillSale::in(order: $order, sums: OrderManager::getOrderTotalPriceSummary(order: $order));
     $issuerLines = OrderInvoiceIssuer::lines($order);
     $money = static fn (mixed $amount): string => orderMoney(order: $order, amount: $amount);
     $taxConfig = $isOnlyRead ? null : getTaxModuleSystemTypesConfig();
@@ -47,11 +48,12 @@
                 $chosen = ($sold['product_type'] ?? null) === 'physical' ? array_filter((array) $choices, static fn ($value, $name): bool => !empty($name) && !empty($value), ARRAY_FILTER_USE_BOTH) : [];
             @endphp
             @continue(!$sold)
+            @php($comesTo = $summary['lines'][$loop->index])
             <li>
                 <b><bdi>{{ Str::limit($detail->product?->nameForItsReader() ?? $sold['name'], 200) }}</bdi></b>
                 @foreach ($chosen as $name => $value)<small><bdi>{{ translate($name) }}: {{ $value }}</bdi></small>@endforeach
-                <span><span class="k-num">{{ $detail['qty'] }} × {{ $money($detail['price']) }}</span> <strong class="k-num">{{ $money($detail['price'] * $detail['qty'] - $detail['discount']) }}</strong></span>
-                @if ($detail['discount'] > 0)<small>{{ translate('discount') }}: <span class="k-num">{{ $money($detail['discount']) }}</span></small>@endif
+                <span><span class="k-num">{{ $detail['qty'] }} × {{ $money($detail['price']) }}</span> <strong class="k-num">{{ $money($comesTo['net']) }}</strong></span>
+                @if ($detail['discount'] > 0)<small>{{ translate('discount') }}: <span class="k-num">{{ $money($comesTo['discount']) }}</span></small>@endif
             </li>
         @endforeach
     </ol>

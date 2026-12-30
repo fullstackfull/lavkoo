@@ -3,6 +3,7 @@
     $currency is named beside the total where that reader is told it and the amount does not name it itself; $customs prints the duty as it was quoted. --}}
 @props(['order', 'isCustomers' => false, 'settings' => [], 'billing' => null, 'shipping' => null, 'currency' => null, 'customs' => false])
 @php
+    use App\Services\Pos\WholeCoinsOfATillSale;
     use App\Services\Shipping\CustomsDutyQuote;
     use App\Services\Shipping\OrderCustomsQuote;
     use App\Services\Storefront\InvoiceNumberAllocator;
@@ -11,7 +12,7 @@
     $billing = empty((array) $billing) ? null : (object) $billing;
     $shipping = empty((array) $shipping) ? null : (object) $shipping;
     $isRightToLeft = isReadFromTheRight();
-    $summary = OrderManager::getOrderTotalPriceSummary(order: $order);
+    $summary = WholeCoinsOfATillSale::in(order: $order, sums: OrderManager::getOrderTotalPriceSummary(order: $order));
     $money = static fn (mixed $amount): string => $isCustomers
         ? (string) webCurrencyConverter(amount: $amount)
         : setCurrencySymbol(amount: usdToDefaultCurrency(amount: $amount), currencyCode: getCurrencyCode());
