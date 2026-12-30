@@ -88,6 +88,21 @@ class TheLogOfAShopIsKeptTest extends TestCase
         $this->assertSame([0, 0], [posix_geteuid(), posix_getegid()]);
     }
 
+    public function test_the_file_of_a_new_day_keeps_its_rights_and_is_open_to_the_writing_of_no_stranger(): void
+    {
+        foreach ([[0660, 0660], [0666, 0664]] as [$had, $has]) {
+            file_put_contents($this->log(), "yesterday\n");
+            chmod($this->log(), $had);
+            touch($this->log(), strtotime('yesterday noon'));
+
+            (new KeepTheLogByDay())->putAside(path: $this->log(), days: 14);
+
+            clearstatcache();
+            $this->assertSame($has, fileperms($this->log()) & 0777);
+            unlink($this->aside('yesterday'));
+        }
+    }
+
     public function test_a_line_of_the_same_day_goes_on_in_the_same_file(): void
     {
         file_put_contents($this->log(), "this morning\n");

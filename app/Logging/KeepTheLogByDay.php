@@ -84,11 +84,11 @@ final class KeepTheLogByDay
 
         // Another request may have done it between the look and the lock.
         if (flock($lock, LOCK_EX | LOCK_NB) && $this->isOfAnEarlierDay(path: $path)) {
-            $mode = fileperms($path) & 0777;
+            $mode = fileperms($path) & 0775;
             $aside = $this->nameOf(path: $path, day: date('Y-m-d', (int) filemtime($path)));
 
             if (!file_exists($aside) && @rename($path, $aside)) {
-                // Made at once and with the same rights, so that whoever writes next finds the file open as it was.
+                // Made at once and with the rights its owner and its group had, so that the website finds it open. Everyone else never may write.
                 @touch($path) && @chmod($path, $mode);
                 $this->removeOlderThan(path: $path, days: $days);
             }
