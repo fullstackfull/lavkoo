@@ -13042,4 +13042,12 @@ return [
 	'this_shop_runs_on_an_example_app_key_it_needs_its_own_before_its_keys_can_be_encrypted' => 'यह दुकान नमूने की APP_KEY पर चल रही है। कुंजियाँ एन्क्रिप्ट करने से पहले इसे अपनी APP_KEY चाहिए',
 	'whoever_looks_after_the_server_can_encrypt_them_in_one_step_after_a_backup' => 'सर्वर संभालने वाला व्यक्ति बैकअप लेने के बाद एक ही चरण में इन्हें एन्क्रिप्ट कर सकता है',
 	'type_the_keys_that_cannot_be_opened_in_again_on_their_own_pages' => 'जो कुंजियाँ नहीं खुलतीं, उन्हें उनके अपने पन्नों पर फिर से लिखें',
+	'trail_taken_out' => 'ने डाउनलोड किया',
+	'export' => 'निर्यात',
+	'an_unusually_long_list_was_taken_:name' => 'असामान्य रूप से लंबी सूची निकाली गई: :name',
+	'you_have_taken_many_lists_in_the_last_hour_please_wait_a_little' => 'पिछले एक घंटे में आपने बहुत सी सूचियाँ निकाली हैं। कृपया थोड़ा इंतज़ार करें',
+	'lists_one_person_may_take_out_of_a_panel_in_an_hour' => 'एक व्यक्ति एक घंटे में पैनल से कितनी सूचियाँ निकाल सकता है',
+	'zero_sets_no_limit_each_list_that_is_taken_is_written_in_the_audit_trail' => '0 का मतलब कोई सीमा नहीं। निकाली गई हर सूची ऑडिट लॉग में लिखी जाती है',
+	'give_a_warning_when_a_list_that_is_taken_has_this_many_lines' => 'निकाली गई सूची में इतनी पंक्तियाँ हों तो चेतावनी दें',
+	'zero_gives_none_the_warning_is_on_the_security_page_of_the_monitoring' => '0 का मतलब चेतावनी नहीं। चेतावनी मॉनिटरिंग के सुरक्षा पन्ने पर और सर्वर के लॉग में दिखती है',
 ];

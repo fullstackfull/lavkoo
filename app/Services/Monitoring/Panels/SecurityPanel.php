@@ -59,12 +59,13 @@ class SecurityPanel implements Panel
     private const THROTTLE_STATUS = 429;
 
     /**
-     * Audit actions that would be a genuine rejected credential, if anything wrote them.
+     * Audit actions that are a genuine rejected credential: what `RecordAuthenticationEvents` writes for the panels and the website, and the
+     * name an older line and the admin interface of the platform have for it.
      *
      * Read as an allow-list rather than a prefix so that `auth.login` — a SUCCESSFUL sign-in — can
      * never be counted as a failure by a wildcard that grew.
      */
-    private const CREDENTIAL_ACTIONS = ['auth.login_failed', 'auth.locked_out'];
+    private const CREDENTIAL_ACTIONS = ['auth.sign_in_failed', 'auth.login_failed', 'auth.locked_out'];
 
     /**
      * The action families a security reviewer opens this page expecting to find.
@@ -705,14 +706,12 @@ class SecurityPanel implements Panel
     }
 
     // -------------------------------------------------------------------------------------------
-    // The rejected credential — the number this application does not have
+    // The rejected credential
 
     /**
-     * Sign-in failures, if anything recorded one.
+     * The sign-ins that were refused because the password was wrong, and the doors that were locked for a while.
      *
-     * Detected rather than asserted. The vocabulary read from audit_logs says whether this
-     * deployment has ever written an `auth.*` action; when it has not, the card refuses to exist
-     * instead of borrowing the 401 count, which measures something else entirely.
+     * Every one is written by the listener of the sign-in events, so none in the trail means there was none.
      *
      * @param  array<string, mixed>  $vocabulary
      * @return array<string, mixed>
@@ -720,17 +719,16 @@ class SecurityPanel implements Panel
     private function credentials(int $minutes, array $vocabulary): array
     {
         $source = self::AUDIT;
-        $note = 'This page counts HTTP responses, not password checks. A 401 or 403 on a sign-in route means the request was refused — by a missing session, an expired token, a guard, a policy or a limiter — and nothing in this application records whether a submitted password was wrong. The two are different measurements and neither estimates the other.';
-        $remedy = 'Register listeners for `Illuminate\Auth\Events\Failed` and `Illuminate\Auth\Events\Lockout` in app/Providers/EventServiceProvider.php that record through `App\Services\AuditLogger` as `auth.login_failed` and `auth.locked_out`, passing the attempted identifier in $context and never in actor_name. Until that listener exists a rejected password leaves no trace anywhere in this application.';
+        $note = 'None was recorded inside this window. A 401 or 403 on a sign-in address is counted above and is not one of these: it is a missing session, an expired token, a policy or a limit.';
 
         $empty = [
-            'state' => 'not_configured',
+            'state' => 'no_data',
             'note' => $note,
-            'remedy' => $remedy,
+            'remedy' => null,
             'source' => $source,
             'actions' => self::CREDENTIAL_ACTIONS,
-            'recorded' => false,
-            'count' => null,
+            'recorded' => true,
+            'count' => 0,
             'rows' => [],
             'truncated' => false,
             'limit' => self::MAX_AUDIT_ROWS,
@@ -740,21 +738,15 @@ class SecurityPanel implements Panel
             return array_merge($empty, [
                 'state' => 'failed',
                 'note' => $vocabulary['note'] ?? $note,
-                'remedy' => null,
+                'recorded' => false,
+                'count' => null,
             ]);
-        }
-
-        // An empty vocabulary intersects to nothing and falls through to the not_configured shape
-        // above, which is the right answer either way: no sign-in failure has ever been recorded.
-        $present = array_values(array_intersect(self::CREDENTIAL_ACTIONS, $vocabulary['actions']));
-        if ($present === []) {
-            return $empty;
         }
 
         try {
             $rows = DB::table(self::AUDIT)
                 ->where('created_at', '>=', $this->shopWindowStart($minutes))
-                ->whereIn('action', $present)
+                ->whereIn('action', self::CREDENTIAL_ACTIONS)
                 ->orderByDesc('created_at')
                 ->limit(self::MAX_AUDIT_ROWS + 1)
                 ->get(['action', 'actor_type', 'actor_name', 'subject_type', 'subject_id', 'created_at']);
@@ -762,7 +754,8 @@ class SecurityPanel implements Panel
             return array_merge($empty, [
                 'state' => 'failed',
                 'note' => $this->fault('credentials', $exception),
-                'remedy' => null,
+                'recorded' => false,
+                'count' => null,
             ]);
         }
 
@@ -780,11 +773,9 @@ class SecurityPanel implements Panel
 
         return array_merge($empty, [
             'state' => $listed === [] ? 'no_data' : 'ok',
-            'recorded' => true,
             'note' => $listed === []
-                ? 'This deployment does record sign-in failures, and none was recorded inside this window.'
+                ? $note
                 : 'These are recorded sign-in failures — a credential this application checked and rejected. They are counted separately from the HTTP refusals above, which include expired sessions and permission denials.',
-            'remedy' => null,
             'count' => count($listed),
             'rows' => $listed,
             'truncated' => $rows->count() > self::MAX_AUDIT_ROWS,

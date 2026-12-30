@@ -68,7 +68,7 @@
     @endif
     @if ($credentials['state'] === 'ok' && !empty($credentials['rows']))
         <li data-loud="warning"><b>{{ strtr(translate('wrong_passwords_written_down_:count'), [':count' => $credentials['truncated'] ? InWords::figure(value: count($credentials['rows'])) . '+' : InWords::figure(value: count($credentials['rows']))]) }}</b></li>
-    @elseif ($credentials['state'] !== 'ok')
+    @elseif ($credentials['state'] === 'failed')
         <li data-loud="info"><b>{{ translate('wrong_passwords_are_not_written_down_here') }}</b><span>{{ translate('a_request_turned_away_is_not_a_wrong_password') }}</span><x-mon.server-says :note="$credentials['note']" :remedy="$credentials['remedy'] ?? null" /></li>
     @endif
 </ul>
@@ -127,7 +127,7 @@
     </x-mon.fold>
     @if ($credentials['state'] === 'ok' && !empty($credentials['rows']))
         <x-mon.fold :title="translate('wrong_passwords')" :said="count($credentials['rows'])">
-            <x-mon.table :columns="[translate('at_what_time'), translate('who'), translate('what_happened')]" :rows="collect($credentials['rows'])->map(fn (array $row) => [$at($row['occurred_at']), $row['actor_name'] ?? '—', translate($row['action'] === 'auth.locked_out' ? 'the_door_was_locked_for_a_while' : 'the_password_was_wrong')])->all()" />
+            <x-mon.table :columns="[translate('at_what_time'), translate('who'), translate('what_happened')]" :rows="collect($credentials['rows'])->map(fn (array $row) => [$at($row['occurred_at']), filled($row['subject_type']) ? translate($row['subject_type']) : '—', translate($row['action'] === 'auth.locked_out' ? 'the_door_was_locked_for_a_while' : 'the_password_was_wrong')])->all()" />
         </x-mon.fold>
     @endif
     <x-mon.fold :title="translate('faults_that_were_a_shut_door')" :said="$occurrences['state'] === 'ok' ? count($occurrences['rows']) : null">

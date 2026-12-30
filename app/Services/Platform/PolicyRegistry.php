@@ -2,6 +2,7 @@
 
 namespace App\Services\Platform;
 
+use App\Http\Middleware\RecordWhatIsDownloaded;
 use App\Http\Middleware\SayHowAPageMayBeUsed;
 use App\Services\Address\MapLookup;
 use App\Services\Money\MoneyRules;
@@ -303,6 +304,16 @@ class PolicyRegistry
                     'type' => 'int', 'default' => 5000, 'min' => 0, 'max' => 10000000,
                     'label' => 'write_a_warning_after_this_many_map_questions_of_the_whole_shop_in_a_day',
                     'help' => 'zero_writes_none_the_warning_is_in_the_log_of_the_server',
+                ],
+                RecordWhatIsDownloaded::PER_HOUR => [
+                    'type' => 'int', 'default' => 60, 'min' => 0, 'max' => 10000,
+                    'label' => 'lists_one_person_may_take_out_of_a_panel_in_an_hour',
+                    'help' => 'zero_sets_no_limit_each_list_that_is_taken_is_written_in_the_audit_trail',
+                ],
+                RecordWhatIsDownloaded::LARGE => [
+                    'type' => 'int', 'default' => 5000, 'min' => 0, 'max' => 10000000,
+                    'label' => 'give_a_warning_when_a_list_that_is_taken_has_this_many_lines',
+                    'help' => 'zero_gives_none_the_warning_is_on_the_security_page_of_the_monitoring',
                 ],
                 WhereAPageMayLoadFrom::SWITCH => [
                     'type' => 'toggle', 'default' => true,

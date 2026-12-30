@@ -46,6 +46,7 @@ final class EventsInWords
         '/^Scheduled task failed: (?<task>.+)$/' => 'a_planned_task_failed_:name',
         '/^Synthetic journey defined: (?<name>.+)$/' => 'a_visitor_was_sent_on_a_walk_:name',
         '/^Synthetic journey removed: (?<name>.+)$/' => 'a_visitor_was_called_back_:name',
+        '/^Large export: (?<name>.+)$/' => 'an_unusually_long_list_was_taken_:name',
         '/^Deployed (?<name>.+)$/' => 'version_:name_was_put_in_place',
         '/^(?<copy>\w+) backup success$/' => 'a_backup_copy_was_made_:name',
         '/^(?<copy>\w+) backup (failed|failure)$/' => 'a_backup_copy_failed_:name',

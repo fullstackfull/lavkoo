@@ -30776,4 +30776,11 @@ return [
 	'this_shop_runs_on_an_example_app_key_it_needs_its_own_before_its_keys_can_be_encrypted' => 'يعمل هذا المتجر بمفتاح APP_KEY تجريبي، ويحتاج إلى مفتاح خاص به قبل تشفير مفاتيحه',
 	'whoever_looks_after_the_server_can_encrypt_them_in_one_step_after_a_backup' => 'يمكن للمسؤول عن الخادم تشفيرها بخطوة واحدة بعد أخذ نسخة احتياطية',
 	'type_the_keys_that_cannot_be_opened_in_again_on_their_own_pages' => 'أعد كتابة المفاتيح التي لا يمكن فتحها في صفحاتها',
+	'trail_taken_out' => 'أخذ',
+	'an_unusually_long_list_was_taken_:name' => 'أُخذت قائمة طويلة على غير العادة: :name',
+	'you_have_taken_many_lists_in_the_last_hour_please_wait_a_little' => 'لقد أخذت قوائم كثيرة خلال الساعة الماضية. يرجى الانتظار قليلًا',
+	'lists_one_person_may_take_out_of_a_panel_in_an_hour' => 'عدد القوائم التي يمكن لشخص واحد أخذها من اللوحة في الساعة',
+	'zero_sets_no_limit_each_list_that_is_taken_is_written_in_the_audit_trail' => '0 يعني بلا حد. تُدوَّن كل قائمة تؤخذ في سجل التدقيق',
+	'give_a_warning_when_a_list_that_is_taken_has_this_many_lines' => 'نبّه عندما تضم القائمة المأخوذة هذا العدد من الأسطر',
+	'zero_gives_none_the_warning_is_on_the_security_page_of_the_monitoring' => '0 يعني بلا تنبيه. يظهر التنبيه في صفحة الأمان ضمن المراقبة وفي سجل الخادم',
 ];

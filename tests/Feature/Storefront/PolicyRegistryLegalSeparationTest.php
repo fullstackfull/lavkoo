@@ -64,6 +64,8 @@ class PolicyRegistryLegalSeparationTest extends TestCase
             'password_minimum_length', 'auth_attempts_per_minute', 'recaptcha_minimum_score', 'api_requests_per_minute',
             // What the apps may ask the map with the shop's key, and what a browser is told of every page, the owner's to decide since 2026-12-30.
             'map_lookups_per_minute', 'map_lookups_per_day', 'map_lookups_of_the_shop_before_a_warning',
+            // How many lists a person takes out of a panel in an hour, and from how many lines on somebody is told.
+            'exports_per_hour', 'export_lines_before_a_warning',
             'security_watch_page_sources', 'security_https_remembered_for_days',
         ],
         'analytics' => [

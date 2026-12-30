@@ -23897,4 +23897,11 @@ return [
 	'this_shop_runs_on_an_example_app_key_it_needs_its_own_before_its_keys_can_be_encrypted' => 'This shop runs on an example APP_KEY. It needs one of its own before its keys can be encrypted',
 	'whoever_looks_after_the_server_can_encrypt_them_in_one_step_after_a_backup' => 'Whoever looks after the server can encrypt them in one step, after a backup',
 	'type_the_keys_that_cannot_be_opened_in_again_on_their_own_pages' => 'Type the keys that cannot be opened in again on their own pages',
+	'trail_taken_out' => 'took out',
+	'an_unusually_long_list_was_taken_:name' => 'An unusually long list was taken out: :name',
+	'you_have_taken_many_lists_in_the_last_hour_please_wait_a_little' => 'You have taken many lists in the last hour. Please wait a little',
+	'lists_one_person_may_take_out_of_a_panel_in_an_hour' => 'Lists one person may take out of a panel in an hour',
+	'zero_sets_no_limit_each_list_that_is_taken_is_written_in_the_audit_trail' => '0 sets no limit. Each list that is taken is written in the audit trail',
+	'give_a_warning_when_a_list_that_is_taken_has_this_many_lines' => 'Give a warning when a list that is taken has this many lines',
+	'zero_gives_none_the_warning_is_on_the_security_page_of_the_monitoring' => '0 gives none. The warning is on the security page of the monitoring and in the log of the server',
 ];

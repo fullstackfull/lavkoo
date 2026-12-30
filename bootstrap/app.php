@@ -110,6 +110,8 @@ return Application::configure(basePath: dirname(__DIR__))
             // The auction pages come from an add-on whose routes carry none of the storefront's own middleware, so the market is asked here (B-02).
             // Last, because it can answer 404: that answer is then marked as a preview, and recorded, like any other.
             \App\Http\Middleware\EnsureAuctionsAreOffered::class,
+            // A list that leaves a panel as a file leaves a line in the audit trail.
+            \App\Http\Middleware\RecordWhatIsDownloaded::class,
         ]);
         $middleware->group('api', [
             // The operator's own ceiling, `api_requests_per_minute`, read at request time and keyed per

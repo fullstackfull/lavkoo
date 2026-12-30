@@ -13191,4 +13191,12 @@ return [
 	'this_shop_runs_on_an_example_app_key_it_needs_its_own_before_its_keys_can_be_encrypted' => 'এই দোকান একটি নমুনা APP_KEY দিয়ে চলছে। কীগুলো এনক্রিপ্ট করার আগে এর নিজস্ব APP_KEY দরকার',
 	'whoever_looks_after_the_server_can_encrypt_them_in_one_step_after_a_backup' => 'সার্ভার যিনি দেখাশোনা করেন তিনি ব্যাকআপ নিয়ে এক ধাপে এগুলো এনক্রিপ্ট করতে পারেন',
 	'type_the_keys_that_cannot_be_opened_in_again_on_their_own_pages' => 'যে কীগুলো খোলা যায় না সেগুলো তাদের নিজ নিজ পাতায় আবার লিখুন',
+	'trail_taken_out' => 'বের করে নিয়েছেন',
+	'export' => 'এক্সপোর্ট',
+	'an_unusually_long_list_was_taken_:name' => 'অস্বাভাবিক লম্বা একটি তালিকা নেওয়া হয়েছে: :name',
+	'you_have_taken_many_lists_in_the_last_hour_please_wait_a_little' => 'গত এক ঘণ্টায় আপনি অনেক তালিকা নিয়েছেন। একটু অপেক্ষা করুন',
+	'lists_one_person_may_take_out_of_a_panel_in_an_hour' => 'একজন ব্যক্তি এক ঘণ্টায় প্যানেল থেকে কতটি তালিকা নিতে পারবেন',
+	'zero_sets_no_limit_each_list_that_is_taken_is_written_in_the_audit_trail' => '0 মানে কোনো সীমা নেই। নেওয়া প্রতিটি তালিকা অডিট লগে লেখা হয়',
+	'give_a_warning_when_a_list_that_is_taken_has_this_many_lines' => 'নেওয়া তালিকায় এতগুলো লাইন থাকলে সতর্ক করুন',
+	'zero_gives_none_the_warning_is_on_the_security_page_of_the_monitoring' => '0 মানে সতর্কতা নেই। সতর্কতা দেখা যায় মনিটরিংয়ের নিরাপত্তা পাতায় এবং সার্ভারের লগে',
 ];

@@ -20368,4 +20368,11 @@ return [
 	'this_shop_runs_on_an_example_app_key_it_needs_its_own_before_its_keys_can_be_encrypted' => 'Esta tienda funciona con una APP_KEY de ejemplo. Necesita la suya propia antes de cifrar sus claves',
 	'whoever_looks_after_the_server_can_encrypt_them_in_one_step_after_a_backup' => 'Quien cuida del servidor puede cifrarlas en un solo paso, después de una copia de seguridad',
 	'type_the_keys_that_cannot_be_opened_in_again_on_their_own_pages' => 'Vuelve a escribir en sus páginas las claves que no se pueden abrir',
+	'trail_taken_out' => 'descargó',
+	'an_unusually_long_list_was_taken_:name' => 'Se descargó una lista inusualmente larga: :name',
+	'you_have_taken_many_lists_in_the_last_hour_please_wait_a_little' => 'Has descargado muchas listas en la última hora. Espera un poco',
+	'lists_one_person_may_take_out_of_a_panel_in_an_hour' => 'Listas que una persona puede descargar de un panel en una hora',
+	'zero_sets_no_limit_each_list_that_is_taken_is_written_in_the_audit_trail' => '0 no pone límite. Cada lista descargada queda anotada en el registro de auditoría',
+	'give_a_warning_when_a_list_that_is_taken_has_this_many_lines' => 'Avisar cuando una lista descargada tenga este número de líneas',
+	'zero_gives_none_the_warning_is_on_the_security_page_of_the_monitoring' => '0 no avisa. El aviso aparece en la página de seguridad de la supervisión y en el registro del servidor',
 ];
