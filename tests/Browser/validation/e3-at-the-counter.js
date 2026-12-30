@@ -84,7 +84,9 @@ const F = require('./figures');
         const before = rest.filter((line) => line.compareDocumentPosition(coupon) & Node.DOCUMENT_POSITION_FOLLOWING);
         const after = rest.filter((line) => !before.includes(line));
 
-        return { goods: figure(goods), discount: figure(before[0]), coupon: figure(coupon), extra: figure(extra), tax: figure(after[0]), total: figure(total) };
+        const lines = [...document.querySelectorAll('.k-bill__line .k-bill__price')].map((price) => Number(price.innerText.match(/\d[\d,]*(?:\.\d+)?/)[0].replaceAll(',', ''))).sort((one, other) => one - other);
+
+        return { lines, goods: figure(goods), discount: figure(before[0]), coupon: figure(coupon), extra: figure(extra), tax: figure(after[0]), total: figure(total) };
     });
     /** The receipt, whose lines always stand in one order: after the total, how it was paid. */
     const receiptOn = (page) => page.locator('.k-receipt').first().evaluate((paper) => {
@@ -92,7 +94,9 @@ const F = require('./figures');
         const [, sums, paid] = [...paper.querySelectorAll('dl')].map((list) => [...list.children]);
         const names = ['goods', 'discount', 'extra', 'subtotal', ...(sums.length > 6 ? ['tax'] : []), 'coupon', 'total'];
 
-        return { ...Object.fromEntries(sums.map((line, at) => [names[at], figure(line)])), paid: figure(paid[1]), change: figure(paid[2]) };
+        const lines = [...paper.querySelectorAll('li strong')].map((price) => Number(price.innerText.match(/\d[\d,]*(?:\.\d+)?/)[0].replaceAll(',', ''))).sort((one, other) => one - other);
+
+        return { lines, ...Object.fromEntries(sums.map((line, at) => [names[at], figure(line)])), paid: figure(paid[1]), change: figure(paid[2]) };
     });
     /** Ends the sale, and answers its row, its bill and the receipt that came out of the slot. */
     const ring = async (picture, { by = 'cash', gives = null } = {}) => {
@@ -157,6 +161,7 @@ const F = require('./figures');
     for (const [name, said] of Object.entries({ 'the bill of the till': first.written, 'the receipt': first.receipt, 'the page of the sale': onThePage, 'the page of the customer': ofTheCustomer, 'the invoice': invoice })) {
         check(`the till: the column of ${name} adds up`, TILL, said.total, column({ discount: 0, extra: 0, coupon: 0, ...said }));
     }
+    check('the till: the lines are the same on the screen and on the paper, and make the goods without what is off them', TILL, [first.receipt.lines, coins(first.receipt.goods - first.receipt.discount)], [first.written.lines, coins(first.receipt.lines.reduce((sum, amount) => sum + amount, 0))]);
     const working = `${goods.map((product, at) => `${pieces[at]} × ${product.price}${product.off ? ` − ${pieces[at]} × ${product.off}` : ''}`).join(' + ')} − ${extra} let go by the cashier − coupon ${coupon.code} (${Number(coupon.discount)} %, at most ${Number(coupon.max_discount)})`;
     F.beside({ market, check, about: [...TILL, ['GET', '/admin/orders/details/{id}'], ['GET', '/account-order-details'], ['GET', '/generate-invoice/1']], name: 'the till: cash, with a name', order: first.row.id, working, byHand, places: {
         'the bill of the till': paper(first.written), 'the receipt': paper(first.receipt), 'the page of the sale': paper(onThePage), 'the page of the customer': paper(ofTheCustomer), 'the invoice': paper(invoice), 'the database': F.rowOf(first.row) } });
