@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Enums\PagedList;
 use App\Enums\GlobalConstant;
+use App\Listeners\Security\EndTheSessionsOfAnOldPassword;
 use App\Services\Marketplace\InsightsInTheGrant;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Lang;
@@ -205,6 +206,7 @@ class AppServiceProvider extends ServiceProvider
         // it relies on Laravel's listener auto-discovery, and discovery only finds `handle` and
         // `__invoke`, never a subscriber's own method names.
         Event::subscribe(RecordAuthenticationEvents::class);
+        Event::subscribe(EndTheSessionsOfAnOldPassword::class);
 
         // Laravel says that a cache was emptied by `clear()` and is silent about `flush()`, which is the one this application calls.
         Repository::macro('flush', fn (): bool => $this->clear());

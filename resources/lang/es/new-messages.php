@@ -20375,4 +20375,9 @@ return [
 	'accounts_of_the_highest_role_that_cannot_sign_in_without_a_code_of_their_own_:count' => 'Cuentas del rol más alto que no pueden entrar porque no tienen código propio: :count',
 	'weighty_changes_of_the_panel_do_not_ask_for_the_password_again' => 'Los cambios de empleados, roles y claves no vuelven a pedir la contraseña',
 	'it_can_be_asked_again_before_each_of_them_on_the_server' => 'El servidor puede configurarse para pedirla antes de cada uno.',
+	'the_email_address_of_your_account_was_changed' => 'Se cambió la dirección de correo de tu cuenta',
+	'this_address_no_longer_belongs_to_your_account_if_it_was_not_you_choose_a_new_password_and_write_to_us_at_once' => 'Esta dirección ya no pertenece a tu cuenta. Si no la cambiaste tú, elige una contraseña nueva y escríbenos de inmediato.',
+	'write_your_present_password_too_or_sign_in_again_and_change_it_within_:minutes_minutes' => 'Escribe también tu contraseña actual, o inicia sesión de nuevo y haz el cambio en :minutes minutos.',
+	'your_present_password' => 'Tu contraseña actual',
+	'only_for_a_new_password_or_another_email_or_phone_number' => 'Solo hace falta para una contraseña nueva u otro correo o teléfono',
 ];

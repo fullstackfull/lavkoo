@@ -58,9 +58,10 @@ interface CustomerRepositoryInterface extends RepositoryInterface
 
     /**
      * @param string|int $id
+     * @param string|int|null $exceptTokenId the sign-in that goes on, for whoever asked in it
      * @return bool
      */
-    public function deleteAuthAccessTokens(string|int $id): bool;
+    public function deleteAuthAccessTokens(string|int $id, string|int|null $exceptTokenId = null): bool;
 
     /**
      * @param array $params

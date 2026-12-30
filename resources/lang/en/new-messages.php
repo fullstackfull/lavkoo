@@ -23904,4 +23904,9 @@ return [
 	'accounts_of_the_highest_role_that_cannot_sign_in_without_a_code_of_their_own_:count' => 'Accounts of the highest role that cannot sign in, because they have no code of their own: :count',
 	'weighty_changes_of_the_panel_do_not_ask_for_the_password_again' => 'Changes to employees, roles and keys do not ask for the password again',
 	'it_can_be_asked_again_before_each_of_them_on_the_server' => 'The server can be set to ask for it before each of them.',
+	'the_email_address_of_your_account_was_changed' => 'The email address of your account was changed',
+	'this_address_no_longer_belongs_to_your_account_if_it_was_not_you_choose_a_new_password_and_write_to_us_at_once' => 'This address no longer belongs to your account. If it was not you who changed it, choose a new password and write to us at once.',
+	'write_your_present_password_too_or_sign_in_again_and_change_it_within_:minutes_minutes' => 'Enter your present password too, or sign in again and make the change within :minutes minutes.',
+	'your_present_password' => 'Your present password',
+	'only_for_a_new_password_or_another_email_or_phone_number' => 'Needed only for a new password, or another email or phone number',
 ];

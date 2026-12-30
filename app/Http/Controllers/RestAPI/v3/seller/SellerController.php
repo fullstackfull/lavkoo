@@ -30,6 +30,7 @@ use App\Models\WithdrawRequest;
 use App\Models\User;
 use App\Repositories\OrderTransactionRepository;
 use App\Services\DashboardService;
+use App\Services\Identity\ANewPassword;
 use App\Services\Identity\SignInOfAnApp;
 use App\Services\Marketplace\VendorWithdrawalMethod;
 use App\Services\Money\WhatABalanceIsCountedIn;
@@ -50,7 +51,6 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 use Modules\Auction\app\Enums\ApprovalStatus;
 use Modules\Auction\app\Enums\OwnerType;
 use Modules\Auction\app\Models\AuctionProduct;
@@ -460,6 +460,7 @@ class SellerController extends Controller
         // after a password change came back 401, all the way to the login screen.
         $token = null;
         if ($request['password'] != null) {
+            app(ANewPassword::class)->ofSeller(id: $seller['id']);
             $token = app(SignInOfAnApp::class)->begin(person: $current);
             $this->devices->letGoOfThePerson(sellerId: (int) $seller['id'], staffId: null);
         }

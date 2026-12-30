@@ -48,6 +48,8 @@ use App\Models\SupportTicket;
 use App\Models\Wishlist;
 use App\Traits\CommonTrait;
 use App\Models\User;
+use App\Services\Identity\ANewPassword;
+use App\Services\Identity\ProofBeforeAWeightyChange;
 use App\Utils\CustomerManager;
 use App\Utils\Helpers;
 use App\Utils\ImageManager;
@@ -124,8 +126,12 @@ class UserProfileController extends Controller
             'is_phone_verified' => $request['phone'] == $user['phone'] ? $user['is_phone_verified'] : 0,
             'is_email_verified' => $request['email'] == $user['email'] ? $user['is_email_verified'] : 0,
             'image' => $imageName,
-            'password' => strlen($request['password']) > 5 ? bcrypt($request['password']) : auth('customer')->user()->password,
+            'password' => filled($request['password']) ? bcrypt($request['password']) : $user['password'],
         ]);
+        if (filled($request['password'])) {
+            app(ANewPassword::class)->ofCustomer(id: $user['id']);
+        }
+        app(ProofBeforeAWeightyChange::class)->tellTheFormerAddress(former: $user['email'], new: $request['email']);
 
         // The answers to the marketing boxes of the account page, a yes or a no per channel (A2-13). It writes nothing while
         // `marketing.consent.ask_on_the_forms` is off, which is how it ships.

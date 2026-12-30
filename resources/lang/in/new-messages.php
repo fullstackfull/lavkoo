@@ -13049,4 +13049,9 @@ return [
 	'accounts_of_the_highest_role_that_cannot_sign_in_without_a_code_of_their_own_:count' => 'सबसे ऊँची भूमिका के वे खाते जो अपना कोड न होने के कारण साइन इन नहीं कर सकते: :count',
 	'weighty_changes_of_the_panel_do_not_ask_for_the_password_again' => 'कर्मचारियों, भूमिकाओं और कुंजियों के बदलाव में दोबारा पासवर्ड नहीं माँगा जाता',
 	'it_can_be_asked_again_before_each_of_them_on_the_server' => 'हर बदलाव से पहले इसे माँगने के लिए सर्वर को सेट किया जा सकता है।',
+	'the_email_address_of_your_account_was_changed' => 'आपके खाते का ईमेल पता बदल दिया गया है',
+	'this_address_no_longer_belongs_to_your_account_if_it_was_not_you_choose_a_new_password_and_write_to_us_at_once' => 'यह पता अब आपके खाते का नहीं है। अगर इसे आपने नहीं बदला, तो नया पासवर्ड चुनें और हमें तुरंत लिखें।',
+	'write_your_present_password_too_or_sign_in_again_and_change_it_within_:minutes_minutes' => 'अपना मौजूदा पासवर्ड भी लिखें, या दोबारा साइन इन करके :minutes मिनट के भीतर बदलाव करें।',
+	'your_present_password' => 'आपका मौजूदा पासवर्ड',
+	'only_for_a_new_password_or_another_email_or_phone_number' => 'केवल नए पासवर्ड, या दूसरे ईमेल या फ़ोन नंबर के लिए ज़रूरी',
 ];

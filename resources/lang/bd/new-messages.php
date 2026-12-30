@@ -13198,4 +13198,9 @@ return [
 	'accounts_of_the_highest_role_that_cannot_sign_in_without_a_code_of_their_own_:count' => 'সর্বোচ্চ ভূমিকার যে অ্যাকাউন্টগুলো নিজস্ব কোড না থাকায় সাইন ইন করতে পারে না: :count',
 	'weighty_changes_of_the_panel_do_not_ask_for_the_password_again' => 'কর্মচারী, ভূমিকা ও কী-র পরিবর্তনে আবার পাসওয়ার্ড চাওয়া হয় না',
 	'it_can_be_asked_again_before_each_of_them_on_the_server' => 'প্রতিটির আগে এটি চাওয়ার জন্য সার্ভার সেট করা যায়।',
+	'the_email_address_of_your_account_was_changed' => 'আপনার অ্যাকাউন্টের ইমেইল ঠিকানা পরিবর্তন করা হয়েছে',
+	'this_address_no_longer_belongs_to_your_account_if_it_was_not_you_choose_a_new_password_and_write_to_us_at_once' => 'এই ঠিকানাটি আর আপনার অ্যাকাউন্টের নয়। আপনি এটি পরিবর্তন না করে থাকলে নতুন পাসওয়ার্ড দিন এবং এখনই আমাদের লিখুন।',
+	'write_your_present_password_too_or_sign_in_again_and_change_it_within_:minutes_minutes' => 'আপনার বর্তমান পাসওয়ার্ডও লিখুন, অথবা আবার সাইন ইন করে :minutes মিনিটের মধ্যে পরিবর্তনটি করুন।',
+	'your_present_password' => 'আপনার বর্তমান পাসওয়ার্ড',
+	'only_for_a_new_password_or_another_email_or_phone_number' => 'শুধু নতুন পাসওয়ার্ড, অথবা অন্য ইমেইল বা ফোন নম্বরের জন্য প্রয়োজন',
 ];

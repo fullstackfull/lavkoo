@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Services\Identity;
+
+use App\Jobs\TellTheFormerAddress;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+
+/**
+ * Before the password of a customer is replaced, or the e-mail address or the number their account is reached by, whoever asks proves that they are the
+ * customer: with the present password, or by having signed in a moment ago. The second one is the way of an account whose password nobody knows
+ * ({@see PasswordOfAProviderAccount}) and of a release of the app that has no field for the first. An open session alone is no proof.
+ */
+final readonly class ProofBeforeAWeightyChange
+{
+    /** The field of the account page and of the app: the password the customer has now. */
+    public const FIELD = 'current_password';
+
+    public const MINUTES_A_SIGN_IN_COUNTS = 15;
+
+    private const WRONG_PASSWORDS = 5;
+
+    public function __construct(private PasswordBehindASession $sessions)
+    {
+    }
+
+    public function isMissing(Model $customer, Request $request): bool
+    {
+        return $this->isWeighty(customer: $customer, request: $request) && !$this->hasJustSignedIn(request: $request) && !$this->isGiven(customer: $customer, request: $request);
+    }
+
+    /** Tells the address the account was reached by until now, so that a change its owner did not make is seen by them. */
+    public function tellTheFormerAddress(?string $former, ?string $new): void
+    {
+        if (blank($former) || self::isTheSame($former, $new)) {
+            return;
+        }
+
+        TellTheFormerAddress::dispatch(
+            $former,
+            translate('the_email_address_of_your_account_was_changed'),
+            translate('this_address_no_longer_belongs_to_your_account_if_it_was_not_you_choose_a_new_password_and_write_to_us_at_once'),
+        );
+    }
+
+    public static function sentence(): string
+    {
+        return strtr(translate('write_your_present_password_too_or_sign_in_again_and_change_it_within_:minutes_minutes'), [':minutes' => (string) self::MINUTES_A_SIGN_IN_COUNTS]);
+    }
+
+    /** What an account did not have yet is no change of it: a first address is weighty all the same, because an account is opened by it. */
+    private function isWeighty(Model $customer, Request $request): bool
+    {
+        return filled($request['password'])
+            || (filled($request['email']) && !self::isTheSame($customer['email'], $request['email']))
+            || (blank($request['email']) && filled($customer['email']))
+            || (!$customer['is_phone_verified'] && filled($customer['phone']) && !self::isTheSame($customer['phone'], $request['phone']));
+    }
+
+    private function hasJustSignedIn(Request $request): bool
+    {
+        $since = $request->is('api/*') ? $request->user()?->token()?->created_at : $this->sessions->signedInAt(guard: 'customer');
+
+        return $since !== null && Carbon::parse($since)->gt(now()->subMinutes(self::MINUTES_A_SIGN_IN_COUNTS));
+    }
+
+    private function isGiven(Model $customer, Request $request): bool
+    {
+        $typed = $request[self::FIELD];
+        $tries = 'present-password|' . $customer->getKey();
+        if (!is_string($typed) || $typed === '' || RateLimiter::tooManyAttempts($tries, self::WRONG_PASSWORDS)) {
+            return false;
+        }
+
+        if (Hash::check($typed, (string) $customer['password'])) {
+            RateLimiter::clear($tries);
+
+            return true;
+        }
+        RateLimiter::hit($tries, self::MINUTES_A_SIGN_IN_COUNTS * 60);
+
+        return false;
+    }
+
+    private static function isTheSame(?string $one, ?string $other): bool
+    {
+        return mb_strtolower(trim((string) $one)) === mb_strtolower(trim((string) $other));
+    }
+}

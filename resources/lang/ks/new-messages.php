@@ -20342,4 +20342,9 @@ return [
 	'accounts_of_the_highest_role_that_cannot_sign_in_without_a_code_of_their_own_:count' => 'حسابات بأعلى دور لا يمكنها الدخول لأن ليس لها رمز خاص بها: :count',
 	'weighty_changes_of_the_panel_do_not_ask_for_the_password_again' => 'تغييرات الموظفين والأدوار والمفاتيح لا تطلب كلمة المرور من جديد',
 	'it_can_be_asked_again_before_each_of_them_on_the_server' => 'يمكن ضبط الخادم ليطلبها قبل كل تغيير منها.',
+	'the_email_address_of_your_account_was_changed' => 'تم تغيير عنوان البريد الإلكتروني لحسابك',
+	'this_address_no_longer_belongs_to_your_account_if_it_was_not_you_choose_a_new_password_and_write_to_us_at_once' => 'لم يعد هذا العنوان تابعًا لحسابك. إن لم تكن أنت من غيّره، فاختر كلمة مرور جديدة وراسلنا فورًا.',
+	'write_your_present_password_too_or_sign_in_again_and_change_it_within_:minutes_minutes' => 'أدخل كلمة مرورك الحالية أيضًا، أو سجّل الدخول من جديد وأجرِ التغيير خلال :minutes دقيقة.',
+	'your_present_password' => 'كلمة مرورك الحالية',
+	'only_for_a_new_password_or_another_email_or_phone_number' => 'تلزم فقط لكلمة مرور جديدة أو لتغيير البريد أو رقم الهاتف',
 ];

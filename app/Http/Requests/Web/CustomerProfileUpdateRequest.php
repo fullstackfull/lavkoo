@@ -4,6 +4,8 @@ namespace App\Http\Requests\Web;
 
 use App\Rules\OneAccountPerEmail;
 use App\Rules\OneAccountPerPhone;
+use App\Services\Identity\ProofBeforeAWeightyChange;
+use App\Services\Platform\PasswordPolicy;
 use App\Traits\CalculatorTrait;
 use App\Traits\ResponseHandler;
 use Illuminate\Foundation\Http\FormRequest;
@@ -51,6 +53,7 @@ class CustomerProfileUpdateRequest extends FormRequest
                 Rule::unique('users', 'email')->ignore(auth('customer')->id(), 'id'),
                 new OneAccountPerEmail(exceptAccountId: auth('customer')->id()),
             ],
+            'password' => app(PasswordPolicy::class)->rules(required: false),
             'image' => getRulesStringForImageValidation(
                 rules: ['nullable'],
                 skipMimes: ['.svg', '.gif'],
@@ -68,6 +71,7 @@ class CustomerProfileUpdateRequest extends FormRequest
             'phone.required' => translate('phone_number_is_required'),
             'phone.unique' => translate('phone_number_already_has_been_taken'),
             'phone.max' => translate('The_phone_number_may_not_be_greater_than_20_characters'),
+            'password.min' => app(PasswordPolicy::class)->sentence(),
             'image.mimes' => translate('The_image_type_must_be') . '.jpg, .png, .jpeg, .gif, .bmp, .tif, .tiff,.webp',
             'image.max' => translate('The_image_may_not_be_greater_than_2_MB')
         ];
@@ -103,6 +107,10 @@ class CustomerProfileUpdateRequest extends FormRequest
                     $validator->errors()->add(
                         'password.same:confirm_password', translate('passwords_must_match_with_confirm_password')
                     );
+                }
+
+                if (app(ProofBeforeAWeightyChange::class)->isMissing(customer: auth('customer')->user(), request: $this)) {
+                    $validator->errors()->add(ProofBeforeAWeightyChange::FIELD, ProofBeforeAWeightyChange::sentence());
                 }
             }
         ];

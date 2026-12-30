@@ -1,5 +1,6 @@
 @extends('layouts.front-end.app')
 
+@use('App\Services\Platform\PasswordPolicy')
 @section('title', translate('my_Profile'))
 
 @push('css_or_js')
@@ -72,12 +73,16 @@
             <section class="lk-pane">
                 <fieldset class="lk-profile__part is-pair">
                     <legend>{{ translate('password') }}<small>{{ translate('leave_it_empty_to_keep_your_password') }}</small></legend>
-                    <x-lk.field :label="translate('new_password')" for="password" icon="lock" :hint="translate('minimum_8_characters_long')" :error="$errors->first('password')">
-                        <input name="password" type="password" id="password" autocomplete="new-password" minlength="8">
+                    <x-lk.field :label="translate('new_password')" for="password" icon="lock" :hint="app(PasswordPolicy::class)->sentence()" :error="$errors->first('password')">
+                        <input name="password" type="password" id="password" autocomplete="new-password" minlength="{{ app(PasswordPolicy::class)->minimumLength() }}">
                         <x-lk.eye />
                     </x-lk.field>
                     <x-lk.field :label="translate('the_password_once_more')" for="confirm_password" icon="lock" :error="$errors->first('confirm_password')">
                         <input name="confirm_password" type="password" id="confirm_password" autocomplete="new-password">
+                        <x-lk.eye />
+                    </x-lk.field>
+                    <x-lk.field :label="translate('your_present_password')" for="current_password" icon="lock" :hint="translate('only_for_a_new_password_or_another_email_or_phone_number')" :error="$errors->first('current_password')">
+                        <input name="current_password" type="password" id="current_password" autocomplete="current-password">
                         <x-lk.eye />
                     </x-lk.field>
                 </fieldset>
