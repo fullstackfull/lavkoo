@@ -1854,7 +1854,12 @@ without one is served as today. With the third, an id without its secret is nobo
 served as though they had named nobody. The customer app keeps the secret with the id, sends it from the one place that builds headers, and is
 given a new guest once when the shop turns the old one away; that guest's cart is not carried over.
 
-**How to reverse it.** `GCC_GUEST_ID_PROOF=not_asked` restores today's answers at once, and the secrets already given stay good. The app needs no
+**Since 30 December 2026 it ships on.** Without a word from anybody the reading is `a_number_alone_opens_little`: new guests get an unguessable id, a
+guest with a secret is reached only with it, and one without still buys but reads back only the addresses and orders the same phone wrote in the last six
+hours (`App\Services\Identity\WhatAGuestReadsBack`). The rule "Guests on an old release of the app may still buy" on the page of operating rules
+closes the shop to them once the old releases are out of use. `not_asked` in the environment is no longer read, because the example file carried it.
+
+**How to reverse it.** `GCC_GUEST_ID_PROOF=asked_of_guests_who_hold_one` answers old guests as before, and the secrets already given stay good. The app needs no
 change either way. The migration's rollback refuses while a guest holds a secret, because dropping the column would leave that guest to whoever
 knows its id.
 

@@ -2434,7 +2434,9 @@ return [
             'reset_minutes' => (int) env('GCC_PASSWORD_RESET_PROOF_MINUTES', 60),
         ],
 
-        // A2-07: whether a guest's identifier is a secret. Off by default, and off is the platform of today: `GET /api/v1/get-guest-id`
+        // A2-07: whether a guest's identifier is a secret. The owner says how far guests are protected on the page of operating rules, and the
+        // shipped answer there (`GuestIdentifier::A_NUMBER_ALONE_OPENS_LITTLE`) already brings `unguessable` with it; this table is what an
+        // installation adds in its environment, and `proof` is what stands until the owner chooses. Unprotected, `GET /api/v1/get-guest-id`
         // inserts a row and hands back `guest_users.id`, an auto-increment counter -- so a guest id is the number before it plus one, and
         // anybody can guess every guest the shop has ever had. That number is the whole of a guest's identity: it is what the mobile app
         // sends back, it is written into `carts.customer_id`, `orders.customer_id` and `shipping_addresses.customer_id` beside `is_guest`,
@@ -2473,8 +2475,7 @@ return [
             // and not before the installation knows that no app build still holds an id from a database that was restored or re-seeded --
             // those callers would be refused a cart they are given today.
             //
-            // It has no effect until guest number 1 exists, which older builds name where they mean nobody in particular. A shop that
-            // issued random ids from its first day creates that row first (`docs/gcc/DECISIONS.md`, PERM-05, step 4).
+            // Guest number 1 passes whether or not there is such a guest: older builds name it where they mean nobody in particular.
             'must_be_issued' => filter_var(env('GCC_GUEST_ID_MUST_BE_ISSUED', false), FILTER_VALIDATE_BOOLEAN),
 
             // Whom the shop asks to PROVE that they are the guest they name (A2-07, `docs/address/README.md` decision 9). The two settings
@@ -2487,7 +2488,9 @@ return [
             // its session and is never asked; while this is on, a guest minted into a session holds a secret nobody was told, so that its
             // id opens nothing over the API.
             //
-            //   'not_asked'                    the default: every id works as it does today;
+            //   'a_number_alone_opens_little'  the default, and what any other word is read as: a guest who was given a secret is reached only
+            //                                  with it. One without still buys, and reads back only what the same phone wrote in the last hours;
+            //   'not_asked'                    every id works as it did before guests were protected;
             //   'asked_of_guests_who_hold_one' a guest who was given a secret is reached only with it, a guest without one as today. An
             //                                  app build from before the secret never asks for one and so never holds one, which is why
             //                                  this can be turned on while such builds are in use;
@@ -2497,9 +2500,12 @@ return [
             //
             // Turned on after `unguessable` and `must_be_issued`, and one reading at a time. A signed-in customer who names a guest they
             // cannot prove is served as though they had named nobody, because older builds send a guest id with nearly every request.
-            // An unrecognised value is 'not_asked', and so is every value until the migration that adds `guest_users.secret_hash` has
-            // run. Setting it back to 'not_asked' restores today's answers at once, and the secrets already given stay good.
-            'proof' => env('GCC_GUEST_ID_PROOF', App\Services\Identity\GuestIdentifier::NOT_ASKED),
+            // Every value is 'not_asked' until the migration that adds `guest_users.secret_hash` has run. The secrets already given stay good
+            // whichever reading stands.
+            //
+            // 'not_asked' in the environment is no choice: the example file carried that line, so it stands on installations where nobody
+            // decided it.
+            'proof' => env('GCC_GUEST_ID_PROOF') === App\Services\Identity\GuestIdentifier::NOT_ASKED ? null : env('GCC_GUEST_ID_PROOF'),
         ],
     ],
 

@@ -10,6 +10,7 @@ use App\Models\ShippingMethod;
 use App\Models\ShippingType;
 use App\Utils\CartManager;
 use App\Services\Address\OrderAddressService;
+use App\Services\Identity\WhatAGuestReadsBack;
 use App\Services\Shipping\ChosenShippingMethod;
 use App\Services\Shipping\DestinationShippingCost;
 use Illuminate\Support\Facades\Schema;
@@ -98,12 +99,14 @@ class ShippingMethodController extends Controller
     {
         $caller = Helpers::getCustomerInformation($request);
 
-        return app(OrderAddressService::class)->owned(
+        $address = app(OrderAddressService::class)->owned(
             addressId: $request['address_id'] ?? null,
             customerId: $caller === 'offline' ? null : $caller->id,
             isGuest: false,
             guestId: $caller === 'offline' ? (session('guest_id') ?? $request['guest_id'] ?? null) : null,
         );
+
+        return $address !== null && app(WhatAGuestReadsBack::class)->mayUse($address) ? $address : null;
     }
 
     /**

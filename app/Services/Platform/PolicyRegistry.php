@@ -2,6 +2,7 @@
 
 namespace App\Services\Platform;
 
+use App\Services\Identity\GuestIdentifier;
 use App\Services\Money\MoneyRules;
 
 /**
@@ -286,6 +287,11 @@ class PolicyRegistry
                 'api_requests_per_minute' => [
                     'type' => 'int', 'default' => 3000, 'min' => 60, 'max' => 100000,
                     'label' => 'api_requests_allowed_per_minute_per_client',
+                ],
+                GuestIdentifier::THE_RULE => [
+                    'type' => 'toggle', 'default' => true, 'default_from' => [GuestIdentifier::class, 'anOldReleaseMayBuyUntilTheOwnerDecides'],
+                    'label' => 'guests_on_an_old_release_of_the_app_may_still_buy',
+                    'help' => 'they_see_again_only_what_the_same_phone_has_just_written_turn_it_off_once_the_old_releases_are_out_of_use',
                 ],
             ],
         ],

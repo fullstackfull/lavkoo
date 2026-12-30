@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\ShippingAddress;
 use App\Services\Fulfillment\CustomerFulfillmentPresenter;
 use App\Services\Fulfillment\MixedProviderNotice;
+use App\Services\Identity\WhatAGuestReadsBack;
 use App\Services\Shipping\CheckoutCustomsQuote;
 use App\Utils\CartManager;
 use App\Utils\Helpers;
@@ -57,9 +58,10 @@ class FulfillmentController extends Controller
         $user = Helpers::getCustomerInformation($request);
         $isGuest = $user === 'offline';
 
-        $destination = ShippingAddress::query()
-            ->where('customer_id', $isGuest ? $request['guest_id'] : $user->id)
-            ->where('is_guest', $isGuest ? 1 : 0)
+        $ownAddresses = $isGuest
+            ? app(WhatAGuestReadsBack::class)->addressesOf(query: ShippingAddress::query(), guestId: $request['guest_id'])
+            : ShippingAddress::query()->where(['customer_id' => $user->id, 'is_guest' => 0]);
+        $destination = $ownAddresses
             ->whereKey($request['address_id'])
             ->value('country');
 
@@ -97,7 +99,7 @@ class FulfillmentController extends Controller
                 ->where(function ($query) use ($request) {
                     auth('api')->check()
                         ? $query->ownedByCustomer(customerId: auth('api')->id())
-                        : $query->where(['customer_id' => (int) $request['guest_id'], 'is_guest' => 1]);
+                        : app(WhatAGuestReadsBack::class)->ordersOf(query: $query, guestId: $request['guest_id']);
                 })
                 ->first(['id']);
 

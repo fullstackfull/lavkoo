@@ -49,6 +49,7 @@ use App\Utils\CustomerManager;
 use App\Utils\Helpers;
 use App\Utils\ImageManager;
 use App\Services\Checkout\OrderRefused;
+use App\Services\Identity\WhatAGuestReadsBack;
 use App\Services\Storefront\RefundOrderMoney;
 use App\Services\Shipping\ShippingEligibility;
 use App\Utils\OrderManager;
@@ -206,7 +207,7 @@ class OrderController extends Controller
             ->where(function ($query) use ($request) {
                 auth('api')->check()
                     ? $query->ownedByCustomer(customerId: auth('api')->id())
-                    : $query->where(['customer_id' => $request['guest_id'], 'is_guest' => 1]);
+                    : app(WhatAGuestReadsBack::class)->ordersOf(query: $query, guestId: $request['guest_id']);
             })
             ->first();
 
@@ -238,7 +239,7 @@ class OrderController extends Controller
             ->where(function ($query) use ($request) {
                 auth('api')->check()
                     ? $query->ownedByCustomer(customerId: auth('api')->id())
-                    : $query->where(['customer_id' => $request['guest_id'], 'is_guest' => 1]);
+                    : app(WhatAGuestReadsBack::class)->ordersOf(query: $query, guestId: $request['guest_id']);
             })
             ->first();
         if (!$order) {
@@ -1189,6 +1190,10 @@ class OrderController extends Controller
         }
 
         if (isset($orderExist)) {
+            if ($orderExist->is_guest) {
+                app(WhatAGuestReadsBack::class)->rememberOrder($orderExist);
+            }
+
             $details = OrderDetail::with(['order.deliveryMan', 'order.latestEditHistory', 'order.orderEditHistory', 'verificationImages', 'seller.shop', 'product', 'latestEditHistory'])
                 ->where(['order_id' => $orderExist['id']])
                 ->get();

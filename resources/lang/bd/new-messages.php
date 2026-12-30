@@ -13180,4 +13180,6 @@ return [
 	'write_the_address_as_myfatoorah_gave_it_it_ends_in_myfatoorah_com' => 'মাইফাতুরাহ যেভাবে দিয়েছে ঠিকানাটি সেভাবে লিখুন। এটি myfatoorah.com দিয়ে শেষ হয়',
 	'only_where_paymera_gave_the_shop_one_the_saved_key_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'শুধু Paymera দিয়ে থাকলে। সংরক্ষিত কী কখনো দেখানো হয় না, আর ঘর খালি রাখলে তা যেমন আছে তেমনই থাকে',
 	'take_the_saved_key_away' => 'সংরক্ষিত কী মুছে দিন',
+	'guests_on_an_old_release_of_the_app_may_still_buy' => 'অ্যাপের পুরোনো সংস্করণের অতিথিরা এখনও কিনতে পারেন',
+	'they_see_again_only_what_the_same_phone_has_just_written_turn_it_off_once_the_old_releases_are_out_of_use' => 'একই ফোন গত কয়েক ঘণ্টায় যা লিখেছে, তাঁরা শুধু তা-ই আবার দেখেন। পুরোনো সংস্করণ আর ব্যবহৃত না হলে এটি বন্ধ করুন: তখন এমন অতিথিকে অ্যাপ হালনাগাদ করতে বা সাইন ইন করতে হবে।',
 ];

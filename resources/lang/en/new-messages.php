@@ -23886,4 +23886,6 @@ return [
 	'write_the_address_as_myfatoorah_gave_it_it_ends_in_myfatoorah_com' => 'Write the address as MyFatoorah gave it to you. It ends in myfatoorah.com',
 	'only_where_paymera_gave_the_shop_one_the_saved_key_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'Only if Paymera gave you one. The saved key is never shown, and an empty field leaves it as it is',
 	'take_the_saved_key_away' => 'Remove the saved key',
+	'guests_on_an_old_release_of_the_app_may_still_buy' => 'Guests on an old release of the app may still buy',
+	'they_see_again_only_what_the_same_phone_has_just_written_turn_it_off_once_the_old_releases_are_out_of_use' => 'They see again only what the same phone has written in the last hours. Turn it off once the old releases are out of use: such a guest then has to update the app or sign in.',
 ];

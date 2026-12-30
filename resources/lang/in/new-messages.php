@@ -13031,4 +13031,6 @@ return [
 	'write_the_address_as_myfatoorah_gave_it_it_ends_in_myfatoorah_com' => 'पता वैसा ही लिखें जैसा माईफ़ातूराह ने दिया है। यह myfatoorah.com पर ख़त्म होता है',
 	'only_where_paymera_gave_the_shop_one_the_saved_key_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'केवल तब जब Paymera ने दी हो। सहेजी गई कुंजी कभी नहीं दिखाई जाती, और खाली छोड़ने पर वह वैसी ही रहती है',
 	'take_the_saved_key_away' => 'सहेजी गई कुंजी हटाएँ',
+	'guests_on_an_old_release_of_the_app_may_still_buy' => 'ऐप के पुराने संस्करण के अतिथि अब भी खरीद सकते हैं',
+	'they_see_again_only_what_the_same_phone_has_just_written_turn_it_off_once_the_old_releases_are_out_of_use' => 'वे केवल वही दोबारा देखते हैं जो उसी फ़ोन ने पिछले कुछ घंटों में लिखा है। पुराने संस्करण उपयोग में न रहें तो इसे बंद करें: तब ऐसे अतिथि को ऐप अपडेट करना या साइन इन करना होगा।',
 ];

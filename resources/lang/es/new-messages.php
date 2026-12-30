@@ -20357,4 +20357,6 @@ return [
 	'write_the_address_as_myfatoorah_gave_it_it_ends_in_myfatoorah_com' => 'Escriba la dirección tal como se la dio MyFatoorah. Termina en myfatoorah.com',
 	'only_where_paymera_gave_the_shop_one_the_saved_key_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'Solo si Paymera le dio una. La clave guardada nunca se muestra, y un campo vacío la deja como está',
 	'take_the_saved_key_away' => 'Quitar la clave guardada',
+	'guests_on_an_old_release_of_the_app_may_still_buy' => 'Los invitados con una versión antigua de la aplicación aún pueden comprar',
+	'they_see_again_only_what_the_same_phone_has_just_written_turn_it_off_once_the_old_releases_are_out_of_use' => 'Solo vuelven a ver lo que el mismo teléfono ha escrito en las últimas horas. Desactívelo cuando ya no se usen las versiones antiguas: ese invitado tendrá entonces que actualizar la aplicación o iniciar sesión.',
 ];

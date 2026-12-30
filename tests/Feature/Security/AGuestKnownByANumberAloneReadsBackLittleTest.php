@@ -1,0 +1,192 @@
+<?php
+
+namespace Tests\Feature\Security;
+
+use App\Services\Identity\GuestIdentifier;
+use App\Services\Identity\WhatAGuestReadsBack;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
+use Tests\Feature\Address\ApiAddressTestCase;
+use Tests\Support\BuildsAGuestOfTheApp;
+use Tests\Support\KeepsOrderDebugLogClean;
+
+/**
+ * The guests who were there before a guest could hold a secret, and the releases of the app that still send nothing but a number. The shop runs as
+ * it ships here: no setting is named. Going through the numbers reads nothing, and such a release still finishes a purchase.
+ */
+class AGuestKnownByANumberAloneReadsBackLittleTest extends ApiAddressTestCase
+{
+    use BuildsAGuestOfTheApp;
+    use KeepsOrderDebugLogClean;
+
+    private const AN_ADDRESS = [
+        'contact_person_name' => 'Noura Alotaibi', 'address_type' => 'home', 'address' => 'Olaya St 3', 'city' => 'Riyadh', 'zip' => '12211',
+        'country' => 'Saudi Arabia', 'phone' => '0557654321', 'email' => 'noura@example.test', 'latitude' => '24.7', 'longitude' => '46.6',
+        'is_billing' => 0,
+    ];
+
+    private const OF_THE_GUEST = ['Sara', '0551234567', 'guest@example.test'];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->buildTheShopOfAGuest();
+        $this->rememberOrderDebugLog();
+        $this->withoutMiddleware(ThrottleRequests::class);
+        (require database_path('migrations/2027_03_31_100000_add_read_back_to_guest_users_table.php'))->up();
+        $this->freezeTime();
+    }
+
+    protected function tearDown(): void
+    {
+        $this->restoreOrderDebugLog();
+        $this->removeTheFilesOfTheShop();
+
+        parent::tearDown();
+    }
+
+    public function test_going_through_the_numbers_reads_no_address_and_no_order(): void
+    {
+        $own = $this->anOldGuest(2);
+        $order = ['order_id' => $own['order']];
+
+        foreach ([1, 2, 3] as $number) {
+            foreach ([
+                'the addresses' => ['GET', 'customer/address/list', []],
+                'changing an address' => ['POST', 'customer/address/update', ['id' => $own['address']] + self::AN_ADDRESS],
+                'deleting an address' => ['DELETE', 'customer/address', ['address_id' => $own['address']]],
+                'the order' => ['GET', 'customer/order/get-order-by-id', $order],
+                'its lines' => ['GET', 'customer/order/details', $order],
+                'its parcels' => ['GET', 'customer/order/fulfillments', $order],
+                'its invoice' => ['GET', 'customer/order/generate-invoice', $order],
+                'tracking it' => ['GET', 'order/track', $order],
+                'its steps' => ['GET', 'order/track-order-details', $order],
+                'an order to that address' => ['GET', 'customer/order/place', ['address_id' => $own['address']]],
+                'its amount due' => ['POST', 'edit-order/due-payment-by-cod', ['order_id' => $own['edited'], 'payment_method' => 'cash_on_delivery']],
+            ] as $what => [$method, $uri, $parameters]) {
+                $answer = $this->asks($method, $uri, ['guest_id' => $number] + $parameters);
+
+                foreach (self::OF_THE_GUEST as $ofTheGuest) {
+                    $this->assertStringNotContainsString($ofTheGuest, (string) $answer->getContent(), "{$what}, as guest {$number}");
+                }
+                $this->assertContains([$answer->getStatusCode(), $answer->json() === []], [[200, true], [401, false], [403, false], [404, false]], "{$what}, as guest {$number}: {$answer->getContent()}");
+            }
+        }
+
+        $this->assertSame(1, DB::table('shipping_addresses')->where(['id' => $own['address'], 'phone' => '0551234567'])->count(), 'the address is as it was');
+        $this->assertSame(2, DB::table('orders')->count(), 'nothing was ordered to it');
+    }
+
+    /** What a release from before the secret does from the first start to the order it has placed. */
+    public function test_an_old_release_still_buys_and_reads_back_what_it_wrote(): void
+    {
+        $guest = $this->aNewGuest(keepsASecret: false);
+        $this->anOldGuest(2);
+
+        foreach ([$guest['id'], 2] as $number) {
+            $address = $this->savesAnAddress($number);
+            $this->assertSame([$address], $this->asks('GET', 'customer/address/list', ['guest_id' => $number])->assertOk()->json('*.id'));
+
+            $order = $this->orders($number, $address);
+            $this->asks('GET', 'customer/order/get-order-by-id', ['guest_id' => $number, 'order_id' => $order])->assertOk()->assertJsonPath('id', $order);
+            $this->asks('GET', 'order/track', ['guest_id' => $number, 'order_id' => $order])->assertOk()->assertJsonPath('id', $order);
+        }
+    }
+
+    public function test_what_it_wrote_is_not_read_back_from_another_network_or_after_some_hours(): void
+    {
+        $address = $this->savesAnAddress(guest: $this->anOldGuest(2)['guest']);
+        $order = $this->orders(2, $address);
+        $reads = fn (): array => [
+            $this->asks('GET', 'customer/address/list', ['guest_id' => 2])->json('*.id'),
+            $this->asks('GET', 'order/track', ['guest_id' => 2, 'order_id' => $order])->getStatusCode(),
+        ];
+
+        $this->serverVariables = ['REMOTE_ADDR' => '198.51.100.7'];
+        $this->assertSame([[], 404], $reads(), 'another network');
+        $this->serverVariables = ['REMOTE_ADDR' => '127.0.0.99'];
+        $this->assertSame([[$address], 200], $reads(), 'the same one, where a phone was given another last number');
+
+        $this->travel(WhatAGuestReadsBack::HOURS * 60 + 1)->minutes();
+        $this->assertSame([[], 404], $reads(), 'some hours later');
+    }
+
+    /** A guest's own telephone number opens the order, as on the tracking page of the website, and the screens the app shows after it. */
+    public function test_an_order_tracked_with_its_telephone_number_is_opened(): void
+    {
+        $own = $this->anOldGuest(2);
+        DB::table('orders')->update(['order_type' => 'default_type']);
+        DB::table('order_details')->delete();
+        $steps = fn (): int => $this->asks('GET', 'order/track-order-details', ['guest_id' => 2, 'order_id' => $own['order']])->getStatusCode();
+
+        $this->asks('POST', 'order/track-order', ['order_id' => $own['order'], 'phone_number' => '0559999999'])->assertForbidden();
+        $this->assertSame(404, $steps());
+        $this->asks('POST', 'order/track-order', ['order_id' => $own['order'], 'phone_number' => '0551234567'])->assertOk();
+        $this->assertSame(200, $steps());
+    }
+
+    public function test_the_basket_of_an_old_guest_is_kept(): void
+    {
+        $own = $this->anOldGuest(2);
+
+        $this->asks('GET', 'cart', ['guest_id' => 2])->assertOk()->assertJsonPath('0.id', $own['line']);
+    }
+
+    /** The owner closes the shop to numbers without a proof in the panel, once the old releases are gone. */
+    public function test_the_owner_can_ask_every_guest_for_the_proof_in_the_panel(): void
+    {
+        $this->anOldGuest(2);
+        $this->setTheShopsSetting(GuestIdentifier::THE_RULE, '0');
+
+        $this->asks('GET', 'cart', ['guest_id' => 2])->assertUnauthorized();
+        $this->asks('GET', 'customer/address/list', ['guest_id' => 2])->assertUnauthorized();
+    }
+
+    /** A signed-in customer orders to an address they saved as a guest, never to one of a guest they only name. */
+    public function test_a_customer_does_not_order_to_the_address_of_an_old_guest_they_name(): void
+    {
+        $own = $this->anOldGuest(2);
+        $customer = $this->makeCustomer(['wallet_balance' => 1000]);
+        $this->cartRow($customer->id, 7, 40);
+        DB::table('cart_shippings')->insert(['cart_group_id' => 'group-' . $customer->id . 'c', 'shipping_method_id' => 1, 'shipping_cost' => 25]);
+        $this->asCustomer($customer);
+
+        $this->asks('GET', 'customer/order/place', ['guest_id' => 2, 'address_id' => $own['address']])->assertForbidden();
+        $this->assertSame(0, DB::table('orders')->where('is_guest', 0)->count());
+    }
+
+    /** @return array{guest: int, line: int, group: string, address: int, order: int, guide: int, edited: int} a guest from the days of the counter, holding no secret */
+    private function anOldGuest(int $number): array
+    {
+        DB::table('guest_users')->insert(['id' => $number, 'ip_address' => '203.0.113.9', 'created_at' => now()->subYear(), 'updated_at' => now()->subYear()]);
+
+        return ['guest' => $number] + $this->giveTheGuestWhatAGuestCanOwn($number);
+    }
+
+    private function savesAnAddress(int $guest): int
+    {
+        $this->asks('POST', 'customer/address/add', ['guest_id' => $guest] + self::AN_ADDRESS)->assertOk();
+
+        return (int) DB::table('shipping_addresses')->where(['customer_id' => $guest, 'is_guest' => 1])->max('id');
+    }
+
+    private function orders(int $guest, int $address): int
+    {
+        DB::table('carts')->where('customer_id', $guest)->delete();
+        DB::table('cart_shippings')->delete();
+        $this->asks('POST', 'cart/add', ['guest_id' => $guest, 'id' => 7, 'quantity' => 1])->assertOk();
+        $group = DB::table('carts')->where('customer_id', $guest)->value('cart_group_id');
+        $this->asks('POST', 'shipping-method/choose-for-order', ['guest_id' => $guest, 'cart_group_id' => $group, 'id' => 2])->assertOk();
+        $this->asks('GET', 'customer/order/place', ['guest_id' => $guest, 'address_id' => $address, 'billing_address_id' => $address])->assertOk();
+
+        return (int) DB::table('orders')->where('customer_id', $guest)->max('id');
+    }
+
+    /** @param array<string, mixed> $parameters */
+    private function asks(string $method, string $uri, array $parameters): TestResponse
+    {
+        return $this->json($method, '/api/v1/' . $uri, $parameters);
+    }
+}

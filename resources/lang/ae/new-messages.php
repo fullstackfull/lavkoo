@@ -30765,4 +30765,6 @@ return [
 	'write_the_address_as_myfatoorah_gave_it_it_ends_in_myfatoorah_com' => 'اكتب العنوان كما أعطتك إياه ماي فاتورة. ينتهي بـ myfatoorah.com',
 	'only_where_paymera_gave_the_shop_one_the_saved_key_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'فقط إن أعطتك Paymera واحدًا. لا يُعرض المفتاح المحفوظ أبدًا، وترك الحقل فارغًا يبقيه كما هو',
 	'take_the_saved_key_away' => 'احذف المفتاح المحفوظ',
+	'guests_on_an_old_release_of_the_app_may_still_buy' => 'زوار الإصدار القديم من التطبيق ما زالوا يستطيعون الشراء',
+	'they_see_again_only_what_the_same_phone_has_just_written_turn_it_off_once_the_old_releases_are_out_of_use' => 'لا يرون مجددًا إلا ما كتبه الهاتف نفسه في الساعات الأخيرة. أوقفه بعد أن تخرج الإصدارات القديمة من الاستخدام: عندها على هذا الزائر أن يحدّث التطبيق أو يسجّل الدخول.',
 ];
