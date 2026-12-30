@@ -29,7 +29,7 @@ final class ThePapersOfATillSaleAddUpTest extends SellerAppTillTestCase
             'an amount and a coupon' => [
                 ['lines' => [[7.87, 1, 0.3935], [12.695, 2, 1.2695]], 'extra' => 0.394, 'coupon' => 1.57985, 'cost' => 29.623],
                 ['itemPrice' => 33.26, 'itemDiscount' => 1.663, 'extraDiscount' => 0.394, 'subTotal' => 31.203, 'couponDiscount' => 1.58, 'taxTotal' => 0.0, 'totalAmount' => 29.623],
-                [7.476, 24.121],
+                [7.477, 24.12],
             ],
             'a tenth off the bill' => [
                 ['lines' => [[7.87, 3, 1.1805]], 'extra' => 10, 'kind' => 'percent', 'cost' => 20.186],
@@ -91,6 +91,15 @@ final class ThePapersOfATillSaleAddUpTest extends SellerAppTillTestCase
                 self::assertEqualsWithDelta($tax, $sums['taxTotal'], 0.001);
             }
         }
+    }
+
+    public function test_the_order_the_lines_stand_in_moves_no_coin(): void
+    {
+        $sale = ['lines' => [[7.87, 1, 0.3935], [12.695, 2, 1.2695], [4.21, 1, 0.2105]], 'cost' => 35.596];
+        $paper = array_column($this->printed($this->order($sale))['lines'], 'net');
+        $sale['lines'] = array_reverse($sale['lines']);
+
+        self::assertSame(array_reverse($paper), array_column($this->printed($this->order($sale))['lines'], 'net'));
     }
 
     public function test_a_difference_of_a_whole_coin_is_shown_and_not_spread(): void

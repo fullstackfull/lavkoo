@@ -113,7 +113,8 @@ final class WholeCoinsOfATillSale
     }
 
     /**
-     * Every figure cut to a whole coin, and the coins that are missing to the sum given one by one to whoever lost the most.
+     * Every figure cut to a whole coin, and the coins that are missing to the sum given one by one to whoever lost the most. Of two that lost as much the larger is served: the
+     * screen names the lines of a sale in another order than its paper.
      *
      * @param array<int|string, float> $figures
      * @return array<int|string, float>
@@ -123,7 +124,8 @@ final class WholeCoinsOfATillSale
         $cut = array_map(static fn (float $figure): float => floor($figure), $figures);
         $lost = array_filter(array_map(static fn (float $figure, float $whole): float => $figure - $whole, $figures, $cut), static fn (float $part): bool => $part > 0.0);
         $places = array_keys($figures);
-        arsort($lost);
+        $values = array_values($figures);
+        uksort($lost, static fn (int $one, int $other): int => [round($lost[$other], 6), $values[$other]] <=> [round($lost[$one], 6), $values[$one]]);
         foreach (array_slice(array_keys($lost), 0, max(0, (int) round($sum - array_sum($cut)))) as $at) {
             $cut[$places[$at]] += 1.0;
         }
