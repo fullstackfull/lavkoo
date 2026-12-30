@@ -107,7 +107,8 @@ const { askBack, payBack } = require('./returns');
         const { promised, request } = await askBack(page, market, { order: bought.id, line: line.id, picture: `${market}-give-back-${at + 1}` });
         if (!check(`${part} is asked back on the site`, [['POST', '/refund-store']], [byHand, 'pending'], [coins(request?.amount), request?.status], { note: await page.locator('body').innerText().then((text) => text.slice(0, 200)) })) break;
 
-        const { atTheDesk, now } = await payBack(owner, { request: request.id, asked: `${market}-desk-return-${at + 1}`, picture: `${market}-desk-pays-back-${at + 1}` });
+        const { atTheDesk, isLit, now } = await payBack(owner, { request: request.id, asked: `${market}-desk-return-${at + 1}`, picture: `${market}-desk-pays-back-${at + 1}` });
+        check(`${part}: the way of paying back that is chosen is the lit one`, [['GET', '/admin/refund-section/refund/details/{id}']], true, isLit);
         check(`the desk pays ${part} back into the wallet`, [['POST', '/admin/refund-section/refund/refund-status-update']], ['refunded', coins(had + credited)], [now.status, wallet()], { note: credited === byHand ? '' : `${exact}: the shop cuts what goes into a wallet at the places it shows (GCC_HOW_A_STORED_FIGURE_REACHES_THE_WALLET)` });
         // As a shop is set at first a line keeps a share of its own points, not of the order's, so less is taken back than was given (GCC_LOYALTY_POINTS_ON_THE_LINES).
         // A customer who was given no whole point has none to give back.

@@ -42,7 +42,18 @@ const theMarket = async (browser, market) => {
     const price = (product, full) => coins(net(product, full));
     // What the standard way of sending costs, as its row says it: the one the shopper picks.
     const sending = Number((S.STANDARD ?? rows(`select cost from shipping_methods where title = 'Standard delivery' and creator_type = 'admin' and storefront_country = '${market}' and status = 1 order by id limit 1`)[0])?.cost ?? 0);
-    const evidence = async (page, name) => shot(page, `${market}-${name}-${width}${language === S.TONGUE ? '' : `-${language}`}${isDark ? '-dark' : ''}`);
+    // A picture of a page in another language than the one that was chosen proves nothing about it.
+    const evidence = async (page, name) => {
+        if (ALONE) check(`${name}: the page is in the language that was chosen`, [['POST', '/change-language']], { sa: 'ar', ae: 'ar' }[language] ?? language, await page.evaluate(() => document.documentElement.lang.split('-')[0]));
+        await shot(page, `${market}-${name}-${width}${language === S.TONGUE ? '' : `-${language}`}${isDark ? '-dark' : ''}`);
+    };
+    /** Chooses the language of the walk, which the cookies of the visit keep. */
+    const speaks = async (page) => {
+        if (language === S.TONGUE) return;
+        if (page.url() === 'about:blank') await S.open(page, `${shop}/`);
+        await S.ready(page);
+        await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), page.evaluate((code) => document.querySelector(`[data-language-code="${code}"]`).click(), language)]);
+    };
     const enter = async () => {
         const page = await visitor(browser, { width, height: width < 600 ? 844 : 1000, context: { colorScheme: isDark ? 'dark' : 'light', isMobile: width < 600, hasTouch: width < 600 } });
         page.setDefaultTimeout(WAIT);
@@ -52,10 +63,7 @@ const theMarket = async (browser, market) => {
         page.broken = broken;
         await S.open(page, `${shop}/`);
         if (ALONE) check('the page offers no country to choose', [['GET', '/']], 0, await page.locator('input[name=storefront], a[href*="storefront/choose"]').count());
-        if (language !== S.TONGUE) {
-            await S.ready(page);
-            await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), page.evaluate((code) => document.querySelector(`[data-language-code="${code}"]`).click(), language)]);
-        }
+        await speaks(page);
 
         return page;
     };
@@ -206,6 +214,7 @@ const theMarket = async (browser, market) => {
         await page.waitForLoadState('networkidle').catch(() => {}); await page.goto('about:blank').catch(() => page.goto('about:blank'));
         await page.waitForTimeout(1500);
         await page.context().clearCookies();
+        await speaks(page);
         await S.signInOnTheSite(page, market, { email });
         const token = (await S.ask(market, 'POST', '/auth/login', { email_or_phone: email, password: PASSWORD, type: 'email', guest_id: '1' })).said.token;
 

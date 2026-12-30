@@ -8,7 +8,7 @@ const askBack = async (page, market, { order, line, picture }) => {
     await S.ready(page);
     await page.locator(`[data-target="#refundModal${line}"]:visible`).first().click();
     const window_ = page.locator(`#refundModal${line}`);
-    await window_.locator('textarea[name=refund_reason]').fill('وصلت العبوة مكسورة، والتجربة لا تخص زبونًا حقيقيًا.');
+    await window_.locator('textarea[name=refund_reason]').fill(S.TONGUE === 'fr' ? 'Le flacon est arrivé cassé. Ceci est un essai, sans vraie cliente.' : 'وصلت العبوة مكسورة، والتجربة لا تخص زبونًا حقيقيًا.');
     const promised = S.amounts(await window_.locator('.lk-receipt__sum').innerText()).at(-1);
     if (picture) await shot(page, picture, false);
     await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }).catch(() => {}), window_.locator('form button[type=submit]').click()]);
@@ -28,7 +28,10 @@ const payBack = async (owner, { request, picture, asked }) => {
     await window_.locator('[name=payment_info]').waitFor();
     await window_.locator('select[name=payment_method]').selectOption('customer_wallet', { force: true });
     await window_.locator('[name=payment_info]').fill('TEST-RETURN');
-    if (await window_.locator('[name=approved_note]').count()) await window_.locator('[name=approved_note]').fill('عادت البضاعة.');
+    if (await window_.locator('[name=approved_note]').count()) await window_.locator('[name=approved_note]').fill(S.TONGUE === 'fr' ? 'Les articles sont revenus.' : 'عادت البضاعة.');
+    await owner.waitForTimeout(600);
+    // What is chosen has to stand on the lit pill: its letters are drawn for that ground.
+    const isLit = await window_.locator('[data-k-choose]').evaluate((group) => { const [pill, chosen] = [group.querySelector('.k-segments__lit'), group.querySelector('label:has(input:checked)')]; return Math.abs(pill.offsetLeft - chosen.offsetLeft) < 2; });
     if (picture) await shot(owner, picture, false);
     await window_.locator('.form-submit').click();
     const sure = owner.locator('.swal2-confirm:visible');
@@ -36,7 +39,7 @@ const payBack = async (owner, { request, picture, asked }) => {
     await Promise.all([owner.waitForResponse((answer) => answer.url().includes('refund-status-update')), sure.click()]);
     await owner.waitForTimeout(2500);
 
-    return { atTheDesk, now: rows(`select status, amount from refund_requests where id = ${request}`)[0] };
+    return { atTheDesk, isLit, now: rows(`select status, amount from refund_requests where id = ${request}`)[0] };
 };
 
 module.exports = { askBack, payBack };
