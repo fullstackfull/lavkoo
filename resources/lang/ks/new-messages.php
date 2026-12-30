@@ -20368,4 +20368,5 @@ return [
 	'this_payment_still_waits_for_you' => 'ما زالت هذه الدفعة تنتظر قرارك',
 	'this_payment_is_off_the_list' => 'أُزيلت هذه الدفعة من القائمة',
 	'the_first_line_has_to_name_the_reference_the_amount_and_the_currency' => 'يجب أن يسمّي السطر الأول من الملف المرجع والمبلغ والعملة',
+	'the_payment_covers_only_a_part_of_this_order_settle_the_rest_before_you_send_it' => 'الدفعة تغطي جزءا فقط من هذا الطلب. سوّ الباقي قبل إرساله.',
 ];

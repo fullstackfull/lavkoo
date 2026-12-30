@@ -18,12 +18,6 @@ final class ChecksOfTheMoney
 
     public const TAX_ROWS = 'orders:tax-rows-reconcile';
 
-    private const ALL = [
-        FollowsUpPayments::COMMAND => 'payments_nobody_came_back_from_are_asked_about',
-        self::ORDERS => 'orders_against_their_payments_and_refunds',
-        self::TAX_ROWS => 'the_tax_of_an_order_against_its_lines',
-    ];
-
     /** @return list<array{name: string, status: ?string, at: ?Carbon, said: ?string}> `status` is null where no run was seen */
     public static function lastRuns(): array
     {
@@ -36,7 +30,17 @@ final class ChecksOfTheMoney
                 'at' => $run === null ? null : Clock::display($run->started_at),
                 'said' => trim((string) ($run?->output ?: $run?->error)) ?: null,
             ];
-        }, array_keys(self::ALL), self::ALL);
+        }, array_keys(self::all()), self::all());
+    }
+
+    /** @return array<string, string> what each is called on the page, by its command */
+    private static function all(): array
+    {
+        return [
+            FollowsUpPayments::COMMAND => translate('payments_nobody_came_back_from_are_asked_about'),
+            self::ORDERS => translate('orders_against_their_payments_and_refunds'),
+            self::TAX_ROWS => translate('the_tax_of_an_order_against_its_lines'),
+        ];
     }
 
     private static function lastRunOf(string $command): ?object

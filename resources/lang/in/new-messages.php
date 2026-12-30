@@ -13075,4 +13075,5 @@ return [
 	'this_payment_still_waits_for_you' => 'यह भुगतान अब भी आपकी प्रतीक्षा में है',
 	'this_payment_is_off_the_list' => 'यह भुगतान सूची से हटा दिया गया है',
 	'the_first_line_has_to_name_the_reference_the_amount_and_the_currency' => 'फ़ाइल की पहली पंक्ति में संदर्भ, राशि और मुद्रा के नाम होने चाहिए',
+	'the_payment_covers_only_a_part_of_this_order_settle_the_rest_before_you_send_it' => 'भुगतान इस ऑर्डर के केवल एक हिस्से को कवर करता है। इसे भेजने से पहले बाकी राशि निपटाएँ।',
 ];

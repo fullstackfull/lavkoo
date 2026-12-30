@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Exceptions\PaidBasketCannotBeOrderedException;
 use App\Services\Payments\PaymentFollowUps;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -58,5 +59,17 @@ class PaymentFollowUp extends Model
     public function isOpen(): bool
     {
         return in_array($this->state, self::OPEN_CASES, true);
+    }
+
+    public function reasonInWords(): string
+    {
+        return match ($this->reason) {
+            PaidBasketCannotBeOrderedException::PRODUCT_GONE => translate('a_product_of_the_basket_is_not_in_the_shop_any_more'),
+            PaidBasketCannotBeOrderedException::ORDERED_ANOTHER_WAY => translate('the_same_basket_was_ordered_another_way'),
+            PaymentFollowUps::NOTHING_TO_ORDER => translate('nothing_was_left_to_order'),
+            PaymentFollowUps::TAKEN_AND_NOT_CONFIRMED => translate('the_gateway_took_money_that_does_not_match_the_payment'),
+            PaymentFollowUps::NOT_CARRIED_OUT => translate('what_was_paid_for_was_not_carried_out'),
+            default => translate('the_order_could_not_be_written'),
+        };
     }
 }

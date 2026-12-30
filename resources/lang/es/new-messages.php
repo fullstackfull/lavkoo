@@ -20401,4 +20401,5 @@ return [
 	'this_payment_still_waits_for_you' => 'Este pago sigue esperando su decisión',
 	'this_payment_is_off_the_list' => 'Este pago ya no está en la lista',
 	'the_first_line_has_to_name_the_reference_the_amount_and_the_currency' => 'La primera línea del archivo debe nombrar la referencia, el importe y la moneda',
+	'the_payment_covers_only_a_part_of_this_order_settle_the_rest_before_you_send_it' => 'El pago cubre solo una parte de este pedido. Liquida el resto antes de enviarlo.',
 ];

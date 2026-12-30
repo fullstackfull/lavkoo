@@ -10,7 +10,7 @@
                 @foreach ($checks as $check)
                     <tr>
                         <td class="k-cell--grows">
-                            <b>{{ translate($check['name']) }}</b>
+                            <b>{{ $check['name'] }}</b>
                             @if ($seesEveryCountry && $check['said'])
                                 <details><summary>{{ translate('show_details') }}</summary><pre dir="ltr" class="k-num" tabindex="0">{{ $check['said'] }}</pre></details>
                             @endif
@@ -21,7 +21,8 @@
                                 @case('success')<x-k.badge tone="success">{{ translate('in_order') }}</x-k.badge>@break
                                 @case('failed')<x-k.badge tone="danger">{{ translate('needs_a_look') }}</x-k.badge>@break
                                 @case(null)<x-k.badge>{{ translate('not_seen_yet') }}</x-k.badge>@break
-                                @default<x-k.badge>{{ translate($check['status']) }}</x-k.badge>
+                                @case('running')<x-k.badge>{{ translate('running') }}</x-k.badge>@break
+                                @default<x-k.badge>{{ translate('skipped') }}</x-k.badge>
                             @endswitch
                         </td>
                     </tr>

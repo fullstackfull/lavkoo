@@ -47,7 +47,7 @@
                                         @foreach ($orders as $order)<a href="{{ route('admin.orders.details', ['id' => $order->id]) }}">{{ translate('order') }} <span class="k-num">#{{ $order->id }}</span></a>@endforeach
                                     </span>
                                 @else
-                                    {{ translate($case->reason) }}
+                                    {{ $case->reasonInWords() }}
                                 @endif
                             </td>
                             <td class="k-table__num">

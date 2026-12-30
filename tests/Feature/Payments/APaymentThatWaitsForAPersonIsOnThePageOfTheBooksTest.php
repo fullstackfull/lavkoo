@@ -95,7 +95,7 @@ class APaymentThatWaitsForAPersonIsOnThePageOfTheBooksTest extends ApiAddressTes
         $this->asTheAdministration();
 
         $page = $this->thePage();
-        $this->assertStringContainsString(translate(PaidBasketCannotBeOrderedException::PRODUCT_GONE), $page);
+        $this->assertStringContainsString(translate('a_product_of_the_basket_is_not_in_the_shop_any_more'), $page);
         $this->assertStringContainsString(PaymentRequest::query()->value('transaction_id'), $page);
 
         $this->post(self::PAGE . "/payments/{$case->id}/try-again")->assertRedirect();

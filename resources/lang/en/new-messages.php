@@ -23930,4 +23930,5 @@ return [
 	'this_payment_still_waits_for_you' => 'This payment still waits for you',
 	'this_payment_is_off_the_list' => 'This payment is off the list',
 	'the_first_line_has_to_name_the_reference_the_amount_and_the_currency' => 'The first line of the file has to name the reference, the amount and the currency',
+	'the_payment_covers_only_a_part_of_this_order_settle_the_rest_before_you_send_it' => 'The payment covers only a part of this order. Settle the rest before you send it.',
 ];

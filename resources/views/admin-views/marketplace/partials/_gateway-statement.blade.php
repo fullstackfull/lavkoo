@@ -61,13 +61,13 @@
             </div>
 
             @foreach ([
-                'in_the_statement_only' => 'the_gateway_took_it_and_the_shop_did_not_record_it',
-                'recorded_only' => 'the_shop_recorded_it_and_the_statement_does_not_name_it',
-                'amount_differs' => 'the_amounts_are_different',
-                'currency_differs' => 'the_currencies_are_different',
+                'in_the_statement_only' => translate('the_gateway_took_it_and_the_shop_did_not_record_it'),
+                'recorded_only' => translate('the_shop_recorded_it_and_the_statement_does_not_name_it'),
+                'amount_differs' => translate('the_amounts_are_different'),
+                'currency_differs' => translate('the_currencies_are_different'),
             ] as $kind => $words)
                 @continue($statement[$kind] === [])
-                <h3 class="k-title mt-4">{{ translate($words) }} <span class="k-num">({{ number_format(count($statement[$kind])) }})</span></h3>
+                <h3 class="k-title mt-4">{{ $words }} <span class="k-num">({{ number_format(count($statement[$kind])) }})</span></h3>
                 <div class="k-table-wrap">
                     <table class="k-table k-table--folds">
                         <thead>

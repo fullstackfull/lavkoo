@@ -13224,4 +13224,5 @@ return [
 	'this_payment_still_waits_for_you' => 'এই পেমেন্ট এখনও আপনার অপেক্ষায় আছে',
 	'this_payment_is_off_the_list' => 'এই পেমেন্ট তালিকা থেকে সরানো হয়েছে',
 	'the_first_line_has_to_name_the_reference_the_amount_and_the_currency' => 'ফাইলের প্রথম লাইনে রেফারেন্স, পরিমাণ ও মুদ্রার নাম থাকতে হবে',
+	'the_payment_covers_only_a_part_of_this_order_settle_the_rest_before_you_send_it' => 'এই পেমেন্ট অর্ডারের কেবল একটি অংশ মেটায়। পাঠানোর আগে বাকিটা মিটিয়ে নিন।',
 ];
