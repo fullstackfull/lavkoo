@@ -23,7 +23,6 @@ use App\Services\Analytics\Reporting\Window;
 use App\Services\BannerService;
 use App\Services\OperationalCosts\Reports\CsvExporter;
 use App\Services\Platform\Policy;
-use App\Services\Privacy\ConsentRules;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -329,7 +328,7 @@ class AnalyticsController extends BaseController
             // every privacy decision about live customer traffic was an environment variable and a
             // deploy.
             'settings' => [
-                'values' => app(AnalyticsPolicy::class)->all() + [ConsentRules::RULE => app(Policy::class)->get(ConsentRules::RULE)],
+                'values' => app(AnalyticsPolicy::class)->all() + app(Policy::class)->all(group: 'analytics'),
                 'country_header' => app(AnalyticsPolicy::class)->countryHeader(),
                 'fields' => app(Policy::class)->shownIn('analytics'),
             ],

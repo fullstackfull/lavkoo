@@ -105,19 +105,19 @@ final class MarketingConsentGate
     }
 
     /**
-     * The newsletter, for an address that stands on the shop's own list. The list is filled by the form of the newsletter and by nothing else, so who stands on
-     * it asked for it: under the rule of the panel that is a yes to this one letter, until a no. An address that was put there in another way cannot be told
-     * apart, and the letter says how it is stopped. Where the law of the country fixes the rule, only an answer that was recorded counts.
+     * Whether somebody who never answered may be sent the newsletter because they stand on its list. The list is filled by the form of the newsletter and by
+     * nothing else, so who stands on it asked for it: under the rule of the panel that is a yes to this one letter, until a no. An address that was put there in
+     * another way cannot be told apart, and the letter says how it is stopped. Where the law of the country fixes the rule, only a recorded answer counts.
      */
-    public function allowsTheNewsletterToItsList(?int $customerId, string $email, string $market): bool
+    public function takesTheListForAYes(?int $customerId, string $email, string $market): bool
     {
-        $question = ['market' => $market, 'channel' => MarketingConsent::CHANNEL_EMAIL, 'purpose' => MarketingConsent::PURPOSE_NEWSLETTER];
-        if ($this->allowsPerson(...$question, customerId: $customerId, email: $email)) {
-            return true;
-        }
-
-        return self::theListIsAnAnswerIn(market: $market)
-            && $this->answerOf(...$question, subjectHashes: $this->subjectHashesFor(customerId: $customerId, email: $email), customerId: $customerId) !== false;
+        return self::theListIsAnAnswerIn(market: $market) && $this->answerOf(
+            subjectHashes: $this->subjectHashesFor(customerId: $customerId, email: $email),
+            customerId: $customerId,
+            market: $market,
+            channel: MarketingConsent::CHANNEL_EMAIL,
+            purpose: MarketingConsent::PURPOSE_NEWSLETTER,
+        ) !== false;
     }
 
     /** Whether to stand on the list of the newsletter is an answer in this market: the rule of the panel is in force there and no law fixes it. */

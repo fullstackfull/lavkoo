@@ -72,6 +72,7 @@ final class CopyOfACustomersData
     {
         $customer = $this->whoMayHaveOne($customerId);
         if ($customer !== null) {
+            $this->deleteFilesOf($customerId);
             $this->disk()->put(self::file($customerId), Crypt::encryptString(json_encode($this->of($customer), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)));
             // Gathering takes a while, and an account that was closed meanwhile has already had its copy taken away.
             if ($this->whoMayHaveOne($customerId) === null) {
@@ -91,14 +92,12 @@ final class CopyOfACustomersData
         Cache::forget(self::beingWritten($customerId));
     }
 
-    /** Nothing when there is none, or when the key it was written with is gone: that one is taken away, so that another can be asked for. */
+    /** Nothing when there is none that can be read. */
     public function read(int $customerId): ?string
     {
         try {
             return $this->writtenAt($customerId) === null ? null : Crypt::decryptString((string) $this->disk()->get(self::file($customerId)));
         } catch (DecryptException) {
-            $this->forget($customerId);
-
             return null;
         }
     }
@@ -106,7 +105,13 @@ final class CopyOfACustomersData
     public function forget(int $customerId): void
     {
         $this->isNoLongerWritten($customerId);
-        $this->disk()->delete(self::file($customerId));
+        $this->deleteFilesOf($customerId);
+    }
+
+    /** With what was written under a key the shop no longer uses. */
+    private function deleteFilesOf(int $customerId): void
+    {
+        $this->disk()->delete(array_values(array_filter($this->disk()->files(self::FOLDER), static fn (string $file): bool => str_starts_with(basename($file), "{$customerId}-"))));
     }
 
     /** Takes the copies away whose week is over. */
@@ -207,9 +212,10 @@ final class CopyOfACustomersData
         return Storage::disk('local');
     }
 
+    /** The name says under which key it was written, and nothing of the key: a copy nobody can read any more is no copy, and another may be asked for at once. */
     private static function file(int $customerId): string
     {
-        return self::FOLDER . "/{$customerId}.txt";
+        return self::FOLDER . "/{$customerId}-" . substr(hash_hmac('sha256', 'the copy of the data of a customer', (string) config('app.key')), 0, 12) . '.txt';
     }
 
     private static function beingWritten(int $customerId): string

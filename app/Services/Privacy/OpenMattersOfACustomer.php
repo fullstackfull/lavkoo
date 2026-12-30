@@ -47,15 +47,15 @@ final class OpenMattersOfACustomer
         return $open;
     }
 
-    /** @param list<string> $matters */
-    public static function inWords(array $matters): string
+    /** @param list<string> $matters @return list<string> */
+    public static function inWords(array $matters): array
     {
-        return implode(' · ', array_map(static fn (string $matter): string => match ($matter) {
+        return array_map(static fn (string $matter): string => match ($matter) {
             self::ORDER_ON_ITS_WAY => translate('an_order_is_on_its_way'),
             self::ORDER_UNPAID => translate('an_order_is_not_paid'),
             self::REFUND => translate('a_refund_is_not_decided'),
             self::COMPLAINT => translate('a_complaint_is_open'),
-        }, $matters));
+        }, $matters);
     }
 
     /** @return array<string, ?Builder> null where this shop does not hold the table */

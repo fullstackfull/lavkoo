@@ -86,6 +86,7 @@ class CustomerController extends BaseController
         private readonly ReferByEarnCustomerService         $referByEarnCustomerService,
         private readonly CheckoutAddressGuard               $addressGuard,
         private readonly CustomerAccountDeletionService     $customerAccountDeletionService,
+        private readonly OpenMattersOfACustomer             $openMatters,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -340,7 +341,7 @@ class CustomerController extends BaseController
      * @return RedirectResponse
      * @throws Exception
      */
-    public function deleteCustomer(Request $request, $id, CustomerService $customerService, OpenMattersOfACustomer $openMatters): RedirectResponse
+    public function deleteCustomer($id, CustomerService $customerService): RedirectResponse
     {
         $customer = $this->customerRepo->getFirstWhere(params: ['id' => $id]);
 
@@ -350,7 +351,7 @@ class CustomerController extends BaseController
         }
 
         // Said once before it is done: the administrator may close the account all the same, and what is open keeps its conversations.
-        $open = $customer && !$request->boolean('all_the_same') ? $openMatters->of(customerId: (int) $customer->id) : [];
+        $open = $customer && !request()->boolean('all_the_same') ? $this->openMatters->of(customerId: (int) $customer->id) : [];
         if ($open !== []) {
             return back()->with('is_open_with_a_customer', ['id' => $customer->id, 'name' => trim("{$customer->f_name} {$customer->l_name}"), 'matters' => $open]);
         }

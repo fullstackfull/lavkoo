@@ -78,12 +78,13 @@ class ACountryDecidesWhetherAVisitorIsAskedFirstTest extends TestCase
     {
         $page = fn (): string => view('admin-views.analytics.sections.settings', ['data' => [
             'fields' => app(Policy::class)->shownIn('analytics'),
-            'values' => app(\App\Services\Analytics\Support\AnalyticsPolicy::class)->all() + [ConsentRules::RULE => app(Policy::class)->get(ConsentRules::RULE)],
+            'values' => app(\App\Services\Analytics\Support\AnalyticsPolicy::class)->all() + app(Policy::class)->all(group: 'analytics'),
             'country_header' => '',
         ]])->withErrors([])->render();
 
         $this->operatingRule(key: ConsentRules::RULE, value: ['SA' => ConsentRules::TELL]);
         $open = $page();
+        $this->assertMatchesRegularExpression('~name="closed_account_conversations_days"[^>]*value="180"~', $open);
         $this->assertStringContainsString('name="consent_rule_by_country[SA]"', $open);
         $this->assertMatchesRegularExpression('~value="tell_and_allow_to_refuse"\s+selected~', $open);
         $this->assertStringNotContainsString('name="analytics_require_consent"', $open, 'The rule by country has taken the place of the one switch.');

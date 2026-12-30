@@ -121,7 +121,9 @@ class ACustomerTakesACopyOfTheirDataTest extends TestCase
         $this->withoutMiddleware(VerifyCsrfToken::class);
         $this->signInAsTheGuardsDo();
         $this->postJson(self::APP)->assertJsonPath('state', 'ready');
-        Crypt::swap(new Encrypter(random_bytes(32), 'AES-256-CBC'));
+        $key = random_bytes(32);
+        config(['app.key' => 'base64:' . base64_encode($key)]);
+        Crypt::swap(new Encrypter($key, 'AES-256-CBC'));
 
         $this->get('/account-data-copy')->assertRedirect(route('user-account') . '#my-data');
         $this->getJson(self::APP . '/download')->assertNotFound();
@@ -129,6 +131,7 @@ class ACustomerTakesACopyOfTheirDataTest extends TestCase
 
         $this->postJson(self::APP)->assertJsonPath('state', 'ready');
         $this->getJson(self::APP . '/download')->assertOk();
+        $this->assertCount(1, Storage::disk('local')->allFiles('customer-data'), 'The one nobody can read is gone.');
     }
 
     public function test_no_copy_is_left_of_an_account_that_was_closed_while_it_was_written(): void

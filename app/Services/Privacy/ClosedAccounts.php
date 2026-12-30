@@ -34,8 +34,8 @@ final class ClosedAccounts
 
     private const FOUND_IN_ONE_ROUND = 500;
 
-    /** Where somebody who left may still be named, beside what goes: the visits themselves run out by their age. */
-    private const LOOKED_THROUGH = ['reviews', 'analytics_visitors'];
+    /** Where somebody who left may still be named, beside what goes. Not in the reviews, which a shop may have brought along without their writers. */
+    private const LOOKED_THROUGH = ['analytics_visitors'];
 
     public function __construct(private readonly OpenMattersOfACustomer $openMatters, private readonly ForgetsACustomer $forgetsACustomer, private readonly Policy $policy)
     {
