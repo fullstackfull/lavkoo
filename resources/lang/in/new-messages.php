@@ -13088,4 +13088,6 @@ return [
 	'what_comes_back_from_this_order' => 'इस ऑर्डर से जो वापस आ रहा है',
 	'choose_an_answer' => 'एक उत्तर चुनें',
 	'save_that_it_is_on_its_way' => 'रास्ते में है, यह सहेजें',
+	'return_received' => 'वापसी प्राप्त हुई',
+	'return_received_and_restocked' => 'वापसी प्राप्त हुई और माल फिर स्टॉक में रखा गया',
 ];

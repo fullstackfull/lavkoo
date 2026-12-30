@@ -13237,4 +13237,6 @@ return [
 	'what_comes_back_from_this_order' => 'এই অর্ডার থেকে যা ফেরত আসছে',
 	'choose_an_answer' => 'একটি উত্তর বেছে নিন',
 	'save_that_it_is_on_its_way' => 'পথে আছে বলে সংরক্ষণ করুন',
+	'return_received' => 'ফেরত পণ্য গৃহীত হয়েছে',
+	'return_received_and_restocked' => 'ফেরত পণ্য গৃহীত ও আবার মজুতে রাখা হয়েছে',
 ];

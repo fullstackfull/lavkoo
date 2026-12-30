@@ -20381,4 +20381,6 @@ return [
 	'what_comes_back_from_this_order' => 'ما يعود من هذا الطلب',
 	'choose_an_answer' => 'اختر الجواب',
 	'save_that_it_is_on_its_way' => 'احفظ أنه في الطريق',
+	'return_received' => 'استلام مرتجع',
+	'return_received_and_restocked' => 'استُلم الإرجاع وأُعيد للمخزون',
 ];

@@ -20414,4 +20414,6 @@ return [
 	'what_comes_back_from_this_order' => 'Lo que vuelve de este pedido',
 	'choose_an_answer' => 'Elija una respuesta',
 	'save_that_it_is_on_its_way' => 'Guardar que está en camino',
+	'return_received' => 'Devolución recibida',
+	'return_received_and_restocked' => 'Devolución recibida y repuesta en el inventario',
 ];

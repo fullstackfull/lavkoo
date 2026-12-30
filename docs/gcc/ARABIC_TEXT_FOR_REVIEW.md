@@ -62473,7 +62473,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 
 ### The orders of stage 1, not pushed yet
 
-103 lines of the repairs of orders, payment on delivery, checkout and returns, read from the local branch `claude/stage1-orders`.
+171 lines of the repairs of orders, payment on delivery, checkout and returns, read from the local branch `claude/stage1-orders`.
 
 | File | Key | Text |
 |---|---|---|
@@ -62511,6 +62511,28 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `the_administration_suspended_this_product_and_only_it_can_put_it_back_on_sale` | أوقفت الإدارة هذا المنتج، ولا يعيده إلى البيع إلا الإدارة. |
 | `resources/lang/ae/new-messages.php` | `suspension_lifted` | أُلغي الإيقاف |
 | `resources/lang/ae/new-messages.php` | `automation_reason_suspended_by_the_platform` | أوقفته الإدارة |
+| `resources/lang/ae/new-messages.php` | `who_orders_waits_until_the_letters_and_the_parcel_of_the_order_are_sent` | من يطلب ينتظر حتى تُرسل رسائل الطلب ويُرسل طرده إلى شركة الشحن |
+| `resources/lang/ae/new-messages.php` | `start_the_clock_of_the_shop_or_a_worker_so_that_nobody_waits` | شغّل المهام المجدولة للمتجر أو عامل قائمة الانتظار، فلا ينتظر أحد |
+| `resources/lang/ae/new-messages.php` | `to_the_clock_of_the_shop` | إلى صفحة المهام المجدولة |
+| `resources/lang/ae/new-messages.php` | `the_letters_and_the_parcel_of_an_order_are_sent_by_the_clock_of_the_shop_within_a_minute` | تُرسل رسائل الطلب وطرده مع المهام المجدولة خلال دقيقة، ولا ينتظرها العميل |
+| `resources/lang/ae/new-messages.php` | `the_letters_and_the_parcel_of_an_order_are_sent_once_the_customer_has_the_answer` | تُرسل رسائل الطلب وطرده بعد أن يصل الرد إلى العميل |
+| `resources/lang/ae/new-messages.php` | `orders_whose_letters_wait_for_the_clock_:count_the_first_for_:time` | رسائل طلبات تنتظر المهام المجدولة: :count، وأقدمها منذ :time |
+| `resources/lang/ae/new-messages.php` | `the_courier_has_this_parcel_already_from_an_earlier_try` | استلمت شركة الشحن هذا الطرد في محاولة سابقة |
+| `resources/lang/ae/new-messages.php` | `the_courier_has_this_parcel_but_its_number_did_not_reach_the_shop` | الطرد لدى شركة الشحن، لكن رقمه لم يصل إلى المتجر |
+| `resources/lang/ae/new-messages.php` | `parcels_the_courier_has_whose_number_is_missing` | طرود لدى شركة الشحن ينقص رقمها |
+| `resources/lang/ae/new-messages.php` | `the_shop_looks_for_the_number_at_the_courier_for_two_days_you_can_also_write_it_on_the_page_of_the_order` | يبحث المتجر عن الرقم لدى شركة الشحن مدة يومين، ويمكنك أيضًا كتابته في صفحة الطلب |
+| `resources/lang/ae/new-messages.php` | `tracking_number_at_the_courier` | رقم التتبع لدى شركة الشحن |
+| `resources/lang/ae/new-messages.php` | `if_the_courier_has_the_parcel_write_its_number_here_and_it_is_not_sent_again` | إذا كان الطرد لدى شركة الشحن فاكتب رقمه هنا، ولن يُرسل مرة أخرى |
+| `resources/lang/ae/new-messages.php` | `save_the_number` | احفظ الرقم |
+| `resources/lang/ae/new-messages.php` | `did_order_parcel_number_written_by_hand` | كُتب رقم طرد يدويًا |
+| `resources/lang/ae/new-messages.php` | `an_order_sent_this_way_is_given_to_the_courier_by_itself` | يُسلَّم الطلب المرسل بهذه الطريقة إلى شركة الشحن تلقائيًا |
+| `resources/lang/ae/new-messages.php` | `no_connected_courier` | بلا شركة شحن مرتبطة |
+| `resources/lang/ae/new-messages.php` | `save_that_it_arrived` | احفظ الاستلام |
+| `resources/lang/ae/new-messages.php` | `with_whoever_carried_it` | مع من كان يوصّله |
+| `resources/lang/ae/new-messages.php` | `waiting_for_it_to_set_out` | لم يبدأ طريق العودة بعد |
+| `resources/lang/ae/new-messages.php` | `what_comes_back_from_this_order` | ما يعود من هذا الطلب |
+| `resources/lang/ae/new-messages.php` | `choose_an_answer` | اختر الجواب |
+| `resources/lang/ae/new-messages.php` | `save_that_it_is_on_its_way` | احفظ أنه في الطريق |
 | `resources/lang/ks/new-messages.php` | `the_administration_confirms_this_payment_please_wait_for_it` | الإدارة هي التي تؤكد هذه الدفعة. يرجى انتظار تأكيدها. |
 | `resources/lang/ks/new-messages.php` | `this_parcel_waits_until_the_payment_of_the_order_is_confirmed` | هذا الطرد ينتظر تأكيد دفع الطلب. |
 | `resources/lang/ks/new-messages.php` | `this_parcel_is_being_sent_to_the_courier_right_now` | يجري الآن إرسال هذا الطرد إلى شركة الشحن. |
@@ -62546,6 +62568,30 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `suspension_lifted` | أُلغي الإيقاف |
 | `resources/lang/ks/new-messages.php` | `automation_reason_suspended_by_the_platform` | أوقفته الإدارة |
 | `resources/lang/ks/new-messages.php` | `this_order_has_already_been_dispatched_to_delivery_syria` | أُرسل هذا الطلب إلى Delivery Syria من قبل |
+| `resources/lang/ks/new-messages.php` | `who_orders_waits_until_the_letters_and_the_parcel_of_the_order_are_sent` | من يطلب ينتظر حتى تُرسل رسائل الطلب ويُرسل طرده إلى شركة الشحن |
+| `resources/lang/ks/new-messages.php` | `start_the_clock_of_the_shop_or_a_worker_so_that_nobody_waits` | شغّل المهام المجدولة للمتجر أو عامل قائمة الانتظار، فلا ينتظر أحد |
+| `resources/lang/ks/new-messages.php` | `to_the_clock_of_the_shop` | إلى صفحة المهام المجدولة |
+| `resources/lang/ks/new-messages.php` | `the_letters_and_the_parcel_of_an_order_are_sent_by_the_clock_of_the_shop_within_a_minute` | تُرسل رسائل الطلب وطرده مع المهام المجدولة خلال دقيقة، ولا ينتظرها العميل |
+| `resources/lang/ks/new-messages.php` | `the_letters_and_the_parcel_of_an_order_are_sent_once_the_customer_has_the_answer` | تُرسل رسائل الطلب وطرده بعد أن يصل الرد إلى العميل |
+| `resources/lang/ks/new-messages.php` | `orders_whose_letters_wait_for_the_clock_:count_the_first_for_:time` | رسائل طلبات تنتظر المهام المجدولة: :count، وأقدمها منذ :time |
+| `resources/lang/ks/new-messages.php` | `the_courier_has_this_parcel_already_from_an_earlier_try` | استلمت شركة الشحن هذا الطرد في محاولة سابقة |
+| `resources/lang/ks/new-messages.php` | `the_courier_has_this_parcel_but_its_number_did_not_reach_the_shop` | الطرد لدى شركة الشحن، لكن رقمه لم يصل إلى المتجر |
+| `resources/lang/ks/new-messages.php` | `parcels_the_courier_has_whose_number_is_missing` | طرود لدى شركة الشحن ينقص رقمها |
+| `resources/lang/ks/new-messages.php` | `the_shop_looks_for_the_number_at_the_courier_for_two_days_you_can_also_write_it_on_the_page_of_the_order` | يبحث المتجر عن الرقم لدى شركة الشحن مدة يومين، ويمكنك أيضًا كتابته في صفحة الطلب |
+| `resources/lang/ks/new-messages.php` | `tracking_number_at_the_courier` | رقم التتبع لدى شركة الشحن |
+| `resources/lang/ks/new-messages.php` | `if_the_courier_has_the_parcel_write_its_number_here_and_it_is_not_sent_again` | إذا كان الطرد لدى شركة الشحن فاكتب رقمه هنا، ولن يُرسل مرة أخرى |
+| `resources/lang/ks/new-messages.php` | `save_the_number` | احفظ الرقم |
+| `resources/lang/ks/new-messages.php` | `did_order_parcel_number_written_by_hand` | كُتب رقم طرد يدويًا |
+| `resources/lang/ks/new-messages.php` | `an_order_sent_this_way_is_given_to_the_courier_by_itself` | يُسلَّم الطلب المرسل بهذه الطريقة إلى شركة الشحن تلقائيًا |
+| `resources/lang/ks/new-messages.php` | `no_connected_courier` | بلا شركة شحن مرتبطة |
+| `resources/lang/ks/new-messages.php` | `save_that_it_arrived` | احفظ الاستلام |
+| `resources/lang/ks/new-messages.php` | `with_whoever_carried_it` | مع من كان يوصّله |
+| `resources/lang/ks/new-messages.php` | `waiting_for_it_to_set_out` | لم يبدأ طريق العودة بعد |
+| `resources/lang/ks/new-messages.php` | `what_comes_back_from_this_order` | ما يعود من هذا الطلب |
+| `resources/lang/ks/new-messages.php` | `choose_an_answer` | اختر الجواب |
+| `resources/lang/ks/new-messages.php` | `save_that_it_is_on_its_way` | احفظ أنه في الطريق |
+| `resources/lang/ks/new-messages.php` | `return_received` | استلام مرتجع |
+| `resources/lang/ks/new-messages.php` | `return_received_and_restocked` | استُلم الإرجاع وأُعيد للمخزون |
 | `resources/lang/sa/new-messages.php` | `the_administration_confirms_this_payment_please_wait_for_it` | الإدارة هي التي تؤكد هذه الدفعة. يرجى انتظار تأكيدها. |
 | `resources/lang/sa/new-messages.php` | `this_parcel_waits_until_the_payment_of_the_order_is_confirmed` | هذا الطرد ينتظر تأكيد دفع الطلب. |
 | `resources/lang/sa/new-messages.php` | `this_parcel_is_being_sent_to_the_courier_right_now` | يجري الآن إرسال هذا الطرد إلى شركة الشحن. |
@@ -62580,6 +62626,28 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `the_administration_suspended_this_product_and_only_it_can_put_it_back_on_sale` | أوقفت الإدارة هذا المنتج، ولا يعيده إلى البيع إلا الإدارة. |
 | `resources/lang/sa/new-messages.php` | `suspension_lifted` | أُلغي الإيقاف |
 | `resources/lang/sa/new-messages.php` | `automation_reason_suspended_by_the_platform` | أوقفته الإدارة |
+| `resources/lang/sa/new-messages.php` | `who_orders_waits_until_the_letters_and_the_parcel_of_the_order_are_sent` | من يطلب ينتظر حتى تُرسل رسائل الطلب ويُرسل طرده إلى شركة الشحن |
+| `resources/lang/sa/new-messages.php` | `start_the_clock_of_the_shop_or_a_worker_so_that_nobody_waits` | شغّل المهام المجدولة للمتجر أو عامل قائمة الانتظار، فلا ينتظر أحد |
+| `resources/lang/sa/new-messages.php` | `to_the_clock_of_the_shop` | إلى صفحة المهام المجدولة |
+| `resources/lang/sa/new-messages.php` | `the_letters_and_the_parcel_of_an_order_are_sent_by_the_clock_of_the_shop_within_a_minute` | تُرسل رسائل الطلب وطرده مع المهام المجدولة خلال دقيقة، ولا ينتظرها العميل |
+| `resources/lang/sa/new-messages.php` | `the_letters_and_the_parcel_of_an_order_are_sent_once_the_customer_has_the_answer` | تُرسل رسائل الطلب وطرده بعد أن يصل الرد إلى العميل |
+| `resources/lang/sa/new-messages.php` | `orders_whose_letters_wait_for_the_clock_:count_the_first_for_:time` | رسائل طلبات تنتظر المهام المجدولة: :count، وأقدمها منذ :time |
+| `resources/lang/sa/new-messages.php` | `the_courier_has_this_parcel_already_from_an_earlier_try` | استلمت شركة الشحن هذا الطرد في محاولة سابقة |
+| `resources/lang/sa/new-messages.php` | `the_courier_has_this_parcel_but_its_number_did_not_reach_the_shop` | الطرد لدى شركة الشحن، لكن رقمه لم يصل إلى المتجر |
+| `resources/lang/sa/new-messages.php` | `parcels_the_courier_has_whose_number_is_missing` | طرود لدى شركة الشحن ينقص رقمها |
+| `resources/lang/sa/new-messages.php` | `the_shop_looks_for_the_number_at_the_courier_for_two_days_you_can_also_write_it_on_the_page_of_the_order` | يبحث المتجر عن الرقم لدى شركة الشحن مدة يومين، ويمكنك أيضًا كتابته في صفحة الطلب |
+| `resources/lang/sa/new-messages.php` | `tracking_number_at_the_courier` | رقم التتبع لدى شركة الشحن |
+| `resources/lang/sa/new-messages.php` | `if_the_courier_has_the_parcel_write_its_number_here_and_it_is_not_sent_again` | إذا كان الطرد لدى شركة الشحن فاكتب رقمه هنا، ولن يُرسل مرة أخرى |
+| `resources/lang/sa/new-messages.php` | `save_the_number` | احفظ الرقم |
+| `resources/lang/sa/new-messages.php` | `did_order_parcel_number_written_by_hand` | كُتب رقم طرد يدويًا |
+| `resources/lang/sa/new-messages.php` | `an_order_sent_this_way_is_given_to_the_courier_by_itself` | يُسلَّم الطلب المرسل بهذه الطريقة إلى شركة الشحن تلقائيًا |
+| `resources/lang/sa/new-messages.php` | `no_connected_courier` | بلا شركة شحن مرتبطة |
+| `resources/lang/sa/new-messages.php` | `save_that_it_arrived` | احفظ الاستلام |
+| `resources/lang/sa/new-messages.php` | `with_whoever_carried_it` | مع من كان يوصّله |
+| `resources/lang/sa/new-messages.php` | `waiting_for_it_to_set_out` | لم يبدأ طريق العودة بعد |
+| `resources/lang/sa/new-messages.php` | `what_comes_back_from_this_order` | ما يعود من هذا الطلب |
+| `resources/lang/sa/new-messages.php` | `choose_an_answer` | اختر الجواب |
+| `resources/lang/sa/new-messages.php` | `save_that_it_is_on_its_way` | احفظ أنه في الطريق |
 
 ## The Flutter apps
 

@@ -2247,5 +2247,27 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_03_31_100300_a_return_belongs_to_the_round_its_goods_were_out_in": {
+        "creates": [],
+        "adds": [
+            "round_closed_at"
+        ],
+        "relies_on": {
+            "return_shipments": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_31_100400_a_shipping_method_can_name_its_courier": {
+        "creates": [],
+        "adds": [
+            "name"
+        ],
+        "relies_on": {
+            "shipping_methods": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }
