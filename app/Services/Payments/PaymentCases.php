@@ -13,6 +13,7 @@ use App\Services\Storefront\MarketOfAPayment;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -29,6 +30,7 @@ final class PaymentCases
         private readonly GatewayStatementCheck $statement,
         private readonly StaffCountryScope $staff,
         private readonly AuditLogger $audit,
+        private readonly Request $request,
     ) {
     }
 
@@ -60,8 +62,12 @@ final class PaymentCases
     public function ordersOf(iterable $cases): Collection
     {
         $groups = collect($cases)->pluck('order_group_id')->filter()->unique();
+        if ($groups->isEmpty()) {
+            return collect();
+        }
+        $this->staff->readAsTheEmployee(request: $this->request, admin: auth('admin')->user(), subjects: [StaffCountryScope::SUBJECT_ORDERS]);
 
-        return $groups->isEmpty() ? collect() : Order::query()->whereIn('order_group_id', $groups)->orderBy('id')->get(['id', 'order_group_id'])->groupBy('order_group_id');
+        return Order::query()->whereIn('order_group_id', $groups)->orderBy('id')->get(['id', 'order_group_id'])->groupBy('order_group_id');
     }
 
     public function mayBeTriedAgain(PaymentFollowUp $case): bool

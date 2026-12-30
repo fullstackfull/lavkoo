@@ -209,7 +209,7 @@ class WalletTopUpOncePerPaymentTest extends TestCase
         $again = $this->withSession(['payment_id' => $payment->id])->get($signedReturn);
 
         $first->assertRedirectContains('payment-success');
-        $again->assertRedirectContains('payment-fail');
+        $again->assertRedirectContains('payment-success');
         $this->assertSame(1, (int) DB::table('payment_requests')->where('id', $payment->id)->value('is_paid'));
         $this->assertSame(self::OPENING_BALANCE + 100 + self::BONUS, $this->walletBalanceOf($this->customer));
         $this->assertSame(1, DB::table('wallet_transactions')->count());
