@@ -23921,4 +23921,13 @@ return [
 	'what_the_seals_of_this_trail_do_not_prove' => 'They do not show who changed a line and do not bring it back. A line from before the seals can be checked only from its first night on, and one that is taken out before its first night leaves no trace. Whoever has the files of the server as well as the database can make new seals. So the newest tie is also written into the log of the day and into the folder of the backups, if one is named: keep a copy of it outside this server.',
 	'the_newest_tie_of_the_trail' => 'The newest tie',
 	'no_night_has_tied_this_trail_yet' => 'No night has tied this trail yet.',
+	'map_questions_one_visitor_may_ask_in_a_minute' => 'Map questions one visitor may ask in a minute',
+	'map_questions_one_visitor_may_ask_in_a_day' => 'Map questions one visitor may ask in a day',
+	'every_address_search_in_the_app_is_paid_for_with_your_google_key' => 'Every address search in the app is paid for with your Google key.',
+	'write_a_warning_after_this_many_map_questions_of_the_whole_shop_in_a_day' => 'Give a warning after this many map questions of the whole shop in a day',
+	'zero_writes_none_the_warning_is_in_the_log_of_the_server' => 'Zero gives none. The warning is on the monitoring page and in the log of the server.',
+	'map_questions_one_network_address_may_ask_in_a_minute' => 'Map questions one network address may ask in a minute',
+	'map_questions_one_network_address_may_ask_in_a_day' => 'Map questions one network address may ask in a day',
+	'many_visitors_may_share_one_address_so_this_is_much_higher_than_the_figure_of_one_visitor' => 'Many visitors may share one address, for example on a mobile network, so this is much higher than the figure of one visitor.',
+	'a_warning_is_given_on_the_monitoring_page_and_in_the_log_when_four_fifths_are_used' => 'A warning is given on the monitoring page and in the log when four fifths are used, before the address search stops answering.',
 ];

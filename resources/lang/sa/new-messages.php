@@ -21394,4 +21394,13 @@ ____________________________________________________on_search_engines_and_see_th
 	'what_the_seals_of_this_trail_do_not_prove' => 'لا تُظهر الأختام من عدّل السطر ولا تعيده. السطر المكتوب قبل الأختام لا يمكن فحصه إلا ابتداءً من ليلته الأولى، والسطر الذي يُحذف قبل ليلته الأولى لا يترك أثرًا. ومن يملك ملفات الخادم مع قاعدة البيانات يستطيع صنع أختام جديدة. لذلك يُكتب آخر رباط أيضًا في سجل اليوم وفي مجلد النسخ الاحتياطية إن حُدد: احتفظ بنسخة منه خارج هذا الخادم.',
 	'the_newest_tie_of_the_trail' => 'آخر رباط',
 	'no_night_has_tied_this_trail_yet' => 'لم تُربط أسطر هذا السجل في أي ليلة بعد.',
+	'map_questions_one_visitor_may_ask_in_a_minute' => 'عدد أسئلة الخريطة المسموح بها لزائر واحد في الدقيقة',
+	'map_questions_one_visitor_may_ask_in_a_day' => 'عدد أسئلة الخريطة المسموح بها لزائر واحد في اليوم',
+	'every_address_search_in_the_app_is_paid_for_with_your_google_key' => 'كل بحث عن عنوان في التطبيق يُحتسب ثمنه على مفتاح Google الخاص بك.',
+	'write_a_warning_after_this_many_map_questions_of_the_whole_shop_in_a_day' => 'إعطاء تحذير بعد هذا العدد من أسئلة الخريطة للمتجر كله في اليوم',
+	'zero_writes_none_the_warning_is_in_the_log_of_the_server' => 'الصفر يعني عدم إعطاء تحذير. يظهر التحذير في صفحة المراقبة وفي سجل الخادم.',
+	'map_questions_one_network_address_may_ask_in_a_minute' => 'عدد أسئلة الخريطة المسموح بها لعنوان شبكة واحد في الدقيقة',
+	'map_questions_one_network_address_may_ask_in_a_day' => 'عدد أسئلة الخريطة المسموح بها لعنوان شبكة واحد في اليوم',
+	'many_visitors_may_share_one_address_so_this_is_much_higher_than_the_figure_of_one_visitor' => 'قد يشترك زوار كثيرون في عنوان واحد، كما في شبكات الهاتف المحمول، لذلك يكون هذا الرقم أعلى بكثير من رقم الزائر الواحد.',
+	'a_warning_is_given_on_the_monitoring_page_and_in_the_log_when_four_fifths_are_used' => 'يُعطى تحذير في صفحة المراقبة وفي السجل عند استهلاك أربعة أخماس العدد، قبل أن يتوقف البحث عن العناوين عن الإجابة.',
 ];

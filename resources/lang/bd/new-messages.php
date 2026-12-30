@@ -13216,4 +13216,13 @@ return [
 	'what_the_seals_of_this_trail_do_not_prove' => 'কে লাইন বদলেছে তা এগুলো দেখায় না এবং লাইনটি ফিরিয়েও আনে না। সিলের আগের লাইন কেবল তার প্রথম রাতের পর থেকে পরীক্ষা করা যায়, আর প্রথম রাতের আগে সরানো লাইন কোনো চিহ্ন রাখে না। যার কাছে ডেটাবেসের সঙ্গে সার্ভারের ফাইলও আছে, সে নতুন সিল বানাতে পারে। তাই সর্বশেষ বাঁধনটি দিনের লগে এবং ব্যাকআপের ফোল্ডার নির্ধারিত থাকলে সেখানেও লেখা হয়: এর একটি কপি এই সার্ভারের বাইরে রাখুন।',
 	'the_newest_tie_of_the_trail' => 'সর্বশেষ বাঁধন',
 	'no_night_has_tied_this_trail_yet' => 'এখনো কোনো রাতে এই নথি বাঁধা হয়নি।',
+	'map_questions_one_visitor_may_ask_in_a_minute' => 'একজন দর্শক এক মিনিটে মানচিত্রকে যতগুলো প্রশ্ন করতে পারেন',
+	'map_questions_one_visitor_may_ask_in_a_day' => 'একজন দর্শক এক দিনে মানচিত্রকে যতগুলো প্রশ্ন করতে পারেন',
+	'every_address_search_in_the_app_is_paid_for_with_your_google_key' => 'অ্যাপে প্রতিটি ঠিকানা খোঁজার খরচ আপনার Google কী-এর ওপর পড়ে।',
+	'write_a_warning_after_this_many_map_questions_of_the_whole_shop_in_a_day' => 'এক দিনে পুরো দোকানের এতগুলো মানচিত্র-প্রশ্নের পর সতর্ক করুন',
+	'zero_writes_none_the_warning_is_in_the_log_of_the_server' => 'শূন্য দিলে কোনো সতর্কতা নেই। সতর্কতা পর্যবেক্ষণ পাতায় এবং সার্ভারের লগে থাকে।',
+	'map_questions_one_network_address_may_ask_in_a_minute' => 'একটি নেটওয়ার্ক ঠিকানা এক মিনিটে মানচিত্রকে যতগুলো প্রশ্ন করতে পারে',
+	'map_questions_one_network_address_may_ask_in_a_day' => 'একটি নেটওয়ার্ক ঠিকানা এক দিনে মানচিত্রকে যতগুলো প্রশ্ন করতে পারে',
+	'many_visitors_may_share_one_address_so_this_is_much_higher_than_the_figure_of_one_visitor' => 'অনেক দর্শক একটি ঠিকানা ভাগ করে ব্যবহার করতে পারেন, যেমন মোবাইল নেটওয়ার্কে, তাই এটি একজন দর্শকের সংখ্যার চেয়ে অনেক বেশি।',
+	'a_warning_is_given_on_the_monitoring_page_and_in_the_log_when_four_fifths_are_used' => 'পাঁচ ভাগের চার ভাগ ব্যবহৃত হলে, ঠিকানা খোঁজা বন্ধ হওয়ার আগেই, পর্যবেক্ষণ পাতায় ও লগে সতর্কতা দেওয়া হয়।',
 ];

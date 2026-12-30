@@ -2,12 +2,16 @@
 
 namespace App\Services\Address;
 
+use App\Services\Monitoring\EventLog;
 use App\Services\Platform\Policy;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
+use Symfony\Component\HttpFoundation\IpUtils;
 
 /** The questions the apps ask the map with the shop's own key: only the fields the apps read are asked for, because the price of an answer follows its dearest field. */
 class MapLookup
@@ -16,9 +20,16 @@ class MapLookup
 
     public const PER_DAY = 'map_lookups_per_day';
 
+    public const OF_AN_ADDRESS_PER_MINUTE = 'map_lookups_of_one_address_per_minute';
+
+    public const OF_AN_ADDRESS_PER_DAY = 'map_lookups_of_one_address_per_day';
+
     public const WARN_AFTER = 'map_lookups_of_the_shop_before_a_warning';
 
     private const COUNTER = 'map-lookups-of-the-shop';
+
+    /** The part of its figure after which the administration is told, while the search of that address still answers. */
+    private const NEARLY = 0.8;
 
     private const SUGGESTION_FIELDS = 'suggestions.placePrediction.place,suggestions.placePrediction.placeId,suggestions.placePrediction.text,suggestions.placePrediction.structuredFormat,suggestions.placePrediction.types';
 
@@ -26,8 +37,26 @@ class MapLookup
 
     private const WAY_FIELDS = 'originIndex,destinationIndex,status,condition,distanceMeters,duration,staticDuration,localizedValues,fallbackInfo';
 
-    public function __construct(private readonly Policy $policy)
+    public function __construct(private readonly Policy $policy, private readonly EventLog $diary)
     {
+    }
+
+    /** Who asks: the customer of the token, the installed app by the name it gives itself, or the guest it names; null for one who says none of it. */
+    public static function visitorOf(Request $request): ?string
+    {
+        $customer = $request->bearerToken() ? $request->user('api')?->getAuthIdentifier() : null;
+        if ($customer !== null) {
+            return 'customer:' . $customer;
+        }
+
+        $app = $request->header('X-Client-Id');
+        $guest = $request->input('guest_id');
+
+        return match (true) {
+            is_string($app) && preg_match('/^[a-zA-Z0-9_-]{8,64}$/', $app) === 1 => 'app:' . $app,
+            is_scalar($guest) && preg_match('/^[a-zA-Z0-9_-]{1,64}$/', (string) $guest) === 1 => 'guest:' . $guest,
+            default => null,
+        };
     }
 
     public function suggestions(string $text): Response
@@ -80,6 +109,25 @@ class MapLookup
 
         if ($warnAfter > 0 && $today === $warnAfter) {
             Log::warning('maps.many_lookups_today', ['lookups' => $today]);
+            $this->diary->record(type: EventLog::ALERT, severity: EventLog::WARNING, title: 'Many map questions today', key: 'maps', context: ['lookups' => $today]);
+        }
+
+        $this->sayWhenAnAddressIsNearItsFigure();
+    }
+
+    /** Over its figure the search of everybody behind that address is empty, so it is said before. A proxy of the shop's own that TRUSTED_PROXIES does not name looks like this. */
+    private function sayWhenAnAddressIsNearItsFigure(): void
+    {
+        $address = request()->ip();
+        foreach ([[self::OF_AN_ADDRESS_PER_MINUTE, now()->format('Y-m-d H:i'), 60], [self::OF_AN_ADDRESS_PER_DAY, now()->toDateString(), 86400]] as [$rule, $time, $seconds]) {
+            $figure = $this->policy->int($rule);
+            $asked = RateLimiter::hit(self::COUNTER . ":{$rule}:{$time}:" . md5((string) $address), $seconds);
+
+            if ($asked === (int) ceil($figure * self::NEARLY) && Cache::add(self::COUNTER . ":said:{$rule}:" . md5((string) $address), true, 86400)) {
+                $said = ['rule' => $rule, 'asked' => $asked, 'figure' => $figure, 'network' => IpUtils::anonymize((string) $address)];
+                Log::warning('maps.an_address_is_near_its_limit', $said);
+                $this->diary->record(type: EventLog::ALERT, severity: EventLog::WARNING, title: 'One address is near its limit of map questions', key: 'maps', context: $said);
+            }
         }
     }
 }

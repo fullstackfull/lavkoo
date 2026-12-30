@@ -13067,4 +13067,13 @@ return [
 	'what_the_seals_of_this_trail_do_not_prove' => 'ये नहीं दिखातीं कि पंक्ति किसने बदली और उसे वापस नहीं लातीं। मुहरों से पहले की पंक्ति केवल अपनी पहली रात के बाद से जाँची जा सकती है, और पहली रात से पहले हटाई गई पंक्ति कोई निशान नहीं छोड़ती। जिसके पास डेटाबेस के साथ सर्वर की फ़ाइलें भी हों, वह नई मुहरें बना सकता है। इसलिए सबसे नया बंधन दिन के लॉग में और बैकअप का फ़ोल्डर तय हो तो उसमें भी लिखा जाता है: इसकी एक प्रति इस सर्वर के बाहर रखें।',
 	'the_newest_tie_of_the_trail' => 'सबसे नया बंधन',
 	'no_night_has_tied_this_trail_yet' => 'अभी तक किसी रात ने इस अभिलेख को नहीं बाँधा है।',
+	'map_questions_one_visitor_may_ask_in_a_minute' => 'एक आगंतुक एक मिनट में मानचित्र से जितने प्रश्न पूछ सकता है',
+	'map_questions_one_visitor_may_ask_in_a_day' => 'एक आगंतुक एक दिन में मानचित्र से जितने प्रश्न पूछ सकता है',
+	'every_address_search_in_the_app_is_paid_for_with_your_google_key' => 'ऐप में पते की हर खोज का शुल्क आपकी Google कुंजी पर लगता है।',
+	'write_a_warning_after_this_many_map_questions_of_the_whole_shop_in_a_day' => 'पूरी दुकान के एक दिन में इतने मानचित्र प्रश्नों के बाद चेतावनी दें',
+	'zero_writes_none_the_warning_is_in_the_log_of_the_server' => 'शून्य पर कोई चेतावनी नहीं। चेतावनी निगरानी पृष्ठ पर और सर्वर के लॉग में होती है।',
+	'map_questions_one_network_address_may_ask_in_a_minute' => 'एक नेटवर्क पता एक मिनट में मानचित्र से जितने प्रश्न पूछ सकता है',
+	'map_questions_one_network_address_may_ask_in_a_day' => 'एक नेटवर्क पता एक दिन में मानचित्र से जितने प्रश्न पूछ सकता है',
+	'many_visitors_may_share_one_address_so_this_is_much_higher_than_the_figure_of_one_visitor' => 'कई आगंतुक एक ही पता साझा कर सकते हैं, जैसे मोबाइल नेटवर्क पर, इसलिए यह एक आगंतुक की संख्या से बहुत अधिक है।',
+	'a_warning_is_given_on_the_monitoring_page_and_in_the_log_when_four_fifths_are_used' => 'पाँच में से चार भाग उपयोग होने पर, पते की खोज बंद होने से पहले, निगरानी पृष्ठ और लॉग में चेतावनी दी जाती है।',
 ];

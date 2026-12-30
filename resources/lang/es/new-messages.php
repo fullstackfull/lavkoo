@@ -20392,4 +20392,13 @@ return [
 	'what_the_seals_of_this_trail_do_not_prove' => 'No muestran quién cambió una línea ni la devuelven. Una línea anterior a los sellos solo puede revisarse desde su primera noche, y la que se quita antes de su primera noche no deja rastro. Quien tenga los archivos del servidor además de la base de datos puede hacer sellos nuevos. Por eso el último lazo se escribe también en el registro del día y en la carpeta de las copias, si hay una indicada: guarde una copia fuera de este servidor.',
 	'the_newest_tie_of_the_trail' => 'El último lazo',
 	'no_night_has_tied_this_trail_yet' => 'Ninguna noche ha atado todavía este registro.',
+	'map_questions_one_visitor_may_ask_in_a_minute' => 'Consultas al mapa que un visitante puede hacer en un minuto',
+	'map_questions_one_visitor_may_ask_in_a_day' => 'Consultas al mapa que un visitante puede hacer en un día',
+	'every_address_search_in_the_app_is_paid_for_with_your_google_key' => 'Cada búsqueda de dirección en la aplicación se cobra a su clave de Google.',
+	'write_a_warning_after_this_many_map_questions_of_the_whole_shop_in_a_day' => 'Avisar tras este número de consultas al mapa de toda la tienda en un día',
+	'zero_writes_none_the_warning_is_in_the_log_of_the_server' => 'Con cero no hay aviso. El aviso aparece en la página de supervisión y en el registro del servidor.',
+	'map_questions_one_network_address_may_ask_in_a_minute' => 'Consultas al mapa que una dirección de red puede hacer en un minuto',
+	'map_questions_one_network_address_may_ask_in_a_day' => 'Consultas al mapa que una dirección de red puede hacer en un día',
+	'many_visitors_may_share_one_address_so_this_is_much_higher_than_the_figure_of_one_visitor' => 'Muchos visitantes pueden compartir una dirección, por ejemplo en una red móvil, por eso esta cifra es mucho mayor que la de un visitante.',
+	'a_warning_is_given_on_the_monitoring_page_and_in_the_log_when_four_fifths_are_used' => 'Se avisa en la página de supervisión y en el registro al usarse cuatro quintas partes, antes de que la búsqueda de direcciones deje de responder.',
 ];

@@ -6,6 +6,7 @@ use App\Services\Address\MapLookup;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\SetsAnOperatingRule;
 use Tests\TestCase;
@@ -29,7 +30,7 @@ class TheMapOfTheShopIsAskedWithinLimitsTest extends TestCase
     {
         yield 'a search finds nothing' => ['place-api-autocomplete?search_text=Olaya', 200, ['suggestions' => []]];
         yield 'a point has no name' => ['geocode-api?lat=24.7&lng=46.6', 200, ['status' => 'OVER_QUERY_LIMIT', 'results' => []]];
-        yield 'a place is not read' => ['place-api-details?placeid=ChIJ-x', 429, []];
+        yield 'a way is not measured' => ['distance-api?origin_lat=1&origin_lng=2&destination_lat=3&destination_lng=4', 429, []];
     }
 
     #[DataProvider('answersOfAFullDay')]
@@ -38,14 +39,53 @@ class TheMapOfTheShopIsAskedWithinLimitsTest extends TestCase
         $this->operatingRule(key: MapLookup::PER_MINUTE, value: 10);
 
         for ($asked = 0; $asked < 10; $asked++) {
-            $this->getJson(self::MAP . $address)->assertOk()->assertExactJson(['said' => 'by the map']);
+            $this->askAs(app: 'app-of-one-visitor', address: $address)->assertOk()->assertExactJson(['said' => 'by the map']);
         }
-        $answer = $this->getJson(self::MAP . $address)->assertStatus($status);
+        $answer = $this->askAs(app: 'app-of-one-visitor', address: $address)->assertStatus($status);
 
         $said === [] ? $answer->assertJsonStructure(['errors' => [['code', 'message']]]) : $answer->assertExactJson($said);
         Http::assertSentCount(10);
 
-        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.77'])->getJson(self::MAP . $address)->assertExactJson(['said' => 'by the map']);
+        $this->askAs(app: 'app-of-another', address: $address)->assertExactJson(['said' => 'by the map']);
+        $this->flushHeaders()->getJson(self::MAP . $address . '&guest_id=71')->assertExactJson(['said' => 'by the map']);
+    }
+
+    /** A mobile network, or a proxy the shop does not name, is one address for many: each app has its own figure, and the address one of its own. */
+    public function test_many_visitors_behind_one_address_do_not_share_the_figure_of_one(): void
+    {
+        $search = 'place-api-autocomplete?search_text=Olaya';
+        $this->operatingRule(key: MapLookup::PER_MINUTE, value: 10);
+        $this->operatingRule(key: MapLookup::OF_AN_ADDRESS_PER_MINUTE, value: 100);
+        $said = [];
+        Log::listen(static function ($line) use (&$said): void {
+            $said[$line->message] = $line->context;
+        });
+
+        for ($asked = 1; $asked <= 100; $asked++) {
+            $this->askAs(app: 'app-number-' . intdiv($asked, 9), address: $search)->assertExactJson(['said' => 'by the map']);
+            $this->assertSame($asked >= 80, isset($said['maps.an_address_is_near_its_limit']), "told before the search is empty, at {$asked}");
+        }
+        $this->askAs(app: 'app-number-last', address: $search)->assertExactJson(['suggestions' => []]);
+        $this->assertSame('127.0.0.0', $said['maps.an_address_is_near_its_limit']['network'], 'and not whose address it is');
+    }
+
+    /** An installed app waits for ever for a place that is refused, so a visitor who has searched up to the limit still reads the place they chose. */
+    public function test_the_place_that_was_found_is_read_after_the_last_search(): void
+    {
+        $this->operatingRule(key: MapLookup::PER_MINUTE, value: 10);
+        for ($asked = 0; $asked < 11; $asked++) {
+            $last = $this->askAs(app: 'app-of-one-visitor', address: 'place-api-autocomplete?search_text=Olaya');
+        }
+        $last->assertExactJson(['suggestions' => []]);
+
+        for ($asked = 0; $asked < 30; $asked++) {
+            $this->askAs(app: 'app-of-one-visitor', address: 'place-api-details?placeid=ChIJ-x')->assertOk()->assertExactJson(['said' => 'by the map']);
+        }
+    }
+
+    private function askAs(string $app, string $address): TestResponse
+    {
+        return $this->withHeader('X-Client-Id', $app)->getJson(self::MAP . $address);
     }
 
     public function test_the_map_is_asked_only_for_what_the_apps_read(): void

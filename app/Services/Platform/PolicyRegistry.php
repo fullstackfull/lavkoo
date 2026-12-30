@@ -307,6 +307,16 @@ class PolicyRegistry
                     'type' => 'int', 'default' => 2000, 'min' => 50, 'max' => 100000,
                     'label' => 'map_questions_one_visitor_may_ask_in_a_day',
                 ],
+                MapLookup::OF_AN_ADDRESS_PER_MINUTE => [
+                    'type' => 'int', 'default' => 900, 'min' => 90, 'max' => 100000,
+                    'label' => 'map_questions_one_network_address_may_ask_in_a_minute',
+                    'help' => 'many_visitors_may_share_one_address_so_this_is_much_higher_than_the_figure_of_one_visitor',
+                ],
+                MapLookup::OF_AN_ADDRESS_PER_DAY => [
+                    'type' => 'int', 'default' => 20000, 'min' => 500, 'max' => 10000000,
+                    'label' => 'map_questions_one_network_address_may_ask_in_a_day',
+                    'help' => 'a_warning_is_given_on_the_monitoring_page_and_in_the_log_when_four_fifths_are_used',
+                ],
                 MapLookup::WARN_AFTER => [
                     'type' => 'int', 'default' => 5000, 'min' => 0, 'max' => 10000000,
                     'label' => 'write_a_warning_after_this_many_map_questions_of_the_whole_shop_in_a_day',
