@@ -47,7 +47,6 @@ class CustomerAccountDeletionService
     {
         DB::transaction(function () use ($customer): void {
             $this->forgetsACustomer->forget(customer: $customer);
-            $customer->tokens()->update(['revoked' => true]);
             $this->holdsMoneyOrHistory($customer) ? $this->anonymise($customer) : $customer->delete();
         });
         $this->copyOfTheirData->forget(customerId: $customer->id);
@@ -97,6 +96,7 @@ class CustomerAccountDeletionService
      */
     private function anonymise(User $customer): void
     {
+        $customer->tokens()->update(['revoked' => true]);
         $customer->forceFill([
             'name' => null,
             'f_name' => self::CLOSED,
