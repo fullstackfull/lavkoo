@@ -357,7 +357,7 @@
                     <div class="col-md-10">
                         <div class="d-flex flex-column gap-3">
                             <div>
-                                <p class="fs-14 text-center m-0">{{ $web_config['copyright_text'] }}</p>
+                                <p class="fs-14 text-center m-0">{{ $web_config['copyright_text'] }} @include('system-partials._privacy-choices', ['class' => 'btn btn-link text-white fs-14'])</p>
                             </div>
                             @if(count($web_config['business_pages']->where('default_status', 0)) > 0)
                                 <ul class="d-flex fs-12 flex-wrap flex-column flex-sm-row justify-content-center align-content-center gap-2 column-gap-4 mb-0 p-0">
@@ -382,5 +382,6 @@
         @if($cookie && $cookie['status']==1)
             <section id="cookie-section"></section>
         @endif
+        @include('system-partials._consent-question')
     </footer>
 </div>

@@ -3,6 +3,7 @@
 namespace App\Services\Privacy;
 
 use App\Services\Analytics\Support\AnalyticsPolicy;
+use App\Services\Analytics\Support\PrivacyGate;
 use App\Services\Platform\Policy;
 use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\StorefrontCatalog;
@@ -52,6 +53,15 @@ final class ConsentRules
         return in_array(strtoupper(trim($country)), self::ALWAYS_ASKED, true);
     }
 
+    public static function inWords(string $answer): string
+    {
+        return match ($answer) {
+            self::TELL => translate('tell_and_allow_to_refuse'),
+            self::DO_NOT_ASK => translate('do_not_ask'),
+            default => translate('ask_first'),
+        };
+    }
+
     /** @param string $storefront the key of a shop, which is its country for every shop but a second one */
     public function of(string $storefront): string
     {
@@ -74,6 +84,26 @@ final class ConsentRules
     public function decidesMarketing(): bool
     {
         return $this->isInForce() || array_filter(self::countries(), self::isFixedIn(...)) !== [];
+    }
+
+    /**
+     * What an app is told, so that it can ask in its own window: whether to ask, whether it may begin before the answer, and the header it brings the answer
+     * in. Nothing where no rule is in force, which leaves the answer of such a server as it was.
+     *
+     * @return array{privacy_consent?: array{ask: bool, starts_before_the_answer: bool, header: string, accepted: string, refused: string, days: int}}
+     */
+    public function toldToTheApps(): array
+    {
+        $rule = $this->ofThisShop();
+
+        return !$this->decidesMarketing() ? [] : ['privacy_consent' => [
+            'ask' => $rule !== self::DO_NOT_ASK,
+            'starts_before_the_answer' => $rule !== self::ASK_FIRST,
+            'header' => PrivacyGate::APP_HEADER,
+            'accepted' => PrivacyGate::ACCEPTED,
+            'refused' => PrivacyGate::REFUSED_BY_AN_APP,
+            'days' => PrivacyGate::DAYS_AN_ANSWER_IS_KEPT,
+        ]];
     }
 
     /** @return list<string> the countries this shop sells in, which are those the owner is asked about */

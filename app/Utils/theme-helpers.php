@@ -98,7 +98,7 @@ if (!function_exists('getSystemDynamicPartials')) {
     function getSystemDynamicPartials($type = null): mixed
     {
         if ($type == 'analytics_script') {
-            return view("system-partials._analytics_script");
+            return view('system-partials._consent');
         }
         return null;
     }

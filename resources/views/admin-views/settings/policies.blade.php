@@ -31,7 +31,7 @@
                         $isNumber = !in_array($field['type'], ['toggle', 'choice', 'multi_choice', 'time', 'days_by_country', 'choice_by_country'], true);
                         $usual = match (true) {
                             $field['type'] === 'days_by_country' => translate('without_end'),
-                            $field['type'] === 'choice_by_country' => translate($field['options'][0]),
+                            $field['type'] === 'choice_by_country' => \App\Services\Privacy\ConsentRules::inWords($field['options'][0]),
                             $field['type'] === 'toggle' => translate($field['default'] ? 'it_is_on' : 'it_is_off'),
                             $field['type'] === 'choice' => translate((string) $field['default']),
                             is_array($field['default']) => implode(trim(translate('list_comma')) . ' ', array_map(fn ($one) => translate((string) $one), $field['default'])),

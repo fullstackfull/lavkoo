@@ -30,10 +30,12 @@ class PrivacyGate
     /** The word the banner has always written for a no. */
     public const REFUSED = 'reject';
 
+    public const REFUSED_BY_AN_APP = 'refused';
+
     /** How long an answer is kept, a no as long as a yes. */
     public const DAYS_AN_ANSWER_IS_KEPT = 180;
 
-    private const REFUSALS = [self::REFUSED, 'refused', 'rejected', 'denied'];
+    private const REFUSALS = [self::REFUSED, self::REFUSED_BY_AN_APP, 'rejected', 'denied'];
 
     private ?bool $allowed = null;
 

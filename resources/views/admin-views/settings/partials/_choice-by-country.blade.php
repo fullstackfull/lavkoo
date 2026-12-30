@@ -6,7 +6,7 @@
     $countries = ConsentRules::countries();
     $fixed = array_values(array_intersect($countries, $field['fixed_in'] ?? []));
 @endphp
-<div id="{{ $key }}" role="group" @if (count($countries) > 1) aria-labelledby="{{ $key }}_label" @else aria-label="{{ translate($field['label']) }}" @endif>
+<div id="{{ $key }}" role="group" @if (count($countries) > 1) aria-labelledby="{{ $key }}_label" @else aria-label="{{ translate('before_measuring_advertising_and_marketing_messages') }}" @endif>
     <div class="k-rule__countries">
         @foreach ($countries as $country)
             @php($answer = $current[$country] ?? $field['options'][0])
@@ -14,11 +14,11 @@
                 <label for="{{ $key }}_{{ $country }}"><x-k.flag :market="$country" /> {{ StorefrontChoice::nameOf(country: $country) }}</label>
                 @if (in_array($country, $fixed, true))
                     <input type="hidden" name="{{ $key }}[{{ $country }}]" value="{{ $field['options'][0] }}">
-                    <select class="form-control" id="{{ $key }}_{{ $country }}" disabled><option>{{ translate($field['options'][0]) }}</option></select>
+                    <select class="form-control" id="{{ $key }}_{{ $country }}" disabled><option>{{ ConsentRules::inWords($field['options'][0]) }}</option></select>
                 @else
                     <select class="form-control" id="{{ $key }}_{{ $country }}" name="{{ $key }}[{{ $country }}]">
                         @foreach ($field['options'] as $option)
-                            <option value="{{ $option }}" @selected($answer === $option)>{{ translate($option) }}</option>
+                            <option value="{{ $option }}" @selected($answer === $option)>{{ ConsentRules::inWords($option) }}</option>
                         @endforeach
                     </select>
                 @endif

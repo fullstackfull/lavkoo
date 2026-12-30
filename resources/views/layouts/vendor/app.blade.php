@@ -38,12 +38,6 @@
 <script src="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/js/side.js') }}"></script>
 <body class="k k-console footer-offset {{ config('app.mode')=='demo'?'demo':'' }} v2-active" id="{{ config('app.mode')=='demo'?'demo':'' }}">
 
-@if(config('app.mode')=='demo')
-    <!-- Google Tag Manager (noscript) -->
-    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TTLMKMHQ"
-                      height="0" width="0" class="d-none"></iframe></noscript>
-    <!-- End Google Tag Manager (noscript) -->
-@endif
 <div id="loading" class="k-page-waits d--none"><x-k.waiting /></div>
 @include('layouts.vendor.partials.v2._body')
 
