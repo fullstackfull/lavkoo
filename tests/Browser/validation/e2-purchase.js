@@ -284,7 +284,7 @@ const theMarket = async (browser, market) => {
     }
 
     const books = artisan('world:reconcile');
-    check('the books agree at the end of the market', [['POST', '/checkout-complete']], 'Differences: 0', books.match(/Differences: \d+/)?.[0] ?? books.slice(-300));
+    check('the books agree at the end of the market', [['POST', '/checkout-complete']], [], S.missedByTheBooks(books, S.intoTheWallet(S.HOME ?? 'SA')));
     if (!/Differences: 0/.test(books)) console.log(books);
 
     return { market, checks: count(), faults: faults().length };

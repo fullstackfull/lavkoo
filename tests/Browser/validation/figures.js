@@ -62,7 +62,7 @@ const beside = ({ market, check, about, name, order, byHand, places, working }) 
     for (const [place, said] of Object.entries(places)) {
         // The receipt leaves out what is nothing, and a place that asks for a part that is due has to say it.
         const known = parts.filter((part) => said.silentOn === undefined || !said.silentOn.includes(part));
-        check(`${name}: ${place} says what was worked out by hand`, about, Object.fromEntries(known.map((part) => [part, (said.cut ?? ((amount) => cents(market, amount)))(byHand[part] ?? 0)])), Object.fromEntries(known.map((part) => [part, cents(market, said[part] ?? 0)])));
+        check(`${name}: ${place} says what was worked out by hand`, about, Object.fromEntries(known.map((part) => [part, (said.cut ?? ((amount) => cents(market, amount)))(byHand[part] ?? 0, part)])), Object.fromEntries(known.map((part) => [part, cents(market, said[part] ?? 0)])));
     }
     const file = path.join(SHOTS, `figures-${market}.json`);
     const kept = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
