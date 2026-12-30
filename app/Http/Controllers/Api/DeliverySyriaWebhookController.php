@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\Log;
  *     visible), and
  *   - reflects the status into orders.order_status only for the side-effect-free intermediate states
  *     (pending/confirmed/processing/out_for_delivery), and only when the order is not already in a
- *     terminal state.
+ *     terminal state or further on its way.
  * It never moves an order to delivered/canceled from an external call — finalizing an order, and moving
  * marketplace money, stays with the platform's own order flow by design.
  *
@@ -96,10 +96,12 @@ class DeliverySyriaWebhookController extends Controller
         $this->recordParcel($order->id, $parcel, $reference, $code, $label, $note);
 
         // 2) Reflect into order_status only for the safe intermediate states, and only when the order is
-        //    not already terminal (so a webhook can never resurrect a canceled/delivered order).
+        //    not already terminal (so a webhook can never resurrect a canceled/delivered order) nor further on its way than the
+        //    report says (a report carries no time, so one that would take the order back is a late one).
         $applied = false;
         $currentStatus = $order->order_status;
-        if (!DeliverySyriaStatus::isFinancialTransition($code) && !in_array($currentStatus, self::TERMINAL_ORDER_STATUSES, true)) {
+        if (!DeliverySyriaStatus::isFinancialTransition($code) && !in_array($currentStatus, self::TERMINAL_ORDER_STATUSES, true)
+            && !DeliverySyriaStatus::isBehindTheOrder(code: $code, orderStatus: $currentStatus)) {
             $target = DeliverySyriaStatus::toOrderStatus($code);
             if ($target !== null && $target !== $currentStatus) {
                 // Query-builder update: persists the column without firing model events, so none of the
@@ -160,7 +162,9 @@ class DeliverySyriaWebhookController extends Controller
         }
 
         if ($parcel !== null) {
-            $parcel->fill($attributes)->save();
+            if (!DeliverySyriaStatus::isBehind(code: $code, known: $parcel->courier_status === null ? null : (int) $parcel->courier_status)) {
+                $parcel->fill($attributes)->save();
+            }
 
             return;
         }

@@ -209,6 +209,22 @@ class ACourierStatusReportNeverFinishesAnOrderTest extends TestCase
         $this->assertSame(2, DB::table('order_status_histories')->where('order_id', $orderId)->count(), 'both reports are on the timeline');
     }
 
+    /** The courier sends no time with a report, so one that stands behind what is known is a late one: it is kept on the timeline and takes nothing back. */
+    public function test_a_late_report_takes_neither_the_order_nor_the_parcel_back(): void
+    {
+        $orderId = $this->anOrderTheCourierCarries(status: 'confirmed');
+        $this->aParcelDispatchedThroughUs($orderId);
+
+        foreach ([DeliverySyriaStatus::SHIPPED => true, DeliverySyriaStatus::PICKED_UP => false, DeliverySyriaStatus::PENDING => false] as $code => $isApplied) {
+            $this->postJson(self::COURIER_ADDRESS, $this->courierReport(code: $code), $this->courierHeaders())
+                ->assertStatus(200)->assertJsonPath('order_status_applied', $isApplied);
+        }
+
+        $this->assertSame('out_for_delivery', DB::table('orders')->where('id', $orderId)->value('order_status'));
+        $this->assertSame(DeliverySyriaStatus::SHIPPED, (int) DB::table('delivery_syria_parcels')->where('order_id', $orderId)->value('courier_status'));
+        $this->assertSame(3, DB::table('order_status_histories')->where('order_id', $orderId)->count());
+    }
+
     private function assertNothingWasWritten(): void
     {
         $this->assertSame(0, DB::table('order_status_histories')->count(), 'a refused report leaves no timeline entry');
