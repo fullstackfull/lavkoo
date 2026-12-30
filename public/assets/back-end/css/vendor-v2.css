@@ -1520,14 +1520,7 @@ body.demo.page-scrolled .app-v2       { height: 100vh; height: 100dvh; }
 }
 .app-v2.v2-theme-dark > .v2-rail .v2-rail-btn.v2-is-active::before { background: var(--v2-primary); }
 
-/* Flyout + palette in dark mode pick up the dark tokens directly */
-.app-v2.v2-theme-dark ~ .v2-rail-flyout,
-body:has(.app-v2.v2-theme-dark) .v2-rail-flyout {
-  background: #1A2236;
-  border-color: #2C3551;
-  color: #E8ECF5;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
-}
+/* Palette in dark mode picks up the dark tokens directly; the flyout is dressed by the look of the panels in both */
 body:has(.app-v2.v2-theme-dark) .v2-palette {
   background: #1A2236;
   color: #E8ECF5;
@@ -1570,14 +1563,11 @@ body:has(.app-v2.v2-theme-dark) .v2-kbd {
   z-index: 1055;
   width: 408px;
   max-width: calc(100vw - 24px);
-  background: var(--v2-surface, #FFFFFF);
-  border-radius: 14px;
-  box-shadow:
-    0 32px 64px -12px rgba(15, 23, 42, 0.24),
-    0 12px 24px -8px rgba(15, 23, 42, 0.10),
-    0 0 0 1px rgba(15, 23, 42, 0.05);
-  font-family: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: var(--v2-fg, #0F172A);
+  background: var(--p-pane-over);
+  border-radius: var(--p-r);
+  box-shadow: var(--p-float);
+  font-family: var(--p-font);
+  color: var(--p-text);
   opacity: 0;
   transform: translateY(10px) scale(0.98);
   pointer-events: none;
@@ -1602,39 +1592,43 @@ body:has(.app-v2.v2-theme-dark) .v2-kbd {
   top: 12px; right: 12px;
   width: 28px; height: 28px; border-radius: 50%;
   display: grid; place-items: center;
-  color: #5B6A85;
-  background: #FFFFFF;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  color: var(--p-text-2);
+  background: var(--p-fill);
   z-index: 2;
 }
-.v2-setup-popover-close:hover { background: #F0F3FB; color: #1A2236; }
+.v2-setup-popover-close:hover { background: var(--p-fill-2); color: var(--p-text); }
 [dir="rtl"] .v2-setup-popover-close { right: auto; left: 12px; }
 
 /* Tinted header band with title + progress pie (mirrors v0 modal-header bg-section) */
 .v2-setup-popover-head {
   display: flex; align-items: center; justify-content: space-between; gap: 14px;
   padding: 20px 60px 20px 20px;
-  background: var(--v2-surface-2, #FAFBFD);
-  border-bottom: 1px solid var(--v2-hairline, #F1F3F7);
+  background: var(--p-surface-2);
+  border-bottom: 1px solid var(--p-line);
 }
 [dir="rtl"] .v2-setup-popover-head { padding: 20px 20px 20px 60px; }
 .v2-setup-popover-title-wrap { flex: 1; min-width: 0; }
 .v2-setup-popover-title {
   margin: 0;
-  font-size: 16px; font-weight: 700; letter-spacing: -0.01em;
-  color: #1A2236;
-  line-height: 1.3;
+  font-size: 16px; font-weight: 700; color: var(--p-text);
+  line-height: 1.45;
 }
 .v2-setup-popover-sub {
   margin: 6px 0 0;
-  font-size: 12px; line-height: 1.45;
-  color: #5B6A85;
+  font-size: 13px; line-height: 1.55;
+  color: var(--p-muted);
 }
 
 /* Re-use the existing .progress-pie-chart styles (loaded globally via
    public/assets/backend/admin/css/style.css). The init JS in
    public/assets/new/back-end/js/script.js rotates .ppc-progress-fill
    based on data-percent and fills in the % text at page load. */
+
+.v2-setup-popover .progress-pie-chart { background-color: var(--p-line-strong); }
+.v2-setup-popover .progress-pie-chart.gt-50,
+.v2-setup-popover .ppc-progress-fill { background-color: var(--p-ok); }
+.v2-setup-popover .gt-50 .ppc-progress-fill { background-color: var(--p-line-strong); }
+.v2-setup-popover .ppc-percents { background-color: var(--p-surface-2); }
 
 /* Step list styled as cards with checkboxes (like v0) */
 .v2-setup-popover-body {
@@ -1647,36 +1641,36 @@ body:has(.app-v2.v2-theme-dark) .v2-kbd {
   display: flex; align-items: center; gap: 12px;
   padding: 11px 14px;
   border-radius: 10px;
-  background: var(--v2-surface-2, #FAFBFD);
+  background: var(--p-surface-2);
   transition: background 140ms, border-color 140ms, transform 140ms, box-shadow 140ms;
-  font-size: 13px; color: var(--v2-fg, #0F172A);
-  border: 1px solid var(--v2-hairline, #F1F3F7);
+  font-size: 14px; color: var(--p-text);
+  border: 1px solid var(--p-line);
 }
 .v2-setup-step:hover {
-  background: var(--v2-surface, #FFFFFF);
-  border-color: var(--v2-border-strong, #D9DFE8);
+  background: var(--p-lit);
+  border-color: var(--p-line-strong);
   transform: translateY(-1px);
-  box-shadow: var(--v2-shadow-sm);
+  box-shadow: var(--p-lift);
 }
 .v2-setup-step-check {
   width: 20px; height: 20px; border-radius: 50%;
-  border: 1.5px solid var(--v2-border-strong, #D9DFE8);
-  background: var(--v2-surface, #FFFFFF);
+  border: 1.5px solid var(--p-shelf);
+  background: var(--p-surface);
   flex-shrink: 0;
   display: grid; place-items: center;
   color: transparent;
   transition: all 160ms;
 }
 .v2-setup-step.is-complete .v2-setup-step-check {
-  background: var(--v2-primary, #1F4FD6);
-  border-color: var(--v2-primary, #1F4FD6);
-  color: #FFFFFF;
+  background: var(--p-ok);
+  border-color: var(--p-ok);
+  color: var(--p-surface);
 }
 .v2-setup-step-title {
   flex: 1; line-height: 1.35; font-weight: 500;
 }
 .v2-setup-step.is-complete .v2-setup-step-title {
-  color: #8994AB;
+  color: var(--p-muted);
 }
 
 /* Let's Start button container — absolute bottom-right like v0 modal's
@@ -1698,13 +1692,13 @@ body:has(.app-v2.v2-theme-dark) .v2-kbd {
   position: relative;
   z-index: 1051;
   box-shadow:
-    0 0 0 2px #FFFFFF,
+    0 0 0 2px var(--p-surface),
     0 0 0 4px var(--v2-primary),
     0 0 0 10px color-mix(in srgb, var(--v2-primary) 22%, transparent),
     0 10px 24px color-mix(in srgb, var(--v2-primary) 32%, transparent);
 }
 .app-v2 .v2-rail-setup[data-v2-setup-open] {
-  background: #FFFFFF;
+  background: var(--p-surface);
 }
 .app-v2 .v2-setup-guide[data-v2-setup-open] {
   background: var(--v2-primary-hover);
@@ -1729,26 +1723,8 @@ body:has(.app-v2.v2-theme-dark) .v2-kbd {
 }
 [dir="rtl"] .app-v2 > .v2-rail .v2-rail-setup-badge { right: auto; left: -6px; }
 
-/* Dark-mode overrides for popover */
+/* A darker veil by night; the guide itself is drawn with the tokens, which turn by themselves */
 body:has(.app-v2.v2-theme-dark) .v2-setup-backdrop.v2-is-open { opacity: 0.65; }
-body:has(.app-v2.v2-theme-dark) .v2-setup-popover {
-  background: #1A2236;
-  color: #E8ECF5;
-  box-shadow: 0 24px 64px rgba(0,0,0,0.6), 0 0 0 1px #2C3551;
-}
-body:has(.app-v2.v2-theme-dark) .v2-setup-popover-head { background: #232C44; border-bottom-color: #2C3551; }
-body:has(.app-v2.v2-theme-dark) .v2-setup-popover-title { color: #E8ECF5; }
-body:has(.app-v2.v2-theme-dark) .v2-setup-popover-sub { color: #A8B1C5; }
-body:has(.app-v2.v2-theme-dark) .v2-setup-popover-close { background: #232C44; color: #A8B1C5; box-shadow: 0 1px 3px rgba(0,0,0,0.35); }
-body:has(.app-v2.v2-theme-dark) .v2-setup-popover-close:hover { background: #2C3551; color: #E8ECF5; }
-body:has(.app-v2.v2-theme-dark) .v2-setup-pie .v2-setup-pie-track { color: #2C3551; }
-body:has(.app-v2.v2-theme-dark) .v2-setup-pie-label { color: #E8ECF5; }
-body:has(.app-v2.v2-theme-dark) .v2-setup-pie-label i { color: #A8B1C5; }
-body:has(.app-v2.v2-theme-dark) .v2-setup-step { background: #232C44; border-color: #232C44; }
-body:has(.app-v2.v2-theme-dark) .v2-setup-step:hover { background: #2C3551; border-color: #3A466C; }
-body:has(.app-v2.v2-theme-dark) .v2-setup-step-check { background: #1A2236; border-color: #3A466C; }
-body:has(.app-v2.v2-theme-dark) .v2-setup-step-title { color: #E8ECF5; }
-body:has(.app-v2.v2-theme-dark) .v2-setup-step.is-complete .v2-setup-step-title { color: #6E7897; }
 
 /* =====================================================================
    Hide the v0 floating Setup-Guide button when the v1 shell is rendered.
