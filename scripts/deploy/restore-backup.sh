@@ -8,7 +8,8 @@
 # with rows that point at orders which are gone and without its line in `migrations`: the next deployment would try to create it again. This
 # script lists what was created since and stops before changing anything; with --drop-created-since it drops exactly that list, loads the
 # dump, and compares the database with what the backup wrote down: every table, view, routine and trigger by name, every migration, and the
-# row counts.
+# rows of every table as the dump holds them (counted in the dump itself). Rows that were counted in the open shop beside the dump and differ
+# from it are named and are no fault.
 #
 # --database is the name of the database that is REPLACED, written out so that nobody replaces one by accident. It has to be the one the
 # application's .env names, unless --other-database is given (a copy for a rehearsal, on the same server).
@@ -33,7 +34,7 @@ for argument in "$@"; do
     --database=*) DATABASE="${argument#*=}" ;;
     --drop-created-since) DROP_CREATED_SINCE=1 ;;
     --other-database) OTHER_DATABASE=1 ;;
-    -h|--help) sed -n '2,16p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    -h|--help) sed -n '2,17p' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) echo "restore-backup: unknown option $argument" >&2; exit 2 ;;
   esac
 done
@@ -52,6 +53,11 @@ gunzip -c "$BACKUP/db.sql.gz" | tail -n 3 | grep -q 'Dump completed' || fail "th
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
+rows_in_dump "$BACKUP/db.sql.gz" > "$WORK/rows-in-dump.txt" || fail "the rows in the dump could not be counted. Nothing was changed."
+if [ -f "$BACKUP/rows-in-dump.txt" ] && ! cmp -s "$BACKUP/rows-in-dump.txt" "$WORK/rows-in-dump.txt"; then
+  LC_ALL=C diff "$BACKUP/rows-in-dump.txt" "$WORK/rows-in-dump.txt" | grep '^[<>]' | head -20 >&2 || true
+  fail "the dump does not hold the rows it was taken with ('<' is what was written down, '>' what is in it): the backup is damaged. Nothing was changed."
+fi
 DEFAULTS="$WORK/client.cnf"
 FACTS="$(php "$HERE/mysql-defaults.php" --app="$APP" --out="$DEFAULTS")" || fail "could not read the database settings from $APP/.env."
 APP_DATABASE="$(printf '%s\n' "$FACTS" | sed -n 's/^DB_DATABASE=//p')"
@@ -92,20 +98,45 @@ if ! LC_ALL=C diff "$BACKUP/database-contents.txt" "$WORK/now.txt" > "$WORK/diff
 fi
 echo "Its $(grep -c "^table" "$WORK/now.txt" || true) tables and $(grep -c "^migration" "$WORK/now.txt" || true) migrations are those of the backup, and there is nothing else in it."
 
-STATUS=0
-while IFS=$'\t' read -r table expected; do
+# Each table as the dump holds it, whatever was written into the shop meanwhile.
+while IFS=$'\t' read -r table _; do printf 'SELECT COUNT(*) FROM %s;\n' "$(quoted "$table")"; done < "$WORK/rows-in-dump.txt" > "$WORK/count.sql"
+: > "$WORK/restored.txt"
+[ ! -s "$WORK/count.sql" ] || mysql --defaults-extra-file="$DEFAULTS" --default-character-set=utf8mb4 -N -B "$DATABASE" < "$WORK/count.sql" > "$WORK/restored.txt" || fail "the restored rows could not be counted. Keep the site down."
+
+WRONG=""
+while IFS=$'\t' read -r table held actual; do
+  [ "$held" = "$actual" ] && continue
+  printf '  DIFFERS %-28s %s in the dump, restored %s\n' "$table" "$held" "${actual:-missing}"
+  WRONG+=" $table"
+done < <(paste "$WORK/rows-in-dump.txt" "$WORK/restored.txt")
+
+while IFS=$'\t' read -r table counted; do
+  printf '  EMPTY   %-28s %s when the backup was taken, none in the dump\n' "$table" "$counted"
+  WRONG+=" $table"
+done < <(emptied_in_dump "$WORK/rows-in-dump.txt" "$BACKUP/row-counts.txt")
+
+while IFS=$'\t' read -r table counted; do
+  held="$(LC_ALL=C awk -F'\t' -v table="$table" '$1 == table { print $2 }' "$WORK/rows-in-dump.txt")"
+  if [ -n "$held" ]; then
+    # Its rows were compared above; what is left to say is how far the open shop had moved on.
+    if [[ " $WRONG " == *" $table "* ]]; then continue; fi
+    if [ "$held" = "$counted" ]; then printf '  ok      %-28s %s\n' "$table" "$held"
+    else printf '  ok      %-28s %s as in the dump; %s were counted beside it: the shop was open\n' "$table" "$held" "$counted"; fi
+    continue
+  fi
   if [ "$table" = "(tables in the database)" ]; then
     actual="$(mysql --defaults-extra-file="$DEFAULTS" -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='$DATABASE'")"
   else
     actual="$(mysql --defaults-extra-file="$DEFAULTS" -N -e "SELECT COUNT(*) FROM $(quoted "$table")" "$DATABASE" 2>/dev/null || echo missing)"
   fi
-  if [ "$actual" = "$expected" ]; then
+  if [ "$actual" = "$counted" ]; then
     printf '  ok      %-28s %s\n' "$table" "$actual"
   else
-    printf '  DIFFERS %-28s backup time %s, restored %s\n' "$table" "$expected" "$actual"
-    STATUS=1
+    printf '  DIFFERS %-28s backup time %s, restored %s\n' "$table" "$counted" "$actual"
+    WRONG+=" $table"
   fi
 done < "$BACKUP/row-counts.txt"
 
-[ "$STATUS" = 0 ] && echo "'$DATABASE' is in the state of the backup." || echo "The restored counts differ from the counts taken at backup time (rows written between the counts and the dump can explain a small difference on a busy site)."
-exit "$STATUS"
+[ -z "$WRONG" ] || fail "'$DATABASE' does not hold the rows of the backup:$WRONG. The lines above say what differs. Keep the site down."
+echo "The $(wc -l < "$WORK/rows-in-dump.txt" | tr -d ' ') tables of the dump hold as many rows as in it."
+echo "'$DATABASE' is in the state of the backup."

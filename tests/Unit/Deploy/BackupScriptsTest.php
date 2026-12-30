@@ -277,6 +277,19 @@ class BackupScriptsTest extends TestCase
         $this->assertStringContainsString('stopped unexpectedly at line', $backup->getErrorOutput());
     }
 
+    public function test_a_copy_of_the_database_alone_on_a_full_disk_is_not_told_to_leave_files_out(): void
+    {
+        $this->stub('df', 'printf "Filesystem 1024-blocks Used Available Capacity Mounted\\n/dev/x 10 9 1 90%% /\\n"');
+
+        $database = $this->backup(['--to=' . $this->work . '/backups', '--db-only']);
+        $all = $this->backup(['--to=' . $this->work . '/backups']);
+
+        $this->assertSame(1, $database->getExitCode());
+        $this->assertStringContainsString('choose a folder on another disk', $database->getErrorOutput());
+        $this->assertStringNotContainsString('--no-vendor', $database->getErrorOutput());
+        $this->assertStringContainsString('--no-vendor', $all->getErrorOutput());
+    }
+
     public function test_a_disk_whose_free_space_cannot_be_read_stops_the_backup_unless_the_check_is_skipped_on_purpose(): void
     {
         $this->stub('df', 'printf "Filesystem 1024-blocks Used Available Capacity Mounted\n"');
@@ -524,6 +537,36 @@ class BackupScriptsTest extends TestCase
         $this->assertSame(1, $restore->getExitCode(), $restore->getOutput());
         $this->assertStringContainsString($reason, $restore->getErrorOutput());
         $this->assertFileDoesNotExist($log, 'the server was not asked anything');
+    }
+
+    /** The two shapes mysqldump writes: all rows on one line, and one row a line. What a customer wrote never counts as a row. */
+    public function test_the_rows_of_a_dump_are_counted_whatever_stands_in_them(): void
+    {
+        file_put_contents($this->work . '/dump.sql', implode("\n", [
+            'CREATE TABLE `orders` (', '  `id` int', ');',
+            'INSERT INTO `orders` VALUES (1,NULL),(2,\'a (b),(c\\\'d\\\\\'),(3,\'it\'\'s (\\n(x);\'),(4,_binary \'(\');',
+            'INSERT INTO `orders` VALUES (5,0x28);',
+            'CREATE TABLE `empty``one` (', ');',
+            'CREATE TABLE `with columns` (', ');',
+            'INSERT INTO `with columns` (`id`, `a)b`) VALUES', '(1,\'x;\'),', '(2,\');\'),', '(-3.5e10,\'\');',
+            '/*!50001 CREATE TABLE `a_view` (', 'DELIMITER ;;', 'CREATE PROCEDURE `p`()', 'BEGIN', 'INSERT INTO `orders` VALUES (9,9);', 'END ;;', 'DELIMITER ;',
+            '-- Dump completed', '',
+        ]));
+
+        $counted = $this->execute(['bash', '-c', 'gzip -c "$1" > "$1.gz" && . "$0/database-contents.sh" && rows_in_dump "$1.gz"', self::SCRIPTS, $this->work . '/dump.sql']);
+
+        $this->assertSame("orders\t5\nempty`one\t0\nwith columns\t3\n", $counted->getOutput(), $counted->getErrorOutput());
+    }
+
+    public function test_a_backup_whose_dump_lacks_the_rows_of_a_table_is_not_kept(): void
+    {
+        $this->stub('mysqldump', 'printf -- "CREATE TABLE \`orders\` (\n);\nCREATE TABLE \`jobs\` (\n);\n-- Dump completed\n"');
+
+        $backup = $this->backup(['--to=' . $this->work . '/backups', '--db-only']);
+
+        $this->assertSame(1, $backup->getExitCode());
+        $this->assertStringContainsString('the dump holds no row of a table that has rows: orders.', $backup->getErrorOutput());
+        $this->assertSame([], glob($this->work . '/backups/*'));
     }
 
     public function test_the_help_texts_stop_before_the_first_command(): void

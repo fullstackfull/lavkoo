@@ -55,6 +55,21 @@ class TheMonitoringSaysHowTheServerIsSetUpTest extends TestCase
         $this->assertSame(PublishedKeys::MISSING, PublishedKeys::appKey());
     }
 
+    /** The documents of the repository are not on the server, so what has to be done is said where it is missing. */
+    public function test_what_has_to_be_done_is_said_and_no_document_is_named(): void
+    {
+        config(['app.key' => '', 'monitoring.backup.directory' => null]);
+        Http::fake(['*' => Http::response('APP_KEY=', 200)]);
+
+        $points = collect(app(InstallationReading::class)->whole())->keyBy('key');
+
+        $this->assertStringContainsString('APP_KEY', $points['key_of_the_shop']['step']);
+        $this->assertStringContainsString('PASSPORT_PRIVATE_KEY', $points['signing_key_of_the_apps']['step']);
+        foreach (['app/Services/Monitoring/InstallationReading.php', 'app/Services/Monitoring/Panels/DeploymentsPanel.php', 'resources/views/admin-views/monitoring/sections/backups.blade.php'] as $file) {
+            $this->assertStringNotContainsString('.md', File::get(base_path($file)), $file);
+        }
+    }
+
     public function test_the_signing_pair_is_judged_by_its_modulus_wherever_it_comes_from(): void
     {
         $this->assertSame(PublishedKeys::MISSING, PublishedKeys::signingKey());

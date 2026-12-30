@@ -20419,4 +20419,12 @@ return [
 	'the_database_does_not_answer_so_the_shop_is_down' => 'قاعدة البيانات لا تستجيب، لذلك المتجر متوقف',
 	'the_store_of_the_cache_answers' => 'الذاكرة المؤقتة تستجيب',
 	'the_store_of_the_cache_does_not_answer_and_pages_fail_without_it' => 'الذاكرة المؤقتة لا تستجيب، وتتعطل صفحات المتجر بدونها',
+	'the_copies_are_taken_all_the_same_and_stay_on_this_server' => 'تُؤخذ النسخ رغم ذلك وتبقى على هذا الخادم',
+	'put_the_app_key_of_this_shop_back_into_env_without_it_nothing_stored_opens' => 'أعد مفتاح APP_KEY الخاص بهذا المتجر إلى ملف .env. بدونه لا يُفتح شيء مما حُفظ مقفلًا',
+	'the_owner_changes_app_key_in_env_at_a_quiet_hour_and_leaves_the_old_value_in_app_previous_keys_for_good' => 'يغيّر صاحب المتجر APP_KEY في ملف .env في ساعة هادئة، ويترك القيمة القديمة في APP_PREVIOUS_KEYS دائمًا',
+	'put_the_two_halves_of_the_shop_back_into_env_as_passport_private_key_and_passport_public_key' => 'أعد نصفي مفتاح المتجر إلى ملف .env باسمي PASSPORT_PRIVATE_KEY وPASSPORT_PUBLIC_KEY',
+	'the_owner_writes_a_pair_of_the_shops_own_into_env_as_passport_private_key_and_passport_public_key' => 'يكتب صاحب المتجر زوج مفاتيح خاصًا بالمتجر في ملف .env باسمي PASSPORT_PRIVATE_KEY وPASSPORT_PUBLIC_KEY، وبعدها يسجّل الجميع الدخول إلى التطبيقات مرة أخرى',
+	'write_backup_key_into_env_and_choose_the_folder_in_the_panel_under_monitoring_and_backups' => 'اكتب BACKUP_KEY في ملف .env، ثم اختر المجلد من لوحة التحكم: المراقبة، النسخ الاحتياطي',
+	'have_the_host_switch_on_mod_deflate_and_mod_filter_or_gzip_in_nginx' => 'اطلب من شركة الاستضافة تفعيل mod_deflate وmod_filter، أو gzip في nginx',
+	'bring_the_htaccess_files_of_the_release_back_and_ask_the_host_to_allow_them_or_write_the_same_rules_for_nginx' => 'أعد ملفي .htaccess الخاصين بالإصدار (في مجلد المتجر وفي public/) واطلب من شركة الاستضافة السماح بهما. أما nginx فيحتاج إلى القواعد نفسها في إعداداته',
 ];

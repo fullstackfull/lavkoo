@@ -49,6 +49,11 @@ fail() { echo "verify-backup: $*" >&2; exit 1; }
 gzip -t "$BACKUP/db.sql.gz" || fail "db.sql.gz is not a valid gzip file."
 gunzip -c "$BACKUP/db.sql.gz" | tail -n 3 | grep -q 'Dump completed' || fail "the dump does not end with mysqldump's completion line: it is truncated."
 
+if [ -f "$BACKUP/rows-in-dump.txt" ]; then
+  HELD="$(rows_in_dump "$BACKUP/db.sql.gz")" || fail "the rows in the dump could not be counted."
+  [ "$HELD" = "$(cat "$BACKUP/rows-in-dump.txt")" ] || fail "the dump does not hold the rows it was taken with: the backup is damaged."
+fi
+
 if [ "$RESTORE_TEST" != 1 ]; then
   echo "The checksums match, the archive and the dump are intact, and the dump is complete."
   echo "That is NOT a restore test. To load the dump into a scratch database and compare row counts, run this again with --restore-test"

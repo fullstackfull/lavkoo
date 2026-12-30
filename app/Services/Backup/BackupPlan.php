@@ -15,8 +15,14 @@ use Illuminate\Support\Carbon;
  */
 class BackupPlan
 {
-    /** Folders web servers commonly hand out: a copy does not belong below one. */
-    private const SERVED_FOLDERS = ['public_html', 'htdocs', 'httpdocs', 'public', 'html', 'www', 'web', 'httpd'];
+    /** Folders web servers commonly hand out: a copy does not belong anywhere below one. */
+    private const SERVED_FOLDERS = ['public_html', 'htdocs', 'httpdocs', 'public', 'html'];
+
+    /** Folders that are handed out themselves on some servers and on others only hold the accounts (/var/www/vhosts/<domain>/…). */
+    private const PERHAPS_SERVED_FOLDERS = ['www', 'web', 'httpd'];
+
+    /** The one lack that stops no copy: it is taken here and stands here alone. */
+    private const NO_ACCESS_OUTSIDE = 'the_access_to_the_outside_storage_is_missing';
 
     public const MAX_DAYS = 365;
 
@@ -70,7 +76,7 @@ class BackupPlan
 
     public function isReady(): bool
     {
-        return $this->isOn() && $this->lacks() === [];
+        return $this->isOn() && array_diff($this->lacks(), [self::NO_ACCESS_OUTSIDE]) === [];
     }
 
     /** @return list<string> what stands between a named folder and a copy in it, as keys of the panel's words */
@@ -83,7 +89,7 @@ class BackupPlan
         return array_values(array_filter([
             $this->refusalOf(directory: $this->directory()),
             $this->key() === null ? 'the_key_that_locks_the_copies_is_missing' : null,
-            $this->goesOutside() && !$this->outsideIsSetUp() ? 'the_access_to_the_outside_storage_is_missing' : null,
+            $this->goesOutside() && !$this->outsideIsSetUp() ? self::NO_ACCESS_OUTSIDE : null,
         ]));
     }
 
@@ -170,7 +176,10 @@ class BackupPlan
     {
         $inside = static fn (string $path, string $of): bool => str_starts_with($path . '/', rtrim($of, '/') . '/');
 
+        $parts = explode('/', $directory);
+
         return $inside($directory, realpath(base_path()) ?: base_path())
-            || array_intersect(explode('/', $directory), self::SERVED_FOLDERS) !== [];
+            || array_intersect($parts, self::SERVED_FOLDERS) !== []
+            || array_intersect(array_slice($parts, -2), self::PERHAPS_SERVED_FOLDERS) !== [];
     }
 }

@@ -34,8 +34,8 @@ class ShopBackup
 
     private const UPLOADS = 'uploaded-files.tsv.gz';
 
-    /** What `restore-backup.sh` says once the database holds the tables and the migrations of the copy. */
-    private const ALL_IS_THERE = 'there is nothing else in it.';
+    /** What `restore-backup.sh` says of a table that is whole and into which the open shop wrote while the copy was taken. */
+    private const WAS_OPEN = ': the shop was open';
 
     /** A copy that fails is tried again the next hour, and after this many times the next day. */
     private const TRIES = 3;
@@ -149,12 +149,12 @@ class ShopBackup
         try {
             $this->unpack(from: $from, into: $work, key: $key);
             $loading = $this->process(command: ['bash', $this->tool('restore-backup.sh'), '--backup=' . $work, '--app=' . $this->shop(), '--database=' . $database, '--other-database']);
-            // The script ends with 1 as well when only counts of rows moved while the copy was taken, which they do in every shop that is open. The
-            // sentence is printed after each table and each migration was found to be the one of the copy.
-            $countsMoved = $loading->run() === 1 && str_contains($loading->getOutput(), self::ALL_IS_THERE);
 
-            if (!$loading->isSuccessful() && !$countsMoved) {
-                throw new RuntimeException($this->lastLines(process: $loading));
+            // It ends well only when every table holds the rows the dump holds, so whatever else it says is a trial that failed.
+            if ($loading->run() !== 0) {
+                $this->rememberTheTrial(from: $from, result: $why = $this->lastLines(process: $loading), failed: true);
+
+                throw new RuntimeException($why);
             }
 
             $files = $this->uploadsMissingFrom(list: $work . '/' . self::UPLOADS);
@@ -162,9 +162,9 @@ class ShopBackup
             File::deleteDirectory($work);
         }
 
-        $this->rememberTheTrial(from: $from, database: $database);
+        $this->rememberTheTrial(from: $from, result: 'restored into ' . $database);
 
-        return ['report' => trim($loading->getOutput()), 'counts_moved' => $countsMoved, ...$files];
+        return ['report' => trim($loading->getOutput()), 'counts_moved' => str_contains($loading->getOutput(), self::WAS_OPEN), ...$files];
     }
 
     /** @return resource */
@@ -235,6 +235,10 @@ class ShopBackup
 
     private function failureOfSending(string $path): ?string
     {
+        if (!$this->plan->outsideIsSetUp()) {
+            return 'its access is not written into .env yet (BACKUP_S3_KEY, BACKUP_S3_SECRET, BACKUP_S3_BUCKET)';
+        }
+
         try {
             $this->sendOutside(path: $path);
 
@@ -423,13 +427,13 @@ class ShopBackup
         }
     }
 
-    private function rememberTheTrial(string $from, string $database): void
+    private function rememberTheTrial(string $from, string $result, bool $failed = false): void
     {
         try {
             $copy = DB::connection(config('monitoring.connection'))->table('monitoring_backups')->where('destination', 'like', '%/' . basename($from))->where('status', 'success')->value('id');
 
             if ($copy !== null) {
-                $this->journal->recordRestoreTest(backupId: (int) $copy, failed: false, result: 'restored into ' . $database);
+                $this->journal->recordRestoreTest(backupId: (int) $copy, failed: $failed, result: $result);
             }
         } catch (Throwable) {
             // On a new server there may be nothing to write it into yet, and the copy is back all the same.
@@ -466,7 +470,7 @@ class ShopBackup
 
     private function lastLines(Process $process): string
     {
-        $said = array_filter(explode("\n", trim($process->getErrorOutput()) ?: trim($process->getOutput())), static fn (string $line): bool => !str_contains($line, 'stopped unexpectedly'));
+        $said = array_filter(explode("\n", trim($process->getErrorOutput()) ?: trim($process->getOutput())), static fn (string $line): bool => !preg_match('/stopped unexpectedly|unfinished backup in/', $line));
 
         return Str::limit(implode(' ', array_slice($said, -3)), 300) ?: 'a program of the server ended with ' . $process->getExitCode();
     }

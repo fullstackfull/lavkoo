@@ -13276,4 +13276,12 @@ return [
 	'the_store_of_the_cache_answers' => 'ক্যাশ সাড়া দিচ্ছে',
 	'the_store_of_the_cache_does_not_answer_and_pages_fail_without_it' => 'ক্যাশ সাড়া দিচ্ছে না, আর তা ছাড়া দোকানের পাতা কাজ করে না',
 	'what_was_found' => 'কী পাওয়া গেছে',
+	'the_copies_are_taken_all_the_same_and_stay_on_this_server' => 'তবুও কপি নেওয়া হয় এবং এই সার্ভারেই থাকে',
+	'put_the_app_key_of_this_shop_back_into_env_without_it_nothing_stored_opens' => 'এই দোকানের APP_KEY আবার .env ফাইলে বসান। এটি ছাড়া তালা দিয়ে রাখা কিছুই খোলা যায় না',
+	'the_owner_changes_app_key_in_env_at_a_quiet_hour_and_leaves_the_old_value_in_app_previous_keys_for_good' => 'মালিক শান্ত সময়ে .env ফাইলে APP_KEY বদলান এবং পুরোনো মানটি স্থায়ীভাবে APP_PREVIOUS_KEYS-এ রাখেন',
+	'put_the_two_halves_of_the_shop_back_into_env_as_passport_private_key_and_passport_public_key' => 'দোকানের চাবির দুই অংশ আবার .env ফাইলে বসান: PASSPORT_PRIVATE_KEY ও PASSPORT_PUBLIC_KEY',
+	'the_owner_writes_a_pair_of_the_shops_own_into_env_as_passport_private_key_and_passport_public_key' => 'মালিক দোকানের নিজস্ব এক জোড়া চাবি .env ফাইলে লেখেন: PASSPORT_PRIVATE_KEY ও PASSPORT_PUBLIC_KEY। এরপর সবাইকে অ্যাপে আবার সাইন ইন করতে হয়',
+	'write_backup_key_into_env_and_choose_the_folder_in_the_panel_under_monitoring_and_backups' => '.env ফাইলে BACKUP_KEY লিখুন, তারপর প্যানেলে মনিটরিং, ব্যাকআপ থেকে ফোল্ডার বাছুন',
+	'have_the_host_switch_on_mod_deflate_and_mod_filter_or_gzip_in_nginx' => 'হোস্টকে mod_deflate ও mod_filter চালু করতে বলুন, অথবা nginx-এ gzip',
+	'bring_the_htaccess_files_of_the_release_back_and_ask_the_host_to_allow_them_or_write_the_same_rules_for_nginx' => 'রিলিজের দুটি .htaccess ফাইল (দোকানের ফোল্ডারে ও public/-এ) আবার বসান এবং হোস্টকে সেগুলোর অনুমতি দিতে বলুন। nginx-এ একই নিয়ম তার নিজের সেটিংসে লিখতে হয়',
 ];

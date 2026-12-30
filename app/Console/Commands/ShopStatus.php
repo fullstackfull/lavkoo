@@ -29,7 +29,7 @@ class ShopStatus extends Command
         $this->line(translate('version_of_the_shop') . ': ' . $this->version());
 
         foreach ($points as $point) {
-            $this->line(self::SIGNS[$point['state']] . ' ' . $point['name'] . ': ' . $point['says'] . ($point['remedy'] === null ? '' : "\n       -> {$point['remedy']}"));
+            $this->line(self::SIGNS[$point['state']] . ' ' . $point['name'] . ': ' . $point['says'] . implode(array_map(static fn (string $what): string => "\n       -> {$what}", array_filter([$point['step'], $point['remedy']]))));
         }
 
         return in_array(InstallationReading::BAD, array_column($points, 'state'), true) ? self::FAILURE : self::SUCCESS;

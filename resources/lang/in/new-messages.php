@@ -13127,4 +13127,12 @@ return [
 	'the_store_of_the_cache_answers' => 'कैश जवाब दे रहा है',
 	'the_store_of_the_cache_does_not_answer_and_pages_fail_without_it' => 'कैश जवाब नहीं दे रहा और उसके बिना दुकान के पेज काम नहीं करते',
 	'what_was_found' => 'क्या मिला',
+	'the_copies_are_taken_all_the_same_and_stay_on_this_server' => 'फिर भी प्रतियाँ ली जाती हैं और इसी सर्वर पर रहती हैं',
+	'put_the_app_key_of_this_shop_back_into_env_without_it_nothing_stored_opens' => 'इस दुकान की APP_KEY को फिर .env में रखें। इसके बिना ताले में सहेजी कोई चीज़ नहीं खुलती',
+	'the_owner_changes_app_key_in_env_at_a_quiet_hour_and_leaves_the_old_value_in_app_previous_keys_for_good' => 'मालिक शांत समय में .env में APP_KEY बदलता है और पुराना मान हमेशा के लिए APP_PREVIOUS_KEYS में छोड़ता है',
+	'put_the_two_halves_of_the_shop_back_into_env_as_passport_private_key_and_passport_public_key' => 'दुकान की चाबी के दोनों हिस्से फिर .env में रखें: PASSPORT_PRIVATE_KEY और PASSPORT_PUBLIC_KEY',
+	'the_owner_writes_a_pair_of_the_shops_own_into_env_as_passport_private_key_and_passport_public_key' => 'मालिक दुकान की अपनी जोड़ी .env में लिखता है: PASSPORT_PRIVATE_KEY और PASSPORT_PUBLIC_KEY। इसके बाद सभी को ऐप में फिर साइन इन करना होता है',
+	'write_backup_key_into_env_and_choose_the_folder_in_the_panel_under_monitoring_and_backups' => '.env में BACKUP_KEY लिखें, फिर पैनल में निगरानी, बैकअप के तहत फ़ोल्डर चुनें',
+	'have_the_host_switch_on_mod_deflate_and_mod_filter_or_gzip_in_nginx' => 'होस्ट से mod_deflate और mod_filter चालू करवाएँ, या nginx में gzip',
+	'bring_the_htaccess_files_of_the_release_back_and_ask_the_host_to_allow_them_or_write_the_same_rules_for_nginx' => 'रिलीज़ की दोनों .htaccess फ़ाइलें (दुकान के फ़ोल्डर और public/ में) फिर रखें और होस्ट से उनकी अनुमति माँगें। nginx को वही नियम अपनी सेटिंग में चाहिए',
 ];

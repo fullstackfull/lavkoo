@@ -15,7 +15,7 @@ use Throwable;
  * What this server has to have right before the shop is safe on it, each point as good, a warning, bad or unknown, with one sentence for the owner.
  * It only reads, and it never carries a key, a password or a path of the server.
  *
- * @phpstan-type Point array{key: string, name: string, state: string, says: string, remedy: ?string}
+ * @phpstan-type Point array{key: string, name: string, state: string, says: string, remedy: ?string, step: ?string}
  */
 class InstallationReading
 {
@@ -79,14 +79,14 @@ class InstallationReading
     {
         return match (PublishedKeys::appKey()) {
             PublishedKeys::OWN => $this->point(key: 'key_of_the_shop', state: self::GOOD, says: translate('the_shop_has_a_key_of_its_own')),
-            PublishedKeys::MISSING => $this->point(key: 'key_of_the_shop', state: self::BAD, says: translate('the_shop_has_no_key'), remedy: 'docs/operations/keys.md'),
-            default => $this->point(key: 'key_of_the_shop', state: self::BAD, says: translate('the_key_of_the_shop_is_publicly_known_and_locks_nothing'), remedy: 'docs/operations/keys.md'),
+            PublishedKeys::MISSING => $this->point(key: 'key_of_the_shop', state: self::BAD, says: translate('the_shop_has_no_key'), step: translate('put_the_app_key_of_this_shop_back_into_env_without_it_nothing_stored_opens')),
+            default => $this->point(key: 'key_of_the_shop', state: self::BAD, says: translate('the_key_of_the_shop_is_publicly_known_and_locks_nothing'), step: translate('the_owner_changes_app_key_in_env_at_a_quiet_hour_and_leaves_the_old_value_in_app_previous_keys_for_good')),
         };
     }
 
     private function signingKey(): array
     {
-        $remedy = 'docs/operations/keys.md';
+        $putBack = translate('put_the_two_halves_of_the_shop_back_into_env_as_passport_private_key_and_passport_public_key');
 
         return match (PublishedKeys::signingKey()) {
             PublishedKeys::OWN => $this->point(
@@ -94,9 +94,9 @@ class InstallationReading
                 state: self::GOOD,
                 says: translate(PublishedKeys::signingKeyStandsInTheConfiguration() ? 'the_apps_are_signed_in_with_a_key_of_the_shop' : 'the_apps_are_signed_in_with_a_key_of_the_shop_from_a_file'),
             ),
-            PublishedKeys::MISSING => $this->point(key: 'signing_key_of_the_apps', state: self::BAD, says: translate('there_is_no_signing_key_so_nobody_can_sign_in_to_the_apps'), remedy: $remedy),
-            PublishedKeys::BROKEN => $this->point(key: 'signing_key_of_the_apps', state: self::BAD, says: translate('the_two_halves_of_the_signing_key_do_not_fit'), remedy: $remedy),
-            default => $this->point(key: 'signing_key_of_the_apps', state: self::BAD, says: translate('the_signing_key_of_the_apps_is_publicly_known'), remedy: $remedy),
+            PublishedKeys::MISSING => $this->point(key: 'signing_key_of_the_apps', state: self::BAD, says: translate('there_is_no_signing_key_so_nobody_can_sign_in_to_the_apps'), step: $putBack),
+            PublishedKeys::BROKEN => $this->point(key: 'signing_key_of_the_apps', state: self::BAD, says: translate('the_two_halves_of_the_signing_key_do_not_fit'), step: $putBack),
+            default => $this->point(key: 'signing_key_of_the_apps', state: self::BAD, says: translate('the_signing_key_of_the_apps_is_publicly_known'), step: translate('the_owner_writes_a_pair_of_the_shops_own_into_env_as_passport_private_key_and_passport_public_key')),
         };
     }
 
@@ -164,7 +164,7 @@ class InstallationReading
         }
 
         if ($last === null) {
-            return $this->point(key: 'copies_of_the_database', state: self::BAD, says: $lacks === [] ? translate('no_copy_was_ever_reported_here') : $this->backupPlan->inWords(lack: $lacks[0]), remedy: $this->backupPlan->isOn() ? 'php artisan shop:backup' : 'BACKUP_DIRECTORY, BACKUP_KEY, docs/operations/recovery.md');
+            return $this->point(key: 'copies_of_the_database', state: self::BAD, says: $lacks === [] ? translate('no_copy_was_ever_reported_here') : $this->backupPlan->inWords(lack: $lacks[0]), remedy: $this->backupPlan->isOn() ? 'php artisan shop:backup' : null, step: $this->backupPlan->isOn() ? null : translate('write_backup_key_into_env_and_choose_the_folder_in_the_panel_under_monitoring_and_backups'));
         }
 
         $seconds = (int) Clock::parse($last->started_at)->diffInSeconds(Clock::now(), true);
@@ -195,7 +195,7 @@ class InstallationReading
 
         return in_array(strtolower($answer->header('Content-Encoding')), ['gzip', 'br', 'zstd'], true)
             ? $this->point(key: 'compressed_pages', state: self::GOOD, says: translate('the_pages_are_sent_compressed'))
-            : $this->point(key: 'compressed_pages', state: self::WARNING, says: translate('the_pages_are_sent_uncompressed_and_load_slower'), remedy: 'docs/operations/web-server.md');
+            : $this->point(key: 'compressed_pages', state: self::WARNING, says: translate('the_pages_are_sent_uncompressed_and_load_slower'), step: translate('have_the_host_switch_on_mod_deflate_and_mod_filter_or_gzip_in_nginx'));
     }
 
     private function closedFiles(): array
@@ -215,7 +215,7 @@ class InstallationReading
 
         return $open === []
             ? $this->point(key: 'closed_files', state: self::GOOD, says: translate('the_web_server_hands_out_no_file_of_the_inside'))
-            : $this->point(key: 'closed_files', state: self::BAD, says: strtr(translate('the_web_server_hands_out_:files'), [':files' => implode(', ', $open)]), remedy: 'docs/operations/web-server.md');
+            : $this->point(key: 'closed_files', state: self::BAD, says: strtr(translate('the_web_server_hands_out_:files'), [':files' => implode(', ', $open)]), step: translate('bring_the_htaccess_files_of_the_release_back_and_ask_the_host_to_allow_them_or_write_the_same_rules_for_nginx'));
     }
 
     private function collected(string $collector, string $name): ?Metric
@@ -229,7 +229,7 @@ class InstallationReading
         return $reading instanceof Metric ? $reading : null;
     }
 
-    private function point(string $key, string $state, string $says, ?string $remedy = null): array
+    private function point(string $key, string $state, string $says, ?string $remedy = null, ?string $step = null): array
     {
         $name = match ($key) {
             'the_database' => translate('the_database'),
@@ -247,6 +247,6 @@ class InstallationReading
             default => translate('closed_files'),
         };
 
-        return ['key' => $key, 'name' => $name, 'state' => $state, 'says' => $says, 'remedy' => $remedy];
+        return ['key' => $key, 'name' => $name, 'state' => $state, 'says' => $says, 'remedy' => $remedy, 'step' => $step];
     }
 }

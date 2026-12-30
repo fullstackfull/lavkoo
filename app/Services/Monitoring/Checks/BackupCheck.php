@@ -80,6 +80,10 @@ class BackupCheck implements Check
             );
         }
 
+        if (str_starts_with((string) $latest->restore_test_result, 'FAILED:')) {
+            return CheckResult::failing($this->key(), 'The last backup was tried and did not come back. ' . mb_substr((string) $latest->restore_test_result, 0, 160), context: $context);
+        }
+
         $maxAge = (int) ($this->settings->threshold('backup_age_warning_hours') ?? 36);
 
         if ($ageHours > $maxAge * 2) {

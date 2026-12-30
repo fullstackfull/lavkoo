@@ -63,7 +63,7 @@
 
 <ul class="k-warns">
     @foreach ($wrong as $point)
-        <li data-loud="{{ $point['state'] === 'bad' ? 'critical' : 'warning' }}"><b>{{ $point['name'] }}</b><span>{{ $point['says'] }}</span><x-mon.server-says :remedy="$point['remedy']" /></li>
+        <li data-loud="{{ $point['state'] === 'bad' ? 'critical' : 'warning' }}"><b>{{ $point['name'] }}</b><span>{{ $point['says'] }}@if ($point['step']) {{ $point['step'] }}@endif</span><x-mon.server-says :remedy="$point['remedy']" /></li>
     @endforeach
     @if ($collection['state'] !== 'ok')
         <li data-loud="{{ $collection['state'] === 'failed' ? 'warning' : 'info' }}"><b>{{ translate('the_book_of_requests_does_not_answer_so_nothing_at_the_doors_is_counted') }}</b><x-mon.server-says :note="$collection['note']" :remedy="$collection['remedy'] ?? null" /></li>

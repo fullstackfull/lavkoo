@@ -23981,4 +23981,12 @@ return [
 	'the_database_does_not_answer_so_the_shop_is_down' => 'The database does not answer, so the shop is down',
 	'the_store_of_the_cache_answers' => 'The cache answers',
 	'the_store_of_the_cache_does_not_answer_and_pages_fail_without_it' => 'The cache does not answer, and pages of the shop fail without it',
+	'the_copies_are_taken_all_the_same_and_stay_on_this_server' => 'The copies are taken all the same and stay on this server',
+	'put_the_app_key_of_this_shop_back_into_env_without_it_nothing_stored_opens' => 'Put the APP_KEY of this shop back into .env. Without it nothing that was stored locked can be opened',
+	'the_owner_changes_app_key_in_env_at_a_quiet_hour_and_leaves_the_old_value_in_app_previous_keys_for_good' => 'The owner changes APP_KEY in .env at a quiet hour and leaves the old value in APP_PREVIOUS_KEYS for good',
+	'put_the_two_halves_of_the_shop_back_into_env_as_passport_private_key_and_passport_public_key' => 'Put the two halves of the shop\'s key back into .env, as PASSPORT_PRIVATE_KEY and PASSPORT_PUBLIC_KEY',
+	'the_owner_writes_a_pair_of_the_shops_own_into_env_as_passport_private_key_and_passport_public_key' => 'The owner writes a pair of the shop\'s own into .env, as PASSPORT_PRIVATE_KEY and PASSPORT_PUBLIC_KEY. After that everybody signs in to the apps once more',
+	'write_backup_key_into_env_and_choose_the_folder_in_the_panel_under_monitoring_and_backups' => 'Write BACKUP_KEY into .env, then choose the folder in the panel under Monitoring, Backups',
+	'have_the_host_switch_on_mod_deflate_and_mod_filter_or_gzip_in_nginx' => 'Have the host switch on mod_deflate and mod_filter, or gzip in nginx',
+	'bring_the_htaccess_files_of_the_release_back_and_ask_the_host_to_allow_them_or_write_the_same_rules_for_nginx' => 'Put the two .htaccess files of the release back (in the folder of the shop and in public/) and ask the host to allow them. nginx needs the same rules in its own settings',
 ];

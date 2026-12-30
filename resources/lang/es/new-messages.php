@@ -20453,4 +20453,12 @@ return [
 	'the_store_of_the_cache_answers' => 'La caché responde',
 	'the_store_of_the_cache_does_not_answer_and_pages_fail_without_it' => 'La caché no responde y las páginas de la tienda fallan sin ella',
 	'what_was_found' => 'Lo que se encontró',
+	'the_copies_are_taken_all_the_same_and_stay_on_this_server' => 'Las copias se hacen de todos modos y se quedan en este servidor',
+	'put_the_app_key_of_this_shop_back_into_env_without_it_nothing_stored_opens' => 'Vuelve a poner el APP_KEY de esta tienda en .env. Sin él no se puede abrir nada de lo guardado bajo llave',
+	'the_owner_changes_app_key_in_env_at_a_quiet_hour_and_leaves_the_old_value_in_app_previous_keys_for_good' => 'El dueño cambia APP_KEY en .env a una hora tranquila y deja el valor antiguo en APP_PREVIOUS_KEYS para siempre',
+	'put_the_two_halves_of_the_shop_back_into_env_as_passport_private_key_and_passport_public_key' => 'Vuelve a poner las dos mitades de la clave de la tienda en .env, como PASSPORT_PRIVATE_KEY y PASSPORT_PUBLIC_KEY',
+	'the_owner_writes_a_pair_of_the_shops_own_into_env_as_passport_private_key_and_passport_public_key' => 'El dueño escribe un par propio de la tienda en .env, como PASSPORT_PRIVATE_KEY y PASSPORT_PUBLIC_KEY. Después todos inician sesión en las aplicaciones una vez más',
+	'write_backup_key_into_env_and_choose_the_folder_in_the_panel_under_monitoring_and_backups' => 'Escribe BACKUP_KEY en .env y elige la carpeta en el panel, en Supervisión, Copias',
+	'have_the_host_switch_on_mod_deflate_and_mod_filter_or_gzip_in_nginx' => 'Pide al alojamiento que active mod_deflate y mod_filter, o gzip en nginx',
+	'bring_the_htaccess_files_of_the_release_back_and_ask_the_host_to_allow_them_or_write_the_same_rules_for_nginx' => 'Vuelve a poner los dos archivos .htaccess de la versión (en la carpeta de la tienda y en public/) y pide al alojamiento que los permita. nginx necesita las mismas reglas en su propia configuración',
 ];
