@@ -6,6 +6,7 @@ use App\Enums\Bnpl\AttemptStatus;
 use App\Models\BnplPaymentAttempt;
 use App\Models\PaymentRequest;
 use App\Services\Analytics\Analytics;
+use App\Services\Payments\BasketAPaymentStartedWith;
 use App\Services\Payments\Bnpl\BnplProviderOutcome;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -40,6 +41,13 @@ class TheWayBackSaysWhatTheProviderSaysTest extends ApiAddressTestCase
         $this->openThePayPageOf($this->aStartedPayment())->assertRedirect(self::THE_PROVIDERS_PAGE);
 
         return $this->theLastAttempt();
+    }
+
+    /** As one that was started before the basket was kept with it: there is nothing left to build its order from. */
+    private function thePaymentKeptNoBasket(string $paymentId): void
+    {
+        $payment = PaymentRequest::query()->findOrFail($paymentId);
+        $payment->update(['additional_data' => json_encode(array_diff_key(json_decode($payment->additional_data, true), [BasketAPaymentStartedWith::KEPT_WITH_A_PAYMENT_AS => 1]))]);
     }
 
     /** @return list<int> the orders the address an answer sends the customer to names */
@@ -214,6 +222,7 @@ class TheWayBackSaysWhatTheProviderSaysTest extends ApiAddressTestCase
         $attempt = $this->anAttemptAtTheProvider();
         $this->theProviderSays(AttemptStatus::Authorised);
         DB::table('carts')->delete();
+        $this->thePaymentKeptNoBasket($attempt->payment_request_id);
         $this->countWhatIsReportedAsFailed();
 
         $this->comeBackFrom($attempt)->assertOk()->assertViewIs('payment.myfatoorah-pending');

@@ -151,6 +151,18 @@ final readonly class BasketAPaymentStartedWith
             ->contains(static fn (object $sold): bool => $gone->contains(static fn (array $line): bool => self::isTheSameThing(line: $line, other: $sold)));
     }
 
+    /** Whether every line stands in the basket as it was. Asked before any money is taken: whoever changed their basket meanwhile starts a new payment. */
+    public function stillStands(): bool
+    {
+        $now = $this->linesNow();
+
+        return $this->lines()->every(static function (array $line) use ($now): bool {
+            $row = $now->get($line['id']);
+
+            return $row !== null && (int) $row->quantity === (int) $line['quantity'] && self::isTheSameThing(line: $line, other: $row);
+        });
+    }
+
     /** Takes what was ordered out of the basket and leaves the rest: a line that was added later, and the units a line has grown by. */
     public function takeFromTheBasket(): void
     {
