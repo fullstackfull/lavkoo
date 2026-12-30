@@ -6,6 +6,7 @@ use App\Exceptions\AuditLineNotWrittenException;
 use App\Http\Middleware\SellerApiAuthMiddleware;
 use App\Models\Admin;
 use App\Models\AuditLog;
+use App\Services\Audit\TrailSeal;
 use App\Services\Marketplace\SellerPrincipal;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Storefront\LegalEntityRegistry;
@@ -38,6 +39,9 @@ class AuditLogger
 {
     /** Whether `audit_logs` carries the two columns that say which market and company a line concerns. Asked once per process. */
     private static ?bool $trailNamesItsMarket = null;
+
+    /** Whether `audit_logs` has room for the seal of a line. Asked once per process. */
+    private static ?bool $trailIsSealed = null;
 
     /** Whether a line that cannot be written is an error rather than a missing note, for the length of one action. */
     private static bool $linesAreRequired = false;
@@ -96,7 +100,7 @@ class AuditLogger
             [$subjectType, $subjectId] = $this->resolveSubject($subject);
             [$actorType, $actorId, $actorName] = $this->resolveActor();
 
-            $line = AuditLog::create($this->marketOf($country) + [
+            $line = new AuditLog($this->marketOf($country) + [
                 'actor_type' => $actorType,
                 'actor_id' => $actorId,
                 'actor_name' => $actorName,
@@ -109,6 +113,10 @@ class AuditLogger
                 'ip_address' => $this->clientIp(),
                 'user_agent' => $this->userAgent(),
             ]);
+            if (self::$trailIsSealed ??= Schema::hasColumn('audit_logs', TrailSeal::COLUMN)) {
+                TrailSeal::put(line: $line);
+            }
+            $line->save();
         } catch (AuditLineNotWrittenException $named) {
             // The refusal above, which says WHY the line could not be written: a host whose `audit_logs` has never been migrated. Catching
             // `Throwable` below would wrap it in the generic message and lose that, leaving the two reasons indistinguishable to a reader
@@ -213,6 +221,7 @@ class AuditLogger
     public static function forget(): void
     {
         self::$trailNamesItsMarket = null;
+        self::$trailIsSealed = null;
         self::$linesAreRequired = false;
     }
 

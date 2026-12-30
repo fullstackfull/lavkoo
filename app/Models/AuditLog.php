@@ -23,6 +23,9 @@ class AuditLog extends Model
         'storefront_country', 'legal_entity_id',
     ];
 
+    /** What proves a line is no part of what it says. */
+    protected $hidden = ['seal'];
+
     protected $casts = [
         'actor_id' => 'integer',
         'legal_entity_id' => 'integer',
