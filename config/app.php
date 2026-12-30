@@ -16,8 +16,9 @@ return [
     |
     */
 
-    // The installer and every update write the name with the time behind it, which gives the cookies and the cache a new name. Readers see the name alone.
-    'name' => preg_replace(['/\d{10}$/', '/^6vall?ey$|^6vally$/i'], ['', 'LAVKOO'], (string) env('APP_NAME', 'LAVKOO')),
+    // The installer and every update write the name with the time behind it, which gives the cookies and the cache a new name. Readers see the name alone, and the
+    // shop's own where the settings of a server name none or still say the name of the framework.
+    'name' => preg_replace(['/\d{10}$/', '/^(6vall?ey|6vally|laravel)?$/i'], ['', 'LAVKOO'], (string) env('APP_NAME', 'LAVKOO')),
 
     /*
     |--------------------------------------------------------------------------
