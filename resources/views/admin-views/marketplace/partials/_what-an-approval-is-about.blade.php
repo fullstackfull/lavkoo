@@ -5,6 +5,9 @@
     not here to print, because the rest of these forms is keys and passwords. A payout carries none of this and its line reads as it did.
 --}}
 @php
+    use App\Services\Storefront\StorefrontChoice;
+    use App\Services\Storefront\StorefrontResolver;
+
     $what = $req->payload ?? [];
     $said = static fn (mixed $value): mixed => is_bool($value) ? ($value ? translate('on') : translate('off')) : $value;
 @endphp
@@ -26,7 +29,7 @@
                 <div><dt>{{ translate($name) }}</dt><dd><bdi>{{ $said($value) }}</bdi></dd></div>
             @endif
         @endforeach
-        <div><dt>{{ translate('market') }}</dt><dd>{{ $req->country ?? translate('every_market') }}</dd></div>
+        @if (StorefrontResolver::fromConfig()->isEnabled() || StorefrontChoice::isTold($req->country))<div><dt>{{ translate('market') }}</dt><dd>{{ $req->country ?? translate('every_market') }}</dd></div>@endif
         @if ($req->used_at)
             <div><dt>{{ translate('this_approval_was_used') }}</dt><dd><time>{{ dateForItsReaders($req->used_at, 'j M Y, H:i') }}</time></dd></div>
         @elseif ($req->expires_at)

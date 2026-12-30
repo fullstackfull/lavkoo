@@ -6788,7 +6788,7 @@ return [
 	"storefront_stop_mode_maintenance" => "Maintenance",
 	"storefront_stop_mode_redirect" => "Redirect",
 	"storefronts" => "Storefronts",
-	"storefronts_are_switched_off_so_nothing_reads_these_decisions_yet" => "Storefronts are switched off (GCC_STOREFRONTS_ENABLED), so nothing reads these decisions yet.",
+	"storefronts_are_switched_off_so_nothing_reads_these_decisions_yet" => 'Selling in several countries is switched off, so none of these decisions is in force yet.',
 	"the_day_is_too_late_the_latest_moment_a_text_can_take_effect_utc" => "The day is too late. The latest moment a text can take effect (UTC)",
 	"the_default_storefront_is_active_without_a_record_and_can_only_be_paused_browse_only" => "The default storefront is active without a record and can only be paused browse-only.",
 	"the_stop_is_expected_to_end" => "The stop is expected to end",

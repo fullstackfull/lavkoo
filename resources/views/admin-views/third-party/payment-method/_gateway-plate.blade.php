@@ -1,6 +1,7 @@
 {{-- One gateway on its plate: linked rings while it takes payments, rings apart until its keys are there. --}}
 @php
     use App\Services\Storefront\StorefrontChoice;
+    use App\Services\Storefront\StorefrontResolver;
 
     $state = match (true) {
         in_array($gateway->key_name, $brokenGateways, true) => 'broken',
@@ -15,7 +16,7 @@
         'rehearsing' => translate('this_gateway_rehearses_and_no_money_moves'),
         'waiting' => translate('this_gateway_waits_for_its_keys'),
         'off' => translate('this_gateway_is_ready_and_switched_off'),
-        'nowhere' => translate('no_open_market_uses_a_currency_it_takes'),
+        'nowhere' => translate(StorefrontResolver::fromConfig()->isEnabled() ? 'no_open_market_uses_a_currency_it_takes' : 'it_is_on_and_does_not_take_the_currency_of_the_shop'),
         'working' => translate('this_gateway_takes_payments'),
     ][$state];
 @endphp

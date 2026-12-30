@@ -20320,4 +20320,7 @@ return [
 	'only_a_package_made_for_this_shop_belongs_here' => 'Aquí solo va un paquete hecho para esta tienda. Uno de cualquier otro sitio sobrescribiría su aspecto, sus textos y sus arreglos.',
 	'product_has_no_category' => 'No está en ninguna categoría, así que no se puede determinar ni el tipo de producto del canal ni las reglas de los productos regulados.',
 	'regulated_product_clearance_help' => 'Según las reglas del propietario, este es un producto regulado: no se puede publicar hasta que conste aquí la referencia de la licencia, el registro o la decisión que lo permite. Solo puede anotarla un administrador que tenga el módulo de canales de venta.',
+	'it_is_on_and_does_not_take_the_currency_of_the_shop' => 'Activa, pero no acepta la moneda de la tienda',
+	'every_rate_that_can_stand_on_a_receipt' => 'Todos los tipos que pueden aparecer en un recibo',
+	'store_name_logo_contact_details_and_country' => 'El nombre y el logotipo de la tienda, cómo contactarla y su país',
 ];

@@ -2,6 +2,7 @@
 
 namespace App\Services\Admin;
 
+use App\Services\Storefront\StorefrontResolver;
 use App\Utils\Helpers;
 use Illuminate\Support\Facades\Route;
 
@@ -35,7 +36,7 @@ class SettingsIndexService
                 'module' => 'business_settings',
                 'icon'   => 'store',
                 'items'  => [
-                    ['admin.business-settings.web-config.index', translate('Business_Setup'), translate('store_name_logo_contact_details_and_default_country'), 'business setup company logo name address'],
+                    ['admin.business-settings.web-config.index', translate('Business_Setup'), translate(StorefrontResolver::fromConfig()->isEnabled() ? 'store_name_logo_contact_details_and_default_country' : 'store_name_logo_contact_details_and_country'), 'business setup company logo name address'],
                     ['admin.business-settings.website-setup', translate('Website_Setup'), translate('how_the_storefront_behaves_for_visitors'), 'website storefront setup'],
                     ['admin.business-settings.inhouse-shop', translate('Inhouse_Shop'), translate('your_own_shop_profile_shown_beside_vendor_shops'), 'inhouse shop own store'],
                     ['admin.business-settings.announcement', translate('Announcement'), translate('the_message_bar_shown_across_the_storefront'), 'announcement banner bar message'],

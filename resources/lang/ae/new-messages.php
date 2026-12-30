@@ -17923,7 +17923,7 @@ return [
 	'storefront_stop_mode_maintenance' => 'صيانة',
 	'storefront_stop_mode_redirect' => 'إعادة توجيه',
 	'storefronts' => 'المتاجر',
-	'storefronts_are_switched_off_so_nothing_reads_these_decisions_yet' => 'المتاجر متوقفة (GCC_STOREFRONTS_ENABLED)، لذلك لا يقرأ أي جزء من النظام هذه القرارات بعد.',
+	'storefronts_are_switched_off_so_nothing_reads_these_decisions_yet' => 'البيع في عدة دول متوقف، لذلك لا يُعمل بأي من هذه القرارات بعد.',
 	'the_day_is_too_late_the_latest_moment_a_text_can_take_effect_utc' => 'اليوم متأخر جدًا. آخر لحظة يمكن أن يسري فيها النص (بالتوقيت العالمي UTC)',
 	'the_default_storefront_is_active_without_a_record_and_can_only_be_paused_browse_only' => 'المتجر الافتراضي مفعّل دون سجل، ولا يمكن إيقافه مؤقتًا إلا بوضع التصفح فقط.',
 	'the_stop_is_expected_to_end' => 'يُتوقع أن ينتهي الإيقاف',
@@ -30728,4 +30728,7 @@ return [
 	'marketplace_ids_help_with_that_of_the_country' => 'معرّف واحد أو أكثر لأسواق أمازون، يُفصل بينها بفواصل (مثل :id لسوق :country). المعرّف الأول هو معرّف السوق الأساسي.',
 	'this_is_still_offered_for_another_country_so_turn_it_off_first' => 'ما زال هذا معروضًا لبلد آخر، فأوقفه أو احذفه أولًا',
 	'only_a_package_made_for_this_shop_belongs_here' => 'ضع هنا حزمة أُعدّت لهذا المتجر فقط. أي حزمة من مكان آخر تستبدل شكله ونصوصه وإصلاحاته.',
+	'it_is_on_and_does_not_take_the_currency_of_the_shop' => 'مشغّلة، لكنها لا تقبل عملة المتجر',
+	'every_rate_that_can_stand_on_a_receipt' => 'كل نسبة يمكن أن تظهر في الفاتورة',
+	'store_name_logo_contact_details_and_country' => 'اسم المتجر وشعاره وبيانات التواصل ودولته',
 ];

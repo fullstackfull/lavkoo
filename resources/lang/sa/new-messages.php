@@ -21322,4 +21322,7 @@ ____________________________________________________on_search_engines_and_see_th
 	'marketplace_ids_help_with_that_of_the_country' => 'معرّف واحد أو أكثر لأسواق أمازون، يُفصل بينها بفواصل (مثل :id لسوق :country). المعرّف الأول هو معرّف السوق الأساسي.',
 	'this_is_still_offered_for_another_country_so_turn_it_off_first' => 'ما زال هذا معروضًا لبلد آخر، فأوقفه أو احذفه أولًا',
 	'only_a_package_made_for_this_shop_belongs_here' => 'ضع هنا حزمة أُعدّت لهذا المتجر فقط. أي حزمة من مكان آخر تستبدل شكله ونصوصه وإصلاحاته.',
+	'it_is_on_and_does_not_take_the_currency_of_the_shop' => 'مشغّلة، لكنها لا تقبل عملة المتجر',
+	'every_rate_that_can_stand_on_a_receipt' => 'كل نسبة يمكن أن تظهر في الفاتورة',
+	'store_name_logo_contact_details_and_country' => 'اسم المتجر وشعاره وبيانات التواصل ودولته',
 ];

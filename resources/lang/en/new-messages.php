@@ -23849,4 +23849,7 @@ return [
 	'marketplace_ids_help_with_that_of_the_country' => 'One or more Amazon marketplace IDs, separated by commas (for example :id for :country). The first one is the primary marketplace.',
 	'this_is_still_offered_for_another_country_so_turn_it_off_first' => 'This is still offered for another country. Turn it off or delete it first',
 	'only_a_package_made_for_this_shop_belongs_here' => 'Only a package made for this shop belongs here. One from anywhere else would write over its look, its texts and its repairs.',
+	'it_is_on_and_does_not_take_the_currency_of_the_shop' => 'On, but it does not take the currency of the shop',
+	'every_rate_that_can_stand_on_a_receipt' => 'Every rate that can stand on a receipt',
+	'store_name_logo_contact_details_and_country' => 'The name and logo of the shop, how to reach it, and its country',
 ];
