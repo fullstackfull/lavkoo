@@ -212,8 +212,10 @@ class ANameAnInstallationGaveIsSaidToItsReaderTest extends TestCase
             $table->string('value');
         });
         DB::table('users')->insert([
-            ['id' => 0, 'f_name' => 'Walk-In', 'l_name' => 'Customer', 'phone' => '000000000000', 'email' => 'walking@customer.com'],
+            ['id' => 4, 'f_name' => 'Walk-In', 'l_name' => 'Customer', 'phone' => '000000000000', 'email' => 'walking@customer.com'],
             ['id' => 5, 'f_name' => 'Layla', 'l_name' => 'Haddad', 'phone' => '0991', 'email' => 'layla@example.test'],
         ]);
+        // MySQL and MariaDB answer a row that is inserted as 0 with the next free number.
+        DB::table('users')->where('id', 4)->update(['id' => 0]);
     }
 }

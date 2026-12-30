@@ -3,8 +3,10 @@
 namespace Tests\Feature\Web;
 
 use App\Services\Theme\StorefrontThemeRenderer;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsThemeWorld;
 use Tests\Support\OpensRealWebsitePages;
@@ -29,6 +31,10 @@ class ATileOfADepartmentOpensWhatItHoldsTest extends TestCase
         $this->buildTheWebsite();
         $this->buildThemeWorld();
         $this->registerMySqlLocate();
+        // The home page reads the picture of a department. SQLite answers for a column that is not there, a real engine refuses the whole list.
+        if (!Schema::hasColumn('categories', 'icon')) {
+            Schema::table('categories', static fn (Blueprint $table) => $table->string('icon', 250)->nullable());
+        }
         DB::table('categories')->insert([
             ['id' => 10, 'name' => 'Make-up', 'slug' => 'make-up', 'parent_id' => 0, 'position' => 0],
             ['id' => 11, 'name' => 'Lips', 'slug' => 'lips', 'parent_id' => 10, 'position' => 1],
