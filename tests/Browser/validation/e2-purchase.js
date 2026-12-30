@@ -44,7 +44,7 @@ const theMarket = async (browser, market) => {
     const sending = Number((S.STANDARD ?? rows(`select cost from shipping_methods where title = 'Standard delivery' and creator_type = 'admin' and storefront_country = '${market}' and status = 1 order by id limit 1`)[0])?.cost ?? 0);
     // A picture of a page in another language than the one that was chosen proves nothing about it.
     const evidence = async (page, name) => {
-        if (ALONE) check(`${name}: the page is in the language that was chosen`, [['POST', '/change-language']], { sa: 'ar', ae: 'ar' }[language] ?? language, await page.evaluate(() => document.documentElement.lang.split('-')[0]));
+        if (ALONE) check(`${name}: the page is in the language that was chosen`, [['POST', '/change-language']], { sa: 'ar', ae: 'ar', sy: 'ar' }[language] ?? language, await page.evaluate(() => document.documentElement.lang.split('-')[0]));
         await shot(page, `${market}-${name}-${width}${language === S.TONGUE ? '' : `-${language}`}${isDark ? '-dark' : ''}`);
     };
     /** Chooses the language of the walk, which the cookies of the visit keep. */
@@ -102,7 +102,7 @@ const theMarket = async (browser, market) => {
     if (wanted('looking')) {
         const page = await enter();
         const seen = [];
-        for (const [name, address] of [['home', '/'], ['category', '/category/skin-care'], ['search', `/products?name=${({ sa: 'سيروم', ae: 'سيروم', ks: 'سيروم', it: 'siero' })[language] ?? 'serum'}&data_from=search&page=1`], ['all goods', '/products']]) {
+        for (const [name, address] of [['home', '/'], ['category', '/category/skin-care'], ['search', `/products?name=${({ sa: 'سيروم', sy: 'سيروم', ae: 'سيروم', ks: 'سيروم', it: 'siero' })[language] ?? 'serum'}&data_from=search&page=1`], ['all goods', '/products']]) {
             await S.open(page, shop + address);
             const text = await page.locator('body').innerText();
             const slugs = await page.locator('a[href*="/product/"]').evaluateAll((links) => [...new Set(links.map((link) => link.href.split('/product/')[1].split('?')[0]))]);

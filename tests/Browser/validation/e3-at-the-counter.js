@@ -206,7 +206,7 @@ const F = require('./figures');
     await S.open(page, `${S.shopOf(market)}/account-order-details?id=${first.row.id}`);
     await S.ready(page);
     check('the till: a cash sale that is called off is closed, puts the goods back and leaves the wallet alone; the customer has no button for it', [['POST', '/admin/orders/status'], ['GET', '/account-order-details']],
-        ['canceled', [shelfNow[0] + 2, shelfNow[1] + 1], purse, 0], [order(first.row.id).order_status, stock(), wallet(), await page.locator('[data-target^="#refundModal"]').count()], { note: JSON.stringify(said).slice(0, 120) });
+        ['canceled', [shelfNow[0] + 2, shelfNow[1] + 1], purse, 0], [order(first.row.id).order_status, stock(), wallet(), await page.locator('[data-target^="#refundModal"]:visible, [data-target^="#refund"]:visible').count()], { note: JSON.stringify(said).slice(0, 120) });
     await go(till, `/admin/orders/details/${first.row.id}`);
     await quiet();
     await shot(till, `${market}-till-called-off`);
