@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Backup;
+namespace Tests\Feature\Monitoring;
 
 use App\Console\ScheduleDefinition;
 use App\Services\Backup\BackupPlan;
@@ -292,6 +292,34 @@ class TheShopTakesItsOwnCopiesTest extends TestCase
             DB::statement("drop database if exists `{$empty}`");
         }
         $this->assertSame([], glob($this->copies . '/.shop-backup-work-*'));
+    }
+
+    /** The new server after a loss: `.env` names a database that is there and holds nothing, not even the settings the language is read from. */
+    public function test_a_copy_goes_back_into_the_empty_database_the_shop_itself_names(): void
+    {
+        $this->needARealDatabase();
+        $this->artisan('shop:backup')->assertSuccessful();
+        $copy = DB::table('monitoring_backups')->value('destination');
+        $connection = DB::getDefaultConnection();
+        $before = DB::connection()->getDatabaseName();
+        $empty = $before . '_new_test';
+        DB::statement("drop database if exists `{$empty}`");
+        DB::statement("create database `{$empty}` character set utf8mb4");
+
+        try {
+            file_put_contents($this->work . '/shop/.env', str_replace("DB_DATABASE={$before}\n", "DB_DATABASE={$empty}\n", file_get_contents($this->work . '/shop/.env')));
+            config(["database.connections.{$connection}.database" => $empty]);
+            DB::purge($connection);
+            app()->forgetInstance(MonitoringSettings::class);
+            session()->forget('local');
+
+            $this->assertSame(0, Artisan::call('shop:restore-backup', ['copy' => $copy, '--database' => $empty]), Artisan::output());
+            $this->assertSame([self::SECRET, 'قميص أزرق'], DB::table('things_of_the_shop')->orderBy('id')->pluck('thing')->all());
+        } finally {
+            config(["database.connections.{$connection}.database" => $before]);
+            DB::purge($connection);
+            DB::statement("drop database if exists `{$empty}`");
+        }
     }
 
     public function test_an_outside_copy_that_does_not_arrive_is_said_and_the_one_here_stays(): void
