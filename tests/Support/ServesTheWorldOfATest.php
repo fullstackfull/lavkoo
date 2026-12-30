@@ -122,6 +122,8 @@ trait ServesTheWorldOfATest
             'APP_ENV' => 'testing', 'APP_DEBUG' => 'false', 'APP_KEY' => (string) config('app.key'), 'APP_MODE' => 'live',
             // The country the world was built in: a shop of another country would serve it as its own, where neither the markets nor the pages of it exist.
             'STORE_HOME_COUNTRY' => (string) config('home.country'),
+            // The same for the rules of its money, which phpunit.xml empties for the tests: a shop whose own rules are on would read tables this world does not have.
+            'STORE_MONEY_RULES' => implode(',', (array) config('home.money_rules')),
             'DB_CONNECTION' => 'sqlite', 'DB_DATABASE' => $folder . '/world.sqlite', 'LARAVEL_STORAGE_PATH' => $folder . '/storage',
             'CACHE_DRIVER' => 'file', 'CACHE_LIMITER_DRIVER' => 'file', 'SESSION_DRIVER' => 'file', 'QUEUE_CONNECTION' => 'sync', 'MAIL_DRIVER' => 'array',
             'LOG_CHANNEL' => 'single',
