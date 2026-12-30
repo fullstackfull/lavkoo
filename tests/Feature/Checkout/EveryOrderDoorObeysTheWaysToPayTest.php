@@ -2,11 +2,14 @@
 
 namespace Tests\Feature\Checkout;
 
+use App\Exceptions\CheckoutRefusedException;
 use App\Http\Controllers\Customer\PaymentController;
 use App\Http\Controllers\RestAPI\v1\OrderController;
 use App\Http\Controllers\Web\WebController;
 use App\Models\User;
+use App\Services\Checkout\TriesAtCheckout;
 use App\Services\Checkout\WaysToPay;
+use App\Services\Monitoring\VisitorsBehindOneServer;
 use App\Traits\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -238,6 +241,36 @@ class EveryOrderDoorObeysTheWaysToPayTest extends ApiAddressTestCase
         $this->askTheWebsite($customer, 'coupon.apply', ['code' => 'NOTHING'], withoutLeaving: true)
             ->assertOk()->assertJson(['status' => 0, 'messages' => [translate('too_many_requests_in_a_short_time')]]);
         $this->assertSame(202, $byTheApp($this->aCustomerWithABasket())->getStatusCode());
+    }
+
+    /** Behind a server nobody named every customer has one address. What a request says of itself opens nothing: the shop learns it from its own people. */
+    public function test_the_customers_behind_one_server_do_not_shut_each_other_out(): void
+    {
+        config(['trustedproxy.proxies' => null]);
+        $this->setSetting('checkout_orders_per_address', '50');
+        $places = static function (int $orders): int {
+            $request = Request::create('/checkout-complete', 'POST');
+            $request->headers->set('X-Forwarded-For', '203.0.113.9');
+            for ($placed = 0; $placed < $orders; $placed++) {
+                try {
+                    app(TriesAtCheckout::class)->countAnOrder(request: $request);
+                } catch (CheckoutRefusedException) {
+                    break;
+                }
+            }
+
+            return $placed;
+        };
+
+        $this->assertSame(50, $places(60), 'a header alone widens nothing');
+
+        $this->travel(11)->minutes();
+        $ofThePanel = Request::create('/admin/dashboard');
+        $ofThePanel->headers->set('X-Forwarded-For', '203.0.113.9');
+        app(VisitorsBehindOneServer::class)->learnFrom(request: $ofThePanel);
+
+        $this->assertSame(60, $places(60));
+        $this->assertSame(50 * VisitorsBehindOneServer::AS_MANY_AS - 60, $places(2000), 'and there is an end to it');
     }
 
     public function test_the_shipped_figures_are_far_above_what_a_person_does_by_hand(): void

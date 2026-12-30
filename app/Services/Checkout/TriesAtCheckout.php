@@ -4,20 +4,26 @@ namespace App\Services\Checkout;
 
 use App\Exceptions\CheckoutRefusedException;
 use App\Services\Identity\GuestIdentifier;
+use App\Services\Monitoring\VisitorsBehindOneServer;
 use App\Services\Platform\Policy;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Http\Request;
 
 /**
  * How often one customer, and one address, may send an order or try a coupon within ten minutes. The figures are the operator's and far above
- * what a person does by hand; an address has a figure of its own, because many customers of one telephone company share one.
+ * what a person does by hand; an address has a figure of its own, because many customers of one telephone company share one. It is wider where every
+ * visitor comes from one server nobody named ({@see VisitorsBehindOneServer}).
  */
 class TriesAtCheckout
 {
     private const SECONDS = 600;
 
-    public function __construct(private readonly RateLimiter $tries, private readonly Policy $policy, private readonly GuestIdentifier $guests)
-    {
+    public function __construct(
+        private readonly RateLimiter $tries,
+        private readonly Policy $policy,
+        private readonly GuestIdentifier $guests,
+        private readonly VisitorsBehindOneServer $visitors,
+    ) {
     }
 
     public function countAnOrder(Request $request): void
@@ -34,7 +40,7 @@ class TriesAtCheckout
     {
         $customer = $this->customer($request);
         $allowed = array_filter([
-            "checkout|{$what}|address|" . $request->ip() => $ofAnAddress,
+            "checkout|{$what}|address|" . $request->ip() => $this->visitors->limitOfAnAddress(request: $request, ofOneVisitor: $ofAnAddress),
             "checkout|{$what}|{$customer}" => $customer === null ? null : $ofACustomer,
         ]);
 
