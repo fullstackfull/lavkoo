@@ -15,6 +15,7 @@
         .small { font-size: 8.5pt; }
         .strong { font-weight: bold; font-size: 13pt; }
         .center { text-align: center; }
+        .mark { padding-bottom: 2.5mm; }
         .collect { border: 0.6mm solid #000; padding: 2.5mm; text-align: center; font-size: 13pt; font-weight: bold; }
     </style>
 </head>
@@ -28,7 +29,7 @@
         <pagebreak />
     @endif
     @if ($logo = PaperLogo::path())
-        <div class="center"><img src="{{ $logo }}" height="34" alt=""></div>
+        <div class="center mark"><img src="{{ $logo }}" height="34" alt=""></div>
     @else
         <div class="center strong">{{ getWebConfig(name: 'company_name') }}</div>
     @endif
@@ -55,7 +56,7 @@
         </tr>
         <tr>
             <td class="rule center">
-                <barcode code="{{ $order->id }}" type="C128A" size="1.4" height="1.2" />
+                <barcode code="{{ $order->id }}" type="C128A" size="1.4" height="1" />
                 <div class="strong">#{{ $order->id }}</div>
                 <div class="small">{{ dateForItsReaders($order->created_at, 'j M Y') }}{{ translate('list_comma') }}{{ translate('items') }}: {{ $order->orderDetails->sum('qty') }}</div>
             </td>
