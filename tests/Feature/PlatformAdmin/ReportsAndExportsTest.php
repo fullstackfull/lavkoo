@@ -32,6 +32,7 @@ class ReportsAndExportsTest extends PlatformAdminTestCase
     {
         parent::setUp();
 
+        config(['app.name' => 'Lavkoo']);
         $this->seedMarketScenario();
         $this->runOrderSnapshotMigrations();
         DB::table('legal_entities')->insert([
