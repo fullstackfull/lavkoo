@@ -760,8 +760,11 @@ class CustomerController extends Controller
                 return response()->json(['errors' => [['code' => 'guest_id', 'message' => translate('not_found')]]], 404);
             }
 
-            $guest->fcm_token = $request['cm_firebase_token'];
-            $guest->save();
+            // An older release sends this at every start and shows whatever refuses it, so it is answered as before.
+            if (app(WhatAGuestReadsBack::class)->mayMoveThePhoneOf($guest)) {
+                $guest->fcm_token = $request['cm_firebase_token'];
+                $guest->save();
+            }
         } else {
             DB::table('users')->where('id', $user->id)->update([
                 'cm_firebase_token' => $request['cm_firebase_token'],

@@ -4,6 +4,9 @@ namespace Tests\Feature\Security;
 
 use App\Services\Identity\GuestIdentifier;
 use App\Services\Identity\WhatAGuestReadsBack;
+use App\Models\GuestUser;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -111,6 +114,55 @@ class AGuestKnownByANumberAloneReadsBackLittleTest extends ApiAddressTestCase
 
         $this->travel(WhatAGuestReadsBack::HOURS * 60 + 1)->minutes();
         $this->assertSame([[], 404], $reads(), 'some hours later');
+    }
+
+    /** Nobody counts up to the number a new guest is drawn, so a phone that leaves its wireless network keeps the address it has just typed. */
+    public function test_a_new_guest_buys_although_the_phone_changes_its_network(): void
+    {
+        $guest = GuestUser::query()->forceCreate(['id' => GuestIdentifier::CEILING - 7]);
+        $address = $this->savesAnAddress($guest->id);
+        $this->serverVariables = ['REMOTE_ADDR' => '198.51.100.7'];
+
+        $this->assertSame([$address], $this->asks('GET', 'customer/address/list', ['guest_id' => $guest->id])->assertOk()->json('*.id'));
+        $order = $this->orders($guest->id, $address);
+        $this->asks('GET', 'customer/order/get-order-by-id', ['guest_id' => $guest->id, 'order_id' => $order])->assertOk()->assertJsonPath('id', $order);
+
+        $this->travel(WhatAGuestReadsBack::HOURS * 60 + 1)->minutes();
+        $this->assertSame([], $this->asks('GET', 'customer/address/list', ['guest_id' => $guest->id])->json());
+    }
+
+    /** The shops keep whose an order and an address are in fifteen characters, and a real engine cuts or refuses what is longer. */
+    public function test_the_longest_number_a_guest_can_have_fits_every_column_and_a_longer_one_is_nobodys(): void
+    {
+        foreach (['orders', 'shipping_addresses'] as $table) {
+            Schema::table($table, static fn (Blueprint $columns) => $columns->string('customer_id', 15)->nullable()->change());
+        }
+        $this->assertSame(15, strlen((string) GuestIdentifier::CEILING));
+        $guest = GuestUser::query()->forceCreate(['id' => GuestIdentifier::CEILING]);
+
+        $address = $this->savesAnAddress($guest->id);
+        $this->assertSame([$address], $this->asks('GET', 'customer/address/list', ['guest_id' => $guest->id])->assertOk()->json('*.id'));
+        $this->asks('GET', 'order/track', ['guest_id' => $guest->id, 'order_id' => $this->orders($guest->id, $address)])->assertOk();
+
+        // The words and the status on which the app asks for a new guest and sends the request again.
+        $this->asks('GET', 'customer/address/list', ['guest_id' => GuestIdentifier::CEILING + 1])->assertUnauthorized()->assertExactJson(['message' => 'Unauthorized']);
+    }
+
+    /** The messages to a guest tell of the orders. */
+    public function test_naming_an_old_guest_does_not_bring_its_messages_to_another_phone(): void
+    {
+        $this->anOldGuest(2);
+        $moves = fn (int $guest, string $to): array => [
+            $this->asks('PUT', 'customer/cm-firebase-token', ['guest_id' => $guest, 'cm_firebase_token' => $to])->assertOk()->json('message'),
+            DB::table('guest_users')->where('id', $guest)->value('fcm_token'),
+        ];
+
+        $this->assertSame([translate('successfully_updated'), 'the-phone-of-the-guest'], $moves(2, 'another-phone'));
+        DB::table('guest_users')->where('id', 2)->update(['fcm_token' => null]);
+        $this->assertNull($moves(2, 'another-phone')[1], 'nor when it has none and orders are under way');
+
+        $guest = $this->aNewGuest(keepsASecret: false)['id'];
+        $this->assertSame('its-own-phone', $moves($guest, 'its-own-phone')[1], 'an old release says at its start which phone it is on');
     }
 
     /** A guest's own telephone number opens the order, as on the tracking page of the website, and the screens the app shows after it. */

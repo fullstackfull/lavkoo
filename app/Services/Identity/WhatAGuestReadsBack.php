@@ -4,6 +4,7 @@ namespace App\Services\Identity;
 
 use App\Models\Order;
 use App\Models\ShippingAddress;
+use App\Models\GuestUser;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +15,9 @@ use Illuminate\Support\Facades\Schema;
  *
  * A guest who proves itself has everything it owns. A guest known by its number alone ({@see GuestIdentifier::isKnownByItsNumberAlone()}) has what
  * the same phone wrote during the last hours: that is what a release from before the secret needs to finish a purchase, and it is nothing to
- * whoever goes through the numbers. "The same phone" is the network the request comes from; an app of that age sends nothing better.
+ * whoever goes through the numbers. "The same phone" is the network the request comes from; an app of that age sends nothing better. Where the
+ * number was drawn and not counted, naming it is enough during those hours: nobody goes through such numbers, and a phone that leaves its wireless
+ * network in the middle of a purchase keeps the address it has just typed.
  */
 #[Singleton]
 final class WhatAGuestReadsBack
@@ -80,6 +83,20 @@ final class WhatAGuestReadsBack
         $this->remember(guestId: $order->customer_id, kind: self::ORDER, rowId: (int) $order->getKey());
     }
 
+    /**
+     * Whether a caller may say which phone this guest is told on. Whoever is known by a number alone may for a guest who has no phone yet and owns
+     * nothing that would not be read back to them: the messages tell of the orders.
+     */
+    public function mayMoveThePhoneOf(GuestUser $guest): bool
+    {
+        if (!$this->isLimited($guest->id)) {
+            return true;
+        }
+        $owns = Order::query()->where(['customer_id' => $guest->id, 'is_guest' => 1])->count();
+
+        return blank($guest->fcm_token) && $owns === $this->ordersOf(query: Order::query(), guestId: $guest->id)->count();
+    }
+
     private function remember(mixed $guestId, string $kind, int $rowId): void
     {
         if (!$this->isLimited($guestId)) {
@@ -102,10 +119,11 @@ final class WhatAGuestReadsBack
     {
         $notes = self::notesIn(DB::table(self::TABLE)->where('id', (int) $guestId)->value(self::NOTES));
         $here = $this->connection();
+        $isDrawn = $this->identifiers->isBeyondGuessing($guestId);
 
         return array_values(array_unique(array_map(
             static fn (array $note): int => (int) $note[1],
-            array_filter($notes, static fn (array $note): bool => $note[0] === $kind && hash_equals((string) $note[2], $here)),
+            array_filter($notes, static fn (array $note): bool => $note[0] === $kind && ($isDrawn || hash_equals((string) $note[2], $here))),
         )));
     }
 

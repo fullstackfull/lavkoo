@@ -30,9 +30,9 @@ use SensitiveParameter;
  * The number stays a number on purpose. A signed or encrypted identifier would carry its own proof, and it fits neither the `bigInteger` of
  * every `customer_id` column nor the integer every app build reads.
  *
- * The ceiling is 2^52 and not `PHP_INT_MAX`: a JSON number above 2^53 cannot be read back exactly by a JavaScript client, and the website's
- * own scripts read this value, so a larger id would be rounded to a DIFFERENT guest's. 52 bits is four and a half quadrillion ids against
- * the thousands a shop issues.
+ * The ceiling is fifteen digits, which is what `orders.customer_id` and `shipping_addresses.customer_id` hold: they are `varchar(15)`, and a
+ * longer id could be given a cart and never an order. It is below 2^53 too, above which a JavaScript client reads a JSON number as a
+ * DIFFERENT guest's. That is a quadrillion ids against the thousands a shop issues.
  *
  * The collision is CAUGHT and not checked for: a check followed by an insert is two statements with a gap, and two requests choosing the
  * same id would both pass the check. After a bounded number of attempts it throws rather than handing back an id it could not prove free --
@@ -62,8 +62,11 @@ final class GuestIdentifier
     /** The one header an app sends the secret of its guest back in. */
     public const HEADER_OF_THE_PROOF = 'X-Guest-Secret';
 
-    /** Below 2^53, so a JSON number survives a JavaScript client exactly. */
-    public const CEILING = 4503599627370496;
+    /** The longest number every `customer_id` column holds, and one a JavaScript client reads exactly. */
+    public const CEILING = 999999999999999;
+
+    /** No counter has come this far, so an id from here on was drawn. */
+    private const BEYOND_ANY_COUNTER = 1000000000000;
 
     /** The smallest id minted: 1, like the counter's, so nothing reads a guest id as absent. */
     private const FLOOR = 1;
@@ -113,6 +116,12 @@ final class GuestIdentifier
             && ($this->isAnIdentifierShape($guestId) ? $this->guestIssued((int) $guestId)?->secret_hash : null) === null;
     }
 
+    /** Whether nobody arrives at this id by counting, so that naming it says more than naming a low number does. */
+    public function isBeyondGuessing(mixed $guestId): bool
+    {
+        return $this->isUnguessable() && $this->isAnIdentifierShape($guestId) && (int) $guestId >= self::BEYOND_ANY_COUNTER;
+    }
+
     /** The reading that stands, whether or not there is a column for a secret yet. */
     private function reading(): string
     {
@@ -129,11 +138,11 @@ final class GuestIdentifier
      * Whether this is a guest identity this shop issued, which is the only thing a guest route may be scoped to.
      *
      * Two questions, and the first is not a policy: the value has to be a shape a `customer_id` column can hold. That column is a
-     * `bigInteger` in `carts`, `orders` and `shipping_addresses`, so a value like `guest-1` is refused outright by a strict server
+     * `bigInteger` in `carts` and a `varchar(15)` in `orders` and `shipping_addresses`, so a value like `guest-1` is refused outright by a strict server
      * (MySQL 1366, a 500 to the caller) and SILENTLY TURNED INTO 0 by a lenient one -- and every caller who sends a non-numeric id then
      * shares the cart of customer 0. Digits only, no sign and no decimal point, between the floor and the ceiling this class mints
-     * between: `(int)` casting would read `1e3`, ` 1 ` and `9e99` as ids, and a value above the ceiling cannot be read back exactly by a
-     * JavaScript client, so it is not an id anybody could have been given.
+     * between: `(int)` casting would read `1e3`, ` 1 ` and `9e99` as ids, and a value above the ceiling fits no
+     * order. An installation that drew longer ones answers those guests like nobody, and the app then asks for a new id by itself.
      *
      * The second is the one the unguessable id is worth having for, and it is a setting because it changes what a caller holding an old
      * id is answered: with `gcc.identity.guest_id.must_be_issued` on, the guest has to EXIST, so a wrong guess is `Unauthorized` rather
