@@ -232,10 +232,17 @@ class ReturnLogisticsService
                 }
 
                 $locked = $mayRestock ? DB::table('products')->where('id', $rma->product_id)->lockForUpdate()->first() : null;
+                $kinds = $locked && !$line ? InventoryService::kindsOf(variation: $locked->variation ?? null) : [];
+                if (count($kinds) > 1) {
+                    // No line names the variant, and units on the total alone could not be sold: a person puts them back as a correction of the right one.
+                    $refused = InventoryService::WHICH_KIND;
+                    $restockedUnits = 0;
+                    $locked = null;
+                }
                 if ($locked) {
                     $balanceAfter = (int) $locked->current_stock + $restockedUnits;
                     $restock = ['current_stock' => $balanceAfter, 'updated_at' => now()];
-                    $variant = (string) ($line->variant ?? '');
+                    $variant = (string) ($line->variant ?? $kinds[0] ?? '');
                     if ($variant !== '') {
                         $restock['variation'] = $this->variationWithReturnedUnits(
                             variation: $locked->variation,

@@ -60,6 +60,7 @@
                             <form class="k-checked__take" action="{{ route('admin.marketplace.purchase-orders.receive', $order->id) }}" method="post">
                                 @csrf
                                 <input type="hidden" name="item_id" value="{{ $item->id }}">
+                                @include('admin-views.marketplace.partials.supply._which-kind', ['kinds' => $one['kinds'] ?? []])
                                 <input type="number" name="qty" class="form-control" min="1" max="{{ $item->outstanding() }}" value="{{ $item->outstanding() }}" inputmode="numeric" aria-label="{{ translate('how_many_came') }}">
                                 <button class="k-btn k-btn--secondary">{{ translate('they_came') }}</button>
                             </form>

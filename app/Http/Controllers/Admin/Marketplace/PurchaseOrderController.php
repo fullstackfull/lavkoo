@@ -152,13 +152,19 @@ class PurchaseOrderController extends BaseController
 
         if ($request->boolean('receive_all')) {
             $result = $this->service->receiveAll($order, auth('admin')->id());
-            $result['ok'] ? ToastMagic::success(translate('all_items_received')) : ToastMagic::error(translate($result['reason']));
+            match (true) {
+                !$result['ok'] => ToastMagic::error(translate($result['reason'])),
+                $result['waiting'] > 0 => ToastMagic::warning(translate('some_lines_wait_until_you_say_which_kind_came')),
+                default => ToastMagic::success(translate('all_items_received')),
+            };
+
             return back();
         }
 
         $validated = $request->validate([
             'item_id' => 'required|integer',
             'qty' => 'required|integer|min:1',
+            'variant' => 'nullable|string|max:191',
         ]);
 
         $item = PurchaseOrderItem::where(['id' => $validated['item_id'], 'purchase_order_id' => $order->id])->first();
@@ -167,7 +173,7 @@ class PurchaseOrderController extends BaseController
             return back();
         }
 
-        $result = $this->service->receiveItem($item, $validated['qty'], auth('admin')->id());
+        $result = $this->service->receiveItem($item, $validated['qty'], auth('admin')->id(), $validated['variant'] ?? null);
         $result['ok'] ? ToastMagic::success(translate('items_received')) : ToastMagic::error(translate($result['reason']));
 
         return back();

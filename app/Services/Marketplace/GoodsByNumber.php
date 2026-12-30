@@ -12,11 +12,11 @@ use App\Services\Storefront\StorefrontChoice;
  */
 final class GoodsByNumber
 {
-    private const COLUMNS = ['id', 'name', 'code', 'thumbnail', 'thumbnail_storage_type', 'current_stock'];
+    private const COLUMNS = ['id', 'name', 'code', 'thumbnail', 'thumbnail_storage_type', 'current_stock', 'variation'];
 
     /**
      * @param iterable<int|string|null> $productIds
-     * @return array<int, array{id: int, name: string, code: string, picture: string, stock: int, market: string}>
+     * @return array<int, array{id: int, name: string, code: string, picture: string, stock: int, kinds: list<string>, market: string}>
      */
     public static function of(iterable $productIds): array
     {
@@ -28,7 +28,7 @@ final class GoodsByNumber
         return Product::query()->whereIn('id', $ids)->get(self::columns())->mapWithKeys(static fn (Product $product): array => [$product->id => self::told(product: $product)])->all();
     }
 
-    /** @return list<array{id: int, name: string, code: string, picture: string, stock: int, market: string}> the products somebody means who writes this: a name, a code or the number itself */
+    /** @return list<array{id: int, name: string, code: string, picture: string, stock: int, kinds: list<string>, market: string}> the products somebody means who writes this: a name, a code or the number itself */
     public static function meantBy(string $words, int $most): array
     {
         $words = trim($words);
@@ -45,7 +45,7 @@ final class GoodsByNumber
             ->limit($most)->get(self::columns())->map(static fn (Product $product): array => self::told(product: $product))->values()->all();
     }
 
-    /** @return array{id: int, name: string, code: string, picture: string, stock: int, market: string} */
+    /** @return array{id: int, name: string, code: string, picture: string, stock: int, kinds: list<string>, market: string} */
     public static function told(Product $product): array
     {
         return [
@@ -54,6 +54,7 @@ final class GoodsByNumber
             'code' => (string) $product->code,
             'picture' => (string) getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product'),
             'stock' => (int) $product->current_stock,
+            'kinds' => InventoryService::kindsOf(variation: $product->getRawOriginal('variation')),
             'market' => StorefrontChoice::isTold(country: $product->storefront_country) ? StorefrontChoice::nameOf(country: (string) $product->storefront_country) : '',
         ];
     }

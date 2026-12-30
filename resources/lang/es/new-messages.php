@@ -20712,4 +20712,8 @@ return [
 	'return_received' => 'Devolución recibida',
 	'return_received_and_restocked' => 'Devolución recibida y repuesta en el inventario',
 	'the_stock_changed_while_the_page_was_open' => 'Las existencias cambiaron mientras esta página estaba abierta, por una venta, una recepción o un recuento. Vuelva a abrirla para ver lo que hay ahora y escriba después su recuento.',
+	'say_which_kind_these_units_are' => 'Este producto tiene varias variantes. Indique a cuál pertenecen estas unidades.',
+	'some_lines_wait_until_you_say_which_kind_came' => 'El resto está recibido. Algunas líneas esperan: indique qué variante llegó en cada una.',
+	'product_variant_not_found' => 'Este producto ya no tiene esa variante. Elija una de las que tiene ahora.',
+	'the_goods_are_in_but_not_on_the_shelf_correct_the_stock_of_their_kind' => 'La mercancía está recibida, pero no ha vuelto a las existencias porque no consta su variante. Añádala en los ajustes de existencias, con su variante.',
 ];

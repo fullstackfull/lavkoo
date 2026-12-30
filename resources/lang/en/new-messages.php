@@ -24237,4 +24237,8 @@ return [
 	'choose_an_answer' => 'Choose an answer',
 	'save_that_it_is_on_its_way' => 'Save that it is on its way',
 	'the_stock_changed_while_the_page_was_open' => 'The stock changed while this page was open, because something was sold, received or counted. Open it again to see what is there now, then enter your count.',
+	'say_which_kind_these_units_are' => 'This product comes in several kinds. Say which one these units are.',
+	'some_lines_wait_until_you_say_which_kind_came' => 'The rest is received. Some lines wait: say which kind came on each of them.',
+	'product_variant_not_found' => 'This product does not have that variant any more. Choose one of the variants it has now.',
+	'the_goods_are_in_but_not_on_the_shelf_correct_the_stock_of_their_kind' => 'The goods are received but not back in stock, because nothing says which variant they are. Add them under stock adjustments, with their variant.',
 ];

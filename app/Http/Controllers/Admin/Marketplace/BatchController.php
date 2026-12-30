@@ -97,10 +97,11 @@ class BatchController extends BaseController
         return back();
     }
 
-    public function writeOff(int $id): RedirectResponse
+    public function writeOff(Request $request, int $id): RedirectResponse
     {
+        $validated = $request->validate(['variant' => 'nullable|string|max:191']);
         $batch = ProductBatch::findOrFail($id);
-        $result = $this->batches->writeOff($batch, auth('admin')->id());
+        $result = $this->batches->writeOff($batch, auth('admin')->id(), $validated['variant'] ?? null);
 
         if ($result['ok']) {
             ToastMagic::success(translate('batch_written_off') . ' — ' . translate('new_balance') . ': ' . ($result['balance_after'] ?? '—'));

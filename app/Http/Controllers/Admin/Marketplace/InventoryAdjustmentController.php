@@ -68,6 +68,7 @@ class InventoryAdjustmentController extends BaseController
             // twin spells it, so both writers of the column read alike.
             'reason' => 'required|string|in:' . implode(',', StockMovement::REASONS),
             'note' => 'nullable|string|max:512',
+            'variant' => 'nullable|string|max:191',
         ]);
 
         // The form asks for a magnitude plus a direction; the service takes a signed delta.
@@ -80,12 +81,17 @@ class InventoryAdjustmentController extends BaseController
             note: $validated['note'] ?? null,
             by: auth('admin')->id(),
             byType: 'admin',
+            variant: $validated['variant'] ?? null,
         );
 
         if ($result['ok']) {
             ToastMagic::success(translate('stock_adjusted') . ' — ' . translate('new_balance') . ': ' . $result['balance_after']);
         } else {
             ToastMagic::error(translate($result['reason']));
+            if (in_array($result['reason'], [InventoryService::WHICH_KIND, 'product_variant_not_found'], true)) {
+                // The page with this product on it asks for its kinds.
+                return redirect()->route('admin.marketplace.inventory-adjustments.index', ['product_id' => $validated['product_id']])->withInput();
+            }
         }
 
         return back();

@@ -35,6 +35,9 @@ class InventoryService
 
     public const POLICY_ALLOW_OVERSELL = 'allow_oversell';
 
+    /** The total of a product with variants is the sum of them, so a change of the total alone is nobody's stock. */
+    public const WHICH_KIND = 'say_which_kind_these_units_are';
+
     public function __construct(private readonly ?AuditLogger $audit = null)
     {
     }
@@ -42,7 +45,7 @@ class InventoryService
     /**
      * Apply a reasoned manual adjustment to a product's stock.
      *
-     * @param string|null $variant the variant whose own quantity moves with the total, for a product that is counted by variant; null leaves the variants as they are
+     * @param string|null $variant the variant whose own quantity moves with the total; a product that is counted by several has to be told which
      *
      * @return array{ok: bool, reason?: string, balance_after?: int, is_written_down?: bool} `is_written_down` is false when the stock moved and its line in the ledger could not be kept
      */
@@ -72,7 +75,7 @@ class InventoryService
                 return ['ok' => false, 'reason' => 'adjustment_would_make_stock_negative'];
             }
 
-            $variation = $variant === null ? [] : $this->variationMovedBy(stored: $product->variation, variant: $variant, delta: $delta);
+            $variation = $this->variationMovedBy(stored: $product->variation, variant: $variant, delta: $delta);
             if (is_string($variation)) {
                 return ['ok' => false, 'reason' => $variation];
             }
@@ -102,9 +105,45 @@ class InventoryService
         });
     }
 
-    /** @return array{variation: string}|string the quantities with one of them moved, or why it cannot be */
-    private function variationMovedBy(?string $stored, string $variant, int $delta): array|string
+    /**
+     * Put units that arrived on the shelf, on the variant they are of and on the total alike. The caller's transaction holds the lock of the row and writes the movement.
+     *
+     * @return array{ok: bool, reason?: string, balance_after?: int}
+     */
+    public function shelve(object $locked, int $units, ?string $variant): array
     {
+        $variation = $this->variationMovedBy(stored: $locked->variation ?? null, variant: $variant, delta: $units);
+        if (is_string($variation)) {
+            return ['ok' => false, 'reason' => $variation];
+        }
+
+        $balance = (int) $locked->current_stock + $units;
+        DB::table('products')->where('id', $locked->id)->update(['current_stock' => $balance, 'updated_at' => now()] + $variation);
+        DB::afterCommit(static fn () => cacheRemoveByType(type: 'products'));
+
+        return ['ok' => true, 'balance_after' => $balance];
+    }
+
+    /** @return list<string> the variants a product is counted by, and none for a product that is one thing */
+    public static function kindsOf(mixed $variation): array
+    {
+        $variations = is_array($variation) ? $variation : json_decode((string) $variation, true);
+
+        return is_array($variations) ? array_map(strval(...), array_column(array_filter($variations, is_array(...)), 'type')) : [];
+    }
+
+    /** @return array{variation?: string}|string the quantities with one of them moved, nothing for a product without variants, or why it cannot be */
+    private function variationMovedBy(?string $stored, ?string $variant, int $delta): array|string
+    {
+        $kinds = self::kindsOf(variation: $stored);
+        if ($variant === null && count($kinds) > 1) {
+            return self::WHICH_KIND;
+        }
+        $variant ??= $kinds[0] ?? null;
+        if ($variant === null) {
+            return [];
+        }
+
         $variations = json_decode((string) $stored, true);
         $place = is_array($variations) ? array_search($variant, array_map(static fn (mixed $entry): string => is_array($entry) ? (string) ($entry['type'] ?? '') : '', $variations), true) : false;
         if ($place === false) {

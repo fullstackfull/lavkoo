@@ -96,9 +96,11 @@ class BatchService
      * adjustment path (reason `expiry`), then mark the batch depleted. If the adjustment is refused
      * (it would drive stock negative), the batch is left untouched and the reason is returned.
      *
+     * @param string|null $variant which variant the batch is of, where the product has several
+     *
      * @return array{ok: bool, reason?: string, balance_after?: int}
      */
-    public function writeOff(ProductBatch $batch, int|string|null $by = null): array
+    public function writeOff(ProductBatch $batch, int|string|null $by = null, ?string $variant = null): array
     {
         if ($batch->status !== ProductBatch::STATUS_ACTIVE || $batch->quantity <= 0) {
             return ['ok' => false, 'reason' => 'batch_is_not_active'];
@@ -111,6 +113,7 @@ class BatchService
             note: 'Batch write-off' . ($batch->batch_number ? ' — ' . $batch->batch_number : ''),
             by: $by,
             byType: 'admin',
+            variant: $variant,
         );
 
         if (!$result['ok']) {
