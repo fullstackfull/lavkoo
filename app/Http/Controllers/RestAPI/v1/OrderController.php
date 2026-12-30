@@ -1176,7 +1176,7 @@ class OrderController extends Controller
 
         } else {
             if (!is_string($request['phone_number'])) {
-                return response()->json(['message' => translate('answer_invalid_phone_number')], 403);
+                return $this->nothingToTrack();
             }
 
             $user_id = User::where('phone', $request['phone_number'])->first();
@@ -1185,7 +1185,7 @@ class OrderController extends Controller
             } elseif ($user_id) {
                 $orderExist = $this->customersOwnOrder(orderId: $request['order_id'], customerId: $user_id->id);
             } else {
-                return response()->json(['message' => translate('answer_invalid_phone_number')], 403);
+                return $this->nothingToTrack();
             }
         }
 
@@ -1216,6 +1216,12 @@ class OrderController extends Controller
             return response()->json($details, 200);
         }
 
+        return $this->nothingToTrack();
+    }
+
+    /** One answer whether the number is unknown here, belongs to somebody else or the order does not exist: which of them it was is told to nobody. */
+    private function nothingToTrack(): JsonResponse
+    {
         return response()->json(['message' => translate('answer_invalid_order_id_or_phone_number')], 403);
     }
 

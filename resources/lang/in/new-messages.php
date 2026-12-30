@@ -13054,4 +13054,7 @@ return [
 	'write_your_present_password_too_or_sign_in_again_and_change_it_within_:minutes_minutes' => 'अपना मौजूदा पासवर्ड भी लिखें, या दोबारा साइन इन करके :minutes मिनट के भीतर बदलाव करें।',
 	'your_present_password' => 'आपका मौजूदा पासवर्ड',
 	'only_for_a_new_password_or_another_email_or_phone_number' => 'केवल नए पासवर्ड, या दूसरे ईमेल या फ़ोन नंबर के लिए ज़रूरी',
+	'after_wrong_codes_the_door_stays_shut_for_:seconds_seconds_only' => 'बहुत सारे गलत कोड के बाद दरवाज़ा केवल :seconds सेकंड बंद रहता है',
+	'ten_minutes_are_600_seconds_whoever_guesses_codes_then_gets_nowhere' => 'दस मिनट यानी 600 सेकंड। तब कोड का अंदाज़ा लगाने वाला कहीं नहीं पहुँचता।',
+	'open_the_page_of_wrong_tries_and_waiting' => 'गलत कोशिशों और प्रतीक्षा का पृष्ठ खोलें',
 ];

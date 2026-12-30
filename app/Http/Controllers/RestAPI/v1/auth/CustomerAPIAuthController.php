@@ -33,6 +33,7 @@ use Illuminate\Support\Str;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Carbon;
 use App\Models\ZenderSetting;
+use App\Services\Identity\OneTimeCodeBlock;
 use App\Services\Identity\PasswordOfAProviderAccount;
 use App\Services\ZenderOtpService;
 class CustomerAPIAuthController extends Controller
@@ -447,7 +448,7 @@ class CustomerAPIAuthController extends Controller
 
         $maxOTPHit = getWebConfig(name: 'maximum_otp_hit') ?? 5;
         $maxOTPHitTime = app(OneTimeCodeResendInterval::class)->seconds();// seconds
-        $tempBlockTime = getWebConfig(name: 'temporary_block_time') ?? 600; // seconds
+        $tempBlockTime = app(OneTimeCodeBlock::class)->blockLength(); // seconds
 
         $verify = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $request['email'], 'token' => $request['token']]);
         $verificationData = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $request['email']]);

@@ -208,7 +208,7 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
         Route::get('pay-offline-method-list', 'pay_offline_method_list')->name('pay-offline-method-list')->middleware('guestCheck');
         Route::post('checkout-complete-wallet', 'checkout_complete_wallet')->name('checkout-complete-wallet')->middleware(['storefront.sellable', 'storefront.wallet']);
 
-        Route::post('subscription', 'subscription')->name('subscription');
+        Route::post('subscription', 'subscription')->name('subscription')->middleware('throttle:10,1,subscription');
         // The all-vendors action, which already filters on shop_name. It used to point at a
         // search_shop() that handed the store list a `$sellers` variable the view stopped reading —
         // so this URL was a 500 for every visitor and every input, not only a malformed one.
@@ -296,9 +296,9 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
     Route::controller(UserProfileController::class)->group(function () {
         Route::group(['prefix' => 'track-order', 'as' => 'track-order.'], function () {
             Route::get('', 'track_order')->name('index');
-            Route::get('result-view', 'track_order_result')->name('result-view');
+            Route::get('result-view', 'track_order_result')->name('result-view')->middleware('throttle:30,1,track-order');
             Route::get('last', 'track_last_order')->name('last');
-            Route::any('result', 'track_order_result')->name('result');
+            Route::any('result', 'track_order_result')->name('result')->middleware('throttle:30,1,track-order');
             Route::get('order-wise-result-view', 'track_order_wise_result')->name('order-wise-result-view');
         });
     });
@@ -330,7 +330,7 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
         Route::post('refund-store', 'store_refund')->name('refund-store')->middleware('customer');
         Route::get('account-tickets', 'account_tickets')->name('account-tickets');
         Route::post('order-cancel/{id}', 'order_cancel')->name('order-cancel')->middleware('customer');
-        Route::post('ticket-submit', 'submitSupportTicket')->name('ticket-submit');
+        Route::post('ticket-submit', 'submitSupportTicket')->name('ticket-submit')->middleware('throttle:10,1,ticket');
         Route::post('account-delete/{id}', 'account_delete')->name('account-delete')->middleware('customer');
         Route::get('refer-earn', 'refer_earn')->name('refer-earn')->middleware('customer');
         Route::get('user-coupons', 'user_coupons')->name('user-coupons')->middleware('customer');
@@ -373,7 +373,7 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
 
     Route::group(['prefix' => 'contact', 'as' => 'contact.'], function () {
         Route::controller(WebController::class)->group(function () {
-            Route::post('store', 'contact_store')->name('store');
+            Route::post('store', 'contact_store')->name('store')->middleware('throttle:10,1,contact');
         });
     });
 });
@@ -411,7 +411,7 @@ Route::get('marketing/unsubscribe/{token}', [\App\Http\Controllers\Web\Marketing
 
 Route::group(['prefix' => 'coupon', 'as' => 'coupon.', 'namespace' => 'Web'], function () {
     Route::controller(CouponController::class)->group(function () {
-        Route::post('apply', 'apply')->name('apply');
+        Route::post('apply', 'apply')->name('apply')->middleware('throttle:30,1,coupon');
         Route::get('remove', 'removeCoupon')->name('remove');
     });
 });
@@ -426,7 +426,7 @@ Route::get('authentication-failed', function () {
 
 Route::group(['namespace' => 'Customer', 'prefix' => 'customer', 'as' => 'customer.'], function () {
 
-    Route::group(['namespace' => 'Auth', 'prefix' => 'auth', 'as' => 'auth.'], function () {
+    Route::group(['namespace' => 'Auth', 'prefix' => 'auth', 'as' => 'auth.', 'middleware' => ['throttle:auth-steps']], function () {
 
         Route::controller(CustomerAuthController::class)->group(function () {
             Route::get('login', 'loginView')->name('login');

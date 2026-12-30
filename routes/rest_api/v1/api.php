@@ -484,7 +484,7 @@ Route::get('/cash', function () {
             Route::get('track', 'track_by_order_id')->middleware('apiGuestCheck');
             Route::get('track-order-details', 'track_order_details_history')->middleware('apiGuestCheck');
             Route::get('cancel-order', 'order_cancel')->middleware('auth:api');
-            Route::post('track-order', 'track_order');
+            Route::post('track-order', 'track_order')->middleware('throttle:30,1,track-order');
         });
     });
 
@@ -568,7 +568,7 @@ Route::get('/cash', function () {
     Route::controller(GeneralController::class)->group(function () {
         Route::get('faq', 'faq');
         Route::get('get-guest-id', 'get_guest_id');
-        Route::post('contact-us', 'contact_store');
+        Route::post('contact-us', 'contact_store')->middleware('throttle:10,1,contact');
     });
 
     /*

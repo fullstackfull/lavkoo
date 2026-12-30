@@ -37,6 +37,7 @@ use App\Contracts\Repositories\ReferByEarnCustomerRepositoryInterface;
 use App\Contracts\Repositories\PhoneOrEmailVerificationRepositoryInterface;
 use App\Events\CustomerRegisteredViaReferralEvent;
 use App\Models\ReferralCustomer;
+use App\Services\Identity\OneTimeCodeBlock;
 use App\Services\Marketing\MarketingConsentChoice;
 
 class RegisterController extends Controller
@@ -251,8 +252,7 @@ class RegisterController extends Controller
 
         $maxOTPHit = getWebConfig(name: 'maximum_otp_hit') ?? 5;
         $maxOTPHitTime = app(OneTimeCodeResendInterval::class)->seconds(); // seconds
-        $tempBlockTime = getWebConfig(name: 'temporary_block_time') ?? 600; // seconds
-        $tempBlockTime = getWebConfig(name: 'temporary_block_time') ?? 5;
+        $tempBlockTime = app(OneTimeCodeBlock::class)->blockLength(); // seconds
         $firebaseOTPVerification = getWebConfig(name: 'firebase_otp_verification') ?? [];
 
         $customer = $this->customerRepo->getByIdentity(filters: ['identity' => base64_decode($request['identity'])]);
@@ -429,7 +429,7 @@ class RegisterController extends Controller
         $verify = PhoneOrEmailVerification::where(['phone_or_email' => $user['email']])->holdingToken($request['token'])->withinLifetime()->first();
 
         $maxOTPHit = getWebConfig(name: 'maximum_otp_hit') ?? 5;
-        $temp_block_time = getWebConfig(name: 'temporary_block_time') ?? 5; //minute
+        $temp_block_time = app(OneTimeCodeBlock::class)->blockLength(); // seconds
 
         if (isset($verify)) {
             if (isset($verify->temp_block_time) && Carbon::parse($verify->temp_block_time)->diffInSeconds() <= $temp_block_time) {
@@ -521,8 +521,7 @@ class RegisterController extends Controller
 
         $maxOTPHit = getWebConfig(name: 'maximum_otp_hit') ?? 5;
         $maxOTPHitTime = app(OneTimeCodeResendInterval::class)->seconds(); // seconds
-        $tempBlockTime = getWebConfig(name: 'temporary_block_time') ?? 600; // seconds
-        $tempBlockTime = getWebConfig(name: 'temporary_block_time') ?? 5;
+        $tempBlockTime = app(OneTimeCodeBlock::class)->blockLength(); // seconds
         $phoneVerification = getLoginConfig(key: 'phone_verification');
         $emailVerification = getLoginConfig(key: 'email_verification');
 

@@ -13203,4 +13203,7 @@ return [
 	'write_your_present_password_too_or_sign_in_again_and_change_it_within_:minutes_minutes' => 'আপনার বর্তমান পাসওয়ার্ডও লিখুন, অথবা আবার সাইন ইন করে :minutes মিনিটের মধ্যে পরিবর্তনটি করুন।',
 	'your_present_password' => 'আপনার বর্তমান পাসওয়ার্ড',
 	'only_for_a_new_password_or_another_email_or_phone_number' => 'শুধু নতুন পাসওয়ার্ড, অথবা অন্য ইমেইল বা ফোন নম্বরের জন্য প্রয়োজন',
+	'after_wrong_codes_the_door_stays_shut_for_:seconds_seconds_only' => 'অনেকবার ভুল কোড দেওয়ার পর দরজা মাত্র :seconds সেকেন্ড বন্ধ থাকে',
+	'ten_minutes_are_600_seconds_whoever_guesses_codes_then_gets_nowhere' => 'দশ মিনিট মানে ৬০০ সেকেন্ড। তখন যে কোড অনুমান করে সে কিছুই পায় না।',
+	'open_the_page_of_wrong_tries_and_waiting' => 'ভুল চেষ্টা ও অপেক্ষার পাতা খুলুন',
 ];

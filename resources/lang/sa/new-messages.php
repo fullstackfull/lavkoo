@@ -21382,4 +21382,7 @@ ____________________________________________________on_search_engines_and_see_th
 	'write_your_present_password_too_or_sign_in_again_and_change_it_within_:minutes_minutes' => 'أدخل كلمة مرورك الحالية أيضًا، أو سجّل الدخول من جديد وأجرِ التغيير خلال :minutes دقيقة.',
 	'your_present_password' => 'كلمة مرورك الحالية',
 	'only_for_a_new_password_or_another_email_or_phone_number' => 'تلزم فقط لكلمة مرور جديدة أو لتغيير البريد أو رقم الهاتف',
+	'after_wrong_codes_the_door_stays_shut_for_:seconds_seconds_only' => 'بعد إدخال رموز خاطئة كثيرة يبقى الباب مغلقًا :seconds ثانية فقط',
+	'ten_minutes_are_600_seconds_whoever_guesses_codes_then_gets_nowhere' => 'عشر دقائق تساوي 600 ثانية، وعندها لا يصل من يخمّن الرموز إلى شيء.',
+	'open_the_page_of_wrong_tries_and_waiting' => 'افتح صفحة المحاولات الخاطئة والانتظار',
 ];

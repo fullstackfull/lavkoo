@@ -20380,4 +20380,7 @@ return [
 	'write_your_present_password_too_or_sign_in_again_and_change_it_within_:minutes_minutes' => 'Escribe también tu contraseña actual, o inicia sesión de nuevo y haz el cambio en :minutes minutos.',
 	'your_present_password' => 'Tu contraseña actual',
 	'only_for_a_new_password_or_another_email_or_phone_number' => 'Solo hace falta para una contraseña nueva u otro correo o teléfono',
+	'after_wrong_codes_the_door_stays_shut_for_:seconds_seconds_only' => 'Tras demasiados códigos incorrectos la puerta queda cerrada solo :seconds segundos',
+	'ten_minutes_are_600_seconds_whoever_guesses_codes_then_gets_nowhere' => 'Diez minutos son 600 segundos. Así, quien adivina códigos no llega a nada.',
+	'open_the_page_of_wrong_tries_and_waiting' => 'Abrir la página de intentos fallidos y espera',
 ];

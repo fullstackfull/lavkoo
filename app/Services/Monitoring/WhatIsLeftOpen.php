@@ -3,6 +3,7 @@
 namespace App\Services\Monitoring;
 
 use App\Services\Identity\GuestIdentifier;
+use App\Services\Identity\OneTimeCodeBlock;
 use App\Services\Identity\WhoAProviderVouchesFor;
 use App\Services\Platform\Policy;
 use App\Services\Staff\AdminSecondFactor;
@@ -15,9 +16,11 @@ use Throwable;
  */
 final readonly class WhatIsLeftOpen
 {
+    private const A_SHORT_BLOCK_IN_SECONDS = 60;
+
     private const HOUSES = ['google' => 'Google', 'facebook' => 'Facebook'];
 
-    public function __construct(private Policy $policy, private AdminSecondFactor $secondFactor, private AdminStepUp $stepUp)
+    public function __construct(private Policy $policy, private AdminSecondFactor $secondFactor, private AdminStepUp $stepUp, private OneTimeCodeBlock $codes)
     {
     }
 
@@ -25,7 +28,7 @@ final readonly class WhatIsLeftOpen
     public function lines(): array
     {
         try {
-            return array_values(array_filter([...$this->houses(), $this->oldReleases(), $this->codeOfTheHighestRole(), $this->passwordAskedAgain()]));
+            return array_values(array_filter([...$this->houses(), $this->oldReleases(), $this->codeOfTheHighestRole(), $this->passwordAskedAgain(), $this->wrongCodes()]));
         } catch (Throwable $failure) {
             report($failure);
 
@@ -87,6 +90,20 @@ final readonly class WhatIsLeftOpen
             title: translate('weighty_changes_of_the_panel_do_not_ask_for_the_password_again'),
             text: translate('it_can_be_asked_again_before_each_of_them_on_the_server'),
             server: 'GCC_ADMIN_STEP_UP=true',
+        );
+    }
+
+    /** @return array<string, ?string>|null */
+    private function wrongCodes(): ?array
+    {
+        $seconds = $this->codes->blockLength();
+
+        return $seconds >= self::A_SHORT_BLOCK_IN_SECONDS ? null : self::line(
+            loud: 'warning',
+            title: strtr(translate('after_wrong_codes_the_door_stays_shut_for_:seconds_seconds_only'), [':seconds' => InWords::figure(value: $seconds)]),
+            text: translate('ten_minutes_are_600_seconds_whoever_guesses_codes_then_gets_nowhere'),
+            href: route('admin.system-setup.login-settings.otp-setup'),
+            way: translate('open_the_page_of_wrong_tries_and_waiting'),
         );
     }
 

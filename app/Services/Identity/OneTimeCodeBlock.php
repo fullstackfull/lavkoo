@@ -14,17 +14,14 @@ use Illuminate\Container\Attributes\Singleton;
  * e-mail address, so whoever was guessing codes simply asked for a new one and the block was gone. The gate counted to five for ever and
  * never closed.
  *
- * The arithmetic here is EXACTLY the arithmetic the verify paths already do, on purpose, so the two cannot disagree about whether a block
- * is still live -- including the part that is wrong. `temporary_block_time` is labelled minutes in the admin settings and is compared
- * against a count of SECONDS, so a block the operator set to five minutes lasts five seconds. That is pinned as it stands in
- * OneTimeCodeResendBlockTest (`test_current_behaviour_a_block_lasts_as_many_seconds_as_the_setting_names_minutes`) rather than
- * quietly changed here: making every block sixty times longer is a decision
- * about the live Saudi login, not a detail of this fix, and it belongs in a change of its own where it can be seen.
+ * The arithmetic here is EXACTLY the arithmetic the verify paths do, so the two cannot disagree about whether a block is still live. The
+ * operator's `temporary_block_time` is a count of SECONDS, as its page says, and what an operator has set is kept as it is, however short. Only a
+ * shop that has set nothing gets the length written here, and gets it on every path (SEC-15): it used to be ten minutes on some and five seconds on others.
  */
 #[Singleton]
 final class OneTimeCodeBlock
 {
-    private const DEFAULT_LENGTH = 5;
+    private const DEFAULT_LENGTH = 600;
 
     /** The seconds a row is still blocked for, and 0 when it is not blocked or the block has run out. */
     public function remainingSeconds(?object $row): int
@@ -48,7 +45,7 @@ final class OneTimeCodeBlock
         return $this->remainingSeconds($row) > 0;
     }
 
-    /** The operator's `temporary_block_time`, which the settings label minutes and every comparison reads as seconds. */
+    /** In seconds. */
     public function blockLength(): int
     {
         $configured = getWebConfig(name: 'temporary_block_time');
