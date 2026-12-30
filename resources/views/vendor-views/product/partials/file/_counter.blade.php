@@ -86,6 +86,7 @@
             <form class="k-counter__stock" action="{{ route('vendor.products.update-quantity') }}" method="post" data-k-counts data-limit="{{ $limit }}">
                 @csrf
                 <input type="hidden" name="product_id" value="{{ $product['id'] }}">
+                <input type="hidden" name="opened_shelf" value="{{ \App\Services\Marketplace\ShelfAsTheFormOpened::of(product: $product) }}">
                 @if ($kinds !== [])<input type="hidden" name="current_stock" value="{{ $left }}" data-k-sum>@endif
                 <ul class="k-counter__bottles" aria-label="{{ translate('current_Stock') }}">
                     @foreach ($standing as $place => $one)

@@ -21709,4 +21709,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'what_comes_back_from_this_order' => 'ما يعود من هذا الطلب',
 	'choose_an_answer' => 'اختر الجواب',
 	'save_that_it_is_on_its_way' => 'احفظ أنه في الطريق',
+	'the_stock_changed_while_the_page_was_open' => 'تغيّر المخزون وهذه الصفحة مفتوحة، بسبب بيع أو استلام أو جرد. افتحها من جديد لترى الكمية الحالية، ثم أدخل العدد.',
 ];

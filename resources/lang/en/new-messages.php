@@ -24236,4 +24236,5 @@ return [
 	'what_comes_back_from_this_order' => 'What comes back from this order',
 	'choose_an_answer' => 'Choose an answer',
 	'save_that_it_is_on_its_way' => 'Save that it is on its way',
+	'the_stock_changed_while_the_page_was_open' => 'The stock changed while this page was open, because something was sold, received or counted. Open it again to see what is there now, then enter your count.',
 ];

@@ -19,6 +19,7 @@
             <form class="k-pane k-sheet product-form form-advance-validation form-advance-file-validation" enctype="multipart/form-data" id="product_form" method="POST"
                   action="{{ request('product-gallery') == 1 ? route('admin.products.add') : route('admin.products.update', $product->id) }}" novalidate="novalidate">
                 @csrf
+                <input type="hidden" name="opened_shelf" value="{{ \App\Services\Marketplace\ShelfAsTheFormOpened::of(product: $product) }}">
                 @include('admin-views.product.making._facts')
                 @include('admin-views.product.making._chapters')
                 <x-k.save :making="(bool) request('product-gallery')">

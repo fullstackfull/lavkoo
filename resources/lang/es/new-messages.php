@@ -20711,4 +20711,5 @@ return [
 	'save_that_it_is_on_its_way' => 'Guardar que está en camino',
 	'return_received' => 'Devolución recibida',
 	'return_received_and_restocked' => 'Devolución recibida y repuesta en el inventario',
+	'the_stock_changed_while_the_page_was_open' => 'Las existencias cambiaron mientras esta página estaba abierta, por una venta, una recepción o un recuento. Vuelva a abrirla para ver lo que hay ahora y escriba después su recuento.',
 ];
