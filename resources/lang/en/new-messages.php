@@ -23864,4 +23864,5 @@ return [
 	'digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_before_the_product_is_shipped' => 'Digital payment lets customers pay online by card, by wallet or through their bank, before the product is shipped.',
 	'digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_when_they_place_the_order' => 'Digital payment lets customers pay online by card, by wallet or through their bank, when they place the order.',
 	'trendyol_storefront_TR' => 'Turkey',
+	'this_item_cannot_be_returned_here_so_ask_the_shop' => 'This item cannot be returned here. Please ask the shop',
 ];

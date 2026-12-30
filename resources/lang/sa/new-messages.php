@@ -21337,4 +21337,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_before_the_product_is_shipped' => 'يتيح الدفع الإلكتروني للعملاء الدفع عبر الإنترنت بالبطاقة أو بالمحفظة أو عن طريق البنك قبل شحن المنتج.',
 	'digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_when_they_place_the_order' => 'يتيح الدفع الإلكتروني للعملاء الدفع عبر الإنترنت بالبطاقة أو بالمحفظة أو عن طريق البنك عند تأكيد الطلب.',
 	'trendyol_storefront_TR' => 'تركيا',
+	'this_item_cannot_be_returned_here_so_ask_the_shop' => 'لا يمكن طلب إرجاع هذا المنتج من هنا، فتواصل مع المتجر',
 ];

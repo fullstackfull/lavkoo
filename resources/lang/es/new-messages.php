@@ -20335,4 +20335,5 @@ return [
 	'digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_before_the_product_is_shipped' => 'El pago digital permite a los clientes pagar en línea con tarjeta, con monedero o a través de su banco antes de que se envíe el producto.',
 	'digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_when_they_place_the_order' => 'El pago digital permite a los clientes pagar en línea con tarjeta, con monedero o a través de su banco al hacer el pedido.',
 	'trendyol_storefront_TR' => 'Turquía',
+	'this_item_cannot_be_returned_here_so_ask_the_shop' => 'Este artículo no se puede devolver desde aquí. Consulta con la tienda',
 ];

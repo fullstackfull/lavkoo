@@ -13158,4 +13158,5 @@ return [
 	'digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_before_the_product_is_shipped' => 'ডিজিটাল পেমেন্টে গ্রাহকেরা পণ্য পাঠানোর আগে কার্ড, ওয়ালেট বা ব্যাংকের মাধ্যমে অনলাইনে টাকা দিতে পারেন।',
 	'digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_when_they_place_the_order' => 'ডিজিটাল পেমেন্টে গ্রাহকেরা অর্ডার দেওয়ার সময় কার্ড, ওয়ালেট বা ব্যাংকের মাধ্যমে অনলাইনে টাকা দিতে পারেন।',
 	'trendyol_storefront_TR' => 'তুরস্ক',
+	'this_item_cannot_be_returned_here_so_ask_the_shop' => 'এই পণ্যটি এখান থেকে ফেরত দেওয়া যাবে না। দোকানের সঙ্গে যোগাযোগ করুন',
 ];
