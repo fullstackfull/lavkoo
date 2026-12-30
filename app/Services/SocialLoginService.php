@@ -45,7 +45,7 @@ class SocialLoginService
                     'service_file' => $fileName ?? $data['service_file'],
                     'redirect_url' => $request['redirect_url'],
                 ];
-                $credentialArray[] = $cred;
+                $credentialArray[] = app(MaskedCredentials::class)->restore(submitted: $cred, stored: $data);
             } else {
                 $credentialArray[] = $data;
             }

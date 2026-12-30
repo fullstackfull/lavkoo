@@ -126,18 +126,21 @@ final class StoredCredentials
      * One set as the text its column holds. False when the set is no valid JSON, which is what the encoder itself answers.
      *
      * @param array<array-key, mixed> $set
+     * @param string|null $stored what the column holds now, so that a credential nobody typed anew is not touched
      */
-    public function encode(array $set, ?string $gateway = null): string|false
+    public function encode(array $set, ?string $gateway = null, ?string $stored = null): string|false
     {
-        return Json::encode($this->encrypts(gateway: $gateway ?? $this->gatewayOf(set: $set)) ? $this->encrypted(set: $set) : $set);
+        $kept = $this->encrypts(gateway: $gateway ?? $this->gatewayOf(set: $set)) ? $this->encrypted(set: $set) : $set;
+
+        return Json::encode($stored !== null && $this->holdsCiphertext(text: $stored) ? $this->withWhatNobodyTyped(before: $this->asStored(text: $stored), typed: $set, after: $kept) : $kept);
     }
 
-    /** A set its caller has already turned into JSON text, as the column should hold it. Off, the very text it was given. */
-    public function encodeText(string $text, ?string $gateway = null): string|false
+    /** A set its caller has already turned into JSON text, as the column should hold it. Off, and with nothing encrypted there, the very text it was given. */
+    public function encodeText(string $text, ?string $gateway = null, ?string $stored = null): string|false
     {
-        $set = $this->isWanted() ? Json::decode($text) : null;
+        $set = $this->isWanted() || ($stored !== null && $this->holdsCiphertext(text: $stored)) ? Json::decode($text) : null;
 
-        return is_array($set) && $this->encrypts(gateway: $gateway ?? $this->gatewayOf(set: $set)) ? Json::encode($this->encrypted(set: $set)) : $text;
+        return is_array($set) ? $this->encode(set: $set, gateway: $gateway, stored: $stored) : $text;
     }
 
     /** What a column's text holds, with every credential readable. */
@@ -273,11 +276,18 @@ final class StoredCredentials
      * What a save leaves in the row. A key that did not change stays letter for letter as it lies there, in whichever form, and one that cannot be opened is not
      * replaced by the empty field the form showed for it: only the owner's own step, or a new key typed in, changes how a key is stored.
      */
-    public function asSaved(?string $stored, string $asked, ?string $named = null): string
+    public function asSaved(?string $stored, ?string $asked, ?string $named = null): ?string
     {
+        if ($asked === null) {
+            return $this->asSaved(stored: $stored, asked: '', named: $named) ?: null;
+        }
+
         $kept = $this->sealed(text: $asked, named: $named);
-        if ($stored === null || (!$this->holdsCiphertext(text: $stored) && !$this->holdsCiphertext(text: $kept))) {
+        if ($stored === null) {
             return $kept;
+        }
+        if (!$this->holdsCiphertext(text: $stored) && !$this->holdsCiphertext(text: $kept)) {
+            return is_array(json_decode($stored, true)) && json_decode($stored, true) === json_decode($asked, true) ? $stored : $kept;
         }
 
         $kept = $this->withTheUnchangedAsTheyLie(stored: $stored, asked: $asked, kept: $kept);
@@ -288,25 +298,44 @@ final class StoredCredentials
     private function withTheUnchangedAsTheyLie(string $stored, string $asked, string $kept): string
     {
         [$before, $typed, $after] = array_map(static fn (string $text): mixed => json_decode($text, true), [$stored, $asked, $kept]);
-        if (!is_array($before) || !is_array($typed) || !is_array($after)) {
-            return $this->unchangedOrNew(before: $stored, typed: $asked, after: $kept, field: self::ALONE);
-        }
 
-        return (string) Json::encode($this->eachValue(set: $after, change: fn (mixed $value, string $field, bool $isCredential): mixed => $isCredential
-            ? $this->unchangedOrNew(before: data_get($before, $field), typed: data_get($typed, $field), after: $value, field: $field)
-            : $value));
+        return is_array($before) && is_array($typed) && is_array($after)
+            ? (string) Json::encode($this->withWhatNobodyTyped(before: $before, typed: $typed, after: $after, inItsOwnForm: true))
+            : $this->unchangedOrNew(before: $stored, typed: $asked, after: $kept, field: self::ALONE, inItsOwnForm: true);
     }
 
-    private function unchangedOrNew(mixed $before, mixed $typed, mixed $after, string $field): mixed
+    /**
+     * The set with every credential nobody typed anew as it lies in the row. A gateway's set follows the older switch where that one was turned on or off by
+     * hand: its form saved once more is how such a shop converts it. The step of `gcc:stored-keys` converts, and no save does.
+     *
+     * @param array<array-key, mixed> $before
+     * @param array<array-key, mixed> $typed
+     * @param array<array-key, mixed> $after
+     * @return array<array-key, mixed>
+     */
+    private function withWhatNobodyTyped(array $before, array $typed, array $after, bool $inItsOwnForm = false): array
     {
-        if (!is_string($before)) {
+        $inItsOwnForm = $inItsOwnForm || (!config(self::SWITCH, false) && $this->wasTurnedOn());
+
+        return $this->eachValue(set: $after, change: fn (mixed $value, string $field, bool $isCredential): mixed => $isCredential
+            ? $this->unchangedOrNew(before: data_get($before, $field), typed: data_get($typed, $field), after: $value, field: $field, inItsOwnForm: $inItsOwnForm)
+            : $value);
+    }
+
+    private function unchangedOrNew(mixed $before, mixed $typed, mixed $after, string $field, bool $inItsOwnForm): mixed
+    {
+        if (!is_scalar($before)) {
             return $after;
         }
 
         $was = $this->isEncrypted(value: $before) ? $this->open(value: $before, field: $field) : $before;
         $is = $this->isEncrypted(value: $typed) ? $this->open(value: $typed, field: $field) : $typed;
 
-        return $was === null ? (blank($is) ? $before : $after) : ($was === $is ? $before : $after);
+        return match (true) {
+            $was === null => blank($is) || $typed === $before ? $before : $after,
+            (string) $was !== (string) $is => $after,
+            default => $inItsOwnForm || $this->isEncrypted(value: $before) === $this->isEncrypted(value: $after) ? $before : $after,
+        };
     }
 
     /**

@@ -9,9 +9,8 @@ use App\Services\AuditLogger;
 use App\Services\Fulfillment\Exceptions\ProviderAccountMissingException;
 use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderConfig;
+use App\Services\Settings\SealedSet;
 use App\Services\Storefront\StorefrontCountry;
-use Illuminate\Contracts\Encryption\DecryptException;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -373,7 +372,7 @@ class ProviderConnectionManager
 
             $row->base_url = $baseUrl === null ? $row->base_url : ($baseUrl === '' ? null : rtrim($baseUrl, '/'));
             $row->settings = $merged;
-            $row->credentials = $credentials === [] ? null : Crypt::encryptString(json_encode($credentials, JSON_THROW_ON_ERROR));
+            $row->credentials = SealedSet::saved(stored: $row->credentials, keys: $credentials);
             $row->save();
 
             $this->audit->record(
@@ -416,7 +415,7 @@ class ProviderConnectionManager
                 ARRAY_FILTER_USE_BOTH,
             );
 
-            $row->credentials = $credentials === [] ? null : Crypt::encryptString(json_encode($credentials, JSON_THROW_ON_ERROR));
+            $row->credentials = SealedSet::saved(stored: $row->credentials, keys: $credentials);
             $row->save();
         });
     }
@@ -494,18 +493,11 @@ class ProviderConnectionManager
     /** @return array<string, mixed> */
     private function decrypt(?IntegrationSetting $row): array
     {
-        if ($row === null || $row->credentials === null || $row->credentials === '') {
-            return [];
-        }
-
-        try {
-            $decoded = json_decode(Crypt::decryptString($row->credentials), true, 8, JSON_THROW_ON_ERROR);
-
-            return is_array($decoded) ? $decoded : [];
-        } catch (DecryptException|\JsonException) {
+        $credentials = SealedSet::open(stored: $row?->credentials);
+        if ($credentials === null) {
             Log::warning('Provider credentials could not be decrypted; treating as unset.', ['provider' => $row->provider]);
-
-            return [];
         }
+
+        return $credentials ?? [];
     }
 }

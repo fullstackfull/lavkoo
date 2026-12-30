@@ -44,8 +44,9 @@ class BusinessSetting extends Model
     private function keepItsKeysAsTheShopChose(): void
     {
         [$type, $value] = [$this->attributes['type'] ?? null, $this->attributes['value'] ?? null];
+        $value = is_array($value) ? json_encode($value) : $value;
 
-        if (!is_string($value) || !in_array($type, StoredCredentials::SETTINGS, true) || !$this->isDirty('value')) {
+        if ((!is_string($value) && $value !== null) || !in_array($type, StoredCredentials::SETTINGS, true) || !$this->isDirty('value')) {
             return;
         }
 
