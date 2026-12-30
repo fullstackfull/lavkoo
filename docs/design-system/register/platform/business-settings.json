@@ -308,7 +308,7 @@
         "forms": [
             "admin.business-settings.product-settings.index"
         ],
-        "fields": 13,
+        "fields": 11,
         "old look": 0,
         "state": "composed",
         "composed": "The page of a product and its shelf are drawn, and every rule stands where the customer or the seller meets it; what depends on a switch waits for it"

@@ -185,6 +185,12 @@ final class AnalyticsEvent
         return (self::CATEGORIES[$this->name] ?? null) === 'seller';
     }
 
+    /** Whether this is a fact the shop's own books hold whoever the customer is: an order, a payment, and what a seller does in their panel. */
+    public function isOfTheShopsOwnBooks(): bool
+    {
+        return in_array($this->category(), ['order', 'payment', 'seller'], true);
+    }
+
     public static function isKnown(string $name): bool
     {
         return isset(self::CATEGORIES[$name]);

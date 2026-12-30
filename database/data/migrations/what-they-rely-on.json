@@ -2208,5 +2208,21 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_03_31_100000_ask_before_measuring_advertising_and_marketing": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": false,
+        "may_add_nothing": null
+    },
+    "2027_04_01_100000_remember_which_accounts_were_closed": {
+        "creates": [
+            "closed_customer_accounts"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

@@ -305,6 +305,7 @@
         "address": "/user-account",
         "seen by": "a customer",
         "forms": [
+            "account-data-copy",
             "user-update"
         ],
         "fields": 7,

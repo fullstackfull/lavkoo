@@ -27,6 +27,7 @@ use App\Http\Controllers\Payment_Methods\RazorPayController;
 use App\Http\Controllers\Payment_Methods\SenangPayController;
 use App\Http\Controllers\Payment_Methods\SslCommerzPaymentController;
 use App\Http\Controllers\Payment_Methods\StripePaymentController;
+use App\Http\Controllers\Web\CustomerDataCopyController;
 use App\Http\Controllers\Web\CartController;
 use App\Http\Controllers\Web\ChattingController;
 use App\Http\Controllers\Web\CouponController;
@@ -332,6 +333,8 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
         Route::post('order-cancel/{id}', 'order_cancel')->name('order-cancel')->middleware('customer');
         Route::post('ticket-submit', 'submitSupportTicket')->name('ticket-submit');
         Route::post('account-delete/{id}', 'account_delete')->name('account-delete')->middleware('customer');
+        Route::post('account-data-copy', [CustomerDataCopyController::class, 'ask'])->name('account-data-copy')->middleware(['customer', 'throttle:10,1,data-copy']);
+        Route::get('account-data-copy', [CustomerDataCopyController::class, 'download'])->name('account-data-copy.download')->middleware(['customer', 'throttle:10,1,data-copy']);
         Route::get('refer-earn', 'refer_earn')->name('refer-earn')->middleware('customer');
         Route::get('user-coupons', 'user_coupons')->name('user-coupons')->middleware('customer');
         Route::get('user-restock-requests', 'restockRequestsView')->name('user-restock-requests')->middleware('customer');
@@ -404,10 +407,12 @@ Route::group(['prefix' => 'cart', 'as' => 'cart.', 'namespace' => 'Web'], functi
 
 // The unsubscribe link inside a marketing e-mail. Outside every auth group on purpose: it is opened from a mail client by
 // somebody who is not signed in. `signed` is what makes the token safe to act on, and the token itself carries no account id
-// and no address — see App\Services\Marketing\MarketingUnsubscribeLink.
-Route::get('marketing/unsubscribe/{token}', [\App\Http\Controllers\Web\MarketingUnsubscribeController::class, 'unsubscribe'])
+// and no address — see App\Services\Marketing\MarketingUnsubscribeLink. The button of a mail program posts to the same address
+// (App\Mail\Concerns\CanBeStoppedFromTheMailbox), and has no page of this shop to take a form token from.
+Route::match(['get', 'post'], 'marketing/unsubscribe/{token}', [\App\Http\Controllers\Web\MarketingUnsubscribeController::class, 'unsubscribe'])
     ->name('marketing.unsubscribe')
-    ->middleware('signed');
+    ->middleware('signed')
+    ->withoutMiddleware([VerifyCsrfToken::class]);
 
 Route::group(['prefix' => 'coupon', 'as' => 'coupon.', 'namespace' => 'Web'], function () {
     Route::controller(CouponController::class)->group(function () {

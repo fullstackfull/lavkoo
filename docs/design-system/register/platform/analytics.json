@@ -139,7 +139,7 @@
         "forms": [
             "admin.settings.policies.update"
         ],
-        "fields": 7,
+        "fields": 9,
         "old look": 0,
         "state": "composed",
         "composed": "Switches beside a receipt of what one visit leaves behind, which follows the switches"

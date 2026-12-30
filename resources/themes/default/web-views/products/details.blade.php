@@ -125,11 +125,12 @@
 @push('script')
     <script src="{{ theme_asset(path: 'public/assets/front-end/js/product-details.js') }}"></script>
     @php($shareThisPropertyId = getWebConfig(name: 'sharethis_property_id'))
-    @if ($shareThisPropertyId)
+    @if ($shareThisPropertyId && !app(\App\Services\Analytics\Support\PrivacyGate::class)->keepsTagsBack(request()))
         {{-- Loaded only when the store configured its own ShareThis property —
              the stock template shipped the demo property id, sending every
-             store's share analytics to the demo account. --}}
-        <script type="text/javascript" async="async"
-                src="https://platform-api.sharethis.com/js/sharethis.js#property={{ $shareThisPropertyId }}&product=sticky-share-buttons"></script>
+             store's share analytics to the demo account. A company that learns
+             who looked: it waits for the yes like every other tag. --}}
+        <template data-consent-tags><script type="text/javascript" async="async"
+                src="https://platform-api.sharethis.com/js/sharethis.js#property={{ $shareThisPropertyId }}&product=sticky-share-buttons"></script></template>
     @endif
 @endpush

@@ -88,7 +88,8 @@ class Policy
 
     /**
      * The rules of a group a page asks about, in declared order. An amount in a money this shop does not sell in is left out, unless one was written there
-     * before: a shop of one country has nothing to say about the riyals or the dinars of another. So is a rule between countries, unless it is on.
+     * before: a shop of one country has nothing to say about the riyals or the dinars of another. So is a rule between countries, unless it is on, and one that
+     * another has taken the place of.
      *
      * @return array<string, array<string, mixed>>
      */
@@ -101,6 +102,7 @@ class Policy
             PolicyRegistry::GROUPS[$group]['policies'] ?? [],
             fn (array $definition, string $key): bool => match (true) {
                 isset($definition['currency']) => in_array($definition['currency'], $sellsIn, true) || $this->float($key) > 0.0,
+                isset($definition['until']) => !$this->isSet($definition['until']),
                 isset($definition['between_countries']) => $markets->isEnabled() || (bool) $this->get($key),
                 default => true,
             },
@@ -204,10 +206,11 @@ class Policy
                 'choice' => 'required|in:' . implode(',', $definition['options'] ?? []),
                 'multi_choice' => 'array',
                 'days_by_country' => 'required|array:' . implode(',', StorefrontCountry::served()),
+                'choice_by_country' => 'required|array:' . implode(',', HomeCountry::with(StorefrontCountry::served())),
                 default => 'required',
             };
 
-            if ($definition['type'] === 'multi_choice') {
+            if (in_array($definition['type'], ['multi_choice', 'choice_by_country'], true)) {
                 $rules[$key . '.*'] = 'in:' . implode(',', $definition['options'] ?? []);
             }
 
@@ -238,6 +241,7 @@ class Policy
             'toggle' => $value === null || $value === '' ? (bool) $default : filter_var($value, FILTER_VALIDATE_BOOLEAN),
             'multi_choice' => $this->choices($value, $definition),
             'days_by_country' => $this->daysByCountry($value, $definition),
+            'choice_by_country' => $this->choiceByCountry($value, $definition),
             'choice' => in_array($value, $definition['options'] ?? [], true) ? $value : $default,
             'time' => is_string($value) && preg_match('/^\d{1,2}:\d{2}$/', $value) ? $value : $default,
             default => $value === null || $value === '' ? $default : $value,
@@ -295,11 +299,25 @@ class Policy
         return $days;
     }
 
+    /** @return array<string, string> the answer of every country the shop may sell in: the first option where nobody chose and where it is fixed */
+    private function choiceByCountry(mixed $value, array $definition): array
+    {
+        $given = is_string($value) ? json_decode($value, associative: true) : $value;
+        $answers = [];
+
+        foreach (HomeCountry::with(StorefrontCountry::served()) as $country) {
+            $answer = is_array($given) && !in_array($country, $definition['fixed_in'] ?? [], true) ? ($given[$country] ?? null) : null;
+            $answers[$country] = in_array($answer, $definition['options'], true) ? $answer : $definition['options'][0];
+        }
+
+        return $answers;
+    }
+
     private function store(mixed $value, array $definition): string
     {
         return match ($definition['type']) {
             'multi_choice' => json_encode(array_values($value)),
-            'days_by_country' => json_encode((object) $value),
+            'days_by_country', 'choice_by_country' => json_encode((object) $value),
             'toggle' => $value ? '1' : '0',
             default => (string) $value,
         };

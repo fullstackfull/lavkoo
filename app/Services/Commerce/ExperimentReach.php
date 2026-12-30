@@ -38,7 +38,8 @@ class ExperimentReach
             return Cache::remember('commerce_experiment_reach', self::CACHE_TTL, function () {
                 $rows = DB::table('analytics_events')
                     ->select('properties->experiment as tag')
-                    ->selectRaw('count(distinct visitor_id) as visitors')
+                    // An app that does not say who is looking is counted under an empty name, which is nobody and not one visitor more.
+                    ->selectRaw("count(distinct nullif(visitor_id, '')) as visitors")
                     ->where('name', 'section_viewed')
                     // The same noise gate every analytics screen applies: a crawler or a staff
                     // member is not an exposed shopper, and counting them here would make this

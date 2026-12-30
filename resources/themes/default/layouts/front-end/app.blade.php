@@ -80,11 +80,11 @@
 
     @if(config('app.mode')=='demo')
         <!-- Google Tag Manager -->
-        <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+        <template data-consent-tags><script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
                     new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
                 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-            })(window,document,'script','dataLayer','GTM-TTLMKMHQ');</script>
+            })(window,document,'script','dataLayer','GTM-TTLMKMHQ');</script></template>
         <!-- End Google Tag Manager -->
     @endif
     @include('layouts.partials._script-words')
@@ -347,28 +347,11 @@
             <div><h2>{{ translate("Your_Privacy_Matter")}}</h2><div class="cookie-text"></div></div>
             <div>
                 <button type="button" class="lk-btn is-quiet is-small" id="cookie-reject">{{ translate("no_thanks")}}</button>
-                <button type="button" class="lk-btn is-main is-small cookie-accept" id="cookie-accept">{{ translate('i_Accept')}}</button>
+                <button type="button" class="lk-btn is-quiet is-small cookie-accept" id="cookie-accept">{{ translate('i_Accept')}}</button>
             </div>
         </div>
     `;
-    $(document).on('click','#cookie-accept',function() {
-        document.cookie = '6valley_cookie_consent=accepted; max-age=' + 60 * 60 * 24 * 30 + '; path=/';
-        $('#cookie-section').hide();
-    });
-    $(document).on('click','#cookie-reject',function() {
-        document.cookie = '6valley_cookie_consent=reject; max-age=' + 60 * 60 * 24 + '; path=/';
-        $('#cookie-section').hide();
-    });
-
-    $(document).ready(function() {
-        if (document.cookie.indexOf("6valley_cookie_consent=accepted") !== -1) {
-            $('#cookie-section').hide();
-        } else if (document.cookie.indexOf("6valley_cookie_consent=reject") !== -1) {
-            $('#cookie-section').hide();
-        } else{
-            $('#cookie-section').html(cookie_content).show().find('.cookie-text').text(cookie_text);
-        }
-    });
+    window.askForConsent = () => $('#cookie-section').html(cookie_content).show().find('.cookie-text').text(cookie_text);
 </script>
 @if(config('app.mode') == 'demo')
     <script>
@@ -386,12 +369,13 @@
     </script>
 @endif
 
-{{-- First-party analytics beacon. Loaded last and deferred, so it cannot delay anything a
-     customer is waiting for. It reports only what a server-side page load cannot see: the
-     filter's pushState navigations, and interactions that never navigate. --}}
+{{-- First-party analytics beacon. Held back like the advertising tags and started by consent.js, after the page is there. It reports only what a
+     server-side page load cannot see: the filter's pushState navigations, and interactions that never navigate. --}}
 @if (config('analytics.enabled', true) && config('analytics.beacon.enabled', true))
-    <div id="analytics-beacon" data-endpoint="{{ route('analytics.collect') }}" hidden></div>
-    <script src="{{ dynamicAsset(path: 'public/assets/front-end/js/analytics-beacon.js') }}" defer></script>
+    <template data-consent-tags>
+        <div id="analytics-beacon" data-endpoint="{{ route('analytics.collect') }}" hidden></div>
+        <script src="{{ dynamicAsset(path: 'public/assets/front-end/js/analytics-beacon.js') }}"></script>
+    </template>
 @endif
 
 @if($__experience)

@@ -5,6 +5,7 @@ namespace App\Services\Telemetry;
 use App\Services\Analytics\Support\AnalyticsPolicy;
 use App\Services\Analytics\Support\PrivacyGate;
 use App\Services\DeveloperPortal\ApiConsole;
+use App\Services\Privacy\ClosedAccounts;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -62,18 +63,25 @@ class TelemetryRecorder
 
             $channel = $this->channelOf($path);
             [$userType, $userId] = $this->identify($request, $channel);
+            $closed = $request->attributes->get(ClosedAccounts::OF_THIS_REQUEST);
+            if ($closed !== null) {
+                // Everything else that was counted of them has just lost their number.
+                $path = ClosedAccounts::withoutTheNumber(path: $path, customerId: $closed);
+                [$userType, $userId] = $userType === 'customer' ? ['guest', null] : [$userType, $userId];
+            }
             $now = Carbon::now();
 
             $sessionId = null;
             $visitorId = null;
-            if ($channel === 'web' && !$this->mayKnowTheVisitor($request)) {
-                // The request is counted for the health of the shop, and nobody is.
+            if (!$this->mayKnowTheVisitor($request)) {
+                // The request is counted for the health of the shop, and no customer is.
+                $userId = $userType === 'customer' ? null : $userId;
             } elseif ($channel === 'web') {
                 $visitorId = $request->cookie(self::VISITOR_COOKIE) ?: ($request->attributes->get('telemetry_new_visitor_id') ?: null);
                 if ($visitorId && $this->isHtmlNavigation($request, $response)) {
                     $sessionId = $this->touchSession($request, $visitorId, $userType, $userId, $now);
                 }
-            } else {
+            } elseif ($closed === null || $userId !== null) {
                 // API callers hold no cookie, so identity is the account, then an id the app sends
                 // for its own installation, then the masked network address — which counts networks
                 // rather than people and expires daily. Nothing at all when none of the three is

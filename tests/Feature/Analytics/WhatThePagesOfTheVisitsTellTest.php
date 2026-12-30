@@ -88,6 +88,28 @@ class WhatThePagesOfTheVisitsTellTest extends TestCase
         $this->assertSame('SAR', app(TakingsByCurrency::class)->codeOf(recorded: null));
     }
 
+    public function test_what_was_sold_to_who_was_not_measured_stands_on_a_line_of_its_own(): void
+    {
+        $this->aVisit(at: '2026-12-19 10:00:00', session: ['source' => 'google', 'orders' => 1], sold: [100, 'SAR']);
+        $this->aVisit(at: '2026-12-19 11:00:00', session: ['source' => '', 'orders' => 1], sold: [30, 'SAR']);
+        DB::table('analytics_events')->insert([
+            'visitor_id' => '', 'session_id' => null, 'is_bot' => 0, 'is_internal' => 0, 'name' => AnalyticsEvent::ORDER_PLACED, 'entity_type' => 'order', 'entity_id' => '9', 'value' => 70, 'currency' => 'SAR',
+            'occurred_at' => '2026-12-19 12:00:00',
+        ]);
+
+        $earned = app(WhatEachWayEarned::class)->by(way: 'source', window: $this->week());
+
+        $this->assertSame(['orders' => 1, 'revenue' => 70.0], $earned[WhatEachWayEarned::NOT_MEASURED]['SAR']);
+        $this->assertSame(200.0, array_sum(array_column(array_column($earned, 'SAR'), 'revenue')), 'The lines add up to the total.');
+        $this->assertArrayNotHasKey(WhatEachWayEarned::NOT_MEASURED, app(WhatEachWayEarned::class)->by(way: 'campaign_id', window: $this->week()));
+
+        $page = view('admin-views.analytics.partials._from-whom', [
+            'title' => 'By source', 'label' => 'Source', 'dimension' => 'source', 'breakdown' => ['rows' => []], 'earned' => $earned, 'codes' => ['SAR'], 'window' => $this->week(),
+        ])->render();
+        $this->assertStringContainsString(translate('not_measured'), $page);
+        $this->assertStringContainsString('70', $page);
+    }
+
     /** Days rolled up before the currencies were kept apart hold only their total, which was the store's own money. */
     public function test_a_day_that_was_rolled_up_before_the_currencies_were_kept_apart_still_counts(): void
     {

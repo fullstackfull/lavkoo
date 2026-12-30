@@ -5,6 +5,8 @@ namespace App\Services\Marketing;
 use App\Models\CustomerMarketingConsent;
 use App\Models\User;
 use App\Services\Markets\MarketRegister;
+use App\Services\Privacy\ConsentRules;
+use App\Services\Storefront\StorefrontCountry;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Schema;
 
@@ -44,12 +46,13 @@ final class MarketingConsentGate
     private ?bool $tableExists = null;
 
     /**
-     * Is the gate in force? The switch AND the table, because the code is deployed before its migration runs and a
+     * Is the gate in force? A switch AND the table. The switch is the consent rule of the panel ({@see ConsentRules}), or the environment of a server that was
+     * switched on before there was one. The table is asked for because the code is deployed before its migration runs and a
      * missing table must mean "behave exactly as before", never an error in a mail command.
      */
     public function enabled(): bool
     {
-        return (bool) Config::get('marketing.consent.enabled') && $this->recordable();
+        return (Config::get('marketing.consent.enabled') || app(ConsentRules::class)->decidesMarketing()) && $this->recordable();
     }
 
     /**
@@ -99,6 +102,28 @@ final class MarketingConsentGate
             channel: $channel,
             purpose: $purpose,
         );
+    }
+
+    /**
+     * Whether somebody who never answered may be sent the newsletter because they stand on its list. The list is filled by the form of the newsletter and by
+     * nothing else, so who stands on it asked for it: under the rule of the panel that is a yes to this one letter, until a no. An address that was put there in
+     * another way cannot be told apart, and the letter says how it is stopped. Where the law of the country fixes the rule, only a recorded answer counts.
+     */
+    public function takesTheListForAYes(?int $customerId, string $email, string $market): bool
+    {
+        return self::theListIsAnAnswerIn(market: $market) && $this->answerOf(
+            subjectHashes: $this->subjectHashesFor(customerId: $customerId, email: $email),
+            customerId: $customerId,
+            market: $market,
+            channel: MarketingConsent::CHANNEL_EMAIL,
+            purpose: MarketingConsent::PURPOSE_NEWSLETTER,
+        ) !== false;
+    }
+
+    /** Whether to stand on the list of the newsletter is an answer in this market: the rule of the panel is in force there and no law fixes it. */
+    public static function theListIsAnAnswerIn(string $market): bool
+    {
+        return app(ConsentRules::class)->isInForce() && !ConsentRules::isFixedIn(StorefrontCountry::of($market));
     }
 
     /**
@@ -176,9 +201,15 @@ final class MarketingConsentGate
             && ($customer === null || !MarketingAddressRefusal::standsAgainstTheChannel(customer: $customer, market: $market, channel: $channel));
     }
 
-    /** The policy in force for a market: what an unanswered question means there. */
+    /** The policy in force for a market: what an unanswered question means there. The rule of the panel comes before what the environment says. */
     public function policyFor(string $market): string
     {
+        $rules = app(ConsentRules::class);
+
+        if ($rules->isInForce() || ConsentRules::isFixedIn(StorefrontCountry::of($market))) {
+            return $rules->of(storefront: $market) === ConsentRules::ASK_FIRST ? MarketingConsent::POLICY_OPT_IN : MarketingConsent::POLICY_OPT_OUT;
+        }
+
         $perMarket = Config::get('marketing.consent.policies.' . MarketingConsent::market($market));
         $isAnswered = is_string($perMarket) && $perMarket !== '';
 
@@ -207,6 +238,13 @@ final class MarketingConsentGate
      */
     private function decide(array $subjectHashes, ?int $customerId, string $market, string $channel, string $purpose): bool
     {
+        return $this->answerOf(subjectHashes: $subjectHashes, customerId: $customerId, market: $market, channel: $channel, purpose: $purpose)
+            ?? $this->policyFor(market: $market) === MarketingConsent::POLICY_OPT_OUT;
+    }
+
+    /** @param array<int, string> $subjectHashes @return bool|null yes, no, or null when nobody answered */
+    private function answerOf(array $subjectHashes, ?int $customerId, string $market, string $channel, string $purpose): ?bool
+    {
         $granted = false;
 
         foreach ($subjectHashes as $subjectHash) {
@@ -223,6 +261,6 @@ final class MarketingConsentGate
             $granted = $granted || (!$refused && $answer?->purpose === $purpose);
         }
 
-        return $granted || $this->policyFor(market: $market) === MarketingConsent::POLICY_OPT_OUT;
+        return $granted ?: null;
     }
 }

@@ -4,10 +4,13 @@
 
 @section('content')
     @php
+        use App\Services\Marketing\MarketingConsentGate;
+        use App\Services\Privacy\ConsentRules;
         use App\Services\Storefront\StorefrontChoice;
         use Illuminate\Support\Carbon;
 
         $hasMarkets = count($marketChoices ?? []) > 0;
+        $listsOf = $market ? [$market] : ConsentRules::countries();
         $days = requestString('subscription_date');
         $first = requestString('choose_first');
         $kept = array_filter(['searchValue' => requestString('searchValue'), 'subscription_date' => $days, 'sort_by' => requestString('sort_by'), 'choose_first' => $first, 'market' => $market]);
@@ -50,6 +53,12 @@
                 </nav>
             @endif
         </section>
+        @if ($isListed = array_filter($listsOf, MarketingConsentGate::theListIsAnAnswerIn(...)))
+            <p class="k-note">{{ translate('who_is_on_this_list_is_written_to_until_they_say_no') }}</p>
+        @endif
+        @if (array_diff($listsOf, $isListed) && app(MarketingConsentGate::class)->enabled())
+            <p class="k-note">{{ translate('where_the_law_asks_first_only_who_said_yes_is_written_to') }}</p>
+        @endif
 
         <x-k.data-view :title="translate('addresses')" :count="$subscriberList->total()" searchName="searchValue" :searchValue="requestString('searchValue')" :searchPlaceholder="translate('search_by_email')">
             <x-slot:actions>

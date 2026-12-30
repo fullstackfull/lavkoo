@@ -166,6 +166,7 @@
                     <i class="lk-i lk-i-motion" aria-hidden="true"></i>{{ translate('reduce_motion') }}
                 </button>
             @endif
+            @include('system-partials._privacy-choices', ['class' => 'lk-foot-motion'])
         </div>
     </div>
 </footer>
