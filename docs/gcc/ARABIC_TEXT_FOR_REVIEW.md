@@ -61878,12 +61878,12 @@ const plain = (words) => words.toLocaleLowerCase().replace(/œ/g, "oe").normaliz
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-519 lines in 2 pull requests.
+525 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 284 | 447 | docs: the record holds what the walk of an invitation found (DEF-PORT-233, DEF-PORT-234) |
+| 284 | 453 | docs(register): seven faults the last reading of the code found |
 
 ## PR 220
 
@@ -61974,6 +61974,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `product_has_no_category` | ليس في أي قسم، فلا يمكن تحديد نوع منتج القناة ولا الحكم بقواعد المنتجات الخاضعة للتنظيم. |
 | `resources/lang/ae/new-messages.php` | `regulated_product_clearance_help` | قواعد المالك تعدّ هذا المنتج من المنتجات الخاضعة للتنظيم: لا يُعرض حتى يُسجّل هنا مرجع الترخيص أو التسجيل أو القرار الذي يسمح به. ولا يُسجّله إلا مدير يملك وحدة قنوات البيع. |
 | `resources/lang/ae/new-messages.php` | `storefronts_are_switched_off_so_nothing_reads_these_decisions_yet` | البيع في عدة دول متوقف، لذلك لا يُعمل بأي من هذه القرارات بعد. |
+| `resources/lang/ae/new-messages.php` | `wellness` | العافية |
 | `resources/lang/ae/new-messages.php` | `decimals_are_those_of_each_currency_and_this_number_is_for_a_currency_without_its_own` | تُكتب الأسعار بعدد الخانات العشرية لعملتها. يُستخدم هذا الرقم فقط لعملة لا يعرف المتجر خاناتها العشرية. |
 | `resources/lang/ae/new-messages.php` | `refusal_phone_needs_country_code` | يجب أن يبدأ رقم الهاتف برمز الدولة، مثل ‎:number |
 | `resources/lang/ae/new-messages.php` | `the_two_rings_run_while_something_is_fetched` | ما يظهر أثناء الجلب |
@@ -62007,6 +62008,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `market_SY` | سوريا |
 | `resources/lang/ae/new-messages.php` | `refund_amount_from_which_a_second_person_approves_iqd` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (دينار عراقي) |
 | `resources/lang/ae/new-messages.php` | `refund_amount_from_which_a_second_person_approves_syp` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ليرة سورية) |
+| `resources/lang/ae/new-messages.php` | `refund_amount_from_which_a_second_person_approves_eur` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (يورو) |
 | `resources/lang/ae/new-messages.php` | `task_asks_whether_everything_the_shop_stands_on_answers` | التحقق من استجابة كل ما يعتمد عليه المتجر |
 | `resources/lang/ae/new-messages.php` | `number_of_days` | عدد الأيام |
 | `resources/lang/ae/new-messages.php` | `the_shop_sells_in_one_country` | المتجر يبيع في بلد واحد |
@@ -62117,6 +62119,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `switch_the_wallet_of_the_customers_on_first_or_the_reward_cannot_reach_them` | شغّل محفظة العملاء أولًا، وإلا فلن تصل المكافأة إلى العميل. |
 | `resources/lang/ks/messages.php` | `if_GST_number_is_disabled_here_it_will_not_show_in_invoice` | لن يظهر الرقم الضريبي في الفاتورة |
 | `resources/lang/ks/messages.php` | `product_request_approved_message` | الموافقة على منتج |
+| `resources/lang/ks/new-messages.php` | `wellness` | العافية |
 | `resources/lang/ks/new-messages.php` | `storefronts_are_switched_off_so_nothing_reads_these_decisions_yet` | البيع في عدة دول متوقف، لذلك لا يُعمل بأي من هذه القرارات بعد. |
 | `resources/lang/ks/new-messages.php` | `hold_phone_invalid` | رقم هاتف المستلم ليس رقمًا صحيحًا من أرقام الدولة التي تُرسل إليها الشحنة. |
 | `resources/lang/ks/new-messages.php` | `marketplace_ids_help` | معرّف واحد أو أكثر لأسواق أمازون، يُفصل بينها بفواصل. المعرّف الأول هو معرّف السوق الأساسي. |
@@ -62156,6 +62159,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `market_SY` | سوريا |
 | `resources/lang/ks/new-messages.php` | `refund_amount_from_which_a_second_person_approves_iqd` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (دينار عراقي) |
 | `resources/lang/ks/new-messages.php` | `refund_amount_from_which_a_second_person_approves_syp` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ليرة سورية) |
+| `resources/lang/ks/new-messages.php` | `refund_amount_from_which_a_second_person_approves_eur` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (يورو) |
 | `resources/lang/ks/new-messages.php` | `task_asks_whether_everything_the_shop_stands_on_answers` | التحقق من استجابة كل ما يعتمد عليه المتجر |
 | `resources/lang/ks/new-messages.php` | `number_of_days` | عدد الأيام |
 | `resources/lang/ks/new-messages.php` | `the_shop_sells_in_one_country` | المتجر يبيع في بلد واحد |
@@ -62272,6 +62276,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `dispatch_reason_destination_not_supported` | الطلب موجّه إلى دولة لا يمكن توصيله إليها |
 | `resources/lang/sa/new-messages.php` | `product_has_no_category` | ليس في أي قسم، فلا يمكن تحديد نوع منتج القناة ولا الحكم بقواعد المنتجات الخاضعة للتنظيم. |
 | `resources/lang/sa/new-messages.php` | `regulated_product_clearance_help` | قواعد المالك تعدّ هذا المنتج من المنتجات الخاضعة للتنظيم: لا يُعرض حتى يُسجّل هنا مرجع الترخيص أو التسجيل أو القرار الذي يسمح به. ولا يُسجّله إلا مدير يملك وحدة قنوات البيع. |
+| `resources/lang/sa/new-messages.php` | `wellness` | العافية |
 | `resources/lang/sa/new-messages.php` | `decimals_are_those_of_each_currency_and_this_number_is_for_a_currency_without_its_own` | تُكتب الأسعار بعدد الخانات العشرية لعملتها. يُستخدم هذا الرقم فقط لعملة لا يعرف المتجر خاناتها العشرية. |
 | `resources/lang/sa/new-messages.php` | `refusal_phone_needs_country_code` | يجب أن يبدأ رقم الهاتف برمز الدولة، مثل ‎:number |
 | `resources/lang/sa/new-messages.php` | `the_two_rings_run_while_something_is_fetched` | ما يظهر أثناء الجلب |
@@ -62305,6 +62310,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `market_SY` | سوريا |
 | `resources/lang/sa/new-messages.php` | `refund_amount_from_which_a_second_person_approves_iqd` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (دينار عراقي) |
 | `resources/lang/sa/new-messages.php` | `refund_amount_from_which_a_second_person_approves_syp` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ليرة سورية) |
+| `resources/lang/sa/new-messages.php` | `refund_amount_from_which_a_second_person_approves_eur` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (يورو) |
 | `resources/lang/sa/new-messages.php` | `task_asks_whether_everything_the_shop_stands_on_answers` | التحقق من استجابة كل ما يعتمد عليه المتجر |
 | `resources/lang/sa/new-messages.php` | `number_of_days` | عدد الأيام |
 | `resources/lang/sa/new-messages.php` | `the_shop_sells_in_one_country` | المتجر يبيع في بلد واحد |
