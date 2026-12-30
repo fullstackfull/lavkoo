@@ -2386,5 +2386,14 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_05_01_100000_give_every_shop_an_address_of_its_own": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "shops": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }
