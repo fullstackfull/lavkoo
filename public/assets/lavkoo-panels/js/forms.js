@@ -125,7 +125,12 @@
             select.value = answer.value;
             ['input', 'change', 'click'].forEach((name) => select.dispatchEvent(new Event(name, { bubbles: true })));
         }));
-        const show = () => answers.forEach((answer) => { answer.checked = answer.value === select.value; answer.disabled = select.disabled; });
+        // A list that a reset or another script has changed moves the pill as well: it listens to the group, and is not told by `checked`.
+        const show = () => {
+            const was = answers.find((answer) => answer.checked);
+            answers.forEach((answer) => { answer.checked = answer.value === select.value; answer.disabled = select.disabled; });
+            if (was !== answers.find((answer) => answer.checked)) group.dispatchEvent(new Event('change'));
+        };
         whenChanged(select, show);
         select.form?.addEventListener('reset', () => setTimeout(show, 90));
         group.dispatchEvent(new Event('change', { bubbles: true }));
