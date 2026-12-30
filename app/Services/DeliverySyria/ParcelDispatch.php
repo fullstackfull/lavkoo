@@ -127,7 +127,7 @@ class ParcelDispatch
     /** What the clock does: lets go what was paid for since, takes up what was left lying, and sends what is due. Returns how many tries it made. */
     public function sendWaiting(): int
     {
-        if (!self::isRecorded() || !$this->config->isReadyForOutbound()) {
+        if (!$this->config->isReadyForOutbound() || !self::isRecorded()) {
             return 0;
         }
 
