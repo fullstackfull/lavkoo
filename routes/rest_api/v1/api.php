@@ -21,6 +21,7 @@ use App\Http\Controllers\RestAPI\v1\ConfigController;
 use App\Http\Controllers\RestAPI\v1\DeepLinkController;
 use App\Http\Controllers\RestAPI\v1\CouponController;
 use App\Http\Controllers\RestAPI\v1\CustomerController;
+use App\Http\Controllers\RestAPI\v1\CustomerDataCopyController;
 use App\Http\Controllers\RestAPI\v1\CustomerRestockRequestController;
 use App\Http\Controllers\RestAPI\v1\DealController;
 use App\Http\Controllers\RestAPI\v1\DealOfTheDayController;
@@ -338,7 +339,9 @@ Route::get('/cash', function () {
 
             Route::group(['prefix' => 'order'], function () {
                 Route::controller(OrderController::class)->group(function () {
+                    // An order is written, so it is a POST; the GET beside it is what the installed apps send.
                     Route::get('place', 'place_order')->middleware(['storefront', 'storefront.sellable', 'storefront.method:cash_on_delivery']);
+                    Route::post('place', 'place_order')->middleware(['storefront', 'storefront.sellable', 'storefront.method:cash_on_delivery']);
                     Route::get('offline-payment-method-list', 'offline_payment_method_list');
                     Route::post('place-by-offline-payment', 'placeOrderByOfflinePayment')->middleware(['storefront', 'storefront.sellable', 'storefront.method:offline_payment']);
                 });
@@ -367,6 +370,11 @@ Route::get('/cash', function () {
             Route::get('info', 'info')->middleware('storefront');
             Route::put('update-profile', 'update_profile');
             Route::get('account-delete/{id}', 'account_delete');
+        });
+        Route::group(['prefix' => 'data-copy', 'middleware' => 'throttle:20,1,data-copy'], function () {
+            Route::get('/', [CustomerDataCopyController::class, 'state']);
+            Route::post('/', [CustomerDataCopyController::class, 'ask']);
+            Route::get('download', [CustomerDataCopyController::class, 'download']);
         });
 
         Route::group(['prefix' => 'address'], function () {
@@ -411,6 +419,7 @@ Route::get('/cash', function () {
         Route::group(['prefix' => 'order'], function () {
             Route::controller(OrderController::class)->group(function () {
                 Route::get('place-by-wallet', 'placeOrderByWallet')->middleware(['storefront', 'storefront.sellable', 'storefront.wallet']);
+                Route::post('place-by-wallet', 'placeOrderByWallet')->middleware(['apiGuestCheck', 'storefront', 'storefront.sellable', 'storefront.wallet']);
                 Route::get('refund', 'refund_request');
                 Route::post('refund-store', 'store_refund');
                 Route::get('refund-details', 'refund_details');
@@ -484,7 +493,7 @@ Route::get('/cash', function () {
             Route::get('track', 'track_by_order_id')->middleware('apiGuestCheck');
             Route::get('track-order-details', 'track_order_details_history')->middleware('apiGuestCheck');
             Route::get('cancel-order', 'order_cancel')->middleware('auth:api');
-            Route::post('track-order', 'track_order');
+            Route::post('track-order', 'track_order')->middleware('throttle:30,1,track-order');
         });
     });
 
@@ -558,17 +567,17 @@ Route::get('/cash', function () {
     //map api
     Route::group(['prefix' => 'mapapi'], function () {
         Route::controller(MapApiController::class)->group(function () {
-            Route::get('place-api-autocomplete', 'placeApiAutocomplete');
-            Route::get('distance-api', 'distanceApi');
-            Route::get('place-api-details', 'placeApiDetails');
-            Route::get('geocode-api', 'geocode_api');
+            Route::get('place-api-autocomplete', 'placeApiAutocomplete')->middleware('throttle:map-lookups');
+            Route::get('distance-api', 'distanceApi')->middleware('throttle:map-lookups');
+            Route::get('place-api-details', 'placeApiDetails')->middleware('throttle:map-places');
+            Route::get('geocode-api', 'geocode_api')->middleware('throttle:map-lookups');
         });
     });
 
     Route::controller(GeneralController::class)->group(function () {
         Route::get('faq', 'faq');
         Route::get('get-guest-id', 'get_guest_id');
-        Route::post('contact-us', 'contact_store');
+        Route::post('contact-us', 'contact_store')->middleware('throttle:10,1,contact');
     });
 
     /*

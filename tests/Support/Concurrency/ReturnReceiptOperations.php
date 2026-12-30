@@ -15,7 +15,7 @@ final class ReturnReceiptOperations
      * Loads the return the way the admin and seller controllers do, outside any transaction, waits so every worker holds it while
      * it is still open, and then receives it.
      *
-     * @param array{rma: int, hold_microseconds?: int} $args
+     * @param array{rma: int, hold_microseconds?: int, is_fit_for_sale?: bool} $args
      * @return array{ok: bool, restocked: bool|null, reason: string|null}
      */
     public static function receive(array $args): array
@@ -23,7 +23,7 @@ final class ReturnReceiptOperations
         $rma = ReturnShipment::findOrFail($args['rma']);
         usleep((int) ($args['hold_microseconds'] ?? 0));
 
-        $result = app(ReturnLogisticsService::class)->receive(rma: $rma, by: 1);
+        $result = app(ReturnLogisticsService::class)->receive(rma: $rma, by: 1, isFitForSale: $args['is_fit_for_sale'] ?? null);
 
         return ['ok' => $result['ok'], 'restocked' => $result['restocked'] ?? null, 'reason' => $result['reason'] ?? null, 'restocked_units' => $result['restocked_units'] ?? null];
     }

@@ -21,7 +21,7 @@
                             <span class="k-booklet__staple" aria-hidden="true"></span>
                             <h3 id="k-booklet-customer_generate_limit"><x-k.icon name="text" :size="20" />{{ translate('written_from_words') }}</h3>
                             <input type="number" id="customer_generate_limit" name="customer_generate_limit" class="form-control no-negative-symbol" min="0" value="{{ old('customer_generate_limit', showDemoModeInputValue(value: $AiSetting->customer_generate_limit ?? 0)) }}" placeholder="{{ translate('Type_Data_Generate_Limit') }}">
-                            <span data-k-when="customer_generate_limit">{{ translate('times_for_each_customer') }}</span>
+                            <span data-k-when="customer_generate_limit">{{ translate('times_for_each_customer_each_month') }}</span>
                             <span class="is-bad" data-k-when="!customer_generate_limit">{{ translate('it_is_closed_for_everybody') }}</span>
                         </div>
                         <div class="k-booklet__said">
@@ -34,7 +34,7 @@
                             <span class="k-booklet__staple" aria-hidden="true"></span>
                             <h3 id="k-booklet-customer_image_upload_limit"><x-k.icon name="image" :size="20" />{{ translate('written_from_a_picture') }}</h3>
                             <input type="number" id="customer_image_upload_limit" name="customer_image_upload_limit" class="form-control no-negative-symbol" min="0" value="{{ old('customer_image_upload_limit', showDemoModeInputValue(value: $AiSetting->customer_image_upload_limit ?? 0)) }}" placeholder="{{ translate('Type_Image_Upload_Limit') }}">
-                            <span data-k-when="customer_image_upload_limit">{{ translate('times_for_each_customer') }}</span>
+                            <span data-k-when="customer_image_upload_limit">{{ translate('times_for_each_customer_each_month') }}</span>
                             <span class="is-bad" data-k-when="!customer_image_upload_limit">{{ translate('it_is_closed_for_everybody') }}</span>
                         </div>
                         <div class="k-booklet__said">

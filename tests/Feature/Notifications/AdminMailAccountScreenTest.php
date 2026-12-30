@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
+use Illuminate\Testing\TestResponse;
 use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\SentMessage;
@@ -33,6 +34,7 @@ use Tests\Support\AssertsNoLanguageFileWasWritten;
 use Tests\Support\BuildsFulfillmentSchema;
 use Tests\Support\BuildsNotificationProfiles;
 use Tests\Support\CountsQueries;
+use Tests\Support\UsesAnApplicationKeyOfItsOwn;
 use Tests\TestCase;
 
 /**
@@ -59,6 +61,7 @@ class AdminMailAccountScreenTest extends TestCase
     use BuildsFulfillmentSchema;
     use BuildsNotificationProfiles;
     use CountsQueries;
+    use UsesAnApplicationKeyOfItsOwn;
 
     /** The employee whose role holds `3rd_party_setup`, which is the permission the one shared mail configuration already sits behind. */
     private const INTEGRATIONS_ADMIN = 3;
@@ -162,6 +165,32 @@ class AdminMailAccountScreenTest extends TestCase
         $this->assertSame('smtp.kw2.example', $account?->setting('host'), 'the host the operator typed was not saved');
         $this->assertSame(self::KUWAITI_PASSWORD, $account?->credential('password'), 'the stored password was lost by a save that never saw it');
         $this->assertSame('kuwait', $account?->credential('username'), 'the stored username was lost by a save that never saw it');
+    }
+
+    /** Nobody typed a secret, so the ciphertext is the one that lay there; and one the APP_KEY of today does not open is not lost by typing its neighbour. */
+    public function test_a_save_leaves_the_ciphertext_as_it_lies_and_an_unreadable_one_is_carried_along(): void
+    {
+        $this->giveKuwaitItsOwnMailAccount();
+        $stored = fn (): string => (string) DB::table(NotificationProfiles::TABLE)->where('country', 'KW')->value('credentials');
+        $save = fn (string $password = ''): TestResponse => $this->post(route('admin.notification-accounts.mail.save'), ['country' => 'KW', 'host' => 'smtp.kw2.example', 'password' => $password, 'active' => '1']);
+        $asItLay = $stored();
+        $keyOfThatDay = config('app.key');
+
+        $save()->assertRedirect();
+        $this->assertSame($asItLay, $stored());
+
+        $this->useAnApplicationKeyOfItsOwn();
+        $save()->assertRedirect();
+        $this->assertSame($asItLay, $stored());
+
+        $save('typed-anew')->assertRedirect();
+        $keyOfToday = config('app.key');
+        $account = fn () => app(NotificationProfiles::class)->stored(channel: NotificationProfiles::MAIL, country: 'KW');
+        $this->assertSame(['typed-anew', null], [$account()->credential('password'), $account()->credential('username')]);
+        $this->assertSame(['password'], $account()->visible()['credentials_present']);
+
+        $this->useTheApplicationKey(key: $keyOfToday, previous: [$keyOfThatDay]);
+        $this->assertSame(['typed-anew', 'kuwait'], [$account()->credential('password'), $account()->credential('username')]);
     }
 
     public function test_clearing_a_secret_is_a_separate_instruction_the_operator_has_to_give(): void

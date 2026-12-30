@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\SellerStaff;
+use App\Services\Identity\PasswordBehindASession;
 use App\Services\Marketplace\SellerDevices;
 use App\Services\Marketplace\SellerPermissionService;
 use Closure;
@@ -35,6 +36,7 @@ class SellerStaffAccessMiddleware
     public function __construct(
         private readonly SellerPermissionService $permissions,
         private readonly SellerDevices $devices,
+        private readonly PasswordBehindASession $passwords,
     ) {
     }
 
@@ -46,9 +48,9 @@ class SellerStaffAccessMiddleware
         }
 
         // Stale / tampered session: the staff row must still exist, be active, and belong to the seller
-        // currently signed in. Otherwise drop the staff context and send them back to the staff login.
+        // currently signed in, and their password must be the one the session was opened under. Otherwise drop the staff context and send them back to the staff login.
         $staff = SellerStaff::find($staffId);
-        if (!$staff || $staff->status !== SellerStaff::STATUS_ACTIVE || (int) $staff->seller_id !== (int) auth('seller')->id()) {
+        if (!$staff || $staff->status !== SellerStaff::STATUS_ACTIVE || (int) $staff->seller_id !== (int) auth('seller')->id() || !$this->passwords->isStillGoodForStaff(staff: $staff)) {
             session()->forget('seller_staff_id');
             Auth::guard('seller')->logout();
 

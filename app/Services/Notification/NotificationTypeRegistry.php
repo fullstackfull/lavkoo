@@ -109,6 +109,8 @@ final class NotificationTypeRegistry
             'chatting' => self::NECESSARY,
             'wallet' => self::NECESSARY,
             'wallet_withdraw' => self::NECESSARY,
+            // Money that was taken and whose order is not there yet
+            'payment' => self::NECESSARY,
             'block' => self::NECESSARY,
             'notification' => self::MARKETING,
             // An alert the customer asked for, and what only the platform and its sellers read (a judgement for the owner to confirm: the restock alert)

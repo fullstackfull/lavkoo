@@ -2,10 +2,14 @@
 
 namespace Tests\Feature\Monitoring;
 
+use App\Console\ScheduleDefinition;
 use App\Services\Monitoring\Collectors\SchedulerCollector;
 use App\Services\Monitoring\ScheduleInWords;
+use Illuminate\Console\Scheduling\Event;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
@@ -90,5 +94,20 @@ class ThePlanOfTheTasksIsToldAsItStandsTest extends TestCase
         $this->assertStringContainsString('03:50', ScheduleInWords::when(expression: '50 3 * * *'));
         $this->assertNull(ScheduleInWords::when(expression: '0 1,5 * * *'));
         $this->assertNull(ScheduleInWords::name(task: 'a:task-nobody-named'));
+    }
+
+    public function test_the_audit_trail_and_the_visitors_are_looked_after_once_a_night(): void
+    {
+        ScheduleDefinition::define(schedule: $schedule = new Schedule());
+
+        foreach (['gcc:audit:verify' => '20 3 * * *', 'gcc:guests:forget' => '35 3 * * *'] as $task => $hour) {
+            $found = array_values(array_filter($schedule->events(), static fn (Event $event): bool => str_ends_with((string) $event->command, $task)));
+
+            $this->assertArrayHasKey($task, Artisan::all());
+            $this->assertCount(1, $found, $task);
+            $this->assertSame($hour, $found[0]->expression);
+            $this->assertTrue($found[0]->withoutOverlapping);
+            $this->assertNotNull(ScheduleInWords::name(task: $task));
+        }
     }
 }

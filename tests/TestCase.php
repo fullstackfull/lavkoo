@@ -4,6 +4,7 @@ namespace Tests;
 
 use App\Services\Address\AddressSchema;
 use App\Services\AuditLogger;
+use App\Services\SalesChannels\Dispatch\ChannelOrderMarker;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Fulfillment\FulfillmentSchema;
 use App\Services\Shipping\CrossBorderPolicy;
@@ -56,6 +57,7 @@ abstract class TestCase extends BaseTestCase
         AuditLogger::forget();
         StaffCountryScope::forgetTheSchema();
         OrderShippingDecision::forget();
+        ChannelOrderMarker::forget();
         OrderCustomsQuote::forget();
         ProductDestinationPermission::forget();
         RegulatedShippingGate::forget();

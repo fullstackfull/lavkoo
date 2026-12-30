@@ -2,8 +2,8 @@
 
 namespace App\Services\Notification;
 
+use App\Services\Settings\SealedSet;
 use App\Services\Storefront\StorefrontResolver;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use JsonException;
 use RuntimeException;
@@ -145,14 +145,15 @@ final class NotificationAccountWriter
      */
     private function write(string $channel, string $market, array $settings, array $credentials, bool $active, ?string $label): void
     {
+        $row = DB::table(NotificationProfiles::TABLE)->where(['channel' => $channel, 'country' => $market]);
+
         try {
             $settingsJson = json_encode($settings, JSON_THROW_ON_ERROR);
-            $credentialsJson = $credentials === [] ? null : Crypt::encryptString(json_encode($credentials, JSON_THROW_ON_ERROR));
+            $credentialsJson = SealedSet::saved(stored: $row->value('credentials'), keys: $credentials);
         } catch (JsonException) {
             throw new RuntimeException(translate('this_account_could_not_be_saved'));
         }
 
-        $row = DB::table(NotificationProfiles::TABLE)->where(['channel' => $channel, 'country' => $market]);
         $account = ['label' => $label, 'settings' => $settingsJson, 'credentials' => $credentialsJson, 'active' => $active, 'updated_at' => now()];
 
         // Written as an update or an insert rather than as `updateOrInsert`, which would put `created_at` back to now on every save and

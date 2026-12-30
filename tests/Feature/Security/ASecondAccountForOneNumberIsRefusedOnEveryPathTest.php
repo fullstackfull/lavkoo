@@ -345,7 +345,7 @@ final class ASecondAccountForOneNumberIsRefusedOnEveryPathTest extends CustomerA
     /** @return array<string, string> */
     private function theProfileOf(int $account, string $phone): array
     {
-        return ['f_name' => 'Huda', 'l_name' => 'Alqahtani', 'email' => "customer{$account}@example.test", 'phone' => $phone];
+        return ['f_name' => 'Huda', 'l_name' => 'Alqahtani', 'email' => "customer{$account}@example.test", 'phone' => $phone, 'current_password' => 'irrelevant'];
     }
 
     private function signUpOnTheWebsite(string $phone): TestResponse

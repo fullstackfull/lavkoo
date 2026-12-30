@@ -23,7 +23,8 @@ use Throwable;
  * shops is a reader of both.
  *
  * THE CONSENT IS ASKED PER PERSON, about the newsletter by e-mail at that shop, by every name the person is known under. An address anybody
- * typed into the box is not that person agreeing, so in a market that asks for consent first it is on the list and is not written to.
+ * typed into the box is not that person agreeing, so in a market that asks for consent first it is on the list and is not written to. Under the
+ * rule of the panel it is, except where the law of the country fixes the rule ({@see MarketingConsentGate::takesTheListForAYes()}).
  *
  * ONE PERSON, ONE MESSAGE PER ISSUE. A person is their address however it is spelled, with the account it belongs to when it belongs to one,
  * so somebody who signed up as a visitor and again when signed in is one reader. The record of who was sent an issue is written first and is
@@ -109,7 +110,7 @@ final class Newsletter
             market: $market,
             channel: MarketingConsent::CHANNEL_EMAIL,
             purpose: MarketingConsent::PURPOSE_NEWSLETTER,
-        );
+        ) || $this->consentGate->takesTheListForAYes(customerId: $reader['customer_id'], email: $reader['email'], market: $market);
     }
 
     /**

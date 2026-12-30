@@ -3,13 +3,18 @@
 namespace App\Http\Middleware;
 
 use App\Models\DeliveryMan;
+use App\Services\Identity\SignInOfAnApp;
 use Closure;
 use Illuminate\Http\Request;
 
 class DeliveryManAuth
 {
+    public function __construct(private readonly SignInOfAnApp $signIns)
+    {
+    }
+
     /**
-     * Handle an incoming request.
+     * Lets in the rider whose sign-in this is, unless the shop has stopped them from working.
      *
      * @param Request $request
      * @param Closure $next
@@ -17,10 +22,11 @@ class DeliveryManAuth
      */
     public function handle(Request $request, Closure $next): mixed
     {
-        $token = explode(' ', $request->header('authorization'));
+        $token = explode(' ', (string) $request->header('authorization'));
         if (count($token) > 1 && strlen($token[1]) > 30) {
-            $d_man = DeliveryMan::where(['auth_token' => $token['1']])->first();
-            if (isset($d_man)) {
+            $d_man = $this->signIns->holderOf(people: DeliveryMan::query(), token: $token[1]);
+            if ($d_man && $d_man->is_active !== 0) {
+                $this->signIns->noteTheUse();
                 $request['delivery_man'] = $d_man;
                 return $next($request);
             }

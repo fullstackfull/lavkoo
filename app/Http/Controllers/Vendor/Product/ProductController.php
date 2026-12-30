@@ -31,6 +31,7 @@ use App\Http\Requests\ProductUpdateRequest;
 use App\Repositories\DigitalProductPublishingHouseRepository;
 use App\Repositories\TranslationRepository;
 use App\Models\Product;
+use App\Services\Marketplace\ProductSuspension;
 use App\Services\Catalog\PriceAsItIsMet;
 use App\Services\Catalog\ProductAtAGlance;
 use App\Services\Catalog\ShopWindow;
@@ -770,6 +771,10 @@ class ProductController extends BaseController
                 'success' => 0,
                 'message' => translate("status_updated_failed"),
             ], 200);
+        }
+
+        if ($status == 1 && $suspension = app(ProductSuspension::class)->refusal(productId: $productId)) {
+            return response()->json(['success' => 0, 'status' => 0, 'message' => $suspension], 200);
         }
 
         if ($status == 1 && $product['request_status'] == 1) {

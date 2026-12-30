@@ -136,14 +136,14 @@ class MyFatoorahController extends Controller
         }
 
         if ($verified['status'] === AttemptStatus::Mismatch) {
-            // Money moved, but not for this order. Never shown as success; flagged for an operator.
-            return $this->pendingResponse($paymentRequest, $verified['attempt']);
+            // Money moved, but not for this order: flagged for an operator, and never shown as success unless another attempt has paid for it.
+            return $paymentRequest->refresh()->is_paid ? $this->payment_response($paymentRequest, 'success') : $this->pendingResponse($paymentRequest, $verified['attempt']);
         }
 
         // A definite failure from MyFatoorah.
         $this->runFailureHook($paymentRequest, $verified['attempt']);
 
-        return $this->payment_response($paymentRequest->refresh(), 'fail');
+        return $this->payment_response($paymentRequest->refresh(), $paymentRequest->is_paid ? 'success' : 'fail');
     }
 
     /**
@@ -263,7 +263,7 @@ class MyFatoorahController extends Controller
         }
 
         if (in_array($attempt->statusEnum(), [AttemptStatus::Failed, AttemptStatus::Cancelled, AttemptStatus::Expired], true)) {
-            return $this->payment_response($paymentRequest->refresh(), 'fail');
+            return $this->payment_response($paymentRequest->refresh(), $paymentRequest->is_paid ? 'success' : 'fail');
         }
 
         return response()

@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Payment_Methods;
 use App\Models\PaymentRequest;
 use App\Services\Payments\ConcludesAGatewayReturn;
 use App\Services\Payments\CurrencyMinorUnit;
+use App\Services\Payments\GatewayReferencesOfAPayment;
 use App\Services\Payments\GatewayTransactionState;
+use App\Services\Payments\SaysWhatBecameOfAPayment;
 use App\Traits\Processor;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
@@ -21,7 +23,7 @@ use Stripe\Checkout\Session;
 use Stripe\Exception\ExceptionInterface;
 use Stripe\Stripe;
 
-class StripePaymentController extends Controller
+class StripePaymentController extends Controller implements SaysWhatBecameOfAPayment
 {
     use Processor;
 
@@ -104,6 +106,8 @@ class StripePaymentController extends Controller
             'cancel_url' => url()->previous(),
         ]);
 
+        GatewayReferencesOfAPayment::keep(payment: $data, reference: (string) $checkout_session->id);
+
         return response()->json(['id' => $checkout_session->id]);
     }
 
@@ -125,6 +129,14 @@ class StripePaymentController extends Controller
         $page = app(ConcludesAGatewayReturn::class)->pageFor(gateway: self::GATEWAY, payment: $payment, state: $state);
 
         return $this->payment_response($payment, $page);
+    }
+
+    public function whatBecameOf(PaymentRequest $payment): GatewayTransactionState
+    {
+        return GatewayReferencesOfAPayment::theOneThatWasPaid(
+            payment: $payment,
+            ask: fn (string $session): GatewayTransactionState => $this->stateOf(session: $this->sessionNamed(id: $session)),
+        );
     }
 
     /** The session as Stripe has it, or null when Stripe did not answer about one. */

@@ -27,6 +27,7 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 use App\Models\ZenderSetting;
+use App\Services\Identity\ANewPassword;
 use App\Services\ZenderOtpService;
 
 class ForgotPasswordController extends BaseController
@@ -158,11 +159,8 @@ class ForgotPasswordController extends BaseController
                     }
                 } else {
                     $zender = ZenderSetting::first();
-                    if ($zender && $zender->enabled) {
-                        $response = app(ZenderOtpService::class)->send($vendor['phone'], $token) ? 'success' : 'not_found';
-                    } else {
-                        $response = SMSModule::sendCentralizedSMS($vendor['phone'], $token);
-                    }
+                    $sentByZender = $zender && $zender->enabled && app(ZenderOtpService::class)->send($vendor['phone'], $token);
+                    $response = $sentByZender ? 'success' : SMSModule::sendCentralizedSMS($vendor['phone'], $token);
 
                     if (config('app.mode') == 'dev') {
                         $response = 'success';
@@ -321,6 +319,7 @@ class ForgotPasswordController extends BaseController
         if ($passwordResetData) {
             $vendor = $this->vendorRepo->getFirstWhere(params: ['identity' => $passwordResetData['identity']]);
             $this->vendorRepo->update(id: $vendor['id'], data: ['password' => bcrypt($request['password'])]);
+            app(ANewPassword::class)->ofSeller(id: $vendor['id']);
             $this->devices->letGoOfThePerson(sellerId: (int) $vendor['id'], staffId: null);
             $this->passwordResetRepo->delete(params: ['id' => $passwordResetData['id']]);
             if ($request->ajax()) {

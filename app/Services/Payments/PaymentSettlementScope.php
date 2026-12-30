@@ -31,6 +31,8 @@ final class PaymentSettlementScope
         /** @var list<array{units: array<int, int>, percent: int}> the sets that were on sale when the payment started; none for one that kept none */
         public readonly array $bundleOffers = [],
         public readonly PricesAPaymentStartedWith $prices = new PricesAPaymentStartedWith(lines: []),
+        /** What was paid for; null for a payment that kept none, whose order is written from the basket as it is now */
+        public readonly ?BasketAPaymentStartedWith $basket = null,
     ) {
     }
 

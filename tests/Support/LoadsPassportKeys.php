@@ -11,6 +11,7 @@ use Laravel\Passport\Passport;
 trait LoadsPassportKeys
 {
     private ?string $passportKeyDirectory = null;
+    private ?string $passportKeysBefore = null;
 
     protected function loadPassportKeys(): void
     {
@@ -22,7 +23,13 @@ trait LoadsPassportKeys
         openssl_pkey_export($pair, $private);
         file_put_contents($directory . '/oauth-private.key', $private);
         file_put_contents($directory . '/oauth-public.key', openssl_pkey_get_details($pair)['key']);
+        $this->passportKeysBefore = Passport::$keyPath;
         Passport::loadKeysFrom($directory);
+    }
+
+    protected function theThrowawayPrivateKey(): string
+    {
+        return (string) file_get_contents($this->passportKeyDirectory . '/oauth-private.key');
     }
 
     protected function removePassportKeys(): void
@@ -35,6 +42,7 @@ trait LoadsPassportKeys
             unlink($file);
         }
         rmdir($this->passportKeyDirectory);
+        Passport::$keyPath = $this->passportKeysBefore;
         $this->passportKeyDirectory = null;
     }
 }

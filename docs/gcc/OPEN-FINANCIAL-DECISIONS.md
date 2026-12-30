@@ -717,8 +717,14 @@ stuck in the field -- and it leaves the hole open on exactly one channel.
 ### What is blocked until it is answered
 
 Nothing is blocked. The switch is one setting, `gcc.payments.when_a_delivery_needs_its_money_first`
-(`GCC_WHEN_A_DELIVERY_NEEDS_ITS_MONEY_FIRST`), and the platform ships on **10B**, which is what it does today, because 10A takes away
+(`GCC_WHEN_A_DELIVERY_NEEDS_ITS_MONEY_FIRST`), and the platform shipped on **10B** until the answer below, because 10A takes away
 something an operator can do now. D1-11's criterion for this records the default and names the answer as the owner's.
+
+### Answered (decision 3 of the master plan, 2026-12-30): 10A
+
+A transfer or an online order is neither delivered nor paid before the gateway or the administration confirmed its money; cash on delivery is
+as it was. `one_rule` is what ships now. The administration records the payment on the order and delivers it then, and who else may record
+one is `App\Services\Payments\WhoConfirmsAPayment`: a shop and a rider write cash, and nothing but cash.
 
 ### Done already, needing no decision
 

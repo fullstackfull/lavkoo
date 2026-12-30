@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Schema;
 use App\Models\CartShipping;
 use App\Services\Address\StorefrontAddressService;
 use App\Services\Identity\RegisteredCustomer;
+use App\Services\Identity\PasswordOfAPendingAccount;
 use App\Services\Marketing\MarketingConsentChoice;
 use App\Traits\CommonTrait;
 use App\Utils\CartManager;
@@ -343,7 +344,7 @@ class SystemController extends Controller
             'email' => $address['email'],
             'phone' => $address['phone'],
             'is_active' => 1,
-            'password' => $address['password'],
+            ...PasswordOfAPendingAccount::kept($address['password']),
             'referral_code' => Helpers::generate_referer_code(),
             'shipping_id' => session('address_id'),
             'billing_id' => session('billing_address_id'),

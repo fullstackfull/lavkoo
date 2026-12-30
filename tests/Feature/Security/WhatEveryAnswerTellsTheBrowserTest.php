@@ -37,6 +37,15 @@ class WhatEveryAnswerTellsTheBrowserTest extends TestCase
         );
     }
 
+    /** An export holds names and telephone numbers: no store between the shop and the browser may keep it. */
+    public function test_a_file_handed_out_is_for_the_one_who_asked_unless_it_says_how_long_it_may_be_shared(): void
+    {
+        $answer = fn (array $headers): string => (string) app(SayHowAPageMayBeUsed::class)->handle(Request::create('/admin/orders/export-excel/all'), static fn () => response()->download(public_path('robots.txt'), 'orders.xlsx', $headers))->headers->get('Cache-Control');
+
+        $this->assertSame('private', $answer([]));
+        $this->assertSame('max-age=3600, public', $answer(['Cache-Control' => 'public, max-age=3600']));
+    }
+
     public function test_guesses_at_one_account_are_counted_together_whatever_address_they_come_from(): void
     {
         $ofAnAccount = fn (string $email, string $ip): string => $this->limitsOf(['email' => $email], $ip)[1]->key;

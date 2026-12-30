@@ -23,10 +23,10 @@ class ProductDescriptionTemplate implements PromptTemplateInterface
         Content & Structure:
         - Include a section with key features as separate paragraphs. - Each paragraph should start with a <b>bold feature title</b> followed by a colon and the description.
        - Start with a short introductory paragraph describing the product and key features, its main benefit, and who it is for.
-        - Follow with a "Specifications:" section in bullet points.
+        - When specifications are part of what you were given, follow with a "Specifications:" section in bullet points. When none were given, leave the section out.
         - Each bullet point should include one key specification or feature with its value or description.
         - Keep text clear, concise, and marketing-friendly.
-        - End with a closing sentence highlighting why the product is essential or beneficial.
+        - End with a closing sentence on who the product suits.
         - Use clear, compelling, and marketing-friendly language.
 
         Formatting:

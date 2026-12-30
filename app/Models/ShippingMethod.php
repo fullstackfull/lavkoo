@@ -52,6 +52,8 @@ class ShippingMethod extends Model
         // The market this method belongs to (H1-14). Written only while storefronts are on AND the column
         // exists; empty on every method of a one-market platform, which is read as the default storefront's.
         'storefront_country',
+        // The courier that carries it, where the shop is connected with one: App\Services\DeliverySyria\MethodOfTheCourier.
+        'name',
     ];
 
     /**

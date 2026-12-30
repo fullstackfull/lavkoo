@@ -2,6 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Payments\ChecksOfTheMoney;
+use App\Services\Payments\DifferencesOfACheck;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 use Modules\TaxModule\app\Services\OrderTaxRowsReconciler;
@@ -14,6 +16,7 @@ class OrderTaxRowsReconcileCommand extends Command
         {--to= : only the orders created on or before this date, YYYY-MM-DD}
         {--tolerance=0.005 : the largest difference, in the currency of the order, that is rounding and not a difference}
         {--list=20 : how many orders of each class are named}
+        {--only-new : fail only for a difference that the last run with this option did not find; every difference is still printed}
         {--json : print the report as JSON}';
 
     protected $description = 'Read-only: what the rows of order_taxes add up to against the tax each order carries, every difference classed (short, over, without rows). It never writes, restates or repairs a row: what a finished order recorded is for finance to decide';
@@ -34,14 +37,25 @@ class OrderTaxRowsReconcileCommand extends Command
             return self::FAILURE;
         }
 
-        $report = $reconciler->reconcile(from: $options['from'], to: $options['to'], tolerance: $options['tolerance'], listLimit: $options['list']);
+        $differences = new DifferencesOfACheck(check: ChecksOfTheMoney::TAX_ROWS);
+        $report = $reconciler->reconcile(from: $options['from'], to: $options['to'], tolerance: $options['tolerance'], listLimit: $options['list'], seesEach: $differences->add(...));
         $differing = $report[OrderTaxRowsReconciler::SHORT]['count'] + $report[OrderTaxRowsReconciler::OVER]['count'] + $report[OrderTaxRowsReconciler::WITHOUT_ROWS]['count'];
+
+        $new = $differences->newOnes();
+        if ($this->option('only-new') && !$this->option('json')) {
+            array_map($this->line(...), $differences->lines());
+        }
 
         $this->option('json')
             ? $this->line((string) json_encode($report + ['differing' => $differing], JSON_PRETTY_PRINT))
             : $this->printReport(report: $report, options: $options);
 
-        return $differing > 0 ? self::FAILURE : self::SUCCESS;
+        if (!$this->option('only-new')) {
+            return $differing > 0 ? self::FAILURE : self::SUCCESS;
+        }
+        $differences->remember();
+
+        return $new === [] ? self::SUCCESS : self::FAILURE;
     }
 
     /** @return array{from: ?CarbonImmutable, to: ?CarbonImmutable, tolerance: float, list: int}|string the options, or what is wrong with the ones given */
@@ -53,6 +67,10 @@ class OrderTaxRowsReconcileCommand extends Command
 
         if (preg_match('/^\d{1,5}$/', (string) $this->option('list')) !== 1) {
             return '--list must be a whole number that is not negative.';
+        }
+
+        if ($this->option('only-new') && ($this->option('from') || $this->option('to'))) {
+            return '--only-new remembers what the whole shop has open: it does not go with --from or --to.';
         }
 
         $from = $this->dateOf(option: 'from');

@@ -7,6 +7,7 @@ use App\Services\Analytics\Analytics;
 use App\Services\Analytics\CampaignService;
 use App\Services\Analytics\Support\AttributionEngine;
 use App\Services\Analytics\Support\BotDetector;
+use App\Services\Analytics\Support\PrivacyGate;
 use App\Services\Analytics\VisitorContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,6 +32,7 @@ class CampaignRedirectController extends Controller
         private readonly BotDetector $bots,
         private readonly AttributionEngine $attribution,
         private readonly Analytics $analytics,
+        private readonly PrivacyGate $privacy,
     ) {
     }
 
@@ -64,6 +66,12 @@ class CampaignRedirectController extends Controller
     {
         try {
             $request->attributes->set('analytics_campaign_code', $code);
+
+            // Nobody is known by a cookie before they said yes where they are asked first. What the address carries still says where they came from.
+            if (!$this->privacy->allows($request)) {
+                return;
+            }
+
             cookie()->queue(cookie(
                 VisitorContext::CAMPAIGN_COOKIE,
                 $code,

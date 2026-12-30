@@ -2,6 +2,7 @@
 
 namespace App\Services\Marketing;
 
+use App\Services\Privacy\ConsentRules;
 use Illuminate\Container\Attributes\Singleton;
 
 /**
@@ -29,7 +30,7 @@ use Illuminate\Container\Attributes\Singleton;
  *  - **Every row is scoped** by {@see MarketingConsentRecorder}, so the storefront and the selling company are on it without this having
  *    to pass them.
  *
- * **It is dormant twice over**: `marketing.consent.ask_on_the_forms` ships off, and it asks nothing while the consent gate itself is off,
+ * **Without the consent rule of the panel it is dormant twice over**: `marketing.consent.ask_on_the_forms` ships off, and it asks nothing while the consent gate itself is off,
  * which it is until both its own switch is on and its table exists. With either off {@see offered()} is false, the forms draw nothing, and this writes nothing -- which is the Saudi
  * platform exactly as it runs today.
  */
@@ -48,12 +49,15 @@ final class MarketingConsentChoice
     /**
      * Whether the forms ask at all.
      *
-     * False while this switch is off AND false while the consent gate itself is off, which includes the table not existing: a store that
+     * The consent rule of the panel asks on them by itself, unless the owner chose to ask nobody. Without it, false while this switch is off AND false while the consent gate itself is off, which includes the table not existing: a store that
      * asks a customer for a decision it would not then honour is worse than a store that does not ask.
      */
     public function offered(): bool
     {
-        return (bool) config('marketing.consent.ask_on_the_forms', false) && $this->gate->enabled();
+        $rules = app(ConsentRules::class);
+        $isAsked = $rules->decidesMarketing() ? $rules->ofThisShop() !== ConsentRules::DO_NOT_ASK : (bool) config('marketing.consent.ask_on_the_forms', false);
+
+        return $isAsked && $this->gate->enabled();
     }
 
     /**

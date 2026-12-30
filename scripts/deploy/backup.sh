@@ -6,7 +6,7 @@
 #
 # It needs the other scripts of the deployment package's tools/ beside it. It writes only into --to.
 #
-# Writes one directory:  db.sql.gz  database-contents.txt  row-counts.txt  files.tar.gz  SHA256SUMS  RESTORE.txt  tools/
+# Writes one directory:  db.sql.gz  database-contents.txt  rows-in-dump.txt  row-counts.txt  files.tar.gz  SHA256SUMS  RESTORE.txt  tools/
 # (tools/ is these scripts, so that the backup can be put back long after the package it was made with is gone) and prints where it is.
 # The output of this script is not secret. The BACKUP is: it holds the .env file and customer data, so it stays on the server (or on
 # storage you control), never on GitHub and never in a third-party service.
@@ -131,7 +131,9 @@ case "$FREE_KB" in
   *)
     NEEDED_KB=$(( (DB_KB + FILES_KB) / 2 ))
     if [ "$FREE_KB" -lt "$NEEDED_KB" ] && [ "$FORCE_LOW_DISK" = 0 ]; then
-      fail "only $((FREE_KB / 1024)) MB free where the backup goes; about $((NEEDED_KB / 1024)) MB are needed. Free some space, use --no-vendor / --no-uploads, or --to=<another disk>."
+      SMALLER=""
+      [ "$DO_FILES" = 1 ] && SMALLER="leave files out (--no-vendor / --no-uploads), "
+      fail "only $((FREE_KB / 1024)) MB free where the backup goes; about $((NEEDED_KB / 1024)) MB are needed. Free some space, ${SMALLER}or choose a folder on another disk."
     fi ;;
 esac
 
@@ -159,6 +161,11 @@ if [ "$DO_DB" = 1 ]; then
   done
   tables="$(mysql --defaults-extra-file="$DEFAULTS" -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='$DB_NAME'" 2>/dev/null || echo 0)"
   printf '%s\t%s\n' "(tables in the database)" "$tables" >> "$DEST/row-counts.txt"
+
+  # What the dump really holds, for a restore to be measured by. The counts above were asked of the shop a moment later.
+  rows_in_dump "$DEST/db.sql.gz" > "$DEST/rows-in-dump.txt" || fail "the rows in the dump could not be counted."
+  EMPTIED="$(emptied_in_dump "$DEST/rows-in-dump.txt" "$DEST/row-counts.txt")"
+  [ -z "$EMPTIED" ] || fail "the dump holds no row of a table that has rows: $(printf '%s' "$EMPTIED" | cut -f1 | paste -sd' ' -). Do not deploy."
   echo "  db.sql.gz: $(du -h "$DEST/db.sql.gz" | cut -f1), complete."
 fi
 
@@ -177,7 +184,7 @@ if [ "$DO_DB" = 1 ]; then
   for tool in "${TOOLS[@]}"; do cp "$HERE/$tool" "$DEST/tools/$tool"; done
 fi
 
-( cd "$DEST" && sha256sum $( [ "$DO_DB" = 1 ] && echo db.sql.gz database-contents.txt row-counts.txt "${TOOLS[@]/#/tools/}" ) $( [ "$DO_FILES" = 1 ] && echo files.tar.gz ) > SHA256SUMS )
+( cd "$DEST" && sha256sum $( [ "$DO_DB" = 1 ] && echo db.sql.gz database-contents.txt rows-in-dump.txt row-counts.txt "${TOOLS[@]/#/tools/}" ) $( [ "$DO_FILES" = 1 ] && echo files.tar.gz ) > SHA256SUMS )
 
 # A second backup goes beside this one, so it needs the same leave to be written there.
 KEEP_AS_IT_IS="--db-only"
@@ -209,7 +216,7 @@ DONE=1
 
 echo
 echo "Backup complete: $DEST"
-for name in db.sql.gz database-contents.txt files.tar.gz row-counts.txt SHA256SUMS RESTORE.txt; do
+for name in db.sql.gz database-contents.txt files.tar.gz rows-in-dump.txt row-counts.txt SHA256SUMS RESTORE.txt; do
   if [ -f "$DEST/$name" ]; then printf '  %s  %s\n' "$(wc -c < "$DEST/$name" | tr -d ' ')" "$name"; fi
 done
 echo "Keep it off GitHub and off third-party storage: it contains .env and customer data."

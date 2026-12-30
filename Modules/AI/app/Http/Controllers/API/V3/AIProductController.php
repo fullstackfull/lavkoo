@@ -116,7 +116,6 @@ class AIProductController extends Controller
             $imageFile = $request->file('image');
             $imagePath = $this->aiContentGeneratorService->getAnalyizeImagePath($imageFile);
             $result = $this->aiContentGeneratorService->generateContent(contentType: "generate_title_from_image", imageUrl: $imagePath['imageFullPath']);
-            $this->aiContentGeneratorService->deleteAiImage($imagePath['imageName'], 'product');
             return $this->successResponse(data: $result, status: 200);
         } catch (Exception $e) {
             return $this->errorResponseFor($e);

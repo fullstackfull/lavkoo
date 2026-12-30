@@ -36,7 +36,7 @@
         "forms": [
             "admin.settings.policies.update"
         ],
-        "fields": 6,
+        "fields": 8,
         "old look": 0,
         "state": "composed",
         "composed": "Every rule on the line of what it may be, its knob can be drawn along it, the usual value is marked on it and one touch leads back to it."

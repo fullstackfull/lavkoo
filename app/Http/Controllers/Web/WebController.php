@@ -5,14 +5,18 @@ namespace App\Http\Controllers\Web;
 use App\Enums\PagedList;
 use App\Services\Catalogue\BrandLetters;
 use App\Services\Catalogue\PriceFilter;
+use App\Services\Checkout\TriesAtCheckout;
+use App\Services\Checkout\WaysToPay;
 use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Wallet\MarketBalanceReader;
 use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Services\Identity\RegisteredCustomer;
+use App\Services\Identity\PasswordOfAPendingAccount;
 use App\Services\Payments\Bnpl\BnplOffer;
 use App\Services\Payments\CheckoutCurrency;
 use App\Services\Address\AddressSchema;
 use App\Services\Address\StorefrontAddressService;
+use App\Services\Checkout\OneOrderPerCheckoutSubmit;
 use App\Services\Checkout\OrderRefused;
 use App\Services\Customer\WalletOrderDebit;
 use App\Services\Analytics\Analytics;
@@ -76,6 +80,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -587,6 +592,7 @@ class WebController extends Controller
 
         if (session()->has('address_id') && session()->has('billing_address_id')) {
             return view(VIEW_FILE_NAMES['payment_details'], [
+                'checkoutKey' => (string) Str::uuid(),
                 'cashOnDeliveryBtnShow' => $cashOnDeliveryBtnShow,
                 'cash_on_delivery' => $cashOnDeliveryStatus,
                 'digital_payment' => getWebConfig(name: 'digital_payment'),
@@ -646,6 +652,17 @@ class WebController extends Controller
         );
     }
 
+    /** Asked by every door of the website before it reads a price or a shelf: how often, and whether this basket may be paid this way now. */
+    private function assertMayOrder(Request $request, string $method): void
+    {
+        app(TriesAtCheckout::class)->countAnOrder(request: $request);
+        app(WaysToPay::class)->assertMayPayANewOrder(
+            method: $method,
+            isAGuest: !auth('customer')->check(),
+            cartGroupIds: CartManager::get_cart_group_ids(request: $request, type: 'checked'),
+        );
+    }
+
     public function getCashOnDeliveryCheckoutComplete(Request $request): View|RedirectResponse|JsonResponse
     {
         if ($request['payment_method'] != 'cash_on_delivery') {
@@ -656,6 +673,11 @@ class WebController extends Controller
             }
             return back()->with('error', translate('Something_went_wrong'));
         }
+
+        if ($answer = $this->answerOfAPageThatPlacedItsOrder(request: $request)) {
+            return $answer;
+        }
+        $this->assertMayOrder(request: $request, method: StorefrontPaymentMethods::CASH_ON_DELIVERY);
 
         $response = OrderManager::checkValidationForCheckoutPages($request);
         if ($response['status'] == 0) {
@@ -669,16 +691,6 @@ class WebController extends Controller
                 Toastr::error($message);
             }
             return isset($response['redirect']) ? redirect($response['redirect']) : redirect('/');
-        }
-
-        $codBlockedReason = app(CheckoutCodGuard::class)->blockedReason(CartManager::get_cart_group_ids(request: $request, type: 'checked'));
-        if ($codBlockedReason) {
-            if ($request->ajax()) {
-                return response()->json(['status' => 0, 'message' => $codBlockedReason]);
-            }
-            Toastr::error($codBlockedReason);
-
-            return back();
         }
 
         // H1-06: the same engine the API asks, asked here too, so the website and the app refuse the same basket for the same reason. With
@@ -773,7 +785,7 @@ class WebController extends Controller
                 'email' => $newCustomerRegister['email'],
                 'phone' => $newCustomerRegister['phone'],
                 'is_active' => 1,
-                'password' => bcrypt($newCustomerRegister['password']),
+                'password' => PasswordOfAPendingAccount::hashIn($newCustomerRegister),
                 'referral_code' => $newCustomerRegister['referral_code'],
             ]);
             app(MarketingConsentChoice::class)->recordTheCarriedAnswers(
@@ -826,27 +838,55 @@ class WebController extends Controller
             return back();
         }
 
-        $isNewCustomerInSession = session('newCustomerRegister');
-        session(['order_success_ids' => $orderIds, 'isNewCustomerInSession' => $isNewCustomerInSession]);
-        session()->forget('newCustomerRegister');
-        session()->forget('newRegisterCustomerInfo');
-        if ($request->ajax()) {
-            if (auth()->guard('customer')->check()) {
-                $redirectUrl = route('account-oder');
-            } else {
-                $redirectUrl = route('home');
-            }
-            return response()->json([
-                'status' => 1,
-                'message' => translate('Order_Placed_Successfully'),
-                'redirect' => $redirectUrl
+        $this->rememberTheOrdersOfThisSubmit(request: $request, orderIds: $orderIds);
 
-            ]);
+        return $this->answerOfAPlacedOrder(request: $request);
+    }
+
+    /** @param list<int|string> $orderIds */
+    private function rememberTheOrdersOfThisSubmit(Request $request, array $orderIds): void
+    {
+        session(['order_success_ids' => $orderIds, 'isNewCustomerInSession' => session('newCustomerRegister')]);
+        session()->forget(['newCustomerRegister', 'newRegisterCustomerInfo']);
+        OneOrderPerCheckoutSubmit::rememberOnTheWebsite(request: $request);
+    }
+
+    /**
+     * A second click is answered as the first was. Goods that came into the basket since are another order: they are not called placed, and the page is
+     * opened again for them.
+     */
+    private function answerOfAPageThatPlacedItsOrder(Request $request): RedirectResponse|JsonResponse|null
+    {
+        $placedAt = OneOrderPerCheckoutSubmit::placedOnTheWebsiteAt(request: $request, customerId: auth('customer')->id());
+        if ($placedAt === null) {
+            return null;
         }
-        if(auth()->guard('customer')->check()) {
-            return redirect()->route('account-oder');
+
+        $hasNewGoods = Cart::query()
+            ->whereIn('cart_group_id', CartManager::get_cart_group_ids(request: $request, type: 'checked'))
+            ->where('is_checked', 1)
+            ->where('updated_at', '>', $placedAt)
+            ->exists();
+        if (!$hasNewGoods) {
+            return $this->answerOfAPlacedOrder(request: $request);
         }
-        return redirect(route('home'));
+
+        $message = translate('that_order_was_placed_already_this_page_shows_your_new_basket');
+        if ($request->ajax()) {
+            return response()->json(['status' => 0, 'message' => $message, 'redirect' => route('checkout-payment')]);
+        }
+        Toastr::info($message);
+
+        return redirect()->route('checkout-payment');
+    }
+
+    private function answerOfAPlacedOrder(Request $request): RedirectResponse|JsonResponse
+    {
+        $redirectUrl = route(auth()->guard('customer')->check() ? 'account-oder' : 'home');
+
+        return $request->ajax()
+            ? response()->json(['status' => 1, 'message' => translate('Order_Placed_Successfully'), 'redirect' => $redirectUrl])
+            : redirect($redirectUrl);
     }
 
     public function getOrderPlaceView(Request $request): View
@@ -863,11 +903,16 @@ class WebController extends Controller
         ]);
     }
 
-    public function getOfflinePaymentCheckoutComplete(Request $request): View|RedirectResponse
+    public function getOfflinePaymentCheckoutComplete(Request $request): View|RedirectResponse|JsonResponse
     {
         if ($request['payment_method'] != 'offline_payment') {
             return back()->with('error', translate('something_went_wrong'));
         }
+
+        if ($answer = $this->answerOfAPageThatPlacedItsOrder(request: $request)) {
+            return $answer;
+        }
+        $this->assertMayOrder(request: $request, method: StorefrontPaymentMethods::OFFLINE_PAYMENT);
 
         if (!session('address_id') && !session('billing_address_id')) {
             Toastr::error(translate('Please_update_address_information'));
@@ -955,7 +1000,7 @@ class WebController extends Controller
                 'email' => $newCustomerRegister['email'],
                 'phone' => $newCustomerRegister['phone'],
                 'is_active' => 1,
-                'password' => bcrypt($newCustomerRegister['password']),
+                'password' => PasswordOfAPendingAccount::hashIn($newCustomerRegister),
                 'referral_code' => $newCustomerRegister['referral_code'],
             ]);
             app(MarketingConsentChoice::class)->recordTheCarriedAnswers(
@@ -991,18 +1036,18 @@ class WebController extends Controller
             return back();
         }
 
-        $isNewCustomerInSession = session('newCustomerRegister');
-        session(['order_success_ids' => $orderIds, 'isNewCustomerInSession' => $isNewCustomerInSession]);
-        session()->forget('newCustomerRegister');
-        session()->forget('newRegisterCustomerInfo');
-        if(auth()->guard('customer')->check()) {
-            return redirect()->route('account-oder');
-        }
-        return redirect(route('home'));
+        $this->rememberTheOrdersOfThisSubmit(request: $request, orderIds: $orderIds);
+
+        return $this->answerOfAPlacedOrder(request: $request);
     }
 
-    public function checkout_complete_wallet(Request $request): View|RedirectResponse
+    public function checkout_complete_wallet(Request $request): View|RedirectResponse|JsonResponse
     {
+        if ($answer = $this->answerOfAPageThatPlacedItsOrder(request: $request)) {
+            return $answer;
+        }
+        $this->assertMayOrder(request: $request, method: WaysToPay::WALLET);
+
         if (!session('address_id') && !session('billing_address_id')) {
             Toastr::error(translate('Please_update_address_information'));
             return redirect()->route('checkout-details');
@@ -1106,6 +1151,7 @@ class WebController extends Controller
 
         }
 
+        OneOrderPerCheckoutSubmit::rememberOnTheWebsite(request: $request);
         if (session()->has('payment_mode') && session('payment_mode') == 'app') {
             return redirect()->route('payment-success');
         }
@@ -1582,6 +1628,11 @@ class WebController extends Controller
         $verification = DigitalProductOtpVerification::where(['token' => $request->otp, 'order_details_id' => $request->order_details_id])->first();
         $orderDetailsData = OrderDetail::with('order.customer')->find($request->order_details_id);
 
+        // Before the code is looked at, which is spent once it was right.
+        if ($orderDetailsData && !$orderDetailsData->isOfAPaidOrder()) {
+            return response()->json(['status' => 0, 'message' => translate('Payment_must_be_confirmed_first') . ' !!']);
+        }
+
         if ($verification) {
             $fileName = '';
             $fileExist = false;
@@ -1617,6 +1668,11 @@ class WebController extends Controller
 
     public function getDigitalProductDownloadOtpReset(Request $request): JsonResponse
     {
+        $line = OrderDetail::with('order')->find($request->order_details_id);
+        if ($line?->order && !$line->isOfAPaidOrder()) {
+            return response()->json(['status' => 0, 'message' => translate('Payment_must_be_confirmed_first') . ' !!']);
+        }
+
         $tokenInfo = DigitalProductOtpVerification::where(['order_details_id' => $request->order_details_id])->first();
         $otpIntervalTime = app(OneTimeCodeResendInterval::class)->seconds();
         if (isset($tokenInfo) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($tokenInfo->created_at)) {
@@ -1630,7 +1686,7 @@ class WebController extends Controller
         } else {
             $guestEmail = '';
             $guestPhone = '';
-            $token = random_int(1000, 9999);
+            $token = random_int(100000, 999999);
 
             $orderDetailsData = OrderDetail::with('order.customer')->find($request['order_details_id']);
             if (!$orderDetailsData?->order) {
@@ -1722,7 +1778,7 @@ class WebController extends Controller
         }
 
         if (($emailServicesSmtp['status'] ?? 0) || $smsConfigStatus) {
-            $token = random_int(1000, 9999);
+            $token = random_int(100000, 999999);
             if ($customer['email'] == '' && $customer['phone'] == '') {
                 return response()->json([
                     'status' => $status,

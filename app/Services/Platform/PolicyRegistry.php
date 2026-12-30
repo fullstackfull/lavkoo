@@ -2,7 +2,18 @@
 
 namespace App\Services\Platform;
 
+use App\Http\Middleware\RecordWhatIsDownloaded;
+use App\Http\Middleware\SayHowAPageMayBeUsed;
+use App\Services\Address\MapLookup;
+use App\Services\Identity\GuestIdentifier;
+use App\Services\Identity\SignInOfAnApp;
 use App\Services\Money\MoneyRules;
+use App\Services\Privacy\ClosedAccounts;
+use App\Services\Privacy\ConsentRules;
+use App\Services\Privacy\FormerlyClosedAccounts;
+use App\Services\Privacy\ForgottenGuests;
+use App\Services\Security\WhereAPageMayLoadFrom;
+use Modules\AI\app\Services\AIUsageManagerService;
 
 /**
  * Every rule the platform applies to itself, declared in one place.
@@ -34,11 +45,13 @@ class PolicyRegistry
      * group => [title, help, module, policies[key => definition]]
      *
      * A definition is:
-     *   type     int | decimal | ratio | choice | multi_choice | time | toggle | days_by_country
+     *   type     int | decimal | ratio | choice | multi_choice | time | toggle | days_by_country | choice_by_country
      *   default  the shipped value — what the constant held
      *   min/max  bounds for the numeric types; a stored value outside them is clamped, not obeyed
      *   step     the smallest change of a decimal, for one that is not kept in hundredths
-     *   options  for choice / multi_choice
+     *   options  for choice / multi_choice / choice_by_country, whose first option answers for a country nobody chose for
+     *   fixed_in the countries whose answer is the first option and is not the owner's to change, for choice_by_country
+     *   until    a rule that is asked about only until the one named here is in force, optional
      *   label    translation key
      *   help     translation key, optional
      *   unit     translation key shown after the input, optional
@@ -129,6 +142,11 @@ class PolicyRegistry
                     'type' => 'int', 'default' => 3, 'min' => 1, 'max' => 1000,
                     'label' => 'units_on_hand_before_unsold_stock_is_worth_raising',
                 ],
+                'returned_goods_wait_for_a_look' => [
+                    'type' => 'toggle', 'default' => true,
+                    'label' => 'goods_of_a_returned_order_wait_until_somebody_looks_at_them',
+                    'help' => 'off_puts_every_returned_or_failed_order_straight_back_on_the_shelf',
+                ],
             ],
         ],
 
@@ -148,6 +166,11 @@ class PolicyRegistry
                 'catalog_price_swing_hours' => [
                     'type' => 'int', 'default' => 48, 'min' => 1, 'max' => 720,
                     'label' => 'hours_a_price_change_is_watched_for',
+                ],
+                AIUsageManagerService::ANSWERS_OF_THE_SHOP => [
+                    'type' => 'int', 'default' => 0, 'min' => 0, 'max' => 1000000,
+                    'label' => 'texts_the_writing_assistant_may_write_for_the_whole_shop_in_a_month',
+                    'help' => 'sellers_customers_and_your_own_people_together_zero_sets_no_limit',
                 ],
             ],
         ],
@@ -287,6 +310,78 @@ class PolicyRegistry
                     'type' => 'int', 'default' => 3000, 'min' => 60, 'max' => 100000,
                     'label' => 'api_requests_allowed_per_minute_per_client',
                 ],
+                MapLookup::PER_MINUTE => [
+                    'type' => 'int', 'default' => 90, 'min' => 10, 'max' => 1000,
+                    'label' => 'map_questions_one_visitor_may_ask_in_a_minute',
+                    'help' => 'every_address_search_in_the_app_is_paid_for_with_your_google_key',
+                ],
+                MapLookup::PER_DAY => [
+                    'type' => 'int', 'default' => 2000, 'min' => 50, 'max' => 100000,
+                    'label' => 'map_questions_one_visitor_may_ask_in_a_day',
+                ],
+                MapLookup::OF_AN_ADDRESS_PER_MINUTE => [
+                    'type' => 'int', 'default' => 900, 'min' => 90, 'max' => 100000,
+                    'label' => 'map_questions_one_network_address_may_ask_in_a_minute',
+                    'help' => 'many_visitors_may_share_one_address_so_this_is_much_higher_than_the_figure_of_one_visitor',
+                ],
+                MapLookup::OF_AN_ADDRESS_PER_DAY => [
+                    'type' => 'int', 'default' => 20000, 'min' => 500, 'max' => 10000000,
+                    'label' => 'map_questions_one_network_address_may_ask_in_a_day',
+                    'help' => 'a_warning_is_given_on_the_monitoring_page_and_in_the_log_when_four_fifths_are_used',
+                ],
+                MapLookup::WARN_AFTER => [
+                    'type' => 'int', 'default' => 5000, 'min' => 0, 'max' => 10000000,
+                    'label' => 'write_a_warning_after_this_many_map_questions_of_the_whole_shop_in_a_day',
+                    'help' => 'zero_writes_none_the_warning_is_in_the_log_of_the_server',
+                ],
+                RecordWhatIsDownloaded::PER_HOUR => [
+                    'type' => 'int', 'default' => 60, 'min' => 0, 'max' => 10000,
+                    'label' => 'lists_one_person_may_take_out_of_a_panel_in_an_hour',
+                    'help' => 'zero_sets_no_limit_each_list_that_is_taken_is_written_in_the_audit_trail',
+                ],
+                RecordWhatIsDownloaded::LARGE => [
+                    'type' => 'int', 'default' => 5000, 'min' => 0, 'max' => 10000000,
+                    'label' => 'give_a_warning_when_a_list_that_is_taken_has_this_many_lines',
+                    'help' => 'zero_gives_none_the_warning_is_on_the_security_page_of_the_monitoring',
+                ],
+                WhereAPageMayLoadFrom::SWITCH => [
+                    'type' => 'toggle', 'default' => true,
+                    'label' => 'watch_from_where_the_pages_load_their_scripts',
+                    'help' => 'nothing_is_stopped_what_an_unknown_place_sends_is_written_in_the_log_of_the_server_once_a_day',
+                ],
+                SayHowAPageMayBeUsed::HTTPS_DAYS => [
+                    'type' => 'int', 'default' => 0, 'min' => 0, 'max' => 730,
+                    'label' => 'days_a_browser_refuses_to_open_the_shop_without_https',
+                    'help' => 'zero_is_off_begin_with_1_day_and_raise_it_only_while_the_certificate_renews_by_itself',
+                ],
+                SignInOfAnApp::DAYS_UNUSED => [
+                    'type' => 'int', 'default' => 90, 'min' => 7, 'max' => 730,
+                    'label' => 'days_after_which_a_sign_in_of_an_app_nobody_uses_is_over',
+                    'help' => 'whoever_opens_the_app_at_least_this_often_stays_signed_in_it_holds_for_customers_sellers_staff_and_riders',
+                ],
+                GuestIdentifier::THE_RULE => [
+                    'type' => 'toggle', 'default' => true, 'default_from' => [GuestIdentifier::class, 'anOldReleaseMayBuyUntilTheOwnerDecides'],
+                    'label' => 'guests_on_an_old_release_of_the_app_may_still_buy',
+                    'help' => 'they_see_again_only_what_the_same_phone_has_just_written_turn_it_off_once_the_old_releases_are_out_of_use',
+                ],
+                'checkout_orders_per_customer' => [
+                    'type' => 'int', 'default' => 30, 'min' => 5, 'max' => 100000,
+                    'label' => 'orders_one_customer_may_send_in_ten_minutes',
+                ],
+                'checkout_orders_per_address' => [
+                    'type' => 'int', 'default' => 300, 'min' => 20, 'max' => 100000,
+                    'label' => 'orders_one_address_may_send_in_ten_minutes',
+                    'help' => 'many_customers_of_one_telephone_company_share_one_address',
+                ],
+                'checkout_coupons_per_customer' => [
+                    'type' => 'int', 'default' => 30, 'min' => 5, 'max' => 100000,
+                    'label' => 'coupons_one_customer_may_try_in_ten_minutes',
+                ],
+                'checkout_coupons_per_address' => [
+                    'type' => 'int', 'default' => 300, 'min' => 20, 'max' => 100000,
+                    'label' => 'coupons_one_address_may_try_in_ten_minutes',
+                    'help' => 'many_customers_of_one_telephone_company_share_one_address',
+                ],
             ],
         ],
 
@@ -304,8 +399,15 @@ class PolicyRegistry
                     'label' => 'honour_the_do_not_track_header',
                     'help' => 'refused_visits_are_counted_on_the_data_quality_screen_so_the_drop_has_an_explanation',
                 ],
+                ConsentRules::RULE => [
+                    'type' => 'choice_by_country', 'default' => [],
+                    'options' => [ConsentRules::ASK_FIRST, ConsentRules::TELL, ConsentRules::DO_NOT_ASK],
+                    'fixed_in' => ConsentRules::ALWAYS_ASKED,
+                    'label' => 'before_measuring_advertising_and_marketing_messages',
+                    'help' => 'one_answer_for_all_three_nothing_waits_for_the_basket_the_sign_in_the_language_or_the_letters_of_an_order',
+                ],
                 'analytics_require_consent' => [
-                    'type' => 'toggle', 'default' => false,
+                    'type' => 'toggle', 'default' => false, 'until' => ConsentRules::RULE,
                     'label' => 'measure_nothing_until_a_visitor_accepts_cookies',
                 ],
                 'analytics_mask_ip' => [
@@ -344,6 +446,25 @@ class PolicyRegistry
                     'type' => 'int', 'default' => 1100, 'min' => 1, 'max' => 3650,
                     'label' => 'days_the_daily_rollups_are_kept',
                     'help' => 'the_rollups_are_small_and_are_what_every_long_range_chart_reads',
+                ],
+                ClosedAccounts::DAYS_KEPT => [
+                    'type' => 'int', 'default' => 180, 'min' => 1, 'max' => 3650,
+                    'label' => 'days_the_conversations_of_a_closed_account_wait_at_most',
+                    'help' => 'they_wait_only_while_an_order_a_payment_a_refund_or_a_complaint_is_open',
+                ],
+                FormerlyClosedAccounts::IS_CLEARED => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'clear_what_formerly_closed_accounts_left_behind',
+                    'help' => 'addresses_baskets_conversations_and_pictures_go_for_good_take_a_backup_first',
+                ],
+                ForgottenGuests::ADDRESS_DAYS => [
+                    'type' => 'int', 'default' => 30, 'min' => 1, 'max' => 3650,
+                    'label' => 'days_the_network_address_of_a_visitor_without_an_account_is_kept',
+                ],
+                ForgottenGuests::GUEST_DAYS => [
+                    'type' => 'int', 'default' => 0, 'min' => 0, 'max' => 3650,
+                    'label' => 'days_a_visitor_without_a_cart_an_order_or_an_address_is_kept',
+                    'help' => 'zero_keeps_them_an_installed_app_that_was_not_opened_for_longer_may_have_to_begin_anew',
                 ],
             ],
         ],

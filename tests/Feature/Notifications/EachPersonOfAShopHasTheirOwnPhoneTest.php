@@ -441,7 +441,8 @@ class EachPersonOfAShopHasTheirOwnPhoneTest extends ShopPhonesTestCase
     {
         $this->registerThePhone($this->staffWhoMay(['orders.view'], 'packer')['session'], 'phone-of-the-packer')->assertOk();
 
-        $this->inTheSellerApp(self::OWNER, 'PUT', 'seller-update', ['f_name' => 'Owner', 'l_name' => 'One', 'phone' => '0550000001', 'password' => 'Another-Pass-1!'])->assertOk();
+        DB::table('sellers')->where('id', self::SHOP)->update(['password' => bcrypt('The-present-one-1!')]);
+        $this->inTheSellerApp(self::OWNER, 'PUT', 'seller-update', ['f_name' => 'Owner', 'l_name' => 'One', 'phone' => '0550000001', 'password' => 'Another-Pass-1!', 'current_password' => 'The-present-one-1!'])->assertOk();
 
         DB::table('sellers')->where('id', self::SHOP)->update(['auth_token' => self::OWNER]);
         $this->anOrderIsPlaced();

@@ -177,7 +177,7 @@ class DeploymentsPanel implements Panel
                 ? 'The recorder command is installed in this build. Whether the deploy script actually calls it cannot be read from here — a row in the table is the only evidence of that.'
                 : 'No recorder command is installed, so nothing in this build can write a deployment row at all.',
             'remedy' => $installed
-                ? 'Add `' . self::RECORDER_COMMAND . ' --by="$(whoami)" --duration=$SECONDS` as the last step of the deploy script (docs/audit/deployment-runbook.md).'
+                ? 'Add `' . self::RECORDER_COMMAND . ' --by="$(whoami)" --duration=$SECONDS` as the last step of the deploy script.'
                 : 'Restore app/Console/Commands/MonitoringDeployRecorded.php, then call `' . self::RECORDER_COMMAND . '` from the deploy script.',
             'source' => 'app/Console/Commands/MonitoringDeployRecorded.php',
         ];

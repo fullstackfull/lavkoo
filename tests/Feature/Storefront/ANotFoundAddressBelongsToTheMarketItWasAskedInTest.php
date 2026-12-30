@@ -107,6 +107,15 @@ class ANotFoundAddressBelongsToTheMarketItWasAskedInTest extends TestCase
         $this->assertSame(0, DB::table(self::TABLE)->count(), 'with the switch off nothing is written at all, which is where every installation is today');
     }
 
+    public function test_the_secret_a_carrier_calls_with_is_not_written_down(): void
+    {
+        $this->theOperatorSwitchesTheLogOn();
+
+        $this->askFor('api/fulfillment-webhooks/torod-point/the-secret-of-the-carrier/no-such-type');
+
+        $this->assertStringEndsWith('/fulfillment-webhooks/torod-point/***/no-such-type', (string) DB::table(self::TABLE)->value('url'));
+    }
+
     public function test_the_same_address_not_found_in_two_markets_is_two_rows(): void
     {
         $this->theOperatorSwitchesTheLogOn();

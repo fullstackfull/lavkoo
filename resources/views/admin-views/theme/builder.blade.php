@@ -10,8 +10,8 @@
 @section('title', translate('Theme_Builder'))
 
 @push('css_or_js')
-    <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/lavkoo/css/builder.css') }}?v={{ @filemtime(public_path('assets/lavkoo/css/builder.css')) ?: 1 }}">
-    <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/lavkoo/css/studio.css') }}?v={{ @filemtime(public_path('assets/lavkoo/css/studio.css')) ?: 1 }}">
+    <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/lavkoo/css/builder.css') }}">
+    <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/lavkoo/css/studio.css') }}">
 @endpush
 
 @section('content')
@@ -425,8 +425,8 @@
 @endsection
 
 @push('script')
-    <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/builder.js') }}?v={{ @filemtime(public_path('assets/lavkoo/js/builder.js')) ?: 1 }}"></script>
-    <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/media.js') }}?v={{ @filemtime(public_path('assets/lavkoo/js/media.js')) ?: 1 }}"></script>
-    <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/workshop.js') }}?v={{ @filemtime(public_path('assets/lavkoo/js/workshop.js')) ?: 1 }}"></script>
-    <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/studio.js') }}?v={{ @filemtime(public_path('assets/lavkoo/js/studio.js')) ?: 1 }}"></script>
+    <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/builder.js') }}"></script>
+    <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/media.js') }}"></script>
+    <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/workshop.js') }}"></script>
+    <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/studio.js') }}"></script>
 @endpush

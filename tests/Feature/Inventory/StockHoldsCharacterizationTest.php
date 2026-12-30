@@ -12,7 +12,9 @@ use App\Models\ReturnShipment;
 use App\Repositories\OrderRepository;
 use App\Services\Fulfillment\FulfillmentSchema;
 use App\Services\Fulfillment\ShipmentTracker;
+use App\Services\Marketplace\GoodsThatCameBack;
 use App\Services\Marketplace\ReturnLogisticsService;
+use App\Services\Platform\Policy;
 use App\Services\SalesChannels\Dispatch\ChannelOrderMarker;
 use App\Services\SalesChannels\Inventory\ReservationService;
 use App\Utils\OrderManager;
@@ -54,6 +56,8 @@ class StockHoldsCharacterizationTest extends TestCase
         $this->buildSalesChannelSchema();
         $this->addTheStockFlagTheRealMigrationAdds();
         $this->buildReturnShipmentsTable();
+        // The two writers of one shelf, as a shop reads them that has every returned order go straight back on it. What waits for a look: RestockThroughTheRealRoutesTest.
+        app(Policy::class)->save([GoodsThatCameBack::SWITCH => false]);
         ChannelOrderMarker::forget();
         Http::preventStrayRequests();
     }
@@ -132,6 +136,7 @@ class StockHoldsCharacterizationTest extends TestCase
             'product_id' => self::PRODUCT,
             'qty' => $quantity,
             'reason' => 'damaged_box',
+            'restock' => true,
         ]);
     }
 

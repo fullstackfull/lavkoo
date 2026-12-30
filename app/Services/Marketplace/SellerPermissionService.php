@@ -6,8 +6,10 @@ use App\Models\Seller;
 use App\Models\SellerApiKey;
 use App\Models\SellerRole;
 use App\Models\SellerStaff;
+use App\Services\Identity\SignInOfAnApp;
 use App\Services\PlatformAdmin\PlatformSellerTaskApprovals;
 use App\Services\Pos\UnsentSaleWriteOff;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -23,6 +25,10 @@ use Illuminate\Support\Facades\Schema;
  */
 class SellerPermissionService
 {
+    public function __construct(private readonly SignInOfAnApp $signIns)
+    {
+    }
+
     /**
      * The permission catalog, grouped for the management UI. Keys are the stable identifiers a role
      * stores and enforcement will check; the labels are translatable.
@@ -146,16 +152,15 @@ class SellerPermissionService
      */
     public function principalFor(string $token): ?SellerPrincipal
     {
-        $seller = Seller::approved()->where('auth_token', $token)->first();
-        if ($seller) {
-            return SellerPrincipal::owner($seller);
+        $staff = $this->signIns->holderAmong(
+            $token,
+            static fn (string $kept): Builder => Seller::approved()->where('auth_token', $kept),
+            static fn (string $kept): ?Builder => Schema::hasTable('seller_staff') ? SellerStaff::with('role')->where('auth_token', $kept) : null,
+        );
+        if ($staff instanceof Seller) {
+            return SellerPrincipal::owner($staff);
         }
 
-        if (!Schema::hasTable('seller_staff')) {
-            return null;
-        }
-
-        $staff = SellerStaff::with('role')->where('auth_token', $token)->first();
         if (!$staff || $staff->status !== SellerStaff::STATUS_ACTIVE) {
             return null;
         }

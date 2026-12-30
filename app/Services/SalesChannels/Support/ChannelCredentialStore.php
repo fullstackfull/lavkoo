@@ -86,9 +86,8 @@ class ChannelCredentialStore
             }
             if ($changed !== []) {
                 // A token was obtained with the previous secrets: it is not good for the new ones.
-                $values = array_diff_key($values, array_flip(self::RUNTIME_KEYS[$account->channel] ?? []));
+                $this->store($row, array_diff_key($values, array_flip(self::RUNTIME_KEYS[$account->channel] ?? [])));
             }
-            $this->store($row, $values);
             $account->setRawAttributes($row->getAttributes(), true);
 
             return $changed;

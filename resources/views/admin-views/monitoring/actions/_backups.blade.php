@@ -1,5 +1,19 @@
-{{-- Two reports, no action on any data: that a copy was taken elsewhere, and that one was tried back. The page itself never takes a copy, and says so. --}}
+{{-- Where the shop puts its own copies, and two reports: that a copy was taken elsewhere, and that one was tried back. --}}
 @if ($permissions->canEditSettings())
+    <x-k.dialog id="k-plan" :title="translate('the_shops_own_copies')">
+        <form action="{{ route('admin.monitoring.actions.backups.plan') }}" method="post">
+            @csrf
+            <div class="modal-body k-fields">
+                <p>{{ translate('once_a_day_the_database_is_copied_and_locked_with_a_key_the_uploaded_files_are_only_listed') }}</p>
+                <x-k.field :label="translate('the_folder_for_the_copies')" for="plan-directory" :hint="translate('a_folder_outside_the_shop_that_no_browser_reaches_empty_means_no_copies')"><input class="k-input" id="plan-directory" name="directory" maxlength="150" dir="ltr" value="{{ $plan['directory'] }}" placeholder="/home/…/shop-backups"></x-k.field>
+                <x-k.field :label="translate('at_which_hour')" for="plan-hour" :hint="translate('choose_an_hour_when_few_people_buy')"><input class="k-input" id="plan-hour" name="hour" type="number" min="0" max="23" required dir="ltr" value="{{ $plan['hour'] }}"></x-k.field>
+                <x-k.field :label="translate('for_how_many_days_a_copy_is_kept')" for="plan-days" :hint="translate('the_newest_copy_always_stays')"><input class="k-input" id="plan-days" name="keep_days" type="number" min="1" max="365" required dir="ltr" value="{{ $plan['keep_days'] }}"></x-k.field>
+                <label class="k-answer"><input type="checkbox" name="outside" value="1" @checked($plan['outside'])><span>{{ translate('send_every_copy_to_an_outside_storage_too') }}</span></label>
+                @unless ($plan['outside_is_set_up'])<p>{{ translate('its_access_is_written_into_the_file_env_of_the_server_and_is_not_there_yet') }}</p>@endunless
+            </div>
+            <div class="modal-footer"><button type="button" class="k-btn k-btn--ghost" data-bs-dismiss="modal">{{ translate('cancel') }}</button><button class="k-btn k-btn--primary">{{ translate('save') }}</button></div>
+        </form>
+    </x-k.dialog>
     <x-k.dialog id="k-copy" :title="translate('report_a_copy_that_was_taken')">
         <form action="{{ route('admin.monitoring.actions.backups.recorded') }}" method="post">
             @csrf

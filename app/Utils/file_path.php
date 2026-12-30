@@ -86,7 +86,29 @@ if (!function_exists('dynamicAsset')) {
         } else {
             $result = $path;
         }
-        return asset($result);
+        return asset($result) . versionOfStyleOrScript(path: $path);
+    }
+}
+
+if (!function_exists('versionOfStyleOrScript')) {
+    /**
+     * The version of a style or a script of the shop, as the end of its address: browsers keep a file for a year under an address that names its
+     * version (`public/.htaccess`), and a release that changes the file changes the address with it.
+     *
+     * Nothing for any other file, and nothing for an address that is not a file here: a picture's address is handed to the apps as well, and
+     * goes to them as it always has.
+     */
+    function versionOfStyleOrScript(string $path): string
+    {
+        static $versions = [];
+
+        if (!preg_match('/\.(?:css|m?js)$/', $path)) {
+            return '';
+        }
+
+        $versions[$path] ??= (int) @filemtime(str_starts_with($path, 'public/') ? public_path(substr($path, 7)) : public_path($path));
+
+        return $versions[$path] === 0 ? '' : '?v=' . $versions[$path];
     }
 }
 

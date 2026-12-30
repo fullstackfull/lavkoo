@@ -101,6 +101,7 @@ class TheSecretOfAGuestTest extends ApiAddressTestCase
     public function test_the_id_older_builds_send_for_nobody_in_particular_never_holds_a_secret(): void
     {
         $this->createGuestUsersTable();
+        $this->read(GuestIdentifier::NOT_ASKED);
 
         $guest = $this->aNewGuest();
 
@@ -275,18 +276,20 @@ class TheSecretOfAGuestTest extends ApiAddressTestCase
     }
 
     #[DataProvider('readingsNobodyWrote')]
-    public function test_a_reading_the_shop_does_not_know_asks_nobody(mixed $reading): void
+    public function test_a_reading_the_shop_does_not_know_is_the_one_it_ships_with(mixed $reading): void
     {
         $this->read($reading);
         $guest = $this->aNewGuest();
 
-        $this->assertSame(GuestIdentifier::NOT_ASKED, app(GuestIdentifier::class)->proofAsked());
-        $this->assertSame(200, $this->getJson('/api/v1/cart?guest_id=' . $guest['id'])->getStatusCode());
+        $this->assertSame(GuestIdentifier::A_NUMBER_ALONE_OPENS_LITTLE, app(GuestIdentifier::class)->proofAsked());
+        $this->assertSame(401, $this->getJson('/api/v1/cart?guest_id=' . $guest['id'])->getStatusCode());
     }
 
-    public function test_the_shop_ships_asking_nobody(): void
+    public function test_the_shop_ships_with_guests_protected(): void
     {
-        $this->assertSame(GuestIdentifier::NOT_ASKED, config('gcc.identity.guest_id.proof'));
+        $this->assertNull(config('gcc.identity.guest_id.proof'));
+        $this->assertSame(GuestIdentifier::A_NUMBER_ALONE_OPENS_LITTLE, app(GuestIdentifier::class)->proofAsked());
+        $this->assertTrue(app(GuestIdentifier::class)->isUnguessable());
     }
 
     /** A server is updated before its migration runs, and answers requests in between. */

@@ -98,7 +98,8 @@ final class AddressNotFound
         }
 
         $market = $this->marketItWasAskedIn(request: $request);
-        $address = $request->fullUrl();
+        // A carrier that can be given only an address has its secret in it, and what is written here is read on a page.
+        $address = preg_replace('~(/fulfillment-webhooks/[^/?]+/)[^/?]+~', '$1***', $request->fullUrl());
         $recorded = $this->rows->narrow(ErrorLogs::query()->where('url', $address), self::TABLE, $market)->first();
 
         if ($recorded !== null) {

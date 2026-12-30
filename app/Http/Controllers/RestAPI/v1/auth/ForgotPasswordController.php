@@ -101,14 +101,12 @@ class ForgotPasswordController extends Controller
                    // SMSModule::sendCentralizedSMS($customer->phone, $token);
 $zender = ZenderSetting::first();
 
-if ($zender && $zender->enabled) {
+$sent = $zender && $zender->enabled && app(ZenderOtpService::class)->send(
+    $customer->phone,
+    $token
+);
 
-    $sent = app(ZenderOtpService::class)->send(
-        $customer->phone,
-        $token
-    );
-
-} else {
+if (!$sent) {
 
     $sent = SMSModule::sendCentralizedSMS(
         $customer->phone,

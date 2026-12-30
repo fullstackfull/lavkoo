@@ -2,11 +2,10 @@
 
 namespace App\Services\Notification;
 
+use App\Services\Settings\SealedSet;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Container\Attributes\Singleton;
-use Illuminate\Contracts\Encryption\DecryptException;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -200,10 +199,10 @@ final class NotificationProfiles
         }
 
         try {
-            $decoded = json_decode($encrypted ? Crypt::decryptString($stored) : $stored, true, 16, JSON_THROW_ON_ERROR);
+            $decoded = $encrypted ? SealedSet::open(stored: $stored) ?? throw new JsonException('it does not open') : json_decode($stored, true, 16, JSON_THROW_ON_ERROR);
 
             return is_array($decoded) ? $decoded : [];
-        } catch (DecryptException|JsonException) {
+        } catch (JsonException) {
             // A credential that cannot be read is treated as unset rather than as an error: a message must not fail to send because an
             // account was written with another application key. What it is NOT is a reason to fall through to another market's account --
             // the profile still answers, with nothing in it, so the sender refuses rather than sending through the wrong one.

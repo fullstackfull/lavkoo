@@ -3,8 +3,8 @@
 @section('title', translate('component_playground'))
 
 @push('css_or_js')
-    <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/lavkoo/css/builder.css') }}?v={{ @filemtime(public_path('assets/lavkoo/css/builder.css')) ?: 1 }}">
-    <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/lavkoo/css/studio.css') }}?v={{ @filemtime(public_path('assets/lavkoo/css/studio.css')) ?: 1 }}">
+    <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/lavkoo/css/builder.css') }}">
+    <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/lavkoo/css/studio.css') }}">
 @endpush
 
 @section('content')
@@ -92,5 +92,5 @@
 @endsection
 
 @push('script')
-    <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/playground.js') }}?v={{ @filemtime(public_path('assets/lavkoo/js/playground.js')) ?: 1 }}"></script>
+    <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/playground.js') }}"></script>
 @endpush

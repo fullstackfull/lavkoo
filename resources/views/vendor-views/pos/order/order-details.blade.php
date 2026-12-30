@@ -173,6 +173,7 @@
 <span id="message-status-subtitle-text" data-text="{{ translate("you_will_not_be_able_to_revert_this") }}!"></span>
 <span id="message-status-confirm-text" data-text="{{ translate("yes_change_it") }}!"></span>
 <span id="message-status-cancel-text" data-text="{{ translate("cancel") }}"></span>
+@include('partials._are-the-goods-fit-for-sale')
 <span id="message-status-success-text" data-text="{{ translate("status_change_successfully") }}"></span>
 <span id="order-status-url" data-url="{{ route('vendor.orders.status') }}"></span>
 <span id="payment-status-url" data-url="{{ route('vendor.orders.payment-status') }}"></span>

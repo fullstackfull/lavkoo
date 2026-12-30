@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Telemetry;
 
 use App\Http\Controllers\BaseController;
+use App\Services\Backup\BackupPlan;
 use App\Services\Monitoring\EventLog;
 use App\Services\Monitoring\MonitoringPermissionService;
 use App\Services\Monitoring\Operations\MonitoringAlertRules;
@@ -47,6 +48,7 @@ class MonitoringActionController extends BaseController
         private readonly MonitoringJournal $journal,
         private readonly MonitoringIncidents $incidents,
         private readonly MonitoringAlertRules $rules,
+        private readonly BackupPlan $backupPlan,
     ) {
     }
 
@@ -178,6 +180,28 @@ class MonitoringActionController extends BaseController
         return $this->back('backups');
     }
 
+    public function saveBackupPlan(Request $request): RedirectResponse
+    {
+        if ($denied = $this->deny(section: 'backups', keptIn: 'monitoring_settings')) {
+            return $denied;
+        }
+
+        $validated = $request->validate([
+            'directory' => 'nullable|string|max:150',
+            'keep_days' => 'required|integer|min:1|max:' . BackupPlan::MAX_DAYS,
+            'hour' => 'required|integer|between:0,23',
+            'outside' => 'nullable|boolean',
+        ]);
+
+        $refusal = $this->backupPlan->save(values: $validated);
+
+        $refusal === null
+            ? ToastMagic::success(translate($this->backupPlan->isOn() ? 'the_plan_of_the_copies_was_saved' : 'the_shop_takes_no_copies_of_its_own_any_more'))
+            : ToastMagic::error($this->backupPlan->inWords(lack: $refusal));
+
+        return $this->back('backups');
+    }
+
     public function recordRestoreTest(Request $request): RedirectResponse
     {
         if ($denied = $this->deny('backups')) {
@@ -289,11 +313,11 @@ class MonitoringActionController extends BaseController
      * Reading the console is one capability and changing what it does is another, and this is the
      * second — the same one that already guards retrying a failed job.
      */
-    private function deny(string $section): ?RedirectResponse
+    private function deny(string $section, ?string $keptIn = null): ?RedirectResponse
     {
         $refusal = match (true) {
             !$this->permissions->canEditSettings() => translate('access_Denied') . '!',
-            MonitoringStore::missing(table: self::TABLE_OF[$section]) !== null => translate('monitoring_keeps_nothing_on_this_server_its_tables_are_not_there'),
+            MonitoringStore::missing(table: $keptIn ?? self::TABLE_OF[$section]) !== null => translate('monitoring_keeps_nothing_on_this_server_its_tables_are_not_there'),
             default => null,
         };
 

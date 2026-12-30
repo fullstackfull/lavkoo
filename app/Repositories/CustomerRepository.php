@@ -272,9 +272,11 @@ class CustomerRepository implements CustomerRepositoryInterface
             ->get(['users.id', 'f_name', 'l_name', 'below_zero.market', 'below_zero.points', 'customers_below_zero', 'points_below_zero']);
     }
 
-    public function deleteAuthAccessTokens(string|int $id): bool
+    public function deleteAuthAccessTokens(string|int $id, string|int|null $exceptTokenId = null): bool
     {
-        DB::table('oauth_access_tokens')->where('user_id', $id)->delete();
+        DB::table('oauth_access_tokens')->where('user_id', $id)
+            ->when($exceptTokenId !== null, static fn ($query) => $query->where('id', '!=', $exceptTokenId))
+            ->delete();
         return true;
     }
 }

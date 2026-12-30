@@ -3,6 +3,8 @@
 namespace Tests\Support\PublicAnswers;
 
 use App\Models\User;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Laravel\Passport\Token;
@@ -45,6 +47,10 @@ trait OpensTheWholeShop
 
     protected function closeTheWholeShop(): void
     {
+        // A real engine keeps the marks after the test, and the next one would send its letters by a carrier of that name.
+        if (Schema::hasTable('business_settings')) {
+            DB::table('business_settings')->whereIn('type', ['mail_config', 'mail_config_sendgrid'])->delete();
+        }
         $this->removePassportKeys();
         $this->restoreLanguageFiles();
     }

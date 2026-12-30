@@ -3,6 +3,7 @@
 namespace Tests\Feature\Payments;
 
 use App\Http\Controllers\Payment_Methods\PaymobController;
+use App\Models\PaymentFollowUp;
 use App\Models\PaymentRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -337,17 +338,30 @@ class PaymobSaudiBaselineTest extends TestCase
          * REWRITTEN DELIBERATELY, which is what the characterisation above it asked for. The replay guard has landed:
          * GatewayConfirmations registers the gateway's own transaction reference under a unique key, inside the same
          * database transaction as the settlement, so the second arrival of one confirmation settles nothing and runs no
-         * success hook. The first still settles and still answers payment-success; the second answers a failure, because
-         * it decided nothing. (Cherry-picked from the hotfix line: d7b340ad.)
+         * success hook. (Cherry-picked from the hotfix line: d7b340ad.) Both answer payment-success: the payment is paid,
+         * and a customer who opens their return again must not read that it failed.
          */
         $id = $this->makePaymentRequest();
         $payload = $this->aSignedReturn();
 
         $this->theReturnArrivesFor($id, $payload)->assertRedirectContains('payment-success');
-        $this->theReturnArrivesFor($id, $payload)->assertRedirectContains('payment-fail');
+        $this->theReturnArrivesFor($id, $payload)->assertRedirectContains('payment-success');
 
         $this->assertSame(1, myfatoorah_test_effect_count('order'), 'one confirmation of one transaction settles one payment, once');
         $this->assertSame(1, (int) DB::table('payment_requests')->where('id', $id)->value('is_paid'));
+    }
+
+    public function test_a_second_transaction_of_a_paid_payment_is_listed_and_its_customer_never_reads_that_it_failed(): void
+    {
+        (require database_path('migrations/2027_04_02_100000_create_payment_follow_ups_table.php'))->up();
+        $id = $this->makePaymentRequest();
+
+        $this->theReturnArrivesFor($id, $this->aSignedReturn())->assertRedirectContains('payment-success');
+        $this->theReturnArrivesFor($id, $this->aSignedReturn(['id' => '555']))->assertRedirectContains('payment-success');
+
+        $case = PaymentFollowUp::sole();
+        $this->assertSame([PaymentFollowUp::TWICE, $id, '555', 150.0], [$case->state, $case->payment_id, $case->second_reference, $case->second_amount]);
+        $this->assertSame(1, myfatoorah_test_effect_count('order'));
     }
 
     public function test_the_transaction_id_recorded_is_paymobs_own_reference(): void

@@ -281,6 +281,22 @@ class DigitalFilesCustomerDownloadTest extends TestCase
         $this->assertNoFile($response);
     }
 
+    public function test_the_code_of_an_order_that_is_not_paid_is_kept_for_when_it_is_and_no_new_one_is_sent(): void
+    {
+        $this->useDigitalDisks(private: true);
+        $this->putOnPrivateDisk(self::NAME);
+        $this->orderLine(id: 4, payment: 'unpaid', customer: null, guest: true);
+        $this->codeSentFor(line: 4);
+        $says = translate('Payment_must_be_confirmed_first') . ' !!';
+
+        $this->verifyTheCode(line: 4)->assertOk()->assertJsonPath('message', $says);
+        $this->postJson('/digital-product-download-otp-reset', ['order_details_id' => 4])->assertOk()->assertJson(['status' => 0, 'message' => $says]);
+        $this->assertSame([self::OTP], DB::table('digital_product_otp_verifications')->pluck('token')->all());
+
+        DB::table('orders')->where('id', 4)->update(['payment_status' => 'paid']);
+        $this->verifyTheCode(line: 4)->assertJsonPath('status', 1);
+    }
+
     // ---- the route that streams the file ---------------------------------------------------------------------------------------------
 
     private function signedAddress(int $line, string $name = self::NAME, int $minutes = 5): string

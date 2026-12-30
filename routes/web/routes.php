@@ -27,6 +27,7 @@ use App\Http\Controllers\Payment_Methods\RazorPayController;
 use App\Http\Controllers\Payment_Methods\SenangPayController;
 use App\Http\Controllers\Payment_Methods\SslCommerzPaymentController;
 use App\Http\Controllers\Payment_Methods\StripePaymentController;
+use App\Http\Controllers\Web\CustomerDataCopyController;
 use App\Http\Controllers\Web\CartController;
 use App\Http\Controllers\Web\ChattingController;
 use App\Http\Controllers\Web\CouponController;
@@ -35,6 +36,7 @@ use App\Http\Controllers\Web\StorefrontChoiceController;
 use App\Http\Controllers\Web\DigitalProductDownloadController;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\PageController;
+use App\Http\Controllers\Web\PageSourceReportController;
 use App\Http\Controllers\Web\ProductCompareController;
 use App\Http\Controllers\Web\ProductDetailsController;
 use App\Http\Controllers\Web\ProductListController;
@@ -46,6 +48,8 @@ use App\Http\Controllers\Web\UserProfileController;
 use App\Http\Controllers\Web\UserWalletController;
 use App\Http\Controllers\Web\WebController;
 use App\Http\Middleware\VerifyCsrfToken;
+use App\Services\Security\JudgedConnection;
+use App\Services\Security\WhereAPageMayLoadFrom;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\EnsureGatewayTakesThisPayment;
@@ -67,8 +71,8 @@ use App\Http\Middleware\EnsureGatewayTakesThisPayment;
  * Access-Control-Allow-Origin: *, i.e. an unauthenticated read-anything primitive: cloud
  * instance-metadata (169.254.169.254 -> IAM credentials), internal services, and cross-origin
  * exfiltration of the results. Now: scheme/destination validated by OutboundUrlGuard (public
- * addresses only), redirects disabled (a 302 to 169.254.169.254 would bypass the check),
- * image content-types only, a response-size cap, no wildcard CORS, and rate limited.
+ * addresses only) and the judged address dialled, redirects disabled (a 302 to 169.254.169.254 would
+ * bypass the check), image content-types only, a response-size cap that stops the reading, no wildcard CORS, and rate limited.
  */
 
 Route::get('/image-proxy', function (\App\Services\Security\OutboundUrlGuard $guard) {
@@ -82,9 +86,11 @@ Route::get('/image-proxy', function (\App\Services\Security\OutboundUrlGuard $gu
         abort(403, 'URL not allowed');
     }
 
+    $maxBytes = 5 * 1024 * 1024;
+
     try {
         $response = Http::withHeaders(['User-Agent' => 'Laravel-Image-Proxy'])
-            ->withOptions(['allow_redirects' => false])   // a redirect could point back at private space
+            ->withOptions(JudgedConnection::options(url: $url, verdict: $verdict, maxBytes: $maxBytes))
             ->timeout(5)
             ->get($url);
     } catch (\Throwable) {
@@ -104,7 +110,7 @@ Route::get('/image-proxy', function (\App\Services\Security\OutboundUrlGuard $gu
     }
 
     $body = $response->body();
-    if (strlen($body) > 5 * 1024 * 1024) {
+    if (strlen($body) > $maxBytes) {
         abort(413, 'Image too large');
     }
 
@@ -131,6 +137,10 @@ Route::post(trim((string) config('analytics.beacon.path', 'analytics/collect'), 
     \App\Http\Controllers\Web\AnalyticsCollectController::class)
     ->middleware('throttle:' . (int) config('analytics.beacon.rate_limit_per_minute', 60) . ',1')
     ->name('analytics.collect');
+
+/* What a browser says of a page whose sources are watched (WhereAPageMayLoadFrom). It comes from the browser itself, with no session and no token. */
+Route::post(WhereAPageMayLoadFrom::REPORT_PATH, PageSourceReportController::class)
+    ->withoutMiddleware(['web', 'storefront', 'storefront.session', 'logUserBrowsingNavigation'])->middleware('throttle:60,1,page-sources')->name('page-sources.report');
 
 /*
 | Campaign short links.
@@ -208,7 +218,7 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
         Route::get('pay-offline-method-list', 'pay_offline_method_list')->name('pay-offline-method-list')->middleware('guestCheck');
         Route::post('checkout-complete-wallet', 'checkout_complete_wallet')->name('checkout-complete-wallet')->middleware(['storefront.sellable', 'storefront.wallet']);
 
-        Route::post('subscription', 'subscription')->name('subscription');
+        Route::post('subscription', 'subscription')->name('subscription')->middleware('throttle:10,1,subscription');
         // The all-vendors action, which already filters on shop_name. It used to point at a
         // search_shop() that handed the store list a `$sellers` variable the view stopped reading —
         // so this URL was a 500 for every visitor and every input, not only a malformed one.
@@ -296,9 +306,9 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
     Route::controller(UserProfileController::class)->group(function () {
         Route::group(['prefix' => 'track-order', 'as' => 'track-order.'], function () {
             Route::get('', 'track_order')->name('index');
-            Route::get('result-view', 'track_order_result')->name('result-view');
+            Route::get('result-view', 'track_order_result')->name('result-view')->middleware('throttle:30,1,track-order');
             Route::get('last', 'track_last_order')->name('last');
-            Route::any('result', 'track_order_result')->name('result');
+            Route::any('result', 'track_order_result')->name('result')->middleware('throttle:30,1,track-order');
             Route::get('order-wise-result-view', 'track_order_wise_result')->name('order-wise-result-view');
         });
     });
@@ -330,8 +340,10 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
         Route::post('refund-store', 'store_refund')->name('refund-store')->middleware('customer');
         Route::get('account-tickets', 'account_tickets')->name('account-tickets');
         Route::post('order-cancel/{id}', 'order_cancel')->name('order-cancel')->middleware('customer');
-        Route::post('ticket-submit', 'submitSupportTicket')->name('ticket-submit');
+        Route::post('ticket-submit', 'submitSupportTicket')->name('ticket-submit')->middleware('throttle:10,1,ticket');
         Route::post('account-delete/{id}', 'account_delete')->name('account-delete')->middleware('customer');
+        Route::post('account-data-copy', [CustomerDataCopyController::class, 'ask'])->name('account-data-copy')->middleware(['customer', 'throttle:10,1,data-copy']);
+        Route::get('account-data-copy', [CustomerDataCopyController::class, 'download'])->name('account-data-copy.download')->middleware(['customer', 'throttle:10,1,data-copy']);
         Route::get('refer-earn', 'refer_earn')->name('refer-earn')->middleware('customer');
         Route::get('user-coupons', 'user_coupons')->name('user-coupons')->middleware('customer');
         Route::get('user-restock-requests', 'restockRequestsView')->name('user-restock-requests')->middleware('customer');
@@ -373,7 +385,7 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
 
     Route::group(['prefix' => 'contact', 'as' => 'contact.'], function () {
         Route::controller(WebController::class)->group(function () {
-            Route::post('store', 'contact_store')->name('store');
+            Route::post('store', 'contact_store')->name('store')->middleware('throttle:10,1,contact');
         });
     });
 });
@@ -404,14 +416,16 @@ Route::group(['prefix' => 'cart', 'as' => 'cart.', 'namespace' => 'Web'], functi
 
 // The unsubscribe link inside a marketing e-mail. Outside every auth group on purpose: it is opened from a mail client by
 // somebody who is not signed in. `signed` is what makes the token safe to act on, and the token itself carries no account id
-// and no address — see App\Services\Marketing\MarketingUnsubscribeLink.
-Route::get('marketing/unsubscribe/{token}', [\App\Http\Controllers\Web\MarketingUnsubscribeController::class, 'unsubscribe'])
+// and no address — see App\Services\Marketing\MarketingUnsubscribeLink. The button of a mail program posts to the same address
+// (App\Mail\Concerns\CanBeStoppedFromTheMailbox), and has no page of this shop to take a form token from.
+Route::match(['get', 'post'], 'marketing/unsubscribe/{token}', [\App\Http\Controllers\Web\MarketingUnsubscribeController::class, 'unsubscribe'])
     ->name('marketing.unsubscribe')
-    ->middleware('signed');
+    ->middleware('signed')
+    ->withoutMiddleware([VerifyCsrfToken::class]);
 
 Route::group(['prefix' => 'coupon', 'as' => 'coupon.', 'namespace' => 'Web'], function () {
     Route::controller(CouponController::class)->group(function () {
-        Route::post('apply', 'apply')->name('apply');
+        Route::post('apply', 'apply')->name('apply')->middleware('throttle:30,1,coupon');
         Route::get('remove', 'removeCoupon')->name('remove');
     });
 });
@@ -426,7 +440,7 @@ Route::get('authentication-failed', function () {
 
 Route::group(['namespace' => 'Customer', 'prefix' => 'customer', 'as' => 'customer.'], function () {
 
-    Route::group(['namespace' => 'Auth', 'prefix' => 'auth', 'as' => 'auth.'], function () {
+    Route::group(['namespace' => 'Auth', 'prefix' => 'auth', 'as' => 'auth.', 'middleware' => ['throttle:auth-steps']], function () {
 
         Route::controller(CustomerAuthController::class)->group(function () {
             Route::get('login', 'loginView')->name('login');

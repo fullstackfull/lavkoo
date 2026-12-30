@@ -144,11 +144,10 @@ class SellerReturnController extends Controller
 
     #[ApiDoc(
         summary: 'Receive the returned goods',
-        description: 'Marks the return received. Where the return is restockable and names a product, '
-            . 'the units go back into stock under a row lock and a `return` movement is written to the '
+        description: 'Marks the return received. Pass restock=true when the goods are fit for sale: '
+            . 'where the return names a product, the units go back into stock under a row lock and a `return` movement is written to the '
             . 'same ledger a purchase receipt writes to — so a restocked return is explained rather '
-            . 'than appearing as an unexplained jump. Pass restock=false when what arrived cannot be '
-            . 'sold again.',
+            . 'than appearing as an unexplained jump. Without restock=true nothing goes back into stock.',
         audience: ApiDoc::VENDOR_APP,
         stability: ApiDoc::STABLE,
         since: 'v3',
@@ -162,12 +161,6 @@ class SellerReturnController extends Controller
             return $this->notFound();
         }
 
-        // The decision belongs at receipt, not at authorisation: nobody knows whether goods are
-        // sellable until they are looked at.
-        if ($request->has('restock')) {
-            $rma->update(['restock' => filter_var($request['restock'], FILTER_VALIDATE_BOOLEAN)]);
-        }
-
         $principal = $this->principal($request);
 
         return $this->answer(
@@ -175,6 +168,8 @@ class SellerReturnController extends Controller
                 rma: $rma,
                 by: $principal->actorId(),
                 byType: $principal->actorType(),
+                // The decision belongs at receipt: nobody knows whether goods are sellable until they are looked at. Who does not say so keeps them off.
+                isFitForSale: $request->boolean('restock'),
             ),
             $request,
         );

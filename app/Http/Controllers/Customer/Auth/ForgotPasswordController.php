@@ -36,6 +36,7 @@ use Illuminate\Support\Facades\Validator;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\PhoneOrEmailVerificationRepositoryInterface;
 use App\Models\ZenderSetting;
+use App\Services\Identity\OneTimeCodeBlock;
 use App\Services\ZenderOtpService;
 class ForgotPasswordController extends Controller
 {
@@ -119,7 +120,7 @@ class ForgotPasswordController extends Controller
             $token
         );
 
-        $response = $sent ? 'success' : 'not_found';
+        $response = $sent || SMSModule::sendCentralizedSMS($customer['phone'], $token) === 'success' ? 'success' : 'not_found';
 
     } else {
 
@@ -227,7 +228,7 @@ class ForgotPasswordController extends Controller
             $token
         );
 
-        $response = $sent ? 'success' : 'not_found';
+        $response = $sent || SMSModule::sendCentralizedSMS($customer['phone'], $token) === 'success' ? 'success' : 'not_found';
 } else {
 
         $oldResponse = $this->customerAuthService
@@ -287,7 +288,7 @@ class ForgotPasswordController extends Controller
     public function otp_verification_submit(Request $request)
     {
         $max_otp_hit = getWebConfig(name: 'maximum_otp_hit') ?? 5;
-        $temp_block_time = getWebConfig(name: 'temporary_block_time') ?? 5; // minute
+        $temp_block_time = app(OneTimeCodeBlock::class)->blockLength(); // seconds
         $id = session('forgot_password_identity');
 
         $password_reset_token = PasswordReset::where(['token' => RequestText::of($request['otp']), 'user_type' => 'customer', 'identity' => (string)$id])
@@ -411,7 +412,7 @@ class ForgotPasswordController extends Controller
 
         $maxOTPHit = getWebConfig(name: 'maximum_otp_hit') ?? 5;
         $maxOTPHitTime = app(OneTimeCodeResendInterval::class)->seconds(); // seconds
-        $tempBlockTime = getWebConfig(name: 'temporary_block_time') ?? 600; // seconds
+        $tempBlockTime = app(OneTimeCodeBlock::class)->blockLength(); // seconds
         $verificationData = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $identity]);
         $customer = $this->customerPasswordResetService->findCustomer(identity: $identity);
 

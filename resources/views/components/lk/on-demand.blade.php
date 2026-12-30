@@ -1,5 +1,5 @@
 {{-- What only some pages need, and its files: fetched by on-demand.js when a page turns out to need them. Stands after jQuery and before the scripts that call them. --}}
-<script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/on-demand.js') }}?v={{ @filemtime(public_path('assets/lavkoo/js/on-demand.js')) ?: 1 }}"
+<script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/on-demand.js') }}"
         data-things="{{ json_encode([
             'owl' => [theme_asset(path: 'public/assets/front-end/css/owl.carousel.min.css'), theme_asset(path: 'public/assets/front-end/js/owl.carousel.min.js')],
             'swiper' => [dynamicAsset(path: 'public/assets/front-end/plugin/swiper/swiper-bundle.min.css'), theme_asset(path: 'public/assets/front-end/plugin/swiper/swiper-bundle.min.js')],

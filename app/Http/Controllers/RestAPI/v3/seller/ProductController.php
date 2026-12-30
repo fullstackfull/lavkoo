@@ -34,6 +34,7 @@ use App\Models\Tag;
 use App\Models\Translation;
 use App\Rules\StoredFileNames;
 use App\Repositories\DigitalProductPublishingHouseRepository;
+use App\Services\Marketplace\ProductSuspension;
 use App\Services\Catalogue\PriceFilter;
 use App\Services\Catalogue\PostedProductFigures;
 use App\Services\Marketplace\ShelfCountedByHand;
@@ -1450,6 +1451,9 @@ class ProductController extends Controller
         $product = $this->productOfThisShop(request: $request, products: Product::withCount('reviews'), id: $request->id);
         if (!$product) {
             return response()->json(['message' => translate('invalid_prodcut')], 403);
+        }
+        if ((int) $request->status === 1 && $suspension = app(ProductSuspension::class)->refusal(productId: $product->id)) {
+            return response()->json(['message' => $suspension], 403);
         }
         $product->status = $request->status;
         $product->save();

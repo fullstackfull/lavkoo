@@ -8,9 +8,11 @@ use App\Services\Payments\ConcludesAGatewayReturn;
 use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Payments\GatewayAnswer;
 use App\Services\Payments\GatewayConfirmations;
+use App\Services\Payments\GatewayReferencesOfAPayment;
 use App\Services\Payments\GatewayReturnLog;
 use App\Services\Payments\GatewayReturnVerification;
 use App\Services\Payments\GatewayTransactionState;
+use App\Services\Payments\SaysWhatBecameOfAPayment;
 use App\Traits\Processor;
 use Closure;
 use Illuminate\Contracts\Foundation\Application;
@@ -30,7 +32,7 @@ use Razorpay\Api\Order;
 use Razorpay\Api\Payment;
 use Throwable;
 
-class RazorPayController extends Controller
+class RazorPayController extends Controller implements SaysWhatBecameOfAPayment
 {
     use Processor;
 
@@ -151,6 +153,8 @@ class RazorPayController extends Controller
                 'notes' => ['payment_request_id' => (string) $paymentRecord->id],
             ]);
 
+            GatewayReferencesOfAPayment::keep(payment: $paymentRecord, reference: (string) $razorpayOrder['id']);
+
             return response()->json([
                 'status' => true,
                 'payment_request_id' => $request['payment_request_id'],
@@ -222,6 +226,21 @@ class RazorPayController extends Controller
         return $state;
     }
 
+    /** Money RazorPay holds and has not taken is left with it: it captures an order of the shop's by itself. */
+    public function whatBecameOf(PaymentRequest $payment): GatewayTransactionState
+    {
+        return GatewayReferencesOfAPayment::theOneThatWasPaid(payment: $payment, ask: function (string $orderId): GatewayTransactionState {
+            $payments = $this->ask(static fn (Api $razorPay): Entity => $razorPay->order->fetch($orderId)->payments());
+            foreach ($payments->entries('items') as $transaction) {
+                if ($transaction->text('status') === 'captured') {
+                    return $this->takenBy(transaction: $transaction, paymentId: $this->order(id: $orderId)->text('notes.payment_request_id'));
+                }
+            }
+
+            return GatewayTransactionState::unknown();
+        });
+    }
+
     private function stateOfTransaction(PaymentRequest $payment, GatewayAnswer $transaction): GatewayTransactionState
     {
         $paymentId = $this->paymentNamedByTheOrderOf(transaction: $transaction);
@@ -234,18 +253,23 @@ class RazorPayController extends Controller
         }
 
         if ($transaction->text('status') === 'captured') {
-            return GatewayTransactionState::paid(
-                reference: $transaction->text('id'),
-                minorUnits: $transaction->text('amount'),
-                currency: $transaction->text('currency'),
-                merchantReference: $paymentId,
-            );
+            return $this->takenBy(transaction: $transaction, paymentId: $paymentId);
         }
 
         // Money RazorPay only holds, and money it gave back, settles nothing and fails nothing. A refusal is one only of the payment it names.
         return $transaction->text('status') === 'failed' && $paymentId !== ''
             ? GatewayTransactionState::refused(reference: $transaction->text('id'), merchantReference: $paymentId)
             : GatewayTransactionState::unknown();
+    }
+
+    private function takenBy(GatewayAnswer $transaction, string $paymentId): GatewayTransactionState
+    {
+        return GatewayTransactionState::paid(
+            reference: $transaction->text('id'),
+            minorUnits: $transaction->text('amount'),
+            currency: $transaction->text('currency'),
+            merchantReference: $paymentId,
+        );
     }
 
     /** Whether a return carries a signature that is not RazorPay's over the order and the payment it names. */

@@ -309,8 +309,8 @@ class SellerApiOrderEditProductsTest extends TestCase
         yield 'a canceled order' => ['canceled', $status];
         yield 'an order that is not a default order' => ['point_of_sale', $status];
         yield 'sellers who may not edit orders' => ['sellers_may_not_edit', 'Vendors are not allowed to edit orders now.'];
-        yield 'an offline payment that is not confirmed' => ['offline_payment_unpaid', 'Please confirm the offline payment information before editing this order.'];
-        yield 'an offline due amount that is not paid' => ['due_amount_unpaid', 'Please confirm the offline payment information of the due amount before editing this order.'];
+        yield 'an offline payment that is not confirmed' => ['offline_payment_unpaid', 'The administration confirms this payment. Please wait for it.'];
+        yield 'an offline due amount that is not paid' => ['due_amount_unpaid', 'The administration confirms this payment. Please wait for it.'];
         yield 'only digital products' => ['only_digital', 'Orders containing only digital products cannot be edited.'];
     }
 

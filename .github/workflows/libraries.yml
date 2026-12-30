@@ -1,0 +1,38 @@
+name: Libraries
+
+# Asks once a day, and on every pull request, whether a library the shop ships has a known fault. A fault is made known on a day of its own and not on
+# the day somebody changes this repository, which is why the daily run is there. It reads the lock files, installs nothing and deploys nothing.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '37 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: libraries-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  known-faults:
+    name: No library of the shop has a known serious fault
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer:v2
+      - name: The PHP libraries of a live shop
+        run: |
+          # composer answers non-zero for a fault of any grade; which grades stop this is the script's to say. It also says so when there is no report.
+          composer audit --locked --no-dev --no-plugins --format=json > "$RUNNER_TEMP/audit.json" || true
+          php scripts/ci/library-advisories.php < "$RUNNER_TEMP/audit.json"
+      - name: The JavaScript libraries of a live shop
+        run: npm audit --omit=dev --package-lock-only --audit-level=high

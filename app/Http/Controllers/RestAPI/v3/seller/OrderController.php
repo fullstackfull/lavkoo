@@ -54,6 +54,7 @@ use App\Services\Refund\CancellationRefund;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Payments\DeliveryMoneyFacts;
 use App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst;
+use App\Services\Payments\WhoConfirmsAPayment;
 
 
 class OrderController extends Controller
@@ -528,7 +529,7 @@ class OrderController extends Controller
         }
 
         if ($order['payment_method'] == 'offline_payment' && $order['payment_status'] == 'unpaid') {
-            return response()->json(['status' => 0, 'message' => translate('Please confirm the offline payment information before changing the order status.')], 202);
+            return response()->json(['status' => 0, 'message' => WhoConfirmsAPayment::waitForTheAdministration()], 202);
         }
 
         if ($order['payment_method'] !== 'cash_on_delivery' && $order['edit_due_amount'] > 0 && $order?->latestEditHistory?->order_due_payment_method !== 'cash_on_delivery' && $order?->latestEditHistory?->order_due_payment_status == 'unpaid') {
@@ -550,7 +551,7 @@ class OrderController extends Controller
             paymentMethod: (string) $order['payment_method'],
             paymentIsPaid: $order['payment_status'] == 'paid',
         ))) {
-            return response()->json(['status' => 0, 'message' => translate($moneyFirst)], 202);
+            return response()->json(['status' => 0, 'message' => WhoConfirmsAPayment::toldOutsideTheOffice(refusalKey: $moneyFirst, paymentMethod: $order['payment_method'])], 202);
         }
 
         $walletStatus = getWebConfig(name: 'wallet_status');
@@ -722,8 +723,14 @@ class OrderController extends Controller
                 ], 404);
             }
 
-            $order->payment_status = $request['payment_status'];
-            $order->save();
+            if ($request['payment_status'] == 'paid' && $refusal = WhoConfirmsAPayment::refusal(order: $order)) {
+                return response()->json(['success' => 0, 'message' => $refusal, 'errors' => [['code' => 'order', 'message' => $refusal]]], 403);
+            }
+
+            app(WhoConfirmsAPayment::class)->recordPaid(
+                order: $order,
+                write: static fn (): bool => $order->forceFill(['payment_status' => 'paid'])->save(),
+            );
             return response()->json(['message' => translate('Payment status updated')], 200);
         }
         return response()->json([
@@ -798,8 +805,13 @@ class OrderController extends Controller
                 return response()->json(['success' => 0, 'message' => translate('when_payment_status_paid_then_you_can`t_change_payment_status_paid_to_unpaid') . '.'], 403);
             }
 
+            // Before anything of this screen is written. The app sends the status with every save, so only one that would change is asked about.
+            if ($order['payment_status'] !== 'paid' && $request['payment_status'] === 'paid' && $refusal = WhoConfirmsAPayment::refusal(order: $order)) {
+                return response()->json(['success' => 0, 'message' => $refusal, 'errors' => [['code' => 'order', 'message' => $refusal]]], 403);
+            }
+
             if ($order['payment_method'] == 'offline_payment' && $order['payment_status'] == 'unpaid') {
-                return response()->json(['status' => 0, 'message' => translate('Please confirm the offline payment information before changing the order status.')], 403);
+                return response()->json(['status' => 0, 'message' => WhoConfirmsAPayment::waitForTheAdministration()], 403);
             }
 
             if ($order['payment_method'] !== 'cash_on_delivery' && $order['edit_due_amount'] > 0 && $order?->latestEditHistory?->order_due_payment_method !== 'cash_on_delivery' && $order?->latestEditHistory?->order_due_payment_status == 'unpaid') {
@@ -815,6 +827,14 @@ class OrderController extends Controller
                     'status' => 0,
                     'message' => translate('Please mark as paid before delivered this order.'),
                 ], 403);
+            }
+
+            if ($moneyFirst = WhenADeliveryNeedsItsMoneyFirst::refusalKey(channel: WhenADeliveryNeedsItsMoneyFirst::SELLER_API_V3, facts: new DeliveryMoneyFacts(
+                statusIsDelivered: $request['order_status'] == 'delivered',
+                paymentMethod: (string) $order['payment_method'],
+                paymentIsPaid: $order['payment_status'] == 'paid',
+            ))) {
+                return response()->json(['status' => 0, 'message' => WhoConfirmsAPayment::toldOutsideTheOffice(refusalKey: $moneyFirst, paymentMethod: $order['payment_method'])], 403);
             }
 
             if ($request['order_status'] == 'delivered') {
@@ -989,7 +1009,10 @@ class OrderController extends Controller
                         'message' => translate("customer_account_has_been_deleted.") . ' ' . translate('you_can_not_update_status.'),
                     ], 200);
                 }
-                Order::where('id', $request['order_id'])->update(['payment_status' => $request['payment_status']]);
+                app(WhoConfirmsAPayment::class)->recordPaid(
+                    order: $order,
+                    write: static fn (): bool => $order->forceFill(['payment_status' => 'paid'])->save(),
+                );
             }
 
             return response()->json([

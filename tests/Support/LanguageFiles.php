@@ -12,9 +12,6 @@ namespace Tests\Support;
  */
 final class LanguageFiles
 {
-    /** Every locale the repository tracks a new-messages file for. */
-    private const LOCALES = ['ae', 'bd', 'en', 'es', 'in', 'ks', 'sa'];
-
     /** @var array<string, string>|null the pristine text of each file */
     private static ?array $copies = null;
 
@@ -60,17 +57,14 @@ final class LanguageFiles
 
         // Every locale directory git tracks, not only the three a test was once seen to dirty: a refusal rendered with `lang: bd`
         // rewrites resources/lang/bd/new-messages.php whole (var_export normalisation, 530 lines), and a trait that only remembered
-        // en/sa/ae left that in the tree (measured; found by Reviewer B).
+        // en/sa/ae left that in the tree (measured; found by Reviewer B). Read from the folder: a shop with a language of
+        // its own (iq, sy, fr, it) was not in a list written by hand, and a test left its key in that file.
         self::$directory = $directory;
         self::announceThisRun();
         self::putTheFilesBackIfThisRunIsKilled();
 
         self::$copies = [];
-        foreach (self::LOCALES as $locale) {
-            $path = $directory . "/resources/lang/{$locale}/new-messages.php";
-            if (!is_file($path)) {
-                continue;
-            }
+        foreach (glob($directory . '/resources/lang/*/new-messages.php') ?: [] as $path) {
             $contents = (string) file_get_contents($path);
             if (str_starts_with($contents, "<?php\n") && str_ends_with($contents, "];\n")) {
                 self::$copies[$path] = $contents;

@@ -1,3 +1,4 @@
+@use('App\Services\Fulfillment\Support\HtmlSanitizer')
 @extends("auction.web-views.user-profile._profile-master")
 
 @section('title', translate('Auction_Product_update'))
@@ -140,9 +141,9 @@ $existingImages = collect($product->images_full_url ?? [])->filter(fn($image) =>
                                                             @endif
                                                         </div>
                                                         <div class="outline-wrapper" id="auction-description-container-{{ getLanguageCode($lang) }}">
-                                                            <div id="description-{{ getLanguageCode($lang) }}-editor" class="quill-editor editor-min-h-80">{!! $descriptionValue !!}</div>
+                                                            <div id="description-{{ getLanguageCode($lang) }}-editor" class="quill-editor editor-min-h-80">{!! HtmlSanitizer::ofAnEditor($descriptionValue) !!}</div>
                                                             <textarea name="description[]" id="description-{{ getLanguageCode($lang) }}"
-                                                                class="{{ $lang == $defaultLanguage ? 'product-description-default-language' : '' }} d-none">{!! $descriptionValue !!}</textarea>
+                                                                class="{{ $lang == $defaultLanguage ? 'product-description-default-language' : '' }} d-none">{{ HtmlSanitizer::ofAnEditor($descriptionValue) }}</textarea>
                                                         </div>
                                                     </div>
                                                 </div>

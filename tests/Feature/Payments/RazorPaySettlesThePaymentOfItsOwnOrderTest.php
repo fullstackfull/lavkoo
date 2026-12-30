@@ -3,7 +3,9 @@
 namespace Tests\Feature\Payments;
 
 use App\Models\PaymentRequest;
+use App\Services\Payments\ConcludesAGatewayReturn;
 use App\Services\Payments\CurrencyMinorUnit;
+use App\Services\Payments\GatewaysThatCanBeAsked;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Testing\TestResponse;
@@ -474,6 +476,29 @@ class RazorPaySettlesThePaymentOfItsOwnOrderTest extends GatewayTopUpTestCase
 
         $this->assertShowsSuccess($this->returnsTo($payment));
 
+        $this->assertSettledOnceBy($payment, self::TRANSACTION);
+    }
+
+    public function test_an_order_whose_customer_never_came_back_is_asked_about_and_only_money_that_was_taken_settles_it(): void
+    {
+        $payment = $this->aWaitingTopUp();
+        $this->razorPay->answers['POST orders/'] = $this->anOrderOfRazorPays($payment);
+        $this->postJson('/payment/razor-pay/create-order', ['payment_request_id' => $payment->id])->assertOk();
+        $this->razorPay->answers += [
+            self::ASKED_FOR_THE_ORDER => $this->anOrderOfRazorPays($payment),
+            self::ASKED_FOR_THE_ORDER . '/payments' => ['entity' => 'collection', 'items' => [$this->aPaymentOfRazorPays(['status' => 'authorized'])]],
+        ];
+        $ask = fn (): bool => app(ConcludesAGatewayReturn::class)->settleWhereItWasPaid(
+            gateway: self::GATEWAY,
+            payment: $payment,
+            state: GatewaysThatCanBeAsked::named(self::GATEWAY)->whatBecameOf($payment->refresh()),
+        );
+        $this->assertFalse($ask());
+        $this->assertStillWaiting($payment);
+        $this->assertNotContains(self::TOLD_TO_CAPTURE, $this->razorPay->calls(), 'nothing is taken without the customer');
+
+        $this->razorPay->answers[self::ASKED_FOR_THE_ORDER . '/payments'] = ['items' => [$this->aPaymentOfRazorPays(['id' => 'pay_1', 'status' => 'failed']), $this->aPaymentOfRazorPays()]];
+        $this->assertTrue($ask());
         $this->assertSettledOnceBy($payment, self::TRANSACTION);
     }
 

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\RestAPI\v1;
 
+use App\Services\Checkout\TriesAtCheckout;
+use App\Services\Checkout\WaysToPay;
 use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Identity\GuestIdentifier;
 use App\Enums\Wallet\MarketBalanceKind;
@@ -23,11 +25,11 @@ use App\Services\Address\StorefrontAddressService;
 use App\Services\DigitalFileAddressService;
 use App\Services\DigitalProductFileService;
 use App\Services\Customer\WalletOrderDebit;
-use App\Services\Fulfillment\CheckoutCodGuard;
 use App\Services\Payments\OfferedOfflinePaymentMethod;
 use App\Services\Payments\PaymentMethodsOnTheRoute;
 use App\Services\Fulfillment\CustomerFulfillmentPresenter;
 use App\Services\Storefront\StorefrontCurrency;
+use App\Services\Storefront\StorefrontPaymentMethods;
 use App\Http\Requests\API\v1\RefundStoreRequest;
 use App\Models\Cart;
 use App\Models\Currency;
@@ -49,6 +51,7 @@ use App\Utils\CustomerManager;
 use App\Utils\Helpers;
 use App\Utils\ImageManager;
 use App\Services\Checkout\OrderRefused;
+use App\Services\Identity\WhatAGuestReadsBack;
 use App\Services\Storefront\RefundOrderMoney;
 use App\Services\Shipping\ShippingEligibility;
 use App\Utils\OrderManager;
@@ -206,7 +209,7 @@ class OrderController extends Controller
             ->where(function ($query) use ($request) {
                 auth('api')->check()
                     ? $query->ownedByCustomer(customerId: auth('api')->id())
-                    : $query->where(['customer_id' => $request['guest_id'], 'is_guest' => 1]);
+                    : app(WhatAGuestReadsBack::class)->ordersOf(query: $query, guestId: $request['guest_id']);
             })
             ->first();
 
@@ -238,7 +241,7 @@ class OrderController extends Controller
             ->where(function ($query) use ($request) {
                 auth('api')->check()
                     ? $query->ownedByCustomer(customerId: auth('api')->id())
-                    : $query->where(['customer_id' => $request['guest_id'], 'is_guest' => 1]);
+                    : app(WhatAGuestReadsBack::class)->ordersOf(query: $query, guestId: $request['guest_id']);
             })
             ->first();
         if (!$order) {
@@ -275,11 +278,19 @@ class OrderController extends Controller
         return response()->json(['message' => translate('status_not_changeable_now')], 403);
     }
 
+    /** Asked by every door of the app before it reads a price or a shelf: how often, and whether this basket may be paid this way now. */
+    private function assertMayOrder(Request $request, mixed $user, string $method, array $cartGroupIds): void
+    {
+        app(TriesAtCheckout::class)->countAnOrder(request: $request);
+        app(WaysToPay::class)->assertMayPayANewOrder(method: $method, isAGuest: $user === 'offline', cartGroupIds: $cartGroupIds);
+    }
+
     public function place_order(Request $request): JsonResponse
     {
         $user = Helpers::getCustomerInformation($request);
         $newCustomerRegister = null;
         $cartGroupIds = CartManager::get_cart_group_ids(request: $request, type: 'checked');
+        $this->assertMayOrder(request: $request, user: $user, method: StorefrontPaymentMethods::CASH_ON_DELIVERY, cartGroupIds: $cartGroupIds);
         $carts = Cart::whereHas('product', function ($query) {
             return $query->active();
         })->with('product')->whereIn('cart_group_id', $cartGroupIds)->where(['is_checked' => 1])->get();
@@ -292,10 +303,6 @@ class OrderController extends Controller
         $verifyStatus = OrderManager::verifyCartListMinimumOrderAmount($request);
         if ($verifyStatus['status'] == 0) {
             return response()->json(['message' => translate('Check_minimum_order_amount_requirement')], 403);
-        }
-
-        if ($codBlockedReason = app(CheckoutCodGuard::class)->blockedReason($cartGroupIds)) {
-            return response()->json(['message' => $codBlockedReason], 403);
         }
 
         if ($refusal = $this->addressRefusal(request: $request, user: $user)) {
@@ -419,6 +426,7 @@ class OrderController extends Controller
         $user = Helpers::getCustomerInformation($request);
         $newCustomerRegister = null;
         $cartGroupIds = CartManager::get_cart_group_ids(request: $request, type: 'checked');
+        $this->assertMayOrder(request: $request, user: $user, method: StorefrontPaymentMethods::OFFLINE_PAYMENT, cartGroupIds: $cartGroupIds);
         $carts = Cart::whereHas('product', function ($query) {
             return $query->active();
         })->with('product')->whereIn('cart_group_id', $cartGroupIds)->where(['is_checked' => 1])->get();
@@ -547,7 +555,9 @@ class OrderController extends Controller
         // of a guest the request names is read below all the same.
         $this->guests->forgetAGuestTheCallerCannotProve(request: $request);
 
+        $user = Helpers::getCustomerInformation($request);
         $cartGroupIds = CartManager::get_cart_group_ids(request: $request, type: 'checked');
+        $this->assertMayOrder(request: $request, user: $user, method: WaysToPay::WALLET, cartGroupIds: $cartGroupIds);
         $carts = Cart::whereHas('product', function ($query) {
             return $query->active();
         })->with('product')->whereIn('cart_group_id', $cartGroupIds)->where(['is_checked' => 1])->get();
@@ -568,7 +578,6 @@ class OrderController extends Controller
         ]);
         $paymentAmount = WhatTheCustomerPays::ofTheOrders($vendorWiseCartList);
 
-        $user = Helpers::getCustomerInformation($request);
         if ($refusal = $this->addressRefusal(request: $request, user: $user)) {
             return $refusal;
         }
@@ -897,7 +906,7 @@ class OrderController extends Controller
         }
 
         if ($emailServices_smtp['status'] || $smsConfigStatus) {
-            $token = random_int(1000, 9999);
+            $token = random_int(100000, 999999);
             if ($customer['email'] == '' && $customer['phone'] == '') {
                 return response()->json([
                     'status' => $status,
@@ -1056,7 +1065,7 @@ class OrderController extends Controller
         } else {
             $guest_email = '';
             $guest_phone = '';
-            $token = random_int(1000, 9999);
+            $token = random_int(100000, 999999);
 
             $order_details_data = OrderDetail::with('order.customer')->find($request->order_details_id);
             if (!$order_details_data || $order_details_data->order->payment_status !== 'paid') {
@@ -1175,7 +1184,7 @@ class OrderController extends Controller
 
         } else {
             if (!is_string($request['phone_number'])) {
-                return response()->json(['message' => translate('answer_invalid_phone_number')], 403);
+                return $this->nothingToTrack();
             }
 
             $user_id = User::where('phone', $request['phone_number'])->first();
@@ -1184,11 +1193,15 @@ class OrderController extends Controller
             } elseif ($user_id) {
                 $orderExist = $this->customersOwnOrder(orderId: $request['order_id'], customerId: $user_id->id);
             } else {
-                return response()->json(['message' => translate('answer_invalid_phone_number')], 403);
+                return $this->nothingToTrack();
             }
         }
 
         if (isset($orderExist)) {
+            if ($orderExist->is_guest) {
+                app(WhatAGuestReadsBack::class)->rememberOrder($orderExist);
+            }
+
             $details = OrderDetail::with(['order.deliveryMan', 'order.latestEditHistory', 'order.orderEditHistory', 'verificationImages', 'seller.shop', 'product', 'latestEditHistory'])
                 ->where(['order_id' => $orderExist['id']])
                 ->get();
@@ -1211,6 +1224,12 @@ class OrderController extends Controller
             return response()->json($details, 200);
         }
 
+        return $this->nothingToTrack();
+    }
+
+    /** One answer whether the number is unknown here, belongs to somebody else or the order does not exist: which of them it was is told to nobody. */
+    private function nothingToTrack(): JsonResponse
+    {
         return response()->json(['message' => translate('answer_invalid_order_id_or_phone_number')], 403);
     }
 

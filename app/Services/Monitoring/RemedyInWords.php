@@ -22,6 +22,7 @@ final class RemedyInWords
             $speaksOf('notify_|recipient') => translate('say_in_the_rule_who_is_to_be_told_or_set_the_address_the_shop_writes_from'),
             $speaksOf('X-Platform') => translate('the_app_has_to_say_its_name_and_version_with_every_request'),
             $speaksOf('^(Add|Emit|Increment|Register|Record which|Extend|Mirror|Count these|Report hangs|Write the history|Recording|Listen|Wrap|Only the app|A per-platform|Both tables|Set last_|Country needs|No producer)(?!.*(backup-recorded|deploy-recorded|performance_schema))|globalMiddleware|middleware|^Same wrapper|send\(\) methods|HTTP client') => translate('this_needs_new_code_give_these_lines_to_the_developer'),
+            $speaksOf('BACKUP_KEY') => translate('the_owner_writes_a_key_for_the_copies_into_the_file_env_the_shop_makes_none'),
             $speaksOf('backup') => translate('let_the_script_that_makes_the_copy_report_here_when_it_is_done'),
             $speaksOf('deploy-recorded|version\.json|deployed sha|\.git\b') => translate('let_the_last_step_of_a_release_report_here'),
             $speaksOf('synthetic') => translate('name_the_pages_that_are_to_be_visited_by_themselves'),

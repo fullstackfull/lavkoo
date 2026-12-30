@@ -203,31 +203,14 @@
                         <div class="cookie-text"></div>
                     </div>
                     <div class="btn-wrapper">
-                        <button class="btn bg-dark text-white cursor-pointer" id="cookie-reject">{{ translate("no_thanks")}}</button>
+                        <button class="btn btn-success" id="cookie-reject">{{ translate("no_thanks")}}</button>
                         <button class="btn btn-success cookie-accept" id="cookie-accept">{{ translate('i_Accept')}}</button>
                     </div>
                 </div>
             </div>
         </div>
     `;
-    $(document).on('click','#cookie-accept',function() {
-        document.cookie = '6valley_cookie_consent=accepted; max-age=' + 60 * 60 * 24 * 30 + '; path=/';
-        $('#cookie-section').hide();
-    });
-    $(document).on('click','#cookie-reject',function() {
-        document.cookie = '6valley_cookie_consent=reject; max-age=' + 60 * 60 * 24 + '; path=/';
-        $('#cookie-section').hide();
-    });
-
-    $(document).ready(function() {
-        if (document.cookie.indexOf("6valley_cookie_consent=accepted") !== -1) {
-            $('#cookie-section').hide();
-        }else if (document.cookie.indexOf("6valley_cookie_consent=reject") !== -1) {
-            $('#cookie-section').hide();
-        } else{
-            $('#cookie-section').html(cookie_content).show().find('.cookie-text').text(cookie_text);
-        }
-    });
+    window.askForConsent = () => $('#cookie-section').html(cookie_content).show().find('.cookie-text').text(cookie_text);
 </script>
 @stack('script')
 

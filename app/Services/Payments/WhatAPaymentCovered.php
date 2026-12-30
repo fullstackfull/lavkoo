@@ -2,6 +2,7 @@
 
 namespace App\Services\Payments;
 
+use App\Models\Order;
 use App\Services\Money\DecimalAmount;
 use App\Services\OperationalCosts\Support\Money;
 use Illuminate\Container\Attributes\Singleton;
@@ -54,6 +55,9 @@ final class WhatAPaymentCovered
     /** The places a stored amount is kept to, which is every digit an amount of the platform has. */
     private const PLACES = 20;
 
+    /** What twenty places and a float may differ by. */
+    private const A_HAIR = 0.000001;
+
     private bool $isMigrated = false;
 
     /** Asked again for as long as the answer is no, so a worker that started before the migration writes the record once it has run. */
@@ -69,17 +73,21 @@ final class WhatAPaymentCovered
      * @param string $paidBy {@see GATEWAY} or {@see WALLET}
      * @param mixed $paymentId the payment's own row, when the caller was told it
      * @param mixed $reference the reference the orders carry, which finds a gateway payment nobody named
+     * @param float|null $partPaid what the payment covers of the orders together, in the money they are stored in, where it is less than they cost
      */
-    public function ofTheOrders(array $orderIds, string $paidBy, mixed $paymentId, mixed $reference = null): void
+    public function ofTheOrders(array $orderIds, string $paidBy, mixed $paymentId, mixed $reference = null, ?float $partPaid = null): void
     {
         if ($orderIds === [] || !$this->isRecorded()) {
             return;
         }
 
+        $amounts = DB::table('orders')->whereIn('id', $orderIds)->orderBy('id')->pluck('order_amount', 'id')->all();
+        $inAll = array_sum($amounts);
+
         $this->write(
             paidBy: $paidBy,
             payment: $this->paymentOf(paidBy: $paidBy, paymentId: $paymentId, reference: $reference),
-            covered: DB::table('orders')->whereIn('id', $orderIds)->orderBy('id')->pluck('order_amount', 'id')->all(),
+            covered: $partPaid === null || $inAll <= 0 ? $amounts : array_map(static fn (string|float|int $amount): float => $amount * $partPaid / $inAll, $amounts),
         );
     }
 
@@ -109,6 +117,21 @@ final class WhatAPaymentCovered
     public function of(int|string $orderId): Collection
     {
         return $this->isRecorded() ? DB::table(self::TABLE)->where('order_id', $orderId)->orderBy('id')->get() : collect();
+    }
+
+    /**
+     * What was paid for an order that costs more and waits for the rest. Null for an order that is paid or that nothing was paid for. What an edit left to pay
+     * is said by the edit itself and stands beside the amount of the order until it is paid; what an edit left to give back is not a part of the cost any more.
+     */
+    public function ofAnOrderThatCostsMore(Order $order): ?float
+    {
+        if ($order->payment_status === 'paid') {
+            return null;
+        }
+
+        $covered = (float) $this->of($order->id)->sum('covered_amount');
+
+        return $covered > 0 && (float) $order->order_amount - (float) $order->edit_return_amount - $covered > self::A_HAIR ? $covered : null;
     }
 
     /**

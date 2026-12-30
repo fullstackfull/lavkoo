@@ -202,7 +202,7 @@ class QueueCollector implements Collector
         return $this->unavailable(Metric::notConfigured(
             'config/queue.php [sync]',
             'Set QUEUE_CONNECTION=database in .env, run php artisan config:clear, then keep a worker alive: php artisan queue:work --queue=default (under supervisor or systemd, not by hand).',
-            'This application has no queue. On the sync driver a dispatched job runs inline, inside the request that dispatched it, so the customer waits for the invoice PDF and the mail send. Pending, lag and worker counts are not zero here — they do not exist.',
+            'This application has no queue. On the sync driver a dispatched job runs inline, inside the request that dispatched it, so whoever pressed the button waits for it; only what tells others about a placed order is kept out of the answer, where the server or the clock allows it. Pending, lag and worker counts are not zero here — they do not exist.',
         ), workersToo: true);
     }
 

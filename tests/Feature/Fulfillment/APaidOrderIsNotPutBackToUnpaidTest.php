@@ -7,7 +7,9 @@ use App\Http\Controllers\RestAPI\v1\OrderController as CustomerOrderController;
 use App\Http\Controllers\RestAPI\v2\seller\OrderController as SellerApiV2OrderController;
 use App\Http\Controllers\RestAPI\v3\seller\OrderController as SellerApiV3OrderController;
 use App\Http\Controllers\Vendor\Order\OrderController as VendorOrderController;
+use App\Models\Order;
 use App\Models\Seller;
+use App\Services\Payments\WhatTheCourierCollects;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -194,17 +196,15 @@ class APaidOrderIsNotPutBackToUnpaidTest extends TestCase
     }
 
     /**
-     * Recording a payment is what the three surfaces are for, and all three still do it.
-     *
-     * The order is put back to unpaid by the fixture and left on a card method on purpose: both panels refuse to touch the status of an
-     * OFFLINE payment that is still unpaid (`Please confirm the offline payment information...`, the office's own step), and v3 refuses to
-     * mark a cash-on-delivery order paid before it is delivered. Neither is this test's subject, and a fixture that tripped either would
-     * report those refusals as this change's.
+     * Recording the cash is what the three surfaces are for, and all three still do it. Anything but cash waits for the administration
+     * ({@see OnlyTheAdministrationConfirmsATransferTest}), and v3 takes the cash of a delivered order only, so the order is both.
      */
     #[DataProvider('theSurfacesThatBelongToTheShop')]
     public function test_each_surface_still_records_a_payment(string $surface): void
     {
-        DB::table('orders')->where('id', self::PAID_ORDER)->update(['payment_status' => 'unpaid']);
+        DB::table('orders')->where('id', self::PAID_ORDER)->update([
+            'payment_status' => 'unpaid', 'payment_method' => 'cash_on_delivery', 'order_status' => 'delivered',
+        ]);
 
         $this->setThePaymentStatusThrough($surface, 'paid');
 
@@ -266,15 +266,17 @@ class APaidOrderIsNotPutBackToUnpaidTest extends TestCase
     }
 
     /**
-     * The other reader of the column, pinned rather than driven: dispatching a parcel to a third-party courier works the cash to collect
-     * out of this one word, so an order wrongly called unpaid sends somebody to the door to collect money the buyer has already paid.
+     * The other reader of the column: what a courier company is told to collect. An order wrongly called unpaid sends somebody to the door to
+     * collect money the buyer has already paid, so a paid order asks for nothing, and neither does a transfer that is still open.
      */
-    public function test_the_cash_a_courier_is_sent_to_collect_is_still_read_from_this_column(): void
+    public function test_the_cash_a_courier_is_sent_to_collect_is_read_from_this_column(): void
     {
-        $source = (string) file_get_contents(base_path('app/Utils/OrderManager.php'));
+        $toCollect = static fn (string $method, string $status): float => WhatTheCourierCollects::amountOf(
+            order: (new Order())->forceFill(['payment_method' => $method, 'payment_status' => $status, 'order_amount' => 240, 'paid_amount' => 0]),
+        );
 
-        $this->assertStringContainsString("payment_status === 'paid'", $source);
-        $this->assertStringContainsString('$cashCollection', $source);
+        $this->assertSame(240.0, $toCollect('cash_on_delivery', 'unpaid'));
+        $this->assertSame([0.0, 0.0, 0.0], [$toCollect('cash_on_delivery', 'paid'), $toCollect('digital_payment', 'paid'), $toCollect('offline_payment', 'unpaid')]);
     }
 
     /**

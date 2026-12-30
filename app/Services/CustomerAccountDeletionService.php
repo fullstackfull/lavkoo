@@ -8,6 +8,10 @@ use App\Enums\Wallet\MarketBalanceKind;
 use App\Models\Order;
 use App\Models\User;
 use App\Models\WalletTransaction;
+use App\Services\Privacy\ClosedAccounts;
+use App\Services\Privacy\CopyOfACustomersData;
+use App\Services\Privacy\ForgetsACustomer;
+use App\Services\Privacy\OpenMattersOfACustomer;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -25,6 +29,9 @@ use Illuminate\Support\Str;
  *
  * An ORDER is history of the same kind, and it is weighed here only when `gcc.account_deletion.keep_the_row_an_order_names` says so --
  * off as it ships, because keeping a row for an order is a retention decision rather than an engineering one. config/gcc.php says why.
+ *
+ * What the shop holds beside the row -- addresses, conversations, what somebody looked at -- goes in either case, by the list of
+ * {@see \App\Services\Privacy\RecordsOfACustomer}, which also says what stays and why. Conversations wait while something is open.
  */
 class CustomerAccountDeletionService
 {
@@ -32,17 +39,38 @@ class CustomerAccountDeletionService
     private const CLOSED = 'deleted';
 
     /** RFC 2606 reserves `.invalid`, so a closed account's placeholder address can never reach anybody. */
-    private const CLOSED_EMAIL_DOMAIN = '@deleted.invalid';
+    private const CLOSED_EMAIL_DOMAIN = ClosedAccounts::EMAIL_DOMAIN;
 
+    public function __construct(
+        private readonly ForgetsACustomer $forgetsACustomer,
+        private readonly CopyOfACustomersData $copyOfTheirData,
+        private readonly OpenMattersOfACustomer $openMatters,
+        private readonly ClosedAccounts $closedAccounts,
+    ) {
+    }
+
+    /**
+     * What is open between the shop and the customer keeps their conversations, and an empty row for the shop to find them under. {@see settleClosedAccounts()}
+     * takes both once nothing is open.
+     */
     public function closeAccount(User $customer): void
     {
-        if ($this->holdsMoneyOrHistory($customer)) {
-            $this->anonymise($customer);
+        DB::transaction(function () use ($customer): void {
+            $wasInUse = !str_ends_with((string) $customer->email, self::CLOSED_EMAIL_DOMAIN);
+            $isSomethingOpen = $this->openMatters->of(customerId: (int) $customer->id) !== [];
+            $this->forgetsACustomer->forget(customer: $customer, keepsTheConversations: $isSomethingOpen);
+            $staysForTheBooks = $this->holdsMoneyOrHistory($customer);
+            $staysForTheBooks || $isSomethingOpen ? $this->anonymise($customer) : $customer->delete();
+            $this->closedAccounts->remember(customerId: (int) $customer->id, isSettled: !$isSomethingOpen, isRowKeptForWhatIsOpen: $isSomethingOpen && !$staysForTheBooks, wasInUse: $wasInUse);
+        });
+        request()->attributes->set(ClosedAccounts::OF_THIS_REQUEST, (int) $customer->id);
+        $this->copyOfTheirData->forget(customerId: $customer->id);
+    }
 
-            return;
-        }
-
-        $customer->delete();
+    /** What was kept for something open goes once it is over. @return int how many accounts were settled */
+    public function settleClosedAccounts(): int
+    {
+        return $this->closedAccounts->settle(staysForTheBooks: $this->holdsMoneyOrHistory(...));
     }
 
     /** A balance either way round is money, so a negative one counts: it is a debt the books have to keep. */
@@ -89,36 +117,34 @@ class CustomerAccountDeletionService
      */
     private function anonymise(User $customer): void
     {
-        DB::transaction(function () use ($customer): void {
-            $customer->tokens()->update(['revoked' => true]);
-            $customer->forceFill([
-                'name' => null,
-                'f_name' => self::CLOSED,
-                'l_name' => self::CLOSED,
-                'email' => self::CLOSED . '-' . $customer->id . self::CLOSED_EMAIL_DOMAIN,
-                'phone' => self::CLOSED . '-' . $customer->id,
-                'password' => Hash::make(Str::random(64)),
-                'remember_token' => null,
-                'temporary_token' => null,
-                'image' => null,
-                'street_address' => null,
-                'city' => null,
-                'zip' => null,
-                'country' => null,
-                'house_no' => null,
-                'apartment_no' => null,
-                'cm_firebase_token' => null,
-                'cm_firebase_token_web' => null,
-                'login_medium' => null,
-                'social_id' => null,
-                'referral_code' => null,
-                'payment_card_last_four' => null,
-                'payment_card_brand' => null,
-                'payment_card_fawry_token' => null,
-                'is_active' => 0,
-                'is_phone_verified' => 0,
-                'is_email_verified' => 0,
-            ])->save();
-        });
+        $customer->tokens()->update(['revoked' => true]);
+        $customer->forceFill([
+            'name' => null,
+            'f_name' => self::CLOSED,
+            'l_name' => self::CLOSED,
+            'email' => self::CLOSED . '-' . $customer->id . self::CLOSED_EMAIL_DOMAIN,
+            'phone' => self::CLOSED . '-' . $customer->id,
+            'password' => Hash::make(Str::random(64)),
+            'remember_token' => null,
+            'temporary_token' => null,
+            'image' => null,
+            'street_address' => null,
+            'city' => null,
+            'zip' => null,
+            'country' => null,
+            'house_no' => null,
+            'apartment_no' => null,
+            'cm_firebase_token' => null,
+            'cm_firebase_token_web' => null,
+            'login_medium' => null,
+            'social_id' => null,
+            'referral_code' => null,
+            'payment_card_last_four' => null,
+            'payment_card_brand' => null,
+            'payment_card_fawry_token' => null,
+            'is_active' => 0,
+            'is_phone_verified' => 0,
+            'is_email_verified' => 0,
+        ])->save();
     }
 }

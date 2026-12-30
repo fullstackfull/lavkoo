@@ -6,6 +6,8 @@ use App\Services\Monitoring\Collectors\CollectorRegistry;
 use App\Services\Monitoring\Metric;
 use App\Services\Monitoring\Support\Clock;
 use App\Services\Monitoring\Support\SeriesReader;
+use App\Support\AfterTheAnswer;
+use App\Support\WorkForTheClock;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
@@ -106,6 +108,7 @@ class QueuesPanel implements Panel
                 'timezone' => Clock::displayTimezone(),
             ],
             'backend' => $backend,
+            'after_an_order' => $this->afterAnOrder(),
             'headline' => $this->headline($readings),
             'queues' => $this->queues($readings, $throughput, $backend),
             'throughput' => $throughput,
@@ -117,6 +120,30 @@ class QueuesPanel implements Panel
                 'lag_critical_seconds' => (int) config('monitoring.thresholds.queue_lag_critical_seconds', 900),
             ],
             'unrendered' => $this->unrendered($readings),
+        ];
+    }
+
+    /**
+     * What a shop without a worker does with the letters and the parcels of an order. Null where a worker takes them.
+     *
+     * @return array{does: string, waiting: int, oldest_seconds: int|null}|null
+     */
+    private function afterAnOrder(): ?array
+    {
+        if (!WorkForTheClock::hasNoWorker()) {
+            return null;
+        }
+
+        $waiting = WorkForTheClock::waiting();
+
+        return [
+            'does' => match (true) {
+                AfterTheAnswer::canCloseTheAnswerFirst() => 'after_the_answer',
+                WorkForTheClock::isRunning() => 'by_the_clock',
+                default => 'while_the_customer_waits',
+            },
+            'waiting' => $waiting['count'] ?? 0,
+            'oldest_seconds' => $waiting['oldest_seconds'] ?? null,
         ];
     }
 

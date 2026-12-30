@@ -6,6 +6,7 @@ use App\Enums\LedgerActor;
 use App\Enums\PagedList;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
+use App\Services\Marketplace\GoodsThatCameBack;
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\DeliveryCountryCodeRepositoryInterface;
@@ -82,6 +83,7 @@ use App\Services\Refund\RefundClaims;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Payments\DeliveryMoneyFacts;
 use App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst;
+use App\Services\Payments\WhoConfirmsAPayment;
 
 class OrderController extends BaseController
 {
@@ -388,8 +390,12 @@ class OrderController extends BaseController
             ToastMagic::error(translate('Order_already_paid'));
             return back();
         }
+        if ($refusal = WhoConfirmsAPayment::refusal(order: $order)) {
+            ToastMagic::error($refusal);
+            return back();
+        }
         try {
-            DB::transaction(function () use ($order, $validated) {
+            app(WhoConfirmsAPayment::class)->recordPaid(order: $order, write: function () use ($order, $validated): void {
                 $order->update([
                     'payment_status' => 'paid',
                     'edit_due_amount' => 0,
@@ -672,6 +678,10 @@ class OrderController extends BaseController
             ToastMagic::error(translate('Due_amount_must_be_equal_to_due_amount'));
             return redirect()->back();
         }
+        if (WhoConfirmsAPayment::aTransferOfTheBalanceWaits(order: $order)) {
+            ToastMagic::error(WhoConfirmsAPayment::waitForTheAdministration());
+            return redirect()->back();
+        }
         $history = OrderEditHistory::where('order_id', $validated['order_id'])->latest('id')->first();
         if (!$history) {
             ToastMagic::error(translate('No_edit_history_found'));
@@ -717,14 +727,14 @@ class OrderController extends BaseController
         if ($order['payment_method'] == 'offline_payment' && $order['payment_status'] == 'unpaid') {
             return response()->json([
                 'status' => 0,
-                'message' => translate('Please confirm the offline payment information before changing the order status.'),
+                'message' => WhoConfirmsAPayment::waitForTheAdministration(),
             ]);
         }
 
         if ($order['payment_method'] !== 'cash_on_delivery' && $order['edit_due_amount'] > 0 && $order?->latestEditHistory?->order_due_payment_method !== 'cash_on_delivery' && $order?->latestEditHistory?->order_due_payment_status == 'unpaid') {
             return response()->json([
                 'status' => 0,
-                'message' => translate('Please confirm the due payment has been paid before changing the order status.'),
+                'message' => WhoConfirmsAPayment::waitForTheAdministration(),
             ]);
         }
 
@@ -742,7 +752,7 @@ class OrderController extends BaseController
             paymentMethod: (string) $order['payment_method'],
             paymentIsPaid: $order['payment_status'] == 'paid',
         ))) {
-            return response()->json(['status' => 0, 'message' => translate($moneyFirst)]);
+            return response()->json(['status' => 0, 'message' => WhoConfirmsAPayment::toldOutsideTheOffice(refusalKey: $moneyFirst, paymentMethod: $order['payment_method'])]);
         }
 
         if ($order['edit_due_amount'] > 0 && $order?->latestEditHistory?->order_due_payment_method == 'cash_on_delivery' && $order?->latestEditHistory?->order_due_payment_status == 'unpaid' && $order['shipping_responsibility'] == 'inhouse_shipping' && $request['order_status'] == 'delivered') {
@@ -781,7 +791,11 @@ class OrderController extends BaseController
             return response()->json(['status' => 0, 'message' => $blockedReason]);
         }
 
-        $this->orderRepo->updateStockOnOrderStatusChange($request['id'], $request['order_status']);
+        $this->orderRepo->updateStockOnOrderStatusChange(
+            orderId: $request['id'],
+            status: $request['order_status'],
+            goodsAreFitForSale: $request->boolean(GoodsThatCameBack::FIELD),
+        );
 
         // RF-04: the move to the status IS the claim on whatever that move pays for, and what a cancellation gives back to the customer's
         // wallet is paid in the transaction that made the move. Whether this one pays, how much, once per order and with its line in the
@@ -961,11 +975,21 @@ class OrderController extends BaseController
         if ($order['payment_method'] == 'offline_payment' && $order['payment_status'] == 'unpaid') {
             return response()->json([
                 'status' => 0,
-                'message' => translate('Please confirm the offline payment information before editing this order.'),
+                'message' => WhoConfirmsAPayment::waitForTheAdministration(),
             ]);
         }
 
-        $this->orderRepo->update(id: $request['id'], data: ['payment_status' => $request['payment_status']]);
+        if ($request['payment_status'] === 'paid') {
+            if ($refusal = WhoConfirmsAPayment::refusal(order: $order)) {
+                return response()->json(['status' => 0, 'message' => $refusal]);
+            }
+
+            app(WhoConfirmsAPayment::class)->recordPaid(
+                order: $order,
+                write: fn (): mixed => $this->orderRepo->update(id: $request['id'], data: ['payment_status' => 'paid']),
+            );
+        }
+
         return response()->json([
             'status' => 1,
             'message' => translate('status_change_successfully')

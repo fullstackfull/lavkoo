@@ -8,9 +8,11 @@ use App\Models\User;
 use App\Services\Payments\ConcludesAGatewayReturn;
 use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Payments\GatewayAnswer;
+use App\Services\Payments\GatewayReferencesOfAPayment;
 use App\Services\Payments\GatewayTransactionState;
 use App\Services\Payments\PaymentAttemptReference;
 use App\Services\Payments\PaymentGatewayCatalog;
+use App\Services\Payments\SaysWhatBecameOfAPayment;
 use App\Services\Payments\WhatAGatewayTook;
 use App\Traits\Processor;
 use Illuminate\Contracts\Foundation\Application;
@@ -24,7 +26,7 @@ use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 
-class FlutterwaveV3Controller extends Controller
+class FlutterwaveV3Controller extends Controller implements SaysWhatBecameOfAPayment
 {
     use Processor;
 
@@ -84,10 +86,13 @@ class FlutterwaveV3Controller extends Controller
         $currencyCode = strtoupper(trim((string) $data->currency_code));
         $amount = CurrencyMinorUnit::inWholeUnits(amount: $data->payment_amount, currencyCode: $currencyCode);
 
+        $reference = PaymentAttemptReference::for(payment: $data);
+        GatewayReferencesOfAPayment::keep(payment: $data, reference: $reference);
+
         $page = GatewayAnswer::to(gateway: self::GATEWAY, call: fn (PendingRequest $http): Response => $http
             ->withToken($this->config_values->secret_key ?? '')
             ->post(self::HOST . '/v3/payments', [
-                'tx_ref' => PaymentAttemptReference::for(payment: $data),
+                'tx_ref' => $reference,
                 'amount' => $amount,
                 'currency' => $currencyCode,
                 'payment_options' => 'card',
@@ -127,6 +132,14 @@ class FlutterwaveV3Controller extends Controller
         return $this->payment_response($payment, app(ConcludesAGatewayReturn::class)->pageFor(gateway: self::GATEWAY, payment: $payment, state: $state));
     }
 
+    public function whatBecameOf(PaymentRequest $payment): GatewayTransactionState
+    {
+        return GatewayReferencesOfAPayment::theOneThatWasPaid(
+            payment: $payment,
+            ask: fn (string $reference): GatewayTransactionState => $this->stateOf(transaction: $this->transactionStartedAs(reference: $reference), id: $reference),
+        );
+    }
+
     /** The number the customer is sent back with, empty for one who turned back and for anything that is no number of Flutterwave's. */
     private function transactionNamedIn(Request $request): string
     {
@@ -145,6 +158,14 @@ class FlutterwaveV3Controller extends Controller
         return GatewayAnswer::to(gateway: self::GATEWAY, call: fn (PendingRequest $http): Response => $http
             ->withToken($this->config_values->secret_key ?? '')
             ->get(self::HOST . '/v3/transactions/' . rawurlencode($id) . '/verify'));
+    }
+
+    /** What Flutterwave says of the transaction this shop started under this reference. */
+    private function transactionStartedAs(string $reference): GatewayAnswer
+    {
+        return GatewayAnswer::to(gateway: self::GATEWAY, call: fn (PendingRequest $http): Response => $http
+            ->withToken($this->config_values->secret_key ?? '')
+            ->get(self::HOST . '/v3/transactions/verify_by_reference', ['tx_ref' => $reference]));
     }
 
     /** PAID and REFUSED on Flutterwave's own word for the transaction, which is the status among its data and not the one beside them. */

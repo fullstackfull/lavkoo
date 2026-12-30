@@ -2,6 +2,7 @@
 
 namespace App\Services\Monitoring\Panels;
 
+use App\Services\Backup\BackupPlan;
 use App\Services\Monitoring\Metric;
 use App\Services\Monitoring\Support\Clock;
 use App\Services\Monitoring\Support\MonitoringSettings;
@@ -12,12 +13,10 @@ use Illuminate\Http\Request;
 /**
  * When a backup last succeeded, how big it was, and whether anybody has ever restored one.
  *
- * This application does not take backups and is not able to. Every row it reads was written by an
- * operator's own backup script calling `php artisan monitoring:backup-recorded`, so an empty table
- * here is a statement about that script and no statement at all about whether the shop is being
- * backed up. It is never drawn as "no backups": the page names the command that writes a row and
- * where it goes in the script, because the fix for an empty backups page is a line of shell, not a
- * setting in this admin.
+ * A row was written by the shop's own copy (`shop:backup`, off until the owner names a folder), or by an
+ * operator's backup script calling `php artisan monitoring:backup-recorded`. An empty table is a statement
+ * about those two and no statement at all about whether the shop is being backed up. It is never drawn as "no backups": the page names the command that writes a row and
+ * where it goes in the script, beside the form that switches the shop's own copies on.
  *
  * Three distinctions are made in the panel rather than left to the view, because a page that gets
  * any of them wrong reads as reassurance at the moment it should read as an alarm.
@@ -112,6 +111,7 @@ class BackupsPanel implements Panel
         private readonly SeriesReader $reader,
         private readonly MonitoringSettings $settings,
         private readonly Redactor $redactor,
+        private readonly BackupPlan $plan,
     ) {
     }
 
@@ -132,6 +132,7 @@ class BackupsPanel implements Panel
                 'until' => Clock::display(Clock::now())->toDateTimeString(),
                 'timezone' => Clock::displayTimezone(),
             ],
+            'plan' => $this->ownCopies(),
             'recorder' => $this->recorder(),
             'freshness' => $freshness,
             'headline' => $this->headline($freshness, $history, $restore),
@@ -147,10 +148,30 @@ class BackupsPanel implements Panel
     }
 
     // -------------------------------------------------------------------------------------------
-    // Nothing here takes a backup
+    // Who takes a backup
 
     /**
-     * What can write to this table, and the exact line an operator adds to their backup script.
+     * The shop's own copies as they are set, and what is still missing before one can be taken. The key is only said to be there or not.
+     *
+     * @return array<string, mixed>
+     */
+    private function ownCopies(): array
+    {
+        return [
+            'on' => $this->plan->isOn(),
+            'ready' => $this->plan->isReady(),
+            'lacks' => $this->plan->isOn() ? array_map($this->plan->inWords(...), $this->plan->lacks()) : [],
+            'directory' => $this->plan->directory(),
+            'keep_days' => $this->plan->keepDays(),
+            'hour' => $this->plan->hour(),
+            'outside' => $this->plan->goesOutside(),
+            'outside_is_set_up' => $this->plan->outsideIsSetUp(),
+            'has_key' => $this->plan->key() !== null,
+        ];
+    }
+
+    /**
+     * What else can write to this table, and the exact line an operator adds to their backup script.
      *
      * The most important sentence on the page and the one a dashboard normally leaves out. Whether
      * the backup script calls the recorder cannot be read from here — a row in the table is the
@@ -165,16 +186,14 @@ class BackupsPanel implements Panel
 
         return [
             'state' => $recordInstalled && $restoreInstalled ? 'ok' : 'not_configured',
-            // Stated as a fact rather than inferred from an empty table: no code path in this
-            // application runs mysqldump, tars a directory or writes an artefact anywhere.
-            'takes_backups' => false,
+            'takes_backups' => $this->plan->isReady(),
             'record_installed' => $recordInstalled,
             'restore_installed' => $restoreInstalled,
             'record_command' => self::RECORD_COMMAND,
             'restore_command' => self::RESTORE_COMMAND,
             'note' => $recordInstalled && $restoreInstalled
-                ? 'This application never takes a backup. It records that one happened, when the backup script tells it — so an empty table here is evidence about that script and none at all about whether the data is safe.'
-                : 'This application never takes a backup, and the command that records one is not installed in this build, so nothing can write a row to this table at all.',
+                ? 'A copy taken outside the shop is only known here when the script that takes it says so — so an empty table is evidence about that script and none at all about whether the data is safe.'
+                : 'The command that records a copy taken outside the shop is not installed in this build, so such a copy can never be known here.',
             'remedy' => $recordInstalled
                 ? 'Add ' . self::RECORD_COMMAND . ' as the last line of whatever script takes the backup, on both the success and the failure path.'
                 : 'Restore app/Console/Commands/MonitoringBackupRecorded.php, then call ' . self::RECORD_COMMAND . ' from the backup script.',

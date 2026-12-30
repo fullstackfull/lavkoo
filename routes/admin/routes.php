@@ -402,6 +402,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
                 Route::post('synthetics/remove', 'removeJourney')->name('synthetics.remove');
                 Route::post('annotate', 'annotate')->name('annotate');
                 Route::post('backups/recorded', 'recordBackup')->name('backups.recorded');
+                Route::post('backups/plan', 'saveBackupPlan')->name('backups.plan');
                 Route::post('backups/restore-tested', 'recordRestoreTest')->name('backups.restore-tested');
                 Route::post('deployments/recorded', 'recordDeployment')->name('deployments.recorded');
                 Route::post('incidents/{action}/{id}', 'incident')
@@ -521,6 +522,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
     Route::group(['prefix' => 'orders', 'as' => 'orders.', 'middleware' => ['module:orders']], function () {
         Route::controller(\App\Http\Controllers\Admin\Order\DeliverySyriaDispatchController::class)->group(function () {
             Route::post('delivery-syria/dispatch', 'dispatchOrder')->name('delivery-syria.dispatch');
+            Route::post('delivery-syria/number', 'writeTheNumber')->name('delivery-syria.number');
         });
         // The money a buy-now-pay-later provider has promised for one order. No order has these while gcc.payments.bnpl.mode is off.
         Route::controller(PayLaterOrderController::class)->prefix('pay-later/{id}')->name('pay-later.')->whereNumber('id')->middleware('admin_step_up')->group(function () {
@@ -932,6 +934,17 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
         // Financial reconciliation (Stage E): read-only integrity checks over the ledger, commission
         // snapshots and settlements.
         Route::get('reconciliation', [\App\Http\Controllers\Admin\Marketplace\ReconciliationController::class, 'index'])->name('reconciliation');
+
+        // On the same page: the payments that wait for a person, and a gateway's own statement beside what the shop recorded.
+        Route::group(['prefix' => 'reconciliation/payments', 'as' => 'reconciliation.payments.'], function () {
+            Route::controller(\App\Http\Controllers\Admin\Marketplace\PaymentCaseController::class)->group(function () {
+                Route::post('statement', 'compare')->name('statement');
+                Route::post('follow-up', 'switchTheFollowUp')->name('follow-up');
+                Route::post('{case}/try-again', 'tryAgain')->whereNumber('case')->name('try-again');
+                Route::post('{case}/todays-basket', 'orderTodaysBasket')->whereNumber('case')->name('todays-basket');
+                Route::post('{case}/close', 'close')->whereNumber('case')->name('close');
+            });
+        });
 
         // Batch & expiry tracking (Stage C): dated batches, expiry visibility, and write-off of
         // expired stock through the inventory adjustment path.

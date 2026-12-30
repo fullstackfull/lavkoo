@@ -7,6 +7,7 @@ use App\Services\Platform\Policy;
 use App\Models\SellerWebhook;
 use App\Models\SellerWebhookDelivery;
 use App\Services\AuditLogger;
+use App\Services\Security\JudgedConnection;
 use App\Services\Security\OutboundUrlGuard;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
@@ -156,7 +157,7 @@ class SellerWebhookDispatcher
         $delivery->forceFill(['attempts' => $delivery->attempts + 1])->save();
 
         // Re-checked here, not only when the endpoint was registered: a hostname that resolved to a
-        // public address then can be re-pointed at 169.254.169.254 afterwards.
+        // public address then can be re-pointed inwards afterwards. The addresses judged here are the ones dialled.
         $destination = $this->mayDial($webhook->url);
 
         if (!$destination['allowed']) {
@@ -166,7 +167,7 @@ class SellerWebhookDispatcher
         }
 
         try {
-            $response = Http::withoutRedirecting()->withHeaders([
+            $response = Http::withOptions(JudgedConnection::options(url: $webhook->url, verdict: $destination))->withHeaders([
                 'Content-Type' => 'application/json',
                 'X-Seller-Event' => $delivery->event,
                 'X-Seller-Delivery' => (string) $delivery->id,

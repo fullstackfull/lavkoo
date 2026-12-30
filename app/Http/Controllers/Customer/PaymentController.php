@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers\Customer;
 
+use App\Services\Payments\BasketAPaymentStartedWith;
 use App\Services\Payments\PricesAPaymentStartedWith;
+use App\Services\Checkout\TriesAtCheckout;
+use App\Services\Checkout\WaysToPay;
 use App\Services\Checkout\WhatTheCustomerPays;
+use App\Services\Payments\VisitOfAPayment;
 use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\Bnpl\BnplOffer;
 use App\Services\Payments\CheckoutCurrency;
@@ -17,11 +21,13 @@ use App\Services\Analytics\Analytics;
 use App\Services\Checkout\BundleOffers;
 use App\Services\Identity\GuestIdentifier;
 use App\Services\Identity\RegisteredCustomer;
+use App\Services\Identity\PasswordOfAPendingAccount;
 use App\Services\Marketing\MarketingConsentChoice;
 use App\Services\Payments\GatewayCurrencySupport;
 use App\Services\Payments\OfferedOfflinePaymentMethod;
 use App\Services\Payments\PaymentMethodsOnTheRoute;
 use App\Services\Payments\PaymentStartRefused;
+use App\Services\Payments\WayBackFromAPayment;
 use App\Services\Payments\WhatAPaymentIsWorth;
 use App\Services\Storefront\AcceptedLegalTexts;
 use App\Services\Storefront\StorefrontPaymentMethods;
@@ -52,6 +58,7 @@ use App\Http\Controllers\Web\UserProfileController;
 use Brian2694\Toastr\Facades\Toastr;
 use Illuminate\Http\RedirectResponse;
 use App\Library\Payment as PaymentInfo;
+use App\Services\Identity\WhatAGuestReadsBack;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
@@ -64,6 +71,7 @@ class PaymentController extends Controller
         private readonly GuestIdentifier $identifiers,
         private readonly AcceptedLegalTexts $acceptedLegalTexts,
         private readonly BundleOffers $bundleOffers,
+        private readonly VisitOfAPayment $visitOfAPayment,
     ) {
     }
 
@@ -123,6 +131,13 @@ class PaymentController extends Controller
         if ($user === 'offline' && !in_array($request['payment_request_from'], ['app'])) {
             $this->identifiers->forgetAGuestTheCallerCannotProve(request: $request, namedIn: 'customer_id');
         }
+
+        app(TriesAtCheckout::class)->countAnOrder(request: $request);
+        app(WaysToPay::class)->assertMayPayANewOrder(
+            method: (string) $request['payment_method'],
+            isAGuest: $user === 'offline',
+            cartGroupIds: CartManager::get_cart_group_ids(request: $request, type: 'checked'),
+        );
 
         $orderAdditionalData = [];
         $validator = Validator::make($request->all(), [
@@ -335,6 +350,19 @@ class PaymentController extends Controller
         return $decision->refused() ? $decision->message() : null;
     }
 
+    /**
+     * Whom the gateway is told a guest is: the address this payment is for, or else the newest one that may be read back to them.
+     *
+     * @param array<string, mixed> $usedIn what is kept with the payment
+     */
+    private function addressOfTheGuestWhoPays(mixed $guestId, array $usedIn): ?ShippingAddress
+    {
+        $addresses = app(WhatAGuestReadsBack::class)->savedAddressesOf(query: ShippingAddress::query(), guestId: $guestId);
+        $usedHere = array_filter([$usedIn['address_id'] ?? null, $usedIn['billing_address_id'] ?? null]);
+
+        return (clone $addresses)->whereKey($usedHere)->first() ?? $addresses->latest()->first();
+    }
+
     /** Does an active routing rule hide the chosen gateway for this order's amount and destination? */
     private function routingHidesTheChosenMethod(string $method, float $amount, int|string|null $addressId): bool
     {
@@ -383,7 +411,7 @@ class PaymentController extends Controller
             'email' => $address['email'],
             'phone' => $address['phone'],
             'is_active' => 1,
-            'password' => $request['password'],
+            ...PasswordOfAPendingAccount::kept($request['password']),
             'referral_code' => Helpers::generate_referer_code(),
             'shipping_id' => $shippingId,
             'billing_id' => $billingId,
@@ -414,16 +442,7 @@ class PaymentController extends Controller
             if (session()->has('payment_mode') && session('payment_mode') == 'app') {
                 return response()->json(['message' => 'Payment succeeded'], 200);
             } else {
-                $data = [];
-                if (!empty($request?->token)) {
-                    $decoded = $request->token ? base64_decode($request->token) : '';
-                    $parts = explode('&&', $decoded);
-                    foreach ($parts as $part) {
-                        [$key, $value] = explode('=', $part);
-                        $data[$key] = $value;
-                    }
-                }
-                $transactionReference = $data['transaction_reference'] ?? null;
+                $transactionReference = WayBackFromAPayment::referenceIn(token: $request['token']);
                 if ($transactionReference) {
                     $orderIds = Order::where(['transaction_ref' => $transactionReference])->get()->pluck('id')->toArray();
                     session(['order_success_ids' => $orderIds]);
@@ -504,6 +523,7 @@ class PaymentController extends Controller
         $additionalData['is_guest_in_order'] = $isGuestUserInOrder;
         // The order is written when the gateway reports back, in a request that knows nothing of what this customer was shown.
         $additionalData += $this->acceptedLegalTexts->toKeepWithAPayment(request: $request);
+        $additionalData += $this->visitOfAPayment->toKeep(request: $request);
         $additionalData[BundleOffers::KEPT_WITH_A_PAYMENT_AS] = $this->bundleOffers->onSaleTo(customerId: $user == 'offline' ? null : (int) $user['id']);
 
         if (in_array($request['payment_request_from'], ['app'])) {
@@ -523,7 +543,7 @@ class PaymentController extends Controller
         $totalInTheShopsCurrency = usdAmountInDefaultCurrency(amount: $paymentAmount);
 
         if ($customer == 'offline') {
-            $address = ShippingAddress::where(['customer_id' => $request['customer_id'], 'is_guest' => 1])->latest()->first();
+            $address = $this->addressOfTheGuestWhoPays(guestId: $request['customer_id'], usedIn: $additionalData);
             if ($address) {
                 $payer = new Payer(
                     $address->contact_person_name,
@@ -556,6 +576,12 @@ class PaymentController extends Controller
         if (getWebConfig(name: 'currency_model') == 'multi_currency') {
             $paymentAmount = usdToAnotherCurrencyConverter(currencyCode: $currency_code, amount: $paymentAmount);
         }
+        $additionalData[BasketAPaymentStartedWith::KEPT_WITH_A_PAYMENT_AS] = BasketAPaymentStartedWith::toKeep(
+            groups: $vendorWiseCartList,
+            charged: $paymentAmount,
+            shippingAddressId: $additionalData['address_id'],
+            billingAddressId: $additionalData['billing_address_id'],
+        );
 
         /*
          * A routing rule that hides this gateway must refuse the payment, not merely hide the button
@@ -617,7 +643,7 @@ class PaymentController extends Controller
             receiver_id: '100',
             additional_data: $additionalData,
             payment_amount: $paymentAmount,
-            external_redirect_link: $request['payment_platform'] == 'web' ? $request['external_redirect_link'] : null,
+            external_redirect_link: $request['payment_platform'] == 'web' ? WayBackFromAPayment::ofTheShop(address: $request['external_redirect_link']) : null,
             attribute: 'order',
             attribute_id: idate("U")
         );
@@ -749,7 +775,7 @@ class PaymentController extends Controller
             receiver_id: '100',
             additional_data: $additional_data,
             payment_amount: $paymentAmount,
-            external_redirect_link: $request->payment_platform == 'web' ? $request->external_redirect_link : null,
+            external_redirect_link: $request->payment_platform == 'web' ? WayBackFromAPayment::ofTheShop(address: $request->external_redirect_link) : null,
             attribute: 'add_funds_to_wallet',
             attribute_id: idate("U")
         );
@@ -788,6 +814,7 @@ class PaymentController extends Controller
 
         $validated = $validator->validated();
         app(StorefrontPaymentMethods::class)->assertChoiceIsNotSwitchedOff(choice: (string) $validated['payment_method']);
+        app(WaysToPay::class)->assertIsOpen(method: (string) $validated['payment_method']);
 
         $order = Order::find($validated['order_id']);
         if (!$order) {

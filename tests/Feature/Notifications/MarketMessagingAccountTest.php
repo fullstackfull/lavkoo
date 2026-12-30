@@ -193,6 +193,27 @@ class MarketMessagingAccountTest extends TestCase
         $this->assertSame([], $this->zenderRequests());
     }
 
+    /** An account that names Zender and nothing else is the whole answer too: when its Zender fails, no other sender is asked. */
+    public function test_a_market_whose_own_zender_fails_does_not_reach_the_shared_gateways(): void
+    {
+        $this->switchNotificationProfilesOn();
+        $this->giveMarketItsOwnAccount(
+            channel: NotificationProfiles::SMS,
+            country: 'KW',
+            settings: ['zender' => $this->zenderAccount(self::KUWAITI_ZENDER)],
+            credentials: ['zender' => ['secret' => self::KUWAITI_SECRET]],
+        );
+        Http::fake(['*' => Http::response(status: 500)]);
+        $this->serveMarket('KW');
+
+        $this->assertFalse(app(ZenderOtpService::class)->send('+96550000000', '123456'));
+        $this->assertSame('not_found', SMSModule::sendCentralizedSMS('+96550000000', '123456'));
+
+        $this->assertSame([self::KUWAITI_ZENDER . '/api/send/sms'], array_map(static fn (Request $request): string => $request->url(), $this->zenderRequests()));
+        Http::assertSentCount(1);
+        $this->assertNull(SMSModule::get_settings('twilio'), 'the shared gateway is not this market\'s');
+    }
+
     public function test_a_whatsapp_message_of_a_market_goes_to_that_markets_inbox(): void
     {
         $this->switchNotificationProfilesOn();

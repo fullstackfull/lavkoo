@@ -142,7 +142,7 @@ class AnApprovedRefundOpensItsReturnTest extends TestCase
         $this->assertSame(self::PRODUCT, (int) $return->product_id);
         $this->assertSame(self::LINE_QTY, (int) $return->qty, 'the whole line is coming back, not one unit of it');
         $this->assertSame(ReturnShipment::STATUS_AUTHORIZED, (string) $return->status);
-        $this->assertSame(1, (int) $return->restock, 'whether the goods can be sold again is decided when the box is opened');
+        $this->assertSame(0, (int) $return->restock, 'whether the goods can be sold again is decided when the box is opened');
     }
 
     #[DataProvider('theFourSurfacesThatDecideARefund')]

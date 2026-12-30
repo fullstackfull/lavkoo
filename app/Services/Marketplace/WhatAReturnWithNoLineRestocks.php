@@ -21,18 +21,16 @@ namespace App\Services\Marketplace;
  * resolver refuses to make one function earlier. So the nearest true answer is the one this service already gives when no shelf will take
  * the goods for another reason: **receive them, restock nothing, and report why.**
  *
- *   'as_today'                       the default: the typed quantity goes on the shelf, uncapped and unrecorded as a guess
- *   'nothing_until_a_line_names_it'  the decision: the goods are RECEIVED, nothing is restocked, and `refused` carries the reason, so a
+ *   'as_today'                       the typed quantity goes on the shelf, uncapped and unrecorded as a guess
+ *   'nothing_until_a_line_names_it'  the decision, and the default: the goods are RECEIVED, nothing is restocked, and `refused` carries the reason, so a
  *                                    person decides where the units go — the same shape as the cross-border refusal (H1-13) beside it
  *
- * **It ships on the default**, under the owner's rule of 2026-12-20 that new behaviour goes behind a switch shipped off and that Saudi
- * behaviour stays as it is. Turning it on REFUSES a restock a Saudi operator gets today, which is the one thing that rule reserves — even
- * though what it refuses is the invention of stock. Nothing else about a return changes under either reading: a return that names its
- * line is capped by the budget exactly as before, on both readings.
+ * The decision is in force unless the installation says `as_today`: nothing goes on the shelf that nobody can count. Nothing else about a return
+ * changes under either reading: a return that names its line is capped by the budget, on both.
  */
 final class WhatAReturnWithNoLineRestocks
 {
-    /** Today: the quantity typed on the return goes back, whatever the order says. */
+    /** As it was before: the quantity typed on the return goes back, whatever the order says. */
     public const AS_TODAY = 'as_today';
 
     /** The decision: nothing goes back until an order line says how much may. */
@@ -41,7 +39,7 @@ final class WhatAReturnWithNoLineRestocks
     /** What a receipt reports when it put nothing back for want of a line. Read by an operator, so it names the missing thing. */
     public const NO_LINE_NAMES_THE_UNITS = 'no_order_line_names_the_units_this_return_would_put_back';
 
-    /** The reading in force. An unrecognised value is the default, so a typo never silently refuses a restock. */
+    /** The reading in force. An unrecognised value is `as_today`, so a typo never silently refuses a restock. */
     public function reading(): string
     {
         $configured = config('gcc.refunds.what_a_return_with_no_line_restocks');

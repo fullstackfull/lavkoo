@@ -1,9 +1,9 @@
 @php($deliverySyriaRates = \App\Models\DeliverySyriaGovernorateRate::orderBy('governorate')->get())
 @php($deliverySyriaParcel = \App\Models\DeliverySyriaParcel::where('invoice_no', (string) $order['id'])->first())
 <x-k.dialog id="delivery_syria_dispatch_modal" size="narrow" scene="parcel" :title="translate('dispatch_to_delivery_syria')">
-    @if($deliverySyriaParcel && $deliverySyriaParcel->parcel_id)
+    @if($deliverySyriaParcel?->isWithTheCourier())
         <div class="modal-body">
-            <p class="k-order__nobody">{{ translate('already_dispatched') }}</p>
+            <p class="k-order__nobody">{{ $deliverySyriaParcel->wordOfItsState() ?? translate('already_dispatched') }}</p>
             <x-k.facts lines :items="[[translate('tracking'), $deliverySyriaParcel->tracking_number], [translate('wallet_status'), $deliverySyriaParcel->wallet_status]]" />
         </div>
     @elseif($deliverySyriaRates->isEmpty())
@@ -32,4 +32,14 @@
             </div>
         </form>
     @endif
+    <form action="{{ route('admin.orders.delivery-syria.number') }}" method="POST">
+        @csrf
+        <input type="hidden" name="order_id" value="{{ $order['id'] }}">
+        <div class="modal-body k-order__fields is-one">
+            <x-k.field :label="translate('tracking_number_at_the_courier')" for="k-courier-number" :hint="translate('if_the_courier_has_the_parcel_write_its_number_here_and_it_is_not_sent_again')">
+                <input class="form-control" type="text" name="tracking_number" id="k-courier-number" value="{{ $deliverySyriaParcel?->tracking_number }}" maxlength="100" dir="ltr" required>
+            </x-k.field>
+        </div>
+        <div class="modal-footer"><button class="k-btn k-btn--secondary" type="submit">{{ translate('save_the_number') }}</button></div>
+    </form>
 </x-k.dialog>

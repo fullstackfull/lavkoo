@@ -1,3 +1,4 @@
+@use('App\Services\Fulfillment\Support\HtmlSanitizer')
 <?php
     // Shared "Detail Description" tab body + "See More" toggle button.
     //   $centerButton → adds mx-auto to the See More button (used by the live body's
@@ -11,7 +12,7 @@
                 {{ translate('Detail Description') }}
             </h4>
             <div class="fs-14 pragraph-clr m-0 p-details-description" style="max-height: 280px">
-                {!! $auctionProduct['details'] !!}
+                {!! HtmlSanitizer::ofAnEditor($auctionProduct['details']) !!}
             </div>
         </div>
     @endif

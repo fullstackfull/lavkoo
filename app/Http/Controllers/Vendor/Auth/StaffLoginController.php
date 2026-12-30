@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Vendor\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\Seller;
 use App\Models\SellerStaff;
+use App\Services\Identity\PasswordBehindASession;
 use App\Services\Marketplace\SellerDevices;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -69,6 +70,7 @@ class StaffLoginController extends Controller
         // Sign in as the parent seller so all existing shop scoping applies, then mark the staff context.
         Auth::guard('seller')->loginUsingId($seller->id);
         session(['seller_staff_id' => $staff->id]);
+        app(PasswordBehindASession::class)->keepOfStaff(staff: $staff);
         $staff->forceFill(['last_login_at' => now()])->save();
 
         ToastMagic::success(translate('welcome') . ' ' . $staff->name);

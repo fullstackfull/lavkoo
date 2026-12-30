@@ -170,7 +170,10 @@ $(".payment-status").on('click', function (e) {
 
 $("#order_status").on('change', function (e) {
     let value = $(this).val();
-    const asked = value === 'canceled' ? PanelConfirmation.fieldsOf(document.getElementById('why-this-order-is-cancelled')) : null;
+    const goods = document.getElementById('are-the-goods-fit-for-sale');
+    const asked = goods?.dataset.statuses.split(',').includes(value)
+        ? PanelConfirmation.fieldsOf(goods)
+        : value === 'canceled' ? PanelConfirmation.fieldsOf(document.getElementById('why-this-order-is-cancelled')) : null;
     const named = $("#message-status-title-text").data('named');
     Swal.fire({
         title: named ? named.replace('{status}', $(this).find('option:selected').text().trim()) : $("#message-status-title-text").data('text'),

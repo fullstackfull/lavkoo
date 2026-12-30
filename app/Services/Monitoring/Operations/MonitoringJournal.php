@@ -70,7 +70,8 @@ class MonitoringJournal
                 'destination' => !empty($input['destination']) ? mb_substr((string) $input['destination'], 0, 191) : null,
                 'size_bytes' => isset($input['size_bytes']) && $input['size_bytes'] !== null ? max(0, (int) $input['size_bytes']) : null,
                 'duration_seconds' => $duration,
-                'error' => $status === 'failed' ? (string) ($input['error'] ?? '') : null,
+                // A good copy keeps why it did not reach the outside storage. Only the shop's own copies say so.
+                'error' => $status === 'failed' ? (string) ($input['error'] ?? '') : ($input['outside_error'] ?? null),
                 'started_at' => $startedAt->toDateTimeString(),
                 'finished_at' => $finishedAt->toDateTimeString(),
                 'created_at' => Clock::stamp(),

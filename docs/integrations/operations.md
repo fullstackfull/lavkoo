@@ -52,6 +52,9 @@
    stopwaitsecs=180
    numprocs=1
    ```
+
+   Where every market has a queue of its own (`gcc.storefronts.queues.per_market`), their names belong into `--queue` too: `php artisan gcc:storefront-queues` prints them. `php artisan shop:status` says whether a worker is at work.
+
    Why these numbers (validated by the preflight and the tests):
 
    | Setting | Value | Reason |

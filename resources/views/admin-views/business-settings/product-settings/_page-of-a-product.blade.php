@@ -1,8 +1,13 @@
 {{-- The page of a product, cut into the parts one can switch. Each setting stands beside the part of the page it makes; what is off is left out of the page. --}}
+@use('App\Services\Analytics\Support\AnalyticsPolicy')
+@use('App\Services\Storefront\ProductPageSignalsService')
 @php
     $liveViewersStatus = getWebConfig(name: 'product_live_viewers_status');
-    $liveViewersMin = getWebConfig(name: 'product_live_viewers_min');
-    $liveViewersMax = getWebConfig(name: 'product_live_viewers_max');
+    $liveViewersHint = app(AnalyticsPolicy::class)->enabled()
+        ? strtr(translate('says_how_many_visitors_opened_the_product_in_the_last_:time_as_the_shop_counted_them_and_nothing_when_they_are_fewer_than_:people'), [
+            ':time' => countOf(of: 'minute', count: ProductPageSignalsService::MINUTES_LOOKED_BACK), ':people' => countOf(of: 'person', count: ProductPageSignalsService::FEWEST_SAID),
+        ])
+        : translate('nothing_is_said_while_the_shop_does_not_measure_its_visits_switch_that_on_in_the_settings_of_the_analytics');
     $authenticityStatus = getWebConfig(name: 'product_authenticity_badge_status');
     $authenticityText = getWebConfig(name: 'product_authenticity_badge_text');
 @endphp
@@ -72,23 +77,15 @@
     </div>
 
     <div class="k-slice">
-        <x-k.line :label="translate('people_viewing_this_product_now')" for="product-live-viewers" :hint="translate('shows_a_live_viewers_line_on_the_product_page_the_number_is_generated_within_the_range_below_and_is_not_real_traffic')" kind="switch">
+        <x-k.line :label="translate('people_viewing_this_product_now')" for="product-live-viewers" :hint="$liveViewersHint" kind="switch">
             <label class="switcher" for="product-live-viewers">
                 <input class="switcher_input" type="checkbox" value="1" name="product_live_viewers_status" id="product-live-viewers" {{ $liveViewersStatus ? 'checked' : '' }}>
                 <span class="switcher_control"></span>
             </label>
         </x-k.line>
-        <div class="k-slice__more k-slice__pair">
-            <x-k.field :label="translate('minimum')" for="product-live-viewers-min">
-                <input type="number" min="2" class="form-control" id="product-live-viewers-min" name="product_live_viewers_min" value="{{ $liveViewersMin ?: 8 }}">
-            </x-k.field>
-            <x-k.field :label="translate('maximum')" for="product-live-viewers-max">
-                <input type="number" min="3" class="form-control" id="product-live-viewers-max" name="product_live_viewers_max" value="{{ $liveViewersMax ?: 60 }}">
-            </x-k.field>
-        </div>
-        <p class="k-slice__way">{{ translate('the_number_stays_steady_for_a_few_minutes_per_product_instead_of_changing_on_every_refresh') }}</p>
+        <p class="k-slice__way">{{ translate('a_visitor_who_did_not_let_themselves_be_measured_is_not_in_the_number') }}</p>
         <div class="k-slice__page" aria-hidden="true">
-            <span class="k-slice__eyes" data-k-follows="product_live_viewers_status"><x-k.icon name="eye" :size="16" />{{ translate('viewing_now') }}: <span class="k-num"><span data-k-mirror="product_live_viewers_min">{{ $liveViewersMin ?: 8 }}</span>–<span data-k-mirror="product_live_viewers_max">{{ $liveViewersMax ?: 60 }}</span></span></span>
+            <span class="k-slice__eyes" data-k-follows="product_live_viewers_status"><x-k.icon name="eye" :size="16" />{{ translate('looking_at_this_product_now') }}: <span class="k-num">{{ ProductPageSignalsService::FEWEST_SAID }}</span></span>
             <span class="k-slice__buy">{{ translate('add_to_cart') }}</span>
         </div>
     </div>

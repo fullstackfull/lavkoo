@@ -3,6 +3,7 @@
 namespace App\Models\Builders;
 
 use App\Casts\CredentialSet;
+use App\Models\BusinessSetting;
 use App\Services\AuditLogger;
 use App\Services\AuditTrail;
 use App\Services\Settings\StoredCredentials;
@@ -60,7 +61,7 @@ class AuditedBuilder extends Builder
     {
         return $this->asOneAction(function () use ($values): int {
             $before = $this->snapshot();
-            $affected = parent::update($this->encodedForTheQueryBuilder($values));
+            $affected = $this->writeTo(rows: $before, values: $values);
 
             $this->record('updated', $before, $values);
 
@@ -110,16 +111,12 @@ class AuditedBuilder extends Builder
     {
         return $this->asOneAction(function () use ($attributes, $values): bool {
             $existing = $this->clone()->where($attributes)->first();
-            $result = $this->toBase()->updateOrInsert(
-                $attributes,
-                is_callable($values) ? $values : $this->encodedForTheQueryBuilder(values: $values, named: $attributes),
-            );
-
-            $resolved = is_callable($values) ? [] : $values;
+            $resolved = is_callable($values) ? $values($existing !== null) : $values;
+            $result = $this->toBase()->updateOrInsert($attributes, $this->encodedForTheQueryBuilder(values: $resolved, named: $attributes, stored: $existing));
 
             $this->write(
                 $existing ? 'updated' : 'created',
-                $existing ? AuditTrail::summarise(array_intersect_key($existing->getRawOriginal(), $resolved)) : null,
+                $existing ? AuditTrail::summarise(array_intersect_key($existing->getRawOriginal(), $resolved), $existing->getAttributes()['type'] ?? null) : null,
                 $resolved,
                 $existing?->getAttributes() ?? $attributes,
                 $existing?->getKey(),
@@ -176,9 +173,10 @@ class AuditedBuilder extends Builder
      *
      * @param  array<string, mixed>  $values
      * @param  array<string, mixed>  $named  the columns that say which row it is, where the values do not
+     * @param  Model|null  $stored  that row as it lies there
      * @return array<string, mixed>
      */
-    private function encodedForTheQueryBuilder(array $values, array $named = []): array
+    private function encodedForTheQueryBuilder(array $values, array $named = [], ?Model $stored = null): array
     {
         $casts = $this->model->getCasts();
         $gateway = $values['key_name'] ?? $named['key_name'] ?? null;
@@ -187,15 +185,51 @@ class AuditedBuilder extends Builder
             $cast = $casts[$column] ?? null;
 
             if ($cast === CredentialSet::class && is_string($value)) {
-                $values[$column] = app(StoredCredentials::class)->encodeText(text: $value, gateway: $gateway);
+                $values[$column] = app(StoredCredentials::class)->encodeText(text: $value, gateway: $gateway, stored: $stored?->getRawOriginal($column));
             } elseif ($cast === CredentialSet::class && is_array($value)) {
-                $values[$column] = app(StoredCredentials::class)->encode(set: $value, gateway: $gateway);
+                $values[$column] = app(StoredCredentials::class)->encode(set: $value, gateway: $gateway, stored: $stored?->getRawOriginal($column));
             } elseif (is_array($value) && in_array($cast, ['array', 'json', 'object', 'collection'], true)) {
                 $values[$column] = json_encode($value);
             }
         }
 
+        $setting = $values['type'] ?? $named['type'] ?? null;
+        if ($this->model instanceof BusinessSetting && is_array($values['value'] ?? null)) {
+            $values['value'] = json_encode($values['value']);
+        }
+        if ($this->model instanceof BusinessSetting && array_key_exists('value', $values) && in_array($setting, StoredCredentials::SETTINGS, true)) {
+            $values['value'] = app(StoredCredentials::class)->asSaved(stored: $stored?->getRawOriginal('value'), asked: $values['value'], named: $setting);
+        }
+
         return $values;
+    }
+
+    /**
+     * The statement itself. Where it changes keys, each row is written by itself: what a key becomes depends on what lies in its own row.
+     *
+     * @param \Illuminate\Support\Collection<int, Model> $rows
+     * @param array<string, mixed> $values
+     */
+    private function writeTo(\Illuminate\Support\Collection $rows, array $values): int
+    {
+        if ($rows->count() < 2 || $rows->count() > self::MAX_ROWS || !$this->mayHoldAKey(values: $values)) {
+            return parent::update($this->encodedForTheQueryBuilder(values: $values, named: $this->nameOf(row: $rows->first()), stored: $rows->containsOneItem() ? $rows->first() : null));
+        }
+
+        return $rows->sum(fn (Model $row): int => $this->model->newQuery()->toBase()->where($row->getKeyName(), $row->getKey())
+            ->update($this->addUpdatedAtColumn($this->encodedForTheQueryBuilder(values: $values, named: $this->nameOf(row: $row), stored: $row))));
+    }
+
+    /** @param array<string, mixed> $values */
+    private function mayHoldAKey(array $values): bool
+    {
+        return array_intersect(array_keys($values), $this->model instanceof BusinessSetting ? ['value'] : StoredCredentials::COLUMNS) !== [];
+    }
+
+    /** @return array{type: ?string, key_name: ?string} */
+    private function nameOf(?Model $row): array
+    {
+        return ['type' => $row?->getAttributes()['type'] ?? null, 'key_name' => $row?->getAttributes()['key_name'] ?? null];
     }
 
     /**
@@ -231,7 +265,7 @@ class AuditedBuilder extends Builder
         foreach ($before as $model) {
             $this->write(
                 $event,
-                AuditTrail::summarise($values === null ? $model->getAttributes() : array_intersect_key($model->getRawOriginal(), $values)),
+                AuditTrail::summarise($values === null ? $model->getAttributes() : array_intersect_key($model->getRawOriginal(), $values), $model->getAttributes()['type'] ?? null),
                 $event === 'deleted' ? [] : ($values ?? []),
                 $model->getAttributes(),
                 $model->getKey(),
@@ -269,7 +303,7 @@ class AuditedBuilder extends Builder
             action: $action,
             subject: $key === null ? null : ['type' => get_class($model), 'id' => $key],
             before: $before === [] ? null : $before,
-            after: $after === [] ? null : AuditTrail::summarise($after),
+            after: $after === [] ? null : AuditTrail::summarise($after, $named['type'] ?? null),
             context: array_merge(AuditTrail::context($row), $extraContext ?? []) ?: null,
             country: AuditTrail::market($row),
         );

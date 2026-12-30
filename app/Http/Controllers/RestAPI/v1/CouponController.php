@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\RestAPI\v1;
 
 use App\Http\Controllers\Controller;
+use App\Services\Checkout\TriesAtCheckout;
 use App\Services\Analytics\Analytics;
 use App\Models\Cart;
 use App\Models\Coupon;
@@ -93,6 +94,8 @@ class CouponController extends Controller
 
     public function apply(Request $request): JsonResponse
     {
+        app(TriesAtCheckout::class)->countACoupon(request: $request);
+
         $result = OrderManager::getTotalCouponAmount(request: $request, couponCode: $request['code']);
 
         // The same measurement the web coupon form records, so a code's rejection rate is the

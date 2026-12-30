@@ -177,6 +177,7 @@ final class StaffOrderRoutes
         ],
         DeliverySyriaDispatchController::class => [
             'dispatchOrder' => ['order.input:order_id'],
+            'writeTheNumber' => ['order.input:order_id'],
         ],
         PayLaterOrderController::class => [
             'capture' => ['order.route:id'],

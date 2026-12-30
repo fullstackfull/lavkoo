@@ -2,11 +2,10 @@
 
 namespace Tests\Feature\Payments;
 
-use App\Events\OrderPlacedEvent;
 use App\Services\Fulfillment\FulfillmentHooks;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use RuntimeException;
 use Tests\Feature\Address\ApiAddressTestCase;
@@ -95,12 +94,16 @@ class SettlementsInOneProcessTest extends ApiAddressTestCase
         ]);
     }
 
-    private function failNextOrderNotification(): void
+    /** The settlement fails after its order was committed: the work that follows every order cannot be handed on, once. */
+    private function failNextOrder(): void
     {
-        $armed = true;
-        Event::listen(OrderPlacedEvent::class, function () use (&$armed) {
-            if ($armed) {
-                $armed = false;
+        $working = $this->app->make(FulfillmentHooks::class);
+        $this->app->instance(FulfillmentHooks::class, new class($this->app, $working) extends FulfillmentHooks {
+            public function __construct(private readonly Application $app, private readonly FulfillmentHooks $working) {}
+
+            public function ordersPlaced(array $orderIds): void
+            {
+                $this->app->instance(FulfillmentHooks::class, $this->working);
 
                 throw new RuntimeException('queue unavailable');
             }
@@ -278,7 +281,7 @@ class SettlementsInOneProcessTest extends ApiAddressTestCase
         $this->cartRow($first->id, false, productId: 1, price: 100);
         $this->cartRow($second->id, false, productId: 2, price: 50);
 
-        $this->failNextOrderNotification();
+        $this->failNextOrder();
         try {
             $this->settle($this->registeredPayment($first->id) + ['coupon_code' => 'SAVE10', 'payment_mode' => 'app', 'payment_request_from' => 'app']);
             $this->fail('the first settlement was meant to fail after its order was committed');

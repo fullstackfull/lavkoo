@@ -50,7 +50,7 @@ class GuestIdentifierIsASecretTest extends TestCase
 
     public function test_with_the_switch_off_a_guest_id_is_the_counters_next_value_exactly_as_it_always_was(): void
     {
-        config(['gcc.identity.guest_id.unguessable' => false]);
+        config(['gcc.identity.guest_id.unguessable' => false, 'gcc.identity.guest_id.proof' => GuestIdentifier::NOT_ASKED]);
 
         $first = $this->mint();
         $second = $this->mint();

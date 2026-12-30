@@ -5,6 +5,7 @@ namespace Tests\Feature\Settings;
 use App\Models\Product;
 use App\Models\Shop;
 use App\Providers\AppServiceProvider;
+use App\Services\Analytics\AnalyticsEvent;
 use App\Services\Storefront\BoughtTogetherService;
 use App\Services\DeepLink\AppLinkService;
 use App\Services\Documents\PaperLogo;
@@ -93,18 +94,21 @@ class WhatTheShopShowsAndOffersFollowsItsSettingsTest extends TestCase
         $this->assertSame(['one.png', 'two.png', 'one.png', null], $shown);
     }
 
-    public function test_how_many_look_at_a_product_is_shown_only_when_switched_on_and_inside_the_range(): void
+    public function test_how_many_look_at_a_product_is_said_only_when_switched_on(): void
     {
-        $said = [];
-        foreach ([[0, 20, 21], [1, 20, 21], [1, 70, 71]] as [$on, $least, $most]) {
-            $this->operatingRule(key: 'product_live_viewers_min', value: $least);
-            $this->operatingRule(key: 'product_live_viewers_max', value: $most);
+        $this->operatingRule(key: 'analytics_enabled', value: true);
+        foreach (['one', 'two', 'three'] as $visitor) {
+            $this->shop->row('analytics_events', WholeShop::CUSTOMER, [
+                'name' => AnalyticsEvent::PRODUCT_VIEWED, 'entity_type' => 'product', 'entity_id' => (string) WholeShop::PRODUCT, 'visitor_id' => $visitor,
+                'is_bot' => 0, 'is_internal' => 0, 'occurred_at' => now()->subMinute(),
+            ]);
+        }
+        foreach ([0, 1] as $on) {
             $this->operatingRule(key: 'product_live_viewers_status', value: $on);
-            $number = app(ProductPageSignalsService::class)->liveViewers(product: Product::find(WholeShop::PRODUCT));
-            $said[] = $number === null ? null : $number >= $least && $number <= $most;
+            $said[] = app(ProductPageSignalsService::class)->liveViewers(product: Product::find(WholeShop::PRODUCT));
         }
 
-        $this->assertSame([null, true, true], $said);
+        $this->assertSame([null, 3], $said);
     }
 
     public function test_what_others_bought_with_it_fills_the_places_left_only_while_the_operator_lets_it(): void

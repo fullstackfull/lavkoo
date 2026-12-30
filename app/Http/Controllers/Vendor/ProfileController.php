@@ -6,9 +6,10 @@ use App\Contracts\Repositories\ShopRepositoryInterface;
 use App\Enums\ViewPaths\Vendor\Profile;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Vendor\VendorBankInfoRequest;
-use App\Http\Requests\Vendor\VendorPasswordRequest;
+use App\Http\Requests\Vendor\VendorNewPasswordRequest;
 use App\Http\Requests\Vendor\VendorRequest;
 use App\Repositories\VendorRepository;
+use App\Services\Identity\ANewPassword;
 use App\Services\Marketplace\SellerDevices;
 use App\Services\Marketplace\AccountsPerMarket;
 use App\Services\VendorService;
@@ -87,15 +88,16 @@ class ProfileController extends BaseController
     }
 
     /**
-     * @param VendorPasswordRequest $request
+     * @param VendorNewPasswordRequest $request
      * @param string|int $id
      * @return JsonResponse
      */
-    public function updatePassword(VendorPasswordRequest $request, string|int $id): JsonResponse
+    public function updatePassword(VendorNewPasswordRequest $request, string|int $id): JsonResponse
     {
         // Reset only the authenticated seller's own password (route {id} is ignored) — otherwise any
         // seller could take over another seller's account.
         $this->vendorRepo->update(id: auth('seller')->id(), data: $this->vendorService->getVendorPasswordData(request: $request));
+        app(ANewPassword::class)->ofSeller(id: auth('seller')->id());
         $this->devices->letGoOfThePerson(sellerId: (int) auth('seller')->id(), staffId: null);
         return response()->json(['message' => translate('password_updated_successfully')]);
     }

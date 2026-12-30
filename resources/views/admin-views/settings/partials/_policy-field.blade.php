@@ -40,6 +40,10 @@
         @include('admin-views.settings.partials._days-by-country')
         @break
 
+    @case('choice_by_country')
+        @include('admin-views.settings.partials._choice-by-country')
+        @break
+
     @default
         <input type="number" class="form-control" id="{{ $key }}" name="{{ $key }}" value="{{ $current }}" required
                step="{{ $field['step'] ?? ($field['type'] === 'int' ? '1' : '0.01') }}" min="{{ $field['min'] }}" max="{{ $field['max'] }}">

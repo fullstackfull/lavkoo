@@ -16,7 +16,7 @@
         @if ($limit === 0)<p class="is-bad">{{ translate('it_is_closed_for_everybody') }}</p>@endif
         @if ($used)
             <dl>
-                <div><dt>{{ translate('used_by_the_account_that_writes_most') }}</dt><dd class="k-num">{{ $most }}</dd></div>
+                <div><dt>{{ translate('used_this_month_by_the_account_that_writes_most') }}</dt><dd class="k-num">{{ $most }}</dd></div>
                 <div><dt>{{ translate('used_so_far_by_all_accounts') }}</dt><dd class="k-num">{{ (int) $used['all'] }}</dd></div>
             </dl>
         @endif

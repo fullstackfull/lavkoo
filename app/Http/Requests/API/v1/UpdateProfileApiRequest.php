@@ -5,6 +5,8 @@ namespace App\Http\Requests\API\v1;
 use App\Models\WithdrawalMethod;
 use App\Rules\OneAccountPerEmail;
 use App\Rules\OneAccountPerPhone;
+use App\Services\Identity\ProofBeforeAWeightyChange;
+use App\Services\Platform\PasswordPolicy;
 use App\Traits\ResponseHandler;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -48,7 +50,7 @@ class UpdateProfileApiRequest extends FormRequest
                 Rule::unique('users', 'email')->ignore($userId),
                 new OneAccountPerEmail(exceptAccountId: $userId, message: 'Email_already_exists'),
             ],
-            'password' => ['nullable', 'string', 'min:6'],
+            'password' => app(PasswordPolicy::class)->rules(required: false),
             'image' => getRulesStringForImageValidation(
                 rules: ['nullable','image'],
                 skipMimes: ['.svg','.gif'],
@@ -67,11 +69,22 @@ class UpdateProfileApiRequest extends FormRequest
             'phone.unique' => translate('Phone_already_exists'),
             'email.email' => translate('Invalid_email_format'),
             'email.unique' => translate('Email_already_exists'),
-            'password.min' => translate('Password_must_be_at_least_6_characters'),
+            'password.min' => app(PasswordPolicy::class)->sentence(),
             'image.image' => translate('Invalid_image_file'),
             'image.max' => translate('Image_size_must_not_exceed') . ' ' . getFileUploadMaxSize() . ' MB.',
             'image.mimes' => translate('Invalid_image_format_type_must_be') . getFileUploadFormats(skip: ['.svg','.gif'], asMessage: true),
         ];
+    }
+
+    /** @return array<int, callable> */
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            $proof = app(ProofBeforeAWeightyChange::class);
+            if ($validator->errors()->isEmpty() && $proof->isMissing(customer: $this->user(), request: $this)) {
+                throw new HttpResponseException(response()->json(['errors' => $proof->answerFor(person: $this->user())['errors']], 403));
+            }
+        }];
     }
 
     protected function failedValidation(\Illuminate\Contracts\Validation\Validator $validator)

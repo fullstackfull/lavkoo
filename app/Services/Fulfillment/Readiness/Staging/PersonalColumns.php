@@ -20,17 +20,17 @@ final class PersonalColumns
     private const STAYS = [
         'the number of another row, a flag, a date or a kind, and not what a person is called' => [
             'admins.email_verified_at', 'admins.identify_type', 'amazon_feed_submissions.message_count', 'auction_commission_receipts.payer_id', 'billing_addresses.address_type',
-            'channel_return_decisions.reason_id', 'chattings.notification_receiver', 'delivery_men.identity_type', 'notification_send_attempts.recipient_type',
+            'channel_return_decisions.reason_id', 'chattings.notification_receiver', 'delivery_men.auth_token_used_at', 'delivery_men.identity_type', 'notification_send_attempts.recipient_type',
             'notification_template_mappings.recipient_field', 'oauth_clients.password_client', 'oauth_clients.personal_access_client', 'order_taxes.tax_payer', 'orders.billing_address',
             'orders.shipping_address', 'platform_admin_audit_logs.token_id', 'provider_api_logs.response_status', 'provider_city_mappings.address_city_id', 'refund_transactions.payer_id',
             'refund_transactions.payment_receiver_id', 'sales_channel_api_logs.response_status', 'seller_automation_rules.created_by_api_key_id', 'seller_bulk_jobs.created_by_api_key_id',
             'seller_webhook_deliveries.response_code', 'shipping_addresses.address_type', 'system_tax_setups.tax_payer', 'transactions.payer_id', 'transactions.payment_receiver_id',
-            'users.email_verified_at', 'users.is_email_verified', 'users.is_phone_verified',
+            'seller_staff.auth_token_used_at', 'sellers.auth_token_used_at', 'users.email_verified_at', 'users.is_email_verified', 'users.is_phone_verified',
         ],
         'a code or a sentence the program itself writes, about an order, a listing or a request and never about who asked' => [
             'amazon_feed_submissions.message_map', 'bnpl_attempt_operations.last_error_message', 'bnpl_attempt_operations.reason', 'bnpl_payment_attempts.last_error_message',
             'channel_order_dispatches.reason_code', 'channel_shipment_sends.reason_code', 'channel_stock_events.reason', 'external_order_mappings.review_reason', 'fulfillment_routing_decisions.reason',
-            'fulfillment_routing_decisions.reason_code', 'inventory_reservations.release_reason', 'myfatoorah_webhook_events.process_note', 'operational_cost_entries.missing_reason',
+            'fulfillment_routing_decisions.reason_code', 'inventory_reservations.release_reason', 'myfatoorah_webhook_events.process_note', 'operational_cost_entries.missing_reason', 'payment_follow_ups.reason',
             'product_moderation_events.reason_codes', 'product_provider_changes.context', 'product_provider_changes.reason', 'provider_city_sync_runs.reason', 'provider_fulfillment_events.outcome_note',
             'provider_fulfillments.cancel_blocked_reason', 'provider_fulfillments.hold_reason', 'provider_fulfillments.last_error_message', 'sales_channel_accounts.connection_message',
             'sales_channel_events.outcome_note', 'seller_automation_actions.after', 'seller_automation_actions.before', 'seller_automation_actions.reason', 'seller_automation_runs.message',

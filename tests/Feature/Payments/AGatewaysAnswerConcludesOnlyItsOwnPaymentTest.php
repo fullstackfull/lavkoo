@@ -3,9 +3,11 @@
 namespace Tests\Feature\Payments;
 
 use App\Events\AddFundToWalletEvent;
+use App\Models\PaymentFollowUp;
 use App\Models\PaymentRequest;
 use App\Services\Payments\ConcludesAGatewayReturn;
 use App\Services\Payments\CurrencyMinorUnit;
+use App\Services\Payments\FollowsUpPayments;
 use App\Services\Payments\GatewayConfirmations;
 use App\Services\Payments\GatewayTransactionState;
 use Illuminate\Support\Facades\DB;
@@ -50,6 +52,8 @@ class AGatewaysAnswerConcludesOnlyItsOwnPaymentTest extends TestCase
         $this->buildWalletTopUpWorld();
         $this->installTheTopUpRegister();
         $this->installTheConfirmationRegister();
+        Schema::dropIfExists('payment_follow_ups');
+        (require database_path('migrations/2027_04_02_100000_create_payment_follow_ups_table.php'))->up();
         $this->customer = $this->aCustomer(balance: self::OPENING_BALANCE);
         Event::fake([AddFundToWalletEvent::class]);
     }
@@ -164,13 +168,20 @@ class AGatewaysAnswerConcludesOnlyItsOwnPaymentTest extends TestCase
         $this->assertNothingHappenedTo($waiting);
     }
 
-    public function test_a_second_transaction_for_a_settled_payment_is_reported_and_credits_nothing(): void
+    /** The customer paid, so the page says so; that they paid twice stands in the list of the administration, with both amounts and references. */
+    public function test_a_second_transaction_for_a_settled_payment_is_listed_once_and_credits_nothing(): void
     {
         $payment = $this->aWaitingTopUp(amount: 100);
         $this->conclude($payment, $this->paid(reference: 'T-1', amount: 100, about: $payment));
-        $this->theShopIsTold('gateway.payment_taken_by_a_second_transaction');
 
-        $this->assertSame(ConcludesAGatewayReturn::FAIL, $this->conclude($payment, $this->paid(reference: 'T-2', amount: 100, about: $payment)));
+        foreach ([1, 2] as $delivery) {
+            $this->assertSame(ConcludesAGatewayReturn::SUCCESS, $this->conclude($payment, $this->paid(reference: 'T-2', amount: 90, about: $payment)), "delivery {$delivery}");
+        }
+
+        $case = PaymentFollowUp::query()->openCases()->sole();
+        $this->assertSame([PaymentFollowUp::TWICE, 100.0, 'T-2', 90.0, 'SAR'], [$case->state, $case->paid_amount, $case->second_reference, $case->second_amount, $case->second_currency]);
+        app(FollowsUpPayments::class)->run();
+        $this->assertTrue($case->refresh()->isOpen(), 'only a person closes it');
 
         $this->assertSame('T-1', DB::table('payment_requests')->where('id', $payment->id)->value('transaction_id'));
         $this->assertSame(self::OPENING_BALANCE + 100, $this->walletBalanceOf($this->customer));

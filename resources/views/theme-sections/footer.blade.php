@@ -171,7 +171,7 @@
     @endforeach
 
     <div class="tb-footer__bottom">
-        <div class="container">{{ $web_config['copyright_text'] ?? '' }}</div>
+        <div class="container">{{ $web_config['copyright_text'] ?? '' }} @include('system-partials._privacy-choices', ['class' => 'lk-foot-motion'])</div>
     </div>
 </footer>
 @endif

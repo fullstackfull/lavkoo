@@ -1,5 +1,6 @@
 {{-- One house that vouches for a customer: whether its button is on the door, the address it sends back to, and its keys. --}}
-@php $isDemo = config('app.mode') == 'demo'; $of = 'house-' . $house; @endphp
+@use('App\Services\Identity\WhoAProviderVouchesFor')
+@php $isDemo = config('app.mode') == 'demo'; $of = 'house-' . $house; $namesItsClient = in_array($house, WhoAProviderVouchesFor::HOUSES_THAT_NAME_THE_APP, true); $takesEveryApp = in_array($house, WhoAProviderVouchesFor::housesThatDoNotAskForWhom(), true); @endphp
 <form action="{{ $isApple ? route('admin.third-party.social-login.update-apple', [$house]) : route('admin.third-party.social-login.update', [$house]) }}" method="post" enctype="multipart/form-data" @class(['k-house', 'is-on' => $isOnTheDoor, 'form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate' => $isApple]) @if ($isApple) novalidate @endif>
     @csrf
     <div class="view-details-container">
@@ -14,6 +15,7 @@
                     @else {{ translate('no_key_yet') }}
                     @endif
                 </p>
+                @if ($takesEveryApp)<p class="is-bad">{{ translate('until_the_client_ids_of_your_apps_are_entered_a_sign_in_made_for_another_app_is_taken_too') }}</p>@endif
             </div>
             <button type="button" class="k-btn k-btn--ghost k-btn--sm" data-bs-toggle="modal" data-bs-target="#{{ $house }}-modal"><x-k.icon name="help" :size="16" />{{ translate('Get_Credential_Setup') }}</button>
             <button type="button" class="k-btn k-btn--secondary k-btn--sm view-btn"><x-k.icon name="key" :size="15" />{{ translate('the_keys') }}</button>
@@ -45,6 +47,11 @@
                             <div class="input-group-append changePassTarget"><a class="k-round k-round--small" href="javascript:" aria-label="{{ translate('show_password') }}"><x-k.icon name="eye" :size="17" /></a></div>
                         </div>
                     </x-k.field>
+                    @if ($namesItsClient)
+                        <x-k.field class="k-field--wide" :label="translate('client_ids_of_your_apps')" :for="$of . '-apps'" :hint="translate('one_on_each_line_once_they_stand_here_a_sign_in_made_for_any_other_app_is_refused')">
+                            <textarea id="{{ $of }}-apps" dir="ltr" rows="3" autocomplete="off" class="form-control" name="{{ WhoAProviderVouchesFor::APP_CLIENTS }}">{{ $isDemo ? '' : ($service[WhoAProviderVouchesFor::APP_CLIENTS] ?? '') }}</textarea>
+                        </x-k.field>
+                    @endif
                 @endif
             </div>
             @if ($isApple)<x-media-guide for="apple_key" />@endif

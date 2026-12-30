@@ -181,7 +181,9 @@ class ARidersOneWalletIsWhatItWasTest extends TestCase
             }
         });
 
-        // A reference is drawn at random for each row.
-        return json_decode((string) preg_replace('/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/', 'a reference', (string) json_encode($day)), true);
+        // A reference is drawn at random for each row, and a style is addressed with the time its file was last written.
+        $said = (string) preg_replace('/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/', 'a reference', (string) json_encode($day));
+
+        return json_decode((string) preg_replace('/(?<=\.css|\.js)\?v=\d+/', '', $said), true);
     }
 }

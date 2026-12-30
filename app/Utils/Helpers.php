@@ -22,7 +22,9 @@ use App\Services\Documents\Paper;
 use App\Traits\CommonTrait;
 use App\Models\User;
 use App\Services\Catalog\ProductAsOthersReadIt;
+use App\Services\Identity\SignInOfAnApp;
 use App\Services\Money\MoneyRules;
+use App\Services\Notification\PushToOneDevice;
 use App\Services\Notification\WhatAMessageSays;
 use App\Services\Payments\PaymentSettlementScope;
 use App\Services\Staff\StaffModuleAccess;
@@ -477,63 +479,13 @@ class Helpers
 
 
     /**
-     * Device wise notification send
+     * Device wise notification send, through the account every other push goes through
+     *
+     * @return bool whether the push service took it
      */
-    public static function send_push_notif_to_device($fcm_token, $data)
+    public static function send_push_notif_to_device($fcm_token, $data): bool
     {
-        // The one of four readers of this key that read the table directly: `FirebaseServiceProvider:20` and
-        // `PushNotificationTrait::postOnePush` both use `getWebConfig`, and `PushNotificationSettingsController:181` guards with `?? ''`.
-        // Read this way, an installation whose row was deleted gives `->value` on null, which `HandleExceptions` raises as an
-        // ErrorException -- a 500 on a path that has just collected a courier's cash. A credential is not a gate on money, so the
-        // accessor's three-hour cache is the right trade here, unlike `CustomerWalletWriter`, which says at its own call site why it is not.
-        $key = getWebConfig(name: 'push_notification_key');
-        $url = "https://fcm.googleapis.com/fcm/send";
-        $header = array("authorization: key=" . $key . "",
-            "content-type: application/json"
-        );
-
-        if (isset($data['order_id']) == false) {
-            $data['order_id'] = null;
-        }
-
-        $postdata = '{
-            "to" : "' . $fcm_token . '",
-            "data" : {
-                "title" :"' . $data['title'] . '",
-                "body" : "' . $data['description'] . '",
-                "image" : "' . $data['image'] . '",
-                "order_id":"' . $data['order_id'] . '",
-                "type":"' . $data['type'] . '",
-                "is_read": 0
-              },
-              "notification" : {
-                "title" :"' . $data['title'] . '",
-                "body" : "' . $data['description'] . '",
-                "image" : "' . $data['image'] . '",
-                "order_id":"' . $data['order_id'] . '",
-                "title_loc_key":"' . $data['order_id'] . '",
-                "type":"' . $data['type'] . '",
-                "is_read": 0,
-                "icon" : "new",
-                "sound" : "default"
-              }
-        }';
-
-        $ch = curl_init();
-        $timeout = 120;
-        curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, $timeout);
-        curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $postdata);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $header);
-
-        // Get URL content
-        $result = curl_exec($ch);
-        // close handle to release resources
-        curl_close($ch);
-
-        return $result;
+        return app(PushToOneDevice::class)->send(fcmToken: (string) $fcm_token, data: $data);
     }
 
 
@@ -552,7 +504,7 @@ class Helpers
     {
         $token = explode(' ', $request->header('authorization'));
         if (count($token) > 1 && strlen($token[1]) > 30) {
-            return Seller::approved()->where(['auth_token' => $token['1']])->first();
+            return app(SignInOfAnApp::class)->holderOf(people: Seller::approved(), token: $token[1]);
         }
         return null;
     }
@@ -600,9 +552,10 @@ class Helpers
         return EnvironmentFile::set(path: app()->environmentFilePath(), key: $envKey, value: $envValue);
     }
 
-    public static function sales_commission_before_order($cart_group_id, $coupon_discount): int|string
+    /** @param iterable<\App\Models\Cart>|null $lines what is ordered, where it is not what the basket holds now */
+    public static function sales_commission_before_order($cart_group_id, $coupon_discount, ?iterable $lines = null): int|string
     {
-        $carts = CartManager::getCartListQuery(groupId: $cart_group_id);
+        $carts = $lines ?? CartManager::getCartListQuery(groupId: $cart_group_id);
         $cart_summery = OrderManager::getOrderSummaryBeforePlaceOrder($carts, $coupon_discount);
         return self::seller_sales_commission($carts[0]['seller_is'], $carts[0]['seller_id'], $cart_summery['order_total']);
     }

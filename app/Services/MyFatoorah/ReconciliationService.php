@@ -4,6 +4,7 @@ namespace App\Services\MyFatoorah;
 
 use App\Enums\MyFatoorah\AttemptStatus;
 use App\Models\MyFatoorahPaymentAttempt;
+use App\Services\Payments\PaymentThatKeptNoBasket;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -26,6 +27,7 @@ class ReconciliationService
         private readonly PaymentVerificationService $verification,
         private readonly PaymentSettlementService $settlement,
         private readonly GatewayAvailability $availability,
+        private readonly PaymentThatKeptNoBasket $withoutABasket,
     ) {
     }
 
@@ -86,7 +88,7 @@ class ReconciliationService
         }
 
         // Finish anything that took the money but never got its order created.
-        $recovered = $this->settlement->recover();
+        $recovered = $this->withoutABasket->withNobodyThere(fn (): array => $this->settlement->recover());
 
         if ($recovered['recovered'] > 0 || $recovered['still_broken'] > 0 || $recovered['skipped'] > 0) {
             Log::info('myfatoorah.recovery', $recovered);
@@ -98,7 +100,7 @@ class ReconciliationService
 
     private function settleAndTally(MyFatoorahPaymentAttempt $attempt, array &$tally): void
     {
-        $result = $this->settlement->settle($attempt);
+        $result = $this->withoutABasket->withNobodyThere(fn (): array => $this->settlement->settle($attempt));
 
         if ($result['settled']) {
             $tally['settled']++;

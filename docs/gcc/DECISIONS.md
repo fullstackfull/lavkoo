@@ -1043,7 +1043,7 @@ not the same series: `OPEN-FINANCIAL-DECISIONS.md` numbers 1-12, and `OWNER_DECI
 `gcc.refunds.what_a_return_with_no_line_restocks` has two readings;
 `App\Services\Marketplace\WhatAReturnWithNoLineRestocks` holds the table. On
 `nothing_until_a_line_names_it` the goods are RECEIVED, the shelf is left alone, and the receipt's `refused` carries the reason, so a
-person decides where the units go — the same shape `ReturnLogisticsService` already uses when another market's goods arrive (H1-13).
+person decides where the units go — the same shape `ReturnLogisticsService` already uses when another market's goods arrive (H1-13). **Since stage 1 of the repairs (OPS-03, OPS-20) this reading is the default of `config/gcc.php`**; an installation whose `.env` says `as_today` keeps the old one until that line is changed.
 
 **THE OPTION AS THE REGISTER WORDED IT CANNOT BE BUILT, and that is the finding.** The register offered «يُسقَف بالكمية المباعة» — cap
 at the quantity sold — and the quantity sold is the ORDER LINE's, which is exactly what is missing. `RestockBudget` caps every other
@@ -1854,7 +1854,12 @@ without one is served as today. With the third, an id without its secret is nobo
 served as though they had named nobody. The customer app keeps the secret with the id, sends it from the one place that builds headers, and is
 given a new guest once when the shop turns the old one away; that guest's cart is not carried over.
 
-**How to reverse it.** `GCC_GUEST_ID_PROOF=not_asked` restores today's answers at once, and the secrets already given stay good. The app needs no
+**Since 30 December 2026 it ships on.** Without a word from anybody the reading is `a_number_alone_opens_little`: new guests get an unguessable id, a
+guest with a secret is reached only with it, and one without still buys but reads back only the addresses and orders the same phone wrote in the last six
+hours (`App\Services\Identity\WhatAGuestReadsBack`). The rule "Guests on an old release of the app may still buy" on the page of operating rules
+closes the shop to them once the old releases are out of use. `not_asked` in the environment is no longer read, because the example file carried it.
+
+**How to reverse it.** `GCC_GUEST_ID_PROOF=asked_of_guests_who_hold_one` answers old guests as before, and the secrets already given stay good. The app needs no
 change either way. The migration's rollback refuses while a guest holds a secret, because dropping the column would leave that guest to whoever
 knows its id.
 

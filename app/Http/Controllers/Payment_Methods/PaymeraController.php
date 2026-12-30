@@ -6,11 +6,17 @@ use App\Models\PaymentRequest;
 use App\Services\Localization\LanguageOfAFolder;
 use App\Services\Monitoring\Support\Redactor;
 use App\Services\Payments\CurrencyMinorUnit;
+use App\Services\Payments\GatewayAnswer;
+use App\Services\Payments\GatewayReferencesOfAPayment;
+use App\Services\Payments\GatewayTransactionState;
 use App\Services\Payments\HookOfASettledPayment;
 use App\Services\Payments\PaymentGatewayCatalog;
+use App\Services\Payments\SaysWhatBecameOfAPayment;
 use App\Services\Payments\SettlesAConfirmedPayment;
 use App\Traits\Processor;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,7 +36,7 @@ use Illuminate\Support\Str;
  * by the id Paymera gave that payment, and a payment it says it accepted is settled at the figure it was created with. Nobody has shown this code whether the
  * answer states that figure too: where it does, under the name it was asked for by, it has to be the same.
  */
-class PaymeraController extends Controller
+class PaymeraController extends Controller implements SaysWhatBecameOfAPayment
 {
     use Processor;
 
@@ -189,6 +195,7 @@ class PaymeraController extends Controller
                     $additional
                 ),
             ]);
+            GatewayReferencesOfAPayment::keep(payment: $data, reference: (string) $additional['paymera_payment_id']);
 
             return redirect()->away(
                 $json['Data']['url']
@@ -328,11 +335,7 @@ class PaymeraController extends Controller
      */
     private function concludeAnAcceptedPayment(PaymentRequest $payment, string $reference, mixed $statedFigure): Redirector|RedirectResponse|Application
     {
-        $isAnother = match (true) {
-            !$this->takesTheCurrencyOf(payment: $payment) => 'accepted, in a currency this terminal does not take',
-            $statedFigure !== null && (!is_numeric($statedFigure) || (float) $statedFigure !== (float) $this->figureOf(payment: $payment)) => 'accepted, at another figure',
-            default => null,
-        };
+        $isAnother = $this->whyItIsAnother(payment: $payment, statedFigure: $statedFigure);
         if ($isAnother !== null) {
             Log::critical('gateway.outcome_not_known', [
                 'gateway' => self::GATEWAY,
@@ -357,6 +360,51 @@ class PaymeraController extends Controller
         }
 
         return $this->payment_response($payment->refresh(), $payment->is_paid ? 'success' : 'fail');
+    }
+
+    /** Why an accepted payment is not the one that was asked for, or null where it is. */
+    private function whyItIsAnother(PaymentRequest $payment, mixed $statedFigure): ?string
+    {
+        return match (true) {
+            !$this->takesTheCurrencyOf(payment: $payment) => 'accepted, in a currency this terminal does not take',
+            $statedFigure !== null && (!is_numeric($statedFigure) || (float) $statedFigure !== (float) $this->figureOf(payment: $payment)) => 'accepted, at another figure',
+            default => null,
+        };
+    }
+
+    public function whatBecameOf(PaymentRequest $payment): GatewayTransactionState
+    {
+        if (!$this->isConfigured()) {
+            return GatewayTransactionState::unknown();
+        }
+
+        return GatewayReferencesOfAPayment::theOneThatWasPaid(
+            payment: $payment,
+            ask: fn (string $id): GatewayTransactionState => $this->stateOf(payment: $payment, paymeraId: $id),
+            // A payment started before every attempt was kept holds the last one alone.
+            otherwise: json_decode((string) $payment->additional_data, true)['paymera_payment_id'] ?? null,
+        );
+    }
+
+    private function stateOf(PaymentRequest $payment, string $paymeraId): GatewayTransactionState
+    {
+        $answer = GatewayAnswer::to(gateway: self::GATEWAY, call: fn (PendingRequest $http): Response => $http
+            ->withHeaders($this->requestHeaders())
+            ->get($this->baseUrl . '/api/get-payment-status/' . rawurlencode($paymeraId)));
+        if ($answer->text('ErrorCode') !== '0' || $answer->text('Data.status') !== 'A') {
+            return GatewayTransactionState::unknown();
+        }
+
+        $reference = $answer->text('Data.rrn') ?: $paymeraId;
+        $isAnother = $this->whyItIsAnother(payment: $payment, statedFigure: $answer->text('Data.amount') === '' ? null : $answer->text('Data.amount'));
+
+        return $isAnother !== null
+            ? GatewayTransactionState::unknown(reference: $reference, said: $isAnother, saysTaken: true)
+            : GatewayTransactionState::paid(
+                reference: $reference,
+                minorUnits: CurrencyMinorUnit::of(amount: $payment->payment_amount, currencyCode: $payment->currency_code),
+                currency: (string) $payment->currency_code,
+            );
     }
 
     /** The figure Paymera is asked for: whole units of the terminal's currency, which is the only kind it is told. */

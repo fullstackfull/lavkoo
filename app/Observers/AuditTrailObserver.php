@@ -31,7 +31,8 @@ class AuditTrailObserver
 
     public function updated(Model $model): void
     {
-        $changed = AuditTrail::summarise($model->getChanges());
+        $setting = $model->getAttributes()['type'] ?? null;
+        $changed = AuditTrail::summarise($model->getChanges(), $setting);
 
         // A save that touched only a timestamp is not a change anybody is looking for.
         if ($changed === []) {
@@ -41,7 +42,7 @@ class AuditTrailObserver
         $this->write(
             $model,
             'updated',
-            before: AuditTrail::summarise(array_intersect_key($model->getRawOriginal(), $changed)),
+            before: AuditTrail::summarise(array_intersect_key($model->getRawOriginal(), $changed), $setting),
             after: $changed,
         );
     }

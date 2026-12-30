@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Product;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Services\Orders\BundleDiscountOfALine;
+use App\Services\Payments\WhoConfirmsAPayment;
 use App\Traits\ProductTrait;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
@@ -521,13 +522,13 @@ class OrderEditService
         if ($order['payment_method'] == 'offline_payment' && $order['payment_status'] == 'unpaid') {
             return [
                 'status' => false,
-                'message' => translate('Please confirm the offline payment information before editing this order.'),
+                'message' => $type === 'vendor' ? WhoConfirmsAPayment::waitForTheAdministration() : translate('Please confirm the offline payment information before editing this order.'),
             ];
         }
         if($order->edited_status == 1 && $order?->latestEditHistory?->order_due_payment_method == 'offline_payment' && $order?->latestEditHistory?->order_due_payment_status == 'unpaid'){
             return [
                 'status' => false,
-                'message' => translate('Please confirm the offline payment information of the due amount before editing this order.'),
+                'message' => $type === 'vendor' ? WhoConfirmsAPayment::waitForTheAdministration() : translate('Please confirm the offline payment information of the due amount before editing this order.'),
             ];
         }
 

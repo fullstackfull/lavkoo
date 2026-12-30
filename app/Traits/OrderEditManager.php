@@ -23,6 +23,7 @@ use App\Models\OrderDetailsRewards;
 use App\Models\OrderEditHistory;
 use App\Models\OrderTransaction;
 use App\Models\Product;
+use App\Models\ReturnShipment;
 use App\Models\Seller;
 use App\Models\ShippingMethod;
 use App\Models\ShippingType;
@@ -39,6 +40,7 @@ use App\Services\Marketplace\TheLedgerFollowsAnEdit;
 use App\Services\Marketplace\WhatAnOrderIsCharged;
 use App\Services\OrderEditService;
 use App\Services\Orders\BundleDiscountOfALine;
+use App\Services\Payments\DueOfAnEditedOrder;
 use App\Services\Payments\GatewayCurrencySupport;
 use App\Services\Payments\PaymentMethodsOnTheRoute;
 use App\Services\Payments\WhatAPaymentCovered;
@@ -248,7 +250,10 @@ trait OrderEditManager
             OrderDetail::where('order_id', $order->id)->whereNotIn('id', $keepIds)->delete();
         }
 
-        foreach (OrderDetail::where('order_id', $order->id)->get() as $detail) {
+        $linesNow = OrderDetail::where('order_id', $order->id)->get();
+        // An edited line is live for all of its units, those a return had put back among them.
+        app(RestockBudget::class)->beginANewRoundOf($linesNow->modelKeys(), [ReturnShipment::STATUS_RESTOCKED]);
+        foreach ($linesNow as $detail) {
             $units = $this->adjustProductStock($detail['product_id'] ?? null, $detail['variant'] ?? null, (int)($detail['qty'] ?? 0), 'decrement');
             $moved[$detail['product_id']] = ($moved[$detail['product_id']] ?? 0) + $units;
         }
@@ -480,6 +485,11 @@ trait OrderEditManager
         $orderDueAmount = 0;
         $orderReturnAmount = 0;
         $initOrderAmount = $order['order_amount'];
+        $covered = app(WhatAPaymentCovered::class)->ofAnOrderThatCostsMore(order: $order);
+        $isShortAndCheaper = $covered !== null && $orderAmount < $initOrderAmount;
+        if ($isShortAndCheaper) {
+            $initOrderAmount = max($covered, $orderAmount);
+        }
 
         if ($initOrderAmount > $orderAmount) {
             $orderReturnAmount = $initOrderAmount - $orderAmount;
@@ -517,6 +527,11 @@ trait OrderEditManager
             'edited_status' => 1,
             'updated_at' => Carbon::now(),
         ];
+
+        if ($isShortAndCheaper) {
+            $orderArray['order_amount'] = $initOrderAmount;
+            $orderArray += $covered >= $orderAmount ? ['payment_status' => 'paid'] : [];
+        }
 
         if ($referralDiscount !== null) {
             $orderArray['refer_and_earn_discount'] = $referralDiscount;
@@ -981,7 +996,8 @@ trait OrderEditManager
                 Order::where('id', $lockedOrder['id'])->update([
                     'edit_due_amount' => 0,
                     'order_amount' => $lockedOrder['order_amount'] + $dueAmount,
-                    'payment_status' => 'paid'
+                    // The due of the edit is all that was paid now: an order whose first payment did not cover it waits on.
+                    'payment_status' => app(WhatAPaymentCovered::class)->ofAnOrderThatCostsMore(order: $lockedOrder) === null ? 'paid' : $lockedOrder['payment_status'],
                 ]);
                 app(WhatAPaymentCovered::class)->ofADue(
                     orderId: $lockedOrder['id'],
@@ -1067,6 +1083,7 @@ trait OrderEditManager
             'customer_id' => $customerId,
             'is_guest' => $isGuest,
             'order_amount' => $order['order_amount'] + $order['edit_due_amount'],
+            DueOfAnEditedOrder::KEPT_WITH_A_PAYMENT_AS => (string) $order['edit_due_amount'],
         ];
         if ($request->payment_request_from === 'app') {
             $additional_data['payment_request_from'] = 'app';

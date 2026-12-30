@@ -4,8 +4,13 @@ namespace App\Console\Commands;
 
 use App\Services\Analytics\AnalyticsEvent;
 use App\Services\Analytics\CampaignService;
+use App\Services\Analytics\EventRecorder;
+use App\Services\Analytics\Reporting\AnalyticsReporting;
 use App\Services\Analytics\Reporting\TakingsByCurrency;
 use App\Services\Analytics\Support\AnalyticsPolicy;
+use App\Services\CustomerAccountDeletionService;
+use App\Services\Privacy\CopyOfACustomersData;
+use App\Services\Privacy\FormerlyClosedAccounts;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -67,6 +72,17 @@ class AnalyticsRollup extends Command
 
     public function handle(): int
     {
+        // What a customer was given of their own data goes after its week, and what waited after an account was closed once nothing is open: also where nothing is counted.
+        if ($this->option('prune') && ($copies = app(CopyOfACustomersData::class)->forgetOld()) > 0) {
+            $this->info("{$copies} copies of customers' own data removed.");
+        }
+        if ($this->option('prune') && ($settled = app(CustomerAccountDeletionService::class)->settleClosedAccounts()) > 0) {
+            $this->info("What was left of {$settled} closed accounts removed.");
+        }
+        if ($this->option('prune') && ($cleared = app(FormerlyClosedAccounts::class)->clear()) > 0) {
+            $this->info("What {$cleared} formerly closed accounts had left behind removed.");
+        }
+
         if (!app(AnalyticsPolicy::class)->enabled()) {
             $this->warn('Analytics is disabled (ANALYTICS_ENABLED=false); nothing was rolled up.');
 
@@ -117,6 +133,7 @@ class AnalyticsRollup extends Command
         $written += $this->rollupSearchTerms($day, $from, $to);
         $written += $this->rollupCampaignPerformance($day, $from, $to);
         $written += $this->rollupCurrencies($day, $from, $to);
+        $written += $this->rollupOfNobody($day, $from, $to);
 
         return $written;
     }
@@ -131,6 +148,24 @@ class AnalyticsRollup extends Command
 
         return $this->putMany($day, TakingsByCurrency::DIMENSION, collect($takings)
             ->map(static fn (float $revenue, string $code): array => ['dimension_key' => $code, 'revenue' => $revenue])->values());
+    }
+
+    /**
+     * What was counted without saying who: the orders of people who were not measured, and what an app did that was built before it could answer. It
+     * belongs to no visit, so it stands apart from the totals, which every rate of the visits is divided by.
+     */
+    private function rollupOfNobody(Carbon $day, Carbon $from, Carbon $to): int
+    {
+        $counted = $this->realEvents($from, $to)
+            ->where('visitor_id', EventRecorder::NOBODY)
+            ->selectRaw('COUNT(*) events')
+            ->selectRaw('SUM(CASE WHEN name = ? THEN 1 ELSE 0 END) cart_adds', [AnalyticsEvent::CART_ADDED])
+            ->selectRaw('SUM(CASE WHEN name = ? THEN 1 ELSE 0 END) checkouts', [AnalyticsEvent::CHECKOUT_STARTED])
+            ->selectRaw('SUM(CASE WHEN name = ? THEN 1 ELSE 0 END) orders', [AnalyticsEvent::ORDER_PLACED])
+            ->selectRaw('COALESCE(SUM(CASE WHEN name = ? THEN value ELSE 0 END), 0) revenue', [AnalyticsEvent::ORDER_PLACED])
+            ->first();
+
+        return (int) ($counted->events ?? 0) === 0 ? 0 : $this->put($day, AnalyticsReporting::OF_NOBODY, 'all', (array) $counted);
     }
 
     /** The day's headline numbers, computed once so every screen agrees on them. */
@@ -262,7 +297,7 @@ class AnalyticsRollup extends Command
         $rows = $this->realEvents($from, $to)
             ->where('name', AnalyticsEvent::PAGE_VIEWED)
             ->selectRaw("COALESCE(NULLIF(path, ''), '(not set)') dimension_key")
-            ->selectRaw('COUNT(*) pageviews, COUNT(DISTINCT visitor_id) visitors, COUNT(DISTINCT session_id) sessions')
+            ->selectRaw('COUNT(*) pageviews, COUNT(DISTINCT NULLIF(visitor_id, \'\')) visitors, COUNT(DISTINCT session_id) sessions')
             ->groupBy('dimension_key')
             ->orderByDesc('pageviews')
             ->limit($this->readCeiling())
@@ -275,7 +310,7 @@ class AnalyticsRollup extends Command
     {
         $rows = $this->realEvents($from, $to)
             ->selectRaw('name dimension_key')
-            ->selectRaw('COUNT(*) events, COUNT(DISTINCT visitor_id) visitors, COUNT(DISTINCT session_id) sessions')
+            ->selectRaw('COUNT(*) events, COUNT(DISTINCT NULLIF(visitor_id, \'\')) visitors, COUNT(DISTINCT session_id) sessions')
             // Only money events contribute revenue. `value` on a product view is that product's
             // price, which is a legitimate thing to record and NOT a sale — summing it into a
             // revenue column would have the catalogue inflating the day's takings.
@@ -321,7 +356,7 @@ class AnalyticsRollup extends Command
                 ->whereIn('name', $names)
                 ->selectRaw('entity_id dimension_key')
                 ->selectRaw('COUNT(*) events')
-                ->selectRaw('COUNT(DISTINCT visitor_id) visitors')
+                ->selectRaw('COUNT(DISTINCT NULLIF(visitor_id, \'\')) visitors')
                 ->selectRaw('COUNT(DISTINCT session_id) sessions')
                 ->selectRaw('SUM(CASE WHEN name = ? THEN 1 ELSE 0 END) pageviews', [$names[0]])
                 ->selectRaw('SUM(CASE WHEN name = ? THEN 1 ELSE 0 END) cart_adds', [AnalyticsEvent::CART_ADDED])
@@ -339,7 +374,7 @@ class AnalyticsRollup extends Command
             ->where('name', AnalyticsEvent::ORDER_PLACED)
             ->whereNotNull('vendor_id')
             ->selectRaw('vendor_id dimension_key')
-            ->selectRaw('COUNT(*) orders, COUNT(DISTINCT visitor_id) visitors, COALESCE(SUM(value), 0) revenue')
+            ->selectRaw('COUNT(*) orders, COUNT(DISTINCT NULLIF(visitor_id, \'\')) visitors, COALESCE(SUM(value), 0) revenue')
             ->groupBy('dimension_key')
             ->orderByDesc('orders')
             ->limit($this->readCeiling())
@@ -365,7 +400,7 @@ class AnalyticsRollup extends Command
             $rows = $this->realEvents($from, $to)
                 ->where('name', $name)
                 ->selectRaw('entity_id dimension_key')
-                ->selectRaw('COUNT(*) events, COUNT(DISTINCT visitor_id) visitors, COUNT(DISTINCT session_id) sessions')
+                ->selectRaw('COUNT(*) events, COUNT(DISTINCT NULLIF(visitor_id, \'\')) visitors, COUNT(DISTINCT session_id) sessions')
                 ->groupBy('dimension_key')
                 ->orderByDesc('events')
                 ->limit($this->readCeiling())

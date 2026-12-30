@@ -67,6 +67,13 @@ return [
             'visibility' => 'private',
         ],
 
+        /* The keys the shop signs in to others with. Under the same folder, and so under the same rule of the web server, as the private digital files above. */
+        'private_keys' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/keys'),
+            'visibility' => 'private',
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
@@ -76,6 +83,19 @@ return [
             'url' => env('AWS_URL'),
             'visibility' => 'public',
             'endpoint' => env('AWS_ENDPOINT'),
+        ],
+
+        // Where a second copy of the backup goes: a private bucket of its own, never the one the pictures of the shop are served from.
+        'backup_outside' => [
+            'driver' => 's3',
+            'key' => env('BACKUP_S3_KEY'),
+            'secret' => env('BACKUP_S3_SECRET'),
+            'region' => env('BACKUP_S3_REGION', 'us-east-1'),
+            'bucket' => env('BACKUP_S3_BUCKET'),
+            'endpoint' => env('BACKUP_S3_ENDPOINT'),
+            'root' => env('BACKUP_S3_FOLDER', ''),
+            'visibility' => 'private',
+            'throw' => true,
         ],
     ],
 

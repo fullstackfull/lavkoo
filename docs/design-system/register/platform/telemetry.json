@@ -202,7 +202,7 @@
             "admin.developer.snapshot",
             "admin.settings.policies.update"
         ],
-        "fields": 7,
+        "fields": 9,
         "old look": 0,
         "state": "composed",
         "composed": "What may be sent from the manual, as switches read from top to bottom, and the picture of the API one may take."

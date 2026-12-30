@@ -12,6 +12,7 @@ use App\Services\Storefront\LedgerOrigin;
 use App\Models\WalletTransaction;
 use App\Services\Customer\WalletPosting;
 use App\Services\Customer\CustomerWalletWriter;
+use App\Services\Identity\OneTimeCodeBlock;
 
 trait CustomerTrait
 {
@@ -65,7 +66,7 @@ trait CustomerTrait
     {
         $maxOTPHit = getWebConfig(name: 'maximum_otp_hit') ?? 5;
         $maxOTPHitTime = app(OneTimeCodeResendInterval::class)->seconds(); // seconds
-        $tempBlockTime = getWebConfig(name: 'temporary_block_time') ?? 600; // seconds
+        $tempBlockTime = app(OneTimeCodeBlock::class)->blockLength(); // seconds
 
         $status = 0;
         if ($verificationData) {
@@ -119,7 +120,7 @@ trait CustomerTrait
     {
         $maxOTPHit = getWebConfig(name: 'maximum_otp_hit') ?? 5;
         $maxOTPHitTime = app(OneTimeCodeResendInterval::class)->seconds(); // seconds
-        $tempBlockTime = getWebConfig(name: 'temporary_block_time') ?? 600; // seconds
+        $tempBlockTime = app(OneTimeCodeBlock::class)->blockLength(); // seconds
 
         $status = 0;
         if ($verificationData) {

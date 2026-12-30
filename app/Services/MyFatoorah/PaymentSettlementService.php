@@ -5,6 +5,8 @@ namespace App\Services\MyFatoorah;
 use App\Enums\MyFatoorah\AttemptStatus;
 use App\Models\MyFatoorahPaymentAttempt;
 use App\Models\PaymentRequest;
+use App\Services\Payments\HookOfASettledPayment;
+use App\Services\Payments\PaymentFollowUps;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -74,6 +76,7 @@ class PaymentSettlementService
                 'last_error_code' => 'already_paid_elsewhere',
                 'last_error_message' => 'This order was already paid by another payment attempt. Needs review for a possible double charge.',
             ])->save();
+            $this->listAsPaidTwice($attempt);
 
             return $this->result(false, true, 'This order was already paid by another attempt.', $attempt->refresh());
         }
@@ -104,6 +107,19 @@ class PaymentSettlementService
             reason: $ran['reason'],
             attempt: $attempt->refresh(),
         );
+    }
+
+    private function listAsPaidTwice(MyFatoorahPaymentAttempt $attempt): void
+    {
+        $payment = PaymentRequest::find($attempt->payment_request_id);
+        if ($payment !== null) {
+            app(PaymentFollowUps::class)->wasPaidTwice(
+                payment: $payment,
+                reference: $this->transactionId($attempt),
+                amount: $attempt->captured_amount,
+                currency: $attempt->captured_currency,
+            );
+        }
     }
 
     /**
@@ -223,6 +239,7 @@ class PaymentSettlementService
         try {
             // The hook reads is_paid from the row it is handed, and `claim()` has already set it.
             call_user_func($hook, $paymentRequest->refresh());
+            app(HookOfASettledPayment::class)->listWhereNothingCameOfIt(payment: $paymentRequest);
 
             if (!$this->recordHookOutcome($attempt, $leaseToken, [
                 'hook_completed_at' => now(),
@@ -261,6 +278,7 @@ class PaymentSettlementService
                 'hook_error' => Str::limit($e->getMessage(), 240, ''),
             ]);
 
+            app(HookOfASettledPayment::class)->listUnlessItIsCarriedOut(payment: $paymentRequest);
             Log::critical('myfatoorah.success_hook_failed', [
                 'attempt' => $attempt->external_identifier,
                 'payment_request_id' => $attempt->payment_request_id,

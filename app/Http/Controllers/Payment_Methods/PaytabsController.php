@@ -6,8 +6,10 @@ use App\Models\PaymentRequest;
 use App\Services\Payments\ConcludesAGatewayReturn;
 use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Payments\GatewayAnswer;
+use App\Services\Payments\GatewayReferencesOfAPayment;
 use App\Services\Payments\GatewayReturnVerification;
 use App\Services\Payments\GatewayTransactionState;
+use App\Services\Payments\SaysWhatBecameOfAPayment;
 use App\Services\Payments\WhatAGatewayTook;
 use App\Traits\Processor;
 use Illuminate\Contracts\Foundation\Application;
@@ -22,7 +24,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
-class PaytabsController extends Controller
+class PaytabsController extends Controller implements SaysWhatBecameOfAPayment
 {
     use Processor;
 
@@ -70,7 +72,7 @@ class PaytabsController extends Controller
         $payer = json_decode($payment_data['payer_information']);
         $returnAddress = route('paytabs.callback', ['payment_id' => $payment_data->id]);
 
-        $page = $this->ask(path: 'payment/request', fields: [
+        $started = $this->ask(path: 'payment/request', fields: [
             "tran_type" => self::SALE,
             "tran_class" => "ecom",
             "cart_id" => $payment_data->id,
@@ -104,7 +106,9 @@ class PaytabsController extends Controller
                 "udf9" => "UDF9",
                 "udf3" => "UDF3"
             ]
-        ])->text('redirect_url');
+        ]);
+        GatewayReferencesOfAPayment::keep(payment: $payment_data, reference: $started->text('tran_ref'));
+        $page = $started->text('redirect_url');
 
         return $page === '' ? response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200) : redirect()->away($page);
     }
@@ -127,6 +131,17 @@ class PaytabsController extends Controller
         $page = app(ConcludesAGatewayReturn::class)->pageFor(gateway: self::GATEWAY, payment: $payment, state: $state);
 
         return $request->isJson() ? $this->answerToTheNotification(payment: $payment, state: $state) : $this->payment_response($payment, $page);
+    }
+
+    public function whatBecameOf(PaymentRequest $payment): GatewayTransactionState
+    {
+        return GatewayReferencesOfAPayment::theOneThatWasPaid(
+            payment: $payment,
+            ask: fn (string $reference): GatewayTransactionState => $this->stateOf(
+                transaction: $this->ask(path: 'payment/query', fields: ['tran_ref' => $reference]),
+                asked: $reference,
+            ),
+        );
     }
 
     public function response(Request $request)

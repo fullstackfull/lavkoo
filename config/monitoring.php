@@ -180,6 +180,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | The shop's own copies
+    |--------------------------------------------------------------------------
+    | Off until a folder is named, here or on the page of the copies in the panel (which wins).
+    | The folder lies outside the shop. The key is a line the owner writes (docs/operations/recovery.md);
+    | the shop makes and changes none. `outside_disk` names a disk of config/filesystems.php.
+    */
+    'backup' => [
+        'directory' => env('BACKUP_DIRECTORY'),
+        'keep_days' => env('BACKUP_KEEP_DAYS', 14),
+        'hour' => env('BACKUP_HOUR', 3),
+        'key' => env('BACKUP_KEY'),
+        'outside' => env('BACKUP_OUTSIDE', false),
+        'outside_disk' => env('BACKUP_OUTSIDE_DISK', 'backup_outside'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Energy
     |--------------------------------------------------------------------------
     | Real power draw needs RAPL/powercap or a BMC. Where that is absent the

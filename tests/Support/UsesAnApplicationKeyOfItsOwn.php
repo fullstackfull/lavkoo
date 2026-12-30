@@ -17,10 +17,14 @@ trait UsesAnApplicationKeyOfItsOwn
         $this->useTheApplicationKey(key: 'base64:' . base64_encode(random_bytes(32)));
     }
 
-    /** The key as `.env` would name it, with the encrypter that was built from the previous one forgotten. */
-    protected function useTheApplicationKey(string $key): void
+    /**
+     * The key as `.env` would name it, with the encrypter that was built from the previous one forgotten.
+     *
+     * @param list<string> $previous
+     */
+    protected function useTheApplicationKey(string $key, array $previous = []): void
     {
-        config(['app.key' => $key, 'app.previous_keys' => []]);
+        config(['app.key' => $key, 'app.previous_keys' => $previous]);
         $this->app->forgetInstance('encrypter');
         Crypt::clearResolvedInstance('encrypter');
     }

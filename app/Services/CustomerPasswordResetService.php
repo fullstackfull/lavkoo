@@ -7,6 +7,7 @@ use App\Contracts\Repositories\PasswordResetRepositoryInterface;
 use App\Contracts\Repositories\PhoneOrEmailVerificationRepositoryInterface;
 use App\Models\User;
 use App\Services\Fulfillment\Support\SaudiPhone;
+use App\Services\Identity\ANewPassword;
 use App\Services\Identity\OneTimeCodeNumber;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -147,7 +148,7 @@ class CustomerPasswordResetService
                 $this->passwordResetRepo->delete(params: ['user_type' => self::USER_TYPE, 'identity' => $identity]);
                 $this->phoneOrEmailVerificationRepo->delete(params: ['phone_or_email' => $identity]);
             }
-            $this->customerRepo->deleteAuthAccessTokens(id: $customer->getKey());
+            app(ANewPassword::class)->ofCustomer(id: $customer->getKey());
         });
     }
 

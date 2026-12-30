@@ -142,18 +142,24 @@ final class AuditTrail
      * Reduce a set of attributes to what the trail may keep: no noise, no secrets, nothing huge.
      *
      * @param  array<string, mixed>  $attributes
+     * @param  string|null  $setting  the row of the settings they belong to, where the attributes do not name it
      * @return array<string, mixed>
      */
-    public static function summarise(array $attributes): array
+    public static function summarise(array $attributes, ?string $setting = null): array
     {
         $summary = [];
+        $setting ??= is_string($attributes['type'] ?? null) ? $attributes['type'] : null;
 
         foreach ($attributes as $key => $value) {
             if (in_array($key, self::IGNORED, true)) {
                 continue;
             }
 
-            $summary[$key] = in_array($key, StoredCredentials::COLUMNS, true) ? self::withoutCredentials(column: $key, set: $value) : $value;
+            $summary[$key] = match (true) {
+                in_array($key, StoredCredentials::COLUMNS, true) => self::withoutCredentials(column: $key, set: $value),
+                $key === 'value' && self::holdsAKey(setting: $setting) => self::withoutTheKey(value: $value),
+                default => $value,
+            };
         }
 
         return $summary === [] ? [] : self::shorten(self::redactor()->array($summary));
@@ -165,6 +171,20 @@ final class AuditTrail
         $values = is_string($set) ? app(StoredCredentials::class)->asStored(text: $set) : $set;
 
         return is_array($values) && $values !== [] ? app(MaskedCredentials::class)->masked(key: $column, value: $values, mask: Redactor::MASK) : $set;
+    }
+
+    /** A row of the settings that holds a key somebody gave the shop: one the platform encrypts, or one that says so in its name. */
+    private static function holdsAKey(?string $setting): bool
+    {
+        return $setting !== null && (in_array($setting, StoredCredentials::SETTINGS, true) || preg_match('/(^|_)(key|secret|token|password)$/', $setting) === 1);
+    }
+
+    /** A set with its keys masked. A key that stands alone in its row has no name inside the value, so the whole value is the key. */
+    private static function withoutTheKey(mixed $value): mixed
+    {
+        $set = is_string($value) ? json_decode($value, true) : $value;
+
+        return is_array($set) ? self::withoutCredentials(column: 'value', set: $set) : (blank($value) ? $value : Redactor::MASK);
     }
 
     /**
@@ -201,7 +221,7 @@ final class AuditTrail
         foreach ($values as $key => $value) {
             // A settings value is usually a JSON blob, and its secrets are nested inside it rather
             // than named by the column. Decoding it is the only way the redactor can see them.
-            if (is_string($value) && str_starts_with(ltrim($value), '{')) {
+            if (is_string($value) && preg_match('/^\s*[{\[]/', $value) === 1) {
                 $decoded = json_decode($value, true);
                 if (is_array($decoded)) {
                     $value = json_encode(self::redactor()->array($decoded), JSON_UNESCAPED_UNICODE);

@@ -240,6 +240,16 @@
         "kind": "page",
         "address": "/admin/marketplace/reconciliation",
         "seen by": "the head office",
+        "forms": [
+            "admin.marketplace.reconciliation.payments.close",
+            "admin.marketplace.reconciliation.payments.follow-up",
+            "admin.marketplace.reconciliation.payments.statement",
+            "admin.marketplace.reconciliation.payments.todays-basket",
+            "admin.marketplace.reconciliation.payments.try-again"
+        ],
+        "tables": 5,
+        "fields": 5,
+        "uploads": 1,
         "old look": 0,
         "state": "composed",
         "composed": "Two columns that must say the same, tied by two rings where they agree and with the gap written between them where they do not; every difference names its shop or settlement and leads to it."
@@ -386,7 +396,7 @@
             "admin.marketplace.settlements.toggle-maker-checker"
         ],
         "tables": 1,
-        "fields": 6,
+        "fields": 8,
         "old look": 0,
         "state": "composed",
         "composed": "The way of a shop's money as a chain of rings, each ring the filter of the list; the periods of the statements lie over one strip of time; terms and separation of duties wait in a drawer."
@@ -445,7 +455,7 @@
             "admin.marketplace.sla.settings",
             "to its own address"
         ],
-        "fields": 12,
+        "fields": 14,
         "old look": 0,
         "state": "composed",
         "composed": "The clock of an order drawn with its green, amber and red hours, and beside it how many orders are in time, running out and late; the shops over a limit show how far past the mark they are."

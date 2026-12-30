@@ -111,6 +111,6 @@
     <x-lk.window id="lk-show-drawer" kind="drawer" :title="translate('filter')"><div style="display:grid;gap:12px"><x-lk.choice many :title="translate('new')"><x-slot:input><input type="checkbox" checked></x-slot:input></x-lk.choice><x-lk.choice many :title="translate('free_shipping')"><x-slot:input><input type="checkbox"></x-slot:input></x-lk.choice></div></x-lk.window>
 
     @include('partials.experience.mode-toggle')
-    <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/signature.js') }}?v={{ @filemtime(public_path('assets/lavkoo/js/signature.js')) ?: 1 }}" defer></script>
+    <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/signature.js') }}" defer></script>
 </body>
 </html>

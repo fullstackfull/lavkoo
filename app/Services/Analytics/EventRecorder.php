@@ -4,7 +4,9 @@ namespace App\Services\Analytics;
 
 use App\Services\Analytics\Support\PathNormalizer;
 use App\Services\Analytics\Support\AnalyticsPolicy;
+use App\Services\Analytics\Support\PrivacyGate;
 use App\Services\Monitoring\Support\Redactor;
+use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -32,12 +34,21 @@ use Illuminate\Support\Str;
  *    Revenue counted twice is worse than revenue not counted at all, because nobody goes looking
  *    for a number that is too high, and that is exactly why the money events carry explicit keys.
  *
+ *  - NOBODY IS NAMED WHO DID NOT AGREE. Where a visit may not be measured, an order or a payment is still an entry of the shop's own books, and an app
+ *    that was built before it could answer still counts for how much. Such an event carries no visitor, no account and no visit ({@see PrivacyGate}).
+ *
  *  - REDACTION. Properties pass through the same redactor the monitoring system uses, so a
  *    password, an OTP, a token or a card number cannot reach this table by way of a well-meaning
  *    instrumentation call somewhere else in the codebase.
  */
 class EventRecorder
 {
+    /** Whose an event is that is counted without saying whose. The column asks for a value, and no visitor has this one. */
+    public const NOBODY = '';
+
+    /** In the place of the channel, while the visit that was kept says that its visitor is not measured. */
+    private const NOT_MEASURED = '';
+
     /** @var array<int, array<string, mixed>> */
     private array $buffer = [];
 
@@ -46,11 +57,46 @@ class EventRecorder
 
     private bool $dropped = false;
 
+    /** The way the kept visit came in, or null while the visit is the one of this request. */
+    private ?string $keptChannel = null;
+
     public function __construct(
-        private readonly VisitorContext $context,
+        private VisitorContext $context,
         private readonly PathNormalizer $paths,
-        private readonly \App\Services\Analytics\Support\PrivacyGate $privacy,
+        private readonly PrivacyGate $privacy,
     ) {
+    }
+
+    /** @return array<string, scalar|null>|null the visit of this request, for {@see self::duringTheVisit()}: empty for a visitor who is not measured, null where the shop measures nobody */
+    public function visitToKeep(Request $request): ?array
+    {
+        if (!app(AnalyticsPolicy::class)->enabled()) {
+            return null;
+        }
+        $visit = $this->privacy->allows($request) ? $this->context->toKeep($request) : null;
+
+        return $visit === null ? [] : $visit + ['channel' => $this->channel($request)];
+    }
+
+    /**
+     * Records what the callback causes under a visit that was kept, and writes it at once: a command has no end of a request to write at. What this request
+     * has queued of its own stays queued under its own visit. What a visitor causes who was not to be measured is not recorded, whoever reports it.
+     *
+     * @param array<string, scalar|null> $kept as {@see self::visitToKeep()} answered it
+     */
+    public function duringTheVisit(array $kept, Closure $callback): mixed
+    {
+        $ofThisRequest = [$this->context, $this->buffer, $this->sessionDelta, $this->keptChannel];
+        [$this->context, $this->buffer, $this->sessionDelta, $this->keptChannel] = [
+            VisitorContext::ofAKeptVisit(kept: $kept), [], [], $kept === [] ? self::NOT_MEASURED : (string) ($kept['channel'] ?? 'web'),
+        ];
+
+        try {
+            return $callback();
+        } finally {
+            $this->flush();
+            [$this->context, $this->buffer, $this->sessionDelta, $this->keptChannel] = $ofThisRequest;
+        }
     }
 
     /**
@@ -69,13 +115,17 @@ class EventRecorder
             // from services that never pass through it — an order placed from the POS, a status
             // change made by an administrator — and a privacy setting that half the callers honour
             // is not a privacy setting.
-            if (!$this->privacy->allows($request)) {
+            // The visitor of a kept visit was asked when it was kept, and this request is somebody else's.
+            $isKnown = $this->keptChannel === null ? $this->privacy->allows($request) : $this->keptChannel !== self::NOT_MEASURED;
+            $countsWithoutAName = $this->keptChannel === null ? $this->privacy->countsWithoutSayingWho(request: $request, event: $event) : $event->isOfTheShopsOwnBooks();
+
+            if (!$isKnown && !$countsWithoutAName) {
                 return;
             }
 
             $this->context->resolve($request);
 
-            $visitorId = $this->context->visitorId($request);
+            $visitorId = $isKnown ? $this->context->visitorId($request) : self::NOBODY;
 
             if ($visitorId === null) {
                 return;
@@ -97,11 +147,11 @@ class EventRecorder
                 'category' => $event->category(),
                 'visitor_id' => $visitorId,
                 'session_id' => null,          // filled on flush: one session lookup per request
-                'channel' => $this->channel($request),
-                'user_type' => $this->context->userType(),
-                'user_id' => $this->context->userId(),
+                'channel' => $this->keptChannel ?: $this->channel($request),
+                'user_type' => $isKnown ? $this->context->userType() : null,
+                'user_id' => $isKnown ? $this->context->userId() : null,
                 'entity_type' => $event->entityType !== null ? Str::limit($event->entityType, 24, '') : null,
-                'entity_id' => $event->entityId !== null ? Str::limit((string) $event->entityId, 64, '') : null,
+                'entity_id' => $event->entityId !== null && ($isKnown || $event->entityType !== 'customer') ? Str::limit((string) $event->entityId, 64, '') : null,
                 'vendor_id' => $event->vendorId,
                 'value' => $event->value,
                 'currency' => $event->currency !== null ? Str::limit($event->currency, 8, '') : null,
@@ -113,7 +163,7 @@ class EventRecorder
                 // own storefront, so the internal-traffic filter must not reach it — marking these
                 // internal is what made payout_requested and kyc_submitted uncountable.
                 'is_internal' => !$event->isSellerDomain() && $this->context->isInternal(),
-                'dedupe_key' => $this->dedupeKey($event, $visitorId, $path),
+                'dedupe_key' => $isKnown || $event->isOfTheShopsOwnBooks() ? $this->dedupeKey($event, $visitorId, $path) : null,
                 'occurred_at' => Carbon::now(),
             ];
 
@@ -141,7 +191,8 @@ class EventRecorder
         $this->sessionDelta = [];
 
         try {
-            $sessionId = $this->context->sessionId($request ?? request());
+            // A visit is somebody's. What nobody did belongs to none, and to no visitor either.
+            $sessionId = $queued[0]['visitor_id'] === self::NOBODY ? null : $this->context->sessionId($request ?? request());
 
             foreach ($queued as $index => $row) {
                 $queued[$index]['session_id'] = $sessionId;
@@ -378,7 +429,7 @@ class EventRecorder
      */
     private function applyVisitorDelta(?string $visitorId, array $delta, int $events): void
     {
-        if ($visitorId === null) {
+        if ($visitorId === null || $visitorId === self::NOBODY) {
             return;
         }
 

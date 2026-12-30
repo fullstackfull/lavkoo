@@ -11,6 +11,7 @@ use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Providers\AppServiceProvider;
+use App\Services\Settings\SettingsInHand;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\UploadedFile;
@@ -526,6 +527,22 @@ class StaffRealViewsTest extends TestCase
         $this->signInAsKuwaitEmployee(adminId: self::EMPLOYEE_WITH_PEOPLE);
 
         $this->get('/admin/customer/list')->assertOk();
+    }
+
+    /** The panel tells who is written to by the newsletter, and what is open with a customer whose account somebody wanted to close. */
+    public function test_the_real_customer_pages_say_who_is_written_to_and_what_keeps_an_account_open(): void
+    {
+        $this->artisan('migrate', ['--path' => ['database/migrations/2022_04_06_020313_create_subscriptions_table.php', 'database/migrations/2026_12_31_100000_add_storefront_country_to_subscriptions.php'], '--force' => true])->assertSuccessful();
+        DB::table('business_settings')->insert(['type' => 'consent_rule_by_country', 'value' => '{}']);
+        Cache::flush();
+        $this->app->forgetInstance(SettingsInHand::class);
+        $this->thePeopleEmployee();
+        $this->signInAsKuwaitEmployee(adminId: self::EMPLOYEE_WITH_PEOPLE);
+
+        $this->withSession(['is_open_with_a_customer' => ['id' => 1, 'name' => 'Somebody', 'matters' => ['refund', 'complaint']]])->get('/admin/customer/list')->assertOk()
+            ->assertSee(translate('a_refund_is_not_decided'))->assertSee(translate('a_complaint_is_open'))->assertSee('form="k-close-all-the-same"', false);
+
+        $this->get('/admin/customer/subscriber-list')->assertOk()->assertSee(translate('who_is_on_this_list_is_written_to_until_they_say_no'));
     }
 
     /**

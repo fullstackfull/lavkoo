@@ -45,6 +45,7 @@
                 </x-k.field>
             @endslot
         @endcomponent
+        @include('admin-views.shipping-method.partials._carried-by', ['method' => null])
     </x-k.part>
     <x-k.save :making="true">
         <x-k.button type="reset">{{ translate('Reset') }}</x-k.button>

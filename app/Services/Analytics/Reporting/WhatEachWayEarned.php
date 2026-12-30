@@ -16,6 +16,9 @@ final class WhatEachWayEarned
 
     private const WITHOUT_ONE = '(not set)';
 
+    /** What was sold to visitors who did not agree to be measured: it is in the totals, and nobody knows which way it came. */
+    public const NOT_MEASURED = '(not measured)';
+
     public function __construct(
         private readonly RealTraffic $traffic,
         private readonly TakingsByCurrency $takings,
@@ -31,17 +34,22 @@ final class WhatEachWayEarned
         }
 
         $rows = $this->traffic->eventsOf($window)
-            ->join('analytics_sessions', 'analytics_sessions.id', '=', 'analytics_events.session_id')
+            ->leftJoin('analytics_sessions', 'analytics_sessions.id', '=', 'analytics_events.session_id')
             ->where('analytics_events.name', AnalyticsEvent::ORDER_PLACED)
             ->when($way === 'campaign_id', static fn ($orders) => $orders->whereNotNull('analytics_sessions.campaign_id'))
-            ->selectRaw("analytics_sessions.{$way} way, analytics_events.currency code, COUNT(*) orders, COALESCE(SUM(analytics_events.value), 0) revenue")
+            ->selectRaw("analytics_sessions.{$way} way, analytics_sessions.id IS NULL is_not_measured, analytics_events.currency code, COUNT(*) orders, COALESCE(SUM(analytics_events.value), 0) revenue")
             ->groupBy('analytics_sessions.' . $way, 'analytics_events.currency')
+            ->groupByRaw('analytics_sessions.id IS NULL')
             ->get();
         $earned = [];
 
         foreach ($rows as $row) {
             $code = $this->takings->codeOf(recorded: $row->code);
-            $key = trim((string) $row->way) === '' ? self::WITHOUT_ONE : (string) $row->way;
+            $key = match (true) {
+                (bool) $row->is_not_measured => self::NOT_MEASURED,
+                trim((string) $row->way) === '' => self::WITHOUT_ONE,
+                default => (string) $row->way,
+            };
             $sofar = $earned[$key][$code] ?? ['orders' => 0, 'revenue' => 0.0];
             $earned[$key][$code] = [
                 'orders' => $sofar['orders'] + (int) $row->orders,

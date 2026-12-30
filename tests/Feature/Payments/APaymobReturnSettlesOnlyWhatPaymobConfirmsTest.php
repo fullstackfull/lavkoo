@@ -492,7 +492,7 @@ class APaymobReturnSettlesOnlyWhatPaymobConfirmsTest extends PaymentCurrencyTest
         $this->assertToldItIsPaid($paid, orders: [$order]);
 
         $settled = $this->whatTheShopHolds();
-        $this->openTheReturn()->assertRedirectContains(route('payment-fail'));
+        $this->assertToldItIsPaid($this->openTheReturn(), orders: [$order]);
         $this->assertSame($settled, $this->whatTheShopHolds(), 'the return opened a second time settled a second time');
         $this->assertSame([], $this->whatPaymobWasAsked(), 'the switch is off and Paymob was asked');
     }

@@ -7,8 +7,10 @@ use App\Models\User;
 use App\Services\Payments\ConcludesAGatewayReturn;
 use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Payments\GatewayAnswer;
+use App\Services\Payments\GatewayReferencesOfAPayment;
 use App\Services\Payments\GatewayReturnLog;
 use App\Services\Payments\GatewayTransactionState;
+use App\Services\Payments\SaysWhatBecameOfAPayment;
 use App\Traits\Processor;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Client\PendingRequest;
@@ -22,7 +24,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
-class SslCommerzPaymentController extends Controller
+class SslCommerzPaymentController extends Controller implements SaysWhatBecameOfAPayment
 {
     use Processor;
 
@@ -37,6 +39,9 @@ class SslCommerzPaymentController extends Controller
     private const START_PATH = '/gwprocess/v4/api.php';
 
     private const VALIDATION_PATH = '/validator/api/validationserverAPI.php';
+
+    /** Where SSLCommerz is asked which payments it knows by a reference of the shop's. */
+    private const SEARCH_PATH = '/validator/api/merchantTransIDvalidationAPI.php';
 
     /** The longest reference a payment may be started with at SSLCommerz. A payment's own id is longer, so it travels in `value_a`. */
     private const LONGEST_REFERENCE = 30;
@@ -100,6 +105,7 @@ class SslCommerzPaymentController extends Controller
         $post_data['total_amount'] = CurrencyMinorUnit::inWholeUnits(amount: $data['payment_amount'], currencyCode: $data['currency_code']);
         $post_data['currency'] = $data['currency_code'];
         $post_data['tran_id'] = Str::random(self::LONGEST_REFERENCE);
+        GatewayReferencesOfAPayment::keep(payment: $data, reference: $post_data['tran_id']);
 
         $post_data['success_url'] = url('/') . '/payment/sslcommerz/success?payment_id=' . $data['id'];
         $post_data['fail_url'] = url('/') . '/payment/sslcommerz/failed?payment_id=' . $data['id'];
@@ -186,6 +192,30 @@ class SslCommerzPaymentController extends Controller
     public function canceled(Request $request): JsonResponse|Redirector|RedirectResponse|Application
     {
         return $this->returnedUnpaid(request: $request, flag: 'cancel');
+    }
+
+    public function whatBecameOf(PaymentRequest $payment): GatewayTransactionState
+    {
+        return GatewayReferencesOfAPayment::theOneThatWasPaid(payment: $payment, ask: $this->stateOfTheOneStartedAs(...));
+    }
+
+    /** Finds the payment by the shop's own reference, and has SSLCommerz say what became of it where every return has it said. */
+    private function stateOfTheOneStartedAs(string $reference): GatewayTransactionState
+    {
+        $found = GatewayAnswer::to(gateway: self::GATEWAY, call: fn (PendingRequest $http): Response => $http->get($this->host . self::SEARCH_PATH, [
+            'tran_id' => $reference,
+            'store_id' => $this->store_id,
+            'store_passwd' => $this->store_password,
+            'format' => 'json',
+        ]));
+
+        foreach ($found->entries('element') as $one) {
+            if (in_array($one->text('status'), self::TAKEN, true)) {
+                return $this->stateOf(answer: $this->validationOf(validationId: $one->text('val_id')));
+            }
+        }
+
+        return GatewayTransactionState::unknown();
     }
 
     /** Where SSLCommerz sends the customer when no money was taken. Its signed word, about the payment it names, is what fails that payment. */

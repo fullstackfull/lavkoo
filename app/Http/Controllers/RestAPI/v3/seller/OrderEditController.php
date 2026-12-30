@@ -29,6 +29,7 @@ use App\Repositories\WalletTransactionRepository;
 use App\Services\CartService;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\OrderEditService;
+use App\Services\Payments\WhoConfirmsAPayment;
 use App\Services\ProductService;
 use App\Traits\OrderEditManager;
 use App\Traits\SellerOwnedRecords;
@@ -141,6 +142,12 @@ class OrderEditController extends Controller
         $order = $this->ownedOrder(request: $request);
         if (!$order) {
             return $this->recordNotFound(code: 'order', message: 'order_not_found');
+        }
+
+        if (WhoConfirmsAPayment::aTransferOfTheBalanceWaits(order: $order)) {
+            $message = WhoConfirmsAPayment::waitForTheAdministration();
+
+            return response()->json(['message' => $message, 'errors' => [['code' => 'order', 'message' => $message]]], 403);
         }
 
         OrderEditHistory::where('order_id', $order['id'])->latest()->update([

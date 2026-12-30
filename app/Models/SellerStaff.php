@@ -24,7 +24,7 @@ class SellerStaff extends Model
 
     // Both are credentials. The token is a live API session, so it must never be serialised into a
     // response the way the seller model's own token once was.
-    protected $hidden = ['password', 'auth_token'];
+    protected $hidden = ['password', 'auth_token', 'auth_token_used_at'];
 
     protected $casts = [
         'seller_id' => 'integer',

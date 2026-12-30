@@ -13,6 +13,7 @@ use App\Models\Product;
 use App\Services\Fulfillment\FulfillmentHooks;
 use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Marketplace\InventoryService;
+use App\Services\Marketplace\GoodsThatCameBack;
 use App\Services\Marketplace\RestockBudget;
 use App\Services\SalesChannels\Dispatch\ChannelOrderMarker;
 use App\Services\Settlement\DeliverySettlement;
@@ -666,8 +667,10 @@ class OrderRepository implements OrderRepositoryInterface
         return true;
     }
 
-    public function updateStockOnOrderStatusChange(string|int $orderId, string $status): bool
+    public function updateStockOnOrderStatusChange(string|int $orderId, string $status, bool $goodsAreFitForSale = false): bool
     {
+        $cameBack = app(GoodsThatCameBack::class);
+        $budget = app(RestockBudget::class);
         $order = $this->order->with('details.product')->find($orderId);
         if (!$order) {
             return false;
@@ -687,14 +690,15 @@ class OrderRepository implements OrderRepositoryInterface
                 continue;
             }
 
-            DB::transaction(function () use ($detail, $status, $restoring) {
+            DB::transaction(function () use ($detail, $status, $restoring, $cameBack, $budget, $goodsAreFitForSale) {
                 $fromFlag = $restoring ? 1 : 0;
                 $toFlag = $restoring ? 0 : 1;
 
                 // The line is locked before the budget is read so a return receipt cannot spend the same
                 // units between the reading and the claim; the receipt takes the same locks in the same order.
                 // The query builder, not the model: see OrderManager::getStockUpdateOnOrderStatusChange.
-                if (!DB::table('order_details')->where('id', $detail['id'])->lockForUpdate()->first()) {
+                $line = DB::table('order_details')->where('id', $detail['id'])->lockForUpdate()->first();
+                if (!$line) {
                     return;
                 }
 
@@ -702,9 +706,10 @@ class OrderRepository implements OrderRepositoryInterface
                 // line, because a re-opened line is live for all of its units again. See
                 // OrderManager::getStockUpdateOnOrderStatusChange. This is the copy the admin and vendor
                 // panels run, so the fix has to be here too or the panel keeps the defect.
-                $units = $restoring
-                    ? app(RestockBudget::class)->unspentUnitsOf($detail['id'], $detail['qty'])
-                    : max(0, (int) $detail['qty']);
+                $takenUpAgain = $restoring ? null : $cameBack->unitsTakenUpAgain(line: $line);
+                $units = $takenUpAgain ?? ($restoring
+                    ? $cameBack->unitsForTheShelf(line: $line, status: $status, isFitForSale: $goodsAreFitForSale)
+                    : max(0, (int) $detail['qty']));
 
                 // A restore that puts nothing back must not take the line's claim with it: the flag said the
                 // units were on the shelf while they were still with the customer, so the next re-open took
@@ -719,8 +724,15 @@ class OrderRepository implements OrderRepositoryInterface
                 $flipped = $this->orderDetail->where(['id' => $detail['id'], 'is_stock_decreased' => $fromFlag])
                     ->update(['is_stock_decreased' => $toFlag, 'delivery_status' => $status]);
 
-                if (!$flipped) {
+                // A line whose goods were still waited for never gave its claim back: it only follows the status.
+                if ($takenUpAgain !== null) {
+                    $this->orderDetail->where('id', $detail['id'])->update(['delivery_status' => $status]);
+                } elseif (!$flipped) {
                     return;
+                }
+
+                if (!$restoring) {
+                    $budget->beginANewRoundOf([$line->id]);
                 }
 
                 $product = $this->product->where('id', $detail['product_id'])->lockForUpdate()->first();

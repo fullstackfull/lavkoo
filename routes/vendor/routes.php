@@ -20,6 +20,7 @@ use App\Http\Controllers\Vendor\DeliveryMan\DeliveryManWithdrawController;
 use App\Http\Controllers\Vendor\DeliveryMan\EmergencyContactController;
 use App\Http\Controllers\Vendor\NotificationController;
 use App\Http\Controllers\Vendor\Order\OrderEditController;
+use App\Http\Controllers\Vendor\Order\ReturnedGoodsController;
 use App\Http\Controllers\Vendor\POS\CartController;
 use App\Http\Controllers\Vendor\POS\POSController;
 use App\Http\Controllers\Vendor\POS\POSOrderController;
@@ -215,6 +216,7 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                     Route::post('customer-due-amount', 'orderDueAmountSwitchToCOD')->name('customer-due-amount');
                     Route::post('customer-due-amount-mark-as-paid', 'orderDueAmountMarkAsPaid')->name('customer-due-amount-mark-as-paid');
                 });
+                Route::post('returned-goods/{id}/receive', [ReturnedGoodsController::class, 'receive'])->whereNumber('id')->name('returned-goods.receive');
                 Route::controller(OrderEditController::class)->group(function () {
                     Route::get('search-for-edit-order-product', 'getSearchEditOrderProductsView')->name('search-for-edit-order-product');
                     Route::post('edit-order-product-modal-view', 'getEditOrderProductModalView')->name('edit-order-product-modal-view');

@@ -164,9 +164,15 @@ return [
     | to the server if the browser has a HTTPS connection. This will keep
     | the cookie from being sent to you if it can not be done securely.
     |
+    | Left out, each answer decides by itself: the cookie is https only for a
+    | browser that came over https (KeepTheSignInOnHttps), so a shop tried on
+    | plain http still signs in. A value written here decides for all.
+    |
     */
 
-    'secure' => env('SESSION_SECURE_COOKIE', false),
+    'secure' => env('SESSION_SECURE_COOKIE'),
+
+    'shop_forces_https' => env('FORCE_HTTPS') && str_starts_with(strtolower((string) env('APP_URL')), 'https://'),
 
     /*
     |--------------------------------------------------------------------------

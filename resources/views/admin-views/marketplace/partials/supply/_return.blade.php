@@ -2,6 +2,7 @@
 @php
     $steps = ['authorized', 'in_transit', 'received'];
     $here = in_array($r->status, ['received', 'restocked'], true) ? 2 : array_search($r->status, $steps, true);
+    $wasMarkedReturned = $r->created_by_type === \App\Services\Marketplace\GoodsThatCameBack::OPENED_BY;
 @endphp
 <li @class(['is-closed' => ! $r->isOpen()])>
     <div class="k-back__what">
@@ -13,22 +14,28 @@
         @if ($r->seller_id)<span><bdi>{{ $shops[$r->seller_id]['name'] ?? '' }}</bdi></span>@endif
         @if ($r->reason)<q dir="auto">{{ $r->reason }}</q>@endif
         <small class="k-num">{{ $r->reference }}</small>
-        @unless ($r->restock)<em>{{ translate('stays_off_the_shelf') }}</em>@endunless
+        @if ($wasMarkedReturned)<span>{{ translate('its_order_was_marked_returned_or_failed') }}</span>@endif
+        @if ($r->isOpen() && $r->restock)<em>{{ translate('expected_back_fit_for_sale') }}</em>@elseif (! $r->isOpen() && ! $r->restock)<em>{{ translate('stays_off_the_shelf') }}</em>@endif
+        @if ($r->note)<q dir="auto">{{ $r->note }}</q>@endif
     </div>
     <div class="k-back__way">
         @if ($here === false)
             <p class="is-no">{{ translate($places[$r->status][0] ?? $r->status) }}</p>
         @else
             <ol aria-hidden="true">@foreach ($steps as $step)<li @class(['is-done' => $loop->index < $here, 'is-here' => $loop->index === $here])></li>@endforeach</ol>
-            <p>{{ translate($places[$r->status][0] ?? $r->status) }}</p>
+            <p>{{ translate($r->status === 'authorized' ? ($wasMarkedReturned ? 'with_whoever_carried_it' : 'still_with_the_customer') : $places[$r->status][0] ?? $r->status) }}</p>
         @endif
         @if ($r->tracking_number || $r->carrier)<small><bdi>{{ $r->carrier }}</bdi> <span class="k-num">{{ $r->tracking_number }}</span></small>@endif
     </div>
     <div class="k-back__do">
         @if (in_array($r->status, ['authorized','in_transit']))
-            <form action="{{ route('admin.marketplace.returns.receive', $r->id) }}" method="post">
-                @csrf <button class="k-btn k-btn--primary k-btn--sm" data-k-sure="{{ translate($r->restock && $r->product_id ? 'yes_put_it_on_the_shelf' : 'yes_it_is_here') }}">{{ translate('it_arrived') }}</button>
-            </form>
+            @if ($r->product_id)
+                <button class="k-btn k-btn--primary k-btn--sm" type="button" data-bs-toggle="collapse" data-bs-target="#rc-{{ $r->id }}" aria-expanded="false" aria-controls="rc-{{ $r->id }}">{{ translate('it_arrived') }}</button>
+            @else
+                <form action="{{ route('admin.marketplace.returns.receive', $r->id) }}" method="post">
+                    @csrf <button class="k-btn k-btn--primary k-btn--sm" data-k-sure="{{ translate('yes_it_is_here') }}">{{ translate('it_arrived') }}</button>
+                </form>
+            @endif
             @if ($r->status === 'authorized')
                 <button class="k-btn k-btn--quiet k-btn--sm" type="button" data-bs-toggle="collapse" data-bs-target="#tr-{{ $r->id }}" aria-expanded="false" aria-controls="tr-{{ $r->id }}">{{ translate('it_is_on_its_way') }}</button>
             @endif
@@ -37,13 +44,18 @@
             </form>
         @endif
     </div>
+    @if ($r->isOpen() && $r->product_id)
+        <div class="collapse k-back__sent" id="rc-{{ $r->id }}">
+            @include('partials._receive-returned-goods', ['action' => route('admin.marketplace.returns.receive', $r->id), 'number' => $r->id])
+        </div>
+    @endif
     @if ($r->status === 'authorized')
         <div class="collapse k-back__sent" id="tr-{{ $r->id }}">
             <form action="{{ route('admin.marketplace.returns.transit', $r->id) }}" method="post">
                 @csrf
                 <input type="text" name="carrier" class="form-control" maxlength="120" placeholder="{{ translate('who_carries_it') }}" aria-label="{{ translate('who_carries_it') }}">
                 <input type="text" name="tracking_number" class="form-control" maxlength="120" dir="ltr" placeholder="{{ translate('tracking_number') }}" aria-label="{{ translate('tracking_number') }}">
-                <button class="k-btn k-btn--primary k-btn--sm">{{ translate('it_is_on_its_way') }}</button>
+                <button class="k-btn k-btn--primary k-btn--sm">{{ translate('save_that_it_is_on_its_way') }}</button>
             </form>
         </div>
     @endif

@@ -1020,6 +1020,10 @@
             "by": "payment_request_id -> payment_requests.storefront_country",
             "why": "The payments received for the commission of an auction product: the one that settled it, and any that paid it again (e:305). The auction product names no country; the payment names the storefront it was started in."
         },
+        "audit_log_links": {
+            "scope": "global",
+            "why": "Ties the lines of the panel audit trail together, one row a night over the whole trail, so that a line taken out or changed in the database is seen (2027_03_31_100000). It holds a count and a seal and names no market."
+        },
         "audit_logs": {
             "scope": "storefront",
             "by": "storefront_country, with legal_entity_id beside it",
@@ -1524,6 +1528,11 @@
             "scope": "seller",
             "by": "seller_id",
             "why": "One row per seller per order: what the order came to, what the seller is owed, what the platform took. The seller is a column of its own and the market is the order's, so the payout of a Kuwaiti order is read through `order_id` and not from the seller, who sells in more than one market."
+        },
+        "payment_follow_ups": {
+            "scope": "derived",
+            "by": "payment_id -> payment_requests.storefront_country",
+            "why": "What is still to be done about one payment: asked at its gateway, its order written again, or looked at by a person. One row a payment, and the payment names the storefront it was started in."
         },
         "payment_gateway_accounts": {
             "scope": "storefront",

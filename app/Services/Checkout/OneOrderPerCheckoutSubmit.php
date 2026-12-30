@@ -4,6 +4,7 @@ namespace App\Services\Checkout;
 
 use ArrayAccess;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -17,7 +18,8 @@ use Illuminate\Support\Facades\Schema;
  * `checkout_idempotency_key: not configured`.
  *
  * The key is a client one: the `Idempotency-Key` header, the same header the seller app's point-of-sale sale already honours
- * (`pos_sale_idempotency_keys`). Whether the SERVER should instead issue a per-checkout token that the apps must send back is an open
+ * (`pos_sale_idempotency_keys`). A page of the website cannot send a header with a form, so it sends the key it was drawn with in the
+ * field {@see self::FIELD}: one key for one opening of the page. Whether the SERVER should instead issue a per-checkout token that the apps must send back is an open
  * owner decision, because it needs a release of both apps; accepting the header needs none, and until a client sends one this class
  * answers null and every checkout behaves exactly as it does today. A database that has not run the migration answers null too.
  *
@@ -40,6 +42,14 @@ final readonly class OneOrderPerCheckoutSubmit
 {
     public const HEADER = 'Idempotency-Key';
 
+    /** The field the forms of the website's payment page carry their key in. */
+    public const FIELD = 'checkout_key';
+
+    /** Where the session keeps the key of the last submit of the website that placed its order. */
+    private const PLACED = 'checkout_key_of_the_placed_order';
+
+    private const PLACED_AT = 'checkout_key_of_the_placed_order_at';
+
     private const TABLE = 'checkout_idempotency_keys';
 
     /** The longest key that is stored. A client that sends more than this names no submit rather than a truncated one. */
@@ -50,7 +60,7 @@ final readonly class OneOrderPerCheckoutSubmit
     }
 
     /**
-     * The submit this checkout names, or null when it names none -- which is every checkout of this platform today.
+     * The submit this checkout names, or null when it names none.
      *
      * @param array<string, mixed> $customerInfo as `OrderManager::getCustomerInfoForOrder` returns it
      */
@@ -64,6 +74,35 @@ final readonly class OneOrderPerCheckoutSubmit
         $scope = self::scopeOf($customerInfo);
 
         return ($key === null || $scope === null) ? null : new self(scope: $scope, key: $key);
+    }
+
+    /**
+     * When the order of this submit of the website was placed, or null while it was not: its repeat is answered as the first was and not by a basket that is
+     * empty now. The session knows the last submit; an earlier page that is still open is known by its key.
+     *
+     * @param int|string|null $customerId who is signed in, else the guest of this visit is meant
+     */
+    public static function placedOnTheWebsiteAt(Request $request, int|string|null $customerId): ?Carbon
+    {
+        $key = self::keyOn(request: $request);
+        if ($key === null || !$request->hasSession()) {
+            return null;
+        }
+
+        $scope = self::scopeOf(['customer_id' => $customerId ?? $request->session()->get('guest_id'), 'is_guest' => $customerId === null]);
+        $placedAt = match (true) {
+            $request->session()->get(self::PLACED) === $key => $request->session()->get(self::PLACED_AT),
+            $scope !== null && Schema::hasTable(self::TABLE) => DB::table(self::TABLE)
+                ->where(['customer_scope' => $scope, 'idempotency_key' => $key])->whereNotNull('order_ids')->value('updated_at'),
+            default => null,
+        };
+
+        return $placedAt === null ? null : Carbon::parse($placedAt);
+    }
+
+    public static function rememberOnTheWebsite(Request $request): void
+    {
+        $request->session()->put([self::PLACED => self::keyOn(request: $request), self::PLACED_AT => now()->toDateTimeString()]);
     }
 
     /** False when this submit's key already belongs to another submit, whether that one has been written or is still writing. */
@@ -127,7 +166,8 @@ final readonly class OneOrderPerCheckoutSubmit
 
     private static function keyOn(Request $request): ?string
     {
-        $key = trim((string) $request->header(self::HEADER, ''));
+        $field = $request->input(self::FIELD);
+        $key = trim((string) $request->header(self::HEADER, is_string($field) ? $field : ''));
 
         return ($key === '' || strlen($key) > self::KEY_LIMIT) ? null : $key;
     }

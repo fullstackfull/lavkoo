@@ -30,11 +30,14 @@ use App\Services\CustomerAccountDeletionGuardService;
 use App\Services\CustomerAccountDeletionService;
 use App\Services\DigitalFileAddressService;
 use App\Services\Fulfillment\CustomerFulfillmentPresenter;
+use App\Services\Identity\WhatAGuestReadsBack;
 use App\Services\ShippingAddressService;
 use App\Traits\CommonTrait;
 use App\Traits\PdfGenerator;
 use App\Traits\FileManagerTrait;
 use App\Models\User;
+use App\Services\Identity\ANewPassword;
+use App\Services\Identity\ProofBeforeAWeightyChange;
 use App\Services\Marketing\MarketingConsentChoice;
 use App\Utils\CustomerManager;
 use App\Utils\Helpers;
@@ -420,7 +423,10 @@ class CustomerController extends Controller
             'created_at' => now(),
             'updated_at' => now(),
         ];
-        ShippingAddress::insert(array_merge($address, $structuredAttributes));
+        $addressId = ShippingAddress::insertGetId(array_merge($address, $structuredAttributes));
+        if ($user == 'offline') {
+            app(WhatAGuestReadsBack::class)->rememberAddress(guestId: $request->guest_id, addressId: $addressId);
+        }
         return response()->json(['message' => translate('successfully added!')], 200);
     }
 
@@ -499,7 +505,7 @@ class CustomerController extends Controller
         $user = Helpers::getCustomerInformation($request);
 
         return $user == 'offline'
-            ? ShippingAddress::where(['customer_id' => $request->guest_id, 'is_guest' => 1])
+            ? app(WhatAGuestReadsBack::class)->savedAddressesOf(query: ShippingAddress::query(), guestId: $request->guest_id)
             : ShippingAddress::where(['customer_id' => $user->id, 'is_guest' => '0']);
     }
 
@@ -587,10 +593,9 @@ class CustomerController extends Controller
 
         $detailsList = OrderDetail::with(['productAllStatus', 'order.offlinePayments', 'order.deliveryMan', 'order.deliveryManReview', 'verificationImages', 'seller.shop', 'latestEditHistory'])
             ->whereHas('order', function ($query) use ($request, $user) {
-                $query->where([
-                    'customer_id' => $user == 'offline' ? $request->guest_id : $user->id,
-                    'is_guest' => $user == 'offline' ? 1 : '0'
-                ]);
+                $user == 'offline'
+                    ? app(WhatAGuestReadsBack::class)->ordersOf(query: $query, guestId: $request->guest_id)
+                    : $query->ownedByCustomer(customerId: $user->id);
             })
             ->where(['order_id' => $request['order_id']])
             ->get();
@@ -635,7 +640,7 @@ class CustomerController extends Controller
             ->where(function ($query) use ($request) {
                 auth('api')->check()
                     ? $query->ownedByCustomer(customerId: auth('api')->id())
-                    : $query->where(['customer_id' => $request['guest_id'], 'is_guest' => 1]);
+                    : app(WhatAGuestReadsBack::class)->ordersOf(query: $query, guestId: $request['guest_id']);
             })
             ->first();
 
@@ -679,7 +684,7 @@ class CustomerController extends Controller
             ->where(function ($query) use ($request) {
                 auth('api')->check()
                     ? $query->ownedByCustomer(customerId: auth('api')->id())
-                    : $query->where(['customer_id' => $request['guest_id'], 'is_guest' => 1]);
+                    : app(WhatAGuestReadsBack::class)->ordersOf(query: $query, guestId: $request['guest_id']);
             })
             ->first();
         if (!$order) {
@@ -706,7 +711,7 @@ class CustomerController extends Controller
         }
 
         $password = $request->user()->password;
-        if ($request['password'] != null && strlen($request['password']) > 5) {
+        if (filled($request['password'])) {
             $password = bcrypt($request['password']);
         }
 
@@ -722,6 +727,10 @@ class CustomerController extends Controller
             'password' => $password,
             'updated_at' => now(),
         ]);
+        if ($password !== $user['password']) {
+            app(ANewPassword::class)->ofCustomer(id: $user['id'], keptToken: $request->user()->token()?->id);
+        }
+        app(ProofBeforeAWeightyChange::class)->tellTheFormerAddress(former: $user['email'], new: $request['email']);
 
         // The account page's half of the marketing choice (I1-05, A1-V6), through the one service the website's own account page uses:
         // a yes per ticked channel, a no per box that was shown and left empty, and nothing for a channel whose field was not posted. A
@@ -751,8 +760,11 @@ class CustomerController extends Controller
                 return response()->json(['errors' => [['code' => 'guest_id', 'message' => translate('not_found')]]], 404);
             }
 
-            $guest->fcm_token = $request['cm_firebase_token'];
-            $guest->save();
+            // An older release sends this at every start and shows whatever refuses it, so it is answered as before.
+            if (app(WhatAGuestReadsBack::class)->mayMoveThePhoneOf($guest)) {
+                $guest->fcm_token = $request['cm_firebase_token'];
+                $guest->save();
+            }
         } else {
             DB::table('users')->where('id', $user->id)->update([
                 'cm_firebase_token' => $request['cm_firebase_token'],
