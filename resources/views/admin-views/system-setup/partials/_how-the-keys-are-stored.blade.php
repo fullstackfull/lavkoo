@@ -2,8 +2,8 @@
 <div class="k-plate-of-facts">
     <h3><x-k.icon name="key" :size="20" />{{ translate('the_keys_of_your_providers') }}</h3>
     <div>
-        @foreach (['encrypted' => 'stored_encrypted', 'plain' => 'readable_in_the_database', 'unreadable' => 'cannot_be_opened_any_more'] as $state => $label)
-            <label for="stored_keys_{{ $state }}"><span>{{ translate($label) }}</span><input type="text" id="stored_keys_{{ $state }}" value="{{ $storedKeys[$state] }}" readonly></label>
+        @foreach (['encrypted' => translate('stored_encrypted'), 'plain' => translate('readable_in_the_database'), 'unreadable' => translate('cannot_be_opened_any_more')] as $state => $label)
+            <label for="stored_keys_{{ $state }}"><span>{{ $label }}</span><input type="text" id="stored_keys_{{ $state }}" value="{{ $storedKeys[$state] }}" readonly></label>
         @endforeach
     </div>
     @if ($storedKeys['refusal'] !== null)
