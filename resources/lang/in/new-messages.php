@@ -13077,4 +13077,5 @@ return [
 	'many_visitors_may_share_one_address_so_this_is_much_higher_than_the_figure_of_one_visitor' => 'कई आगंतुक एक ही पता साझा कर सकते हैं, जैसे मोबाइल नेटवर्क पर, इसलिए यह एक आगंतुक की संख्या से बहुत अधिक है।',
 	'a_warning_is_given_on_the_monitoring_page_and_in_the_log_when_four_fifths_are_used' => 'पाँच में से चार भाग उपयोग होने पर, पते की खोज बंद होने से पहले, निगरानी पृष्ठ और लॉग में चेतावनी दी जाती है।',
 	'the_search_for_an_address_on_the_map' => 'मानचित्र पर पते की खोज',
+	'the_stored_zender_secret_does_not_open_with_the_app_key_of_this_shop_enter_it_once_more' => 'सहेजा गया Zender सीक्रेट इस दुकान की APP_KEY से नहीं खुलता। इसे फिर से दर्ज करें',
 ];

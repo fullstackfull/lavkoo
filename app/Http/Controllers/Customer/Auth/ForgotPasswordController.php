@@ -119,7 +119,7 @@ class ForgotPasswordController extends Controller
             $token
         );
 
-        $response = $sent ? 'success' : 'not_found';
+        $response = $sent || SMSModule::sendCentralizedSMS($customer['phone'], $token) === 'success' ? 'success' : 'not_found';
 
     } else {
 
@@ -227,7 +227,7 @@ class ForgotPasswordController extends Controller
             $token
         );
 
-        $response = $sent ? 'success' : 'not_found';
+        $response = $sent || SMSModule::sendCentralizedSMS($customer['phone'], $token) === 'success' ? 'success' : 'not_found';
 } else {
 
         $oldResponse = $this->customerAuthService

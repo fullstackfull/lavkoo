@@ -60,7 +60,7 @@ class ZenderOtpService
      * account stands -- which is every market until an operator writes a row, and every market while the switch is off.
      *
      * The account is built as an UNSAVED ZenderSetting rather than as a second shape, so that everything below it -- the two senders, their
-     * refusals and the encrypted `secret` cast -- reads one kind of object and nothing had to be retyped. It is never saved: `first()` is
+     * refusals and the sealed `secret` -- reads one kind of object and nothing had to be retyped. It is never saved: `first()` is
      * still what a platform with one account reads, by the same query.
      *
      * A market whose profile names no Zender account at all is NOT sent through the shared one: its profile answers an account with nothing

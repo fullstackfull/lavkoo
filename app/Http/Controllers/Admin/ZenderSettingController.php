@@ -46,6 +46,7 @@ class ZenderSettingController extends Controller
     private function whatIsMissing(ZenderSetting $settings): ?string
     {
         return match (true) {
+            $settings->hasASecretThatDoesNotOpen() => translate('the_stored_zender_secret_does_not_open_with_the_app_key_of_this_shop_enter_it_once_more'),
             empty($settings->secret) => translate('zender_api_secret_is_missing'),
             empty($settings->base_url) => translate('zender_base_url_is_missing'),
             $settings->type === 'whatsapp' => empty($settings->account) ? translate('whatsapp_account_is_missing') : null,
@@ -214,7 +215,7 @@ public function test(Request $request)
     if (empty($settings->secret)) {
         return response()->json([
             'success' => false,
-            'message' => translate('zender_api_secret_is_missing'),
+            'message' => $this->whatIsMissing(settings: $settings),
         ], 422);
     }
 

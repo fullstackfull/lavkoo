@@ -20402,4 +20402,5 @@ return [
 	'many_visitors_may_share_one_address_so_this_is_much_higher_than_the_figure_of_one_visitor' => 'Muchos visitantes pueden compartir una dirección, por ejemplo en una red móvil, por eso esta cifra es mucho mayor que la de un visitante.',
 	'a_warning_is_given_on_the_monitoring_page_and_in_the_log_when_four_fifths_are_used' => 'Se avisa en la página de supervisión y en el registro al usarse cuatro quintas partes, antes de que la búsqueda de direcciones deje de responder.',
 	'the_search_for_an_address_on_the_map' => 'La búsqueda de una dirección en el mapa',
+	'the_stored_zender_secret_does_not_open_with_the_app_key_of_this_shop_enter_it_once_more' => 'El secreto de Zender guardado no se abre con la APP_KEY de esta tienda. Introdúcelo de nuevo',
 ];
