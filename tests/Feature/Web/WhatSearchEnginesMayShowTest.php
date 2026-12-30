@@ -3,6 +3,7 @@
 namespace Tests\Feature\Web;
 
 use App\Models\Admin;
+use App\Models\Seller;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -70,6 +71,62 @@ class WhatSearchEnginesMayShowTest extends TestCase
 
         $kept = DB::table('product_seos')->where('product_id', WholeShop::PRODUCT)->sole();
         $this->assertSame(['noindex', 'nofollow', 'noimageindex', 'noarchive', '1'], [$kept->index, $kept->no_follow, $kept->no_image_index, $kept->no_archive, $kept->no_snippet]);
+    }
+
+    /** @return array<string, array{string, string, array{string, string, int}}> a form, the address it is sent to, and where the choice is kept */
+    public static function formsThatAsk(): array
+    {
+        $product = ['product_seos', 'product_id', WholeShop::PRODUCT];
+
+        return [
+            'a product in the panel of the shop' => ['aProductOnAForm', '/admin/products/update/' . WholeShop::PRODUCT, $product],
+            'a product in the panel of a seller' => ['aProductOnAForm', '/vendor/products/update/' . WholeShop::PRODUCT, $product],
+            'a post' => ['aPostOnAForm', '/admin/blog/update', ['blog_seos', 'blog_id', 1]],
+        ];
+    }
+
+    /** @param array{string, string, int} $kept */
+    #[DataProvider('formsThatAsk')]
+    public function test_a_form_hides_a_page_only_with_the_word_for_it(string $form, string $address, array $kept): void
+    {
+        [$table, $of, $id] = $kept;
+        DB::table($table)->where($of, $id)->delete();
+        $this->asTheOwner();
+        $this->actingAs(Seller::find(WholeShop::SHOP_ID), 'seller');
+
+        // One save after the other: what the form sends, and what is kept then. A form that does not send the question leaves the last choice.
+        foreach ([[[], ''], [['meta_index' => '1'], ''], [self::HIDDEN, 'noindex'], [[], 'noindex'], [['meta_index' => 'index'], '']] as $save => [$sent, $isKept]) {
+            $this->post($address, $sent + $this->{$form}())->assertSessionHasNoErrors();
+
+            $this->assertSame($isKept, DB::table($table)->where($of, $id)->sole()->index, 'save ' . $save);
+        }
+    }
+
+    /** @return array<string, array{string, string, string, string, string}> a form, the address it is sent to, the table of the new row, how it is found, and where the choice is kept */
+    public static function formsOfSomethingNew(): array
+    {
+        return [
+            'a product in the panel of the shop' => ['aProductOnAForm', '/admin/products/add', 'products', 'product_seos', 'product_id'],
+            'a product in the panel of a seller' => ['aProductOnAForm', '/vendor/products/add', 'products', 'product_seos', 'product_id'],
+            'a post' => ['aPostOnAForm', '/admin/blog/add', 'blogs', 'blog_seos', 'blog_id'],
+        ];
+    }
+
+    #[DataProvider('formsOfSomethingNew')]
+    public function test_something_new_is_shown_until_somebody_hides_it(string $form, string $address, string $rows, string $table, string $of): void
+    {
+        $this->asTheOwner();
+        $this->actingAs(Seller::find(WholeShop::SHOP_ID), 'seller');
+
+        foreach ([[[], ''], [self::HIDDEN, 'noindex']] as $new => [$sent, $isKept]) {
+            $before = (int) DB::table($rows)->max('id');
+            $picture = static fn (): UploadedFile => UploadedFile::fake()->image('picture.png');
+            $this->post($address, $sent + ['code' => 'CODE7' . $new, 'image' => $picture(), 'images' => [$picture()]] + $this->{$form}())->assertSessionHasNoErrors();
+            $id = (int) DB::table($rows)->max('id');
+
+            $this->assertGreaterThan($before, $id, 'nothing was saved');
+            $this->assertSame($isKept, DB::table($table)->where($of, $id)->sole()->index);
+        }
     }
 
     /** The forms of these pages do not ask whether a search engine may show them. */
@@ -157,6 +214,21 @@ class WhatSearchEnginesMayShowTest extends TestCase
             'category_id' => 1, 'brand_id' => 1, 'product_type' => 'physical', 'unit' => 'pc', 'unit_price' => 100, 'current_stock' => 50,
             'discount_type' => 'flat', 'discount' => 0, 'shipping_cost' => 0, 'minimum_order_qty' => 1,
         ];
+    }
+
+    /** @return array<string, mixed> */
+    private function aProductOnAForm(): array
+    {
+        return [
+            'name' => ['Lamp'], 'description' => ['A lamp'], 'lang' => ['en'], 'code' => 'CODE12', 'category_id' => 1, 'brand_id' => 1, 'product_type' => 'physical',
+            'unit' => 'pc', 'unit_price' => 100, 'current_stock' => 50, 'discount_type' => 'flat', 'discount' => 0, 'shipping_cost' => 0, 'minimum_order_qty' => 1,
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function aPostOnAForm(): array
+    {
+        return ['id' => 1, 'lang' => ['en' => 'en'], 'title' => ['en' => 'A post'], 'description' => ['en' => 'Its body.'], 'writer' => 'A writer', 'meta_title' => 'A post', 'is_draft' => 0];
     }
 
     private function asTheOwner(): void
