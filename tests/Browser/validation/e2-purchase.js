@@ -1,12 +1,14 @@
 // The whole purchase of a market on the website, by the buttons: looking, choosing, a guest who pays at the door, a new customer with a coupon who pays by card, one who pays from
 // the wallet and one who transfers. What the basket, the payment page, the order page, the invoice and the app say of each order is put beside its row in the database.
 //
+// In a shop of one country (WORLD_COUNTRY) the page offers no country to choose, the basket of two sellers is walked too, and every figure of an order stands in a table beside its sum by hand.
+//
 //   w js e2-purchase.js [KW EG ...] [--record] [--width=390] [--language=en] [--dark] [--only=guest,card]
 const { execFileSync } = require('child_process');
 const fs = require('fs');
-const path = require('path');
-const { PASSWORD, SHOTS, launch, visitor, shot, rows, artisan, judge } = require('./lib');
+const { WAIT, ALONE, PASSWORD, launch, visitor, shot, rows, artisan, judge } = require('./lib');
 const S = require('./shopper');
+const F = require('./figures');
 
 const option = (name, otherwise) => process.argv.find((word) => word.startsWith(`--${name}=`))?.split('=')[1] ?? otherwise;
 const MARKETS = process.argv.slice(2).filter((word) => /^[A-Z]{2}$/.test(word));
@@ -25,7 +27,7 @@ const goodsOf = (market) => rows(`select p.id, p.slug, p.unit_price, p.discount,
 
 /** Words nobody should read on a page of this language: a key of the language files, and what a missing value turns into. */
 const strange = (text) => [...new Set([...text.matchAll(/\b[a-z]+(?:_[a-z]+)+\b|\bundefined\b|\bNaN\b|\bnull\b|New-messages\.\S+|messages\.\w+/gi)].map(([word]) => word))].filter((word) => !/@|test/.test(word));
-const marksOf = (text) => [...new Set([...text.matchAll(/\b(SAR|AED|KWD|QAR|BHD|OMR|EGP|SYP|USD)\b|ر\.س|E£|﷼/g)].map(([mark]) => mark))];
+const marksOf = (text) => [...new Set([...text.matchAll(/\b(SAR|AED|KWD|QAR|BHD|OMR|EGP|SYP|IQD|USD)\b|ر\.س|E£|﷼/g)].map(([mark]) => mark))];
 
 const theMarket = async (browser, market) => {
     const { check, faults, count } = judge('e2-purchase', { market, device });
@@ -38,15 +40,18 @@ const theMarket = async (browser, market) => {
     // What is taken off is itself kept in whole coins.
     const net = (product, full = Number(product.unit_price)) => full - coins(product.discount_type === 'flat' || product.discount_type === 'amount' ? Number(product.discount) : full * Number(product.discount) / 100);
     const price = (product, full) => coins(net(product, full));
+    // What the standard way of sending costs, as its row says it: the one the shopper picks.
+    const sending = Number((S.STANDARD ?? rows(`select cost from shipping_methods where title = 'Standard delivery' and creator_type = 'admin' and storefront_country = '${market}' and status = 1 order by id limit 1`)[0])?.cost ?? 0);
     const evidence = async (page, name) => shot(page, `${market}-${name}-${width}${language === 'en' ? '-en' : ''}${isDark ? '-dark' : ''}`);
     const enter = async () => {
         const page = await visitor(browser, { width, height: width < 600 ? 844 : 1000, context: { colorScheme: isDark ? 'dark' : 'light', isMobile: width < 600, hasTouch: width < 600 } });
-        page.setDefaultTimeout(90000);
+        page.setDefaultTimeout(WAIT);
         const broken = [];
         page.on('pageerror', (fault) => broken.push(`${new URL(page.url()).pathname}: ${fault.message}`));
         page.on('response', (answer) => answer.status() >= 400 && answer.url().startsWith(shop.slice(0, 21)) && broken.push(`${answer.status()} ${new URL(answer.url()).pathname}`));
         page.broken = broken;
         await S.open(page, `${shop}/`);
+        if (ALONE) check('the page offers no country to choose', [['GET', '/']], 0, await page.locator('input[name=storefront], a[href*="storefront/choose"]').count());
         if (language !== 'sa') {
             await S.ready(page);
             await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), page.evaluate((code) => document.querySelector(`[data-language-code="${code}"]`).click(), language)]);
@@ -57,11 +62,12 @@ const theMarket = async (browser, market) => {
     const wanted = (part) => !ONLY || ONLY.includes(part);
 
     /** One order as everybody tells it: the page before the payment, the row, the page after it, the invoice and the app. */
-    const everybodySays = async (page, name, { shown, orders, token = null, isGuest = false }) => {
+    const everybodySays = async (page, name, { shown, orders, token = null, isGuest = false, byHand = null, places = {}, working = '' }) => {
         const placed = coins(orders.reduce((sum, order) => sum + Number(order.order_amount), 0));
         const about = [['GET', '/checkout-payment'], ['GET', '/shop-cart']];
         check(`${name}: the payment page shows what the order holds`, about, true, S.amounts(shown).includes(placed), { actual: `the order holds ${placed} ${of.currency}` });
-        check(`${name}: the order is in the money of the market`, about, [of.currency, market], [...new Set(orders.flatMap((order) => [order.currency_code, order.storefront_country]))]);
+        // Where there is one country, an order names none, and its money is the shop's own.
+        check(`${name}: the order is in the money of the market`, about, ALONE ? [] : [of.currency, market], [...new Set(orders.flatMap((order) => [order.currency_code, order.storefront_country]))].filter((said) => !ALONE || ![null, 'NULL', of.currency, market].includes(said)));
         for (const order of orders) {
             const lines = rows(`select qty, price, discount, tax from order_details where order_id = ${order.id}`);
             const sum = lines.reduce((total, line) => total + Number(line.qty) * Number(line.price) - Number(line.discount), 0);
@@ -71,15 +77,17 @@ const theMarket = async (browser, market) => {
             if (isGuest) continue;
             await S.open(page, `${shop}/account-order-details?id=${order.id}`);
             const text = await page.locator('body').innerText();
+            const onThePage = ALONE && await F.billOn(page);
             check(`${name}: the order page says the amount`, [['GET', '/account-order-details']], true, S.amounts(text).includes(coins(order.order_amount)));
             check(`${name}: the order page has no raw word`, [['GET', '/account-order-details']], [], strange(text));
             await evidence(page, `${name}-order`);
-            const file = path.join(SHOTS, `invoice-${market}-${order.id}.pdf`);
-            fs.writeFileSync(file, await (await page.context().request.get(`${shop}/generate-invoice/${order.id}`)).body());
+            const file = await S.paperOf(page, market, order.id);
             const invoice = execFileSync('pdftotext', ['-layout', file, '-']).toString();
             check(`${name}: the invoice says the amount`, [['GET', '/generate-invoice/1']], true, S.amounts(invoice).includes(coins(order.order_amount)));
             const inTheApp = (await S.ask(market, 'GET', '/customer/order/list?limit=20&offset=1', null, token)).said.orders?.find(({ id }) => id === Number(order.id));
             check(`${name}: the app says the amount`, [['GET', '/api/v1/customer/order/list']], coins(order.order_amount), coins(inTheApp?.order_amount));
+            if (ALONE) F.beside({ market, check, about, name: orders.length > 1 ? `${name} ${orders.indexOf(order) + 1}` : name, order: order.id, byHand: F.together(orders.length > 1 ? byHand[orders.indexOf(order)] : byHand), working: orders.length > 1 ? working[orders.indexOf(order)] : working,
+                places: { ...places, 'the order page': onThePage, 'the invoice': F.billIn(market, file), 'the database': F.rowOf(order), 'the app': { total: inTheApp?.order_amount, silentOn: ['goods', 'discount', 'coupon', 'tax', 'shipping'] } } });
         }
     };
 
@@ -135,9 +143,9 @@ const theMarket = async (browser, market) => {
         const { total } = await S.intoTheBasket(page, market, optional.slug, { option: 1, quantity: 2 });
         check('guest: two of the second option cost twice its price', [['POST', '/cart/variant_price']], coins(2 * net(optional, chosen.price)), total);
         await evidence(page, 'product');
-        await S.toTheAddress(page, market);
+        await S.toTheAddress(page, market, 1, ALONE && ((site) => evidence(site, 'basket')));
         check('guest: the address starts in the country of the shop', [['GET', '/checkout-details']], of.country, await page.locator('#country').inputValue());
-        await S.writeAddress(page, market, { name: 'Test Guest', number: run, email: `guest${run}.${market.toLowerCase()}@world.test` });
+        await S.writeAddress(page, market, { name: S.PEOPLE.guest, number: run, email: `guest${run}.${market.toLowerCase()}@world.test` });
         await evidence(page, 'address');
         const shown = await S.toThePayment(page);
         await evidence(page, 'payment');
@@ -145,6 +153,8 @@ const theMarket = async (browser, market) => {
         await S.payOnTheSite.cash(page);
         await evidence(page, 'thanks');
         const orders = S.ordersAfter(market, last);
+        // Whoever is not signed in takes the invoice from the page that thanks for the order, for as long as the visit lasts.
+        const paper = ALONE && orders.length ? await S.paperOf(page, market, orders[0].id) : null;
         check('guest, cash: one order', [['POST', '/checkout-complete']], [1, 'pending', 'unpaid', 'cash_on_delivery'], [orders.length, orders[0]?.order_status, orders[0]?.payment_status, orders[0]?.payment_method]);
         if (orders.length) {
             await everybodySays(page, 'guest, cash', { shown, orders, isGuest: true });
@@ -162,6 +172,10 @@ const theMarket = async (browser, market) => {
             const found = await page.locator('body').innerText();
             check('guest: the order is found with its number and the phone', [['GET', '/track-order/result']], true, found.includes(orders[0].id), { actual: page.url() });
             check('guest: the page of the order has no raw word', [['GET', '/track-order/result']], [], strange(found));
+            if (ALONE) F.beside({ market, check, about: [['GET', '/shop-cart'], ['GET', '/checkout-payment'], ['GET', '/track-order/result'], ['GET', '/generate-invoice/1']], name: 'a guest pays at the door', order: orders[0].id,
+                working: `2 × ${chosen.price}${Number(optional.discount) ? ` − 2 × ${coins(chosen.price - net(optional, chosen.price))}` : ''} + ${sending}`,
+                byHand: F.together({ goods: 2 * chosen.price, discount: 2 * coins(chosen.price - net(optional, chosen.price)), shipping: sending }),
+                places: { 'the basket': page.inTheBasket, 'the page of the payment': page.toBePaid, 'the order page': await F.billOn(page), 'the invoice': F.billIn(market, paper), 'the database': F.rowOf(orders[0]) } });
             await evidence(page, 'tracking');
         }
         check('guest: nothing on the pages fails', [['GET', '/shop-cart']], [], [...new Set(page.broken)]);
@@ -173,14 +187,16 @@ const theMarket = async (browser, market) => {
         const page = await enter();
         await S.open(page, `${shop}/customer/auth/sign-up`);
         await S.ready(page);
-        await page.fill('[name=f_name]', 'Test');
-        await page.fill('[name=l_name]', 'Newcomer');
+        await page.fill('[name=f_name]', S.PEOPLE.newcomer[0]);
+        await page.fill('[name=l_name]', S.PEOPLE.newcomer[1]);
         await page.locator('#customer-register-form [name=email]').fill(email);
         await page.locator('#customer-register-form input[type=tel]').fill(S.phoneOf(market, Number(run) + 1));
         await page.fill('[name=password]', PASSWORD);
         await page.fill('[name=con_password]', PASSWORD);
         await S.tick(page.locator('#inputChecked'));
-        await S.tick(page.locator('input[type=checkbox][name=marketing_consent_email]'));
+        // A shop of one country asks for it only where its owner has switched the asking on.
+        const letters = page.locator('input[type=checkbox][name=marketing_consent_email]');
+        if (!ALONE || await letters.count()) await S.tick(letters);
         await evidence(page, 'sign-up');
         await Promise.all([page.waitForResponse((answer) => answer.url().endsWith('/customer/auth/sign-up') && answer.request().method() === 'POST'), page.locator('#sign-up').click()]);
         await page.waitForTimeout(2500);
@@ -202,7 +218,7 @@ const theMarket = async (browser, market) => {
         const [taken] = await Promise.all([page.waitForResponse((answer) => answer.url().includes('/coupon/apply')), page.locator('.lk-sums__coupon.is-taken').waitFor(), page.locator('#apply-coupon-code').click()]);
         check('new customer: the coupon is taken', [['POST', '/coupon/apply']], 200, taken.status());
         await S.ready(page);
-        await S.writeAddress(page, market, { name: 'Test Newcomer', number: Number(run) + 1 });
+        await S.writeAddress(page, market, { name: S.PEOPLE.newcomer.join(' '), number: Number(run) + 1 });
         const shown = await S.toThePayment(page);
         await evidence(page, 'payment-coupon');
         const last = S.lastOrder();
@@ -220,14 +236,17 @@ const theMarket = async (browser, market) => {
             const lines = rows(`select sum(qty * price - discount) as goods from order_details where order_id = ${orders[0].id}`)[0].goods;
             const due = coins(Math.min(coupon.discount_type === 'percentage' ? Number(lines) * Number(coupon.discount) / 100 : Number(coupon.discount), Number(coupon.max_discount) || Infinity));
             check('new customer: the coupon takes off what it promises', [['POST', '/coupon/apply']], due, coins(orders[0].discount_amount));
-            await everybodySays(page, 'card and coupon', { shown, orders, token });
+            const off = coins(Number(dear.unit_price) - net(dear));
+            await everybodySays(page, ALONE ? 'a new customer with a coupon' : 'card and coupon', { shown, orders, token, places: { 'the basket': { ...page.inTheBasket, silentOn: ['coupon', 'total'] }, 'the page of the payment': page.toBePaid },
+                working: `${pieces} × ${Number(dear.unit_price)}${off ? ` − ${pieces} × ${off}` : ''} − coupon ${coupon.code} (${Number(coupon.discount)} ${coupon.discount_type === 'percentage' ? '%' : of.currency}, at most ${Number(coupon.max_discount)}) + ${sending}`,
+                byHand: { goods: pieces * Number(dear.unit_price), discount: pieces * off, coupon: due, shipping: sending } });
         }
         check('new customer: nothing on the pages fails', [['GET', '/checkout-details']], [], [...new Set(page.broken)]);
         await page.context().close();
     }
 
     if (wanted('wallet')) {
-        const [rich] = rows(`select u.email, u.id, w.balance from customer_market_wallet_accounts w join users u on u.id = w.customer_id where w.market = '${market}' and u.email like '%.${market.toLowerCase()}@world.test' and u.is_active = 1 order by w.balance desc limit 1`);
+        const rich = S.richest(market);
         const page = await enter();
         await S.signInOnTheSite(page, market, { email: rich.email });
         const token = (await S.ask(market, 'POST', '/auth/login', { email_or_phone: rich.email, password: PASSWORD, type: 'email', guest_id: '1' })).said.token;
@@ -256,7 +275,9 @@ const theMarket = async (browser, market) => {
                 check('wallet: the page has no raw word', [['GET', '/wallet']], [], strange(text));
                 await evidence(page, 'wallet');
             }
-            await everybodySays(page, name, { shown, orders, token });
+            const off = coins(Number(product.unit_price) - net(product));
+            await everybodySays(page, ALONE ? { wallet: 'paid from the wallet', transfer: 'paid by a bank transfer' }[name] : name, { shown, orders, token, places: { 'the basket': page.inTheBasket, 'the page of the payment': page.toBePaid },
+                working: `${Number(product.unit_price)}${off ? ` − ${off}` : ''} + ${sending}`, byHand: { goods: Number(product.unit_price), discount: off, shipping: sending } });
         }
         check('wallet and transfer: nothing on the pages fails', [['GET', '/wallet']], [], [...new Set(page.broken)]);
         await page.context().close();

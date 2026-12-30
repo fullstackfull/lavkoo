@@ -3,13 +3,13 @@
 //
 //   w js e3-till.js [KW EG ...] [--record]
 const { launch, rows, judge, BASE } = require('./lib');
-const { OF } = require('./shopper');
+const { OF, isOf, moneyOf } = require('./shopper');
 const { seller, signInToTheApp, inThePanel } = require('./panels');
 
 const MARKETS = process.argv.slice(2).filter((word) => /^[A-Z]{2}$/.test(word));
 const API = '/api/v3/seller';
 // The smallest coin counts in each of these.
-const OFF = { SA: 1.25, AE: 1.25, QA: 1.25, EG: 1.25, SY: 1.25, KW: 0.125, BH: 0.125, OM: 0.125 };
+const OFF = Object.fromEntries(Object.entries(OF).map(([market, { decimals }]) => [market, decimals === 3 ? 0.125 : 1.25]));
 
 const theMarket = async (browser, market) => {
     const { check, faults, count } = judge('e3-till', { market, device: 'the seller app by its API, the panel on a desktop 1440' });
@@ -22,7 +22,7 @@ const theMarket = async (browser, market) => {
     const shop = one(`select id from sellers where email = '${email}'`);
     const { token } = await signInToTheApp(email);
     const app = (method, address, body, headers = {}) => seller({ token, market, headers }, method, address, body);
-    const goods = rows(`select id, name, current_stock, unit_price, code from products where user_id = ${shop.id} and added_by = 'seller' and storefront_country ${market === 'SA' ? "<=> 'SA'" : `= '${market}'`} and product_type = 'physical' and status = 1 and request_status = 1 and current_stock > 12 and (variation is null or variation = '[]') order by id limit 2`).map((product) => ({ ...product, id: Number(product.id) }));
+    const goods = rows(`select id, name, current_stock, unit_price, code from products where user_id = ${shop.id} and added_by = 'seller' and ${isOf(market)} and product_type = 'physical' and status = 1 and request_status = 1 and current_stock > 12 and (variation is null or variation = '[]') order by id limit 2`).map((product) => ({ ...product, id: Number(product.id) }));
     if (!check('the shop has goods to sell at the till', [['GET', `${API}/pos/product-list`]], 2, goods.length)) return { market, checks: count(), faults: 1 };
     const stockOf = (id) => Number(one(`select current_stock from products where id = ${id}`).current_stock);
     const order = (id) => one(`select * from orders where id = ${id}`);
@@ -51,7 +51,7 @@ const theMarket = async (browser, market) => {
     const sold = await ring(sale(cart, quote.lines, coins(quote.total + 1), discount));
     const first = sold.said.order_id && order(sold.said.order_id);
     check('the app: a cash sale with a discount costs what the quote said', ROAD, [200, coins(quote.total), OFF[market], OF[market].currency, 'delivered', 'paid'],
-        [sold.status, coins(first?.order_amount), Number(first?.extra_discount), first?.currency_code, first?.order_status, first?.payment_status], { note: JSON.stringify([quote, sold.said]).slice(0, 700) });
+        [sold.status, coins(first?.order_amount), Number(first?.extra_discount), moneyOf(first), first?.order_status, first?.payment_status], { note: JSON.stringify([quote, sold.said]).slice(0, 700) });
     check('the app: the cash that was handed over is on record', ROAD, coins(quote.total + 1), coins(first?.paid_amount));
     check('the app: the shelf gives what was sold', ROAD, [before - 2, beside - 1], goods.map(({ id }) => stockOf(id)));
     const receipt = await app('GET', `/pos/get-invoice?id=${sold.said.order_id}`);
@@ -136,7 +136,7 @@ const theMarket = async (browser, market) => {
     await page.locator('.swal2-confirm').click();
     await page.waitForTimeout(3500);
     const rung = one(`select * from orders where id > ${last} and seller_id = ${shop.id} order by id desc limit 1`);
-    check('the panel: the sale is booked as the screen said', PANEL, [less, OFF[market], OF[market].currency, 'paid', 'POS'], [coins(rung?.order_amount), coins(rung?.extra_discount), rung?.currency_code, rung?.payment_status, rung?.order_type], { note: JSON.stringify(rung ?? null).slice(0, 300) });
+    check('the panel: the sale is booked as the screen said', PANEL, [less, OFF[market], OF[market].currency, 'paid', 'POS'], [coins(rung?.order_amount), coins(rung?.extra_discount), moneyOf(rung), rung?.payment_status, rung?.order_type], { note: JSON.stringify(rung ?? null).slice(0, 300) });
     await page.context().close();
 
     return { market, checks: count(), faults: faults().length };

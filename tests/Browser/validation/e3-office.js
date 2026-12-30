@@ -30,7 +30,7 @@ const theMarket = async (browser, owner, market, desks) => {
         for (const each of (await S.ask(market, 'GET', '/cart', null, buyer)).said) await S.ask(market, 'DELETE', '/cart/remove', { key: each.id }, buyer);
         await S.ask(market, 'POST', '/cart/add', { id: line.id, quantity: 2 }, buyer);
         const [basket] = (await S.ask(market, 'GET', '/cart', null, buyer)).said;
-        const [way] = (await S.ask(market, 'GET', '/shipping-method/by-seller/1/admin', null, buyer)).said;
+        const way = S.standardOf((await S.ask(market, 'GET', '/shipping-method/by-seller/1/admin', null, buyer)).said);
         if (!basket || !way) return { answer: 'nothing in the basket' };
         await S.ask(market, 'POST', '/shipping-method/choose-for-order', { cart_group_id: basket.cart_group_id, id: way.id }, buyer);
         const [address] = (await S.ask(market, 'GET', '/customer/address/list', null, buyer)).said;

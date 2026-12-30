@@ -2,7 +2,7 @@
 // come back, a withdrawal and the pages of its figures. The customer buys as the customer app does. What the shop is shown is put beside the database.
 //
 //   w js e3-shop-panel.js [KW EG ...] [--record]
-const { BASE, launch, signIn: atTheDesk, go, send, rows, judge } = require('./lib');
+const { ALONE, BASE, launch, signIn: atTheDesk, go, send, rows, judge } = require('./lib');
 const S = require('./shopper');
 const { inThePanel } = require('./panels');
 const { picture } = require('./pictures');
@@ -24,7 +24,7 @@ const theMarket = async (browser, market) => {
     page.who = email;
     const post = (address, fields) => S.askPanel(page, `${BASE}/vendor${address}`, fields);
     const stamp = Date.now().toString().slice(-7);
-    const unit = { 2: 48.35, 3: 4.835 }[decimals] * (market === 'SY' ? 1000 : 1);
+    const unit = { 2: 48.35, 3: 4.835 }[decimals] * (['SY', 'IQ'].includes(market) ? 1000 : 1);
     const code = `V3${market}${stamp}`;
 
     // The goods, written in the form.
@@ -52,7 +52,7 @@ const theMarket = async (browser, market) => {
     const first = await (await answered).text().catch(() => '');
     await page.waitForURL((url) => !url.pathname.endsWith('/products/add'), { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
     const product = () => one(`select * from products where code = '${code}'`);
-    if (!check('the shop\'s website: goods are written in the form, with pictures', [['GET', '/vendor/products/add'], ['POST', '/vendor/products/add']], [String(shop), market, unit, 30, true], [product()?.user_id, product()?.storefront_country, Number(product()?.unit_price), Number(product()?.current_stock), JSON.parse(product()?.images ?? '[]').length > 0], { ...SHOP, note: first.slice(0, 300) })) {
+    if (!check('the shop\'s website: goods are written in the form, with pictures', [['GET', '/vendor/products/add'], ['POST', '/vendor/products/add']], [String(shop), market, unit, 30, true], [product()?.user_id, S.countryOf(product()), Number(product()?.unit_price), Number(product()?.current_stock), JSON.parse(product()?.images ?? '[]').length > 0], { ...SHOP, note: first.slice(0, 300) })) {
         await page.context().close();
 
         return { market, checks: count(), faults: faults().length };
@@ -76,7 +76,7 @@ const theMarket = async (browser, market) => {
     const word = `V3${stamp}`;
     const offer = coins(unit / 10);
     const said = await send(page, 'form[action$="/vendor/coupon/add"]', { coupon_type: 'discount_on_purchase', title: 'A coupon of the shop', code: word, limit: 3, discount_type: 'amount', discount: offer.toFixed(decimals), min_purchase: unit.toFixed(decimals), start_date: day(0), expire_date: day(60), customer_id: '0' });
-    const coupon = one(`select *, ifnull(storefront_country, 'SA') market from coupons where code = '${word}'`);
+    const coupon = one(`select *, ifnull(storefront_country, '${S.HOME}') market from coupons where code = '${word}'`);
     check('the shop\'s website: a coupon is written in the money of the market', [['GET', '/vendor/coupon/index'], ['POST', '/vendor/coupon/add']], [market, offer], [coupon?.market, coins(coupon?.discount)], { ...SHOP, note: said });
     const american = (date) => date.toLocaleDateString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit' });
     await post('/clearance-sale/update-config', { setup_by: 'vendor', clearance_sale_duration: `${american(new Date(Date.now() - 86400000))} 12:00:00 AM - ${american(new Date(Date.now() + 20 * 86400000))} 11:59:59 PM`, discount_type: 'flat', discount_amount: 20, offer_active_time: 'always' });
@@ -89,13 +89,15 @@ const theMarket = async (browser, market) => {
     check('the shop\'s website: goods are put into a clearance, and the customer app is told so', [['POST', '/vendor/clearance-sale/update-config'], ['POST', '/vendor/clearance-sale/add-clearance-product'], ['POST', '/vendor/clearance-sale/status-update']], ['percentage', 20, '1', 20], [sale?.discount_type, Number(sale?.discount_amount), sale?.is_active, Number(clearance?.discount_amount)], { ...SHOP, note: JSON.stringify([added, clearance ?? null]).slice(0, 400) });
 
     // A customer buys two with the coupon.
-    const buyer = await S.signIn(market);
+    // Where points are given, a line is taken back only from who holds the points it recorded, and with a coupon those are more than the order gave (GCC_LOYALTY_POINTS_ON_THE_LINES, the owner's
+    // open choice). Who buys here in a shop of one country holds points enough.
+    const buyer = await S.signIn(market, ALONE ? one("select email from users where email like 'customer%@world.test' and is_active = 1 order by loyalty_point desc limit 1").email.split('.')[0] : 'customer1');
     const buy = async (quantity, couponCode = '') => {
         for (const line of (await S.ask(market, 'GET', '/cart', null, buyer)).said) await S.ask(market, 'DELETE', '/cart/remove', { key: line.id }, buyer);
         const put = await S.ask(market, 'POST', '/cart/add', { id, quantity }, buyer);
         const [line] = (await S.ask(market, 'GET', '/cart', null, buyer)).said;
         if (!line) return { answer: S.words(put) };
-        const [way] = (await S.ask(market, 'GET', '/shipping-method/by-seller/1/admin', null, buyer)).said;
+        const way = S.standardOf((await S.ask(market, 'GET', '/shipping-method/by-seller/1/admin', null, buyer)).said);
         await S.ask(market, 'POST', '/shipping-method/choose-for-order', { cart_group_id: line.cart_group_id, id: way.id }, buyer);
         const taken = couponCode ? (await S.ask(market, 'GET', `/coupon/apply?code=${couponCode}`, null, buyer)).said : {};
         const [address] = (await S.ask(market, 'GET', '/customer/address/list', null, buyer)).said;
@@ -124,7 +126,7 @@ const theMarket = async (browser, market) => {
     const last = await post('/orders/status', { id: bought.id, order_status: 'delivered' });
     check('the shop\'s website: the order goes from new to delivered and is paid', [['POST', '/vendor/orders/status'], ['POST', '/vendor/orders/payment-status']], ['confirmed', 'processing', 'out_for_delivery', 'delivered', 'paid'], [...steps, order(bought.id).order_status, order(bought.id).payment_status], { ...SHOP, note: JSON.stringify(last.said).slice(0, 300) });
     const books = one(`select seller_amount, admin_commission, currency_code from order_transactions where order_id = ${bought.id}`);
-    check('the books: what the shop earns and the platform keeps make the goods', [['POST', '/vendor/orders/status']], [currency, coins(2 * cheaper - offer)], [books?.currency_code, coins(Number(books?.seller_amount) + Number(books?.admin_commission))], { ...SHOP, note: JSON.stringify(books ?? null) });
+    check('the books: what the shop earns and the platform keeps make the goods', [['POST', '/vendor/orders/status']], [currency, coins(2 * cheaper - offer)], [S.moneyOf(books), coins(Number(books?.seller_amount) + Number(books?.admin_commission))], { ...SHOP, note: JSON.stringify(books ?? null) });
 
     const shelf = () => Number(product().current_stock);
     const full = shelf();

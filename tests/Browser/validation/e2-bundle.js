@@ -15,7 +15,7 @@ const PERCENT = 15;
     for (const market of markets) {
         const { check, faults, count } = judge('e2-bundle', { market, device: 'the theme builder on a desktop 1440, the app by its API' });
         const coins = (amount) => Number((Number(amount) + 1e-9).toFixed(S.OF[market].decimals));
-        const country = market === 'SA' ? 'is null' : `= '${market}'`;
+        const country = market === S.HOME ? 'is null' : `= '${market}'`;
         const stands = () => rows(`select v.id, v.theme_id from theme_versions v join themes t on t.id = v.theme_id where t.is_active = 1 and t.storefront_country ${country} and v.status = 'published' order by v.id desc limit 1`)[0];
         const send = (address, fields, who = desk) => S.askPanel(who, `${BASE}/admin/theme/${address}`, fields);
         const draftOf = async (id) => { await send('version/duplicate', { version_id: id }); return rows(`select max(id) as id from theme_versions where theme_id = ${before.theme_id}`)[0].id; };
@@ -24,13 +24,13 @@ const PERCENT = 15;
         const [plainLook] = rows(`select id from theme_versions v where theme_id = ${theme} and status in ('published', 'archived') and not exists (select 1 from theme_sections s where s.theme_version_id = v.id and s.type = 'bundle') order by id desc limit 1`);
         const before = { id: plainLook.id, theme_id: theme };
         const token = await S.signIn(market, 'customer3');
-        const goods = rows(`select id, name, unit_price, discount, discount_type, minimum_order_qty as least from products where storefront_country = '${market}' and status = 1 and added_by = 'admin' and product_type = 'physical' and current_stock > 3 and variation in ('[]', '') order by current_stock desc limit 2`);
+        const goods = rows(`select id, name, unit_price, discount, discount_type, minimum_order_qty as least from products where ${S.isOf(market)} and status = 1 and added_by = 'admin' and product_type = 'physical' and current_stock > 3 and variation in ('[]', '') order by current_stock desc limit 2`);
         const fill = async (some) => {
             for (const line of (await S.ask(market, 'GET', '/cart', null, token)).said) await S.ask(market, 'DELETE', '/cart/remove', { key: line.id }, token);
             for (const { id, least } of some) await S.ask(market, 'POST', '/cart/add', { id, quantity: least }, token);
             const lines = (await S.ask(market, 'GET', '/cart', null, token)).said;
             const groups = [...new Set(lines.map((line) => line.cart_group_id))];
-            const [method] = (await S.ask(market, 'GET', '/shipping-method/by-seller/1/admin', null, token)).said;
+            const method = S.standardOf((await S.ask(market, 'GET', '/shipping-method/by-seller/1/admin', null, token)).said);
             for (const group of groups) await S.ask(market, 'POST', '/shipping-method/choose-for-order', { cart_group_id: group, id: method.id }, token);
 
             return lines.reduce((sum, line) => sum + (line.price - line.discount) * line.quantity, 0);

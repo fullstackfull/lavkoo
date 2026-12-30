@@ -8,6 +8,12 @@ const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const BASE = process.env.WORLD_URL || 'http://127.0.0.1:8420';
 const PASSWORD = process.env.WORLD_PASSWORD;
 const SHOTS = process.env.WORLD_SHOTS || path.join(process.cwd(), 'shots');
+// A shop that sells in one country alone is told by the two letters of that country. It is its only market: no address, no request and no page of it names one.
+const ALONE = process.env.WORLD_COUNTRY || null;
+// Two for pictures a person looks at.
+/** How long a page may take, in milliseconds. A loaded computer needs more (WORLD_WAIT). */
+const WAIT = Number(process.env.WORLD_WAIT) || 180000;
+const SCALE = Number(process.env.WORLD_SCALE || 1);
 
 if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(BASE)) throw new Error('Only a server on 127.0.0.1 is touched.');
 if (!PASSWORD) throw new Error('WORLD_PASSWORD is the password of the accounts of the test world.');
@@ -37,7 +43,7 @@ const launch = async () => {
 };
 
 const visitor = async (browser, options = {}) => {
-    const context = await browser.newContext({ viewport: { width: options.width || 1440, height: options.height || 1000 }, reducedMotion: 'reduce', ...options.context });
+    const context = await browser.newContext({ viewport: { width: options.width || 1440, height: options.height || 1000 }, deviceScaleFactor: SCALE, reducedMotion: 'reduce', ...options.context });
     await context.route((url) => !url.href.startsWith(BASE) && /^https?:/.test(url.protocol), (route) => route.abort());
     // The glass of the panel is drawn by the processor here, over and over. It is put back for a picture.
     await context.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
@@ -47,7 +53,7 @@ const visitor = async (browser, options = {}) => {
         document.head.append(plain);
     }));
     const page = await context.newPage();
-    page.setDefaultTimeout(180000);
+    page.setDefaultTimeout(WAIT);
 
     return page;
 };
@@ -76,6 +82,23 @@ const signIn = async (browser, who, options = {}) => {
     return page;
 };
 
+/** Signs a shop of the test world in to its own panel, by the first part of the address. The session is kept as that of the head office is. */
+const signInShop = async (browser, who, options = {}) => {
+    const kept = path.join(SHOTS, `.session-${who}.json`);
+    const page = await visitor(browser, { ...options, context: { ...options.context, ...(fs.existsSync(kept) ? { storageState: kept } : {}) } });
+    page.who = who;
+    await page.goto(`${BASE}/vendor/dashboard`, { waitUntil: 'domcontentloaded' });
+    if (!new URL(page.url()).pathname.endsWith('/vendor/dashboard')) {
+        await page.goto(`${BASE}/vendor/auth/login`, { waitUntil: 'domcontentloaded' });
+        await page.fill('[name=email]', `${who}@world.test`);
+        await page.fill('[name=password]', PASSWORD);
+        await Promise.all([page.waitForURL((url) => !url.pathname.includes('login'), { waitUntil: 'domcontentloaded' }), page.locator('[name=password]').press('Enter')]);
+        await page.context().storageState({ path: kept });
+    }
+
+    return page;
+};
+
 const go = async (page, address) => {
     const answer = await page.goto(BASE + address, { waitUntil: 'domcontentloaded' });
     if (answer.status() !== 200) throw new Error(`${page.who} asked for ${address} and got ${answer.status()}`);
@@ -97,6 +120,19 @@ const unfold = async (page, box) => {
     if (room && !await page.locator(`[id="${room}"]`).isVisible()) await page.locator(`[data-k-gate][href="#${room}"]`).click();
     const folded = box.locator('xpath=ancestor::details[not(@open)]/summary');
     for (let left = await folded.count(); left; left--) await folded.first().click();
+};
+
+/** Presses a switch or a choice of the panel on what is drawn of it, and answers the question some of them ask with the button that says yes. */
+const press = async (page, field) => {
+    const stood = await field.isChecked();
+    const around = field.locator('xpath=ancestor::label[1]');
+    await (await around.count() ? around : page.locator(`label[for="${await field.getAttribute('id')}"]`)).first().click();
+    if (await field.evaluate((element) => element.classList.contains('custom-modal-plugin'))) {
+        const yes = page.locator('.modal.show button[id$="-ok-button"]');
+        await yes.click();
+        await yes.waitFor({ state: 'detached' });
+    }
+    if (await field.isChecked() === stood) throw new Error(`${await field.getAttribute('name')} was pressed and stands as before`);
 };
 
 /** Fills the fields of one form and sends it with its own button. A password field is the panel asking who is there. */
@@ -137,7 +173,19 @@ const shot = async (page, name, isFull = true) => {
     await page.waitForLoadState('load');
     await page.evaluate(() => document.getElementById('plain-while-testing')?.remove());
     await page.addStyleTag({ content: '.toast-container,#toast-container{display:none!important}' }).catch(() => {});
-    await page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: isFull });
+    // A picture for a person shows a whole page from its top, in a window as tall as the page: what stands fixed behind it then reaches its foot, and the head of the page is where it belongs.
+    const window_ = page.viewportSize();
+    if (isFull && SCALE > 1) {
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.setViewportSize({ ...window_, height: Math.min(8000, await page.evaluate(() => document.documentElement.scrollHeight)) });
+        await page.waitForTimeout(500);
+    }
+    // A loaded computer sometimes gives the browser no room for a picture: it is asked for again a few times, and then the walk stops as before.
+    const take = () => page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: isFull });
+    for (let again = 4; ; again--) {
+        try { await take(); break; } catch (fault) { if (!again) throw fault; await page.waitForTimeout(6000); }
+    }
+    if (isFull && SCALE > 1) await page.setViewportSize(window_);
 };
 
 /** What the database of the world says, one object for each row. The name of the database stands in the settings of the world, beside its artisan. */
@@ -183,4 +231,4 @@ const judge = (area, always) => {
     return { check, faults: () => all.filter(({ isRight }) => !isRight), count: () => all.length };
 };
 
-module.exports = { BASE, PASSWORD, SHOTS, launch, visitor, signIn, go, isThere, send, said, shot, rows, artisan, judge };
+module.exports = { WAIT, ALONE, BASE, PASSWORD, SHOTS, launch, visitor, signIn, signInShop, press, go, isThere, send, said, shot, rows, artisan, judge };

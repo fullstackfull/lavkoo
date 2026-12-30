@@ -97,7 +97,7 @@ const theMarket = async (browser, market) => {
         const added = await S.ask(market, 'POST', '/cart/add', { id, quantity, color: '#7A1F2B', choice_1: size }, buyer);
         const [line] = (await S.ask(market, 'GET', '/cart', null, buyer)).said;
         if (!line) return { answer: S.words(added) };
-        const [way] = (await S.ask(market, 'GET', '/shipping-method/by-seller/1/admin', null, buyer)).said;
+        const way = S.standardOf((await S.ask(market, 'GET', '/shipping-method/by-seller/1/admin', null, buyer)).said);
         await S.ask(market, 'POST', '/shipping-method/choose-for-order', { cart_group_id: line.cart_group_id, id: way.id }, buyer);
         const taken = couponCode ? (await S.ask(market, 'GET', `/coupon/apply?code=${couponCode}`, null, buyer)).said : {};
         const placed = await S.ask(market, 'GET', `/customer/order/place?address_id=${address}&billing_address_id=${address}${couponCode ? `&coupon_code=${couponCode}&coupon_discount=${taken.coupon_discount}` : ''}`, null, buyer);
