@@ -8,7 +8,7 @@
 .k-people__do { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding-top: 16px; }
 
 // ---- everybody on one list
-.k-people__list { margin: 0; padding: 0; list-style: none; > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: center; gap: 6px 14px; margin: 0; padding: 12px 20px; border-top: 1px solid var(--p-line); > form { margin: 0; } } a:not(.k-round) { font-weight: 700; color: var(--p-text); &:hover { text-decoration: underline; } } small { display: block; font-size: 13.5px; color: var(--p-muted); } > div > a + svg, > div > a + .k-icon { display: inline-block; vertical-align: -3px; } svg { color: var(--p-em); } .k-round svg { color: inherit; } }
+.k-people__list { margin: 0; padding: 0; list-style: none; > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: center; gap: 6px 14px; margin: 0; padding: 12px 20px; border-top: 1px solid var(--p-line); > form { margin: 0; } } a:not(.k-round) { font-weight: 700; color: var(--p-text); &:hover { text-decoration: underline; } } small { display: block; font-size: 13.5px; color: var(--p-muted); } > li > div > svg { display: inline-block; vertical-align: -3px; } svg { color: var(--p-em); } .k-round svg { color: inherit; } }
 .k-people__face { display: grid; place-items: center; width: 52px; height: 60px; overflow: hidden; border-radius: 26px 26px 10px 10px; background: var(--p-fill); > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; } > i { font-style: normal; font-size: 22px; color: var(--p-sand); } }
 .k-people__state { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--p-muted); white-space: nowrap; &::before { content: ""; width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; } &.is-shown { color: var(--p-text); &::before { background: var(--p-em); box-shadow: none; } } }
 @media (max-width: 599px) { .k-people__list > li { grid-template-columns: auto minmax(0, 1fr) auto; padding-inline: 14px; > .k-people__state { grid-column: 2; order: 1; } > form { display: none; } } }
@@ -28,7 +28,7 @@
 @media (max-width: 599px) { .k-people__pictures { grid-template-columns: minmax(0, 1fr); } }
 
 // ---- a type, folded until it is asked for
-.k-people__type { > summary { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; > b { font-size: 16.5px; } > small { color: var(--p-muted); } > .k-people__state { margin-inline-start: auto; } } &[open] > summary { padding-bottom: 14px; > svg { rotate: 180deg; } } }
+.k-people__type { padding-inline: 20px; &[open] { padding-bottom: 18px; } > summary { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; > b { font-size: 16.5px; } > small { color: var(--p-muted); } > .k-people__state { margin-inline-start: auto; } } &[open] > summary { padding-bottom: 14px; > svg { rotate: 180deg; } } }
 
 // ---- the twelve designs, drawn small
 .k-people__designs { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 16px 14px; }
