@@ -79,6 +79,11 @@ class PolicyRegistryLegalSeparationTest extends TestCase
             // The money of a shop of Iraq, of Syria and of a country of the euro, whose refunds had no amount to be measured by.
             'second_approver_refund_amount_iqd', 'second_approver_refund_amount_syp', 'second_approver_refund_amount_eur',
         ],
+        // How an amount is counted, which was a line of the server's environment and is the owner's to decide in the panel since 2026-12-30.
+        'money' => [
+            'money_whole_amounts_reach_the_wallet', 'money_tills_round_as_the_checkout', 'money_coupons_are_judged_by_their_discount',
+            'money_points_are_taken_back_as_given', 'money_commission_is_counted_to_the_coin',
+        ],
         'record_keeping' => [
             'records_kept_days_audit_trail', 'records_kept_days_ledgers', 'records_kept_days_stock_movements', 'records_kept_days_orders',
         ],

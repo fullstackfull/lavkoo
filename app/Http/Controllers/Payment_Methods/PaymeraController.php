@@ -390,7 +390,7 @@ class PaymeraController extends Controller
     }
 
     /**
-     * Paymera has two ways of knowing a shop. One is given a secret key, which comes from PAYMERA_SECRET_KEY and is never written in source; the other is given
+     * Paymera has two ways of knowing a shop. One is given a secret key, which the owner writes on the gateway's settings or the server keeps as PAYMERA_SECRET_KEY, and which is never written in source; the other is given
      * a user name with its token, and has no such key. Which of them this shop is, is told by the key being there.
      *
      * @return array<string, string>
@@ -406,14 +406,22 @@ class PaymeraController extends Controller
         return $common + [
             'username' => (string) $this->values->token,
             'Authorization' => 'Bearer ' . $this->values->token,
-            'X-Secret-Key' => (string) config('services.paymera.secret_key'),
+            'X-Secret-Key' => $this->secretKey(),
             'X-Platform' => 'deliverysyria',
         ];
     }
 
     private function signsWithTheSecretKey(): bool
     {
-        return !empty(config('services.paymera.secret_key'));
+        return $this->secretKey() !== '';
+    }
+
+    /** The one written in the panel, for the mode the gateway is in; the server's own where none is. */
+    private function secretKey(): string
+    {
+        $written = trim((string) ($this->values->secret_key ?? ''));
+
+        return $written !== '' ? $written : (string) config('services.paymera.secret_key');
     }
 
     private function isConfigured(): bool

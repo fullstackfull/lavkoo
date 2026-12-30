@@ -2,7 +2,7 @@
 
 هذه الصفحة مولّدة من ملفات النتائج بالأمر `php scripts/validation/dashboard.php`، ولا يُكتب فيها رقم باليد. النسخة المرئية: [`dashboard.html`](dashboard.html)، ونقطة الاستعادة: [`BASELINE.md`](BASELINE.md)، وطريقة إضافة نتيجة: [`RESULTS.md`](RESULTS.md).
 
-**اختُبرت 8,418 من 8,427 وظيفة قابلة للاختبار الآن (99.9%)، ونجح منها 8,418، وفشل 0؛ والمجموع 9,197.**
+**اختُبرت 8,418 من 8,433 وظيفة قابلة للاختبار الآن (99.8%)، ونجح منها 8,418، وفشل 0؛ والمجموع 9,203.**
 
 - هذه نسبة ما اختُبر، وليست نسبة ما كُتب من الكود. ما كُتب من الكود في آخر الصفحة وحده.
 - فُتحت 0 وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).
@@ -25,7 +25,7 @@
 | الواجهة | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | موقع العميل | 691 | 471 | 0 | 0 | 0 | 186 | 0 | 34 | 0 |
-| لوحة الإدارة | 3333 | 3127 | 0 | 0 | 5 | 136 | 0 | 65 | 383 |
+| لوحة الإدارة | 3339 | 3127 | 0 | 0 | 11 | 136 | 0 | 65 | 383 |
 | لوحة البائع | 896 | 811 | 0 | 0 | 0 | 36 | 0 | 49 | 119 |
 | تطبيق العميل | 580 | 513 | 0 | 0 | 0 | 24 | 0 | 43 | 0 |
 | تطبيق البائع | 672 | 633 | 0 | 0 | 0 | 35 | 0 | 4 | 0 |
@@ -62,7 +62,7 @@
 | أزرار | 1203 | 1041 | 0 | 0 | 0 | 144 | 0 | 18 | 0 |
 | تصدير وطباعة | 105 | 98 | 0 | 0 | 0 | 5 | 0 | 2 | 0 |
 | إعدادات | 201 | 163 | 0 | 0 | 0 | 12 | 0 | 26 | 0 |
-| سياسات | 93 | 91 | 0 | 0 | 2 | 0 | 0 | 0 | 0 |
+| سياسات | 99 | 91 | 0 | 0 | 8 | 0 | 0 | 0 | 0 |
 | مفاتيح تشغيل | 295 | 292 | 0 | 0 | 0 | 1 | 0 | 2 | 0 |
 | مكونات الثيم | 96 | 96 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | إعدادات مكونات الثيم | 695 | 695 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -92,8 +92,8 @@
 | --- | --- | --- | --- |
 | P0 | 0 | 0 | 0 |
 | P1 | 50 | 50 | 0 |
-| P2 | 233 | 233 | 0 |
-| P3 | 273 | 272 | 1 |
+| P2 | 237 | 237 | 0 |
+| P3 | 274 | 273 | 1 |
 | UX | 63 | 62 | 1 |
 | Performance | 3 | 3 | 0 |
 | Compatibility | 2 | 2 | 0 |
@@ -748,6 +748,11 @@
 | DEF-PORT-239 | P2 | The days of a return ran from an edit of the order and not from its delivery | all | an edit wrote the day a return begins on every line, and the delivery wrote it only where it was empty; a delivery by the rider app or an older seller app wrote none, so its customer was offered no return at all | `every door of a delivery writes the day of the delivery, also over one an edit left` | PASSED |
 | DEF-PORT-240 | P3 | A shop of the euro had no amount from which a refund waits for a second person | all | the list of amounts named eight currencies and not this one | `the euro has its amount, zero as it ships, which waits for nobody` | PASSED |
 | DEF-PORT-241 | P3 | Small faults the last reading of the code found | all | a parameter of an address was used in whatever shape it came, a setting was read as if its row were always there, one kind of category had no name, and the kept search words were looked up under names their table does not have | `a parameter of the wrong shape is left out, a missing setting counts as off, every kind has its name, and words nobody sent stay` | PASSED |
+| DEF-PORT-242 | P2 | The address where MyFatoorah takes real payments could be written only in a file of the server | all | the addresses were a list in the configuration, so the person who holds the agreement could not write the one it names | `the page asks for the address of every country the shop sells in, and takes only a host of myfatoorah.com itself, so no key goes elsewhere` | PASSED |
+| DEF-PORT-243 | P2 | How an amount is counted could be decided only on the server | all | the corrections were lines of the environment of the server | `five switches on the page of operating rules; what they decide counts from then on and changes no recorded order` | PASSED |
+| DEF-PORT-244 | P2 | A visitor was known by a cookie while the panel said that nothing is measured | all | the log of requests hands out the same cookie and asked only the server, and the consent written in the browser was thrown away as if it were an encrypted cookie | `the log asks what the owner decided, the consent arrives, and the page loads the measuring script only where it is wanted` | PASSED |
+| DEF-PORT-245 | P2 | A shop could not say that a sale over its counter was handed over | all | the later statuses were offered only where the shop ships the order itself, and nobody ships a counter sale | `the shop is offered delivered and cancelled, and both panels have one button for the handing over` | PASSED |
+| DEF-PORT-246 | P3 | The secret key of Paymera could be written only on the server | all | the key was read from the environment alone | `the form takes it, never shows it, keeps it when left empty and removes it when asked` | PASSED |
 | DEF-SEC-01 | Security | Guesses at the password of one shop or one rider were counted per address of the network only | SA, AE, KW, QA, BH, OM, EG, SY | RouteServiceProvider limiter auth | `8abae13c4` | PASSED: refused with 429 after thirty tries on one account from different addresses |
 | DEF-SEC-02 | Security | No answer told the browser how the page may be used (frames, type guessing, referrer) | SA, AE, KW, QA, BH, OM, EG, SY | no middleware wrote the headers | `8abae13c4` | PASSED: WhatEveryAnswerTellsTheBrowserTest |
 | DEF-SEC-03 | P2 | Five addresses answered 500 to a request without its fields or with a page size that is no number | SA, AE, KW, QA, BH, OM, EG, SY | the fields were read before they were asked for | `8abae13c4` | PASSED: they answer 422, 403 or 200 |

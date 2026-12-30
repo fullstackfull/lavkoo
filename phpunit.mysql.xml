@@ -33,6 +33,7 @@
         <!-- The answers recorded for the two apps were written on this clock. Which clock a shop goes by is tested by name. -->
         <server name="APP_TIMEZONE" value="Asia/Dhaka"/>
         <server name="STORE_WRITES_DECIMALS_AS_TYPED" value="false"/>
+        <server name="STORE_MONEY_RULES" value=""/>
         <!-- The cost module ships off (config/operational_costs.php); its tests run with the master switch on and say so where they test the off state. -->
         <server name="OPERATIONAL_COSTS_ENABLED" value="true"/>
         <server name="CACHE_DRIVER" value="array"/>

@@ -94,6 +94,18 @@
                     </div>
                 </x-k.part>
 
+                @if ($addressesToWrite !== [])
+                    <x-k.part :title="translate('where_myfatoorah_takes_real_payments')" :lead="translate('myfatoorah_gives_every_country_an_address_of_its_own_it_stands_in_your_agreement_or_ask_their_support') . '.'">
+                        @foreach ($addressesToWrite as $country => $address)
+                            <x-k.line :label="\App\Services\Storefront\StorefrontChoice::nameOf(country: $country)" :for="'live-host-' . $country" kind="whole">
+                                <input type="text" class="form-control" id="live-host-{{ $country }}" name="live_hosts[{{ $country }}]" dir="ltr" inputmode="url" autocomplete="off" spellcheck="false"
+                                       maxlength="190" placeholder="https://….myfatoorah.com" value="{{ old('live_hosts.' . $country, $address) }}">
+                                @error('live_hosts.' . $country)<p class="k-field__error" role="alert">{{ $message }}</p>@enderror
+                            </x-k.line>
+                        @endforeach
+                    </x-k.part>
+                @endif
+
                 <x-k.part :title="translate('what_the_customer_finds')">
                     <x-k.line :label="translate('name_shown_to_customers')" for="gateway_title" kind="whole" required>
                         <input type="text" class="form-control" id="gateway_title" name="gateway_title" dir="auto" value="{{ $config['title'] }}" maxlength="120" required>

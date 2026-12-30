@@ -101,6 +101,20 @@ class TheTableOfAShopHoldsItsOwnParcelsTest extends TestCase
         $this->assertNull($stepOf(1, 'sellerwise_shipping'));
     }
 
+    /** Nobody ships what was sold over the counter, so the shop that sold it is asked for one thing: to say that it was handed over. */
+    public function test_a_sale_over_the_counter_is_handed_over_by_the_shop_that_sold_it(): void
+    {
+        $stepOf = function (string $status): ?string {
+            $this->aParcel(id: 7, status: $status, daysAgo: 0);
+            $sale = Order::withoutGlobalScopes()->find(7)->forceFill(['order_type' => 'POS', 'shipping_responsibility' => null]);
+            DB::table('orders')->where('id', 7)->delete();
+
+            return app(NextStepOfAParcel::class)->of(order: $sale)['status'] ?? null;
+        };
+
+        $this->assertSame(['delivered', null], [$stepOf('pending'), $stepOf('delivered')]);
+    }
+
     private function aParcel(int $id, string $status, int $daysAgo): void
     {
         $this->aDeliveredSale(orderId: $id, amount: 100, currency: 'SAR', on: Carbon::now()->subDays($daysAgo));

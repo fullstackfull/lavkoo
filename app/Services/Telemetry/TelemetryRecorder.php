@@ -2,6 +2,8 @@
 
 namespace App\Services\Telemetry;
 
+use App\Services\Analytics\Support\AnalyticsPolicy;
+use App\Services\Analytics\Support\PrivacyGate;
 use App\Services\DeveloperPortal\ApiConsole;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -29,8 +31,11 @@ class TelemetryRecorder
 {
     public const VISITOR_COOKIE = 'k_vid';
 
-    public function __construct(private readonly ClientIdentity $identity)
-    {
+    public function __construct(
+        private readonly ClientIdentity $identity,
+        private readonly AnalyticsPolicy $visits,
+        private readonly PrivacyGate $privacy,
+    ) {
     }
 
     public function record(Request $request, Response $response, float $startedAt): void
@@ -61,7 +66,9 @@ class TelemetryRecorder
 
             $sessionId = null;
             $visitorId = null;
-            if ($channel === 'web') {
+            if ($channel === 'web' && !$this->mayKnowTheVisitor($request)) {
+                // The request is counted for the health of the shop, and nobody is.
+            } elseif ($channel === 'web') {
                 $visitorId = $request->cookie(self::VISITOR_COOKIE) ?: ($request->attributes->get('telemetry_new_visitor_id') ?: null);
                 if ($visitorId && $this->isHtmlNavigation($request, $response)) {
                     $sessionId = $this->touchSession($request, $visitorId, $userType, $userId, $now);
@@ -98,7 +105,7 @@ class TelemetryRecorder
     public function ensureVisitorCookie(Request $request): void
     {
         try {
-            if (!config('telemetry.enabled') || $this->channelOf(trim($request->path(), '/')) !== 'web') {
+            if (!config('telemetry.enabled') || $this->channelOf(trim($request->path(), '/')) !== 'web' || !$this->mayKnowTheVisitor($request)) {
                 return;
             }
             if (!$request->cookie(self::VISITOR_COOKIE)) {
@@ -109,6 +116,12 @@ class TelemetryRecorder
         } catch (\Throwable $e) {
             // ignore
         }
+    }
+
+    /** What the owner decided about measuring visits holds here too: the cookie is the same one, and one page of the panel speaks for both. */
+    private function mayKnowTheVisitor(Request $request): bool
+    {
+        return $this->visits->enabled() && $this->privacy->allows($request);
     }
 
     private function channelOf(string $path): string

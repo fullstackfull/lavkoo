@@ -115,6 +115,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/Markets/NewMarketReadiness.php' => 'a company is registered and a gateway confirmed for a country',
         'app/Services/Markets/NewMarketShipping.php' => 'a second shop of the country the platform started in counts its money as that country does',
         'app/Services/Markets/ShippedMarkets.php' => 'the dialling code and the postal rule of a shop are those of its country',
+        'app/Services/MyFatoorah/AddressesWrittenInThePanel.php' => 'the provider gives every country an address of its own',
         'app/Services/MyFatoorah/CompanyConnection.php' => 'a merchant account belongs to the company of a country',
         'app/Services/Payments/Bnpl/BnplAmountRange.php' => 'the amounts a provider lends are its rule for a country',
         'app/Services/Payments/Bnpl/BnplMode.php' => 'a provider is switched on for a country',

@@ -22,9 +22,11 @@ use App\Services\Documents\Paper;
 use App\Traits\CommonTrait;
 use App\Models\User;
 use App\Services\Catalog\ProductAsOthersReadIt;
+use App\Services\Money\MoneyRules;
 use App\Services\Notification\WhatAMessageSays;
 use App\Services\Payments\PaymentSettlementScope;
 use App\Services\Staff\StaffModuleAccess;
+use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Utils\CartManager;
 use App\Utils\OrderManager;
@@ -638,8 +640,11 @@ class Helpers
         try {
             $currency = app(StorefrontCurrency::class);
 
-            // A request that no storefront serves answers no code, and the platform's own two decimals stand.
-            return $currency->decimalsKeptIn($currency->currencyCodeInForce());
+            // A request that no storefront serves answers no code. The platform's own two decimals stand there until the owner wants the shop's smallest coin.
+            $code = $currency->currencyCodeInForce()
+                ?? (MoneyRules::isOn(rule: MoneyRules::COMMISSION_IS_COUNTED_TO_THE_COIN) ? HomeCountry::currency() : null);
+
+            return $currency->decimalsKeptIn($code);
         } catch (Throwable) {
             return 2;
         }

@@ -136,6 +136,7 @@ final class ConcurrentRunner
         return [
             'APP_ENV' => 'testing', 'BCRYPT_ROUNDS' => '4', 'CACHE_DRIVER' => 'array', 'MAIL_DRIVER' => 'array', 'QUEUE_CONNECTION' => 'sync', 'SESSION_DRIVER' => 'array',
             'APP_TIMEZONE' => (string) config('app.timezone'), 'STORE_HOME_COUNTRY' => (string) config('home.country'),
+            'STORE_MONEY_RULES' => implode(',', (array) config('home.money_rules')),
             'STORE_WRITES_DECIMALS_AS_TYPED' => config('home.writes_decimals_as_typed') ? 'true' : 'false',
         ];
     }

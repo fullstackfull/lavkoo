@@ -237,6 +237,10 @@ class PaymentMethodController extends BaseController
             stored: is_array($stored['live_values'] ?? null) ? $stored['live_values'] : null,
         );
 
+        if ($request['gateway'] === 'paymera' && !isset($values['secret_key']) && !$request->boolean('forget_secret_key') && !empty($stored['live_values']['secret_key'])) {
+            $values['secret_key'] = $stored['live_values']['secret_key'];
+        }
+
         $this->settingRepo->updateOrInsert(params: ['key_name' => $request['gateway'], 'settings_type' => 'payment_config'], data: [
             'key_name' => $request['gateway'],
             'live_values' => $values,

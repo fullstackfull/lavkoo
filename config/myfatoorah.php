@@ -26,17 +26,18 @@
 /*
 | The one host a COMPANY's gateway account is called on: storefront country => environment => host.
 |
-| A security gate like `allowed_hosts` below, and for the same reason it lives here and never in the
-| database: an account names its country and its environment, and nothing on an account, on a panel
-| screen or in a stored row can name a host. A country and environment with no host listed is refused
+| A security gate like `allowed_hosts` below. For real payments of a country without a line here, the
+| owner of the shop writes the address on the page of the gateway (decided on 2026-12-30), and it is
+| taken only while it is a host of myfatoorah.com itself, over https: `AddressesWrittenInThePanel`.
+| Nothing else can name a host. A country and environment with no host at all is refused
 | with a reason BEFORE the account's key is used -- no payment starts, nothing is looked up and no
 | refund is sent -- and it is never answered with another country's host.
 |
 | Shipped with the two hosts this integration already calls. The sandbox is one and the same for every
 | country, so it is listed for all six. For production only Saudi Arabia is listed: the provider serves
-| each country from a host of its own, and a host goes in here once somebody has read it in the
-| company's own MyFatoorah agreement or portal, because a wrong one is where a live key would be sent.
-| To open one: 'KW' => ['test' => ..., 'live' => 'https://<the host MyFatoorah gave for Kuwait>'].
+| each country from a host of its own, which stands in the company's own MyFatoorah agreement or portal.
+| A line here comes before what the panel says, and the panel then does not ask for that country.
+| To open one here: 'KW' => ['test' => ..., 'live' => 'https://<the host MyFatoorah gave for Kuwait>'].
 | To close it again: take the line out; payments already taken through it are then refused until it is
 | put back, and are never sent anywhere else.
 */
@@ -51,7 +52,7 @@ $accountHosts = [
 
 /*
 | The platform's own account belongs to the country of the shop (config/home.php), so its production host is the one listed above for that country and no other.
-| Where none is listed the live mode is refused before its key is used, exactly as a company's account of that country is.
+| Where none is listed the address written in the panel is used, and without that the live mode is refused before its key is used, exactly as a company's account of that country is.
 */
 $home = require __DIR__ . '/home.php';
 $liveAtHome = $accountHosts[$home['country']]['live'] ?? null;

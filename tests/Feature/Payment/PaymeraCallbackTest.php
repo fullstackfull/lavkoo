@@ -136,6 +136,17 @@ class PaymeraCallbackTest extends TestCase
             && $request->hasHeader('Authorization', 'Bearer ' . self::TOKEN));
     }
 
+    /** The owner writes the key in the panel; the server's own stands only where nothing is written there. */
+    public function test_the_secret_written_in_the_panel_is_the_one_that_is_sent(): void
+    {
+        DB::table('addon_settings')->update(['test_values' => json_encode(['terminal_id' => 'TERM-1', 'token' => self::TOKEN, 'secret_key' => 'written-in-the-panel'])]);
+        Http::fake(['*/api/get-payment-status/*' => Http::response($this->paymeraStatus('P'))]);
+
+        $this->runCallback($this->payment()->id);
+
+        Http::assertSent(fn (OutgoingRequest $request): bool => $request->hasHeader('X-Secret-Key', 'written-in-the-panel'));
+    }
+
     public function test_the_create_payment_request_sends_the_secret_from_configuration(): void
     {
         Http::fake(['*/api/create-payment' => Http::response([

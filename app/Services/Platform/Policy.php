@@ -39,7 +39,7 @@ class Policy
             return $this->resolved[$key];
         }
 
-        $definition = PolicyRegistry::definition($key);
+        $definition = $this->definitionOf($key);
 
         if ($definition === null) {
             throw new \InvalidArgumentException('Unknown policy: ' . $key);
@@ -107,7 +107,17 @@ class Policy
             ARRAY_FILTER_USE_BOTH,
         );
 
-        return array_map(HelpOfARule::inThisShop(...), $shown);
+        return collect($shown)
+            ->map(fn (array $definition, string $key): array => HelpOfARule::inThisShop($this->definitionOf($key) + $definition))
+            ->all();
+    }
+
+    /** A rule as it is declared, with the default of this installation where the declaration names who knows it. */
+    private function definitionOf(string $key): ?array
+    {
+        $definition = PolicyRegistry::definition($key);
+
+        return isset($definition['default_from']) ? ['default' => $definition['default_from']($key)] + $definition : $definition;
     }
 
     /**
@@ -122,7 +132,7 @@ class Policy
         $changes = [];
 
         foreach ($values as $key => $value) {
-            $definition = PolicyRegistry::definition($key);
+            $definition = $this->definitionOf($key);
 
             if ($definition === null) {
                 continue;

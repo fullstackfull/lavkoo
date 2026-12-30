@@ -324,7 +324,9 @@ elseif ($this['gateway'] == 'paymera') {
                 'terminal_id' => 'required',
                 'username' => 'required',
                 'token' => 'required',
-                // The one setting of this gateway that may be left out: not recorded is an answer of its own, so nothing is stored for it.
+                // Left empty it stays what it is: the form never shows the one that is saved, so nobody has it to type again.
+                'secret_key' => [Rule::excludeIf(blank($this['secret_key'])), 'string', 'max:512'],
+                // May be left out as well: not recorded is an answer of its own, so nothing is stored for it.
                 'terminal_currency' => [
                     Rule::excludeIf(blank($this['terminal_currency'])),
                     Rule::in(array_keys(app(PaymentGatewayCatalog::class)->declaredCurrencies()['paymera'])),

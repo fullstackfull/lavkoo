@@ -7,9 +7,13 @@
 @php
     use App\Services\Orders\FileOfAnOrder;
     use App\Services\Storefront\StorefrontChoice;
+    use App\Services\Vendor\NextStepOfAParcel;
 
     $file = app(FileOfAnOrder::class);
     $next = $file->road(order: $order, isOnlyFiles: (bool) $isOrderOnlyDigital)['next'];
+    if ($next && NextStepOfAParcel::wasSoldOverTheCounter(order: $order)) {
+        $next = 'delivered';
+    }
     $shippingAddress = $order['shipping_address_data'] ?? null;
     $hasAddress = !empty((array) $shippingAddress);
     $shopOfTheSale = $order->seller_is === 'admin' ? null : $order->seller?->shop;
