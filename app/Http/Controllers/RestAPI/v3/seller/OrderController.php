@@ -529,7 +529,7 @@ class OrderController extends Controller
         }
 
         if ($order['payment_method'] == 'offline_payment' && $order['payment_status'] == 'unpaid') {
-            return response()->json(['status' => 0, 'message' => translate('Please confirm the offline payment information before changing the order status.')], 202);
+            return response()->json(['status' => 0, 'message' => WhoConfirmsAPayment::waitForTheAdministration()], 202);
         }
 
         if ($order['payment_method'] !== 'cash_on_delivery' && $order['edit_due_amount'] > 0 && $order?->latestEditHistory?->order_due_payment_method !== 'cash_on_delivery' && $order?->latestEditHistory?->order_due_payment_status == 'unpaid') {
@@ -805,8 +805,13 @@ class OrderController extends Controller
                 return response()->json(['success' => 0, 'message' => translate('when_payment_status_paid_then_you_can`t_change_payment_status_paid_to_unpaid') . '.'], 403);
             }
 
+            // Before anything of this screen is written. The app sends the status with every save, so only one that would change is asked about.
+            if ($order['payment_status'] !== 'paid' && $request['payment_status'] === 'paid' && $refusal = WhoConfirmsAPayment::refusal(order: $order)) {
+                return response()->json(['success' => 0, 'message' => $refusal, 'errors' => [['code' => 'order', 'message' => $refusal]]], 403);
+            }
+
             if ($order['payment_method'] == 'offline_payment' && $order['payment_status'] == 'unpaid') {
-                return response()->json(['status' => 0, 'message' => translate('Please confirm the offline payment information before changing the order status.')], 403);
+                return response()->json(['status' => 0, 'message' => WhoConfirmsAPayment::waitForTheAdministration()], 403);
             }
 
             if ($order['payment_method'] !== 'cash_on_delivery' && $order['edit_due_amount'] > 0 && $order?->latestEditHistory?->order_due_payment_method !== 'cash_on_delivery' && $order?->latestEditHistory?->order_due_payment_status == 'unpaid') {
@@ -1004,7 +1009,10 @@ class OrderController extends Controller
                         'message' => translate("customer_account_has_been_deleted.") . ' ' . translate('you_can_not_update_status.'),
                     ], 200);
                 }
-                Order::where('id', $request['order_id'])->update(['payment_status' => $request['payment_status']]);
+                app(WhoConfirmsAPayment::class)->recordPaid(
+                    order: $order,
+                    write: static fn (): bool => $order->forceFill(['payment_status' => 'paid'])->save(),
+                );
             }
 
             return response()->json([

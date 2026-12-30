@@ -631,14 +631,14 @@ class VendorOrderEditProductsTest extends VendorPanelTestCase
     {
         DB::table('orders')->where('id', self::ORDER)->update(['payment_method' => 'offline_payment', 'payment_status' => 'unpaid']);
 
-        $this->assertTheEditIsRefusedAndWritesNothing(reason: 'Please confirm the offline payment information before editing this order.');
+        $this->assertTheEditIsRefusedAndWritesNothing(reason: 'The administration confirms this payment. Please wait for it.');
     }
 
     public function test_an_edit_of_an_order_whose_last_edit_left_an_offline_due_amount_unpaid_is_refused_and_writes_nothing(): void
     {
         $this->theLastEditLeftAnOfflineDueAmountUnpaid();
 
-        $this->assertTheEditIsRefusedAndWritesNothing(reason: 'Please confirm the offline payment information of the due amount before editing this order.');
+        $this->assertTheEditIsRefusedAndWritesNothing(reason: 'The administration confirms this payment. Please wait for it.');
     }
 
     public function test_an_edit_of_an_order_that_holds_only_digital_products_is_refused_and_writes_nothing(): void

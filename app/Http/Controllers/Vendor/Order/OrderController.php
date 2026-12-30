@@ -727,14 +727,14 @@ class OrderController extends BaseController
         if ($order['payment_method'] == 'offline_payment' && $order['payment_status'] == 'unpaid') {
             return response()->json([
                 'status' => 0,
-                'message' => translate('Please confirm the offline payment information before changing the order status.'),
+                'message' => WhoConfirmsAPayment::waitForTheAdministration(),
             ]);
         }
 
         if ($order['payment_method'] !== 'cash_on_delivery' && $order['edit_due_amount'] > 0 && $order?->latestEditHistory?->order_due_payment_method !== 'cash_on_delivery' && $order?->latestEditHistory?->order_due_payment_status == 'unpaid') {
             return response()->json([
                 'status' => 0,
-                'message' => translate('Please confirm the due payment has been paid before changing the order status.'),
+                'message' => WhoConfirmsAPayment::waitForTheAdministration(),
             ]);
         }
 
@@ -975,7 +975,7 @@ class OrderController extends BaseController
         if ($order['payment_method'] == 'offline_payment' && $order['payment_status'] == 'unpaid') {
             return response()->json([
                 'status' => 0,
-                'message' => translate('Please confirm the offline payment information before editing this order.'),
+                'message' => WhoConfirmsAPayment::waitForTheAdministration(),
             ]);
         }
 

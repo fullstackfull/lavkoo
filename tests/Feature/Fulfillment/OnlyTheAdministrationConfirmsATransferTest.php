@@ -75,7 +75,8 @@ class OnlyTheAdministrationConfirmsATransferTest extends TestCase
     public static function doorsOfTheShopAndTheRider(): array
     {
         return array_map(static fn (string $door): array => [$door], array_combine($doors = [
-            'vendor payment status', 'vendor mark as paid', 'seller v2 payment status', 'seller v3 payment status', 'rider payment status',
+            'vendor payment status', 'vendor mark as paid', 'seller v2 payment status', 'seller v3 payment status', 'seller v3 saves the order as paid',
+            'rider payment status',
             'vendor delivers', 'seller v2 delivers', 'seller v3 delivers', 'seller v3 saves the order as delivered', 'rider delivers',
         ], $doors));
     }
@@ -90,6 +91,7 @@ class OnlyTheAdministrationConfirmsATransferTest extends TestCase
             'vendor mark as paid' => $this->asTheVendor(fn () => app(VendorOrderController::class)->orderDueAmountMarkAsPaid(Request::create('/x', 'POST', $paid))),
             'seller v2 payment status' => app(SellerApiV2OrderController::class)->update_payment_status(Request::create('/x', 'PUT', $paid, server: $v2)),
             'seller v3 payment status' => app(SellerApiV3OrderController::class)->update_payment_status($this->asTheSellerApp(Request::create('/x', 'PUT', $paid))),
+            'seller v3 saves the order as paid' => app(SellerApiV3OrderController::class)->updateOrderDetails($this->asTheSellerApp(Request::create('/x', 'POST', $paid))),
             'rider payment status' => app(DeliveryManController::class)->order_payment_status_update(
                 Request::create('/x', 'PUT', $paid)->merge(['delivery_man' => ['id' => self::DELIVERY_MAN_ID, 'f_name' => 'Rami', 'l_name' => 'Rider']]),
             ),
@@ -146,6 +148,55 @@ class OnlyTheAdministrationConfirmsATransferTest extends TestCase
         $this->goThrough($door);
 
         $this->assertSame(['confirmed', 'unpaid', 240.0, 0.0], $this->theRecord(), $door);
+    }
+
+    /** The sheet of the seller app saves the payment, the status and the delivery together, and one after the other. */
+    public function test_an_online_order_is_not_first_called_paid_and_then_delivered(): void
+    {
+        $this->anOrder(['payment_method' => 'paymob']);
+
+        $said = $this->goThrough('seller v3 saves the order as paid');
+        $this->goThrough('seller v3 saves the order as delivered');
+
+        $this->assertSame([403, 'The administration confirms this payment. Please wait for it.'], [$said->status(), $said->getData(true)['errors'][0]['message']]);
+        $this->assertSame(['confirmed', 'unpaid', 240.0, 0.0], $this->theRecord());
+    }
+
+    public function test_the_sheet_of_the_seller_app_still_saves_everything_else_of_an_order_that_waits_for_its_payment(): void
+    {
+        $this->anOrder(['payment_method' => 'paymob', 'deliveryman_charge' => 0]);
+        $save = fn (array $sent): JsonResponse => app(SellerApiV3OrderController::class)->updateOrderDetails(
+            $this->asTheSellerApp(Request::create('/x', 'POST', ['order_id' => self::ORDER] + $sent)),
+        );
+
+        $this->assertSame(200, $save(['payment_status' => 'unpaid', 'deliveryman_charge' => 12])->status());
+        $this->assertSame(12.0, (float) DB::table('orders')->where('id', self::ORDER)->value('deliveryman_charge'));
+
+        DB::table('orders')->where('id', self::ORDER)->update(['payment_status' => 'paid']);
+        $this->assertSame(200, $save(['payment_status' => 'paid', 'deliveryman_charge' => 15])->status(), 'a status that does not change is no question');
+        $this->assertSame(15.0, (float) DB::table('orders')->where('id', self::ORDER)->value('deliveryman_charge'));
+    }
+
+    public function test_cash_recorded_on_the_sheet_of_the_seller_app_leaves_its_line(): void
+    {
+        $this->anOrder(['payment_method' => 'cash_on_delivery']);
+
+        $this->goThrough('seller v3 saves the order as paid');
+
+        $this->assertSame('paid', $this->theRecord()[1]);
+        $this->assertSame('order.payment_recorded_by_hand', DB::table('audit_logs')->sole()->action);
+    }
+
+    /** "Confirm the payment first" is a task the shop cannot do. */
+    #[DataProvider('doorsOfTheShopAndTheRider')]
+    public function test_who_waits_for_the_administration_is_told_so(string $door): void
+    {
+        $this->anOrder();
+        $answer = $this->goThrough($door);
+
+        $said = $answer instanceof JsonResponse ? $answer->getData(true)['message'] : (string) json_encode(session()->all());
+
+        $this->assertStringContainsString('The administration confirms this payment', $said, $door);
     }
 
     /** An order that is paid, was edited, and whose balance the customer says they transferred. */

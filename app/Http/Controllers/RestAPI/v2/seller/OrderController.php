@@ -254,7 +254,7 @@ class OrderController extends Controller
          * Same order, same conditions and same words as the three surfaces that already ask them; nothing here is stricter than they are.
          */
         if ($order['payment_method'] == 'offline_payment' && $order['payment_status'] == 'unpaid') {
-            return response()->json(['success' => 0, 'message' => translate('Please confirm the offline payment information before changing the order status.')], 200);
+            return response()->json(['success' => 0, 'message' => WhoConfirmsAPayment::waitForTheAdministration()], 200);
         }
 
         if ($order['payment_method'] !== 'cash_on_delivery' && $order['edit_due_amount'] > 0 && $order?->latestEditHistory?->order_due_payment_method !== 'cash_on_delivery' && $order?->latestEditHistory?->order_due_payment_status == 'unpaid') {

@@ -1,5 +1,6 @@
 {{-- The money of the order as a strip of paper: what the customer pays, and at its foot what the shop earns from it. Expects $order, $orderEditPaymentHistory and $sellerEarning. The windows it opens stand in _windows. --}}
 @php
+    use App\Services\Payments\WhoConfirmsAPayment;
     use App\Utils\OrderManager;
     use Illuminate\Support\Str;
 
@@ -13,6 +14,7 @@
     $paymentMethod = $order?->payment_method;
     $editDueAmount = $order['edit_due_amount'] ?? 0;
     $editReturnAmount = $order['edit_return_amount'] ?? 0;
+    $waitsForTheAdministration = $order['payment_status'] != 'paid' ? WhoConfirmsAPayment::refusal(order: $order) : null;
 @endphp
 <section class="k-order__receipt k-packs__receipt" aria-labelledby="k-receipt-title">
     <header>
@@ -130,13 +132,16 @@
             <b>{{ translate($order['payment_method']) }}</b>
             <span id="k-paid-name">{{translate('payment_status')}}: {{ $order->payment_status=='paid' ? translate('paid'):translate('unpaid')}}</span>
         </div>
-        @if ($mayWork)
+        @if ($mayWork && !$waitsForTheAdministration)
             <label class="switcher payment-status-text {{$order['payment_status'] == 'paid' ? 'payment-status-alert' : ''}}">
                 <input class="switcher_input payment-status" type="checkbox" name="status" data-id="{{$order->id}}" value="{{$order->payment_status}}" aria-labelledby="k-paid-name" {{ $order->payment_status=='paid' ? 'disabled' : ''}} {{ $order->payment_status=='paid' ? 'checked':''}}>
                 <span class="switcher_control switcher_control_add {{ $order->payment_status=='paid' ? 'checked':'unchecked'}}"></span>
             </label>
         @endif
     </div>
+    @if ($waitsForTheAdministration && !isset($order->offlinePayments))
+        <p class="k-order__aside is-waiting"><x-k.icon name="hourglass" :size="16" /> <span>{{ $waitsForTheAdministration }}</span></p>
+    @endif
 
     <x-k.facts lines class="k-order__proof">
         @if (round($order['init_order_amount'], 3) != round($sums['totalAmount'], 3))
