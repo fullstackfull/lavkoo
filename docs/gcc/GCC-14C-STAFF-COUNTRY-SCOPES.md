@@ -231,7 +231,7 @@ An employee with several countries adds the products one by one, or an administr
 
 ## What slice 2 enforces (the order, POS and refund screens)
 
-Eight controllers, 52 routes: `Admin\Order\OrderController` (18), `OrderEditController` (7), `DeliverySyriaDispatchController` (1), `PayLaterOrderController` (3), `RefundController` (4) and the POS
+Eight controllers, 53 routes: `Admin\Order\OrderController` (18), `OrderEditController` (7), `DeliverySyriaDispatchController` (2), `PayLaterOrderController` (3), `RefundController` (4) and the POS
 (`Admin\POS\POSController` 6, `CartController` 9, `POSOrderController` 4). They register one middleware, `ScopeOrdersToStaffCountries`, in their constructors, so it runs **after**
 the sign-in check and the module permission of the route, as on the product screens (the invoice route has no module permission and is covered all the same). It binds the
 employee's countries to the request, which is also what makes the product scope of slice 1 narrow every product these screens read (the POS grid and search, the product
@@ -296,7 +296,7 @@ the action **lists**.
 | `cart` | every product of the POS cart in use must be one of the employee's |
 | `edit:n` | every product of the edit of the order named by input `n` must be one of the employee's |
 
-The rules of the 54 routes:
+The rules of the 55 routes:
 
 | Route | Action | Rule | Permission |
 |---|---|---|---|
@@ -327,6 +327,7 @@ The rules of the 54 routes:
 | `POST admin/orders/edit-order-product-remove` | `OrderEditController::removeEditOrderProduct` | `order.input:order_id` + `product.input:product_id` | module:orders |
 | `POST admin/orders/edit-order-generate` | `OrderEditController::generateEditOrderByProductList` | `order.input:order_id` + `edit:order_id` | module:orders |
 | `POST admin/orders/delivery-syria/dispatch` | `DeliverySyriaDispatchController::dispatchOrder` | `order.input:order_id` | module:orders |
+| `POST admin/orders/delivery-syria/number` | `DeliverySyriaDispatchController::writeTheNumber` | `order.input:order_id` | module:orders |
 | `POST admin/orders/pay-later/{id}/capture` | `PayLaterOrderController::capture` | `order.route:id` | module:orders |
 | `POST admin/orders/pay-later/{id}/cancel` | `PayLaterOrderController::cancel` | `order.route:id` | module:orders |
 | `POST admin/orders/pay-later/{id}/refund` | `PayLaterOrderController::refund` | `order.route:id` | module:orders |
@@ -1250,7 +1251,7 @@ The scan reads the models, the repositories, the tables, the relations, the serv
 in the file of each controller. The scoped controllers are exactly the ones that have rules in `StaffOrderRoutes`, and a test keeps this document in step.
 
 **43 controllers: 7 scoped in slice 2, 19 scoped in slice 3, 1 scoped in slice 4, 4 scoped in slice 5, 5 scoped in slice 6, 7 not needed, 0 out of slice 6.**
-**140 routes read or name an order: 41 scoped in slice 2, 61 scoped in slice 3, 1 scoped in slice 4, 6 scoped in slice 5, 15 scoped in slice 6, 16 not needed, 0 out of slice 6.**
+**142 routes read or name an order: 42 scoped in slice 2, 61 scoped in slice 3, 1 scoped in slice 4, 7 scoped in slice 5, 15 scoped in slice 6, 16 not needed, 0 out of slice 6.**
 
 | Slice | What it takes |
 |---|---|
@@ -1264,7 +1265,7 @@ in the file of each controller. The scoped controllers are exactly the ones that
 |---|---:|---:|---|---|
 | `Admin\Order\OrderController` | 19 | 19 | scoped in slice 2 | Every order screen: the lists per status with their filters and counters, the exports, the details with the neighbours of an order, and every action on an order. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Order\OrderEditController` | 7 | 7 | scoped in slice 2 | The order edit: the order is looked up by id, the product picker is narrowed by the product scope and a product of another country is refused. Every action has a rule in StaffOrderRoutes. |
-| `Admin\Order\DeliverySyriaDispatchController` | 1 | 1 | scoped in slice 2 | Dispatches an order to the Delivery Syria courier by its id: an order route like the order screens. Every action has a rule in StaffOrderRoutes. |
+| `Admin\Order\DeliverySyriaDispatchController` | 2 | 2 | scoped in slice 2 | Dispatches an order to the Delivery Syria courier by its id: an order route like the order screens. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Order\PayLaterOrderController` | 3 | 3 | scoped in slice 2 | Takes, sends back or gives up the money a buy-now-pay-later provider promised for one order, by the id of the order. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Order\PayLaterPromiseController` | 4 | 4 | scoped in slice 3 | The buy-now-pay-later payments nobody's order explains: most have no order, so there is nothing to judge a restricted employee's countries by, and every action answers them that it is unavailable. |
 | `Admin\Order\RefundController` | 5 | 5 | scoped in slice 2 | The refund requests: the lists, their exports, the details and the decision follow the order line each request is about. Every action has a rule in StaffOrderRoutes. |
@@ -1293,7 +1294,7 @@ in the file of each controller. The scoped controllers are exactly the ones that
 | `Admin\Storefront\MarketSetupController` | 8 | 1 | not needed | One question of the numbering of the invoices: whether an order of the company was already placed on the day its numbers are to start (SellingCompanyWriter). It lists no order, answers yes or no, and the setup of a market is judged by the country in its own path, as every screen of the storefronts is (StorefrontPermissionService). |
 | `Admin\Settings\InhouseShopController` | 6 | 1 | scoped in slice 4 | The in-house shop page counts the in-house orders. Narrowed in slice 4 by the `list:orders` part of its rule in StaffPromotionRoutes, which is the slice that took the page: an order and a product are two subjects, and one middleware carries both. |
 | `Admin\Marketplace\FulfillmentController` | 4 | 2 | scoped in slice 5 | The marketplace fulfilments are shipments of orders. Narrowed in slice 5 through the order each one ships (StaffCountryOrderScope on OrderFulfillment, subject `fulfillments`), and opening, advancing or cancelling one is judged by that order. Only the queue is narrowed: the service that opens one has to see the fulfilments an order already has, whatever market they are in. Every action has a rule in StaffMarketplaceRoutes. |
-| `Admin\Marketplace\ReturnLogisticsController` | 5 | 2 | scoped in slice 5 | A marketplace return names an order, a line, a product or several of those, and is judged by whichever it names; the queue is narrowed through the order each return is of. Every action has a rule in StaffMarketplaceRoutes. |
+| `Admin\Marketplace\ReturnLogisticsController` | 5 | 3 | scoped in slice 5 | A marketplace return names an order, a line, a product or several of those, and is judged by whichever it names; the queue is narrowed through the order each return is of. Every action has a rule in StaffMarketplaceRoutes. |
 | `Admin\Product\ReviewController` | 7 | 1 | scoped in slice 5 | The reviews list loads the order behind a review, and the review itself is narrowed by the market of its PRODUCT -- which is the market of the review, and the one key a review always has, since a review may name no order. Every action has a rule in StaffMarketplaceRoutes. |
 | `Admin\Fulfillment\ProviderFulfillmentController` | 5 | 1 | scoped in slice 6 | A provider shipment is a shipment of one order, so it follows that order where a screen asked to be narrowed (StaffCountryOrderScope on ProviderFulfillment, subject `provider_fulfillments`), and an action on one is judged by the order it ships. The provider API logs are the provider's traffic for the whole platform and are refused. Every action has a rule in StaffIntegrationRoutes. |
 | `Admin\SalesChannels\ChannelOrderController` | 7 | 7 | scoped in slice 6 | A channel order belongs to its ACCOUNT, not to an order of ours: order_id stays NULL until we take responsibility for fulfilling it, so the account is the key the row always has. Narrowed in slice 6 by the account (StaffCountryChannelAccountScope). Every action has a rule in StaffIntegrationRoutes. |
@@ -1352,7 +1353,7 @@ in the file of each controller. The scoped controllers are exactly the ones that
 |---|---|
 | `Admin\Marketplace\SlaController` | `GET admin/marketplace/sla` |
 | `Admin\Marketplace\FulfillmentController` | `GET admin/marketplace/fulfillments`<br>`POST admin/marketplace/fulfillments` |
-| `Admin\Marketplace\ReturnLogisticsController` | `POST admin/marketplace/returns`<br>`POST admin/marketplace/returns/{id}/receive` |
+| `Admin\Marketplace\ReturnLogisticsController` | `POST admin/marketplace/returns`<br>`POST admin/marketplace/returns/{id}/receive`<br>`POST admin/marketplace/returns/{id}/reject` |
 | `Admin\Product\ReviewController` | `GET admin/reviews/list` |
 | `Admin\Fulfillment\ProviderFulfillmentController` | `GET admin/fulfillment-providers/fulfillments` |
 | `Admin\SalesChannels\ChannelOrderController` | `GET admin/sales-channels/orders`<br>`GET admin/sales-channels/orders/{mapping}`<br>`POST admin/sales-channels/orders/{mapping}/route`<br>`POST admin/sales-channels/orders/{mapping}/dispatch`<br>`POST admin/sales-channels/orders/{mapping}/link-shipment`<br>`POST admin/sales-channels/orders/{mapping}/unlink-shipment`<br>`POST admin/sales-channels/orders/{mapping}/notify` |

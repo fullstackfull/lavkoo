@@ -1,7 +1,7 @@
 {{-- The goods of this order that are on their way back, and the place to receive them. Expects $order and $mayWork. --}}
 @use('App\Services\Marketplace\GoodsThatCameBack')
 @use('App\Services\Marketplace\ReturnsOfAShop')
-@php($returning = app(ReturnsOfAShop::class)->ofAnOrder(sellerId: $order['seller_id'], orderId: $order['id']))
+@php($returning = app(ReturnsOfAShop::class)->ofAnOrder(sellerId: (int) $order['seller_id'], orderId: (int) $order['id']))
 @if ($returning->isNotEmpty())
     <section class="k-order__returning" aria-labelledby="k-returning-title">
         <h2 class="k-order__title" id="k-returning-title">{{ translate('what_comes_back_from_this_order') }}</h2>
