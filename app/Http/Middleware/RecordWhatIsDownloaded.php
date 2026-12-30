@@ -42,11 +42,12 @@ class RecordWhatIsDownloaded
 
     public function handle(Request $request, Closure $next): Response
     {
-        if (!$request->isMethod('GET') || !$request->is(...array_map(static fn (string $panel): string => $panel . '*', self::PANELS))) {
+        // Some addresses that give out a list answer every method.
+        $isNamedAnExport = preg_match('/export|excel/i', (string) $request->route()?->uri()) === 1;
+        if ((!$isNamedAnExport && !$request->isMethod('GET')) || !$request->is(...array_map(static fn (string $panel): string => $panel . '*', self::PANELS))) {
             return $next($request);
         }
 
-        $isNamedAnExport = preg_match('/export|excel/i', (string) $request->route()?->uri()) === 1;
         if ($isNamedAnExport && $this->isOverTheLimit(request: $request)) {
             return $this->refusal(request: $request);
         }
@@ -105,7 +106,7 @@ class RecordWhatIsDownloaded
     /** @return array<string, mixed> */
     private function filtersOf(Request $request): array
     {
-        return collect($request->query())
+        return collect($request->except(['_token', '_method']))
             ->filter(static fn (mixed $value): bool => filled($value))
             ->map(static fn (mixed $value, string $name): mixed => preg_match('/search|name|phone|email/i', $name) === 1 ? 'yes' : mb_substr(is_scalar($value) ? (string) $value : json_encode($value), 0, self::LONGEST_FILTER))
             ->all();

@@ -35,6 +35,7 @@ class AListThatLeavesAPanelLeavesALineTest extends TestCase
         foreach (['admin/customer/export', 'vendor/orders/export-excel/{status}', 'admin/customer/list', 'customer/export'] as $address) {
             Route::get($address, fn () => Excel::download($this->threePeople(), 'Customers.xlsx'))->middleware(RecordWhatIsDownloaded::class)->name('probe.' . str_replace('/', '.', $address));
         }
+        Route::any('vendor/delivery-man/withdraw/probe-export', fn () => Excel::download($this->threePeople(), 'Withdraws.xlsx'))->middleware(RecordWhatIsDownloaded::class)->name('probe.any');
         Route::get('admin/look', static fn () => 'a page')->middleware(RecordWhatIsDownloaded::class);
     }
 
@@ -50,6 +51,15 @@ class AListThatLeavesAPanelLeavesALineTest extends TestCase
         $this->assertCount(3, $lines, 'each sheet of a panel, and no page');
         $this->assertSame(['list' => 'probe.admin.customer.export', 'file' => 'Customers.xlsx', 'lines' => 3, 'filters' => ['is_active' => '1', 'searchValue' => 'yes'], 'unusually_large' => false], $lines[0]->context);
         $this->assertSame(3, $lines[1]->context['lines'], 'each list is counted for itself');
+    }
+
+    /** An address that answers every method gives out its list by any of them. */
+    public function test_a_list_that_is_asked_for_by_post_is_written_down_too(): void
+    {
+        $this->post('vendor/delivery-man/withdraw/probe-export', ['_token' => 'x', 'status' => 'pending'])->assertOk();
+
+        $this->assertSame([['list' => 'probe.any', 'file' => 'Withdraws.xlsx', 'lines' => 3, 'filters' => ['status' => 'pending'], 'unusually_large' => false]],
+            AuditLog::query()->where('action', 'export.downloaded')->get()->pluck('context')->all());
     }
 
     public function test_a_person_takes_only_so_many_lists_in_an_hour(): void

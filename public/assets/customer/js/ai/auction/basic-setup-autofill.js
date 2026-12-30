@@ -105,7 +105,8 @@ $(document).ready(function () {
 
         $.ajax({
             url: route,
-            type: 'GET',
+            type: 'POST',
+            headers: {'X-CSRF-TOKEN': getAuctionAiToken()},
             dataType: 'json',
             data: {
                 name: currentTitle,
@@ -158,7 +159,8 @@ $(document).ready(function () {
 
         $.ajax({
             url: route,
-            type: 'GET',
+            type: 'POST',
+            headers: {'X-CSRF-TOKEN': getAuctionAiToken()},
             dataType: 'json',
             data: {
                 name: currentTitle,

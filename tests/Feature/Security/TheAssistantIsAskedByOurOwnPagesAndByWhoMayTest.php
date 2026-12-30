@@ -51,7 +51,7 @@ class TheAssistantIsAskedByOurOwnPagesAndByWhoMayTest extends TestCase
     /** The scripts of the panels ask with the token of the page. */
     public function test_no_script_asks_for_a_text_by_get(): void
     {
-        foreach (glob(public_path('assets/backend/*/js/AI/*/*.js')) as $script) {
+        foreach ([...glob(public_path('assets/backend/*/js/AI/*/*.js')), ...glob(public_path('assets/customer/js/ai/auction/*.js'))] as $script) {
             $this->assertDoesNotMatchRegularExpression("/(type|method): 'GET'/", file_get_contents($script), $script);
         }
     }
