@@ -13004,4 +13004,5 @@ return [
 	'maintenance_mode_and_the_in_house_shop' => 'रखरखाव मोड और अपनी दुकान',
 	'a_shipment_sent_by_hand' => 'हाथ से भेजी गई शिपमेंट',
 	'the_terms_the_policies_and_the_other_pages_of_the_shop' => 'शर्तें, नीतियाँ और दुकान के अन्य पृष्ठ',
+	'currency_and_language' => 'मुद्रा और भाषा',
 ];

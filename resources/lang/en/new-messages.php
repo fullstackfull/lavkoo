@@ -23859,4 +23859,5 @@ return [
 	'maintenance_mode_and_the_in_house_shop' => 'Maintenance mode and the in-house shop',
 	'a_shipment_sent_by_hand' => 'A shipment sent by hand',
 	'the_terms_the_policies_and_the_other_pages_of_the_shop' => 'The terms, the policies and the other pages of the shop',
+	'currency_and_language' => 'Currency and language',
 ];

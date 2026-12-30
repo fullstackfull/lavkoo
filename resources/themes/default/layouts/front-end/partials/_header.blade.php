@@ -18,6 +18,7 @@
 @php($supportTelephone = app(\App\Services\Storefront\MarketSupportTelephone::class)->shown())
 @php($storefrontChoice = app(\App\Services\Storefront\StorefrontChoice::class))
 @php($currency_model = getWebConfig(name: 'currency_model'))
+@php($whatTheWindowAsks = translate($storefrontChoice->isOffered() ? 'where_do_you_shop' : ($currency_model == 'multi_currency' ? 'currency_and_language' : 'language_of_the_shop')))
 @php($businessMode = getWebConfig(name: 'business_mode'))
 @php($languages = array_filter(is_array($web_config['language']) ? $web_config['language'] : [], static fn ($language) => $language['status'] == 1))
 @php($languageNow = collect($languages)->firstWhere('code', getDefaultLanguage()))
@@ -65,7 +66,7 @@
 
             <div class="lk-top__tools navbar-toolbar">
                 <button type="button" class="lk-top__tool is-find open-search-form-mobile" aria-label="{{ translate('search') }}"><x-lk.icon name="search" size="21" /></button>
-                <button type="button" class="lk-top__place" data-lk-open="lk-place" aria-haspopup="dialog" aria-label="{{ translate('store') }}, {{ translate('currency') }}, {{ translate('language_of_the_shop') }}">
+                <button type="button" class="lk-top__place" data-lk-open="lk-place" aria-haspopup="dialog" aria-label="{{ $storefrontChoice->isOffered() ? translate('store') . ', ' . translate('currency') . ', ' . translate('language_of_the_shop') : $whatTheWindowAsks }}">
                     <x-lk.icon name="globe" size="19" />
                     <span>
                         @if ($storefrontChoice->isOffered())<b>{{ \App\Services\Storefront\StorefrontChoice::nameOf(\App\Services\Storefront\StorefrontContext::current()->storefront) }}</b>@endif
@@ -353,7 +354,7 @@
 </header>
 
 {{-- Where one shops: the country with its money and the language, and who to ask. Each country is a form because choosing is a change, and the server answers it by sending the visitor to the same page inside it. --}}
-<x-lk.window id="lk-place" kind="near" wide="420" :title="translate('where_do_you_shop')">
+<x-lk.window id="lk-place" kind="near" wide="420" :title="$whatTheWindowAsks">
     @if($storefrontChoice->isOffered())
         <div class="lk-place__shops" role="group" aria-label="{{ translate('store') }}">
             @foreach($storefrontChoice->offered() as $storefront)

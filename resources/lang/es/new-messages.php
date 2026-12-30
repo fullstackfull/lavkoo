@@ -20330,4 +20330,5 @@ return [
 	'maintenance_mode_and_the_in_house_shop' => 'El modo de mantenimiento y la tienda propia',
 	'a_shipment_sent_by_hand' => 'Un envío mandado a mano',
 	'the_terms_the_policies_and_the_other_pages_of_the_shop' => 'Los términos, las políticas y las demás páginas de la tienda',
+	'currency_and_language' => 'Moneda e idioma',
 ];

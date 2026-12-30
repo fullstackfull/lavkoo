@@ -13153,4 +13153,5 @@ return [
 	'maintenance_mode_and_the_in_house_shop' => 'রক্ষণাবেক্ষণ মোড এবং নিজস্ব দোকান',
 	'a_shipment_sent_by_hand' => 'হাতে পাঠানো চালান',
 	'the_terms_the_policies_and_the_other_pages_of_the_shop' => 'শর্তাবলি, নীতিমালা এবং দোকানের অন্যান্য পাতা',
+	'currency_and_language' => 'মুদ্রা ও ভাষা',
 ];

@@ -21332,4 +21332,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'maintenance_mode_and_the_in_house_shop' => 'وضع الصيانة ومتجر المنصة',
 	'a_shipment_sent_by_hand' => 'شحنة تُرسل يدويًا',
 	'the_terms_the_policies_and_the_other_pages_of_the_shop' => 'الشروط والسياسات وصفحات المتجر الأخرى',
+	'currency_and_language' => 'العملة واللغة',
 ];
