@@ -78,7 +78,7 @@ class TheShopTakesItsOwnCopiesTest extends TestCase
         });
         Schema::create('jobs', function (Blueprint $table): void {
             $table->id();
-            $table->text('payload')->nullable();
+            $table->longText('payload');
         });
         DB::table('orders')->insert([['note' => null], ['note' => "a (small) one),('it\\'s \\ here;\n(second line)"], ['note' => 'last']]);
         DB::table('things_of_the_shop')->insert([['thing' => self::SECRET], ['thing' => 'قميص أزرق']]);
