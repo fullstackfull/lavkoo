@@ -2215,7 +2215,7 @@
         ],
         "adds": [
             "seal",
-            "last_line_id",
+            "up_to_line",
             "lines",
             "created_at"
         ],

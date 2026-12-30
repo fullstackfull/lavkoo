@@ -30,7 +30,7 @@ final class TrailLinks
     {
         return DB::transaction(function (): int {
             $before = DB::table(self::LINKS)->orderByDesc('id')->lockForUpdate()->first();
-            $from = (int) ($before->last_line_id ?? 0);
+            $from = (int) ($before->up_to_line ?? 0);
             $tooYoung = DB::table(self::TRAIL)->where('id', '>', $from)->where('created_at', '>=', now()->subHour())->min('id');
             $until = $tooYoung === null ? (int) DB::table(self::TRAIL)->max('id') : (int) $tooYoung - 1;
 
@@ -44,7 +44,7 @@ final class TrailLinks
             }
 
             DB::table(self::LINKS)->insert([
-                'last_line_id' => $until,
+                'up_to_line' => $until,
                 'lines' => $lines,
                 'seal' => TrailSeal::over(text: $this->textOf(before: $before?->seal, until: $until, lines: $lines, digest: $digest)),
                 'created_at' => now(),
@@ -65,22 +65,22 @@ final class TrailLinks
         $before = null;
 
         foreach (DB::table(self::LINKS)->orderBy('id')->get() as $link) {
-            $from = (int) ($before->last_line_id ?? 0);
-            [$lines, $digest] = $this->digestOf(from: $from, until: (int) $link->last_line_id, eachLine: function (object $row) use (&$found): void {
+            $from = (int) ($before->up_to_line ?? 0);
+            [$lines, $digest] = $this->digestOf(from: $from, until: (int) $link->up_to_line, eachLine: function (object $row) use (&$found): void {
                 $this->read(row: $row, found: $found);
             });
-            $holds = TrailSeal::isOver(seal: $link->seal, text: $this->textOf(before: $before?->seal, until: (int) $link->last_line_id, lines: $lines, digest: $digest));
+            $holds = TrailSeal::isOver(seal: $link->seal, text: $this->textOf(before: $before?->seal, until: (int) $link->up_to_line, lines: $lines, digest: $digest));
             $found['tied'] += $lines;
             $found['unknown_key'] += $holds === null ? 1 : 0;
 
             if ($holds === false) {
-                $found['broken'][] = "Between line {$from} and line {$link->last_line_id} the trail is not what it was on {$link->created_at}: {$link->lines} lines were tied then, {$lines} are there now.";
+                $found['broken'][] = "Between line {$from} and line {$link->up_to_line} the trail is not what it was on {$link->created_at}: {$link->lines} lines were tied then, {$lines} are there now.";
             }
 
             $before = $link;
         }
 
-        foreach ($this->rows(from: (int) ($before->last_line_id ?? 0), until: PHP_INT_MAX) as $row) {
+        foreach ($this->rows(from: (int) ($before->up_to_line ?? 0), until: PHP_INT_MAX) as $row) {
             $this->read(row: $row, found: $found);
         }
 

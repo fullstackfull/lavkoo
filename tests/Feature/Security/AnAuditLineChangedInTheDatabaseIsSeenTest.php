@@ -68,7 +68,7 @@ class AnAuditLineChangedInTheDatabaseIsSeenTest extends TestCase
             'a line taken out' => [static fn () => DB::table('audit_logs')->where('id', 2)->delete(), '4 lines were tied then, 3 are there now'],
             'the end cut off' => [static fn () => DB::table('audit_logs')->where('id', '>', 2)->delete(), '4 lines were tied then, 2 are there now'],
             'a seal taken off with the change' => [static fn () => DB::table('audit_logs')->where('id', 2)->update(['actor_name' => 'x', 'seal' => null]), 'Between line 0 and line 4'],
-            'a tie changed' => [static fn () => DB::table('audit_log_links')->update(['last_line_id' => 3]), 'Between line 0 and line 3'],
+            'a tie changed' => [static fn () => DB::table('audit_log_links')->update(['up_to_line' => 3]), 'Between line 0 and line 3'],
         ];
     }
 

@@ -18,7 +18,7 @@ return new class extends Migration {
         if (!Schema::hasTable('audit_log_links')) {
             Schema::create('audit_log_links', static function (Blueprint $table): void {
                 $table->id();
-                $table->unsignedBigInteger('last_line_id');
+                $table->unsignedBigInteger('up_to_line');
                 $table->unsignedInteger('lines');
                 $table->string('seal', 80);
                 $table->timestamp('created_at')->nullable();
