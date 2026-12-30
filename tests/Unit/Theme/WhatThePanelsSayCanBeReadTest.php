@@ -100,6 +100,37 @@ class WhatThePanelsSayCanBeReadTest extends TestCase
         }
     }
 
+    /** What was found by a search is marked on whatever row it stands on, and its letters keep the main ink. */
+    public function test_a_mark_is_laid_as_lightly_as_it_is_measured(): void
+    {
+        preg_match_all('/(?<![-\w])mark \{([^}]*)\}/', $this->sheets()['_shell.scss'], $marks);
+
+        $this->assertCount(2, $marks[1]);
+        foreach ($marks[1] as $mark) {
+            $this->assertStringContainsString('background: ' . self::MARKED, $mark);
+            $this->assertStringContainsString('color: var(--p-text)', $mark);
+        }
+    }
+
+    /** A review that is hidden, a place that is empty and a month without a sale are still read by whoever decides about them. */
+    public function test_pictures_are_dimmed_and_words_are_not(): void
+    {
+        $sheets = array_map(static fn (string $sheet): string => (string) file_get_contents(public_path("assets/lavkoo-panels/css/{$sheet}.css")), ['panels' => 'panels', 'shelf' => 'areas/shelf', 'reports' => 'areas/reports']);
+
+        $this->assertSame(0, preg_match('/\.k-voice[^{}]*(__words|__of)[^{}>]*\{opacity/', $sheets['panels']));
+        $this->assertSame(0, preg_match('/\.k-stand__place\.is-none\{opacity/', $sheets['shelf']));
+        $this->assertSame(0, preg_match('/\.is-dry\{opacity/', $sheets['reports']));
+    }
+
+    /** The sheets of the template insist on their grey, so the look has to insist on its own tone. */
+    public function test_the_old_price_and_the_tags_leave_the_grey_of_the_template(): void
+    {
+        $sheet = $this->sheets()['_parts.scss'];
+
+        $this->assertStringContainsString('.price-range-with-discount del { color: var(--p-muted) !important; }', $sheet);
+        $this->assertMatchesRegularExpression('/\.bootstrap-tagsinput \{.*?\.tag \{[^}]*background: var\(--p-tint\) !important; color: var\(--p-text\) !important;/', $sheet);
+    }
+
     /** The first thing staff and sellers are told, a wrong password, came in the white and red box of the library. */
     public function test_the_doors_of_the_panels_say_things_as_the_panels_do(): void
     {

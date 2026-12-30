@@ -69,6 +69,8 @@ class WhatTheShopSaysCanBeReadTest extends TestCase
         }
         $this->assertStringNotContainsString('::selection { background: var(--lk-sand)', (string) file_get_contents(resource_path('assets/lavkoo/_base.scss')));
         $this->assertSame(0, preg_match('/&:disabled[^{]*\{ opacity|\.is-off > \* \{ opacity/', (string) file_get_contents(resource_path('assets/lavkoo/_lk.scss'))), 'a button, a step and a page that sleep are quiet and not faded');
+        $this->assertSame(0, preg_match('/\.lk-vows [^\n]*\.lk-icon \{[^}]*var\(--lk-accent\)/', (string) file_get_contents(resource_path('assets/lavkoo/areas/product.scss'))), 'the accent is a ground, a sign is not seen in it');
+        $this->assertStringContainsString('.lk-icon { opacity: .8;', (string) file_get_contents(resource_path('assets/lavkoo/_shell.scss')));
         $this->assertStringNotContainsString('#5b46a8', (string) file_get_contents(resource_path('assets/lavkoo/builder.css')));
         $this->assertStringContainsString('focus-visible { outline: 3px solid var(--strong)', (string) file_get_contents(resource_path('views/partials/plain-page/look.blade.php')));
     }
