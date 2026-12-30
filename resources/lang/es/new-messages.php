@@ -20323,4 +20323,11 @@ return [
 	'it_is_on_and_does_not_take_the_currency_of_the_shop' => 'Activa, pero no acepta la moneda de la tienda',
 	'every_rate_that_can_stand_on_a_receipt' => 'Todos los tipos que pueden aparecer en un recibo',
 	'store_name_logo_contact_details_and_country' => 'El nombre y el logotipo de la tienda, cómo contactarla y su país',
+	'legal_texts_and_selling_in_several_countries' => 'Textos legales y venta en varios países',
+	'may_prepare_the_countries_to_sell_in_later' => 'Preparar los países donde se venderá más adelante',
+	'may_start_selling_in_several_countries' => 'Empezar a vender en varios países',
+	'an_action_switched_on_here_changes_nothing_until_another_administrator_of_the_same_module_approves_it' => 'Una acción activada aquí no cambia nada hasta que otro administrador del mismo módulo la apruebe',
+	'maintenance_mode_and_the_in_house_shop' => 'El modo de mantenimiento y la tienda propia',
+	'a_shipment_sent_by_hand' => 'Un envío mandado a mano',
+	'the_terms_the_policies_and_the_other_pages_of_the_shop' => 'Los términos, las políticas y las demás páginas de la tienda',
 ];

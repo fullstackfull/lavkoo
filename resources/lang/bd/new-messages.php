@@ -13146,4 +13146,11 @@ return [
 	'it_is_on_and_does_not_take_the_currency_of_the_shop' => 'চালু আছে, কিন্তু দোকানের মুদ্রা গ্রহণ করে না',
 	'every_rate_that_can_stand_on_a_receipt' => 'রসিদে থাকতে পারে এমন প্রতিটি হার',
 	'store_name_logo_contact_details_and_country' => 'দোকানের নাম ও লোগো, যোগাযোগের উপায় এবং তার দেশ',
+	'legal_texts_and_selling_in_several_countries' => 'আইনি লেখা এবং একাধিক দেশে বিক্রি',
+	'may_prepare_the_countries_to_sell_in_later' => 'পরে যেসব দেশে বিক্রি হবে সেগুলো প্রস্তুত করা',
+	'may_start_selling_in_several_countries' => 'একাধিক দেশে বিক্রি শুরু করা',
+	'an_action_switched_on_here_changes_nothing_until_another_administrator_of_the_same_module_approves_it' => 'এখানে চালু করা কাজ একই বিভাগের আরেকজন প্রশাসক অনুমোদন না করা পর্যন্ত কিছুই বদলায় না',
+	'maintenance_mode_and_the_in_house_shop' => 'রক্ষণাবেক্ষণ মোড এবং নিজস্ব দোকান',
+	'a_shipment_sent_by_hand' => 'হাতে পাঠানো চালান',
+	'the_terms_the_policies_and_the_other_pages_of_the_shop' => 'শর্তাবলি, নীতিমালা এবং দোকানের অন্যান্য পাতা',
 ];

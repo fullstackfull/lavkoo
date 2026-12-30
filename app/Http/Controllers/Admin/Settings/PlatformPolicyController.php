@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Settings;
 
 use App\Http\Controllers\BaseController;
 use App\Services\Approvals\SecondApproverSettings;
+use App\Services\Platform\HelpOfARule;
 use App\Services\Platform\Policy;
 use App\Services\Platform\PolicyRegistry;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -33,7 +34,7 @@ class PlatformPolicyController extends BaseController
     public function index(?Request $request = null, ?string $type = null): View
     {
         $group = $type && isset(PolicyRegistry::GROUPS[$type]) ? $type : array_key_first(PolicyRegistry::GROUPS);
-        $groups = collect(PolicyRegistry::GROUPS)->map(fn (array $meta, string $name): array => ['policies' => $this->policy->shownIn($name)] + $meta)->all();
+        $groups = collect(PolicyRegistry::GROUPS)->map(fn (array $meta, string $name): array => ['policies' => $this->policy->shownIn($name)] + HelpOfARule::inThisShop($meta))->all();
 
         return view('admin-views.settings.policies', [
             'groups' => $groups,

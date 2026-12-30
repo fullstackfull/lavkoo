@@ -41,6 +41,8 @@ class PolicyRegistry
      *   help     translation key, optional
      *   unit     translation key shown after the input, optional
      *   currency the money an amount is written in, optional: a shop that does not sell in it is not asked for it
+     *   help_in_one_country  what stands in the place of `help` while the shop sells in one country, optional; a group may have one too
+     *   between_countries    a rule that has nothing to decide while the shop sells in one country, optional
      */
     public const GROUPS = [
         'operations' => [
@@ -423,6 +425,7 @@ class PolicyRegistry
         'second_approver' => [
             'title' => 'a_second_person_for_critical_actions',
             'help' => 'an_action_switched_on_here_changes_nothing_until_another_administrator_of_the_same_module_and_country_approves_it',
+            'help_in_one_country' => 'an_action_switched_on_here_changes_nothing_until_another_administrator_of_the_same_module_approves_it',
             'icon' => 'user-check',
             'policies' => [
                 'second_approver_for_role_changes' => [
@@ -432,6 +435,7 @@ class PolicyRegistry
                 ],
                 'second_approver_for_staff_countries' => [
                     'type' => 'toggle', 'default' => false,
+                    'between_countries' => true,
                     'label' => 'an_employee_is_given_countries',
                     'help' => 'countries_are_given_and_taken_back_from_the_server_and_the_command_waits_like_a_screen',
                 ],
@@ -444,6 +448,7 @@ class PolicyRegistry
                     'type' => 'toggle', 'default' => false,
                     'label' => 'a_store_is_opened_paused_or_closed',
                     'help' => 'the_state_of_a_country_store_the_default_store_maintenance_mode_and_the_in_house_shop',
+                    'help_in_one_country' => 'maintenance_mode_and_the_in_house_shop',
                 ],
                 'second_approver_for_settlement_destinations' => [
                     'type' => 'toggle', 'default' => false,
@@ -454,11 +459,13 @@ class PolicyRegistry
                     'type' => 'toggle', 'default' => false,
                     'label' => 'goods_that_were_held_back_are_released',
                     'help' => 'a_shipment_sent_by_hand_and_a_marketplace_order_let_through_after_its_market_stopped',
+                    'help_in_one_country' => 'a_shipment_sent_by_hand',
                 ],
                 'second_approver_for_legal_pages' => [
                     'type' => 'toggle', 'default' => false,
                     'label' => 'a_page_of_terms_or_policies_customers_read_is_changed',
                     'help' => 'the_pages_every_store_shares_a_legal_text_of_one_country_always_needs_somebody_who_did_not_write_it',
+                    'help_in_one_country' => 'the_terms_the_policies_and_the_other_pages_of_the_shop',
                 ],
                 'second_approver_for_integration_switches' => [
                     'type' => 'toggle', 'default' => false,

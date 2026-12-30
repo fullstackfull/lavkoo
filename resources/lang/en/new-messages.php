@@ -23852,4 +23852,11 @@ return [
 	'it_is_on_and_does_not_take_the_currency_of_the_shop' => 'On, but it does not take the currency of the shop',
 	'every_rate_that_can_stand_on_a_receipt' => 'Every rate that can stand on a receipt',
 	'store_name_logo_contact_details_and_country' => 'The name and logo of the shop, how to reach it, and its country',
+	'legal_texts_and_selling_in_several_countries' => 'Legal texts and selling in several countries',
+	'may_prepare_the_countries_to_sell_in_later' => 'Prepare the countries to sell in later',
+	'may_start_selling_in_several_countries' => 'Start selling in several countries',
+	'an_action_switched_on_here_changes_nothing_until_another_administrator_of_the_same_module_approves_it' => 'An action switched on here changes nothing until another administrator of the same module approves it',
+	'maintenance_mode_and_the_in_house_shop' => 'Maintenance mode and the in-house shop',
+	'a_shipment_sent_by_hand' => 'A shipment sent by hand',
+	'the_terms_the_policies_and_the_other_pages_of_the_shop' => 'The terms, the policies and the other pages of the shop',
 ];

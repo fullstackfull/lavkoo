@@ -88,7 +88,7 @@ class Policy
 
     /**
      * The rules of a group a page asks about, in declared order. An amount in a money this shop does not sell in is left out, unless one was written there
-     * before: a shop of one country has nothing to say about the riyals or the dinars of another.
+     * before: a shop of one country has nothing to say about the riyals or the dinars of another. So is a rule between countries, unless it is on.
      *
      * @return array<string, array<string, mixed>>
      */
@@ -97,11 +97,17 @@ class Policy
         $markets = StorefrontResolver::fromConfig();
         $sellsIn = [HomeCountry::currency(), ...($markets->isEnabled() ? array_map($markets->currencyOf(...), $markets->configuredCountries()) : [])];
 
-        return array_filter(
+        $shown = array_filter(
             PolicyRegistry::GROUPS[$group]['policies'] ?? [],
-            fn (array $definition, string $key): bool => !isset($definition['currency']) || in_array($definition['currency'], $sellsIn, true) || $this->float($key) > 0.0,
+            fn (array $definition, string $key): bool => match (true) {
+                isset($definition['currency']) => in_array($definition['currency'], $sellsIn, true) || $this->float($key) > 0.0,
+                isset($definition['between_countries']) => $markets->isEnabled() || (bool) $this->get($key),
+                default => true,
+            },
             ARRAY_FILTER_USE_BOTH,
         );
+
+        return array_map(HelpOfARule::inThisShop(...), $shown);
     }
 
     /**

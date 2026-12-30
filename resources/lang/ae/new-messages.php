@@ -30731,4 +30731,11 @@ return [
 	'it_is_on_and_does_not_take_the_currency_of_the_shop' => 'مشغّلة، لكنها لا تقبل عملة المتجر',
 	'every_rate_that_can_stand_on_a_receipt' => 'كل نسبة يمكن أن تظهر في الفاتورة',
 	'store_name_logo_contact_details_and_country' => 'اسم المتجر وشعاره وبيانات التواصل ودولته',
+	'legal_texts_and_selling_in_several_countries' => 'النصوص القانونية والبيع في عدة دول',
+	'may_prepare_the_countries_to_sell_in_later' => 'تجهيز الدول التي سيُباع فيها لاحقًا',
+	'may_start_selling_in_several_countries' => 'بدء البيع في عدة دول',
+	'an_action_switched_on_here_changes_nothing_until_another_administrator_of_the_same_module_approves_it' => 'الإجراء المُفعَّل هنا لا يغيّر شيئًا حتى يوافق عليه مسؤول آخر من القسم نفسه',
+	'maintenance_mode_and_the_in_house_shop' => 'وضع الصيانة ومتجر المنصة',
+	'a_shipment_sent_by_hand' => 'شحنة تُرسل يدويًا',
+	'the_terms_the_policies_and_the_other_pages_of_the_shop' => 'الشروط والسياسات وصفحات المتجر الأخرى',
 ];

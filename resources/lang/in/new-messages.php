@@ -12997,4 +12997,11 @@ return [
 	'it_is_on_and_does_not_take_the_currency_of_the_shop' => 'चालू है, लेकिन दुकान की मुद्रा स्वीकार नहीं करता',
 	'every_rate_that_can_stand_on_a_receipt' => 'रसीद पर आ सकने वाली हर दर',
 	'store_name_logo_contact_details_and_country' => 'दुकान का नाम और लोगो, संपर्क के तरीके और उसका देश',
+	'legal_texts_and_selling_in_several_countries' => 'कानूनी पाठ और कई देशों में बिक्री',
+	'may_prepare_the_countries_to_sell_in_later' => 'बाद में जिन देशों में बिक्री होगी उन्हें तैयार करना',
+	'may_start_selling_in_several_countries' => 'कई देशों में बिक्री शुरू करना',
+	'an_action_switched_on_here_changes_nothing_until_another_administrator_of_the_same_module_approves_it' => 'यहाँ चालू की गई कार्रवाई तब तक कुछ नहीं बदलती जब तक उसी विभाग का दूसरा व्यवस्थापक उसे मंज़ूर न करे',
+	'maintenance_mode_and_the_in_house_shop' => 'रखरखाव मोड और अपनी दुकान',
+	'a_shipment_sent_by_hand' => 'हाथ से भेजी गई शिपमेंट',
+	'the_terms_the_policies_and_the_other_pages_of_the_shop' => 'शर्तें, नीतियाँ और दुकान के अन्य पृष्ठ',
 ];
