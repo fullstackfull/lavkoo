@@ -6,6 +6,8 @@ use App\Http\Middleware\VerifyCsrfToken;
 use App\Jobs\TellTheFormerAddress;
 use App\Services\Identity\PasswordOfAProviderAccount;
 use App\Services\Identity\ProofBeforeAWeightyChange;
+use RuntimeException;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Bus;
@@ -96,6 +98,47 @@ final class AWeightyChangeOfAnAccountIsProvenTest extends TestCase
 
         $this->assertSame('Leila', $this->account()->f_name);
         Bus::assertNotDispatched(TellTheFormerAddress::class);
+    }
+
+    /** The account page writes the number without a plus, and the app with one or with blanks. */
+    #[DataProvider('doors')]
+    public function test_the_same_number_written_in_another_way_is_no_change(string $door): void
+    {
+        foreach (['966500000005', '+966 50 000 0005', '0500000005', self::FORM['phone']] as $written) {
+            $this->assertMade($door, $this->sends($door, ['phone' => $written]));
+            Auth::guard('customer')->user()->refresh();
+        }
+    }
+
+    /** An account is opened by its number, so the first one weighs as much as another. */
+    #[DataProvider('doors')]
+    public function test_a_first_number_wants_the_proof_too(string $door): void
+    {
+        DB::table('users')->where('id', WholeShop::CUSTOMER_ID)->update(['phone' => null]);
+        $this->signIn()->refresh();
+
+        $this->assertRefused($door, $this->sends($door, []));
+        $this->assertNull($this->account()->phone);
+
+        $this->assertMade($door, $this->sends($door, ['current_password' => self::PASSWORD]));
+        $this->assertSame(self::FORM['phone'], $this->account()->phone);
+    }
+
+    /** The change is made by then: a mail server that refuses the letter is reported, and whoever asked is answered as always. */
+    #[DataProvider('doors')]
+    public function test_a_letter_that_cannot_be_sent_spoils_no_answer(string $door): void
+    {
+        Bus::swap(Bus::getFacadeRoot()->dispatcher);
+        config(['queue.default' => 'sync']);
+        DB::table('business_settings')->updateOrInsert(['type' => 'mail_config'], ['value' => json_encode(['status' => 1])]);
+        Cache::flush();
+        Exceptions::fake();
+        Mail::shouldReceive('send')->once()->andThrow(new RuntimeException('The mail server refuses.'));
+
+        $this->assertMade($door, $this->sends($door, ['email' => 'other@example.test', 'current_password' => self::PASSWORD]));
+
+        $this->assertSame('other@example.test', $this->account()->email);
+        Exceptions::assertReported(RuntimeException::class);
     }
 
     /** The way of a customer who came in through Google, and of an app that has no field for the present password. */

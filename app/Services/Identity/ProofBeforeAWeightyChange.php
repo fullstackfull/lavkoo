@@ -32,18 +32,20 @@ final readonly class ProofBeforeAWeightyChange
         return $this->isWeighty(customer: $customer, request: $request) && !$this->hasJustSignedIn(request: $request) && !$this->isGiven(customer: $customer, request: $request);
     }
 
-    /** Tells the address the account was reached by until now, so that a change its owner did not make is seen by them. */
+    /** Tells the address the account was reached by until now, so that a change its owner did not make is seen by them. The change is made already: a letter that cannot be sent is reported and spoils nothing. */
     public function tellTheFormerAddress(?string $former, ?string $new): void
     {
         if (blank($former) || self::isTheSame($former, $new)) {
             return;
         }
 
-        TellTheFormerAddress::dispatch(
-            $former,
-            translate('the_email_address_of_your_account_was_changed'),
-            translate('this_address_no_longer_belongs_to_your_account_if_it_was_not_you_choose_a_new_password_and_write_to_us_at_once'),
-        );
+        rescue(static function () use ($former): void {
+            TellTheFormerAddress::dispatch(
+                $former,
+                translate('the_email_address_of_your_account_was_changed'),
+                translate('this_address_no_longer_belongs_to_your_account_if_it_was_not_you_choose_a_new_password_and_write_to_us_at_once'),
+            );
+        });
     }
 
     public static function sentence(): string
@@ -51,13 +53,13 @@ final readonly class ProofBeforeAWeightyChange
         return strtr(translate('write_your_present_password_too_or_sign_in_again_and_change_it_within_:minutes_minutes'), [':minutes' => (string) self::MINUTES_A_SIGN_IN_COUNTS]);
     }
 
-    /** What an account did not have yet is no change of it: a first address is weighty all the same, because an account is opened by it. */
+    /** A first address and a first number are weighty like another one, because an account is opened by either. */
     private function isWeighty(Model $customer, Request $request): bool
     {
         return filled($request['password'])
             || (filled($request['email']) && !self::isTheSame($customer['email'], $request['email']))
             || (blank($request['email']) && filled($customer['email']))
-            || (!$customer['is_phone_verified'] && filled($customer['phone']) && !self::isTheSame($customer['phone'], $request['phone']));
+            || (!$customer['is_phone_verified'] && !self::isTheSameNumber($customer['phone'], $request['phone']));
     }
 
     private function hasJustSignedIn(Request $request): bool
@@ -83,6 +85,14 @@ final readonly class ProofBeforeAWeightyChange
         RateLimiter::hit($tries, self::MINUTES_A_SIGN_IN_COUNTS * 60);
 
         return false;
+    }
+
+    /** However it is written: an app sends with a plus, or with blanks, what the account page sends without. */
+    private static function isTheSameNumber(?string $one, ?string $other): bool
+    {
+        $number = CustomerPhone::canonical($one);
+
+        return self::isTheSame($one, $other) || ($number !== null && $number === CustomerPhone::canonical($other));
     }
 
     private static function isTheSame(?string $one, ?string $other): bool
