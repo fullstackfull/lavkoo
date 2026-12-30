@@ -4,6 +4,7 @@ namespace App\Services\Privacy;
 
 use App\Jobs\WriteACopyOfACustomersData;
 use App\Models\User;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
@@ -35,6 +36,9 @@ final class CopyOfACustomersData
 
     private const FOLDER = 'customer-data';
 
+    /** @var array<string, string> the tables that hold more rows than are copied, and how many */
+    private array $cutShort = [];
+
     /** @return array{state: string, ready_at: ?string, expires_at: ?string} */
     public function state(int $customerId): array
     {
@@ -51,21 +55,35 @@ final class CopyOfACustomersData
     /** @return array{state: string, ready_at: ?string, expires_at: ?string} */
     public function ask(int $customerId): array
     {
-        $isFresh = $this->writtenAt($customerId)?->gt(now()->subHours(self::HOURS_BETWEEN_TWO)) ?? false;
-        if (!$isFresh && Cache::add(self::beingWritten($customerId), true, now()->addHours(self::HOURS_BETWEEN_TWO))) {
+        if ($this->mayBeAskedForAgain($customerId) && Cache::add(self::beingWritten($customerId), true, now()->addHours(self::HOURS_BETWEEN_TWO))) {
             WriteACopyOfACustomersData::dispatch($customerId);
         }
 
         return $this->state($customerId);
     }
 
+    /** Whether another copy may be asked for beside the one that lies ready. */
+    public function mayBeAskedForAgain(int $customerId): bool
+    {
+        return !($this->writtenAt($customerId)?->gt(now()->subHours(self::HOURS_BETWEEN_TWO)) ?? false);
+    }
+
     public function write(int $customerId): void
     {
-        $customer = User::find($customerId);
-        if ($customer !== null && $customer->is_active) {
+        $customer = $this->whoMayHaveOne($customerId);
+        if ($customer !== null) {
             $this->disk()->put(self::file($customerId), Crypt::encryptString(json_encode($this->of($customer), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)));
+            // Gathering takes a while, and an account that was closed meanwhile has already had its copy taken away.
+            if ($this->whoMayHaveOne($customerId) === null) {
+                $this->forget($customerId);
+            }
         }
         $this->isNoLongerWritten($customerId);
+    }
+
+    private function whoMayHaveOne(int $customerId): ?User
+    {
+        return User::query()->where('is_active', 1)->find($customerId);
     }
 
     public function isNoLongerWritten(int $customerId): void
@@ -73,9 +91,16 @@ final class CopyOfACustomersData
         Cache::forget(self::beingWritten($customerId));
     }
 
+    /** Nothing when there is none, or when the key it was written with is gone: that one is taken away, so that another can be asked for. */
     public function read(int $customerId): ?string
     {
-        return $this->writtenAt($customerId) === null ? null : Crypt::decryptString((string) $this->disk()->get(self::file($customerId)));
+        try {
+            return $this->writtenAt($customerId) === null ? null : Crypt::decryptString((string) $this->disk()->get(self::file($customerId)));
+        } catch (DecryptException) {
+            $this->forget($customerId);
+
+            return null;
+        }
     }
 
     public function forget(int $customerId): void
@@ -96,6 +121,7 @@ final class CopyOfACustomersData
     /** @return array<string, mixed> */
     public function of(User $customer): array
     {
+        $this->cutShort = [];
         $held = [];
         $parents = [];
         foreach (RecordsOfACustomer::byNumber() as $table => $rule) {
@@ -121,6 +147,7 @@ final class CopyOfACustomersData
         return [
             'written_at' => now()->toIso8601String(),
             'account' => $customer->only(['id', 'f_name', 'l_name', 'email', 'phone', 'street_address', 'house_no', 'apartment_no', 'city', 'zip', 'country', 'app_language', 'wallet_balance', 'loyalty_point', 'referral_code', 'login_medium', 'created_at']),
+            ...($this->cutShort === [] ? [] : ['only_the_newest_rows_of' => $this->cutShort]),
             ...array_filter($this->withNames($held)),
         ];
     }
@@ -131,10 +158,14 @@ final class CopyOfACustomersData
      */
     private function rows(string $table, Builder $query, array $columns): array
     {
-        return $query->latest('id')->limit(self::MOST_ROWS_OF_A_TABLE)->get(array_values(array_intersect($columns, Schema::getColumnListing($table))))
-            ->map(static fn (object $row): array => array_map(static function (mixed $value): mixed {
-                // An address that was kept with an order is a text that holds a list.
-                $list = is_string($value) && str_starts_with($value, '{') ? json_decode($value, true) : null;
+        $rows = $query->latest('id')->limit(self::MOST_ROWS_OF_A_TABLE)->get(array_values(array_intersect($columns, Schema::getColumnListing($table))));
+        if ($rows->count() === self::MOST_ROWS_OF_A_TABLE && ($all = $query->reorder()->limit(null)->count()) > self::MOST_ROWS_OF_A_TABLE) {
+            $this->cutShort[$table] = 'the newest ' . self::MOST_ROWS_OF_A_TABLE . " of {$all}; ask the shop for the rest";
+        }
+
+        return $rows->map(static fn (object $row): array => array_map(static function (mixed $value): mixed {
+                // An address that was kept with an order is a text that holds a list, and so are the names of the pictures somebody sent.
+                $list = is_string($value) && in_array($value[0] ?? '', ['{', '['], true) ? json_decode($value, true) : null;
 
                 return is_array($list) ? $list : $value;
             }, (array) $row))->all();

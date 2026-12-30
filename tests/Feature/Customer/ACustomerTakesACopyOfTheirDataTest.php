@@ -5,6 +5,9 @@ namespace Tests\Feature\Customer;
 use App\Http\Middleware\VerifyCsrfToken;
 use App\Jobs\WriteACopyOfACustomersData;
 use App\Services\Privacy\CopyOfACustomersData;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Encryption\Encrypter;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
@@ -111,6 +114,64 @@ class ACustomerTakesACopyOfTheirDataTest extends TestCase
         $this->post('/account-data-copy')->assertRedirect(route('user-account') . '#my-data');
         $this->get('/user-account')->assertOk()->assertSee(translate('download_your_copy'));
         $this->get('/account-data-copy')->assertOk()->assertDownload('my-data.json');
+    }
+
+    public function test_a_copy_whose_key_is_gone_is_taken_away_and_another_can_be_asked_for(): void
+    {
+        $this->withoutMiddleware(VerifyCsrfToken::class);
+        $this->signInAsTheGuardsDo();
+        $this->postJson(self::APP)->assertJsonPath('state', 'ready');
+        Crypt::swap(new Encrypter(random_bytes(32), 'AES-256-CBC'));
+
+        $this->get('/account-data-copy')->assertRedirect(route('user-account') . '#my-data');
+        $this->getJson(self::APP . '/download')->assertNotFound();
+        $this->getJson(self::APP)->assertJsonPath('state', 'none');
+
+        $this->postJson(self::APP)->assertJsonPath('state', 'ready');
+        $this->getJson(self::APP . '/download')->assertOk();
+    }
+
+    public function test_no_copy_is_left_of_an_account_that_was_closed_while_it_was_written(): void
+    {
+        $isClosed = false;
+        DB::listen(static function (QueryExecuted $query) use (&$isClosed): void {
+            if (!$isClosed && str_contains($query->sql, 'support_tickets')) {
+                $isClosed = true;
+                DB::table('users')->where('id', WholeShop::CUSTOMER_ID)->delete();
+            }
+        });
+
+        app(CopyOfACustomersData::class)->write(customerId: WholeShop::CUSTOMER_ID);
+
+        $this->assertTrue($isClosed);
+        $this->assertSame([], Storage::disk('local')->allFiles('customer-data'));
+    }
+
+    public function test_the_page_offers_another_copy_beside_one_that_is_older_than_a_day(): void
+    {
+        $this->signInAsTheGuardsDo();
+        $this->postJson(self::APP);
+        $this->get('/user-account')->assertOk()->assertDontSee(translate('ask_for_a_new_copy'));
+
+        $this->travel(25)->hours();
+
+        $this->get('/user-account')->assertOk()->assertSee(translate('ask_for_a_new_copy'))->assertSee(translate('download_your_copy'));
+    }
+
+    public function test_it_says_when_a_table_holds_more_than_it_copies_and_names_the_pictures_that_were_sent(): void
+    {
+        DB::table('chattings')->where('user_id', WholeShop::CUSTOMER_ID)->update(['attachment' => json_encode([['file_name' => 'sent.webp', 'storage' => 'public']])]);
+        $this->assertStringContainsString('sent.webp', json_encode(app(CopyOfACustomersData::class)->of($this->signIn())['chattings']));
+        $this->assertArrayNotHasKey('only_the_newest_rows_of', app(CopyOfACustomersData::class)->of($this->signIn()));
+
+        DB::table('wishlists')->where('customer_id', WholeShop::CUSTOMER_ID)->delete();
+        foreach (array_chunk(range(1, 5003), 400) as $some) {
+            DB::table('wishlists')->insert(array_map(static fn (int $product): array => ['customer_id' => WholeShop::CUSTOMER_ID, 'product_id' => $product], $some));
+        }
+        $copy = app(CopyOfACustomersData::class)->of($this->signIn());
+
+        $this->assertCount(5000, $copy['wishlists']);
+        $this->assertSame(['wishlists' => 'the newest 5000 of 5003; ask the shop for the rest'], $copy['only_the_newest_rows_of']);
     }
 
     /** Whom the website and the app are given is the model named in config/auth.php, which is not the one the rest of the shop works with. */
