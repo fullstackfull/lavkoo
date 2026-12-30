@@ -61814,18 +61814,74 @@ specialChar: { specialChar: "رموز خاصة", select: "اختيار رمز خ
 output: { noSelection: "لم يُحدَّد شيء" },
 ```
 
+### Written in the sources by the repairs of the one-country shops (14)
+
+`app/Services/Address/AddressCountry.php`
+
+```php
+'IT' => ['it', 'ita', 'italy', 'italia', 'italie', 'repubblica italiana', 'إيطاليا', 'ايطاليا'],
+'FR' => ['fr', 'fra', 'france', 'francia', 'republique francaise', 'république française', 'فرنسا'],
+```
+
+`app/Services/SellerCenter/Moment.php`
+
+```php
+* `translatedFormat()` returns "أغسطس", and a shop of Iraq or of Syria calls the same month "آب"
+```
+
+`app/Services/Seo/BeginningOfAText.php`
+
+```php
+return preg_replace('/[\s.,:;،؛…-]+$/u', '', $beginning) . '…';
+```
+
+`app/Services/Settings/NameOfTheShop.php`
+
+```php
+/** The name in letters every computer keeps in the name of a file, and nothing where the shop is written in others: spelling صيدلية with Latin letters gives a word nobody reads. */
+```
+
+`app/Utils/language.php`
+
+```php
+default => Session::get('direction') === 'rtl' ? '، ' : ', ',
+Session::get('direction') === 'rtl' => '؟',
+return preg_replace('/[\s?؟.!:]+$/u', '', (string) $question) . $mark;
+```
+
+`database/seeders/TestWorld/MarketProfile.php`
+
+```php
+IT' => ['name  Italy', 'arabic' => 'إيطاليا', 'currency' => 'EUR', 'decimals' => 2, 'price' => 0.25, 'coin' => 10, 'dial' => '39', 'mobile' => ['333', '347', '392'], 'digits' => 10, 'tax' => 22, 'timezone' => 'Europe/Rome
+'towns' => ['Milano' => 'ميلانو', 'Roma' => 'روما', 'Torino' => 'تورينو', 'Bologna' => 'بولونيا', 'Napoli' => 'نابولي']],
+FR' => ['name  France', 'arabic' => 'فرنسا', 'currency' => 'EUR', 'decimals' => 2, 'price' => 0.25, 'coin' => 10, 'dial' => '33', 'mobile' => ['61', '62', '75'], 'digits' => 9, 'tax' => 20, 'timezone' => 'Europe/Paris
+'towns' => ['Paris' => 'باريس', 'Lyon' => 'ليون', 'Marseille' => 'مرسيليا', 'Nice' => 'نيس', 'Lille' => 'ليل']],
+```
+
+`resources/assets/lavkoo/areas/browse.js`
+
+```php
+const plain = (words) => words.toLocaleLowerCase().replace(/œ/g, "oe").normalize("NFKD").replace(/[\u064B-\u065F\u0670\u0300-\u036f\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").trim();
+```
+
+`resources/views/admin-views/app-builder/sections.blade.php`
+
+```php
+<span>{{ collect($type['variants'])->map(static fn (string $variant): string => translate($variant))->implode(isReadFromTheRight() ? '، ' : ', ') }}</span>
+```
+
 ## Open pull requests
 
 **This heading overstates one thing: pull request 220 is CLOSED, not merged** (`state=closed`, `merged=false`, head `gcc/r15-bnpl-platform-core`). The tool reads
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-210 lines in 2 pull requests.
+462 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 284 | 138 | fix(themes): the first words of two ready themes can be read over their pictures |
+| 284 | 390 | docs: the record of what was wrong holds the repairs of these days |
 
 ## PR 220
 
@@ -61908,8 +61964,18 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 
 | File | Key | Text |
 |---|---|---|
+| `resources/lang/ae/new-messages.php` | `product_request_approved_message` | الموافقة على منتج |
+| `resources/lang/ae/new-messages.php` | `if_GST_number_is_disabled_here_it_will_not_show_in_invoice` | لن يظهر الرقم الضريبي في الفاتورة |
+| `resources/lang/ae/new-messages.php` | `hold_phone_invalid` | رقم هاتف المستلم ليس رقمًا صحيحًا من أرقام الدولة التي تُرسل إليها الشحنة. |
+| `resources/lang/ae/new-messages.php` | `marketplace_ids_help` | معرّف واحد أو أكثر لأسواق أمازون، يُفصل بينها بفواصل. المعرّف الأول هو معرّف السوق الأساسي. |
+| `resources/lang/ae/new-messages.php` | `dispatch_reason_destination_not_supported` | الطلب موجّه إلى دولة لا يمكن توصيله إليها |
+| `resources/lang/ae/new-messages.php` | `product_has_no_category` | ليس في أي قسم، فلا يمكن تحديد نوع منتج القناة ولا الحكم بقواعد المنتجات الخاضعة للتنظيم. |
+| `resources/lang/ae/new-messages.php` | `regulated_product_clearance_help` | قواعد المالك تعدّ هذا المنتج من المنتجات الخاضعة للتنظيم: لا يُعرض حتى يُسجّل هنا مرجع الترخيص أو التسجيل أو القرار الذي يسمح به. ولا يُسجّله إلا مدير يملك وحدة قنوات البيع. |
 | `resources/lang/ae/new-messages.php` | `decimals_are_those_of_each_currency_and_this_number_is_for_a_currency_without_its_own` | تُكتب الأسعار بعدد الخانات العشرية لعملتها. يُستخدم هذا الرقم فقط لعملة لا يعرف المتجر خاناتها العشرية. |
 | `resources/lang/ae/new-messages.php` | `refusal_phone_needs_country_code` | يجب أن يبدأ رقم الهاتف برمز الدولة، مثل ‎:number |
+| `resources/lang/ae/new-messages.php` | `the_two_rings_run_while_something_is_fetched` | ما يظهر أثناء الجلب |
+| `resources/lang/ae/new-messages.php` | `two_parts_as_the_two_rings_of_the_name` | جزآن متصلان |
+| `resources/lang/ae/new-messages.php` | `enter_a_currency_code_such_as_sar` | اكتب رمز العملة من ثلاثة أحرف، مثل :currency. |
 | `resources/lang/ae/new-messages.php` | `selling_in_several_countries` | البيع في أكثر من بلد |
 | `resources/lang/ae/new-messages.php` | `it_is_on_and_each_country_below_is_opened_or_paused_on_its_own` | مفعّل. كل بلد في القائمة أدناه يُفتح أو يُوقف وحده. |
 | `resources/lang/ae/new-messages.php` | `it_is_off_so_the_shop_sells_in_one_country_and_nobody_is_asked_to_choose_one` | معطّل. المتجر يبيع في بلد واحد، ولا يُطلب من أحد اختيار بلد |
@@ -61954,8 +62020,92 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `the_site_shows_these_three_pictures` | يعرض الموقع هذه الصور الثلاث |
 | `resources/lang/ae/new-messages.php` | `switched_off_it_shows_the_logo_drawn_with_its_look` | عند إيقافه يظهر الشعار المرسوم مع تصميم الموقع. |
 | `resources/lang/ae/new-messages.php` | `by_night_and_on_a_dark_ground_stands_the_logo_of_the_foot` | في الوضع الداكن وعلى الخلفيات الداكنة يظهر شعار أسفل الموقع. |
+| `resources/lang/ae/new-messages.php` | `it_has_never_passed` | لم ينجح قط |
+| `resources/lang/ae/new-messages.php` | `the_latest_run_failed` | فشل آخر تشغيل |
+| `resources/lang/ae/new-messages.php` | `passed_:when` | نجح :when |
+| `resources/lang/ae/new-messages.php` | `passed_last_:when` | كان آخر نجاح له :when |
+| `resources/lang/ae/new-messages.php` | `products_assigned_:assigned_and_with_an_approved_mapping_:mapped` | المنتجات المسندة: :assigned، ولها ربط معتمد: :mapped |
+| `resources/lang/ae/new-messages.php` | `the_sweep_has_never_run` | لم يعمل الفحص الدوري قط |
+| `resources/lang/ae/new-messages.php` | `the_sweep_last_ran_:when` | عمل الفحص الدوري آخر مرة :when |
+| `resources/lang/ae/new-messages.php` | `nothing_waits_in_a_queue_the_sweep_does_the_work` | لا شيء ينتظر في طابور: الفحص الدوري كل دقيقة ينجز العمل |
+| `resources/lang/ae/new-messages.php` | `it_cannot_be_measured_on_a_queue_kept_in_:driver` | لا يمكن قياسه لطابور محفوظ في :driver |
+| `resources/lang/ae/new-messages.php` | `the_table_of_the_waiting_jobs_is_missing` | جدول المهام المنتظرة غير موجود |
+| `resources/lang/ae/new-messages.php` | `jobs_that_have_waited_longer_than_:minutes_minutes_:count` | مهام تنتظر منذ أكثر من :minutes دقائق: :count |
+| `resources/lang/ae/new-messages.php` | `shipments_the_provider_accepted_:count` | الشحنات التي قبلها المزوّد: :count |
+| `resources/lang/ae/new-messages.php` | `the_latest_came_:when` | وصل آخرها :when |
+| `resources/lang/ae/new-messages.php` | `shipments_that_wait_for_a_decision_:count` | شحنات بانتظار قرار: :count |
+| `resources/lang/ae/new-messages.php` | `the_cash_on_delivery_settlement_is_not_verified` | تسوية الدفع عند الاستلام غير موثّقة |
+| `resources/lang/ae/new-messages.php` | `myfatoorah_ready_to_take_payments` | ماي فاتورة جاهزة لاستقبال الدفعات |
+| `resources/lang/ae/new-messages.php` | `myfatoorah_switched_off_on_this_page` | ماي فاتورة متوقفة من هذه الصفحة |
+| `resources/lang/ae/new-messages.php` | `myfatoorah_digital_payment_is_off_for_the_whole_store` | الدفع الإلكتروني متوقف في المتجر كله |
+| `resources/lang/ae/new-messages.php` | `myfatoorah_no_api_key_saved_for_the_selected_mode` | لا يوجد مفتاح محفوظ للحساب المختار |
+| `resources/lang/ae/new-messages.php` | `myfatoorah_no_webhook_secret_saved` | المفتاح السري لإشعارات الشركة غير محفوظ، ولا يمكن الوثوق بإشعار من دونه |
+| `resources/lang/ae/new-messages.php` | `myfatoorah_store_currency_is_not_settled_by_this_account` | هذا الحساب لا يسوّي المبالغ بعملة المتجر |
+| `resources/lang/ae/new-messages.php` | `myfatoorah_address_for_real_payments_in_this_country_is_not_entered_yet` | عنوان ماي فاتورة للدفعات الحقيقية في هذا البلد غير مسجّل على هذا الخادم بعد |
+| `resources/lang/ae/new-messages.php` | `push_we_have_received_your_order` | استلمنا طلبك رقم {orderId}. شكرًا لك. |
+| `resources/lang/ae/new-messages.php` | `push_your_order_is_confirmed` | تم تأكيد طلبك رقم {orderId}. |
+| `resources/lang/ae/new-messages.php` | `push_we_are_preparing_your_order` | نجهّز الآن طلبك رقم {orderId}. |
+| `resources/lang/ae/new-messages.php` | `push_your_order_is_on_its_way` | طلبك رقم {orderId} في الطريق إليك. |
+| `resources/lang/ae/new-messages.php` | `push_your_order_has_been_delivered` | وصل طلبك رقم {orderId}. شكرًا لتسوّقك معنا. |
+| `resources/lang/ae/new-messages.php` | `push_an_order_has_been_delivered` | تم تسليم الطلب رقم {orderId}. |
+| `resources/lang/ae/new-messages.php` | `push_your_order_has_been_returned` | تم إرجاع طلبك رقم {orderId}. |
+| `resources/lang/ae/new-messages.php` | `push_your_order_could_not_be_delivered` | تعذّر تسليم طلبك رقم {orderId}. يُرجى التواصل معنا. |
+| `resources/lang/ae/new-messages.php` | `push_your_order_has_been_canceled` | تم إلغاء طلبك رقم {orderId}. |
+| `resources/lang/ae/new-messages.php` | `push_an_order_has_been_canceled` | تم إلغاء الطلب رقم {orderId}. |
+| `resources/lang/ae/new-messages.php` | `push_your_order_has_been_changed` | تم تعديل طلبك رقم {orderId}. التفاصيل في صفحة الطلب. |
+| `resources/lang/ae/new-messages.php` | `push_an_order_has_been_changed` | تم تعديل الطلب رقم {orderId}. التفاصيل في صفحة الطلب. |
+| `resources/lang/ae/new-messages.php` | `push_the_difference_has_been_returned_to_you` | أُعيد إليك فرق المبلغ بعد تعديل طلبك رقم {orderId}. |
+| `resources/lang/ae/new-messages.php` | `push_the_customer_has_chosen_how_to_pay_the_rest` | اختار العميل طريقة دفع المبلغ المتبقي من الطلب رقم {orderId}. |
+| `resources/lang/ae/new-messages.php` | `push_your_refund_has_been_made` | رُدّ إليك المبلغ الذي طلبت استرداده من الطلب رقم {orderId}. |
+| `resources/lang/ae/new-messages.php` | `push_the_refund_of_an_order_has_been_made` | رُدّ إلى العميل المبلغ الذي طلب استرداده من الطلب رقم {orderId}. |
+| `resources/lang/ae/new-messages.php` | `push_a_customer_asks_for_a_refund` | يطلب أحد العملاء استرداد مبلغ من الطلب رقم {orderId}. |
+| `resources/lang/ae/new-messages.php` | `push_your_refund_request_was_not_accepted` | لم يُقبل طلب الاسترداد الخاص بطلبك رقم {orderId}. التفاصيل في صفحة الطلب. |
+| `resources/lang/ae/new-messages.php` | `push_a_refund_request_was_not_accepted` | لم يُقبل طلب الاسترداد الخاص بالطلب رقم {orderId}. |
+| `resources/lang/ae/new-messages.php` | `push_there_is_news_of_a_refund_request` | هناك جديد في طلب استرداد من الطلب رقم {orderId}. |
+| `resources/lang/ae/new-messages.php` | `push_you_have_a_new_order` | لديك طلب جديد رقم {orderId}. |
+| `resources/lang/ae/new-messages.php` | `push_an_order_is_yours_to_deliver` | أُسند إليك توصيل الطلب رقم {orderId}. |
+| `resources/lang/ae/new-messages.php` | `push_the_administration_has_chosen_a_rider` | عيّنت الإدارة مندوبًا لتوصيل الطلب رقم {orderId}. |
+| `resources/lang/ae/new-messages.php` | `push_your_pay_for_a_delivery_has_been_set` | تم تحديد أجرك عن توصيل الطلب رقم {orderId}. |
+| `resources/lang/ae/new-messages.php` | `push_the_day_of_a_delivery_has_been_set` | موعد تسليم الطلب رقم {orderId} هو {time}. |
+| `resources/lang/ae/new-messages.php` | `push_a_delivery_has_been_put_off` | تأجّل تسليم الطلب رقم {orderId}. |
+| `resources/lang/ae/new-messages.php` | `push_a_message_from_the_administration` | لديك رسالة جديدة من إدارة المتجر. |
+| `resources/lang/ae/new-messages.php` | `push_a_message_from_a_shop` | لديك رسالة جديدة من {shopName} |
+| `resources/lang/ae/new-messages.php` | `push_a_message_from_a_customer` | لديك رسالة جديدة من {userName} |
+| `resources/lang/ae/new-messages.php` | `push_a_message_from_a_rider` | لديك رسالة جديدة من {deliveryManName} |
+| `resources/lang/ae/new-messages.php` | `push_a_friend_you_invited_has_ordered` | قدّم أحد الأصدقاء الذين دعوتهم طلبًا. |
+| `resources/lang/ae/new-messages.php` | `push_a_friend_you_invited_has_got_the_order` | وصل طلب أحد الأصدقاء الذين دعوتهم. |
+| `resources/lang/ae/new-messages.php` | `push_your_product_has_been_accepted` | وافقت الإدارة على منتجك. |
+| `resources/lang/ae/new-messages.php` | `push_your_product_was_not_accepted` | لم توافق الإدارة على منتجك. يُرجى مراجعة صفحة المنتج. |
+| `resources/lang/ae/new-messages.php` | `push_the_administration_has_received_your_cash` | استلمت الإدارة النقد الذي حصّلته. |
+| `resources/lang/ae/new-messages.php` | `push_the_shop_has_received_your_cash` | استلم المتجر النقد الذي حصّلته. |
+| `resources/lang/ae/new-messages.php` | `push_your_withdrawal_request_has_an_answer` | وصل الرد على طلب السحب. التفاصيل في محفظتك. |
+| `resources/lang/ae/new-messages.php` | `withdraw_request_denied` | لم تتم الموافقة على طلب السحب |
+| `resources/lang/ae/new-messages.php` | `what_is_not_written_arrives_with_a_ready_sentence` | ما لم يُكتب يصل بجملة جاهزة كما تراها على الهاتف. |
+| `resources/lang/ae/new-messages.php` | `the_letters_the_invoices_and_the_receipts_carry_the_logo_of_the_site` | تحمل رسائل البريد والفواتير وإيصالات نقطة البيع الشعار نفسه الذي يظهر في الموقع. |
+| `resources/lang/ae/new-messages.php` | `seller_tax_number` | الرقم الضريبي للبائع |
+| `resources/lang/ae/new-messages.php` | `from_one_day_to_another` | من :from إلى :to |
+| `resources/lang/ae/new-messages.php` | `the_name_the_courier_gave_your_shop` | اسم متجرك لدى شركة التوصيل |
+| `resources/lang/ae/new-messages.php` | `it_goes_with_every_parcel_so_that_the_courier_knows_it_is_yours_ask_the_courier_for_it` | يُرسل مع كل شحنة لتعرف الشركة أنها من متجرك. اطلبه من الشركة. |
+| `resources/lang/ae/new-messages.php` | `write_the_name_the_courier_gave_your_shop_before_you_switch_it_on` | اكتب اسم متجرك لدى شركة التوصيل قبل التفعيل. |
+| `resources/lang/ae/new-messages.php` | `market_IT` | إيطاليا |
+| `resources/lang/ae/new-messages.php` | `market_FR` | فرنسا |
+| `resources/lang/ae/new-messages.php` | `Master_Admin` | المدير الرئيسي |
+| `resources/lang/ae/new-messages.php` | `this_link_is_incomplete_or_no_longer_works` | هذا الرابط غير مكتمل أو لم يعد صالحًا. |
+| `resources/lang/ae/new-messages.php` | `marketplace_ids_help_with_that_of_the_country` | معرّف واحد أو أكثر لأسواق أمازون، يُفصل بينها بفواصل (مثل :id لسوق :country). المعرّف الأول هو معرّف السوق الأساسي. |
+| `resources/lang/ae/new-messages.php` | `this_is_still_offered_for_another_country_so_turn_it_off_first` | ما زال هذا معروضًا لبلد آخر، فأوقفه أو احذفه أولًا |
+| `resources/lang/ae/new-messages.php` | `only_a_package_made_for_this_shop_belongs_here` | ضع هنا حزمة أُعدّت لهذا المتجر فقط. أي حزمة من مكان آخر تستبدل شكله ونصوصه وإصلاحاته. |
+| `resources/lang/ks/messages.php` | `if_GST_number_is_disabled_here_it_will_not_show_in_invoice` | لن يظهر الرقم الضريبي في الفاتورة |
+| `resources/lang/ks/messages.php` | `product_request_approved_message` | الموافقة على منتج |
+| `resources/lang/ks/new-messages.php` | `hold_phone_invalid` | رقم هاتف المستلم ليس رقمًا صحيحًا من أرقام الدولة التي تُرسل إليها الشحنة. |
+| `resources/lang/ks/new-messages.php` | `marketplace_ids_help` | معرّف واحد أو أكثر لأسواق أمازون، يُفصل بينها بفواصل. المعرّف الأول هو معرّف السوق الأساسي. |
+| `resources/lang/ks/new-messages.php` | `dispatch_reason_destination_not_supported` | الطلب موجّه إلى دولة لا يمكن توصيله إليها |
+| `resources/lang/ks/new-messages.php` | `product_has_no_category` | ليس في أي قسم، فلا يمكن تحديد نوع منتج القناة ولا الحكم بقواعد المنتجات الخاضعة للتنظيم. |
+| `resources/lang/ks/new-messages.php` | `regulated_product_clearance_help` | قواعد المالك تعدّ هذا المنتج من المنتجات الخاضعة للتنظيم: لا يُعرض حتى يُسجّل هنا مرجع الترخيص أو التسجيل أو القرار الذي يسمح به. ولا يُسجّله إلا مدير يملك وحدة قنوات البيع. |
 | `resources/lang/ks/new-messages.php` | `decimals_are_those_of_each_currency_and_this_number_is_for_a_currency_without_its_own` | تُكتب الأسعار بعدد الخانات العشرية لعملتها. يُستخدم هذا الرقم فقط لعملة لا يعرف المتجر خاناتها العشرية. |
 | `resources/lang/ks/new-messages.php` | `refusal_phone_needs_country_code` | يجب أن يبدأ رقم الهاتف برمز الدولة، مثل ‎:number |
+| `resources/lang/ks/new-messages.php` | `the_two_rings_run_while_something_is_fetched` | ما يظهر أثناء الجلب |
+| `resources/lang/ks/new-messages.php` | `two_parts_as_the_two_rings_of_the_name` | جزآن متصلان |
+| `resources/lang/ks/new-messages.php` | `enter_a_currency_code_such_as_sar` | اكتب رمز العملة من ثلاثة أحرف، مثل :currency. |
 | `resources/lang/ks/new-messages.php` | `selling_in_several_countries` | البيع في أكثر من بلد |
 | `resources/lang/ks/new-messages.php` | `it_is_on_and_each_country_below_is_opened_or_paused_on_its_own` | مفعّل. كل بلد في القائمة أدناه يُفتح أو يُوقف وحده. |
 | `resources/lang/ks/new-messages.php` | `it_is_off_so_the_shop_sells_in_one_country_and_nobody_is_asked_to_choose_one` | معطّل. المتجر يبيع في بلد واحد، ولا يُطلب من أحد اختيار بلد |
@@ -62000,8 +62150,92 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `the_site_shows_these_three_pictures` | يعرض الموقع هذه الصور الثلاث |
 | `resources/lang/ks/new-messages.php` | `switched_off_it_shows_the_logo_drawn_with_its_look` | عند إيقافه يظهر الشعار المرسوم مع تصميم الموقع. |
 | `resources/lang/ks/new-messages.php` | `by_night_and_on_a_dark_ground_stands_the_logo_of_the_foot` | في الوضع الداكن وعلى الخلفيات الداكنة يظهر شعار أسفل الموقع. |
+| `resources/lang/ks/new-messages.php` | `it_has_never_passed` | لم ينجح قط |
+| `resources/lang/ks/new-messages.php` | `the_latest_run_failed` | فشل آخر تشغيل |
+| `resources/lang/ks/new-messages.php` | `passed_:when` | نجح :when |
+| `resources/lang/ks/new-messages.php` | `passed_last_:when` | كان آخر نجاح له :when |
+| `resources/lang/ks/new-messages.php` | `products_assigned_:assigned_and_with_an_approved_mapping_:mapped` | المنتجات المسندة: :assigned، ولها ربط معتمد: :mapped |
+| `resources/lang/ks/new-messages.php` | `the_sweep_has_never_run` | لم يعمل الفحص الدوري قط |
+| `resources/lang/ks/new-messages.php` | `the_sweep_last_ran_:when` | عمل الفحص الدوري آخر مرة :when |
+| `resources/lang/ks/new-messages.php` | `nothing_waits_in_a_queue_the_sweep_does_the_work` | لا شيء ينتظر في طابور: الفحص الدوري كل دقيقة ينجز العمل |
+| `resources/lang/ks/new-messages.php` | `it_cannot_be_measured_on_a_queue_kept_in_:driver` | لا يمكن قياسه لطابور محفوظ في :driver |
+| `resources/lang/ks/new-messages.php` | `the_table_of_the_waiting_jobs_is_missing` | جدول المهام المنتظرة غير موجود |
+| `resources/lang/ks/new-messages.php` | `jobs_that_have_waited_longer_than_:minutes_minutes_:count` | مهام تنتظر منذ أكثر من :minutes دقائق: :count |
+| `resources/lang/ks/new-messages.php` | `shipments_the_provider_accepted_:count` | الشحنات التي قبلها المزوّد: :count |
+| `resources/lang/ks/new-messages.php` | `the_latest_came_:when` | وصل آخرها :when |
+| `resources/lang/ks/new-messages.php` | `shipments_that_wait_for_a_decision_:count` | شحنات بانتظار قرار: :count |
+| `resources/lang/ks/new-messages.php` | `the_cash_on_delivery_settlement_is_not_verified` | تسوية الدفع عند الاستلام غير موثّقة |
+| `resources/lang/ks/new-messages.php` | `myfatoorah_ready_to_take_payments` | ماي فاتورة جاهزة لاستقبال الدفعات |
+| `resources/lang/ks/new-messages.php` | `myfatoorah_switched_off_on_this_page` | ماي فاتورة متوقفة من هذه الصفحة |
+| `resources/lang/ks/new-messages.php` | `myfatoorah_digital_payment_is_off_for_the_whole_store` | الدفع الإلكتروني متوقف في المتجر كله |
+| `resources/lang/ks/new-messages.php` | `myfatoorah_no_api_key_saved_for_the_selected_mode` | لا يوجد مفتاح محفوظ للحساب المختار |
+| `resources/lang/ks/new-messages.php` | `myfatoorah_no_webhook_secret_saved` | المفتاح السري لإشعارات الشركة غير محفوظ، ولا يمكن الوثوق بإشعار من دونه |
+| `resources/lang/ks/new-messages.php` | `myfatoorah_store_currency_is_not_settled_by_this_account` | هذا الحساب لا يسوّي المبالغ بعملة المتجر |
+| `resources/lang/ks/new-messages.php` | `myfatoorah_address_for_real_payments_in_this_country_is_not_entered_yet` | عنوان ماي فاتورة للدفعات الحقيقية في هذا البلد غير مسجّل على هذا الخادم بعد |
+| `resources/lang/ks/new-messages.php` | `push_we_have_received_your_order` | استلمنا طلبك رقم {orderId}. شكرًا لك. |
+| `resources/lang/ks/new-messages.php` | `push_your_order_is_confirmed` | تم تأكيد طلبك رقم {orderId}. |
+| `resources/lang/ks/new-messages.php` | `push_we_are_preparing_your_order` | نجهّز الآن طلبك رقم {orderId}. |
+| `resources/lang/ks/new-messages.php` | `push_your_order_is_on_its_way` | طلبك رقم {orderId} في الطريق إليك. |
+| `resources/lang/ks/new-messages.php` | `push_your_order_has_been_delivered` | وصل طلبك رقم {orderId}. شكرًا لتسوّقك معنا. |
+| `resources/lang/ks/new-messages.php` | `push_an_order_has_been_delivered` | تم تسليم الطلب رقم {orderId}. |
+| `resources/lang/ks/new-messages.php` | `push_your_order_has_been_returned` | تم إرجاع طلبك رقم {orderId}. |
+| `resources/lang/ks/new-messages.php` | `push_your_order_could_not_be_delivered` | تعذّر تسليم طلبك رقم {orderId}. يُرجى التواصل معنا. |
+| `resources/lang/ks/new-messages.php` | `push_your_order_has_been_canceled` | تم إلغاء طلبك رقم {orderId}. |
+| `resources/lang/ks/new-messages.php` | `push_an_order_has_been_canceled` | تم إلغاء الطلب رقم {orderId}. |
+| `resources/lang/ks/new-messages.php` | `push_your_order_has_been_changed` | تم تعديل طلبك رقم {orderId}. التفاصيل في صفحة الطلب. |
+| `resources/lang/ks/new-messages.php` | `push_an_order_has_been_changed` | تم تعديل الطلب رقم {orderId}. التفاصيل في صفحة الطلب. |
+| `resources/lang/ks/new-messages.php` | `push_the_difference_has_been_returned_to_you` | أُعيد إليك فرق المبلغ بعد تعديل طلبك رقم {orderId}. |
+| `resources/lang/ks/new-messages.php` | `push_the_customer_has_chosen_how_to_pay_the_rest` | اختار العميل طريقة دفع المبلغ المتبقي من الطلب رقم {orderId}. |
+| `resources/lang/ks/new-messages.php` | `push_your_refund_has_been_made` | رُدّ إليك المبلغ الذي طلبت استرداده من الطلب رقم {orderId}. |
+| `resources/lang/ks/new-messages.php` | `push_the_refund_of_an_order_has_been_made` | رُدّ إلى العميل المبلغ الذي طلب استرداده من الطلب رقم {orderId}. |
+| `resources/lang/ks/new-messages.php` | `push_a_customer_asks_for_a_refund` | يطلب أحد العملاء استرداد مبلغ من الطلب رقم {orderId}. |
+| `resources/lang/ks/new-messages.php` | `push_your_refund_request_was_not_accepted` | لم يُقبل طلب الاسترداد الخاص بطلبك رقم {orderId}. التفاصيل في صفحة الطلب. |
+| `resources/lang/ks/new-messages.php` | `push_a_refund_request_was_not_accepted` | لم يُقبل طلب الاسترداد الخاص بالطلب رقم {orderId}. |
+| `resources/lang/ks/new-messages.php` | `push_there_is_news_of_a_refund_request` | هناك جديد في طلب استرداد من الطلب رقم {orderId}. |
+| `resources/lang/ks/new-messages.php` | `push_you_have_a_new_order` | لديك طلب جديد رقم {orderId}. |
+| `resources/lang/ks/new-messages.php` | `push_an_order_is_yours_to_deliver` | أُسند إليك توصيل الطلب رقم {orderId}. |
+| `resources/lang/ks/new-messages.php` | `push_the_administration_has_chosen_a_rider` | عيّنت الإدارة مندوبًا لتوصيل الطلب رقم {orderId}. |
+| `resources/lang/ks/new-messages.php` | `push_your_pay_for_a_delivery_has_been_set` | تم تحديد أجرك عن توصيل الطلب رقم {orderId}. |
+| `resources/lang/ks/new-messages.php` | `push_the_day_of_a_delivery_has_been_set` | موعد تسليم الطلب رقم {orderId} هو {time}. |
+| `resources/lang/ks/new-messages.php` | `push_a_delivery_has_been_put_off` | تأجّل تسليم الطلب رقم {orderId}. |
+| `resources/lang/ks/new-messages.php` | `push_a_message_from_the_administration` | لديك رسالة جديدة من إدارة المتجر. |
+| `resources/lang/ks/new-messages.php` | `push_a_message_from_a_shop` | لديك رسالة جديدة من {shopName} |
+| `resources/lang/ks/new-messages.php` | `push_a_message_from_a_customer` | لديك رسالة جديدة من {userName} |
+| `resources/lang/ks/new-messages.php` | `push_a_message_from_a_rider` | لديك رسالة جديدة من {deliveryManName} |
+| `resources/lang/ks/new-messages.php` | `push_a_friend_you_invited_has_ordered` | قدّم أحد الأصدقاء الذين دعوتهم طلبًا. |
+| `resources/lang/ks/new-messages.php` | `push_a_friend_you_invited_has_got_the_order` | وصل طلب أحد الأصدقاء الذين دعوتهم. |
+| `resources/lang/ks/new-messages.php` | `push_your_product_has_been_accepted` | وافقت الإدارة على منتجك. |
+| `resources/lang/ks/new-messages.php` | `push_your_product_was_not_accepted` | لم توافق الإدارة على منتجك. يُرجى مراجعة صفحة المنتج. |
+| `resources/lang/ks/new-messages.php` | `push_the_administration_has_received_your_cash` | استلمت الإدارة النقد الذي حصّلته. |
+| `resources/lang/ks/new-messages.php` | `push_the_shop_has_received_your_cash` | استلم المتجر النقد الذي حصّلته. |
+| `resources/lang/ks/new-messages.php` | `push_your_withdrawal_request_has_an_answer` | وصل الرد على طلب السحب. التفاصيل في محفظتك. |
+| `resources/lang/ks/new-messages.php` | `withdraw_request_denied` | لم تتم الموافقة على طلب السحب |
+| `resources/lang/ks/new-messages.php` | `what_is_not_written_arrives_with_a_ready_sentence` | ما لم يُكتب يصل بجملة جاهزة كما تراها على الهاتف. |
+| `resources/lang/ks/new-messages.php` | `the_letters_the_invoices_and_the_receipts_carry_the_logo_of_the_site` | تحمل رسائل البريد والفواتير وإيصالات نقطة البيع الشعار نفسه الذي يظهر في الموقع. |
+| `resources/lang/ks/new-messages.php` | `seller_tax_number` | الرقم الضريبي للبائع |
+| `resources/lang/ks/new-messages.php` | `from_one_day_to_another` | من :from إلى :to |
+| `resources/lang/ks/new-messages.php` | `the_name_the_courier_gave_your_shop` | اسم متجرك لدى شركة التوصيل |
+| `resources/lang/ks/new-messages.php` | `it_goes_with_every_parcel_so_that_the_courier_knows_it_is_yours_ask_the_courier_for_it` | يُرسل مع كل شحنة لتعرف الشركة أنها من متجرك. اطلبه من الشركة. |
+| `resources/lang/ks/new-messages.php` | `write_the_name_the_courier_gave_your_shop_before_you_switch_it_on` | اكتب اسم متجرك لدى شركة التوصيل قبل التفعيل. |
+| `resources/lang/ks/new-messages.php` | `market_IT` | إيطاليا |
+| `resources/lang/ks/new-messages.php` | `market_FR` | فرنسا |
+| `resources/lang/ks/new-messages.php` | `Master_Admin` | المدير الرئيسي |
+| `resources/lang/ks/new-messages.php` | `this_link_is_incomplete_or_no_longer_works` | هذا الرابط غير مكتمل أو لم يعد صالحًا. |
+| `resources/lang/ks/new-messages.php` | `marketplace_ids_help_with_that_of_the_country` | معرّف واحد أو أكثر لأسواق أمازون، يُفصل بينها بفواصل (مثل :id لسوق :country). المعرّف الأول هو معرّف السوق الأساسي. |
+| `resources/lang/ks/new-messages.php` | `this_is_still_offered_for_another_country_so_turn_it_off_first` | ما زال هذا معروضًا لبلد آخر، فأوقفه أو احذفه أولًا |
+| `resources/lang/ks/new-messages.php` | `only_a_package_made_for_this_shop_belongs_here` | ضع هنا حزمة أُعدّت لهذا المتجر فقط. أي حزمة من مكان آخر تستبدل شكله ونصوصه وإصلاحاته. |
+| `resources/lang/sa/messages.php` | `if_GST_number_is_disabled_here_it_will_not_show_in_invoice` | لن يظهر الرقم الضريبي في الفاتورة |
+| `resources/lang/sa/messages.php` | `product_request_approved_message` | الموافقة على منتج |
+| `resources/lang/sa/new-messages.php` | `hold_phone_invalid` | رقم هاتف المستلم ليس رقمًا صحيحًا من أرقام الدولة التي تُرسل إليها الشحنة. |
+| `resources/lang/sa/new-messages.php` | `marketplace_ids_help` | معرّف واحد أو أكثر لأسواق أمازون، يُفصل بينها بفواصل. المعرّف الأول هو معرّف السوق الأساسي. |
+| `resources/lang/sa/new-messages.php` | `dispatch_reason_destination_not_supported` | الطلب موجّه إلى دولة لا يمكن توصيله إليها |
+| `resources/lang/sa/new-messages.php` | `product_has_no_category` | ليس في أي قسم، فلا يمكن تحديد نوع منتج القناة ولا الحكم بقواعد المنتجات الخاضعة للتنظيم. |
+| `resources/lang/sa/new-messages.php` | `regulated_product_clearance_help` | قواعد المالك تعدّ هذا المنتج من المنتجات الخاضعة للتنظيم: لا يُعرض حتى يُسجّل هنا مرجع الترخيص أو التسجيل أو القرار الذي يسمح به. ولا يُسجّله إلا مدير يملك وحدة قنوات البيع. |
 | `resources/lang/sa/new-messages.php` | `decimals_are_those_of_each_currency_and_this_number_is_for_a_currency_without_its_own` | تُكتب الأسعار بعدد الخانات العشرية لعملتها. يُستخدم هذا الرقم فقط لعملة لا يعرف المتجر خاناتها العشرية. |
 | `resources/lang/sa/new-messages.php` | `refusal_phone_needs_country_code` | يجب أن يبدأ رقم الهاتف برمز الدولة، مثل ‎:number |
+| `resources/lang/sa/new-messages.php` | `the_two_rings_run_while_something_is_fetched` | ما يظهر أثناء الجلب |
+| `resources/lang/sa/new-messages.php` | `two_parts_as_the_two_rings_of_the_name` | جزآن متصلان |
+| `resources/lang/sa/new-messages.php` | `enter_a_currency_code_such_as_sar` | اكتب رمز العملة من ثلاثة أحرف، مثل :currency. |
 | `resources/lang/sa/new-messages.php` | `selling_in_several_countries` | البيع في أكثر من بلد |
 | `resources/lang/sa/new-messages.php` | `it_is_on_and_each_country_below_is_opened_or_paused_on_its_own` | مفعّل. كل بلد في القائمة أدناه يُفتح أو يُوقف وحده. |
 | `resources/lang/sa/new-messages.php` | `it_is_off_so_the_shop_sells_in_one_country_and_nobody_is_asked_to_choose_one` | معطّل. المتجر يبيع في بلد واحد، ولا يُطلب من أحد اختيار بلد |
@@ -62046,6 +62280,80 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `the_site_shows_these_three_pictures` | يعرض الموقع هذه الصور الثلاث |
 | `resources/lang/sa/new-messages.php` | `switched_off_it_shows_the_logo_drawn_with_its_look` | عند إيقافه يظهر الشعار المرسوم مع تصميم الموقع. |
 | `resources/lang/sa/new-messages.php` | `by_night_and_on_a_dark_ground_stands_the_logo_of_the_foot` | في الوضع الداكن وعلى الخلفيات الداكنة يظهر شعار أسفل الموقع. |
+| `resources/lang/sa/new-messages.php` | `it_has_never_passed` | لم ينجح قط |
+| `resources/lang/sa/new-messages.php` | `the_latest_run_failed` | فشل آخر تشغيل |
+| `resources/lang/sa/new-messages.php` | `passed_:when` | نجح :when |
+| `resources/lang/sa/new-messages.php` | `passed_last_:when` | كان آخر نجاح له :when |
+| `resources/lang/sa/new-messages.php` | `products_assigned_:assigned_and_with_an_approved_mapping_:mapped` | المنتجات المسندة: :assigned، ولها ربط معتمد: :mapped |
+| `resources/lang/sa/new-messages.php` | `the_sweep_has_never_run` | لم يعمل الفحص الدوري قط |
+| `resources/lang/sa/new-messages.php` | `the_sweep_last_ran_:when` | عمل الفحص الدوري آخر مرة :when |
+| `resources/lang/sa/new-messages.php` | `nothing_waits_in_a_queue_the_sweep_does_the_work` | لا شيء ينتظر في طابور: الفحص الدوري كل دقيقة ينجز العمل |
+| `resources/lang/sa/new-messages.php` | `it_cannot_be_measured_on_a_queue_kept_in_:driver` | لا يمكن قياسه لطابور محفوظ في :driver |
+| `resources/lang/sa/new-messages.php` | `the_table_of_the_waiting_jobs_is_missing` | جدول المهام المنتظرة غير موجود |
+| `resources/lang/sa/new-messages.php` | `jobs_that_have_waited_longer_than_:minutes_minutes_:count` | مهام تنتظر منذ أكثر من :minutes دقائق: :count |
+| `resources/lang/sa/new-messages.php` | `shipments_the_provider_accepted_:count` | الشحنات التي قبلها المزوّد: :count |
+| `resources/lang/sa/new-messages.php` | `the_latest_came_:when` | وصل آخرها :when |
+| `resources/lang/sa/new-messages.php` | `shipments_that_wait_for_a_decision_:count` | شحنات بانتظار قرار: :count |
+| `resources/lang/sa/new-messages.php` | `the_cash_on_delivery_settlement_is_not_verified` | تسوية الدفع عند الاستلام غير موثّقة |
+| `resources/lang/sa/new-messages.php` | `myfatoorah_ready_to_take_payments` | ماي فاتورة جاهزة لاستقبال الدفعات |
+| `resources/lang/sa/new-messages.php` | `myfatoorah_switched_off_on_this_page` | ماي فاتورة متوقفة من هذه الصفحة |
+| `resources/lang/sa/new-messages.php` | `myfatoorah_digital_payment_is_off_for_the_whole_store` | الدفع الإلكتروني متوقف في المتجر كله |
+| `resources/lang/sa/new-messages.php` | `myfatoorah_no_api_key_saved_for_the_selected_mode` | لا يوجد مفتاح محفوظ للحساب المختار |
+| `resources/lang/sa/new-messages.php` | `myfatoorah_no_webhook_secret_saved` | المفتاح السري لإشعارات الشركة غير محفوظ، ولا يمكن الوثوق بإشعار من دونه |
+| `resources/lang/sa/new-messages.php` | `myfatoorah_store_currency_is_not_settled_by_this_account` | هذا الحساب لا يسوّي المبالغ بعملة المتجر |
+| `resources/lang/sa/new-messages.php` | `myfatoorah_address_for_real_payments_in_this_country_is_not_entered_yet` | عنوان ماي فاتورة للدفعات الحقيقية في هذا البلد غير مسجّل على هذا الخادم بعد |
+| `resources/lang/sa/new-messages.php` | `push_we_have_received_your_order` | استلمنا طلبك رقم {orderId}. شكرًا لك. |
+| `resources/lang/sa/new-messages.php` | `push_your_order_is_confirmed` | تم تأكيد طلبك رقم {orderId}. |
+| `resources/lang/sa/new-messages.php` | `push_we_are_preparing_your_order` | نجهّز الآن طلبك رقم {orderId}. |
+| `resources/lang/sa/new-messages.php` | `push_your_order_is_on_its_way` | طلبك رقم {orderId} في الطريق إليك. |
+| `resources/lang/sa/new-messages.php` | `push_your_order_has_been_delivered` | وصل طلبك رقم {orderId}. شكرًا لتسوّقك معنا. |
+| `resources/lang/sa/new-messages.php` | `push_an_order_has_been_delivered` | تم تسليم الطلب رقم {orderId}. |
+| `resources/lang/sa/new-messages.php` | `push_your_order_has_been_returned` | تم إرجاع طلبك رقم {orderId}. |
+| `resources/lang/sa/new-messages.php` | `push_your_order_could_not_be_delivered` | تعذّر تسليم طلبك رقم {orderId}. يُرجى التواصل معنا. |
+| `resources/lang/sa/new-messages.php` | `push_your_order_has_been_canceled` | تم إلغاء طلبك رقم {orderId}. |
+| `resources/lang/sa/new-messages.php` | `push_an_order_has_been_canceled` | تم إلغاء الطلب رقم {orderId}. |
+| `resources/lang/sa/new-messages.php` | `push_your_order_has_been_changed` | تم تعديل طلبك رقم {orderId}. التفاصيل في صفحة الطلب. |
+| `resources/lang/sa/new-messages.php` | `push_an_order_has_been_changed` | تم تعديل الطلب رقم {orderId}. التفاصيل في صفحة الطلب. |
+| `resources/lang/sa/new-messages.php` | `push_the_difference_has_been_returned_to_you` | أُعيد إليك فرق المبلغ بعد تعديل طلبك رقم {orderId}. |
+| `resources/lang/sa/new-messages.php` | `push_the_customer_has_chosen_how_to_pay_the_rest` | اختار العميل طريقة دفع المبلغ المتبقي من الطلب رقم {orderId}. |
+| `resources/lang/sa/new-messages.php` | `push_your_refund_has_been_made` | رُدّ إليك المبلغ الذي طلبت استرداده من الطلب رقم {orderId}. |
+| `resources/lang/sa/new-messages.php` | `push_the_refund_of_an_order_has_been_made` | رُدّ إلى العميل المبلغ الذي طلب استرداده من الطلب رقم {orderId}. |
+| `resources/lang/sa/new-messages.php` | `push_a_customer_asks_for_a_refund` | يطلب أحد العملاء استرداد مبلغ من الطلب رقم {orderId}. |
+| `resources/lang/sa/new-messages.php` | `push_your_refund_request_was_not_accepted` | لم يُقبل طلب الاسترداد الخاص بطلبك رقم {orderId}. التفاصيل في صفحة الطلب. |
+| `resources/lang/sa/new-messages.php` | `push_a_refund_request_was_not_accepted` | لم يُقبل طلب الاسترداد الخاص بالطلب رقم {orderId}. |
+| `resources/lang/sa/new-messages.php` | `push_there_is_news_of_a_refund_request` | هناك جديد في طلب استرداد من الطلب رقم {orderId}. |
+| `resources/lang/sa/new-messages.php` | `push_you_have_a_new_order` | لديك طلب جديد رقم {orderId}. |
+| `resources/lang/sa/new-messages.php` | `push_an_order_is_yours_to_deliver` | أُسند إليك توصيل الطلب رقم {orderId}. |
+| `resources/lang/sa/new-messages.php` | `push_the_administration_has_chosen_a_rider` | عيّنت الإدارة مندوبًا لتوصيل الطلب رقم {orderId}. |
+| `resources/lang/sa/new-messages.php` | `push_your_pay_for_a_delivery_has_been_set` | تم تحديد أجرك عن توصيل الطلب رقم {orderId}. |
+| `resources/lang/sa/new-messages.php` | `push_the_day_of_a_delivery_has_been_set` | موعد تسليم الطلب رقم {orderId} هو {time}. |
+| `resources/lang/sa/new-messages.php` | `push_a_delivery_has_been_put_off` | تأجّل تسليم الطلب رقم {orderId}. |
+| `resources/lang/sa/new-messages.php` | `push_a_message_from_the_administration` | لديك رسالة جديدة من إدارة المتجر. |
+| `resources/lang/sa/new-messages.php` | `push_a_message_from_a_shop` | لديك رسالة جديدة من {shopName} |
+| `resources/lang/sa/new-messages.php` | `push_a_message_from_a_customer` | لديك رسالة جديدة من {userName} |
+| `resources/lang/sa/new-messages.php` | `push_a_message_from_a_rider` | لديك رسالة جديدة من {deliveryManName} |
+| `resources/lang/sa/new-messages.php` | `push_a_friend_you_invited_has_ordered` | قدّم أحد الأصدقاء الذين دعوتهم طلبًا. |
+| `resources/lang/sa/new-messages.php` | `push_a_friend_you_invited_has_got_the_order` | وصل طلب أحد الأصدقاء الذين دعوتهم. |
+| `resources/lang/sa/new-messages.php` | `push_your_product_has_been_accepted` | وافقت الإدارة على منتجك. |
+| `resources/lang/sa/new-messages.php` | `push_your_product_was_not_accepted` | لم توافق الإدارة على منتجك. يُرجى مراجعة صفحة المنتج. |
+| `resources/lang/sa/new-messages.php` | `push_the_administration_has_received_your_cash` | استلمت الإدارة النقد الذي حصّلته. |
+| `resources/lang/sa/new-messages.php` | `push_the_shop_has_received_your_cash` | استلم المتجر النقد الذي حصّلته. |
+| `resources/lang/sa/new-messages.php` | `push_your_withdrawal_request_has_an_answer` | وصل الرد على طلب السحب. التفاصيل في محفظتك. |
+| `resources/lang/sa/new-messages.php` | `withdraw_request_denied` | لم تتم الموافقة على طلب السحب |
+| `resources/lang/sa/new-messages.php` | `what_is_not_written_arrives_with_a_ready_sentence` | ما لم يُكتب يصل بجملة جاهزة كما تراها على الهاتف. |
+| `resources/lang/sa/new-messages.php` | `the_letters_the_invoices_and_the_receipts_carry_the_logo_of_the_site` | تحمل رسائل البريد والفواتير وإيصالات نقطة البيع الشعار نفسه الذي يظهر في الموقع. |
+| `resources/lang/sa/new-messages.php` | `seller_tax_number` | الرقم الضريبي للبائع |
+| `resources/lang/sa/new-messages.php` | `from_one_day_to_another` | من :from إلى :to |
+| `resources/lang/sa/new-messages.php` | `the_name_the_courier_gave_your_shop` | اسم متجرك لدى شركة التوصيل |
+| `resources/lang/sa/new-messages.php` | `it_goes_with_every_parcel_so_that_the_courier_knows_it_is_yours_ask_the_courier_for_it` | يُرسل مع كل شحنة لتعرف الشركة أنها من متجرك. اطلبه من الشركة. |
+| `resources/lang/sa/new-messages.php` | `write_the_name_the_courier_gave_your_shop_before_you_switch_it_on` | اكتب اسم متجرك لدى شركة التوصيل قبل التفعيل. |
+| `resources/lang/sa/new-messages.php` | `market_IT` | إيطاليا |
+| `resources/lang/sa/new-messages.php` | `market_FR` | فرنسا |
+| `resources/lang/sa/new-messages.php` | `Master_Admin` | المدير الرئيسي |
+| `resources/lang/sa/new-messages.php` | `this_link_is_incomplete_or_no_longer_works` | هذا الرابط غير مكتمل أو لم يعد صالحًا. |
+| `resources/lang/sa/new-messages.php` | `marketplace_ids_help_with_that_of_the_country` | معرّف واحد أو أكثر لأسواق أمازون، يُفصل بينها بفواصل (مثل :id لسوق :country). المعرّف الأول هو معرّف السوق الأساسي. |
+| `resources/lang/sa/new-messages.php` | `this_is_still_offered_for_another_country_so_turn_it_off_first` | ما زال هذا معروضًا لبلد آخر، فأوقفه أو احذفه أولًا |
+| `resources/lang/sa/new-messages.php` | `only_a_package_made_for_this_shop_belongs_here` | ضع هنا حزمة أُعدّت لهذا المتجر فقط. أي حزمة من مكان آخر تستبدل شكله ونصوصه وإصلاحاته. |
 
 ## The Flutter apps
 
