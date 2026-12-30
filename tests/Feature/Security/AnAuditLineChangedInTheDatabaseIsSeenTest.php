@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Security;
 
+use App\Services\Audit\TiesKeptOutside;
 use App\Services\Audit\TrailLinks;
 use App\Services\AuditLogger;
 use Illuminate\Support\Facades\DB;
@@ -171,6 +172,70 @@ class AnAuditLineChangedInTheDatabaseIsSeenTest extends TestCase
 
         $this->artisan('gcc:audit:verify --begin-anew')->assertSuccessful()->run();
         $this->artisan('gcc:audit:verify')->assertSuccessful()->run();
+    }
+
+    /** Written during the update by a program from before it: once the owner has looked, a warning, and a later one is an alarm again. */
+    public function test_lines_without_a_seal_are_accepted_up_to_the_moment_the_owner_says_so(): void
+    {
+        config(['monitoring.backup.directory' => $this->outside . '/copies']);
+        $unsealed = static fn (string $action): int => DB::table('audit_logs')->insertGetId(['action' => $action, 'created_at' => now(), 'updated_at' => now()]);
+        $this->artisan('gcc:audit:verify')->assertSuccessful()->run();
+        [$first, $second] = [$unsealed('order.updated'), $unsealed('order.paid')];
+        $this->artisan('gcc:audit:verify')->expectsOutputToContain("Line {$first} (order.updated) has no seal")->assertFailed()->run();
+
+        $this->artisan('gcc:audit:verify --begin-anew')->expectsOutputToContain("2 line(s) have no seal and were accepted with --begin-anew, up to line {$second}")->assertSuccessful()->run();
+
+        // The logs of old days are thrown away, and what was accepted is said again with each tie.
+        File::move(glob($this->outside . '/audit-ties-*.log')[0], $this->outside . '/audit-ties-2020-01-01.log');
+        $this->artisan('gcc:audit:verify')->expectsOutputToContain('2 line(s) have no seal')->assertSuccessful()->run();
+        $logs = glob($this->outside . '/audit-ties-*.log');
+        $this->assertCount(2, $logs);
+        File::delete($logs[0]);
+        $this->artisan('gcc:audit:verify')->expectsOutputToContain('2 line(s) have no seal')->assertSuccessful()->run();
+        File::delete($logs[1]);
+        $this->artisan('gcc:audit:verify')->expectsOutputToContain('2 line(s) have no seal')->assertSuccessful()->run();
+
+        $later = $unsealed('payout.approved');
+        $this->artisan('gcc:audit:verify')->expectsOutputToContain("Line {$later} (payout.approved) has no seal")->assertFailed()->run();
+    }
+
+    /** What was accepted is tied like any other line. */
+    public function test_an_accepted_line_that_is_changed_afterwards_is_seen(): void
+    {
+        $line = DB::table('audit_logs')->insertGetId(['action' => 'order.updated', 'created_at' => now()->subHours(2), 'updated_at' => now()]);
+        $this->artisan('gcc:audit:verify --begin-anew')->assertSuccessful()->run();
+        DB::table('audit_logs')->where('id', $line)->update(['action' => 'order.paid']);
+
+        $this->artisan('gcc:audit:verify')->expectsOutputToContain("Between line 0 and line {$line} the trail is not what it was")->assertFailed()->run();
+    }
+
+    /** An older copy put back has fewer lines, so what was accepted before says too much. */
+    public function test_the_last_word_of_the_owner_counts_and_not_the_highest_line(): void
+    {
+        $outside = app(TiesKeptOutside::class);
+        $outside->beginAnew(upToLine: 900);
+        $this->assertSame(900, $outside->acceptedUpToLine());
+
+        app(TrailLinks::class)->beginAnew();
+        $this->assertSame(4, $outside->acceptedUpToLine());
+    }
+
+    /** The database ends one of two checks that stand in each other's way, and asks for it to be tried once more. */
+    public function test_a_check_the_database_ended_for_another_one_ties_the_lines_at_the_next_try(): void
+    {
+        $ended = 0;
+        DB::connection()->beforeExecuting(static function (string $query) use (&$ended): void {
+            if ($ended < 2 && str_starts_with(strtolower($query), 'insert into') && str_contains($query, 'audit_log_links')) {
+                $ended++;
+                throw new \PDOException('SQLSTATE[40001]: Serialization failure: 1213 Deadlock found when trying to get lock; try restarting transaction');
+            }
+        });
+
+        $this->assertSame(4, app(TrailLinks::class)->link());
+
+        $this->assertSame(2, $ended);
+        $this->assertSame(1, DB::table('audit_log_links')->count());
+        $this->assertSame([], app(TrailLinks::class)->verify()['broken']);
     }
 
     public function test_nights_without_a_tie_are_told(): void
