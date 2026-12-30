@@ -34,6 +34,7 @@
                                     @include('web-views.partials._accepted-documents')
                                     <input type="hidden" name="payment_method" value="cash_on_delivery">
                                     <input type="hidden" name="bring_change_amount" id="bring_change_amount_value">
+                                    <input type="hidden" name="{{ \App\Services\Checkout\OneOrderPerCheckoutSubmit::FIELD }}" value="{{ $checkoutKey }}">
                                     @include('web-views.partials._way-to-pay', ['id' => 'cash_on_delivery', 'title' => translate('cash_on_Delivery'), 'text' => translate('you_pay_the_courier_when_the_order_reaches_you'), 'icon' => 'cash', 'says' => translate('place_order'), 'chosen' => true])
                                 </form>
                                 <div class="lk-way__needs bring_change_amount_section">
@@ -56,6 +57,7 @@
                                 <form action="{{ route('checkout-complete-wallet') }}" method="post" class="needs-validation" id="wallet_form">
                                     @csrf
                                     @include('web-views.partials._accepted-documents')
+                                    <input type="hidden" name="{{ \App\Services\Checkout\OneOrderPerCheckoutSubmit::FIELD }}" value="{{ $checkoutKey }}">
                                     @include('web-views.partials._way-to-pay', [
                                         'id' => 'wallet', 'title' => translate('pay_via_Wallet'), 'icon' => 'wallet', 'says' => $pays, 'terms' => false, 'shut' => $remain_balance < 0,
                                         'text' => translate('your_current_balance') . ': ' . webCurrencyConverter(amount: $customer_balance ?? 0),
@@ -110,6 +112,7 @@
                                     @csrf
                                     @include('web-views.partials._accepted-documents')
                                     <input type="hidden" id="pay_offline_method" name="payment_by">
+                                    <input type="hidden" name="{{ \App\Services\Checkout\OneOrderPerCheckoutSubmit::FIELD }}" value="{{ $checkoutKey }}">
                                     <div class="lk-way__kinds" role="group" aria-label="{{ translate('select_Payment_Method') }}">
                                         @foreach ($offline_payment_methods as $method)
                                             <button type="button" class="lk-chip offline_payment_button" id="{{ $method->id }}" aria-pressed="false">{{ $method->method_name }}</button>

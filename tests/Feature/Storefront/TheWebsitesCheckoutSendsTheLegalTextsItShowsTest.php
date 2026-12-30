@@ -161,6 +161,45 @@ class TheWebsitesCheckoutSendsTheLegalTextsItShowsTest extends ApiAddressTestCas
         $this->assertSame(json_encode($switchedOff), end($output));
     }
 
+    // ---- one opening of the page places one order ------------------------------------------------------------------------------------
+
+    /** @return array<string, array{string, array<string, mixed>}> the three ways that place the order at once */
+    public static function theFormsThatPlaceAnOrder(): array
+    {
+        return array_diff_key(self::theFormsOfThePage(), ['through a gateway' => null]);
+    }
+
+    /** The second click arrives while the basket still holds what was ordered, or is filled again: the order of the first is the answer. */
+    #[DataProvider('theFormsThatPlaceAnOrder')]
+    public function test_a_page_that_is_sent_twice_places_one_order_and_both_are_answered_alike(string $route, array $filledIn): void
+    {
+        (require database_path('migrations/2026_12_27_100100_create_checkout_idempotency_keys_table.php'))->up();
+        $sent = $filledIn + $this->sentBy(form: $this->formOf(html: $this->thePaymentPageOf(country: 'SA'), route: $route), ticked: true);
+        [$basket, $delivery] = [$this->rowsOf('carts'), $this->rowsOf('cart_shippings')];
+
+        $this->post(route($route), $sent)->assertRedirect(route('account-oder'));
+        $this->post(route($route), $sent)->assertRedirect(route('account-oder'));
+        $this->assertSame(1, DB::table('orders')->count(), 'the basket is empty by now');
+
+        // The two came so close together that the second read the basket, and a session, of before the order.
+        DB::table('carts')->insert($basket);
+        DB::table('cart_shippings')->insertOrIgnore($delivery);
+        session()->forget('checkout_key_of_the_placed_order');
+        $this->post(route($route), $sent)->assertRedirect(route('account-oder'));
+        $this->assertSame(1, DB::table('orders')->count());
+
+        $address = ['address_id' => DB::table('shipping_addresses')->value('id'), 'billing_address_id' => DB::table('shipping_addresses')->value('id')];
+        $nextPage = $this->withSession($address)->get(route('checkout-payment'))->assertOk()->getContent();
+        $this->post(route($route), $filledIn + $this->sentBy(form: $this->formOf(html: $nextPage, route: $route), ticked: true))->assertRedirect(route('account-oder'));
+        $this->assertSame(2, DB::table('orders')->count(), 'the page opened again is another order');
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function rowsOf(string $table): array
+    {
+        return DB::table($table)->get()->map(static fn (object $row): array => (array) $row)->all();
+    }
+
     // ---- the page and what a browser sends of it --------------------------------------------------------------------------------------
 
     private function thePaymentPageOf(string $country): string

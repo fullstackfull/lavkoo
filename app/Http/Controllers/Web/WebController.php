@@ -13,6 +13,7 @@ use App\Services\Payments\Bnpl\BnplOffer;
 use App\Services\Payments\CheckoutCurrency;
 use App\Services\Address\AddressSchema;
 use App\Services\Address\StorefrontAddressService;
+use App\Services\Checkout\OneOrderPerCheckoutSubmit;
 use App\Services\Checkout\OrderRefused;
 use App\Services\Customer\WalletOrderDebit;
 use App\Services\Analytics\Analytics;
@@ -76,6 +77,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -587,6 +589,7 @@ class WebController extends Controller
 
         if (session()->has('address_id') && session()->has('billing_address_id')) {
             return view(VIEW_FILE_NAMES['payment_details'], [
+                'checkoutKey' => (string) Str::uuid(),
                 'cashOnDeliveryBtnShow' => $cashOnDeliveryBtnShow,
                 'cash_on_delivery' => $cashOnDeliveryStatus,
                 'digital_payment' => getWebConfig(name: 'digital_payment'),
@@ -655,6 +658,10 @@ class WebController extends Controller
                 ]);
             }
             return back()->with('error', translate('Something_went_wrong'));
+        }
+
+        if (OneOrderPerCheckoutSubmit::wasPlacedOnTheWebsite(request: $request)) {
+            return $this->answerOfAPlacedOrder(request: $request);
         }
 
         $response = OrderManager::checkValidationForCheckoutPages($request);
@@ -826,27 +833,26 @@ class WebController extends Controller
             return back();
         }
 
-        $isNewCustomerInSession = session('newCustomerRegister');
-        session(['order_success_ids' => $orderIds, 'isNewCustomerInSession' => $isNewCustomerInSession]);
-        session()->forget('newCustomerRegister');
-        session()->forget('newRegisterCustomerInfo');
-        if ($request->ajax()) {
-            if (auth()->guard('customer')->check()) {
-                $redirectUrl = route('account-oder');
-            } else {
-                $redirectUrl = route('home');
-            }
-            return response()->json([
-                'status' => 1,
-                'message' => translate('Order_Placed_Successfully'),
-                'redirect' => $redirectUrl
+        $this->rememberTheOrdersOfThisSubmit(request: $request, orderIds: $orderIds);
 
-            ]);
-        }
-        if(auth()->guard('customer')->check()) {
-            return redirect()->route('account-oder');
-        }
-        return redirect(route('home'));
+        return $this->answerOfAPlacedOrder(request: $request);
+    }
+
+    /** @param list<int|string> $orderIds */
+    private function rememberTheOrdersOfThisSubmit(Request $request, array $orderIds): void
+    {
+        session(['order_success_ids' => $orderIds, 'isNewCustomerInSession' => session('newCustomerRegister')]);
+        session()->forget(['newCustomerRegister', 'newRegisterCustomerInfo']);
+        OneOrderPerCheckoutSubmit::rememberOnTheWebsite(request: $request);
+    }
+
+    private function answerOfAPlacedOrder(Request $request): RedirectResponse|JsonResponse
+    {
+        $redirectUrl = route(auth()->guard('customer')->check() ? 'account-oder' : 'home');
+
+        return $request->ajax()
+            ? response()->json(['status' => 1, 'message' => translate('Order_Placed_Successfully'), 'redirect' => $redirectUrl])
+            : redirect($redirectUrl);
     }
 
     public function getOrderPlaceView(Request $request): View
@@ -863,10 +869,14 @@ class WebController extends Controller
         ]);
     }
 
-    public function getOfflinePaymentCheckoutComplete(Request $request): View|RedirectResponse
+    public function getOfflinePaymentCheckoutComplete(Request $request): View|RedirectResponse|JsonResponse
     {
         if ($request['payment_method'] != 'offline_payment') {
             return back()->with('error', translate('something_went_wrong'));
+        }
+
+        if (OneOrderPerCheckoutSubmit::wasPlacedOnTheWebsite(request: $request)) {
+            return $this->answerOfAPlacedOrder(request: $request);
         }
 
         if (!session('address_id') && !session('billing_address_id')) {
@@ -991,18 +1001,17 @@ class WebController extends Controller
             return back();
         }
 
-        $isNewCustomerInSession = session('newCustomerRegister');
-        session(['order_success_ids' => $orderIds, 'isNewCustomerInSession' => $isNewCustomerInSession]);
-        session()->forget('newCustomerRegister');
-        session()->forget('newRegisterCustomerInfo');
-        if(auth()->guard('customer')->check()) {
-            return redirect()->route('account-oder');
-        }
-        return redirect(route('home'));
+        $this->rememberTheOrdersOfThisSubmit(request: $request, orderIds: $orderIds);
+
+        return $this->answerOfAPlacedOrder(request: $request);
     }
 
-    public function checkout_complete_wallet(Request $request): View|RedirectResponse
+    public function checkout_complete_wallet(Request $request): View|RedirectResponse|JsonResponse
     {
+        if (OneOrderPerCheckoutSubmit::wasPlacedOnTheWebsite(request: $request)) {
+            return $this->answerOfAPlacedOrder(request: $request);
+        }
+
         if (!session('address_id') && !session('billing_address_id')) {
             Toastr::error(translate('Please_update_address_information'));
             return redirect()->route('checkout-details');
@@ -1106,6 +1115,7 @@ class WebController extends Controller
 
         }
 
+        OneOrderPerCheckoutSubmit::rememberOnTheWebsite(request: $request);
         if (session()->has('payment_mode') && session('payment_mode') == 'app') {
             return redirect()->route('payment-success');
         }
