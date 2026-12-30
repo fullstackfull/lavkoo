@@ -162,13 +162,44 @@ final class ExperienceStyles
     /** The light palette turned round: a section that stands on the brand's own colour. */
     private static function brand(array $colors): array
     {
+        $contrast = new ExperienceContrast();
         $on = static fn (int $share): string => self::mix(over: $colors['primary'], color: $colors['on_primary'], share: $share);
+        // A pane is raised above the ground of the brand as far as its own words are still read on it.
+        $raised = static function (int $share) use ($contrast, $colors, $on): string {
+            while ($share > 0 && $contrast->ratio($colors['on_primary'], $on($share)) < ExperienceContrast::TEXT) {
+                $share--;
+            }
+
+            return $on($share);
+        };
+        $grounds = [$colors['primary'], $raised(9), $raised(15)];
+        $readable = static fn (string $colour, int $from = 0): string => self::readableOn($grounds, colour: $colour, ink: $colors['on_primary'], from: $from);
 
         return [
             'primary' => $colors['on_primary'], 'on_primary' => $colors['primary'],
-            'background' => $colors['primary'], 'surface' => $on(9), 'surface_alt' => $on(15), 'text' => $colors['on_primary'], 'muted_text' => $on(78), 'border' => $on(26),
-            'glass_tint' => $on(12),
+            'background' => $colors['primary'], 'surface' => $grounds[1], 'surface_alt' => $grounds[2], 'text' => $colors['on_primary'], 'muted_text' => $readable($colors['primary'], from: 78),
+            'border' => $on(26), 'glass_tint' => $raised(12),
+            'success' => $readable($colors['success']), 'warning' => $readable($colors['warning']), 'error' => $readable($colors['error']),
         ] + $colors;
+    }
+
+    /**
+     * A colour brought towards the ink of the brand's ground until it is read on it and on what is raised above it; the ink itself where nothing less is read.
+     *
+     * @param  list<string>  $grounds
+     */
+    private static function readableOn(array $grounds, string $colour, string $ink, int $from): string
+    {
+        $contrast = new ExperienceContrast();
+
+        for ($share = $from; $share < 100; $share += 2) {
+            $brought = self::mix(over: $colour, color: $ink, share: $share);
+            if (min(array_map(static fn (string $ground): float => $contrast->ratio($brought, $ground), $grounds)) >= ExperienceContrast::TEXT) {
+                return $brought;
+            }
+        }
+
+        return $ink;
     }
 
     /** One colour laid over another, `share` percent of it. */
