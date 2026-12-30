@@ -28,7 +28,7 @@
 .k-stand__place.is-low .k-stand__said > span { color: var(--p-warn); }
 .k-stand__place.is-sold_out .k-stand__said > span { color: var(--p-bad); }
 .k-stand__place.is-hidden .k-stand__goods > i { opacity: .42; filter: saturate(.25); }
-.k-stand__place.is-none { opacity: .62; }
+.k-stand__place.is-none { .k-stand__goods { opacity: .62; } .k-stand__said > :is(b, span) { color: var(--p-muted); } }
 .k-stand__place[aria-current] { .k-stand__goods::before { background: linear-gradient(180deg, color-mix(in srgb, var(--p-sand-lo) 78%, transparent), color-mix(in srgb, var(--p-sand-lo) 14%, transparent)); } .k-stand__said > span { background: var(--p-lamp); color: var(--p-lamp-ink); } }
 body.has-side .k-stand { @media (min-width: 1200px) { .k-stand__place { padding-inline: 6px; column-gap: 8px; } .k-stand__goods { padding-inline: 4px; > i { width: 36px; height: 76px; + i { margin-inline-start: -8px; } } } .k-stand__said > b { font-size: 27px; } } }
 // Four on a shelf where there is room, two shelves of two where there is not.

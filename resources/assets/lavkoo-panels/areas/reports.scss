@@ -62,7 +62,7 @@
 .k-river-stage__one { display: grid; gap: 26px; > .k-empty { padding-block: 10px 20px; } }
 .k-river { display: grid; grid-template-columns: 148px minmax(0, 1fr) 96px; grid-template-rows: 268px auto; column-gap: 14px; ul { margin: 0; padding: 0; list-style: none; }
   li { margin: 0; min-width: 0; font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--p-muted); b { display: block; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--p-text); text-align: start; } }
-  .is-dry { opacity: .72; b { font-weight: 500; } }
+  .is-dry b { font-weight: 500; color: var(--p-muted); }
 }
 [dir="rtl"] .k-river li b { text-align: end; }
 .k-river__comes { display: grid; grid-auto-rows: minmax(0, 1fr); align-items: center; }
