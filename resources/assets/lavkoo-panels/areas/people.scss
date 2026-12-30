@@ -1,0 +1,50 @@
+// The people and shops with a public page: who they are, what they recommend, how their cards look.
+@import "../mixins";
+
+.k-people { > * + * { margin-top: var(--p-gap); } details > summary { cursor: pointer; list-style: none; &::-webkit-details-marker { display: none; } } }
+.k-people__words, .k-people__names { gap: 14px 24px; &.active { display: grid; } }
+.k-people__names { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: 4px 14px; }
+.k-people__titles { padding-block: 15px; border-top: 1px solid var(--p-line); }
+.k-people__do { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding-top: 16px; }
+
+// ---- everybody on one list
+.k-people__list { margin: 0; padding: 0; list-style: none; > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: center; gap: 6px 14px; margin: 0; padding: 12px 20px; border-top: 1px solid var(--p-line); > form { margin: 0; } } a:not(.k-round) { font-weight: 700; color: var(--p-text); &:hover { text-decoration: underline; } } small { display: block; font-size: 13.5px; color: var(--p-muted); } svg { color: var(--p-em); } .k-round svg { color: inherit; } }
+.k-people__face { display: grid; place-items: center; width: 52px; height: 60px; overflow: hidden; border-radius: 26px 26px 10px 10px; background: var(--p-fill); > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; } > i { font-style: normal; font-size: 22px; color: var(--p-sand); } }
+.k-people__state { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--p-muted); white-space: nowrap; &::before { content: ""; width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; } &.is-shown { color: var(--p-text); &::before { background: var(--p-em); box-shadow: none; } } }
+@media (max-width: 599px) { .k-people__list > li { grid-template-columns: auto minmax(0, 1fr) auto; padding-inline: 14px; > .k-people__state { grid-column: 2; order: 1; } > form { display: none; } } }
+
+// ---- one of them
+.k-people__pictures { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 400px); gap: 24px; padding-block: 15px; align-items: start; }
+.k-people__without { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; }
+.k-people__also { display: flex; flex-wrap: wrap; gap: 8px 20px; label { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; margin: 0; } }
+.k-people__address { display: flex; align-items: center; gap: 8px; > span { color: var(--p-muted); white-space: nowrap; } }
+
+// ---- the products somebody recommends, in their order
+.k-people__find { position: relative; padding-top: 12px; > ul { position: absolute; inset-inline: 0; top: 100%; z-index: 5; max-height: 340px; margin: 4px 0 0; padding: 6px; overflow: auto; list-style: none; border-radius: 18px; background: var(--p-surface); box-shadow: var(--p-shadow-3, 0 20px 50px rgb(0 0 0 / .2)); > li { margin: 0; padding: 12px; } } button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; border: 0; border-radius: 12px; background: none; color: var(--p-text); text-align: start; &:hover, &:focus-visible { background: var(--p-fill); } img { border-radius: 8px; } } }
+.k-people__goods { margin: 14px 0 0; padding: 0; list-style: none; counter-reset: place; > li { display: grid; grid-template-columns: 26px 52px minmax(0, 1.1fr) minmax(0, .8fr) minmax(0, 1.4fr) auto; align-items: center; gap: 8px 12px; margin: 0; padding: 10px 0; border-top: 1px solid var(--p-line); counter-increment: place; cursor: grab; &::before { content: counter(place); text-align: center; font-size: 14px; color: var(--p-muted); } &.is-held { opacity: .45; } > img { width: 52px; height: 52px; object-fit: cover; border-radius: 10px; background: var(--p-fill); } > b { font-size: 14.5px; line-height: 1.5; } } }
+.k-people__move { display: inline-flex; gap: 2px; }
+.k-people__new > summary { display: inline-flex; align-items: center; gap: 9px; min-height: 42px; margin-bottom: 12px; padding-inline: 18px; border-radius: 21px; background: var(--p-fill); font-weight: 600; }
+@media (max-width: 991px) { .k-people__goods > li { grid-template-columns: 26px 52px minmax(0, 1fr) auto; > .form-control { grid-column: 3 / -1; } > .k-people__move { grid-row: 1; grid-column: 4; } } .k-people__names { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 599px) { .k-people__pictures { grid-template-columns: minmax(0, 1fr); } }
+
+// ---- a type, folded until it is asked for
+.k-people__type { > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; > b { font-size: 16.5px; } > small { color: var(--p-muted); } > .k-people__state { margin-inline-start: auto; } } &[open] > summary { padding-bottom: 14px; > svg { rotate: 180deg; } } }
+
+// ---- the twelve designs, drawn small
+.k-people__designs { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 16px 14px; }
+.k-people__design { position: relative; display: grid; gap: 8px; margin: 0; text-align: center; font-size: 13.5px; line-height: 1.45; cursor: pointer; > input { position: absolute; opacity: 0; } > .k-mini { transition: box-shadow var(--p-fast); } > input:checked + .k-mini { box-shadow: 0 0 0 3px var(--p-em); } > input:focus-visible + .k-mini { outline: 2px solid var(--p-focus); outline-offset: 5px; } > input:checked ~ span { font-weight: 700; } }
+.k-mini { --ink: color-mix(in srgb, var(--p-text) 62%, transparent); --face: color-mix(in srgb, var(--p-sand) 55%, var(--p-surface)); --night: #0b3b2a; --gold: #e2c391; position: relative; display: block; height: 132px; overflow: hidden; border-radius: 16px; background: var(--p-fill);
+  > * { position: absolute; display: block; border: 0; } > b { inset: 14px 28% 48px; border-radius: 99px 99px 8px 8px; background: var(--face); } > s { inset: auto 26% 28px; height: 7px; border-radius: 4px; background: var(--ink); } > u { inset: auto 34% 14px; height: 5px; border-radius: 3px; background: var(--ink); opacity: .5; }
+  &.is-store_logo { background: repeating-linear-gradient(90deg, var(--night) 0 14px, var(--gold) 14px 28px) 0 0 / 100% 26px no-repeat, var(--p-fill); > b { inset: 38px 28% 50px; border-radius: 10px; } }
+  &.is-circular_story > b { inset: 16px 0 auto; width: 70px; height: 70px; margin-inline: auto; border-radius: 50%; outline: 2.5px solid var(--gold); outline-offset: 4px; }
+  &:is(.is-full_cover, .is-editorial) { background: linear-gradient(var(--face), var(--night)); > b { display: none; } > s, > u { inset-inline: 12px 40%; background: #fff; } } &.is-editorial { border-radius: 0; > s { height: 13px; bottom: 26px; } }
+  &:is(.is-luxury_creator, .is-featured_campaign, .is-expandable) { background: var(--night); > b { inset: 20px 12px 20px auto; width: 40%; background: none; box-shadow: inset 0 0 0 1.5px var(--gold); } > s, > u { inset-inline: 12px 58%; background: var(--gold); bottom: 66px; } > u { bottom: 52px; } }
+  &.is-featured_campaign { background: linear-gradient(120deg, var(--gold), var(--night) 60%); > b { border-radius: 12px; } } &.is-expandable::after { content: "+"; position: absolute; inset-inline: 0; bottom: 4px; text-align: center; color: var(--gold); }
+  &.is-minimal { background: none; box-shadow: inset 0 0 0 1px var(--p-line-strong); > b { display: none; } > s { inset: 48px 40% auto 14px; height: 9px; } > u { inset: 68px 30% auto 14px; } }
+  &.is-horizontal_compact { > b { inset: 44px auto auto 12px; width: 44px; height: 44px; border-radius: 50%; } > s { inset: 54px 14px auto 66px; } > u { inset: 70px 30px auto 66px; } }
+  &.is-product_showcase { > b { inset: 12px auto auto 12px; width: 32px; height: 32px; border-radius: 50%; } > s { inset: 24px 20px auto 54px; } > u { inset: 58px 12px 14px; height: auto; border-radius: 0; opacity: 1; background: repeating-linear-gradient(90deg, var(--face) 0 30%, transparent 30% 35%); } }
+  &.is-video_profile { background: linear-gradient(var(--face), var(--p-fill)); > b { inset: 34px 0 auto; width: 46px; height: 46px; margin-inline: auto; border-radius: 50%; background: rgb(255 255 255 / .85); &::after { content: ""; position: absolute; inset: 15px 14px 15px 18px; background: var(--night); clip-path: polygon(0 0, 100% 50%, 0 100%); } } } }
+
+// ---- the earlier states of the settings
+.k-people__history { ol { margin: 0; padding: 0; list-style: none; } li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 6px 14px; margin: 0; padding: 12px 0; border-top: 1px solid var(--p-line); > form { margin: 0; } } small { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 13px; color: var(--p-muted); } }
+.k-people > .k-word { flex-wrap: wrap; align-items: center; form { margin: 0; margin-inline-start: auto; } }

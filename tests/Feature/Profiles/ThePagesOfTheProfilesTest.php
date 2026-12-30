@@ -9,44 +9,22 @@ use App\Models\Profile\PublicProfile;
 use App\Models\Shop;
 use App\Services\Profiles\ProfileDirectory;
 use App\Services\Profiles\ProfileSettingRegistry;
-use App\Services\Profiles\ProfileSettings;
 use App\Services\Profiles\ProfileSheets;
 use App\Services\Profiles\ProfileWriter;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\PublicAnswers\OpensTheWholeShop;
 use Tests\Support\PublicAnswers\WholeShop;
-use Tests\TestCase;
 
 /** The lists and pages of the people and shops: not there while they are off, and saying only what is true while they are on. */
-class ThePagesOfTheProfilesTest extends TestCase
+class ThePagesOfTheProfilesTest extends ProfilesOfTheWholeShopTestCase
 {
-    use OpensTheWholeShop;
-
-    private const HELD = ['profile_collection_products', 'profile_collections', 'profile_names', 'profile_setting_revisions', 'profile_setting_sheets', 'profile_addresses', 'profile_type_links', 'public_profiles'];
-
     private PublicProfile $noor;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->openTheWholeShop();
-        foreach (self::HELD as $table) {
-            DB::table($table)->delete();
-        }
-        app(ProfileSettings::class)->forget();
-        ProfileType::query()->whereIn('key', ['influencer', 'vendor'])->update(['is_active' => true]);
-
-        $writer = app(ProfileWriter::class);
-        $this->noor = $writer->setStatus($writer->create(type: ProfileType::query()->where('key', 'influencer')->sole(), values: ['name' => 'Noor <Test>', 'slug' => 'noor', 'headline' => 'Little, and good']), PublicProfile::ACTIVE);
-        $list = ProfileCollection::query()->create(['profile_id' => $this->noor->id, 'kind' => 'picks']);
-        $list->products()->attach(WholeShop::PRODUCT, ['says' => 'I take it every evening']);
-    }
-
-    protected function tearDown(): void
-    {
-        app(ProfileSettings::class)->forget();
-        $this->closeTheWholeShop();
-        parent::tearDown();
+        ProfileType::query()->where('key', 'vendor')->update(['is_active' => true]);
+        $this->noor = $this->published('influencer', ['name' => 'Noor <Test>', 'slug' => 'noor', 'headline' => 'Little, and good']);
+        ProfileCollection::query()->create(['profile_id' => $this->noor->id, 'kind' => 'picks'])->products()->attach(WholeShop::PRODUCT, ['says' => 'I take it every evening']);
     }
 
     public function test_while_the_profiles_are_off_none_of_the_addresses_is_there_and_a_product_names_nobody(): void
@@ -134,15 +112,6 @@ class ThePagesOfTheProfilesTest extends TestCase
 
         $this->turnOn();
         $this->assertSame([url('/influencers'), url('/influencers/noor')], app(ProfileDirectory::class)->addresses());
-    }
-
-    /** @param array<string, mixed> $more */
-    private function turnOn(array $more = []): void
-    {
-        $sheets = app(ProfileSheets::class);
-        $sheet = $sheets->keepDraft($sheets->find('store'), ['system.on' => true, 'system.web' => true] + $more);
-        $sheets->publish(sheet: $sheet, seenRevision: $sheet->revision);
-        $this->app->forgetScopedInstances();
     }
 
     private function slugOfTheProduct(): string

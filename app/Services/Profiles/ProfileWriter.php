@@ -53,6 +53,17 @@ class ProfileWriter
         });
     }
 
+    /** @param array<string, array<string, ?string>> $words language => field => words, for the languages beside the first one */
+    public function translate(PublicProfile $profile, array $words): void
+    {
+        DB::transaction(function () use ($profile, $words): void {
+            $changed = $profile->writeTranslations($words);
+            if ($changed !== []) {
+                $this->record('words_changed', $profile, null, $changed);
+            }
+        });
+    }
+
     /** Another name for the same person: abilities, account and money are elsewhere and are not touched. */
     public function changeType(PublicProfile $profile, ProfileType $type): PublicProfile
     {
