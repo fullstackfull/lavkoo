@@ -46,6 +46,11 @@ final class ThePapersOfATillSaleAddUpTest extends SellerAppTillTestCase
                 ['itemPrice' => 10.001, 'itemDiscount' => 0.0, 'extraDiscount' => 0.0, 'subTotal' => 10.001, 'couponDiscount' => 0.0, 'taxTotal' => 0.5, 'totalAmount' => 10.501],
                 [10.001],
             ],
+            'a coupon, an amount and a tax of 22 %' => [
+                ['lines' => [[18.9, 2, 3.6], [14.0, 1, 1.4]], 'extra' => 0.7, 'coupon' => 7.025, 'tax' => 8.5965, 'cost' => 47.671],
+                ['itemPrice' => 51.8, 'itemDiscount' => 5.0, 'extraDiscount' => 0.7, 'subTotal' => 46.1, 'couponDiscount' => 7.025, 'taxTotal' => 8.596, 'totalAmount' => 47.671],
+                [34.2, 12.6],
+            ],
             'a sale of whole coins is printed as it stands' => [
                 ['lines' => [[4.35, 7, 0.45]], 'extra' => 1, 'coupon' => 2.5, 'cost' => 26.5],
                 ['itemPrice' => 30.45, 'itemDiscount' => 0.45, 'extraDiscount' => 1.0, 'subTotal' => 29.0, 'couponDiscount' => 2.5, 'taxTotal' => 0.0, 'totalAmount' => 26.5],
@@ -140,7 +145,8 @@ final class ThePapersOfATillSaleAddUpTest extends SellerAppTillTestCase
             'cartItemValue' => array_map(static fn (array $line): array => ['price' => $line[0], 'quantity' => $line[1], 'productSubtotal' => $line[0] * $line[1] - $line[2]], $sale['lines']),
             'subtotal' => $net, 'discountOnProduct' => array_sum(array_column($sale['lines'], 2)), 'couponDiscount' => $coupon,
             'extraDiscount' => ($sale['kind'] ?? 'amount') === 'percent' ? ($net - $coupon) * $sale['extra'] / 100 : $sale['extra'] ?? 0,
-            'saleTax' => $sale['tax'] ?? 0, 'saleTotal' => $sale['cost'],
+            // The till hands the tax over twice: to its last digit, and rounded for the eye.
+            'totalTax' => $sale['tax'] ?? 0, 'saleTax' => round($sale['tax'] ?? 0, 3), 'saleTotal' => $sale['cost'],
         ]);
 
         self::assertSame(

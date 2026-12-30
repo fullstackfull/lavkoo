@@ -51,8 +51,10 @@ final class WholeCoinsOfATillSale
     public static function onTheScreen(array $cart): array
     {
         $lines = array_filter($cart['cartItemValue'], 'is_array');
+        // The till sells by the tax to its last digit, and `saleTax` is already rounded for the eye: 8.60 where the sale was cut with 8.5976 in it.
+        $tax = HowATillCountsASale::followsTheCheckout() ? $cart['saleTax'] : $cart['totalTax'] ?? $cart['saleTax'];
         $sums = self::thatAddUp([
-            'itemPrice' => $cart['subtotal'] + $cart['discountOnProduct'], 'shippingTotal' => 0, 'taxTotal' => $cart['saleTax'],
+            'itemPrice' => $cart['subtotal'] + $cart['discountOnProduct'], 'shippingTotal' => 0, 'taxTotal' => $tax,
             'itemDiscount' => $cart['discountOnProduct'], 'extraDiscount' => $cart['extraDiscount'], 'couponDiscount' => $cart['couponDiscount'], 'referAndEarnDiscount' => 0,
             'lines' => array_values(array_map(static fn (array $line): array => self::line((float) $line['price'] * (float) $line['quantity'], (float) $line['price'] * (float) $line['quantity'] - (float) $line['productSubtotal']), $lines)),
         ], (float) $cart['saleTotal'], [cartAmount(cart: $cart, amount: 1000000) / 1000000, cartCurrencySymbol(cart: $cart)['decimals']]);
