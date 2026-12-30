@@ -878,7 +878,9 @@ class OrderController extends BaseController
 
         if ($request['order_status'] == 'delivered') {
             $this->orderRepo->update(id: $request['id'], data: ['payment_status' => 'paid', 'is_pause' => 0]);
-            $this->orderDetailRepo->updateWhere(params: ['order_id' => $order['id']], data: ['delivery_status' => $request['order_status'], 'payment_status' => 'paid', 'refund_started_at' => now()]);
+            $this->orderDetailRepo->updateWhere(params: ['order_id' => $order['id']], data: ['delivery_status' => $request['order_status'], 'payment_status' => 'paid']);
+            // An edit has written a day of its own, and the days of a return are counted from the delivery.
+            $this->orderDetailRepo->updateWhere(params: ['order_id' => $order['id']] + ($order['edited_status'] ? [] : ['refund_started_at' => null]), data: ['refund_started_at' => now()]);
         }
         app(BnplOrderDesk::class)->afterTheMove(orderId: $order['id'], status: $request['order_status']);
         event(new OrderStatusEvent(key: $request['order_status'], type: 'customer', order: $order));

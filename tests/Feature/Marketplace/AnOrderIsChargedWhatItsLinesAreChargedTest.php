@@ -148,14 +148,10 @@ class AnOrderIsChargedWhatItsLinesAreChargedTest extends ApiAddressTestCase
     {
         $order = $this->sellThroughTheCheckout(country: 'SA', productId: self::SAUDI_PRODUCT, price: 200);
         $this->saveTheOrderFromTheSellerApp($order);
-        $this->assertNull(DB::table('order_details')->where('order_id', $order->id)->value('refund_started_at'));
-
-        DB::table('order_details')->where('order_id', $order->id)->update(['refund_started_at' => now()]);
         Carbon::setTestNow(now()->addDays(20));
         $this->deliverTheOrder($order);
 
-        $this->assertSame(now()->toDateTimeString(), Carbon::parse(DB::table('order_details')->where('order_id', $order->id)->value('refund_started_at'))->toDateTimeString(),
-            'also where an edit of the past had written a day of its own');
+        $this->assertSame(now()->toDateTimeString(), Carbon::parse(DB::table('order_details')->where('order_id', $order->id)->value('refund_started_at'))->toDateTimeString());
     }
 
     public function test_an_edit_and_the_ledger_that_follows_it_say_one_figure(): void

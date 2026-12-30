@@ -224,8 +224,7 @@ trait OrderEditManager
                     'discount_type' => $item['discount_type'] ?? null,
                     'is_stock_decreased' => $item['is_stock_decreased'] ?? 1,
                     'refund_request' => $item['refund_request'] ?? 0,
-                    // The days of a return are counted from the delivery, and an order that was delivered is not edited.
-                    'refund_started_at' => null,
+                    'refund_started_at' => $item['refund_started_at'] ?? $now,
                     'updated_at' => $now,
                 ] + BundleDiscountOfALine::toRecord(discount: (float) ($item[BundleDiscountOfALine::COLUMN] ?? 0))
             );

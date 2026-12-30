@@ -2,6 +2,7 @@
 
 namespace App\Services\Marketplace;
 
+use App\Models\CommissionRule;
 use App\Models\OrderDetail;
 use App\Models\OrderItemCommission;
 use App\Services\DiscountShares\OrderDiscountShares;
@@ -62,7 +63,7 @@ final class WhatAnOrderIsCharged
     public function whenItIsEdited(object $order, iterable $editedLines, float $paidForTheGoods): ?float
     {
         $recorded = $this->recordedOf($order->id);
-        if ($recorded->isEmpty()) {
+        if ($recorded->isEmpty() || ($recorded->whereNotNull('commission_rule_id')->isEmpty() && !$this->aRuleIsInForce())) {
             return null;
         }
 
@@ -102,6 +103,11 @@ final class WhatAnOrderIsCharged
         }
 
         return $isChargedByARule ? $this->money->kept(amount: $charged, currency: $currency) : null;
+    }
+
+    private function aRuleIsInForce(): bool
+    {
+        return Schema::hasTable('commission_rules') && CommissionRule::query()->active()->exists();
     }
 
     /** @return Collection<int, OrderItemCommission> */

@@ -590,7 +590,9 @@ class OrderController extends Controller
         if ($request['order_status'] == 'delivered') {
             $order->payment_status = 'paid';
             Order::where('id', $order->id)->update(['is_pause' => 0]);
-            OrderDetail::where('order_id', $order->id)->update(['delivery_status' => 'delivered', 'payment_status' => 'paid', 'refund_started_at' => now()]);
+            OrderDetail::where('order_id', $order->id)->update(['delivery_status' => 'delivered', 'payment_status' => 'paid']);
+            // An edit has written a day of its own, and the days of a return are counted from the delivery.
+            OrderDetail::where('order_id', $order['id'])->when(!$order['edited_status'], static fn ($lines) => $lines->whereNull('refund_started_at'))->update(['refund_started_at' => now()]);
         }
         OrderManager::getStockUpdateOnOrderStatusChange($order, $request->order_status);
         if ($request->order_status == 'delivered' && $order['seller_id'] != null) {
@@ -921,7 +923,7 @@ class OrderController extends Controller
                         'payment_status' => 'paid',
                         'is_pause' => 0,
                     ]);
-                    OrderDetail::where('order_id', $order->id)->update(['delivery_status' => 'delivered', 'payment_status' => 'paid']);
+                    OrderDetail::where('order_id', $order->id)->update(['delivery_status' => 'delivered', 'payment_status' => 'paid', 'refund_started_at' => now()]);
                 }
                 OrderManager::getStockUpdateOnOrderStatusChange($order, $request['order_status']);
                 if ($request['order_status'] == 'delivered' && $order['seller_id'] != null) {
