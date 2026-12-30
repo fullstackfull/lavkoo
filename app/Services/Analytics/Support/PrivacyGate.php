@@ -67,6 +67,12 @@ class PrivacyGate
         };
     }
 
+    /** Whether a page leaves the tags of other companies out altogether: the visitor said no, or their browser says it for them. */
+    public function keepsTagsBack(Request $request): bool
+    {
+        return $this->reason($request) === 'do_not_track' || $this->answer($request) === false;
+    }
+
     /** Whether an event of a visit that may not be measured is counted all the same, with nothing on it that says whose it was. */
     public function countsWithoutSayingWho(Request $request, AnalyticsEvent $event): bool
     {

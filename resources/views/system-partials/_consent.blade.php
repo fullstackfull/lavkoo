@@ -6,9 +6,9 @@
 @php
     $__gate = app(PrivacyGate::class);
     $__isAskedNotToTrack = $__gate->reason(request()) === 'do_not_track';
-    $__isKeptBack = $__isAskedNotToTrack || $__gate->answer(request()) === false;
+    $__isKeptBack = $__gate->keepsTagsBack(request());
     $__isMeasured = app(AnalyticsPolicy::class)->enabled();
-    $__hasTags = config('app.mode') === 'demo' || collect($web_config['analytic_scripts'] ?? [])->contains(static fn ($tag): bool => (bool) $tag['script_id']);
+    $__hasTags = config('app.mode') === 'demo' || getWebConfig(name: 'sharethis_property_id') || collect($web_config['analytic_scripts'] ?? [])->contains(static fn ($tag): bool => (bool) $tag['script_id']);
     $__asks = !$__isAskedNotToTrack && ($__isMeasured || $__hasTags) && app(ConsentRules::class)->ofThisShop() !== ConsentRules::DO_NOT_ASK;
 @endphp
 <template id="consent" data-consent-tags data-asks="{{ (int) $__asks }}" data-starts="{{ (int) $__gate->allows(request()) }}" data-kept-back="{{ (int) $__isKeptBack }}" data-days="{{ PrivacyGate::DAYS_AN_ANSWER_IS_KEPT }}"
