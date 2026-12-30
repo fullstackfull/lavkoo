@@ -13157,4 +13157,5 @@ return [
 	'when_you_refund_an_order_the_money_goes_back_into_the_wallet_of_the_customer_by_itself' => 'অর্ডারের টাকা ফেরত দিলে তা নিজে থেকেই গ্রাহকের ওয়ালেটে ফিরে যায়।',
 	'digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_before_the_product_is_shipped' => 'ডিজিটাল পেমেন্টে গ্রাহকেরা পণ্য পাঠানোর আগে কার্ড, ওয়ালেট বা ব্যাংকের মাধ্যমে অনলাইনে টাকা দিতে পারেন।',
 	'digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_when_they_place_the_order' => 'ডিজিটাল পেমেন্টে গ্রাহকেরা অর্ডার দেওয়ার সময় কার্ড, ওয়ালেট বা ব্যাংকের মাধ্যমে অনলাইনে টাকা দিতে পারেন।',
+	'trendyol_storefront_TR' => 'তুরস্ক',
 ];

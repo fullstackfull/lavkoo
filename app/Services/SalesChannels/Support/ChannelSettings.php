@@ -39,6 +39,10 @@ final class ChannelSettings
      * from and that nobody has checked it against Trendyol's own documentation.
      */
     public const TRENDYOL_STOREFRONTS = ['SA', 'AE', 'KW'];
+
+    /** What the form of a new account sends for Trendyol's Turkish marketplace. It is stored as an empty storefront code, which is how Trendyol reads it. */
+    public const TRENDYOL_TURKEY = 'TR';
+
     /**
      * The countries a noon account may name.
      *
@@ -109,6 +113,12 @@ final class ChannelSettings
     private static function homeOf(string $channel): string
     {
         return in_array(HomeCountry::code(), self::marketsOf($channel), true) ? HomeCountry::code() : '';
+    }
+
+    /** Whether a new account of this channel has no country until whoever connects it names one. */
+    public static function asksForItsCountry(string $channel): bool
+    {
+        return self::marketsOf($channel) !== [] && self::homeOf($channel) === '';
     }
 
     /** @return array<string, mixed> */
@@ -205,6 +215,9 @@ final class ChannelSettings
         }
 
         if ($channel === 'trendyol') {
+            if (!array_key_exists('storefront_code', $input) && self::asksForItsCountry('trendyol')) {
+                throw new InvalidArgumentException('Name the Trendyol storefront of this account: one of ' . implode(', ', self::marketsOf('trendyol')) . ', or empty for the Turkish marketplace.');
+            }
             $storefront = strtoupper(trim((string) $merged['storefront_code']));
             $serves = self::marketsOf('trendyol');
             if ($storefront !== '' && !in_array($storefront, $serves, true)) {

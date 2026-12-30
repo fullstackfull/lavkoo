@@ -13008,4 +13008,5 @@ return [
 	'when_you_refund_an_order_the_money_goes_back_into_the_wallet_of_the_customer_by_itself' => 'जब आप किसी ऑर्डर का पैसा लौटाते हैं, तो वह अपने आप ग्राहक के वॉलेट में वापस चला जाता है।',
 	'digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_before_the_product_is_shipped' => 'डिजिटल भुगतान से ग्राहक उत्पाद भेजे जाने से पहले कार्ड, वॉलेट या अपने बैंक के ज़रिए ऑनलाइन भुगतान कर सकते हैं।',
 	'digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_when_they_place_the_order' => 'डिजिटल भुगतान से ग्राहक ऑर्डर देते समय कार्ड, वॉलेट या अपने बैंक के ज़रिए ऑनलाइन भुगतान कर सकते हैं।',
+	'trendyol_storefront_TR' => 'तुर्किये',
 ];

@@ -129,10 +129,12 @@
         @include('admin-views.sales-channels.partials._switch', ['name' => 'settings[auto_link_exact_sku]', 'id' => 'amazon-auto-link', 'label' => translate('link_listings_with_an_exact_sku'), 'checked' => (bool) $setting('auto_link_exact_sku'), 'help' => translate('auto_link_help')])
         @include('admin-views.sales-channels.partials._switch', ['name' => 'settings[route_cod_orders]', 'id' => 'amazon-route-cod', 'label' => translate('route_cash_on_delivery_orders'), 'checked' => (bool) $setting('route_cod_orders'), 'help' => translate('route_cod_help')])
     @else
-        <x-k.field :label="translate('storefront_code')" for="trendyol-storefront" :error="$errors->first('settings.storefront_code') ?: null">
-            <select class="form-select" id="trendyol-storefront" name="settings[storefront_code]">
+        @php($asksForItsCountry = $creating && ChannelSettings::asksForItsCountry('trendyol'))
+        <x-k.field :label="translate('storefront_code')" for="trendyol-storefront" :required="$asksForItsCountry" :error="$errors->first('settings.storefront_code') ?: null">
+            <select class="form-select" id="trendyol-storefront" name="settings[storefront_code]" @required($asksForItsCountry)>
+                @if ($asksForItsCountry && blank($setting('storefront_code')))<option value="">{{ translate('Select_from_dropdown') }}</option>@endif
                 {{-- The markets the register names, and the one the account already has: a select without it would move the account at the next save. --}}
-                @foreach (array_unique([...ChannelSettings::marketsOf('trendyol'), '', strtoupper((string) $setting('storefront_code'))]) as $storefront)
+                @foreach (array_unique($asksForItsCountry ? [...ChannelSettings::marketsOf('trendyol'), ChannelSettings::TRENDYOL_TURKEY] : [...ChannelSettings::marketsOf('trendyol'), '', strtoupper((string) $setting('storefront_code'))]) as $storefront)
                     <option value="{{ $storefront }}" @selected(strtoupper((string) $setting('storefront_code')) === $storefront)>{{ $labels->trendyolStorefront($storefront) }}</option>
                 @endforeach
             </select>

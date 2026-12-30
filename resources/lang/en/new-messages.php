@@ -23863,4 +23863,5 @@ return [
 	'when_you_refund_an_order_the_money_goes_back_into_the_wallet_of_the_customer_by_itself' => 'When you refund an order, the money goes back into the customer\'s wallet by itself.',
 	'digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_before_the_product_is_shipped' => 'Digital payment lets customers pay online by card, by wallet or through their bank, before the product is shipped.',
 	'digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_when_they_place_the_order' => 'Digital payment lets customers pay online by card, by wallet or through their bank, when they place the order.',
+	'trendyol_storefront_TR' => 'Turkey',
 ];
