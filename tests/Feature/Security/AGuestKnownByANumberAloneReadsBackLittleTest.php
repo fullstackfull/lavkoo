@@ -127,6 +127,45 @@ class AGuestKnownByANumberAloneReadsBackLittleTest extends ApiAddressTestCase
         $this->assertSame(200, $steps());
     }
 
+    /** A gateway prints whom it is told on its page, so a payment names an old guest to nobody, through either door that starts one. */
+    public function test_a_payment_started_with_the_number_of_an_old_guest_names_nobody(): void
+    {
+        $this->anOldGuest(2);
+        $names = ['guest_id' => 2, 'customer_id' => 2, 'is_guest' => 1];
+        $inTheApp = ['payment_method' => 'hyper_pay', 'payment_platform' => 'app', 'payment_request_from' => 'app'];
+
+        foreach ([
+            'the app, as json' => fn (): TestResponse => $this->asks('POST', 'digital-payment', $names + $inTheApp),
+            'the app, as a form' => fn (): TestResponse => $this->post('/api/v1/digital-payment', $names + $inTheApp),
+            'the app, in the address' => fn (): TestResponse => $this->postJson('/api/v1/digital-payment?' . http_build_query($names), $inTheApp),
+            'the app, not saying so' => fn (): TestResponse => $this->postJson('/api/v1/digital-payment', ['payment_request_from' => 'web'] + $names + $inTheApp),
+            'the website, as the app' => fn (): TestResponse => $this->postJson('/customer/web-payment-request', $names + $inTheApp),
+            'the website' => fn (): TestResponse => $this->post('/customer/web-payment-request?' . http_build_query($names), ['payment_request_from' => 'web'] + $inTheApp),
+        ] as $door => $starts) {
+            DB::table('payment_requests')->delete();
+            $starts();
+
+            foreach (self::OF_THE_GUEST as $ofTheGuest) {
+                $this->assertStringNotContainsString($ofTheGuest, json_encode(DB::table('payment_requests')->get()), $door);
+            }
+            str_starts_with($door, 'the app, ') && $door !== 'the app, not saying so' && $this->assertSame(1, DB::table('payment_requests')->count(), "{$door}: the payment itself still starts");
+        }
+    }
+
+    /** What the guest has just typed is what its own payment says. */
+    public function test_a_payment_names_the_address_it_is_for(): void
+    {
+        $address = $this->savesAnAddress($this->anOldGuest(2)['guest']);
+        $this->travel(1)->minutes();
+        DB::table('shipping_addresses')->insert(['contact_person_name' => 'Somebody later', 'customer_id' => 2, 'is_guest' => 1, 'phone' => '0550000001', 'created_at' => now(), 'updated_at' => now()]);
+
+        $this->asks('POST', 'digital-payment', [
+            'guest_id' => 2, 'customer_id' => 2, 'is_guest' => 1, 'address_id' => $address, 'payment_method' => 'hyper_pay', 'payment_platform' => 'app', 'payment_request_from' => 'app',
+        ])->assertOk();
+
+        $this->assertSame(self::AN_ADDRESS['contact_person_name'], json_decode(DB::table('payment_requests')->value('payer_information'), true)['name']);
+    }
+
     public function test_the_basket_of_an_old_guest_is_kept(): void
     {
         $own = $this->anOldGuest(2);

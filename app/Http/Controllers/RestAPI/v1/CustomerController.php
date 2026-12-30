@@ -505,7 +505,7 @@ class CustomerController extends Controller
         $user = Helpers::getCustomerInformation($request);
 
         return $user == 'offline'
-            ? app(WhatAGuestReadsBack::class)->addressesOf(query: ShippingAddress::query(), guestId: $request->guest_id)
+            ? app(WhatAGuestReadsBack::class)->savedAddressesOf(query: ShippingAddress::query(), guestId: $request->guest_id)
             : ShippingAddress::where(['customer_id' => $user->id, 'is_guest' => '0']);
     }
 

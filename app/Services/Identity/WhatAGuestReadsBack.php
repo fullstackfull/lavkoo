@@ -38,7 +38,7 @@ final class WhatAGuestReadsBack
     }
 
     /** @param Builder<ShippingAddress> $query */
-    public function addressesOf(Builder $query, mixed $guestId): Builder
+    public function savedAddressesOf(Builder $query, mixed $guestId): Builder
     {
         $query->where(['customer_id' => $guestId, 'is_guest' => 1]);
 

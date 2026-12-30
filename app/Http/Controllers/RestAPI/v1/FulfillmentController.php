@@ -59,7 +59,7 @@ class FulfillmentController extends Controller
         $isGuest = $user === 'offline';
 
         $ownAddresses = $isGuest
-            ? app(WhatAGuestReadsBack::class)->addressesOf(query: ShippingAddress::query(), guestId: $request['guest_id'])
+            ? app(WhatAGuestReadsBack::class)->savedAddressesOf(query: ShippingAddress::query(), guestId: $request['guest_id'])
             : ShippingAddress::query()->where(['customer_id' => $user->id, 'is_guest' => 0]);
         $destination = $ownAddresses
             ->whereKey($request['address_id'])

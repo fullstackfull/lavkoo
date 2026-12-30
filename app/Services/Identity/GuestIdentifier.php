@@ -265,7 +265,7 @@ final class GuestIdentifier
     /** Whether this is the guest the shop put into the session this request came with. */
     private function isTheSessionsOwn(int|string $guestId): bool
     {
-        return (string) session('guest_id') === (string) $guestId;
+        return (string) $guestId !== '' && (string) session('guest_id') === (string) $guestId;
     }
 
     /** Whether the request carries this guest's secret, or is not asked for one. */
