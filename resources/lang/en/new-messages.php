@@ -23943,4 +23943,5 @@ return [
 	'the_basket_has_changed_look_at_it_again' => 'The basket has changed. Look at it again before you order it.',
 	'what_was_paid_for_is_carried_out_now' => 'What was paid for is carried out now',
 	'this_payment_was_finished_already' => 'This payment was finished already',
+	'that_order_was_placed_already_this_page_shows_your_new_basket' => 'That order was placed already. This page shows your new basket.',
 ];

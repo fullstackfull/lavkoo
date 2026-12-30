@@ -13088,4 +13088,5 @@ return [
 	'the_basket_has_changed_look_at_it_again' => 'टोकरी बदल गई है। ऑर्डर बनाने से पहले इसे फिर देखें।',
 	'what_was_paid_for_is_carried_out_now' => 'जिसके लिए भुगतान हुआ था वह अब पूरा हो गया है',
 	'this_payment_was_finished_already' => 'इस भुगतान का काम पहले ही पूरा हो चुका है',
+	'that_order_was_placed_already_this_page_shows_your_new_basket' => 'वह ऑर्डर पहले ही दिया जा चुका है। यह पेज आपकी नई टोकरी दिखाता है।',
 ];

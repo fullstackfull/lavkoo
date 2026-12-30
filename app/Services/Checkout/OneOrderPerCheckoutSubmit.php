@@ -4,6 +4,7 @@ namespace App\Services\Checkout;
 
 use ArrayAccess;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -47,6 +48,8 @@ final readonly class OneOrderPerCheckoutSubmit
     /** Where the session keeps the key of the last submit of the website that placed its order. */
     private const PLACED = 'checkout_key_of_the_placed_order';
 
+    private const PLACED_AT = 'checkout_key_of_the_placed_order_at';
+
     private const TABLE = 'checkout_idempotency_keys';
 
     /** The longest key that is stored. A client that sends more than this names no submit rather than a truncated one. */
@@ -73,17 +76,33 @@ final readonly class OneOrderPerCheckoutSubmit
         return ($key === null || $scope === null) ? null : new self(scope: $scope, key: $key);
     }
 
-    /** Whether the order of this submit of the website stands already, so that its repeat is answered as the first was and not by a basket that is empty now. */
-    public static function wasPlacedOnTheWebsite(Request $request): bool
+    /**
+     * When the order of this submit of the website was placed, or null while it was not: its repeat is answered as the first was and not by a basket that is
+     * empty now. The session knows the last submit; an earlier page that is still open is known by its key.
+     *
+     * @param int|string|null $customerId who is signed in, else the guest of this visit is meant
+     */
+    public static function placedOnTheWebsiteAt(Request $request, int|string|null $customerId): ?Carbon
     {
         $key = self::keyOn(request: $request);
+        if ($key === null || !$request->hasSession()) {
+            return null;
+        }
 
-        return $key !== null && $request->hasSession() && $request->session()->get(self::PLACED) === $key;
+        $scope = self::scopeOf(['customer_id' => $customerId ?? $request->session()->get('guest_id'), 'is_guest' => $customerId === null]);
+        $placedAt = match (true) {
+            $request->session()->get(self::PLACED) === $key => $request->session()->get(self::PLACED_AT),
+            $scope !== null && Schema::hasTable(self::TABLE) => DB::table(self::TABLE)
+                ->where(['customer_scope' => $scope, 'idempotency_key' => $key])->whereNotNull('order_ids')->value('updated_at'),
+            default => null,
+        };
+
+        return $placedAt === null ? null : Carbon::parse($placedAt);
     }
 
     public static function rememberOnTheWebsite(Request $request): void
     {
-        $request->session()->put(self::PLACED, self::keyOn(request: $request));
+        $request->session()->put([self::PLACED => self::keyOn(request: $request), self::PLACED_AT => now()->toDateTimeString()]);
     }
 
     /** False when this submit's key already belongs to another submit, whether that one has been written or is still writing. */

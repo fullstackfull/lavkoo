@@ -194,6 +194,27 @@ class TheWebsitesCheckoutSendsTheLegalTextsItShowsTest extends ApiAddressTestCas
         $this->assertSame(2, DB::table('orders')->count(), 'the page opened again is another order');
     }
 
+    /** Goods that came into the basket after the order are not in it, so nobody is told that they were ordered. */
+    #[DataProvider('theFormsThatPlaceAnOrder')]
+    public function test_an_old_page_that_is_sent_with_a_new_basket_opens_the_page_again_and_never_says_placed(string $route, array $filledIn): void
+    {
+        (require database_path('migrations/2026_12_27_100100_create_checkout_idempotency_keys_table.php'))->up();
+        $sent = $filledIn + $this->sentBy(form: $this->formOf(html: $this->thePaymentPageOf(country: 'SA'), route: $route), ticked: true);
+        [$basket, $delivery] = [$this->rowsOf('carts'), $this->rowsOf('cart_shippings')];
+        $this->post(route($route), $sent)->assertRedirect(route('account-oder'));
+
+        $this->travel(5)->minutes();
+        DB::table('carts')->insert(array_map(static fn (array $line): array => ['id' => $line['id'] + 100, 'updated_at' => now()] + $line, $basket));
+        DB::table('cart_shippings')->insertOrIgnore($delivery);
+
+        $this->post(route($route), $sent)->assertRedirect(route('checkout-payment'));
+        $this->post(route($route), $sent, ['X-Requested-With' => 'XMLHttpRequest'])->assertJson(['status' => 0, 'redirect' => route('checkout-payment')]);
+        session()->forget('checkout_key_of_the_placed_order');
+        $this->post(route($route), $sent)->assertRedirect(route('checkout-payment'));
+
+        $this->assertSame([1, count($basket)], [DB::table('orders')->count(), DB::table('carts')->count()]);
+    }
+
     /** @return list<array<string, mixed>> */
     private function rowsOf(string $table): array
     {

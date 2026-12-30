@@ -660,8 +660,8 @@ class WebController extends Controller
             return back()->with('error', translate('Something_went_wrong'));
         }
 
-        if (OneOrderPerCheckoutSubmit::wasPlacedOnTheWebsite(request: $request)) {
-            return $this->answerOfAPlacedOrder(request: $request);
+        if ($answer = $this->answerOfAPageThatPlacedItsOrder(request: $request)) {
+            return $answer;
         }
 
         $response = OrderManager::checkValidationForCheckoutPages($request);
@@ -846,6 +846,35 @@ class WebController extends Controller
         OneOrderPerCheckoutSubmit::rememberOnTheWebsite(request: $request);
     }
 
+    /**
+     * A second click is answered as the first was. Goods that came into the basket since are another order: they are not called placed, and the page is
+     * opened again for them.
+     */
+    private function answerOfAPageThatPlacedItsOrder(Request $request): RedirectResponse|JsonResponse|null
+    {
+        $placedAt = OneOrderPerCheckoutSubmit::placedOnTheWebsiteAt(request: $request, customerId: auth('customer')->id());
+        if ($placedAt === null) {
+            return null;
+        }
+
+        $hasNewGoods = Cart::query()
+            ->whereIn('cart_group_id', CartManager::get_cart_group_ids(request: $request, type: 'checked'))
+            ->where('is_checked', 1)
+            ->where('updated_at', '>', $placedAt)
+            ->exists();
+        if (!$hasNewGoods) {
+            return $this->answerOfAPlacedOrder(request: $request);
+        }
+
+        $message = translate('that_order_was_placed_already_this_page_shows_your_new_basket');
+        if ($request->ajax()) {
+            return response()->json(['status' => 0, 'message' => $message, 'redirect' => route('checkout-payment')]);
+        }
+        Toastr::info($message);
+
+        return redirect()->route('checkout-payment');
+    }
+
     private function answerOfAPlacedOrder(Request $request): RedirectResponse|JsonResponse
     {
         $redirectUrl = route(auth()->guard('customer')->check() ? 'account-oder' : 'home');
@@ -875,8 +904,8 @@ class WebController extends Controller
             return back()->with('error', translate('something_went_wrong'));
         }
 
-        if (OneOrderPerCheckoutSubmit::wasPlacedOnTheWebsite(request: $request)) {
-            return $this->answerOfAPlacedOrder(request: $request);
+        if ($answer = $this->answerOfAPageThatPlacedItsOrder(request: $request)) {
+            return $answer;
         }
 
         if (!session('address_id') && !session('billing_address_id')) {
@@ -1008,8 +1037,8 @@ class WebController extends Controller
 
     public function checkout_complete_wallet(Request $request): View|RedirectResponse|JsonResponse
     {
-        if (OneOrderPerCheckoutSubmit::wasPlacedOnTheWebsite(request: $request)) {
-            return $this->answerOfAPlacedOrder(request: $request);
+        if ($answer = $this->answerOfAPageThatPlacedItsOrder(request: $request)) {
+            return $answer;
         }
 
         if (!session('address_id') && !session('billing_address_id')) {

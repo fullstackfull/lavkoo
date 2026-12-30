@@ -13237,4 +13237,5 @@ return [
 	'the_basket_has_changed_look_at_it_again' => 'ঝুড়ি বদলে গেছে। অর্ডার করার আগে আবার দেখুন।',
 	'what_was_paid_for_is_carried_out_now' => 'যার জন্য টাকা দেওয়া হয়েছিল তা এখন সম্পন্ন হয়েছে',
 	'this_payment_was_finished_already' => 'এই পেমেন্টের কাজ আগেই শেষ হয়েছে',
+	'that_order_was_placed_already_this_page_shows_your_new_basket' => 'সেই অর্ডারটি আগেই দেওয়া হয়েছে। এই পাতায় আপনার নতুন ঝুড়ি দেখানো হচ্ছে।',
 ];

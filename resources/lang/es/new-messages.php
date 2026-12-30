@@ -20414,4 +20414,5 @@ return [
 	'the_basket_has_changed_look_at_it_again' => 'La cesta ha cambiado. Vuelva a mirarla antes de pedirla.',
 	'what_was_paid_for_is_carried_out_now' => 'Lo que se pagó ya está hecho',
 	'this_payment_was_finished_already' => 'Este pago ya estaba resuelto',
+	'that_order_was_placed_already_this_page_shows_your_new_basket' => 'Ese pedido ya se realizó. Esta página muestra su nueva cesta.',
 ];

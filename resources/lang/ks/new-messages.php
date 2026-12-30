@@ -20381,4 +20381,5 @@ return [
 	'the_basket_has_changed_look_at_it_again' => 'تغيّرت السلة. راجعها مرة أخرى قبل إنشاء الطلب.',
 	'what_was_paid_for_is_carried_out_now' => 'تم الآن تنفيذ ما دُفع ثمنه',
 	'this_payment_was_finished_already' => 'انتهت معالجة هذه الدفعة من قبل',
+	'that_order_was_placed_already_this_page_shows_your_new_basket' => 'تم تقديم ذلك الطلب من قبل. تعرض هذه الصفحة سلتك الجديدة.',
 ];
