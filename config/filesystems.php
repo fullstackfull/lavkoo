@@ -67,6 +67,13 @@ return [
             'visibility' => 'private',
         ],
 
+        /* The keys the shop signs in to others with. Under the same folder, and so under the same rule of the web server, as the private digital files above. */
+        'private_keys' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/keys'),
+            'visibility' => 'private',
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
