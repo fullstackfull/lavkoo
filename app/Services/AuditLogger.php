@@ -75,6 +75,7 @@ class AuditLogger
      *
      * @param string $action dotted name whose prefix is the module, e.g. 'settlement.approved'
      * @param array{type: string, id: int|string}|object|null $subject the record acted on
+     * @param array{type: string, id: int|string|null, name: ?string}|null $actor who did it, named by a caller whose door signs nobody in to a guard
      */
     public function record(
         string $action,
@@ -83,6 +84,7 @@ class AuditLogger
         ?array $after = null,
         ?array $context = null,
         ?string $country = null,
+        ?array $actor = null,
     ): ?AuditLog {
         try {
             if (!Schema::hasTable('audit_logs')) {
@@ -94,7 +96,7 @@ class AuditLogger
             }
 
             [$subjectType, $subjectId] = $this->resolveSubject($subject);
-            [$actorType, $actorId, $actorName] = $this->resolveActor();
+            [$actorType, $actorId, $actorName] = $actor === null ? $this->resolveActor() : [$actor['type'], $actor['id'], $actor['name']];
 
             $line = AuditLog::create($this->marketOf($country) + [
                 'actor_type' => $actorType,

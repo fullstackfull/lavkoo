@@ -194,17 +194,15 @@ class APaidOrderIsNotPutBackToUnpaidTest extends TestCase
     }
 
     /**
-     * Recording a payment is what the three surfaces are for, and all three still do it.
-     *
-     * The order is put back to unpaid by the fixture and left on a card method on purpose: both panels refuse to touch the status of an
-     * OFFLINE payment that is still unpaid (`Please confirm the offline payment information...`, the office's own step), and v3 refuses to
-     * mark a cash-on-delivery order paid before it is delivered. Neither is this test's subject, and a fixture that tripped either would
-     * report those refusals as this change's.
+     * Recording the cash is what the three surfaces are for, and all three still do it. Anything but cash waits for the administration
+     * ({@see OnlyTheAdministrationConfirmsATransferTest}), and v3 takes the cash of a delivered order only, so the order is both.
      */
     #[DataProvider('theSurfacesThatBelongToTheShop')]
     public function test_each_surface_still_records_a_payment(string $surface): void
     {
-        DB::table('orders')->where('id', self::PAID_ORDER)->update(['payment_status' => 'unpaid']);
+        DB::table('orders')->where('id', self::PAID_ORDER)->update([
+            'payment_status' => 'unpaid', 'payment_method' => 'cash_on_delivery', 'order_status' => 'delivered',
+        ]);
 
         $this->setThePaymentStatusThrough($surface, 'paid');
 

@@ -30765,4 +30765,5 @@ return [
 	'write_the_address_as_myfatoorah_gave_it_it_ends_in_myfatoorah_com' => 'اكتب العنوان كما أعطتك إياه ماي فاتورة. ينتهي بـ myfatoorah.com',
 	'only_where_paymera_gave_the_shop_one_the_saved_key_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'فقط إن أعطتك Paymera واحدًا. لا يُعرض المفتاح المحفوظ أبدًا، وترك الحقل فارغًا يبقيه كما هو',
 	'take_the_saved_key_away' => 'احذف المفتاح المحفوظ',
+	'the_administration_confirms_this_payment_please_wait_for_it' => 'الإدارة هي التي تؤكد هذه الدفعة. يرجى انتظار تأكيدها.',
 ];

@@ -20357,4 +20357,5 @@ return [
 	'write_the_address_as_myfatoorah_gave_it_it_ends_in_myfatoorah_com' => 'Escriba la dirección tal como se la dio MyFatoorah. Termina en myfatoorah.com',
 	'only_where_paymera_gave_the_shop_one_the_saved_key_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'Solo si Paymera le dio una. La clave guardada nunca se muestra, y un campo vacío la deja como está',
 	'take_the_saved_key_away' => 'Quitar la clave guardada',
+	'the_administration_confirms_this_payment_please_wait_for_it' => 'La administración confirma este pago. Espere su confirmación.',
 ];

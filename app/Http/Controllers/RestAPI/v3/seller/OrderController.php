@@ -54,6 +54,7 @@ use App\Services\Refund\CancellationRefund;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Payments\DeliveryMoneyFacts;
 use App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst;
+use App\Services\Payments\WhoConfirmsAPayment;
 
 
 class OrderController extends Controller
@@ -550,7 +551,7 @@ class OrderController extends Controller
             paymentMethod: (string) $order['payment_method'],
             paymentIsPaid: $order['payment_status'] == 'paid',
         ))) {
-            return response()->json(['status' => 0, 'message' => translate($moneyFirst)], 202);
+            return response()->json(['status' => 0, 'message' => translate(WhoConfirmsAPayment::toldOutsideTheOffice(refusalKey: $moneyFirst, paymentMethod: $order['payment_method']))], 202);
         }
 
         $walletStatus = getWebConfig(name: 'wallet_status');
@@ -722,8 +723,14 @@ class OrderController extends Controller
                 ], 404);
             }
 
-            $order->payment_status = $request['payment_status'];
-            $order->save();
+            if ($request['payment_status'] == 'paid' && $refusal = WhoConfirmsAPayment::refusalKey(order: $order)) {
+                return response()->json(['success' => 0, 'message' => translate($refusal), 'errors' => [['code' => 'order', 'message' => translate($refusal)]]], 403);
+            }
+
+            app(WhoConfirmsAPayment::class)->recordPaid(
+                order: $order,
+                write: static fn (): bool => $order->forceFill(['payment_status' => 'paid'])->save(),
+            );
             return response()->json(['message' => translate('Payment status updated')], 200);
         }
         return response()->json([
@@ -815,6 +822,14 @@ class OrderController extends Controller
                     'status' => 0,
                     'message' => translate('Please mark as paid before delivered this order.'),
                 ], 403);
+            }
+
+            if ($moneyFirst = WhenADeliveryNeedsItsMoneyFirst::refusalKey(channel: WhenADeliveryNeedsItsMoneyFirst::SELLER_API_V3, facts: new DeliveryMoneyFacts(
+                statusIsDelivered: $request['order_status'] == 'delivered',
+                paymentMethod: (string) $order['payment_method'],
+                paymentIsPaid: $order['payment_status'] == 'paid',
+            ))) {
+                return response()->json(['status' => 0, 'message' => translate(WhoConfirmsAPayment::toldOutsideTheOffice(refusalKey: $moneyFirst, paymentMethod: $order['payment_method']))], 403);
             }
 
             if ($request['order_status'] == 'delivered') {

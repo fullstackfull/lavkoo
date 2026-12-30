@@ -29,14 +29,12 @@ namespace App\Services\Payments;
  * The condition the vendor panel already applies -- a prepaid order whose payment is not paid may not be marked delivered -- is the one
  * rule, and it is NEVER more permissive than what a channel does today: the readings are
  *
- *   'as_each_channel_does_today'  the default: the table above, unchanged, to the condition
- *   'one_rule'                    each channel's own refusal, AND the vendor panel's prepaid-unpaid refusal on top of it
+ *   'one_rule'                    the default: each channel's own refusal, AND the vendor panel's prepaid-unpaid refusal on top of it
+ *   'as_each_channel_does_today'  the table above, as it was before the owner decided
  *
- * It ships on the default, not because the default is right but because the one rule TAKES AWAY something an operator can do today: an
- * admin who has the money in hand and delivers before recording it is refused until they record it (`update-payment-status`, which both
- * the panel and the seller app already have), and a courier cannot record a payment at all, so a prepaid order the office left unpaid
- * sticks until somebody in the office clears it. Which of those an operator should meet is the owner's, in
- * `docs/gcc/OPEN-FINANCIAL-DECISIONS.md`; an unrecognised value is read as the default.
+ * The owner decided on 2026-12-30 (decision 3 of the master plan) that an online or transfer order is not delivered before the gateway or
+ * the administration confirmed its money, so the one rule is what ships and what an unrecognised value is read as. The administration
+ * records the payment on the order first; who may record what is {@see WhoConfirmsAPayment}.
  */
 final class WhenADeliveryNeedsItsMoneyFirst
 {
@@ -83,9 +81,9 @@ final class WhenADeliveryNeedsItsMoneyFirst
 
     public static function reading(): string
     {
-        $chosen = (string) config(self::SETTING, self::AS_EACH_CHANNEL_DOES_TODAY);
+        $chosen = (string) config(self::SETTING, self::ONE_RULE);
 
-        return in_array($chosen, self::READINGS, true) ? $chosen : self::AS_EACH_CHANNEL_DOES_TODAY;
+        return in_array($chosen, self::READINGS, true) ? $chosen : self::ONE_RULE;
     }
 
     /**

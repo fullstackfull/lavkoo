@@ -82,6 +82,7 @@ use App\Services\Refund\RefundClaims;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Payments\DeliveryMoneyFacts;
 use App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst;
+use App\Services\Payments\WhoConfirmsAPayment;
 
 class OrderController extends BaseController
 {
@@ -388,8 +389,12 @@ class OrderController extends BaseController
             ToastMagic::error(translate('Order_already_paid'));
             return back();
         }
+        if ($refusal = WhoConfirmsAPayment::refusalKey(order: $order)) {
+            ToastMagic::error(translate($refusal));
+            return back();
+        }
         try {
-            DB::transaction(function () use ($order, $validated) {
+            app(WhoConfirmsAPayment::class)->recordPaid(order: $order, write: function () use ($order, $validated): void {
                 $order->update([
                     'payment_status' => 'paid',
                     'edit_due_amount' => 0,
@@ -672,6 +677,10 @@ class OrderController extends BaseController
             ToastMagic::error(translate('Due_amount_must_be_equal_to_due_amount'));
             return redirect()->back();
         }
+        if (WhoConfirmsAPayment::aTransferOfTheBalanceWaits(order: $order)) {
+            ToastMagic::error(translate(WhoConfirmsAPayment::ONLY_THE_ADMINISTRATION));
+            return redirect()->back();
+        }
         $history = OrderEditHistory::where('order_id', $validated['order_id'])->latest('id')->first();
         if (!$history) {
             ToastMagic::error(translate('No_edit_history_found'));
@@ -742,7 +751,7 @@ class OrderController extends BaseController
             paymentMethod: (string) $order['payment_method'],
             paymentIsPaid: $order['payment_status'] == 'paid',
         ))) {
-            return response()->json(['status' => 0, 'message' => translate($moneyFirst)]);
+            return response()->json(['status' => 0, 'message' => translate(WhoConfirmsAPayment::toldOutsideTheOffice(refusalKey: $moneyFirst, paymentMethod: $order['payment_method']))]);
         }
 
         if ($order['edit_due_amount'] > 0 && $order?->latestEditHistory?->order_due_payment_method == 'cash_on_delivery' && $order?->latestEditHistory?->order_due_payment_status == 'unpaid' && $order['shipping_responsibility'] == 'inhouse_shipping' && $request['order_status'] == 'delivered') {
@@ -965,7 +974,17 @@ class OrderController extends BaseController
             ]);
         }
 
-        $this->orderRepo->update(id: $request['id'], data: ['payment_status' => $request['payment_status']]);
+        if ($request['payment_status'] === 'paid') {
+            if ($refusal = WhoConfirmsAPayment::refusalKey(order: $order)) {
+                return response()->json(['status' => 0, 'message' => translate($refusal)]);
+            }
+
+            app(WhoConfirmsAPayment::class)->recordPaid(
+                order: $order,
+                write: fn (): mixed => $this->orderRepo->update(id: $request['id'], data: ['payment_status' => 'paid']),
+            );
+        }
+
         return response()->json([
             'status' => 1,
             'message' => translate('status_change_successfully')

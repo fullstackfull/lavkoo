@@ -447,22 +447,10 @@ class OrderController extends BaseController
             return back();
         }
         try {
-            DB::transaction(function () use ($order, $validated) {
-                $order->update([
-                    'order_amount' => $order['order_amount'] + $order['edit_due_amount'],
-                    'payment_status' => 'paid',
-                    'edit_due_amount' => 0,
-                ]);
-
-                if ($order?->latestEditHistory) {
-                    $this->orderEditHistoryRepo->updateWhere(params: ['id' => $order?->latestEditHistory?->id], data: [
-                        'order_due_payment_status' => 'paid',
-                        'order_due_payment_method' => $order?->latestEditHistory?->order_due_payment_method,
-                        'order_due_transaction_ref' => '',
-                        'order_due_payment_note' => 'Marked as paid by admin',
-                    ]);
-                }
-            });
+            if (!app(OrderPaymentStatusByHand::class)->receiveAll(orderId: $order['id'], note: 'Marked as paid by admin')) {
+                ToastMagic::error(translate('Order_already_paid'));
+                return back();
+            }
             ToastMagic::success(translate('Mark_as_paid_successfully'));
         } catch (\Throwable $e) {
             report($e);

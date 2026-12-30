@@ -13180,4 +13180,5 @@ return [
 	'write_the_address_as_myfatoorah_gave_it_it_ends_in_myfatoorah_com' => 'মাইফাতুরাহ যেভাবে দিয়েছে ঠিকানাটি সেভাবে লিখুন। এটি myfatoorah.com দিয়ে শেষ হয়',
 	'only_where_paymera_gave_the_shop_one_the_saved_key_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'শুধু Paymera দিয়ে থাকলে। সংরক্ষিত কী কখনো দেখানো হয় না, আর ঘর খালি রাখলে তা যেমন আছে তেমনই থাকে',
 	'take_the_saved_key_away' => 'সংরক্ষিত কী মুছে দিন',
+	'the_administration_confirms_this_payment_please_wait_for_it' => 'এই পেমেন্ট প্রশাসন নিশ্চিত করে। অনুগ্রহ করে তাদের নিশ্চিতকরণের জন্য অপেক্ষা করুন।',
 ];

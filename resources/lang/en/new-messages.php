@@ -23886,4 +23886,5 @@ return [
 	'write_the_address_as_myfatoorah_gave_it_it_ends_in_myfatoorah_com' => 'Write the address as MyFatoorah gave it to you. It ends in myfatoorah.com',
 	'only_where_paymera_gave_the_shop_one_the_saved_key_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'Only if Paymera gave you one. The saved key is never shown, and an empty field leaves it as it is',
 	'take_the_saved_key_away' => 'Remove the saved key',
+	'the_administration_confirms_this_payment_please_wait_for_it' => 'The administration confirms this payment. Please wait for it.',
 ];

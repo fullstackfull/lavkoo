@@ -28,6 +28,7 @@ use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use App\Services\Payments\DeliveryMoneyFacts;
 use App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst;
+use App\Services\Payments\WhoConfirmsAPayment;
 
 
 class OrderController extends Controller
@@ -276,7 +277,7 @@ class OrderController extends Controller
             paymentMethod: (string) $order->payment_method,
             paymentIsPaid: $order->payment_status == 'paid',
         ))) {
-            return response()->json(['success' => 0, 'message' => translate($moneyFirst)], 200);
+            return response()->json(['success' => 0, 'message' => translate(WhoConfirmsAPayment::toldOutsideTheOffice(refusalKey: $moneyFirst, paymentMethod: $order['payment_method']))], 200);
         }
 
         if ($order->order_status == 'delivered') {
@@ -437,8 +438,17 @@ class OrderController extends Controller
                 ], 403);
             }
 
-            $order->payment_status = $request['payment_status'];
-            $order->save();
+            if ($request['payment_status'] == 'paid' && $refusal = WhoConfirmsAPayment::refusalKey(order: $order)) {
+                return response()->json(['success' => 0, 'message' => translate($refusal), 'errors' => [['code' => 'order', 'message' => translate($refusal)]]], 403);
+            }
+
+            if ($request['payment_status'] == 'paid') {
+                app(WhoConfirmsAPayment::class)->recordPaid(
+                    order: $order,
+                    write: static fn (): bool => $order->forceFill(['payment_status' => 'paid'])->save(),
+                    by: ['type' => 'seller', 'id' => $seller['id'], 'name' => trim($seller['f_name'] . ' ' . $seller['l_name'])],
+                );
+            }
             return response()->json(['message' => translate('Payment status updated')], 200);
         }
         return response()->json([
