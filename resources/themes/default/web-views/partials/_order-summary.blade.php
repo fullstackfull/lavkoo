@@ -110,7 +110,7 @@ $goOn = match (true) {
             @include('web-views.partials._mixed-provider-notice', ['cartProductIds' => $cart->where('is_checked', 1)->pluck('product_id')])
             <label class="lk-choice is-many is-plain lk-sums__terms">
                 <input type="checkbox" class="payment-input-checkbox"><span class="lk-choice__mark" aria-hidden="true"></span>
-                <span class="lk-choice__said">@include('web-views.partials._texts-agreed-to')</span>
+                <span class="lk-choice__said">@include('web-views.partials._texts-agreed-to', ['first' => 'terms-and-conditions'])</span>
             </label>
         @endif
 
@@ -136,7 +136,7 @@ $goOn = match (true) {
     @if (str_contains(request()->url(), 'checkout-payment'))
         <label class="lk-choice is-many is-plain">
             <input type="checkbox" class="payment-input-checkbox"><span class="lk-choice__mark" aria-hidden="true"></span>
-            <span class="lk-choice__said">@include('web-views.partials._texts-agreed-to')</span>
+            <span class="lk-choice__said">@include('web-views.partials._texts-agreed-to', ['first' => 'terms-and-conditions'])</span>
         </label>
     @endif
     <div class="lk-thumb__row">
