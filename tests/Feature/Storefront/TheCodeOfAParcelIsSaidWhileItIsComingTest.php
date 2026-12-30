@@ -22,7 +22,7 @@ class TheCodeOfAParcelIsSaidWhileItIsComingTest extends StorefrontTestCase
 
         $this->createOrderPageTables();
         if (!Schema::hasColumn('orders', 'verification_code')) {
-            Schema::table('orders', fn ($table) => $table->string('verification_code')->nullable());
+            Schema::table('orders', fn ($table) => $table->string('verification_code')->default('0'));
         }
         DB::table('business_settings')->updateOrInsert(['type' => 'order_verification'], ['value' => '1']);
         $this->signIn();
