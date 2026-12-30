@@ -270,6 +270,12 @@ class ScheduleDefinition
         */
         $schedule->command('api:snapshot')->weeklyOn(1, '04:10')->withoutOverlapping();
 
+        // Whether a line of the panel's audit trail was changed past the application, and the ties of the lines written since. A night without it is told by the next one.
+        $schedule->command('gcc:audit:verify')->dailyAt('03:20')->withoutOverlapping(60);
+
+        // The network address of a visitor without an account goes after the days the owner names; a visitor with nothing goes only once the owner named days for that.
+        $schedule->command('gcc:guests:forget')->dailyAt('03:35')->withoutOverlapping(60);
+
         // The shop's own copy, registered once the owner named a folder for it. It asks every hour whether the hour of the plan went by,
         // so a server that was asleep then, or a copy that failed, is caught up with.
         if (app(BackupPlan::class)->isOn()) {

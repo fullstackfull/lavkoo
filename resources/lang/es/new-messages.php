@@ -20361,6 +20361,8 @@ return [
 	'the_shop_takes_no_copies_of_its_own_any_more' => 'La tienda ya no se copia a sí misma',
 	'how_this_server_is_set_up' => 'Cómo está configurado este servidor',
 	'task_takes_the_copy_of_the_shop' => 'Hace la copia de seguridad diaria de la tienda',
+	'task_checks_that_the_log_of_the_panel_was_not_changed' => 'Comprueba que nadie haya cambiado el registro de lo que se hace en el panel',
+	'task_forgets_the_addresses_of_visitors' => 'Olvida las direcciones de red de los visitantes sin cuenta',
 	'the_shops_own_copies' => 'Las copias de seguridad propias de la tienda',
 	'once_a_day_the_database_is_copied_and_locked_with_a_key_the_uploaded_files_are_only_listed' => 'Una vez al día se copia la base de datos y se cierra con una clave. Las imágenes y los archivos subidos solo se enumeran, no se copian: guarda tú una copia de la carpeta storage.',
 	'the_folder_for_the_copies' => 'La carpeta de las copias',

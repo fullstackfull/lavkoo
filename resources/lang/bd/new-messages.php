@@ -13184,6 +13184,8 @@ return [
 	'the_shop_takes_no_copies_of_its_own_any_more' => 'দোকান আর নিজের কপি নেয় না',
 	'how_this_server_is_set_up' => 'এই সার্ভার কীভাবে সাজানো',
 	'task_takes_the_copy_of_the_shop' => 'দোকানের দৈনিক ব্যাকআপ কপি নেয়',
+	'task_checks_that_the_log_of_the_panel_was_not_changed' => 'প্যানেলে যা করা হয় তার লগ কেউ বদলেছে কি না তা পরীক্ষা করে',
+	'task_forgets_the_addresses_of_visitors' => 'অ্যাকাউন্টবিহীন দর্শকদের নেটওয়ার্ক ঠিকানা মুছে ফেলে',
 	'the_shops_own_copies' => 'দোকানের নিজের ব্যাকআপ কপি',
 	'once_a_day_the_database_is_copied_and_locked_with_a_key_the_uploaded_files_are_only_listed' => 'দিনে একবার ডাটাবেস কপি হয় ও চাবি দিয়ে তালাবদ্ধ হয়। ছবি ও আপলোড করা ফাইলের শুধু তালিকা থাকে, কপি নয়: storage ফোল্ডারের কপি নিজে রাখুন।',
 	'the_folder_for_the_copies' => 'কপির ফোল্ডার',

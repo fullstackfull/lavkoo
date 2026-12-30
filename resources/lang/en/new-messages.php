@@ -23890,6 +23890,8 @@ return [
 	'the_shop_takes_no_copies_of_its_own_any_more' => 'The shop no longer copies itself',
 	'how_this_server_is_set_up' => 'How this server is set up',
 	'task_takes_the_copy_of_the_shop' => 'Takes the shop\'s daily backup copy',
+	'task_checks_that_the_log_of_the_panel_was_not_changed' => 'Checks that nobody changed the log of what is done in the panel',
+	'task_forgets_the_addresses_of_visitors' => 'Forgets the network addresses of visitors without an account',
 	'the_shops_own_copies' => 'The shop\'s own backup copies',
 	'once_a_day_the_database_is_copied_and_locked_with_a_key_the_uploaded_files_are_only_listed' => 'Once a day the database is copied and locked with a key. Pictures and other uploaded files are only listed in the copy, not copied: keep a copy of the storage folder yourself.',
 	'the_folder_for_the_copies' => 'The folder for the copies',

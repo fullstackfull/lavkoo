@@ -42,6 +42,8 @@ final class ScheduleInWords
             'fulfillment:recover' => translate('task_picks_up_shipping_that_stopped'),
             'fulfillment:sync --only=cities' => translate('task_compares_the_cities_of_the_carriers'),
             'fulfillment:sync --only=products,inventory --due' => translate('task_compares_goods_with_the_warehouses'),
+            'gcc:audit:verify' => translate('task_checks_that_the_log_of_the_panel_was_not_changed'),
+            'gcc:guests:forget' => translate('task_forgets_the_addresses_of_visitors'),
             'gcc:invoice-numbers:issue' => translate('task_gives_the_invoices_their_numbers'),
             'gcc:platform-admin:alerts:push' => translate('task_sends_alarms_to_the_phones_of_the_team'),
             'marketplace:evaluate-sla' => translate('task_judges_how_punctual_the_shops_are'),

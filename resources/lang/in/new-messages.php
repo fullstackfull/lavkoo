@@ -13035,6 +13035,8 @@ return [
 	'the_shop_takes_no_copies_of_its_own_any_more' => 'दुकान अब अपनी प्रति नहीं लेती',
 	'how_this_server_is_set_up' => 'यह सर्वर कैसे सेट है',
 	'task_takes_the_copy_of_the_shop' => 'दुकान की दैनिक बैकअप प्रति लेता है',
+	'task_checks_that_the_log_of_the_panel_was_not_changed' => 'जाँचता है कि पैनल में हुए कामों का लॉग किसी ने नहीं बदला',
+	'task_forgets_the_addresses_of_visitors' => 'बिना खाते वाले आगंतुकों के नेटवर्क पते मिटाता है',
 	'the_shops_own_copies' => 'दुकान की अपनी बैकअप प्रतियाँ',
 	'once_a_day_the_database_is_copied_and_locked_with_a_key_the_uploaded_files_are_only_listed' => 'दिन में एक बार डेटाबेस की प्रति बनती है और चाबी से बंद होती है। चित्रों और अपलोड फ़ाइलों की केवल सूची रहती है, प्रति नहीं: storage फ़ोल्डर की प्रति स्वयं रखें।',
 	'the_folder_for_the_copies' => 'प्रतियों का फ़ोल्डर',

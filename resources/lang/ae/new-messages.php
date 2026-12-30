@@ -30769,6 +30769,8 @@ return [
 	'the_shop_takes_no_copies_of_its_own_any_more' => 'لم يعد المتجر ينسخ نفسه',
 	'how_this_server_is_set_up' => 'كيف أُعدّ هذا الخادم',
 	'task_takes_the_copy_of_the_shop' => 'يأخذ النسخة الاحتياطية اليومية للمتجر',
+	'task_checks_that_the_log_of_the_panel_was_not_changed' => 'يتأكد أن سجل ما يجري في اللوحة لم يغيّره أحد',
+	'task_forgets_the_addresses_of_visitors' => 'يمحو عناوين الشبكة للزوار الذين لا حساب لهم',
 	'the_shops_own_copies' => 'النسخ الاحتياطية التي يأخذها المتجر',
 	'once_a_day_the_database_is_copied_and_locked_with_a_key_the_uploaded_files_are_only_listed' => 'تُنسخ قاعدة البيانات مرة كل يوم وتُقفل بمفتاح. أما الصور والملفات المرفوعة فتُذكر أسماؤها فقط ولا تُنسخ، فاحتفظ بنسخة من مجلد storage بنفسك.',
 	'the_folder_for_the_copies' => 'مجلد النسخ',

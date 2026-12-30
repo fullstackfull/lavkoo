@@ -94,6 +94,7 @@ php artisan migrate --force
 php artisan queue:restart
 ```
 
+- A **queue worker** of the old program that still runs after `migrate` writes lines without a seal into the audit trail. Stop it before `php artisan down` and start it after `php artisan up` where the host lets you; `queue:restart` right after the migration is the least. If the first `php artisan gcc:audit:verify` names such lines: `php artisan gcc:audit:verify --begin-anew` once.
 - Was there a `config.php` in `$SIDE/cache-before`? Then this shop keeps its settings in one file: `php artisan config:cache` after the migration. Otherwise leave that command alone.
 - **Old files of the program that are not used any more** are laid aside, not deleted. What the shop has and the release has not is **not** the same thing: its own languages, pictures and pages are among that. So the list is made from the other side: [`old-files.sha256`](old-files.sha256) names the files the older program had and the new one has not, each with its checksum. Only a file that is still word for word the one of the older program, and that this shop's own new program does not have either, comes on the list. First the list alone, which changes nothing:
 
@@ -192,6 +193,10 @@ Keep `$SIDE` for a week.
 
 - **It stays as it is** (the usual way). The migrations remain and nothing that was ordered is lost. The older program lives with the new tables and columns.
 - **The copy of step 2 is put back.** Only when the database itself is damaged: **everything ordered, paid and written since that copy is lost.** `RESTORE.txt` in the folder of the copy holds the line for it.
+
+First wait until no payment is under way (Panel, Monitoring): a payment begun with the new program is finished by the new program.
+
+After an **older copy of the database** was put back on purpose: `php artisan gcc:audit:verify --begin-anew` once, or every night reports the difference.
 
 Then the program. When the new program does not even start, `php artisan down` ends with an error: go on with the next line, the shop does not answer anyway.
 
