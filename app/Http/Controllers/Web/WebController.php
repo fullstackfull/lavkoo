@@ -1582,6 +1582,11 @@ class WebController extends Controller
         $verification = DigitalProductOtpVerification::where(['token' => $request->otp, 'order_details_id' => $request->order_details_id])->first();
         $orderDetailsData = OrderDetail::with('order.customer')->find($request->order_details_id);
 
+        // Before the code is looked at, which is spent once it was right.
+        if ($orderDetailsData && !$orderDetailsData->isOfAPaidOrder()) {
+            return response()->json(['status' => 0, 'message' => translate('Payment_must_be_confirmed_first') . ' !!']);
+        }
+
         if ($verification) {
             $fileName = '';
             $fileExist = false;
@@ -1617,6 +1622,11 @@ class WebController extends Controller
 
     public function getDigitalProductDownloadOtpReset(Request $request): JsonResponse
     {
+        $line = OrderDetail::with('order')->find($request->order_details_id);
+        if ($line?->order && !$line->isOfAPaidOrder()) {
+            return response()->json(['status' => 0, 'message' => translate('Payment_must_be_confirmed_first') . ' !!']);
+        }
+
         $tokenInfo = DigitalProductOtpVerification::where(['order_details_id' => $request->order_details_id])->first();
         $otpIntervalTime = app(OneTimeCodeResendInterval::class)->seconds();
         if (isset($tokenInfo) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($tokenInfo->created_at)) {

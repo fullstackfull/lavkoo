@@ -2,6 +2,7 @@
 
 namespace App\Services\Payments;
 
+use App\Models\Order;
 use App\Services\Money\DecimalAmount;
 use App\Services\OperationalCosts\Support\Money;
 use Illuminate\Container\Attributes\Singleton;
@@ -113,6 +114,21 @@ final class WhatAPaymentCovered
     public function of(int|string $orderId): Collection
     {
         return $this->isRecorded() ? DB::table(self::TABLE)->where('order_id', $orderId)->orderBy('id')->get() : collect();
+    }
+
+    /**
+     * What was paid for an order that costs more and waits for the rest. Null for an order that is paid, that nothing was paid for, or that was edited: what
+     * an edit left to pay is said by the edit itself.
+     */
+    public function ofAnOrderThatCostsMore(Order $order): ?float
+    {
+        if ($order->payment_status === 'paid' || $order->edited_status) {
+            return null;
+        }
+
+        $covered = (float) $this->of($order->id)->sum('covered_amount');
+
+        return $covered > 0 && $covered < (float) $order->order_amount ? $covered : null;
     }
 
     /**

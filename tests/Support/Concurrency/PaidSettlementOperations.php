@@ -2,6 +2,7 @@
 
 namespace Tests\Support\Concurrency;
 
+use App\Exceptions\PaidBasketCannotBeOrderedException;
 use App\Models\PaymentRequest;
 use App\Models\User;
 use App\Services\Payments\OneOrderPerPayment;
@@ -87,6 +88,25 @@ final class PaidSettlementOperations
             'orders' => DB::table('orders')->where('transaction_ref', $args['reference'])->pluck('id')->all(),
             'customers' => DB::table('users')->where('email', $args['email'])->count(),
         ];
+    }
+
+    /**
+     * The settlement hook for a payment that kept its basket, and why it wrote no order where it did not. Two workers are given two PAYMENTS here: the
+     * customer paid for one basket twice, and both gateways answer at the same moment.
+     *
+     * @param array{payment: string} $args
+     */
+    public static function settleAKeptBasket(array $args): ?string
+    {
+        self::useTaxIncludedPrices();
+
+        try {
+            digital_payment_place_orders(PaymentRequest::findOrFail($args['payment']));
+
+            return null;
+        } catch (PaidBasketCannotBeOrderedException $refused) {
+            return $refused->reason;
+        }
     }
 
     /**

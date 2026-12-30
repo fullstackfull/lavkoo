@@ -2,8 +2,11 @@
 
 namespace Tests\Feature\Payments;
 
+use App\Models\Order;
+use App\Models\OrderDetail;
 use App\Models\PaymentRequest;
 use App\Models\User;
+use App\Services\DigitalFileAddressService;
 use App\Services\Payments\BasketAPaymentStartedWith;
 use App\Services\Payments\WhatAPaymentCovered;
 use Illuminate\Support\Facades\DB;
@@ -164,6 +167,8 @@ class WhatWasPaidForIsWhatIsOrderedTest extends ApiAddressTestCase
         $this->assertSame(['pending'], DB::table('order_status_histories')->pluck('status')->all());
         $this->assertEquals([125.0], app(WhatAPaymentCovered::class)->of($order->id)->pluck('covered_amount')->map(floatval(...))->all());
 
+        $this->assertSame(125.0, app(WhatAPaymentCovered::class)->ofAnOrderThatCostsMore(order: Order::query()->sole()), 'the page of the order says so');
+
         digital_payment_place_orders(PaymentRequest::firstOrFail());
         $this->assertSame(1, DB::table('orders')->count(), 'a second word of the gateway finds the order that waits');
     }
@@ -186,6 +191,66 @@ class WhatWasPaidForIsWhatIsOrderedTest extends ApiAddressTestCase
         $this->assertEquals([['admin', 125.0], ['seller', 60.0]], $orders->map(static fn (object $order): array => [$order->seller_is, (float) $order->order_amount])->all());
         $this->assertEquals([0.0, 6.0], $orders->map(static fn (object $order): float => (float) $order->admin_commission)->all());
         $this->assertSame(['paid'], $orders->pluck('payment_status')->unique()->all());
+    }
+
+    public function test_a_coupon_that_was_used_up_while_the_customer_pays_still_counts_for_them(): void
+    {
+        DB::table('coupons')->insert([
+            'id' => 1, 'code' => 'TWENTY', 'coupon_type' => 'discount_on_purchase', 'discount' => 20, 'discount_type' => 'amount', 'min_purchase' => 1, 'max_discount' => 20,
+            'limit' => 5, 'status' => 1, 'customer_id' => 0, 'seller_id' => 0, 'start_date' => now()->subDay(), 'expire_date' => now()->addDay(),
+        ]);
+        $start = $this->asCustomer($this->customer)->withHeader('X-Storefront', 'SA')->postJson('/api/v1/digital-payment', [
+            'payment_method' => self::PAYTABS, 'payment_platform' => 'app', 'payment_request_from' => 'app', 'customer_id' => $this->customer->id, 'is_guest' => 0,
+            'coupon_code' => 'TWENTY', 'coupon_discount' => 20,
+        ]);
+        $this->assertEquals(105.0, (float) DB::table('payment_requests')->value('payment_amount'));
+        DB::table('coupons')->update(['status' => 0, 'limit' => 0, 'expire_date' => now()->subHour()]);
+
+        $this->theCustomerPaysAt(self::PAYTABS, $start);
+
+        $order = $this->assertTheOrderIs(total: 105.0, products: [1], status: 'paid');
+        $this->assertEquals(['TWENTY', 20.0], [$order->coupon_code, (float) $order->discount_amount]);
+    }
+
+    public function test_a_guest_gets_what_they_paid_for(): void
+    {
+        $guest = 9001;
+        $address = $this->makeLegacyAddress(customerId: $guest, isGuest: true, overrides: ['email' => 'guest@example.test', 'phone' => '0551234567']);
+        DB::table('carts')->update(['customer_id' => $guest, 'is_guest' => 1]);
+        $this->flushHeaders();
+        auth()->forgetGuards();
+        $start = $this->withHeader('X-Storefront', 'SA')->postJson('/api/v1/digital-payment', [
+            'payment_method' => self::PAYTABS, 'payment_platform' => 'app', 'payment_request_from' => 'app', 'customer_id' => $guest, 'guest_id' => $guest, 'is_guest' => 1,
+            'address_id' => $address->id, 'billing_address_id' => $address->id,
+        ]);
+        DB::table('carts')->update(['quantity' => 4, 'price' => 1]);
+
+        $this->theCustomerPaysAt(self::PAYTABS, $start);
+
+        $order = $this->assertTheOrderIs(total: 125.0, products: [1], status: 'paid');
+        $this->assertSame([$guest, 1], [(int) $order->customer_id, (int) $order->is_guest]);
+        $this->assertSame(3, (int) DB::table('carts')->value('quantity'));
+    }
+
+    public function test_the_files_of_an_order_that_costs_more_than_was_paid_stay_shut_until_it_is_paid(): void
+    {
+        $this->setSetting('digital_product', '1');
+        $file = ['product_type' => 'digital', 'digital_product_type' => 'ready_product', 'digital_file_ready' => 'guide.pdf'];
+        $start = $this->theAppStartsAPayment($this->customer, 'SA', self::PAYTABS);
+        $this->forgetTheKeptBasket();
+        DB::table('products')->where('id', 1)->update($file);
+        DB::table('carts')->update(['product_type' => 'digital', 'quantity' => 2]);
+
+        $this->theBrowserGoesToTheGatewayAndBack(self::PAYTABS, $start);
+
+        $this->assertSame('unpaid', DB::table('orders')->sole()->payment_status);
+        $line = OrderDetail::query()->sole();
+        $this->assertSame('unpaid', $line->payment_status);
+        $this->assertNull(app(DigitalFileAddressService::class)->answerForTheBuyer(orderDetail: $line)['path']);
+        $this->asCustomer($this->customer)->getJson('/api/v1/customer/order/digital-product-download/' . $line->id)->assertExactJson(['status' => 0, 'message' => translate('Payment_must_be_confirmed_first') . ' !!']);
+
+        DB::table('orders')->update(['payment_status' => 'paid']);
+        $this->assertTrue($line->fresh()->isOfAPaidOrder());
     }
 
     public function test_the_basket_is_kept_with_the_amount_the_gateway_was_asked_for(): void
