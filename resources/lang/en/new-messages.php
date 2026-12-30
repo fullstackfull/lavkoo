@@ -24080,4 +24080,5 @@ return [
 	'many_visitors_may_share_one_address_so_this_is_much_higher_than_the_figure_of_one_visitor' => 'Many visitors may share one address, for example on a mobile network, so this is much higher than the figure of one visitor.',
 	'a_warning_is_given_on_the_monitoring_page_and_in_the_log_when_four_fifths_are_used' => 'A warning is given on the monitoring page and in the log when four fifths are used, before the address search stops answering.',
 	'the_search_for_an_address_on_the_map' => 'The search for an address on the map',
+	'the_stored_zender_secret_does_not_open_with_the_app_key_of_this_shop_enter_it_once_more' => 'The stored Zender secret does not open with the APP_KEY of this shop. Enter it once more',
 ];

@@ -5,6 +5,8 @@
     RewriteEngine On
     # The private disk (digital product files) is read by the application only: a shop served from this folder must not hand it out
     RewriteRule ^storage/app/private(/|$) - [F,L]
+    # Until 2027 the key of the sign-in with Apple was kept among the uploads under an ending that is served
+    RewriteRule (?i)^(public/)?storage/(app/public/)?apple-login(/|$) - [F,L]
     # A shop served from this folder hands out the files of public/, of storage/app/public/ and of the public part of an add-on, and what stands
     # directly here for search engines and browsers. The rest of it is the application's own.
     # An address without a file behind it goes on to the application (the seller's panel begins with /vendor/), so only files are refused.

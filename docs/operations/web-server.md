@@ -53,6 +53,9 @@ server {
     location ~* ^/(?!storage/).*\.(zip|rar|7z|tar|t?gz|bz2|xz)$ { return 404; }
     location ~* /(id_(rsa|dsa|ecdsa|ed25519)(\.pub)?|error_log|web\.config|composer\.json|routes\.json)$ { return 404; }
 
+    # Until 2027 the key of the sign-in with Apple was kept among the uploads under an ending that is served
+    location ^~ /storage/apple-login/ { return 404; }
+
     # A service worker that is kept is one that cannot be corrected
     location = /firebase-messaging-sw.js { add_header Cache-Control "no-cache"; try_files $uri /index.php?$query_string; }
 

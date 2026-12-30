@@ -12,7 +12,7 @@ class AuditVerifyCommand extends Command
 {
     private const SHOWN = 20;
 
-    protected $signature = 'gcc:audit:verify {--begin-anew : After an older copy of the database was put back on purpose: do not hold it against the ties kept outside before}';
+    protected $signature = 'gcc:audit:verify {--begin-anew : You know why the ties kept outside do not fit or why lines have no seal, such as an older copy of the database put back or a program that was still running during the update: from now on neither is an alarm for the lines there are now}';
 
     protected $description = 'Say whether a line of the panel\'s audit trail was changed, removed or put in past the application, and tie the lines written since the last run. It changes no line';
 
@@ -25,7 +25,7 @@ class AuditVerifyCommand extends Command
         }
 
         if ($this->option('begin-anew')) {
-            $outside->beginAnew();
+            $links->beginAnew();
         }
 
         $found = $links->verify();
@@ -43,6 +43,10 @@ class AuditVerifyCommand extends Command
 
         if ($found['other_clock'] > 0) {
             $this->warn("The time of {$found['other_clock']} line(s) is read some hours apart from the moment they were written: the time zone of the shop or of its database was changed, or these times were.");
+        }
+
+        if ($found['accepted_unsealed'] > 0) {
+            $this->warn("{$found['accepted_unsealed']} line(s) have no seal and were accepted with --begin-anew, up to line {$outside->acceptedUpToLine()}. A later one is an alarm.");
         }
 
         if ($found['untied_since'] !== null) {

@@ -7,6 +7,8 @@
     RewriteRule (?i)(^|/)\.(?!well-known(/|$)) - [F,L]
     RewriteCond %{REQUEST_FILENAME} -f
     RewriteRule (?i)^(?!index\.php(/|$)).*\.((php[0-9]*|phtml|pht|phps|phar)([./]|$)|(cgi|pl|py|shtml)(/|$)) - [F,L]
+    # Until 2027 the key of the sign-in with Apple was kept among the uploads under an ending that is served
+    RewriteRule (?i)^storage/apple-login(/|$) - [F,L]
     # An archive is served as an upload of the shop (a file sent in a message), and nowhere else
     RewriteCond %{REQUEST_FILENAME} -f
     RewriteRule (?i)^(?!storage/).*\.(zip|rar|7z|tar|t?gz|tgz|bz2|xz)$ - [F,L]

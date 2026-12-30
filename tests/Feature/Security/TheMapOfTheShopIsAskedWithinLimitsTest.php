@@ -6,6 +6,7 @@ use App\Services\Address\MapLookup;
 use App\Services\Monitoring\Checks\CheckResult;
 use App\Services\Monitoring\Checks\MapQuestionsCheck;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Testing\TestResponse;
@@ -52,9 +53,17 @@ class TheMapOfTheShopIsAskedWithinLimitsTest extends TestCase
         $this->flushHeaders()->getJson(self::MAP . $address . '&guest_id=71')->assertExactJson(['said' => 'by the map']);
     }
 
-    /** A mobile network, or a proxy the shop does not name, is one address for many: each app has its own figure, and the address one of its own. */
-    public function test_many_visitors_behind_one_address_do_not_share_the_figure_of_one(): void
+    /** @return array<string, array{string, int}> */
+    public static function momentsOfTheClock(): array
     {
+        return ['within a minute of the clock' => ['2030-01-01 10:00:00', 0], 'over the end of a minute' => ['2030-01-01 10:00:50', 20], 'over midnight' => ['2030-01-01 23:59:50', 20]];
+    }
+
+    /** A mobile network, or a proxy the shop does not name, is one address for many: each app has its own figure, and the address one of its own. */
+    #[DataProvider('momentsOfTheClock')]
+    public function test_many_visitors_behind_one_address_do_not_share_the_figure_of_one(string $begun, int $secondsAfterHalfOfThem): void
+    {
+        $this->travelTo(Carbon::parse($begun));
         $search = 'place-api-autocomplete?search_text=Olaya';
         $this->operatingRule(key: MapLookup::PER_MINUTE, value: 10);
         $this->operatingRule(key: MapLookup::OF_AN_ADDRESS_PER_MINUTE, value: 100);
@@ -64,6 +73,7 @@ class TheMapOfTheShopIsAskedWithinLimitsTest extends TestCase
         });
 
         for ($asked = 1; $asked <= 100; $asked++) {
+            $asked !== 50 || $this->travel($secondsAfterHalfOfThem)->seconds();
             $this->askAs(app: 'app-number-' . intdiv($asked, 9), address: $search)->assertExactJson(['said' => 'by the map']);
             $this->assertSame($asked >= 80, isset($said['maps.an_address_is_near_its_limit']), "told before the search is empty, at {$asked}");
             $this->assertSame($asked >= 80 ? CheckResult::DEGRADED : CheckResult::OK, app(MapQuestionsCheck::class)->run()->status, "and on the monitoring page, at {$asked}");

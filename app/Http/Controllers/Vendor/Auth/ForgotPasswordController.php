@@ -158,11 +158,8 @@ class ForgotPasswordController extends BaseController
                     }
                 } else {
                     $zender = ZenderSetting::first();
-                    if ($zender && $zender->enabled) {
-                        $response = app(ZenderOtpService::class)->send($vendor['phone'], $token) ? 'success' : 'not_found';
-                    } else {
-                        $response = SMSModule::sendCentralizedSMS($vendor['phone'], $token);
-                    }
+                    $sentByZender = $zender && $zender->enabled && app(ZenderOtpService::class)->send($vendor['phone'], $token);
+                    $response = $sentByZender ? 'success' : SMSModule::sendCentralizedSMS($vendor['phone'], $token);
 
                     if (config('app.mode') == 'dev') {
                         $response = 'success';

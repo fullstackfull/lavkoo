@@ -911,7 +911,9 @@ class CustomerAPIAuthController extends Controller
 
                 if ($zender && $zender->enabled) {
                     $sent = app(\App\Services\ZenderOtpService::class)->send($phoneNumber, $token);
-                } else {
+                }
+
+                if (!$sent) {
                     $response = \App\Utils\SMSModule::sendCentralizedSMS($phoneNumber, $token);
                     if ($response === 'success' || $response === true || $response == 1) {
                         $sent = true;

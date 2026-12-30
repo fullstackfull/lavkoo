@@ -13375,4 +13375,5 @@ return [
 	'many_visitors_may_share_one_address_so_this_is_much_higher_than_the_figure_of_one_visitor' => 'অনেক দর্শক একটি ঠিকানা ভাগ করে ব্যবহার করতে পারেন, যেমন মোবাইল নেটওয়ার্কে, তাই এটি একজন দর্শকের সংখ্যার চেয়ে অনেক বেশি।',
 	'a_warning_is_given_on_the_monitoring_page_and_in_the_log_when_four_fifths_are_used' => 'পাঁচ ভাগের চার ভাগ ব্যবহৃত হলে, ঠিকানা খোঁজা বন্ধ হওয়ার আগেই, পর্যবেক্ষণ পাতায় ও লগে সতর্কতা দেওয়া হয়।',
 	'the_search_for_an_address_on_the_map' => 'মানচিত্রে ঠিকানা খোঁজা',
+	'the_stored_zender_secret_does_not_open_with_the_app_key_of_this_shop_enter_it_once_more' => 'সংরক্ষিত Zender সিক্রেটটি এই দোকানের APP_KEY দিয়ে খোলে না। এটি আবার লিখুন',
 ];

@@ -134,13 +134,14 @@ class MapLookup
     private function noteAnAddressNearItsFigure(): void
     {
         $address = (string) request()->ip();
-        foreach ([[self::OF_AN_ADDRESS_PER_MINUTE, now()->format('Y-m-d H:i'), 60, now()->addHour()], [self::OF_AN_ADDRESS_PER_DAY, now()->toDateString(), 86400, now()->endOfDay()]] as [$rule, $time, $seconds, $until]) {
+        // Counted from the first question, as the limit itself is, and not by the minute or the day of the clock.
+        foreach ([[self::OF_AN_ADDRESS_PER_MINUTE, 60, 3600], [self::OF_AN_ADDRESS_PER_DAY, 86400, 86400]] as [$rule, $seconds, $matters]) {
             $figure = $this->policy->int($rule);
-            $asked = RateLimiter::hit(self::COUNTER . ":{$rule}:{$time}:" . md5($address), $seconds);
+            $asked = RateLimiter::hit(self::COUNTER . ":{$rule}:" . md5($address), $seconds);
 
             if ($asked === (int) ceil($figure * self::NEARLY)) {
                 $near = ['rule' => $rule, 'asked' => $asked, 'figure' => $figure, 'network' => IpUtils::anonymize($address)];
-                Cache::put(self::COUNTER . ':near', $near, $until);
+                Cache::put(self::COUNTER . ':near', $near, $matters);
                 Cache::add(self::COUNTER . ":said:{$rule}:" . md5($address), true, 86400) && Log::warning('maps.an_address_is_near_its_limit', $near);
             }
         }

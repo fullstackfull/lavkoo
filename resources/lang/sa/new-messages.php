@@ -21553,4 +21553,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'many_visitors_may_share_one_address_so_this_is_much_higher_than_the_figure_of_one_visitor' => 'قد يشترك زوار كثيرون في عنوان واحد، كما في شبكات الهاتف المحمول، لذلك يكون هذا الرقم أعلى بكثير من رقم الزائر الواحد.',
 	'a_warning_is_given_on_the_monitoring_page_and_in_the_log_when_four_fifths_are_used' => 'يُعطى تحذير في صفحة المراقبة وفي السجل عند استهلاك أربعة أخماس العدد، قبل أن يتوقف البحث عن العناوين عن الإجابة.',
 	'the_search_for_an_address_on_the_map' => 'البحث عن عنوان على الخريطة',
+	'the_stored_zender_secret_does_not_open_with_the_app_key_of_this_shop_enter_it_once_more' => 'مفتاح Zender السري المحفوظ لا يُفتح بمفتاح التطبيق (APP_KEY) لهذا المتجر. أدخله مرة أخرى',
 ];
