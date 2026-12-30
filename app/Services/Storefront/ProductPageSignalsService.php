@@ -3,22 +3,32 @@
 namespace App\Services\Storefront;
 
 use App\Models\Product;
+use App\Services\Analytics\AnalyticsEvent;
+use App\Services\Analytics\EventRecorder;
+use App\Services\Analytics\Support\AnalyticsPolicy;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * The trust and urgency signals a product page shows above the fold: how many people are looking
- * at this product, the short pitch under the title, and how much the discount saves.
+ * What a product page says above the fold: how many people are looking at this product, the short pitch under the title, and how much the discount saves.
  *
- * Live viewers are a MERCHANDISING signal, not analytics — the admin turns them on and sets the
- * range, exactly like the storefront's other promotional widgets. Two rules keep them honest to
- * the customer's eye: the number is derived from the product id and the current time window
- * (never random per request, so a refresh does not make it jump around), and it only appears for
- * products a customer can actually buy. Nothing here is stored or reported as real traffic.
+ * How many look is what the shop counted of its own visits, or it is not said: nothing is made up, and a visitor who did not let themselves be measured is missing
+ * from the number.
  */
 class ProductPageSignalsService
 {
-    /** How long one viewer count stands before it drifts, in seconds. */
-    private const WINDOW = 600;
+    /** Whoever opened the product within these minutes is looking at it now. */
+    public const MINUTES_LOOKED_BACK = 15;
+
+    /** Fewer than these are not said: one or two people are somebody. */
+    public const FEWEST_SAID = 3;
+
+    private const SECONDS_A_COUNT_STANDS = 60;
+
+    public function __construct(private readonly AnalyticsPolicy $visits)
+    {
+    }
 
     public function isLiveViewersEnabled(): bool
     {
@@ -26,35 +36,28 @@ class ProductPageSignalsService
     }
 
     /**
-     * The number to show beside "people are viewing this now", or null when the widget is off or
-     * the product cannot be bought.
+     * How many different visitors opened this product in the last minutes, or null where there is nothing true to say: the line is off, the product cannot be
+     * bought, nobody is measured, or so few looked that a number would say who.
      */
     public function liveViewers(Product $product): ?int
     {
-        if (!$this->isLiveViewersEnabled()) {
+        if (!$this->isLiveViewersEnabled() || !$this->visits->enabled() || ($product->product_type === 'physical' && $product->current_stock <= 0)) {
             return null;
         }
 
-        if ($product->product_type === 'physical' && $product->current_stock <= 0) {
-            return null;
-        }
+        $viewers = Cache::remember("people_looking_at_product_{$product->id}", self::SECONDS_A_COUNT_STANDS, fn (): int => $this->viewersOf(productId: $product->id));
 
-        [$min, $max] = $this->viewerRange();
-
-        // Stable inside a window, different per product, and drifting on its own afterwards.
-        $window = (int) floor(time() / self::WINDOW);
-        $seed = crc32($product->id . ':' . $window);
-
-        return $min + ($seed % max(1, $max - $min + 1));
+        return $viewers < self::FEWEST_SAID ? null : $viewers;
     }
 
-    /** @return array{0:int,1:int} the admin's viewer range, always sane */
-    public function viewerRange(): array
+    private function viewersOf(int $productId): int
     {
-        $min = max(2, (int) getWebConfig(name: 'product_live_viewers_min') ?: 8);
-        $max = max($min + 1, (int) getWebConfig(name: 'product_live_viewers_max') ?: 60);
-
-        return [$min, $max];
+        return DB::table('analytics_events')
+            ->where(['entity_type' => 'product', 'entity_id' => (string) $productId, 'name' => AnalyticsEvent::PRODUCT_VIEWED, 'is_bot' => false, 'is_internal' => false])
+            ->where('occurred_at', '>=', now()->subMinutes(self::MINUTES_LOOKED_BACK))
+            ->where('visitor_id', '<>', EventRecorder::NOBODY)
+            ->distinct()
+            ->count('visitor_id');
     }
 
     /**

@@ -20332,4 +20332,6 @@ return [
 	'tell_and_allow_to_refuse' => 'أخبره واسمح له بالرفض',
 	'do_not_ask' => 'لا تسأل',
 	'in_the_countries_of_the_european_union_the_european_economic_area_and_the_united_kingdom_a_visitor_is_always_asked_first_so_it_is_not_changed_here' => 'في بلدان الاتحاد الأوروبي والمنطقة الاقتصادية الأوروبية والمملكة المتحدة يُسأل الزائر أولًا دائمًا، ولذلك لا يتغير هذا هنا',
+	'may_we_count_your_visit_and_show_you_our_offers_on_other_sites_too_the_shop_works_the_same_with_a_no_and_you_can_change_your_answer_at_the_foot_of_any_page' => 'هل تسمح لنا أن نحسب زيارتك، وأن نعرض لك عروضنا في مواقع أخرى أيضًا؟ يعمل المتجر كما هو إن قلت لا، ويمكنك تغيير إجابتك من أسفل أي صفحة.',
+	'privacy_choices' => 'خيارات الخصوصية',
 ];

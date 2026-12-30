@@ -13039,4 +13039,6 @@ return [
 	'tell_and_allow_to_refuse' => 'बताएँ, और मना करने दें',
 	'do_not_ask' => 'न पूछें',
 	'in_the_countries_of_the_european_union_the_european_economic_area_and_the_united_kingdom_a_visitor_is_always_asked_first_so_it_is_not_changed_here' => 'यूरोपीय संघ, यूरोपीय आर्थिक क्षेत्र और यूनाइटेड किंगडम के देशों में आगंतुक से हमेशा पहले पूछा जाता है, इसलिए यह यहाँ नहीं बदलता',
+	'may_we_count_your_visit_and_show_you_our_offers_on_other_sites_too_the_shop_works_the_same_with_a_no_and_you_can_change_your_answer_at_the_foot_of_any_page' => 'क्या हम आपकी विज़िट गिन सकते हैं, और दूसरी साइटों पर भी अपने ऑफ़र दिखा सकते हैं? मना करने पर भी दुकान वैसे ही चलती है, और किसी भी पेज के नीचे से आप अपना जवाब बदल सकते हैं।',
+	'privacy_choices' => 'निजता के विकल्प',
 ];

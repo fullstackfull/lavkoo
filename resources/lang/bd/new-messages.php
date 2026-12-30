@@ -13188,4 +13188,6 @@ return [
 	'tell_and_allow_to_refuse' => 'জানান, আর না বলার সুযোগ দিন',
 	'do_not_ask' => 'জিজ্ঞেস করবেন না',
 	'in_the_countries_of_the_european_union_the_european_economic_area_and_the_united_kingdom_a_visitor_is_always_asked_first_so_it_is_not_changed_here' => 'ইউরোপীয় ইউনিয়ন, ইউরোপীয় অর্থনৈতিক অঞ্চল ও যুক্তরাজ্যের দেশগুলোতে দর্শককে সবসময় আগে জিজ্ঞেস করা হয়, তাই এখানে এটি বদলানো যায় না',
+	'may_we_count_your_visit_and_show_you_our_offers_on_other_sites_too_the_shop_works_the_same_with_a_no_and_you_can_change_your_answer_at_the_foot_of_any_page' => 'আমরা কি আপনার আসা গুনতে পারি, আর অন্য সাইটেও আমাদের অফার দেখাতে পারি? না বললেও দোকান একইভাবে চলে, আর যেকোনো পাতার নিচ থেকে আপনি উত্তর বদলাতে পারেন।',
+	'privacy_choices' => 'গোপনীয়তার পছন্দ',
 ];

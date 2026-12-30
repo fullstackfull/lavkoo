@@ -20365,4 +20365,6 @@ return [
 	'tell_and_allow_to_refuse' => 'Informar y permitir rechazar',
 	'do_not_ask' => 'No preguntar',
 	'in_the_countries_of_the_european_union_the_european_economic_area_and_the_united_kingdom_a_visitor_is_always_asked_first_so_it_is_not_changed_here' => 'En los países de la Unión Europea, el Espacio Económico Europeo y el Reino Unido siempre se pregunta primero al visitante, por eso no se cambia aquí',
+	'may_we_count_your_visit_and_show_you_our_offers_on_other_sites_too_the_shop_works_the_same_with_a_no_and_you_can_change_your_answer_at_the_foot_of_any_page' => '¿Podemos contar su visita y mostrarle también nuestras ofertas en otros sitios? La tienda funciona igual si dice que no, y puede cambiar su respuesta al pie de cualquier página.',
+	'privacy_choices' => 'Opciones de privacidad',
 ];
