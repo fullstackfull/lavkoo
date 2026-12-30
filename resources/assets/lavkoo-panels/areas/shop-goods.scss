@@ -86,7 +86,8 @@ body.has-side .k-vitrine { @media (min-width: 1200px) { grid-template-columns: m
 .k-own-card__gone { top: 44%; inset-inline: 0; padding: 7px; background: rgb(20 14 4 / .74); color: #fff; font-size: 15px; text-align: center; }
 .k-own-card__sheet .k-field { margin: 0; }
 body.v2-active .k-own-card__name[class] { min-height: 52px; font-size: 18px; font-weight: 700; }
-.k-own-card__price { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 10px; padding-block-start: 14px; border-block-start: 1px dashed var(--p-line-strong); .k-field__named { flex-wrap: wrap; } .k-segments { padding: 2px; > label { min-height: 26px; padding-inline: 10px; font-size: 13px; } } > .k-field { grid-template-rows: auto auto; align-content: space-between; } }
+// one under the other: half of the card shows "8250.00" of a price of 18250.00
+.k-own-card__price { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding-block-start: 14px; border-block-start: 1px dashed var(--p-line-strong); .k-field__named { flex-wrap: wrap; } .k-segments { padding: 2px; > label { min-height: 26px; padding-inline: 10px; font-size: 13px; } } }
 body.v2-active .k-own-card #unit_price { min-height: 50px; font-size: 19px; font-weight: 800; }
 body.v2-active .k-own-card #discount { min-height: 50px; font-size: 17px; }
 .k-own-card__met { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; transition: opacity var(--p-fast); &[aria-busy="true"] { opacity: .5; } > span { font-size: 14px; color: var(--p-muted); } > b { font-size: 22px; font-weight: 800; color: var(--p-text); } > s { font-size: 15px; color: var(--p-muted); &[hidden] { display: none; } } }
