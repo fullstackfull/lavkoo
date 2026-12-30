@@ -23866,4 +23866,5 @@ return [
 	'trendyol_storefront_TR' => 'Turkey',
 	'this_item_cannot_be_returned_here_so_ask_the_shop' => 'This item cannot be returned here. Please ask the shop',
 	'this_order_has_not_been_paid_so_there_is_nothing_to_refund' => 'This order has not been paid yet, so there is nothing to refund',
+	'switch_the_wallet_of_the_customers_on_first_or_the_reward_cannot_reach_them' => 'Switch the customer wallet on first, or the reward cannot reach the customer.',
 ];

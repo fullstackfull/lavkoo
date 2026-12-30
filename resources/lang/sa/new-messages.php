@@ -21339,4 +21339,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'trendyol_storefront_TR' => 'تركيا',
 	'this_item_cannot_be_returned_here_so_ask_the_shop' => 'لا يمكن طلب إرجاع هذا المنتج من هنا، فتواصل مع المتجر',
 	'this_order_has_not_been_paid_so_there_is_nothing_to_refund' => 'لم يُدفع ثمن هذا الطلب بعد، فلا يوجد مبلغ لاسترداده',
+	'switch_the_wallet_of_the_customers_on_first_or_the_reward_cannot_reach_them' => 'شغّل محفظة العملاء أولًا، وإلا فلن تصل المكافأة إلى العميل.',
 ];

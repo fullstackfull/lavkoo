@@ -13160,4 +13160,5 @@ return [
 	'trendyol_storefront_TR' => 'তুরস্ক',
 	'this_item_cannot_be_returned_here_so_ask_the_shop' => 'এই পণ্যটি এখান থেকে ফেরত দেওয়া যাবে না। দোকানের সঙ্গে যোগাযোগ করুন',
 	'this_order_has_not_been_paid_so_there_is_nothing_to_refund' => 'এই অর্ডারের টাকা এখনো দেওয়া হয়নি, তাই ফেরত দেওয়ার কিছু নেই',
+	'switch_the_wallet_of_the_customers_on_first_or_the_reward_cannot_reach_them' => 'আগে গ্রাহকের ওয়ালেট চালু করুন, না হলে পুরস্কার গ্রাহকের কাছে পৌঁছাবে না।',
 ];

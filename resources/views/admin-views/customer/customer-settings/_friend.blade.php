@@ -26,7 +26,7 @@
                     <span class="k-unit__of">{{ $moneyOfTheShop }}</span>
                 </span>
             </x-k.field>
-            <p class="k-ruling__must" data-k-when="ref_earning_status !add_funds_to_wallet">{{ translate('must_turn_on_add_fund_to_wallet_option_otherwise_customer_can_not_receive_the_reward_amount') }}</p>
+            <p class="k-ruling__must" data-k-when="ref_earning_status !customer_wallet">{{ translate('switch_the_wallet_of_the_customers_on_first_or_the_reward_cannot_reach_them') }}</p>
         </div>
         <div class="k-ruling__friend">
             <h3>{{ translate('Who_use_the_code') }}</h3>
@@ -47,7 +47,7 @@
                 <input data-k-name="{{ translate('Discount_Amount') }}" type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="discount_amount" id="discount_amount" min="0" value="{{ $referralEarningDiscountData['discount_amount'] ?? '' }}" class="form-control" placeholder="{{ translate('Ex: 10') }}">
                 <select name="discount_type" class="form-select" aria-label="{{ translate('discount_type') }}">
                     <option value="percentage" {{ isset($referralEarningDiscountData['discount_type']) && $referralEarningDiscountData['discount_type'] == 'percentage' ? 'selected' : '' }}>%</option>
-                    <option value="flat"{{ isset($referralEarningDiscountData['discount_type']) && $referralEarningDiscountData['discount_type'] == 'flat' ? 'selected' : '' }}>$</option>
+                    <option value="flat"{{ isset($referralEarningDiscountData['discount_type']) && $referralEarningDiscountData['discount_type'] == 'flat' ? 'selected' : '' }}>{{ $moneyOfTheShop }}</option>
                 </select>
             </div>
             <div class="k-ruling__pair form-group">

@@ -40,6 +40,7 @@ $referralAmount = \App\Utils\CustomerManager::getReferralDiscountAmount(
     user: (auth('customer')->check() ? auth('customer')->user() : null),
     couponDiscount: $coupon_dis
 );
+$totalSavedAmount += $referralAmount;
 
 $isPaying = str_contains(request()->url(), 'checkout-payment');
 $isInTheBasket = !$isPaying && !str_contains(request()->url(), 'checkout-details');
