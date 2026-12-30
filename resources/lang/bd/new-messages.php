@@ -13584,4 +13584,5 @@ return [
 	'each_product_is_sold_and_sent_by_the_shop_named_on_it' => 'প্রতিটি পণ্য তার পাতায় লেখা দোকান বিক্রি করে ও পাঠায়।',
 	'a_code_that_opens_this_page' => 'যে কোড এই পাতা খোলে',
 	'chosen_by' => 'যাঁরা বেছে নিয়েছেন',
+	'a_word_about_them' => 'পরিচিতি',
 ];

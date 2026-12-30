@@ -24285,4 +24285,5 @@ return [
 	'each_product_is_sold_and_sent_by_the_shop_named_on_it' => 'Each product is sold and sent by the shop named on its page.',
 	'a_code_that_opens_this_page' => 'A code that opens this page',
 	'chosen_by' => 'Chosen by',
+	'a_word_about_them' => 'About',
 ];

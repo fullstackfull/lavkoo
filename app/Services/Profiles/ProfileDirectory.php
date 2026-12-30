@@ -10,10 +10,13 @@ use Illuminate\Database\Eloquent\Builder;
 /** The only reader of the lists of profiles. */
 class ProfileDirectory
 {
-    public function __construct(private readonly ProfileSettings $settings, private readonly ProfileCard $cards)
-    {
+    public function __construct(
+        private readonly ProfileSettings $settings,
+        private readonly ProfileCard $cards,
+        private readonly ProfileSystem $system,
+        private readonly ProfileAddresses $profileAddresses,
+    ) {
     }
-
     /** @return LengthAwarePaginator the cards of one type, a page at a time */
     public function page(ProfileType $type, ?string $search = null, string $surface = 'web'): LengthAwarePaginator
     {
@@ -36,5 +39,17 @@ class ProfileDirectory
     {
         return PublicProfile::query()->shown($surface)->with(['type', 'shop'])
             ->when(getWebConfig(name: 'business_mode') === 'single', static fn (Builder $query) => $query->where(static fn (Builder $either) => $either->whereNull('shop_id')->orWhereNull('seller_id')));
+    }
+
+    /** @return list<string> the lists that hold somebody and the page of everybody shown, for the map of the shop */
+    public function addresses(): array
+    {
+        if (!$this->system->isShownOn('web')) {
+            return [];
+        }
+        $everybody = $this->shown()->get();
+        $lists = $everybody->pluck('type.prefix')->unique()->intersect(ProfileAddresses::LISTED);
+
+        return [...$lists->map(static fn (string $kind): string => route('profiles', ['kind' => $kind]))->values(), ...$everybody->map(fn (PublicProfile $profile): string => url($this->profileAddresses->path($profile)))];
     }
 }

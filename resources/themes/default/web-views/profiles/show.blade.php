@@ -29,13 +29,13 @@
 
         @if (count($lists) > 1)
             <nav class="lk-person__jump" aria-label="{{ translate('what_is_on_this_page') }}">
-                @foreach ($lists as $list)<a class="lk-chip" href="#list-{{ $list->id }}"><bdi>{{ $list->title ?: translate('profile_list_' . $list->kind) }}</bdi></a>@endforeach
+                @foreach ($lists as $list)<a class="lk-chip" href="#list-{{ $list->id }}"><bdi>{{ $list->heading() }}</bdi></a>@endforeach
             </nav>
         @endif
 
         @foreach ($lists as $list)
             <section class="lk-person__list" id="list-{{ $list->id }}" aria-labelledby="list-{{ $list->id }}-name">
-                <h2 id="list-{{ $list->id }}-name"><bdi>{{ $list->title ?: translate('profile_list_' . $list->kind) }}</bdi></h2>
+                <h2 id="list-{{ $list->id }}-name"><bdi>{{ $list->heading() }}</bdi></h2>
                 @if ($list->intro)<p class="lk-person__intro" dir="auto">{{ $list->intro }}</p>@endif
                 <div class="lk-person__goods">
                     @foreach ($list->products as $product)
@@ -51,7 +51,7 @@
 
         @if ($profile->about)
             <section class="lk-person__about" aria-labelledby="lk-person-about">
-                <h2 id="lk-person-about">{{ translate('about') }}</h2>
+                <h2 id="lk-person-about">{{ translate('a_word_about_them') }}</h2>
                 <p dir="auto">{!! nl2br(e($profile->about)) !!}</p>
             </section>
         @endif

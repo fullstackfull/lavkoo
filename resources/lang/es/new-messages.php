@@ -20761,4 +20761,5 @@ return [
 	'each_product_is_sold_and_sent_by_the_shop_named_on_it' => 'Cada producto lo vende y lo envía la tienda que figura en su página.',
 	'a_code_that_opens_this_page' => 'Un código que abre esta página',
 	'chosen_by' => 'Elegido por',
+	'a_word_about_them' => 'Acerca de',
 ];

@@ -13435,4 +13435,5 @@ return [
 	'each_product_is_sold_and_sent_by_the_shop_named_on_it' => 'हर उत्पाद को उसके पेज पर लिखी दुकान बेचती और भेजती है।',
 	'a_code_that_opens_this_page' => 'इस पेज को खोलने वाला कोड',
 	'chosen_by' => 'इनकी पसंद',
+	'a_word_about_them' => 'परिचय',
 ];

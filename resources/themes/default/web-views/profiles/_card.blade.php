@@ -37,7 +37,7 @@
             @include('web-views.profiles._picture', ['class' => 'lk-pc__face', 'width' => 72, 'height' => 72])
             <div class="lk-pc__said">
                 <h2 class="lk-pc__name">{!! $__name !!}&nbsp;@include('web-views.profiles._verified')</h2>
-                <p class="lk-pc__what">{{ implode(' · ', array_filter([$card['type_name'], $__facts])) }}</p>
+                <p class="lk-pc__what">{{ sideBySide([$card['type_name'], $__facts]) }}</p>
                 @if ($__card === 'minimal' && $card['headline'])<p class="lk-pc__line"><bdi>{{ $card['headline'] }}</bdi></p>@endif
             </div>
             <x-lk.icon name="chevron-end" size="20" directional class="lk-pc__on" />

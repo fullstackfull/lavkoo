@@ -20723,4 +20723,5 @@ return [
 	'each_product_is_sold_and_sent_by_the_shop_named_on_it' => 'يبيع كل منتج ويرسله المتجر المذكور في صفحة المنتج.',
 	'a_code_that_opens_this_page' => 'رمز يفتح هذه الصفحة',
 	'chosen_by' => 'من اختيارات',
+	'a_word_about_them' => 'نبذة',
 ];

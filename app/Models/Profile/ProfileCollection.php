@@ -26,4 +26,13 @@ class ProfileCollection extends Model
         return $this->belongsToMany(Product::class, 'profile_collection_products', 'collection_id', 'product_id')
             ->withPivot(['says', 'step', 'sort'])->withTimestamps()->orderByPivot('sort')->orderByPivot('id');
     }
+
+    public function heading(): string
+    {
+        return $this->title ?: match ($this->kind) {
+            'routine' => translate('profile_list_routine'),
+            'set' => translate('profile_list_set'),
+            default => translate('profile_list_picks'),
+        };
+    }
 }

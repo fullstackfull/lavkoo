@@ -7,6 +7,7 @@ use App\Models\Profile\ProfileCollection;
 use App\Models\Profile\ProfileType;
 use App\Models\Profile\PublicProfile;
 use App\Models\Shop;
+use App\Services\Profiles\ProfileDirectory;
 use App\Services\Profiles\ProfileSettingRegistry;
 use App\Services\Profiles\ProfileSettings;
 use App\Services\Profiles\ProfileSheets;
@@ -125,6 +126,14 @@ class ThePagesOfTheProfilesTest extends TestCase
         $this->app->forgetScopedInstances();
         $this->get('/influencers')->assertNotFound();
         $this->get('/influencers?' . ProfileController::PREVIEW . '=1.2.3')->assertNotFound();
+    }
+
+    public function test_the_map_of_the_shop_names_the_pages_only_while_they_are_there(): void
+    {
+        $this->assertSame([], app(ProfileDirectory::class)->addresses());
+
+        $this->turnOn();
+        $this->assertSame([url('/influencers'), url('/influencers/noor')], app(ProfileDirectory::class)->addresses());
     }
 
     /** @param array<string, mixed> $more */
