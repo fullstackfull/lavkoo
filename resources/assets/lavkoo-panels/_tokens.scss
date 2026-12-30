@@ -49,6 +49,7 @@
   --p-ok-soft: #d9ecdf;
   --p-warn: #764506;
   --p-warn-soft: #f7e6cb;
+  --p-warn-mark: color-mix(in srgb, var(--p-warn) 70%, var(--p-surface));
   --p-bad: #8b2844;
   --p-bad-soft: #f5e0e4;
   --p-info: #28566d;
@@ -156,6 +157,7 @@
   --p-ok-soft: #11422f;
   --p-warn: #ecd0a6;
   --p-warn-soft: #3b3a21;
+  --p-warn-mark: var(--p-warn);
   --p-bad: #f4aebb;
   --p-bad-soft: #43262d;
   --p-info: #9ccfe4;
