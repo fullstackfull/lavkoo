@@ -13215,4 +13215,10 @@ return [
 	'suspension_lifted' => 'স্থগিতাদেশ তুলে নেওয়া হয়েছে',
 	'automation_reason_suspended_by_the_platform' => 'প্রশাসন স্থগিত করেছে',
 	'this_order_has_already_been_dispatched_to_delivery_syria' => 'এই অর্ডারটি আগেই Delivery Syria-তে পাঠানো হয়েছে',
+	'who_orders_waits_until_the_letters_and_the_parcel_of_the_order_are_sent' => 'অর্ডারের চিঠি ও পার্সেল পাঠানো না হওয়া পর্যন্ত ক্রেতাকে অপেক্ষা করতে হয়',
+	'start_the_clock_of_the_shop_or_a_worker_so_that_nobody_waits' => 'দোকানের ঘড়ি বা একটি ওয়ার্কার চালু করুন, যাতে কাউকে অপেক্ষা করতে না হয়',
+	'to_the_clock_of_the_shop' => 'দোকানের ঘড়ির পাতায় যান',
+	'the_letters_and_the_parcel_of_an_order_are_sent_by_the_clock_of_the_shop_within_a_minute' => 'অর্ডারের চিঠি ও পার্সেল এক মিনিটের মধ্যে দোকানের ঘড়ি পাঠায়। ক্রেতাকে এর জন্য অপেক্ষা করতে হয় না',
+	'the_letters_and_the_parcel_of_an_order_are_sent_once_the_customer_has_the_answer' => 'ক্রেতা উত্তর পাওয়ার পর অর্ডারের চিঠি ও পার্সেল পাঠানো হয়',
+	'orders_whose_letters_wait_for_the_clock_:count_the_first_for_:time' => 'যেসব অর্ডারের চিঠি ঘড়ির অপেক্ষায় আছে: :count, প্রথমটি :time ধরে',
 ];

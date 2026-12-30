@@ -8,6 +8,8 @@ use App\Models\Order;
 use App\Services\DeliverySyria\DeliverySyriaConfigService;
 use App\Services\DeliverySyria\ParcelDispatch;
 use App\Services\Fulfillment\OrderPaymentStatusByHand;
+use App\Services\Monitoring\Support\Clock;
+use App\Support\WorkForTheClock;
 use Closure;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -22,6 +24,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 
 /**
@@ -84,6 +87,8 @@ class ACheckoutDoesNotWaitForTheCourierTest extends ApiAddressTestCase
     {
         Schema::dropIfExists('delivery_syria_parcels');
         Schema::dropIfExists('order_edit_histories');
+        Schema::dropIfExists('monitoring_scheduled_runs');
+        Schema::dropIfExists('jobs');
 
         parent::tearDown();
     }
@@ -140,6 +145,94 @@ class ACheckoutDoesNotWaitForTheCourierTest extends ApiAddressTestCase
         $this->assertSame(['sent', 'P-1', 'T-1', 1], [$this->parcel()->dispatch_state, $this->parcel()->parcel_id, $this->parcel()->tracking_number, (int) $this->parcel()->attempts]);
         $this->assertSame(['third_party_delivery', 'T-1'], [$order->delivery_type, $order->third_party_delivery_tracking_id]);
         $this->assertSame((float) $order->order_amount, (float) $this->sent[0]['cash_collection'], 'the cash of a cash order is collected in full');
+    }
+
+    /** The clock wrote its last run so many minutes ago; the shop keeps work for it in its own table. */
+    private function theClockRan(int $minutesAgo): void
+    {
+        config(['monitoring.connection' => config('database.default')]);
+        require_once database_path('migrations/2022_04_19_095926_create_jobs_table.php');
+        Schema::hasTable('jobs') || (new \CreateJobsTable())->up();
+        Schema::dropIfExists('monitoring_scheduled_runs');
+        Schema::create('monitoring_scheduled_runs', static function (Blueprint $table): void {
+            $table->id();
+            $table->string('task');
+            $table->string('status', 20);
+            $table->timestamp('started_at')->nullable();
+        });
+        DB::table('monitoring_scheduled_runs')->insert(['task' => WorkForTheClock::TASK, 'status' => 'success', 'started_at' => Clock::now()->subMinutes($minutesAgo)->toDateTimeString()]);
+    }
+
+    public function test_where_the_server_cannot_close_the_answer_the_clock_calls_the_courier_and_sends_the_letters(): void
+    {
+        $this->theClockRan(minutesAgo: 1);
+        $languages = [];
+        Event::listen(OrderPlacedEvent::class, function () use (&$languages): void {
+            $this->happened[] = 'somebody was told';
+            $languages[] = [getDefaultLanguage(), app()->getLocale()];
+        });
+        $order = $this->placeAnOrder();
+
+        $this->assertSame(['the customer was answered'], $this->happened, 'whoever ordered waited for nobody');
+        $this->assertSame(['queued', 0], [$this->parcel()->dispatch_state, (int) $this->parcel()->attempts]);
+        $this->assertSame(1, WorkForTheClock::waiting()['count']);
+
+        session()->put('local', 'en');
+        $this->theClockComesRoundAfter(minutes: 1);
+
+        $this->assertContains('somebody was told', $this->happened);
+        $this->assertSame([(string) $order->id], array_column($this->sent, 'invoice_no'));
+        $this->assertSame(['sent', 0], [$this->parcel()->dispatch_state, WorkForTheClock::waiting()['count']]);
+        $this->assertSame('en', session('local'), 'the clock is left as it was');
+
+        $told = count($languages);
+        $this->theClockComesRoundAfter(minutes: 1);
+        $this->assertSame([$told, 1], [count($languages), count($this->sent)], 'once each');
+    }
+
+    /** @return array<string, array{?int}> minutes since the last run, null where nobody writes them down */
+    public static function clocksNobodyMayRelyOn(): array
+    {
+        return ['it stopped an hour ago' => [60], 'it never ran' => [null]];
+    }
+
+    #[DataProvider('clocksNobodyMayRelyOn')]
+    public function test_where_the_clock_does_not_run_either_everything_is_done_at_once(?int $minutesAgo): void
+    {
+        $minutesAgo === null || $this->theClockRan(minutesAgo: $minutesAgo);
+        Event::listen(OrderPlacedEvent::class, function (): void {
+            $this->happened[] = 'somebody was told';
+        });
+
+        $this->placeAnOrder();
+
+        $this->assertContains('somebody was told', $this->happened);
+        $this->assertSame('sent', $this->parcel()->dispatch_state);
+    }
+
+    public function test_a_letter_that_cannot_be_kept_is_sent_at_once(): void
+    {
+        $this->theClockRan(minutesAgo: 1);
+        Schema::drop('jobs');
+        Event::listen(OrderPlacedEvent::class, function (): void {
+            $this->happened[] = 'somebody was told';
+        });
+
+        $this->placeAnOrder();
+
+        $this->assertContains('somebody was told', $this->happened);
+    }
+
+    /** The clock stopped after the parcel was left for it: the administration sees it and can send it. */
+    public function test_a_parcel_the_clock_did_not_fetch_is_listed(): void
+    {
+        $this->theClockRan(minutesAgo: 1);
+        $this->placeAnOrder();
+        $this->assertCount(0, app(ParcelDispatch::class)->thatDidNotGo());
+
+        $this->travel(20)->minutes();
+
+        $this->assertCount(1, app(ParcelDispatch::class)->thatDidNotGo());
     }
 
     public function test_a_shop_with_a_worker_hands_the_parcel_to_its_queue(): void

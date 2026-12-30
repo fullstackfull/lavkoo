@@ -13066,4 +13066,10 @@ return [
 	'suspension_lifted' => 'रोक हटा दी गई',
 	'automation_reason_suspended_by_the_platform' => 'प्रशासन द्वारा रोका गया',
 	'this_order_has_already_been_dispatched_to_delivery_syria' => 'यह ऑर्डर पहले ही Delivery Syria को भेजा जा चुका है',
+	'who_orders_waits_until_the_letters_and_the_parcel_of_the_order_are_sent' => 'जो ऑर्डर करता है वह ऑर्डर के पत्र और पार्सल भेजे जाने तक प्रतीक्षा करता है',
+	'start_the_clock_of_the_shop_or_a_worker_so_that_nobody_waits' => 'दुकान की घड़ी या एक वर्कर चालू करें, ताकि किसी को प्रतीक्षा न करनी पड़े',
+	'to_the_clock_of_the_shop' => 'दुकान की घड़ी के पृष्ठ पर',
+	'the_letters_and_the_parcel_of_an_order_are_sent_by_the_clock_of_the_shop_within_a_minute' => 'ऑर्डर के पत्र और पार्सल दुकान की घड़ी एक मिनट के भीतर भेजती है। ग्राहक उनकी प्रतीक्षा नहीं करता',
+	'the_letters_and_the_parcel_of_an_order_are_sent_once_the_customer_has_the_answer' => 'ऑर्डर के पत्र और पार्सल ग्राहक को उत्तर मिलने के बाद भेजे जाते हैं',
+	'orders_whose_letters_wait_for_the_clock_:count_the_first_for_:time' => 'जिन ऑर्डरों के पत्र घड़ी की प्रतीक्षा में हैं: :count, पहला :time से',
 ];

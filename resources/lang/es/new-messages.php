@@ -20392,4 +20392,10 @@ return [
 	'suspension_lifted' => 'Suspensión levantada',
 	'automation_reason_suspended_by_the_platform' => 'Suspendido por la administración',
 	'this_order_has_already_been_dispatched_to_delivery_syria' => 'Este pedido ya se envió a Delivery Syria',
+	'who_orders_waits_until_the_letters_and_the_parcel_of_the_order_are_sent' => 'Quien hace un pedido espera hasta que se envían los correos y el paquete del pedido',
+	'start_the_clock_of_the_shop_or_a_worker_so_that_nobody_waits' => 'Ponga en marcha el reloj de la tienda o un trabajador para que nadie espere',
+	'to_the_clock_of_the_shop' => 'Al reloj de la tienda',
+	'the_letters_and_the_parcel_of_an_order_are_sent_by_the_clock_of_the_shop_within_a_minute' => 'El reloj de la tienda envía los correos y el paquete de un pedido en menos de un minuto. El cliente no los espera',
+	'the_letters_and_the_parcel_of_an_order_are_sent_once_the_customer_has_the_answer' => 'Los correos y el paquete de un pedido se envían cuando el cliente ya tiene la respuesta',
+	'orders_whose_letters_wait_for_the_clock_:count_the_first_for_:time' => 'Pedidos cuyos correos esperan al reloj: :count, el primero desde hace :time',
 ];

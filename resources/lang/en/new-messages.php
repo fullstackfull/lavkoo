@@ -23920,4 +23920,10 @@ return [
 	'the_administration_suspended_this_product_and_only_it_can_put_it_back_on_sale' => 'The administration suspended this product. Only the administration can put it back on sale.',
 	'suspension_lifted' => 'Suspension lifted',
 	'automation_reason_suspended_by_the_platform' => 'Suspended by the administration',
+	'who_orders_waits_until_the_letters_and_the_parcel_of_the_order_are_sent' => 'Whoever orders waits until the letters and the parcel of the order are sent',
+	'start_the_clock_of_the_shop_or_a_worker_so_that_nobody_waits' => 'Start the clock of the shop or a worker, so that nobody waits',
+	'to_the_clock_of_the_shop' => 'To the clock of the shop',
+	'the_letters_and_the_parcel_of_an_order_are_sent_by_the_clock_of_the_shop_within_a_minute' => 'The letters and the parcel of an order are sent by the clock of the shop within a minute. The customer does not wait for them',
+	'the_letters_and_the_parcel_of_an_order_are_sent_once_the_customer_has_the_answer' => 'The letters and the parcel of an order are sent once the customer has the answer',
+	'orders_whose_letters_wait_for_the_clock_:count_the_first_for_:time' => 'Orders whose letters wait for the clock: :count, the first for :time',
 ];

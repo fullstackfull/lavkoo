@@ -43,6 +43,7 @@ use App\Models\OfflinePayments;
 use App\Models\ShippingAddress;
 use App\Events\OrderPlacedEvent;
 use App\Support\AfterTheAnswer;
+use App\Support\WorkForTheClock;
 use App\Models\ReferralCustomer;
 use App\Models\WalletTransaction;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -2426,9 +2427,10 @@ class OrderManager
         }
 
 
-        AfterTheAnswer::run(static function () use ($orderPlacedNotificationEvents, $orderPlacedMailEvents): void {
+        $tell = static function () use ($orderPlacedNotificationEvents, $orderPlacedMailEvents): void {
             self::tellOfTheOrders(notificationEvents: $orderPlacedNotificationEvents, mailEvents: $orderPlacedMailEvents);
-        });
+        };
+        WorkForTheClock::isExpected() ? WorkForTheClock::leave($tell) : AfterTheAnswer::run($tell);
 
         // The couriers and the providers of the orders. Nothing of theirs is called here: each is written down and sent by the queue.
         app(FulfillmentHooks::class)->ordersPlaced(orderIds: $orderPlacedIds);

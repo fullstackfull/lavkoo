@@ -20359,4 +20359,10 @@ return [
 	'suspension_lifted' => 'أُلغي الإيقاف',
 	'automation_reason_suspended_by_the_platform' => 'أوقفته الإدارة',
 	'this_order_has_already_been_dispatched_to_delivery_syria' => 'أُرسل هذا الطلب إلى Delivery Syria من قبل',
+	'who_orders_waits_until_the_letters_and_the_parcel_of_the_order_are_sent' => 'من يطلب ينتظر حتى تُرسل رسائل الطلب ويُرسل طرده إلى شركة الشحن',
+	'start_the_clock_of_the_shop_or_a_worker_so_that_nobody_waits' => 'شغّل المهام المجدولة للمتجر أو عامل قائمة الانتظار، فلا ينتظر أحد',
+	'to_the_clock_of_the_shop' => 'إلى صفحة المهام المجدولة',
+	'the_letters_and_the_parcel_of_an_order_are_sent_by_the_clock_of_the_shop_within_a_minute' => 'تُرسل رسائل الطلب وطرده مع المهام المجدولة خلال دقيقة، ولا ينتظرها العميل',
+	'the_letters_and_the_parcel_of_an_order_are_sent_once_the_customer_has_the_answer' => 'تُرسل رسائل الطلب وطرده بعد أن يصل الرد إلى العميل',
+	'orders_whose_letters_wait_for_the_clock_:count_the_first_for_:time' => 'رسائل طلبات تنتظر المهام المجدولة: :count، وأقدمها منذ :time',
 ];

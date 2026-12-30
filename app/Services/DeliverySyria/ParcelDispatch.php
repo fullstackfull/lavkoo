@@ -7,6 +7,7 @@ use App\Models\DeliverySyriaParcel;
 use App\Models\Order;
 use App\Services\Payments\WhatTheCourierCollects;
 use App\Support\AfterTheAnswer;
+use App\Support\WorkForTheClock;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +18,8 @@ use Throwable;
 /**
  * Sends the parcels of the courier Delivery Syria: once each, never while a customer waits, and never before the money that has to come first.
  *
- * The parcel is written down when the order is placed and sent by the queue afterwards; on the `sync` driver after the answer has gone out. Its
+ * The parcel is written down when the order is placed and sent by the queue afterwards; on the `sync` driver after the answer has gone out, or by
+ * the clock where the server cannot close the answer first ({@see WorkForTheClock}). Its
  * row is the lock: whoever turns it from "waits to be sent" into "is being sent" sends it, and nobody else can. A courier that cannot be reached
  * is tried again by the clock (`fulfillment:recover`, every minute); one that says no is not, and the order's page shows what it said. The invoice
  * number is the order's own on every try, and the courier takes a number only once.
@@ -29,6 +31,9 @@ class ParcelDispatch
 
     /** A try nobody heard from again: longer than the call's own time limit by far, so the process that made it is gone. */
     private const FORGOTTEN_AFTER_MINUTES = 10;
+
+    /** Due so long and never tried: neither a worker nor the clock came for it. */
+    private const LEFT_LYING_AFTER_MINUTES = 15;
 
     /** Tries of one pass of the clock, which wakes every minute: a courier that does not answer costs each its whole time limit. */
     private const TRIES_AT_ONE_TIME = 5;
@@ -149,11 +154,13 @@ class ParcelDispatch
         return $due->count();
     }
 
-    /** @return Collection<int, DeliverySyriaParcel> what the administration has to look at: failed for good first, then what is tried again */
+    /** @return Collection<int, DeliverySyriaParcel> what the administration has to look at: failed for good first, then what is tried again or was fetched by nobody */
     public function thatDidNotGo(): Collection
     {
         return !self::isRecorded() ? new Collection() : DeliverySyriaParcel::where('dispatch_state', DeliverySyriaParcel::FAILED)
-            ->orWhere(static fn (Builder $again): Builder => $again->where('dispatch_state', DeliverySyriaParcel::QUEUED)->where('attempts', '>', 0))
+            ->orWhere(static fn (Builder $again): Builder => $again->where('dispatch_state', DeliverySyriaParcel::QUEUED)->where(
+                static fn (Builder $tried): Builder => $tried->where('attempts', '>', 0)->orWhere('next_attempt_at', '<', now()->subMinutes(self::LEFT_LYING_AFTER_MINUTES)),
+            ))
             ->orderBy('dispatch_state')->latest('id')->limit(50)->get();
     }
 
@@ -183,7 +190,13 @@ class ParcelDispatch
 
     private function handOn(int $orderId): void
     {
-        if (config('queue.connections.' . config('queue.default') . '.driver') === 'sync') {
+        if (self::isRecorded() && WorkForTheClock::isExpected()) {
+            DeliverySyriaParcel::where('invoice_no', (string) $orderId)->where('dispatch_state', DeliverySyriaParcel::QUEUED)->update(['next_attempt_at' => now()]);
+
+            return;
+        }
+
+        if (WorkForTheClock::hasNoWorker()) {
             AfterTheAnswer::run(fn () => $this->send(orderId: $orderId));
 
             return;
