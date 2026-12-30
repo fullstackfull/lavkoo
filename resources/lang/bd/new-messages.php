@@ -13218,4 +13218,9 @@ return [
 	'where_the_law_asks_first_only_who_said_yes_is_written_to' => 'যেখানে আইন আগে সম্মতি চায়, যেমন ইউরোপীয় ইউনিয়নে, সেখানে শুধু যারা সাইন ইন করে সম্মতি দিয়েছেন তারাই নিউজলেটার পান। শুধু ফর্মে লেখা ঠিকানা অপেক্ষায় থাকে।',
 	'sold_to_visitors_who_did_not_agree_to_be_measured' => 'যাদের পরিমাপ করা হয়নি এমন দর্শকদের কাছে বিক্রি। এটি মোটের অংশ, তবে তারা কোথা থেকে এসেছেন তা জানা নেই।',
 	'they_wait_only_while_an_order_a_payment_a_refund_or_a_complaint_is_open' => 'অর্ডার, পেমেন্ট, রিফান্ড বা অভিযোগ অমীমাংসিত থাকলেই শুধু এগুলো রাখা হয়, এবং নিষ্পত্তির দুই দিনের মধ্যে মুছে ফেলা হয়।',
+	'clear_what_formerly_closed_accounts_left_behind' => 'আগে বন্ধ হওয়া অ্যাকাউন্টের রেখে যাওয়া তথ্য মুছুন',
+	'it_cannot_be_brought_back_take_a_backup_of_the_database_and_the_pictures_first' => 'ঠিকানা, কার্ট, পছন্দের তালিকা, কথোপকথন ও সেগুলোর ছবি স্থায়ীভাবে মুছে যায়: আগে ডেটাবেস ও ছবির ব্যাকআপ নিন। অর্ডার, ইনভয়েস ও পেমেন্ট থেকে যায়।',
+	'accounts_that_are_gone_:accounts_records_deleted_at_most_:rows' => 'যেসব অ্যাকাউন্ট আর নেই: :accounts। সর্বোচ্চ যত রেকর্ড মুছে যাবে: :rows।',
+	'nothing_is_left_of_accounts_closed_before_the_shop_kept_a_list_of_them' => 'মোছার মতো আর কিছু বাকি নেই।',
+	'while_it_is_on_:count_accounts_a_night_and_a_line_in_the_audit_log' => 'এটি চালু থাকলে প্রতি রাতে সর্বোচ্চ :countটি অ্যাকাউন্টের তথ্য মোছা হয়, এবং এমন প্রতিটি রাতে অডিট লগে একটি লাইন লেখা হয়। বন্ধ থাকলে কিছুই মোছা হয় না।',
 ];

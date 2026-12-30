@@ -23,6 +23,8 @@ return new class extends Migration {
             $table->timestamp('closed_at')->nullable()->useCurrent();
             // Whether the empty row in `users` was kept for what was open and for nothing else.
             $table->boolean('is_row_kept_for_what_is_open')->default(false);
+            // Found later by what it had left behind, and cleared only while the rule of the panel is on.
+            $table->boolean('was_closed_before_the_list')->default(false);
             $table->timestamp('settled_at')->nullable()->index();
         });
     }

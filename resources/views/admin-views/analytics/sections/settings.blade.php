@@ -1,6 +1,7 @@
 {{-- What is measured of live visitors, and for how long it is kept. What is stored wins over the environment, and the environment over what the shop was shipped with. Beside the rules stands the line that a visit
      leaves behind, and it changes with the rules; below them stand the facts there is nothing to decide about. --}}
 @use('App\Services\Privacy\ConsentRules')
+@use('App\Services\Privacy\FormerlyClosedAccounts')
 @php
     $values = $data['values'];
     $isAskedFirst = app(ConsentRules::class)->ofThisShop() === ConsentRules::ASK_FIRST;
@@ -9,7 +10,7 @@
         [translate('whether_a_visit_is_measured'), ['analytics_enabled', 'analytics_respect_do_not_track', 'analytics_require_consent']],
         [translate('what_is_kept_of_it'), ['analytics_mask_ip', 'analytics_store_country']],
         [translate('what_counts_in_the_reports'), ['analytics_exclude_bots', 'analytics_exclude_internal', 'analytics_session_gap_minutes', 'analytics_engaged_after_seconds']],
-        [translate('how_long_data_is_kept'), ['analytics_retention_event_days', 'analytics_retention_session_days', 'analytics_retention_daily_days', 'closed_account_conversations_days']],
+        [translate('how_long_data_is_kept'), ['analytics_retention_event_days', 'analytics_retention_session_days', 'analytics_retention_daily_days', 'closed_account_conversations_days', FormerlyClosedAccounts::IS_CLEARED]],
     ];
     $fields = $data['fields'] ?? [];
     $others = array_diff(array_keys($fields), ...array_column($groups, 1));
@@ -33,6 +34,12 @@
                     @continue(!isset($fields[$key]))
                     @php($isASwitch = $fields[$key]['type'] === 'toggle')
                     <x-k.line :label="translate($fields[$key]['label'])" :for="$key" :kind="match ($fields[$key]['type']) { 'toggle' => 'switch', 'choice_by_country' => 'whole', default => 'middle' }" :hint="empty($fields[$key]['help']) ? null : translate($fields[$key]['help'])">
+                        @if ($key === FormerlyClosedAccounts::IS_CLEARED && ($left = $data['left_by_formerly_closed_accounts'] ?? null) !== null)
+                            <x-slot:ask>
+                                <p class="k-line__hint">{{ $left['accounts'] === 0 ? translate('nothing_is_left_of_accounts_closed_before_the_shop_kept_a_list_of_them') : strtr(translate('accounts_that_are_gone_:accounts_records_deleted_at_most_:rows'), [':accounts' => number_format($left['accounts']), ':rows' => number_format($left['rows'])]) }}</p>
+                                <p class="k-line__hint">{{ strtr(translate('while_it_is_on_:count_accounts_a_night_and_a_line_in_the_audit_log'), [':count' => number_format(FormerlyClosedAccounts::ACCOUNTS_IN_A_NIGHT)]) }}</p>
+                            </x-slot:ask>
+                        @endif
                         @if ($isASwitch)
                             <input type="hidden" name="{{ $key }}" value="0">
                             <label class="switcher"><input type="checkbox" class="switcher_input" id="{{ $key }}" name="{{ $key }}" value="1" @checked(old($key, $values[$key]))><span class="switcher_control"></span></label>

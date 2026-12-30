@@ -46,16 +46,33 @@ final class ForgetsACustomer
         $this->deletePicturesOnceTheRowsAreGone();
     }
 
-    /** @param list<int> $customerIds */
-    private function forgetByNumber(array $customerIds, bool $keepsTheConversations): void
+    /**
+     * What is left of accounts that were closed before the shop kept a list of them: only what is surely a customer's.
+     *
+     * @param list<int> $customerIds
+     * @return int how many rows were deleted
+     */
+    public function forgetFormerlyClosed(array $customerIds): int
     {
+        $this->pictures = [];
+        $deleted = $this->forgetByNumber(customerIds: $customerIds, keepsTheConversations: false, isSure: true);
+        $this->deletePicturesOnceTheRowsAreGone();
+
+        return $deleted;
+    }
+
+    /** @param list<int> $customerIds @return int how many rows were deleted */
+    private function forgetByNumber(array $customerIds, bool $keepsTheConversations, bool $isSure = false): int
+    {
+        $deleted = 0;
         $visits = [];
         foreach (RecordsOfACustomer::byNumber() as $table => $rule) {
             $stays = $rule['becomes'] === RecordsOfACustomer::STAYS || ($keepsTheConversations && ($rule['waits'] ?? false));
             if (!$stays && RecordsOfACustomer::isHeldHere(table: $table, rule: $rule)) {
                 $rule['blank'] = array_intersect_key($rule['blank'] ?? [], array_flip(Schema::getColumnListing($table)));
-                $visits[$table] = DB::table($table)->whereIn($rule['by'], $customerIds)->where($rule['where'] ?? [])->pluck('id');
-                $this->apply(table: $table, rule: $rule, ids: $visits[$table]);
+                $rows = DB::table($table)->whereIn("{$table}.{$rule['by']}", $customerIds)->where($rule['where'] ?? []);
+                $visits[$table] = ($isSure ? RecordsOfACustomer::onlyWhatIsSurelyACustomers(table: $table, rows: $rows) : $rows)->pluck("{$table}.id");
+                $deleted += $this->apply(table: $table, rule: $rule, ids: $visits[$table]);
             }
         }
         if (Schema::hasColumns('analytics_events', ['entity_type', 'entity_id'])) {
@@ -65,6 +82,8 @@ final class ForgetsACustomer
         foreach ($customerIds as $customerId) {
             $this->giveTheVisitorANameOfNobody(customerId: $customerId, requests: $visits['telemetry_requests'] ?? collect());
         }
+
+        return $deleted;
     }
 
     /**
@@ -93,9 +112,10 @@ final class ForgetsACustomer
         DB::afterCommit(fn (): array => $pictures === [] ? [] : $this->deleteAll(filePaths: array_values(array_unique($pictures))));
     }
 
-    /** @param Collection<int, int|string> $ids */
-    private function apply(string $table, array $rule, Collection $ids): void
+    /** @param Collection<int, int|string> $ids @return int how many rows were deleted */
+    private function apply(string $table, array $rule, Collection $ids): int
     {
+        $deleted = 0;
         // The rows are found first and touched by their number: a table without an index on the customer is read, and not locked, from end to end.
         foreach ($ids->chunk(self::ROWS_AT_A_TIME) as $chunk) {
             $rows = $table === 'shipping_addresses' ? $this->addressesNoOrderNeeds(ids: $chunk) : $chunk->values();
@@ -104,9 +124,11 @@ final class ForgetsACustomer
                 DB::table($table)->whereIn('id', $rows)->update($rule['blank']);
                 continue;
             }
-            $this->forgetWhatBelongsTo(table: $table, ids: $rows);
-            DB::table($table)->whereIn('id', $rows)->delete();
+            $deleted += $this->forgetWhatBelongsTo(table: $table, ids: $rows);
+            $deleted += DB::table($table)->whereIn('id', $rows)->delete();
         }
+
+        return $deleted;
     }
 
     /** An old order that holds no copy of its address still reads it from the address book: that one line stays with the invoice it belongs to. */
@@ -119,8 +141,9 @@ final class ForgetsACustomer
         return $ids->reject(fn (int|string $id): bool => $needed->contains((int) $id))->values();
     }
 
-    private function forgetWhatBelongsTo(string $table, Collection $ids): void
+    private function forgetWhatBelongsTo(string $table, Collection $ids): int
     {
+        $deleted = 0;
         foreach (RecordsOfACustomer::belonging() as $child => $rule) {
             if ($rule['of'] !== $table || !Schema::hasTable($child)) {
                 continue;
@@ -128,8 +151,10 @@ final class ForgetsACustomer
             $parents = $rule['from'] === 'id' ? $ids : DB::table($table)->whereIn('id', $ids)->pluck($rule['from'])->filter()->unique();
             $children = DB::table($child)->whereIn($rule['by'], $parents)->pluck('id');
             $this->rememberPictures(table: $child, rule: $rule, ids: $children);
-            DB::table($child)->whereIn('id', $children)->delete();
+            $deleted += DB::table($child)->whereIn('id', $children)->delete();
         }
+
+        return $deleted;
     }
 
     private function forgetByAddress(string $table, array $rule, User $customer): void

@@ -15,8 +15,7 @@ use Illuminate\Support\Facades\Schema;
  * The accounts that were closed, and what is still kept of them.
  *
  * An account with nothing open is settled the moment it is closed. One with something open keeps its conversations, and the daily round takes them once nothing is
- * open any more, at the latest after the days the owner allows. The round also finds the accounts that were closed before there was such a list: what was left of
- * them goes a day after it is found, and only if the account is still closed then.
+ * open any more, at the latest after the days the owner allows. Accounts that were closed before there was such a list are {@see FormerlyClosedAccounts}.
  */
 final class ClosedAccounts
 {
@@ -27,15 +26,10 @@ final class ClosedAccounts
 
     private const TABLE = 'closed_customer_accounts';
 
-    /** Found by the round of one day and settled by that of the next. */
+    /** Closed on one day and settled by the round of the next. */
     private const HOURS_BEFORE_THE_ROUND = 12;
 
     private const ACCOUNTS_AT_A_TIME = 100;
-
-    private const FOUND_IN_ONE_ROUND = 500;
-
-    /** Where somebody who left may still be named, beside what goes. Not in the reviews, which a shop may have brought along without their writers. */
-    private const LOOKED_THROUGH = ['analytics_visitors'];
 
     public function __construct(private readonly OpenMattersOfACustomer $openMatters, private readonly ForgetsACustomer $forgetsACustomer, private readonly Policy $policy)
     {
@@ -62,11 +56,10 @@ final class ClosedAccounts
             return 0;
         }
         $settled = 0;
-        DB::table(self::TABLE)->whereNull('settled_at')->where('closed_at', '<=', now()->subHours(self::HOURS_BEFORE_THE_ROUND))
+        DB::table(self::TABLE)->where('was_closed_before_the_list', false)->whereNull('settled_at')->where('closed_at', '<=', now()->subHours(self::HOURS_BEFORE_THE_ROUND))
             ->chunkById(self::ACCOUNTS_AT_A_TIME, function (Collection $accounts) use (&$settled, $staysForTheBooks): void {
                 $settled += $this->settleThose(accounts: $accounts->keyBy('customer_id'), staysForTheBooks: $staysForTheBooks);
             });
-        $this->lookForThoseClosedBefore();
 
         return $settled;
     }
@@ -91,33 +84,6 @@ final class ClosedAccounts
         });
 
         return $due->count();
-    }
-
-    private function lookForThoseClosedBefore(): void
-    {
-        $found = collect();
-        foreach (RecordsOfACustomer::byNumber() as $table => $rule) {
-            $isLookedThrough = $rule['becomes'] === RecordsOfACustomer::GOES || in_array($table, self::LOOKED_THROUGH, true);
-            if ($isLookedThrough && $found->count() < self::FOUND_IN_ONE_ROUND && RecordsOfACustomer::isHeldHere(table: $table, rule: $rule)) {
-                $found = $found->merge($this->namedAndClosed(table: $table, rule: $rule))->unique();
-            }
-        }
-        foreach ($found->take(self::FOUND_IN_ONE_ROUND) as $customerId) {
-            $this->remember(customerId: (int) $customerId, isSettled: false);
-        }
-    }
-
-    /** @return Collection<int, int|string> the customers a table names whose account is gone or empty and who are not on the list */
-    private function namedAndClosed(string $table, array $rule): Collection
-    {
-        $names = "{$table}.{$rule['by']}";
-
-        return DB::table($table)->leftJoin('users', 'users.id', '=', $names)
-            ->where($names, '>', 0)
-            ->where(collect($rule['where'] ?? [])->mapWithKeys(static fn (mixed $value, string $column): array => ["{$table}.{$column}" => $value])->all())
-            ->where(static fn (Builder $account): Builder => $account->whereNull('users.id')->orWhere(self::isClosed(...)))
-            ->whereNotExists(static fn (Builder $known): Builder => $known->from(self::TABLE)->whereColumn(self::TABLE . '.customer_id', $names))
-            ->distinct()->limit(self::FOUND_IN_ONE_ROUND)->pluck($names);
     }
 
     private static function isClosed(Builder $account): Builder

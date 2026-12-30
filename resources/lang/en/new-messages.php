@@ -23924,4 +23924,9 @@ return [
 	'where_the_law_asks_first_only_who_said_yes_is_written_to' => 'Where the law asks for consent first, as in the European Union, only those who agreed while signed in receive the newsletter. An address that was only typed into the form waits.',
 	'sold_to_visitors_who_did_not_agree_to_be_measured' => 'Sold to visitors who were not measured. It is part of the totals, and it is not known which way they came.',
 	'they_wait_only_while_an_order_a_payment_a_refund_or_a_complaint_is_open' => 'They are kept only while an order, a payment, a refund or a complaint is open, and are erased within two days after it is settled.',
+	'clear_what_formerly_closed_accounts_left_behind' => 'Clear what formerly closed accounts left behind',
+	'it_cannot_be_brought_back_take_a_backup_of_the_database_and_the_pictures_first' => 'Addresses, baskets, wishes, conversations and their pictures are deleted for good: take a backup of the database and the pictures first. Orders, invoices and payments stay.',
+	'accounts_that_are_gone_:accounts_records_deleted_at_most_:rows' => 'Accounts that no longer exist: :accounts. Records that would be deleted, at most: :rows.',
+	'nothing_is_left_of_accounts_closed_before_the_shop_kept_a_list_of_them' => 'Nothing is left to clear.',
+	'while_it_is_on_:count_accounts_a_night_and_a_line_in_the_audit_log' => 'While this is on, at most :count accounts are cleared each night, and each such night leaves a line in the audit log. While it is off, nothing is cleared.',
 ];

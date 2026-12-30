@@ -13069,4 +13069,9 @@ return [
 	'where_the_law_asks_first_only_who_said_yes_is_written_to' => 'जहाँ कानून पहले सहमति माँगता है, जैसे यूरोपीय संघ में, वहाँ न्यूज़लेटर केवल उन्हें मिलता है जिन्होंने साइन इन रहते हुए सहमति दी। केवल फ़ॉर्म में लिखा गया पता प्रतीक्षा में रहता है।',
 	'sold_to_visitors_who_did_not_agree_to_be_measured' => 'उन आगंतुकों को बिक्री जिन्हें मापा नहीं गया। यह कुल में शामिल है, पर वे कहाँ से आए यह ज्ञात नहीं है।',
 	'they_wait_only_while_an_order_a_payment_a_refund_or_a_complaint_is_open' => 'ये केवल तब तक रखी जाती हैं जब तक कोई ऑर्डर, भुगतान, रिफ़ंड या शिकायत खुली हो, और निपटने के दो दिन के भीतर मिटा दी जाती हैं।',
+	'clear_what_formerly_closed_accounts_left_behind' => 'पहले बंद हुए खातों का छोड़ा हुआ डेटा मिटाएँ',
+	'it_cannot_be_brought_back_take_a_backup_of_the_database_and_the_pictures_first' => 'पते, कार्ट, इच्छा-सूची, बातचीत और उनकी तस्वीरें हमेशा के लिए मिट जाती हैं: पहले डेटाबेस और तस्वीरों का बैकअप लें। ऑर्डर, इनवॉइस और भुगतान बने रहते हैं।',
+	'accounts_that_are_gone_:accounts_records_deleted_at_most_:rows' => 'जो खाते अब मौजूद नहीं: :accounts। अधिकतम जितने रिकॉर्ड मिटेंगे: :rows।',
+	'nothing_is_left_of_accounts_closed_before_the_shop_kept_a_list_of_them' => 'मिटाने के लिए कुछ बाकी नहीं है।',
+	'while_it_is_on_:count_accounts_a_night_and_a_line_in_the_audit_log' => 'यह चालू रहने पर हर रात अधिकतम :count खाते साफ़ होते हैं, और ऐसी हर रात ऑडिट लॉग में एक पंक्ति लिखी जाती है। बंद रहने पर कुछ नहीं मिटता।',
 ];

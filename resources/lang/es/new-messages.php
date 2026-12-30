@@ -20395,4 +20395,9 @@ return [
 	'where_the_law_asks_first_only_who_said_yes_is_written_to' => 'Donde la ley exige el consentimiento previo, como en la Unión Europea, solo reciben el boletín quienes aceptaron con su sesión iniciada. Una dirección que solo se escribió en el formulario queda a la espera.',
 	'sold_to_visitors_who_did_not_agree_to_be_measured' => 'Vendido a visitantes que no se midieron. Forma parte de los totales y no se sabe por dónde llegaron.',
 	'they_wait_only_while_an_order_a_payment_a_refund_or_a_complaint_is_open' => 'Solo se conservan mientras haya un pedido, un pago, un reembolso o una reclamación sin resolver, y se borran en los dos días siguientes a su resolución.',
+	'clear_what_formerly_closed_accounts_left_behind' => 'Borrar lo que dejaron las cuentas cerradas anteriormente',
+	'it_cannot_be_brought_back_take_a_backup_of_the_database_and_the_pictures_first' => 'Las direcciones, cestas, deseos, conversaciones y sus imágenes se borran para siempre: haga antes una copia de seguridad de la base de datos y de las imágenes. Los pedidos, las facturas y los pagos se conservan.',
+	'accounts_that_are_gone_:accounts_records_deleted_at_most_:rows' => 'Cuentas que ya no existen: :accounts. Registros que se borrarían, como máximo: :rows.',
+	'nothing_is_left_of_accounts_closed_before_the_shop_kept_a_list_of_them' => 'No queda nada por borrar.',
+	'while_it_is_on_:count_accounts_a_night_and_a_line_in_the_audit_log' => 'Mientras esté activado se borran como máximo :count cuentas cada noche, y cada una de esas noches deja una línea en el registro de auditoría. Mientras esté desactivado no se borra nada.',
 ];

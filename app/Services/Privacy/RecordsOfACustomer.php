@@ -2,6 +2,7 @@
 
 namespace App\Services\Privacy;
 
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -122,6 +123,25 @@ final class RecordsOfACustomer
             'cart_shippings' => ['of' => 'carts', 'by' => 'cart_group_id', 'from' => 'cart_group_id'],
             'order_details' => ['of' => 'orders', 'by' => 'order_id', 'from' => 'id', 'copied' => ['order_id', 'product_id', 'variant', 'qty', 'price', 'tax', 'discount', 'currency_code']],
         ];
+    }
+
+    /**
+     * Leaves out what may be another's though it carries a number like a customer's. Asked for accounts nobody saw being closed: what is not clear stays.
+     *
+     * A message has two sides, so one between a seller and a courier is not a customer's; a seller reads the news under a column of their own; and a review may have
+     * been brought along from another shop, whose customers had numbers too, so its order has to say the same.
+     */
+    public static function onlyWhatIsSurelyACustomers(string $table, Builder $rows): Builder
+    {
+        return match ($table) {
+            'chattings' => $rows->where(static fn (Builder $message): Builder => $message->where('sent_by_customer', 1)->orWhere('notification_receiver', 'customer')
+                ->orWhere(static fn (Builder $old): Builder => $old->whereNull('notification_receiver')
+                    ->where(static fn (Builder $other): Builder => $other->whereNull('seller_id')->orWhere('seller_id', 0)->orWhereNull('delivery_man_id')->orWhere('delivery_man_id', 0)))),
+            'notification_seens' => $rows->where(static fn (Builder $seen): Builder => $seen->whereNull('seller_id')->orWhere('seller_id', 0)),
+            'reviews' => $rows->whereExists(static fn (Builder $order): Builder => $order->from('orders')->whereColumn('orders.id', 'reviews.order_id')
+                ->whereColumn('orders.customer_id', 'reviews.customer_id')->where('orders.is_guest', 0)),
+            default => $rows,
+        };
     }
 
     /** Whether this shop has the table, with the columns that tell whose a row is: a shop that was not brought up to date may not. */

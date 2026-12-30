@@ -10,6 +10,7 @@ use App\Services\Analytics\Reporting\TakingsByCurrency;
 use App\Services\Analytics\Support\AnalyticsPolicy;
 use App\Services\CustomerAccountDeletionService;
 use App\Services\Privacy\CopyOfACustomersData;
+use App\Services\Privacy\FormerlyClosedAccounts;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -77,6 +78,9 @@ class AnalyticsRollup extends Command
         }
         if ($this->option('prune') && ($settled = app(CustomerAccountDeletionService::class)->settleClosedAccounts()) > 0) {
             $this->info("What was left of {$settled} closed accounts removed.");
+        }
+        if ($this->option('prune') && ($cleared = app(FormerlyClosedAccounts::class)->clear()) > 0) {
+            $this->info("What {$cleared} formerly closed accounts had left behind removed.");
         }
 
         if (!app(AnalyticsPolicy::class)->enabled()) {

@@ -21397,4 +21397,9 @@ ____________________________________________________on_search_engines_and_see_th
 	'where_the_law_asks_first_only_who_said_yes_is_written_to' => 'حيث يشترط القانون الموافقة أولًا، كما في الاتحاد الأوروبي، لا تصل النشرة إلا لمن وافق وهو مسجّل الدخول. العنوان الذي كُتب في النموذج فقط يبقى منتظرًا.',
 	'sold_to_visitors_who_did_not_agree_to_be_measured' => 'مبيعات لزوار لم تُقَس زياراتهم. هي ضمن المجموع، ولا يُعرف من أين جاؤوا.',
 	'they_wait_only_while_an_order_a_payment_a_refund_or_a_complaint_is_open' => 'تُحفظ فقط ما دام هناك طلب أو دفعة أو استرداد أو شكوى لم تُحسم، وتُمحى خلال يومين من حسمها.',
+	'clear_what_formerly_closed_accounts_left_behind' => 'مسح ما تركته الحسابات المغلقة سابقًا',
+	'it_cannot_be_brought_back_take_a_backup_of_the_database_and_the_pictures_first' => 'تُحذف العناوين والسلال والرغبات والمحادثات وصورها نهائيًا: خذ نسخة احتياطية من قاعدة البيانات والصور أولًا. تبقى الطلبات والفواتير والمدفوعات.',
+	'accounts_that_are_gone_:accounts_records_deleted_at_most_:rows' => 'الحسابات التي لم تعد موجودة: :accounts. السجلات التي ستُحذف على الأكثر: :rows.',
+	'nothing_is_left_of_accounts_closed_before_the_shop_kept_a_list_of_them' => 'لم يبقَ شيء لمسحه.',
+	'while_it_is_on_:count_accounts_a_night_and_a_line_in_the_audit_log' => 'ما دام مفعّلًا يُمسح كل ليلة :count حساب على الأكثر، وتترك كل ليلة كهذه سطرًا في سجل التدقيق. وما دام معطّلًا لا يُمسح شيء.',
 ];

@@ -5,6 +5,7 @@ namespace App\Services\Platform;
 use App\Services\Money\MoneyRules;
 use App\Services\Privacy\ClosedAccounts;
 use App\Services\Privacy\ConsentRules;
+use App\Services\Privacy\FormerlyClosedAccounts;
 
 /**
  * Every rule the platform applies to itself, declared in one place.
@@ -360,6 +361,11 @@ class PolicyRegistry
                     'type' => 'int', 'default' => 180, 'min' => 1, 'max' => 3650,
                     'label' => 'days_the_conversations_of_a_closed_account_wait_at_most',
                     'help' => 'they_wait_only_while_an_order_a_payment_a_refund_or_a_complaint_is_open',
+                ],
+                FormerlyClosedAccounts::IS_CLEARED => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'clear_what_formerly_closed_accounts_left_behind',
+                    'help' => 'it_cannot_be_brought_back_take_a_backup_of_the_database_and_the_pictures_first',
                 ],
             ],
         ],
