@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\Payments\BasketAPaymentStartedWith;
+use App\Services\Payments\DueOfAnEditedOrder;
 use App\Services\Payments\PricesAPaymentStartedWith;
 use App\Enums\Address\AddressChannel;
 use App\Events\AddFundToWalletEvent;
@@ -22,10 +23,8 @@ use App\Services\Payments\OneAccountPerRegistration;
 use App\Services\Payments\PaymentSettlementScope;
 use App\Services\Payments\WhatWasPaidMatchesTheOrder;
 use App\Services\Payments\WalletTopUpRegister;
-use App\Services\Payments\WhatAPaymentCovered;
 use App\Services\Payments\WhatAPaymentIsWorth;
 use App\Services\Settings\StoredCredentials;
-use App\Services\Settlement\MoneyHeldUntilDelivery;
 use App\Services\Storefront\AcceptedLegalTexts;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\PaymentStorefront;
@@ -278,39 +277,10 @@ if (!function_exists('customer_order_edit_record_due_payment')) {
         if (!isset($payment_data) || ($payment_data['is_paid'] ?? 0) != 1) {
             return;
         }
-        $additionalData = json_decode($payment_data['additional_data'] ?? '{}', true);
-        if (empty($additionalData['order_id'])) {
-            return;
+        $order = app(DueOfAnEditedOrder::class)->recordPaid(payment: $payment_data);
+        if ($order !== null) {
+            OrderManager::sendPushNotificationAfterDuePayment(order: $order);
         }
-        $order = Order::where('id', $additionalData['order_id'])->first();
-        // What this payment adds to what has been paid for the order. A confirmation that arrives again adds nothing. Two floats are taken from
-        // each other here, and twelve places is what the amount was stored with.
-        $due = round(($additionalData['order_amount'] ?? 0) - $order['order_amount'], 12);
-        DB::transaction(function () use ($additionalData, $payment_data, $order, $due) {
-            $order->update([
-                'edit_due_amount' => 0,
-                'order_amount' => $additionalData['order_amount'] ?? 0,
-                'payment_status' => 'paid',
-            ]);
-            OrderEditHistory::where('order_id', $additionalData['order_id'])
-                ->latest('id')
-                ->limit(1)
-                ->update([
-                    'order_due_payment_status' => 'paid',
-                    'order_due_payment_method' => $payment_data['payment_method'] ?? null,
-                    'order_due_transaction_ref' => $payment_data['transaction_id'] ?? '',
-                    'order_due_payment_note' => $payment_data['order_due_payment_note'] ?? '',
-                ]);
-            app(WhatAPaymentCovered::class)->ofADue(
-                orderId: $order['id'],
-                due: $due,
-                paidBy: WhatAPaymentCovered::GATEWAY,
-                paymentId: $payment_data['id'] ?? null,
-                reference: $payment_data['transaction_id'] ?? null,
-            );
-            app(MoneyHeldUntilDelivery::class)->add(order: $order, amount: $due);
-        });
-        OrderManager::sendPushNotificationAfterDuePayment(order: $order);
     }
 }
 if (!function_exists('customer_order_edit_pay_due_amount_failed')) {

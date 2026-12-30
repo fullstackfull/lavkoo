@@ -39,6 +39,7 @@ use App\Services\Marketplace\TheLedgerFollowsAnEdit;
 use App\Services\Marketplace\WhatAnOrderIsCharged;
 use App\Services\OrderEditService;
 use App\Services\Orders\BundleDiscountOfALine;
+use App\Services\Payments\DueOfAnEditedOrder;
 use App\Services\Payments\GatewayCurrencySupport;
 use App\Services\Payments\PaymentMethodsOnTheRoute;
 use App\Services\Payments\WhatAPaymentCovered;
@@ -1067,6 +1068,7 @@ trait OrderEditManager
             'customer_id' => $customerId,
             'is_guest' => $isGuest,
             'order_amount' => $order['order_amount'] + $order['edit_due_amount'],
+            DueOfAnEditedOrder::KEPT_WITH_A_PAYMENT_AS => (string) $order['edit_due_amount'],
         ];
         if ($request->payment_request_from === 'app') {
             $additional_data['payment_request_from'] = 'app';

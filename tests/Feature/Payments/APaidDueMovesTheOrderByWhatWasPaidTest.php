@@ -1,0 +1,162 @@
+<?php
+
+namespace Tests\Feature\Payments;
+
+use App\Services\Payments\DueOfAnEditedOrder;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Tests\Support\BuildsPaymentRequestsTable;
+use Tests\Support\Wallet\OrderDueTables;
+use Tests\TestCase;
+
+/** An order that was edited again while its customer paid what the first edit asked for: it moves by what was paid, and the rest stays owed or stands to be returned. */
+class APaidDueMovesTheOrderByWhatWasPaidTest extends TestCase
+{
+    use BuildsPaymentRequestsTable;
+
+    private const ORDER = 100001;
+
+    private const REFERENCE = 'TXN-DUE';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        OrderDueTables::drop();
+        OrderDueTables::create();
+        Schema::table('order_edit_histories', function (Blueprint $table): void {
+            $table->string('order_due_transaction_ref')->nullable();
+            $table->string('order_due_payment_note')->nullable();
+        });
+        Schema::table('orders', fn (Blueprint $table) => $table->string('seller_is')->default('admin'));
+        $this->createPaymentRequestsTable(fresh: true);
+        OrderDueTables::seedEditedOrder(self::ORDER, customerId: 1, orderAmount: 200, dueAmount: 60);
+    }
+
+    protected function tearDown(): void
+    {
+        OrderDueTables::drop();
+        Schema::dropIfExists('payment_requests');
+
+        parent::tearDown();
+    }
+
+    public function test_the_due_that_was_asked_for_is_paid(): void
+    {
+        $this->thePaymentIsConfirmed();
+
+        $this->assertOrder(paid: 260, due: 0, toReturn: 0, status: 'paid');
+        $this->assertSame(['paid', self::REFERENCE], array_values((array) DB::table('order_edit_histories')->first(['order_due_payment_status', 'order_due_transaction_ref'])));
+    }
+
+    public function test_what_a_second_edit_added_while_the_customer_paid_stays_owed(): void
+    {
+        $payment = $this->aPaymentOfTheDue();
+        $this->theOrderIsEditedTo(300);
+
+        $this->thePaymentIsConfirmed($payment);
+
+        $this->assertOrder(paid: 260, due: 40, toReturn: 0, status: 'unpaid');
+        $this->assertSame([40.0, 'unpaid'], $this->latestEdit('order_due_amount', 'order_due_payment_status'));
+
+        $this->thePaymentIsConfirmed($this->aPaymentOfTheDue(due: 40, total: 300), reference: 'TXN-REST');
+        $this->assertOrder(paid: 300, due: 0, toReturn: 0, status: 'paid');
+        $this->thePaymentIsConfirmed($payment);
+        $this->assertOrder(paid: 300, due: 0, toReturn: 0, status: 'paid');
+    }
+
+    public function test_what_a_second_edit_took_off_while_the_customer_paid_stands_to_be_returned(): void
+    {
+        $payment = $this->aPaymentOfTheDue();
+        $this->theOrderIsEditedTo(230);
+
+        $this->thePaymentIsConfirmed($payment);
+
+        $this->assertOrder(paid: 260, due: 0, toReturn: 30, status: 'paid');
+        $this->assertSame([30.0, 'pending'], $this->latestEdit('order_return_amount', 'order_return_payment_status'));
+    }
+
+    public function test_a_due_that_was_paid_another_way_meanwhile_stands_to_be_returned(): void
+    {
+        $payment = $this->aPaymentOfTheDue();
+        DB::table('orders')->update(['order_amount' => 260, 'edit_due_amount' => 0, 'payment_status' => 'paid']);
+        DB::table('order_edit_histories')->update(['order_due_payment_status' => 'paid', 'order_due_payment_method' => 'wallet']);
+
+        $this->thePaymentIsConfirmed($payment);
+
+        $this->assertOrder(paid: 320, due: 0, toReturn: 60, status: 'paid');
+    }
+
+    public function test_a_confirmation_that_arrives_again_changes_nothing(): void
+    {
+        $payment = $this->aPaymentOfTheDue();
+        $this->thePaymentIsConfirmed($payment);
+        $this->thePaymentIsConfirmed($payment);
+
+        $this->assertOrder(paid: 260, due: 0, toReturn: 0, status: 'paid');
+        $this->assertEquals(OrderDueTables::ADMIN_PENDING + 60, DB::table('admin_wallets')->value('pending_amount'));
+    }
+
+    public function test_a_payment_started_before_the_due_was_kept_with_it_is_worth_the_due_its_edit_asked_for(): void
+    {
+        $payment = $this->aPaymentOfTheDue(due: null);
+        $this->theOrderIsEditedTo(300);
+
+        $this->thePaymentIsConfirmed($payment);
+
+        $this->assertOrder(paid: 260, due: 40, toReturn: 0, status: 'unpaid');
+    }
+
+    public function test_a_due_with_more_places_than_a_float_keeps_is_paid_to_the_last_one(): void
+    {
+        DB::table('orders')->update(['edit_due_amount' => '66.66666666666666666667']);
+
+        $this->thePaymentIsConfirmed($this->aPaymentOfTheDue(due: 200 / 3));
+
+        $order = DB::table('orders')->first(['edit_due_amount', 'payment_status']);
+        $this->assertSame([0.0, 'paid'], [(float) $order->edit_due_amount, $order->payment_status]);
+    }
+
+    private function aPaymentOfTheDue(?float $due = 60, float $total = 260): string
+    {
+        $id = (string) Str::uuid();
+        DB::table('payment_requests')->insert([
+            'id' => $id, 'payment_amount' => $due ?? 60, 'currency_code' => 'SAR', 'payment_method' => 'paytabs', 'is_paid' => 0, 'created_at' => now(), 'updated_at' => now(),
+            'additional_data' => json_encode(['order_id' => self::ORDER, 'order_amount' => $total] + ($due === null ? [] : [DueOfAnEditedOrder::KEPT_WITH_A_PAYMENT_AS => (string) $due])),
+        ]);
+
+        return $id;
+    }
+
+    private function thePaymentIsConfirmed(?string $payment = null, string $reference = self::REFERENCE): void
+    {
+        $payment ??= $this->aPaymentOfTheDue();
+        DB::table('payment_requests')->where('id', $payment)->where('is_paid', 0)->update(['is_paid' => 1, 'transaction_id' => $reference]);
+
+        customer_order_edit_pay_due_amount_success((array) DB::table('payment_requests')->where('id', $payment)->first());
+    }
+
+    /** As an edit leaves it: what the goods now cost, against what was paid. */
+    private function theOrderIsEditedTo(float $total): void
+    {
+        DB::table('orders')->update(['edit_due_amount' => max($total - 200, 0), 'edit_return_amount' => max(200 - $total, 0)]);
+        DB::table('order_edit_histories')->insert([
+            'order_id' => self::ORDER, 'order_amount' => $total, 'order_due_amount' => $total - 200, 'order_due_payment_status' => 'unpaid', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    private function latestEdit(string $amount, string $status): array
+    {
+        $edit = DB::table('order_edit_histories')->orderByDesc('id')->first();
+
+        return [(float) $edit->{$amount}, $edit->{$status}];
+    }
+
+    private function assertOrder(float $paid, float $due, float $toReturn, string $status): void
+    {
+        $order = DB::table('orders')->sole();
+        $this->assertSame([$paid, $due, $toReturn, $status], [(float) $order->order_amount, (float) $order->edit_due_amount, (float) $order->edit_return_amount, $order->payment_status]);
+    }
+}

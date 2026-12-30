@@ -222,7 +222,7 @@ class AConfirmedPaymentIsFinishedInItsOwnStorefrontTest extends OrderNotificatio
             $written[] = StorefrontContext::current()->country;
         });
 
-        DB::table('orders')->where('id', $order->id)->update(['edit_due_amount' => 4.25]);
+        DB::table('orders')->where('id', $order->id)->update(['order_amount' => 37, 'edit_due_amount' => 4.25]);
         DB::table('order_edit_histories')->insert([
             'u_id' => (string) Str::uuid(),
             'order_id' => $order->id,
