@@ -112,6 +112,7 @@ class NotificationController extends BaseController
                 'description' => (string) $notification['description'],
                 'image'       => is_string($notification['image'] ?? null) ? $notification['image'] : '',
                 'type'        => 'notification',
+                'page'        => route('vendor.dashboard.index'),
             ]);
         } catch (\Exception $e) {
             \Log::error('Seller push failed: ' . $e->getMessage());

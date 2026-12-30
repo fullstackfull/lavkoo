@@ -209,14 +209,16 @@ class PushNotificationService
      * The script of the service worker the browsers register at the shop's origin. A service worker sits between the page and the network
      * for the whole origin, so every value of the configuration is written as a JSON string (which is a JavaScript string): a value that
      * carries a quote or a line break stays one string and is never code.
+     *
+     * Beside the seven settings it may be given the `icon` of the notices this script shows itself.
      */
     public function firebaseServiceWorkerScript(array $config): string
     {
         $values = [];
         foreach (self::FIREBASE_CONFIG_KEYS as $key) {
-            $value = $config[$key] ?? '';
-            $values[$key] = json_encode(is_scalar($value) ? (string)$value : '', JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE);
+            $values[$key] = $this->asOneString($config[$key] ?? '');
         }
+        $icon = empty($config['icon']) ? "''" : $this->asOneString($config['icon']);
 
         return <<<JS
             importScripts('https://www.gstatic.com/firebasejs/8.3.2/firebase-app.js');
@@ -237,10 +239,15 @@ class PushNotificationService
             messaging.setBackgroundMessageHandler(function(payload) {
                 return self.registration.showNotification(payload.data.title, {
                     body: payload.data.body || '',
-                    icon: payload.data.icon || ''
+                    icon: payload.data.icon || {$icon}
                 });
             });
             JS;
+    }
+
+    private function asOneString(mixed $value): string
+    {
+        return json_encode(is_scalar($value) ? (string)$value : '', JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE);
     }
 
     /**

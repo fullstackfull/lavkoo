@@ -9,6 +9,7 @@ use App\Services\Notification\NotificationAttemptLog;
 use App\Services\Notification\NotificationProfiles;
 use App\Services\Notification\MarketNotificationText;
 use App\Services\Notification\MessageIdentity;
+use App\Services\Notification\PartForBrowsers;
 use App\Services\Notification\SellerPhone;
 use App\Services\Notification\SellerPhones;
 use App\Services\Notification\SendsWithinABudget;
@@ -152,11 +153,13 @@ trait PushNotificationTrait
             'image' => '',
             'type' => 'order',
             'message_key' => $key,
+            'page' => route('vendor.orders.details', $order['id']),
         ] + OrderNotificationContext::marketOf(order: $order);
 
         if (isset($data['refund'])) {
             $postData['type'] = 'refund';
             $postData['refund_id'] = $data['refund']['id'];
+            $postData['page'] = route('vendor.refund.details', $data['refund']['id']);
         }
 
         $this->sendPushNotificationToDevice($phone->token, $postData);
@@ -227,6 +230,7 @@ trait PushNotificationTrait
                         'message_key' => $key,
                         'notification_key' => $key,
                         'notification_from' => $messageFromType,
+                        'page' => $type === 'seller' ? route('vendor.messages.index', $messageFromType === 'delivery_man' ? 'delivery-man' : 'customer') : null,
                     ];
                     $this->sendChattingPushNotificationToDevice($fcm_token, $data);
                 }
@@ -247,6 +251,7 @@ trait PushNotificationTrait
                 'image' => '',
                 'type' => 'wallet_withdraw',
                 'message_key' => $key,
+                'page' => $type === 'seller' ? route('vendor.business-settings.withdraw.index') : null,
             ];
             $this->sendPushNotificationToDevice($fcmToken, $data);
         }
@@ -277,6 +282,7 @@ trait PushNotificationTrait
                 'image' => '',
                 'type' => 'product_request_approved_message',
                 'message_key' => $key,
+                'page' => route('vendor.products.list', $key === 'product_request_approved_message' ? 'approved' : 'denied'),
             ];
             $this->sendPushNotificationToDevice($fcmToken, $data);
         }
@@ -542,7 +548,7 @@ trait PushNotificationTrait
                         ]
                     ]
                 ]
-            ]
+            ] + app(PartForBrowsers::class)->opening(page: $data['page'] ?? null)
         ];
         return $this->sendNotificationToHttp($postData);
     }
@@ -586,7 +592,7 @@ trait PushNotificationTrait
                         ]
                     ]
                 ]
-            ]
+            ] + app(PartForBrowsers::class)->opening(page: $data['page'] ?? null)
         ];
         return $this->sendNotificationToHttp($postData);
     }
@@ -630,7 +636,7 @@ trait PushNotificationTrait
                         ]
                     ]
                 ]
-            ]
+            ] + app(PartForBrowsers::class)->openingTheShopOf(audience: $condition ?? $topic)
         ];
 
         // One message has one address: the push service refuses a message that names both.

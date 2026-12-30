@@ -9,6 +9,7 @@ use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
 use App\Services\Notification\MarketNotificationText;
 use App\Services\Notification\MarketWording;
+use App\Services\Notification\PartForBrowsers;
 use App\Services\PushNotificationService;
 use App\Services\Settings\MaskedCredentials;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -240,7 +241,7 @@ class PushNotificationSettingsController extends BaseController
         $this->businessSettingRepo->updateOrInsert(type: 'push_notification_key', value: $account['push_notification_key']);
 
         $configData = $this->pushNotificationService->getFCMCredentialsArray(request: $request);
-        $this->pushNotificationService->firebaseConfigFileGenerate(config: $configData);
+        $this->pushNotificationService->firebaseConfigFileGenerate(config: $configData + ['icon' => app(PartForBrowsers::class)->icon()]);
         $this->businessSettingRepo->updateOrInsert(type: 'fcm_credentials', value: json_encode($configData));
         clearWebConfigCacheKeys();
 

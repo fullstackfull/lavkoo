@@ -5,6 +5,8 @@ namespace App\Listeners;
 use App\Events\RestockProductNotificationEvent;
 use App\Jobs\Concerns\MarketOfTheWork;
 use App\Jobs\Middleware\ServeInItsStorefront;
+use App\Services\Notification\PartForBrowsers;
+use App\Services\Storefront\StorefrontPathPrefix;
 use App\Services\Storefront\StorefrontQueues;
 use App\Traits\EmailTemplateTrait;
 use App\Traits\PushNotificationTrait;
@@ -96,7 +98,7 @@ class RestockProductNotificationListener implements ShouldQueue
                     'title' => (string)$data['title'],
                     'body' => (string)$data['description'],
                 ]
-            ]
+            ] + app(PartForBrowsers::class)->opening(page: app(StorefrontPathPrefix::class)->addressToSend(url: (string) ($data['route'] ?? ''))),
         ]);
     }
 }
