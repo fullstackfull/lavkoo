@@ -62471,6 +62471,116 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `only_where_paymera_gave_the_shop_one_the_saved_key_is_never_shown_and_an_empty_field_leaves_it_as_it_is` | فقط إن أعطتك Paymera واحدًا. لا يُعرض المفتاح المحفوظ أبدًا، وترك الحقل فارغًا يبقيه كما هو |
 | `resources/lang/sa/new-messages.php` | `take_the_saved_key_away` | احذف المفتاح المحفوظ |
 
+### The orders of stage 1, not pushed yet
+
+103 lines of the repairs of orders, payment on delivery, checkout and returns, read from the local branch `claude/stage1-orders`.
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `the_administration_confirms_this_payment_please_wait_for_it` | الإدارة هي التي تؤكد هذه الدفعة. يرجى انتظار تأكيدها. |
+| `resources/lang/ae/new-messages.php` | `this_parcel_waits_until_the_payment_of_the_order_is_confirmed` | هذا الطرد ينتظر تأكيد دفع الطلب. |
+| `resources/lang/ae/new-messages.php` | `this_parcel_is_being_sent_to_the_courier_right_now` | يجري الآن إرسال هذا الطرد إلى شركة الشحن. |
+| `resources/lang/ae/new-messages.php` | `this_parcel_is_on_its_way_to_the_courier` | سيُرسل هذا الطرد إلى شركة الشحن بعد لحظات. |
+| `resources/lang/ae/new-messages.php` | `the_courier_did_not_answer_the_parcel_is_sent_again_soon` | لم تُجب شركة الشحن. سيُعاد إرسال الطرد قريبًا. |
+| `resources/lang/ae/new-messages.php` | `the_courier_did_not_take_this_parcel` | لم تقبل شركة الشحن هذا الطرد |
+| `resources/lang/ae/new-messages.php` | `when_a_parcel_leaves` | متى يخرج الطرد |
+| `resources/lang/ae/new-messages.php` | `a_cash_on_delivery_order_leaves_at_once_the_courier_collects_only_what_the_customer_still_owes` | طلب الدفع عند الاستلام يخرج فورًا. ولا تحصّل شركة الشحن إلا ما بقي على العميل. |
+| `resources/lang/ae/new-messages.php` | `send_the_parcel_before_its_transfer_is_confirmed` | إرسال الطرد قبل تأكيد التحويل |
+| `resources/lang/ae/new-messages.php` | `off_means_the_parcel_waits_until_you_confirm_the_payment_on_the_order_on_means_it_leaves_and_nothing_is_collected_at_the_door` | عند الإيقاف: ينتظر الطرد حتى تؤكد الدفع في صفحة الطلب. عند التشغيل: يخرج فورًا ولا يُحصَّل شيء عند الباب. |
+| `resources/lang/ae/new-messages.php` | `parcels_that_did_not_reach_the_courier` | طرود لم تصل إلى شركة الشحن |
+| `resources/lang/ae/new-messages.php` | `open_the_order_to_send_its_parcel_again` | افتح الطلب لإعادة إرسال طرده. |
+| `resources/lang/ae/new-messages.php` | `this_payment_method_is_not_available_now` | طريقة الدفع هذه غير متاحة الآن. اختر طريقة أخرى. |
+| `resources/lang/ae/new-messages.php` | `orders_one_customer_may_send_in_ten_minutes` | عدد الطلبات التي يستطيع العميل الواحد إرسالها خلال عشر دقائق |
+| `resources/lang/ae/new-messages.php` | `orders_one_address_may_send_in_ten_minutes` | عدد الطلبات التي يمكن إرسالها من عنوان إنترنت واحد خلال عشر دقائق |
+| `resources/lang/ae/new-messages.php` | `coupons_one_customer_may_try_in_ten_minutes` | عدد الكوبونات التي يستطيع العميل الواحد تجربتها خلال عشر دقائق |
+| `resources/lang/ae/new-messages.php` | `coupons_one_address_may_try_in_ten_minutes` | عدد الكوبونات التي يمكن تجربتها من عنوان إنترنت واحد خلال عشر دقائق |
+| `resources/lang/ae/new-messages.php` | `many_customers_of_one_telephone_company_share_one_address` | يشترك كثير من عملاء شركة الاتصالات الواحدة في عنوان واحد، لذلك أبقِ هذا الرقم مرتفعًا. |
+| `resources/lang/ae/new-messages.php` | `goods_of_a_returned_order_wait_until_somebody_looks_at_them` | بضاعة الطلب المرتجع تنتظر حتى يفحصها أحد |
+| `resources/lang/ae/new-messages.php` | `off_puts_every_returned_or_failed_order_straight_back_on_the_shelf` | عند الإيقاف تعود بضاعة كل طلب مرتجع أو فاشل إلى البيع مباشرة |
+| `resources/lang/ae/new-messages.php` | `say_first_whether_the_goods_are_fit_for_sale` | حدّد أولًا هل البضاعة صالحة للبيع |
+| `resources/lang/ae/new-messages.php` | `are_the_goods_here_and_fit_for_sale` | هل وصلت البضاعة وهي صالحة للبيع؟ |
+| `resources/lang/ae/new-messages.php` | `not_yet_keep_them_off_the_shelf_until_they_are_looked_at` | ليس بعد: لا تعرضها للبيع حتى تُفحص |
+| `resources/lang/ae/new-messages.php` | `they_are_here_whole_and_unopened_put_them_back_on_the_shelf` | وصلت سليمة وغير مفتوحة: أعدها إلى البيع |
+| `resources/lang/ae/new-messages.php` | `whoever_receives_the_goods_decides_it_when_they_are_here` | يقرر ذلك من يستلم البضاعة عند وصولها |
+| `resources/lang/ae/new-messages.php` | `it_is_expected_back_whole_and_fit_for_sale` | يُتوقع أن يعود سليمًا وصالحًا للبيع |
+| `resources/lang/ae/new-messages.php` | `its_order_was_marked_returned_or_failed` | سُجّل الطلب مرتجعًا أو فاشلًا |
+| `resources/lang/ae/new-messages.php` | `expected_back_fit_for_sale` | يُتوقع أن يعود صالحًا للبيع |
+| `resources/lang/ae/new-messages.php` | `whole_and_unopened_put_them_on_the_shelf` | سليمة وغير مفتوحة: اعرضها للبيع |
+| `resources/lang/ae/new-messages.php` | `opened_damaged_or_expired_keep_them_off_the_shelf` | مفتوحة أو تالفة أو منتهية الصلاحية: لا تعرضها للبيع |
+| `resources/lang/ae/new-messages.php` | `what_did_you_see` | ماذا لاحظت؟ (اختياري) |
+| `resources/lang/ae/new-messages.php` | `the_administration_suspended_this_product_and_only_it_can_put_it_back_on_sale` | أوقفت الإدارة هذا المنتج، ولا يعيده إلى البيع إلا الإدارة. |
+| `resources/lang/ae/new-messages.php` | `suspension_lifted` | أُلغي الإيقاف |
+| `resources/lang/ae/new-messages.php` | `automation_reason_suspended_by_the_platform` | أوقفته الإدارة |
+| `resources/lang/ks/new-messages.php` | `the_administration_confirms_this_payment_please_wait_for_it` | الإدارة هي التي تؤكد هذه الدفعة. يرجى انتظار تأكيدها. |
+| `resources/lang/ks/new-messages.php` | `this_parcel_waits_until_the_payment_of_the_order_is_confirmed` | هذا الطرد ينتظر تأكيد دفع الطلب. |
+| `resources/lang/ks/new-messages.php` | `this_parcel_is_being_sent_to_the_courier_right_now` | يجري الآن إرسال هذا الطرد إلى شركة الشحن. |
+| `resources/lang/ks/new-messages.php` | `this_parcel_is_on_its_way_to_the_courier` | سيُرسل هذا الطرد إلى شركة الشحن بعد لحظات. |
+| `resources/lang/ks/new-messages.php` | `the_courier_did_not_answer_the_parcel_is_sent_again_soon` | لم تُجب شركة الشحن. سيُعاد إرسال الطرد قريبًا. |
+| `resources/lang/ks/new-messages.php` | `the_courier_did_not_take_this_parcel` | لم تقبل شركة الشحن هذا الطرد |
+| `resources/lang/ks/new-messages.php` | `when_a_parcel_leaves` | متى يخرج الطرد |
+| `resources/lang/ks/new-messages.php` | `a_cash_on_delivery_order_leaves_at_once_the_courier_collects_only_what_the_customer_still_owes` | طلب الدفع عند الاستلام يخرج فورًا. ولا تحصّل شركة الشحن إلا ما بقي على العميل. |
+| `resources/lang/ks/new-messages.php` | `send_the_parcel_before_its_transfer_is_confirmed` | إرسال الطرد قبل تأكيد التحويل |
+| `resources/lang/ks/new-messages.php` | `off_means_the_parcel_waits_until_you_confirm_the_payment_on_the_order_on_means_it_leaves_and_nothing_is_collected_at_the_door` | عند الإيقاف: ينتظر الطرد حتى تؤكد الدفع في صفحة الطلب. عند التشغيل: يخرج فورًا ولا يُحصَّل شيء عند الباب. |
+| `resources/lang/ks/new-messages.php` | `parcels_that_did_not_reach_the_courier` | طرود لم تصل إلى شركة الشحن |
+| `resources/lang/ks/new-messages.php` | `open_the_order_to_send_its_parcel_again` | افتح الطلب لإعادة إرسال طرده. |
+| `resources/lang/ks/new-messages.php` | `this_payment_method_is_not_available_now` | طريقة الدفع هذه غير متاحة الآن. اختر طريقة أخرى. |
+| `resources/lang/ks/new-messages.php` | `orders_one_customer_may_send_in_ten_minutes` | عدد الطلبات التي يستطيع العميل الواحد إرسالها خلال عشر دقائق |
+| `resources/lang/ks/new-messages.php` | `orders_one_address_may_send_in_ten_minutes` | عدد الطلبات التي يمكن إرسالها من عنوان إنترنت واحد خلال عشر دقائق |
+| `resources/lang/ks/new-messages.php` | `coupons_one_customer_may_try_in_ten_minutes` | عدد الكوبونات التي يستطيع العميل الواحد تجربتها خلال عشر دقائق |
+| `resources/lang/ks/new-messages.php` | `coupons_one_address_may_try_in_ten_minutes` | عدد الكوبونات التي يمكن تجربتها من عنوان إنترنت واحد خلال عشر دقائق |
+| `resources/lang/ks/new-messages.php` | `many_customers_of_one_telephone_company_share_one_address` | يشترك كثير من عملاء شركة الاتصالات الواحدة في عنوان واحد، لذلك أبقِ هذا الرقم مرتفعًا. |
+| `resources/lang/ks/new-messages.php` | `goods_of_a_returned_order_wait_until_somebody_looks_at_them` | بضاعة الطلب المرتجع تنتظر حتى يفحصها أحد |
+| `resources/lang/ks/new-messages.php` | `off_puts_every_returned_or_failed_order_straight_back_on_the_shelf` | عند الإيقاف تعود بضاعة كل طلب مرتجع أو فاشل إلى البيع مباشرة |
+| `resources/lang/ks/new-messages.php` | `say_first_whether_the_goods_are_fit_for_sale` | حدّد أولًا هل البضاعة صالحة للبيع |
+| `resources/lang/ks/new-messages.php` | `are_the_goods_here_and_fit_for_sale` | هل وصلت البضاعة وهي صالحة للبيع؟ |
+| `resources/lang/ks/new-messages.php` | `not_yet_keep_them_off_the_shelf_until_they_are_looked_at` | ليس بعد: لا تعرضها للبيع حتى تُفحص |
+| `resources/lang/ks/new-messages.php` | `they_are_here_whole_and_unopened_put_them_back_on_the_shelf` | وصلت سليمة وغير مفتوحة: أعدها إلى البيع |
+| `resources/lang/ks/new-messages.php` | `whoever_receives_the_goods_decides_it_when_they_are_here` | يقرر ذلك من يستلم البضاعة عند وصولها |
+| `resources/lang/ks/new-messages.php` | `it_is_expected_back_whole_and_fit_for_sale` | يُتوقع أن يعود سليمًا وصالحًا للبيع |
+| `resources/lang/ks/new-messages.php` | `its_order_was_marked_returned_or_failed` | سُجّل الطلب مرتجعًا أو فاشلًا |
+| `resources/lang/ks/new-messages.php` | `expected_back_fit_for_sale` | يُتوقع أن يعود صالحًا للبيع |
+| `resources/lang/ks/new-messages.php` | `whole_and_unopened_put_them_on_the_shelf` | سليمة وغير مفتوحة: اعرضها للبيع |
+| `resources/lang/ks/new-messages.php` | `opened_damaged_or_expired_keep_them_off_the_shelf` | مفتوحة أو تالفة أو منتهية الصلاحية: لا تعرضها للبيع |
+| `resources/lang/ks/new-messages.php` | `what_did_you_see` | ماذا لاحظت؟ (اختياري) |
+| `resources/lang/ks/new-messages.php` | `the_administration_suspended_this_product_and_only_it_can_put_it_back_on_sale` | أوقفت الإدارة هذا المنتج، ولا يعيده إلى البيع إلا الإدارة. |
+| `resources/lang/ks/new-messages.php` | `suspension_lifted` | أُلغي الإيقاف |
+| `resources/lang/ks/new-messages.php` | `automation_reason_suspended_by_the_platform` | أوقفته الإدارة |
+| `resources/lang/ks/new-messages.php` | `this_order_has_already_been_dispatched_to_delivery_syria` | أُرسل هذا الطلب إلى Delivery Syria من قبل |
+| `resources/lang/sa/new-messages.php` | `the_administration_confirms_this_payment_please_wait_for_it` | الإدارة هي التي تؤكد هذه الدفعة. يرجى انتظار تأكيدها. |
+| `resources/lang/sa/new-messages.php` | `this_parcel_waits_until_the_payment_of_the_order_is_confirmed` | هذا الطرد ينتظر تأكيد دفع الطلب. |
+| `resources/lang/sa/new-messages.php` | `this_parcel_is_being_sent_to_the_courier_right_now` | يجري الآن إرسال هذا الطرد إلى شركة الشحن. |
+| `resources/lang/sa/new-messages.php` | `this_parcel_is_on_its_way_to_the_courier` | سيُرسل هذا الطرد إلى شركة الشحن بعد لحظات. |
+| `resources/lang/sa/new-messages.php` | `the_courier_did_not_answer_the_parcel_is_sent_again_soon` | لم تُجب شركة الشحن. سيُعاد إرسال الطرد قريبًا. |
+| `resources/lang/sa/new-messages.php` | `the_courier_did_not_take_this_parcel` | لم تقبل شركة الشحن هذا الطرد |
+| `resources/lang/sa/new-messages.php` | `when_a_parcel_leaves` | متى يخرج الطرد |
+| `resources/lang/sa/new-messages.php` | `a_cash_on_delivery_order_leaves_at_once_the_courier_collects_only_what_the_customer_still_owes` | طلب الدفع عند الاستلام يخرج فورًا. ولا تحصّل شركة الشحن إلا ما بقي على العميل. |
+| `resources/lang/sa/new-messages.php` | `send_the_parcel_before_its_transfer_is_confirmed` | إرسال الطرد قبل تأكيد التحويل |
+| `resources/lang/sa/new-messages.php` | `off_means_the_parcel_waits_until_you_confirm_the_payment_on_the_order_on_means_it_leaves_and_nothing_is_collected_at_the_door` | عند الإيقاف: ينتظر الطرد حتى تؤكد الدفع في صفحة الطلب. عند التشغيل: يخرج فورًا ولا يُحصَّل شيء عند الباب. |
+| `resources/lang/sa/new-messages.php` | `parcels_that_did_not_reach_the_courier` | طرود لم تصل إلى شركة الشحن |
+| `resources/lang/sa/new-messages.php` | `open_the_order_to_send_its_parcel_again` | افتح الطلب لإعادة إرسال طرده. |
+| `resources/lang/sa/new-messages.php` | `this_payment_method_is_not_available_now` | طريقة الدفع هذه غير متاحة الآن. اختر طريقة أخرى. |
+| `resources/lang/sa/new-messages.php` | `orders_one_customer_may_send_in_ten_minutes` | عدد الطلبات التي يستطيع العميل الواحد إرسالها خلال عشر دقائق |
+| `resources/lang/sa/new-messages.php` | `orders_one_address_may_send_in_ten_minutes` | عدد الطلبات التي يمكن إرسالها من عنوان إنترنت واحد خلال عشر دقائق |
+| `resources/lang/sa/new-messages.php` | `coupons_one_customer_may_try_in_ten_minutes` | عدد الكوبونات التي يستطيع العميل الواحد تجربتها خلال عشر دقائق |
+| `resources/lang/sa/new-messages.php` | `coupons_one_address_may_try_in_ten_minutes` | عدد الكوبونات التي يمكن تجربتها من عنوان إنترنت واحد خلال عشر دقائق |
+| `resources/lang/sa/new-messages.php` | `many_customers_of_one_telephone_company_share_one_address` | يشترك كثير من عملاء شركة الاتصالات الواحدة في عنوان واحد، لذلك أبقِ هذا الرقم مرتفعًا. |
+| `resources/lang/sa/new-messages.php` | `goods_of_a_returned_order_wait_until_somebody_looks_at_them` | بضاعة الطلب المرتجع تنتظر حتى يفحصها أحد |
+| `resources/lang/sa/new-messages.php` | `off_puts_every_returned_or_failed_order_straight_back_on_the_shelf` | عند الإيقاف تعود بضاعة كل طلب مرتجع أو فاشل إلى البيع مباشرة |
+| `resources/lang/sa/new-messages.php` | `say_first_whether_the_goods_are_fit_for_sale` | حدّد أولًا هل البضاعة صالحة للبيع |
+| `resources/lang/sa/new-messages.php` | `are_the_goods_here_and_fit_for_sale` | هل وصلت البضاعة وهي صالحة للبيع؟ |
+| `resources/lang/sa/new-messages.php` | `not_yet_keep_them_off_the_shelf_until_they_are_looked_at` | ليس بعد: لا تعرضها للبيع حتى تُفحص |
+| `resources/lang/sa/new-messages.php` | `they_are_here_whole_and_unopened_put_them_back_on_the_shelf` | وصلت سليمة وغير مفتوحة: أعدها إلى البيع |
+| `resources/lang/sa/new-messages.php` | `whoever_receives_the_goods_decides_it_when_they_are_here` | يقرر ذلك من يستلم البضاعة عند وصولها |
+| `resources/lang/sa/new-messages.php` | `it_is_expected_back_whole_and_fit_for_sale` | يُتوقع أن يعود سليمًا وصالحًا للبيع |
+| `resources/lang/sa/new-messages.php` | `its_order_was_marked_returned_or_failed` | سُجّل الطلب مرتجعًا أو فاشلًا |
+| `resources/lang/sa/new-messages.php` | `expected_back_fit_for_sale` | يُتوقع أن يعود صالحًا للبيع |
+| `resources/lang/sa/new-messages.php` | `whole_and_unopened_put_them_on_the_shelf` | سليمة وغير مفتوحة: اعرضها للبيع |
+| `resources/lang/sa/new-messages.php` | `opened_damaged_or_expired_keep_them_off_the_shelf` | مفتوحة أو تالفة أو منتهية الصلاحية: لا تعرضها للبيع |
+| `resources/lang/sa/new-messages.php` | `what_did_you_see` | ماذا لاحظت؟ (اختياري) |
+| `resources/lang/sa/new-messages.php` | `the_administration_suspended_this_product_and_only_it_can_put_it_back_on_sale` | أوقفت الإدارة هذا المنتج، ولا يعيده إلى البيع إلا الإدارة. |
+| `resources/lang/sa/new-messages.php` | `suspension_lifted` | أُلغي الإيقاف |
+| `resources/lang/sa/new-messages.php` | `automation_reason_suspended_by_the_platform` | أوقفته الإدارة |
+
 ## The Flutter apps
 
 Generated by `docs/gcc/tools/list_arabic_strings.py --apps`. An app has no pull request refs in an ordinary clone, so this half is read from the REMOTE

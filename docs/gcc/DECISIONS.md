@@ -1043,10 +1043,7 @@ not the same series: `OPEN-FINANCIAL-DECISIONS.md` numbers 1-12, and `OWNER_DECI
 `gcc.refunds.what_a_return_with_no_line_restocks` has two readings;
 `App\Services\Marketplace\WhatAReturnWithNoLineRestocks` holds the table. On
 `nothing_until_a_line_names_it` the goods are RECEIVED, the shelf is left alone, and the receipt's `refused` carries the reason, so a
-person decides where the units go — the same shape `ReturnLogisticsService` already uses when another market's goods arrive (H1-13).
-
-**Since stage 1 of the repairs (OPS-03, OPS-20) this reading is the default of `config/gcc.php`**: whoever receives goods says whether they are fit for sale, and
-nothing goes on the shelf that nobody can count. An installation whose `.env` says `as_today` keeps the old reading until that line is changed.
+person decides where the units go — the same shape `ReturnLogisticsService` already uses when another market's goods arrive (H1-13). **Since stage 1 of the repairs (OPS-03, OPS-20) this reading is the default of `config/gcc.php`**; an installation whose `.env` says `as_today` keeps the old one until that line is changed.
 
 **THE OPTION AS THE REGISTER WORDED IT CANNOT BE BUILT, and that is the finding.** The register offered «يُسقَف بالكمية المباعة» — cap
 at the quantity sold — and the quantity sold is the ORDER LINE's, which is exactly what is missing. `RestockBudget` caps every other
