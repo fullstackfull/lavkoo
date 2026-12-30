@@ -6,6 +6,7 @@ use App\Services\Analytics\Support\AttributionEngine;
 use App\Services\Analytics\Support\AnalyticsPolicy;
 use App\Services\Analytics\Support\BotDetector;
 use App\Services\Analytics\Support\PathNormalizer;
+use App\Services\Analytics\Support\PrivacyGate;
 use App\Services\Telemetry\ClientIdentity;
 use App\Services\Telemetry\TelemetryRecorder;
 use Illuminate\Http\Request;
@@ -82,6 +83,12 @@ class VisitorContext
     {
         if ($this->visitorId !== null) {
             return $this->visitorId;
+        }
+
+        // Asked here and not only by whoever records: a page asks for an identity to choose which version of an experiment it shows, and that is no
+        // reason to give a cookie to somebody who is not measured.
+        if (!app(AnalyticsPolicy::class)->enabled() || !app(PrivacyGate::class)->allows($request)) {
+            return null;
         }
 
         if ($this->isApiClient($request)) {

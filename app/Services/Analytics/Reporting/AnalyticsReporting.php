@@ -3,8 +3,10 @@
 namespace App\Services\Analytics\Reporting;
 
 use App\Services\Analytics\AnalyticsEvent;
+use App\Services\Analytics\EventRecorder;
 use App\Services\Analytics\Support\AnalyticsPolicy;
 use App\Services\Marketplace\SellerMoney;
+use App\Services\Privacy\ConsentRules;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Telemetry\ClientIdentity;
 use Closure;
@@ -41,13 +43,16 @@ class AnalyticsReporting
     ) {
     }
 
+    /** The dimension of what was counted without saying who, which belongs to no visit. */
+    public const OF_NOBODY = 'without_a_visitor';
+
     /** Dimensions the rollup writes, so a screen can never ask for one that does not exist. */
     public const DIMENSIONS = [
         'source', 'medium', 'campaign', 'device', 'os', 'browser', 'country', 'language',
         'app_version', 'landing_path', 'attribution_basis', 'new_vs_returning', 'hour', 'weekday',
         'path', 'event', 'product', 'category', 'shop', 'brand', 'banner', 'theme_section',
         'gateway', 'vendor',
-        'search_term', 'search_no_results', 'campaign_link', 'excluded_traffic', 'totals', TakingsByCurrency::DIMENSION,
+        'search_term', 'search_no_results', 'campaign_link', 'excluded_traffic', 'totals', TakingsByCurrency::DIMENSION, self::OF_NOBODY,
     ];
 
     /**
@@ -151,10 +156,15 @@ class AnalyticsReporting
         $current = $this->totalsFor($window->fromDate(), $window->toDate(), $window->includesToday());
         $previous = $this->totalsFor($window->previousFromDate(), $window->previousToDate(), false);
 
+        // An order is one of the shop's whether or not the person who placed it let themselves be measured. The share of the visits that bought is made
+        // of the visits alone, so it reads the figures as they were.
+        $sold = $this->withTheOrdersOfNobody($current, $window->fromDate(), $window->toDate(), $window->includesToday());
+        $soldBefore = $this->withTheOrdersOfNobody($previous, $window->previousFromDate(), $window->previousToDate(), false);
+
         $metrics = [];
 
-        foreach ($current as $key => $value) {
-            $was = $previous[$key] ?? 0;
+        foreach ($sold as $key => $value) {
+            $was = $soldBefore[$key] ?? 0;
             $metrics[$key] = [
                 'value' => $value,
                 'previous' => $was,
@@ -177,7 +187,7 @@ class AnalyticsReporting
         $metrics['engagement_rate'] = $this->derivedRate($current, $previous, 'engaged_sessions', 'sessions');
         $metrics['conversion_rate'] = $this->derivedRate($current, $previous, 'orders', 'sessions');
         $metrics['pages_per_session'] = $this->derivedRatio($current, $previous, 'pageviews', 'sessions');
-        $metrics['average_order_value'] = $this->derivedRatio($current, $previous, 'revenue', 'orders', app(StorefrontCurrency::class)->finestDecimals());
+        $metrics['average_order_value'] = $this->derivedRatio($sold, $soldBefore, 'revenue', 'orders', app(StorefrontCurrency::class)->finestDecimals());
         $metrics['session_duration'] = $this->derivedRatio($current, $previous, 'duration_seconds', 'sessions');
 
         return $this->withoutASumOfCurrencies($metrics, $window);
@@ -237,6 +247,7 @@ class AnalyticsReporting
 
         $today = Carbon::today()->toDateString();
         $live = $window->includesToday() ? $this->liveTotals($today) : null;
+        $ofNobody = $this->ordersOfNobodyByDay($window->fromDate(), $window->toDate(), $window->includesToday());
         $takings = $this->takingsOfWindow($window);
 
         $series = [];
@@ -261,6 +272,9 @@ class AnalyticsReporting
                     $point[$metric] = max($point[$metric], $live[$metric] ?? 0);
                 }
             }
+
+            $point['orders'] += $ofNobody[$date]['orders'] ?? 0;
+            $point['revenue'] += $ofNobody[$date]['revenue'] ?? 0.0;
 
             $series[] = ($takings['refused_because'] === null ? $point : ['revenue' => null] + $point) + ['currency_code' => $this->oneCurrencyOf($takings)];
         }
@@ -401,7 +415,7 @@ class AnalyticsReporting
                 // Whether either control is actually on, so a zero reads as "nobody was refused"
                 // rather than as "the control is not working".
                 'respect_do_not_track' => app(AnalyticsPolicy::class)->respectDoNotTrack(),
-                'require_consent' => app(AnalyticsPolicy::class)->requireConsent(),
+                'require_consent' => $noConsent > 0 || app(ConsentRules::class)->ofThisShop() === ConsentRules::ASK_FIRST,
             ],
             'since' => optional($signals->min('created_at')),
         ];
@@ -763,7 +777,7 @@ class AnalyticsReporting
         $events = $only === null ? $events : $only($events);
 
         $summary = (clone $events)
-            ->selectRaw('COUNT(DISTINCT visitor_id) visitors')
+            ->selectRaw("COUNT(DISTINCT NULLIF(visitor_id, '')) visitors")
             ->selectRaw('COUNT(DISTINCT session_id) sessions')
             ->selectRaw('SUM(CASE WHEN name = ? THEN 1 ELSE 0 END) product_views', [AnalyticsEvent::PRODUCT_VIEWED])
             ->selectRaw('SUM(CASE WHEN name = ? THEN 1 ELSE 0 END) cart_adds', [AnalyticsEvent::CART_ADDED])
@@ -773,7 +787,7 @@ class AnalyticsReporting
 
         $products = (clone $events)
             ->where('entity_type', 'product')
-            ->selectRaw('entity_id, COUNT(*) events, COUNT(DISTINCT visitor_id) visitors')
+            ->selectRaw("entity_id, COUNT(*) events, COUNT(DISTINCT NULLIF(visitor_id, '')) visitors")
             ->selectRaw('SUM(CASE WHEN name = ? THEN 1 ELSE 0 END) views', [AnalyticsEvent::PRODUCT_VIEWED])
             ->selectRaw('SUM(CASE WHEN name = ? THEN 1 ELSE 0 END) cart_adds', [AnalyticsEvent::CART_ADDED])
             ->groupBy('entity_id')
@@ -788,7 +802,7 @@ class AnalyticsReporting
         $revenue = $refused === null ? $this->money->shown(amount: $summary->revenue ?? 0, currency: $currency) : null;
 
         return [
-            'state' => ($summary->sessions ?? 0) > 0 ? 'ok' : $this->emptyReason($window),
+            'state' => ($summary->sessions ?? 0) + ($summary->orders ?? 0) > 0 ? 'ok' : $this->emptyReason($window),
             'summary' => [
                 'visitors' => (int) ($summary->visitors ?? 0),
                 'sessions' => (int) ($summary->sessions ?? 0),
@@ -957,6 +971,48 @@ class AnalyticsReporting
         }
 
         return $totals;
+    }
+
+    /**
+     * @param  array<string, float|int>  $totals
+     * @return array<string, float|int>
+     */
+    private function withTheOrdersOfNobody(array $totals, string $from, string $to, bool $includesToday): array
+    {
+        $byDay = $this->ordersOfNobodyByDay($from, $to, $includesToday);
+
+        return [
+            'orders' => $totals['orders'] + array_sum(array_column($byDay, 'orders')),
+            'revenue' => round($totals['revenue'] + array_sum(array_column($byDay, 'revenue')), app(StorefrontCurrency::class)->finestDecimals()),
+        ] + $totals;
+    }
+
+    /**
+     * The orders that were counted without saying who placed them. Today is counted from the events, every other day was rolled up.
+     *
+     * @return array<string, array{orders: int, revenue: float}> day => what it sold to people who were not measured
+     */
+    private function ordersOfNobodyByDay(string $from, string $to, bool $includesToday): array
+    {
+        $today = Carbon::today();
+        $days = $this->rollupQuery($from, $to)
+            ->where('dimension', self::OF_NOBODY)
+            ->get(['date', 'orders', 'revenue'])
+            ->keyBy(static fn (object $day): string => Carbon::parse($day->date)->toDateString())
+            ->map(static fn (object $day): array => ['orders' => (int) $day->orders, 'revenue' => (float) $day->revenue])
+            ->all();
+
+        if ($includesToday) {
+            $live = $this->realEvents($today->copy()->startOfDay(), $today->copy()->endOfDay())
+                ->where('visitor_id', EventRecorder::NOBODY)
+                ->where('name', AnalyticsEvent::ORDER_PLACED)
+                ->selectRaw('COUNT(*) orders, COALESCE(SUM(value), 0) revenue')
+                ->first();
+
+            $days[$today->toDateString()] = ['orders' => (int) ($live->orders ?? 0), 'revenue' => (float) ($live->revenue ?? 0)];
+        }
+
+        return $days;
     }
 
     /**

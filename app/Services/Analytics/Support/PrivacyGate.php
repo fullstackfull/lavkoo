@@ -2,24 +2,38 @@
 
 namespace App\Services\Analytics\Support;
 
+use App\Services\Analytics\AnalyticsEvent;
+use App\Services\Privacy\ConsentRules;
 use Illuminate\Http\Request;
 
 /**
- * Whether this visit may be measured at all.
+ * Whether this visit may be measured, and whether an advertising tag may be loaded on its pages: the one answer both read.
  *
- * config/analytics.php has declared two privacy controls since the pipeline was built and neither
- * was ever read: setting ANALYTICS_RESPECT_DNT=true did nothing, and ANALYTICS_REQUIRE_CONSENT=true
- * did nothing — a shop that had switched both on believed it was honouring a signal it had never
- * looked at. Both are decided here, once, so there is one answer rather than one per call site.
+ * It is made of three things: the signal of the browser, where the operator honours it; what the visitor answered; and, while they have answered nothing, the
+ * rule of the shop's country ({@see ConsentRules}). A no is kept under every rule.
  *
- * Both default to OFF, which is the behaviour every existing installation already has. Turning
- * either on is a deliberate act by an administrator, and this class is what makes that act mean
- * something.
+ * The website answers with the cookie its banner writes, an app with the header {@see APP_HEADER}, because an app holds no cookie.
+ *
+ * WHAT MAY NOT BE MEASURED IS NOT ALWAYS SILENT. An order, a payment and what a seller does in their own panel are facts of the shop's own books, so they are
+ * counted without saying who. An app that was built before it could answer is counted the same way: how much, and never who.
  */
 class PrivacyGate
 {
     /** The cookie the storefront's own consent banner writes. */
     public const CONSENT_COOKIE = '6valley_cookie_consent';
+
+    /** What an app says for its customer: `accepted` or `refused`, and nothing while they have not been asked. */
+    public const APP_HEADER = 'X-Privacy-Consent';
+
+    public const ACCEPTED = 'accepted';
+
+    /** The word the banner has always written for a no. */
+    public const REFUSED = 'reject';
+
+    /** How long an answer is kept, a no as long as a yes. */
+    public const DAYS_AN_ANSWER_IS_KEPT = 180;
+
+    private const REFUSALS = [self::REFUSED, 'refused', 'rejected', 'denied'];
 
     private ?bool $allowed = null;
 
@@ -35,7 +49,26 @@ class PrivacyGate
             return null;
         }
 
-        return $this->signalsDoNotTrack($request) ? 'do_not_track' : 'consent_not_given';
+        return $this->isAskedNotToTrack($request) ? 'do_not_track' : 'consent_not_given';
+    }
+
+    /** What the visitor answered: yes, no, or null while they have not. */
+    public function answer(Request $request): ?bool
+    {
+        $said = $request->headers->get(self::APP_HEADER) ?? $request->cookie(self::CONSENT_COOKIE);
+        $said = is_string($said) ? strtolower(trim($said)) : '';
+
+        return match (true) {
+            $said === self::ACCEPTED => true,
+            in_array($said, self::REFUSALS, true) => false,
+            default => null,
+        };
+    }
+
+    /** Whether an event of a visit that may not be measured is counted all the same, with nothing on it that says whose it was. */
+    public function countsWithoutSayingWho(Request $request, AnalyticsEvent $event): bool
+    {
+        return $event->isOfTheShopsOwnBooks() || ($this->isAnAppThatSaysNothing($request) && !$this->isAskedNotToTrack($request));
     }
 
     /** Forget the decision — for tests and long-running workers, which serve many requests. */
@@ -46,28 +79,22 @@ class PrivacyGate
 
     private function decide(Request $request): bool
     {
-        $policy = app(AnalyticsPolicy::class);
+        return !$this->isAskedNotToTrack($request)
+            && ($this->answer($request) ?? app(ConsentRules::class)->ofThisShop() !== ConsentRules::ASK_FIRST);
+    }
 
-        if ($policy->respectDoNotTrack() && $this->signalsDoNotTrack($request)) {
-            return false;
-        }
-
-        if ($policy->requireConsent()) {
-            // Anything other than an explicit acceptance is a no. "Not asked yet" and "declined"
-            // both mean consent has not been given, and only one of them is the visitor's fault.
-            return $request->cookie(self::CONSENT_COOKIE) === 'accepted';
-        }
-
-        return true;
+    private function isAnAppThatSaysNothing(Request $request): bool
+    {
+        return $this->answer($request) === null && ($request->is('api/*') || $request->headers->has('X-App-Version'));
     }
 
     /**
      * DNT is the old header and Sec-GPC the one that carries legal weight in several places. Both
      * mean the same thing to this shop, so both are honoured.
      */
-    private function signalsDoNotTrack(Request $request): bool
+    private function isAskedNotToTrack(Request $request): bool
     {
-        return $request->headers->get('DNT') === '1'
-            || $request->headers->get('Sec-GPC') === '1';
+        return app(AnalyticsPolicy::class)->respectDoNotTrack()
+            && ($request->headers->get('DNT') === '1' || $request->headers->get('Sec-GPC') === '1');
     }
 }

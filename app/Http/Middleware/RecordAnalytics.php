@@ -8,6 +8,7 @@ use App\Services\Analytics\Support\PathNormalizer;
 use App\Services\Analytics\EventRecorder;
 use App\Services\Analytics\Support\PrivacyGate;
 use App\Services\Analytics\VisitorContext;
+use App\Services\Telemetry\TelemetryRecorder;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -45,15 +46,8 @@ class RecordAnalytics
             // Resolving here, inside the request, is what allows the cookie to be queued onto the
             // outgoing response — by terminate() the response has already gone.
             $this->context->resolve($request);
-        } elseif (app(AnalyticsPolicy::class)->enabled()) {
-            // Counted, not silent. A shop that turns consent on and sees its traffic fall needs the
-            // number that explains the fall, or it concludes analytics is broken and turns the
-            // privacy control back off.
-            $reason = $this->privacy->reason($request);
-
-            if ($reason !== null) {
-                $this->recorder->recordPrivacyRefusal($reason);
-            }
+        } else {
+            $this->takeBackWhatWasLeft($request);
         }
 
         return $next($request);
@@ -62,17 +56,31 @@ class RecordAnalytics
     public function terminate(Request $request, Response $response): void
     {
         try {
-            if (!app(AnalyticsPolicy::class)->enabled() || !$this->privacy->allows($request)) {
+            if (!app(AnalyticsPolicy::class)->enabled()) {
                 return;
             }
 
+            $reason = $this->privacy->reason($request);
+
             if ($this->isNavigation($request, $response)) {
-                $this->analytics->pageViewed($request);
+                // Counted, not silent. A shop that asks first and sees its traffic fall needs the number that explains the fall, or it
+                // concludes analytics is broken and turns the privacy control back off.
+                $reason === null ? $this->analytics->pageViewed($request) : $this->recorder->recordPrivacyRefusal($reason);
             }
 
             $this->analytics->flush($request);
         } catch (\Throwable) {
             // Analytics is never the reason anything fails, including at the very end.
+        }
+    }
+
+    /** The cookies this shop set while it was allowed to, for a browser that says no since. */
+    private function takeBackWhatWasLeft(Request $request): void
+    {
+        foreach ([TelemetryRecorder::VISITOR_COOKIE, VisitorContext::CAMPAIGN_COOKIE] as $cookie) {
+            if ($request->cookies->has($cookie)) {
+                cookie()->queue(cookie()->forget($cookie));
+            }
         }
     }
 

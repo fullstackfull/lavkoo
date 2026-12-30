@@ -66,8 +66,9 @@ class TelemetryRecorder
 
             $sessionId = null;
             $visitorId = null;
-            if ($channel === 'web' && !$this->mayKnowTheVisitor($request)) {
-                // The request is counted for the health of the shop, and nobody is.
+            if (!$this->mayKnowTheVisitor($request)) {
+                // The request is counted for the health of the shop, and no customer is.
+                $userId = $userType === 'customer' ? null : $userId;
             } elseif ($channel === 'web') {
                 $visitorId = $request->cookie(self::VISITOR_COOKIE) ?: ($request->attributes->get('telemetry_new_visitor_id') ?: null);
                 if ($visitorId && $this->isHtmlNavigation($request, $response)) {

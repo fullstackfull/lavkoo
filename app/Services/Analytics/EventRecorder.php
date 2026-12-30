@@ -4,6 +4,7 @@ namespace App\Services\Analytics;
 
 use App\Services\Analytics\Support\PathNormalizer;
 use App\Services\Analytics\Support\AnalyticsPolicy;
+use App\Services\Analytics\Support\PrivacyGate;
 use App\Services\Monitoring\Support\Redactor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -32,12 +33,18 @@ use Illuminate\Support\Str;
  *    Revenue counted twice is worse than revenue not counted at all, because nobody goes looking
  *    for a number that is too high, and that is exactly why the money events carry explicit keys.
  *
+ *  - NOBODY IS NAMED WHO DID NOT AGREE. Where a visit may not be measured, an order or a payment is still an entry of the shop's own books, and an app
+ *    that was built before it could answer still counts for how much. Such an event carries no visitor, no account and no visit ({@see PrivacyGate}).
+ *
  *  - REDACTION. Properties pass through the same redactor the monitoring system uses, so a
  *    password, an OTP, a token or a card number cannot reach this table by way of a well-meaning
  *    instrumentation call somewhere else in the codebase.
  */
 class EventRecorder
 {
+    /** Whose an event is that is counted without saying whose. The column asks for a value, and no visitor has this one. */
+    public const NOBODY = '';
+
     /** @var array<int, array<string, mixed>> */
     private array $buffer = [];
 
@@ -49,7 +56,7 @@ class EventRecorder
     public function __construct(
         private readonly VisitorContext $context,
         private readonly PathNormalizer $paths,
-        private readonly \App\Services\Analytics\Support\PrivacyGate $privacy,
+        private readonly PrivacyGate $privacy,
     ) {
     }
 
@@ -69,13 +76,15 @@ class EventRecorder
             // from services that never pass through it — an order placed from the POS, a status
             // change made by an administrator — and a privacy setting that half the callers honour
             // is not a privacy setting.
-            if (!$this->privacy->allows($request)) {
+            $isKnown = $this->privacy->allows($request);
+
+            if (!$isKnown && !$this->privacy->countsWithoutSayingWho(request: $request, event: $event)) {
                 return;
             }
 
             $this->context->resolve($request);
 
-            $visitorId = $this->context->visitorId($request);
+            $visitorId = $isKnown ? $this->context->visitorId($request) : self::NOBODY;
 
             if ($visitorId === null) {
                 return;
@@ -98,10 +107,10 @@ class EventRecorder
                 'visitor_id' => $visitorId,
                 'session_id' => null,          // filled on flush: one session lookup per request
                 'channel' => $this->channel($request),
-                'user_type' => $this->context->userType(),
-                'user_id' => $this->context->userId(),
+                'user_type' => $isKnown ? $this->context->userType() : null,
+                'user_id' => $isKnown ? $this->context->userId() : null,
                 'entity_type' => $event->entityType !== null ? Str::limit($event->entityType, 24, '') : null,
-                'entity_id' => $event->entityId !== null ? Str::limit((string) $event->entityId, 64, '') : null,
+                'entity_id' => $event->entityId !== null && ($isKnown || $event->entityType !== 'customer') ? Str::limit((string) $event->entityId, 64, '') : null,
                 'vendor_id' => $event->vendorId,
                 'value' => $event->value,
                 'currency' => $event->currency !== null ? Str::limit($event->currency, 8, '') : null,
@@ -113,7 +122,7 @@ class EventRecorder
                 // own storefront, so the internal-traffic filter must not reach it — marking these
                 // internal is what made payout_requested and kyc_submitted uncountable.
                 'is_internal' => !$event->isSellerDomain() && $this->context->isInternal(),
-                'dedupe_key' => $this->dedupeKey($event, $visitorId, $path),
+                'dedupe_key' => $isKnown || $event->isOfTheShopsOwnBooks() ? $this->dedupeKey($event, $visitorId, $path) : null,
                 'occurred_at' => Carbon::now(),
             ];
 
@@ -141,7 +150,8 @@ class EventRecorder
         $this->sessionDelta = [];
 
         try {
-            $sessionId = $this->context->sessionId($request ?? request());
+            // A visit is somebody's. What nobody did belongs to none, and to no visitor either.
+            $sessionId = $queued[0]['visitor_id'] === self::NOBODY ? null : $this->context->sessionId($request ?? request());
 
             foreach ($queued as $index => $row) {
                 $queued[$index]['session_id'] = $sessionId;
@@ -378,7 +388,7 @@ class EventRecorder
      */
     private function applyVisitorDelta(?string $visitorId, array $delta, int $events): void
     {
-        if ($visitorId === null) {
+        if ($visitorId === null || $visitorId === self::NOBODY) {
             return;
         }
 
