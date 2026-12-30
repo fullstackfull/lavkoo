@@ -9,6 +9,7 @@ use App\Services\SalesChannels\Exceptions\ChannelPermissionDenied;
 use App\Services\SalesChannels\Exceptions\ChannelUnavailableException;
 use App\Services\SalesChannels\Support\ChannelCredentialStore;
 use App\Services\SalesChannels\Support\ChannelHttp;
+use App\Services\SalesChannels\Support\NameAChannelReads;
 use Carbon\CarbonImmutable;
 
 /**
@@ -224,9 +225,7 @@ class NoonClient
 
     private function userAgent(): string
     {
-        $agent = (array) config('sales_channels.noon.user_agent', []);
-
-        return ($agent['application'] ?? 'PharmacyChannelHub') . '/' . ($agent['version'] ?? '1.0');
+        return NameAChannelReads::ofTheShop() . '/' . config('sales_channels.noon.user_agent.version', '1.0');
     }
 
     private function base64Url(string $value): string

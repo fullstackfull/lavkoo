@@ -76,7 +76,7 @@
             'order_types' => [translate('order_type'), $say($orderTypes, ['pos' => translate('Only_POS_Orders'), 'default_type' => translate('Only_Website_Orders')])],
             'order_current_status' => [translate('Order_Status'), $say($orderStatus, array_column([...$stages, ...$exits], 'label', 'key'))],
             'order_amount_settlement' => [translate('after_a_change_of_the_products'), $say(request('order_amount_settlement', []), ['return' => translate('the_customer_gets_money_back'), 'due' => translate('the_customer_still_owes')])],
-            'customer_id' => [translate('Customer'), is_object($customer) ? $customer['f_name'] . ' ' . $customer['l_name'] : $customerId],
+            'customer_id' => [translate('Customer'), is_object($customer) ? nameForItsReaders($customer['f_name'] . ' ' . $customer['l_name']) : $customerId],
             'delivery_man_id' => [translate('delivery_man'), request('delivery_man_id')],
         ]);
         $applied = array_diff_key(array_intersect_key($applied, $currentFilters), $openlyAsked);

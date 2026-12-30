@@ -4,9 +4,9 @@
   > ol { position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; > li:nth-child(even) > a { padding-top: 0; } > li:nth-child(odd) > a { padding-top: 24px; } }
   li > a { display: grid; justify-items: center; gap: 1px; padding-inline: 4px; text-align: center; color: var(--p-text-2); text-decoration: none; }
   i { display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 6px; border-radius: 50%; background: #0c3a2a; box-shadow: inset 0 0 0 1.5px var(--p-line-strong), 0 0 0 5px #0a3125; font-size: 15px; font-style: normal; font-weight: 700; color: var(--p-text-2); transition: scale var(--p-base) var(--p-spring); }
-  .is-done i { background: #14654a; color: #eafff4; } .is-missing i { background: #0c3a2a; box-shadow: inset 0 0 0 2px var(--p-sand), 0 0 0 5px #0a3125; color: var(--p-sand); }
+  .is-done i { background: #14654a; color: #eafff4; } .is-missing i { background: #0c3a2a; box-shadow: inset 0 0 0 2px var(--p-sand), 0 0 0 5px #0a3125; color: var(--p-sand-text); }
   [aria-current] { color: var(--p-text); i { scale: 1.18; background: linear-gradient(160deg, #fbeacb, #dcb888); box-shadow: 0 0 0 5px #0a3125, 0 0 26px 4px rgb(246 214 160 / .4); color: #14352a; } b { color: var(--p-text); text-decoration: underline; text-decoration-color: var(--p-sand); text-decoration-thickness: 2px; text-underline-offset: 6px; } }
-  a:hover i { scale: 1.12; } b { font-size: 13.5px; font-weight: 700; line-height: 1.45; } small { font-size: 12.5px; line-height: 1.5; color: var(--p-muted); .is-missing & { color: var(--p-sand); } }
+  a:hover i { scale: 1.12; } b { font-size: 13.5px; font-weight: 700; line-height: 1.45; } small { font-size: 12.5px; line-height: 1.5; color: var(--p-muted); .is-missing & { color: var(--p-sand-text); } }
 }
 p.k-toward__note { display: flex; gap: 10px; margin: 0 0 22px; font-size: 14px; line-height: 1.7; color: var(--p-text-2); > svg { flex: none; margin-top: 4px; color: var(--p-sand); } .k-part & { margin: 14px 0 0; } }
 .k-stop { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 26px 48px; align-items: start; }

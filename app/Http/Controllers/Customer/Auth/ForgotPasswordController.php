@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Customer\Auth;
 use App\Enums\SessionKey;
 use Carbon\Carbon;
 use App\Models\User;
+use App\Services\Fulfillment\Support\MarketPhone;
 use App\Services\Identity\OneTimeCodeResendInterval;
+use App\Services\Storefront\HomeCountry;
+use App\Services\Storefront\StorefrontCatalog;
 use App\Utils\Helpers;
 use App\Utils\RequestText;
 use App\Utils\SMSModule;
@@ -48,8 +51,11 @@ class ForgotPasswordController extends Controller
 
     public function reset_password()
     {
-        $verification_by = getWebConfig(name: 'forgot_password_verification');
-        return view(VIEW_FILE_NAMES['recover_password'], compact('verification_by'));
+        return view(VIEW_FILE_NAMES['recover_password'], [
+            'verification_by' => getWebConfig(name: 'forgot_password_verification'),
+            'mayBeAMail' => $this->customerPasswordResetService->answersMails(),
+            'diallingCode' => MarketPhone::diallingCodeOf(StorefrontCatalog::countryOfTheVisitor()) ?? HomeCountry::diallingCode(),
+        ]);
     }
 
     public function resetPasswordRequest(Request $request): RedirectResponse|JsonResponse
@@ -69,7 +75,8 @@ class ForgotPasswordController extends Controller
             return back();
         }
 
-        $customer = $this->customerPasswordResetService->findCustomer(identity: RequestText::of($request['identity']), kind: CustomerPasswordResetService::PHONE);
+        $verificationBy = $this->customerPasswordResetService->kindOf(identity: RequestText::of($request['identity']));
+        $customer = $this->customerPasswordResetService->findCustomer(identity: RequestText::of($request['identity']), kind: $verificationBy);
         if (!$customer) {
             Toastr::error(translate('no_such_user_found'));
             return back();
@@ -81,7 +88,6 @@ class ForgotPasswordController extends Controller
         }
 
         session()->put('forgot_password_identity', $request['identity']);
-        $verificationBy = 'phone';
         $smsErrorMsg = translate('something_went_wrong.') . ' ' . translate('please_try_again_after_sometime');
 
         $OTPVerificationData = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $request['identity']]);
@@ -126,7 +132,7 @@ class ForgotPasswordController extends Controller
         $response = $oldResponse['status'];
     }
 
-    if (env('APP_MODE') == 'dev') {
+    if (config('app.mode') == 'dev') {
         $response = 'success';
     }
             } else {

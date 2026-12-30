@@ -64,7 +64,7 @@ return [
         | A decision recorded while storefronts were off names no shop, and is read as an answer to the shop of THIS market. So it is the
         | market the store sold in before it became six, and it is not a switch to turn once customers have answered.
         */
-        'home_market' => env('GCC_MARKETING_CONSENT_HOME_MARKET', 'SA'),
+        'home_market' => env('GCC_MARKETING_CONSENT_HOME_MARKET', (require __DIR__ . '/home.php')['country']),
 
         /*
         | Whether the REGISTRATION form and the ACCOUNT PAGE ask the customer for their marketing choice (A2-13).

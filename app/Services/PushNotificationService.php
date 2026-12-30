@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Services\Notification\WhatAMessageSays;
 use Exception;
 
 class PushNotificationService
@@ -117,13 +118,14 @@ class PushNotificationService
         return [
             'user_type' => $userType,
             'key' => $value,
-            'message' => $this->getDefaultMessage($value),
+            'message' => $this->getDefaultMessage(userType: $userType, key: $value),
             'created_at' => now(),
             'updated_at' => now(),
         ];
     }
 
-    private function getDefaultMessage(string $key): string
+    /** The English sentence a message is sent with until somebody writes one, or a note to the owner where there is none. */
+    private function getDefaultMessage(string $userType, string $key): string
     {
         $auctionDefaults = [
             'auction_went_live'                      => 'The auction you joined is now live! Start bidding now.',
@@ -148,7 +150,7 @@ class PushNotificationService
             'auction_withdrawal_rejected'             => 'Your withdrawal request has been rejected.',
         ];
 
-        return $auctionDefaults[$key] ?? ('customize your ' . str_replace('_', ' ', $key) . ' message');
+        return $auctionDefaults[$key] ?? (app(WhatAMessageSays::class)->readySentence(userType: $userType, key: $key, language: 'en') ?: WhatAMessageSays::noteOf($key));
     }
     public function getUpdateData(object $request, string $message, string $status, string $lang): array
     {
@@ -207,14 +209,16 @@ class PushNotificationService
      * The script of the service worker the browsers register at the shop's origin. A service worker sits between the page and the network
      * for the whole origin, so every value of the configuration is written as a JSON string (which is a JavaScript string): a value that
      * carries a quote or a line break stays one string and is never code.
+     *
+     * Beside the seven settings it may be given the `icon` of the notices this script shows itself.
      */
     public function firebaseServiceWorkerScript(array $config): string
     {
         $values = [];
         foreach (self::FIREBASE_CONFIG_KEYS as $key) {
-            $value = $config[$key] ?? '';
-            $values[$key] = json_encode(is_scalar($value) ? (string)$value : '', JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE);
+            $values[$key] = $this->asOneString($config[$key] ?? '');
         }
+        $icon = empty($config['icon']) ? "''" : $this->asOneString($config['icon']);
 
         return <<<JS
             importScripts('https://www.gstatic.com/firebasejs/8.3.2/firebase-app.js');
@@ -235,10 +239,15 @@ class PushNotificationService
             messaging.setBackgroundMessageHandler(function(payload) {
                 return self.registration.showNotification(payload.data.title, {
                     body: payload.data.body || '',
-                    icon: payload.data.icon || ''
+                    icon: payload.data.icon || {$icon}
                 });
             });
             JS;
+    }
+
+    private function asOneString(mixed $value): string
+    {
+        return json_encode(is_scalar($value) ? (string)$value : '', JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE);
     }
 
     /**

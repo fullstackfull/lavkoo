@@ -19,6 +19,7 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Services\BrandPageService;
 use App\Services\CategoryPageService;
+use App\Services\Seo\StorefrontSeo;
 use App\Utils\ProductManager;
 use Brian2694\Toastr\Facades\Toastr;
 use Illuminate\Contracts\View\View;
@@ -35,6 +36,11 @@ class ProductListController extends Controller
 {
     use LeavesAMissingPage;
 
+    private const SAID_IN_ONE_WORD = [
+        'data_from', 'offer_type', 'sort_by', 'page', 'name', 'product_name', 'search', 'search_category_value', 'product_type', 'min_price', 'max_price',
+        'category_id', 'sub_category_id', 'sub_sub_category_id', 'brand_id', 'publishing_house_id', 'author_id',
+    ];
+
     public function __construct(
         private readonly CategoryPageService                  $categoryPageService,
         private readonly BrandPageService                     $brandPageService,
@@ -45,6 +51,13 @@ class ProductListController extends Controller
 
     public function products(Request $request)
     {
+        $this->dropWhatHasTheWrongShape(request: $request);
+
+        $pageOfOne = $this->pageOfWhatTheAddressNames(request: $request);
+        if ($pageOfOne) {
+            return $pageOfOne;
+        }
+
         $pageTitle = translate('Products');
         if ($request->has('publishing_house_id')) {
             $pageTitle = PublishingHouse::firstWhere('id', $request['publishing_house_id'])?->name .' '.translate('Products');
@@ -56,15 +69,48 @@ class ProductListController extends Controller
         return self::default_theme(request: $request, pageType: 'default', pageTitle: $pageTitle);
     }
 
+    /** A word where a list is asked for, or a list where a word is, says nothing the list of products can be narrowed by: it is left out, and the rest stands. */
+    private function dropWhatHasTheWrongShape(Request $request): void
+    {
+        foreach ($request->query() as $name => $value) {
+            if (str_ends_with($name, '_ids') ? !is_array($value) : is_array($value) && in_array($name, self::SAID_IN_ONE_WORD, true)) {
+                $request->query->remove($name);
+            }
+        }
+    }
+
+    /**
+     * An address that holds the number of a department or of a brand is the page of that department or brand: the tiles of a composed home page lead here
+     * like that, and so do the banners. Its number is read at whatever depth the department stands. A list drawn from something else stays what it is.
+     */
+    private function pageOfWhatTheAddressNames(Request $request): View|JsonResponse|Redirector|RedirectResponse|null
+    {
+        $drawnFrom = $request['data_from'] ?: 'default';
+
+        $category = in_array($drawnFrom, ['default', 'category'], true) ? $this->categoryPageService->resolveCategory(request: $request) : null;
+        if ($category) {
+            return $this->pageOfACategory(request: $request, category: $category);
+        }
+
+        $brand = in_array($drawnFrom, ['default', 'brand'], true) && is_numeric($request['brand_id']) ? Brand::active()->find($request['brand_id']) : null;
+
+        return $brand ? $this->pageOfABrand(request: $request, brand: $brand) : null;
+    }
+
     public function getBrandProductsView(Request $request, $slug)
     {
-        $dataForm = 'brand';
-        $brand = Brand::active()->where('slug', $slug)->with(['seo'])->first();
+        $brand = Brand::active()->ledToBy($slug)->with(['seo'])->first();
         if (!$brand) {
             Toastr::warning(translate('brand_not_found'));
             return $this->leaveTheMissingPage();
         }
 
+        return $this->pageOfABrand(request: $request, brand: $brand);
+    }
+
+    private function pageOfABrand(Request $request, Brand $brand): View|JsonResponse|Redirector|RedirectResponse
+    {
+        $dataForm = 'brand';
         $request->merge(['data_from' => $dataForm]);
         $request->merge(['brand_id' => $brand['id']]);
         return self::getProductsListPage(
@@ -78,12 +124,17 @@ class ProductListController extends Controller
 
     public function getCategoryProductsView(Request $request, $slug)
     {
-        $category = Category::where('slug', $slug)->with(['seo'])->first();
+        $category = Category::ledToBy($slug)->with(['seo'])->first();
         if (!$category) {
             Toastr::warning(translate('category_not_found'));
             return $this->leaveTheMissingPage();
         }
 
+        return $this->pageOfACategory(request: $request, category: $category);
+    }
+
+    private function pageOfACategory(Request $request, Category $category): View|JsonResponse|Redirector|RedirectResponse
+    {
         $dataForm = 'category';
         $request->merge(['data_from' => $dataForm]);
 
@@ -241,6 +292,11 @@ class ProductListController extends Controller
             category: $this->categoryPageService->resolveCategory(request: $request)
         );
         $brandPageHeader = $this->brandPageService->getPageHeader(brand: $brand, request: $request);
+        $shown = match ($pageType) {
+            'category' => $categoryPageHeader['category'],
+            'brand' => $brand,
+            default => null,
+        };
 
         return view(VIEW_FILE_NAMES['products_view_page'], [
             'pageTitleContent' => $pageTitle ?? translate('products'),
@@ -251,6 +307,11 @@ class ProductListController extends Controller
             'robotsMetaContentData' => $metaData,
             'categoryPageHeader' => $categoryPageHeader,
             'brandPageHeader' => $brandPageHeader,
+            'addressOfThePage' => $shown === null ? null : app(StorefrontSeo::class)->canonicalOfAList(
+                url: route($pageType . '-products', ['slug' => $shown->wordInItsAddress()]),
+                request: $request,
+                page: $products->currentPage(),
+            ),
         ]);
     }
 

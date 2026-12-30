@@ -319,6 +319,7 @@ class CustomerController extends BaseController
     public function exportOrderList(Request $request, $id): BinaryFileResponse
     {
         $customer = $this->customerRepo->getFirstWhere(params: ['id' => $id]);
+        abort_if(boolean: is_null($customer), code: 404);
         $orders = $this->askedOrdersOf(request: $request, customerId: $id, dataLimit: 'all');
         $data = [
             'customer' => $customer,
@@ -592,7 +593,7 @@ class CustomerController extends BaseController
 
     public function getCustomerList(Request $request): JsonResponse
     {
-        $allCustomer = ['id' => 'all', 'text' => 'All Customer'];
+        $allCustomer = ['id' => 'all', 'text' => translate('All_Customer')];
         $customers = $this->customerRepo->getCustomerNameList(request: $request)->toArray();
         array_unshift($customers, $allCustomer);
         return response()->json($customers);

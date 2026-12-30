@@ -25,7 +25,7 @@ return [
 
     // The currency every report totals in. Amounts in another currency are converted with a recorded rate; with no rate they stay
     // in their own currency and the report says the total is incomplete.
-    'base_currency' => env('OPERATIONAL_COSTS_BASE_CURRENCY', env('FULFILLMENT_CURRENCY', 'SAR')),
+    'base_currency' => env('OPERATIONAL_COSTS_BASE_CURRENCY', env('FULFILLMENT_CURRENCY', (require __DIR__ . '/home.php')['currency'])),
 
     // What the module takes from the platform's own tables instead of asking a person to type it a second time. The platform's tables stay the truth and are only ever read.
     // Every value ships `off`, and only the exact words below count (`true`, `1`, `yes` and a typo all mean off).

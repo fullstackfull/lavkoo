@@ -8,6 +8,7 @@ use App\Services\Analytics\AnalyticsPermissionService;
 use App\Services\DeveloperPortal\DeveloperPortalPermissionService;
 use App\Services\Monitoring\MonitoringPermissionService;
 use App\Services\Storefront\StorefrontPermissionService;
+use App\Services\Storefront\StorefrontResolver;
 use App\Services\Theme\ThemePermissionService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +20,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class DoorsOfTheRoles
 {
+    /** The room of what somebody may read of the countries they do not work in. */
+    private const OTHER_COUNTRIES = 'staff_scope';
+
     /** @return array<string, array{name: string, what: string, icon: string}> by module */
     public static function doors(): array
     {
@@ -47,6 +51,8 @@ final class DoorsOfTheRoles
      */
     public static function behindTheDoors(): array
     {
+        $several = StorefrontResolver::fromConfig()->isEnabled();
+
         return [
             'analytics' => [
                 'name' => translate('analytics'), 'icon' => 'chart', 'door' => 'reports', 'look' => AnalyticsPermissionService::VIEW, 'given' => [AnalyticsPermissionService::VIEW],
@@ -90,19 +96,28 @@ final class DoorsOfTheRoles
                 ],
             ],
             'storefronts' => [
-                'name' => translate('markets_and_their_legal_texts'), 'icon' => 'globe', 'door' => null, 'look' => null, 'given' => [],
+                'name' => translate($several ? 'markets_and_their_legal_texts' : 'legal_texts_and_selling_in_several_countries'), 'icon' => 'globe', 'door' => null, 'look' => null, 'given' => [],
                 'rights' => [
-                    StorefrontPermissionService::LIFECYCLE => translate('may_open_and_pause_a_market'),
+                    StorefrontPermissionService::LIFECYCLE => translate($several ? 'may_open_and_pause_a_market' : 'may_prepare_the_countries_to_sell_in_later'),
                     StorefrontPermissionService::LEGAL_WRITE => translate('may_write_legal_texts'),
                     StorefrontPermissionService::LEGAL_APPROVE => translate('may_approve_and_withdraw_legal_texts'),
-                    StorefrontPermissionService::DEFAULT_STOREFRONT => translate('may_choose_the_market_a_visitor_lands_in'),
+                    StorefrontPermissionService::DEFAULT_STOREFRONT => translate($several ? 'may_choose_the_market_a_visitor_lands_in' : 'may_start_selling_in_several_countries'),
                 ],
             ],
-            'staff_scope' => [
+            self::OTHER_COUNTRIES => [
                 'name' => translate('money_of_every_country'), 'icon' => 'coins', 'door' => null, 'look' => null, 'given' => [],
                 'rights' => [StaffPermissionService::TRANSACTIONS_EVERY_COUNTRY => translate('may_read_transactions_of_countries_that_are_not_theirs')],
             ],
         ];
+    }
+
+    /**
+     * The money of the other countries is a question only where the shop sells in several. The form of a role holds the box all the same, out of sight: a role is saved whole,
+     * and saving it takes nothing away.
+     */
+    public static function isAskedAbout(string $room): bool
+    {
+        return $room !== self::OTHER_COUNTRIES || StorefrontResolver::fromConfig()->isEnabled();
     }
 
     /**

@@ -6,6 +6,7 @@ use App\Models\Admin;
 use App\Models\Order;
 use App\Models\OrderEditHistory;
 use App\Models\OrderStatusHistory;
+use App\Services\Storefront\WhereAMapOpens;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -119,10 +120,10 @@ final class FileOfAnOrder
         return !empty((array) $one) && $read($one) === $read($other);
     }
 
-    /** Whether an address says where it is on the map. A new address writes nothing, an old one 0. */
+    /** Whether an address says where it is on the map. A new address writes nothing, an old one 0 or the place the map used to open at. */
     public static function hasAPlace(mixed $address): bool
     {
-        return (float) data_get($address, 'latitude') !== 0.0 || (float) data_get($address, 'longitude') !== 0.0;
+        return WhereAMapOpens::isChosen(data_get($address, 'latitude'), data_get($address, 'longitude'));
     }
 
     /** @return Collection<int, OrderStatusHistory> the first moment first */

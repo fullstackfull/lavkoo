@@ -245,7 +245,7 @@ function initializeIntlTelInput() {
     );
 
     const defaultCountryCodeElement = document.querySelector(".system-default-country-code");
-    const defaultCountry = defaultCountryCodeElement?.dataset?.value?.toLowerCase() || "sa";
+    const defaultCountry = defaultCountryCodeElement?.dataset?.value?.toLowerCase() || "";
 
     inputs.forEach(input => {
         const iti = window.intlTelInput(input, {
@@ -462,7 +462,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     // Read from data-* attributes
                     const dataValue = input.getAttribute('data-value') || "";
-                    const dataCountry = input.getAttribute('data-country') || "sa";
+                    const dataCountry = input.getAttribute('data-country') || iti.options.initialCountry;
 
                     if (dataValue) {
                         iti.setCountry(dataCountry);       // set country first

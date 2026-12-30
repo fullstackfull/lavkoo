@@ -8,6 +8,7 @@ use App\Enums\ExportFileNames\Admin\Report;
 use App\Exports\ExpenseTransactionReportExport;
 use App\Exports\OrderTransactionReportExport;
 use App\Http\Controllers\Controller;
+use App\Services\Reports\PeriodInWords;
 use App\Services\Reports\ReportWindow;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Models\Order;
@@ -146,10 +147,7 @@ class TransactionReportController extends Controller
         $status = $request['status'] ?? 'all';
         $date_type = ReportWindow::typeAsked(request: $request);
 
-        $duration = str_replace('_', ' ', $date_type);
-        if ($date_type == 'custom_date') {
-            $duration = 'From ' . $from . ' To ' . $to;
-        }
+        $duration = PeriodInWords::of(period: $date_type, from: $from, to: $to);
 
         $seller_info = Shop::where('seller_id', auth('seller')->id())->first()->name;
         $customer_info = 'all';
@@ -484,7 +482,7 @@ class TransactionReportController extends Controller
         $from = $request['from'];
         $to = $request['to'];
         $date_type = ReportWindow::typeAsked(request: $request);
-        $duration = $date_type == 'custom_date' ? 'From ' . $from . ' To ' . $to : str_replace('_', ' ', $date_type);
+        $duration = PeriodInWords::of(period: $date_type, from: $from, to: $to);
 
         $expenseTransactionQuery = Order::with(['orderTransaction', 'coupon'])
             ->where([

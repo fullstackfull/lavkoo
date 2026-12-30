@@ -58,7 +58,7 @@
                 <x-k.part :title="translate('connection_and_parcel_defaults')" :lead="translate('these_defaults_are_used_when_creating_a_parcel')">
                     <div class="k-fields">
                         <x-k.field class="k-field--wide" :label="translate('base_url')" for="ds-base_url"><input type="text" id="ds-base_url" class="form-control" name="base_url" value="{{ $baseUrl }}" dir="ltr"></x-k.field>
-                        <x-k.field :label="translate('platform_header')" for="ds-platform"><input type="text" id="ds-platform" class="form-control" name="platform" value="{{ $platform }}" dir="ltr"></x-k.field>
+                        <x-k.field :label="translate('the_name_the_courier_gave_your_shop')" for="ds-platform" :hint="translate('it_goes_with_every_parcel_so_that_the_courier_knows_it_is_yours_ask_the_courier_for_it')"><input type="text" id="ds-platform" class="form-control" name="platform" value="{{ $platform }}" dir="ltr" @required($enabled)></x-k.field>
                         <x-k.field :label="translate('hub_id')" for="ds-hub_id"><input type="text" id="ds-hub_id" class="form-control" name="hub_id" value="{{ $hubId }}" dir="ltr"></x-k.field>
                         <x-k.field :label="translate('delivery_type_id')" for="ds-delivery_type_id"><input type="text" id="ds-delivery_type_id" class="form-control" name="delivery_type_id" value="{{ $deliveryTypeId }}" dir="ltr"></x-k.field>
                         <x-k.field :label="translate('packaging_id')" for="ds-packaging_id"><input type="text" id="ds-packaging_id" class="form-control" name="packaging_id" value="{{ $packagingId }}" dir="ltr"></x-k.field>

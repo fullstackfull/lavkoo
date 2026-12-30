@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\IsHiddenOnlyByAChoice;
 use App\Traits\StorageTrait;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -33,7 +34,7 @@ use Illuminate\Support\Facades\DB;
  */
 class ProductSeo extends Model
 {
-    use HasFactory , StorageTrait;
+    use HasFactory , IsHiddenOnlyByAChoice, StorageTrait;
 
     protected $fillable = [
         'product_id',

@@ -4,7 +4,9 @@ namespace App\Services\Platform;
 
 use App\Models\BusinessSetting;
 use App\Services\AuditLogger;
+use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\StorefrontCountry;
+use App\Services\Storefront\StorefrontResolver;
 
 /**
  * Reads and writes the rules declared in PolicyRegistry.
@@ -37,7 +39,7 @@ class Policy
             return $this->resolved[$key];
         }
 
-        $definition = PolicyRegistry::definition($key);
+        $definition = $this->definitionOf($key);
 
         if ($definition === null) {
             throw new \InvalidArgumentException('Unknown policy: ' . $key);
@@ -85,6 +87,40 @@ class Policy
     }
 
     /**
+     * The rules of a group a page asks about, in declared order. An amount in a money this shop does not sell in is left out, unless one was written there
+     * before: a shop of one country has nothing to say about the riyals or the dinars of another. So is a rule between countries, unless it is on.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function shownIn(string $group): array
+    {
+        $markets = StorefrontResolver::fromConfig();
+        $sellsIn = [HomeCountry::currency(), ...($markets->isEnabled() ? array_map($markets->currencyOf(...), $markets->configuredCountries()) : [])];
+
+        $shown = array_filter(
+            PolicyRegistry::GROUPS[$group]['policies'] ?? [],
+            fn (array $definition, string $key): bool => match (true) {
+                isset($definition['currency']) => in_array($definition['currency'], $sellsIn, true) || $this->float($key) > 0.0,
+                isset($definition['between_countries']) => $markets->isEnabled() || (bool) $this->get($key),
+                default => true,
+            },
+            ARRAY_FILTER_USE_BOTH,
+        );
+
+        return collect($shown)
+            ->map(fn (array $definition, string $key): array => HelpOfARule::inThisShop($this->definitionOf($key) + $definition))
+            ->all();
+    }
+
+    /** A rule as it is declared, with the default of this installation where the declaration names who knows it. */
+    private function definitionOf(string $key): ?array
+    {
+        $definition = PolicyRegistry::definition($key);
+
+        return isset($definition['default_from']) ? ['default' => $definition['default_from']($key)] + $definition : $definition;
+    }
+
+    /**
      * What saving these values would change, without saving anything. Read by whoever has to ask a question before the change is made, so
      * that what they asked about and what is then written are worked out by one rule.
      *
@@ -96,7 +132,7 @@ class Policy
         $changes = [];
 
         foreach ($values as $key => $value) {
-            $definition = PolicyRegistry::definition($key);
+            $definition = $this->definitionOf($key);
 
             if ($definition === null) {
                 continue;
@@ -154,7 +190,7 @@ class Policy
      */
     public function rules(?string $group = null): array
     {
-        $keys = $group === null ? array_keys(PolicyRegistry::definitions()) : PolicyRegistry::keysIn($group);
+        $keys = $group === null ? array_keys(PolicyRegistry::definitions()) : array_keys($this->shownIn($group));
         $rules = [];
 
         foreach ($keys as $key) {

@@ -11,6 +11,7 @@ use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\RedirectResponse;
 use App\Http\Controllers\BaseController;
 use App\Services\BusinessSettingService;
+use App\Services\Theme\UploadedLogos;
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 
 class WebsiteSetupController extends BaseController
@@ -53,6 +54,7 @@ class WebsiteSetupController extends BaseController
             'fav_icon' => getWebConfig(name: 'company_fav_icon') ?? '',
             'footer_logo' => getWebConfig(name: 'company_footer_logo') ?? '',
             'loader_gif' => getWebConfig(name: 'loader_gif') ?? '',
+            UploadedLogos::SETTING => (int) getWebConfig(name: UploadedLogos::SETTING),
         ];
         return view('admin-views.business-settings.website-setup', ['businessSetting' => $businessSetting]);
     }
@@ -77,6 +79,8 @@ class WebsiteSetupController extends BaseController
                 $this->replaceImage(request: $request, type: $type, format: $format);
             }
         }
+        $this->businessSettingRepo->updateOrInsert(type: UploadedLogos::SETTING, value: (int) $request->boolean(UploadedLogos::SETTING));
+
         ToastMagic::success(translate('Website_setup_updated_successfully'));
         return back();
     }

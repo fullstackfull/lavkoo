@@ -5,7 +5,7 @@
     $frozen = OrderInvoiceIssuer::lines($order);
     $lines = $frozen ?? array_values(array_filter([
         ['label' => null, 'value' => getWebConfig(name: 'shop_address')],
-        !empty($settings['business_identity_status']) ? ['label' => $settings['business_identity'], 'value' => $settings['business_identity_value']] : null,
+        !empty($settings['business_identity_status']) ? ['label' => OrderInvoiceIssuer::wordsOfIdentity($settings['business_identity']), 'value' => $settings['business_identity_value']] : null,
     ]));
     $isFrozen = $frozen !== null;
 @endphp

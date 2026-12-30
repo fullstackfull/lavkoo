@@ -854,9 +854,9 @@ class CustomerTablesAreNotRewrittenTest extends TestCase
             'a module registers its own migrations with the migrator, so `php artisan migrate` runs them: the same wallet-zeroing migration moved into one of those directories was read by nothing',
         );
         $this->assertSame(
-            [],
+            ['Modules/AI/database/migrations/2026_08_25_000001_add_model_and_temperature_to_ai_settings_table.php'],
             array_values(array_filter(array_keys($this->migrationsOfTheChain()), static fn (string $path): bool => !str_starts_with($path, 'database/migrations/'))),
-            'this chain adds no module migration yet; when it does, it is read with the rest, and this line is what will say so',
+            'the migrations of the modules that this chain adds, each read with the rest; a new one is written here too',
         );
     }
 

@@ -209,6 +209,7 @@
         "secondary_color": "string",
         "seller_app_version_control": "null",
         "seller_registration": "string",
+        "sells_in_several_countries": "bool",
         "server_post_max_size": "string",
         "server_upload_max_filesize": "string",
         "shipping_method": "null",

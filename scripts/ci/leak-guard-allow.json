@@ -1973,6 +1973,38 @@
             "path": "tests/Browser/validation/j1-website-studio.js",
             "line": 1399,
             "reason": "An invented number (0500000… or 0550000…) typed by the walk in the test world, where no message leaves the machine."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/gcc/reviews/R5-arabic-texts-of-the-platform.md",
+            "line": 9787,
+            "reason": "The made-up example number of one sentence of the panel, which this list of sentences has always held: the list was written anew and the row moved, so the guard read an old line as a new one. The sentence now takes its example from the shop's own country and carries no digits, so this entry covers the history alone. It was never anyone's number."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/final-validation/defects.jsonl",
+            "line": 890,
+            "reason": "A made-up example in the text of one defect (DEF-PORT-29), in one commit of this change; the next commit says it in words. It shows the zero that was kept after a country code and is not anyone's number."
+        },
+        {
+            "rule": "binary-not-scanned",
+            "path": "public/assets/product_bulk_format.xlsx",
+            "reason": "The sheet a seller fills in to add many products, opened and read: the names of its columns and two made-up products, a serum and a cream. Nothing of any shop or person."
+        },
+        {
+            "rule": "binary-not-scanned",
+            "path": "public/assets/product_bulk_format_without_data.xlsx",
+            "reason": "The sheet a seller fills in to add many products, opened and read: the names of its columns and no row. Nothing of any shop or person."
+        },
+        {
+            "rule": "binary-not-scanned",
+            "path": "resources/assets/product_bulk_format.xlsx",
+            "reason": "The sheet a seller fills in to add many products, opened and read: the names of its columns and two made-up products, a serum and a cream. Nothing of any shop or person."
+        },
+        {
+            "rule": "binary-not-scanned",
+            "path": "resources/assets/product_bulk_format_without_data.xlsx",
+            "reason": "The sheet a seller fills in to add many products, opened and read: the names of its columns and no row. Nothing of any shop or person."
         }
     ]
 }

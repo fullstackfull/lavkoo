@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Catalog;
 
-use App\Services\Catalog\ProductCodeScope;
 use App\Services\ProductService;
+use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -68,7 +68,7 @@ class SixCountryImportGatesTest extends TestCase
 
             $generated = app(ProductService::class)->getUniqueProductSKUCode();
 
-            $expected = $country === ProductCodeScope::TABLE_DEFAULT_COUNTRY ? 'FRESH1' : $this->generatedCodeOf($country);
+            $expected = $country === HomeCountry::code() ? 'FRESH1' : $this->generatedCodeOf($country);
             $this->matrixCase($failures, true, $generated === $expected, "held in {$country}: generated {$generated}, expected {$expected}");
         }
 
@@ -85,7 +85,7 @@ class SixCountryImportGatesTest extends TestCase
 
             $generated = app(ProductService::class)->getUniqueProductSKUCode();
 
-            $expected = $country === ProductCodeScope::TABLE_DEFAULT_COUNTRY ? 'FRESH1' : $this->generatedCodeOf($country);
+            $expected = $country === HomeCountry::code() ? 'FRESH1' : $this->generatedCodeOf($country);
             $this->matrixCase($failures, true, $generated === $expected, "held in {$country}, the default storefront is KW: generated {$generated}, expected {$expected}");
         }
 
@@ -116,10 +116,10 @@ class SixCountryImportGatesTest extends TestCase
 
             $this->runImport(['1']);
 
-            $savedInDefault = DB::table('products')->where('code', $code)->where('storefront_country', ProductCodeScope::TABLE_DEFAULT_COUNTRY)->count();
+            $savedInDefault = DB::table('products')->where('code', $code)->where('storefront_country', HomeCountry::code())->count();
             $this->matrixCase($failures, true, $savedInDefault === 1, "held in {$country}: the default country holds the code {$savedInDefault} time(s) after the import, expected once");
             $this->matrixCase($failures, true, DB::table('products')->where('code', $code)->where('storefront_country', $country)->count() === 1, "held in {$country}: the original is still there, once");
-            $this->matrixCase($failures, true, DB::table('products')->where('name', 'Imported 1')->where('storefront_country', '!=', ProductCodeScope::TABLE_DEFAULT_COUNTRY)->doesntExist(), "held in {$country}: an imported row is saved in no other country");
+            $this->matrixCase($failures, true, DB::table('products')->where('name', 'Imported 1')->where('storefront_country', '!=', HomeCountry::code())->doesntExist(), "held in {$country}: an imported row is saved in no other country");
             DB::table('products')->where('name', 'Imported 1')->delete();
         }
         $this->matrixCase($failures, true, $this->codesHeldTwiceInACountry() === [], 'no country holds a code twice: ' . implode(', ', $this->codesHeldTwiceInACountry()));

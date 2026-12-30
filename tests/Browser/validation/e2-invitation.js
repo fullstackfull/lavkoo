@@ -2,7 +2,7 @@
 // programme on for this and every setting is put back at the end.
 //
 //   w js e2-invitation.js [KW SA …] [--record]
-const { BASE, PASSWORD, launch, signIn, visitor, shot, rows, judge } = require('./lib');
+const { ALONE, BASE, PASSWORD, launch, signIn, visitor, shot, rows, judge } = require('./lib');
 const S = require('./shopper');
 
 const markets = process.argv.slice(2).filter((said) => S.OF[said]);
@@ -31,13 +31,13 @@ const SHARE = 10;
     const all = [];
     try {
         const on = await send({ ref_earning_status: 1, ref_earning_exchange_rate: REWARD, ref_earning_discount_status: 1, discount_amount: SHARE, discount_type: 'percentage', validity: 7, validity_type: 'day' });
-        for (const market of markets.length ? markets : ['KW']) {
+        for (const market of markets.length ? markets : [ALONE ?? 'KW']) {
             const { check, faults, count } = judge('e2-invitation', { market });
             const of = S.OF[market];
             const coins = (amount) => Number((Number(amount) + 1e-9).toFixed(of.decimals));
             check('the owner: the programme is switched on', [['POST', '/admin/business-settings/customer-settings']], [true, 1], [on < 400, (await S.ask(market, 'GET', '/config')).said.ref_earning_status * 1]);
             const [host] = rows(`select id, email from users where email like 'customer%.${market.toLowerCase()}@world.test' and is_active = 1 order by id desc limit 1`);
-            const purse = () => coins(rows(`select balance from customer_market_wallet_accounts where market = '${market}' and customer_id = ${host.id}`)[0]?.balance ?? 0);
+            const purse = () => coins(ALONE ? S.walletOf(market, host.id) : rows(`select balance from customer_market_wallet_accounts where market = '${market}' and customer_id = ${host.id}`)[0]?.balance ?? 0);
 
             const site = await S.signInOnTheSite(await visitor(browser), market, { email: host.email });
             const answer = await S.open(site, `${S.shopOf(market)}/refer-earn`);
@@ -46,7 +46,7 @@ const SHARE = 10;
             await site.context().close();
 
             const number = Date.now() % 1000000;
-            const newcomer = { f_name: 'Invented', l_name: 'Guest', email: `invited${number}.${market.toLowerCase()}@world.test`, phone: `+${{ SA: 966, AE: 971, KW: 965, QA: 974, BH: 973, OM: 968, EG: 20, SY: 963 }[market]}${S.phoneOf(market, number)}`, password: PASSWORD, referral_code: code };
+            const newcomer = { ...(ALONE ? { f_name: S.PEOPLE.newcomer[0], l_name: S.PEOPLE.newcomer[1] } : { f_name: 'Invented', l_name: 'Guest' }), email: `invited${number}.${market.toLowerCase()}@world.test`, phone: `+${S.OF[market].dial}${S.phoneOf(market, number)}`, password: PASSWORD, referral_code: code };
             const made = await S.ask(market, 'POST', '/auth/register', newcomer);
             const [account] = rows(`select id, referred_by from users where email = '${newcomer.email}'`);
             check('the app: the one who signs up with the code is known as invited', [['POST', '/api/v1/auth/register']], [200, host.id], [made.status, account?.referred_by], { note: S.words(made) });
@@ -55,7 +55,7 @@ const SHARE = 10;
             const place = async () => {
                 const [home] = rows(`select address, city, zip from shipping_addresses where country = '${of.country}' and is_guest = 0 order by id limit 1`);
                 if (!((await S.ask(market, 'GET', '/customer/address/list', null, token)).said ?? []).length) {
-                    const added = await S.ask(market, 'POST', '/customer/address/add', { contact_person_name: 'Invented Guest', address_type: 'home', address: home.address, city: home.city, zip: home.zip, country: of.country, phone: newcomer.phone, latitude: '25.1', longitude: '48.1', is_billing: 0 }, token);
+                    const added = await S.ask(market, 'POST', '/customer/address/add', { contact_person_name: ALONE ? S.PEOPLE.newcomer.join(' ') : 'Invented Guest', address_type: 'home', address: home.address, city: home.city, zip: home.zip, country: of.country, phone: newcomer.phone, latitude: '25.1', longitude: '48.1', is_billing: 0 }, token);
                     if (added.status !== 200) return { answer: `the address: ${JSON.stringify(added.said).slice(0, 300)}` };
                 }
                 const quoted = await S.fill(market, token);

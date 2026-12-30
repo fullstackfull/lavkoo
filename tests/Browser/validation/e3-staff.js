@@ -2,8 +2,8 @@
 // for what is not, in the app and in the panel; what was refused is also looked for in the database, where nothing may have moved.
 //
 //   w js e3-staff.js [KW EG ...] [--record]
-const { BASE, launch, rows, artisan, judge } = require('./lib');
-const { OF } = require('./shopper');
+const { ALONE, BASE, launch, rows, artisan, judge } = require('./lib');
+const { OF, isOf } = require('./shopper');
 const { seller, signInToTheApp, inThePanel } = require('./panels');
 
 const MARKETS = process.argv.slice(2).filter((word) => /^[A-Z]{2}$/.test(word));
@@ -22,7 +22,7 @@ const theMarket = async (browser, market) => {
     if (!check('the owner, the manager and the packer sign in to the app', [['POST', `${API}/auth/login`]], [true, true, true], [owner, manager, packer].map(Boolean))) return { market, checks: count(), faults: 1 };
     const as = (token, inMarket = market) => (method, address, body) => seller({ token, market: inMarket }, method, address, body);
     const latest = (table, where) => one(`select id from ${table} where ${where} order by id desc limit 1`)?.id;
-    const own = { order: latest('orders', `seller_id = ${mine} and seller_is = 'seller' and currency_code = '${OF[market].currency}' and order_status in ('pending', 'confirmed', 'processing')`), product: latest('products', `user_id = ${mine} and added_by = 'seller' and storefront_country = '${market}'`) };
+    const own = { order: latest('orders', `seller_id = ${mine} and seller_is = 'seller' and ${ALONE ? `(currency_code = '${OF[market].currency}' or currency_code is null)` : `currency_code = '${OF[market].currency}'`} and order_status in ('pending', 'confirmed', 'processing')`), product: latest('products', `user_id = ${mine} and added_by = 'seller' and ${isOf(market)}`) };
     const theirs = {
         order: latest('orders', `seller_id = ${next} and seller_is = 'seller' and order_status not in ('delivered', 'canceled')`) ?? latest('orders', `seller_id = ${next} and seller_is = 'seller'`),
         product: latest('products', `user_id = ${next} and added_by = 'seller'`), coupon: latest('coupons', `seller_id = ${next}`),
@@ -52,7 +52,7 @@ const theMarket = async (browser, market) => {
     // The manager, free of a market an earlier walk held him to.
     const staff = latest('seller_staff', `email = 'shop1staff1.${cc}@world.test'`);
     const free = () => artisan('gcc:seller-market:revoke', String(mine), '--all', `--staff=${staff}`, '--revoked-by=1', '--reason=A walk through the test world', '--write');
-    free();
+    if (!ALONE) free();
     const manage = as(manager);
     const goods = await manage('GET', '/products/list?limit=5&offset=1');
     const money = [await manage('GET', '/seller-center/statement'), await manage('POST', '/seller-center/payouts', { amount: 1 }), await manage('GET', '/seller-center/security/staff'), await manage('PUT', '/shop-update', {})];

@@ -23,13 +23,13 @@
             </div>
         @else
             <x-k.choose for="storefront-country" class="k-lands" :label="translate('product_country')">
-                @foreach (ProductCountry::options() as $country)
+                @foreach (ProductCountry::offered() as $country)
                     <x-k.choice :value="$country"><x-k.flag :market="$country" :size="24" />{{ StorefrontChoice::nameOf(country: $country) }}</x-k.choice>
                 @endforeach
             </x-k.choose>
             <div class="select-wrapper">
                 <select class="form-select" name="storefront_country" id="storefront-country">
-                    @foreach (ProductCountry::options() as $country)
+                    @foreach (ProductCountry::offered() as $country)
                         <option value="{{ $country }}"
                             {{ old('storefront_country', isset($product) ? $product->storefront_country : ProductCountry::defaultCountry()) === $country ? 'selected' : '' }}>
                             {{ ProductCountry::label(country: $country) }}

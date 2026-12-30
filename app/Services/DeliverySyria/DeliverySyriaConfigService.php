@@ -3,6 +3,7 @@
 namespace App\Services\DeliverySyria;
 
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
+use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 
@@ -24,8 +25,17 @@ class DeliverySyriaConfigService
 
     public const DEFAULT_BASE_URL = 'https://deliverysyria.com';
 
-    /** X-Platform value we send on outbound calls (note the spelling — it differs from the inbound one). */
-    public const DEFAULT_PLATFORM = 'pharmacyesyria';
+    /** Where its own page of the panel stands. */
+    public const PAGE = 'admin/third-party/delivery-syria';
+
+    /** The one country it delivers in. */
+    private const COUNTRY = 'SY';
+
+    /**
+     * X-Platform value a shop goes on sending that switched the courier on before the panel asked for a name (note the spelling — it differs from the inbound one).
+     * It is the name of one shop at the courier, so it is offered to no other.
+     */
+    private const PLATFORM_OF_A_SHOP_THAT_NAMED_NONE = 'pharmacyesyria';
 
     /** X-Platform value the courier sends us on the inbound status webhook. */
     public const INBOUND_PLATFORM = 'deliverysyria';
@@ -44,6 +54,14 @@ class DeliverySyriaConfigService
         $config = getWebConfig(name: self::SETTING_KEY);
 
         return is_array($config) ? $config : [];
+    }
+
+    /** Whether the panel leads to this courier: in the shop of the country it delivers in, in one that sells in several, and wherever something about it is stored. */
+    public function isOfferedToThisShop(): bool
+    {
+        $storefronts = StorefrontResolver::fromConfig();
+
+        return $storefronts->isEnabled() || $storefronts->defaultCountry() === self::COUNTRY || $this->raw() !== [];
     }
 
     public function isEnabled(): bool
@@ -70,11 +88,21 @@ class DeliverySyriaConfigService
         return $url !== '' ? rtrim($url, '/') : self::DEFAULT_BASE_URL;
     }
 
+    /** The X-Platform value of outbound calls: the name the courier knows this shop by. */
     public function platform(): string
     {
-        $platform = trim((string) ($this->raw()['platform'] ?? ''));
+        return $this->platformSaved() ?: self::PLATFORM_OF_A_SHOP_THAT_NAMED_NONE;
+    }
 
-        return $platform !== '' ? $platform : self::DEFAULT_PLATFORM;
+    /** The name as the panel shows it: the one that was saved, or the one the parcels go out under while the courier is on. Empty where somebody still has to write it. */
+    public function platformForThePanel(): string
+    {
+        return $this->isEnabled() ? $this->platform() : $this->platformSaved();
+    }
+
+    private function platformSaved(): string
+    {
+        return trim($this->get('platform'));
     }
 
     /** A default operational field (hub_id, delivery_type_id, packaging_id, pickup_*) as a string. */

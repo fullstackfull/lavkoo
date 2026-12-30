@@ -41,7 +41,6 @@ class NoGatewayGuessesACurrencyTest extends TestCase
      */
     private const NOT_A_GUESS = [
         'app/Services/MyFatoorah/GatewayAvailability.php looks a currency up with Currency::',
-        "app/Services/MyFatoorah/GatewayConfigRepository.php is given 'SAR' by config()",
         "app/Services/Payments/GatewayCurrencySupport.php falls back to session('currency_code')",
         'app/Services/Payments/GatewayCurrencySupport.php asks the session for a currency',
         'app/Services/Payments/GatewayCurrencySupport.php falls back to $market',

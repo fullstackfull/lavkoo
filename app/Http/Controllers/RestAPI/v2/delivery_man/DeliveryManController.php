@@ -32,6 +32,7 @@ use App\Models\OrderDetail;
 use App\Models\OrderEditHistory;
 use App\Models\Review;
 use App\Services\Identity\PlainRowId;
+use App\Services\Localization\LanguageOfAFolder;
 use App\Traits\CommonTrait;
 use App\Models\User;
 use App\Utils\Helpers;
@@ -315,7 +316,7 @@ class DeliveryManController extends Controller
         if ($request['status'] == 'delivered' && $order['seller_id'] != null) {
             OrderManager::getWalletManageOnOrderStatusChange($order, 'delivery man');
             OrderDetail::where('order_id', $order->id)->update(
-                ['delivery_status' => 'delivered']
+                ['delivery_status' => 'delivered', 'refund_started_at' => now()]
             );
         }
 
@@ -962,7 +963,7 @@ class DeliveryManController extends Controller
     public function language_change(Request $request):JsonResponse
     {
         $delivery_man = $request->delivery_man;
-        $delivery_man->app_language = $request->current_language;
+        $delivery_man->app_language = LanguageOfAFolder::inThisShop($request->current_language);
         $delivery_man->save();
 
         return response()->json(['message' => 'Successfully change'], 200);

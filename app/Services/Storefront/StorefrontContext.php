@@ -16,25 +16,13 @@ use Closure;
  * They are one code for a country's own shop, which is every storefront the platform ships with. A new reader says which of the two it means in
  * tests/Unit/Architecture/EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest.php.
  *
- * The Saudi storefront owns every cache key that exists today, so its keys, and every key while storefronts are switched off, stay exactly as they are.
+ * The shop's own country ({@see HomeCountry}) owns every cache key that was written before there were storefronts, so its keys, and every key while storefronts
+ * are switched off, stay exactly as they are. It is the same market that owns the unmarked rows of {@see StorefrontCatalog}, which are what those entries were
+ * built from, and it is not the one an administrator serves visitors first ({@see StorefrontResolver::landingStorefront()}): that one keeps a key of its own.
+ * `StorefrontCacheKeyOwnershipTest` fails on a configuration that parts the two.
  */
 final readonly class StorefrontContext
 {
-    /**
-     * The market that owns the UNPREFIXED cache key: the market whose entries this platform already had cached before storefronts existed.
-     *
-     * A literal, deliberately, and not {@see StorefrontResolver::defaultCountry()}: a configuration that names another market there would
-     * hand that market the bare key, and the bare key holds entries built from the Saudi catalogue. The market an administrator serves
-     * visitors first ({@see StorefrontResolver::landingStorefront()}) has nothing to do with it: it keeps the key of its own.
-     *
-     * What it IS coupled to is the pre-migration half of {@see StorefrontCatalog}: before the `storefront_country` column exists, the
-     * unmarked catalogue rows are served to the CONFIGURED default market, so the market that owns the bare key and the market that owns
-     * the unmarked rows have to be the same one. They are, while the default market is Saudi Arabia.
-     * `StorefrontCacheKeyOwnershipTest::test_the_unprefixed_key_belongs_to_the_market_the_platform_serves_by_default` fails on any other
-     * configuration rather than letting it ship quietly.
-     */
-    private const UNSCOPED_COUNTRY = 'SA';
-
     /** The shop itself: the key it is configured, stored, addressed and cached under. */
     public string $storefront;
 
@@ -77,7 +65,7 @@ final readonly class StorefrontContext
     }
 
     /**
-     * The key the Saudi storefront keeps, followed by the key each other configured storefront writes under. Invalidation forgets all
+     * The key the shop's own country keeps, followed by the key each other configured storefront writes under. Invalidation forgets all
      * of them, so a publish or a category change reaches every market, whether or not the storefronts are switched on.
      *
      * @return list<string>
@@ -87,7 +75,7 @@ final readonly class StorefrontContext
         $keys = [$key];
 
         foreach (StorefrontResolver::fromConfig()->configuredCountries() as $storefront) {
-            if ($storefront !== self::UNSCOPED_COUNTRY) {
+            if ($storefront !== HomeCountry::code()) {
                 $keys[] = self::scoped($storefront, $key);
             }
         }
@@ -96,7 +84,7 @@ final readonly class StorefrontContext
     }
 
     /**
-     * The keys that the given storefronts write one key under: the Saudi storefront's own key, and the key each other one is scoped to. A publish of one storefront's theme forgets
+     * The keys that the given storefronts write one key under: the plain key of the shop's own country, and the key each other one is scoped to. A publish of one storefront's theme forgets
      * these and no others.
      *
      * @param list<string> $countries the keys of the storefronts
@@ -106,14 +94,14 @@ final readonly class StorefrontContext
     public static function keysForStorefronts(array $countries, string $key): array
     {
         return array_values(array_unique(array_map(
-            static fn (string $storefront): string => strtoupper($storefront) === self::UNSCOPED_COUNTRY ? $key : self::scoped(strtoupper($storefront), $key),
+            static fn (string $storefront): string => strtoupper($storefront) === HomeCountry::code() ? $key : self::scoped(strtoupper($storefront), $key),
             $countries,
         )));
     }
 
     public function scopedCacheKey(string $key): string
     {
-        if (!$this->storefrontsEnabled || $this->storefront === self::UNSCOPED_COUNTRY) {
+        if (!$this->storefrontsEnabled || $this->storefront === HomeCountry::code()) {
             return $key;
         }
 

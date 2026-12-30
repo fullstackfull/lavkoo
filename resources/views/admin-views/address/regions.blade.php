@@ -19,7 +19,7 @@
                 @foreach ($regions as $region)
                     <a @class(['k-arcade__arch', 'is-off' => !$region->is_active, 'is-chosen' => $region->is($sent ?? $regions->first())]) href="#region-of-{{ $region->id }}" data-k-gate="{{ $region->id }}" style="--k-lit: {{ round($region->active_cities_count / max(1, $region->cities_count) * 100) }}%; --k-size: {{ round(sqrt($region->cities_count / $most), 2) }}">
                         <span aria-hidden="true"><i></i></span>
-                        <b dir="auto">{{ app()->getLocale() === 'en' ? $region->name_en : $region->name_ar }}</b>
+                        <b dir="auto">{{ $region->name() }}</b>
                         <small data-k-tip="{{ translate('cities_switched_on_of_all') }}">{{ translate('address_cities') }}: <span class="k-num" dir="ltr">{{ $region->active_cities_count }} / {{ $region->cities_count }}</span></small>
                     </a>
                 @endforeach
@@ -28,7 +28,7 @@
             @foreach ($regions as $region)
                 <section @class(['k-inside', 'k-region', 'is-shown' => $region->is($sent ?? $regions->first())]) id="region-of-{{ $region->id }}">
                     <header>
-                        <h2 dir="auto">{{ app()->getLocale() === 'en' ? $region->name_en : $region->name_ar }}</h2>
+                        <h2 dir="auto">{{ $region->name() }}</h2>
                         <x-k.badge :tone="$region->is_active ? 'success' : 'neutral'">{{ $region->is_active ? translate('active') : translate('inactive') }}</x-k.badge>
                         <small dir="ltr">{{ $region->code }}</small>
                         <x-k.button size="sm" icon="pin" :href="route('admin.address-system.cities.index', ['region_id' => $region->id])">{{ translate('address_cities') }}</x-k.button>

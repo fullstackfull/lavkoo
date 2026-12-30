@@ -8,7 +8,7 @@
         <div class="k-shopfront__page" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="k-shopfront__foot">
             <div class="k-shopfront__name">
-                <img src="{{ getStorageImages(path: getWebConfig('company_footer_logo'), type: 'backend-logo') }}" alt="" class="k-shopfront__logo">
+                <img src="{{ getStorageImages(path: getWebConfig('company_footer_logo'), type: 'own-logo-on-dark') }}" alt="" class="k-shopfront__logo">
                 <strong data-k-mirror="company_name" dir="auto"></strong>
             </div>
             <ul class="k-shopfront__lines">

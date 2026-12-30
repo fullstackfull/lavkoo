@@ -7,6 +7,9 @@
     use App\Services\Storefront\StorefrontChoice;
 
     $codes = array_filter(array_column($columns[0]['figures'], 'currency_code'));
+    $areMarketsTold = array_filter(array_map(WordsOfTheVisits::marketOf(...), $codes)) !== [];
+    // One money of a shop of one country needs no column that says which it is.
+    $isEachNamed = $areMarketsTold || count($codes) > 1;
 @endphp
 <dl @class(['k-pane k-moneys', 'k-moneys--long' => count($columns) > 2])>
     @if ($orders !== null)
@@ -16,9 +19,9 @@
             @if (count($codes) > 4)<x-k.scene name="receipt" :height="150" />@endif
         </div>
     @endif
-    @if ($codes)
+    @if ($isEachNamed)
         <div class="is-market">
-            <dt>{{ translate('market') }}</dt>
+            <dt>{{ $areMarketsTold ? translate('market') : translate('currency') }}</dt>
             <dd>
                 @foreach ($columns[0]['figures'] as $figure)
                     @php($market = WordsOfTheVisits::marketOf($figure['currency_code']))
@@ -29,7 +32,7 @@
     @endif
     @foreach ($columns as $column)
         {{-- On the phone the figures wrap onto a second row, and its lines carry the flags again. --}}
-        @if ($loop->index === 1 && $codes && count($columns) > 2)
+        @if ($loop->index === 1 && $isEachNamed && count($columns) > 2)
             <div class="is-market is-again" aria-hidden="true"><dt>&nbsp;</dt><dd>
                 @foreach ($columns[0]['figures'] as $figure)
                     @php($market = WordsOfTheVisits::marketOf($figure['currency_code']))

@@ -4,8 +4,10 @@
 
 @section('content')
     @php
+        use App\Services\Localization\LanguageOfAFolder;
+
         $isFiltered = filled($filters['q'] ?? null) || filled($filters['region_id'] ?? null) || filled($filters['status'] ?? null);
-        $isEnglish = app()->getLocale() === 'en';
+        $isEnglish = !LanguageOfAFolder::isArabic(app()->getLocale());
         $inTheirRegions = $cities->getCollection()->groupBy('region_id');
     @endphp
     <x-k.area name="markets" />

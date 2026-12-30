@@ -405,7 +405,56 @@ class AMarketsOwnWordingScreenTest extends TestCase
         self::assertSame(1, substr_count($this->openTheScreen()->getContent(), '>Your order is here</textarea>'), 'the English text was offered as the Arabic one');
     }
 
+    /**
+     * An installation leaves a note to its owner where a text belongs, and the screen offered it as the text of every language, so the first save stored it as a translation too.
+     * A field nobody filled in is empty now, the sentence that is sent stands behind it, and saving the screen as it is keeps it so.
+     */
+    public function test_a_note_to_the_owner_is_no_text_of_the_message_and_the_sentence_that_is_sent_stands_behind_its_field(): void
+    {
+        $this->openTheScreen()->assertOk();
+        $row = $this->platformRows()->get(self::A_KEY);
+        $row->update(['message' => 'order pen message']);
+        Translation::create(['translationable_type' => NotificationMessage::class, 'translationable_id' => $row->id, 'locale' => 'sa', 'key' => self::A_KEY, 'value' => 'order pen message']);
+
+        $page = $this->openTheScreen()->assertOk()->getContent();
+        self::assertStringNotContainsString('order pen message', $page);
+        self::assertSame(['', ''], $this->textsOffered(page: $page, row: $row));
+        self::assertStringContainsString('data-k-ready="We have received your order no. {orderId}. Thank you."', $page);
+        self::assertStringContainsString('data-k-ready="استلمنا طلبك رقم {orderId}. شكرًا لك."', $page);
+
+        $this->post(route('admin.push-notification.update'), [
+            'type' => 'customer', 'lang' . $row->id => ['en', 'sa'], 'message' . $row->id => $this->textsOffered(page: $page, row: $row), 'status' . $row->id => 1,
+        ])->assertRedirect();
+
+        self::assertNull($row->fresh()->message);
+        self::assertSame(0, $row->translations()->count(), 'the note of the installation is still stored as the Arabic text');
+        self::assertSame(['', ''], $this->textsOffered(page: $this->openTheScreen()->getContent(), row: $row));
+    }
+
+    /** A market follows the platform where it says nothing itself, so what stands behind its field is what the platform sends to a reader of that language. */
+    public function test_a_market_reads_behind_each_field_what_the_platform_sends_in_that_language(): void
+    {
+        $this->openTheScreen()->assertOk();
+        $this->platformRows()->get(self::A_KEY)->update(['message' => 'order pen message']);
+        $this->platformRows()->get(self::ANOTHER_KEY)->update(['message' => 'It is with you']);
+
+        $page = $this->openTheScreen(market: 'KW')->assertOk()->getContent();
+
+        self::assertStringNotContainsString('order pen message', $page);
+        self::assertStringContainsString('placeholder="We have received your order no. {orderId}. Thank you."', $page);
+        self::assertStringContainsString('placeholder="استلمنا طلبك رقم {orderId}. شكرًا لك."', $page);
+        self::assertSame(2, substr_count($page, 'placeholder="It is with you"'), 'both languages follow the text that was written for everybody');
+    }
+
     // ---- the world ---------------------------------------------------------------------------------------------------------------------
+
+    /** @return list<string> what stands in the fields of one message, language by language */
+    private function textsOffered(string $page, NotificationMessage $row): array
+    {
+        preg_match_all('/<textarea name="message' . $row->id . '\[\]"[^>]*>(.*?)<\/textarea>/s', $page, $found);
+
+        return array_map(html_entity_decode(...), $found[1]);
+    }
 
     private function openTheScreen(?string $market = null, string $tab = 'customer'): \Illuminate\Testing\TestResponse
     {

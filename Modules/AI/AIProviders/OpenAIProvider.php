@@ -11,6 +11,11 @@ use TypeError;
 
 class OpenAIProvider implements AIProviderInterface
 {
+    /** What a text is written with while the operator has chosen nothing. */
+    public const DEFAULT_MODEL = 'gpt-4o';
+
+    public const DEFAULT_TEMPERATURE = 0.3;
+
     /** A long text with a picture takes the model most of a minute; the client on its own waits for ever, and a person of the office with it. */
     private const SECONDS_TO_ANSWER = 90;
 
@@ -18,6 +23,10 @@ class OpenAIProvider implements AIProviderInterface
 
     protected string $apiKey;
     protected ?string $organization;
+
+    private string $model = self::DEFAULT_MODEL;
+
+    private float $temperature = self::DEFAULT_TEMPERATURE;
 
     public function __construct(private readonly ?ClientInterface $httpClient = null)
     {
@@ -38,6 +47,13 @@ class OpenAIProvider implements AIProviderInterface
         $this->organization = $organization;
     }
 
+    /** The model and the temperature the operator chose; what was left empty keeps the shipped one. */
+    public function writeWith(?string $model, float|string|null $temperature): void
+    {
+        $this->model = $model ?: self::DEFAULT_MODEL;
+        $this->temperature = $temperature !== null ? (float) $temperature : self::DEFAULT_TEMPERATURE;
+    }
+
     public function generate(string $prompt, ?string $imageUrl = null, array $options = []): string
     {
         $client = OpenAI::factory()->withApiKey($this->apiKey)->withOrganization($this->organization)
@@ -51,14 +67,14 @@ class OpenAIProvider implements AIProviderInterface
         }
         try {
             $response = $client->chat()->create([
-                'model' => 'gpt-4o',
+                'model' => $this->model,
                 'messages' => [
                     [
                         'role' => 'user',
                         'content' => $content,
                     ],
                 ],
-                'temperature' => 0.3,
+                'temperature' => $this->temperature,
             ]);
 
             return $response->choices[0]->message->content;

@@ -6,6 +6,7 @@ use App\Models\Seller;
 use App\Services\Marketplace\SellerPrincipal;
 use App\Services\SellerCenter\Counts;
 use App\Services\SellerCenter\Lists\OrderList;
+use App\Services\SellerCenter\ShippingLabels;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -26,6 +27,8 @@ final class TheSheetsAndLabelsOfAShopTest extends TestCase
     use BuildsSellerMarketWorld;
 
     private const OTHER_SHOPS_ORDER = 201;
+
+    private const MILLIMETRES_OF_A_POINT = 25.4 / 72;
 
     protected function setUp(): void
     {
@@ -162,6 +165,18 @@ final class TheSheetsAndLabelsOfAShopTest extends TestCase
         $this->assertSame(1, substr_count($paper, translate('cash_on_delivery')));
         $this->assertSame(1, substr_count($paper, '<pagebreak'), 'each label is a paper of its own');
         $this->assertStringNotContainsString('Long Gone', $paper);
+    }
+
+    public function test_the_logo_of_a_label_stands_clear_of_the_line_below_it(): void
+    {
+        $orders = app(OrderList::class)->waitingForACarrier(self::SELLER, request())->take(1);
+        preg_match_all('/stream\r?\n(.*?)endstream/s', app(ShippingLabels::class)->pdf($orders), $streams);
+        $label = implode("\n", array_map(static fn (string $stream): string => (string) @gzuncompress($stream), $streams[1]));
+
+        $this->assertSame(1, preg_match('~q [\d.]+ 0 0 [\d.]+ [\d.]+ ([\d.]+) cm /I\d+ Do~', $label, $logo));
+        $this->assertGreaterThan(0, preg_match_all('~[\d.]+ ([\d.]+) m [\d.]+ \1 l~', $label, $lines));
+        $toTheLine = $logo[1] - max(array_filter(array_map('floatval', $lines[1]), static fn (float $line): bool => $line < $logo[1] + 1));
+        $this->assertGreaterThan(2, $toTheLine * self::MILLIMETRES_OF_A_POINT, 'the line runs through the last word of the logo');
     }
 
     public function test_a_page_without_an_order_to_send_says_so(): void

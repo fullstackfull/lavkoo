@@ -2,6 +2,8 @@
 
 namespace App\Services\Platform;
 
+use App\Services\Money\MoneyRules;
+
 /**
  * Every rule the platform applies to itself, declared in one place.
  *
@@ -40,6 +42,10 @@ class PolicyRegistry
      *   label    translation key
      *   help     translation key, optional
      *   unit     translation key shown after the input, optional
+     *   currency the money an amount is written in, optional: a shop that does not sell in it is not asked for it
+     *   help_in_one_country  what stands in the place of `help` while the shop sells in one country, optional; a group may have one too
+     *   default_from  who says the default of this installation, optional: called with the key, and `default` is what Lavkoo itself ships
+     *   between_countries    a rule that has nothing to decide while the shop sells in one country, optional
      */
     public const GROUPS = [
         'operations' => [
@@ -422,6 +428,7 @@ class PolicyRegistry
         'second_approver' => [
             'title' => 'a_second_person_for_critical_actions',
             'help' => 'an_action_switched_on_here_changes_nothing_until_another_administrator_of_the_same_module_and_country_approves_it',
+            'help_in_one_country' => 'an_action_switched_on_here_changes_nothing_until_another_administrator_of_the_same_module_approves_it',
             'icon' => 'user-check',
             'policies' => [
                 'second_approver_for_role_changes' => [
@@ -431,6 +438,7 @@ class PolicyRegistry
                 ],
                 'second_approver_for_staff_countries' => [
                     'type' => 'toggle', 'default' => false,
+                    'between_countries' => true,
                     'label' => 'an_employee_is_given_countries',
                     'help' => 'countries_are_given_and_taken_back_from_the_server_and_the_command_waits_like_a_screen',
                 ],
@@ -443,6 +451,7 @@ class PolicyRegistry
                     'type' => 'toggle', 'default' => false,
                     'label' => 'a_store_is_opened_paused_or_closed',
                     'help' => 'the_state_of_a_country_store_the_default_store_maintenance_mode_and_the_in_house_shop',
+                    'help_in_one_country' => 'maintenance_mode_and_the_in_house_shop',
                 ],
                 'second_approver_for_settlement_destinations' => [
                     'type' => 'toggle', 'default' => false,
@@ -453,11 +462,13 @@ class PolicyRegistry
                     'type' => 'toggle', 'default' => false,
                     'label' => 'goods_that_were_held_back_are_released',
                     'help' => 'a_shipment_sent_by_hand_and_a_marketplace_order_let_through_after_its_market_stopped',
+                    'help_in_one_country' => 'a_shipment_sent_by_hand',
                 ],
                 'second_approver_for_legal_pages' => [
                     'type' => 'toggle', 'default' => false,
                     'label' => 'a_page_of_terms_or_policies_customers_read_is_changed',
                     'help' => 'the_pages_every_store_shares_a_legal_text_of_one_country_always_needs_somebody_who_did_not_write_it',
+                    'help_in_one_country' => 'the_terms_the_policies_and_the_other_pages_of_the_shop',
                 ],
                 'second_approver_for_integration_switches' => [
                     'type' => 'toggle', 'default' => false,
@@ -465,34 +476,82 @@ class PolicyRegistry
                     'help' => 'payment_gateways_messages_file_storage_and_marketplace_accounts_a_carrier_is_switched_together_with_its_keys',
                 ],
                 'second_approver_refund_amount_sar' => [
-                    'type' => 'decimal', 'default' => 0.0, 'min' => 0, 'max' => 100000000,
+                    'type' => 'decimal', 'currency' => 'SAR', 'default' => 0.0, 'min' => 0, 'max' => 100000000,
                     'label' => 'refund_amount_from_which_a_second_person_approves_sar',
                     'help' => 'zero_switches_the_second_approver_off',
                 ],
                 'second_approver_refund_amount_aed' => [
-                    'type' => 'decimal', 'default' => 0.0, 'min' => 0, 'max' => 100000000,
+                    'type' => 'decimal', 'currency' => 'AED', 'default' => 0.0, 'min' => 0, 'max' => 100000000,
                     'label' => 'refund_amount_from_which_a_second_person_approves_aed',
                     'help' => 'zero_switches_the_second_approver_off',
                 ],
                 'second_approver_refund_amount_kwd' => [
-                    'type' => 'decimal', 'default' => 0.0, 'min' => 0, 'max' => 100000000, 'step' => 0.001,
+                    'type' => 'decimal', 'currency' => 'KWD', 'default' => 0.0, 'min' => 0, 'max' => 100000000, 'step' => 0.001,
                     'label' => 'refund_amount_from_which_a_second_person_approves_kwd',
                     'help' => 'zero_switches_the_second_approver_off',
                 ],
                 'second_approver_refund_amount_qar' => [
-                    'type' => 'decimal', 'default' => 0.0, 'min' => 0, 'max' => 100000000,
+                    'type' => 'decimal', 'currency' => 'QAR', 'default' => 0.0, 'min' => 0, 'max' => 100000000,
                     'label' => 'refund_amount_from_which_a_second_person_approves_qar',
                     'help' => 'zero_switches_the_second_approver_off',
                 ],
                 'second_approver_refund_amount_bhd' => [
-                    'type' => 'decimal', 'default' => 0.0, 'min' => 0, 'max' => 100000000, 'step' => 0.001,
+                    'type' => 'decimal', 'currency' => 'BHD', 'default' => 0.0, 'min' => 0, 'max' => 100000000, 'step' => 0.001,
                     'label' => 'refund_amount_from_which_a_second_person_approves_bhd',
                     'help' => 'zero_switches_the_second_approver_off',
                 ],
                 'second_approver_refund_amount_omr' => [
-                    'type' => 'decimal', 'default' => 0.0, 'min' => 0, 'max' => 100000000, 'step' => 0.001,
+                    'type' => 'decimal', 'currency' => 'OMR', 'default' => 0.0, 'min' => 0, 'max' => 100000000, 'step' => 0.001,
                     'label' => 'refund_amount_from_which_a_second_person_approves_omr',
                     'help' => 'zero_switches_the_second_approver_off',
+                ],
+                'second_approver_refund_amount_iqd' => [
+                    'type' => 'decimal', 'currency' => 'IQD', 'default' => 0.0, 'min' => 0, 'max' => 100000000000,
+                    'label' => 'refund_amount_from_which_a_second_person_approves_iqd',
+                    'help' => 'zero_switches_the_second_approver_off',
+                ],
+                'second_approver_refund_amount_syp' => [
+                    'type' => 'decimal', 'currency' => 'SYP', 'default' => 0.0, 'min' => 0, 'max' => 100000000000,
+                    'label' => 'refund_amount_from_which_a_second_person_approves_syp',
+                    'help' => 'zero_switches_the_second_approver_off',
+                ],
+                'second_approver_refund_amount_eur' => [
+                    'type' => 'decimal', 'currency' => 'EUR', 'default' => 0.0, 'min' => 0, 'max' => 100000000,
+                    'label' => 'refund_amount_from_which_a_second_person_approves_eur',
+                    'help' => 'zero_switches_the_second_approver_off',
+                ],
+            ],
+        ],
+
+        'money' => [
+            'title' => 'how_money_is_counted',
+            'help' => 'these_rules_count_from_now_on_and_change_no_order_that_is_already_recorded',
+            'icon' => 'wallet',
+            'policies' => [
+                MoneyRules::WHOLE_AMOUNTS_REACH_THE_WALLET => [
+                    'type' => 'toggle', 'default' => false, 'default_from' => [MoneyRules::class, 'untilTheOwnerDecides'],
+                    'label' => 'give_back_to_the_wallet_the_whole_amount',
+                    'help' => 'off_the_last_part_of_the_amount_is_cut_and_the_customer_receives_a_little_less',
+                ],
+                MoneyRules::TILLS_ROUND_AS_THE_CHECKOUT => [
+                    'type' => 'toggle', 'default' => false, 'default_from' => [MoneyRules::class, 'untilTheOwnerDecides'],
+                    'label' => 'round_a_sale_at_the_till_as_the_website_does',
+                    'help' => 'off_the_till_cuts_the_last_part_of_the_total_instead_of_rounding_it',
+                ],
+                MoneyRules::COUPONS_ARE_JUDGED_BY_THEIR_DISCOUNT => [
+                    'type' => 'toggle', 'default' => false, 'default_from' => [MoneyRules::class, 'untilTheOwnerDecides'],
+                    'label' => 'accept_a_percentage_coupon_on_a_small_basket',
+                    'help' => 'off_a_coupon_of_15_per_cent_is_refused_on_a_basket_under_15',
+                ],
+                MoneyRules::POINTS_ARE_TAKEN_BACK_AS_GIVEN => [
+                    'type' => 'toggle', 'default' => false, 'default_from' => [MoneyRules::class, 'untilTheOwnerDecides'],
+                    'label' => 'take_back_on_a_return_the_very_points_the_order_gave',
+                    'help' => 'off_a_return_may_take_back_more_points_or_fewer_than_the_order_gave',
+                ],
+                MoneyRules::COMMISSION_IS_COUNTED_TO_THE_COIN => [
+                    'type' => 'toggle', 'default' => false, 'default_from' => [MoneyRules::class, 'untilTheOwnerDecides'],
+                    'label' => 'count_the_commission_to_the_smallest_coin',
+                    'help' => 'off_the_commission_of_an_order_is_rounded_to_two_decimals_also_where_the_money_has_three',
                 ],
             ],
         ],

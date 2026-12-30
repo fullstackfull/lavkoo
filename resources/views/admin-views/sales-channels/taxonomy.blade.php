@@ -19,7 +19,7 @@
         <form method="POST" action="{{ route('admin.sales-channels.taxonomy.store') }}" class="k-splice" aria-labelledby="splice-title">@csrf
             <header>
                 <h2 id="splice-title">{{ translate('record_a_mapping') }}</h2>
-                <p>{{ translate('channel_taxonomy_record_help') }}</p>
+                <p>{{ count($markets) > 1 ? translate('channel_taxonomy_record_help') : translate('channel_taxonomy_record_help_of_one_country') }}</p>
                 @foreach ($errors->taxonomy->all() as $message)<p class="k-splice__wrong" role="alert">{{ $message }}</p>@endforeach
             </header>
             <div class="k-splice__end is-ours">
@@ -40,14 +40,16 @@
                 <x-k.field :label="translate('our_id')" for="taxonomy-local-id" required :help="translate('the_number_of_our_brand_or_category')">
                     <input class="form-control" id="taxonomy-local-id" name="local_id" type="text" maxlength="64" value="{{ old('local_id') }}" required>
                 </x-k.field>
-                <x-k.field :label="translate('market')" for="taxonomy-market">
-                    <select class="form-select" id="taxonomy-market" name="market">
-                        <option value="">{{ translate('every_market') }}</option>
-                        @foreach ($markets as $market)
-                            <option value="{{ $market }}" @selected(old('market') === $market)>{{ StorefrontChoice::nameOf(country: $market) }}</option>
-                        @endforeach
-                    </select>
-                </x-k.field>
+                @if (count($markets) > 1)
+                    <x-k.field :label="translate('market')" for="taxonomy-market">
+                        <select class="form-select" id="taxonomy-market" name="market">
+                            <option value="">{{ translate('every_market') }}</option>
+                            @foreach ($markets as $market)
+                                <option value="{{ $market }}" @selected(old('market') === $market)>{{ StorefrontChoice::nameOf(country: $market) }}</option>
+                            @endforeach
+                        </select>
+                    </x-k.field>
+                @endif
             </div>
             <i aria-hidden="true"></i>
             <div class="k-splice__end">
@@ -126,7 +128,7 @@
                                     <b><bdi>{{ $ourNames[$row->kind][$row->local_id] ?? translate('no_longer_in_our_shop') }}</bdi></b>
                                     <small>{{ translate('channel_taxonomy_kind_' . $row->kind) }}, {{ translate('our_id') }}: <bdi>{{ $row->local_id }}</bdi></small>
                                 </div>
-                                <p><span>@if ($row->market !== $everyMarket)<x-k.flag :market="$row->market" />@endif{{ $row->market === $everyMarket ? translate('every_market') : StorefrontChoice::nameOf(country: $row->market) }}</span></p>
+                                <p>@if ($row->market !== $everyMarket)<span><x-k.flag :market="$row->market" />{{ StorefrontChoice::nameOf(country: $row->market) }}</span>@elseif (count($markets) > 1)<span>{{ translate('every_market') }}</span>@endif</p>
                                 <div>
                                     <b><bdi>{{ $row->remote_label ?? $row->remote_id }}</bdi></b>
                                     @if ($row->remote_label)<small>{{ translate('their_id') }}: <bdi>{{ $row->remote_id }}</bdi></small>@endif

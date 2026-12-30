@@ -8,7 +8,7 @@
 @if (empty($market))
     <div class="k-route__written" data-k-written>
         <b class="k-num" data-k-written-of></b>
-        <p><span>{{ translate('messages_written_in_this_language') }}</span><small data-k-written-else>{{ translate('until_then_the_phone_shows_the_stopgap_text') }}</small></p>
+        <p><span>{{ translate('messages_written_in_this_language') }}</span><small data-k-written-else>{{ translate('what_is_not_written_arrives_with_a_ready_sentence') }}</small></p>
         <button type="button" class="k-btn k-btn--secondary k-btn--sm" data-k-next-unwritten>{{ translate('write_the_next_one') }}</button>
         <i class="k-route__gauge" aria-hidden="true"></i>
     </div>

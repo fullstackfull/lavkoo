@@ -3,14 +3,17 @@
 @section('title', translate('download_Digital_Product'))
 
 @push('css_or_js')
-    <meta property="og:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
-    <meta property="og:title" content="{{$web_config['company_name']}} "/>
-    <meta property="og:url" content="{{url()->current()}}">
-    <meta property="og:description" content="{{ $web_config['meta_description'] }}">
-    <meta property="twitter:card" content="{{getStorageImages(path: $web_config['web_logo'])}}"/>
-    <meta property="twitter:title" content="{{$web_config['company_name']}}"/>
-    <meta property="twitter:url" content="{{url()->current()}}">
-    <meta property="twitter:description" content="{{ $web_config['meta_description'] }}">
+    @if (\App\Services\Seo\PictureOnASharedLink::isTheUploadedLogo($robotsMetaContentData ?? $web_config['default_meta_content'] ?? null))
+        <meta property="og:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
+        <meta property="og:title" content="{{$web_config['company_name']}} "/>
+        <meta property="og:url" content="{{url()->current()}}">
+        <meta property="og:description" content="{{ $web_config['meta_description'] }}">
+        <meta property="twitter:image" content="{{getStorageImages(path: $web_config['web_logo'])}}"/>
+        <meta property="twitter:card" content="summary_large_image"/>
+        <meta property="twitter:title" content="{{$web_config['company_name']}}"/>
+        <meta property="twitter:url" content="{{url()->current()}}">
+        <meta property="twitter:description" content="{{ $web_config['meta_description'] }}">
+    @endif
 @endpush
 
 @section('content')

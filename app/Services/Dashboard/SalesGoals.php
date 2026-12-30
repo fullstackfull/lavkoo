@@ -49,7 +49,7 @@ final class SalesGoals
     /** @return list<array<string, mixed>> how far each market with a goal has got, for the markets the reader may see */
     public function progress(?string $market): array
     {
-        $goals = array_intersect_key($this->all(), array_flip($market === null ? ProductCountry::options() : [$market]));
+        $goals = array_intersect_key($this->all(), array_flip($market === null ? ProductCountry::offered() : [$market]));
 
         if ($goals === []) {
             return [];

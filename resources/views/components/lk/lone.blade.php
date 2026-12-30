@@ -5,17 +5,18 @@
     $experience = \App\Services\Storefront\LonePage::look();
     $panel = \App\Services\Storefront\LonePage::panel();
     $home = \App\Services\Storefront\LonePage::home();
+    [$ownTabIcon, $ownHomeScreenIcon] = [getStorageImages(path: null, type: 'own-icon'), getStorageImages(path: null, type: 'own-app-icon')];
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ session()->get('direction') ?? 'ltr' }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ session()->get('direction') ?? 'ltr' }}"{{ \App\Services\Localization\NamesOfTheMonths::onAPage() }}>
 <head>
     <meta charset="utf-8">
     <title>{{ $title }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     {{ $head ?? '' }}
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ $web_config['fav_icon']['path'] ?? '' }}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ $web_config['fav_icon']['path'] ?? '' }}">
+    <link rel="apple-touch-icon" href="{{ $web_config['fav_icon']['path'] ?? $ownHomeScreenIcon ?? '' }}">
+    <link rel="icon" href="{{ $web_config['fav_icon']['path'] ?? $ownTabIcon ?? '' }}">
     @include('partials.experience.head')
     @if ($panel)
         <script>(function (root) { try { var chosen = localStorage.getItem('{{ $panel === 'admin' ? 'k-theme' : '6v_vendor_v2_theme' }}') || ''; root.dataset.lkMode = root.dataset.kTheme = chosen.indexOf('dark') === -1 ? 'light' : 'dark'; } catch (e) {} })(document.documentElement);</script>

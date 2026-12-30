@@ -9,6 +9,7 @@ use App\Models\MyFatoorahPaymentAttempt;
 use App\Models\MyFatoorahRefund;
 use App\Models\MyFatoorahWebhookEvent;
 use App\Services\Approvals\RefundApproval;
+use App\Services\MyFatoorah\AddressesWrittenInThePanel;
 use App\Services\MyFatoorah\ConnectionTester;
 use App\Services\MyFatoorah\GatewayAvailability;
 use App\Services\MyFatoorah\GatewayConfigRepository;
@@ -21,6 +22,7 @@ use App\Services\MyFatoorah\RefundService;
 use App\Services\MyFatoorah\SaidByMyFatoorah;
 use App\Services\Refund\GatewayRefundLink;
 use App\Services\Payments\GatewayAccountDirectory;
+use Closure;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -57,6 +59,7 @@ class SettingsController extends Controller
         private readonly PaymentSettlementService $settlement,
         private readonly GatewayAccountDirectory $accounts,
         private readonly RefundApproval $approval,
+        private readonly AddressesWrittenInThePanel $addresses,
     ) {
         // Slice 6 of the staff country scopes (GCC-14c): a payment ATTEMPT names a payment request and not an order, so no row of this
         // monitor can be told apart by market, while its actions refund money and re-run webhooks. A restricted employee is answered like
@@ -105,7 +108,8 @@ class SettingsController extends Controller
             'recentEvents' => MyFatoorahWebhookEvent::query()->latest('id')->limit(15)->get(),
             'requireSignature' => (bool) config('myfatoorah.webhook.require_signature', true),
             'sandboxHost' => (string) config('myfatoorah.hosts.test'),
-            'liveHost' => (string) config('myfatoorah.hosts.live'),
+            'liveHost' => $this->configRepo->forMode(mode: 'live')->baseUrl,
+            'addressesToWrite' => $this->addresses->asked(),
         ]);
     }
 
@@ -128,15 +132,22 @@ class SettingsController extends Controller
             'live_webhook_secret' => 'nullable|string|max:512',
             'enabled_methods' => 'nullable|array',
             'enabled_methods.*' => 'string|max:64',
+            'live_hosts' => 'nullable|array',
+            'live_hosts.*' => ['nullable', 'string', 'max:190', function (string $field, string $written, Closure $fail): void {
+                if (AddressesWrittenInThePanel::asAnAddress(written: $written) === null) {
+                    $fail(translate('write_the_address_as_myfatoorah_gave_it_it_ends_in_myfatoorah_com'));
+                }
+            }],
         ]);
 
         if ($validator->fails()) {
             ToastMagic::error($validator->errors()->first());
 
-            return back()->withErrors($validator);
+            return back()->withErrors($validator)->withInput($request->only('live_hosts'));
         }
 
         $mode = (string) $request['mode'];
+        $this->addresses->write(addresses: (array) $request['live_hosts']);
 
         // Each mode's secrets go into that mode's blob, so saving while in test mode cannot overwrite a
         // production key. Two save calls because the two blobs are written separately.

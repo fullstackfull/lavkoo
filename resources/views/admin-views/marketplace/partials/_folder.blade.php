@@ -9,7 +9,7 @@
         @include('admin-views.marketplace.partials._shop', ['shop' => $shops[$folder->seller_id] ?? null, 'id' => $folder->seller_id])
         <p class="k-folder__standing">
             @foreach ($folder->standing as $market => $standing)
-                <span class="is-{{ $markOf[$standing] ?? 'none' }}"><i aria-hidden="true"></i>@if ($market !== '')<b>{{ StorefrontChoice::nameOf(country: $market) }}</b>@endif{{ translate($standing) }}</span>
+                <span class="is-{{ $markOf[$standing] ?? 'none' }}"><i aria-hidden="true"></i>@if (StorefrontChoice::isTold(country: $market))<b>{{ StorefrontChoice::nameOf(country: $market) }}</b>@endif{{ translate($standing) }}</span>
             @endforeach
         </p>
     </header>

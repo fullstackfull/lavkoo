@@ -6,6 +6,7 @@ use App\Models\ThemeSavedPart;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\AuditLogger;
+use App\Services\Storefront\StorefrontChoice;
 use App\Services\Theme\SectionRegistry;
 use App\Services\Theme\ShopScreens;
 use App\Services\Theme\StorefrontThemeResolver;
@@ -60,7 +61,7 @@ final class ThemeParts
         ];
     }
 
-    /** @return array<int, array{id: int, kind: string, name: string, page: ?string, market: ?string, types: array<int, string>}> the ones of the markets this employee reaches */
+    /** @return array<int, array{id: int, kind: string, name: string, page: ?string, market: ?string, types: array<int, string>}> the ones of the markets this employee reaches; each names its market where a page tells one */
     public function kept(): array
     {
         if (!$this->canKeep()) {
@@ -70,7 +71,8 @@ final class ThemeParts
         return ThemeSavedPart::query()->latest('id')->limit(200)->get()
             ->filter(fn (ThemeSavedPart $part): bool => $this->mayUse($part))
             ->map(static fn (ThemeSavedPart $part): array => [
-                'id' => $part->id, 'kind' => $part->kind, 'name' => $part->name, 'page' => $part->page, 'market' => $part->storefront_country,
+                'id' => $part->id, 'kind' => $part->kind, 'name' => $part->name, 'page' => $part->page,
+                'market' => collect([$part->storefront_country])->first(StorefrontChoice::isTold(...)),
                 'types' => array_values(array_column($part->sections, 'type')),
             ])->values()->all();
     }

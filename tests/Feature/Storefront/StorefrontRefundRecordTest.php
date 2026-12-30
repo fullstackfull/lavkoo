@@ -40,6 +40,7 @@ class StorefrontRefundRecordTest extends ApiAddressTestCase
         [$customer, $orderId, $lineId] = $this->placeFrom('KW', 3);
         DB::table('orders')->where('id', $orderId)->update(['legal_entity_id' => 5]);
 
+        $this->theGoodsCame($lineId);
         $this->askForRefund($customer, 'KW', $lineId);
 
         $refund = DB::table('refund_requests')->first();
@@ -52,6 +53,7 @@ class StorefrontRefundRecordTest extends ApiAddressTestCase
     {
         foreach ([['AE', 2, 'AED'], ['QA', 4, 'QAR'], ['BH', 5, 'BHD'], ['OM', 6, 'OMR']] as [$country, $productId, $currency]) {
             [$customer, , $lineId] = $this->placeFrom($country, $productId);
+            $this->theGoodsCame($lineId);
             $this->askForRefund($customer, $country, $lineId);
         }
 
@@ -66,6 +68,7 @@ class StorefrontRefundRecordTest extends ApiAddressTestCase
         [$customer, $orderId, $lineId] = $this->placeFrom('SA', 1);
         DB::table('orders')->where('id', $orderId)->update(['storefront_country' => null, 'currency_code' => null, 'currency_rate' => null, 'legal_entity_id' => null]);
 
+        $this->theGoodsCame($lineId);
         $this->askForRefund($customer, 'SA', $lineId);
 
         $refund = DB::table('refund_requests')->first();
@@ -78,6 +81,7 @@ class StorefrontRefundRecordTest extends ApiAddressTestCase
         (require database_path('migrations/2026_12_03_100000_add_order_money_to_refund_tables.php'))->down();
         [$customer, , $lineId] = $this->placeFrom('KW', 3);
 
+        $this->theGoodsCame($lineId);
         $this->askForRefund($customer, 'KW', $lineId);
 
         $this->assertSame(1, DB::table('refund_requests')->count());

@@ -1,9 +1,14 @@
 @use('App\Services\Storefront\StorefrontChoice')
+@use('App\Services\Storefront\StorefrontResolver')
 @extends('layouts.admin.app')
 
 @section('title', translate('cross_border_route_rates'))
 
 @section('content')
+@if (!StorefrontResolver::fromConfig()->isEnabled())
+    <x-k.area name="delivery" />
+    @include('admin-views.shipping._between-countries-is-off', ['title' => translate('cross_border_route_rates')])
+@else
     @php
         $nameOf = fn (string $country): string => StorefrontChoice::nameOf(country: $country);
         $isWeight = fn (string $figure): bool => in_array($figure, ['min_weight', 'max_weight'], true);
@@ -152,4 +157,5 @@
             </div>
         @endif
     </div>
+@endif
 @endsection

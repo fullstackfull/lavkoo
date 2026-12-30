@@ -3,6 +3,7 @@
 namespace App\Services\Fulfillment\Support;
 
 use App\Services\Markets\MarketRegister;
+use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\StorefrontCountry;
 
 /**
@@ -25,9 +26,6 @@ use App\Services\Storefront\StorefrontCountry;
  */
 final class MarketPhone
 {
-    /** What the configuration ships as the default storefront, and the answer when it names none at all. */
-    private const COUNTRY_OF_LAST_RESORT = 'SA';
-
     /**
      * The number as the courier of this country should receive it, or null when it is not a number of that country.
      *
@@ -168,7 +166,7 @@ final class MarketPhone
     {
         $configured = strtoupper(trim((string) config('gcc.storefronts.default_country')));
 
-        return $configured === '' ? self::COUNTRY_OF_LAST_RESORT : $configured;
+        return $configured === '' ? HomeCountry::code() : $configured;
     }
 
     /** The digits of a spelling, Arabic-Indic, Persian and full-width ones included, as ASCII digits. */

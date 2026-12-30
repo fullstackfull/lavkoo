@@ -177,7 +177,10 @@ final class StaffJobInventory
     //
     // 51 since D1-03 numbers the invoices nobody opens (`gcc:invoice-numbers:issue`, on the clock only while its switch is on): every company's sales, each
     // in the series of the company its order names.
-    public const SCHEDULE_ENTRIES = 51;
+    //
+    // 52 since the probes of the monitoring run again (`monitoring:check`, whose configuration the first copy of the platform had lost): they ask whether the
+    // database, the queue and the services outside answer, and read nobody's rows.
+    public const SCHEDULE_ENTRIES = 52;
 
     public const SCHEDULE_CLOSURE = 'call: scheduler-heartbeat';
 

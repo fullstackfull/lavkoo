@@ -3,14 +3,17 @@
 @section('title', translate('all_Brands'))
 
 @push('css_or_js')
-    <meta property="og:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
-    <meta property="og:title" content="Brands of {{$web_config['company_name']}} "/>
+    <meta property="og:title" content="@include('web-views.partials._name-of-the-page')"/>
     <meta property="og:url" content="{{url()->current()}}">
-    <meta property="og:description" content="{{ $web_config['meta_description'] }}">
-    <meta property="twitter:card" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
-    <meta property="twitter:title" content="Brands of {{$web_config['company_name']}}"/>
+    <meta property="twitter:title" content="@include('web-views.partials._name-of-the-page')"/>
     <meta property="twitter:url" content="{{ url()->current() }}">
-    <meta property="twitter:description" content="{{ $web_config['meta_description'] }}">
+    @if (\App\Services\Seo\PictureOnASharedLink::isTheUploadedLogo($robotsMetaContentData ?? $web_config['default_meta_content'] ?? null))
+        <meta property="og:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
+        <meta property="og:description" content="{{ $web_config['meta_description'] }}">
+        <meta property="twitter:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
+        <meta property="twitter:card" content="summary_large_image"/>
+        <meta property="twitter:description" content="{{ $web_config['meta_description'] }}">
+    @endif
 @endpush
 
 @section('content')
@@ -37,7 +40,7 @@
             <ul class="lk-wall">
                 @foreach ($brands as $brand)
                     <li>
-                        <a class="lk-wall__plate" href="{{ route('brand-products', ['slug' => $brand['slug']]) }}">
+                        <a class="lk-wall__plate" href="{{ route('brand-products', ['slug' => $brand->wordInItsAddress()]) }}">
                             <img src="{{ getStorageImages(path: $brand->image_full_url, type: 'brand') }}" alt="" width="160" height="160" @if ($loop->index > 8) loading="lazy" @endif decoding="async">
                             <span dir="auto">{{ $brand->name }}</span>
                         </a>

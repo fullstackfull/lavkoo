@@ -1,11 +1,15 @@
 {{-- The points of every country as beads on a string: what was given sits on it, what was used hangs under it. Expects $points of App\Services\Customer\PointsOnStrings and
      $isWhole, whether nothing narrows it. --}}
-@php($time = $points['time'])
+@php
+    $time = $points['time'];
+    // The one string of a shop of one country needs no name.
+    $areNamed = count($points['strings']) > 1 || \App\Services\Storefront\StorefrontResolver::fromConfig()->isEnabled();
+@endphp
 <div class="k-strings">
     <table>
         <thead>
         <tr>
-            <th scope="col">{{ translate('Country') }}</th>
+            <th scope="col">@if ($areNamed){{ translate('Country') }}@endif</th>
             <td class="k-strings__key" aria-hidden="true"><span><i class="k-bead"></i>{{ translate('points_given') }}</span><span><i class="k-bead is-used"></i>{{ translate('points_used') }}</span></td>
             <th scope="col">{{ translate('points_given') }}</th>
             <th scope="col">{{ translate('points_used') }}</th>
@@ -15,7 +19,7 @@
         <tbody>
         @foreach ($points['strings'] as $string)
             <tr style="--k-i: {{ $loop->index }}">
-                <th scope="row">{{ $string['market'] }}</th>
+                <th scope="row">@if ($areNamed){{ $string['market'] }}@endif</th>
                 <td class="k-string" aria-hidden="true">
                     <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 22 Q50 74 100 22" /></svg>
                     @foreach ($string['beads'] as $bead)

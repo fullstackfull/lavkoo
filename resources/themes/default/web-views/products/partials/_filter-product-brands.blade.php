@@ -15,7 +15,7 @@
                     ($dataFrom ?? '') === 'vendors' => app(\App\Services\Storefront\ChosenFilters::class)->addressWith(request: request(), chosen: ['brand_id' => $brand['id']]),
                     ($dataFrom ?? '') === 'shop-view' && isset($shopSlug) => route('vendor-shop', ['slug' => $shopSlug, 'brand_ids' => [$brand['id']]] + array_filter(['offer_type' => $data['offer_type'] ?? ''])),
                     ($dataFrom ?? '') === 'flash-deals' => route('flash-deals', ['id' => $deal['id'] ?? ($web_config['flash_deals']['id'] ?? 0), 'brand_ids' => [$brand['id']]]),
-                    default => route('brand-products', ['slug' => $brand['slug']] + array_filter(['offer_type' => $data['offer_type'] ?? ''])),
+                    default => route('brand-products', ['slug' => $brand->wordInItsAddress()] + array_filter(['offer_type' => $data['offer_type'] ?? ''])),
                 },
             ];
         }

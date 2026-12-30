@@ -76,7 +76,7 @@
                                     <span class="k-sales__id" title="{{ translate('transaction_id') }}"><bdi class="k-num">{{$transaction['transaction_id']}}</bdi></span>
                                 </span>
                             </td>
-                            <td class="k-cell--grows"><span dir="auto">{{ $transaction->order?->is_guest ? translate('guest_customer'):($transaction->order?->customer ? $transaction->order->customer->f_name.' '.$transaction->order->customer->l_name : translate('Customer_not_found!')) }}</span></td>
+                            <td class="k-cell--grows"><span dir="auto">{{ $transaction->order?->is_guest ? translate('guest_customer'):($transaction->order?->customer ? nameForItsReaders($transaction->order->customer->f_name.' '.$transaction->order->customer->l_name) : translate('Customer_not_found!')) }}</span></td>
                             <td class="k-sales__way"><div>{{translateIfKnown(str_replace('_',' ',$transaction['payment_method']))}}
                                 <span class="k-table__under">
                                     @if ($received)<span>{{ translate('received_by') }}: {{ translate($received === 'seller' ? 'the_shop' : ($received === 'admin' ? 'the_platform' : $received)) }}</span>@endif

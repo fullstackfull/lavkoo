@@ -6,7 +6,7 @@
     <x-k.area name="delivery" script />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('Vendor_Vat_Report')"
-            :subtitle="$startDate->translatedFormat('j F Y') . ' – ' . $endDate->translatedFormat('j F Y')" />
+            :subtitle="dateForItsReaders($startDate, 'j F Y') . ' – ' . dateForItsReaders($endDate, 'j F Y')" />
 
         <form action="{{ route('admin.report.vendor-wise-taxes') }}" method="get" class="k-tax-ask">
             <label class="k-tax-ask__who">

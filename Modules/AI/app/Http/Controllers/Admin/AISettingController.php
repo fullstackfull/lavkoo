@@ -9,6 +9,7 @@ use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 use Modules\AI\app\Http\Requests\AISettingRequest;
 use Modules\AI\app\Http\Requests\AICustomerUsagesLimitRequest;
 use Modules\AI\app\Http\Requests\AIVendorUsagesLimitRequest;
@@ -59,7 +60,7 @@ class AISettingController extends Controller
             $AiSetting = AISetting::first();
             // A key the form showed as a mask is the key that is kept (G-16).
             $key = app(MaskedCredentials::class)->restore(submitted: ['api_key' => $request['api_key']], stored: ['api_key' => $AiSetting->api_key]);
-            $AiSetting->update([
+            $AiSetting->update($this->howItWrites(request: $request) + [
                 'api_key' => $key['api_key'],
                 'organization_id' => $request['organization_id'],
                 'status' => !empty($request['api_key']) && !empty($request['organization_id']) && $request['status'] == 1 ? 1 : 0,
@@ -70,6 +71,20 @@ class AISettingController extends Controller
             ToastMagic::error(translate('Failed_to_save_AI_configuration'));
         }
         return redirect()->back();
+    }
+
+    /**
+     * What the operator chose the texts to be written with. A shop whose table has no such columns yet keeps saving the rest.
+     *
+     * @return array<string, mixed>
+     */
+    private function howItWrites(AISettingRequest $request): array
+    {
+        if (!Schema::hasColumn('ai_settings', 'temperature')) {
+            return [];
+        }
+
+        return ['model' => $request['model'] ?: null, 'temperature' => is_numeric($request['temperature']) ? (float) $request['temperature'] : null];
     }
 
     public function updateVendorUsagesLimit(AIVendorUsagesLimitRequest $request): RedirectResponse

@@ -2,6 +2,7 @@
 
 namespace App\Services\Installation;
 
+use App\Services\Localization\LanguageOfAFolder;
 use Illuminate\Http\Request;
 
 /**
@@ -10,7 +11,7 @@ use Illuminate\Http\Request;
  */
 final readonly class OpeningWords
 {
-    private const SPOKEN = ['ar' => 'sa', 'bn' => 'bd', 'es' => 'es', 'hi' => 'in', 'en' => 'en'];
+    private const SPOKEN = ['ar' => null, 'bn' => 'bd', 'en' => 'en', 'es' => 'es', 'fr' => 'fr', 'hi' => 'in', 'it' => 'it'];
 
     private function __construct(public string $code, private string $folder)
     {
@@ -20,8 +21,9 @@ final readonly class OpeningWords
     {
         foreach ($request->getLanguages() as $language) {
             $code = strtolower(substr($language, 0, 2));
-            if (isset(self::SPOKEN[$code])) {
-                return new self(code: $code, folder: self::SPOKEN[$code]);
+            $folder = array_key_exists($code, self::SPOKEN) ? self::SPOKEN[$code] ?? LanguageOfAFolder::arabicWithoutAShopToAsk() : null;
+            if ($folder !== null && is_dir(lang_path($folder))) {
+                return new self(code: $code, folder: $folder);
             }
         }
 

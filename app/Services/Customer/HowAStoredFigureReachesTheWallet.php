@@ -3,6 +3,7 @@
 namespace App\Services\Customer;
 
 use App\Services\Loyalty\WhatAPointIsWorth;
+use App\Services\Money\MoneyRules;
 
 /**
  * How a figure the platform STORES reaches a customer's wallet, answered once for every path that holds one (e:396, e:397).
@@ -81,11 +82,26 @@ final class HowAStoredFigureReachesTheWallet
         ],
     ];
 
+    /** Whether the installation chose the whole figure on every path, whatever its owner decided since. */
+    public static function isEveryPathInTheEnvironment(): bool
+    {
+        return config(self::SETTING) === self::EVERY_PATH_AS_STORED;
+    }
+
     public static function reading(): string
     {
+        if (MoneyRules::isOn(rule: MoneyRules::WHOLE_AMOUNTS_REACH_THE_WALLET)) {
+            return self::EVERY_PATH_AS_STORED;
+        }
+
         $chosen = (string) config(self::SETTING, self::AS_EACH_PATH_DOES_TODAY);
 
-        return array_key_exists($chosen, self::READINGS) ? $chosen : self::AS_EACH_PATH_DOES_TODAY;
+        // Switched on in the environment and off by the owner: what is left of it is what ships.
+        return match (true) {
+            $chosen === self::EVERY_PATH_AS_STORED => self::ORDER_EDITS_AS_STORED,
+            array_key_exists($chosen, self::READINGS) => $chosen,
+            default => self::AS_EACH_PATH_DOES_TODAY,
+        };
     }
 
     /**

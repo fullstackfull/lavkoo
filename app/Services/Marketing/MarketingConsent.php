@@ -3,6 +3,7 @@
 namespace App\Services\Marketing;
 
 use App\Services\Markets\MarketRegister;
+use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\StorefrontCountry;
 
 /**
@@ -111,7 +112,7 @@ final class MarketingConsent
      */
     public static function isMarket(string $market): bool
     {
-        return in_array(self::market($market), self::MARKETS, true)
+        return in_array(self::market($market), HomeCountry::with(self::MARKETS), true)
             || StorefrontCountry::isASecondShop($market)
             || MarketRegister::added($market);
     }

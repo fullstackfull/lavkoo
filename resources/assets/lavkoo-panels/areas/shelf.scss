@@ -28,7 +28,7 @@
 .k-stand__place.is-low .k-stand__said > span { color: var(--p-warn); }
 .k-stand__place.is-sold_out .k-stand__said > span { color: var(--p-bad); }
 .k-stand__place.is-hidden .k-stand__goods > i { opacity: .42; filter: saturate(.25); }
-.k-stand__place.is-none { opacity: .62; }
+.k-stand__place.is-none { .k-stand__goods { opacity: .62; } .k-stand__said > :is(b, span) { color: var(--p-muted); } }
 .k-stand__place[aria-current] { .k-stand__goods::before { background: linear-gradient(180deg, color-mix(in srgb, var(--p-sand-lo) 78%, transparent), color-mix(in srgb, var(--p-sand-lo) 14%, transparent)); } .k-stand__said > span { background: var(--p-lamp); color: var(--p-lamp-ink); } }
 body.has-side .k-stand { @media (min-width: 1200px) { .k-stand__place { padding-inline: 6px; column-gap: 8px; } .k-stand__goods { padding-inline: 4px; > i { width: 36px; height: 76px; + i { margin-inline-start: -8px; } } } .k-stand__said > b { font-size: 27px; } } }
 // Four on a shelf where there is room, two shelves of two where there is not.
@@ -139,7 +139,7 @@ li:last-child > .k-kinds__rail { margin-inline-end: -16px; border-start-end-radi
   > .upload-file > .upload-file__wrapper, > .spartan_item_wrapper > div, > .spartan_item_wrapper > div > .file_upload { width: 100% !important; min-width: 0 !important; height: 100% !important; min-height: 0; aspect-ratio: 1; }
   .upload-file-img { width: 100%; height: 100%; min-width: 0; object-fit: cover; } }
 .k-photos__off::after { content: ''; position: absolute; inset: -8px; }
-.k-photos__off { display: grid !important; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: var(--p-bad); color: #fff; }
+.k-photos__off { display: grid !important; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: var(--p-bad); color: var(--p-lamp-ink); }
 
 // ---- the wall: pictures of different sizes hung close together, the name on the picture and the way to use it
 .k-wall__kinds { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; scrollbar-width: none; > a { flex: none; } }

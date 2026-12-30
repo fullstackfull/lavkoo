@@ -65,6 +65,7 @@ class FeaturedDealController extends BaseController
         $language = webConfigList(name: 'pnc_language');
         $defaultLanguage = $language[0] ?? getDefaultLanguage();
         $deal = $this->flashDealRepo->getFirstWhereWithoutGlobalScope(params: ['id' => $deal_id], relations: ['seo']);
+        abort_if(boolean: is_null($deal), code: 404);
         DealsByTheirDays::withWhatStandsInThem(deals: $deal->newCollection([$deal]), products: 9);
 
         return view('admin-views.deal.feature-update', compact('language', 'defaultLanguage', 'deal') + ['promotionMarkets' => $this->markets]);

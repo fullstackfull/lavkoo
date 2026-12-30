@@ -12,7 +12,7 @@
         <div class="k-proof__sheet"><span>{{ translate('no_scan_was_sent') }}</span></div>
     @endif
     <h3>{{ translate($doc->document_type) }}</h3>
-    <p class="k-proof__number">@if ($doc->document_number)<bdi>{{ $doc->document_number }}</bdi>@endif @if ($doc->country)<small>{{ \App\Services\Storefront\StorefrontChoice::nameOf(country: $doc->country) }}</small>@endif</p>
+    <p class="k-proof__number">@if ($doc->document_number)<bdi>{{ $doc->document_number }}</bdi>@endif @if (\App\Services\Storefront\StorefrontChoice::isTold(country: $doc->country))<small>{{ \App\Services\Storefront\StorefrontChoice::nameOf(country: $doc->country) }}</small>@endif</p>
     <p class="k-proof__state"><i aria-hidden="true"></i>{{ $isOver ? translate('expired') : translate($doc->status) }}</p>
     @if ($doc->status === 'rejected' && $doc->rejection_reason)
         <p class="k-proof__why"><bdi>{{ $doc->rejection_reason }}</bdi></p>

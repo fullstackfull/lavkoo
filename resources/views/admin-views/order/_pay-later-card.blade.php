@@ -57,7 +57,7 @@
                     <div class="k-order__promised">
                         <span class="w-120 flex-shrink-0">{{ translate('valid_until') }}</span>
                         <span>:</span>
-                        <span class="fw-semibold">{{ $promise->expires_at->format('d M, Y h:i A') }}</span>
+                        <span class="fw-semibold">{{ dateForItsReaders($promise->expires_at, 'd M, Y h:i A') }}</span>
                     </div>
                 @endif
                 @if ($paidLater->othersOfTheSamePromise()->isNotEmpty())
@@ -83,7 +83,7 @@
                                     {{ $operation->amount }} {{ $operation->currency }}
                                 @endif
                                 <small>
-                                    {{ $operation->created_at?->format('d M, Y h:i A') }}{{ $operation->last_error_code ? ' – ' . $operation->last_error_code : '' }}
+                                    {{ dateForItsReaders($operation->created_at, 'j F Y, g:i A') }}{{ $operation->last_error_code ? ' – ' . $operation->last_error_code : '' }}
                                 </small>
                             </span>
                             <x-k.badge :tone="$answers[$operation->state][0]">{{ $answers[$operation->state][1] }}</x-k.badge>

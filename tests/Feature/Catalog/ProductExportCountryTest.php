@@ -147,7 +147,7 @@ class ProductExportCountryTest extends TestCase
 
         $rows = $this->rowsOf($this->adminExport());
 
-        $this->assertSame(['VAT', 'Country'], array_slice($rows[2], -2));
+        $this->assertSame([translate(key: 'Vat/Tax'), 'Country'], array_slice($rows[2], -2));
         $this->assertSame('SA', end($rows[3]));
     }
 

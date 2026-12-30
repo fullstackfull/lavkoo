@@ -9,7 +9,7 @@
 @section('content')
     <x-k.area name="deals" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('featured_deals')" :subtitle="translate('a_shelf_of_chosen_products_that_stands_for_some_days')">
+        <x-k.page-header :title="translate('featured_deals')" :subtitle="translate($promotionMarkets->applies() ? 'a_shelf_of_chosen_products_that_stands_for_some_days' : 'a_shelf_of_chosen_products_that_stands_for_some_days_one_at_a_time')">
             <x-slot:actions>
                 @if ($promotionMarkets->mayChangeWhatEveryMarketShares())
                     <button type="button" class="k-btn k-btn--secondary" data-bs-toggle="modal" data-bs-target="#prioritySetModal"><x-k.icon name="sort" :size="16" /> {{ translate('product_priority_Setup') }}</button>

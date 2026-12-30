@@ -6,7 +6,7 @@
     <x-k.area name="delivery" script />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('Admin_Tax_Report')"
-            :subtitle="count($reportList) > 0 ? $startDate->translatedFormat('j F Y') . ' – ' . $endDate->translatedFormat('j F Y') : translate('the_tax_owed_on_what_the_platform_itself_earned')">
+            :subtitle="count($reportList) > 0 ? dateForItsReaders($startDate, 'j F Y') . ' – ' . dateForItsReaders($endDate, 'j F Y') : translate('the_tax_owed_on_what_the_platform_itself_earned')">
             @if(count($reportList) > 0)
                 <x-slot:actions>
                     <div class="dropdown">

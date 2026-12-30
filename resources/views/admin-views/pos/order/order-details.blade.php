@@ -7,9 +7,13 @@
 @php
     use App\Services\Orders\FileOfAnOrder;
     use App\Services\Storefront\StorefrontChoice;
+    use App\Services\Vendor\NextStepOfAParcel;
 
     $file = app(FileOfAnOrder::class);
     $next = $file->road(order: $order, isOnlyFiles: (bool) $isOrderOnlyDigital)['next'];
+    if ($next && NextStepOfAParcel::wasSoldOverTheCounter(order: $order)) {
+        $next = 'delivered';
+    }
     $shippingAddress = $order['shipping_address_data'] ?? null;
     $hasAddress = !empty((array) $shippingAddress);
     $shopOfTheSale = $order->seller_is === 'admin' ? null : $order->seller?->shop;
@@ -41,7 +45,7 @@
             <h1>{{ translate('sale_at_the_till') }} <span class="k-num" dir="ltr">{{ $order['id'] }}</span></h1>
             <p>
                 <time datetime="{{ $order['created_at'] }}">{{ dateForItsReaders($order['created_at'], 'l j F Y, g:i A') }}</time>
-                @if ($order['storefront_country'])<span class="k-sale__market"><x-k.flag :market="$order['storefront_country']" size="18" /> {{ StorefrontChoice::nameOf(country: $order['storefront_country']) }}</span>@endif
+                @if (StorefrontChoice::isTold(country: $order['storefront_country']))<span class="k-sale__market"><x-k.flag :market="$order['storefront_country']" size="18" /> {{ StorefrontChoice::nameOf(country: $order['storefront_country']) }}</span>@endif
             </p>
         </div>
         <nav aria-label="{{ translate('other_orders') }}">
@@ -73,7 +77,7 @@
                                 <a target="_blank" href="{{ route('admin.products.view', ['addedBy' => $sold['added_by'] === 'seller' ? 'vendor' : 'in-house', 'id' => $sold['id']]) }}">
                                     <span class="k-ledge__arch"><img src="{{ getStorageImages(path: $detail->productAllStatus?->thumbnail_full_url, type: 'backend-product') }}" alt="" width="150" height="150" loading="lazy"></span>
                                     <span class="k-sale__board" aria-hidden="true"></span>
-                                    <span class="k-ledge__name" dir="auto">{{ $sold['name'] }}</span>
+                                    <span class="k-ledge__name" dir="auto">{{ $detail->productAllStatus?->nameForItsReader() ?? $sold['name'] }}</span>
                                 </a>
                                 <p>@if ($detail->variant)<bdi>{{ $detail->variant }}</bdi> @endif<b class="k-num" aria-label="{{ translate('Qty') }} {{ $detail->qty }}">× {{ $detail->qty }}</b></p>
                                 @if ($isGone)<small>{{ translate('This_product_has_been_deleted') }}</small>@endif

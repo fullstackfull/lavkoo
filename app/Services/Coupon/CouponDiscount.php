@@ -2,6 +2,8 @@
 
 namespace App\Services\Coupon;
 
+use App\Services\Money\MoneyRules;
+
 /**
  * What a coupon takes off the lines it applies to, and whether that is a figure of money or a share of them (the owner's decision of
  * 2026-11-26).
@@ -39,7 +41,7 @@ final class CouponDiscount
      */
     public static function isJudgedByItsShare(): bool
     {
-        return (bool) config('gcc.coupons.percentage_of_the_eligible_total');
+        return MoneyRules::isOn(rule: MoneyRules::COUPONS_ARE_JUDGED_BY_THEIR_DISCOUNT);
     }
 
     /**

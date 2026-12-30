@@ -983,9 +983,9 @@ class QueueCollector implements Collector
     /**
      * The left edge of the 24-hour window, in the timezone failed_at was written in.
      *
-     * Laravel writes failed_at with the application timezone (Asia/Dhaka here), not UTC, so the
-     * window has to be built the same way. Monitoring's own Clock is deliberately not used: it
-     * returns UTC, and against this column that would silently move the window by six hours and
+     * Laravel writes failed_at with the application timezone, not UTC, so the window has to be
+     * built the same way. Monitoring's own Clock is deliberately not used: it returns UTC, and
+     * against this column that would silently move the window by the hours between the two and
      * quietly drop or invent a day's failures.
      */
     private function failureWindow(): string

@@ -4,6 +4,7 @@ namespace Tests\Feature\Catalog;
 
 use App\Models\Product;
 use App\Services\Catalog\ProductCodeScope;
+use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use FilesystemIterator;
@@ -101,13 +102,13 @@ class SellerSurfacesCountryTest extends TestCase
      */
     public function test_a_product_a_seller_adds_never_takes_the_country_the_request_names(): void
     {
-        $this->assertSame('SA', ProductCodeScope::TABLE_DEFAULT_COUNTRY);
+        $this->assertSame('SA', HomeCountry::code());
         $scope = app(ProductCodeScope::class);
 
         foreach (ProductCountry::options() as $country) {
-            $this->assertSame(ProductCodeScope::TABLE_DEFAULT_COUNTRY, $scope->countryOfNewProduct(addedBy: 'seller', requestedCountry: $country), "a request for {$country}");
+            $this->assertSame(HomeCountry::code(), $scope->countryOfNewProduct(addedBy: 'seller', requestedCountry: $country), "a request for {$country}");
         }
-        $this->assertSame(ProductCodeScope::TABLE_DEFAULT_COUNTRY, $scope->countryOfNewProduct(addedBy: 'seller'));
+        $this->assertSame(HomeCountry::code(), $scope->countryOfNewProduct(addedBy: 'seller'));
     }
 
     /**

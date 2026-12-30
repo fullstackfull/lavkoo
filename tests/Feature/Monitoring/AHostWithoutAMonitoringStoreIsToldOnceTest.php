@@ -10,8 +10,9 @@ use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 /**
- * `config/monitoring.php`, the connection it names and the migrations of the `monitoring_*` tables are not in the repository. The schedule runs three commands
- * of monitoring all the same, two of them every minute: each used to end in an exception, and the log grew by several errors a minute.
+ * A host whose settings or whose migrations were not laid with the code: no `config/monitoring.php`, no connection it names, none of the `monitoring_*` tables.
+ * The schedule runs four commands of monitoring all the same, two of them every minute: each used to end in an exception, and the log grew by several errors
+ * a minute.
  */
 final class AHostWithoutAMonitoringStoreIsToldOnceTest extends TestCase
 {
@@ -22,7 +23,7 @@ final class AHostWithoutAMonitoringStoreIsToldOnceTest extends TestCase
         parent::setUp();
 
         Cache::flush();
-        config(['monitoring' => null]);
+        config(['monitoring' => null, 'database.connections.monitoring' => null]);
     }
 
     public function test_without_the_connection_every_command_ends_well_and_the_log_hears_of_it_once(): void

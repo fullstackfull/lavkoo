@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Http\Requests\Request;
+use App\Services\Theme\UploadedLogos;
 use App\Traits\ResponseHandler;
 use Illuminate\Validation\Rule;
 
@@ -50,6 +51,7 @@ class WebsiteSetupRequest extends Request
                 maxSize: getFileUploadMaxSize(unit: 'kb'),
                 isDisallowed: true
             ),
+            UploadedLogos::SETTING => ['sometimes', 'boolean'],
             'app_store_download_url' => [
                 Rule::requiredIf($this->has('app_store_download_status')),
                 'nullable',

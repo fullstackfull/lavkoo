@@ -3,6 +3,7 @@
 namespace App\Services\Accounting\Odoo;
 
 use App\Models\OdooPosting;
+use App\Services\Settings\NameOfTheShop;
 
 /**
  * What one ledger entry UNDOES, and whether that lets it be posted yet.
@@ -131,7 +132,7 @@ final readonly class OdooUndoLink
             return 'This entry ' . $what . ', and the ledger entry it takes back was not identified.';
         }
 
-        $original = 'Lavkoo ledger entry #' . $this->originalEntryId;
+        $original = NameOfTheShop::said() . ' ledger entry #' . $this->originalEntryId;
         if ($this->originalPosting === null) {
             return 'This entry ' . $what . ' ' . $original . ', which was never queued for Odoo.';
         }

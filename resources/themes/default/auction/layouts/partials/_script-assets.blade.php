@@ -15,6 +15,7 @@
 
 <script src="{{ theme_asset(path: 'public/assets/front-end/auction/plugin/intl-tel-input/js/intlTelInput.min.js') }}"></script>
 <script src="{{ theme_asset(path: 'public/assets/front-end/auction/plugin/intl-tel-input/js/utils.js') }}"></script>
+@include('partials._words-of-borrowed-parts')
 <script src="{{ theme_asset(path: 'public/assets/front-end/auction/plugin/apexchart/apexcharts.js') }}"></script>
 <script src="{{ theme_asset(path: 'public/assets/front-end/auction/js/easyzoom.min.js') }}"></script>
 <script src="{{ theme_asset(path: 'public/assets/front-end/auction/js/single-image-upload.js') }}"></script>

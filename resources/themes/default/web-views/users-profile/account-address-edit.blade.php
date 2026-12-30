@@ -34,7 +34,8 @@
             ['form' => 'form[action$="account-address-update"]', 'country' => 'select[name=country]', 'street' => '#address', 'phone' => '#own_phone'],
         ]])
     @endif
-    @include('web-views.partials.address._account-address-map', ['latitude' => $shippingAddress->latitude, 'longitude' => $shippingAddress->longitude])
+    @php($mapOpens = \App\Services\Storefront\WhereAMapOpens::at($shippingAddress->latitude, $shippingAddress->longitude))
+    @include('web-views.partials.address._account-address-map', ['latitude' => $mapOpens['lat'], 'longitude' => $mapOpens['lng']])
 @endpush
 
 @push('phone_input_assets')

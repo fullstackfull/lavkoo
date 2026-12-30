@@ -93,7 +93,7 @@
                             <a class="k-back__words" href="{{route('vendor.refund.details',['id'=>$refund['id']])}}" aria-label="{{ translate('refund_request') }} {{ $refund['id'] }}: {{ $refund->refund_reason }}"><q dir="auto"><bdi>{{ $refund->refund_reason }}</bdi></q></a>
                             <p class="k-back__what">
                                 @if (!$isProductUnavailable)
-                                    <a @if (app(\App\Services\Marketplace\OpenDoors::class)->may('products.view')) href="{{ route('vendor.products.view', [$refund->product->id]) }}" @endif><bdi>{{ $refund->product->name }}</bdi></a>
+                                    <a @if (app(\App\Services\Marketplace\OpenDoors::class)->may('products.view')) href="{{ route('vendor.products.view', [$refund->product->id]) }}" @endif><bdi>{{ $refund->product->nameForItsReader() }}</bdi></a>
                                 @else
                                     <span class="is-gone" data-k-tip="{{ translate('Product_has_been_deleted') }}"><bdi>{{ $productDetails['name'] ?? translate('product_name_not_found') }}</bdi></span>
                                 @endif

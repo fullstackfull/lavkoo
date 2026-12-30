@@ -1,7 +1,9 @@
 {{-- The shops one under the other, to compare them. Expects `vendors`, `markets`. --}}
 @php
+    use App\Services\Vendor\MarketsOfTheShops;
     use App\Services\Vendor\ShopsByTheirDoor;
 
+    $areMarketsTold = MarketsOfTheShops::areTold(markets: array_merge(...array_values($markets)));
     $mostProducts = max(1, $vendors->max('product_count'));
     $mostOrders = max(1, $vendors->max('shipped_orders_count'));
 @endphp
@@ -11,7 +13,7 @@
         <th class="k-cell--pick"><span class="visually-hidden">{{ translate('select') }}</span></th>
         <th class="k-cell--grows">{{ translate('shop_name') }}</th>
         <th class="k-cell--owner">{{ translate('vendor_name') }}</th>
-        <th class="k-cell--lands">{{ translate('markets') }}</th>
+        @if ($areMarketsTold)<th class="k-cell--lands">{{ translate('markets') }}</th>@endif
         <th class="k-cell--door">{{ translate('status') }}</th>
         <th class="k-table__num">{{ translate('products') }}</th>
         <th class="k-table__num">{{ translate('orders') }}</th>
@@ -32,7 +34,7 @@
                 <a class="k-shops__owner" dir="auto" href="{{ route('admin.vendors.view', $seller->id) }}">{{ $seller->f_name }} {{ $seller->l_name }}</a>
                 <span class="k-table__under"><a dir="ltr" href="mailto:{{ $seller->email }}" title="{{ $seller->email }}">{{ $seller->email }}</a>@if ($seller->phone)<a dir="ltr" href="tel:{{ $seller->phone }}">{{ $seller->phone }}</a>@endif</span>
             </td>
-            <td class="k-cell--lands" data-k-name="{{ translate('markets') }}">@include('admin-views.vendor.partials._markets', ['sells' => $markets[$seller->id] ?? []])</td>
+            @if ($areMarketsTold)<td class="k-cell--lands" data-k-name="{{ translate('markets') }}">@include('admin-views.vendor.partials._markets', ['sells' => $markets[$seller->id] ?? []])</td>@endif
             <td class="k-cell--door"><span class="k-door is-{{ ShopsByTheirDoor::of(seller: $seller) }}">@include('admin-views.vendor.partials._door')</span></td>
             <td class="k-table__num" data-k-name="{{ translate('products') }}"><a href="{{ route('admin.vendors.view', ['id' => $seller['id'], 'tab' => 'product']) }}" class="k-num">{{ number_format($seller->product_count) }}</a><i class="k-shops__much" style="--k-share: {{ round($seller->product_count / $mostProducts * 100) }}%" aria-hidden="true"></i></td>
             <td class="k-table__num" data-k-name="{{ translate('orders') }}"><a href="{{ route('admin.vendors.view', ['id' => $seller['id'], 'tab' => 'order']) }}" class="k-num">{{ number_format($seller->shipped_orders_count) }}</a><i class="k-shops__much is-orders" style="--k-share: {{ round($seller->shipped_orders_count / $mostOrders * 100) }}%" aria-hidden="true"></i></td>

@@ -281,11 +281,10 @@ class VendorTaxReportController extends Controller
             'reportMoney' => $this->reportMoney,
         ];
 
-        $fileName = $request['shop_id'] !== 'all' ? $shop['name'] . 's TaxExport' : 'All-Vendor-TaxExport';
-        if ($request->export_type == 'excel') {
-            return Excel::download(new VendorTaxExport($data), $fileName . '.xlsx');
-        } else if ($request->export_type == 'csv') {
-            return Excel::download(new VendorTaxExport($data), $fileName . '.csv');
+        if (in_array($request->export_type, ['excel', 'csv'], true)) {
+            $export = new VendorTaxExport($data, isCsv: $request->export_type === 'csv');
+
+            return Excel::download($export, $export->fileName());
         }
     }
 

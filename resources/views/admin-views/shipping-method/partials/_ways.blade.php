@@ -11,9 +11,10 @@
 @endphp
 <div class="k-ways">
     @foreach (collect($shippingMethods->items())->groupBy($marketOf)->sortBy(fn ($ways, string $market): int => $order[$market] ?? count($order)) as $market => $ways)
-        <section class="k-ways__market" aria-label="{{ StorefrontChoice::nameOf(country: $market) }}">
-            <h3><x-k.flag :market="$market" :size="30" /><span>{{ StorefrontChoice::nameOf(country: $market) }}</span></h3>
-            <ul>
+        @php($isMarketTold = StorefrontChoice::isTold(country: $market))
+        <section class="k-ways__market" @if ($isMarketTold) aria-label="{{ StorefrontChoice::nameOf(country: $market) }}" @endif>
+            @if ($isMarketTold)<h3><x-k.flag :market="$market" :size="30" /><span>{{ StorefrontChoice::nameOf(country: $market) }}</span></h3>@endif
+            <ul @style(['grid-column: 1 / -1' => !$isMarketTold])>
                 @foreach ($ways as $method)
                     @php($length = $lengths[$method['id']])
                     <li class="k-out">

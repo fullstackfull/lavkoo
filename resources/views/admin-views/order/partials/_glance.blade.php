@@ -48,7 +48,7 @@
             @if ($order->edited_status == 1)
                 <x-k.badge tone="info" :dot="false">{{ translate('Edited') }}</x-k.badge>
             @endif
-            @if ($order['storefront_country'])
+            @if (StorefrontChoice::isTold(country: $order['storefront_country']))
                 <x-k.badge :dot="false">{{ StorefrontChoice::nameOf(country: $order['storefront_country']) }}</x-k.badge>
             @endif
         </div>

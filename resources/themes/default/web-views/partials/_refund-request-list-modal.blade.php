@@ -11,7 +11,7 @@
                     @php($product = $detail?->productAllStatus ?? json_decode($detail->product_details, true))
                     @if($product)
                         <?php
-                        $refund_day_limit = getWebConfig(name: 'refund_day_limit');
+                        $refund_day_limit = \App\Services\Refund\WhenACustomerMayAskForARefund::daysOf($detail);
                         $current = \Carbon\Carbon::now();
                         $length = $detail?->refund_started_at?->diffInDays($current);
                         ?>

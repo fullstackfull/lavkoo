@@ -8,6 +8,7 @@ use App\Services\Address\DeliveryRestrictionNotice;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Tests\Support\BecomesAShopOfAnotherCountry;
 
 /**
  * What the delivery zone page (where the ZIP code and country restrictions are switched on) says about the unified address. How the
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\Schema;
  */
 class AdminDeliveryRestrictionTest extends AdminAddressTestCase
 {
+    use BecomesAShopOfAnotherCountry;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -70,6 +73,24 @@ class AdminDeliveryRestrictionTest extends AdminAddressTestCase
         $this->assertStringContainsString(e(translate('address_zip_banner_blocks_mode')), $html);
         $this->assertStringContainsString(route('admin.address-system.index'), $html);
         $this->assertSame(['level' => 'warning', 'zip_restriction' => true, 'mode_chosen' => 'off', 'mode_in_force' => 'off', 'saudi_without_zip' => 1], app(DeliveryRestrictionNotice::class)->forPage());
+    }
+
+    /** The notice led a shop of Iraq, Syria or Kuwait to the National Address of Saudi Arabia as soon as it delivered to chosen post codes alone (DEF-PORT-153). */
+    public function test_a_shop_of_another_country_that_holds_no_saudi_addresses_is_told_nothing_about_them(): void
+    {
+        $this->becomeAShopOf('IQ');
+        $this->zipRestriction(true);
+        $this->assertStringContainsString(e(translate('address_zip_banner_blocks_mode')), $this->page(), 'the cities of Saudi Arabia are loaded, so the shop uses them');
+
+        DB::table('address_cities')->delete();
+        AddressSchema::flush();
+        $html = $this->page();
+        $this->assertStringNotContainsString(e(translate('address_zip_banner_blocks_mode')), $html);
+        $this->assertStringNotContainsString(e(translate('address_zip_banner_count')), $html);
+        $this->assertStringNotContainsString(route('admin.address-system.index'), $html);
+
+        config(['gcc.storefronts.enabled' => true]);
+        $this->assertStringContainsString(e(translate('address_zip_banner_blocks_mode')), $this->page());
     }
 
     public function test_with_the_structured_address_already_chosen_the_warning_says_it_is_paused(): void

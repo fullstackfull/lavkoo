@@ -141,6 +141,20 @@ class ReferralRewardCharacterizationTest extends TestCase
         $this->assertSame(0, $this->referralRows()->count());
     }
 
+    /** The settings said that no reward arrives until customers may put money in themselves, and it arrived without that; what keeps it away is the wallet being off. */
+    public function test_the_reward_arrives_though_customers_put_no_money_in_themselves_and_the_settings_warn_of_the_wallet_alone(): void
+    {
+        $this->setSetting(type: 'add_funds_to_wallet', value: '0');
+        $this->makeOrder(id: 1);
+
+        OrderManager::generateReferBonusForFirstOrder(orderId: 1);
+
+        $this->assertCount(1, $this->referralRows());
+        $settings = file_get_contents(resource_path('views/admin-views/customer/customer-settings/_friend.blade.php'));
+        $this->assertStringContainsString('data-k-when="ref_earning_status !customer_wallet"', $settings);
+        $this->assertStringNotContainsString('>$</option>', $settings, 'a fixed discount is in the money of the shop, as the reward beside it');
+    }
+
     public function test_shared_writer_pays_nothing_before_the_order_is_delivered(): void
     {
         $this->makeOrder(id: 100, attributes: ['order_status' => 'confirmed']);

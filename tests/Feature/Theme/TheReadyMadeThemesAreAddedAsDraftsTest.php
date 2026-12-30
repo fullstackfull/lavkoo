@@ -8,6 +8,7 @@ use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\Theme\SectionRegistry;
 use App\Services\Theme\ShopScreens;
+use App\Services\Theme\Starters\StarterContent;
 use App\Services\Theme\Starters\StarterDefinitions;
 use App\Services\Theme\Starters\StarterThemeLibrary;
 use App\Services\Theme\Studio\PictureSizes;
@@ -16,6 +17,7 @@ use App\Services\Theme\ThemeCopyToMarket;
 use App\Services\Theme\ThemePortabilityService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use ReflectionClassConstant;
 use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\BuildsThemeWorld;
 use Tests\Support\RestoresLanguageFiles;
@@ -151,6 +153,30 @@ class TheReadyMadeThemesAreAddedAsDraftsTest extends TestCase
         $this->assertSame('signature_glass', $installed['version']->settings['experience']['preset']);
     }
 
+    /** Fifty and a hundred and fifty say something in riyals. In a shop that sells in dinars or pounds they sent whoever chose by budget to an empty list. */
+    public function test_choosing_by_budget_parts_what_this_shop_sells_in_three(): void
+    {
+        foreach ([1500, 2750, 4000, 9200, 12000, 17350, 32000, 48000, 115000] as $place => $price) {
+            $this->insertStaffProduct(id: 31 + $place, country: 'SA', extra: ['category_id' => self::SKIN, 'unit_price' => $price]);
+        }
+        DB::table('products')->where('id', 21)->update(['unit_price' => 0]);
+
+        $this->assertSame([[0, 10000], [10000, 40000], [40000, 0]], $this->budgetsOf('beauty_house'));
+    }
+
+    public function test_a_shop_whose_prices_make_no_three_bands_is_not_asked_to_choose_by_budget(): void
+    {
+        $this->assertNull($this->budgetsOf('beauty_house'));
+    }
+
+    /** @return array<int, array{0: int, 1: int}>|null from and to of each card, or null where the section was left out */
+    private function budgetsOf(string $starter): ?array
+    {
+        $tiles = collect(app(StarterThemeLibrary::class)->payload($starter)['sections'])->firstWhere('type', 'price_tiles');
+
+        return $tiles === null ? null : array_map(static fn (array $card): array => [(int) $card['settings']['min'], (int) $card['settings']['max']], $tiles['blocks']);
+    }
+
     public function test_a_card_that_promises_a_guide_opens_one_and_every_page_a_link_names_is_there(): void
     {
         $payload = app(StarterThemeLibrary::class)->payload('beauty_house');
@@ -207,6 +233,14 @@ class TheReadyMadeThemesAreAddedAsDraftsTest extends TestCase
         $this->assertEqualsCanonicalizing(['hair', 'makeup', 'fragrance', 'body'], $plan['left_out']);
         $slides = collect($home)->firstWhere('type', 'hero_banner')['blocks'];
         $this->assertStringContainsString('category_id=' . self::SKIN, $slides[1]['settings']['link']);
+    }
+
+    /** The panel names the kinds of category a shop lacks; a kind without a name ended the sentence with nothing. */
+    public function test_every_kind_of_category_a_section_stands_on_has_a_name(): void
+    {
+        $kinds = array_keys((new ReflectionClassConstant(StarterContent::class, 'KINDS'))->getValue());
+
+        $this->assertCount(count($kinds), array_filter(StarterContent::namesOf($kinds)));
     }
 
     public function test_the_pages_of_a_ready_made_theme_have_their_names_and_follow_it_to_another_market(): void

@@ -23,25 +23,27 @@
                 <x-k.field class="k-cut__order" :label="translate('place_in_the_row')" for="sort_order">
                     <input type="number" class="form-control" id="sort_order" name="sort_order" min="0" max="65535" value="{{ old('sort_order', 0) }}">
                 </x-k.field>
-                <x-k.field class="k-cut__market" :label="translate('market')" for="market">
-                    <x-k.choose for="market" look="words" class="k-cut__markets" :label="translate('market')">
-                        <x-k.choice value="">{{ translate('every_market') }}</x-k.choice>
-                        @foreach ($markets as $code => $nameOfTheMarket)<x-k.choice :value="$code"><x-k.flag :market="$code" :size="18" /> {{ StorefrontChoice::nameOf(country: $code) }}</x-k.choice> @endforeach
-                    </x-k.choose>
-                    <select class="form-control" id="market" name="market">
-                        <option value="">{{ translate('every_market') }}</option>
-                        @foreach ($markets as $code => $nameOfTheMarket)
-                            <option value="{{ $code }}" {{ old('market') === $code ? 'selected' : '' }}>{{ StorefrontChoice::nameOf(country: $code) }}</option>
-                        @endforeach
-                    </select>
-                </x-k.field>
+                @if (count($markets) > 1)
+                    <x-k.field class="k-cut__market" :label="translate('market')" for="market">
+                        <x-k.choose for="market" look="words" class="k-cut__markets" :label="translate('market')">
+                            <x-k.choice value="">{{ translate('every_market') }}</x-k.choice>
+                            @foreach ($markets as $code => $nameOfTheMarket)<x-k.choice :value="$code"><x-k.flag :market="$code" :size="18" /> {{ StorefrontChoice::nameOf(country: $code) }}</x-k.choice> @endforeach
+                        </x-k.choose>
+                        <select class="form-control" id="market" name="market">
+                            <option value="">{{ translate('every_market') }}</option>
+                            @foreach ($markets as $code => $nameOfTheMarket)
+                                <option value="{{ $code }}" {{ old('market') === $code ? 'selected' : '' }}>{{ StorefrontChoice::nameOf(country: $code) }}</option>
+                            @endforeach
+                        </select>
+                    </x-k.field>
+                @endif
                 <button type="submit" class="btn btn-primary">{{ translate('add_the_value') }}</button>
             </div>
         </form>
 
         @forelse ($values->groupBy('market') as $market => $ofOneMarket)
             <section class="k-pane k-holder">
-                <h2>@if ($market !== '')<x-k.flag :market="$market" :size="24" />@endif <span>{{ $market === '' ? translate('every_market') : StorefrontChoice::nameOf(country: $market) }}:</span> <b class="k-num">{{ $ofOneMarket->count() }}</b></h2>
+                <h2>@if ($market !== '')<x-k.flag :market="$market" :size="24" />@endif <span>{{ match (true) { $market !== '' => StorefrontChoice::nameOf(country: $market), count($markets) > 1 => translate('every_market'), default => translate('its_values') } }}:</span> <b class="k-num">{{ $ofOneMarket->count() }}</b></h2>
                 <ul>
                     @foreach ($ofOneMarket as $value)
                         <li>

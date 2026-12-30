@@ -32,7 +32,8 @@ const theMarket = async (browser, market) => {
         const choice = page.locator(`${form} [name=account]`);
         const answer = await send(page, form, { ...(await choice.count() ? { account: before.key } : {}), amount: wanted.toFixed(decimals), method: 'bank_transfer' });
         const request = () => one(`select p.* from vendor_payout_requests p join sellers s on s.id = p.seller_id where s.email = '${email}' order by p.id desc limit 1`);
-        const { id, amount, currency: money, status } = request() ?? {};
+        const { id, amount, status } = request() ?? {};
+        const money = request()?.currency ?? S.moneyOf(request());
         const held = (await owed()).withdrawable;
         check('the shop\'s website: its money is asked for in the money of the market and set aside', [['POST', '/vendor/business-settings/payouts']], [wanted, currency, true, coins(before.withdrawable - wanted)], [coins(amount), money, !['paid', 'rejected'].includes(status), coins(held)], { role: 'seller', note: answer });
         await go(page, '/vendor/business-settings/payouts');

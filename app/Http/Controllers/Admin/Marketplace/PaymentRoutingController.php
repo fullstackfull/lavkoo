@@ -130,7 +130,8 @@ class PaymentRoutingController extends BaseController
         // Named only where the column is there. The table itself may come from the installed SQL dump
         // rather than from the guarded create migration, so the column cannot be assumed -- and an insert
         // naming a column that does not exist is the whole screen failing, not one field being ignored.
-        if ($this->storefrontIsRecorded()) {
+        // And only where the form carried it: a shop of one country is not asked, and what a rule says of its market is kept.
+        if ($this->storefrontIsRecorded() && $request->has('storefront')) {
             $fields['storefront'] = ($v['storefront'] ?? '') === '' ? null : $v['storefront'];
         }
 

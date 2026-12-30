@@ -6,7 +6,7 @@
     <x-k.line :label="translate('storefront_country_of_this_connection')" for="provider-storefront-country">
         <select class="form-select" id="provider-storefront-country" name="storefront_country">
             <option value="">{{ translate('the_default_storefronts_country') }}</option>
-            @foreach (ProductCountry::options() as $connectionCountry)
+            @foreach (ProductCountry::offered() as $connectionCountry)
                 <option value="{{ $connectionCountry }}" @selected($config->string('storefront_country') === $connectionCountry)>{{ ProductCountry::label(country: $connectionCountry) }}</option>
             @endforeach
         </select>

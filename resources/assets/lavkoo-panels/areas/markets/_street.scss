@@ -4,7 +4,7 @@
 .k-street__doors { display: grid; grid-template-columns: repeat(var(--k-doors), minmax(0, 1fr)); align-items: start; }
 .k-gate { --k-wide: 66px; position: relative; display: grid; justify-items: center; align-content: start; gap: 3px; min-width: 0; padding: 10px 2px 12px; border-radius: 22px; text-align: center; color: var(--p-text-2); text-decoration: none; transition: background-color var(--p-base);
   &:hover { background: var(--p-fill); color: var(--p-text); } &.is-chosen { background: var(--p-fill-2); color: var(--p-text); }
-  > .k-flag { margin-top: -13px; z-index: 1; box-shadow: 0 0 0 3px #0b3426; } > b { font-size: 14.5px; font-weight: 700; line-height: 1.4; color: var(--p-text); } > small { font-size: 12.5px; line-height: 1.5; color: var(--p-sand); }
+  > .k-flag { margin-top: -13px; z-index: 1; box-shadow: 0 0 0 3px #0b3426; } > b { font-size: 14.5px; font-weight: 700; line-height: 1.4; color: var(--p-text); } > small { font-size: 12.5px; line-height: 1.5; color: var(--p-sand-text); }
 }
 .k-gate__state { font-size: 12.5px; font-weight: 500; line-height: 1.45; }
 .k-gate__arch { position: relative; width: var(--k-wide); height: calc(var(--k-wide) * 1.56); border-radius: 999px 999px 5px 5px; background: var(--p-well); box-shadow: inset 0 0 0 2px var(--p-line-strong), 0 0 0 4px #0b3426, 0 0 0 5px var(--p-line-strong); perspective: 240px;

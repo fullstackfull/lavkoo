@@ -23,8 +23,11 @@
             @endif
         </x-k.page-header>
 
+        @include('admin-views.storefronts.partials._several-countries')
+
         @unless ($storefrontsAreOn)
-            <x-k.word tone="warning"><p role="note">{{ translate('storefronts_are_switched_off_so_nothing_reads_these_decisions_yet') }}</p></x-k.word>
+            <details class="k-deed" @if ($errors->any() || $sent) open @endif><summary><x-k.icon name="list" :size="19" />{{ translate('prepare_the_countries_before_it_is_turned_on') }}</summary>
+            <x-k.word tone="warning"><p role="note" title="GCC_STOREFRONTS_ENABLED">{{ translate('storefronts_are_switched_off_so_nothing_reads_these_decisions_yet') }}</p></x-k.word>
         @endunless
         @include('admin-views.storefronts.markets.partials._errors')
 
@@ -57,5 +60,8 @@
             @endphp
             @include('admin-views.storefronts.partials._storefront-card', ['isShown' => $storefront['country'] === $opened])
         @endforeach
+        @unless ($storefrontsAreOn)
+            </details>
+        @endunless
     </div>
 @endsection

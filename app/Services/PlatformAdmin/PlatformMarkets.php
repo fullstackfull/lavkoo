@@ -3,6 +3,7 @@
 namespace App\Services\PlatformAdmin;
 
 use App\Models\PlatformAdminGrant;
+use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\StorefrontResolver;
 
 /**
@@ -12,8 +13,6 @@ use App\Services\Storefront\StorefrontResolver;
  */
 final class PlatformMarkets
 {
-    private const FALLBACK_DEFAULT_COUNTRY = 'SA';
-
     /** @return array<string, array{code: string, path: ?string, currency: ?string, active: bool}> keyed by country code */
     public function all(): array
     {
@@ -87,7 +86,7 @@ final class PlatformMarkets
     {
         $code = strtoupper(trim((string) config('gcc.storefronts.default_country')));
 
-        return preg_match('/^[A-Z]{2}$/', $code) === 1 ? $code : self::FALLBACK_DEFAULT_COUNTRY;
+        return preg_match('/^[A-Z]{2}$/', $code) === 1 ? $code : HomeCountry::code();
     }
 
     public function storefrontsEnabled(): bool

@@ -12,6 +12,7 @@ use App\Services\SalesChannels\Support\ChannelAccountCountry;
 use App\Services\Shipping\CrossBorderPolicy;
 use App\Services\Shipping\OrderShippingDecision;
 use App\Services\Shipping\ShippingEligibility;
+use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\LegalEntityRegistry;
 use App\Services\Storefront\OrderLegalEntitySnapshot;
 use App\Services\Storefront\OrderStorefrontSnapshot;
@@ -64,9 +65,6 @@ final class ChannelOrderMarket
 
     private const CURRENCY_NOT_SUPPORTED = 'currency_not_supported';
 
-    /** Where every marketplace order was delivered before an order could say its market. */
-    private const COUNTRY_OF_AN_UNMARKED_ORDER = 'SA';
-
     private const CURRENCY = 'currency_code';
 
     private const RATE = 'currency_rate';
@@ -116,7 +114,7 @@ final class ChannelOrderMarket
     public function destinationsOf(?SalesChannelAccount $account): array
     {
         if (!$this->isRecorded()) {
-            return [self::COUNTRY_OF_AN_UNMARKED_ORDER];
+            return [HomeCountry::code()];
         }
 
         $market = $this->of($account);
@@ -204,7 +202,7 @@ final class ChannelOrderMarket
 
         return match (true) {
             in_array($country, $destinations, true) => null,
-            $destinations === [self::COUNTRY_OF_AN_UNMARKED_ORDER] => self::DESTINATION_NOT_SUPPORTED,
+            $destinations === [HomeCountry::code()] => self::DESTINATION_NOT_SUPPORTED,
             default => self::DELIVERED_ELSEWHERE,
         };
     }

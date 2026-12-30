@@ -99,7 +99,7 @@
                     <div class="col-md-3 footer-web-logo text-center text-md-start d-flex flex-column pb-3 justify-content-center justify-content-md-start">
                         <a class="d-block" href="{{ route('home') }}">
                             <img class="{{Session::get('direction') === "rtl" ? 'right-align' : ''}}"
-                                 src="{{ getStorageImages(path: $web_config['footer_logo'], type: 'logo') }}"
+                                 src="{{ getStorageImages(path: $web_config['footer_logo'], type: 'own-logo-on-dark') }}"
                                  alt="{{ $web_config['company_name'] }}"/>
                         </a>
                         @if((isset($web_config['ios']['status']) && $web_config['ios']['status']) || (isset($web_config['android']['status']) &&  $web_config['android']['status']))
@@ -205,7 +205,7 @@
                                             <li class="widget-list-item text-capitalize mb-1">
                                                 <a class="widget-list-link"
                                                    href="{{ route('business-page.view', ['slug' => $businessPage['slug']]) }}">
-                                                    {{ Str::limit($businessPage['title'], 25, '...') }}
+                                                    {{ Str::limit(nameForItsReaders($businessPage['title']), 25, '...') }}
                                                 </a>
                                             </li>
                                     @endforeach
@@ -365,7 +365,7 @@
                                         <li class="opacity-70">
                                             <a class="widget-list-link"
                                                href="{{ route('business-page.view', ['slug' => $businessPage['slug']]) }}">
-                                                <span class="d-flex gap-2 align-items-center">{{ Str::limit($businessPage['title'], 25, '...') }}</span>
+                                                <span class="d-flex gap-2 align-items-center">{{ Str::limit(nameForItsReaders($businessPage['title']), 25, '...') }}</span>
                                             </a>
                                         </li>
                                     @endforeach

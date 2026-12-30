@@ -5,6 +5,7 @@ namespace Modules\Blog\app\Http\Controllers\Admin;
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Enums\PagedList;
 use App\Http\Controllers\Controller;
+use App\Services\Seo\RulesForSearchEngines;
 use App\Traits\FileManagerTrait;
 use App\Traits\SettingsTrait;
 use Brian2694\Toastr\Facades\Toastr;
@@ -176,17 +177,7 @@ class BlogController extends Controller
             "blog_id" => $blog['id'],
             "title" => $request['meta_title'] ?? ($blog ? $blog?->seoInfo?->title : null),
             "description" => $request['meta_description'] ?? ($blog ? $blog?->seoInfo?->description : null),
-            "index" => $request['meta_index'] == 'index' ? '' : 'noindex',
-            "no_follow" => $request['meta_no_follow'] ? 'nofollow' : '',
-            "no_image_index" => $request['meta_no_image_index'] ? 'noimageindex' : '',
-            "no_archive" => $request['meta_no_archive'] ? 'noarchive' : '',
-            "no_snippet" => $request['meta_no_snippet'] ?? 0,
-            "max_snippet" => $request['meta_max_snippet'] ?? 0,
-            "max_snippet_value" => $request['meta_max_snippet_value'] ?? 0,
-            "max_video_preview" => $request['meta_max_video_preview'] ?? 0,
-            "max_video_preview_value" => $request['meta_max_video_preview_value'] ?? 0,
-            "max_image_preview" => $request['meta_max_image_preview'] ?? 0,
-            "max_image_preview_value" => $request['meta_max_image_preview_value'] ?? 0,
+            ...RulesForSearchEngines::sentIn(request: $request, kept: $blog?->seoInfo),
             "image" => $metaImage ?? ($blog ? $blog?->seoInfo?->image : null),
             "created_at" => now(),
             "updated_at" => now(),

@@ -199,6 +199,10 @@ class EveryScheduledTaskDeclaresItsMarketTest extends TestCase
             'market' => self::THE_RECORDS_IT_SWEEPS,
             'reason' => 'Matures vendor earnings out of the return window and rolls up settlements. It is already per currency rather than per platform: a run draws one settlement for each currency a vendor has money waiting in and both reports name the currency of every line instead of adding two (SettlementCurrency, gcc.settlements.one_currency). Nothing is paid — settlements land `calculated` for a person to approve.',
         ],
+        'monitoring:check' => [
+            'market' => self::THE_DATA_HAS_NO_MARKET,
+            'reason' => 'Asks whether what the installation stands on answers — database, queue, scheduler, certificate, disk, backups and the watched pages — and records each result. One server serves every market, so none of the answers has one.',
+        ],
         'monitoring:evaluate' => [
             'market' => self::THE_DATA_HAS_NO_MARKET,
             'reason' => 'Compares the monitoring alert rules against what was measured this minute. What is measured is one server — request counters, queue depth, gauges — and one server serves every market, so these rules have no market to be narrowed to. The per-market alerts an operator wants (stock_zero, orders_pending_too_long, legal_not_ready) are a different chain that already exists per market in the platform-admin overview.',
@@ -328,15 +332,18 @@ class EveryScheduledTaskDeclaresItsMarketTest extends TestCase
      * because what an installation runs has to stay what it was until the owner says what is sent and through which project.
      *
      * 45 and 51 since D1-03 numbers the invoices nobody opens, behind the switch of the numbers themselves.
+     *
+     * 46 and 52 since the health checks run again: the line stood commented out while seven panels of monitoring told their reader that it runs every five
+     * minutes.
      */
-    public function test_the_schedule_is_45_entries_as_shipped_and_51_with_its_six_conditional_entries_on(): void
+    public function test_the_schedule_is_46_entries_as_shipped_and_52_with_its_six_conditional_entries_on(): void
     {
-        $this->assertCount(45, $this->scheduledTaskNames(), 'the entries a default install registers');
+        $this->assertCount(46, $this->scheduledTaskNames(), 'the entries a default install registers');
 
         $this->switchOnTheConditionalEntries();
         $withSwitchesOn = $this->scheduledTaskNames();
 
-        $this->assertCount(51, $withSwitchesOn, 'the whole set');
+        $this->assertCount(52, $withSwitchesOn, 'the whole set');
         $this->assertSame(
             self::CONDITIONAL_ENTRIES,
             array_values(array_diff($withSwitchesOn, $this->scheduledTaskNamesWithTheSwitchesAsShipped())),

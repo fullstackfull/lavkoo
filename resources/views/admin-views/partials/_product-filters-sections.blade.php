@@ -40,7 +40,7 @@
     <fieldset class="k-asks__part">
         <legend>{{ translate('product_country') }}</legend>
         <div class="k-answers">
-            @foreach (ProductCountry::options() as $storefrontCountry)
+            @foreach (ProductCountry::offered() as $storefrontCountry)
                 <label class="k-answer"><input type="checkbox" name="filter_storefront_countries[]" id="storefrontCountry{{ $storefrontCountry }}" value="{{ $storefrontCountry }}" {{ in_array($storefrontCountry, Arr::wrap(request('filter_storefront_countries')), true) ? 'checked' : '' }}><span>{{ ProductCountry::label(country: $storefrontCountry) }}</span></label>
             @endforeach
         </div>

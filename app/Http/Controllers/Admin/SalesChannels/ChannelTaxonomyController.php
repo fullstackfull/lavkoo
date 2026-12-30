@@ -70,7 +70,7 @@ class ChannelTaxonomyController extends Controller
             'filters' => ['channel' => $channel, 'kind' => $kind],
             'channels' => SalesChannel::connectable(),
             'kinds' => ChannelTaxonomyMap::KINDS,
-            'markets' => StorefrontResolver::fromConfig()->configuredCountries(),
+            'markets' => StorefrontResolver::fromConfig()->storefrontsOffered(),
             'everyMarket' => ChannelTaxonomyMap::EVERY_MARKET,
             'isRead' => $this->map->isEnabled(),
             'typeLists' => $typeLists,

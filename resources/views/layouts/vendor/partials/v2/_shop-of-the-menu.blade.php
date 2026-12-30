@@ -2,8 +2,13 @@
 @php
     $shopLogo = $shop?->image_full_url;
     $hasALogoOfItsOwn = is_array($shopLogo) && ($shopLogo['status'] ?? 0) === 200 && !empty($shopLogo['path']);
-    $logo = $hasALogoOfItsOwn ? $shopLogo['path'] : getStorageImages(path: getWebConfig(name: 'company_web_logo'), type: 'backend-logo');
     $nameOfTheShop = $shop?->name ?: translate('logo');
+    // The arch beside a name cuts what stands in it, and the logo of the platform is not to be cut: a shop that gave no picture is drawn as a shop.
+    $logo = match (true) {
+        $hasALogoOfItsOwn => $shopLogo['path'],
+        (bool) $shop?->name => getStorageImages(path: null, type: 'shop'),
+        default => getStorageImages(path: getWebConfig(name: 'company_web_logo'), type: 'own-logo'),
+    };
     // The same question the page of the shop asks: closed by hand, away for its holiday, or open.
     $standsAs = match (true) {
         $shop?->temporary_close == 1 => 'closed',

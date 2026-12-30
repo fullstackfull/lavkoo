@@ -1,5 +1,6 @@
 {{-- What vendor/order.js and order-edit.js say and where they send it. An address without a place opens its map where the platform is at home. --}}
-@php($start = array_filter((array) getWebConfig('default_location')) + ['lat' => '-33.8688', 'lng' => '151.2195'])
+@php($shippingMap = \App\Services\Storefront\WhereAMapOpens::at($shippingAddress->latitude ?? null, $shippingAddress->longitude ?? null))
+@php($billingMap = \App\Services\Storefront\WhereAMapOpens::at($billing->latitude ?? null, $billing->longitude ?? null))
 <span id="payment-status-message" data-title="{{ translate('confirm_payments_before_change_the_status') }}"
       data-message="{{ translate('Change_the_status_to_Paid_only_when_you_receive_the_customers_payment_and_have_verified_it.') }}"></span>
 
@@ -37,10 +38,10 @@
 <span id="customer-name" data-text="{{ $order->is_guest ? '' : ($order->customer['f_name'] ?? '') . ' ' . ($order->customer['l_name'] ?? '') }}"></span>
 <span id="is-shipping-exist" data-status="{{$shippingAddress ? 'true':'false'}}"></span>
 <span id="shipping-address" data-text="{{$shippingAddress->address??''}}"></span>
-<span id="shipping-latitude" data-latitude="{{ ($shippingAddress->latitude ?? null) ?: $start['lat'] }}"></span>
-<span id="shipping-longitude" data-longitude="{{ ($shippingAddress->longitude ?? null) ?: $start['lng'] }}"></span>
-<span id="billing-latitude" data-latitude="{{ ($billing->latitude ?? null) ?: $start['lat'] }}"></span>
-<span id="billing-longitude" data-longitude="{{ ($billing->longitude ?? null) ?: $start['lng'] }}"></span>
+<span id="shipping-latitude" data-latitude="{{ $shippingMap['lat'] }}"></span>
+<span id="shipping-longitude" data-longitude="{{ $shippingMap['lng'] }}"></span>
+<span id="billing-latitude" data-latitude="{{ $billingMap['lat'] }}"></span>
+<span id="billing-longitude" data-longitude="{{ $billingMap['lng'] }}"></span>
 <span id="location-icon"
       data-path="{{dynamicAsset(path: 'public/assets/front-end/img/customer_location.png')}}"></span>
 <span id="customer-image"

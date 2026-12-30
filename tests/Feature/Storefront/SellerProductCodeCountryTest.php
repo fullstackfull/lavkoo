@@ -5,6 +5,7 @@ namespace Tests\Feature\Storefront;
 use App\Models\Seller;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Marketplace\SellerMarketScope;
+use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Validator;
@@ -53,7 +54,7 @@ class SellerProductCodeCountryTest extends TestCase
         $this->createTheMarketGrantTable();
         $this->giveProductsTheirStockColumns();
         $this->insertSellerProduct(id: 601, sellerId: self::SELLER, market: 'AE', stock: 5, unitPrice: 10.0);
-        $this->insertSellerProduct(id: 602, sellerId: self::SELLER, market: ProductCodeScope::TABLE_DEFAULT_COUNTRY, stock: 5, unitPrice: 10.0);
+        $this->insertSellerProduct(id: 602, sellerId: self::SELLER, market: HomeCountry::code(), stock: 5, unitPrice: 10.0);
     }
 
     protected function tearDown(): void
@@ -103,7 +104,7 @@ class SellerProductCodeCountryTest extends TestCase
         $this->actingAsTheShopInThePanel();
         $this->scopeCodesByCountry();
 
-        $this->assertSame(ProductCodeScope::TABLE_DEFAULT_COUNTRY, $this->countryTheCodeIsHeldAgainst());
+        $this->assertSame(HomeCountry::code(), $this->countryTheCodeIsHeldAgainst());
         $this->assertTrue($this->codeIsRefused(self::CODE_IN_THE_DEFAULT_MARKET));
         $this->assertFalse($this->codeIsRefused(self::CODE_IN_THE_GRANTED_MARKET), 'nothing narrows the request, so the default market is the question');
     }
@@ -114,7 +115,7 @@ class SellerProductCodeCountryTest extends TestCase
         $this->actingAsTheShopInThePanel();
         $this->scopeCodesByCountry();
 
-        $this->assertSame(ProductCodeScope::TABLE_DEFAULT_COUNTRY, $this->countryTheCodeIsHeldAgainst(), 'the grant is not read while the switch is off');
+        $this->assertSame(HomeCountry::code(), $this->countryTheCodeIsHeldAgainst(), 'the grant is not read while the switch is off');
     }
 
     public function test_a_seller_still_cannot_name_the_market_their_code_is_checked_in(): void

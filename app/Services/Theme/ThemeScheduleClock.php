@@ -11,15 +11,16 @@ use Throwable;
 /**
  * The clock a theme's schedule is read on (F-08).
  *
- * `config/app.php` sets one time zone for the whole platform -- `Asia/Dhaka`, the upstream vendor's -- and the schedule form takes a
- * `datetime-local` value, which carries no zone at all. So `Carbon::parse('2026-12-01T09:00')` meant nine o'clock in DHAKA: an operator of
- * the Emirati storefront who scheduled a seasonal home page for nine in the morning got it at six, and one who scheduled a midnight launch
- * got it at eight the evening before. Nobody is watching when a scheduled publish runs, which is exactly why the hour has to be the one the
- * operator meant.
+ * The whole platform goes by one time zone, that of the shop's own country or the one chosen in the panel (`config/app.php`), and the
+ * schedule form takes a `datetime-local` value, which carries no zone at all. So `Carbon::parse('2026-12-01T09:00')` means nine o'clock
+ * where the PLATFORM is: while that was `Asia/Dhaka`, the upstream vendor's, an operator of the Emirati storefront who scheduled a seasonal
+ * home page for nine in the morning got it at seven, and one who scheduled a midnight launch got it at ten the evening before. Nobody is
+ * watching when a scheduled publish runs, which is exactly why the hour has to be the one the operator meant.
  *
  * Only the READING and the WRITING BACK of a wall clock change. The stored moment stays absolute and in the platform's zone, like every
  * other timestamp of this database, so `ThemeVersion::dueToPublish()` still compares against `now()` and the runner needs no change: a
- * schedule set for nine in Dubai is stored as eleven, fires at eleven Dhaka time, and is shown back to the Emirati operator as nine.
+ * schedule set for nine in Dubai is stored as eight and fires at eight where the shop is one of Riyadh, and is shown back to the Emirati
+ * operator as nine.
  *
  * While themes do not belong to storefronts there is one clock and it is the platform's, so a single-market installation reads and writes
  * exactly what it did. A market whose entry names no zone, or names one this machine's database does not know, is the platform's clock too

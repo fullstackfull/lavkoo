@@ -48,7 +48,7 @@
             <p>{{ translate('cash_on_delivery_means_customers_pay_for_their_online_order_with_cash_when_the_delivery_person_brings_it_to_their_address.') }}
             {{ translate('the_delivery_service_then_collects_the_payment_and_forwards_it_to_your_business.') }}</p>
             <h3>{{ translate('Digital_Payment') }}</h3>
-            <p>{{ translate('digital_payment_lets_customers_pay_online_for_their_orders_using_methods_like_mobile_wallets_(e.g.,_bkash,_nagad,_rocket),_credit/debit_cards,_or_internet_banking_before_the_product_is_shipped.') }}
+            <p>{{ translate('digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_before_the_product_is_shipped') }}
             {{ translate('the_payment_is_processed_electronically_and_transferred_to_your_business_account.') }}</p>
             <h3>{{ translate('Offline_Payment') }}</h3>
             <p>{{ translate('offline_payment_means_customers_complete_their_e-commerce_order_but_pay_for_it_through_a_method_outside_your_website,_like_direct_bank_transfer_or_in-person_cash_deposit.') }}</p>

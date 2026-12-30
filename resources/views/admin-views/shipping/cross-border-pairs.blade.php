@@ -1,10 +1,15 @@
 @use('App\Services\Shipping\CrossBorderPolicy')
 @use('App\Services\Storefront\StorefrontChoice')
+@use('App\Services\Storefront\StorefrontResolver')
 @extends('layouts.admin.app')
 
 @section('title', translate('cross_border_selling'))
 
 @section('content')
+@if (!StorefrontResolver::fromConfig()->isEnabled())
+    <x-k.area name="delivery" />
+    @include('admin-views.shipping._between-countries-is-off', ['title' => translate('cross_border_selling')])
+@else
     @php
         $written = collect($recorded)->keyBy(fn (object $pair): string => $pair->source_country . $pair->destination_country);
         $nameOf = fn (string $country): string => StorefrontChoice::nameOf(country: $country);
@@ -64,7 +69,7 @@
                                                 <span class="k-borders__home" role="img" aria-label="{{ translate('its_own_country') }}" data-k-tip="{{ translate('its_own_country') }}"><x-k.icon name="home" :size="17" /></span>
                                             @else
                                                 <button type="button" @class(['k-borders__at', 'is-open' => $isOpen, 'is-written' => $row]) data-k-from="{{ $source }}" data-k-into="{{ $destination }}" data-k-open="{{ $isOpen ? 1 : 0 }}"
-                                                        data-k-since="{{ $row ? translate('recorded_at') . ': ' . \Illuminate\Support\Carbon::parse($row->recorded_at)->translatedFormat('j F Y') : (in_array($destination, (array) ($declared[$source] ?? []), true) ? translate('open_since_the_release_and_not_changed_since') : translate('nobody_opened_it')) }}"
+                                                        data-k-since="{{ $row ? translate('recorded_at') . ': ' . dateForItsReaders($row->recorded_at, 'j F Y') : (in_array($destination, (array) ($declared[$source] ?? []), true) ? translate('open_since_the_release_and_not_changed_since') : translate('nobody_opened_it')) }}"
                                                         aria-label="{{ $nameOf($source) }}, {{ $nameOf($destination) }}: {{ $isOpen ? translate('it_is_open') : translate('Closed') }}"><i aria-hidden="true"></i></button>
                                             @endif
                                         </td>
@@ -114,7 +119,7 @@
             <p>{{ translate('a_pair_nobody_opened_is_refused') }}. {{ translate('a_recorded_pair_wins_over_the_declared_list_for_that_pair_alone') }}.</p>
             <h3>{{ translate('pairs_a_person_recorded') }}</h3>
             @forelse ($recorded as $pair)
-                <p><b>{{ strtr(translate('from_one_market_to_another'), [':from' => $nameOf($pair->source_country), ':to' => $nameOf($pair->destination_country)]) }}</b>: {{ $pair->is_open ? translate('it_is_open') : translate('Closed') }}, {{ \Illuminate\Support\Carbon::parse($pair->recorded_at)->translatedFormat('j F Y') }}</p>
+                <p><b>{{ strtr(translate('from_one_market_to_another'), [':from' => $nameOf($pair->source_country), ':to' => $nameOf($pair->destination_country)]) }}</b>: {{ $pair->is_open ? translate('it_is_open') : translate('Closed') }}, {{ dateForItsReaders($pair->recorded_at, 'j F Y') }}</p>
             @empty
                 <p>{{ translate('no_pair_has_been_recorded') }}</p>
             @endforelse
@@ -127,4 +132,5 @@
             @endforelse
         </details>
     </div>
+@endif
 @endsection

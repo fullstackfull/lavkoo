@@ -59,11 +59,17 @@
 
 @push('script')
     <script src="{{ dynamicAsset(path: 'public/assets/back-end/plugins/summernote/summernote.min.js') }}"></script>
+    @if ($itsWords = ['fr' => 'fr-FR', 'it' => 'it-IT'][getDefaultLanguage()] ?? null)
+        <script src="{{ dynamicAsset(path: "public/assets/back-end/plugins/summernote/lang/summernote-{$itsWords}.min.js") }}"></script>
+    @endif
     <script>
         'use strict';
         $(function () {
             $('.summernote').summernote({
                 'height': 150,
+                @if ($itsWords)
+                    lang: @json($itsWords),
+                @endif
                 toolbar: [
                     ['style', ['bold', 'italic', 'underline', 'clear']],
                     ['font', ['strikethrough', 'superscript', 'subscript']],

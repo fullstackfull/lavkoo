@@ -85,7 +85,7 @@
       data-message-for-one-product="{{ translate('this_product_is_low_on_stock') }}">
         </span>
 
-<span class="system-default-country-code" data-value="{{ getWebConfig(name: 'country_code') ?? 'us' }}"></span>
+<span class="system-default-country-code" data-value="{{ getWebConfig(name: 'country_code') ?? \App\Services\Storefront\HomeCountry::code() }}"></span>
 <span id="get-confirm-and-cancel-button-text-for-delete-all-products"
       data-sure ="{{ asked(translate('are_you_sure')) }}"
       data-text="{{ asked(translate('want_to_clear_all_stock_clearance_products?')) }}"

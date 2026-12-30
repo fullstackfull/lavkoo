@@ -86,6 +86,9 @@
                             <option value="returned" @selected($order->order_status == 'returned')>{{ translate('returned') }}</option>
                             <option value="failed" @selected($order->order_status == 'failed')>{{ translate('failed_to_deliver') }}</option>
                             <option value="canceled" @selected($order->order_status == 'canceled')>{{ translate('canceled') }}</option>
+                        @elseif (NextStepOfAParcel::wasSoldOverTheCounter(order: $order) && in_array($order->order_status, ['pending', 'confirmed', 'processing'], true))
+                            <option value="delivered">{{ translate('delivered') }}</option>
+                            <option value="canceled">{{ translate('canceled') }}</option>
                         @elseif (!in_array($order->order_status, ['pending', 'confirmed', 'processing'], true))
                             <option value="{{ $order->order_status }}" selected disabled>{{ translate($order->order_status) }}</option>
                         @endif

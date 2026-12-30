@@ -74,7 +74,11 @@
             </x-k.maker>
         @endif
 
-        @include('admin-views.third-party.payment-method.partials._cabinet-of-accounts')
+        @if (\App\Services\Storefront\StorefrontResolver::fromConfig()->isEnabled())
+            @include('admin-views.third-party.payment-method.partials._cabinet-of-accounts')
+        @else
+            <x-k.empty scene="rings_apart" :title="translate('the_shop_sells_in_one_country')" :text="translate('its_payments_go_through_the_platforms_own_gateway_settings')" />
+        @endif
 
         @foreach ($accounts as $account)
             @include('admin-views.third-party.payment-method.partials._company-account-file')

@@ -57,6 +57,19 @@ final class ExperienceResolver
     }
 
     /**
+     * The palette of a look under the names every reader knew before there were looks.
+     *
+     * @param  array<string, mixed>  $experience
+     * @return array<string, string>
+     */
+    public function colorsOf(array $experience): array
+    {
+        $palette = $experience[$experience['appearance']['color_mode'] === 'dark' ? 'dark' : 'light'];
+
+        return array_map(static fn (string $role): string => $palette[$role], self::OLDER_COLORS);
+    }
+
+    /**
      * The settings with the look laid over them: the four groups every reader already knows carry the new palette, so an app from before this contract is drawn
      * in the right colours, and the whole of it is under `experience` for the readers that know it.
      *
@@ -66,12 +79,7 @@ final class ExperienceResolver
      */
     public function layOver(array $settings, array $experience): array
     {
-        $palette = $experience[$experience['appearance']['color_mode'] === 'dark' ? 'dark' : 'light'];
-        $settings['colors'] = [
-            'primary' => $palette['primary'], 'secondary' => $palette['accent'], 'accent' => $palette['highlight'], 'background' => $palette['background'],
-            'surface' => $palette['surface'], 'text' => $palette['text'], 'muted_text' => $palette['muted_text'], 'border' => $palette['border'],
-            'success' => $palette['success'], 'warning' => $palette['warning'], 'error' => $palette['error'],
-        ] + ($settings['colors'] ?? []);
+        $settings['colors'] = $this->colorsOf($experience) + ($settings['colors'] ?? []);
         $settings['typography'] = [
             'base_font_size' => (int) round(16 * $experience['typography']['scale'] / 100), 'line_height' => $experience['typography']['line_height'] / 100,
         ] + ($settings['typography'] ?? []);

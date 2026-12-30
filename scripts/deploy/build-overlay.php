@@ -199,7 +199,7 @@ function build(array $argv): int
 
 function addsAMigration(string $status, string $path): bool
 {
-    return $status === 'A' && str_starts_with($path, 'database/migrations/');
+    return $status === 'A' && (str_starts_with($path, 'database/migrations/') || str_starts_with($path, 'database/installation-tables/'));
 }
 
 /**

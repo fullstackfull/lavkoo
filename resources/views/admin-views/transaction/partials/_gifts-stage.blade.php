@@ -16,7 +16,7 @@
             @foreach ($totals as $total)
                 @php($country = MoneyOnThePage::countryOf(countedIn: $total))
                 <li>
-                    <span class="k-gifts__of">@if ($country)<x-k.flag :market="$country" :size="20" /> {{ StorefrontChoice::nameOf(country: $country) }}@else<x-k.icon name="gift" :size="16" /> {{ orderCurrencyCode(order: $total) }}@endif</span>
+                    <span class="k-gifts__of">@if (StorefrontChoice::isTold(country: $country))<x-k.flag :market="$country" :size="20" /> {{ StorefrontChoice::nameOf(country: $country) }}@else<x-k.icon name="gift" :size="16" /> {{ orderCurrencyCode(order: $total) }}@endif</span>
                     <b dir="ltr">{{ orderMoney(order: $total, amount: $total['bonus']) }}</b>
                     <small>{{ translate('gifts') }}: <span class="k-num">{{ number_format($total['count']) }}</span></small>
                 </li>

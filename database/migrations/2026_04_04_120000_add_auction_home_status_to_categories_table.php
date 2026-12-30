@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasColumn('categories', 'auction_home_status')) {
+            return;
+        }
+
         Schema::table('categories', function (Blueprint $table) {
             $table->boolean('auction_home_status')->default(0)->after('home_status');
         });

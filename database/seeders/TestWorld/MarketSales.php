@@ -359,7 +359,7 @@ final class MarketSales
 
         if ($coupon > 0) {
             $this->stage->rows->add('transactions', [
-                'order_id' => $order, 'payment_for' => 'coupon_discount', 'payer_id' => 1, 'payment_receiver_id' => $seller['id'], 'paid_by' => 'admin', 'paid_to' => 'seller', 'payment_status' => 'disburse', 'payment_method' => $method, 'amount' => $market->written($coupon), 'transaction_type' => 'expense',
+                'order_id' => $order, 'payment_for' => 'coupon_discount', 'payer_id' => 1, 'payment_receiver_id' => $seller['id'], 'paid_by' => 'admin', 'paid_to' => 'seller', 'payment_status' => 'disburse', 'payment_method' => substr($method, 0, 15), 'amount' => $market->written($coupon), 'transaction_type' => 'expense',
                 'order_details_id' => null, 'currency_code' => $market->currency, 'currency_rate' => 1,
             ] + MarketStage::at($changed));
         }

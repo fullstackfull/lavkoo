@@ -7,7 +7,7 @@
         ($dataFrom ?? '') === 'vendors' => app(\App\Services\Storefront\ChosenFilters::class)->addressWith(request: request(), chosen: [$__places[$deep] => $one['id']], instead: $__places),
         ($dataFrom ?? '') === 'shop-view' && isset($shopSlug) => route('vendor-shop', ['slug' => $shopSlug, $__places[$deep] => $one['id'], 'data_from' => 'category'] + $__offer),
         ($dataFrom ?? '') === 'flash-deals' => route('flash-deals', ['id' => $deal['id'] ?? ($web_config['flash_deals']['id'] ?? 0), $__places[$deep] => $one['id'], 'data_from' => 'category']),
-        default => route('category-products', ['slug' => $one['slug']] + $__offer),
+        default => route('category-products', ['slug' => $one->wordInItsAddress()] + $__offer),
     };
     $__holds = fn ($one, int $deep): bool => $__open[$deep] === (int) $one['id'] || ($deep < 2 && $one->childes->contains(fn ($child): bool => $__open[$deep + 1] === (int) $child['id'] || ($deep < 1 && $child->childes->contains('id', $__open[2]))));
 @endphp

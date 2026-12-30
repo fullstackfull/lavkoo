@@ -136,6 +136,17 @@ class PaymeraCallbackTest extends TestCase
             && $request->hasHeader('Authorization', 'Bearer ' . self::TOKEN));
     }
 
+    /** The owner writes the key in the panel; the server's own stands only where nothing is written there. */
+    public function test_the_secret_written_in_the_panel_is_the_one_that_is_sent(): void
+    {
+        DB::table('addon_settings')->update(['test_values' => json_encode(['terminal_id' => 'TERM-1', 'token' => self::TOKEN, 'secret_key' => 'written-in-the-panel'])]);
+        Http::fake(['*/api/get-payment-status/*' => Http::response($this->paymeraStatus('P'))]);
+
+        $this->runCallback($this->payment()->id);
+
+        Http::assertSent(fn (OutgoingRequest $request): bool => $request->hasHeader('X-Secret-Key', 'written-in-the-panel'));
+    }
+
     public function test_the_create_payment_request_sends_the_secret_from_configuration(): void
     {
         Http::fake(['*/api/create-payment' => Http::response([
@@ -160,6 +171,42 @@ class PaymeraCallbackTest extends TestCase
         Http::assertNothingSent();
         $this->assertSame(0, (int) $this->stored($payment->id, 'is_paid'));
         $this->assertStringStartsWith(route('payment-fail'), $response->getTargetUrl());
+    }
+
+    /** Paymera knows some shops by a user name and its token and gives them no key: such a shop could take no payment at all, and nobody was told what was missing. */
+    public function test_a_shop_with_a_user_name_and_no_key_is_known_by_the_two(): void
+    {
+        config(['services.paymera.secret_key' => '']);
+        DB::table('addon_settings')->update(['test_values' => json_encode(['terminal_id' => 'TERM-1', 'username' => 'shop-of-a-test', 'token' => self::TOKEN])]);
+        Http::fake(['*/api/get-payment-status/*' => Http::response($this->paymeraStatus('A'))]);
+        $payment = $this->payment();
+
+        $this->runCallback($payment->id);
+
+        Http::assertSent(fn (OutgoingRequest $request): bool => $request->hasHeader('Authorization', 'Basic ' . base64_encode('shop-of-a-test:' . self::TOKEN))
+            && !$request->hasHeader('X-Secret-Key'));
+        $this->assertSame(1, (int) $this->stored($payment->id, 'is_paid'));
+    }
+
+    public function test_a_refused_payment_says_what_is_missing_and_never_a_value(): void
+    {
+        config(['services.paymera.secret_key' => '']);
+        DB::table('addon_settings')->update(['test_values' => json_encode(['terminal_id' => '', 'username' => 'shop-of-a-test', 'token' => ''])]);
+        Http::fake();
+        $said = [];
+        Log::shouldReceive('warning')->once()->withArgs(function (string $message, array $context) use (&$said): bool {
+            $said = [$message, $context];
+
+            return true;
+        });
+
+        (new PaymeraController(new PaymentRequest()))->index(Request::create('/paymera/pay', 'POST', ['payment_id' => $this->payment()->id]));
+
+        Http::assertNothingSent();
+        $line = json_encode($said);
+        $this->assertStringContainsString('terminal_id', $line);
+        $this->assertStringContainsString('token', $line);
+        $this->assertStringNotContainsString('shop-of-a-test', $line);
     }
 
     public function test_the_controller_has_no_debug_writes_dumps_or_secret_literal(): void

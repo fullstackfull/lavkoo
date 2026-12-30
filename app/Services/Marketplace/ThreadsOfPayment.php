@@ -6,6 +6,7 @@ use App\Models\Admin;
 use App\Models\PaymentRoutingRule;
 use App\Services\Payments\WaysToPayInEachMarket;
 use App\Services\Storefront\StorefrontCountry;
+use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Support\Collection;
 
 /**
@@ -33,10 +34,14 @@ final readonly class ThreadsOfPayment
     /**
      * @param array<int, string> $gateways the codes of the companies the shop knows
      * @param Collection<int, PaymentRoutingRule> $rules
-     * @return array<int, array{market: string, threads: array<string, string>}>
+     * @return array<int, array{market: string, threads: array<string, string>}> none while the shop sells in one country: which market's money it is, is no question there
      */
     public function seenBy(?Admin $admin, array $gateways, Collection $rules): array
     {
+        if (!StorefrontResolver::fromConfig()->isEnabled()) {
+            return [];
+        }
+
         $active = $rules->where('status', PaymentRoutingRule::STATUS_ACTIVE);
 
         return array_map(fn (array $answer): array => [

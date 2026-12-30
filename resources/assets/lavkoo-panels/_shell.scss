@@ -213,12 +213,12 @@ body.v2-active::before {
 .is-filtering .v2-nav-children.v2-is-collapsed:not(.is-filtered-out) { display: flex !important; }
 .is-filtering .v2-ctx-group.is-folded > :not(.v2-ctx-group-head):not(.is-filtered-out) { display: flex !important; }
 .app-v2 > .v2-ctxpanel .v2-ctx-foot { position: static; padding: 10px 12px; border-top: 1px solid var(--p-line); background: none; }
-.app-v2 > .v2-ctxpanel .v2-setup-guide { background: var(--p-accent-soft); color: var(--p-text); box-shadow: none; border-radius: 14px; }
-.app-v2 > .v2-ctxpanel .v2-setup-guide :is(.v2-setup-guide-title, .v2-setup-guide-sub, .v2-setup-guide-chev) { color: inherit; opacity: 1; }
-.app-v2 > .v2-ctxpanel .v2-setup-guide-chev { background: none; }
-.app-v2 > .v2-ctxpanel .v2-setup-guide-icon { width: 44px; height: 44px; background: none; }
-.app-v2 > .v2-ctxpanel .v2-setup-guide-title { font-size: 14px; }
-.app-v2 > .v2-ctxpanel .v2-setup-guide-sub { font-size: 12.5px; line-height: 1.5; white-space: nowrap; }
+:is(.app-v2 > .v2-ctxpanel, .v2-rail-flyout) .v2-setup-guide { background: var(--p-accent-soft); color: var(--p-text); box-shadow: none; border-radius: 14px; }
+:is(.app-v2 > .v2-ctxpanel, .v2-rail-flyout) .v2-setup-guide :is(.v2-setup-guide-title, .v2-setup-guide-sub, .v2-setup-guide-chev) { color: inherit; opacity: 1; }
+:is(.app-v2 > .v2-ctxpanel, .v2-rail-flyout) .v2-setup-guide-chev { background: none; }
+:is(.app-v2 > .v2-ctxpanel, .v2-rail-flyout) .v2-setup-guide-icon { width: 44px; height: 44px; background: none; }
+:is(.app-v2 > .v2-ctxpanel, .v2-rail-flyout) .v2-setup-guide-title { font-size: 14px; }
+:is(.app-v2 > .v2-ctxpanel, .v2-rail-flyout) .v2-setup-guide-sub { font-size: 12.5px; line-height: 1.5; white-space: nowrap; }
 .v2-version-badge { padding: 4px 18px 10px; }
 .v2-rail-flyout { @include glass; background: var(--p-surface); border-color: var(--p-line); border-radius: var(--p-r); box-shadow: var(--p-float); color: var(--p-text); }
 
@@ -354,23 +354,15 @@ body.v2-active :is(.alert--message-2, .alert--message-3) {
 
 // What was done, or was not, is said in one place under the bar of the page, whichever script says it (`Kohl.toast` or `toastMagic`). A thing that succeeded is ticked, one that
 // failed is crossed. While a window or a drawer is open the notice stands above it and beside it, never on its head, its cross or its buttons.
-.k-toasts, .toast-container.k-night { z-index: 99990; inset-block: 76px auto; inset-inline: 0; margin-inline: auto; align-items: center; inline-size: min(560px, calc(100vw - 24px)); max-width: none; }
+@import "notices";
 body:has(.toast-container > .toast-item) .k-toasts { translate: 0 62px; }
 body.has-side :is(.k-toasts, .toast-container.k-night) { @media (min-width: 1200px) { inset-inline-end: calc(var(--k-side-w) + 40px); inset-inline-start: 100px; } }
 body:has(.modal.show) :is(.k-toasts, .toast-container.k-night) { inset-block-start: 12px; }
 body:has(:is(.offcanvas.show, .offcanvas-sidebar.active, .k-drawer.is-open)) :is(.k-toasts, .toast-container.k-night) { inset-block-start: 12px; @media (min-width: 1000px) { inset-inline-end: 492px; } }
-.toast-container.k-night .toast-item { display: flex; align-items: center; gap: 12px; width: auto; max-width: 100%; min-height: 48px; padding: 6px 14px !important; border: 0; border-radius: 24px; background: var(--p-notice-ground); color: var(--p-text); box-shadow: var(--p-float), inset 0 1px 0 var(--p-edge-lamp); transform: translateY(-18px); transition: transform var(--p-slow) var(--p-spring), opacity var(--p-fast); &.show { transform: none; } &::after, .theme-ios-toast-item-border, .toast-body-icon-container { display: none; } > .position-relative { min-width: 0; } }
-.toast-container.k-night .toast-item::before { content: ""; position: static; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--k-tone, var(--p-fill-2)); -webkit-mask: var(--k-sign, none); mask: var(--k-sign, none); opacity: 1; animation: k-is-said .5s .12s cubic-bezier(.22, 1.5, .4, 1) backwards; }
-.toast-container.k-night { .toast-item-content-center { align-items: center; gap: 14px !important; } .toast-body h4 { font-size: 14.5px; font-weight: 600; line-height: 1.5; color: var(--p-text); } .toast-body p { font-size: 13.5px; line-height: 1.5; color: var(--p-text-2); } .toast-body-title { line-height: 1.5; } .toast-close-btn { width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 50%; color: var(--p-text-2); opacity: 1; &:hover { background: var(--p-fill-2); color: var(--p-text); } } .toast-custom-btn { background: none; color: var(--p-lamp-flat); font-weight: 600; } }
 .k-toasts .k-toast { align-items: center; gap: 12px; max-width: 100%; min-height: 48px; padding: 6px 14px; border: 0; border-radius: 24px; background: var(--p-notice-ground); color: var(--p-text); box-shadow: var(--p-float), inset 0 1px 0 var(--p-edge-lamp); animation: k-comes-down var(--p-slow) var(--p-spring); }
 .k-toasts .k-toast::before { content: ""; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--k-tone, var(--p-fill-2)); -webkit-mask: var(--k-sign, none); mask: var(--k-sign, none); animation: k-is-said .5s .12s cubic-bezier(.22, 1.5, .4, 1) backwards; }
-@function sign($drawn) { @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cmask id='m'%3E%3Ccircle cx='14' cy='14' r='14' fill='%23fff'/%3E%3Cpath d='#{$drawn}' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Ccircle cx='14' cy='14' r='14' mask='url(%23m)'/%3E%3C/svg%3E"); }
-:is(.k-toasts .k-toast--success, .toast-container.k-night .toast-success)::before { --k-tone: var(--p-em-hi); --k-sign: #{sign("m8.4 14.5 3.8 3.8 7.4-8")}; }
-:is(.k-toasts .k-toast--warning, .toast-container.k-night .toast-warning)::before { --k-tone: var(--p-sand); --k-sign: #{sign("M14 7.5v8M14 20.3v.1")}; }
-:is(.k-toasts .k-toast--danger, .toast-container.k-night .toast-danger)::before { --k-tone: var(--p-fall); --k-sign: #{sign("m9.5 9.5 9 9M18.5 9.5l-9 9")}; }
 .k-toasts { .k-toast__title { font-size: 14.5px; font-weight: 600; line-height: 1.5; color: var(--p-text); } .k-toast__text { font-size: 13.5px; line-height: 1.5; color: var(--p-text-2); } .k-toast__action { min-height: 32px; color: var(--p-lamp-flat); } .k-btn { flex: none; border: 0; border-radius: 50%; color: var(--p-text-2); &:hover { background: var(--p-fill-2); color: var(--p-text); } } }
 @keyframes k-comes-down { from { opacity: 0; translate: 0 -18px; } }
-@keyframes k-is-said { from { scale: .2; opacity: 0; } }
 body.v2-active:has(.app-v2.v2-is-open-mobile) :is(.alert--container, .alert--message-2) { visibility: hidden; }
 
 .v2-skip { position: fixed; z-index: 1100; inset-block-start: 12px; inset-inline-start: 12px; padding: 12px 20px; border-radius: 999px; background: var(--p-primary); color: var(--p-on-primary) !important; font-weight: 600; transform: translateY(-80px); &:focus { transform: none; } }
@@ -420,10 +412,10 @@ body.v2-active:has(.app-v2.v2-is-open-mobile) :is(.alert--container, .alert--mes
 .k-ask__of { margin: 0; padding: 6px 12px 0; font-size: 13.5px; color: var(--p-muted); }
 .k-ask__group { margin: 0; padding: 16px 12px 6px; font-size: 14px; font-weight: 700; color: var(--p-text-2); }
 .k-ask form { margin: 0; }
-#advanceSearchModal #searchResults { height: auto; max-height: none; border: 0; background: none; .search-list { max-height: none; } .search-item-wrapper { padding: 0; border: 0; background: none; } .k-hit { padding: 8px 12px; } mark { background: color-mix(in srgb, var(--p-sand) 42%, transparent); } }
+#advanceSearchModal #searchResults { height: auto; max-height: none; border: 0; background: none; .search-list { max-height: none; } .search-item-wrapper { padding: 0; border: 0; background: none; } .k-hit { padding: 8px 12px; } mark { background: color-mix(in srgb, var(--p-sand) 30%, transparent); color: var(--p-text); } }
 .k-hit { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; padding: 8px 12px; border: 0; border-radius: 16px; background: none; color: var(--p-text); text-align: start; cursor: pointer; > svg { color: var(--p-accent-text); opacity: 0; } &:is(:hover, :focus-visible), .active-item > & { background: var(--p-accent-soft); > svg { opacity: 1; } } }
 .k-hit__face { display: grid; place-items: center; width: 46px; height: 46px; overflow: hidden; border-radius: 13px; background: var(--p-fill); color: var(--p-muted); > img { width: 100%; height: 100%; object-fit: cover; } }
-.k-hit__said { display: grid; min-width: 0; > :is(b, small) { overflow: hidden; text-align: -webkit-match-parent; text-align: match-parent; text-overflow: ellipsis; white-space: nowrap; } > b { font-size: 15px; font-weight: 600; line-height: 1.6; } > small { font-size: 13px; line-height: 1.5; color: var(--p-muted); } mark { padding: 0; border-radius: 3px; background: color-mix(in srgb, var(--p-sand) 42%, transparent); color: inherit; } }
+.k-hit__said { display: grid; min-width: 0; > :is(b, small) { overflow: hidden; text-align: -webkit-match-parent; text-align: match-parent; text-overflow: ellipsis; white-space: nowrap; } > b { font-size: 15px; font-weight: 600; line-height: 1.6; } > small { font-size: 13px; line-height: 1.5; color: var(--p-muted); } mark { padding: 0; border-radius: 3px; background: color-mix(in srgb, var(--p-sand) 30%, transparent); color: var(--p-text); } }
 .k-hit__about { unicode-bidi: plaintext; }
 .k-hit--list { .k-hit__face { height: 38px; background: none; color: var(--p-accent-text); } .k-hit__said > b { font-weight: 500; color: var(--p-accent-text); } }
 .k-ask__keys { display: flex; gap: 20px; margin: 0; padding: 12px 24px; border-top: 1px solid var(--p-line); font-size: 13px; color: var(--p-muted); kbd { display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding-inline: 6px; border-radius: 7px; background: var(--p-fill); color: var(--p-text-2); font: 600 12px/1 var(--p-font); box-shadow: none; } @media (hover: none), (max-width: 575px) { display: none; } }
@@ -466,3 +458,6 @@ body.v2-active .k-outset .k-outset__close { position: absolute; top: 16px; inset
 
 // A group of the menu whose doors are all closed to the reader leaves no heading behind.
 .v2-ctxpanel .v2-ctx-group:not(.v2-is-pinned):not(:has(a, button)) { display: none; }
+
+// Only English and Arabic stand well under this: French and Italian write "En cours de livraison", with one capital, and their texts already begin with it.
+:is([lang="fr"], [lang="it"]) body.v2-active :is(.v2-rail-label, .v2-nav-label, .v2-nav-child, .v2-pop-head-title h4, .text-capitalize) { text-transform: none !important; }

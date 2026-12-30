@@ -69,6 +69,6 @@
                 <x-k.save><x-k.button type="submit" variant="primary">{{ translate('save') }}</x-k.button></x-k.save>
             </form>
         </div>
-        <p class="k-rules__not">{{ translate('these_are_not_the_legal_documents_a_customer_accepts_those_are_in_business_pages_and_in_each_storefronts_legal_texts') }}.</p>
+        <p class="k-rules__not">{{ translate(\App\Services\Storefront\StorefrontResolver::fromConfig()->isEnabled() ? 'these_are_not_the_legal_documents_a_customer_accepts_those_are_in_business_pages_and_in_each_storefronts_legal_texts' : 'these_are_not_the_legal_documents_a_customer_accepts_those_are_in_business_pages') }}.</p>
     </div>
 @endsection

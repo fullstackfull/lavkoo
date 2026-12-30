@@ -25,7 +25,7 @@
             <aside class="k-pane k-night k-person__card">
                 <x-k.avatar :name="$employee['name']" :src="$employee['image'] ? getStorageImages(path: $employee->image_full_url, type: 'backend-profile') : null" />
                 <h2 dir="auto">{{ $employee['name'] }}</h2>
-                <p dir="auto">{{ isset($employee->role) ? $employee->role->name : translate('role_not_found') }}</p>
+                <p dir="auto">{{ isset($employee->role) ? nameForItsReaders($employee->role->name) : translate('role_not_found') }}</p>
                 @unless ($employee['status'])<p class="k-person__off">{{ translate('cannot_sign_in_now') }}</p>@endunless
                 @include('admin-views.employee.partials._markets', ['named' => true])
                 <ul>

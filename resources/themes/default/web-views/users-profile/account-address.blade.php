@@ -13,7 +13,7 @@
 
 @section('content')
     @php
-        $default_location = getWebConfig(name: 'default_location');
+        $default_location = \App\Services\Storefront\WhereAMapOpens::chosen(getWebConfig(name: 'default_location'));
         $stamps = ['home' => 'home', 'office' => 'building', 'permanent' => 'bookmark'];
     @endphp
     <x-lk.area name="forms" script />
@@ -82,7 +82,8 @@
             ['form' => '#address-new-form', 'country' => 'select[name=country]', 'street' => '#address', 'phone' => '#phone'],
         ]])
     @endif
-    @include('web-views.partials.address._account-address-map', ['latitude' => $default_location['lat'] ?? null, 'longitude' => $default_location['lng'] ?? null])
+    @php($mapOpens = \App\Services\Storefront\WhereAMapOpens::at())
+    @include('web-views.partials.address._account-address-map', ['latitude' => $mapOpens['lat'], 'longitude' => $mapOpens['lng']])
 @endpush
 
 @push('phone_input_assets')

@@ -181,7 +181,8 @@
             const time = parts.length > 1 ? words.and.replace(':first', parts[0]).replace(':second', parts[1]) : parts[0];
             const said = (minutes < 0 ? words.late : words.left).replace(':time', time);
             if (clock.textContent !== said) clock.textContent = said;
-            clock.closest('.k-due')?.classList.toggle('is-late', minutes < 0);
+            const state = minutes < 0 ? 'is-late' : minutes <= words.closing ? 'is-closing' : minutes <= words.soon ? 'is-soon' : minutes < 1440 ? 'is-near' : '';
+            ['is-late', 'is-closing', 'is-soon', 'is-near'].forEach((name) => clock.closest('.k-due')?.classList.toggle(name, name === state));
         };
         tick();
         setInterval(tick, 30000);
@@ -319,8 +320,8 @@
     onStart('[data-k-picks]', (part) => {
         const asks = part.querySelector('[data-k-picks-asks]'), none = part.querySelector('[data-k-picks-none]'), lines = [...part.querySelectorAll('li')];
         asks.addEventListener('input', () => {
-            const asked = asks.value.trim().toLocaleLowerCase();
-            lines.forEach((line) => { line.hidden = asked !== '' && !line.textContent.toLocaleLowerCase().includes(asked); });
+            const asked = panels.plain(asks.value);
+            lines.forEach((line) => { line.hidden = asked !== '' && !panels.plain(line.textContent).includes(asked); });
             none.hidden = lines.some((line) => !line.hidden);
         });
         asks.addEventListener('keydown', (event) => { if (event.key === 'Enter') event.preventDefault(); });

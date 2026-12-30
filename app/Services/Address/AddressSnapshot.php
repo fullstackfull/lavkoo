@@ -3,6 +3,7 @@
 namespace App\Services\Address;
 
 use App\Models\AddressCity;
+use App\Services\Localization\LanguageOfAFolder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -53,14 +54,14 @@ final class AddressSnapshot
     /** The city as the snapshot names it in the given language, or the old free-text city of a legacy address. */
     public static function cityName(object|array $snapshot, ?string $locale = null): ?string
     {
-        $structured = self::value($snapshot, self::isEnglish($locale) ? 'city_name_en' : 'city_name_ar');
+        $structured = self::value($snapshot, self::isArabic($locale) ? 'city_name_ar' : 'city_name_en');
 
         return self::filled($structured) ? (string) $structured : self::text(self::value($snapshot, 'city'));
     }
 
     public static function regionName(object|array $snapshot, ?string $locale = null): ?string
     {
-        $structured = self::value($snapshot, self::isEnglish($locale) ? 'region_name_en' : 'region_name_ar');
+        $structured = self::value($snapshot, self::isArabic($locale) ? 'region_name_ar' : 'region_name_en');
 
         return self::filled($structured) ? (string) $structured : self::text(self::value($snapshot, 'state'));
     }
@@ -117,9 +118,10 @@ final class AddressSnapshot
         };
     }
 
-    private static function isEnglish(?string $locale): bool
+    /** Only Arabic reads the Arabic name; every other language reads the one in its own letters, as the lists of cities do. */
+    private static function isArabic(?string $locale): bool
     {
-        return str_starts_with(strtolower($locale ?? app()->getLocale()), 'en');
+        return LanguageOfAFolder::isArabic($locale ?? app()->getLocale());
     }
 
     private static function filled(mixed $value): bool

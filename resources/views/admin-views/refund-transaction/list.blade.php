@@ -24,7 +24,7 @@
         <div class="k-repaid__book">
             <aside class="k-repaid__sums" aria-label="{{ translate('how_much_went_back_in_each_currency') }}">
                 @foreach ($flowedBack['blocks'] as $block)
-                    @php($markets = MoneyOnThePage::countriesOf(countedIn: $block))
+                    @php($markets = array_filter(MoneyOnThePage::countriesOf(countedIn: $block), StorefrontChoice::isTold(...)))
                     <section>
                         <h2>@forelse ($markets as $market)<span><x-k.flag :market="$market" /> {{ StorefrontChoice::nameOf(country: $market) }}</span>@empty{{ orderCurrencyCode(order: $block) }}@endforelse</h2>
                         <strong class="k-num">{{ orderMoney(order: $block, amount: $block['amount']) }}</strong>

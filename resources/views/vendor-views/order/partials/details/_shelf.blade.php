@@ -37,16 +37,17 @@
                     $isFile = ($productDetails->product_type ?? null) === 'digital';
                     $isFound = $isPicked && !$isFile;
                     $toFind += (int) $isFound;
+                    $itsName = $detail->productAllStatus?->nameForItsReader() ?? $productDetails->name;
                 @endphp
                 <li @class(['k-shelf__one', 'is-lost' => $isProductUnavailable, 'is-file' => $isFile])>
                     <label class="k-shelf__photo">
-                        @if ($isFound)<input type="checkbox" class="visually-hidden" value="{{ $detail->id }}" data-k-found aria-label="{{ translate('found_on_the_shelf') }} {{ $productDetails->name }}">@endif
+                        @if ($isFound)<input type="checkbox" class="visually-hidden" value="{{ $detail->id }}" data-k-found aria-label="{{ translate('found_on_the_shelf') }} {{ $itsName }}">@endif
                         <img src="{{ getStorageImages(path:$detail?->productAllStatus?->thumbnail_full_url, type: 'backend-product') }}" alt="" width="168" height="196">
                         @if ($isFound)<i class="k-shelf__tick" aria-hidden="true"><x-k.icon name="check" :size="20" /></i>@endif
                         <b @class(['k-shelf__many k-num', 'is-more' => $detail['qty'] > 1]) dir="ltr">× {{$detail['qty']}}</b>
                     </label>
                     <div class="k-shelf__said">
-                        <a @if (app(\App\Services\Marketplace\OpenDoors::class)->may('products.view')) href="{{ route('vendor.products.view', [$productDetails->id]) }}" @endif title="{{ $productDetails->name }}" dir="auto">{{ $productDetails->name }}</a>
+                        <a @if (app(\App\Services\Marketplace\OpenDoors::class)->may('products.view')) href="{{ route('vendor.products.view', [$productDetails->id]) }}" @endif title="{{ $itsName }}" dir="auto">{{ $itsName }}</a>
                         @if ($detail->variant)<b class="k-shelf__variant"><bdi>{{$detail['variant']}}</bdi></b>@endif
                         @if ($productDetails->code ?? null)<small>{{ translate('SKU') }} <bdi class="k-num" dir="ltr">{{ $productDetails->code }}</bdi></small>@endif
                         @if ($isProductUnavailable)<small class="is-bad">{{ translate('This_product_has_been_deleted') }}</small>@endif

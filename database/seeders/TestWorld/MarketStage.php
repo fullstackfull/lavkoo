@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders\TestWorld;
 
+use App\Services\Localization\LanguageOfAFolder;
 use Carbon\CarbonImmutable;
 
 /** One market while it is being built: what it is like, how large it is, and who and what the steps before have put in it. */
@@ -76,7 +77,7 @@ final class MarketStage
     public function inArabic(string $type, int $id, array $words): void
     {
         foreach ($words as $key => $value) {
-            $this->rows->add('translations', ['translationable_type' => $type, 'translationable_id' => $id, 'locale' => 'sa', 'key' => $key, 'value' => $value]);
+            $this->rows->add('translations', ['translationable_type' => $type, 'translationable_id' => $id, 'locale' => LanguageOfAFolder::ofTheShopsArabic(), 'key' => $key, 'value' => $value]);
         }
     }
 }

@@ -6,7 +6,8 @@
         "seen by": "the head office",
         "windows": [
             "'default-' . $country",
-            "default-withdraw"
+            "default-withdraw",
+            "several-countries"
         ],
         "forms": [
             "admin.storefronts.activate",
@@ -14,9 +15,10 @@
             "admin.storefronts.default.withdraw",
             "admin.storefronts.pause",
             "admin.storefronts.ready",
-            "admin.storefronts.resume"
+            "admin.storefronts.resume",
+            "admin.storefronts.several-countries.on"
         ],
-        "fields": 10,
+        "fields": 11,
         "old look": 0,
         "state": "composed",
         "composed": "A street at night with a door for every market: open and lit where it sells, one leaf shut where it stands still, brick by brick where it is being built; behind the chosen door what it needs, its last change and the one step its state allows"

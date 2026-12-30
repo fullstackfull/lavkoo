@@ -21,7 +21,7 @@
             <strong class="k-num">{{ getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'string', price: $product['unit_price'], from: 'panel') }}</strong>
         </span>
     </span>
-    <span class="k-ledge__name" dir="auto">{{ $product['name'] }}</span>
+    <span class="k-ledge__name" dir="auto">{{ $product->nameForItsReader() }}</span>
     <span class="k-ledge__left">
         @if ($soldIn)<i class="k-ledge__land" title="{{ $soldIn }}"><x-k.flag :market="$product['storefront_country']" size="16" /><span class="visually-hidden">{{ $soldIn }}</span></i>@endif
         @if ($stands === 'gone')

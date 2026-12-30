@@ -45,7 +45,7 @@ class ACourierReportIsWrittenInTheMarketOfItsOrderTest extends TestCase
         $this->buildTheTablesOnlyTheCourierWebhookWrites();
         $this->switchTheCourierIntegrationOn();
 
-        config(['gcc.storefronts.enabled' => true, 'gcc.storefronts.queues.market_from_record' => true]);
+        config(['app.name' => 'Lavkoo', 'gcc.storefronts.enabled' => true, 'gcc.storefronts.queues.market_from_record' => true]);
 
         OrderStatusHistory::created(function (): void {
             $this->told['the timeline'][] = $this->marketInForce();

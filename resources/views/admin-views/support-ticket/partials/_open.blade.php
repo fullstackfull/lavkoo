@@ -34,7 +34,7 @@
             <div><dt>{{ translate('what_it_is_about') }}</dt><dd>{{ ucfirst(translateIfKnown(mb_strtolower($ticket['type']))) }}</dd></div>
             <div><dt>{{ translate('number_of_the_ticket') }}</dt><dd class="k-num">{{ $ticket['id'] }}</dd></div>
             @if ($ticket['created_at'])<div><dt>{{ translate('written_first_on') }}</dt><dd>{{ dateForItsReaders($ticket['created_at'], 'j F Y, g:i A') }}</dd></div>@endif
-            @if ($ticket['storefront_country'])<div><dt>{{ translate('market') }}</dt><dd class="k-parley__market"><x-k.flag :market="$ticket['storefront_country']" :size="20" /> {{ StorefrontChoice::nameOf(country: $ticket['storefront_country']) }}</dd></div>@endif
+            @if (StorefrontChoice::isTold(country: $ticket['storefront_country']))<div><dt>{{ translate('market') }}</dt><dd class="k-parley__market"><x-k.flag :market="$ticket['storefront_country']" :size="20" /> {{ StorefrontChoice::nameOf(country: $ticket['storefront_country']) }}</dd></div>@endif
         </x-k.facts>
     </section>
 </aside>

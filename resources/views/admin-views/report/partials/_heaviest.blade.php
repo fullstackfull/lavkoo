@@ -3,13 +3,13 @@
     <ol class="k-heaviest" style="--k-many: {{ count($heaviest) }}" aria-label="{{ translate('what_sold_the_most') }}">
         @foreach ($heaviest as $line)
             <li style="--k-share: {{ $line['share'] }}">
-                <a href="{{ route('admin.products.view', ['addedBy' => $line['product']['added_by'] == 'seller' ? 'vendor' : 'in-house', 'id' => $line['product']['id']]) }}" data-k-tip="{{ $line['product']['name'] }}" data-k-tip-note="{{ $counted }}: {{ number_format($line['pieces']) }}">
+                <a href="{{ route('admin.products.view', ['addedBy' => $line['product']['added_by'] == 'seller' ? 'vendor' : 'in-house', 'id' => $line['product']['id']]) }}" data-k-tip="{{ $line['product']->nameForItsReader() }}" data-k-tip-note="{{ $counted }}: {{ number_format($line['pieces']) }}">
                     <span class="k-heaviest__place">
                         <img src="{{ getStorageImages(path: $line['product']->thumbnail_full_url, type: 'backend-product') }}" alt="" loading="lazy">
                         <i aria-hidden="true"></i>
                     </span>
                     <b class="k-num">{{ number_format($line['pieces']) }}</b>
-                    <span class="k-heaviest__name" dir="auto">{{ $line['product']['name'] }}</span>
+                    <span class="k-heaviest__name" dir="auto">{{ $line['product']->nameForItsReader() }}</span>
                 </a>
             </li>
         @endforeach

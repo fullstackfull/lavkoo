@@ -45,7 +45,7 @@
                         [$stands, $filled] = ProductShelf::bottleOf(left: $left, limit: max(1, (int) $stockLimit));
                         $kinds = json_decode($product['variation'] ?? '[]', true) ?: [];
                         $viewUrl = route('vendor.products.view', [$product['id']]);
-                        $productName = str_replace("'", '`', $product['name']);
+                        $productName = str_replace("'", '`', $product->nameForItsReader());
                     @endphp
                     <li class="k-rack__place is-{{ $stands }}">
                         <a class="k-rack__thing" href="{{ $viewUrl }}" tabindex="-1" aria-hidden="true">
@@ -53,7 +53,7 @@
                             <i data-k-bottle="{{ $shapes[$product['id'] % 4] }}" data-k-level="{{ $filled }}" data-k-state="{{ $stands }}"></i>
                         </a>
                         <div class="k-rack__label">
-                            <a class="k-rack__name" href="{{ $viewUrl }}" dir="auto" title="{{ $product['name'] }}">{{ $product['name'] }}</a>
+                            <a class="k-rack__name" href="{{ $viewUrl }}" dir="auto" title="{{ $product->nameForItsReader() }}">{{ $product->nameForItsReader() }}</a>
                             <p><span class="k-num">{{ productMoney(product: $product, amount: $product['unit_price']) }}</span> <span>{{ translate('orders') }}: <span class="k-num">{{ $product['order_details_count'] }}</span></span></p>
                             @if ($kinds)
                                 <div class="k-rack__kinds">
@@ -68,7 +68,7 @@
                                     <input type="hidden" name="product_id" value="{{ $product['id'] }}">
                                     <span class="k-tally__box">
                                         <button type="button" data-k-less aria-label="{{ translate('decrease') }}">−</button>
-                                        <input class="k-num" type="number" name="current_stock" value="{{ $left }}" min="0" step="1" required inputmode="numeric" aria-label="{{ translate('quantity') }}: {{ $product['name'] }}">
+                                        <input class="k-num" type="number" name="current_stock" value="{{ $left }}" min="0" step="1" required inputmode="numeric" aria-label="{{ translate('quantity') }}: {{ $product->nameForItsReader() }}">
                                         <button type="button" data-k-more aria-label="{{ translate('increase') }}">+</button>
                                     </span>
                                     <button type="submit" class="k-btn k-btn--primary k-btn--sm">{{ translate('save') }}</button>
@@ -90,7 +90,7 @@
                                 <input type="hidden" name="id" value="{{ $product['id']}}">
                                 <label class="switcher" title="{{ $product->request_status == 1 ? translate('on_sale_in_your_shop') : translate('it_goes_on_sale_after_the_platform_approves_it') }}">
                                     <input type="checkbox" class="switcher_input toggle-switch-message"
-                                           name="status" aria-label="{{ translate('on_sale_in_your_shop') }}: {{ $product['name'] }}"
+                                           name="status" aria-label="{{ translate('on_sale_in_your_shop') }}: {{ $product->nameForItsReader() }}"
                                            id="product-status{{ $product['id'] }}" value="1"
                                            {{ $product['status'] == 1 ? 'checked' : '' }}
                                            {{ $product->request_status != 1 && $product['status'] != 1 ? 'disabled' : '' }}

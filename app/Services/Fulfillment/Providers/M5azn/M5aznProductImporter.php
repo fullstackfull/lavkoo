@@ -25,6 +25,7 @@ use App\Services\Fulfillment\Support\ProviderCurrency;
 use App\Services\Fulfillment\Support\RemoteImageFetcher;
 use App\Services\Fulfillment\Support\RowsOfAnAccount;
 use App\Services\Marketplace\PriceChangeRecorder;
+use App\Services\Storefront\HomeCountry;
 use App\Traits\FileManagerTrait;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
@@ -555,7 +556,7 @@ class M5aznProductImporter
             return null;
         }
 
-        $country = $this->providerCountry->of(ProviderCode::M5azn->value) ?? ProductCodeScope::TABLE_DEFAULT_COUNTRY;
+        $country = $this->providerCountry->of(ProviderCode::M5azn->value) ?? HomeCountry::code();
 
         return $config->servesTheShopOf($country) ? $country : null;
     }

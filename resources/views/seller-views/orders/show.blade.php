@@ -85,7 +85,7 @@
                     <h2>{{ translate('to_whom_and_how') }}</h2>
                     <div class="k-pane k-one__way">
                         <x-k.facts>
-                            <div><dt>{{ translate('customer') }}</dt><dd dir="auto">{{ !$order->is_guest && $order->customer ? trim($order->customer->f_name . ' ' . $order->customer->l_name) : translate('walk_in_customer') }}</dd></div>
+                            <div><dt>{{ translate('customer') }}</dt><dd dir="auto">{{ !$order->is_guest && $order->customer ? nameForItsReaders(trim($order->customer->f_name . ' ' . $order->customer->l_name)) : translate('walk_in_customer') }}</dd></div>
                             @if ($order->shippingAddress)
                                 @if ($city = $order->deliveryCity())<div><dt>{{ translate('city') }}</dt><dd dir="auto">{{ $city }}</dd></div>@endif
                                 {{-- Hidden on purpose; the courier gets the whole number when the parcel is handed over. --}}

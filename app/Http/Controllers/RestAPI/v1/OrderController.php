@@ -6,6 +6,7 @@ use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Identity\GuestIdentifier;
 use App\Enums\Wallet\MarketBalanceKind;
 use App\Services\Refund\RefundClaims;
+use App\Services\Refund\WhenACustomerMayAskForARefund;
 use App\Services\Wallet\MarketBalanceReader;
 use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Services\Identity\RegisteredCustomer;
@@ -748,7 +749,13 @@ class OrderController extends Controller
         $refund_request->product_id = $orderDetails->product_id;
         $refund_request->order_id = $orderDetails->order_id;
         $refund_request->refund_reason = $request->refund_reason;
-        foreach (app(RefundOrderMoney::class)->of(order: Order::find($orderDetails->order_id), table: 'refund_requests') as $column => $value) {
+        // Answered as the refusal above: the apps in use tell the customer that a request was taken wherever the status is 200.
+        $order = Order::find($orderDetails->order_id);
+        if ($refusal = WhenACustomerMayAskForARefund::whyNot(order: $order, line: $orderDetails)) {
+            return response()->json($refusal, 302);
+        }
+
+        foreach (app(RefundOrderMoney::class)->of(order: $order, table: 'refund_requests') as $column => $value) {
             $refund_request->{$column} = $value;
         }
 

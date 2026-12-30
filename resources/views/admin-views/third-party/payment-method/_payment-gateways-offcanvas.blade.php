@@ -6,7 +6,7 @@
     $credentials = app(MaskedCredentials::class);
     $mode = $gateway->mode ?: ($gateway->live_values['mode'] ?? 'test');
     $keys = $credentials->fields(set: $gateway->live_values);
-    $skip = ['gateway', 'mode', 'status', 'supported_country', $key === 'paystack' ? 'callback_url' : 'terminal_currency'];
+    $skip = ['gateway', 'mode', 'status', 'supported_country', $key === 'paystack' ? 'callback_url' : 'terminal_currency', ...($key === 'paymera' ? ['secret_key'] : [])];
     $asksForKeys = array_diff(array_keys($keys), $skip) !== [];
 @endphp
 <form action="{{ route('admin.third-party.payment-method.addon-payment-set') }}" method="POST"
@@ -103,6 +103,14 @@
                 @endif
 
                 @if($gateway->key_name === 'paymera')
+                    <x-k.line :label="translate('secret_key')" for="gateway-key-paymera-secret_key" kind="whole"
+                              :hint="translate('only_where_paymera_gave_the_shop_one_the_saved_key_is_never_shown_and_an_empty_field_leaves_it_as_it_is') . '.'">
+                        <input type="password" class="form-control" dir="ltr" autocomplete="new-password" spellcheck="false" maxlength="512" name="secret_key" id="gateway-key-paymera-secret_key"
+                               placeholder="{{ !empty($gateway->live_values['secret_key']) ? translate('unchanged') : '' }}">
+                        @if(!empty($gateway->live_values['secret_key']))
+                            <label for="gateway-key-paymera-forget"><input type="checkbox" name="forget_secret_key" id="gateway-key-paymera-forget" value="1"> {{ translate('take_the_saved_key_away') }}</label>
+                        @endif
+                    </x-k.line>
                     <x-k.line :label="translate('the_currency_this_terminal_takes')" for="gateway-key-paymera-terminal_currency" kind="whole">
                         <select class="js-select form-select w-100" id="gateway-key-paymera-terminal_currency" name="terminal_currency">
                             <option value="">{{ translate('not_recorded_every_currency_of_this_gateway_is_accepted') }}</option>

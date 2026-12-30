@@ -5,6 +5,7 @@ namespace App\Services\Theme;
 use App\Services\Fulfillment\Support\HtmlSanitizer;
 use App\Services\Theme\Components\CommonFields;
 use App\Services\Theme\Components\ComponentLibrary;
+use App\Services\Theme\Components\MarketsAsked;
 use App\Services\Theme\Components\SettingVersions;
 use Illuminate\Support\Facades\Storage;
 
@@ -405,9 +406,10 @@ class SectionRegistry
      * The settings the inspector offers for a type on one page: its own, and of the shared ones those that change something there. `on_pages` names the pages a field is
      * offered on, where it is not all of them.
      *
+     * @param  array<string, mixed>  $settings  what the section holds: a market it names stays on the form of a shop that is asked about none ({@see MarketsAsked})
      * @return array<string, array<string, mixed>>
      */
-    public function editableSchemaFor(string $type, string $page = 'home', bool $hasLook = true): array
+    public function editableSchemaFor(string $type, string $page = 'home', bool $hasLook = true, array $settings = []): array
     {
         $common = array_diff_key($this->commonSchema(), array_flip($this->types()[$type]['without'] ?? []));
         $common = match ($page) {
@@ -436,6 +438,10 @@ class SectionRegistry
                 : $field;
         }
         $schema = $this->sayingWhatTheAppLeaves($schema, $this->types()[$type]);
+        if (isset($schema['markets'])) {
+            $schema['markets']['options'] = MarketsAsked::toShowASectionIn(ticked: $settings['markets'] ?? null);
+            $schema = array_filter($schema, static fn (array $field): bool => $field['type'] !== 'markets' || $field['options'] !== []);
+        }
 
         return $hasLook ? $schema : array_filter($schema, static fn (array $field): bool => empty($field['look']));
     }

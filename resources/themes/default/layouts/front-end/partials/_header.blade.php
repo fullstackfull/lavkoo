@@ -18,6 +18,7 @@
 @php($supportTelephone = app(\App\Services\Storefront\MarketSupportTelephone::class)->shown())
 @php($storefrontChoice = app(\App\Services\Storefront\StorefrontChoice::class))
 @php($currency_model = getWebConfig(name: 'currency_model'))
+@php($whatTheWindowAsks = translate($storefrontChoice->isOffered() ? 'where_do_you_shop' : ($currency_model == 'multi_currency' ? 'currency_and_language' : 'language_of_the_shop')))
 @php($businessMode = getWebConfig(name: 'business_mode'))
 @php($languages = array_filter(is_array($web_config['language']) ? $web_config['language'] : [], static fn ($language) => $language['status'] == 1))
 @php($languageNow = collect($languages)->firstWhere('code', getDefaultLanguage()))
@@ -32,10 +33,15 @@
         <div class="lk-top__row">
             <a class="lk-top__logo" href="{{ route('home') }}" aria-label="{{ $web_config['company_name'] }}">
                 @isset($__experience)
-                    @include('partials.experience.logo')
-                    <span class="lk-top__rings" aria-hidden="true"></span>
+                    @if (app(\App\Services\Theme\UploadedLogos::class)->areWorn())
+                        @include('partials.experience.logo')
+                        @include('partials.experience.logo', ['isForAPhone' => true])
+                    @else
+                        @include('partials.experience.logo')
+                        <span class="lk-top__rings" aria-hidden="true"></span>
+                    @endif
                 @else
-                    <img src="{{ getStorageImages(path: $web_config['web_logo'], type: 'logo') }}" alt="{{ $web_config['company_name'] }}">
+                    <img src="{{ getStorageImages(path: $web_config['web_logo'], type: 'own-logo') }}" alt="{{ $web_config['company_name'] }}">
                 @endisset
             </a>
 
@@ -60,7 +66,7 @@
 
             <div class="lk-top__tools navbar-toolbar">
                 <button type="button" class="lk-top__tool is-find open-search-form-mobile" aria-label="{{ translate('search') }}"><x-lk.icon name="search" size="21" /></button>
-                <button type="button" class="lk-top__place" data-lk-open="lk-place" aria-haspopup="dialog" aria-label="{{ translate('store') }}, {{ translate('currency') }}, {{ translate('language_of_the_shop') }}">
+                <button type="button" class="lk-top__place" data-lk-open="lk-place" aria-haspopup="dialog" aria-label="{{ $storefrontChoice->isOffered() ? translate('store') . ', ' . translate('currency') . ', ' . translate('language_of_the_shop') : $whatTheWindowAsks }}">
                     <x-lk.icon name="globe" size="19" />
                     <span>
                         @if ($storefrontChoice->isOffered())<b>{{ \App\Services\Storefront\StorefrontChoice::nameOf(\App\Services\Storefront\StorefrontContext::current()->storefront) }}</b>@endif
@@ -141,13 +147,13 @@
                                         <details class="lk-nav__inside" name="lk-inside">
                                             <summary><span class="lk-arch"><img loading="lazy" width="44" height="54" src="{{ getStorageImages(path: $category?->icon_full_url, type: 'category') }}" alt=""></span>{{ $category['name'] }}<x-lk.icon name="chevron-down" size="18" /></summary>
                                             <ul>
-                                                <li><a class="is-whole" href="{{ route('category-products', ['slug' => $category['slug']]) }}">{{ translate('view_all') }}</a></li>
+                                                <li><a class="is-whole" href="{{ route('category-products', ['slug' => $category->wordInItsAddress()]) }}">{{ translate('view_all') }}</a></li>
                                                 @foreach($category['childes'] as $subCategory)
-                                                    <li><a href="{{ route('category-products', ['slug' => $subCategory['slug']]) }}">{{$subCategory['name']}}</a>
+                                                    <li><a href="{{ route('category-products', ['slug' => $subCategory->wordInItsAddress()]) }}">{{$subCategory['name']}}</a>
                                                         @if($subCategory->childes->count()>0)
                                                             <ul>
                                                                 @foreach($subCategory['childes'] as $subSubCategory)
-                                                                    <li><a href="{{ route('category-products', ['slug' => $subSubCategory['slug']]) }}">{{ $subSubCategory['name'] }}</a></li>
+                                                                    <li><a href="{{ route('category-products', ['slug' => $subSubCategory->wordInItsAddress()]) }}">{{ $subSubCategory['name'] }}</a></li>
                                                                 @endforeach
                                                             </ul>
                                                         @endif
@@ -156,7 +162,7 @@
                                             </ul>
                                         </details>
                                     @else
-                                        <a href="{{ route('category-products', ['slug' => $category['slug']]) }}"><span class="lk-arch"><img loading="lazy" width="44" height="54" src="{{ getStorageImages(path: $category?->icon_full_url, type: 'category') }}" alt=""></span>{{ $category['name'] }}</a>
+                                        <a href="{{ route('category-products', ['slug' => $category->wordInItsAddress()]) }}"><span class="lk-arch"><img loading="lazy" width="44" height="54" src="{{ getStorageImages(path: $category?->icon_full_url, type: 'category') }}" alt=""></span>{{ $category['name'] }}</a>
                                     @endif
                                 </li>
                             @endforeach
@@ -313,17 +319,17 @@
                         @endif
                         @foreach ($categories as $key=>$category)
                             <li class="lk-department">
-                                <a class="lk-department__way" href="{{ route('category-products', ['slug' => $category['slug']]) }}">
+                                <a class="lk-department__way" href="{{ route('category-products', ['slug' => $category->wordInItsAddress()]) }}">
                                     <span class="lk-arch"><img loading="lazy" width="160" height="200" src="{{ getStorageImages(path: $category?->icon_full_url, type: 'category') }}" alt=""></span>
                                     <span class="lk-department__name">{{ $category->name }}</span>
                                 </a>
                                 @if ($category->childes->count() > 0)
                                     <div class="mega_menu">
                                         @foreach ($category->childes as $sub_category)
-                                            <a href="{{ route('category-products', ['slug' => $sub_category['slug']]) }}">{{ $sub_category->name }}</a>
+                                            <a href="{{ route('category-products', ['slug' => $sub_category->wordInItsAddress()]) }}">{{ $sub_category->name }}</a>
                                             @if ($sub_category->childes->count() >0)
                                                 @foreach ($sub_category->childes as $sub_sub_category)
-                                                    <a class="is-deeper" href="{{ route('category-products', ['slug' => $sub_sub_category['slug']]) }}">{{ $sub_sub_category->name }}</a>
+                                                    <a class="is-deeper" href="{{ route('category-products', ['slug' => $sub_sub_category->wordInItsAddress()]) }}">{{ $sub_sub_category->name }}</a>
                                                 @endforeach
                                             @endif
                                         @endforeach
@@ -348,7 +354,7 @@
 </header>
 
 {{-- Where one shops: the country with its money and the language, and who to ask. Each country is a form because choosing is a change, and the server answers it by sending the visitor to the same page inside it. --}}
-<x-lk.window id="lk-place" kind="near" wide="420" :title="translate('where_do_you_shop')">
+<x-lk.window id="lk-place" kind="near" wide="420" :title="$whatTheWindowAsks">
     @if($storefrontChoice->isOffered())
         <div class="lk-place__shops" role="group" aria-label="{{ translate('store') }}">
             @foreach($storefrontChoice->offered() as $storefront)
@@ -377,7 +383,7 @@
         <h3>{{ translate('language_of_the_shop') }}</h3>
         <div class="lk-chips">
             @foreach($languages as $data)
-                <button type="button" class="lk-chip change-language" data-action="{{route('change-language')}}" data-language-code="{{$data['code']}}" aria-pressed="{{ $data['code'] == getDefaultLanguage() ? 'true' : 'false' }}" lang="{{ $data['code'] }}">{{ languageNameForItsReaders(code: $data['code'], name: $data['name']) }}</button>
+                <button type="button" class="lk-chip change-language" data-action="{{route('change-language')}}" data-language-code="{{$data['code']}}" aria-pressed="{{ $data['code'] == getDefaultLanguage() ? 'true' : 'false' }}" lang="{{ \App\Services\Localization\LanguageOfAFolder::of($data['code']) }}">{{ languageNameForItsReaders(code: $data['code'], name: $data['name']) }}</button>
             @endforeach
         </div>
     </div>

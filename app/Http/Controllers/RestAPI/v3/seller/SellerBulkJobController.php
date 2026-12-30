@@ -9,6 +9,7 @@ use App\Services\DeveloperPortal\ApiDoc;
 use App\Services\Marketplace\Bulk\SellerBulkJobService;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\SellerPrincipal;
+use App\Services\OperationalCosts\Reports\CsvExporter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -146,6 +147,7 @@ class SellerBulkJobController extends Controller
 
         return response()->streamDownload(function () use ($rows) {
             $handle = fopen('php://output', 'w');
+            fwrite($handle, CsvExporter::BYTE_ORDER_MARK);
             fputcsv($handle, [translate('product_id'), translate('product'), translate('reason')]);
             foreach ($rows as $row) {
                 fputcsv($handle, [$row['product_id'], $row['name'], $row['message']]);

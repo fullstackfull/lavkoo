@@ -4,7 +4,7 @@ namespace App\Services\Monitoring\Support;
 
 use Illuminate\Support\Facades\DB;
 
-/** Where monitoring keeps what it measures. Neither its connection nor a migration of its tables is in this repository: a host has them where they were laid by hand. */
+/** Where monitoring keeps what it measures, and what of it a host is still without: the connection that `config/monitoring.php` names, or a table of its migrations. */
 final class MonitoringStore
 {
     /** What a host lacks before it can keep a row of this table, in words for its operator, or null when nothing is missing. */

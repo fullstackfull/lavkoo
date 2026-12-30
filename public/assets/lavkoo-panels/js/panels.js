@@ -21,7 +21,10 @@
         return said;
     };
 
-    window.lavkooPanels = { token, chartColours, amount, ask };
+
+    // Arabic is written with and without its marks, and French without its accents where somebody is in haste: a name must be found either way.
+    const plain = (words) => words.toLocaleLowerCase().replace(/œ/g, 'oe').normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g, '').replace(/[\u0622\u0623\u0625]/g, '\u0627').replace(/\u0629/g, '\u0647').replace(/\u0649/g, '\u064a').trim();
+    window.lavkooPanels = { token, chartColours, amount, ask, plain };
 
     const folded = 'lavkoo-panels-folded';
     const foldedGroups = () => {
@@ -53,9 +56,6 @@
         const names = foldedGroups().filter((name) => name !== nameOf(group));
         localStorage.setItem(folded, JSON.stringify(closed ? names.concat(nameOf(group)) : names));
     };
-
-    // Arabic is written with and without its marks, and the menu must be found either way.
-    const plain = (words) => words.toLocaleLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g, '').replace(/[\u0622\u0623\u0625]/g, '\u0627').replace(/\u0629/g, '\u0647').replace(/\u0649/g, '\u064a').trim();
 
     const filterMenu = (panel, words) => {
         const wanted = plain(words);

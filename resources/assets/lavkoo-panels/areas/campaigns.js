@@ -2,7 +2,7 @@
 (() => {
     'use strict';
 
-    const { isStill, onStart, whenChanged } = window.lavkooPanels;
+    const { isStill, onStart, plain, whenChanged } = window.lavkooPanels;
     const tell = (field) => ['input', 'change'].forEach((name) => field.dispatchEvent(new Event(name, { bubbles: true })));
     const write = (field, value) => { field.value = value ?? ''; tell(field); };
 
@@ -498,11 +498,11 @@
         });
     };
     const findIn = (field) => {
-        const lines = [...document.querySelectorAll(field.dataset.kFindIn)].map((line) => [line, line.textContent.toLowerCase()]);
+        const lines = [...document.querySelectorAll(field.dataset.kFindIn)].map((line) => [line, plain(line.textContent)]);
         const none = document.querySelector('[data-k-find-none]');
         field.addEventListener('keydown', (event) => { if (event.key === 'Enter') event.preventDefault(); });
         field.addEventListener('input', () => {
-            const words = field.value.toLowerCase().trim().split(/\s+/);
+            const words = plain(field.value).split(/\s+/);
             lines.forEach(([line, text]) => { line.hidden = !words.every((word) => text.includes(word)); });
             none.hidden = lines.some(([line]) => !line.hidden);
         });

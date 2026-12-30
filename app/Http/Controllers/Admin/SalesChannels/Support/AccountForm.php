@@ -139,6 +139,9 @@ final class AccountForm
                 && ($account === null || $this->mayChange(setting: $setting, account: $account)),
             ARRAY_FILTER_USE_KEY,
         );
+        if (($settings['storefront_code'] ?? null) === ChannelSettings::TRENDYOL_TURKEY && !in_array(ChannelSettings::TRENDYOL_TURKEY, ChannelSettings::marketsOf('trendyol'), true)) {
+            $settings['storefront_code'] = '';
+        }
         $data = [
             'name' => $validated['name'],
             'external_account_id' => $validated['external_account_id'],
@@ -237,7 +240,10 @@ final class AccountForm
         }
 
         return $flags(['auto_link_exact_barcode', 'prices_include_tax', 'route_cod_orders', 'auto_restock_accepted_returns']) + [
-            'settings.storefront_code' => ['nullable', 'string', Rule::in(ChannelSettings::marketsOf('trendyol'))],
+            // In a shop of a country Trendyol does not serve, an empty answer would quietly connect the Turkish marketplace, so that one is an answer of its own.
+            'settings.storefront_code' => $creating && ChannelSettings::asksForItsCountry('trendyol')
+                ? ['required', 'string', Rule::in([...ChannelSettings::marketsOf('trendyol'), ChannelSettings::TRENDYOL_TURKEY])]
+                : ['nullable', 'string', Rule::in(ChannelSettings::marketsOf('trendyol'))],
             'settings.integration_name' => ['required', 'string', 'regex:/^[A-Za-z0-9]{1,30}$/'],
             'settings.accept_language' => ['required', Rule::in(['ar', 'en', 'tr'])],
             'settings.torod_reference_field' => ['required', Rule::in(['order_number', 'package_id', 'tracking_number'])],

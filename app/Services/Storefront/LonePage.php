@@ -2,9 +2,14 @@
 
 namespace App\Services\Storefront;
 
+use App\Http\Middleware\EncryptCookies;
+use App\Services\Localization\LanguageOfAFolder;
 use App\Services\Theme\Experience\ExperienceContract;
 use App\Services\Theme\StorefrontThemeRenderer;
 use App\Services\Theme\ThemeManager;
+use Illuminate\Cookie\CookieValuePrefix;
+use Illuminate\Routing\Exceptions\InvalidSignatureException;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
@@ -21,13 +26,44 @@ final class LonePage
     /** Settles the language before the first word is asked for. Without a shop to ask it is the reader's own, for this one page. */
     public static function speak(): void
     {
+        rescue(self::recogniseTheReader(...), report: false);
         if (rescue(static fn (): bool => translate('home') !== null, false, report: false)) {
             return;
         }
 
-        $speaksEnglish = str_starts_with((string) request()->getPreferredLanguage(), 'en');
-        session()->now('local', $speaksEnglish ? 'en' : 'sa');
-        session()->now('direction', $speaksEnglish ? 'ltr' : 'rtl');
+        $language = LanguageOfAFolder::withoutAShopToAsk(asked: request()->getPreferredLanguage());
+        session()->now('local', $language);
+        session()->now('direction', LanguageOfAFolder::isWrittenFromRightToLeft($language) ? 'rtl' : 'ltr');
+    }
+
+    /**
+     * An address where nothing lives passes none of the doors behind which a reader is known, so their session is opened here, to be read and never written back.
+     * Without it whoever reads the shop in Arabic is told in the shop's first language that there is no such page.
+     */
+    private static function recogniseTheReader(): void
+    {
+        $session = session()->driver();
+        $name = $session->getName();
+        $kept = request()->cookies->get($name);
+        if ($session->isStarted() || !is_string($kept)) {
+            return;
+        }
+
+        $id = CookieValuePrefix::validate($name, Crypt::decrypt($kept, EncryptCookies::serialized($name)), Crypt::getAllKeys());
+        if ($id !== null) {
+            $session->setId($id);
+            $session->start();
+        }
+    }
+
+    /** In the words of whoever refused; the two sentences the framework has of its own are English in every language, so they are said here. */
+    public static function whyItIsRefused(Throwable $refusal): string
+    {
+        return match (true) {
+            $refusal instanceof InvalidSignatureException => translate('this_link_is_incomplete_or_no_longer_works'),
+            in_array($refusal->getMessage(), ['', 'This action is unauthorized.'], true) => translate('it_belongs_to_somebody_else_or_asks_for_a_right_you_do_not_have'),
+            default => __($refusal->getMessage()),
+        };
     }
 
     /** @return array<string, mixed> */

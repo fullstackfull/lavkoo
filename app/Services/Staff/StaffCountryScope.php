@@ -10,6 +10,7 @@ use App\Services\Marketplace\SellerMarketScope;
 use App\Services\SalesChannels\Inventory\InventoryLocationMarket;
 use App\Services\SalesChannels\Support\ChannelAccountCountry;
 use App\Services\Storefront\CouponCountry;
+use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCategoryShippingCosts;
 use App\Services\Storefront\StorefrontCountry;
@@ -55,9 +56,6 @@ final class StaffCountryScope
 
     /** The permission the orders and the refund requests are read with, wherever they are read. */
     private const MODULE_OF_THE_ORDERS = 'orders';
-
-    /** The country of a product no path gave one to: the default of the column. A bulk import without a country and a new product while countries are not tracked take it. */
-    public const TABLE_DEFAULT_COUNTRY = 'SA';
 
     private const MASTER_ADMIN_ROLE_ID = 1;
 
@@ -609,7 +607,7 @@ final class StaffCountryScope
         return match (true) {
             $bound === null => null,
             $countriesAreTracked => $this->theOnlyCountryHeld(),
-            default => in_array(self::TABLE_DEFAULT_COUNTRY, $bound, true) ? self::TABLE_DEFAULT_COUNTRY : null,
+            default => in_array(HomeCountry::code(), $bound, true) ? HomeCountry::code() : null,
         };
     }
 

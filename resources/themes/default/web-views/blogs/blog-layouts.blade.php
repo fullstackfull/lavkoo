@@ -6,9 +6,8 @@
 
 <head>
     <meta charset="utf-8">
-    <title>@yield('title')</title>
+    <title>@include('web-views.partials._name-of-the-page')</title>
     <meta name="_token" content="{{csrf_token()}}">
-    <meta name="robots" content="index, follow">
     <meta property="og:site_name" content="{{ $web_config['company_name'] }}" />
 
     <meta name="google-site-verification" content="{{getWebConfig('google_search_console_code')}}">
@@ -17,8 +16,9 @@
     <meta name="yandex-verification" content="{{getWebConfig('yandex_webmaster_code')}}">
 
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ $web_config['fav_icon']['path'] ?? '' }}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ $web_config['fav_icon']['path'] ?? '' }}">
+    @php([$ownTabIcon, $ownHomeScreenIcon] = [getStorageImages(path: null, type: 'own-icon'), getStorageImages(path: null, type: 'own-app-icon')])
+    <link rel="apple-touch-icon" href="{{ $web_config['fav_icon']['path'] ?? $ownHomeScreenIcon ?? '' }}">
+    <link rel="icon" href="{{ $web_config['fav_icon']['path'] ?? $ownTabIcon ?? '' }}">
     <link rel="stylesheet" media="screen" href="{{ theme_asset(path: 'public/assets/front-end/css/theme.css') }}">
     <noscript id="on-demand">
         <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/font-awesome.min.css') }}">
@@ -30,7 +30,7 @@
 
     @stack('css_or_js')
 
-    @include(VIEW_FILE_NAMES['robots_meta_content_partials'])
+    @include(VIEW_FILE_NAMES['robots_meta_content_partials'], ['pictureOfTheShop' => \App\Services\Seo\PictureOnASharedLink::firstOf()])
 
     <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/home.css') }}"/>
     <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/responsive1.css') }}"/>
@@ -127,7 +127,7 @@
 <span id="route-product-restock-request" data-url="{{ route('cart.product-restock-request') }}"></span>
 <span id="password-error-message" data-max-character="{{translate('at_least_8_characters').'.'}}" data-uppercase-character="{{translate('at_least_one_uppercase_letter_').'(A...Z)'.'.'}}" data-lowercase-character="{{translate('at_least_one_lowercase_letter_').'(a...z)'.'.'}}"
       data-number="{{translate('at_least_one_number').'(0...9)'.'.'}}" data-symbol="{{translate('at_least_one_symbol').'(!...%)'.'.'}}"></span>
-<span class="system-default-country-code" data-value="{{ \App\Services\Storefront\StorefrontCatalog::countryOfTheVisitor() ?? getWebConfig(name: 'country_code') ?? 'us' }}"></span>
+<span class="system-default-country-code" data-value="{{ \App\Services\Storefront\StorefrontCatalog::countryOfTheVisitor() ?? getWebConfig(name: 'country_code') ?? \App\Services\Storefront\HomeCountry::code() }}"></span>
 <span id="system-session-direction" data-value="{{ session()->get('direction') ?? 'ltr' }}"></span>
 
 <span id="is-request-customer-auth-sign-up" data-value="{{ Request::is('customer/auth/sign-up*') ? 1:0 }}"></span>

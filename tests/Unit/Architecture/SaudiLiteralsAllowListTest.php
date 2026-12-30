@@ -65,17 +65,29 @@ class SaudiLiteralsAllowListTest extends TestCase
      * @var array<string, array<string, array{count: int, category: string, owner: string, why: string}>>
      */
     private const ALLOWED = [
+        'config/home.php' => [
+            'SA' => ['count' => 2, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'config/home.php', 'why' => 'the one place a shop\'s own country is written, and the country the platform was written for is what it starts with'],
+            'sa' => ['count' => 1, 'category' => self::MARKET_LIST, 'owner' => 'config/home.php', 'why' => 'one row of the countries a shop may be a shop of, beside AE, KW, IQ and SY'],
+            'SAR' => ['count' => 1, 'category' => self::MARKET_LIST, 'owner' => 'config/home.php', 'why' => 'one row of the countries a shop may be a shop of, beside AE, KW, IQ and SY'],
+            '966' => ['count' => 1, 'category' => self::MARKET_LIST, 'owner' => 'config/home.php', 'why' => 'one row of the countries a shop may be a shop of, beside AE, KW, IQ and SY'],
+        ],
+        'app/Services/Storefront/HomeCountry.php' => [
+            'SA' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'config/home.php', 'why' => 'what a configuration cached before config/home.php was there leaves in force: the answer such an installation gave before'],
+            'sa' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'config/home.php', 'why' => 'what a configuration cached before config/home.php was there leaves in force: the answer such an installation gave before'],
+            'SAR' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'config/home.php', 'why' => 'what a configuration cached before config/home.php was there leaves in force: the answer such an installation gave before'],
+            '966' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'config/home.php', 'why' => 'what a configuration cached before config/home.php was there leaves in force: the answer such an installation gave before'],
+        ],
+        'app/Services/Address/StorefrontAddressService.php' => [
+            'SA' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'config/home.php', 'why' => 'asks whether the shop is a Saudi one, so that the two spellings of a number are compared by the rule of its own country elsewhere'],
+        ],
+        'app/Services/MyFatoorah/GatewayConfigRepository.php' => [
+            'SA' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'config/home.php', 'why' => 'asks whether the shop is a Saudi one, because the provider goes by the name of its country there alone'],
+        ],
+        'app/Services/Localization/LanguageOfAFolder.php' => [
+            'sa' => ['count' => 2, 'category' => self::NOT_SAUDI, 'owner' => 'config/home.php', 'why' => 'one of the codes a shop files its Arabic under, beside iq, sy and ks; it chooses a language, never a market'],
+        ],
         'app/Services/EmailTemplateService.php' => [
             '966' => ['count' => 1, 'category' => self::NOT_SAUDI, 'owner' => 'none', 'why' => 'three digits inside the fingerprint of an old letter text, not a dialling code'],
-        ],
-        'app/Services/Installation/OpeningWords.php' => [
-            'sa' => ['count' => 1, 'category' => self::NOT_SAUDI, 'owner' => 'none', 'why' => 'the folder the Arabic texts lie in, for a browser that asks for Arabic before there is a shop; it chooses a language, never a market'],
-        ],
-        'app/Traits/PushNotificationTrait.php' => [
-            'sa' => ['count' => 1, 'category' => self::NOT_SAUDI, 'owner' => 'none', 'why' => 'one of the codes a shop files its Arabic under, beside ae, sy and ks; it chooses the language in which "two hours ago" is said, never a market'],
-        ],
-        'app/Services/Localization/LanguageFileOfTheReader.php' => [
-            'sa' => ['count' => 1, 'category' => self::NOT_SAUDI, 'owner' => 'none', 'why' => 'the folder the Arabic texts lie in; it chooses a language, never a market'],
         ],
         'app/Enums/GlobalConstant.php' => [
             'SA' => ['count' => 2, 'category' => self::WORLD_LIST, 'owner' => 'none: a list of every country', 'why' => 'two rows of the country lists, beside every other country'],
@@ -92,41 +104,18 @@ class SaudiLiteralsAllowListTest extends TestCase
         'app/Traits/PaymentGatewayTrait.php' => [
             'SAR' => ['count' => 7, 'category' => self::WORLD_LIST, 'owner' => 'GCC-05 (storefront currency) reads these lists, it does not own them', 'why' => 'the riyal named in seven gateways\' lists of the currencies they take, each beside many others; GCC-05 asks a gateway whether it takes a storefront\'s currency by reading exactly these lists'],
         ],
-        'app/Http/Controllers/RestAPI/v1/CustomerController.php' => [
-            'sa' => ['count' => 1, 'category' => self::NOT_SAUDI, 'owner' => 'none', 'why' => 'the language code Arabic is kept under; an application that sends sy is kept as reading Arabic, never as shopping in a market'],
-        ],
         'app/Http/Middleware/APILocalizationMiddleware.php' => [
             'sa' => ['count' => 1, 'category' => self::NOT_SAUDI, 'owner' => 'none', 'why' => 'older customer-app builds sent a country code where a locale was expected, so sa is mapped to ar; it chooses a language, never a market'],
         ],
-        'app/Services/SellerCenter/Shell.php' => [
-            'sa' => ['count' => 2, 'category' => self::NOT_SAUDI, 'owner' => 'none', 'why' => 'a language code in the seller centre\'s right-to-left and Arabic lists, beside sy; it chooses a text direction, never a market'],
-        ],
-        'app/Services/Fulfillment/Support/CurrencyCode.php' => [
-            'SAR' => ['count' => 2, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-05 (storefront currency); M2-19', 'why' => 'the fulfillment layer falls back to the riyal when the config names no currency, so a storefront with its own currency must not read this'],
-        ],
-        'app/Services/OperationalCosts/Support/FxConverter.php' => [
-            'SAR' => ['count' => 2, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-05 (storefront currency); M2-19', 'why' => 'operational costs are converted against a base currency that falls back to the riyal'],
-        ],
-        'app/Services/MyFatoorah/GatewayConfigRepository.php' => [
-            'SAR' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-05 (storefront currency); D2 payment gateways', 'why' => 'the MyFatoorah gateway currency falls back to the riyal when the config names none'],
-        ],
         'config/fulfillment.php' => [
-            'SAR' => ['count' => 4, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-05 (storefront currency); M2-19', 'why' => 'the fulfillment currency\'s own default, the map that reads this platform\'s spelling KSA as the riyal, and the currency each carrier\'s SAUDI account settles in, which is stated for that account alone (c:353)'],
+            'SAR' => ['count' => 3, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-05 (storefront currency); M2-19', 'why' => 'the fulfillment currency\'s own default, the map that reads this platform\'s spelling KSA as the riyal, and the currency each carrier\'s SAUDI account settles in, which is stated for that account alone (c:353)'],
             'SA' => ['count' => 6, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'M2-19; H1 couriers', 'why' => 'the fulfillment layer\'s default country, and what is stated for each carrier\'s SAUDI account and for no other (c:353): the code it is stated under, the country its goods leave from and, for M5AZN, the country its orders name when nothing says where they are going'],
         ],
         'config/myfatoorah.php' => [
-            'SAR' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-05 (storefront currency); D2 payment gateways', 'why' => 'the gateway currency\'s own default'],
             'SA' => ['count' => 1, 'category' => self::MARKET_LIST, 'owner' => 'D2-07 (gateway accounts per company)', 'why' => 'one row of `account_hosts`, beside AE, KW, QA, BH and OM: the host a company\'s own account is called on in each country'],
         ],
-        'config/operational_costs.php' => [
-            'SAR' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-05 (storefront currency)', 'why' => 'the base currency\'s own default'],
-        ],
-        'app/Services/SalesChannels/Amazon/AmazonConnector.php' => [
-            'SAR' => ['count' => 1, 'category' => self::PROVIDER_DEFAULT, 'owner' => 'H2 sales channels; M2-09', 'why' => 'a listing update falls back to the riyal when neither the update nor the account names a currency'],
-        ],
         'app/Services/SalesChannels/Support/ChannelSettings.php' => [
-            'SA' => ['count' => 3, 'category' => self::PROVIDER_DEFAULT, 'owner' => 'H2 sales channels; M2-09, H2-02', 'why' => 'the Trendyol storefronts the platform knows (SA, AE, KW), the noon countries it knows (SA, AE, EG) and the Saudi default of the storefront_code setting. The third arrived with the noon account form: noon publishes its own list of countries and Saudi Arabia is on it, which is a fact about noon and not a default of ours'],
-            'sa' => ['count' => 1, 'category' => self::PROVIDER_DEFAULT, 'owner' => 'H2 sales channels; M2-09', 'why' => 'the Saudi default of a channel account\'s country_code setting'],
+            'SA' => ['count' => 2, 'category' => self::PROVIDER_DEFAULT, 'owner' => 'H2 sales channels; M2-09, H2-02', 'why' => 'the Trendyol storefronts the platform knows (SA, AE, KW) and the noon countries it knows (SA, AE, EG). The second arrived with the noon account form: noon publishes its own list of countries and Saudi Arabia is on it, which is a fact about noon and not a default of ours'],
         ],
         'config/sales_channels.php' => [
             'SA' => ['count' => 4, 'category' => self::MARKET_LIST, 'owner' => 'H2-07', 'why' => 'one row of each channel\'s `serves` list -- trendyol (SA, AE, KW), noon (SA, AE, EG) and amazon (SA, AE) -- beside the other markets of each. These are the markets a VENDOR says it serves, carried as data with their source and `verified: false` rather than hard-coded in a class, so Saudi Arabia appears once per channel and not as a default. The fourth occurrence is the SA row of `own_warehouse_source_by_market` (M2-07), which reads its own environment variable beside the other five and is empty until an operator sets one'],
@@ -143,61 +132,30 @@ class SaudiLiteralsAllowListTest extends TestCase
         'app/Http/Controllers/Admin/SalesChannels/ChannelLabels.php' => [
             'SA' => ['count' => 1, 'category' => self::PROVIDER_DEFAULT, 'owner' => 'H2 sales channels', 'why' => 'the choices offered for the Trendyol storefront setting (SA, AE, KW, none), already more than Saudi'],
         ],
-        'app/Services/Fulfillment/Support/MarketPhone.php' => [
-            'SA' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-02/GCC-03 (storefronts); C-15', 'why' => 'the market a shipment is read as when the order records none, which is what every order placed before markets existed is'],
-        ],
         'app/Services/Fulfillment/Support/SaudiPhone.php' => [
+            'SA' => ['count' => 2, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'config/home.php', 'why' => 'asks whether the shop is a Saudi one, so that a number typed without a code is read as Saudi only there'],
             '966' => ['count' => 3, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'M2-19; H1 couriers', 'why' => 'the normaliser that turns every spelling of a Saudi number into one form; a non-Saudi number must not be given to it. Three occurrences: the Saudi row of the trunk-zero dialling-code list, the prefix the normaliser reads, and the prefix the two-spellings comparison refuses to answer for'],
         ],
-        'app/Services/MyFatoorah/PaymentInitiationService.php' => [
-            '966' => ['count' => 3, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'M2-19; D2 payment gateways', 'why' => 'splitting a Saudi number into its dialling code and local part, longest prefix first'],
-        ],
-        'app/Services/SalesChannels/Dispatch/ChannelOrderMarket.php' => [
-            'SA' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'M2-19; H2 sales channels', 'why' => 'COUNTRY_OF_AN_UNMARKED_ORDER: the one country a marketplace order may be delivered in while an order says no market. Once it says one, the delivery is compared with the market of the channel account'],
+        'app/Services/Platform/PolicyRegistry.php' => [
+            'SAR' => ['count' => 1, 'category' => self::MARKET_LIST, 'owner' => 'G-14', 'why' => 'the money of one of the amounts above which a refund waits for a second person: one row for each money a market sells in, beside the dirham, the dinars and the pound'],
         ],
         'app/Services/SalesChannels/Dispatch/ChannelRecipient.php' => [
             'SA' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'M2-19; H2 sales channels', 'why' => 'the market whose number is refused under the reason code it has always had; every other market has the general one, and which country a recipient may be in is asked of ChannelOrderMarket'],
         ],
-        'app/Services/Storefront/LonePage.php' => [
-            'sa' => ['count' => 1, 'category' => self::NOT_SAUDI, 'owner' => 'none', 'why' => 'the folder the Arabic texts lie in, for a page that stands alone before there is a session; it chooses a language, never a market'],
-        ],
         'app/Services/Storefront/StorefrontChoice.php' => [
             'SA' => ['count' => 1, 'category' => self::WORLD_LIST, 'owner' => 'none: a list of the markets by their names', 'why' => 'one of the six markets that have a name in every language, beside the other five'],
         ],
-        'app/Services/Storefront/StorefrontContext.php' => [
-            'SA' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-02/GCC-03 (storefronts); M2-19', 'why' => 'UNSCOPED_COUNTRY: the country a request belonging to no storefront is read as, which is what the whole platform was before storefronts existed. A storefront request never reads it'],
-        ],
-        'app/Services/Storefront/StorefrontMarketRows.php' => [
-            'SA' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'H1-14 (local shipping rules per market); M2-19', 'why' => 'UNMARKED_ROWS_BELONG_TO: the market a shipping row that names none belongs to, which is the only market this platform has ever had rows for. Read while the configuration names no default'],
-        ],
-        'app/Services/Storefront/StorefrontResolver.php' => [
-            'SA' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-02/GCC-03 (storefronts); M2-19', 'why' => 'BUILT_IN_COUNTRY: the one storefront the platform resolves to while none is configured'],
-            'sa' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-02/GCC-03 (storefronts); M2-19', 'why' => 'the url path of that built-in storefront'],
-            'SAR' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-05 (storefront currency); M2-19', 'why' => 'the currency of that built-in storefront'],
-        ],
-        'app/Services/Staff/StaffCountryScope.php' => [
-            'SA' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'K-09 (staff country scopes); M2-19', 'why' => 'TABLE_DEFAULT_COUNTRY: the default of the scope column, so a staff row written before anyone is given a country reads as the market the platform already served'],
-        ],
-        'app/Services/Catalog/ProductCodeScope.php' => [
-            'SA' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'B-04..B-07 (product identity per country); M2-19', 'why' => 'TABLE_DEFAULT_COUNTRY: the default of the product country column, so a product row written before the identity migration reads as the market the platform already served'],
-        ],
-        'app/Services/PlatformAdmin/PlatformMarkets.php' => [
-            'SA' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-20 (owner super admin); M2-19', 'why' => 'FALLBACK_DEFAULT_COUNTRY: the market the control tower opens on when the configuration names none'],
-        ],
         'app/Services/Marketing/MarketingConsent.php' => [
             'SA' => ['count' => 1, 'category' => self::MARKET_LIST, 'owner' => 'A2-13/I1-08 (marketing consent per market)', 'why' => 'one row of MARKETS, beside AE, KW, QA, BH and OM'],
-        ],
-        'app/Services/Marketing/MarketingMarket.php' => [
-            'SA' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'A2-13/I1-08 (marketing consent per market); M2-19', 'why' => 'the home market a configuration naming none, or naming something that is not one of the six, falls back to'],
         ],
         'app/Services/SalesChannels/Support/ChannelAccountCountry.php' => [
             'SA' => ['count' => 1, 'category' => self::PROVIDER_DEFAULT, 'owner' => 'the sales channels (M2-19)', 'why' => 'one row of the map from a marketplace id to its country: A17E79C6D8DWNP is the Saudi marketplace, and the map carries the other markets beside it'],
         ],
         'config/marketing.php' => [
-            'SA' => ['count' => 2, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'A2-13/I1-08 (marketing consent per market); M2-19', 'why' => 'two occurrences: the SA row of the per-market consent-policy map, which reads its own environment variable like the other five, and the home market a configuration naming none falls back to'],
+            'SA' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'A2-13/I1-08 (marketing consent per market); M2-19', 'why' => 'two occurrences: the SA row of the per-market consent-policy map, which reads its own environment variable like the other five, and the home market a configuration naming none falls back to'],
         ],
         'config/gcc.php' => [
-            'SA' => ['count' => 5, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-02/GCC-03 (storefronts); M2-19', 'why' => 'five occurrences: the default of GCC_DEFAULT_COUNTRY, the SA row of the storefront list beside the other five, the SA row of the phone rules beside the other five (C-15), the SA row of the postal-code rules beside the other five (H1-05), and the one entry of `grandfathered` -- the market whose behaviour must not change when the switches go on'],
+            'SA' => ['count' => 3, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-02/GCC-03 (storefronts); M2-19', 'why' => 'five occurrences: the default of GCC_DEFAULT_COUNTRY, the SA row of the storefront list beside the other five, the SA row of the phone rules beside the other five (C-15), the SA row of the postal-code rules beside the other five (H1-05), and the one entry of `grandfathered` -- the market whose behaviour must not change when the switches go on'],
             '966' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-02/GCC-03 (storefronts); C-15', 'why' => "the Kingdom's dialling code in the SA row of the phone rules, beside the dialling codes of the other five markets; it moved here out of the Torod payload builder, which no longer carries one"],
             'sa' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-02/GCC-03 (storefronts); M2-19', 'why' => 'the url path of the SA storefront, beside the paths of the other five'],
             'SAR' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-05 (storefront currency); M2-19', 'why' => 'the currency of the SA storefront, beside the currencies of the other five'],
@@ -217,12 +175,6 @@ class SaudiLiteralsAllowListTest extends TestCase
         ],
         'app/Services/Approvals/SecondApprover.php' => [
             'SAR' => ['count' => 1, 'category' => self::MARKET_LIST, 'owner' => 'G-14 (a second approver of a refund)', 'why' => 'one row of REFUND_AMOUNTS, beside AED, KWD, QAR, BHD and OMR: the setting that holds each currency\'s own amount, because one figure is not the same money in six currencies'],
-        ],
-        'app/Services/Theme/Starters/StarterContent.php' => [
-            'sa' => ['count' => 1, 'category' => self::NOT_SAUDI, 'owner' => 'none', 'why' => 'one of the codes a shop files its Arabic under, beside ae and ar; it chooses the words of a ready-made theme, never a market'],
-        ],
-        'app/Services/Theme/OfferCalendar.php' => [
-            'sa' => ['count' => 1, 'category' => self::NOT_SAUDI, 'owner' => 'none', 'why' => 'one of the codes a shop files its Arabic under, beside ae and ks; it chooses how a date is written, never a market'],
         ],
         'app/Services/ShippingAddressService.php' => [
             'SA' => ['count' => 3, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'the address system (docs/address/README.md); h:105', 'why' => 'the market whose rules an address always had: its places are listed whatever the switch of the other five says, a region of another market is refused while that switch is off, and its refusal of a phone keeps its own words'],
@@ -328,7 +280,9 @@ class SaudiLiteralsAllowListTest extends TestCase
         // account of that carrier inherited them, for what config/fulfillment.php states of the SAUDI account alone. The riyal it settles in is
         // stated beside them, so the two entries of that file count more occurrences, and an account of another country has none of them.
         // Then 30: the money of an Odoo reconciliation is the currency of the company's own market, so the page's riyal is no longer code.
-        $this->assertCount(30, $toMove, "the number of Saudi defaults the plan still has to move changed. If a default moved to a setting, delete its entry and lower this number; if one was added, that is a regression:\n - " . implode("\n - ", $toMove));
+        // Then 19: a shop's own country is written once, in config/home.php, and what stood for it in fifteen files reads it from there.
+        // Then 18: a new noon account starts in the shop's own country, so the `country_code` it started with is no longer code.
+        $this->assertCount(18, $toMove, "the number of Saudi defaults the plan still has to move changed. If a default moved to a setting, delete its entry and lower this number; if one was added, that is a regression:\n - " . implode("\n - ", $toMove));
     }
 
     public function test_the_scanner_reads_literals_and_not_prose(): void

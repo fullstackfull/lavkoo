@@ -56,7 +56,7 @@ return [
     */
     'stop_selling_when_a_product_leaves_a_provider' => filter_var(env('FULFILLMENT_STOP_SELLING_WHEN_A_PRODUCT_LEAVES_A_PROVIDER', true), FILTER_VALIDATE_BOOLEAN),
 
-    'currency' => env('FULFILLMENT_CURRENCY', 'SAR'),
+    'currency' => env('FULFILLMENT_CURRENCY', (require __DIR__ . '/home.php')['currency']),
 
     /*
     | WHICH currency a courier is paid in for an order (C-15, finding E11-F02), which is not the same question as how many decimals

@@ -83,7 +83,7 @@ final class WordsOfTheVisits
         };
     }
 
-    /** The market whose own money it is, or the only one that sells in it. */
+    /** The market whose own money it is, or the only one that sells in it; none where the shop sells in one country and the money is its own. */
     public static function marketOf(?string $currencyCode): ?string
     {
         $storefronts = StorefrontResolver::fromConfig();
@@ -92,11 +92,13 @@ final class WordsOfTheVisits
 
         $home = substr((string) $currencyCode, 0, 2);
 
-        return match (true) {
+        $market = match (true) {
             in_array($home, $markets, true) => $home,
             count($markets) === 1 => $markets[0],
             default => null,
         };
+
+        return StorefrontChoice::isTold(country: $market) ? $market : null;
     }
 
     /** How long ago it was; what is less than a minute old is told as that, because nobody counts its seconds. */

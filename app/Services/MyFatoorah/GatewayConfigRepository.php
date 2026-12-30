@@ -2,6 +2,7 @@
 
 namespace App\Services\MyFatoorah;
 
+use App\Services\Storefront\HomeCountry;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -50,6 +51,12 @@ class GatewayConfigRepository
 
     private ?GatewayConfig $cached = null;
 
+    /** What a customer reads until the owner names the gateway: the provider goes by its country in Saudi Arabia alone. */
+    public static function titleAsShipped(): string
+    {
+        return 'MyFatoorah — ماي فاتورة' . (HomeCountry::is('SA') ? ' السعودية' : '');
+    }
+
     public function forget(): void
     {
         $this->cached = null;
@@ -81,7 +88,7 @@ class GatewayConfigRepository
             apiKey: $apiKey,
             webhookSecret: $this->readSecret($values, 'webhook_secret'),
             baseUrl: $this->baseUrlFor($mode),
-            currency: strtoupper((string) config('myfatoorah.currency', 'SAR')),
+            currency: strtoupper((string) config('myfatoorah.currency')),
             title: (string) ($additional['gateway_title'] ?? 'MyFatoorah'),
             enabledMethods: array_values(array_filter((array) ($additional['enabled_methods'] ?? []), 'is_string')),
             accountMethods: is_array($additional['account_methods'] ?? null) ? $additional['account_methods'] : [],
@@ -108,6 +115,9 @@ class GatewayConfigRepository
      * attacker would want from it is to point the API key at a host of their own. The configured host is
      * therefore checked against `myfatoorah.allowed_hosts` and, if it is not there, the documented
      * default is used instead of it.
+     *
+     * For real payments that default is the host listed for the shop's own country, and none where none
+     * is listed: a key goes to the host of its own country or nowhere.
      */
     private function baseUrlFor(string $mode): string
     {
@@ -121,7 +131,7 @@ class GatewayConfigRepository
             return rtrim($configured, '/');
         }
 
-        return $mode === 'live' ? 'https://api-sa.myfatoorah.com' : 'https://apitest.myfatoorah.com';
+        return $mode === 'live' ? (string) AccountHosts::baseUrlFor(country: HomeCountry::code(), environment: $mode) : 'https://apitest.myfatoorah.com';
     }
 
     private function decodeValues(?object $row, string $mode): array
@@ -223,7 +233,7 @@ class GatewayConfigRepository
         }
 
         $additional = array_replace($additional, $settings);
-        $additional['gateway_title'] = $additional['gateway_title'] ?? 'MyFatoorah — ماي فاتورة السعودية';
+        $additional['gateway_title'] = $additional['gateway_title'] ?? self::titleAsShipped();
         $additional['gateway_image'] = $additional['gateway_image'] ?? '';
 
         $update = [

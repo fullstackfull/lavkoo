@@ -1,7 +1,7 @@
 @props(['title', 'heading', 'lead' => null, 'line', 'panel' => 'vendor'])
 @php($themeKey = $panel === 'admin' ? 'k-theme' : '6v_vendor_v2_theme')
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ session('direction') === 'rtl' || in_array(app()->getLocale(), ['ar', 'sy', 'sa', 'ae', 'fa', 'ur']) ? 'rtl' : 'ltr' }}">
+<html lang="{{ \App\Services\Localization\LanguageOfAFolder::of(str_replace('_', '-', app()->getLocale())) }}" dir="{{ session('direction') === 'rtl' || \App\Services\Localization\LanguageOfAFolder::isWrittenFromRightToLeft(app()->getLocale()) ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="robots" content="nofollow, noindex">
@@ -9,7 +9,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>{{ $title }}</title>
-    <link rel="shortcut icon" href="{{ getStorageImages(path: getWebConfig(name: 'company_fav_icon'), type: 'backend-logo') }}">
+    <link rel="shortcut icon" href="{{ getStorageImages(path: getWebConfig(name: 'company_fav_icon'), type: 'own-icon') }}">
     {{ $styles ?? '' }}
     {!! ToastMagic::styles() !!}
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/css/entry.css') }}">
@@ -28,7 +28,7 @@
     <section class="k-entry__door">
         <div class="k-entry__form">
             <a class="k-entry__logo" href="{{ route('home') }}">
-                <img src="{{ getStorageImages(path: getWebConfig(name: 'company_web_logo'), type: 'backend-logo') }}" alt="{{ getWebConfig(name: 'company_name') }}">
+                <img src="{{ getStorageImages(path: getWebConfig(name: 'company_web_logo'), type: 'own-logo') }}" alt="{{ getWebConfig(name: 'company_name') }}">
             </a>
             <h1>{{ $heading }}</h1>
             @if ($lead)
@@ -42,6 +42,7 @@
 <span id="message-copied_success" data-text="{{ translate('copied_successfully') }}"></span>
 {{ $scripts ?? '' }}
 {!! ToastMagic::scripts() !!}
+<script>['DOMContentLoaded', 'load'].forEach((ready) => window.addEventListener(ready, () => document.querySelector('.toast-container')?.classList.add('k-night')));</script>
 @if ($errors->any())
     <script>
         'use strict';

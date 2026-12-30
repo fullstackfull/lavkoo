@@ -62,4 +62,14 @@ class ConfigAnswerShapeTest extends ApiAddressTestCase
             carryOver: 'carry the file into lavkooapp.',
         );
     }
+
+    /** An app offers a country to choose only where the shop has several, and a shop of one country says so rather than saying nothing. */
+    public function test_the_app_is_told_whether_the_shop_sells_in_several_countries(): void
+    {
+        foreach ([true, false] as $inSeveral) {
+            config(['gcc.storefronts.enabled' => $inSeveral]);
+
+            $this->getJson('/api/v1/config')->assertOk()->assertJsonPath('sells_in_several_countries', $inSeveral);
+        }
+    }
 }

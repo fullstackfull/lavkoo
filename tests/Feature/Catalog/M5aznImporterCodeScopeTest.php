@@ -4,8 +4,8 @@ namespace Tests\Feature\Catalog;
 
 use App\Enums\Fulfillment\ProviderCode;
 use App\Models\ProviderCatalogItem;
-use App\Services\Catalog\ProductCodeScope;
 use App\Services\Fulfillment\Data\ImportResult;
+use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\Fulfillment\M5aznTestCase;
@@ -108,7 +108,7 @@ class M5aznImporterCodeScopeTest extends M5aznTestCase
 
         $result = $this->imported();
 
-        $this->assertSame(ProductCodeScope::TABLE_DEFAULT_COUNTRY, DB::table('products')->where('id', $result->productId)->value('storefront_country'));
+        $this->assertSame(HomeCountry::code(), DB::table('products')->where('id', $result->productId)->value('storefront_country'));
     }
 
     /** @return list<string> the statements that wrote a product row */

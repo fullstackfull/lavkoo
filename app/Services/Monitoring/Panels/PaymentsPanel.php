@@ -2435,8 +2435,8 @@ class PaymentsPanel implements Panel
      *
      * orders.created_at, payment_requests.created_at and analytics_events.occurred_at are all
      * written with Carbon::now(), which runs on app.timezone. Binding a UTC bound against those
-     * columns would shift every window by the offset — six hours on this deployment — and the page
-     * would quietly reconcile the wrong orders while looking perfectly healthy.
+     * columns would shift every window by the offset between the two, and the page would quietly
+     * reconcile the wrong orders while looking perfectly healthy.
      */
     private function shopStamp(Carbon $moment): string
     {

@@ -50,7 +50,7 @@ use SplFileInfo;
  *  - {@see STOREFRONT}: `->storefront` of the context, `StorefrontCatalog::storefront()`, the shop of a cart or a recorded row, and the resolver's lists
  *    of shops and what their entries say;
  *  - {@see COUNTRY}: `->country` of the context, `StorefrontCatalog::country()`, `StorefrontCatalog::countryOfTheVisitor()`, `StorefrontCurrency::countryInForce()`, every question put to
- *    {@see StorefrontCountry}, and the resolver's `countryOf()` and `countriesServed()`;
+ *    {@see StorefrontCountry}, and the resolver's `countryOf()`, `countriesServed()` and `countriesOffered()`;
  *  - {@see STORED}: the key as it is stored -- the `storefront_country` column of a row, however it is spelled, and the entries of
  *    `gcc.storefronts.countries` themselves. The name says nothing there: an order's names the shop it was sold in, a gateway account's the country it is
  *    kept for. Only the reader knows, so the census asks each of them, method by method.
@@ -103,10 +103,12 @@ final class StorefrontKeyReaderScanner
         StorefrontResolver::class . '->countryofpathprefix' => self::STOREFRONT,
         StorefrontResolver::class . '->servesstorefront' => self::STOREFRONT,
         StorefrontResolver::class . '->configuredcountries' => self::STOREFRONT,
+        StorefrontResolver::class . '->storefrontsoffered' => self::STOREFRONT,
         StorefrontResolver::class . '->reachablecountries' => self::STOREFRONT,
         StorefrontResolver::class . '->activestorefronts' => self::STOREFRONT,
         StorefrontResolver::class . '->countryof' => self::COUNTRY,
         StorefrontResolver::class . '->countriesserved' => self::COUNTRY,
+        StorefrontResolver::class . '->countriesoffered' => self::COUNTRY,
     ];
 
     /** Where a reading stands that is in no method: a constant or a property of the class, or the body of a file that has none. */

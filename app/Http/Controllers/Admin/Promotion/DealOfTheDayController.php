@@ -79,6 +79,7 @@ class DealOfTheDayController extends BaseController
     public function getUpdateView($deal_id): View
     {
         $deal = $this->dealOfTheDayRepo->getFirstWhereWithoutGlobalScope(params: ['id' => $deal_id], relations: ['product']);
+        abort_if(boolean: is_null($deal), code: 404);
         $products = $this->productRepo->getListWithScope(
             orderBy: ['id'=>'desc'],
             scope: "active",

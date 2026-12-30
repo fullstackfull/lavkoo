@@ -12,6 +12,7 @@ use App\Repositories\SocialMediaRepository;
 use App\Services\EmailTemplateService;
 use App\Services\Notification\MarketEmailTemplate;
 use App\Services\Notification\MarketTemplateWriter;
+use App\Services\Notification\MessageLanguage;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -98,12 +99,11 @@ class   EmailTemplatesController extends BaseController
         foreach ($emailTemplateArray as $value) {
             $checkKey = $emailTemplates->where('template_name', $value)->first();
             if ($checkKey === null) {
-                $hideField = $this->emailTemplateService->getHiddenField(userType: $userType, templateName: $value);
-                $title = $this->emailTemplateService->getTitleData(userType: $userType, templateName: $value);
-                $body = $this->emailTemplateService->getBodyData(userType: $userType, templateName: $value);
-                $this->emailTemplatesRepo->add(
-                    data: $this->emailTemplateService->getAddData(userType: $userType, templateName: $value, hideField: $hideField, title: $title, body: $body)
-                );
+                // A row holds the English of its letter whoever opens this page first: the other languages are its translations.
+                $this->emailTemplatesRepo->add(data: app(MessageLanguage::class)->write(
+                    language: 'en',
+                    callback: fn (): array => $this->emailTemplateService->getNewRow(userType: $userType, templateName: $value),
+                ));
             }
         }
         foreach ($emailTemplates as $value) {

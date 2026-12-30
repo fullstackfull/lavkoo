@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Product;
 use App\Http\Controllers\Controller;
 use App\Models\Attribute;
 use App\Services\Catalogue\AttributeOptionValues;
+use App\Services\Storefront\StorefrontResolver;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -41,7 +42,7 @@ class AttributeOptionValueController extends Controller
         return view('admin-views.attribute.option-values', [
             'attribute' => $attribute,
             'values' => $values,
-            'markets' => $this->markets(),
+            'markets' => array_intersect_key($this->markets(), array_flip(StorefrontResolver::fromConfig()->storefrontsOffered())),
         ]);
     }
 

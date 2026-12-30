@@ -26,25 +26,26 @@
             @else
                 <ul>
                     @foreach($businessPages as $key => $businessPage)
+                        @php $itsName = nameForItsReaders($businessPage['title']); @endphp
                         <li @class(['k-folio', 'is-draft' => $businessPage['status'] != 1])>
                             <a class="k-folio__paper" href="{{route('admin.pages-and-media.update', ['slug' => $businessPage['slug']]) }}" tabindex="-1" aria-hidden="true">
-                                <span class="k-folio__band">@if($businessPage?->banner_full_url['path'] ?? null)<img src="{{ getStorageImages(path: $businessPage->banner_full_url, type: 'business-page') }}" alt="" loading="lazy">@endif<b dir="auto">{{ $businessPage['title'] }}</b></span>
+                                <span class="k-folio__band">@if($businessPage?->banner_full_url['path'] ?? null)<img src="{{ getStorageImages(path: $businessPage->banner_full_url, type: 'business-page') }}" alt="" loading="lazy">@endif<b dir="auto">{{ $itsName }}</b></span>
                                 <span class="k-folio__text" dir="auto">{{ Str::limit(trim(html_entity_decode(preg_replace('/<[^>]+>/', ' ', $businessPage['description'] ?? ''))), 420) ?: translate('nothing_is_written_on_it_yet') }}</span>
                             </a>
                             <div class="k-folio__said">
-                                <h2 dir="auto">{{ $businessPage['title'] }}</h2>
+                                <h2 dir="auto">{{ $itsName }}</h2>
                                 <p>
                                     <x-k.badge :tone="$businessPage['status'] == 1 ? 'success' : 'neutral'">{{ $businessPage['status'] == 1 ? translate('customers_read_it') : translate('only_the_panel_sees_it') }}</x-k.badge>
                                     @if($businessPage['default_status'])<span>{{ translate('it_came_with_the_shop') }}</span>@endif
                                 </p>
-                                @if($businessPage['updated_at'])<p>{{ translate('last_changed') }}: <time class="k-num" datetime="{{ $businessPage['updated_at']->toDateString() }}">{{ $businessPage['updated_at']->translatedFormat('j F Y') }}</time></p>@endif
+                                @if($businessPage['updated_at'])<p>{{ translate('last_changed') }}: <time class="k-num" datetime="{{ $businessPage['updated_at']->toDateString() }}">{{ dateForItsReaders($businessPage['updated_at'], 'j F Y') }}</time></p>@endif
                             </div>
                             <div class="k-folio__do">
                                 @if (in_array($businessPage['slug'], ['terms-and-conditions', 'about-us', 'privacy-policy']))
                                     <label class="switcher" id="default-language-status-alert"
                                            data-bs-toggle="tooltip"
                                            data-bs-title="{{ translate('this_status_button_is_not_updatable_because_this_page_was_created_by_default.') }}">
-                                        <input type="checkbox" class="switcher_input" checked disabled aria-label="{{ translate('Status') }}: {{ $businessPage['title'] }}">
+                                        <input type="checkbox" class="switcher_input" checked disabled aria-label="{{ translate('Status') }}: {{ $itsName }}">
                                         <span class="switcher_control"></span>
                                     </label>
                                 @else
@@ -57,12 +58,12 @@
                                             <input
                                                 class="switcher_input custom-modal-plugin"
                                                 type="checkbox" value="1" name="status"
-                                                id="language-id-{{$businessPage['id']}}" aria-label="{{ translate('Status') }}: {{ $businessPage['title'] }}"
+                                                id="language-id-{{$businessPage['id']}}" aria-label="{{ translate('Status') }}: {{ $itsName }}"
                                                 {{ $businessPage['status'] == 1 ? 'checked' : '' }}
                                                 data-modal-type="input-change-form"
                                                 data-modal-form="#language-id-{{ $businessPage['id'] }}-form"
-                                                data-on-title="{{ asked(translate('show_this_page_to_customers') . ': ' . $businessPage['title']) }}"
-                                                data-off-title="{{ asked(translate('take_this_page_away_from_customers') . ': ' . $businessPage['title']) }}"
+                                                data-on-title="{{ asked(translate('show_this_page_to_customers') . ': ' . $itsName) }}"
+                                                data-off-title="{{ asked(translate('take_this_page_away_from_customers') . ': ' . $itsName) }}"
                                                 data-on-message="<p>{{ translate('its_address_opens_and_it_stands_among_the_links_of_the_shop') }}</p>"
                                                 data-off-message="<p>{{ translate('its_address_leads_to_the_home_page_and_its_link_goes_what_is_written_stays') }}</p>"
                                                 data-on-button-text="{{ translate('turn_on') }}"
@@ -75,9 +76,9 @@
                                     @if($businessPage['status'] == 1)
                                         <a class="k-round k-round--small" target="_blank" rel="noopener" href="{{ route('business-page.view', ['slug' => $businessPage['slug']]) }}" aria-label="{{ translate('open_it_in_the_shop') }}" data-k-tip="{{ translate('open_it_in_the_shop') }}"><x-k.icon name="external" :size="17" /></a>
                                     @endif
-                                    <a class="k-round k-round--small" href="{{route('admin.pages-and-media.update', ['slug' => $businessPage['slug']]) }}" aria-label="{{ translate('Edit') }}: {{ $businessPage['title'] }}" data-k-tip="{{ translate('Edit') }}"><x-k.icon name="edit" :size="17" /></a>
+                                    <a class="k-round k-round--small" href="{{route('admin.pages-and-media.update', ['slug' => $businessPage['slug']]) }}" aria-label="{{ translate('Edit') }}: {{ $itsName }}" data-k-tip="{{ translate('Edit') }}"><x-k.icon name="edit" :size="17" /></a>
                                     @if (!$businessPage['default_status'])
-                                        <button data-bs-toggle="modal" data-bs-target="#cleanErrorLog{{ $businessPage['id'] }}" type="button" class="k-round k-round--small" aria-label="{{ translate('Delete') }}: {{ $businessPage['title'] }}" data-k-tip="{{ translate('Delete') }}"><x-k.icon name="trash" :size="17" /></button>
+                                        <button data-bs-toggle="modal" data-bs-target="#cleanErrorLog{{ $businessPage['id'] }}" type="button" class="k-round k-round--small" aria-label="{{ translate('Delete') }}: {{ $itsName }}" data-k-tip="{{ translate('Delete') }}"><x-k.icon name="trash" :size="17" /></button>
                                     @endif
                                 </span>
                             </div>
@@ -100,7 +101,7 @@
                 @csrf
                 <div class="modal-body">
                 <input type="hidden" name="slug" value="{{ $businessPage['slug'] }}">
-                <p class="k-folio__going" dir="auto">{{ $businessPage['title'] }}</p>
+                <p class="k-folio__going" dir="auto">{{ nameForItsReaders($businessPage['title']) }}</p>
                 <x-k.step-up :id="'page-delete-' . $businessPage['id']" action="legal_page" />
                 </div>
                 <div class="modal-footer">

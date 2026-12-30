@@ -31,10 +31,10 @@
                 <div class="k-sign__over" aria-hidden="true">
                     <div class="k-window">
                         <div class="k-window__bar">
-                            <span class="k-sign__tab"><img src="{{ getStorageImages(path: getWebConfig(name: 'company_fav_icon'), type: 'backend-logo') }}" alt=""><i></i></span>
+                            <span class="k-sign__tab"><img src="{{ getStorageImages(path: getWebConfig(name: 'company_fav_icon'), type: 'own-icon') }}" alt=""><i></i></span>
                             <span class="k-window__address">{{ preg_replace('#^https?://#', '', url('/')) }}</span>
                         </div>
-                        <div class="k-sign__site"><img src="{{ getStorageImages(path: getWebConfig(name: 'company_web_logo'), type: 'logo') }}" alt=""><span><i></i><i></i><i></i></span></div>
+                        <div class="k-sign__site"><img src="{{ app(\App\Services\Theme\UploadedLogos::class)->areWorn() ? getStorageImages(path: getWebConfig(name: 'company_web_logo'), type: 'logo') : dynamicAsset('public/assets/lavkoo/brand/lavkoo-logo-green.svg') }}" alt=""><span><i></i><i></i><i></i></span></div>
                         <div class="k-pagephone__drawn"><x-k.shape of="hero" /></div>
                     </div>
                     <div class="k-phone"><div class="k-phone__screen">

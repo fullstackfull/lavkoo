@@ -1,5 +1,5 @@
 {{-- Every line of what it cost, the sum, and how it was paid, on one paper. What is zero is not printed. `isLookedUp`: read by somebody who is not signed in, so nothing can be done here. --}}
-@php($orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(order: $order))
+@php($orderTotalPriceSummary = \App\Services\Pos\WholeCoinsOfATillSale::in(order: $order, sums: \App\Utils\OrderManager::getOrderTotalPriceSummary(order: $order)))
 @php($orderTax = \App\Services\Shipping\OrderCustomsQuote::taxOf($order['id']))
 @php($isPartlyPaid = $order->edited_status == 1 && $order->edit_due_amount > 0 && $order?->latestEditHistory?->order_due_payment_method != "cash_on_delivery" && $order?->latestEditHistory?->order_due_payment_status == "unpaid")
 <div class="lk-bill">

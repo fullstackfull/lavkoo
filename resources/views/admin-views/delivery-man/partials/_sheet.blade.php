@@ -1,4 +1,5 @@
 {{-- What is written down about a rider: who they are, their papers laid on the desk, and what they sign in with. Expects `deliveryMan`, which is null for somebody new. --}}
+@use('App\Services\Storefront\HomeCountry')
 @php($isNew = $deliveryMan === null)
 <x-k.part :title="translate('who_is_the_rider')" :lead="translate('customers_see_the_name_and_the_face_of_the_rider_on_their_way')">
     <div class="k-newcomer">
@@ -22,7 +23,7 @@
             </x-k.field>
             <x-k.field class="k-who__whole" :label="translate('phone')" for="rider-phone" required>
                 <input type="tel" id="rider-phone" value="{{ $isNew ? old('phone') : $deliveryMan->countryCodeWithItsPlus($deliveryMan['country_code']) . $deliveryMan['phone'] }}" name="phone" class="form-control"
-                       placeholder="5xxxxxxxx" data-required-msg="{{ translate('phone_field_is_required') }}" required>
+                       placeholder="{{ HomeCountry::numberLike() }}" data-required-msg="{{ translate('phone_field_is_required') }}" required>
             </x-k.field>
             <x-k.field class="k-who__whole" :label="translate('address')" for="address">
                 <textarea name="address" class="form-control" id="address" rows="1" placeholder="{{ translate('where_the_rider_lives') }}">{{ $isNew ? old('address') : $deliveryMan['address'] }}</textarea>

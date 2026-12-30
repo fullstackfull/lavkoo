@@ -12,6 +12,7 @@ enum GatewayStatus: string
     case DisabledByEnvironment = 'disabled_by_environment';
     case DisabledInAdmin = 'disabled_in_admin';
     case DigitalPaymentOff = 'digital_payment_off';
+    case NoHostForThisCountry = 'no_host_for_this_country';
     case MissingApiKey = 'missing_api_key';
     case MissingWebhookSecret = 'missing_webhook_secret';
     case UnsupportedCurrency = 'unsupported_currency';
@@ -37,6 +38,7 @@ enum GatewayStatus: string
             self::DisabledByEnvironment => 'myfatoorah_switched_off_for_this_deployment',
             self::DisabledInAdmin => 'myfatoorah_switched_off_on_this_page',
             self::DigitalPaymentOff => 'myfatoorah_digital_payment_is_off_for_the_whole_store',
+            self::NoHostForThisCountry => 'myfatoorah_address_for_real_payments_in_this_country_is_not_entered_yet',
             self::MissingApiKey => 'myfatoorah_no_api_key_saved_for_the_selected_mode',
             self::MissingWebhookSecret => 'myfatoorah_no_webhook_secret_saved',
             self::UnsupportedCurrency => 'myfatoorah_store_currency_is_not_settled_by_this_account',

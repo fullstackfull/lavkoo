@@ -453,7 +453,7 @@ Route::group(['namespace' => 'Customer', 'prefix' => 'customer', 'as' => 'custom
         });
 
         Route::controller(SocialAuthController::class)->group(function () {
-            Route::get('login/{service}', 'redirectToProvider')->name('service-login');
+            Route::get('login/{service}', 'redirectToProvider')->where('service', 'google|facebook')->name('service-login');
             Route::get('login/{service}/callback', 'handleProviderCallback')->name('service-callback');
             Route::get('login/social/confirmation', 'socialLoginConfirmation')->name('social-login-confirmation');
             Route::post('login/social/confirmation/update', 'updateSocialLoginConfirmation')->name('social-login-confirmation.update');

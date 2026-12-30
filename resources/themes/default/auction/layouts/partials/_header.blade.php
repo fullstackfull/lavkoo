@@ -82,7 +82,7 @@
                     </button>
                     <div class="logo-area d-flex align-items-center gap-2">
                         <a class="logo system-logo-element d-block flex-shrink-0" href="{{ Request::is('auction*') ? route('auction.index') : route('home') }}">
-                            <img src="{{ getStorageImages(path: $web_config['web_logo'], type: 'logo') }}"
+                            <img src="{{ getStorageImages(path: $web_config['web_logo'], type: 'own-logo') }}"
                                  alt="{{ $web_config['company_name'] }}" class="w-100 object-contain">
                         </a>
 

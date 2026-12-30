@@ -26,7 +26,7 @@
             @csrf
             <section class="k-parties" aria-label="{{ translate('who_the_contract_is_with') }}">
                 <div class="k-parties__us k-night">
-                    <img src="{{ getStorageImages(path: getWebConfig(name: 'company_web_logo'), type: 'backend-logo') }}" alt="{{ getWebConfig(name: 'company_name') }}">
+                    <img src="{{ getStorageImages(path: getWebConfig(name: 'company_web_logo'), type: 'own-logo') }}" alt="{{ getWebConfig(name: 'company_name') }}">
                     @unless ($contract)
                         <x-k.field :label="translate('seller_id_empty_for_the_platform')" for="seller_id" :hint="translate('seller_id_help')" :error="$errors->first('seller_id')">
                             <input class="k-input" type="number" min="0" step="1" id="seller_id" name="seller_id" value="{{ old('seller_id') }}">

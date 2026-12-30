@@ -15,12 +15,14 @@ use App\Services\Payments\Bnpl\BnplOffer;
 use App\Services\Payments\GatewayCapabilityRegistry;
 use App\Services\Payments\MethodsThisMarketCanCollectWith;
 use App\Services\Storefront\MarketSupportTelephone;
+use App\Services\Storefront\MultiCountryMode;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Marketing\MarketingConsentChoice;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Storefront\StorefrontLegalPages;
 use App\Services\Storefront\StorefrontLifecycle;
+use App\Services\Storefront\WhereAMapOpens;
 use App\Traits\CacheManagerTrait;
 use App\Traits\MaintenanceModeTrait;
 use App\Traits\SettingsTrait;
@@ -31,6 +33,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\AI\app\Traits\AIModuleManager;
 use Modules\TaxModule\app\Models\SystemTaxSetup;
 use function App\Utils\payment_gateways;
+use App\Models\BusinessPage;
 use App\Models\LoginSetup;
 use App\Models\MetaAppIntegration;
 class ConfigController extends Controller
@@ -263,7 +266,7 @@ $metaAppTracking = MetaAppIntegration::where('app_type', 'customer')
             'system_timezone' => getWebConfig(name: 'timezone'),
             'refund_day_limit' => getWebConfig(name: 'refund_day_limit') ?? 0,
             'map_api_status' => (int)getWebConfig(name: 'map_api_status'),
-            'default_location' => getWebConfig(name: 'default_location'),
+            'default_location' => WhereAMapOpens::asTheAppsReadIt(),
             'vendor_review_reply_status' => (int)getWebConfig(name: 'vendor_review_reply_status') ?? 0,
             'maintenance_mode' => $maintenanceMode,
             'customer_login' => $customerLogin,
@@ -305,6 +308,8 @@ $metaAppTracking = MetaAppIntegration::where('app_type', 'customer')
             // And, where the platform's own money is shown instead, the decimals each currency is written with (B-03, J-109). Absent while
             // the money service's own switch for it is off, which is how it ships.
             + app(StorefrontCurrency::class)->apiDecimals()
+            // And whether there are several countries to choose from at all, as the panel's switch has it.
+            + app(MultiCountryMode::class)->toldToTheApps()
             // And WHICH markets are paused, beside the platform's one maintenance switch rather than instead of it (K-V4): with six markets,
             // a seller whose market is stopped and a seller whose market is selling were told the same thing, and a seller who works in both
             // could not tell which of them stopped. Keyed by country, because this answer resolves no storefront of its own; absent while
@@ -444,6 +449,8 @@ $metaAppTracking = MetaAppIntegration::where('app_type', 'customer')
         if ($request['type'] == 'pages') {
             $businessPages = $businessPages?->where('default_status', 0);
         }
-        return $businessPages->values();
+
+        // Copies, because the pages came out of the cache the website reads the same rows from.
+        return $businessPages->map(static fn (BusinessPage $page): BusinessPage => (clone $page)->setAttribute('title', nameForItsReaders($page->title)))->values();
     }
 }

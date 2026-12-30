@@ -1,6 +1,7 @@
 {{-- One gateway on its plate: linked rings while it takes payments, rings apart until its keys are there. --}}
 @php
     use App\Services\Storefront\StorefrontChoice;
+    use App\Services\Storefront\StorefrontResolver;
 
     $state = match (true) {
         in_array($gateway->key_name, $brokenGateways, true) => 'broken',
@@ -15,7 +16,7 @@
         'rehearsing' => translate('this_gateway_rehearses_and_no_money_moves'),
         'waiting' => translate('this_gateway_waits_for_its_keys'),
         'off' => translate('this_gateway_is_ready_and_switched_off'),
-        'nowhere' => translate('no_open_market_uses_a_currency_it_takes'),
+        'nowhere' => translate(StorefrontResolver::fromConfig()->isEnabled() ? 'no_open_market_uses_a_currency_it_takes' : 'it_is_on_and_does_not_take_the_currency_of_the_shop'),
         'working' => translate('this_gateway_takes_payments'),
     ][$state];
 @endphp
@@ -67,7 +68,7 @@
         @else
             <button type="button" class="k-btn k-btn--secondary k-btn--sm" data-bs-toggle="offcanvas" data-bs-target="#offcanvas-{{ $gateway->key_name }}"><x-k.icon name="key" :size="15" />{{ translate('keys_and_look') }}</button>
         @endif
-        @if ($collectsIn !== [])
+        @if (array_filter($collectsIn, StorefrontChoice::isTold(...)) !== [])
             <span class="k-gate__markets" role="img" aria-label="{{ translate('it_collects_in') }} {{ implode(', ', array_map(StorefrontChoice::nameOf(...), $collectsIn)) }}" data-k-tip="{{ translate('it_collects_in') }} {{ implode(', ', array_map(StorefrontChoice::nameOf(...), $collectsIn)) }}">
                 @foreach (array_slice($collectsIn, 0, 4) as $market)<x-k.flag :market="$market" :size="22" />@endforeach
                 @if (count($collectsIn) > 4)<b class="k-num">+{{ count($collectsIn) - 4 }}</b>@endif

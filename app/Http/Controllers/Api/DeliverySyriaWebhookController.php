@@ -8,6 +8,7 @@ use App\Models\DeliverySyriaParcel;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Services\DeliverySyria\DeliverySyriaStatus;
+use App\Services\Settings\NameOfTheShop;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -60,7 +61,7 @@ class DeliverySyriaWebhookController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Order not found in Lavkoo',
+                'message' => 'Order not found in ' . NameOfTheShop::said(),
             ], 404);
         }
 
@@ -79,7 +80,7 @@ class DeliverySyriaWebhookController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Order status recorded successfully in Lavkoo',
+            'message' => 'Order status recorded successfully in ' . NameOfTheShop::said(),
             'order_id' => $order->id,
             'status_code' => $code,
             'status_label' => $label,

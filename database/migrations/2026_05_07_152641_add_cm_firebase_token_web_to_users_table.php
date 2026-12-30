@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasColumn('users', 'cm_firebase_token_web')) {
+            return;
+        }
+
         Schema::table('users', function (Blueprint $table) {
             $table->string('cm_firebase_token_web')->nullable()->after('cm_firebase_token');
         });

@@ -8,13 +8,17 @@ use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\BusinessPageAddRequest;
 use App\Http\Requests\Admin\BusinessPageUpdateRequest;
+use App\Models\BusinessPage;
 use App\Services\BusinessPageService;
+use App\Services\Fulfillment\Support\ArabicText;
 use App\Traits\UpdateClass;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 class PagesController extends BaseController
 {
@@ -38,12 +42,23 @@ class PagesController extends BaseController
      */
     public function index(Request|null $request, ?string $type = null): View
     {
-        $businessPages = $this->businessPageRepo->getListWhere(orderBy: ['default_status' => 'desc'], searchValue: requestString('search') ?: null ?? '', dataLimit: 'all');
+        $businessPages = $this->pagesCalled(name: requestString('search'));
         if ($businessPages->isEmpty() && $this->businessPageRepo->getFirstWhere(params: []) === null) {
             $this->addOrUpdateBusinessPagesData();
-            $businessPages = $this->businessPageRepo->getListWhere(orderBy: ['default_status' => 'desc'], dataLimit: 'all');
+            $businessPages = $this->pagesCalled(name: '');
         }
         return view('admin-views.pages-and-media.list', compact('businessPages'));
+    }
+
+    /** The pages with these words in their name, be it the one that is stored or the one the reader of the list sees. */
+    private function pagesCalled(string $name): Collection
+    {
+        $stored = $this->businessPageRepo->getListWhere(orderBy: ['default_status' => 'desc'], searchValue: $name, dataLimit: 'all');
+        $words = ArabicText::normalize($name);
+
+        return $words === '' ? $stored : $this->businessPageRepo->getListWhere(orderBy: ['default_status' => 'desc'], dataLimit: 'all')
+            ->filter(static fn (BusinessPage $page): bool => $stored->contains($page) || Str::contains(ArabicText::normalize(nameForItsReaders($page->title)), $words))
+            ->values();
     }
 
     public function getAddView(): View|RedirectResponse

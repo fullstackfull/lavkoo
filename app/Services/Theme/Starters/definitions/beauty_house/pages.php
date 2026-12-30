@@ -77,9 +77,9 @@ return [
                 ['interest', ['image' => ['photo' => 'men', 'cut' => 'phone'], 'title' => ['ar' => 'عناية الرجل', 'en' => 'Care for men'], 'link' => ['to' => 'collection', 'of' => 'all']]],
             ]],
             ['price_tiles', ['title' => ['ar' => 'اختر حسب ميزانيتك', 'en' => 'Choose by budget'], 'columns' => 3], [
-                ['price_band', ['label' => ['ar' => 'لمسات صغيرة', 'en' => 'Small touches'], 'min' => 0, 'max' => 50]],
-                ['price_band', ['label' => ['ar' => 'اختيارات متوسطة', 'en' => 'In between'], 'min' => 50, 'max' => 150]],
-                ['price_band', ['label' => ['ar' => 'هدايا مميزة', 'en' => 'Special presents'], 'min' => 150, 'max' => 1000]],
+                ['price_band', ['label' => ['ar' => 'لمسات صغيرة', 'en' => 'Small touches'], 'min' => 0, 'max' => ['price_of' => 'a_third']]],
+                ['price_band', ['label' => ['ar' => 'اختيارات متوسطة', 'en' => 'In between'], 'min' => ['price_of' => 'a_third'], 'max' => ['price_of' => 'two_thirds']]],
+                ['price_band', ['label' => ['ar' => 'هدايا مميزة', 'en' => 'Special presents'], 'min' => ['price_of' => 'two_thirds'], 'max' => 0]],
             ]],
         ],
     ],

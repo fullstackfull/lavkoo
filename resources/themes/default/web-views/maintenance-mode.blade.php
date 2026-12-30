@@ -38,7 +38,7 @@
         @endif
         @if ($ends)
             <script>
-                (function (time) { try { time.textContent = new Intl.DateTimeFormat(document.documentElement.lang + '-u-nu-latn-ca-gregory', { dateStyle: 'full', timeStyle: 'short' }).format(new Date(time.dateTime)); } catch (unreadable) {} })(document.querySelector('[data-lk-until]'));
+                (function (time) { try { time.textContent = new Intl.DateTimeFormat((document.documentElement.dataset.dates || document.documentElement.lang) + '-u-nu-latn-ca-gregory', { dateStyle: 'full', timeStyle: 'short' }).format(new Date(time.dateTime)); } catch (unreadable) {} })(document.querySelector('[data-lk-until]'));
             </script>
         @endif
     </x-slot:more>

@@ -2,6 +2,8 @@
 
 namespace Modules\Blog\app\Services\Frontend;
 
+use App\Services\Seo\StorefrontSeo;
+use App\Services\Theme\LocalisedSettings;
 use DOMDocument;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\App;
@@ -26,6 +28,22 @@ class FrontendBlogService
                 }
             }
         }
+    }
+
+    /**
+     * The same post in each language it was written in and the shop shows, for a search engine. The row itself holds the English text, and a draft is nobody's
+     * page yet.
+     *
+     * @return array<string, string> the language as a browser knows it => address
+     */
+    public static function alternatesOf(Blog $post): array
+    {
+        $written = $post->translations->where('is_draft', 0)->where('value', '!=', '')->pluck('locale')->push('en')->all();
+
+        return app(StorefrontSeo::class)->alternatesInTheMarketInForce(
+            url: route('frontend.blog.details', ['slug' => $post->slug]),
+            languageCodes: array_values(array_intersect(LocalisedSettings::activeLocales(), $written)),
+        );
     }
 
     function getModifiedDescription(string|null $description): bool|string

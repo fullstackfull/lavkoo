@@ -2,7 +2,8 @@
 
 /**
  * Prints one page that holds the parts of the panels and of the shop that open, close and forget, as the templates draw them, for
- * `i1-the-parts-that-open-and-close.js`. It is drawn beside an empty database in memory and is served by nothing.
+ * `i1-the-parts-that-open-and-close.js`. Asked for the `desk`, it prints the stage of the first page of the panel, for
+ * `k1-a-long-amount-fits-its-card.js`. It is drawn beside an empty database in memory and is served by nothing.
  */
 
 use Illuminate\Contracts\Console\Kernel;
@@ -24,6 +25,18 @@ Schema::create('business_settings', static function (Blueprint $table): void {
     $table->string('type');
     $table->text('value')->nullable();
 });
+
+if (($argv[1] ?? '') === 'desk') {
+    exit(Blade::render(<<<'BLADE'
+        <!DOCTYPE html>
+        <html lang="en" dir="ltr">
+        <head><meta charset="utf-8"><title>desk</title></head>
+        <body class="v2-active"><main class="k-desk"><div class="k-bento k-desk__bento"><div class="k-desk__now">
+        @include('admin-views.system.partials._desk-stage', ['mayReadReports' => true])
+        </div></div></main></body>
+        </html>
+        BLADE));
+}
 
 echo Blade::render(<<<'BLADE'
     <!DOCTYPE html>

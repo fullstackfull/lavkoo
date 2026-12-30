@@ -19,7 +19,7 @@
             <nav class="lk-head__parts" aria-label="{{ translate('sub_categories') }}">
                 @foreach ($categoryPageHeader['subCategories'] as $__part)
                     @php($__icon = category_icon_url($__part))
-                    <a href="{{ route('category-products', ['slug' => $__part['slug']]) }}">
+                    <a href="{{ route('category-products', ['slug' => $__part->wordInItsAddress()]) }}">
                         <span class="lk-head__icon">@if ($__icon)<img loading="lazy" src="{{ $__icon }}" alt="" width="56" height="56">@else<span aria-hidden="true">{{ mb_substr(trim((string) $__part['name']), 0, 1) }}</span>@endif</span>
                         <span>{{ $__part['name'] }}</span>
                     </a>
@@ -27,9 +27,9 @@
             </nav>
         @elseif ($__brand && ($brandPageHeader['categories'] ?? collect())->isNotEmpty())
             <nav class="lk-head__chips" aria-label="{{ translate('categories') }}">
-                <a href="{{ route('brand-products', ['slug' => $__brand['slug']]) }}" @if (empty($brandPageHeader['activeCategoryId'])) aria-current="true" @endif>{{ translate('all') }}</a>
+                <a href="{{ route('brand-products', ['slug' => $__brand->wordInItsAddress()]) }}" @if (empty($brandPageHeader['activeCategoryId'])) aria-current="true" @endif>{{ translate('all') }}</a>
                 @foreach ($brandPageHeader['categories'] as $__part)
-                    <a href="{{ route('brand-products', ['slug' => $__brand['slug'], 'category_ids' => [$__part['id']]]) }}" @if (($brandPageHeader['activeCategoryId'] ?? null) === (int) $__part['id']) aria-current="true" @endif>{{ $__part['name'] }}</a>
+                    <a href="{{ route('brand-products', ['slug' => $__brand->wordInItsAddress(), 'category_ids' => [$__part['id']]]) }}" @if (($brandPageHeader['activeCategoryId'] ?? null) === (int) $__part['id']) aria-current="true" @endif>{{ $__part['name'] }}</a>
                 @endforeach
             </nav>
         @endif

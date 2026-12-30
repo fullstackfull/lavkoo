@@ -1,8 +1,13 @@
 @php
     use App\Enums\GlobalConstant;
+    use App\Services\Address\AddressCountry;
+    use App\Services\Storefront\HomeCountry;
     use App\Services\Storefront\StorefrontCurrency;
+    use App\Services\Storefront\StorefrontResolver;
 
     $countryCode = getWebConfig(name: 'country_code');
+    // A register of Saudi Arabia: a shop of another country is asked for its number only where one is written down.
+    $isOnTheBusinessPlatform = HomeCountry::is('SA') || StorefrontResolver::fromConfig()->isEnabled() || filled(getWebConfig(name: 'company_platform_no'));
     $timeZone = getWebConfig(name: 'timezone');
     $commission = getWebConfig('sales_commission');
     $signOfTheShop = getCurrencySymbol(currencyCode: getCurrencyCode(type: 'default'));
@@ -30,7 +35,7 @@
                         <input type="email" name="company_email" id="company-email" class="form-control" dir="ltr" placeholder="{{ translate('Type_your_email') }}" value="{{ $businessSetting['company_email'] }}" required="" data-required-msg="{{ translate('company_email_is_required') }}">
                     </x-k.line>
                     <x-k.line :label="translate('Phone')" for="company-phone" required>
-                        <input class="form-control" type="tel" name="company_phone" id="company-phone" dir="ltr" value="{{ $businessSetting['company_phone'] }}" placeholder="{{ translate('01xxxxxxxx') }}">
+                        <input class="form-control" type="tel" name="company_phone" id="company-phone" dir="ltr" value="{{ $businessSetting['company_phone'] }}" placeholder="+{{ HomeCountry::diallingCode() . HomeCountry::numberLike() }}">
                     </x-k.line>
                     <x-k.line :label="translate('pagination')" for="pagination_limit" :hint="translate('this_number_indicates_how_much_data_will_be_shown_in_the_list_or_table')" required>
                         <input type="text" name="pagination_limit" class="form-control k-short" inputmode="numeric"
@@ -43,8 +48,8 @@
                     <x-k.line :label="translate('Country')" for="country" required>
                         <select class="custom-select" id="country" name="country_code" data-placeholder="{{ translate('Select_from_dropdown') }}">
                             <option></option>
-                            @foreach (COUNTRIES as $country)
-                                <option value="{{ $country['code'] }}" {{ $countryCode ? ($countryCode == $country['code'] ? 'selected' : '') : '' }}>{{ $country['name'] }}</option>
+                            @foreach (AddressCountry::inTheLanguageOfThePage(countries: COUNTRIES) as $country)
+                                <option value="{{ $country['code'] }}" {{ $countryCode ? ($countryCode == $country['code'] ? 'selected' : '') : '' }}>{{ $country['label'] }}</option>
                             @endforeach
                         </select>
                     </x-k.line>
@@ -63,14 +68,17 @@
                         <textarea class="form-control" name="shop_address" id="shop-address" rows="2" data-required-msg="{{ translate('shop_address_is_required') }}"
                                   placeholder="{{ translate('Ex : House#38, Road#04, Demo City') }}" required>{{ $businessSetting['shop_address'] }}</textarea>
                     </x-k.line>
+                    {{-- The map opens in the country of the shop; the fields stay empty until somebody chooses a place on it. --}}
+                    @php($middle = \App\Services\Storefront\WhereAMapOpens::at())
+                    @php($place = \App\Services\Storefront\WhereAMapOpens::chosen($businessSetting['default_location']))
                     <div class="k-map {{ getWebConfig('map_api_status') == 1 ? '' : 'd-none' }}">
                         <input id="map-pac-input" class="form-control max-w-180 mt-1 position-absolute" title="{{ translate('search_your_location_here') }}" type="text" placeholder="{{ translate('search_here') }}" />
                         <div id="location-map-canvas"></div>
                         <div class="k-map__where" dir="ltr">
-                            <span>{{ 'Lat' }} <b id="get-default-latitude" data-latitude="{{ $businessSetting['default_location']['lat'] ?? '-33.8688' }}">{{ $businessSetting['default_location']['lat'] ?? '-33.8688' }}</b></span>
-                            <span>{{ 'Long' }} <b id="get-default-longitude" data-longitude="{{ $businessSetting['default_location']['lng'] ?? '151.2195' }}">{{ $businessSetting['default_location']['lng'] ?? '151.2195' }}</b></span>
-                            <input type="hidden" id="latitude" name="latitude" value="{{ $businessSetting['default_location']['lat'] ?? '-33.8688' }}">
-                            <input type="hidden" id="longitude" name="longitude" value="{{ $businessSetting['default_location']['lng'] ?? '151.2195' }}">
+                            <span>{{ translate('latitude') }} <b id="get-default-latitude" data-latitude="{{ $middle['lat'] }}">{{ $place['lat'] ?? translate('not_set') }}</b></span>
+                            <span>{{ translate('longitude') }} <b id="get-default-longitude" data-longitude="{{ $middle['lng'] }}">{{ $place['lng'] ?? translate('not_set') }}</b></span>
+                            <input type="hidden" id="latitude" name="latitude" value="{{ $place['lat'] ?? '' }}">
+                            <input type="hidden" id="longitude" name="longitude" value="{{ $place['lng'] ?? '' }}">
                         </div>
                     </div>
                 </x-k.part>
@@ -85,10 +93,12 @@
                             <input type="text" class="form-control" id="company-vat-no" name="company_vat_no" maxlength="40" dir="ltr"
                                    value="{{ getWebConfig(name: 'company_vat_no') }}" placeholder="{{ translate('optional') }}">
                         </x-k.field>
+                        @if ($isOnTheBusinessPlatform)
                         <x-k.field :label="translate('business_platform_number')" for="company-platform-no" name="company_platform_no">
                             <input type="text" class="form-control" id="company-platform-no" name="company_platform_no" maxlength="40" dir="ltr"
                                    value="{{ getWebConfig(name: 'company_platform_no') }}" placeholder="{{ translate('optional') }}">
                         </x-k.field>
+                        @endif
                     </div>
                 </x-k.part>
 
@@ -151,19 +161,19 @@
                     <div class="k-choices k-choices--many">
                         <div class="k-choice k-choice--pictured">
                             <x-k.scene name="parcel" :height="64" />
-                            <input class="form-check-input" type="checkbox" name="cash_on_delivery" id="cash_on_delivery" value="1" {{ $cashOnDelivery['status'] == 1 ? 'checked' : '' }}>
+                            <input class="form-check-input" type="checkbox" name="cash_on_delivery" id="cash_on_delivery" value="1" {{ ($cashOnDelivery['status'] ?? 0) == 1 ? 'checked' : '' }}>
                             <label for="cash_on_delivery">{{ translate('cash_on_delivery') }}</label>
                             <p>{{ translate('enabling_cash_on_delivery') }} ({{ translate('cod') }}) {{ translate('will_make_it_available_as_a_payment_option_for_customers_during_the_checkout_process') }}</p>
                         </div>
                         <div class="k-choice k-choice--pictured">
                             <x-k.scene name="card" :height="64" />
-                            <input class="form-check-input" type="checkbox" name="digital_payment" id="digital_payment" value="1" {{ $digitalPayment['status'] ? 'checked' : '' }}>
+                            <input class="form-check-input" type="checkbox" name="digital_payment" id="digital_payment" value="1" {{ ($digitalPayment['status'] ?? 0) ? 'checked' : '' }}>
                             <label for="digital_payment">{{ translate('digital_payment') }}</label>
                             <p>{{ translate('enabling_digital_payment_will_make_it_available_as_a_payment_option_for_customers_during_the_checkout_process') }}. <a href="{{ route('admin.third-party.payment-method.index') }}" target="_blank">{{ translate('Digital_payment_methods') }}</a></p>
                         </div>
                         <div class="k-choice k-choice--pictured">
                             <x-k.scene name="receipt" :height="64" />
-                            <input class="form-check-input" type="checkbox" name="offline_payment" id="offline_payment" value="1" {{ $offlinePayment['status'] == 1 ? 'checked' : '' }}>
+                            <input class="form-check-input" type="checkbox" name="offline_payment" id="offline_payment" value="1" {{ ($offlinePayment['status'] ?? 0) == 1 ? 'checked' : '' }}>
                             <label for="offline_payment">{{ translate('offline_payment') }}</label>
                             <p>{{ translate('enabling_offline_payment_will_make_it_available_as_a_payment_option_for_customers_during_the_checkout_process') }}. <a href="{{ route('admin.third-party.offline-payment-method.index') }}" target="_blank">{{ translate('Offline_payment_methods') }}</a></p>
                         </div>

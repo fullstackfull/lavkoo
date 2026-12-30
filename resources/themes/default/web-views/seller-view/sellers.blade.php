@@ -3,14 +3,17 @@
 @section('title', ($storeFilter === 'top-vendors' ? translate('top_Stores') : translate('all_shops')))
 
 @push('css_or_js')
-    <meta property="og:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
-    <meta property="og:title" content="Shops of {{$web_config['company_name']}} "/>
+    <meta property="og:title" content="@include('web-views.partials._name-of-the-page')"/>
     <meta property="og:url" content="{{url()->current()}}">
-    <meta property="og:description" content="{{ $web_config['meta_description'] }}">
-    <meta property="twitter:card" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
-    <meta property="twitter:title" content="Shops of {{$web_config['company_name']}}"/>
+    <meta property="twitter:title" content="@include('web-views.partials._name-of-the-page')"/>
     <meta property="twitter:url" content="{{url()->current()}}">
-    <meta property="twitter:description" content="{{ $web_config['meta_description'] }}">
+    @if (\App\Services\Seo\PictureOnASharedLink::isTheUploadedLogo($robotsMetaContentData ?? $web_config['default_meta_content'] ?? null))
+        <meta property="og:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
+        <meta property="og:description" content="{{ $web_config['meta_description'] }}">
+        <meta property="twitter:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
+        <meta property="twitter:card" content="summary_large_image"/>
+        <meta property="twitter:description" content="{{ $web_config['meta_description'] }}">
+    @endif
 @endpush
 
 @section('content')

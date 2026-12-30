@@ -70,9 +70,9 @@ class HarnessMoneyColumnsMatchProductionTest extends TestCase
     /** The shared fixtures. A test file's own inline table is out of scope, as the docblock says. */
     private const HARNESS_TREE = 'tests/Support';
 
-    /** Decimals that measure a place, or a part out of a hundred, and not money. */
+    /** Decimals that measure a place, how freely a machine writes, or a part out of a hundred, and not money. */
     private const NOT_AN_AMOUNT = [
-        'address_cities.latitude', 'address_cities.longitude',
+        'address_cities.latitude', 'address_cities.longitude', 'ai_settings.temperature',
         'coupons.shop_share_percent', 'discount_agreements.shop_percent', 'order_discount_shares.shop_percent',
     ];
 
@@ -155,6 +155,10 @@ class HarnessMoneyColumnsMatchProductionTest extends TestCase
         'tests/Support/PublicAnswers/WholeShop.php' => [
             'count' => 1,
             'why' => 'it builds every table of the platform from `tests/Fixtures/whole-shop-structure.json`; each amount is declared decimal(40,20)',
+        ],
+        'tests/Support/Structure/TheInstallation.php' => [
+            'count' => 1,
+            'why' => 'it builds the tables of an installation from its own dump, and each amount has the precision the dump gives it',
         ],
     ];
 

@@ -1,10 +1,13 @@
 {{-- The receipt while it is written, and under it the counter: how the goods leave, how they are paid, and the lamp that ends the sale. Every press that
      changes the cart brings this part anew, and every sum in it is the server's. --}}
 @php
+    use App\Services\Pos\WholeCoinsOfATillSale;
     use App\Services\Storefront\StorefrontCatalog;
 
     $lines = array_filter($cartItems['cartItemValue'], 'is_array');
     $isEmpty = $lines === [];
+    // The figures the cashier reads out are those of the paper the customer is handed. The sale itself is asked of the cart.
+    $isRead = WholeCoinsOfATillSale::onTheScreen(cart: $cartItems);
     $canBeSold = $cartItems['countItem'] > 0;
     // The money this cart is priced in: the one market its goods belong to, or the platform's own when they name none. The change-amount script does
     // that arithmetic in the browser and composes the text itself, so it is told the cart's sign and its decimals rather than the platform's.
@@ -39,31 +42,31 @@
                                    data-product-key="{{ $item['id'] }}" data-product-variant="{{ $item['variant'] }}" aria-label="{{ translate('quantity') }}: {{ $item['name'] }}">
                             <button type="button" class="qty-count qty-count--add" data-action="plus" aria-label="{{ translate('one_more') }}"><x-k.icon name="plus" :size="14" /></button>
                         </span>
-                        <b class="k-bill__price k-num">{{ cartMoney(cart: $cartItems, amount: $item['productSubtotal']) }}</b>
+                        <b class="k-bill__price k-num">{{ cartMoney(cart: $cartItems, amount: $isRead['lines'][$key]) }}</b>
                         <button type="button" class="k-bill__out remove-from-cart" data-id="{{ $item['id'] }}" data-variant="{{ $item['variant'] }}" title="{{ translate('remove') }}" aria-label="{{ translate('remove') }}: {{ $item['name'] }}"><x-k.icon name="close" :size="14" /></button>
                     </li>
                 @endforeach
             </ul>
         </div>
         <dl class="k-bill__sums">
-            <div><dt>{{ translate('sub_total') }}</dt><dd class="k-num">{{ cartMoney(cart: $cartItems, amount: $cartItems['subtotal'] + $cartItems['discountOnProduct']) }}</dd></div>
+            <div><dt>{{ translate('sub_total') }}</dt><dd class="k-num">{{ cartMoney(cart: $cartItems, amount: $isRead['goods']) }}</dd></div>
             @if ($cartItems['discountOnProduct'] > 0)
-                <div><dt>{{ translate('product_Discount') }}</dt><dd class="k-num">{{ cartMoney(cart: $cartItems, amount: asTheTillRoundsIt(cart: $cartItems, amount: $cartItems['discountOnProduct'])) }}</dd></div>
+                <div><dt>{{ translate('product_Discount') }}</dt><dd class="k-num">{{ cartMoney(cart: $cartItems, amount: asTheTillRoundsIt(cart: $cartItems, amount: $isRead['discountOnProduct'])) }}</dd></div>
             @endif
             @php $isNothingLetGo = $cartItems['couponDiscount'] <= 0 && $cartItems['extraDiscount'] <= 0; @endphp
             <div @class(['k-bill__lets' => $isNothingLetGo])>
                 <dt @class(['visually-hidden' => $isNothingLetGo])>{{ translate('coupon_Discount') }}</dt>
-                <dd><button id="coupon_discount" type="button" class="k-bill__write" data-bs-toggle="modal" data-bs-target="#add-coupon-discount" data-toggle="modal" data-target="#add-coupon-discount">@if ($cartItems['couponDiscount'] > 0)<span class="k-num">{{ cartMoney(cart: $cartItems, amount: $cartItems['couponDiscount']) }}</span> <x-k.icon name="edit" :size="14" />@else<x-k.icon name="plus" :size="14" /> {{ translate($isNothingLetGo ? 'coupon' : 'add') }}@endif</button></dd>
+                <dd><button id="coupon_discount" type="button" class="k-bill__write" data-bs-toggle="modal" data-bs-target="#add-coupon-discount" data-toggle="modal" data-target="#add-coupon-discount">@if ($cartItems['couponDiscount'] > 0)<span class="k-num">{{ cartMoney(cart: $cartItems, amount: $isRead['couponDiscount']) }}</span> <x-k.icon name="edit" :size="14" />@else<x-k.icon name="plus" :size="14" /> {{ translate($isNothingLetGo ? 'coupon' : 'add') }}@endif</button></dd>
             </div>
             <div @class(['k-bill__lets' => $isNothingLetGo])>
                 <dt @class(['visually-hidden' => $isNothingLetGo])>{{ translate('extra_Discount') }}</dt>
                 <dd>
                     @if ($cartItems['extraDiscount'] > 0)@if (($house ?? 'admin') === 'vendor')<button type="button" id="pos-extra-discount-remove-vendor" class="k-bill__write is-out" title="{{ translate('remove') }}" aria-label="{{ translate('remove') }}: {{ translate('extra_Discount') }}">@else<button type="button" id="pos-extra-discount-remove-admin" class="k-bill__write is-out" title="{{ translate('remove') }}" aria-label="{{ translate('remove') }}: {{ translate('extra_Discount') }}">@endif<x-k.icon name="trash" :size="14" /></button>@endif
-                    <button id="extra_discount" type="button" class="k-bill__write" data-bs-toggle="modal" data-bs-target="#add-discount" data-toggle="modal" data-target="#add-discount">@if ($cartItems['extraDiscount'] > 0)<span class="k-num">{{ cartMoney(cart: $cartItems, amount: $cartItems['extraDiscount']) }}</span> <x-k.icon name="edit" :size="14" />@else<x-k.icon name="plus" :size="14" /> {{ translate($isNothingLetGo ? 'extra_Discount' : 'add') }}@endif</button>
+                    <button id="extra_discount" type="button" class="k-bill__write" data-bs-toggle="modal" data-bs-target="#add-discount" data-toggle="modal" data-target="#add-discount">@if ($cartItems['extraDiscount'] > 0)<span class="k-num">{{ cartMoney(cart: $cartItems, amount: $isRead['extraDiscount']) }}</span> <x-k.icon name="edit" :size="14" />@else<x-k.icon name="plus" :size="14" /> {{ translate($isNothingLetGo ? 'extra_Discount' : 'add') }}@endif</button>
                 </dd>
             </div>
             @if (($systemTaxConfig['SystemTaxVat']['is_active'] ?? false) && !$systemTaxConfig['is_included'])
-                <div><dt>{{ translate('VAT/TAX') }}</dt><dd class="k-num">{{ cartMoney(cart: $cartItems, amount: $cartItems['saleTax']) }}</dd></div>
+                <div><dt>{{ translate('VAT/TAX') }}</dt><dd class="k-num">{{ cartMoney(cart: $cartItems, amount: $isRead['saleTax']) }}</dd></div>
             @endif
             <div class="k-bill__total"><dt>{{ translate('total') }}</dt><dd class="k-num">{{ $total }}</dd></div>
         </dl>

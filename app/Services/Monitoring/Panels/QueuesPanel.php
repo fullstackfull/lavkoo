@@ -748,11 +748,11 @@ class QueuesPanel implements Panel
      *
      * This is the one timestamp on the page that is not monitoring's own, and it carries no offset,
      * so it has to be told which zone it was stamped in before it can be shown. Laravel writes it
-     * with Date::now(), which resolves in PHP's process timezone — and that is not app.timezone
-     * here: ConfigServiceProvider sets the process default from the merchant's own timezone
-     * setting, leaving the process on Asia/Kuwait while app.timezone stays Asia/Dhaka. Reading it
-     * as app.timezone therefore shows every failure three hours early, which is how a job that died
-     * a minute ago appears before the start of the window printed on this same card.
+     * with Date::now(), which resolves in PHP's process timezone: ConfigServiceProvider sets that
+     * and app.timezone to the merchant's own setting. While it set only the first, the process ran
+     * on Asia/Kuwait and app.timezone stayed Asia/Dhaka, and reading the stamp as app.timezone
+     * showed every failure three hours early, which is how a job that died a minute ago appeared
+     * before the start of the window printed on this same card.
      *
      * date_default_timezone_get() is not a clock read — it is the zone Carbon::now() resolves in,
      * which is the only honest answer to "how was this row stamped". Same reasoning, and the same

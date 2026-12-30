@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders\TestWorld;
 
+use App\Services\Localization\LanguageOfAFolder;
 use Illuminate\Support\Facades\DB;
 
 /** The sellers, customers, couriers and employees of a market. */
@@ -45,7 +46,7 @@ final class MarketPeople
             $seller = $this->stage->rows->add('sellers', [
                 'f_name' => $first, 'l_name' => $family, 'email' => $this->stage->mail("seller{$number}"), 'phone' => $this->stage->mobile(self::LINES['seller'] + $number), 'country_code' => '+' . $market->diallingCode,
                 'password' => $this->stage->passwordHash, 'status' => $number === $this->stage->size->shops() ? 'suspended' : 'approved', 'pos_status' => 1, 'sales_commission_percentage' => $commission,
-                'bank_name' => 'Invented Bank', 'branch' => $place['city'], 'holder_name' => "{$first} {$family}", 'account_no' => "TEST-{$market->code}-{$number}", 'app_language' => $number % 2 === 0 ? 'en' : 'sa', 'image' => Pictures::nameOf(scene: 'gifts', number: $number),
+                'bank_name' => 'Invented Bank', 'branch' => $place['city'], 'holder_name' => "{$first} {$family}", 'account_no' => "TEST-{$market->code}-{$number}", 'app_language' => $number % 2 === 0 ? 'en' : LanguageOfAFolder::ofTheShopsArabic(), 'image' => Pictures::nameOf(scene: 'gifts', number: $number),
             ] + $stamps);
             $brand = $brands[($number * 5 + ord($market->code[0])) % count($brands)];
             $shop = $this->stage->rows->add('shops', PlatformWorld::shop(
@@ -106,8 +107,8 @@ final class MarketPeople
                 'city' => $inArabic ? $place['city_in_arabic'] : $place['city'], 'zip' => $place['zip'], 'phone' => $phone, 'country' => $market->countryOfAnAddress(), 'is_billing' => 0, 'latitude' => '', 'longitude' => '',
             ] + MarketStage::at($since));
             $this->stage->customers[] = ['id' => $customer, 'address' => $address, 'name' => implode(' ', $name), 'phone' => $phone, 'mail' => $mail, 'place' => $place, 'since' => $since, 'row' => [
-                'id' => $customer, 'f_name' => $name[0], 'l_name' => $name[1], 'name' => implode(' ', $name), 'phone' => $phone, 'email' => $mail, 'password' => $this->stage->passwordHash, 'image' => null, 'country' => $market->name, 'country_code' => '+' . $market->diallingCode,
-                'city' => $place['city'], 'street_address' => $place['address'], 'zip' => $place['zip'], 'is_active' => (int) $isActive, 'is_phone_verified' => 1, 'is_email_verified' => (int) $dice->happens(60), 'app_language' => $inArabic ? 'sa' : 'en',
+                'id' => $customer, 'f_name' => $name[0], 'l_name' => $name[1], 'name' => implode(' ', $name), 'phone' => $phone, 'email' => $mail, 'password' => $this->stage->passwordHash, 'image' => 'def.png', 'country' => $market->name, 'country_code' => '+' . $market->diallingCode,
+                'city' => $place['city'], 'street_address' => $place['address'], 'zip' => $place['zip'], 'is_active' => (int) $isActive, 'is_phone_verified' => 1, 'is_email_verified' => (int) $dice->happens(60), 'app_language' => $inArabic ? LanguageOfAFolder::ofTheShopsArabic() : 'en',
                 'referral_code' => strtoupper("{$market->code}T{$number}"), 'login_medium' => null,
             ] + MarketStage::at($since)];
         }
@@ -135,7 +136,7 @@ final class MarketPeople
             $stamps = MarketStage::at($this->stage->daysAgo($dice->between(20, 400), $dice));
             $admin = $this->stage->rows->add('admins', [
                 'name' => "{$first} {$family}", 'f_name' => $first, 'l_name' => $family, 'email' => $this->stage->mail("staff{$number}"), 'admin_role_id' => $roles[$role], 'password' => $this->stage->passwordHash,
-                'phone' => $this->stage->mobile(self::LINES['staff'] + $number), 'image' => null, 'status' => $number % 10 === 0 ? 0 : 1,
+                'phone' => $this->stage->mobile(self::LINES['staff'] + $number), 'image' => 'def.png', 'status' => $number % 10 === 0 ? 0 : 1,
             ] + $stamps);
             $this->stage->rows->add('admin_country_scopes', ['admin_id' => $admin, 'country' => $this->stage->market->code, 'granted_by' => 1, 'expires_at' => null, 'admin_role_id' => null] + $stamps);
         }

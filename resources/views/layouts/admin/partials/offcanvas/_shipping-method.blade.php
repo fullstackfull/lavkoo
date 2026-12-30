@@ -32,7 +32,7 @@
             <summary>{{ translate('how_the_roads_are_read') }}<x-k.icon name="chevron-down" :size="18" /></summary>
             <ul>
                 <li><strong>{{ translate('the_road') }}:</strong> {{ translate('whole_as_far_as_the_first_day_and_dotted_to_the_last_day_it_may_arrive') }}</li>
-                <li><strong>{{ translate('the_sign_at_its_end') }}:</strong> {{ translate('the_price_in_the_currency_of_its_market') }}</li>
+                <li><strong>{{ translate('the_sign_at_its_end') }}:</strong> {{ App\Services\Storefront\StorefrontResolver::fromConfig()->isEnabled() ? translate('the_price_in_the_currency_of_its_market') : translate('the_price') }}</li>
                 <li><strong>{{ translate('the_switch') }}:</strong> {{ translate('hides_the_way_from_the_checkout_or_brings_it_back') }}</li>
             </ul>
         </details>

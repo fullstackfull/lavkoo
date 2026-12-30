@@ -23,6 +23,9 @@ use ArrayAccess;
  * places and every other request still rounds at two -- which is Saudi Arabia, the United Arab Emirates and Qatar whatever the switch says,
  * because SAR, AED and QAR have two.
  *
+ * The switch is about the OTHER markets. What the shop's own country sells is counted in that country's money whatever the switch says: two places for the riyal, three
+ * for a shop of Kuwait ({@see WalletMinorUnit::placesAtHome()}).
+ *
  * **What does NOT come through here** (E-16, tracker):
  *
  *  - the point-of-sale tills, as they ship. `gcc.pos.how_a_till_counts_a_sale` brings all three here ({@see \App\Services\Pos\HowATillCountsASale})
@@ -105,22 +108,20 @@ final class WalletOrderDebit
     }
 
     /**
-     * Two, as {@see places()} answers, unless the switch is on and the order recorded that a storefront sold it in a currency of its own.
-     * The default storefront sells in the platform's money and is counted at two whatever that money is, so its orders are too.
+     * As {@see places()} answers: those of the shop's own country, unless the order recorded that another storefront sold it in a currency of its own, which counts at
+     * two until the switch is on.
      *
      * @param array<string, mixed>|ArrayAccess<string, mixed> $order
      */
     private static function placesOfTheCheckoutOf(array|ArrayAccess $order): int
     {
-        if (!filter_var(config(self::MARKET_MINOR_UNIT_SWITCH, false), FILTER_VALIDATE_BOOLEAN)) {
-            return self::TWO_PLACES;
-        }
-
         $market = (string) ($order[OrderStorefrontSnapshot::COLUMN] ?? '');
         $currency = (string) ($order['currency_code'] ?? '');
 
-        return $market === '' || $currency === '' || $market === StorefrontResolver::fromConfig()->defaultCountry()
-            ? self::TWO_PLACES
-            : app(StorefrontCurrency::class)->decimalsOf($currency);
+        return match (true) {
+            $market === '' || $currency === '' || $market === StorefrontResolver::fromConfig()->defaultCountry() => WalletMinorUnit::placesAtHome(),
+            filter_var(config(self::MARKET_MINOR_UNIT_SWITCH, false), FILTER_VALIDATE_BOOLEAN) => app(StorefrontCurrency::class)->decimalsOf($currency),
+            default => self::TWO_PLACES,
+        };
     }
 }

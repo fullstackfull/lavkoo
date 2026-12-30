@@ -316,7 +316,7 @@ class OrderController extends Controller
         if ($request->order_status == 'delivered' && $order['seller_id'] != null) {
             OrderManager::getWalletManageOnOrderStatusChange($order, 'seller');
             OrderDetail::where('order_id', $order->id)->update(
-                ['delivery_status' => 'delivered']
+                ['delivery_status' => 'delivered', 'refund_started_at' => now()]
             );
         }
 

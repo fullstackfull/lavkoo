@@ -23,7 +23,8 @@ abstract class HouseSheet extends DefaultValueBinder implements FromView, WithCu
 {
     use Exportable;
 
-    public function __construct(protected readonly mixed $data)
+    /** @param bool $isCsv such a file keeps what a cell shows and not what stands behind it */
+    public function __construct(protected readonly mixed $data, protected readonly bool $isCsv = false)
     {
     }
 
@@ -41,7 +42,7 @@ abstract class HouseSheet extends DefaultValueBinder implements FromView, WithCu
     public function registerEvents(): array
     {
         return [
-            AfterSheet::class => fn (AfterSheet $event) => (new SheetDress(sheet: $event->sheet->getDelegate(), pictures: $this->pictures()))->wear(),
+            AfterSheet::class => fn (AfterSheet $event) => (new SheetDress(sheet: $event->sheet->getDelegate(), pictures: $this->pictures(), isCsv: $this->isCsv))->wear(),
         ];
     }
 

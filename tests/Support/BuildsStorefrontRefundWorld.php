@@ -124,6 +124,12 @@ trait BuildsStorefrontRefundWorld
         }
     }
 
+    /** The goods came before their money is asked back: an order that is neither paid nor delivered has none to give. */
+    protected function theGoodsCame(int $orderDetailsId): void
+    {
+        DB::table('orders')->where('id', DB::table('order_details')->where('id', $orderDetailsId)->value('order_id'))->update(['order_status' => 'delivered']);
+    }
+
     protected function askForRefund(User $customer, string $country, int $orderDetailsId): void
     {
         $this->asCustomer($customer)->withHeader('X-Storefront', $country)

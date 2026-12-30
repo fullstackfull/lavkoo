@@ -249,7 +249,7 @@
                                     <span class="tb-item__flag tb-item__flag--rules" title="{{ translate('this_section_is_limited_to_certain_platforms_or_visitors') }}"><x-k.icon name="filter" :size="16" /></span>
                                 @endif
                                 @if (($section['readiness']['state'] ?? 'ready') !== 'ready')
-                                    <span class="tb-item__flag tb-item__flag--{{ $section['readiness']['state'] }}"
+                                    <span class="tb-item__flag tb-item__flag--{{ $section['readiness']['state'] }}" data-not-ready
                                           title="{{ translate($section['readiness']['reason_key']) }}">
                                         <x-k.icon :name="$section['readiness']['state'] === 'needs_choice' ? 'edit' : 'eye-off'" :size="16" />
                                     </span>

@@ -4,7 +4,7 @@
         <img src="{{ getStorageImages(path:$product->thumbnail_full_url , type: 'backend-basic') }}" alt="" loading="lazy">
         <div class="media-body">
             <span class="product-id" hidden>{{$product['id']}}</span>
-            <b class="product-name" dir="auto">{{ $product['name'] }}</b>
+            <b class="product-name" dir="auto">{{ $product->nameForItsReader() }}</b>
             <span class="k-offered__said">
                 <span class="k-num">{{ withinTheMarketOfProduct(
                     product: $product,

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ session('direction') ?? "ltr" }}">
+<html lang="{{ \App\Services\Localization\LanguageOfAFolder::of(str_replace('_', '-', app()->getLocale())) }}" dir="{{ session('direction') ?? "ltr" }}"{{ \App\Services\Localization\NamesOfTheMonths::onAPage() }}>
 
 <head>
     <meta charset="utf-8">
@@ -11,7 +11,7 @@
 
     <title>@yield('title')</title>
     <link rel="shortcut icon"
-          href="{{ getStorageImages(path: getWebConfig(name: 'company_fav_icon'), type: 'backend-logo') }}">
+          href="{{ getStorageImages(path: getWebConfig(name: 'company_fav_icon'), type: 'own-icon') }}">
 
     @include("layouts.admin.partials._style-partials")
 

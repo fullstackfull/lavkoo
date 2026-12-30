@@ -1,10 +1,10 @@
 @php($__screen = app(\App\Services\Theme\ShopScreenFrame::class)->of(request: request()))
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ session()->get('direction') ?? 'ltr' }}">
+<html lang="{{ \App\Services\Localization\LanguageOfAFolder::of(str_replace('_', '-', app()->getLocale())) }}" dir="{{ session()->get('direction') ?? 'ltr' }}"{{ \App\Services\Localization\NamesOfTheMonths::onAPage() }}>
 
 <head>
     <meta charset="utf-8">
-    <title>@yield('title')</title>
+    <title>@include('web-views.partials._name-of-the-page')</title>
     <meta name="_token" content="{{csrf_token()}}">
     <meta property="og:site_name" content="{{ $web_config['company_name'] }}" />
 
@@ -16,8 +16,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {{-- The pictures of the first screen are asked for with the style sheets, not after everything that stands before them in the page has been read. --}}
     @stack('first_pictures')
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ $web_config['fav_icon']['path'] ?? '' }}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ $web_config['fav_icon']['path'] ?? '' }}">
+    @php([$ownTabIcon, $ownHomeScreenIcon] = [getStorageImages(path: null, type: 'own-icon'), getStorageImages(path: null, type: 'own-app-icon')])
+    <link rel="apple-touch-icon" href="{{ $web_config['fav_icon']['path'] ?? $ownHomeScreenIcon ?? '' }}">
+    <link rel="icon" href="{{ $web_config['fav_icon']['path'] ?? $ownTabIcon ?? '' }}">
 
     <link rel="stylesheet" media="screen" href="{{ theme_asset(path: 'public/assets/front-end/css/theme.css') }}">
     {{-- Sliders, zoom, gallery and the four icon sheets are fetched by on-demand.js for the pages that turn out to need them, and put where this stands.
@@ -33,7 +34,7 @@
 
     @stack('css_or_js')
 
-    @include(VIEW_FILE_NAMES['robots_meta_content_partials'])
+    @include(VIEW_FILE_NAMES['robots_meta_content_partials'], ['pictureOfTheShop' => \App\Services\Seo\PictureOnASharedLink::firstOf()])
 
     <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/home.css') }}"/>
     <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/responsive1.css') }}"/>
@@ -104,7 +105,7 @@
 @if(isset($isMobile) && $isMobile)
     <div id="app-banner" class="lk-app-banner">
         <button type="button" class="lk-app-banner__shut app-banner-close" aria-label="{{ translate('close') }}"><x-lk.icon name="close" size="18" /></button>
-        <img width="48" height="48" src="{{ getStorageImages(path: $web_config['mob_logo'], type: 'logo') }}" alt="">
+        <img width="48" height="48" src="{{ getStorageImages(path: $web_config['mob_logo'], type: 'own-app-icon') }}" alt="">
         <span class="lk-app-banner__said"><b>{{ getWebConfig(name: 'company_name') }} {{ translate('Mobile_App') }}</b><small>{{ translate('For_better_experience_download') }}</small></span>
         <x-lk.button id="install-btn" kind="main" small>{{ translate('Download') }}</x-lk.button>
     </div>
@@ -177,7 +178,7 @@
 
 <span id="password-error-message" data-max-character="{{translate('at_least_8_characters').'.'}}" data-uppercase-character="{{translate('at_least_one_uppercase_letter_').'(A...Z)'.'.'}}" data-lowercase-character="{{translate('at_least_one_lowercase_letter_').'(a...z)'.'.'}}"
       data-number="{{translate('at_least_one_number').'(0...9)'.'.'}}" data-symbol="{{translate('at_least_one_symbol').'(!...%)'.'.'}}"></span>
-<span class="system-default-country-code" data-value="{{ \App\Services\Storefront\StorefrontCatalog::countryOfTheVisitor() ?? getWebConfig(name: 'country_code') ?? 'us' }}"></span>
+<span class="system-default-country-code" data-value="{{ \App\Services\Storefront\StorefrontCatalog::countryOfTheVisitor() ?? getWebConfig(name: 'country_code') ?? \App\Services\Storefront\HomeCountry::code() }}"></span>
 <span id="system-session-direction" data-value="{{ session()->get('direction') ?? 'ltr' }}"></span>
 
 <span id="is-request-customer-auth-sign-up" data-value="{{ Request::is('customer/auth/sign-up*') ? 1:0 }}"></span>

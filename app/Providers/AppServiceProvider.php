@@ -8,7 +8,6 @@ use App\Services\Marketplace\InsightsInTheGrant;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Lang;
 use App\Listeners\Security\RecordAuthenticationEvents;
-use App\Models\BusinessPage;
 use App\Models\BusinessSetting;
 use App\Models\Contact;
 use App\Models\Currency;
@@ -31,6 +30,7 @@ use App\Services\Localization\LanguageFileOfTheReader;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Staff\StaffModuleAccess;
 use App\Services\Seo\StorefrontPageMeta;
+use App\Services\Seo\WordsOfTheShop;
 use App\Services\Storefront\AccountAtAGlance;
 use App\Services\Theme\StorefrontBrand;
 use App\Services\SellerIntelligence\Producers\BrandComplianceProducer;
@@ -62,6 +62,7 @@ use App\Services\SellerIntelligence\Severity\SellerBaselineProvider;
 use App\Services\SellerIntelligence\Severity\SeverityEngine;
 use App\Services\Settings\SettingsInHand;
 use App\Services\Storefront\MarketsAnOperatorHasOpened;
+use App\Services\Storefront\MultiCountryMode;
 use App\Services\Storefront\StorefrontDefault;
 use App\Traits\UpdateClass;
 use App\Utils\Helpers;
@@ -216,6 +217,13 @@ class AppServiceProvider extends ServiceProvider
             \URL::forceScheme('https');
         }
 
+        // Whether the shop sells in several countries, as decided in the panel: before the register below, which is one of the switches it turns on.
+        try {
+            app(MultiCountryMode::class)->applyToConfig();
+        } catch (\Throwable $theDecisionCouldNotBeRead) {
+            report($theDecisionCouldNotBeRead);
+        }
+
         // The markets of the register join the ones of the configuration file, before anything asks which markets there are. A worker runs for days, so
         // it reads the register again before each job; while GCC_DYNAMIC_MARKETS is off neither reads anything.
         try {
@@ -224,7 +232,12 @@ class AppServiceProvider extends ServiceProvider
             report($theRegisterCouldNotBeRead);
         }
 
-        Event::listen(JobProcessing::class, static function (): void {
+        Event::listen(JobProcessing::class, static function (JobProcessing $job): void {
+            // A job done within the request that asked for it stands under the decision that request was given.
+            if ($job->connectionName !== 'sync') {
+                app(MultiCountryMode::class)->applyToConfig();
+            }
+
             if (MarketRegister::isEnabled()) {
                 app(MarketRegister::class)->applyToConfig();
             }
@@ -291,8 +304,8 @@ class AppServiceProvider extends ServiceProvider
                         'digital_product_authors' => $hasAuthors ? Cache::remember(storefrontCacheKey(key: '_product_authors_list'), 3600, fn() => ProductManager::getProductAuthorList()) : null,
                         'firebase_otp_verification' => $firebaseOTPVerification,
                         'firebase_otp_verification_status' => $firebaseOTPVerificationStatus,
-                        'meta_title' => getWebConfig(name: 'company_name') . ' ' . translate('Online_Shopping') . ' | ' . getWebConfig(name: 'company_name') . ' ' . translate('ecommerce'),
-                        'meta_description' => substr(strip_tags(str_replace('&nbsp;', ' ', (BusinessPage::where('slug', 'about-us')->first()?->description ?? ''))), 0, 160),
+                        'meta_title' => getWebConfig(name: 'company_name'),
+                        'meta_description' => WordsOfTheShop::description(),
                     ];
 
                     if (!RequestArea::isPanel()) {

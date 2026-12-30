@@ -167,7 +167,7 @@ if (!function_exists('usdToDefaultCurrencyForEditing')) {
      */
     function usdToDefaultCurrencyForEditing(float|int|null $amount = 0): float|int
     {
-        $factor = pow(10, moneyDecimals());
+        $factor = pow(10, moneyDecimalsHeld());
 
         return floor(round(usdAmountInDefaultCurrency(amount: $amount) * $factor, 6)) / $factor;
     }
@@ -357,6 +357,14 @@ if (!function_exists('moneyDecimals')) {
         return $type === 'web' && $currencies->currencyCodeInForce() === null
             ? $currencies->decimalsWrittenIn(getCurrencyCode(type: 'web'))
             : $currencies->decimalsInForce();
+    }
+}
+
+if (!function_exists('moneyDecimalsHeld')) {
+    /** How many decimals the money of this request is kept with, where a figure is saved or typed again: never fewer than it is written with ({@see StorefrontCurrency::decimalsHeldInForce()}). */
+    function moneyDecimalsHeld(): int
+    {
+        return app(StorefrontCurrency::class)->decimalsHeldInForce();
     }
 }
 

@@ -31,10 +31,14 @@ class EveryFormOfAGuardedAddressCarriesItsFieldsTest extends TestCase
         'admin/custom-role/delete' => 'a button in the list of roles; its dialog draws the fields (AdminStepUpTest)',
     ];
 
-    /** The six forms on the card of a storefront have always had a typed reason of their own, and one sentence on the card speaks for all of them. */
+    /**
+     * The six forms on the card of a storefront have always had a typed reason of their own, and one sentence on the card speaks for all of them. The switch
+     * between one country and several asks for its reason the same way.
+     */
     private const ASK_FOR_THEIR_OWN_REASON = [
         'admin/storefronts/{country}/ready', 'admin/storefronts/{country}/activate', 'admin/storefronts/{country}/pause',
         'admin/storefronts/{country}/resume', 'admin/storefronts/{country}/default', 'admin/storefronts/default/withdraw',
+        'admin/storefronts/several-countries/on', 'admin/storefronts/several-countries/off',
     ];
 
     public function test_every_guarded_address_has_a_form_and_the_form_carries_the_password(): void

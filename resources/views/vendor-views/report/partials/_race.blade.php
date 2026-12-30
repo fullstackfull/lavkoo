@@ -26,8 +26,8 @@
                 @endphp
                 <tr @class(['is-still' => !$pieces]) style="--k-share: {{ round($pieces / max(1, $most_pieces) * 100, 1) }}">
                     <td class="k-race__run">
-                        <a @if (app(\App\Services\Marketplace\OpenDoors::class)->may('products.view')) href="{{ route('vendor.products.view', [$product['id']]) }}" @endif title="{{ $product->name }}">
-                            <span class="k-race__name" dir="auto">{{ $product->name }}</span>
+                        <a @if (app(\App\Services\Marketplace\OpenDoors::class)->may('products.view')) href="{{ route('vendor.products.view', [$product['id']]) }}" @endif title="{{ $product->nameForItsReader() }}">
+                            <span class="k-race__name" dir="auto">{{ $product->nameForItsReader() }}</span>
                             <span class="k-race__track">
                                 <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" loading="lazy">
                                 <b class="k-num">{{ number_format($pieces) }}</b>

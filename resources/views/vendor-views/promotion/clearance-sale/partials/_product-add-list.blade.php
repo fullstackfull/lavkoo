@@ -48,7 +48,7 @@
                             <del class="k-num">{{ productMoney(product: $product, amount: $product?->unit_price) }}</del>
                         @endif
                     </div>
-                    <h4 class="k-ware__name"><a @if (app(\App\Services\Marketplace\OpenDoors::class)->may('products.view')) href="{{ route('vendor.products.view', [$clearanceProduct->product_id]) }}" @endif dir="auto">{{ $product?->name ?? translate('not_found') }}</a></h4>
+                    <h4 class="k-ware__name"><a @if (app(\App\Services\Marketplace\OpenDoors::class)->may('products.view')) href="{{ route('vendor.products.view', [$clearanceProduct->product_id]) }}" @endif dir="auto">{{ $product?->nameForItsReader() ?? translate('not_found') }}</a></h4>
                     <p class="k-ware__left">
                         @if ($product?->product_type === 'digital')
                             {{ translate('digital') }}
@@ -67,23 +67,23 @@
                                 <input type="checkbox" class="switcher_input toggle-switch-message" value="1"
                                        {{  $clearanceProduct?->is_active == 1 ? 'checked':'' }}
                                        id="clearance-sale-product-status{{ $clearanceProduct['id'] }}" name="status"
-                                       aria-label="{{ translate('status') }}: {{ $product?->name }}"
+                                       aria-label="{{ translate('status') }}: {{ $product?->nameForItsReader() }}"
                                        data-modal-id="toggle-status-modal"
                                        data-toggle-id="clearance-sale-product-status{{ $clearanceProduct['id'] }}"
                                        data-on-title="{{ asked(translate('show_this_product_in_the_window')) }}"
                                        data-off-title="{{ asked(translate('hide_this_product_from_the_window')) }}"
-                                       data-on-message="<p><b dir='auto'>{{ e($product?->name) }}</b></p><p>{{ translate('customers_buy_it_at_its_last_price') }}</p>"
-                                       data-off-message="<p><b dir='auto'>{{ e($product?->name) }}</b></p><p>{{ translate('it_goes_back_to_its_usual_price_and_keeps_its_place_here') }}</p>">
+                                       data-on-message="<p><b dir='auto'>{{ e($product?->nameForItsReader()) }}</b></p><p>{{ translate('customers_buy_it_at_its_last_price') }}</p>"
+                                       data-off-message="<p><b dir='auto'>{{ e($product?->nameForItsReader()) }}</b></p><p>{{ translate('it_goes_back_to_its_usual_price_and_keeps_its_place_here') }}</p>">
                                 <span class="switcher_control"></span>
                             </label>
                         </form>
                         @if(isset($clearanceConfig->discount_type) && $clearanceConfig->discount_type == 'product_wise')
                             <a href="#discount-update-modal" data-toggle="modal"
-                               class="k-round k-round--small discount-edit-btn" data-k-tip="{{ translate('change_its_discount') }}" aria-label="{{ translate('change_its_discount') }}: {{ $product?->name }}"
+                               class="k-round k-round--small discount-edit-btn" data-k-tip="{{ translate('change_its_discount') }}" aria-label="{{ translate('change_its_discount') }}: {{ $product?->nameForItsReader() }}"
                                data-product-id="{{ $clearanceProduct->product_id }}"
                                data-discount-amount="{{ $clearanceProduct?->discount_type == 'flat' ? $unit->amountInABox(product: $clearanceProduct?->product, stored: $clearanceProduct->discount_amount) : $clearanceProduct->discount_amount }}"
                                data-image="{{ getStorageImages(path: $clearanceProduct?->product?->thumbnail_full_url, type: 'backend-product') }}"
-                               data-product-name="{{ $clearanceProduct?->product?->name }}"
+                               data-product-name="{{ $clearanceProduct?->product?->nameForItsReader() }}"
                                data-product-brand="{{ $clearanceProduct?->product?->brand?->default_name ?? "" }}"
                                data-product-category="{{ $clearanceProduct?->product?->category?->default_name ?? "" }}"
                                data-product-stock="{{ $clearanceProduct?->product?->current_stock }}"
@@ -93,7 +93,7 @@
                                data-discount-type="{{ $clearanceProduct->discount_type }}"
                                data-currency-symbol="{{ $unit->symbolOf(product: $clearanceProduct?->product) }}"><x-k.icon name="edit" :size="15" /></a>
                         @endif
-                        <button type="button" class="k-round k-round--small stock-clearance-delete-data" data-id="clearance-product-{{ $clearanceProduct->id }}" data-sure="{{ translate('do_you_take_it_out_of_the_window') }}" data-text="{{ translate('it_goes_back_to_its_usual_price_and_can_be_put_in_again') }}" data-confirm="{{ translate('take_it_out_of_the_window') }}" data-k-tip="{{ translate('take_it_out_of_the_window') }}" aria-label="{{ translate('take_it_out_of_the_window') }}: {{ $product?->name }}"><x-k.icon name="trash" :size="15" /></button>
+                        <button type="button" class="k-round k-round--small stock-clearance-delete-data" data-id="clearance-product-{{ $clearanceProduct->id }}" data-sure="{{ translate('do_you_take_it_out_of_the_window') }}" data-text="{{ translate('it_goes_back_to_its_usual_price_and_can_be_put_in_again') }}" data-confirm="{{ translate('take_it_out_of_the_window') }}" data-k-tip="{{ translate('take_it_out_of_the_window') }}" aria-label="{{ translate('take_it_out_of_the_window') }}: {{ $product?->nameForItsReader() }}"><x-k.icon name="trash" :size="15" /></button>
                         <form action="{{ route('vendor.clearance-sale.clearance-delete',[$clearanceProduct->product_id]) }}"
                               method="post" id="clearance-product-{{ $clearanceProduct->id}}" hidden>
                             @csrf @method('delete')

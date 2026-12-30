@@ -4,8 +4,9 @@ Hosted-payment-page integration for the storefront and the KSA customer app, aga
 API v3 on the Saudi production host (`api-sa.myfatoorah.com`) and the shared sandbox
 (`apitest.myfatoorah.com`).
 
-That is the **platform's** account, the Saudi one, and it takes every payment that names no other. A
-company of another country may have a MyFatoorah account of its own beside it: §2b.
+That is the **platform's** account, the one of the shop's own country (`config/home.php`; the Saudi one here), and it takes every payment that names no other. Its live key goes to the host `account_hosts` lists
+for that country. While none is listed, live mode stays off the checkout and the gateway's page says why: write the address MyFatoorah gave for the country on that page (*Where MyFatoorah takes real
+payments*). A company of another country may have a MyFatoorah account of its own beside it: §2b.
 
 Everything below is switched **off** until someone deliberately turns it on. A fresh deployment of this
 change offers no new payment method to anybody.
@@ -33,9 +34,10 @@ So it was a **name with no integration**, not a broken integration.
 **The key stays `fatoorah`.** It is what every list in the codebase already used and what any historical
 `payment_requests.payment_method` value carries. A second key (`my_fatoorah`) would orphan those rows and
 put two MyFatoorah cards side by side on the settings page. The customer-facing name lives in
-`additional_data.gateway_title` ("MyFatoorah — ماي فاتورة السعودية"), which is what the storefront and the
-app display. `payment/myfatoorah/*` and `payment/fatoorah/*` both resolve, so an installed app build or a
-queued link pointing at the old path still works.
+`additional_data.gateway_title` ("MyFatoorah — ماي فاتورة السعودية", and without the country in a shop of
+another one), which is what the storefront and the app display. `payment/myfatoorah/*` and
+`payment/fatoorah/*` both resolve, so an installed app build or a queued link pointing at the old path still
+works.
 
 ---
 
@@ -145,7 +147,7 @@ such an account lacks is never filled in from the platform's.
 | What | The platform's account | A company's own account |
 |---|---|---|
 | Key and webhook secret | the settings row, from the admin page | its row in `payment_gateway_accounts`, from `gcc:payment-account:upsert` |
-| Host | `myfatoorah.hosts`, `myfatoorah.allowed_hosts` | the one `myfatoorah.account_hosts` lists for its country and environment |
+| Host | `myfatoorah.hosts`, `myfatoorah.allowed_hosts` | the one `myfatoorah.account_hosts` lists for its country and environment, or for real payments the one written on the admin page |
 | Currency | `myfatoorah.currency` | its market's, `gcc.storefronts.countries` |
 | Environment | *Mode* on the admin page | its own row's; a new payment goes through the row of the environment *Mode* is on |
 | Method list, connection test, lookup proof | the settings row | its own row, `connection_facts` |
@@ -170,10 +172,12 @@ Until the migration that adds the column has run, a company's account is not off
 
 ### Opening a country
 
-1. **The host.** Put the address MyFatoorah gave that company into `account_hosts` in
-   `config/myfatoorah.php`, under its country and `live`. It is in the file and not in the panel on
-   purpose: it is where a live key is sent. Read it in the company's own agreement or portal. Name it in
-   `tests/Unit/Ci/NoTestReachesALiveProviderTest.php` too, whose list of provider hosts asks for it.
+1. **The host.** Write the address MyFatoorah gave that company on the admin page of the gateway, beside the country. It is
+   asked for the shop's own country and, while several countries are on, for every country that is served. It is where a live
+   key is sent, so only a host of `myfatoorah.com` over `https` is accepted (`AddressesWrittenInThePanel`), when it is saved and again
+   whenever it is read. A deployment may put it into `account_hosts` in `config/myfatoorah.php` instead, under the country and `live`: that
+   line comes first and the page then does not ask. A host written there is also named in
+   `tests/Unit/Ci/NoTestReachesALiveProviderTest.php`, whose list of provider hosts asks for it.
 2. **The account**, whose key and secret are typed at the prompt and never as options:
    ```bash
    php artisan gcc:payment-account:upsert KW fatoorah live --secrets=api_key,webhook_secret

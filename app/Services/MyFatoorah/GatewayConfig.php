@@ -107,6 +107,12 @@ final class GatewayConfig
         return is_string($this->apiKey) && $this->apiKey !== '';
     }
 
+    /** Is it known where this account is called? Not for real payments in a country whose production host nobody has entered (`myfatoorah.account_hosts`). */
+    public function hasHost(): bool
+    {
+        return $this->baseUrl !== '';
+    }
+
     public function hasWebhookSecret(): bool
     {
         return is_string($this->webhookSecret) && $this->webhookSecret !== '';
@@ -141,6 +147,10 @@ final class GatewayConfig
 
         if (!$digitalPaymentOn) {
             return GatewayStatus::DigitalPaymentOff;
+        }
+
+        if (!$this->hasHost()) {
+            return GatewayStatus::NoHostForThisCountry;
         }
 
         if (!$this->hasApiKey()) {

@@ -19,6 +19,7 @@ use App\Models\SupportTicket;
 use App\Models\SupportTicketConv;
 use App\Models\Wishlist;
 use App\Services\Documents\Paper;
+use App\Services\Localization\LanguageOfAFolder;
 use App\Services\Storefront\OrderMarketReading;
 use App\Services\Address\AddressSchema;
 use App\Services\Address\AddressSnapshot;
@@ -797,7 +798,7 @@ class CustomerController extends Controller
         $user = Helpers::getCustomerInformation($request);
 
         if ($user != 'offline') {
-            $user->app_language = $request->current_language === 'sy' ? 'sa' : $request->current_language;
+            $user->app_language = LanguageOfAFolder::inThisShop($request->current_language);
             $user->save();
         }
 

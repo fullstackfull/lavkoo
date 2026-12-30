@@ -1,13 +1,17 @@
 @extends('layouts.front-end.app')
 
-@section('title', $product['name'])
+@php
+    $titleInASearch = \App\Services\Seo\WrittenForAPage::titleOf(shown: $product, row: $productDetailsMeta, inColumn: 'name');
+@endphp
+
+@section('title', $titleInASearch)
 
 @push('begins_at_night')
 1
 @endpush
 
 @push('css_or_js')
-    @include(VIEW_FILE_NAMES['product_seo_meta_content_partials'], ['metaContentData' => $product?->seoInfo, 'productDetails' => $product])
+    @include(VIEW_FILE_NAMES['product_seo_meta_content_partials'], ['metaContentData' => $productDetailsMeta, 'productDetails' => $product])
 
     {{-- Adds the canonical, hreflang and Product structured data the partial above does not emit.
          Separate include so nothing already written there is duplicated. --}}

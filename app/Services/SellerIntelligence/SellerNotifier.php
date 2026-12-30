@@ -187,6 +187,7 @@ class SellerNotifier
                     'notification_key' => 'seller_operations',
                     'recipient_type' => 'seller',
                     'recipient_user_id' => (string) $seller->id,
+                    'page' => route('seller.issues.index'),
                 ]));
             }
 

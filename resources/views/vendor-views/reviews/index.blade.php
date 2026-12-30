@@ -17,7 +17,7 @@
             [translate('search'), requestString('searchValue'), ['searchValue']],
             [translate('stars'), requestString('rating'), ['rating']],
             [translate('date'), $isAskedFor('from') || $isAskedFor('to') ? $day(requestString('from')) . ' – ' . $day(requestString('to')) : '', ['from', 'to']],
-            [translate('product'), $product['name'] ?? '', ['product_id']],
+            [translate('product'), $product?->nameForItsReader() ?? '', ['product_id']],
             [translate('customer'), $isAskedFor('customer_id') ? (collect($customers)->firstWhere('id', $asked['customer_id'])['text'] ?? '') : '', ['customer_id']],
         ], static fn (array $filter): bool => (string) $filter[1] !== '');
         $total = array_sum($stars);

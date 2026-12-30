@@ -3,6 +3,8 @@
 namespace App\Services\TestWorld;
 
 use App\Services\Marketplace\ReconciliationService;
+use App\Services\Storefront\HomeCountry;
+use App\Services\Storefront\MultiCountryMode;
 use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +30,7 @@ final class WorldReconciliation
         'refund_transactions' => ['amount'], 'wallet_transactions' => ['credit', 'debit', 'balance'],
     ];
 
-    public function __construct(private readonly ReconciliationService $sellers, private readonly StorefrontCurrency $currencies)
+    public function __construct(private readonly ReconciliationService $sellers, private readonly StorefrontCurrency $currencies, private readonly MultiCountryMode $countries)
     {
     }
 
@@ -122,16 +124,17 @@ final class WorldReconciliation
 
     private function money(): array
     {
-        $delivered = "SELECT currency_code, legal_entity_id, SUM(admin_commission) AS amount FROM orders WHERE order_status = 'delivered' AND seller_is = 'seller' AND order_type <> 'POS' GROUP BY currency_code, legal_entity_id";
-        $back = 'SELECT currency_code, legal_entity_id, SUM(commission_given_back) AS amount FROM refund_transactions GROUP BY currency_code, legal_entity_id';
-        // The platform leaves its own currency unwritten on its wallet.
-        $platform = "SELECT id, commission_earned, legal_entity_id, COALESCE(currency_code, '{$this->currencies->platformCurrencyCode()}') AS currency_code FROM admin_wallets";
+        // The platform leaves its own currency unwritten on its wallet, and a shop of one country leaves currency and company unwritten on every row: what is left out is its own.
+        [$money, $company] = ["COALESCE(currency_code, '{$this->currencies->platformCurrencyCode()}')", 'COALESCE(legal_entity_id, 0)'];
+        $delivered = "SELECT {$money} AS money, {$company} AS company, SUM(admin_commission) AS amount FROM orders WHERE order_status = 'delivered' AND seller_is = 'seller' AND order_type <> 'POS' GROUP BY {$money}, {$company}";
+        $back = "SELECT {$money} AS money, {$company} AS company, SUM(commission_given_back) AS amount FROM refund_transactions GROUP BY {$money}, {$company}";
+        $platform = "SELECT id, commission_earned, {$money} AS money, {$company} AS company FROM admin_wallets";
         return [
             $this->asked(
                 check: 'The commission the platform holds is that of the delivered orders, less what was given back',
                 compared: 'SELECT COUNT(*) FROM admin_wallets',
-                differing: "SELECT w.id, CONCAT(w.currency_code, ': ', w.commission_earned + 0, ' held, ', COALESCE(d.amount, 0) + 0, ' earned, ', COALESCE(b.amount, 0) + 0, ' given back') AS words FROM ({$platform}) w
-                    LEFT JOIN ({$delivered}) d ON d.currency_code = w.currency_code AND d.legal_entity_id = w.legal_entity_id LEFT JOIN ({$back}) b ON b.currency_code = w.currency_code AND b.legal_entity_id = w.legal_entity_id
+                differing: "SELECT w.id, CONCAT(w.money, ': ', w.commission_earned + 0, ' held, ', COALESCE(d.amount, 0) + 0, ' earned, ', COALESCE(b.amount, 0) + 0, ' given back') AS words FROM ({$platform}) w
+                    LEFT JOIN ({$delivered}) d ON d.money = w.money AND d.company = w.company LEFT JOIN ({$back}) b ON b.money = w.money AND b.company = w.company
                     WHERE ABS(w.commission_earned - COALESCE(d.amount, 0) + COALESCE(b.amount, 0)) > 0.0000001",
             ),
             $this->asked(
@@ -144,6 +147,9 @@ final class WorldReconciliation
 
     private function owners(): array
     {
+        // Where there is one country there is none to name, and an order that names none is the shop's own. What it does name still has to be of one market.
+        [$country, $money] = $this->countries->isOn() ? ['NULL', 'NULL'] : ["'" . HomeCountry::code() . "'", "'" . HomeCountry::currency() . "'"];
+
         return [
             $this->asked(
                 check: 'An order has at least one line',
@@ -153,7 +159,9 @@ final class WorldReconciliation
             $this->asked(
                 check: 'An order is in the money and of the company of its market',
                 compared: 'SELECT COUNT(*) FROM orders',
-                differing: "SELECT o.id, CONCAT(o.storefront_country, ' ', COALESCE(o.currency_code, 'no currency'), ', company of ', COALESCE(e.country, 'nobody')) AS words FROM orders o LEFT JOIN legal_entities e ON e.id = o.legal_entity_id WHERE o.storefront_country IS NULL OR o.currency_code IS NULL OR e.country IS NULL OR e.country <> o.storefront_country",
+                differing: "SELECT o.id, CONCAT(COALESCE(o.country, 'no country'), ' ', COALESCE(o.money, 'no currency'), ', company of ', COALESCE(e.country, 'nobody')) AS words
+                    FROM (SELECT id, legal_entity_id, COALESCE(storefront_country, {$country}) AS country, COALESCE(currency_code, {$money}) AS money FROM orders) o LEFT JOIN legal_entities e ON e.id = o.legal_entity_id
+                    WHERE o.country IS NULL OR o.money IS NULL OR COALESCE(e.country, {$country}) IS NULL OR COALESCE(e.country, {$country}) <> o.country",
             ),
             $this->asked(
                 check: 'An order holds goods of its own market and no other',

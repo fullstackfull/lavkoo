@@ -85,6 +85,44 @@ class AnAppOrderSaysHowItsGoodsAreSentTest extends TestCase
         $this->assertEquals(self::PRICE + self::DELIVERY, $order->order_amount);
     }
 
+    /** @return iterable<string, array{0: list<string>}> the shops of a basket of two that have the way chosen for the basket */
+    public static function shopsThatWereInTheBasketWhenTheWayWasChosen(): iterable
+    {
+        yield 'the first' => [['the-first-shop']];
+        yield 'the second' => [['the-second-shop']];
+        yield 'none' => [[]];
+    }
+
+    /** The platform sends for every shop, and each is charged for its own parcel. Only the first of them was looked at: the goods of a shop that came in after the choice travelled for nothing. */
+    #[DataProvider('shopsThatWereInTheBasketWhenTheWayWasChosen')]
+    public function test_a_shop_that_came_in_after_the_way_was_chosen_does_not_send_for_nothing(array $shopsWithAWay): void
+    {
+        $this->theShopOffersAWayOfSending();
+        $customer = $this->aCustomerWithACart();
+        DB::table('carts')->update(['cart_group_id' => 'the-first-shop']);
+        DB::table('carts')->insert(['id' => 902, 'cart_group_id' => 'the-second-shop'] + (array) DB::table('carts')->first());
+        $this->theWayIsChosenFor(shops: $shopsWithAWay);
+
+        $answer = $this->placeThrough(verb: 'GET', door: '/api/v1/customer/order/place', customer: $customer);
+
+        $answer->assertForbidden();
+        $this->assertSame(translate('select_shipping_method'), $answer->json('message'));
+        $this->assertSame(0, DB::table('orders')->count());
+
+        DB::table('cart_shippings')->delete();
+        $this->theWayIsChosenFor(shops: ['the-first-shop', 'the-second-shop']);
+        $this->placeThrough(verb: 'GET', door: '/api/v1/customer/order/place', customer: $customer)->assertOk();
+        $this->assertEquals([self::DELIVERY, self::DELIVERY], DB::table('orders')->pluck('shipping_cost')->all());
+    }
+
+    /** @param  list<string>  $shops */
+    private function theWayIsChosenFor(array $shops): void
+    {
+        foreach ($shops as $shop) {
+            DB::table('cart_shippings')->insert(['cart_group_id' => $shop, 'shipping_method_id' => 1, 'shipping_cost' => self::DELIVERY]);
+        }
+    }
+
     /** @return iterable<string, array{0: string}> */
     public static function basketsThatHaveNothingToChoose(): iterable
     {

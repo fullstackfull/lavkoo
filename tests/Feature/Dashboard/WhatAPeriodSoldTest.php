@@ -319,6 +319,18 @@ class WhatAPeriodSoldTest extends TestCase
         $this->assertSame(['KW'], array_column($goals->progress(market: 'KW'), 'market'));
     }
 
+    /** A goal of another country was set while the shop sold there too: it is kept, and nobody of a shop of one country is asked how far it has come (DEF-PORT-61). */
+    public function test_a_shop_of_one_country_reads_its_own_goal_alone(): void
+    {
+        config(['gcc.storefronts.enabled' => false]);
+        $goals = app(SalesGoals::class);
+        $goals->set(market: 'SA', goal: 1000.0);
+        $goals->set(market: 'KW', goal: 40.0);
+
+        $this->assertSame(['SA'], array_column($goals->progress(market: null), 'market'));
+        $this->assertSame(['SA' => 1000.0, 'KW' => 40.0], $goals->all());
+    }
+
     public function test_a_goal_of_nothing_takes_the_goal_away(): void
     {
         $goals = app(SalesGoals::class);

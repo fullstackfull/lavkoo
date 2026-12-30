@@ -88,7 +88,7 @@ trait DemoMaskingTrait
     {
         return Attribute::make(
             get: function ($value) {
-                $data = is_array($value) ? $value : json_decode($value, true);
+                $data = is_array($value) ? $value : json_decode($value ?: '{}', true);
 
                 if (isset($data['email'])) {
                     $data['email'] = $this->maskEmail($data['email']);
@@ -108,7 +108,7 @@ trait DemoMaskingTrait
     {
         return Attribute::make(
             get: function ($value) {
-                $data = is_array($value) ? $value : json_decode($value, true);
+                $data = is_array($value) ? $value : json_decode($value ?: '{}', true);
 
                 if (isset($data['email'])) {
                     $data['email'] = $this->maskEmail($data['email']);

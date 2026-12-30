@@ -5,6 +5,7 @@ namespace Tests\Feature\Storefront;
 use App\Enums\Wallet\MarketBalanceKind;
 use App\Models\StorefrontLegalDocument;
 use App\Services\Markets\MarketRegisterWriter;
+use App\Services\Storefront\MultiCountryMode;
 use App\Services\Storefront\StorefrontLegalPublisher;
 use App\Services\Storefront\StorefrontDefault;
 use App\Services\Storefront\StorefrontLifecycle;
@@ -52,6 +53,8 @@ class AdminStorefrontSafetyTest extends AdminStorefrontScreenTestCase
         // are allowed a tenth of the lifecycle's attempts and carry admin_step_up besides.
         'admin.storefronts.default.change' => 'storefront-default',
         'admin.storefronts.default.withdraw' => 'storefront-default',
+        'admin.storefronts.several-countries.on' => 'storefront-default',
+        'admin.storefronts.several-countries.off' => 'storefront-default',
         // The register of markets and the setup of one. The legal side of the setup shares the buckets the legal texts have.
         'admin.storefronts.markets.store' => 'storefront-market',
         'admin.storefronts.markets.update' => 'storefront-market',
@@ -179,8 +182,31 @@ class AdminStorefrontSafetyTest extends AdminStorefrontScreenTestCase
             // database at all -- which is the documented behaviour of that route and would make this case prove nothing. Recorded through
             // the service, which is how this method builds every other step's state.
             'admin.storefronts.default.withdraw' => [self::DEFAULT_MOVER, route($route), $this->withARecordedDefault(['reason' => self::REASON])],
+            // The panel's own switch: on from a shop of one country, off from one that the panel, and not the server, turned on.
+            'admin.storefronts.several-countries.on' => [self::DEFAULT_MOVER, route($route), $this->whereSeveralCountriesAre(isOn: false, form: ['reason' => self::REASON])],
+            'admin.storefronts.several-countries.off' => [self::DEFAULT_MOVER, route($route), $this->whereSeveralCountriesAre(isOn: true, form: ['reason' => self::REASON])],
             default => $this->theRequestOfAStepOfTheRegister(route: $route),
         };
+    }
+
+    /**
+     * The shop as its server leaves it, with the switch of several countries where the panel put it, and the form handed back so the caller reads as one expression.
+     *
+     * @param array<string, string> $form
+     * @return array<string, string>
+     */
+    private function whereSeveralCountriesAre(bool $isOn, array $form): array
+    {
+        foreach (config('gcc.multi_country.turns_on') as $switch) {
+            config([$switch => false]);
+        }
+        config(['gcc.multi_country.turned_on' => []]);
+
+        if ($isOn) {
+            app(MultiCountryMode::class)->turnOn(by: 'the safety test', reason: self::REASON);
+        }
+
+        return $form;
     }
 
     /**

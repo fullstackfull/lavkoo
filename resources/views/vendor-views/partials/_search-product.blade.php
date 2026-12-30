@@ -14,7 +14,7 @@
                  alt="">
             <div class="media-body d-flex flex-column gap-1">
                 <h6 class="product-id" hidden>{{$product['id']}}</h6>
-                <h6 class="fz-13 mb-1 text-truncate custom-width product-name ">{{$product['name']}}</h6>
+                <h6 class="fz-13 mb-1 text-truncate custom-width product-name ">{{$product->nameForItsReader()}}</h6>
                 @if(!empty($product?->category?->default_name))
                     <div class="fs-10">{{ translate('category') }}: {{ $product?->category?->default_name ?? 'N/a' }}</div>
                 @endif

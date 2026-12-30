@@ -74,7 +74,7 @@
                         </a>
                         <div class="k-parcels__who">
                             <h2><a href="{{ route('admin.fulfillment-providers.fulfillments.show', $fulfillment->id) }}" class="k-num">{{ $fulfillment->reference }}</a></h2>
-                            <p><a href="{{ route('admin.orders.details', ['id' => $fulfillment->order_id]) }}">{{ translate('order') }} <span class="k-num">#{{ $fulfillment->order_id }}</span></a><span><bdi>{{ config("fulfillment.providers.{$fulfillment->provider}.label", $fulfillment->provider) }}</bdi>@if ($country !== '')<x-k.flag :market="$country" />@endif</span></p>
+                            <p><a href="{{ route('admin.orders.details', ['id' => $fulfillment->order_id]) }}">{{ translate('order') }} <span class="k-num">#{{ $fulfillment->order_id }}</span></a><span><bdi>{{ config("fulfillment.providers.{$fulfillment->provider}.label", $fulfillment->provider) }}</bdi>@if (\App\Services\Storefront\StorefrontChoice::isTold(country: $country))<x-k.flag :market="$country" />@endif</span></p>
                         </div>
                         <div class="k-parcels__road">
                             @include('admin-views.fulfillment.partials._status-badge', ['status' => $fulfillment->status])

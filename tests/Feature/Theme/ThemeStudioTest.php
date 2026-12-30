@@ -15,6 +15,7 @@ use App\Models\Theme;
 use App\Models\ThemeBlock;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
+use App\Services\Theme\Experience\ExperienceContract;
 use App\Services\Theme\LocalisedSettings;
 use App\Services\Theme\PublishValidator;
 use App\Services\Theme\StorefrontThemeRenderer;
@@ -29,6 +30,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\BuildsStaffScopeWorld;
@@ -310,6 +312,40 @@ class ThemeStudioTest extends TestCase
         $this->assertSame('#053522', strtoupper($signature['colors']['primary']));
         $this->assertSame('elegant', $signature['experience']['motion']['level']);
         $this->assertArrayNotHasKey('columns_desktop', $signature['experience']['layout']);
+    }
+
+    /** The page of the logos shows the site in small. It wore the two colours of that page, which the look of the site goes before, so a shop saw colours no customer sees. */
+    public function test_the_shop_in_small_wears_the_look_customers_see(): void
+    {
+        $inSmall = static fn (): string => view('admin-views.business-settings.partials._face', ['businessSetting' => ['primary_color' => '#1b7fed', 'secondary_color' => '#000000']])->render();
+
+        $this->publishLook('SA', ['light' => ['primary' => '#5A2036', 'accent' => '#A07040']]);
+        $this->assertStringContainsString('data-k-face="look" style="--k-one: #5A2036; --k-two: #A07040"', $inSmall());
+
+        Schema::drop('theme_versions');
+        $this->forgetWhatTheThemeResolverLearnt();
+        $this->assertStringContainsString('data-k-face="colours" style="--k-one: #1b7fed; --k-two: #000000"', $inSmall());
+    }
+
+    /** The site is drawn from these where its theme cannot be read, and an address left from an older shop drew it in that shop's violet. */
+    public function test_where_no_theme_can_be_read_the_site_keeps_the_colours_of_its_own_look(): void
+    {
+        $look = ExperienceContract::defaults();
+        $colours = app(ThemeManager::class)->defaultSettings()['colors'];
+
+        $this->assertSame(
+            [$look['light']['primary'], $look['light']['accent'], $look['light']['highlight'], $look['light']['background'], $look['light']['text']],
+            [$colours['primary'], $colours['secondary'], $colours['accent'], $colours['background'], $colours['text']],
+        );
+    }
+
+    public function test_the_example_of_a_theme_file_is_called_by_what_it_is_and_can_be_brought_in_again(): void
+    {
+        $example = $this->get(route('admin.theme.example'));
+
+        $example->assertOk()->assertDownload('theme-example.json');
+        $brought = app(ThemePortabilityService::class)->import(payload: json_decode($example->streamedContent(), true), storefront: 'SA');
+        $this->assertGreaterThan(0, ThemeSection::where('theme_version_id', $brought['version']->id)->count());
     }
 
     public function test_the_look_travels_with_an_exported_theme_and_a_foreign_file_brings_only_what_the_contract_knows(): void

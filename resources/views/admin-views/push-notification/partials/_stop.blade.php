@@ -1,11 +1,15 @@
 @php
-    $written = collect($value['translations'])->where('key', $value['key'])->pluck('value', 'locale');
+    use App\Services\Notification\WhatAMessageSays;
+
+    $says = app(WhatAMessageSays::class);
+    $stored = collect($value['translations'])->where('key', $value['key'])->pluck('value', 'locale')->put('en', $value['message']);
+    $english = $says->written(message: $value, text: $value['message']);
 @endphp
 {{-- One stop of the platform's own road. A language nobody wrote in stays empty, and what is sent instead stands behind it. --}}
-<li class="k-stop form-group {{ $isFirst ? 'is-open' : '' }}" data-k-stop="{{ $one['key'] }}" data-k-title="{{ $one['title'] }}" data-k-default="{{ $one['unwritten'] }}" data-k-other="{{ $value['message'] }}">
+<li class="k-stop form-group {{ $isFirst ? 'is-open' : '' }}" data-k-stop="{{ $one['key'] }}" data-k-title="{{ $one['title'] }}" data-k-default="{{ $one['unwritten'] }}" data-k-other="{{ $english }}">
     <div class="k-stop__line">
         <i class="k-stop__knot" aria-hidden="true"></i>
-        <button type="button" class="k-stop__open" aria-expanded="{{ $isFirst ? 'true' : 'false' }}" aria-controls="stop-{{ $value['id'] }}"><b class="k-line__name">{{ $one['name'] }}</b><span class="k-stop__said" dir="auto">{{ $value['message'] }}</span></button>
+        <button type="button" class="k-stop__open" aria-expanded="{{ $isFirst ? 'true' : 'false' }}" aria-controls="stop-{{ $value['id'] }}"><b class="k-line__name">{{ $one['name'] }}</b><span class="k-stop__said" dir="auto">{{ $says->to(language: $shownLanguage, message: $value) }}</span></button>
         <label class="switcher" for="{{ $prefix }}{{$value['key']}}">
             <input
                 class="switcher_input custom-modal-plugin"
@@ -26,10 +30,13 @@
     </div>
     <div class="k-stop__body" id="stop-{{ $value['id'] }}">
         @foreach (json_decode($language) as $lang)
+            @php
+                $ready = $says->readySentence(userType: $userType, key: $value['key'], language: $lang);
+            @endphp
             <div class="lang-form {{ $lang }}-form {{ $lang != $shownLanguage ? 'd-none' : '' }}" data-k-language="{{ $lang }}">
                 <input type="hidden" name="lang{{$value['id']}}[]" value="{{ $lang }}">
                 <textarea name="message{{$value['id']}}[]" rows="2" class="form-control" dir="auto" aria-label="{{ $one['name'] }}, {{ languageNameForItsReaders(code: $lang, name: \App\Utils\Helpers::get_language_name($lang)) }}"
-                          placeholder="{{ $lang === 'en' ? '' : $value['message'] }}">{{ $lang === 'en' ? $value['message'] : ($written[$lang] ?? '') }}</textarea>
+                          data-k-ready="{{ $ready }}" placeholder="{{ $lang === 'en' ? $ready : ($english ?? $ready) }}">{{ $says->written(message: $value, text: $stored[$lang] ?? null) }}</textarea>
             </div>
         @endforeach
         @include('admin-views.push-notification.partials._filled-in')

@@ -57,7 +57,7 @@ class GatewayAccountController extends Controller
                 $this->directory->rows(),
                 fn (array $account): bool => $this->companies->coversTheGatewayAccount(country: $account['market'], companyId: $account['company_id']),
             )),
-            'countries' => $this->countries->narrow(countries: StorefrontResolver::fromConfig()->countriesServed()),
+            'countries' => $this->countries->narrow(countries: StorefrontResolver::fromConfig()->countriesOffered()),
             'gateways' => (array) config('gcc.storefronts.payment_accounts.gateways', []),
             'credentials' => $this->credentialNames(),
         ]);

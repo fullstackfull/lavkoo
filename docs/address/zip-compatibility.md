@@ -9,7 +9,7 @@ Three `business_settings` keys control everything; none is created by a migratio
 | Key | Effect |
 |---|---|
 | `delivery_zip_code_area_restriction` | ZIP allow-list (`delivery_zip_codes`): with it **on**, an address without a listed ZIP is refused when it is saved (checkout, account address book, REST address add/update, REST order placement) |
-| `delivery_country_restriction` | country allow-list (`delivery_country_codes`) compared with the English country name (`Saudi Arabia`) |
+| `delivery_country_restriction` | country allow-list (`delivery_country_codes`) compared by the code of the country, however the address writes it: its code, its English or its Arabic name, or the name it gives itself, which is what the telephone picker of the apps sends |
 | `zip_code_field_status` | only shows/hides the ZIP box in three storefront views |
 
 No shipping price, no report/export and neither courier integration reads the ZIP. Invoices, order pages and the REST JSON show it.

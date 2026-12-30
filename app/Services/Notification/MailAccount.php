@@ -86,7 +86,7 @@ final class MailAccount
         $account = [
             'mail.driver' => (string) ($profile->setting('driver') ?: 'smtp'),
             'mail.host' => trim((string) $profile->setting('host')),
-            'mail.port' => $profile->setting('port') ?? config('mail.port'),
+            'mail.port' => is_numeric($profile->setting('port')) ? (int) $profile->setting('port') : config('mail.port'),
             'mail.encryption' => $profile->setting('encryption') ?? config('mail.encryption'),
             'mail.username' => $profile->credential('username') ?? config('mail.username'),
             'mail.password' => $profile->credential('password') ?? config('mail.password'),

@@ -14,6 +14,7 @@ use App\Services\Dashboard\DashboardPeriod;
 use App\Services\Panel\MarketsOfTheReader;
 use App\Services\Panel\OrderOfAList;
 use App\Services\Reports\HowTheOrdersWerePaid;
+use App\Services\Reports\PeriodInWords;
 use App\Services\Reports\ReportWindow;
 use App\Services\Reports\WalletBonusReport;
 use App\Services\Reports\WhatWasSoldOverTime;
@@ -204,7 +205,7 @@ class TransactionReportController extends Controller
         $status = $request['status'] ?? 'all';
         $date_type = ReportWindow::typeAsked(request: $request);
 
-        $duration = $this->formatDuration($date_type, $from, $to);
+        $duration = PeriodInWords::of(period: $date_type, from: $from, to: $to);
 
         $seller_info = $this->getSellerInfo($seller_id);
         $customer_info = $this->getCustomerInfo($customer_id);
@@ -222,14 +223,6 @@ class TransactionReportController extends Controller
         );
 
         Helpers::gen_mpdf($mpdf_view, 'order_transaction_summary_report_', $date_type);
-    }
-
-    private function formatDuration($date_type, $from, $to)
-    {
-        if ($date_type == 'custom_date') {
-            return 'From ' . $from . ' To ' . $to;
-        }
-        return str_replace('_', ' ', $date_type);
     }
 
     private function getSellerInfo($seller_id)

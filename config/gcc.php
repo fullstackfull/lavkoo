@@ -1,5 +1,8 @@
 <?php
 
+// The country this shop is a shop of, and what is true of it. Loaded as a file because the configuration is not there yet while this one is read.
+$home = require __DIR__ . '/home.php';
+
 return [
     /*
     |--------------------------------------------------------------------------
@@ -491,6 +494,25 @@ return [
         'task_approvals' => filter_var(env('GCC_SELLER_TASK_APPROVALS', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
+    // Selling in more than one country, decided in the panel (Storefronts) and not by a deploy: App\Services\Storefront\MultiCountryMode.
+    'multi_country' => [
+        // What that one decision turns on where the server left it off. Every one of them answers for the other countries alone: the shop's own goes on with its prices,
+        // its addresses, its theme and its ways to pay. The scopes of employees and of sellers are not among them, because an employee nobody gave a country to would be
+        // locked out by the decision of another person; they are turned on by the server once the countries have been given out.
+        'turns_on' => [
+            'gcc.storefronts.enabled',
+            'gcc.storefronts.register.enabled',
+            'gcc.storefronts.lifecycle.opens_a_market',
+            'gcc.storefronts.paths.enabled',
+            'gcc.storefronts.currency.enabled',
+            'gcc.storefronts.legal_entities.enabled',
+            'gcc.storefronts.themes.enabled',
+            'gcc.storefronts.payment_methods.enabled',
+        ],
+        // Filled when the application boots with those of them that the panel turned on, so that they can be put back. Not a value to write here.
+        'turned_on' => [],
+    ],
+
     'storefronts' => [
         'enabled' => filter_var(env('GCC_STOREFRONTS_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
 
@@ -516,15 +538,15 @@ return [
         // The market the platform STARTED in: every row that names no market is this one's. It is not the way to choose which market a visitor
         // is served first. That is `landing_country` below, moved from the panel (Storefronts > make this the default) to any market that may
         // sell, recorded and audited, with no deploy, and it moves no order, balance, invoice, customer, warehouse or setting with it.
-        'default_country' => env('GCC_DEFAULT_COUNTRY', 'SA'),
+        'default_country' => env('GCC_DEFAULT_COUNTRY', $home['country']),
 
         // Filled when the application boots, from the decision recorded in the panel ({@see App\Services\Storefront\StorefrontDefault}). Null: nobody
         // moved it, so the market above is served first. Not an environment value, so that a move always leaves its audit line.
         'landing_country' => null,
 
         // `timezone` is the market's own clock, for the times an operator of that market TYPES (F-08). `config/app.php` sets one zone for
-        // the whole platform (`Asia/Dhaka`, which is the upstream vendor's), so "publish at nine" entered on the Emirati screen meant nine
-        // o'clock in Dhaka -- six in the morning in Dubai. The stored moment stays absolute and in the platform's zone, as every other
+        // the whole platform, that of the shop's own country or the one chosen in the panel, so "publish at nine" entered on the Emirati
+        // screen meant nine o'clock where the platform is. The stored moment stays absolute and in the platform's zone, as every other
         // timestamp of this database is; what the market's zone decides is how the operator's wall clock is read and written back to them.
         // The six are the GCC's, none of which observes daylight saving, so no market's schedule moves twice a year.
         //
@@ -541,7 +563,10 @@ return [
         // its own here that trades in the same currency, and the default storefront is always a country's own shop; anything else is read as if `country` were
         // absent, and such a shop stays unable to sell. To take a second shop back, pause it, then set `active` to false: its rows keep its key.
         'countries' => [
-            'SA' => ['path' => 'sa', 'currency' => 'SAR', 'active' => true, 'name' => 'Saudi Arabia', 'timezone' => 'Asia/Riyadh'],
+            // A shop of a country that is not one of the six has its own entry before them; one of the six is only open where it is the shop's own.
+            $home['country'] => ['path' => $home['path'], 'currency' => $home['currency'], 'active' => true, 'name' => $home['name'], 'timezone' => $home['timezone']],
+        ] + [
+            'SA' => ['path' => 'sa', 'currency' => 'SAR', 'active' => false, 'name' => 'Saudi Arabia', 'timezone' => 'Asia/Riyadh'],
             'AE' => ['path' => 'ae', 'currency' => 'AED', 'active' => false, 'name' => 'United Arab Emirates', 'timezone' => 'Asia/Dubai'],
             'KW' => ['path' => 'kw', 'currency' => 'KWD', 'active' => false, 'name' => 'Kuwait', 'timezone' => 'Asia/Kuwait'],
             'QA' => ['path' => 'qa', 'currency' => 'QAR', 'active' => false, 'name' => 'Qatar', 'timezone' => 'Asia/Qatar'],
@@ -666,7 +691,7 @@ return [
         // WHICH prefixes inside that length are mobile does, and number portability means a prefix no longer names an operator, so a
         // `pattern` is left empty until somebody reads the market's current numbering plan and fills it in. Saudi Arabia keeps the pattern
         // that already shipped, so nothing about a Saudi shipment changes. An empty pattern accepts any number of the right length.
-        'phone' => [
+        'phone' => [$home['country'] => $home['phone']] + [
             'SA' => ['country_code' => '966', 'national_length' => 9, 'trunk_zero' => true, 'pattern' => '/^5\d{8}$/'],
             'AE' => ['country_code' => '971', 'national_length' => 9, 'trunk_zero' => true, 'pattern' => null],
             'KW' => ['country_code' => '965', 'national_length' => 8, 'trunk_zero' => false, 'pattern' => null],
@@ -1099,7 +1124,7 @@ return [
                 'shipping' => 'shipping-policy',
             ],
             // The default storefront keeps the documents it has always had, so it never becomes unusable (GCC-19).
-            'grandfathered' => ['SA'],
+            'grandfathered' => [$home['country']],
             // Explicit acceptance is recorded only for the document types listed here (GCC-11). Nothing is assumed to need a checkbox.
             'explicit_acceptance' => [],
             // The legal entity a storefront contracts with. Recorded on every acceptance; set per storefront before release.
@@ -2159,8 +2184,8 @@ return [
             //
             // A cell is filled in only with the provider's written confirmation in hand.
             'gateways' => [
-                'tabby' => App\Services\Payments\GatewayCapabilityRegistry::unconfirmedInEveryMarket(method: 'bnpl'),
-                'tamara' => App\Services\Payments\GatewayCapabilityRegistry::unconfirmedInEveryMarket(method: 'bnpl'),
+                'tabby' => App\Services\Payments\GatewayCapabilityRegistry::unconfirmedInEveryMarket(method: 'bnpl', also: [$home['country']]),
+                'tamara' => App\Services\Payments\GatewayCapabilityRegistry::unconfirmedInEveryMarket(method: 'bnpl', also: [$home['country']]),
             ],
         ],
 

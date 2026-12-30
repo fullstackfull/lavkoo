@@ -44,8 +44,8 @@ final class CustomerSheetTotals
 
         return $toldApart ?: [[
             'caption' => null,
-            'credit' => $isMoney ? usdToDefaultCurrency(amount: $sheet['credit'] ?? 0) : $sheet['credit'],
-            'debit' => $isMoney ? usdToDefaultCurrency(amount: $sheet['debit'] ?? 0) : $sheet['debit'],
+            'credit' => $isMoney ? usdToDefaultCurrency(amount: $sheet['credit'] ?? 0) : (float) $sheet['credit'],
+            'debit' => $isMoney ? usdToDefaultCurrency(amount: $sheet['debit'] ?? 0) : (float) $sheet['debit'],
         ]];
     }
 

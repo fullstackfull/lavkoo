@@ -3,6 +3,7 @@
 namespace Tests\Unit\Ci;
 
 use PHPUnit\Framework\TestCase;
+use Tests\Support\TheCountryOfThisShop;
 
 /**
  * Every GCC switch with a boolean default ships OFF, and the four that do not are declared here with the reason (M3-14).
@@ -37,7 +38,7 @@ use PHPUnit\Framework\TestCase;
  * The count is a floor as well, because a guard over a file whose switches were deleted passes perfectly.
  *
  * Teeth, each confirmed red before this was committed: `GCC_STOREFRONTS_ENABLED` flipped to a `true` default; the reasoning comment
- * above `at_the_till` cut to one line; `GCC_DEFAULT_COUNTRY` changed away from `SA`.
+ * above `at_the_till` cut to one line; the country of `config/home.php` changed away from the one the shop ships as.
  */
 class EveryGccSwitchShipsOffUnlessItIsDeclaredOnTest extends TestCase
 {
@@ -123,13 +124,16 @@ class EveryGccSwitchShipsOffUnlessItIsDeclaredOnTest extends TestCase
         );
     }
 
-    public function test_the_country_a_request_falls_back_to_is_still_saudi(): void
+    public function test_the_country_a_request_falls_back_to_is_still_the_one_the_shop_ships_as(): void
     {
+        $moved = 'The default country is the other half of dormancy: with the storefront switch off every request resolves to the shop\'s own '
+            . 'country because this is what it falls back to. A different default would move live traffic without any switch being turned on.';
+
+        $this->assertMatchesRegularExpression('/env\(\s*\'GCC_DEFAULT_COUNTRY\'\s*,\s*\$home\[\'country\'\]\s*\)/u', $this->config(), $moved);
         $this->assertMatchesRegularExpression(
-            '/env\(\s*\'GCC_DEFAULT_COUNTRY\'\s*,\s*\'SA\'\s*\)/u',
-            $this->config(),
-            'The default country is the other half of dormancy: with the storefront switch off every request resolves to Saudi '
-            . 'because this is what it falls back to. A different default would move live traffic without any switch being turned on.',
+            '/env\(\s*\'STORE_HOME_COUNTRY\'\s*,\s*\'' . TheCountryOfThisShop::SHIPPED . '\'\s*\)/u',
+            (string) file_get_contents(dirname(__DIR__, 3) . '/config/home.php'),
+            $moved,
         );
     }
 

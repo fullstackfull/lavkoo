@@ -9,6 +9,8 @@ use App\Services\Catalog\BulkImportCountry;
 use App\Services\Catalog\ProductSheet;
 use App\Services\Catalogue\PostedProductFigures;
 use App\Services\Marketplace\SellerMarketScope;
+use App\Services\Seo\RulesForSearchEngines;
+use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\LegalEntityRegistry;
 use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontCatalog;
@@ -845,7 +847,7 @@ class ProductService
     public function getUniqueProductSKUCode(?string $country = null): string
     {
         $code = strtoupper(Str::random('6'));
-        if (!app(ProductCodeScope::class)->generatedCodeIsFree(code: $code, country: $country ?? ProductCodeScope::TABLE_DEFAULT_COUNTRY)) {
+        if (!app(ProductCodeScope::class)->generatedCodeIsFree(code: $code, country: $country ?? HomeCountry::code())) {
             return self::getUniqueProductSKUCode(country: $country);
         }
         return $code;
@@ -1051,7 +1053,7 @@ class ProductService
 
             $sku = '';
             foreach (explode(' ', $productName) as $value) {
-                $sku .= substr($value, 0, 1);
+                $sku .= mb_substr($value, 0, 1);
             }
             $sku .= '-' . $type;
             if (in_array($type, $existingType)) {
@@ -1087,7 +1089,7 @@ class ProductService
             foreach ($combination as $item) {
                 $sku = '';
                 foreach (explode(' ', $productName) as $value) {
-                    $sku .= substr($value, 0, 1);
+                    $sku .= mb_substr($value, 0, 1);
                 }
                 $string = $combinationKey . '-' . preg_replace('/\s+/', '-', $item);
                 $sku .= '-' . $combinationKey . '-' . str_replace(' ', '', $item);
@@ -1185,17 +1187,7 @@ class ProductService
             "product_id" => $product['id'],
             "title" => $request['meta_title'] ?? ($product ? $product['meta_title'] : null),
             "description" => $request['meta_description'] ?? ($product ? $product['meta_description'] : null),
-            "index" => $request['meta_index'] == 'index' ? '' : 'noindex',
-            "no_follow" => $request['meta_no_follow'] ? 'nofollow' : '',
-            "no_image_index" => $request['meta_no_image_index'] ? 'noimageindex' : '',
-            "no_archive" => $request['meta_no_archive'] ? 'noarchive' : '',
-            "no_snippet" => $request['meta_no_snippet'] ?? 0,
-            "max_snippet" => $request['meta_max_snippet'] ?? 0,
-            "max_snippet_value" => $request['meta_max_snippet_value'] ?? 0,
-            "max_video_preview" => $request['meta_max_video_preview'] ?? 0,
-            "max_video_preview_value" => $request['meta_max_video_preview_value'] ?? 0,
-            "max_image_preview" => $request['meta_max_image_preview'] ?? 0,
-            "max_image_preview_value" => $request['meta_max_image_preview_value'] ?? 0,
+            ...RulesForSearchEngines::sentIn(request: $request, kept: $action === 'add' ? null : $product?->seoInfo),
             "image" => $metaImage ?? ($product ? $product['meta_image'] : null),
             "created_at" => now(),
             "updated_at" => now(),

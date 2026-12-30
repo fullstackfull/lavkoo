@@ -16,7 +16,7 @@
             <div class="k-update__now">
                 <span>{{ translate('this_shop_runs_on') }}</span>
                 <b dir="ltr">{{ SOFTWARE_VERSION }}</b>
-                <a target="_blank" href="{{ 'https://codecanyon.net/item/6valley-multivendor-ecommerce-complete-ecommerce-mobile-app-web-and-admin-panel/31448597' }}">{{ translate('see_what_the_newest_version_brings') }}<x-k.icon name="external" :size="15" /></a>
+                <p>{{ translate('only_a_package_made_for_this_shop_belongs_here') }}</p>
                 <ol>
                     <li>{{ translate('take_a_backup_of_the_database_and_the_files') }}</li>
                     <li>{{ translate('put_the_zip_file_of_the_new_version_here') }}</li>

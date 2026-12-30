@@ -2,6 +2,8 @@
 
 @section('title', translate('SMS_configuration'))
 
+@use('App\Services\Storefront\HomeCountry')
+
 @php
     $zenderSettings = \App\Models\ZenderSetting::first();
     $nameOf = static fn ($gateway): string => ucwords(translateIfKnown(str_replace('_', ' ', $gateway['key_name'])));
@@ -46,7 +48,7 @@
         <form action="{{ route('admin.third-party.send-test-sms') }}" method="post" class="k-trial modal-body">
             @csrf
             <x-k.field :label="translate('Phone')" for="test-sms-phone" :hint="translate('a_real_message_with_a_code_is_sent_to_this_phone')" required>
-                <input class="form-control" type="tel" name="phone" id="test-sms-phone" value="" placeholder="{{ translate('01xxxxxxxx') }}">
+                <input class="form-control" type="tel" name="phone" id="test-sms-phone" value="" placeholder="+{{ HomeCountry::diallingCode() . HomeCountry::numberLike() }}">
             </x-k.field>
             @if($firebaseOtpVerification && $firebaseOtpVerification['status'])
                 <div class="generate-firebase-auth-recaptcha" id="firebase-auth-recaptcha-{{ rand(111, 999) }}"></div>

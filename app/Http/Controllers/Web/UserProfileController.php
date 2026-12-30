@@ -7,6 +7,7 @@ use App\Enums\PagedList;
 use App\Services\Loyalty\TheOrdersLoyaltyReward;
 use App\Enums\Wallet\MarketBalanceKind;
 use App\Services\Refund\RefundClaims;
+use App\Services\Refund\WhenACustomerMayAskForARefund;
 use App\Services\Wallet\MarketBalanceReader;
 use App\Services\Loyalty\WhenARefundWouldTakePointsBelowZero;
 use App\Services\Marketing\MarketingConsentChoice;
@@ -981,7 +982,13 @@ class UserProfileController extends Controller
         $refundRequest->product_id = $orderDetails->product_id;
         $refundRequest->order_id = $orderDetails->order_id;
         $refundRequest->refund_reason = $request->refund_reason;
-        foreach (app(RefundOrderMoney::class)->of(order: Order::find($orderDetails->order_id), table: 'refund_requests') as $column => $value) {
+        $order = Order::find($orderDetails->order_id);
+        if ($refusal = WhenACustomerMayAskForARefund::whyNot(order: $order, line: $orderDetails)) {
+            Toastr::error($refusal);
+            return back();
+        }
+
+        foreach (app(RefundOrderMoney::class)->of(order: $order, table: 'refund_requests') as $column => $value) {
             $refundRequest->{$column} = $value;
         }
 

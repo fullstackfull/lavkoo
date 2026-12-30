@@ -3,8 +3,8 @@
 namespace Tests\Feature\Catalog;
 
 use App\Models\ProviderCatalogItem;
-use App\Services\Catalog\ProductCodeScope;
 use App\Services\Fulfillment\Data\ImportResult;
+use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\Fulfillment\M5aznTestCase;
@@ -64,7 +64,7 @@ class SixCountryM5aznTest extends M5aznTestCase
             foreach ($this->holders($country) as $what => $holder) {
                 $parked = $this->importWith($holder)->outcome === ImportResult::NEEDS_REVIEW;
 
-                $this->matrixCase($failures, $country === ProductCodeScope::TABLE_DEFAULT_COUNTRY, $parked, "{$what} held in {$country}: the item is parked");
+                $this->matrixCase($failures, $country === HomeCountry::code(), $parked, "{$what} held in {$country}: the item is parked");
             }
         }
 
@@ -75,11 +75,11 @@ class SixCountryM5aznTest extends M5aznTestCase
     {
         $this->scopeCodesByCountry();
         $failures = [];
-        foreach (array_diff($this->matrixCountries(), [ProductCodeScope::TABLE_DEFAULT_COUNTRY]) as $country) {
+        foreach (array_diff($this->matrixCountries(), [HomeCountry::code()]) as $country) {
             $result = $this->importWith($this->holders($country)['both']);
 
             $this->matrixCase($failures, true, $result->outcome === ImportResult::IMPORTED, "held in {$country}: the item is imported");
-            $this->matrixCase($failures, true, DB::table('products')->where('id', $result->productId)->value('storefront_country') === ProductCodeScope::TABLE_DEFAULT_COUNTRY, "held in {$country}: the product is saved in the table default country");
+            $this->matrixCase($failures, true, DB::table('products')->where('id', $result->productId)->value('storefront_country') === HomeCountry::code(), "held in {$country}: the product is saved in the table default country");
             $this->matrixCase($failures, true, DB::table('products')->where('code', 'VC1000')->count() === 2, "held in {$country}: the SKU now exists once there and once here");
         }
 
@@ -94,7 +94,7 @@ class SixCountryM5aznTest extends M5aznTestCase
         foreach ($this->matrixCountries() as $country) {
             $parked = $this->importWith($this->holders($country)['both'])->outcome === ImportResult::NEEDS_REVIEW;
 
-            $this->matrixCase($failures, $country === ProductCodeScope::TABLE_DEFAULT_COUNTRY, $parked, "held in {$country}, the default storefront is KW: the item is parked");
+            $this->matrixCase($failures, $country === HomeCountry::code(), $parked, "held in {$country}, the default storefront is KW: the item is parked");
         }
 
         $this->assertMatrixHolds($failures);

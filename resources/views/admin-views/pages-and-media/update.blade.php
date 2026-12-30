@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('Update') . ': ' . $businessPage['title'])
+@section('title', translate('Update') . ': ' . nameForItsReaders($businessPage['title']))
 
 @push('css_or_js')
     <link href="{{ dynamicAsset(path: 'public/assets/back-end/libs/quill-editor/quill-editor.css') }}" rel="stylesheet">
@@ -9,7 +9,7 @@
 @section('content')
     <x-k.area name="pages" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('Update') . ': ' . $businessPage['title']" :subtitle="translate('write_it_as_customers_will_read_it')" :back="route('admin.pages-and-media.list')" :backLabel="translate('Business_Pages')">
+        <x-k.page-header :title="translate('Update') . ': ' . nameForItsReaders($businessPage['title'])" :subtitle="translate('write_it_as_customers_will_read_it')" :back="route('admin.pages-and-media.list')" :backLabel="translate('Business_Pages')">
             <x-slot:actions>
                 @if ($businessPage['status'] != 1)
                     <x-k.button icon="external" disabled>{{ translate('View_URL') }}</x-k.button>
@@ -45,7 +45,7 @@
                         @endif
                         <dl class="k-folio-side__facts">
                             <div><dt>{{ translate('its_address') }}</dt><dd dir="ltr">/business-page/{{ $businessPage['slug'] }}</dd></div>
-                            @if($businessPage['updated_at'])<div><dt>{{ translate('last_changed') }}</dt><dd class="k-num">{{ $businessPage['updated_at']->translatedFormat('j F Y') }}</dd></div>@endif
+                            @if($businessPage['updated_at'])<div><dt>{{ translate('last_changed') }}</dt><dd class="k-num">{{ dateForItsReaders($businessPage['updated_at'], 'j F Y') }}</dd></div>@endif
                         </dl>
                         @unless ($addressStays)<p class="k-folio-side__note" data-k-title-moves="{{ $businessPage['title'] }}" hidden>{{ translate('a_new_title_makes_a_new_address_and_links_to_the_old_one_stop_opening') }}</p>@endunless
                         <x-k.step-up id="page-text" action="legal_page" class="k-folio-side__proof" />

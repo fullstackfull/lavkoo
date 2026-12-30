@@ -43,7 +43,7 @@ class AdminRoleRepository implements AdminRoleRepositoryInterface
                     $query->where('name', 'like', "%$searchValue%");
                 })
                 ->when(isset($filters['admin_role_id']) && $filters['admin_role_id'] != 'all', function($query)use ($filters){
-                    $query->where('admin_role_id', $filters['admin_role_id']);
+                    $query->where('id', $filters['admin_role_id']);
                 });
 
         $filters += ['searchValue' =>$searchValue];
@@ -76,7 +76,7 @@ class AdminRoleRepository implements AdminRoleRepositoryInterface
                     $query->where('name', 'like', "%$searchValue%");
                 })
                 ->when(isset($filters['admin_role_id']) && $filters['admin_role_id'] != 'all', function($query)use ($filters){
-                    $query->where('admin_role_id', $filters['admin_role_id']);
+                    $query->where('id', $filters['admin_role_id']);
                 });
         return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit);
     }

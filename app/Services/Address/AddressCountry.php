@@ -5,9 +5,11 @@ namespace App\Services\Address;
 use App\Enums\GlobalConstant;
 use App\Services\Fulfillment\Support\ArabicText;
 use App\Services\Markets\MarketRegister;
+use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use Collator;
 use Locale;
+use ResourceBundle;
 
 /**
  * Is a stored or submitted country value Saudi Arabia? The address book has always held the English name ("Saudi Arabia"), and
@@ -77,7 +79,7 @@ final class AddressCountry
             return 'SA';
         }
 
-        foreach ([...self::GCC_SPELLINGS, ...self::spellingsOfTheAdded()] as $code => $spellings) {
+        foreach ([...self::GCC_SPELLINGS, ...self::spellingsOfTheHomeCountry(), ...self::spellingsOfTheAdded()] as $code => $spellings) {
             if (in_array($key, array_map(self::compact(...), $spellings), true)) {
                 return $code;
             }
@@ -113,7 +115,45 @@ final class AddressCountry
             }
         }
 
-        return null;
+        return self::codesByOwnName()[$key] ?? null;
+    }
+
+    /** What an address calls a country where the language data of the server has another name for it. */
+    private const ALSO_CALLED = ['فلسطين' => 'PS', 'دولة فلسطين' => 'PS'];
+
+    /** @var array<string, string>|null */
+    private static ?array $codesByOwnName = null;
+
+    /**
+     * The code of every country by its Arabic name and by the name it gives itself: «لبنان», «Türkiye». The telephone picker of the apps names a country that way, and an address that was begun
+     * with it keeps it. Made once, and only when a text is no code, no English name and no market.
+     *
+     * @return array<string, string>
+     */
+    private static function codesByOwnName(): array
+    {
+        if (self::$codesByOwnName !== null) {
+            return self::$codesByOwnName;
+        }
+
+        $languagesOf = [];
+        foreach (ResourceBundle::getLocales('') as $locale) {
+            $languagesOf[Locale::getRegion($locale)][] = Locale::getPrimaryLanguage($locale);
+        }
+
+        // Two countries that are no more (AN, CS) are named as the ones that came after them; those stand later in the list, and theirs is the code that is kept.
+        $codeOf = [];
+        foreach (array_column(GlobalConstant::COUNTRIES, 'code') as $code) {
+            foreach (['ar', ...($languagesOf[$code] ?? [])] as $language) {
+                $codeOf[Locale::getDisplayRegion("-{$code}", $language)] = $code;
+            }
+        }
+
+        foreach ([...$codeOf, ...self::ALSO_CALLED] as $name => $code) {
+            self::$codesByOwnName[self::compact($name)] = $code;
+        }
+
+        return self::$codesByOwnName;
     }
 
     /**
@@ -125,7 +165,21 @@ final class AddressCountry
      */
     public static function spellingsOf(array $markets): array
     {
-        return array_intersect_key([...self::GCC_SPELLINGS, ...self::spellingsOfTheAdded()], array_flip($markets));
+        return array_intersect_key([...self::GCC_SPELLINGS, ...self::spellingsOfTheHomeCountry(), ...self::spellingsOfTheAdded()], array_flip($markets));
+    }
+
+    /** How the country of the shop is written where it is not one of the six. An address of another country names no market here, as before. */
+    private const HOME_SPELLINGS = [
+        'IQ' => ['iq', 'irq', 'iraq', 'republic of iraq', 'العراق', 'عراق', 'جمهورية العراق'],
+        'SY' => ['sy', 'syr', 'syria', 'syrian arab republic', 'سوريا', 'سورية', 'سوريه', 'الجمهورية العربية السورية'],
+        'IT' => ['it', 'ita', 'italy', 'italia', 'italie', 'repubblica italiana', 'إيطاليا', 'ايطاليا'],
+        'FR' => ['fr', 'fra', 'france', 'francia', 'republique francaise', 'république française', 'فرنسا'],
+    ];
+
+    /** @return array<string, list<string>> */
+    private static function spellingsOfTheHomeCountry(): array
+    {
+        return array_intersect_key(self::HOME_SPELLINGS, [HomeCountry::code() => true]);
     }
 
     /** @return array<string, list<string>> how a country that was added from the panel is written: its code, its name in the list of countries, and the names its row gives it */
@@ -186,7 +240,7 @@ final class AddressCountry
     /** The country a new address starts with: the one the shop of this request stands in. Without storefronts only the structured address, which is Saudi, starts with one. */
     public static function ofANewAddress(bool $isStructured): ?string
     {
-        return StorefrontCatalog::country() ?? ($isStructured ? 'SA' : null);
+        return StorefrontCatalog::country() ?? ($isStructured || !HomeCountry::is('SA') ? HomeCountry::code() : null);
     }
 
     /** The country spelled without case, diacritics, punctuation or spaces: "K.S.A.", "Saudi-Arabia" and "ksa" are one value. */

@@ -203,6 +203,8 @@ trait BuildsOrderMoneyRowCurrency
     /** Files a refund on an order's line the way the customer's app files one, and returns the row the route saved. */
     protected function fileRefundOn(object $order, User $customer): object
     {
+        // The goods came before their money is asked back.
+        DB::table('orders')->where('id', $order->id)->where('order_status', 'pending')->update(['order_status' => 'delivered']);
         $line = DB::table('order_details')->where('order_id', $order->id)->orderBy('id')->first();
 
         $this->asCustomer($customer)
@@ -222,6 +224,8 @@ trait BuildsOrderMoneyRowCurrency
     /** Files a refund from the website the way a signed-in customer files one, and returns the row that route saved. */
     protected function fileRefundOnTheWebsite(object $order, User $customer): object
     {
+        // The goods came before their money is asked back.
+        DB::table('orders')->where('id', $order->id)->where('order_status', 'pending')->update(['order_status' => 'delivered']);
         $line = DB::table('order_details')->where('order_id', $order->id)->orderBy('id')->first();
 
         // Signed in as the database holds the customer, not as the checkout left them in memory: the website's customer guard reads is_active,

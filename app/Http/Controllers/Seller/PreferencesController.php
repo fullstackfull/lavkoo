@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Seller;
 
+use App\Services\Localization\LanguageOfAFolder;
 use App\Services\SellerCenter\Shell;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,7 +36,9 @@ class PreferencesController extends SellerCenterController
     {
         $rtl = $request->query('value') === 'rtl';
         Session::put('direction', $rtl ? 'rtl' : 'ltr');
-        Session::put('local', $this->languageFor($rtl ? 'rtl' : 'ltr'));
+        if (LanguageOfAFolder::isWrittenFromRightToLeft(getDefaultLanguage()) !== $rtl) {
+            Session::put('local', $this->languageFor($rtl ? 'rtl' : 'ltr'));
+        }
 
         return $this->back($request);
     }
@@ -48,7 +51,7 @@ class PreferencesController extends SellerCenterController
             }
         }
 
-        return $direction === 'rtl' ? 'sy' : 'en';
+        return $direction === 'rtl' ? LanguageOfAFolder::ofTheShopsArabic() : 'en';
     }
 
     /** Only ever back to this panel: a `back` parameter is an open-redirect if it is trusted. */

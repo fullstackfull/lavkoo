@@ -29,8 +29,8 @@ class ConfigServiceProvider extends ServiceProvider
         try {
             $timezone = BusinessSetting::where(['type' => 'timezone'])->first();
             if ($timezone) {
-                Config::set('timezone', $timezone->value);
                 date_default_timezone_set($timezone->value);
+                Config::set(['timezone' => $timezone->value, 'app.timezone' => $timezone->value]);
             }
         } catch (Exception $ex) {}
     }

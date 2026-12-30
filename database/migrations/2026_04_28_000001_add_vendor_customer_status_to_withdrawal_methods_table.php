@@ -8,10 +8,13 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('withdrawal_methods', function (Blueprint $table) {
-            $table->tinyInteger('vendor_status')->default(0)->after('is_active');
-            $table->tinyInteger('customer_status')->default(0)->after('vendor_status');
-        });
+        foreach (['vendor_status' => 'is_active', 'customer_status' => 'vendor_status'] as $column => $previous) {
+            if (!Schema::hasColumn('withdrawal_methods', $column)) {
+                Schema::table('withdrawal_methods', static function (Blueprint $table) use ($column, $previous): void {
+                    $table->tinyInteger($column)->default(0)->after($previous);
+                });
+            }
+        }
     }
 
     public function down(): void

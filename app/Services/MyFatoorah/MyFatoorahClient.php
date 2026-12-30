@@ -2,6 +2,7 @@
 
 namespace App\Services\MyFatoorah;
 
+use App\Services\Storefront\HomeCountry;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
@@ -166,7 +167,8 @@ class MyFatoorahClient
 
         $host = parse_url($url, PHP_URL_HOST);
 
-        return is_string($host) && in_array($host, (array) config('myfatoorah.allowed_hosts', []), true);
+        return (is_string($host) && in_array($host, (array) config('myfatoorah.allowed_hosts', []), true))
+            || AccountHosts::lists(url: $url, country: HomeCountry::code(), environment: $config->mode);
     }
 
     /** A message fit for a log or an admin screen: no URLs, no headers, no payload, bounded length. */

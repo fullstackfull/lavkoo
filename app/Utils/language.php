@@ -1,5 +1,10 @@
 <?php
 
+use App\Services\Commerce\RuleWords;
+use App\Services\Localization\DateInWords;
+use App\Services\Localization\NamesAnInstallationGives;
+use App\Services\Localization\NamesOfTheMonths;
+use App\Services\Localization\NumberInWords;
 use App\Utils\RequestArea;
 use Carbon\CarbonInterval;
 use Illuminate\Support\Carbon;
@@ -107,6 +112,16 @@ if (!function_exists('translateIfKnown')) {
         $isKnown = array_key_exists($key, messagesOfLanguageFile(path: "$folder/messages.php")) || array_key_exists($key, messagesOfLanguageFile(path: "$folder/new-messages.php"));
 
         return $isKnown ? (string) translate($key) : (string) $text;
+    }
+}
+
+if (!function_exists('nameForItsReaders')) {
+    /** A name out of a row of the shop, for whoever reads the page: one an installation gave in English is said in their language, and one somebody wrote stays as it is. */
+    function nameForItsReaders(?string $name): string
+    {
+        $said = getDefaultLanguage() === 'en' ? null : NamesAnInstallationGives::inTheLanguageOfThePage(name: (string) $name);
+
+        return $said ?? (string) $name;
     }
 }
 
@@ -226,6 +241,19 @@ if (!function_exists('getDefaultLanguage')) {
             $lang = $code;
         }
         return $lang;
+    }
+}
+
+if (!function_exists('readTheWebsiteIn')) {
+    /**
+     * The language of this visit from here on. The direction goes with it: once the session holds a language, nobody asks for its direction again.
+     *
+     * @param array<string, mixed> $language an entry of the shop's list of languages
+     */
+    function readTheWebsiteIn(array $language): void
+    {
+        session()->put('local', $language['code']);
+        session()->put('direction', $language['direction'] ?? 'ltr');
     }
 }
 
@@ -559,7 +587,7 @@ if (!function_exists('dateForItsReaders')) {
         }
 
         $locale = getLanguageCode(country_code: getDefaultLanguage());
-        $written = Carbon::parse($date)->locale($locale)->translatedFormat($format);
+        $written = DateInWords::of(date: Carbon::parse($date), locale: $locale, format: $format);
 
         return $locale === 'ar' ? str_replace(',', '،', $written) : $written;
     }
@@ -585,11 +613,29 @@ if (!function_exists('sideBySide')) {
     }
 }
 
+if (!function_exists('beforeOneNamedInASentence')) {
+    /** What parts the things a sentence names, "one, two and three", as it stands before the one at $place of $all. Arabic writes its "and" onto the word that follows. */
+    function beforeOneNamedInASentence(int $place, int $all): string
+    {
+        return match (true) {
+            $place === 0 => '',
+            $place === $all - 1 => ' ' . RuleWords::andThen(),
+            default => Session::get('direction') === 'rtl' ? '، ' : ', ',
+        };
+    }
+}
+
 if (!function_exists('asked')) {
     /** A question with exactly one mark at its end, in the script the page is read in, whether its text already has one, two or none. */
     function asked(?string $question): string
     {
-        return preg_replace('/[\s?؟.!:]+$/u', '', (string) $question) . (Session::get('direction') === 'rtl' ? '؟' : '?');
+        $mark = match (true) {
+            Session::get('direction') === 'rtl' => '؟',
+            Session::get('local') === 'fr' => "\u{00A0}?",
+            default => '?',
+        };
+
+        return preg_replace('/[\s?؟.!:]+$/u', '', (string) $question) . $mark;
     }
 }
 
@@ -625,19 +671,8 @@ if (!function_exists('countedWord')) {
     function countedWord(string $of, int|float $count): string
     {
         $forms = formsOfACountedWord(of: $of);
-        $lastTwo = (int) abs($count) % 100;
-        $place = match (count($forms)) {
-            3 => match (true) {
-                floor($count) != $count => 0,
-                $lastTwo >= 3 && $lastTwo <= 10 => 1,
-                $lastTwo >= 11 => 2,
-                default => 0,
-            },
-            2 => $count == 1 ? 0 : 1,
-            default => 0,
-        };
 
-        return $forms[$place];
+        return $forms[NumberInWords::placeOfItsForm(count: $count, forms: count($forms), language: getDefaultLanguage())];
     }
 }
 
@@ -653,7 +688,7 @@ if (!function_exists('countOf')) {
             return $count == 1 ? $forms[0] . "\u{00A0}" . ($isFeminine ? 'واحدة' : 'واحد') : ($isFeminine ? mb_substr($forms[0], 0, -1) . 'ت' : $forms[0]) . $dual;
         }
 
-        return rtrim(rtrim(number_format($count, 1), '0'), '.') . "\u{00A0}" . countedWord(of: $of, count: $count);
+        return NumberInWords::figure(number: $count, language: getDefaultLanguage()) . "\u{00A0}" . countedWord(of: $of, count: $count);
     }
 }
 

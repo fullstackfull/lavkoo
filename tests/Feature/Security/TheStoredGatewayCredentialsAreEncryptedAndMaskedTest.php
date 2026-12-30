@@ -642,6 +642,21 @@ class TheStoredGatewayCredentialsAreEncryptedAndMaskedTest extends TestCase
 
     // ---- the world ---------------------------------------------------------------------------------------------------------------
 
+    /** The form never shows the key Paymera gave a shop, so an empty field is no wish to be rid of it, and one box says that wish. */
+    public function test_the_key_paymera_gave_the_shop_is_kept_until_it_is_taken_away(): void
+    {
+        $this->aRowOf(gateway: 'paymera');
+        $form = ['gateway' => 'paymera', 'mode' => 'live', 'status' => 0, 'gateway_title' => 'Paymera', 'terminal_id' => 'T-1', 'username' => 'shop', 'token' => 'a-token'];
+        $kept = fn (): ?string => json_decode($this->raw(gateway: 'paymera'), true)['secret_key'] ?? null;
+
+        $this->save(form: ['secret_key' => 'given-by-paymera'] + $form);
+        $this->assertSame('given-by-paymera', $kept());
+        $this->save(form: ['secret_key' => ''] + $form);
+        $this->assertSame('given-by-paymera', $kept());
+        $this->save(form: ['secret_key' => '', 'forget_secret_key' => '1'] + $form);
+        $this->assertNull($kept());
+    }
+
     private function buildTheCredentialRows(): void
     {
         Schema::create('addon_settings', static function (Blueprint $table): void {

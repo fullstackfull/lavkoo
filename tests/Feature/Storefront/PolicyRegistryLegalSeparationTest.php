@@ -76,6 +76,13 @@ class PolicyRegistryLegalSeparationTest extends TestCase
             'second_approver_for_settlement_destinations', 'second_approver_for_stock_releases', 'second_approver_for_legal_pages', 'second_approver_for_integration_switches',
             'second_approver_refund_amount_sar', 'second_approver_refund_amount_aed', 'second_approver_refund_amount_kwd',
             'second_approver_refund_amount_qar', 'second_approver_refund_amount_bhd', 'second_approver_refund_amount_omr',
+            // The money of a shop of Iraq, of Syria and of a country of the euro, whose refunds had no amount to be measured by.
+            'second_approver_refund_amount_iqd', 'second_approver_refund_amount_syp', 'second_approver_refund_amount_eur',
+        ],
+        // How an amount is counted, which was a line of the server's environment and is the owner's to decide in the panel since 2026-12-30.
+        'money' => [
+            'money_whole_amounts_reach_the_wallet', 'money_tills_round_as_the_checkout', 'money_coupons_are_judged_by_their_discount',
+            'money_points_are_taken_back_as_given', 'money_commission_is_counted_to_the_coin',
         ],
         'record_keeping' => [
             'records_kept_days_audit_trail', 'records_kept_days_ledgers', 'records_kept_days_stock_movements', 'records_kept_days_orders',
@@ -87,7 +94,7 @@ class PolicyRegistryLegalSeparationTest extends TestCase
     private const PUBLIC_MEMBERS_OF_THE_REGISTRY = ['GROUPS', 'definition', 'definitions', 'has', 'keysIn'];
 
     /** @var list<string> */
-    private const PUBLIC_MEMBERS_OF_THE_READER = ['__construct', 'all', 'changesIn', 'float', 'get', 'int', 'isSet', 'rules', 'save'];
+    private const PUBLIC_MEMBERS_OF_THE_READER = ['__construct', 'all', 'changesIn', 'float', 'get', 'int', 'isSet', 'rules', 'save', 'shownIn'];
 
     /** @var list<string> the types of legal document that a storefront is asked for or may be asked for; the documents it must publish are added from its configuration */
     private const LEGAL_DOCUMENT_TYPES = ['terms', 'privacy', 'refund', 'return', 'cancellation', 'shipping', 'cookies'];

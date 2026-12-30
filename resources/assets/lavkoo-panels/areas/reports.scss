@@ -18,7 +18,7 @@
 .k-lead { display: grid; justify-items: start; gap: 4px; min-width: 0; padding-inline-end: 64px; container-type: inline-size; }
 .k-lead__name > svg { display: inline-block; vertical-align: -2px; margin-inline-start: 4px; color: var(--p-muted); }
 .k-lead__name { margin: 0; font-size: 15.5px; font-weight: 600; line-height: 1.4; color: var(--p-text-2); }
-.k-lead__value { font-size: clamp(30px, min(7.4cqi, 74cqi / var(--k-digits, 8)), 68px); font-weight: 250; letter-spacing: -.05em; line-height: 1.12; color: var(--p-text); .k-figure__unit { font-size: 16px; font-weight: 600; letter-spacing: 0; color: var(--p-muted); } }
+.k-lead__value { font-size: calc(clamp(30px, min(7.4cqi, 74cqi / var(--k-digits, 8)), 68px) * var(--k-fit, 1)); font-weight: 250; letter-spacing: -.05em; line-height: 1.12; color: var(--p-text); .k-figure__unit { font-size: 16px; font-weight: 600; letter-spacing: 0; color: var(--p-muted); } }
 .k-lead__facts { display: flex; flex-wrap: wrap; gap: 2px 20px; font-size: 14px; color: var(--p-muted); b { font-weight: 600; color: var(--p-text-2); } }
 
 // ---- how a sum came to be: each part begins where the one before it ended, what is taken away hangs back, and the last column is what stays
@@ -62,7 +62,7 @@
 .k-river-stage__one { display: grid; gap: 26px; > .k-empty { padding-block: 10px 20px; } }
 .k-river { display: grid; grid-template-columns: 148px minmax(0, 1fr) 96px; grid-template-rows: 268px auto; column-gap: 14px; ul { margin: 0; padding: 0; list-style: none; }
   li { margin: 0; min-width: 0; font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--p-muted); b { display: block; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--p-text); text-align: start; } }
-  .is-dry { opacity: .72; b { font-weight: 500; } }
+  .is-dry b { font-weight: 500; color: var(--p-muted); }
 }
 [dir="rtl"] .k-river li b { text-align: end; }
 .k-river__comes { display: grid; grid-auto-rows: minmax(0, 1fr); align-items: center; }
@@ -132,7 +132,7 @@
   dd:last-child { margin-inline-start: auto; [dir="rtl"] & { margin-inline: 0 auto; } }
   .k-codes__of { order: -1; display: grid; gap: 6px; font-size: 14px; font-weight: 500; color: var(--p-text-2); > span { display: flex; align-items: center; gap: 10px; } }
 }
-.k-line-thing { display: flex; align-items: center; gap: 12px; min-width: 0; font-weight: 600; color: var(--p-text); > img { flex: none; width: 42px; height: 42px; object-fit: cover; border-radius: 10px; background: var(--p-fill); } > span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.45; white-space: normal; } &:hover { color: var(--p-em); } }
+.k-line-thing { display: flex; align-items: center; gap: 12px; min-width: 0; font-weight: 600; color: var(--p-text); > img { flex: none; width: 42px; height: 42px; object-fit: cover; border-radius: 10px; background: var(--p-fill); } > span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.45; white-space: normal; } &:hover { color: var(--p-em-text); } }
 .k-goods-lines { tbody td { height: 64px; } }
 .k-cell--stars { white-space: nowrap; .k-num { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; } svg { color: var(--p-sand); } small { color: var(--p-muted); } }
 .k-is-out { font-weight: 700; color: var(--p-bad); }
@@ -168,7 +168,7 @@
   > li { display: grid; align-content: start; justify-items: start; gap: 2px; margin: 0; min-width: 0; }
   b { font-size: clamp(15px, 1.7vw, 20px); font-weight: 500; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--p-text); }
 }
-.k-borne__ribbon { display: grid; place-items: start center; width: 62px; height: calc(48px + var(--k-share) * 1.5px); margin-bottom: 14px; padding-top: 14px; background: linear-gradient(var(--p-em), color-mix(in srgb, var(--p-em) 62%, transparent)); color: var(--p-em-ink, #fff); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 14px), 0 100%); transform-origin: top; animation: k-ribbon-falls .7s var(--p-ease) both; }
+.k-borne__ribbon { display: grid; place-items: start center; width: 62px; height: calc(48px + var(--k-share) * 1.5px); margin-bottom: 14px; padding-top: 14px; background: linear-gradient(var(--p-em), color-mix(in srgb, var(--p-em) 62%, transparent)); color: var(--p-lamp-ink); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 14px), 0 100%); transform-origin: top; animation: k-ribbon-falls .7s var(--p-ease) both; }
 .k-borne__rail > li:nth-child(2) .k-borne__ribbon { background: linear-gradient(var(--p-sand), color-mix(in srgb, var(--p-sand) 62%, transparent)); color: var(--p-lamp-ink); }
 .k-borne__rail > li:nth-child(3) .k-borne__ribbon { background: linear-gradient(var(--p-fall), color-mix(in srgb, var(--p-fall) 62%, transparent)); color: var(--p-lamp-ink); }
 .k-borne__rail > li[data-k-nothing] .k-borne__ribbon { background: var(--p-fill-2); color: var(--p-muted); }

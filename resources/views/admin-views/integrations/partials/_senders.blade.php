@@ -22,5 +22,5 @@
             @endforeach
         </ul>
     @endif
-    <x-k.button variant="secondary" size="sm" :href="route('admin.notification-accounts.index')">{{ translate('accounts_of_the_markets') }}</x-k.button>
+    <x-k.button variant="secondary" size="sm" :href="route('admin.notification-accounts.index')">{{ App\Services\Storefront\StorefrontResolver::fromConfig()->isEnabled() ? translate('accounts_of_the_markets') : translate('messages_that_were_never_delivered') }}</x-k.button>
 </section>

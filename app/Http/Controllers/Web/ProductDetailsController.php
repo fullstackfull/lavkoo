@@ -7,6 +7,7 @@ use App\Contracts\Repositories\OrderDetailRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\ReviewRepositoryInterface;
 use App\Http\Controllers\Controller;
+use App\Models\ProductSeo;
 use App\Repositories\DealOfTheDayRepository;
 use App\Repositories\WishlistRepository;
 use App\Services\ProductService;
@@ -71,7 +72,8 @@ class ProductDetailsController extends Controller
             $initialProductQuantity = $initialProductConfig['quantity'];
             $initialProductPrice = $initialProductConfig['price'];
 
-            $productDetailsMeta = $product?->seoInfo;
+            // A product brought in by a file, or never saved since, has no row of its own for the search engines. Its page still speaks of the product.
+            $productDetailsMeta = $product->seoInfo ?? new ProductSeo();
             $productAuthorsInfo = $this->productService->getProductAuthorsInfo(product: $product);
             $productPublishingHouseInfo = $this->productService->getProductPublishingHouseInfo(product: $product);
 

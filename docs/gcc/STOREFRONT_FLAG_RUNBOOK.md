@@ -40,7 +40,7 @@ seller APIs (`api/v2`, `api/v3`), queues and the console are never narrowed and 
    money of the product's country (a price typed for Kuwait is saved as typed). Slice 5 is not built, and slice 4 leaves the bulk import and bulk
    price tools, coupons, shipping costs and promotions: wallets have no currency of their own and invoices, e-mails and exports do not read the
    order's record yet (see `docs/gcc/audits/2026-11-16-price-stock-map/`). Do not turn the storefronts on with a non-Saudi catalog before they land.
-6. **Run `php artisan cache:clear` once**, after the migration is deployed and again every time the flag is flipped, in either direction.
+6. **Run `php artisan cache:clear` once**, after the migration is deployed and again every time the flag is flipped, in either direction. (The switch in the panel, Storefronts > selling in several countries, does it itself.)
    Products cached by the previous release do not hide the new column from JSON (`$hidden` is part of the cached object), and the
    per-storefront copies written while the flag was on are not cleared by a product edit made while it was off, so they would be served again
    after the next flip.

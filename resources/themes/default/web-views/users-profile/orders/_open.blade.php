@@ -18,7 +18,8 @@
 <?php
 $showVerificationCode = $order->order_status != 'delivered' && $order->order_type == 'default_type' && getWebConfig(name: 'order_verification');
 ?>
-@if($showVerificationCode || ($order['order_type'] === "POS" && $order->delivery_man_id && $order->order_status != 'delivered' && getWebConfig(name: 'order_verification')))
+{{-- the code of a parcel that is not coming is not said, as on the page that follows it --}}
+@if(!in_array($order->order_status, ['canceled', 'returned', 'failed'], true) && ($showVerificationCode || ($order['order_type'] === "POS" && $order->delivery_man_id && $order->order_status != 'delivered' && getWebConfig(name: 'order_verification'))))
     <x-lk.ticket class="lk-code">
         <strong>{{ translate('Order_verification_code') }}</strong>
         <p>{{ translate('say_it_to_the_courier_only_when_the_parcel_is_in_your_hands') }}</p>

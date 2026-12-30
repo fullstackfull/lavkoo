@@ -62,6 +62,7 @@ use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\LinesOfOneOrder;
 use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Marketplace\RestockBudget;
+use App\Services\Marketplace\WhatAnOrderIsCharged;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\CheckoutLegalAcceptance;
 use App\Services\Settlement\DeliverySettlement;
@@ -1792,8 +1793,35 @@ class OrderManager
             );
         }
 
+        // Every line carries its own commission by now, so where a rule charged one the order says what they add up to.
+        self::syncOrderCommissionFromLines(orderId: $orderId);
+
         if (PointsRecordedOnTheLines::areInForce()) {
             app(PointsRecordedOnTheLines::class)->record(orderId: $orderId, surface: 'order_placed');
+        }
+    }
+
+    /**
+     * Gives an order the commission its lines were charged, wherever a commission rule charged one of them.
+     *
+     * An order is given its commission before it exists: the percentage of its seller, of all that is in the basket. Its lines are charged one by one by the
+     * CommissionEngine, which knows the rule of a product, a category or a shop. The payment to the seller is counted from the order's figure, so a seller
+     * was paid by a percentage while their books named the rule. The lines are right: they say which rule was applied to what, and are given back one by one.
+     *
+     * An order no rule had a say in is charged the same percentage in both places, and keeps the figure it has. So does one whose lines recorded nothing or
+     * not all, since that means the engine did not run and never that there is nothing to charge.
+     */
+    public static function syncOrderCommissionFromLines(int|string $orderId): void
+    {
+        try {
+            $charged = app(WhatAnOrderIsCharged::class)->whenItIsPlaced(orderId: $orderId);
+
+            if ($charged !== null) {
+                DB::table('orders')->where('id', $orderId)->update(['admin_commission' => $charged]);
+            }
+        } catch (\Throwable $exception) {
+            // Never the reason an order fails to be placed.
+            Log::warning('Commission aggregate sync failed for order ' . $orderId . ': ' . $exception->getMessage());
         }
     }
 
@@ -2222,6 +2250,8 @@ class OrderManager
             
             
             
+            // What the seller is owed is counted from the commission the lines were charged, which is settled only once they are written.
+            $ordersData['admin_commission'] = (float) (DB::table('orders')->where('id', $ordersData['id'])->value('admin_commission') ?? $ordersData['admin_commission']);
             OrderManager::getAddOrderTransactionsOnGenerateOrder(order: $order, ordersData: $ordersData);
 
             // Analytics. Every order in this application is written here, by every caller — the web
@@ -3450,7 +3480,7 @@ Log::warning('Delivery Syria: parcel saved successfully', [
         }
 
         $unavailableVendorsStatus = 0;
-        $inhouseShippingMsgCount = 0;
+        $isAskedForTheWay = false;
 
         $isPhysicalProductExist = false;
         $productStockStatus = true;
@@ -3530,15 +3560,17 @@ Log::warning('Delivery Syria: parcel saved successfully', [
                             }
                         }
 
-                        if ($sellerShippingCount > 0 && $shippingMethod == 'inhouse_shipping' && $inhouseShippingMsgCount < 1) {
+                        if ($sellerShippingCount > 0 && $shippingMethod == 'inhouse_shipping' && !$isAskedForTheWay) {
+                            // One way is chosen for all the shops at once, but each pays for its own parcel: a shop that came into the basket after the
+                            // choice has none, and its goods would travel for nothing. Every shop is looked at, and the customer is told once.
                             $cartShipping = CartShipping::where('cart_group_id', $cart->cart_group_id)->first();
                             if (!isset($cartShipping)) {
                                 $response['status'] = 0;
                                 $response['errorType'] = 'empty-shipping';
                                 $response['redirect'] = route('shop-cart');
                                 $message[] = translate('select_shipping_method');
+                                $isAskedForTheWay = true;
                             }
-                            $inhouseShippingMsgCount++;
                         } elseif ($sellerShippingCount > 0 && $shippingMethod != 'inhouse_shipping') {
                             $cartShipping = CartShipping::where('cart_group_id', $cart->cart_group_id)->first();
                             if (!isset($cartShipping)) {
@@ -3656,6 +3688,8 @@ Log::warning('Delivery Syria: parcel saved successfully', [
             $editedTotalPaidAmount =  $totalAmount + $order['edit_return_amount'];
         }
 
+        // A till takes the sale cut to whole coins. Its change is counted from that figure: from the uncut sum of the parts, a card that paid the sale to the last coin was given
+        // minus one coin back.
         return [
             'itemPrice' => $itemPrice,
             'itemDiscount' => $itemDiscount,
@@ -3671,7 +3705,7 @@ Log::warning('Delivery Syria: parcel saved successfully', [
             'totalAmount' => $totalAmount,
             'totalTaxAmount' => $order['total_tax_amount'],
             'paidAmount' => $order['paid_amount'],
-            'changeAmount' => ($order['paid_amount'] - $totalAmount),
+            'changeAmount' => $order['order_type'] === 'POS' ? round($order['paid_amount'] - $order['order_amount'], 6) : ($order['paid_amount'] - $totalAmount),
             'due_amount_after_edit' => $order['edit_due_amount'],
             'edited_total_paid_amount' => $editedTotalPaidAmount,
         ];

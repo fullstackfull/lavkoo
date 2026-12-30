@@ -50,14 +50,19 @@
         const open = () => stops.find((stop) => stop.classList.contains('is-open')) || stops[0];
         const fieldOf = (stop) => stop.querySelector('.lang-form:not(.d-none) textarea') || stop.querySelector('textarea');
         const languageOf = (field) => field.closest('[data-k-language]').dataset.kLanguage;
-        const englishOf = (stop) => (stop.dataset.kOfAMarket === undefined ? stop.querySelector('[data-k-language="en"] textarea')?.value.trim() : '') || stop.dataset.kOther;
+        const isOfAMarket = (stop) => stop.dataset.kOfAMarket !== undefined;
+        const englishOf = (stop) => stop.querySelector('[data-k-language="en"] textarea')?.value.trim() ?? stop.dataset.kOther;
+        /** What is sent while the open field is empty: the English text written for everybody, else the ready sentence; in one market, what the platform says. */
+        const insteadOf = (stop) => {
+            const field = fieldOf(stop);
+            return (!isOfAMarket(stop) && languageOf(field) !== 'en' && englishOf(stop)) || field.dataset.kReady;
+        };
 
         /** What is wrong with a text, in one line, or nothing. */
         const missing = (stop) => {
             const field = fieldOf(stop);
             const text = field.value.trim();
-            const isOfAMarket = stop.dataset.kOfAMarket !== undefined;
-            if (isOfAMarket) return text === '' ? road.dataset.kFollows : '';
+            if (isOfAMarket(stop)) return text === '' ? road.dataset.kFollows : '';
             const isEnglish = languageOf(field) !== 'en' && text === englishOf(stop);
             return text === '' || isEnglish || text === stop.dataset.kDefault ? road.dataset.kUnwritten : '';
         };
@@ -77,6 +82,7 @@
             tally();
             stops.forEach((stop) => {
                 const lacks = missing(stop);
+                fieldOf(stop).placeholder = insteadOf(stop);
                 const said = stop.querySelector('.k-stop__said');
                 said.textContent = lacks || fieldOf(stop).value.trim();
                 said.classList.toggle('is-missing', lacks !== '');
@@ -93,7 +99,7 @@
             const known = samples(stop);
             const isOn = stop.querySelector('.switcher_input').checked;
             phone.title.textContent = stop.dataset.kTitle;
-            phone.text.textContent = (fieldOf(stop).value.trim() || englishOf(stop)).replace(BRACES, (brace) => known.get(brace) ?? brace);
+            phone.text.textContent = (fieldOf(stop).value.trim() || insteadOf(stop)).replace(BRACES, (brace) => known.get(brace) ?? brace);
             bench.querySelector('.k-lockscreen').classList.toggle('is-silent', !isOn);
             bench.querySelector('[data-k-seen-stop]').textContent = stop.querySelector('.k-line__name').textContent;
             ['[data-k-seen-stop]', '[data-k-seen-when]'].forEach((name) => { bench.querySelector(name).hidden = !isOn; });

@@ -47,7 +47,7 @@
         @csrf
         <input type="hidden" name="id" value="{{ $product->id }}">
         <div>
-            <h2 class="k-inhand__name"><bdi>{{ $product->name }}</bdi></h2>
+            <h2 class="k-inhand__name"><bdi>{{ $product->nameForItsReader() }}</bdi></h2>
             <p class="k-inhand__whose">
                 @if ($isPhysical && $product?->brand)<bdi>{{ $product->brand->default_name }}</bdi>@endif
                 @if ($product->category)<bdi>{{ $product->category->default_name }}</bdi>@endif

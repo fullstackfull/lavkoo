@@ -2,7 +2,7 @@
 (() => {
     'use strict';
 
-    const { onStart, start, create, isStill, whenChanged, valueOf, pour } = window.lavkooPanels;
+    const { onStart, start, create, isStill, plain, whenChanged, valueOf, pour } = window.lavkooPanels;
     const $ = window.jQuery;
     const EASE = 'cubic-bezier(.2, .8, .2, 1)';
     const lead = (element, block = 'center') => element.scrollIntoView({ block, behavior: isStill() ? 'auto' : 'smooth' });
@@ -58,7 +58,7 @@
 
         // ---- the way to what is missing
         const clear = (line) => { line?.classList.remove('is-missing'); line?.querySelector(':scope > .k-field__error[data-k-told]')?.remove(); };
-        const lineOf = (field) => field.closest('.k-field, .k-line, .k-print, .k-matrix td') || field.parentElement;
+        const lineOf = (field) => (field.matches('[data-k-needs]') ? field : field.closest('.k-field, .k-line, .k-print, .k-matrix td') || field.parentElement); // what is wanted of a whole group is said under the group
         const show = (field) => {
             const pane = field.closest('.tab-pane:not(.active)');
             if (pane) page.querySelector(`[href="#${pane.id}"]`)?.click();
@@ -106,7 +106,7 @@
             event.preventDefault();
             missing.forEach((field) => tell(field, field.dataset.requiredMsg ?? field.querySelector?.('[data-required-msg]')?.dataset.requiredMsg ?? page.dataset.kNeeded));
             const first = missing.find((field) => isShown(lineOf(field))) ?? missing[0];
-            goTo(first.matches('[data-k-needs]') ? first : lineOf(first), first);
+            goTo(lineOf(first), first);
         }, true);
         // What the server refused is said beside the field it speaks of, and the first of them is shown.
         document.addEventListener('k-form:refused', ({ detail }) => {
@@ -245,8 +245,8 @@
             }));
         };
         const narrow = () => {
-            const asked = find.value.trim().toLowerCase();
-            [...all.children].forEach((swatch) => { swatch.hidden = !swatch.textContent.toLowerCase().includes(asked); });
+            const asked = plain(find.value);
+            [...all.children].forEach((swatch) => { swatch.hidden = !plain(swatch.textContent).includes(asked); });
             none.hidden = [...all.children].some((swatch) => !swatch.hidden);
         };
         find.addEventListener('input', (event) => { event.stopPropagation(); narrow(); });

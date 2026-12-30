@@ -8,7 +8,7 @@
     <div class="k-nameplate__said">
         <h3><a dir="auto" href="{{ route('admin.employee.view', ['id' => $employee['id']]) }}">{{ $name }}</a></h3>
         <p>
-            @if ($employee->role)<a dir="auto" href="{{ route('admin.custom-role.update', [$employee->role->id]) }}">{{ $employee->role->name }}</a>@else<span class="is-none">{{ translate('role_not_found') }}</span>@endif
+            @if ($employee->role)<a dir="auto" href="{{ route('admin.custom-role.update', [$employee->role->id]) }}">{{ nameForItsReaders($employee->role->name) }}</a>@else<span class="is-none">{{ translate('role_not_found') }}</span>@endif
             @include('admin-views.employee.partials._markets')
         </p>
         <p class="k-nameplate__reach">

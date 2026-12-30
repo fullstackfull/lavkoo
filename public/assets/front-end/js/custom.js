@@ -142,6 +142,18 @@ function currencyChangeFunction(currency_code) {
     });
 }
 
+// The address of the page may name the language it was opened in, for whoever came by a search. The page opens again without that word, so the choice holds.
+function openAgainInTheChosenLanguage() {
+    const address = new URL(location.href);
+    const named = ["language", "locale"].filter((word) => address.searchParams.has(word));
+    if (named.length === 0) {
+        location.reload();
+        return;
+    }
+    named.forEach((word) => address.searchParams.delete(word));
+    location.replace(address.href);
+}
+
 $(".change-language").on("click", function () {
     $.ajaxSetup({
         headers: {
@@ -156,7 +168,7 @@ $(".change-language").on("click", function () {
         },
         success: function (data) {
             toastr.success(data.message);
-            location.reload();
+            openAgainInTheChosenLanguage();
         },
         error: sayItFailed,
     });
@@ -3101,6 +3113,7 @@ function showPhotographs(main, thumbs, next, previous) {
         spaceBetween: 24,
         keyboard: { enabled: true, onlyInViewport: true },
         navigation: { nextEl: next, prevEl: previous },
+        a11y: { prevSlideMessage: $(previous).attr("aria-label"), nextSlideMessage: $(next).attr("aria-label") },
         on: { slideChange: (moved) => tell(moved.activeIndex) },
     });
     tell(pictures.activeIndex);

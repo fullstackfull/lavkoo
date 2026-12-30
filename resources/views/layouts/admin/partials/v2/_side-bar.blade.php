@@ -1,6 +1,8 @@
 @php
     use App\Utils\Helpers;
     use App\Enums\EmailTemplateKey;
+    use App\Services\Address\AddressSchema;
+    use App\Services\Storefront\StorefrontResolver;
     $v2Auction = function_exists('getCheckAddonPublishedStatus') && getCheckAddonPublishedStatus(moduleName: 'Auction');
     $v2Tax = function_exists('getCheckAddonPublishedStatus') && getCheckAddonPublishedStatus(moduleName: 'TaxModule');
     $v2Ai = function_exists('getCheckAddonPublishedStatus') && getCheckAddonPublishedStatus(moduleName: 'AI');
@@ -14,12 +16,14 @@
     $v2AddonAdminRoutes = config('addon_admin_routes') ?: [];
     // The page of a shop's product stands where its list does: new, approved or denied.
     $v2ReadsShopProduct = Request::is('admin/products/view/vendor/*') ? (int) data_get($product ?? null, 'request_status', 1) : null;
+    // A shop of one country is shown no page about what goes from one country to another.
+    $v2SeveralCountries = StorefrontResolver::fromConfig()->isEnabled();
 @endphp
 
 <aside class="v2-ctxpanel" id="v2-ctxpanel">
     <div class="v2-menu-top">
         <a class="v2-brand-logo" href="{{ route('admin.dashboard.index') }}" title="{{ translate('dashboard') }}">
-            <img src="{{ getStorageImages(path: getWebConfig(name: 'company_web_logo'), type: 'backend-logo') }}" alt="{{ translate('logo') }}">
+            <img src="{{ getStorageImages(path: getWebConfig(name: 'company_web_logo'), type: 'own-logo') }}" alt="{{ translate('logo') }}">
         </a>
         <label class="v2-menu-filter">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -173,6 +177,7 @@
                 </a>
             </div>
 
+            @if ($v2SeveralCountries)
             <div class="v2-ctx-group">
                 <div class="v2-ctx-group-head"><span>{{ translate('between_the_markets') }}</span></div>
                 <a class="v2-nav-item {{ Request::is('admin/shipping/cross-border-pairs*') ? 'v2-is-active' : '' }}" data-item="cross-border-selling" href="{{ route('admin.shipping.cross-border-pairs.index') }}">
@@ -184,6 +189,7 @@
                     <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="shipping-permissions" aria-label="{{ translate('pin') }}"></button></div>
                 </a>
             </div>
+            @endif
         </div>
     @endif
 
@@ -1007,7 +1013,7 @@
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="business-setup" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
 
-                    @if (Route::has('admin.address-system.index'))
+                    @if (AddressSchema::isOfferedToThisShop() && Route::has('admin.address-system.index'))
                         <a class="v2-nav-item {{ Request::is('admin/address-system*') ? 'v2-is-active' : '' }}" data-item="address-system" href="{{ route('admin.address-system.index') }}">
                             <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('address_system') }}</span></span>
                             <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="address-system" aria-label="{{ translate('pin') }}"></button></div>

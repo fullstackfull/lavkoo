@@ -2,7 +2,7 @@
 (() => {
     'use strict';
 
-    const { onStart } = window.lavkooPanels;
+    const { onStart, plain } = window.lavkooPanels;
     const answer = (field, value) => {
         field.value = value;
         field.dispatchEvent(new Event('change', { bubbles: true }));
@@ -55,9 +55,9 @@
             answer(field, rider.dataset.kRider);
         });
         search?.addEventListener('input', () => {
-            const wanted = search.value.trim().toLowerCase();
+            const wanted = plain(search.value);
             const rows = [...riders.querySelectorAll('li')];
-            rows.forEach((row) => { row.hidden = !row.textContent.toLowerCase().includes(wanted); });
+            rows.forEach((row) => { row.hidden = !plain(row.textContent).includes(wanted); });
             none.hidden = rows.some((row) => !row.hidden);
         });
     });

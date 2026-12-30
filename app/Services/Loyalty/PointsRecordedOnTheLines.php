@@ -4,6 +4,7 @@ namespace App\Services\Loyalty;
 
 use App\Models\OrderDetailsRewards;
 use App\Services\Customer\CustomerPointsWriter;
+use App\Services\Money\MoneyRules;
 use App\Services\OperationalCosts\Support\Money;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\StorefrontCurrency;
@@ -42,7 +43,7 @@ final class PointsRecordedOnTheLines
 
     public static function areInForce(): bool
     {
-        return filter_var(config(self::SETTING, false), FILTER_VALIDATE_BOOLEAN);
+        return MoneyRules::isOn(rule: MoneyRules::POINTS_ARE_TAKEN_BACK_AS_GIVEN);
     }
 
     /**

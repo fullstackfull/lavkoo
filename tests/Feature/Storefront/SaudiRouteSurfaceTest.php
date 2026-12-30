@@ -299,6 +299,9 @@ class SaudiRouteSurfaceTest extends TestCase
         'POST api/v1/newsletter | api.v1.newsletter',
         // F-040, a shelf of the theme as the website reads it, for the app. A public read of products already on the website.
         'GET api/v1/products/theme-shelf | (none)',
+        // One switch for the whole shop: whether it sells in several countries. Both sides ask for a reason and the permission of the default country.
+        'POST admin/storefronts/several-countries/on | admin.storefronts.several-countries.on',
+        'POST admin/storefronts/several-countries/off | admin.storefronts.several-countries.off',
         // F-042, the register of markets: read, added to, and a market changed, retired, taken back or, while nothing names it, deleted. It says it is off while the switch is.
         'GET admin/storefronts/markets | admin.storefronts.markets.index',
         'GET admin/storefronts/markets/new | admin.storefronts.markets.create',

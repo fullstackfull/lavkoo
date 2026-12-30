@@ -252,7 +252,7 @@ class ActionResolver
             $query = $type === self::CATEGORY ? Category::query() : Brand::query();
             $model = $id !== null
                 ? $query->find($id)
-                : $query->where('slug', $slug)->first();
+                : $query->ledToBy($slug)->first();
 
             if ($model === null) {
                 return $empty;

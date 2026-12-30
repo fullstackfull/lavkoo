@@ -6,6 +6,7 @@ use App\Enums\SellerPushSubject;
 use App\Events\RequestProductRestockEvent;
 use App\Models\RestockProduct;
 use App\Models\RestockProductCustomer;
+use App\Services\Notification\PartForBrowsers;
 use App\Services\Notification\SellerPhones;
 use App\Traits\EmailTemplateTrait;
 use App\Traits\PushNotificationTrait;
@@ -88,7 +89,7 @@ class RequestProductRestockListener implements ShouldQueue
                     'title' => (string)$data['title'],
                     'body' => (string)$data['body'],
                 ]
-            ]
+            ] + app(PartForBrowsers::class)->opening(page: route('vendor.products.request-restock-list')),
         ]);
     }
 }

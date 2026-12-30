@@ -2,6 +2,7 @@
 
 namespace App\Services\Customer;
 
+use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\StorefrontCurrency;
 
 /**
@@ -46,18 +47,30 @@ final class WalletMinorUnit
      * The places a wallet movement is counted at for the request being served, under the switch the asking side owns.
      *
      * Two unless that switch is on AND the storefront being served sells in a currency of its own: a request that serves no storefront is
-     * not a claim about any market's money, so it rounds where it always did.
+     * not a claim about any market's money, so it is counted in the money of the shop's own country, which is two for the riyal.
      */
     public static function placesUnder(string $switch): int
     {
-        if (!filter_var(config($switch, false), FILTER_VALIDATE_BOOLEAN)) {
+        $atHome = self::placesAtHome();
+        $isSwitchedOn = filter_var(config($switch, false), FILTER_VALIDATE_BOOLEAN);
+        if (!$isSwitchedOn && $atHome === self::TWO_PLACES) {
             return self::TWO_PLACES;
         }
 
         $currency = app(StorefrontCurrency::class);
         $code = $currency->currencyCodeInForce();
 
-        return $code === null ? self::TWO_PLACES : $currency->decimalsOf($code);
+        return match (true) {
+            $code === null => $atHome,
+            $isSwitchedOn => $currency->decimalsOf($code),
+            default => self::TWO_PLACES,
+        };
+    }
+
+    /** The places of the money of the shop's own country, and never fewer than two: a shop of Kuwait counts in thousandths whatever the switches of the other markets say. */
+    public static function placesAtHome(): int
+    {
+        return app(StorefrontCurrency::class)->decimalsKeptIn(HomeCountry::currency());
     }
 
     /**

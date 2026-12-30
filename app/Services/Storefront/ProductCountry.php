@@ -37,6 +37,17 @@ final class ProductCountry
         return app(StaffCountryScope::class)->narrow(countries: self::configured());
     }
 
+    /**
+     * What a page gives a person to choose from: those same countries, and the shop's own alone while it sells in one (DEF-PORT-61). What is written down already, or sent
+     * by an app or a kept link, is read by {@see options()}, which the switch does not change.
+     *
+     * @return list<string>
+     */
+    public static function offered(): array
+    {
+        return app(StaffCountryScope::class)->narrow(countries: StorefrontResolver::fromConfig()->storefrontsOffered());
+    }
+
     /** @return list<string> every configured country, whoever asks: what a request means by a country does not depend on who sends it */
     private static function configured(): array
     {

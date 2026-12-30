@@ -26,7 +26,7 @@ body.v2-active :is(.tagify--focus, .bootstrap-tagsinput:focus-within, .select2-c
 body.v2-active :is(#{$fields}):is(:disabled, [readonly]:not([data-toggle], [class*="js-daterangepicker"], .flatpickr-input)) { background-color: transparent !important; box-shadow: inset 0 0 0 1px var(--p-line-strong); color: var(--p-text-2); opacity: 1; cursor: default; }
 body.v2-active :is(.form-control, .form-select, .custom-select, .k-input, .k-select, .k-textarea):is(.is-invalid, .error, [aria-invalid="true"]) { background-image: none; box-shadow: inset 0 0 0 1.5px var(--p-bad) !important; }
 body.v2-active textarea[class]:is(.form-control, .k-textarea) { min-height: 76px; line-height: 1.65; resize: vertical; field-sizing: content; max-height: 420px; }
-body.v2-active :is(input, textarea)[class]::placeholder { color: var(--p-muted); opacity: .8; }
+body.v2-active :is(input, textarea)[class]::placeholder, :where(body.v2-active) :is(input, textarea)::placeholder { color: var(--p-muted); opacity: 1; }
 // an empty field that finds its direction by its words has none yet: its hint is written as the page is
 [dir="rtl"] body.v2-active :is(input, textarea)[dir="auto"]:placeholder-shown { direction: rtl; }
 body.v2-active :is(select.form-select, select.k-select, select.form-control, select.custom-select):not([multiple]) {
@@ -91,7 +91,7 @@ body.v2-active .k-short { max-width: 190px; }
 
 // A unit stands in the niche beside the figure.
 .k-unit { position: relative; display: flex; align-items: stretch; min-width: 0; > :is(input, select) { flex: 1; min-width: 0; } }
-.k-unit__of { position: absolute; inset-block: 0; inset-inline-end: 6px; display: grid; place-items: center; min-width: 34px; padding-inline: 8px; pointer-events: none; font-size: 13px; font-weight: 700; color: var(--p-sand); }
+.k-unit__of { position: absolute; inset-block: 0; inset-inline-end: 6px; display: grid; place-items: center; min-width: 34px; padding-inline: 8px; pointer-events: none; font-size: 13px; font-weight: 700; color: var(--p-sand-text); }
 body.v2-active .k-unit > input[class] { padding-inline-end: 62px; }
 .k-unit.is-before { .k-unit__of { inset-inline: 6px auto; } }
 body.v2-active .k-unit.is-before > input[class] { padding-inline: 62px 16px; }

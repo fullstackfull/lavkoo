@@ -1,6 +1,9 @@
 "use strict";
 
 $(document).ready(function() {
+    /** What the page calls a range or a button: words-of-borrowed-parts.js lends the calendar these words. */
+    const called = (word) => $.fn.daterangepicker.defaultOptions?.called?.[word] ?? word;
+
     // --- Date range Picker ---
     $(".js-daterangepicker").daterangepicker(
         {
@@ -50,15 +53,15 @@ $(document).ready(function() {
         autoUpdateInput: false,
         drops: "auto",
         ranges: {
-            Today: [moment(), moment()],
-            Yesterday: [
+            [called("Today")]: [moment(), moment()],
+            [called("Yesterday")]: [
                 moment().subtract(1, "days"),
                 moment().subtract(1, "days")
             ],
-            "Last 7 Days": [moment().subtract(6, "days"), moment()],
-            "Last 30 Days": [moment().subtract(29, "days"), moment()],
-            "This Month": [moment().startOf("month"), moment().endOf("month")],
-            "Last Month": [
+            [called("Last 7 Days")]: [moment().subtract(6, "days"), moment()],
+            [called("Last 30 Days")]: [moment().subtract(29, "days"), moment()],
+            [called("This Month")]: [moment().startOf("month"), moment().endOf("month")],
+            [called("Last Month")]: [
                 moment()
                     .subtract(1, "month")
                     .startOf("month"),
@@ -116,7 +119,7 @@ $(document).ready(function() {
         autoUpdateInput: false,
         drops: "auto",
         locale: {
-            cancelLabel: 'Clear'
+            cancelLabel: called('Clear')
         }
     });
     $(".js-daterangepicker_single-date-with-placeholder-add-new-vendor").daterangepicker({
@@ -126,7 +129,7 @@ $(document).ready(function() {
         autoUpdateInput: false,
         drops: "auto",
         locale: {
-           cancelLabel: 'Clear'
+           cancelLabel: called('Clear')
         }
     });
 

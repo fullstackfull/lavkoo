@@ -3,7 +3,7 @@
     "use strict";
 
     const each = (selector, work, part = document) => part.querySelectorAll(selector).forEach(work);
-    const plain = (words) => words.toLocaleLowerCase().normalize("NFKD").replace(/[\u064B-\u065F\u0670\u0300-\u036f\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").trim();
+    const plain = (words) => words.toLocaleLowerCase().replace(/œ/g, "oe").normalize("NFKD").replace(/[\u064B-\u065F\u0670\u0300-\u036f\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").trim();
 
     /* ---- names one looks through: a word sifts them, and only the first stand there until all are asked for ------------------------------------------------- */
     each("[data-lk-more]", (list) => {

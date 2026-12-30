@@ -3,6 +3,7 @@
 namespace Tests\Feature\Catalog;
 
 use App\Services\Catalog\ProductCodeScope;
+use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -224,7 +225,7 @@ class ProductCodeScopeTest extends TestCase
     {
         $id = (int) DB::table('products')->insertGetId(['name' => 'No country given', 'code' => 'SKU100']);
 
-        $this->assertSame(ProductCodeScope::TABLE_DEFAULT_COUNTRY, DB::table('products')->where('id', $id)->value('storefront_country'));
+        $this->assertSame(HomeCountry::code(), DB::table('products')->where('id', $id)->value('storefront_country'));
     }
 
     public function test_a_new_admin_product_is_checked_in_the_country_the_create_path_will_write(): void

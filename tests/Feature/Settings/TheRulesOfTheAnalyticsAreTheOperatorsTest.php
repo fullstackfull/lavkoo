@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Settings;
 
+use App\Http\Middleware\EncryptCookies;
 use App\Http\Middleware\RecordAnalytics;
 use App\Services\Analytics\Analytics;
 use App\Services\Analytics\EventRecorder;
@@ -11,6 +12,7 @@ use App\Services\Analytics\VisitorContext;
 use App\Services\Telemetry\TelemetryRecorder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\SetsAnOperatingRule;
@@ -52,6 +54,50 @@ class TheRulesOfTheAnalyticsAreTheOperatorsTest extends TestCase
         $this->assertSame([1, 1], $this->visitsMeasuredWith(rule: 'analytics_require_consent', values: [true, false], cookies: [PrivacyGate::CONSENT_COOKIE => 'accepted']));
     }
 
+    /** The log of requests hands out the same cookie, and it asked nobody: a visitor was known by it while the panel said that nothing is measured. */
+    public function test_nobody_is_given_a_cookie_to_be_known_by_where_nothing_is_measured_of_them(): void
+    {
+        $cookieIsHandedOutWith = function (array $cookies): bool {
+            Cookie::flushQueuedCookies();
+            app()->forgetScopedInstances();
+            app(TelemetryRecorder::class)->ensureVisitorCookie(Request::create('/', 'GET', cookies: $cookies));
+
+            return Cookie::hasQueued(TelemetryRecorder::VISITOR_COOKIE);
+        };
+
+        $this->assertTrue($cookieIsHandedOutWith([]));
+        $this->operatingRule(key: 'analytics_require_consent', value: true);
+        $this->assertSame([false, true], [$cookieIsHandedOutWith([]), $cookieIsHandedOutWith([PrivacyGate::CONSENT_COOKIE => 'accepted'])]);
+        $this->operatingRule(key: 'analytics_enabled', value: false);
+        $this->assertFalse($cookieIsHandedOutWith([PrivacyGate::CONSENT_COOKIE => 'accepted']));
+    }
+
+    /** The banner writes its cookie in the browser, as plain text. Taken for an encrypted one it was thrown away on its way in, so consent never arrived. */
+    public function test_the_consent_a_visitor_gave_in_the_browser_arrives(): void
+    {
+        $request = Request::create('/', 'GET', cookies: [PrivacyGate::CONSENT_COOKIE => 'accepted']);
+        $arrived = null;
+
+        app(EncryptCookies::class)->handle($request, function (Request $request) use (&$arrived): Response {
+            $arrived = $request->cookie(PrivacyGate::CONSENT_COOKIE);
+
+            return new Response();
+        });
+
+        $this->assertSame('accepted', $arrived);
+    }
+
+    public function test_the_page_is_told_whether_to_load_the_script_that_measures(): void
+    {
+        foreach ([false, true] as $measured) {
+            config(['analytics.enabled' => !$measured]);
+            $this->operatingRule(key: 'analytics_enabled', value: $measured);
+            app(RecordAnalytics::class)->handle($this->request(server: []), static fn (): Response => new Response());
+
+            $this->assertSame($measured, config('analytics.enabled'));
+        }
+    }
+
     public function test_two_addresses_of_one_network_are_one_only_while_the_address_is_masked(): void
     {
         foreach ([[true, 1], [false, 2]] as [$masked, $different]) {
@@ -74,6 +120,15 @@ class TheRulesOfTheAnalyticsAreTheOperatorsTest extends TestCase
             $this->visit(server: ['HTTP_CF_IPCOUNTRY' => 'kw']);
 
             $this->assertSame($country, DB::table('analytics_sessions')->value('country'));
+        }
+    }
+
+    public function test_a_header_left_blank_for_the_analytics_is_the_one_the_shop_reads_elsewhere(): void
+    {
+        foreach ([['', 'CF-IPCountry'], ['X-Country', 'X-Country']] as [$written, $read]) {
+            config(['analytics.privacy.country_header' => $written, 'services.visitor_country.header' => 'CF-IPCountry']);
+
+            $this->assertSame($read, app(AnalyticsPolicy::class)->countryHeader());
         }
     }
 

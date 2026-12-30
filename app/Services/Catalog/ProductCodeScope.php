@@ -3,6 +3,7 @@
 namespace App\Services\Catalog;
 
 use App\Services\Marketplace\SellerMarketScope;
+use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontChoice;
@@ -27,9 +28,6 @@ final class ProductCodeScope
 
     /** What turning {@see FLAG} off again means once two countries share a code (M1-18). */
     public const OFF_IS_ONE_MARKET = 'gcc.catalog.off_is_one_market';
-
-    /** The country of a product no path gave one to: the default of the column. A seller product, a bulk import and an M5AZN import all take it. */
-    public const TABLE_DEFAULT_COUNTRY = 'SA';
 
     private const TABLE = 'products';
 
@@ -59,7 +57,7 @@ final class ProductCodeScope
             ? ProductCountry::newProductAttributes(requestedCountry: $requestedCountry)
             : app(SellerMarketScope::class)->newProductAttributes();
 
-        return $attributes[StorefrontCatalog::COLUMN] ?? self::TABLE_DEFAULT_COUNTRY;
+        return $attributes[StorefrontCatalog::COLUMN] ?? HomeCountry::code();
     }
 
     /** The country a stored product belongs to, or null when the row does not say. */

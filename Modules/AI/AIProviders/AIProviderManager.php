@@ -33,6 +33,7 @@ class AIProviderManager
             if ($activeAiProvider->ai_name === $provider->getName()) {
                 $provider->setApiKey($activeAiProvider->api_key);
                 $provider->setOrganization($activeAiProvider->organization_id);
+                $provider->writeWith(model: $activeAiProvider->model, temperature: $activeAiProvider->temperature);
                 return $provider;
             }
         }
@@ -65,7 +66,7 @@ class AIProviderManager
         $aiUsage = new AIUsageManagerService();
         $aiValidator = new AIResponseValidatorService();
         $isAdmin = CurrentAuthUser::isAdmin();
-        $appMode = env('APP_MODE');
+        $appMode = config('app.mode');
         $section = $options['section'] ?? '';
 
         if ($appMode === 'demo') {

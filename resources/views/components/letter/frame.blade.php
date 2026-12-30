@@ -12,7 +12,7 @@
                         <table role="presentation" align="center" border="0" cellpadding="0" cellspacing="0">
                             <tr>
                                 <td align="center" bgcolor="#f7f4ea" {{ LetterLook::of(part: 'mark') }}>
-                                    <img id="view-mail-logo" src="{{ $logo ?? LetterBrand::logo() }}" height="38" alt="{{ getWebConfig(name: 'company_name') }}" style="display:block;width:auto;height:38px;max-width:220px;border:0;">
+                                    <img id="view-mail-logo" src="{{ $logo ?? LetterBrand::logo() }}" height="38" alt="{{ getWebConfig(name: 'company_name') }}" style="display:block;width:auto;height:auto;max-width:220px;max-height:38px;border:0;">
                                 </td>
                             </tr>
                         </table>

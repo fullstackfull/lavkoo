@@ -201,6 +201,19 @@ final class TheReportOfWalletBonusesListsWhatWasGivenTest extends TestCase
         $this->assertSame('SAR 4.00', $rows[2][2]);
     }
 
+    public function test_a_shop_of_one_country_is_asked_for_no_storefront_and_told_of_none(): void
+    {
+        config(['gcc.storefronts.enabled' => false]);
+        $this->aTopUp(customer: self::SAUDI_CUSTOMER, bonus: 10, name: 'of Sara', country: 'SA');
+
+        $this->get(route('admin.transaction.wallet-bonus'))->assertOk()->assertDontSee('name="country"', escape: false);
+        $file = $this->get(route('admin.transaction.wallet-bonus-export-excel'))->assertOk()->baseResponse->getFile();
+        $rows = IOFactory::load($file->getPathname())->getActiveSheet()->toArray();
+
+        $this->assertSame(['of Sara', 'Sara Amer', 'SAR 10.00'], [$rows[4][1], $rows[4][3], $rows[4][6]]);
+        $this->assertStringNotContainsString(translate('storefront'), json_encode($rows));
+    }
+
     public function test_the_paper_prints_the_same_rows(): void
     {
         $this->aTopUp(customer: self::SAUDI_CUSTOMER, bonus: 10);

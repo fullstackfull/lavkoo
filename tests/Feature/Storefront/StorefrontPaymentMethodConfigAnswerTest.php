@@ -170,10 +170,17 @@ class StorefrontPaymentMethodConfigAnswerTest extends ApiAddressTestCase
         $this->assertNotSame($this->inTheMarket($asAlways), $this->inTheMarket($this->configOf('KW')));
     }
 
-    /** The answer without the country it is given for, which each market names as its own. */
+    /**
+     * The answer without the country it is given for, which each market names as its own, and without the one word that says whether the shop sells in
+     * several countries at all: that word is the switch itself, and what it says is held by {@see AnAdminDecidesThatTheShopSellsInSeveralCountriesTest}.
+     */
     private function inTheMarket(string $answer): string
     {
-        return preg_replace('/"country_code":(?:"[A-Z]*"|null)/', '"country_code":"the market"', $answer);
+        return preg_replace(
+            ['/"country_code":(?:"[A-Z]*"|null)/', '/"sells_in_several_countries":(?:true|false)/'],
+            ['"country_code":"the market"', '"sells_in_several_countries":"as the shop is set"'],
+            $answer,
+        );
     }
 
     #[DataProvider('methodsAndTheirFlagWhenOff')]

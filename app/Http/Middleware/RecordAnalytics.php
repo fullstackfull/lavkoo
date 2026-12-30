@@ -36,6 +36,9 @@ class RecordAnalytics
 
     public function handle(Request $request, Closure $next): Response
     {
+        // What the owner decided in the panel is what the page asks of the configuration when it decides whether to load the script that measures.
+        config(['analytics.enabled' => app(AnalyticsPolicy::class)->enabled()]);
+
         // Not measured means not identified either: minting a visitor cookie for somebody who
         // has asked not to be tracked is the tracking they asked not to have.
         if (app(AnalyticsPolicy::class)->enabled() && $this->privacy->allows($request)) {

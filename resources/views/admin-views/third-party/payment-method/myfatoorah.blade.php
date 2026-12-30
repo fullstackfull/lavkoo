@@ -1,11 +1,13 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('MyFatoorah_Saudi_Arabia'))
+@use('App\Services\Storefront\HomeCountry')
+
+@section('title', translate('MyFatoorah'))
 
 @section('content')
     <x-k.area name="connections" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('MyFatoorah_Saudi_Arabia')" :back="route('admin.third-party.payment-method.index')" :backLabel="translate('back_to_payment_gateways')">
+        <x-k.page-header :title="HomeCountry::is('SA') ? translate('MyFatoorah_Saudi_Arabia') : translate('MyFatoorah')" :back="route('admin.third-party.payment-method.index')" :backLabel="translate('back_to_payment_gateways')">
             <x-slot:actions>
                 <x-k.badge :tone="$config['mode'] === 'live' ? 'success' : 'warning'">{{ $config['mode'] === 'live' ? translate('live_production') : translate('sandbox_test') }}</x-k.badge>
                 <x-k.button icon="key" href="#myfatoorah-keys">{{ translate('keys_and_settings') }}</x-k.button>
@@ -91,6 +93,18 @@
                         @include('admin-views.third-party.payment-method.partials._account-keys', ['mode' => 'live', 'name' => translate('live_production'), 'host' => $liveHost, 'file' => $files['live']])
                     </div>
                 </x-k.part>
+
+                @if ($addressesToWrite !== [])
+                    <x-k.part :title="translate('where_myfatoorah_takes_real_payments')" :lead="translate('myfatoorah_gives_every_country_an_address_of_its_own_it_stands_in_your_agreement_or_ask_their_support') . '.'">
+                        @foreach ($addressesToWrite as $country => $address)
+                            <x-k.line :label="\App\Services\Storefront\StorefrontChoice::nameOf(country: $country)" :for="'live-host-' . $country" kind="whole">
+                                <input type="text" class="form-control" id="live-host-{{ $country }}" name="live_hosts[{{ $country }}]" dir="ltr" inputmode="url" autocomplete="off" spellcheck="false"
+                                       maxlength="190" placeholder="https://….myfatoorah.com" value="{{ old('live_hosts.' . $country, $address) }}">
+                                @error('live_hosts.' . $country)<p class="k-field__error" role="alert">{{ $message }}</p>@enderror
+                            </x-k.line>
+                        @endforeach
+                    </x-k.part>
+                @endif
 
                 <x-k.part :title="translate('what_the_customer_finds')">
                     <x-k.line :label="translate('name_shown_to_customers')" for="gateway_title" kind="whole" required>

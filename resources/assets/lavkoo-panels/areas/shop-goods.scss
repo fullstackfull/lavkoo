@@ -86,12 +86,13 @@ body.has-side .k-vitrine { @media (min-width: 1200px) { grid-template-columns: m
 .k-own-card__gone { top: 44%; inset-inline: 0; padding: 7px; background: rgb(20 14 4 / .74); color: #fff; font-size: 15px; text-align: center; }
 .k-own-card__sheet .k-field { margin: 0; }
 body.v2-active .k-own-card__name[class] { min-height: 52px; font-size: 18px; font-weight: 700; }
-.k-own-card__price { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 10px; padding-block-start: 14px; border-block-start: 1px dashed var(--p-line-strong); .k-field__named { flex-wrap: wrap; } .k-segments { padding: 2px; > label { min-height: 26px; padding-inline: 10px; font-size: 13px; } } > .k-field { grid-template-rows: auto auto; align-content: space-between; } }
+// one under the other: half of the card shows "8250.00" of a price of 18250.00
+.k-own-card__price { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding-block-start: 14px; border-block-start: 1px dashed var(--p-line-strong); .k-field__named { flex-wrap: wrap; } .k-segments { padding: 2px; > label { min-height: 26px; padding-inline: 10px; font-size: 13px; } } }
 body.v2-active .k-own-card #unit_price { min-height: 50px; font-size: 19px; font-weight: 800; }
 body.v2-active .k-own-card #discount { min-height: 50px; font-size: 17px; }
 .k-own-card__met { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; transition: opacity var(--p-fast); &[aria-busy="true"] { opacity: .5; } > span { font-size: 14px; color: var(--p-muted); } > b { font-size: 22px; font-weight: 800; color: var(--p-text); } > s { font-size: 15px; color: var(--p-muted); &[hidden] { display: none; } } }
 .k-own-card__left { display: flex; align-items: flex-end; gap: 14px; padding-block-start: 14px; border-block-start: 1px dashed var(--p-line-strong); > i { flex: none; width: 46px; height: 92px; > svg { display: block; width: 100%; height: 100%; } } > .k-field { flex: 1; min-width: 0; } }
-.k-own-card__state { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; font-size: 13.5px; color: var(--p-muted); > b { color: var(--p-good); } &[data-state="low"] > b { color: var(--p-warn); } &[data-state="gone"] > b { color: var(--p-bad); } }
+.k-own-card__state { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; font-size: 13.5px; color: var(--p-muted); > b { color: var(--p-ok); } &[data-state="low"] > b { color: var(--p-warn); } &[data-state="gone"] > b { color: var(--p-bad); } }
 .k-market-of-it { max-width: 420px; margin-block-end: 18px; }
 .k-making > .k-why { max-width: 760px; margin-block: 0 20px; padding: 14px 18px; border-radius: 18px; background: var(--p-bad-soft); font-size: 15px; q { display: block; } }
 
@@ -166,7 +167,7 @@ body.v2-active .k-own-card #discount { min-height: 50px; font-size: 17px; }
 .k-voice__who { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--p-text); > img { border-radius: 50%; object-fit: cover; } }
 // What is still missing, as a list to work off: each line is the way to where it is written.
 .k-wants { display: grid; gap: 2px; margin: 12px 0 0; padding: 0; list-style: none; a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding-inline: 6px; border-radius: 14px; font-size: 15px; font-weight: 600; color: var(--p-text); text-decoration: none; &:hover { background: var(--p-fill); } &:focus-visible { outline: 2px solid var(--p-focus); } } i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--p-sand); color: var(--p-warn); } }
-.k-wants__none { display: flex; align-items: center; gap: 9px; margin: 12px 0 0; font-size: 15px; font-weight: 600; color: var(--p-good); }
+.k-wants__none { display: flex; align-items: center; gap: 9px; margin: 12px 0 0; font-size: 15px; font-weight: 600; color: var(--p-ok); }
 .k-counter__bottles > li:only-child:not(:has(.k-counter__paper)) > i { width: 84px; height: 170px; }
 .k-found > .k-file__tags:is(h3) { margin-block-start: 28px; }
 .k-counter__bottles > li { min-width: 136px; padding-inline: 8px; .k-tally__box { grid-template-columns: 34px 50px 34px; } }

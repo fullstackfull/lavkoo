@@ -180,7 +180,7 @@ body.v2-active :is(.k-scan, .k-whom__find, .k-holds__find, .k-times, .k-cash__bo
   dl > div { display: flex; justify-content: space-between; gap: 14px; dt { font-weight: 500; } dd { font-weight: 600; text-align: end; } }
   dl > .is-total { align-items: baseline; margin-top: 6px; padding-top: 6px; border-top: 2px solid #111; font-weight: 800; dt, dd { font-weight: 800; } dd { font-size: 19px; white-space: nowrap; } small { font-weight: 500; } }
   ol { display: grid; gap: 10px; list-style: none; } li { display: grid; b { font-weight: 700; } > span { display: flex; justify-content: space-between; gap: 14px; strong { font-weight: 700; } } break-inside: avoid; }
-  footer { text-align: center; i { display: block; margin-bottom: 8px; svg { display: block; max-width: 100%; margin-inline: auto; } } } .is-again { text-transform: lowercase; } }
+  footer { text-align: center; i { display: block; margin-bottom: 8px; svg { display: block; max-width: 100%; margin-inline: auto; } } [dir="ltr"] { white-space: nowrap; } } .is-again { text-transform: lowercase; } }
 .k-receipt.k-receipt.k-receipt h2 { color: inherit; }
 /* The printed roll: the copy that goes to the printer stands alone in its own page, which is as wide as the paper and as long as the receipt. */
 @media print { .k-receipt.k-receipt :is(li, dl, footer) { break-inside: avoid; } .k-receipt.k-receipt { max-width: 363px; padding: 10px 6px 8px; background: #fff; color: #000; -webkit-mask: none; mask: none; } body.v2-active:not(:has(.k-till, .k-sale)):has(.k-receipt) { display: block; height: auto; min-height: 0; margin: 0; padding: 0; overflow: visible; background: #fff; &::before, &::after { content: none; } .k-done__paper { margin: 0; padding: 0; overflow: visible; } } }

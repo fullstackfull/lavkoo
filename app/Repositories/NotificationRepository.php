@@ -39,8 +39,8 @@ class NotificationRepository implements NotificationRepositoryInterface
     public function getListWhere(array $orderBy = [], ?string $searchValue = null, array $filters = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
     {
         $query =  $this->notification->with($relations)
-            ->when(isset($filters['send_to']),function ($query)use($filters){
-                return $query->where('send_to',$filters['send_to']);
+            ->when(isset($filters['sent_to']), function ($query) use ($filters) {
+                return $query->where('sent_to', $filters['sent_to']);
             })
             ->when($filters['of_the_operators_markets'] ?? false, function ($query) {
                 return app(BroadcastMarkets::class)->onlyListedForTheOperator(query: $query);

@@ -8,8 +8,8 @@
         <p>{{ translate('Set_the_stock_limit_for_the_reorder_level_vendors_can_see_all_products_that_need_to_be_restocked_in_a_section_when_they_reach_this_re-order_level') }}</p>
         <div class="k-lowline__say">
             <label for="stock_limit">{{ translate('ask_to_restock_when_there_are_left') }}</label>
-            <input type="number" class="form-control" name="stock_limit" id="stock_limit" data-k-name="{{ translate('Re-order_Level_Amount') }}" placeholder="{{ translate('ex') . ': ' . '100' }}" value="{{ $stockLimit->value }}" min="0">
-            <x-k.counted of="piece" field="stock_limit" :count="$stockLimit->value" />
+            <input type="number" class="form-control" name="stock_limit" id="stock_limit" data-k-name="{{ translate('Re-order_Level_Amount') }}" placeholder="{{ translate('ex') . ': ' . '100' }}" value="{{ $stockLimit?->value }}" min="0">
+            <x-k.counted of="piece" field="stock_limit" :count="$stockLimit?->value" />
         </div>
         <div class="k-lowline__shelf" aria-hidden="true">
             @foreach ([8, 8, 8, 2, 8, 1, 8] as $left)

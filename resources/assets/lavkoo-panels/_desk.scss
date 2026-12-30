@@ -17,7 +17,8 @@
 .k-legend__switch { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; margin: 0; padding-inline: 4px 12px; border-radius: 18px; font-size: 13.5px; font-weight: 500; color: var(--p-text-2); cursor: pointer; input { appearance: none; -webkit-appearance: none; position: relative; width: 30px; height: 18px; margin: 0; border-radius: 9px; background: var(--p-fill-2); transition: background-color var(--p-fast); cursor: pointer; } input::before { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--p-text-2); transition: inset-inline-start var(--p-fast) var(--p-ease), background-color var(--p-fast); } input:checked { background: var(--p-lamp-flat); } input:checked::before { inset-inline-start: 15px; background: var(--p-lamp-ink); } }
 .k-desk__legend > .k-round { margin-inline-start: auto; }
 .k-round[aria-pressed="true"] { background: var(--p-lamp); color: var(--p-lamp-ink); }
-.k-desk__sky { position: relative; min-height: 230px; > * { position: absolute; inset: 0; } .k-sky { inset-inline: -8px; } .k-ghosts { position: absolute; inset: 30px 60px 28px 12px; } }
+// The row that grows is its own: the bar above is not there in a shop of one currency, and everything would move up a row and leave the tall one empty.
+.k-desk__sky { grid-row: 4; position: relative; min-height: 230px; > * { position: absolute; inset: 0; } .k-sky { inset-inline: -8px; } .k-ghosts { position: absolute; inset: 30px 60px 28px 12px; } }
 .k-desk__table { overflow: auto; scrollbar-width: thin; border-radius: 12px; }
 .k-desk__hours { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; padding: 15px 18px 13px; container-type: inline-size; }
 .k-desk__hours > div { min-height: 236px; }
@@ -125,8 +126,8 @@ a.k-arrivals__said:hover > span { text-decoration: underline; text-underline-off
   .k-fig { padding-inline: 10px 4px; }
   .k-fig--lead { grid-column: 1 / -1; padding-inline: 0; }
   .k-fig--lead + .k-fig { padding-inline-start: 0; &::before { content: none; } }
-  .k-fig--lead .k-fig__value { font-size: clamp(30px, min(13cqi, 118cqi / var(--k-digits, 8)), 60px); }
-  .k-fig:not(.k-fig--lead) .k-fig__value { font-size: clamp(14px, min(6cqi, 47cqi / var(--k-digits, 8)), 24px); }
+  .k-fig--lead .k-fig__value { font-size: calc(clamp(30px, min(13cqi, 118cqi / var(--k-digits, 8)), 60px) * var(--k-fit, 1)); }
+  .k-fig:not(.k-fig--lead) .k-fig__value { font-size: calc(clamp(14px, min(6cqi, 47cqi / var(--k-digits, 8)), 24px) * var(--k-fit, 1)); }
   .k-fig__foot { flex-wrap: wrap; gap: 4px 8px; }
   .k-fig__spark { flex-basis: 100%; max-width: none; }
 }

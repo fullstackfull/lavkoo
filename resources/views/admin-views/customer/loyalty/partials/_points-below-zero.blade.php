@@ -16,7 +16,7 @@
         @foreach ($customersBelowZero['listed'] as $belowZero)
             <li>
                 <a href="{{ route('admin.customer.view', ['user_id' => $belowZero['id']]) }}"><bdi>{{ $belowZero['name'] ?: translate('customer') . ' # ' . $belowZero['id'] }}</bdi></a>
-                @if ($belowZero['market'] !== '')<small>{{ StorefrontChoice::nameOf($belowZero['market']) }}</small>@endif
+                @if (StorefrontChoice::isTold(country: $belowZero['market']))<small>{{ StorefrontChoice::nameOf($belowZero['market']) }}</small>@endif
                 <span class="k-num">{{ $belowZero['points'] }}</span>
             </li>
         @endforeach

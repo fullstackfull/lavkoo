@@ -6,7 +6,12 @@ namespace App\Packages\AdvanceSearch;
 
 use App\Packages\AdvanceSearch\Traits\AdminMenuWithRoutesTrait;
 use App\Packages\AdvanceSearch\Traits\ModelsWithRoutesTrait;
+use App\Services\Address\AddressCountry;
+use App\Services\Address\AddressSchema;
+use App\Services\DeliverySyria\DeliverySyriaConfigService;
 use App\Services\Staff\StaffCountryScope;
+use App\Services\Storefront\HomeCountry;
+use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\File;
 
@@ -24,6 +29,22 @@ class AdvanceSearch
     private const PRIORITY_OF_A_LIST = 4;
     private const PRIORITY_OF_A_MENTION = 5;
     private const PAGES_A_TELLING_WORD_STANDS_ON = 12;
+
+    /** The pages about what goes from one country into another: a shop of one country is not led to them. */
+    private const PAGES_BETWEEN_COUNTRIES = ['admin/shipping/cross-border-pairs', 'admin/shipping/destination-permissions', self::PAGE_OF_THE_ROUTE_RATES];
+
+    private const PAGE_OF_THE_ROUTE_RATES = 'admin/shipping/route-rates';
+
+    /** The regions and cities of the Saudi addresses, found where the menu leads to them. */
+    private const PAGES_OF_THE_ADDRESS_SYSTEM = [
+        'admin/address-system', 'admin/address-system/regions', 'admin/address-system/cities', 'admin/address-system/legacy', 'admin/address-system/import',
+    ];
+
+    /** Pages of several markets that a shop of one country still needs, by the name they carry there. */
+    private const NAMES_IN_ONE_COUNTRY = ['admin/notification-accounts' => 'messages_that_were_never_delivered'];
+
+    /** Pages that name the country of a Saudi shop. */
+    private const NAMES_IN_A_SAUDI_SHOP = ['admin/third-party/payment-method/myfatoorah' => 'MyFatoorah_Saudi_Arabia'];
 
     protected string $keyword = '';
     protected string $type = '';
@@ -65,11 +86,16 @@ class AdvanceSearch
             ->toArray();
     }
 
+    /** @return list<string> the pages the search leads nobody to, among them the one whose own switch keeps it closed */
     public function getThemeWiseSkipRoutesList(): array
     {
         return [
             'admin/pages-and-media/features-section',
             'admin/brand/add-new',
+            ...StorefrontResolver::fromConfig()->isEnabled() ? [] : self::PAGES_BETWEEN_COUNTRIES,
+            ...config('gcc.shipping.cross_border_rates.screen', false) ? [] : [self::PAGE_OF_THE_ROUTE_RATES],
+            ...app(DeliverySyriaConfigService::class)->isOfferedToThisShop() ? [] : [DeliverySyriaConfigService::PAGE],
+            ...AddressSchema::isOfferedToThisShop() ? [] : self::PAGES_OF_THE_ADDRESS_SYSTEM,
         ];
     }
 
@@ -103,17 +129,20 @@ class AdvanceSearch
         $routes = array_column($this->indexOfThePages(file: 'admin_formatted_routes'), null, 'key');
         $pages = array_filter($this->indexOfThePages(file: 'lang/en'), static fn (array $page): bool => isset($routes[$page['key']]));
         $pagesWithTheWord = array_count_values(array_merge([], ...array_map(static fn (array $page): array => array_keys($page['keywords']), array_values($pages))));
+        $namesHere = $this->namesInThisShop();
+        $saidNowhereHere = array_diff(self::NAMES_IN_A_SAUDI_SHOP, $namesHere);
 
         $found = [];
         foreach ($pages as $page) {
             $route = $routes[$page['key']];
-            $name = $this->words()->say(key: $page['page_title']);
-            if ($this->words()->holdWhatWasTyped(key: $page['page_title'])) {
+            $title = $namesHere[$route['uri']] ?? $page['page_title'];
+            $name = $this->words()->say(key: $title);
+            if ($this->words()->holdWhatWasTyped(key: $title)) {
                 $found[$route['uri']] = $this->hit(type: self::PAGE_TYPE, name: $name, uri: $route['uri'], priority: self::PRIORITY_OF_A_PAGE);
                 continue;
             }
 
-            $ofFewPages = array_filter(array_keys($page['keywords']), static fn (string|int $word): bool => $pagesWithTheWord[$word] <= self::PAGES_A_TELLING_WORD_STANDS_ON);
+            $ofFewPages = array_filter(array_diff(array_keys($page['keywords']), $saidNowhereHere), static fn (string|int $word): bool => $pagesWithTheWord[$word] <= self::PAGES_A_TELLING_WORD_STANDS_ON);
             $sentence = $this->words()->firstThatHoldsWhatWasTyped(keys: array_map(strval(...), $ofFewPages));
             if ($sentence !== null) {
                 $found['view ' . $route['view']] ??= $this->hit(type: self::MENTION_TYPE, name: $name, uri: $route['uri'], priority: self::PRIORITY_OF_A_MENTION)
@@ -122,6 +151,15 @@ class AdvanceSearch
         }
 
         return array_values($found);
+    }
+
+    /** @return array<string, string> the pages that go by another name in this shop than the index gives them */
+    private function namesInThisShop(): array
+    {
+        return [
+            ...StorefrontResolver::fromConfig()->isEnabled() ? [] : self::NAMES_IN_ONE_COUNTRY,
+            ...AddressCountry::isSaudi(HomeCountry::code()) ? self::NAMES_IN_A_SAUDI_SHOP : [],
+        ];
     }
 
     /** @return list<array<string, mixed>> */

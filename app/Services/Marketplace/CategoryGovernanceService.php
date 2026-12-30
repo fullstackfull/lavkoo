@@ -21,18 +21,29 @@ class CategoryGovernanceService
      * behaviour for every product. A category may set 0 to mean "no returns", which is distinct from
      * null ("inherit"), so the caller must not treat 0 as unset.
      */
-    public function returnWindowDays(int|string|null $categoryId): int
+    public function returnWindowDays(int|string|null $categoryId, int|string|null $daysOfTheShop = null): int
     {
-        $global = (int) ($this->globalSetting('refund_day_limit') ?? 0);
+        $global = (int) ($daysOfTheShop ?? $this->globalSetting('refund_day_limit') ?? 0);
 
         if (!$categoryId || !Schema::hasTable('category_governance')) {
             return $global;
         }
 
+        // Null (no row, or the field left blank) inherits; a set value — including 0 — is honoured.
+        return $this->ownReturnWindowDays($categoryId) ?? $global;
+    }
+
+    /** Whether the category itself takes nothing back, which is not the same as a shop that has set no days. */
+    public function takesNothingBack(int|string|null $categoryId): bool
+    {
+        return $categoryId && Schema::hasTable('category_governance') && $this->ownReturnWindowDays($categoryId) === 0;
+    }
+
+    private function ownReturnWindowDays(int|string $categoryId): ?int
+    {
         $window = CategoryGovernance::where('category_id', $categoryId)->value('return_window_days');
 
-        // Null (no row, or the field left blank) inherits; a set value — including 0 — is honoured.
-        return $window === null ? $global : (int) $window;
+        return $window === null ? null : (int) $window;
     }
 
     /**

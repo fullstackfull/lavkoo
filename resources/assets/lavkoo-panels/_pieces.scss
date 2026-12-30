@@ -44,15 +44,15 @@ $calendar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
 
 // ---- figures side by side, parted by a hairline: the first one leads
 .k-figs { display: grid; grid-template-columns: 1.82fr .9fr 1.06fr 1.22fr; }
-.k-fig { position: relative; display: grid; align-content: start; min-width: 0; padding-inline: 18px 6px; }
+.k-fig { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-width: 0; padding-inline: 18px 6px; }
 h3.k-fig__name { display: block; line-height: 24px; text-wrap: balance; }
 .k-fig + .k-fig::before { content: ""; position: absolute; inset-block: 4px 10px; inset-inline-start: 0; width: 1px; background: linear-gradient(180deg, transparent, var(--p-line-strong) 22%, var(--p-line-strong) 78%, transparent); }
 .k-fig--lead { padding-inline-start: 0; }
 .k-fig__name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 24px; margin: 0; font-size: 14px; font-weight: 700; line-height: 1.4; color: var(--p-text-2); }
 .k-fig--lead .k-fig__name { font-size: 15.5px; color: var(--p-text); }
 .k-fig__value { justify-self: start; max-width: 100%; margin-top: 6px; font-size: 26px; font-weight: 400; line-height: 1.15; letter-spacing: -.025em; color: var(--p-text); }
-.k-fig--lead .k-fig__value { margin-top: 2px; font-size: clamp(26px, min(7.4cqi, 63cqi / var(--k-digits, 8)), 66px); font-weight: 250; letter-spacing: -.05em; line-height: 1.12; .k-figure__unit { font-size: 15px; font-weight: 600; letter-spacing: .01em; color: var(--p-sand); opacity: 1; } .k-figure__part { font-size: .46em; font-weight: 300; letter-spacing: -.02em; } }
-.k-fig:not(.k-fig--lead) .k-fig__value { font-size: clamp(15px, min(3.35cqi, 38cqi / var(--k-digits, 8)), 27px); .k-figure__unit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+.k-fig--lead .k-fig__value { margin-top: 2px; font-size: calc(clamp(26px, min(7.4cqi, 63cqi / var(--k-digits, 8)), 66px) * var(--k-fit, 1)); font-weight: 250; letter-spacing: -.05em; line-height: 1.12; .k-figure__unit { font-size: 15px; font-weight: 600; letter-spacing: .01em; color: var(--p-sand-text); opacity: 1; } .k-figure__part { font-size: .46em; font-weight: 300; letter-spacing: -.02em; } }
+.k-fig:not(.k-fig--lead) .k-fig__value { font-size: calc(clamp(15px, min(3.35cqi, 38cqi / var(--k-digits, 8)), 27px) * var(--k-fit, 1)); .k-figure__unit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 .k-fig__value > .k-ghost { width: 118px; }
 .k-fig__name h2 { margin: 0; font: inherit; }
 .k-fig__name .k-change { order: 2; }

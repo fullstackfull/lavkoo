@@ -21,8 +21,10 @@ use App\Services\Theme\Studio\ThemeStudioWords;
 use App\Services\Theme\ThemeCopyToMarket;
 use App\Services\Theme\Channel;
 use App\Services\Theme\Components\ComponentLibrary;
+use App\Services\Theme\Components\MarketsAsked;
 use App\Services\Theme\Components\SettingVersions;
 use App\Services\Storefront\ProductCountry;
+use App\Services\Storefront\StorefrontChoice;
 use App\Services\Theme\ContentSource;
 use App\Services\Theme\ExperiencePageService;
 use App\Services\Theme\LinkComposer;
@@ -150,8 +152,8 @@ class ThemeBuilderController extends BaseController
             'history'       => $version ? $this->history->depth($version) : null,
             'stamp'         => $version ? $this->history->stampOf($version) : null,
             'keepsParts'    => $this->parts->canKeep(),
-            'marketNames'   => $this->marketNames(),
-            'marketName'    => $version?->theme ? ProductCountry::label(country: $this->themes->storefrontOf(theme: $version->theme)) : '',
+            'marketNames'   => $this->namesOf(markets: SettingVersions::markets()),
+            'marketName'    => $this->marketToldOf(version: $version),
             'copyMarkets'   => $version ? $this->marketsToCopyTo($version) : [],
             'structure'     => $version ? $this->builder->getPageStructure($version, $page) : [],
             'sectionTypes'  => $version ? $this->registry->forPage($page) : [],
@@ -189,11 +191,20 @@ class ThemeBuilderController extends BaseController
         ]);
     }
 
-    /** @return array<string, string> the markets a setting may hold a value of its own for */
-    private function marketNames(): array
+    /** Whose shop window is being arranged, by market and currency; nothing where the shop has one alone. */
+    private function marketToldOf(?ThemeVersion $version): string
     {
-        $markets = SettingVersions::markets();
+        $market = $version?->theme ? $this->themes->storefrontOf(theme: $version->theme) : null;
 
+        return StorefrontChoice::isTold(country: $market) ? ProductCountry::label(country: $market) : '';
+    }
+
+    /**
+     * @param  array<int, string>  $markets
+     * @return array<string, string>
+     */
+    private function namesOf(array $markets): array
+    {
         return array_combine($markets, array_map(static fn (string $market): string => ProductCountry::label(country: $market), $markets));
     }
 
@@ -356,11 +367,12 @@ class ThemeBuilderController extends BaseController
                 $hasLook = isset($this->themeManager->resolveSettings($section->version)['experience']);
             }
         }
-        $schema = $this->registry->editableSchemaFor(type: $type, page: $page, hasLook: $hasLook);
+        $schema = $this->registry->editableSchemaFor(type: $type, page: $page, hasLook: $hasLook, settings: $settings);
 
         return $this->ok([
             'schema'       => $this->localizeSchema(
-                app(\App\Services\Theme\ThemeBannerLink::class)->hydrateSchema($schema)
+                app(\App\Services\Theme\ThemeBannerLink::class)->hydrateSchema($schema),
+                $settings,
             ),
             'settings'     => $settings,
             // The builder splits the form into Content / Design tabs; the registry decides which
@@ -613,11 +625,16 @@ class ThemeBuilderController extends BaseController
      *
      * The registry stores translation KEYS so it stays a pure catalogue; the form is what a
      * merchant reads, and an Arabic dashboard should not show English field names.
+     *
+     * @param  array<string, mixed>  $settings  what the section or the card holds, which decides the markets a picture is asked for
      */
-    private function localizeSchema(array $schema): array
+    private function localizeSchema(array $schema, array $settings = []): array
     {
         foreach ($schema as $key => $field) {
             $schema[$key]['label'] = translate($field['label'] ?? $key);
+            if (!empty($field['versions'])) {
+                $schema[$key]['markets'] = $this->namesOf(markets: MarketsAsked::toGiveAValueOfTheirOwn(key: $key, settings: $settings));
+            }
             foreach (['hint', 'website_only'] as $note) {
                 if (!empty($field[$note])) {
                     $schema[$key][$note] = translate($field[$note]);
@@ -666,17 +683,17 @@ class ThemeBuilderController extends BaseController
             return $this->fail(translate('block_not_found'));
         }
 
+        $settings = $this->registry->normalizeBlockSettings($block->type, $block->settings ?? []);
+
         return $this->ok([
             'schema'   => $this->localizeSchema(
-                app(\App\Services\Theme\ThemeBannerLink::class)->hydrateSchema($this->registry->blockSchemaFor($block->type))
+                app(\App\Services\Theme\ThemeBannerLink::class)->hydrateSchema($this->registry->blockSchemaFor($block->type)),
+                $settings,
             ),
-            'settings' => $this->registry->normalizeBlockSettings($block->type, $block->settings ?? []),
+            'settings' => $settings,
             'type'     => $block->type,
             'label'    => $this->registry->blockLabel($block->type, $block->settings ?? []),
-            'links'    => $this->linkContext(
-                $this->registry->blockSchemaFor($block->type),
-                $this->registry->normalizeBlockSettings($block->type, $block->settings ?? []),
-            ),
+            'links'    => $this->linkContext($this->registry->blockSchemaFor($block->type), $settings),
         ]);
     }
 

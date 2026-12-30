@@ -3,6 +3,7 @@
 namespace App\Services\Pos;
 
 use App\Services\Customer\WalletOrderDebit;
+use App\Services\Money\MoneyRules;
 use App\Utils\OrderManager;
 
 /**
@@ -37,14 +38,9 @@ final class HowATillCountsASale
 
     public const AS_THE_CHECKOUT_DOES = 'as_the_checkout_does';
 
-    /** @var list<string> */
-    private const READINGS = [self::AS_EACH_TILL_DOES_TODAY, self::AS_THE_CHECKOUT_DOES];
-
     public static function reading(): string
     {
-        $chosen = (string) config(self::SETTING, self::AS_EACH_TILL_DOES_TODAY);
-
-        return in_array($chosen, self::READINGS, true) ? $chosen : self::AS_EACH_TILL_DOES_TODAY;
+        return MoneyRules::isOn(rule: MoneyRules::TILLS_ROUND_AS_THE_CHECKOUT) ? self::AS_THE_CHECKOUT_DOES : self::AS_EACH_TILL_DOES_TODAY;
     }
 
     public static function followsTheCheckout(): bool

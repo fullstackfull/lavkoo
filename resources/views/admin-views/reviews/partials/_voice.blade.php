@@ -14,9 +14,9 @@
 <article @class(['k-voice', 'is-hidden' => !$review['status']])>
     @unless ($ofOneProduct)
         @if(isset($review?->product))
-            <a class="k-voice__of" title="{{ $review->product['name'] }}" href="{{$review['product_id'] ? route('admin.products.view', ['addedBy'=>($review->product->added_by =='seller'?'vendor' : 'in-house'),'id'=>$review->product->id]) : 'javascript:'}}">
+            <a class="k-voice__of" title="{{ $review->product->nameForItsReader() }}" href="{{$review['product_id'] ? route('admin.products.view', ['addedBy'=>($review->product->added_by =='seller'?'vendor' : 'in-house'),'id'=>$review->product->id]) : 'javascript:'}}">
                 <img src="{{ getStorageImages(path: $review->product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="84" height="100" loading="lazy">
-                <span dir="auto">{{ $review->product['name'] }}</span>
+                <span dir="auto">{{ $review->product->nameForItsReader() }}</span>
             </a>
         @else
             <span class="k-voice__of is-gone" title="{{ translate('Product_has_been_deleted') }}">

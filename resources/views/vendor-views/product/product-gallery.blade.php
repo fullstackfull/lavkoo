@@ -49,16 +49,16 @@
                     @foreach ($products as $product)
                         @php($kinds = json_decode($product['variation'] ?? '[]', true) ?: [])
                         <article class="k-niche" id="product-gallery-item-{{ $product->id }}">
-                            <button type="button" class="k-niche__open" data-toggle="offcanvas" data-target="#offcanvasProductGalleryDetails{{$product->id}}" aria-label="{{ translate('View_Details') }}: {{ $product['name'] }}">
+                            <button type="button" class="k-niche__open" data-toggle="offcanvas" data-target="#offcanvasProductGalleryDetails{{$product->id}}" aria-label="{{ translate('View_Details') }}: {{ $product->nameForItsReader() }}">
                                 <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="220" height="250" loading="lazy">
                             </button>
-                            <h3 dir="auto" title="{{ $product['name'] }}">{{ $product['name'] }}</h3>
+                            <h3 dir="auto" title="{{ $product->nameForItsReader() }}">{{ $product->nameForItsReader() }}</h3>
                             <p>
                                 <span>{{ isset($product->category) ? $product->category->default_name : translate('category_not_found') }}</span>
                                 @if ($kinds)<span>{{ translate('variations') }}: <span class="k-num">{{ count($kinds) }}</span></span>@endif
                                 @if ($product->product_type !== 'physical')<span>{{ translate($product->product_type) }}</span>@endif
                             </p>
-                            <a class="k-btn k-btn--secondary k-btn--sm" href="{{ route('vendor.products.update', ['id' => $product['id'], 'product-gallery' => 1]) }}" aria-label="{{ translate('make_one_like_it') }}: {{ $product['name'] }}"><x-k.icon name="copy" :size="15" /> {{ translate('make_one_like_it') }}</a>
+                            <a class="k-btn k-btn--secondary k-btn--sm" href="{{ route('vendor.products.update', ['id' => $product['id'], 'product-gallery' => 1]) }}" aria-label="{{ translate('make_one_like_it') }}: {{ $product->nameForItsReader() }}"><x-k.icon name="copy" :size="15" /> {{ translate('make_one_like_it') }}</a>
                         </article>
                     @endforeach
                 </div>

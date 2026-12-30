@@ -341,13 +341,20 @@
 .tb-thumb[data-shape="coupon"]::after { inset-inline-start: 50%; top: 50%; transform: translate(-50%,-50%);
     width: 40%; height: 6px; border-radius: 3px; background: var(--s-draw-soft); }
 .tb-thumb[data-shape="stories"]::before { inset: 14px 8px auto; height: 26px;
-    background: repeating-linear-gradient(90deg,#5b46a8 0 26px,transparent 26px 34px); }
+    background: repeating-linear-gradient(90deg,var(--s-draw) 0 26px,transparent 26px 34px); }
 .tb-thumb[data-shape="stories"]::after { inset: 46px 8px auto; height: 5px; border-radius: 7px;
     background: repeating-linear-gradient(90deg,var(--s-draw) 0 26px,transparent 26px 34px); }
 .tb-thumb[data-shape="beforeafter"]::before { inset: 10px 8px; border-radius: 7px;
     background: linear-gradient(90deg,var(--s-draw) 0 50%,var(--s-draw) 50% 100%); }
 .tb-thumb[data-shape="beforeafter"]::after { inset-inline-start: 50%; top: 10px; bottom: 10px;
     width: 2px; background: var(--s-draw-soft); }
+.tb-thumb[data-shape="countdown"]::before { inset: 34% 16px; border-radius: 7px; background: repeating-linear-gradient(90deg, var(--s-own) 0 21%, transparent 21% 26.3%); }
+.tb-thumb[data-shape="countdown"]::after { left: 30%; right: 30%; top: 14px; height: 5px; border-radius: 3px; background: var(--s-draw); }
+.tb-thumb[data-shape="steps"]::before { inset: 30% 16px; background: radial-gradient(circle at center, var(--s-own) 0 11px, transparent 12px) 0 0 / 33.33% 100%; }
+.tb-thumb[data-shape="steps"]::after { inset: auto 24px 16px; height: 5px; background: repeating-linear-gradient(90deg, var(--s-draw) 0 24%, transparent 24% 38%); }
+.tb-thumb[data-shape="tabs"]::before { inset: 14px 16px auto; height: 9px; border-radius: 3px; background: linear-gradient(90deg, var(--s-own) 0 28%, transparent 28% 34%, var(--s-draw) 34% 62%, transparent 62% 68%, var(--s-draw) 68%); }
+.tb-thumb[data-shape="tabs"]::after { inset: 32px 16px 14px; border-radius: 7px; background: var(--s-draw); }
+.tb-thumb[data-shape="chips"]::before { inset: 40% 16px; border-radius: 99px; background: repeating-linear-gradient(90deg, var(--s-draw) 0 29%, transparent 29% 35.5%); }
 .tb-thumb[data-shape="block"]::before { inset: 12px; border-radius: 3px; background: var(--s-draw); }
 
 .tb-chips { display: flex !important; flex-wrap: wrap; gap: .25rem; margin-top: .5rem; }

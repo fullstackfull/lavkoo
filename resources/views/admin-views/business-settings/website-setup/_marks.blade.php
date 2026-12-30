@@ -39,10 +39,22 @@
                        accept="{{ getFileUploadFormats(skip: '.svg') }}" data-required-msg="{{ translate('website_header_logo_mobile_view_field_is_required') }}" data-max-size="{{ getFileUploadMaxSize() }}">
             </x-k.drop>
         </div>
-        <label class="k-worn__name" for="phone-logo">{{ translate('website_header_logo') }} ({{ translate('Mobile_View') }})</label>
+        <label class="k-worn__name" for="phone-logo">{{ translate('website_header_logo') }} ({{ translate('Mobile_View') }}) <span class="k-line__must" aria-hidden="true">*</span></label>
         <p class="k-worn__where">{{ translate('at_the_top_of_the_site_on_a_phone_so_a_short_one_reads_best') }}</p>
         <x-media-guide for="phone_logo" />
     </article>
+
+    {{-- The look of the site is drawn with a logo of its own. The three above stand there from the moment the owner says so, and choosing one of them says it. --}}
+    @php($worn = \App\Services\Theme\UploadedLogos::SETTING)
+    <div class="k-worns__say" data-k-worn-instead>
+        <x-k.line :label="translate('the_site_shows_these_three_pictures')" :for="$worn" kind="switch"
+                  :hint="translate('switched_off_it_shows_the_logo_drawn_with_its_look') . ' ' . translate('by_night_and_on_a_dark_ground_stands_the_logo_of_the_foot') . ' ' . translate('the_letters_the_invoices_and_the_receipts_carry_the_logo_of_the_site')">
+            <label class="switcher" for="{{ $worn }}">
+                <input class="switcher_input" type="checkbox" value="1" name="{{ $worn }}" id="{{ $worn }}" @checked($businessSetting[$worn])>
+                <span class="switcher_control"></span>
+            </label>
+        </x-k.line>
+    </div>
 
     <article class="k-worn k-worn--tab form-group">
         <div class="k-worn__ground">
@@ -63,7 +75,7 @@
                        accept="{{ getFileUploadFormats(skip: '.svg') }}" data-required-msg="{{ translate('website_loader_gif_is_required') }}" data-max-size="{{ getFileUploadMaxSize() }}">
             </x-k.drop>
         </div>
-        <label class="k-worn__name" for="loader-gif">{{ translate('the_picture_while_a_page_opens') }}</label>
+        <label class="k-worn__name" for="loader-gif">{{ translate('the_picture_while_a_page_opens') }} <span class="k-line__must" aria-hidden="true">*</span></label>
         <p class="k-worn__where">{{ translate('for_a_moment_before_each_page_a_moving_gif_is_welcome') }}</p>
         <x-media-guide for="loader" />
     </article>

@@ -87,10 +87,11 @@ final class GatewayCapabilityRegistry
      * question going unasked.
      *
      * @param string|null $method the method the gateway would provide once confirmed, for a report to read; it confirms nothing
+     * @param list<string> $also a country of the shop that is not among the six, handed over because the configuration cannot be read here
      *
      * @return array<string, array{confirmed: false, provider: null, confirmed_on: null, currencies: list<string>, methods: list<string>}>
      */
-    public static function unconfirmedInEveryMarket(?string $method = null): array
+    public static function unconfirmedInEveryMarket(?string $method = null, array $also = []): array
     {
         $cell = [
             'confirmed' => false,
@@ -100,7 +101,7 @@ final class GatewayCapabilityRegistry
             'methods' => $method === null ? [] : [$method],
         ];
 
-        return array_combine(self::MARKETS, array_fill(0, count(self::MARKETS), $cell));
+        return array_fill_keys(array_unique([...self::MARKETS, ...$also]), $cell);
     }
 
     public function mode(): string

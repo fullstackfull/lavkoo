@@ -311,7 +311,7 @@ class DeepLinkResolver
         }
 
         try {
-            $brand = Brand::active()->where('slug', $parameter)->first();
+            $brand = Brand::active()->ledToBy($parameter)->first();
         } catch (\Throwable) {
             // A link has to open even when the lookup cannot run.
             return null;

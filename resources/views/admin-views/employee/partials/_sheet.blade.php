@@ -1,6 +1,8 @@
 {{-- What is written down about somebody who works here: who they are, what they may open, their papers, and what they sign in with. Expects `employee`, null for somebody new, `roles`, and `markets`. --}}
 @php
     use App\Services\Staff\DoorsOfTheRoles;
+    use App\Services\Storefront\HomeCountry;
+    use App\Services\Storefront\StorefrontResolver;
 
     $isNew = $employee === null;
     $itsRole = $isNew ? old('role_id') : $employee['admin_role_id'];
@@ -20,7 +22,7 @@
                 <input type="text" name="name" class="form-control" id="name" value="{{ $isNew ? old('name') : $employee['name'] }}" placeholder="{{ translate('example_first_name') }}" autocomplete="off" data-required-msg="{{ translate('full_name_field_is_required') }}" required>
             </x-k.field>
             <x-k.field class="k-who__whole" :label="translate('phone_number')" for="employee-phone" required>
-                <input type="tel" id="employee-phone" class="form-control form-control-user" value="{{ $isNew ? old('phone') : $employee['phone'] }}" placeholder="5xxxxxxxx" name="phone" data-required-msg="{{ translate('phone_number_field_is_required') }}" required>
+                <input type="tel" id="employee-phone" class="form-control form-control-user" value="{{ $isNew ? old('phone') : $employee['phone'] }}" placeholder="{{ HomeCountry::numberLike() }}" name="phone" data-required-msg="{{ translate('phone_number_field_is_required') }}" required>
             </x-k.field>
         </div>
     </div>
@@ -38,11 +40,13 @@
             </select>
             <span class="k-field__hint"><a href="{{ route('admin.custom-role.create') }}">{{ translate('see_or_write_the_roles') }}</a></span>
         </x-k.field>
-        <div class="k-field">
-            <span class="k-field__label">{{ translate('where_they_work') }}</span>
-            <p class="k-whereabouts">@include('admin-views.employee.partials._markets', ['named' => true])</p>
-            <span class="k-field__hint">{{ translate('a_person_is_held_to_certain_markets_on_the_server_not_here') }}</span>
-        </div>
+        @if ($markets !== null || StorefrontResolver::fromConfig()->isEnabled())
+            <div class="k-field">
+                <span class="k-field__label">{{ translate('where_they_work') }}</span>
+                <p class="k-whereabouts">@include('admin-views.employee.partials._markets', ['named' => true])</p>
+                <span class="k-field__hint">{{ translate('a_person_is_held_to_certain_markets_on_the_server_not_here') }}</span>
+            </div>
+        @endif
     </div>
 </x-k.part>
 

@@ -8,6 +8,7 @@ use App\Models\DeliverymanWallet;
 use App\Models\DeliveryZipCode;
 use App\Models\OrderExpectedDeliveryHistory;
 use App\Models\OrderStatusHistory;
+use App\Services\Address\AddressCountry;
 use App\Services\DeliveryManWithdrawService;
 use App\Traits\PreciseNumber;
 
@@ -90,16 +91,20 @@ trait CommonTrait
         return $data;
     }
 
+    /**
+     * May an order go to the country this address names? An address names it in several ways: the list of the website writes it in English, and the telephone picker of the
+     * apps in the country's own language.
+     */
     public function delivery_country_exist_check($input_country): bool
     {
-        $data = [];
-        foreach (DeliveryCountryCode::pluck('country_code') as $code)
-        {
-            foreach (COUNTRIES as $country) {
-                $country['code'] == $code ?  $data[] = $country['name'] : '';
-            }
+        if (!is_string($input_country)) {
+            return false;
         }
-        return in_array($input_country, $data);
+
+        $allowed = DeliveryCountryCode::pluck('country_code')->map(static fn (?string $code): string => strtoupper(trim((string) $code)));
+
+        return $allowed->containsStrict(AddressCountry::anyCountryIsoCode(country: $input_country))
+            || $allowed->containsStrict(array_search($input_country, array_column(COUNTRIES, 'name', 'code'), true));
     }
 
     public function delivery_zipcode_exist_check($input_zip): bool

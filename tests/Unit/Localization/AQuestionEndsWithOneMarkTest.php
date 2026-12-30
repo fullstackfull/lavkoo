@@ -27,6 +27,16 @@ class AQuestionEndsWithOneMarkTest extends TestCase
         $this->assertSame('Are you sure?', asked('Are you sure? '));
     }
 
+    /** French keeps the mark off the word by a space that does not break the line. */
+    public function test_a_french_question_keeps_its_space_before_the_mark(): void
+    {
+        Session::put('direction', 'ltr');
+        Session::put('local', 'fr');
+
+        $this->assertSame("Êtes-vous sûr\u{00A0}?", asked('Êtes-vous sûr ?'));
+        $this->assertSame("Désactiver ce statut\u{00A0}?", asked('Désactiver ce statut'));
+    }
+
     public function test_the_question_of_every_switch_is_written_as_one(): void
     {
         $others = [];

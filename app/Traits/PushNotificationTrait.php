@@ -3,14 +3,17 @@
 namespace App\Traits;
 
 use App\Enums\SellerPushSubject;
+use App\Services\Localization\LanguageOfAFolder;
 use App\Services\Marketplace\SellerDevices;
 use App\Services\Notification\NotificationAttemptLog;
 use App\Services\Notification\NotificationProfiles;
 use App\Services\Notification\MarketNotificationText;
 use App\Services\Notification\MessageIdentity;
+use App\Services\Notification\PartForBrowsers;
 use App\Services\Notification\SellerPhone;
 use App\Services\Notification\SellerPhones;
 use App\Services\Notification\SendsWithinABudget;
+use App\Services\Notification\WhatAMessageSays;
 use App\Services\Storefront\OrderNotificationContext;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Models\NotificationMessage;
@@ -150,11 +153,13 @@ trait PushNotificationTrait
             'image' => '',
             'type' => 'order',
             'message_key' => $key,
+            'page' => route('vendor.orders.details', $order['id']),
         ] + OrderNotificationContext::marketOf(order: $order);
 
         if (isset($data['refund'])) {
             $postData['type'] = 'refund';
             $postData['refund_id'] = $data['refund']['id'];
+            $postData['page'] = route('vendor.refund.details', $data['refund']['id']);
         }
 
         $this->sendPushNotificationToDevice($phone->token, $postData);
@@ -225,6 +230,7 @@ trait PushNotificationTrait
                         'message_key' => $key,
                         'notification_key' => $key,
                         'notification_from' => $messageFromType,
+                        'page' => $type === 'seller' ? route('vendor.messages.index', $messageFromType === 'delivery_man' ? 'delivery-man' : 'customer') : null,
                     ];
                     $this->sendChattingPushNotificationToDevice($fcm_token, $data);
                 }
@@ -245,6 +251,7 @@ trait PushNotificationTrait
                 'image' => '',
                 'type' => 'wallet_withdraw',
                 'message_key' => $key,
+                'page' => $type === 'seller' ? route('vendor.business-settings.withdraw.index') : null,
             ];
             $this->sendPushNotificationToDevice($fcmToken, $data);
         }
@@ -275,6 +282,7 @@ trait PushNotificationTrait
                 'image' => '',
                 'type' => 'product_request_approved_message',
                 'message_key' => $key,
+                'page' => route('vendor.products.list', $key === 'product_request_approved_message' ? 'approved' : 'denied'),
             ];
             $this->sendPushNotificationToDevice($fcmToken, $data);
         }
@@ -307,7 +315,7 @@ trait PushNotificationTrait
     {
         $language = app()->getLocale();
 
-        return now()->locale(in_array($language, ['sa', 'ae', 'sy', 'ks'], true) ? 'ar' : $language)->diffForHumans();
+        return now()->locale(LanguageOfAFolder::of($language))->diffForHumans();
     }
 
     /**
@@ -397,20 +405,12 @@ trait PushNotificationTrait
             // The PLATFORM's own row, and not whichever row the planner returns first: a market's override shares `(user_type, key)` with
             // it and this table has no unique key, so without the narrowing an override could be sent WHILE THE SWITCH IS OFF. The filter
             // is empty until the column exists, so this is the query it has always been on an installation without the migration.
-            $data = NotificationMessage::with(['translations' => function ($query) use ($lang) {
-                $query->where('locale', $lang);
-            }])->where(array_merge(
+            $message = NotificationMessage::with(['translations' => fn ($texts) => $texts->where('locale', $lang)])->where(array_merge(
                 ['key' => $notificationKey[$key], 'user_type' => $userType],
                 app(MarketNotificationText::class)->thePlatformsOwnRow(),
-            ))->first() ?? ["status" => 0, "message" => "", "translations" => []];
-            if ($data) {
-                if ($data['status'] == 0) {
-                    return false;
-                }
-                return count($data->translations) > 0 ? $data->translations[0]->value : $data['message'];
-            } else {
-                return false;
-            }
+            ))->first();
+
+            return $message?->status ? app(WhatAMessageSays::class)->to(language: $lang, message: $message) : false;
         } catch (Exception $exception) {
 
         }
@@ -548,7 +548,7 @@ trait PushNotificationTrait
                         ]
                     ]
                 ]
-            ]
+            ] + app(PartForBrowsers::class)->opening(page: $data['page'] ?? null)
         ];
         return $this->sendNotificationToHttp($postData);
     }
@@ -592,7 +592,7 @@ trait PushNotificationTrait
                         ]
                     ]
                 ]
-            ]
+            ] + app(PartForBrowsers::class)->opening(page: $data['page'] ?? null)
         ];
         return $this->sendNotificationToHttp($postData);
     }
@@ -636,7 +636,7 @@ trait PushNotificationTrait
                         ]
                     ]
                 ]
-            ]
+            ] + app(PartForBrowsers::class)->openingTheShopOf(audience: $condition ?? $topic)
         ];
 
         // One message has one address: the push service refuses a message that names both.

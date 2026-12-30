@@ -4,6 +4,8 @@
 
 @section('title', $isAboutThePassword ? translate('my_password') : translate('my_card'))
 
+@use('App\Services\Storefront\HomeCountry')
+
 @section('content')
     <x-k.area name="team" script />
     <div class="content container-fluid">
@@ -44,7 +46,7 @@
                                 <input type="text" class="form-control" name="l_name" id="lastNameLabel" value="{{ $vendor->l_name }}" autocomplete="family-name" dir="auto" data-required-msg="{{ translate('write_your_name') }}" required>
                             </x-k.field>
                             <x-k.field class="k-who__whole" :label="translate('phone_Number')" for="phoneLabel" required>
-                                <input class="form-control form-control-user phone-input-with-country-picker" type="tel" id="phoneLabel" value="{{ $vendor->phone ?? old('phone')}}" name="phone" placeholder="5xxxxxxxx" data-required-msg="{{ translate('write_your_phone_number') }}" required>
+                                <input class="form-control form-control-user phone-input-with-country-picker" type="tel" id="phoneLabel" value="{{ $vendor->phone ?? old('phone')}}" name="phone" placeholder="{{ HomeCountry::numberLike() }}" data-required-msg="{{ translate('write_your_phone_number') }}" required>
                             </x-k.field>
                             <x-k.field class="k-who__whole" :label="translate('email')" for="newEmailLabel" :hint="translate('you_can_login_to_your_panel_by_using_this_email')">
                                 <input type="email" class="form-control" name="email" id="newEmailLabel" dir="ltr" value="{{$vendor->email}}" readonly>

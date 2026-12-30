@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# A full backup of the Pharmacy KSA application and its database, taken BEFORE a deployment.
+# A full backup of the shop and its database, taken BEFORE a deployment.
 #
 #   bash backup.sh --app=/path/to/app [--to=/dir/outside/the/web/root] [--db-only | --files-only] [--no-vendor] [--no-uploads]
 #
@@ -63,7 +63,11 @@ absolute_path() {
 
 APP="$(cd "$APP" 2>/dev/null && pwd -P)" || fail "--app is not a directory."
 [ -f "$APP/artisan" ] && [ -f "$APP/.env" ] || fail "$APP does not look like the application (no artisan and .env)."
-[ -n "$TO" ] || TO="$(dirname "$APP")/pharmacy-backups"
+# Backups that stand in the folder of the earlier name go on there, so that all of them are in one place.
+if [ -z "$TO" ]; then
+  TO="$(dirname "$APP")/pharmacy-backups"
+  [ -d "$TO" ] || TO="$(dirname "$APP")/shop-backups"
+fi
 TO="$(absolute_path "$TO")" || exit 2
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
 DEST="$TO/$STAMP"

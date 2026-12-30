@@ -48,6 +48,11 @@ if (!function_exists('getStorageImages')) {
             'shop' => 'public/assets/front-end/img/placeholder/shop.png',
             'shop-banner' => 'public/assets/front-end/img/placeholder/seller-banner.png',
             'business-page' => 'public/assets/front-end/img/placeholder/business-page.png',
+            // The marks of the shop itself: while the panel holds none, the ones its look is drawn with, never an empty picture.
+            'own-icon' => 'lavkoo/brand/lavkoo-monogram-green.svg',
+            'own-app-icon' => 'lavkoo/brand/lavkoo-monogram-green.svg',
+            'own-logo' => 'lavkoo/brand/lavkoo-logo-green.svg',
+            'own-logo-on-dark' => 'lavkoo/brand/lavkoo-logo-ivory.svg',
         ];
         if (isset($placeholderMap[$type])) {
             $placeholderPath = str_starts_with($placeholderMap[$type], 'public/')

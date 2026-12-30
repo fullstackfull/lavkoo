@@ -4,13 +4,16 @@
 @use('App\Enums\SalesChannels\ExecutionPolicy')
 @use('App\Enums\SalesChannels\SalesChannel')
 @use('App\Http\Controllers\Admin\SalesChannels\Support\AccountForm')
+@use('App\Services\SalesChannels\Support\ChannelAccountCountry')
 @use('App\Services\SalesChannels\Support\ChannelAccountEntity')
 @use('App\Services\SalesChannels\Support\ChannelSettings')
+@use('App\Services\Storefront\HomeCountry')
 @use('App\Services\Storefront\ProductCountry')
 @use('App\Services\Storefront\StorefrontChoice')
 @php
     $isAmazon = $channel === SalesChannel::Amazon;
     $isNoon = $channel === SalesChannel::Noon;
+    $marketplaceOfTheShop = ChannelAccountCountry::marketplaceIdOf(country: HomeCountry::code());
     $setting = static fn (string $key, mixed $default = null): mixed => old('settings.' . $key, $settings[$key] ?? $default);
 @endphp
 <x-k.part :title="translate($creating ? 'account_facts' : 'account_settings')">
@@ -37,7 +40,7 @@
                value="{{ old('external_account_id', $account?->external_account_id) }}">
     </x-k.field>
     <x-k.field :label="translate('Currency')" for="account-currency" :error="$errors->first('currency') ?: null">
-        <input class="form-control" id="account-currency" name="currency" maxlength="3" placeholder="SAR" value="{{ old('currency', $account?->currency) }}">
+        <input class="form-control" id="account-currency" name="currency" maxlength="3" placeholder="{{ HomeCountry::currency() }}" value="{{ old('currency', $account?->currency) }}">
     </x-k.field>
     @if (ChannelSettings::marketMayBeDeclared($channel->value))
         {{-- Which storefront this account sells in, declared rather than guessed (H2-06). Until this row existed the declaration could be
@@ -47,7 +50,7 @@
         <x-k.field :label="translate('storefront_country_of_this_connection')" for="account-storefront-country" :error="$errors->first('settings.' . ChannelSettings::MARKET) ?: null">
             <select class="form-select" id="account-storefront-country" name="settings[{{ ChannelSettings::MARKET }}]">
                 <option value="">{{ translate('not_set') }}</option>
-                @foreach (ProductCountry::options() as $accountCountry)
+                @foreach (ProductCountry::offered() as $accountCountry)
                     <option value="{{ $accountCountry }}" @selected(strtoupper((string) $setting(ChannelSettings::MARKET)) === $accountCountry)>{{ ProductCountry::label(country: $accountCountry) }}</option>
                 @endforeach
             </select>
@@ -86,6 +89,7 @@
              both are fields of their own: without them nothing can be published, which is why they are here and not assumed. --}}
         <x-k.field :label="translate('noon_country')" for="noon-country" required :hint="translate('noon_country_help')" :error="$errors->first('settings.country_code') ?: null">
             <select class="form-select" id="noon-country" name="settings[country_code]" required>
+                @if (blank($setting('country_code')))<option value="">{{ translate('Select_from_dropdown') }}</option>@endif
                 @foreach (ChannelSettings::marketsOf('noon') as $country)
                     <option value="{{ strtolower($country) }}" @selected(strtoupper((string) $setting('country_code')) === $country)>{{ StorefrontChoice::nameOf(country: $country) }}</option>
                 @endforeach
@@ -106,8 +110,8 @@
             </select>
         </x-k.field>
         @if ($creating)
-            <x-k.field class="is-whole" :label="translate('marketplace_ids')" for="amazon-marketplaces" required :hint="translate('marketplace_ids_help')" :error="$errors->first('settings.marketplace_ids') ?: $errors->first('settings.marketplace_ids.*') ?: null">
-                <input class="form-control" id="amazon-marketplaces" name="settings[marketplace_ids]" required dir="ltr" placeholder="A17E79C6D8DWNP"
+            <x-k.field class="is-whole" :label="translate('marketplace_ids')" for="amazon-marketplaces" required :hint="$marketplaceOfTheShop ? strtr(translate('marketplace_ids_help_with_that_of_the_country'), [':id' => $marketplaceOfTheShop, ':country' => StorefrontChoice::nameOf(country: HomeCountry::code())]) : translate('marketplace_ids_help')" :error="$errors->first('settings.marketplace_ids') ?: $errors->first('settings.marketplace_ids.*') ?: null">
+                <input class="form-control" id="amazon-marketplaces" name="settings[marketplace_ids]" required dir="ltr" placeholder="{{ $marketplaceOfTheShop }}"
                        value="{{ old('settings.marketplace_ids', implode(', ', (array) ($settings['marketplace_ids'] ?? []))) }}">
             </x-k.field>
         @else
@@ -125,10 +129,12 @@
         @include('admin-views.sales-channels.partials._switch', ['name' => 'settings[auto_link_exact_sku]', 'id' => 'amazon-auto-link', 'label' => translate('link_listings_with_an_exact_sku'), 'checked' => (bool) $setting('auto_link_exact_sku'), 'help' => translate('auto_link_help')])
         @include('admin-views.sales-channels.partials._switch', ['name' => 'settings[route_cod_orders]', 'id' => 'amazon-route-cod', 'label' => translate('route_cash_on_delivery_orders'), 'checked' => (bool) $setting('route_cod_orders'), 'help' => translate('route_cod_help')])
     @else
-        <x-k.field :label="translate('storefront_code')" for="trendyol-storefront" :error="$errors->first('settings.storefront_code') ?: null">
-            <select class="form-select" id="trendyol-storefront" name="settings[storefront_code]">
+        @php($asksForItsCountry = $creating && ChannelSettings::asksForItsCountry('trendyol'))
+        <x-k.field :label="translate('storefront_code')" for="trendyol-storefront" :required="$asksForItsCountry" :error="$errors->first('settings.storefront_code') ?: null">
+            <select class="form-select" id="trendyol-storefront" name="settings[storefront_code]" @required($asksForItsCountry)>
+                @if ($asksForItsCountry && blank($setting('storefront_code')))<option value="">{{ translate('Select_from_dropdown') }}</option>@endif
                 {{-- The markets the register names, and the one the account already has: a select without it would move the account at the next save. --}}
-                @foreach (array_unique([...ChannelSettings::marketsOf('trendyol'), '', strtoupper((string) $setting('storefront_code'))]) as $storefront)
+                @foreach (array_unique($asksForItsCountry ? [...ChannelSettings::marketsOf('trendyol'), ChannelSettings::TRENDYOL_TURKEY] : [...ChannelSettings::marketsOf('trendyol'), '', strtoupper((string) $setting('storefront_code'))]) as $storefront)
                     <option value="{{ $storefront }}" @selected(strtoupper((string) $setting('storefront_code')) === $storefront)>{{ $labels->trendyolStorefront($storefront) }}</option>
                 @endforeach
             </select>

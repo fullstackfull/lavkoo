@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Color;
+use App\Services\Seo\RulesForSearchEngines;
 use App\Traits\FileManagerTrait;
 
 class SeoMetaInfoService
@@ -33,19 +34,9 @@ class SeoMetaInfoService
         return [
             "seoable_type" => $type,
             "seoable_id" => $modelId,
-            "title" => $request['meta_title'] ?? ($seoMetaInfo ? $seoMetaInfo['meta_title'] : null),
-            "description" => $request['meta_description'] ?? ($seoMetaInfo ? $seoMetaInfo['meta_description'] : null),
-            "index" => $request['meta_index'] == 'index' ? '' : 'noindex',
-            "no_follow" => $request['meta_no_follow'] ? 'nofollow' : '',
-            "no_image_index" => $request['meta_no_image_index'] ? 'noimageindex' : '',
-            "no_archive" => $request['meta_no_archive'] ? 'noarchive' : '',
-            "no_snippet" => $request['meta_no_snippet'] ?? 0,
-            "max_snippet" => $request['meta_max_snippet'] ?? 0,
-            "max_snippet_value" => $request['meta_max_snippet_value'] ?? 0,
-            "max_video_preview" => $request['meta_max_video_preview'] ?? 0,
-            "max_video_preview_value" => $request['meta_max_video_preview_value'] ?? 0,
-            "max_image_preview" => $request['meta_max_image_preview'] ?? 0,
-            "max_image_preview_value" => $request['meta_max_image_preview_value'] ?? 0,
+            "title" => $request->has('meta_title') ? $request['meta_title'] : $seoMetaInfo?->title,
+            "description" => $request->has('meta_description') ? $request['meta_description'] : $seoMetaInfo?->description,
+            ...RulesForSearchEngines::sentIn(request: $request, kept: $seoMetaInfo),
             "image" => $metaImage ?? ($seoMetaInfo ? $seoMetaInfo['image'] : null),
             "created_at" => now(),
             "updated_at" => now(),

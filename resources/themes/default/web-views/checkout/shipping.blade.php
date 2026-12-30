@@ -17,7 +17,7 @@
      are the old ones, shown (and posted) for the other countries. --}}
 @php($otherRow = $unified_address ? ' data-ua-other' : '')
 @php($countryOfTheShop = \App\Services\Address\AddressCountry::ofANewAddress(isStructured: (bool) $unified_address))
-@php($defaultLocation = getWebConfig(name: 'default_location'))
+@php($defaultLocation = \App\Services\Storefront\WhereAMapOpens::chosen(getWebConfig(name: 'default_location')))
     <div class="container lk-buys">
         <x-lk.page-head :title="$physical_product_view ? translate('where_shall_your_order_go') : translate('billing_address')">
             @include('web-views.partials._checkout-steps', ['step' => 2])
@@ -243,8 +243,8 @@
     <span id="message-save-this-address" data-text="{{ auth('customer')->check() ? translate('save_this_Address') : '' }}"></span>
     <span id="message-update-this-address" data-text="{{ translate('Update_this_Address') }}"></span>
     <span id="route-customer-choose-shipping-address-other" data-url="{{ route('customer.choose-shipping-address-other') }}" data-missing="{{ translate('complete_the_marked_fields') }}"></span>
-    <span id="default-latitude-address" data-value="{{ $defaultLocation ? $defaultLocation['lat']:'-33.8688' }}"></span>
-    <span id="default-longitude-address" data-value="{{ $defaultLocation ? $defaultLocation['lng']:'151.2195' }}"></span>
+    <span id="default-latitude-address" data-value="{{ \App\Services\Storefront\WhereAMapOpens::at()['lat'] }}"></span>
+    <span id="default-longitude-address" data-value="{{ \App\Services\Storefront\WhereAMapOpens::at()['lng'] }}"></span>
     <span id="route-action-checkout-function" data-route="checkout-details"></span>
     <span id="system-country-restrict-status" data-value="{{ $country_restrict_status }}"></span>
     @if($unified_address)

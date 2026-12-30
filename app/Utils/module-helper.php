@@ -230,8 +230,10 @@ if (!function_exists('digital_payment_fail')) {
     function digital_payment_fail($payment_data): void
     {
         try {
-            $data = is_array($payment_data) ? $payment_data : (array) $payment_data;
-            $additional = json_decode($data['additional_data'] ?? '{}', true) ?: [];
+            // Read as an array and never cast to one: this hook is handed a PaymentRequest, and a cast model keeps its columns under names nobody reads, so
+            // every failure was recorded against the gateway `unknown` for nothing.
+            $data = $payment_data;
+            $additional = json_decode((string) ($data['additional_data'] ?? '{}'), true) ?: [];
 
             app(\App\Services\Analytics\Analytics::class)->paymentAttempted(
                 gateway: (string) ($data['payment_method'] ?? 'unknown'),

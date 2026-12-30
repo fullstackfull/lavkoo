@@ -46,7 +46,8 @@ final class TestWorldBuilder
         $rows = new Rows();
         $rows->startAt(table: 'orders', first: self::FIRST_ORDER);
         $password = (string) config('test_world.password');
-        $platform = new PlatformWorld(rows: $rows, password: $password, now: $now->subYear()->toDateTimeString());
+        $decimals = max(0, ...array_map(static fn (string $code): int => MarketProfile::of($code)->decimals, $markets));
+        $platform = new PlatformWorld(rows: $rows, password: $password, now: $now->subYear()->toDateTimeString(), decimals: $decimals);
 
         if (!$platform->isBuilt()) {
             $platform->build();

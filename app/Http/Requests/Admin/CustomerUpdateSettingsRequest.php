@@ -58,7 +58,8 @@ class CustomerUpdateSettingsRequest extends FormRequest
     {
         $rules = [
             'add_fund_bonus' => 'nullable|numeric|max:100|min:0',
-            'loyalty_point_exchange_rate' => 'nullable|numeric|min:1',
+            // A shop that gives no points keeps the 0 it was installed with, and may save the rest of the page.
+            'loyalty_point_exchange_rate' => ['nullable', 'numeric', $this->boolean('customer_loyalty_point') ? 'min:1' : 'min:0'],
             'ref_earning_exchange_rate' => 'nullable|numeric|min:0',
             'maximum_add_fund_amount' => 'nullable|numeric|min:0',
             'minimum_add_fund_amount' => 'nullable|numeric|min:1',

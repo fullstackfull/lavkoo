@@ -10,10 +10,10 @@ body.v2-active .k-house .k-search .k-input { min-height: 54px; padding-inline-st
         &.is-dark { opacity: .34; img { filter: brightness(.6) saturate(.5); } } } }
 .k-chamber { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 8px 30px; padding: 26px 6px 22px; scroll-margin-top: 80px; & + & { border-top: 1px solid var(--p-line-strong); } &[hidden] { display: none; }
     h2 { align-self: start; margin: 8px 0 0; font-size: 19px; font-weight: 800; line-height: 1.4; color: var(--p-text); }
-    h2 .k-tab__count { margin-inline-start: 4px; vertical-align: 2px; } &:target h2 { color: var(--p-em); } }
+    h2 .k-tab__count { margin-inline-start: 4px; vertical-align: 2px; } &:target h2 { color: var(--p-em-text); } }
 .k-chamber__doors { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 4px 14px;
     a { display: grid; align-content: start; gap: 2px; padding: 10px 14px 12px; border-radius: 14px; color: var(--p-text); text-decoration: none; transition: background var(--p-quick); b { font-size: 15.5px; font-weight: 700; line-height: 1.45; } span { font-size: 13.5px; line-height: 1.55; color: var(--p-text-2); }
-        &:hover, &:focus-visible { background: var(--p-surface); b { color: var(--p-em); } } &:focus-visible { outline: 2px solid var(--p-em); } &[hidden] { display: none; } } }
+        &:hover, &:focus-visible { background: var(--p-surface); b { color: var(--p-em-text); } } &:focus-visible { outline: 2px solid var(--p-em); } &[hidden] { display: none; } } }
 @media (max-width: 860px) { .k-chamber { grid-template-columns: minmax(0, 1fr); h2 { margin: 0 8px; } } .k-chamber__doors { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
     .k-house__rooms { display: flex; overflow-x: auto; scrollbar-width: none; margin-inline: calc(clamp(18px, 3.4vw, 44px) * -1); padding-inline: 14px; a { flex: 0 0 108px; } } }
 
@@ -38,7 +38,7 @@ body.v2-active .k-house .k-search .k-input { min-height: 54px; padding-inline-st
 .k-rule__usual { position: absolute; top: -4px; inset-inline-start: calc(var(--k-usual) * 100%); width: 3px; height: 18px; margin-inline-start: -1.5px; border-radius: 2px; background: var(--p-sand); }
 .k-rule__ends { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--p-muted); }
 .k-rule__allowed { font-size: 13px; color: var(--p-text-2); }
-.k-rule__back { justify-self: start; padding: 2px 0; border: 0; background: none; font-size: 13px; color: var(--p-text-2); text-align: start; b { color: var(--p-text); } &:not(:disabled):hover { color: var(--p-em); text-decoration: underline; text-underline-offset: 3px; } &:focus-visible { outline: 2px solid var(--p-em); } }
+.k-rule__back { justify-self: start; padding: 2px 0; border: 0; background: none; font-size: 13px; color: var(--p-text-2); text-align: start; b { color: var(--p-text); } &:not(:disabled):hover { color: var(--p-em-text); text-decoration: underline; text-underline-offset: 3px; } &:focus-visible { outline: 2px solid var(--p-em); } }
 .k-rule--number .k-rule__line { grid-template-columns: minmax(0, 1fr); .k-rule__back { justify-self: center; margin-top: -25px; padding: 3px 8px; } }
 .k-rule.is-usual .k-rule__back { pointer-events: none; }
 .k-rule__countries { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px 26px; margin-top: 6px; }

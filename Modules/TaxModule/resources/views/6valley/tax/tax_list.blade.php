@@ -5,7 +5,7 @@
 @section('content')
     <x-k.area name="delivery" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('All_VAT/TAX_List')" :subtitle="translate('every_rate_that_can_stand_on_a_receipt_and_the_markets_whose_orders_carry_it')">
+        <x-k.page-header :title="translate('All_VAT/TAX_List')" :subtitle="translate(\App\Services\Storefront\StorefrontResolver::fromConfig()->isEnabled() ? 'every_rate_that_can_stand_on_a_receipt_and_the_markets_whose_orders_carry_it' : 'every_rate_that_can_stand_on_a_receipt')">
             <x-slot:actions>
                 @if ($existTaxVatData)
                     <div class="dropdown">
@@ -36,11 +36,17 @@
                         </header>
                         @include('taxmodule::6valley.tax.partials._slip', ['rate' => $taxVat->tax_rate, 'says' => $taxVat->name])
                         <p class="k-slips__where">
-                            @forelse ($marketsOfATax[$taxVat->id] ?? [] as $market)
-                                <span><x-k.flag :market="$market" /> {{ App\Services\Storefront\StorefrontChoice::nameOf(country: $market) }}</span>
-                            @empty
-                                <span class="is-none">{{ translate('on_no_order_as_a_whole') }}</span>
-                            @endforelse
+                            @if (App\Services\Storefront\StorefrontResolver::fromConfig()->isEnabled())
+                                @forelse ($marketsOfATax[$taxVat->id] ?? [] as $market)
+                                    <span><x-k.flag :market="$market" /> {{ App\Services\Storefront\StorefrontChoice::nameOf(country: $market) }}</span>
+                                @empty
+                                    <span class="is-none">{{ translate('on_no_order_as_a_whole') }}</span>
+                                @endforelse
+                            @elseif (!empty($marketsOfATax[$taxVat->id]))
+                                <span>{{ translate('tax_is_counted_on_every_order') }}</span>
+                            @else
+                                <span class="is-none">{{ translate('not_counted_on_whole_orders') }}</span>
+                            @endif
                         </p>
                         <footer>
                             <form action="{{ route('admin.vat-tax.status', $taxVat->id) }}"

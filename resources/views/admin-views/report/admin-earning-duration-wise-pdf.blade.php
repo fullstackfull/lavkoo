@@ -1,6 +1,7 @@
-<x-paper :title="translate('admin_Earning_Report')" :subject="$earning_data['duration']">
+@use('App\Services\Reports\PeriodInWords')
+<x-paper :title="translate('admin_Earning_Report')" :subject="PeriodInWords::of(period: $earning_data['duration'])">
     <x-paper.answer :figures="[translate('total_Earning') => $inTheMoneyOfItsRow($earning_data['total_earning'])]"/>
-    <x-paper.facts :facts="[translate('duration') => translateIfKnown($earning_data['duration'])]"/>
+    <x-paper.facts :facts="[translate('duration') => PeriodInWords::of(period: $earning_data['duration'])]"/>
     <x-paper.rows :rows="[
         translate('in-house_earning') => $inTheMoneyOfItsRow($earning_data['inhouse_earning']),
         translate('admin_Commission') => $inTheMoneyOfItsRow($earning_data['admin_commission']),

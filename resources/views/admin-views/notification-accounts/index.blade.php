@@ -1,8 +1,11 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('notification_accounts_per_market'))
-
+@use('App\Services\Storefront\StorefrontChoice')
+@use('App\Services\Storefront\StorefrontResolver')
 @php
+    // A shop of one country sends through its own mail and message settings, so what is left to read here is what never arrived.
+    $isAboutMarkets = $accountsPerMarketAreOn || StorefrontResolver::fromConfig()->isEnabled();
+    $itsName = $isAboutMarkets ? translate('notification_accounts_per_market') : translate('messages_that_were_never_delivered');
     $result = session('mail_account_test_result');
     $names = [
         'host' => translate('host'), 'port' => translate('port'), 'encryption' => translate('encryption'), 'from_address' => translate('from_address'),
@@ -15,14 +18,16 @@
     $opened = old('country', is_array($result) ? $result['market'] : ($rows[0]['country'] ?? null));
 @endphp
 
+@section('title', $itsName)
+
 @section('content')
     <x-k.area name="connections" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('notification_accounts_per_market')" />
+        <x-k.page-header :title="$itsName" />
 
-        @unless ($accountsPerMarketAreOn)
+        @if ($isAboutMarkets && !$accountsPerMarketAreOn)
             <div class="k-refused is-told" role="note"><x-k.icon name="info" :size="20" /><p>{{ translate('accounts_per_market_are_switched_off_so_nothing_reads_these_accounts_yet') }}</p></div>
-        @endunless
+        @endif
 
         @if ($errors->any())
             <div class="k-refused" role="alert"><x-k.icon name="alert" :size="20" /><div>@foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div></div>
@@ -42,7 +47,11 @@
             </div>
         @endif
 
-        @if (count($rows) === 0)
+        @if (!$isAboutMarkets)
+            @if (empty($undelivered))
+                <x-k.empty scene="rings_link" :title="($rows[0]['recording_attempts'] ?? false) ? translate('no_undelivered_messages') : translate('it_is_not_recorded_whether_messages_arrive')" />
+            @endif
+        @elseif (count($rows) === 0)
             <x-k.empty scene="lock" :title="translate('no_market_is_yours_to_configure')" />
         @else
             <section class="k-pane k-night k-stage k-mobile" aria-labelledby="k-mobile-name">
@@ -70,7 +79,7 @@
              names a template key and the provider's own words, and never an address: the log stores a digest of the recipient. --}}
         @if (!empty($undelivered))
             <section class="k-part" aria-labelledby="k-undelivered-name">
-                <header class="k-part__head"><h2 class="k-part__title" id="k-undelivered-name">{{ translate('messages_that_were_never_delivered') }}</h2></header>
+                <header class="k-part__head"><h2 @class(['k-part__title', 'visually-hidden' => !$isAboutMarkets]) id="k-undelivered-name">{{ translate('messages_that_were_never_delivered') }}</h2></header>
                 <ol class="k-leaflets">
                     @foreach ($undelivered as $attempt)
                         <li class="k-leaflet is-returned">
@@ -81,7 +90,7 @@
                                 <small>{{ translate('template') }}: <bdi dir="ltr">{{ $attempt['template_key'] }}</bdi></small>
                             </div>
                             <div class="k-leaflet__side">
-                                @if ($attempt['storefront_country'] ?? null)<span><x-k.flag :market="$attempt['storefront_country']" :size="18" /> {{ \App\Services\Storefront\StorefrontChoice::nameOf(country: $attempt['storefront_country']) }}</span>@else<span>{{ translate('every_storefront') }}</span>@endif
+                                @if (StorefrontChoice::isTold(country: $attempt['storefront_country'] ?? null))<span><x-k.flag :market="$attempt['storefront_country']" :size="18" /> {{ \App\Services\Storefront\StorefrontChoice::nameOf(country: $attempt['storefront_country']) }}</span>@elseif ($isAboutMarkets && empty($attempt['storefront_country']))<span>{{ translate('every_storefront') }}</span>@endif
                                 <span>{{ translate('attempts') }}: <span class="k-num">{{ $attempt['attempt'] }}</span></span>
                                 <time>{{ ($attempt['created_at'] ?? null) ? dateForItsReaders($attempt['created_at'], 'j M Y, H:i') : '-' }}</time>
                             </div>

@@ -24,7 +24,7 @@
             </form>
             <x-slot:side>
                 @component('admin-views.notification.partials._phone', ['title' => $notification['title'], 'text' => $notification['description'], 'picture' => $picture])
-                    <p class="k-lockscreen__to"><span>{{ translate('it_went_to') }}</span><b>{{ $sentTo }}</b><span class="k-lockscreen__when">{{ Moment::stamp($notification['created_at'], withYear: true) }}</span></p>
+                    <p class="k-lockscreen__to">@if ($sentTo !== '')<span>{{ translate('it_went_to') }}</span><b>{{ $sentTo }}</b>@endif<span class="k-lockscreen__when">{{ Moment::stamp($notification['created_at'], withYear: true) }}</span></p>
                 @endcomponent
             </x-slot:side>
         </x-k.bench>

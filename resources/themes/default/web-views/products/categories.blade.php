@@ -3,14 +3,17 @@
 @section('title', translate('all_Categories'))
 
 @push('css_or_js')
-    <meta property="og:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
-    <meta property="og:title" content="Categories of {{$web_config['company_name']}} "/>
+    <meta property="og:title" content="@include('web-views.partials._name-of-the-page')"/>
     <meta property="og:url" content="{{url()->current()}}">
-    <meta property="og:description" content="{{ $web_config['meta_description'] }}">
-    <meta property="twitter:card" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
-    <meta property="twitter:title" content="Categories of {{$web_config['company_name']}}"/>
+    <meta property="twitter:title" content="@include('web-views.partials._name-of-the-page')"/>
     <meta property="twitter:url" content="{{url()->current()}}">
-    <meta property="twitter:description" content="{{ $web_config['meta_description'] }}">
+    @if (\App\Services\Seo\PictureOnASharedLink::isTheUploadedLogo($robotsMetaContentData ?? $web_config['default_meta_content'] ?? null))
+        <meta property="og:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
+        <meta property="og:description" content="{{ $web_config['meta_description'] }}">
+        <meta property="twitter:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
+        <meta property="twitter:card" content="summary_large_image"/>
+        <meta property="twitter:description" content="{{ $web_config['meta_description'] }}">
+    @endif
 @endpush
 
 @section('content')
@@ -27,13 +30,13 @@
             {{-- An arcade: every department is a niche on the same floor. One that holds departments of its own is wider, and they are written on its wall. --}}
             <div class="lk-arcade">
                 @foreach ($categories as $category)
-                    @php($__address = route('category-products', ['slug' => $category['slug']]))
+                    @php($__address = route('category-products', ['slug' => $category->wordInItsAddress()]))
                     <section @class(['lk-bay', 'is-wide' => $category->childes->isNotEmpty()])>
                         <x-lk.arch class="lk-bay__niche" :href="$__address" :src="getStorageImages(path: $category->icon_full_url, type: 'category')" :width="400" :height="500" :early="$loop->index < 2" tabindex="-1" aria-hidden="true" />
                         @if ($category->childes->isNotEmpty())
                             <ul class="lk-bay__wall">
                                 @foreach ($category->childes->take($__shownAtOnce) as $child)
-                                    <li><a href="{{ route('category-products', ['slug' => $child['slug']]) }}" dir="auto">{{ $child['name'] }}</a></li>
+                                    <li><a href="{{ route('category-products', ['slug' => $child->wordInItsAddress()]) }}" dir="auto">{{ $child['name'] }}</a></li>
                                 @endforeach
                                 @if ($category->childes->count() > $__shownAtOnce)<li><a class="is-all" href="{{ $__address }}">{{ translate('show_all') }}: <bdi>{{ $category->childes->count() }}</bdi></a></li>@endif
                             </ul>

@@ -53,7 +53,7 @@ class MainMenu
             if ($shown && $picture['image']) {
                 $pictures[] = [
                     'title' => $picture['title'] ?: $shown->name,
-                    'link' => $picture['link'] ?: route('category-products', ['slug' => $shown->slug]),
+                    'link' => $picture['link'] ?: route('category-products', ['slug' => $shown->wordInItsAddress()]),
                 ] + $picture;
             }
         }

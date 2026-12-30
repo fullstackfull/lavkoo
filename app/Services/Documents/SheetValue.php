@@ -2,6 +2,7 @@
 
 namespace App\Services\Documents;
 
+use App\Services\Localization\NamesOfTheMonths;
 use DateTime;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
@@ -39,6 +40,12 @@ final class SheetValue
     public static function behind(string $written, array $currencies): ?self
     {
         return self::day(written: $written) ?? self::figure(written: $written, currencies: $currencies);
+    }
+
+    /** The day as its reader says it, for a file that cannot name a month by itself. */
+    public function dayInWords(): string
+    {
+        return dateForItsReaders(date: Date::excelToDateTimeObject($this->value), format: str_contains($this->format, 'h:mm') ? 'j M Y g:i A' : 'j M Y');
     }
 
     /** @param list<string> $currencies */
@@ -104,11 +111,16 @@ final class SheetValue
         return null;
     }
 
-    /** An Arabic sheet names the month in Arabic: C01 is the Gregorian calendar with the names Egypt gives its months. */
+    /** An Arabic sheet names the month in Arabic, as the country does, and a French or an Italian one in its own language, whatever the program that opens it speaks. */
     private static function formatOfADay(bool $hasHour): string
     {
-        $day = getLanguageCode(country_code: getDefaultLanguage()) === 'ar' ? '[$-C01]d mmmm yyyy' : 'd mmm yyyy';
+        [$day, $hour] = match (getLanguageCode(country_code: getDefaultLanguage())) {
+            'ar' => ['[$-' . NamesOfTheMonths::numberForASheet() . ']d mmmm yyyy', 'h:mm AM/PM'],
+            'fr' => ['[$-40C]d mmm yyyy', 'hh:mm'],
+            'it' => ['[$-410]d mmm yyyy', 'hh:mm'],
+            default => ['d mmm yyyy', 'h:mm AM/PM'],
+        };
 
-        return $hasHour ? $day . ' h:mm AM/PM' : $day;
+        return $hasHour ? "{$day} {$hour}" : $day;
     }
 }

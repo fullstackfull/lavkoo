@@ -4,7 +4,7 @@
 //   w js e2-after-the-order.js [KW EG ...] [--record]
 const fs = require('fs');
 const path = require('path');
-const { BASE, PASSWORD, launch, signIn: atTheDesk, visitor, shot, rows, artisan, judge } = require('./lib');
+const { ALONE, BASE, PASSWORD, launch, signIn: atTheDesk, visitor, shot, rows, artisan, judge } = require('./lib');
 const S = require('./shopper');
 
 const MARKETS = process.argv.slice(2).filter((word) => /^[A-Z]{2}$/.test(word));
@@ -23,7 +23,7 @@ const theMarket = async (browser, market) => {
     const [token, other] = [await tokenOf(customer), await tokenOf(stranger)];
     const address = rows(`select id from shipping_addresses where customer_id = ${customer.id} and is_guest = 0 and country = '${of.country}' limit 1`)[0].id;
     const held = (kind) => coins(kind === 'wallet' ? S.walletOf(market, customer.id) : rows(`select balance from customer_market_${kind}_accounts where market = '${market}' and customer_id = ${customer.id}`)[0]?.balance ?? 0);
-    const goods = rows(`select id, current_stock from products where storefront_country = '${market}' and status = 1 and added_by = 'admin' and product_type = 'physical' and current_stock > 40 and variation in ('[]', '') and id not in (select product_id from flash_deal_products) order by id desc limit 2`);
+    const goods = rows(`select id, current_stock from products where ${S.isOf(market)} and status = 1 and added_by = 'admin' and product_type = 'physical' and current_stock > 40 and variation in ('[]', '') and id not in (select product_id from flash_deal_products) order by id desc limit 2`);
     const stock = () => goods.map(({ id }) => Number(rows(`select current_stock from products where id = ${id}`)[0].current_stock));
     const order = (id) => rows(`select * from orders where id = ${id}`)[0];
 
@@ -31,7 +31,7 @@ const theMarket = async (browser, market) => {
         for (const line of (await S.ask(market, 'GET', '/cart', null, token)).said) await S.ask(market, 'DELETE', '/cart/remove', { key: line.id }, token);
         for (const [at, quantity] of quantities.entries()) await S.ask(market, 'POST', '/cart/add', { id: goods[at].id, quantity }, token);
         const basket = (await S.ask(market, 'GET', '/cart', null, token)).said;
-        const [way] = (await S.ask(market, 'GET', '/shipping-method/by-seller/1/admin', null, token)).said;
+        const way = S.standardOf((await S.ask(market, 'GET', '/shipping-method/by-seller/1/admin', null, token)).said);
         for (const group of new Set(basket.map((line) => line.cart_group_id))) await S.ask(market, 'POST', '/shipping-method/choose-for-order', { cart_group_id: group, id: way.id }, token);
         const taken = coupon ? (await S.ask(market, 'GET', `/coupon/apply?code=${coupon}`, null, token)).said : {};
         const placed = await S.ask(market, 'GET', by === 'wallet' ? `/customer/order/place-by-wallet?address_id=${address}&billing_address_id=${address}` : `/customer/order/place?address_id=${address}&billing_address_id=${address}${coupon ? `&coupon_code=${coupon}&coupon_discount=${taken.coupon_discount}` : ''}`, null, token);
@@ -63,7 +63,7 @@ const theMarket = async (browser, market) => {
     const lines = rows(`select id, qty, price, discount from order_details where order_id = ${second.id} order by id`);
     const goodsCost = lines.reduce((sum, line) => sum + line.qty * line.price - line.discount, 0);
     check('the app: the coupon, the sending, the tax and the goods make the order', [['GET', '/api/v1/customer/order/place']], [coins(goodsCost - second.couponGives + second.sending + Number(row.total_tax_amount)), coupon, coins(second.couponGives)], [coins(row.order_amount), row.coupon_code, coins(row.discount_amount)]);
-    const rate = Number(rows(`select t.tax_rate from system_tax_setups s join taxes t on json_contains(s.tax_ids, t.id) or json_contains(s.tax_ids, json_quote(cast(t.id as char))) where s.is_active = 1 and coalesce(s.country_code, 'SA') = '${market}' limit 1`)[0]?.tax_rate ?? 0);
+    const rate = Number(rows(`select t.tax_rate from system_tax_setups s join taxes t on json_contains(s.tax_ids, t.id) or json_contains(s.tax_ids, json_quote(cast(t.id as char))) where s.is_active = 1 and coalesce(s.country_code, '${S.HOME}') = '${market}' limit 1`)[0]?.tax_rate ?? 0);
     check(`the app: the tax is ${rate} per cent of the goods after the coupon`, [['GET', '/api/v1/customer/order/place']], coins((goodsCost - second.couponGives) * rate / 100), coins(row.total_tax_amount));
 
     const desk = await atTheDesk(browser, `staff1.${market.toLowerCase()}`);
@@ -83,6 +83,7 @@ const theMarket = async (browser, market) => {
 
         return { promised, asked, request };
     };
+    const { isWhole, cut } = S.intoTheWallet(market);
     const back = [];
     for (const line of lines) {
         const part = back.length ? 'the rest' : 'a part';
@@ -91,7 +92,7 @@ const theMarket = async (browser, market) => {
         check(`the app: ${part}: the amount that is promised is the one that is written`, [['GET', '/api/v1/customer/order/refund']], coins(request.amount), coins(amountOf(promised)), { note: JSON.stringify(promised).slice(0, 200) });
         const wallet = held('wallet');
         // The last part closes what the parts together owe to the coin.
-        const owed = coins(back.reduce((sum, amount) => sum + amount, 0) + Number(request.amount)) - coins(back.reduce((sum, amount) => sum + coins(amount), 0));
+        const owed = ALONE && !isWhole ? cut(Number(request.amount)) : coins(back.reduce((sum, amount) => sum + amount, 0) + Number(request.amount)) - coins(back.reduce((sum, amount) => sum + coins(amount), 0));
         const approved = await S.askPanel(desk, `${BASE}/admin/refund-section/refund/refund-status-update`, { id: request.id, refund_status: 'approved', approved_note: 'A test' });
         const paidBack = await S.askPanel(desk, `${BASE}/admin/refund-section/refund/refund-status-update`, { id: request.id, refund_status: 'refunded', approved_note: 'A test', payment_method: 'customer_wallet', payment_info: 'wallet' });
         const [now] = rows(`select status from refund_requests where id = ${request.id}`);
@@ -129,8 +130,9 @@ const theMarket = async (browser, market) => {
     await desk.context().close();
 
     const books = artisan('world:reconcile');
-    check('the books agree', [['POST', '/admin/refund-section/refund/refund-status-update']], 'Differences: 0', books.match(/Differences: \d+/)?.[0] ?? books.slice(-300));
-    if (!/Differences: 0/.test(books)) console.log(books);
+    if (ALONE) check('the books agree, but for what the wallet is cut by', [['POST', '/admin/refund-section/refund/refund-status-update']], [], S.missedByTheBooks(books, { isWhole }));
+    else check('the books agree', [['POST', '/admin/refund-section/refund/refund-status-update']], 'Differences: 0', books.match(/Differences: \d+/)?.[0] ?? books.slice(-300));
+    if (!ALONE && !/Differences: 0/.test(books)) console.log(books);
 
     return { market, checks: count(), faults: faults().length };
 };

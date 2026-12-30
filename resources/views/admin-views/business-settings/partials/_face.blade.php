@@ -1,9 +1,14 @@
-{{-- The shop's site in small, in the clothes that stand on this page: every mark in its place, both colours at work. It follows what is chosen before it is saved. --}}
+{{-- The shop's site in small, in the clothes that stand on this page: every mark in its place, both colours at work. It follows what is chosen before it is saved.
+     The look of the site goes before the two colours of this page, so where there is one the site is shown in it, as customers see it. --}}
+@use('App\Services\Theme\StorefrontThemeRenderer')
+@use('App\Services\Theme\ThemeManager')
 @php
     $kept = static fn (string $which): ?string => ($businessSetting[$which]['path'] ?? '') ? getStorageImages(path: $businessSetting[$which], type: 'backend-logo') : null;
     $named = getWebConfig(name: 'company_name');
+    $look = app(StorefrontThemeRenderer::class)->publishedGlobalSettings(manager: app(ThemeManager::class))['colors'] ?? [];
+    $colours = $look ?: ['primary' => $businessSetting['primary_color'], 'secondary' => $businessSetting['secondary_color']];
 @endphp
-<section class="k-pane k-night k-face" data-k-face style="--k-one: {{ $businessSetting['primary_color'] }}; --k-two: {{ $businessSetting['secondary_color'] }}" aria-label="{{ translate('what_customers_see') }}">
+<section class="k-pane k-night k-face" data-k-face="{{ $look ? 'look' : 'colours' }}" style="--k-one: {{ $colours['primary'] }}; --k-two: {{ $colours['secondary'] }}" aria-label="{{ translate('what_customers_see') }}">
     <i class="k-face__light" aria-hidden="true"></i>
     <div class="k-face__desk" aria-hidden="true">
         <div class="k-face__tabs">

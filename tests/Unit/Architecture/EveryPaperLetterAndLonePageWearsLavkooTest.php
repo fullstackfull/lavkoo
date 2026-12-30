@@ -103,6 +103,15 @@ class EveryPaperLetterAndLonePageWearsLavkooTest extends TestCase
         }
     }
 
+    /** The field of the page that is not found is round in every theme, and a theme of straight corners put a straight button into it. */
+    public function test_the_button_in_that_field_is_as_round_as_the_field(): void
+    {
+        $sheet = (string) file_get_contents(public_path('assets/lavkoo/css/areas/lone.css'));
+
+        $this->assertMatchesRegularExpression('/\.lk-lone__search\{[^}]*border-radius:999px/', $sheet);
+        $this->assertMatchesRegularExpression('/\.lk-lone__search \.lk-btn\{[^}]*border-radius:inherit/', $sheet);
+    }
+
     public function test_only_the_paper_service_opens_a_sheet(): void
     {
         $opened = collect(File::allFiles(app_path()))

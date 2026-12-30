@@ -3,6 +3,7 @@
 namespace App\Rules;
 
 use App\Services\Staff\StaffCountryScope;
+use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use Closure;
@@ -23,7 +24,7 @@ final class NewProductCountryInStaffScope implements ValidationRule
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $country = ProductCountry::newProductAttributes(requestedCountry: $value)[StorefrontCatalog::COLUMN] ?? StaffCountryScope::TABLE_DEFAULT_COUNTRY;
+        $country = ProductCountry::newProductAttributes(requestedCountry: $value)[StorefrontCatalog::COLUMN] ?? HomeCountry::code();
 
         if (!app(StaffCountryScope::class)->allows(country: $country)) {
             $fail(self::MESSAGE);

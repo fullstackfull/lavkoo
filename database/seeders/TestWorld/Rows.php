@@ -5,11 +5,18 @@ declare(strict_types=1);
 namespace Database\Seeders\TestWorld;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /** Rows gathered by table and written many at a time, with their ids given out here so that rows can name each other before either is written. */
 final class Rows
 {
     private const AT_A_TIME = 400;
+
+    /** Columns the platform's own first dump has and the dump of another shop may lack. No code of the platform reads them, so they are left out where they are not there. */
+    private const NOT_IN_EVERY_SHOP = ['admins' => ['f_name', 'l_name'], 'categories' => ['status'], 'sellers' => ['country_code'], 'users' => ['country_code'], 'seller_staff' => ['phone']];
+
+    /** @var array<string, array<string, true>> */
+    private array $leftOut = [];
 
     /** @var array<string, list<array<string, mixed>>> */
     private array $waiting = [];
@@ -77,8 +84,14 @@ final class Rows
         $this->waiting[$table] = [];
 
         if ($rows !== []) {
-            DB::table($table)->insert($rows);
+            DB::table($table)->insert(array_map(fn (array $row): array => array_diff_key($row, $this->leftOutOf($table)), $rows));
             $this->written[$table] = ($this->written[$table] ?? 0) + count($rows);
         }
+    }
+
+    /** @return array<string, true> */
+    private function leftOutOf(string $table): array
+    {
+        return $this->leftOut[$table] ??= array_fill_keys(array_filter(self::NOT_IN_EVERY_SHOP[$table] ?? [], static fn (string $column): bool => !Schema::hasColumn($table, $column)), true);
     }
 }

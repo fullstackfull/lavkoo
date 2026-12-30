@@ -1,9 +1,14 @@
 @use('App\Services\Storefront\StorefrontChoice')
+@use('App\Services\Storefront\StorefrontResolver')
 @extends('layouts.admin.app')
 
 @section('title', translate('shipping_permissions'))
 
 @section('content')
+@if (!StorefrontResolver::fromConfig()->isEnabled())
+    <x-k.area name="delivery" />
+    @include('admin-views.shipping._between-countries-is-off', ['title' => translate('shipping_permissions')])
+@else
     @php
         $nameOf = fn (string $country): string => StorefrontChoice::nameOf(country: $country);
         $granted = $permissions->keyBy('destination_country');
@@ -107,7 +112,7 @@
                         @endforeach
                     </span>
                     <span>@if ($permission->clearance_reference){{ translate('clearance_reference') }}: <bdi>{{ $permission->clearance_reference }}</bdi>@endif</span>
-                    <span>{{ $permission->recorded_at ? \Illuminate\Support\Carbon::parse($permission->recorded_at)->translatedFormat('j F Y') : '' }}</span>
+                    <span>{{ dateForItsReaders($permission->recorded_at, 'j F Y') }}</span>
                     <form action="{{ route('admin.shipping.destination-permissions.record') }}" method="POST">
                         @csrf
                         <input type="hidden" name="product_id" value="{{ $product->id }}">
@@ -154,4 +159,5 @@
             </x-k.empty>
         @endif
     </div>
+@endif
 @endsection

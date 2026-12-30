@@ -44,8 +44,8 @@ What makes it LAVKOO and nobody else:
 | Ground and surfaces | `--p-ground` (page), `--p-pane` (glass), `--p-surface` (paper), `--p-surface-2/-3`, `--p-lit`, `--p-well` (a place sunk into the paper), `--p-field` |
 | Text | `--p-text`, `--p-text-2`, `--p-muted`; `--p-accent-text` for a code; never a chart colour |
 | Lines and fills | `--p-line`, `--p-line-strong`, `--p-fill`, `--p-fill-2`, `--p-shelf` (the line a field stands on) |
-| Light | `--p-lamp`, `--p-lamp-flat`, `--p-lamp-ink`, `--p-sand`, `--p-em` (emerald), `--p-em-hi`, `--p-em-lo` |
-| States | `--p-ok`, `--p-warn`, `--p-bad`, `--p-info` and the same with `-soft` |
+| Light | `--p-lamp`, `--p-lamp-flat`, `--p-lamp-ink`, `--p-sand`, `--p-em` (emerald), `--p-em-hi`, `--p-em-lo`: for signs, lines and large figures; words stand in `--p-sand-text` and `--p-em-text` |
+| States | `--p-ok`, `--p-warn`, `--p-bad`, `--p-info` and the same with `-soft`; a dot or a bar that says "soon" stands in `--p-warn-mark` |
 | Charts | `--p-chart-1` … `--p-chart-6` in this order, `--p-heat-0` … `-5`, `--p-before` (the period before), `--p-fall` |
 | Corners | stage `--p-r-stage` 28, pane `--p-r-lg` 24 and `--p-r` 20, small `--p-r-sm` 12, `--p-r-xs` 8; a pill is 999 |
 | Time | `--p-fast` 160 ms, `--p-base` 280 ms, `--p-slow` 420 ms, `--p-ease`, `--p-spring` |
@@ -202,7 +202,7 @@ Rules: choose the form by the question, the colour last. One axis. Colours in th
 
 - Every text through `translate('key')`, with its text in all seven languages in `resources/lang/<language>/new-messages.php`. A key has no dot in it and never differs from another only by capitals. Look for an existing word first.
 - Amounts are written by the shared money writer in the currency of the order, product, coupon or market they belong to; amounts of different currencies are never added, they stand in a block per currency. A sheet or a script never formats money.
-- Dates through `dateForItsReaders()`. Times in the zone of the shop.
+- Dates through `dateForItsReaders()`, in a script of a panel through `dayWords()`: the months are called as the country calls them (`App\Services\Localization\NamesOfTheMonths`), «كانون الأول» in Iraq and in Syria, «ديسمبر» in the Gulf. Times in the zone of the shop.
 - Names in another script than the page: `dir="auto"` on the element, `<bdi>` in the middle of a line.
 
 ## 8. Both directions, every width, both lights

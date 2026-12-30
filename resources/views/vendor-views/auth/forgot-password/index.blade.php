@@ -1,5 +1,6 @@
 @php
     use App\Enums\DemoConstant;
+    use App\Services\Storefront\HomeCountry;
     use App\Services\Storefront\StorefrontCatalog;
     $verificationBy = getWebConfig('vendor_forgot_password_method') ?? 'phone';
 @endphp
@@ -80,9 +81,10 @@
     </x-slot:scripts>
 
     <x-slot:after>
-        <span class="system-default-country-code" data-value="{{ StorefrontCatalog::countryOfTheVisitor() ?? getWebConfig(name: 'country_code') ?? 'us' }}"></span>
+        <span class="system-default-country-code" data-value="{{ StorefrontCatalog::countryOfTheVisitor() ?? getWebConfig(name: 'country_code') ?? HomeCountry::code() }}"></span>
         <script src="{{ dynamicAsset(path: 'public/assets/backend/libs/intl-tel-input/js/intlTelInput.js') }}"></script>
         <script src="{{ dynamicAsset(path: 'public/assets/backend/libs/intl-tel-input/js/utils.js') }}"></script>
+        @include('partials._words-of-borrowed-parts')
         <script src="{{ dynamicAsset(path: 'public/assets/backend/libs/intl-tel-input/js/intlTelInout-validation.js') }}"></script>
         @php($fcmCredentials = getWebConfig('fcm_credentials'))
         <span id="Firebase_Configuration_Config" 

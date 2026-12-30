@@ -44,7 +44,7 @@
                 <tr style="--k-share: {{ round($order['total'] / 3.2, 1) }}; --k-bar: var(--p-em)">
                     <td class="k-cell--pick"><input type="checkbox" data-k-row-select value="{{ $order['id'] }}" aria-label="{{ translate('select_order') }} {{ $order['id'] }}"></td>
                     <td class="k-cell--key"><span class="k-row"><x-k.avatar :name="$order['name']" /><b dir="auto">{{ $order['name'] }}</b></span></td>
-                    <td><span class="k-num">{{ $order['id'] }}</span> <time class="k-quiet">{{ $order['at']->translatedFormat('j F') }}</time></td>
+                    <td><span class="k-num">{{ $order['id'] }}</span> <time class="k-quiet">{{ dateForItsReaders($order['at'], 'j F') }}</time></td>
                     <td class="k-cell--state"><x-k.state :status="$order['status']">{{ $order['said'] }}</x-k.state></td>
                     <td class="k-table__num k-cell--sum">{{ setCurrencySymbol(amount: $order['total'], currencyCode: 'SAR') }}</td>
                     <td class="k-cell--do"><x-k.button variant="ghost" size="sm" icon="edit" :aria-label="translate('edit')" data-k-drawer-open="k-demo-drawer" /></td>
@@ -107,9 +107,9 @@
 @endcomponent
 @component('admin-views.kohl.partials._specimen', ['name' => 'story, moment', 'says' => translate('what_happened_one_under_the_other'), 'use' => '&lt;x-k.story>&lt;x-k.moment :name="…" :when="…" state="now" />&lt;/x-k.story>'])
     <x-k.story>
-        <x-k.moment :name="translate('out_for_delivery')" :when="now()->translatedFormat('j F')" state="now" icon="truck" />
-        <x-k.moment :name="translate('packaging')" :when="now()->subDay()->translatedFormat('j F')" />
-        <x-k.moment :name="translate('confirmed')" :when="now()->subDays(2)->translatedFormat('j F')" />
+        <x-k.moment :name="translate('out_for_delivery')" :when="dateForItsReaders(now(), 'j F')" state="now" icon="truck" />
+        <x-k.moment :name="translate('packaging')" :when="dateForItsReaders(now()->subDay(), 'j F')" />
+        <x-k.moment :name="translate('confirmed')" :when="dateForItsReaders(now()->subDays(2), 'j F')" />
     </x-k.story>
 @endcomponent
 @component('admin-views.kohl.partials._specimen', ['name' => 'facts, steps', 'says' => translate('what_it_is_called_and_the_work_in_its_order'), 'use' => '&lt;x-k.facts :items="[[…, …]]" /> &lt;x-k.steps :items="[…]" :at="1" />'])

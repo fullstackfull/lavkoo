@@ -15,9 +15,9 @@
         <h1 class="lk-dept__name" dir="auto">{{ $__brand['name'] }}</h1>
         @if ($__departments->isNotEmpty())
             <nav class="lk-chips" aria-label="{{ translate('categories') }}">
-                <x-lk.chip :href="route('brand-products', ['slug' => $__brand['slug']])" :on="!$__now">{{ translate('all') }}</x-lk.chip>
+                <x-lk.chip :href="route('brand-products', ['slug' => $__brand->wordInItsAddress()])" :on="!$__now">{{ translate('all') }}</x-lk.chip>
                 @foreach ($__departments as $__department)
-                    <x-lk.chip :href="route('brand-products', ['slug' => $__brand['slug'], 'category_ids' => [$__department['id']]])" :on="$__now === (int) $__department['id']" :count="$__department['products_count']"><bdi>{{ $__department['name'] }}</bdi></x-lk.chip>
+                    <x-lk.chip :href="route('brand-products', ['slug' => $__brand->wordInItsAddress(), 'category_ids' => [$__department['id']]])" :on="$__now === (int) $__department['id']" :count="$__department['products_count']"><bdi>{{ $__department['name'] }}</bdi></x-lk.chip>
                 @endforeach
             </nav>
         @endif

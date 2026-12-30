@@ -16,6 +16,10 @@ $(document).ready(function () {
         );
     }
 
+    // A key that carries the inner name of the platform or that of its maker says nothing to whoever writes the texts of a shop: the text stands there without it.
+    const isNamedAfterThePlatform = (key) => /(?:^|_)lavkoo(?:_|$)|6valley|6amtech/i.test(key);
+    const originalOf = (data) => data.original || (isNamedAfterThePlatform(data.key) ? data.value : String(data.key).replace(/_/g, " "));
+
     const sign = (path) => `<svg class="k-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
     const isFromTheRight = document.documentElement.dir === "rtl";
     const signs = {
@@ -80,11 +84,11 @@ $(document).ready(function () {
                 orderable: false,
                 data: null,
                 render: function (data, type) {
-                    const original = data.original || String(data.key).replace(/_/g, " ");
+                    const original = originalOf(data);
                     if (type !== "display") {
                         return `${original} ${data.key}`;
                     }
-                    const isNamed = original.toLowerCase() !== String(data.key).replace(/_/g, " ").toLowerCase();
+                    const isNamed = !isNamedAfterThePlatform(data.key) && original.toLowerCase() !== String(data.key).replace(/_/g, " ").toLowerCase();
                     return `<bdi dir="ltr" lang="en">${escapeHtml(original)}</bdi>${isNamed ? `<code dir="ltr">${escapeHtml(data.key)}</code>` : ""}`;
                 },
             },
@@ -96,7 +100,7 @@ $(document).ready(function () {
                     if (type !== "display") {
                         return data.value;
                     }
-                    return `<textarea class="form-control" dir="auto" rows="1" id="value-${meta.row + 1}" aria-label="${escapeHtml(data.key)}">${escapeHtml(data.value)}</textarea>`;
+                    return `<textarea class="form-control" dir="auto" rows="1" id="value-${meta.row + 1}" aria-label="${escapeHtml(originalOf(data))}">${escapeHtml(data.value)}</textarea>`;
                 },
             },
             {

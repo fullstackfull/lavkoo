@@ -5,7 +5,7 @@
     $__left = (int) round(100 * min(1, max(0, now()->diffInSeconds($__ends, false) / max(1, $__begins->diffInSeconds($__ends)))));
     $__photo = $deal['banner'] ? getStorageImages(path: $deal['banner_full_url'], type: 'banner') : null;
 @endphp
-<x-lk.stage class="lk-evening" :title="$deal['title']" :text="strtr(translate('until_the_end_of_a_day'), [':day' => $__ends->translatedFormat('j F Y')])">
+<x-lk.stage class="lk-evening" :title="$deal['title']" :text="strtr(translate('until_the_end_of_a_day'), [':day' => dateForItsReaders($__ends, 'j F Y')])">
     @include('theme-sections.partials.clock', ['end' => $__ends->getTimestamp()])
     <x-slot:scene>
         @if ($__photo)<img class="lk-evening__photo" src="{{ $__photo }}" width="1200" height="400" alt="" fetchpriority="high">@endif

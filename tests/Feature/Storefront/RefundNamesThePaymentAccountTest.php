@@ -345,6 +345,7 @@ class RefundNamesThePaymentAccountTest extends ApiAddressTestCase
         $this->anAccountFor('AE', $this->aCompanyIn('AE')->id);
 
         [$customer, , $lineId] = $this->placeFrom('AE', 2);
+        $this->theGoodsCame($lineId);
         $this->askForRefund($customer, 'AE', $lineId);
 
         $refund = DB::table('refund_requests')->first();

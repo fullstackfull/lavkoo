@@ -35,6 +35,6 @@ final class LanguageFileOfTheReader
             return $chosen;
         }
 
-        return is_dir(resource_path("lang/{$locale}")) ? '' : ['ar' => 'sa', 'bn' => 'bd', 'hi' => 'in'][$locale] ?? '';
+        return is_dir(resource_path("lang/{$locale}")) ? '' : ['ar' => LanguageOfAFolder::ofTheShopsArabic(), 'bn' => 'bd', 'hi' => 'in'][$locale] ?? '';
     }
 }

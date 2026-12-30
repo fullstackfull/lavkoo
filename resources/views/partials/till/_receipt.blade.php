@@ -1,12 +1,14 @@
 {{-- The receipt of a sale at the till, as the counter hands it over: 80 mm of paper, black on white. The till shows it when a sale is done and prints this very element; the page of the sale lays it on the counter.
     That page gives $isOnlyRead, because reading a sale hands out no number and names the tax it was sold with whatever is set today, and $shopOfTheSale when a vendor sold. --}}
 @php
+    use App\Services\Notification\LetterBrand;
+    use App\Services\Pos\WholeCoinsOfATillSale;
     use App\Services\Storefront\OrderInvoiceIssuer;
     use App\Utils\OrderManager;
     use Milon\Barcode\Facades\DNS1DFacade;
 
     $isOnlyRead ??= false;
-    $summary = OrderManager::getOrderTotalPriceSummary(order: $order);
+    $summary = WholeCoinsOfATillSale::in(order: $order, sums: OrderManager::getOrderTotalPriceSummary(order: $order));
     $issuerLines = OrderInvoiceIssuer::lines($order);
     $money = static fn (mixed $amount): string => orderMoney(order: $order, amount: $amount);
     $taxConfig = $isOnlyRead ? null : getTaxModuleSystemTypesConfig();
@@ -18,7 +20,7 @@
 @endphp
 <article class="k-receipt" dir="{{ session('direction') ?? 'ltr' }}">
     <header>
-        <img src="{{ ($soldBy ? getStorageImages(path: $soldBy->image_full_url ?? null, type: 'backend-logo') : null) ?: getStorageImages(path: getWebConfig(name: 'company_web_logo') ?? getWebConfig(name: 'company_fav_icon'), type: 'backend-logo') }}" alt="" height="44">
+        <img src="{{ LetterBrand::logo(chosen: $soldBy?->image_full_url, uploaded: getWebConfig(name: 'company_web_logo') ?? getWebConfig(name: 'company_fav_icon'), isInABrowser: true) }}" alt="" height="44">
         <h2>{{ $company }}</h2>
         @if (!$isPlaceSaid)
             <p>{{ $standsAt }}</p>
@@ -31,9 +33,9 @@
     <dl>
         <div><dt>{{ translate('order_ID') }}</dt><dd class="k-num">{{ $order['id'] }}</dd></div>
         @include('partials.till._number', ['isOnlyRead' => $isOnlyRead])
-        <div><dt>{{ translate('date') }}</dt><dd><span dir="ltr">{{ date('d/m/Y h:i A', strtotime($order['created_at'])) }}</span></dd></div>
+        <div><dt>{{ translate('date') }}</dt><dd><span dir="ltr">{{ dateForItsReaders(date: date('Y-m-d H:i:s', strtotime($order['created_at'])), format: 'd/m/Y h:i A') }}</span></dd></div>
         @if ($order->customer)
-            <div><dt>{{ translate('customer_name') }}</dt><dd><bdi>{{ $order->customer['f_name'] . ' ' . $order->customer['l_name'] }}</bdi></dd></div>
+            <div><dt>{{ translate('customer_name') }}</dt><dd><bdi>{{ $order->customer->id == 0 ? translate('walk_in_customer') : nameForItsReaders($order->customer['f_name'] . ' ' . $order->customer['l_name']) }}</bdi></dd></div>
             @if ($order->customer->id != 0)<div><dt>{{ translate('phone') }}</dt><dd><span dir="ltr">{{ $order->customer['phone'] }}</span></dd></div>@endif
         @endif
     </dl>
@@ -46,11 +48,12 @@
                 $chosen = ($sold['product_type'] ?? null) === 'physical' ? array_filter((array) $choices, static fn ($value, $name): bool => !empty($name) && !empty($value), ARRAY_FILTER_USE_BOTH) : [];
             @endphp
             @continue(!$sold)
+            @php($comesTo = $summary['lines'][$loop->index])
             <li>
-                <b><bdi>{{ Str::limit($sold['name'], 200) }}</bdi></b>
+                <b><bdi>{{ Str::limit($detail->product?->nameForItsReader() ?? $sold['name'], 200) }}</bdi></b>
                 @foreach ($chosen as $name => $value)<small><bdi>{{ translate($name) }}: {{ $value }}</bdi></small>@endforeach
-                <span><span class="k-num">{{ $detail['qty'] }} × {{ $money($detail['price']) }}</span> <strong class="k-num">{{ $money($detail['price'] * $detail['qty'] - $detail['discount']) }}</strong></span>
-                @if ($detail['discount'] > 0)<small>{{ translate('discount') }}: <span class="k-num">{{ $money($detail['discount']) }}</span></small>@endif
+                <span><span class="k-num">{{ $detail['qty'] }} × {{ $money($detail['price']) }}</span> <strong class="k-num">{{ $money($comesTo['net']) }}</strong></span>
+                @if ($detail['discount'] > 0)<small>{{ translate('discount') }}: <span class="k-num">{{ $money($comesTo['discount']) }}</span></small>@endif
             </li>
         @endforeach
     </ol>

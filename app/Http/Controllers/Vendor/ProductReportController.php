@@ -90,8 +90,8 @@ class ProductReportController extends Controller
                 ->get(),
             'search' => $this->search($request),
             'seller' => $this->vendorRepo->getFirstWhere(params: ['id' => auth('seller')->id()]),
-            'from' => $request['from'],
-            'to' => $request['to'],
+            'from' => $window->from->toDateString(),
+            'to' => $window->to->toDateString(),
             'date_type' => $window->type,
         ]), 'Product-Report-List.xlsx');
     }

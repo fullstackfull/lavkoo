@@ -4960,13 +4960,13 @@
                     "type": "number",
                     "default": 0,
                     "min": 0,
-                    "max": 1000000
+                    "max": 1000000000
                 },
                 "max": {
                     "type": "number",
                     "default": 0,
                     "min": 0,
-                    "max": 1000000
+                    "max": 1000000000
                 },
                 "image": {
                     "type": "image",

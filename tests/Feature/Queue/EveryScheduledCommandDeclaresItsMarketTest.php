@@ -212,6 +212,10 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
             'market' => self::NO_MARKET_OF_ITS_OWN,
             'reason' => 'It drains the request counters and reads the gauges of this installation. There is one platform to monitor.',
         ],
+        'monitoring:check' => [
+            'market' => self::NO_MARKET_OF_ITS_OWN,
+            'reason' => 'It asks the database, the queue, the certificate, the disk and the watched pages of this installation whether they answer. One server serves every market.',
+        ],
         'monitoring:evaluate' => [
             'market' => self::NO_MARKET_OF_ITS_OWN,
             'reason' => 'It compares the series the flush just wrote against the alert rules. An alert about the platform is not an alert about a market.',
@@ -651,13 +655,13 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
         );
     }
 
-    /** The other thirty-five run whether their market is paused or not, which is the half the tracker rows that cite this census are about. */
+    /** The other thirty-six run whether their market is paused or not, which is the half the tracker rows that cite this census are about. */
     public function test_the_other_scheduled_commands_run_whether_their_market_is_paused_or_not(): void
     {
         $doNot = array_values(array_diff($this->scheduledCommands(), array_keys(self::WHICH_COMMANDS_CONSULT_THE_PAUSE)));
 
         $this->assertCount(6, self::WHICH_COMMANDS_CONSULT_THE_PAUSE, 'the count the tracker rows quote');
-        $this->assertCount(35, $doNot, 'the schedule has changed size: this count is what the tracker rows quote');
+        $this->assertCount(36, $doNot, 'the schedule has changed size: this count is what the tracker rows quote');
 
         foreach ($doNot as $command) {
             $this->assertSame(
@@ -669,7 +673,7 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
     }
 
     /**
-     * WHAT THIS SCAN DOES NOT SAY, stated here rather than left for a reader to assume: that the thirty-five CANNOT reach the pause.
+     * WHAT THIS SCAN DOES NOT SAY, stated here rather than left for a reader to assume: that the thirty-six CANNOT reach the pause.
      *
      * The closure follows what a class NAMES. A marketplace connector is chosen per channel at runtime, so `channels:sync`,
      * `channels:publish` and the rest reach `ChannelHttp` -- and therefore the same per-market stop -- through a client this scan cannot

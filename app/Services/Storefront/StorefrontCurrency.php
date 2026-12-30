@@ -495,7 +495,7 @@ final class StorefrontCurrency
     /**
      * How many decimals an amount of a currency is WRITTEN with, on every surface (owner's decision 1 of 2026-12-26, F-045): those its definition names, which is
      * the configuration, the register of markets that is laid over it, and ISO 4217 for every other currency there is. The number an operator types under
-     * "digit after decimal point" is asked only for a currency nothing defines.
+     * "digit after decimal point" is asked only for a currency nothing defines, and by a shop that writes its money as it is typed ({@see isWrittenAsTyped()}).
      *
      * It is about writing alone. {@see decimalsOf()} stays the smallest coin an amount is counted and charged in.
      */
@@ -508,7 +508,16 @@ final class StorefrontCurrency
     {
         $code = strtoupper(trim((string) $currencyCode));
 
-        return $code === '' ? null : $this->configuredDecimalsOf($code) ?? WorldCurrency::decimalsOf($code);
+        return $code === '' || $this->isWrittenAsTyped($code) ? null : $this->configuredDecimalsOf($code) ?? WorldCurrency::decimalsOf($code);
+    }
+
+    /**
+     * Whether the number typed in the panel stands for this currency. A shop asks for it in `config/home.php`: for everything it sells in while it sells in one
+     * country, and for its own currency alone where other countries trade in theirs.
+     */
+    private function isWrittenAsTyped(string $code): bool
+    {
+        return HomeCountry::writesDecimalsAsTyped() && (!$this->isEnabled() || $code === strtoupper((string) $this->platformCurrencyCode()));
     }
 
     private function decimalsTheOperatorTyped(): int
@@ -542,13 +551,25 @@ final class StorefrontCurrency
     }
 
     /**
+     * How many decimals an amount of this request is HELD with, in a field that is saved again or a sum that is kept. They are those it is written with, except in a
+     * shop that writes its money as it is typed ({@see isWrittenAsTyped()}): there a price of 2.75 may be shown as 3 and is 2.75 all the same, so it is never cut
+     * below the two decimals the platform has always kept.
+     */
+    public function decimalsHeldInForce(): int
+    {
+        return HomeCountry::writesDecimalsAsTyped()
+            ? max($this->decimalsInForce(), $this->decimalsKeptIn($this->currencyCodeInForce() ?? $this->platformCurrencyCode()))
+            : $this->decimalsInForce();
+    }
+
+    /**
      * How many decimals hold every amount of this request, for a box that is typed in and for a sum that does not say what it is in: those of the market the
      * page works in, or of the finest money the platform sells in where it works in none.
      */
     public function finestDecimals(): int
     {
         if (!$this->isEnabled() || $this->market !== null || $this->currencyCodeInForce() !== null) {
-            return $this->decimalsInForce();
+            return $this->decimalsHeldInForce();
         }
 
         return max($this->platformDecimals(), ...array_values(array_map(

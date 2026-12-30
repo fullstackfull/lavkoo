@@ -24,6 +24,7 @@ use App\Services\Fulfillment\Readiness\GoLiveReadiness;
 use App\Services\Fulfillment\Readiness\GoLiveReport;
 use App\Services\Fulfillment\ShipmentTracker;
 use App\Services\Fulfillment\Support\ProviderSyncRecorder;
+use App\Services\Localization\LanguageOfAFolder;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -74,6 +75,16 @@ class GoLiveReadinessTest extends AdminPagesTestCase
     private function unmet(ProviderCode $provider): array
     {
         return array_map(static fn (GoLiveItem $item): string => $item->key, $this->readiness()->report($provider)->unmet());
+    }
+
+    /** The settings of the server, the name of the shipping company and that of a queue are written as they are. */
+    private function assertSaidInArabic(ProviderCode ...$providers): void
+    {
+        foreach ($providers as $provider) {
+            foreach ($this->readiness()->report($provider)->items as $item) {
+                $this->assertDoesNotMatchRegularExpression('/[a-z]/i', preg_replace('/FULFILLMENT_[A-Z_]+|M5AZN|redis/', '', $item->evidence), "{$provider->value}: {$item->key}");
+            }
+        }
     }
 
     private function enableTheScheduler(): void
@@ -237,6 +248,23 @@ class GoLiveReadinessTest extends AdminPagesTestCase
         $break($this);
 
         $this->assertContains($expectedUnmet, $this->unmet(ProviderCode::M5azn));
+    }
+
+    /** @dataProvider breakages */
+    public function test_what_was_found_is_said_in_the_language_of_the_page(callable $break): void
+    {
+        session()->put('local', LanguageOfAFolder::ofTheShopsArabic());
+        $this->assertSaidInArabic(ProviderCode::M5azn, ProviderCode::TorodPoint);
+
+        $this->reachGoLiveConditions(ProviderCode::M5azn);
+        $break($this);
+        $this->assertSaidInArabic(ProviderCode::M5azn);
+
+        config(['queue.default' => 'database', 'queue.connections.database.driver' => 'database']);
+        $this->assertSaidInArabic(ProviderCode::M5azn);
+
+        config(['queue.default' => 'redis', 'queue.connections.redis.driver' => 'redis']);
+        $this->assertSaidInArabic(ProviderCode::M5azn);
     }
 
     public function test_a_status_update_found_by_the_poll_counts_even_though_m5azn_has_no_webhook(): void

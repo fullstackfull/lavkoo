@@ -63,7 +63,7 @@
         </section>
 
         @if ($entityType && $entityId)
-            @php $isRtl = in_array($language, ['ar', 'sa', 'sy'], true); @endphp
+            @php $isRtl = \App\Services\Localization\LanguageOfAFolder::isWrittenFromRightToLeft($language); @endphp
             <form action="{{ route('admin.seo-settings.translations.save') }}" method="post">
                 @csrf
                 <input type="hidden" name="entity_type" value="{{ $entityType }}">
