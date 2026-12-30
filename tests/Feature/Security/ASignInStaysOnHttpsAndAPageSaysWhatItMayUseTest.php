@@ -4,10 +4,14 @@ namespace Tests\Feature\Security;
 
 use App\Http\Middleware\KeepTheSignInOnHttps;
 use App\Http\Middleware\SayHowAPageMayBeUsed;
+use App\Services\Security\PageSourceReports;
 use App\Services\Security\WhereAPageMayLoadFrom;
+use Illuminate\Cache\Events\KeyWritten;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Lottery;
@@ -73,6 +77,8 @@ class ASignInStaysOnHttpsAndAPageSaysWhatItMayUseTest extends TestCase
 
     public function test_sources_are_watched_and_never_refused(): void
     {
+        $this->operatingRule(key: WhereAPageMayLoadFrom::SWITCH, value: true);
+        getWebConfig(name: 'company_name');
         $panel = $this->answerOf('/admin/dashboard')->headers;
         $this->assertStringContainsString("object-src 'none'", (string) $panel->get('Content-Security-Policy-Report-Only'));
         $this->assertFalse($panel->has('Content-Security-Policy'));
@@ -83,8 +89,55 @@ class ASignInStaysOnHttpsAndAPageSaysWhatItMayUseTest extends TestCase
         $this->assertTrue($this->answerOf('/products')->headers->has('Content-Security-Policy-Report-Only'));
         $this->assertFalse($this->answerOf('/products', new Response('{}', 200, ['Content-Type' => 'application/json']))->headers->has('Content-Security-Policy-Report-Only'));
 
+        // What is no page of its own is the same answer every time, whoever asks and however the lot falls.
+        foreach ([403, 404, 500, 302] as $status) {
+            $this->assertFalse($this->answerOf('/products', new Response('page', $status))->headers->has('Content-Security-Policy-Report-Only'), (string) $status);
+        }
+
         $this->operatingRule(key: WhereAPageMayLoadFrom::SWITCH, value: false);
+        getWebConfig(name: 'company_name');
         $this->assertFalse($this->answerOf('/admin/dashboard')->headers->has('Content-Security-Policy-Report-Only'));
+    }
+
+    /** The header is no reason of its own to ask the database: a page made while the settings are not at hand is not watched, the next one is. */
+    public function test_the_header_asks_the_database_nothing(): void
+    {
+        $this->operatingRule(key: WhereAPageMayLoadFrom::SWITCH, value: true);
+        app()->forgetScopedInstances();
+        DB::enableQueryLog();
+
+        $this->answerOf('/admin/dashboard');
+        $this->assertSame([], DB::getQueryLog());
+    }
+
+    /** Invented sources end the lines of a day, and leave neither more lines nor more kept entries behind them. A body that says it is long is not read. */
+    public function test_invented_reports_fill_neither_the_log_nor_the_cache(): void
+    {
+        $lines = 0;
+        Log::shouldReceive('warning')->andReturnUsing(static function () use (&$lines): void {
+            $lines++;
+        });
+        $kept = 0;
+        Event::listen(KeyWritten::class, static function (KeyWritten $event) use (&$kept): void {
+            $kept += str_starts_with($event->key, 'page_sources:') && substr_count($event->key, ':') === 2 ? 1 : 0;
+        });
+        $reports = app(PageSourceReports::class);
+        $report = static fn (int $number): string => json_encode(['csp-report' => ['violated-directive' => 'script-src', 'blocked-uri' => "https://a{$number}.example/x.js"]]);
+
+        $this->call('POST', '/' . WhereAPageMayLoadFrom::REPORT_PATH, server: ['HTTP_CONTENT_LENGTH' => 90000], content: $report(0))->assertNoContent();
+        $this->assertSame(0, $lines);
+        for ($number = 1; $number <= 150; $number++) {
+            $reports->note(body: $report($number));
+        }
+        $this->assertSame([100, 100], [$lines, $kept]);
+    }
+
+    /** Browsers send reports by themselves, so they have a count of their own and use up no other. */
+    public function test_reports_do_not_use_up_what_a_visitor_may_do_otherwise(): void
+    {
+        $limits = array_filter(Route::getRoutes()->getByName('page-sources.report')->gatherMiddleware(), static fn (mixed $step): bool => is_string($step) && str_starts_with($step, 'throttle:'));
+
+        $this->assertSame(['throttle:60,1,page-sources'], array_values($limits));
     }
 
     public function test_a_report_is_one_line_a_day_and_names_no_visitor(): void

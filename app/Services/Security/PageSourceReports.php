@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Log;
 /** One line in the log for each source a page would have been refused, once a day: the place and the host alone, and nothing of the visitor or the address they stood on. */
 final class PageSourceReports
 {
-    private const LONGEST_REPORT = 8192;
+    public const LONGEST_REPORT = 8192;
 
     private const LINES_A_DAY = 100;
 
@@ -31,7 +31,8 @@ final class PageSourceReports
         $line = ['rule' => $rule, 'source' => $source, 'page' => in_array($root, RequestArea::PANEL_ROOTS, true) ? 'panel' : 'shop'];
         $day = 'page_sources:' . now()->toDateString();
 
-        if (Cache::add($day . ':' . md5(implode('|', $line)), true, now()->addDay()) && $this->hasRoom(day: $day)) {
+        if ($this->hasRoom(day: $day) && Cache::add($day . ':' . md5(implode('|', $line)), true, now()->addDay())) {
+            Cache::increment($day);
             Log::warning('page_sources.would_be_refused', $line);
         }
     }
@@ -40,7 +41,7 @@ final class PageSourceReports
     {
         Cache::add($day, 0, now()->addDay());
 
-        return (int) Cache::increment($day) <= self::LINES_A_DAY;
+        return (int) Cache::get($day) < self::LINES_A_DAY;
     }
 
     /** The host of an address, or the bare word a browser writes for a source that has none (`inline`, `eval`, `data`). What an extension of the browser loads is not the shop's. */

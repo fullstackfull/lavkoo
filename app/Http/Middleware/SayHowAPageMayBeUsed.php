@@ -58,7 +58,8 @@ class SayHowAPageMayBeUsed
 
     private function keepToHttps(Response $response, Request $request): void
     {
-        if ($response->headers->has('Strict-Transport-Security') || !BrowserConnection::isHttps(request: $request)) {
+        // An address that is refused, or closed, reads no setting.
+        if ($response->isClientError() || $response->headers->has('Strict-Transport-Security') || !BrowserConnection::isHttps(request: $request)) {
             return;
         }
 

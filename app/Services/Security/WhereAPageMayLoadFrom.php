@@ -3,6 +3,7 @@
 namespace App\Services\Security;
 
 use App\Services\Platform\Policy;
+use App\Services\Settings\SettingsInHand;
 use Illuminate\Http\Request;
 use Illuminate\Support\Lottery;
 use Symfony\Component\HttpFoundation\Response;
@@ -11,7 +12,9 @@ use Symfony\Component\HttpFoundation\Response;
  * The content policy of a page, which is WATCHED and never enforced: a browser says which script it would have refused and loads it all the same. A shop's
  * own additions (a pixel, a chat, a gateway's script) are learnt this way before anything may be refused.
  *
- * A page of a panel is always watched, a page of the shop one time in twenty, because every report is a request of its own.
+ * A page of a panel is always watched, a page of the shop one time in twenty, because every report is a request of its own. An answer that is no page (an
+ * error, an address that is closed) is left as it is, and nothing is read for it. Nor does the database get a question for this
+ * alone: a page that is made while the settings of the shop are not at hand is not watched.
  */
 final class WhereAPageMayLoadFrom
 {
@@ -50,11 +53,11 @@ final class WhereAPageMayLoadFrom
 
     private function isWatched(bool $isAPanel): bool
     {
-        return ($isAPanel || Lottery::odds(1, self::ONE_SHOP_PAGE_IN)->choose()) && (bool) $this->policy->get(self::SWITCH);
+        return ($isAPanel || Lottery::odds(1, self::ONE_SHOP_PAGE_IN)->choose()) && app(SettingsInHand::class)->areThere() && (bool) $this->policy->get(self::SWITCH);
     }
 
     private function isAPage(Response $response): bool
     {
-        return str_starts_with(strtolower((string) $response->headers->get('Content-Type', 'text/html')), 'text/html');
+        return $response->isSuccessful() && str_starts_with(strtolower((string) $response->headers->get('Content-Type', 'text/html')), 'text/html');
     }
 }

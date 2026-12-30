@@ -12,7 +12,10 @@ class PageSourceReportController extends Controller
 {
     public function __invoke(Request $request, PageSourceReports $reports): Response
     {
-        $reports->note(body: $request->getContent());
+        // A body that says it is too long is not read at all.
+        if ((int) $request->headers->get('Content-Length') <= PageSourceReports::LONGEST_REPORT) {
+            $reports->note(body: $request->getContent());
+        }
 
         return response()->noContent();
     }

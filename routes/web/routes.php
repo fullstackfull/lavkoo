@@ -139,7 +139,7 @@ Route::post(trim((string) config('analytics.beacon.path', 'analytics/collect'), 
 
 /* What a browser says of a page whose sources are watched (WhereAPageMayLoadFrom). It comes from the browser itself, with no session and no token. */
 Route::post(WhereAPageMayLoadFrom::REPORT_PATH, PageSourceReportController::class)
-    ->withoutMiddleware(['web', 'storefront', 'storefront.session', 'logUserBrowsingNavigation'])->middleware('throttle:60,1')->name('page-sources.report');
+    ->withoutMiddleware(['web', 'storefront', 'storefront.session', 'logUserBrowsingNavigation'])->middleware('throttle:60,1,page-sources')->name('page-sources.report');
 
 /*
 | Campaign short links.
