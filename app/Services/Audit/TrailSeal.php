@@ -15,10 +15,8 @@ final class TrailSeal
 {
     public const COLUMN = 'seal';
 
-    private const COLUMNS = [
-        'actor_type', 'actor_id', 'actor_name', 'action', 'subject_type', 'subject_id', 'before', 'after', 'context', 'ip_address', 'user_agent',
-        'storefront_country', 'legal_entity_id', 'created_at',
-    ];
+    /** What says nothing about the deed: the number the database gives, the seal itself and a time that is only ever the one of writing. */
+    private const NOT_SAID = ['id', self::COLUMN, 'updated_at'];
 
     private const LISTS = ['before', 'after', 'context'];
 
@@ -57,11 +55,14 @@ final class TrailSeal
     {
         $said = [];
 
-        foreach (self::COLUMNS as $column) {
-            $value = $row->{$column} ?? null;
-            $list = in_array($column, self::LISTS, true) && $value !== null ? json_decode((string) $value, true) : null;
-            $said[$column] = is_array($list) ? PlatformAdminAuditChain::keysSortedAtEveryDepth(value: $list) : ($value === null ? null : (string) $value);
+        // What is empty is left out, so that a column added later does not change what the lines of before say.
+        foreach (array_diff_key((array) $row, array_flip(self::NOT_SAID)) as $column => $value) {
+            if ($value !== null) {
+                $list = in_array($column, self::LISTS, true) ? json_decode((string) $value, true) : null;
+                $said[$column] = is_array($list) ? PlatformAdminAuditChain::keysSortedAtEveryDepth(value: $list) : (string) $value;
+            }
         }
+        ksort($said);
 
         return json_encode($said, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
     }

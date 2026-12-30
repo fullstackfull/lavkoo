@@ -2208,5 +2208,21 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_03_31_100000_seal_the_lines_of_the_audit_trail": {
+        "creates": [
+            "audit_log_links"
+        ],
+        "adds": [
+            "seal",
+            "last_line_id",
+            "lines",
+            "created_at"
+        ],
+        "relies_on": {
+            "audit_logs": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }
