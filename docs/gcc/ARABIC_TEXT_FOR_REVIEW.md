@@ -61877,12 +61877,12 @@ const plain = (words) => words.toLocaleLowerCase().replace(/œ/g, "oe").normaliz
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-462 lines in 2 pull requests.
+513 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 284 | 390 | docs: the record of what was wrong holds the repairs of these days |
+| 284 | 441 | docs(defects): a refund asked for too late is in the record |
 
 ## PR 220
 
@@ -61972,6 +61972,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `dispatch_reason_destination_not_supported` | الطلب موجّه إلى دولة لا يمكن توصيله إليها |
 | `resources/lang/ae/new-messages.php` | `product_has_no_category` | ليس في أي قسم، فلا يمكن تحديد نوع منتج القناة ولا الحكم بقواعد المنتجات الخاضعة للتنظيم. |
 | `resources/lang/ae/new-messages.php` | `regulated_product_clearance_help` | قواعد المالك تعدّ هذا المنتج من المنتجات الخاضعة للتنظيم: لا يُعرض حتى يُسجّل هنا مرجع الترخيص أو التسجيل أو القرار الذي يسمح به. ولا يُسجّله إلا مدير يملك وحدة قنوات البيع. |
+| `resources/lang/ae/new-messages.php` | `storefronts_are_switched_off_so_nothing_reads_these_decisions_yet` | البيع في عدة دول متوقف، لذلك لا يُعمل بأي من هذه القرارات بعد. |
 | `resources/lang/ae/new-messages.php` | `decimals_are_those_of_each_currency_and_this_number_is_for_a_currency_without_its_own` | تُكتب الأسعار بعدد الخانات العشرية لعملتها. يُستخدم هذا الرقم فقط لعملة لا يعرف المتجر خاناتها العشرية. |
 | `resources/lang/ae/new-messages.php` | `refusal_phone_needs_country_code` | يجب أن يبدأ رقم الهاتف برمز الدولة، مثل ‎:number |
 | `resources/lang/ae/new-messages.php` | `the_two_rings_run_while_something_is_fetched` | ما يظهر أثناء الجلب |
@@ -62095,8 +62096,25 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `marketplace_ids_help_with_that_of_the_country` | معرّف واحد أو أكثر لأسواق أمازون، يُفصل بينها بفواصل (مثل :id لسوق :country). المعرّف الأول هو معرّف السوق الأساسي. |
 | `resources/lang/ae/new-messages.php` | `this_is_still_offered_for_another_country_so_turn_it_off_first` | ما زال هذا معروضًا لبلد آخر، فأوقفه أو احذفه أولًا |
 | `resources/lang/ae/new-messages.php` | `only_a_package_made_for_this_shop_belongs_here` | ضع هنا حزمة أُعدّت لهذا المتجر فقط. أي حزمة من مكان آخر تستبدل شكله ونصوصه وإصلاحاته. |
+| `resources/lang/ae/new-messages.php` | `it_is_on_and_does_not_take_the_currency_of_the_shop` | مشغّلة، لكنها لا تقبل عملة المتجر |
+| `resources/lang/ae/new-messages.php` | `every_rate_that_can_stand_on_a_receipt` | كل نسبة يمكن أن تظهر في الفاتورة |
+| `resources/lang/ae/new-messages.php` | `store_name_logo_contact_details_and_country` | اسم المتجر وشعاره وبيانات التواصل ودولته |
+| `resources/lang/ae/new-messages.php` | `legal_texts_and_selling_in_several_countries` | النصوص القانونية والبيع في عدة دول |
+| `resources/lang/ae/new-messages.php` | `may_prepare_the_countries_to_sell_in_later` | تجهيز الدول التي سيُباع فيها لاحقًا |
+| `resources/lang/ae/new-messages.php` | `may_start_selling_in_several_countries` | بدء البيع في عدة دول |
+| `resources/lang/ae/new-messages.php` | `an_action_switched_on_here_changes_nothing_until_another_administrator_of_the_same_module_approves_it` | الإجراء المُفعَّل هنا لا يغيّر شيئًا حتى يوافق عليه مسؤول آخر من القسم نفسه |
+| `resources/lang/ae/new-messages.php` | `maintenance_mode_and_the_in_house_shop` | وضع الصيانة ومتجر المنصة |
+| `resources/lang/ae/new-messages.php` | `a_shipment_sent_by_hand` | شحنة تُرسل يدويًا |
+| `resources/lang/ae/new-messages.php` | `the_terms_the_policies_and_the_other_pages_of_the_shop` | الشروط والسياسات وصفحات المتجر الأخرى |
+| `resources/lang/ae/new-messages.php` | `currency_and_language` | العملة واللغة |
+| `resources/lang/ae/new-messages.php` | `when_you_refund_an_order_the_money_goes_back_into_the_wallet_of_the_customer_by_itself` | عند رد مبلغ طلب، يعود المبلغ تلقائيًا إلى محفظة العميل. |
+| `resources/lang/ae/new-messages.php` | `digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_before_the_product_is_shipped` | يتيح الدفع الإلكتروني للعملاء الدفع عبر الإنترنت بالبطاقة أو بالمحفظة أو عن طريق البنك قبل شحن المنتج. |
+| `resources/lang/ae/new-messages.php` | `digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_when_they_place_the_order` | يتيح الدفع الإلكتروني للعملاء الدفع عبر الإنترنت بالبطاقة أو بالمحفظة أو عن طريق البنك عند تأكيد الطلب. |
+| `resources/lang/ae/new-messages.php` | `trendyol_storefront_TR` | تركيا |
+| `resources/lang/ae/new-messages.php` | `this_item_cannot_be_returned_here_so_ask_the_shop` | لا يمكن طلب إرجاع هذا المنتج من هنا، فتواصل مع المتجر |
 | `resources/lang/ks/messages.php` | `if_GST_number_is_disabled_here_it_will_not_show_in_invoice` | لن يظهر الرقم الضريبي في الفاتورة |
 | `resources/lang/ks/messages.php` | `product_request_approved_message` | الموافقة على منتج |
+| `resources/lang/ks/new-messages.php` | `storefronts_are_switched_off_so_nothing_reads_these_decisions_yet` | البيع في عدة دول متوقف، لذلك لا يُعمل بأي من هذه القرارات بعد. |
 | `resources/lang/ks/new-messages.php` | `hold_phone_invalid` | رقم هاتف المستلم ليس رقمًا صحيحًا من أرقام الدولة التي تُرسل إليها الشحنة. |
 | `resources/lang/ks/new-messages.php` | `marketplace_ids_help` | معرّف واحد أو أكثر لأسواق أمازون، يُفصل بينها بفواصل. المعرّف الأول هو معرّف السوق الأساسي. |
 | `resources/lang/ks/new-messages.php` | `dispatch_reason_destination_not_supported` | الطلب موجّه إلى دولة لا يمكن توصيله إليها |
@@ -62225,8 +62243,25 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `marketplace_ids_help_with_that_of_the_country` | معرّف واحد أو أكثر لأسواق أمازون، يُفصل بينها بفواصل (مثل :id لسوق :country). المعرّف الأول هو معرّف السوق الأساسي. |
 | `resources/lang/ks/new-messages.php` | `this_is_still_offered_for_another_country_so_turn_it_off_first` | ما زال هذا معروضًا لبلد آخر، فأوقفه أو احذفه أولًا |
 | `resources/lang/ks/new-messages.php` | `only_a_package_made_for_this_shop_belongs_here` | ضع هنا حزمة أُعدّت لهذا المتجر فقط. أي حزمة من مكان آخر تستبدل شكله ونصوصه وإصلاحاته. |
+| `resources/lang/ks/new-messages.php` | `it_is_on_and_does_not_take_the_currency_of_the_shop` | مشغّلة، لكنها لا تقبل عملة المتجر |
+| `resources/lang/ks/new-messages.php` | `every_rate_that_can_stand_on_a_receipt` | كل نسبة يمكن أن تظهر في الفاتورة |
+| `resources/lang/ks/new-messages.php` | `store_name_logo_contact_details_and_country` | اسم المتجر وشعاره وبيانات التواصل ودولته |
+| `resources/lang/ks/new-messages.php` | `legal_texts_and_selling_in_several_countries` | النصوص القانونية والبيع في عدة دول |
+| `resources/lang/ks/new-messages.php` | `may_prepare_the_countries_to_sell_in_later` | تجهيز الدول التي سيُباع فيها لاحقًا |
+| `resources/lang/ks/new-messages.php` | `may_start_selling_in_several_countries` | بدء البيع في عدة دول |
+| `resources/lang/ks/new-messages.php` | `an_action_switched_on_here_changes_nothing_until_another_administrator_of_the_same_module_approves_it` | الإجراء المُفعَّل هنا لا يغيّر شيئًا حتى يوافق عليه مسؤول آخر من القسم نفسه |
+| `resources/lang/ks/new-messages.php` | `maintenance_mode_and_the_in_house_shop` | وضع الصيانة ومتجر المنصة |
+| `resources/lang/ks/new-messages.php` | `a_shipment_sent_by_hand` | شحنة تُرسل يدويًا |
+| `resources/lang/ks/new-messages.php` | `the_terms_the_policies_and_the_other_pages_of_the_shop` | الشروط والسياسات وصفحات المتجر الأخرى |
+| `resources/lang/ks/new-messages.php` | `currency_and_language` | العملة واللغة |
+| `resources/lang/ks/new-messages.php` | `when_you_refund_an_order_the_money_goes_back_into_the_wallet_of_the_customer_by_itself` | عند رد مبلغ طلب، يعود المبلغ تلقائيًا إلى محفظة العميل. |
+| `resources/lang/ks/new-messages.php` | `digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_before_the_product_is_shipped` | يتيح الدفع الإلكتروني للعملاء الدفع عبر الإنترنت بالبطاقة أو بالمحفظة أو عن طريق البنك قبل شحن المنتج. |
+| `resources/lang/ks/new-messages.php` | `digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_when_they_place_the_order` | يتيح الدفع الإلكتروني للعملاء الدفع عبر الإنترنت بالبطاقة أو بالمحفظة أو عن طريق البنك عند تأكيد الطلب. |
+| `resources/lang/ks/new-messages.php` | `trendyol_storefront_TR` | تركيا |
+| `resources/lang/ks/new-messages.php` | `this_item_cannot_be_returned_here_so_ask_the_shop` | لا يمكن طلب إرجاع هذا المنتج من هنا، فتواصل مع المتجر |
 | `resources/lang/sa/messages.php` | `if_GST_number_is_disabled_here_it_will_not_show_in_invoice` | لن يظهر الرقم الضريبي في الفاتورة |
 | `resources/lang/sa/messages.php` | `product_request_approved_message` | الموافقة على منتج |
+| `resources/lang/sa/messages.php` | `storefronts_are_switched_off_so_nothing_reads_these_decisions_yet` | البيع في عدة دول متوقف، لذلك لا يُعمل بأي من هذه القرارات بعد. |
 | `resources/lang/sa/new-messages.php` | `hold_phone_invalid` | رقم هاتف المستلم ليس رقمًا صحيحًا من أرقام الدولة التي تُرسل إليها الشحنة. |
 | `resources/lang/sa/new-messages.php` | `marketplace_ids_help` | معرّف واحد أو أكثر لأسواق أمازون، يُفصل بينها بفواصل. المعرّف الأول هو معرّف السوق الأساسي. |
 | `resources/lang/sa/new-messages.php` | `dispatch_reason_destination_not_supported` | الطلب موجّه إلى دولة لا يمكن توصيله إليها |
@@ -62355,6 +62390,22 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `marketplace_ids_help_with_that_of_the_country` | معرّف واحد أو أكثر لأسواق أمازون، يُفصل بينها بفواصل (مثل :id لسوق :country). المعرّف الأول هو معرّف السوق الأساسي. |
 | `resources/lang/sa/new-messages.php` | `this_is_still_offered_for_another_country_so_turn_it_off_first` | ما زال هذا معروضًا لبلد آخر، فأوقفه أو احذفه أولًا |
 | `resources/lang/sa/new-messages.php` | `only_a_package_made_for_this_shop_belongs_here` | ضع هنا حزمة أُعدّت لهذا المتجر فقط. أي حزمة من مكان آخر تستبدل شكله ونصوصه وإصلاحاته. |
+| `resources/lang/sa/new-messages.php` | `it_is_on_and_does_not_take_the_currency_of_the_shop` | مشغّلة، لكنها لا تقبل عملة المتجر |
+| `resources/lang/sa/new-messages.php` | `every_rate_that_can_stand_on_a_receipt` | كل نسبة يمكن أن تظهر في الفاتورة |
+| `resources/lang/sa/new-messages.php` | `store_name_logo_contact_details_and_country` | اسم المتجر وشعاره وبيانات التواصل ودولته |
+| `resources/lang/sa/new-messages.php` | `legal_texts_and_selling_in_several_countries` | النصوص القانونية والبيع في عدة دول |
+| `resources/lang/sa/new-messages.php` | `may_prepare_the_countries_to_sell_in_later` | تجهيز الدول التي سيُباع فيها لاحقًا |
+| `resources/lang/sa/new-messages.php` | `may_start_selling_in_several_countries` | بدء البيع في عدة دول |
+| `resources/lang/sa/new-messages.php` | `an_action_switched_on_here_changes_nothing_until_another_administrator_of_the_same_module_approves_it` | الإجراء المُفعَّل هنا لا يغيّر شيئًا حتى يوافق عليه مسؤول آخر من القسم نفسه |
+| `resources/lang/sa/new-messages.php` | `maintenance_mode_and_the_in_house_shop` | وضع الصيانة ومتجر المنصة |
+| `resources/lang/sa/new-messages.php` | `a_shipment_sent_by_hand` | شحنة تُرسل يدويًا |
+| `resources/lang/sa/new-messages.php` | `the_terms_the_policies_and_the_other_pages_of_the_shop` | الشروط والسياسات وصفحات المتجر الأخرى |
+| `resources/lang/sa/new-messages.php` | `currency_and_language` | العملة واللغة |
+| `resources/lang/sa/new-messages.php` | `when_you_refund_an_order_the_money_goes_back_into_the_wallet_of_the_customer_by_itself` | عند رد مبلغ طلب، يعود المبلغ تلقائيًا إلى محفظة العميل. |
+| `resources/lang/sa/new-messages.php` | `digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_before_the_product_is_shipped` | يتيح الدفع الإلكتروني للعملاء الدفع عبر الإنترنت بالبطاقة أو بالمحفظة أو عن طريق البنك قبل شحن المنتج. |
+| `resources/lang/sa/new-messages.php` | `digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_when_they_place_the_order` | يتيح الدفع الإلكتروني للعملاء الدفع عبر الإنترنت بالبطاقة أو بالمحفظة أو عن طريق البنك عند تأكيد الطلب. |
+| `resources/lang/sa/new-messages.php` | `trendyol_storefront_TR` | تركيا |
+| `resources/lang/sa/new-messages.php` | `this_item_cannot_be_returned_here_so_ask_the_shop` | لا يمكن طلب إرجاع هذا المنتج من هنا، فتواصل مع المتجر |
 
 ## The Flutter apps
 
