@@ -22,6 +22,7 @@ use App\Services\Payments\GatewayCurrencySupport;
 use App\Services\Payments\OfferedOfflinePaymentMethod;
 use App\Services\Payments\PaymentMethodsOnTheRoute;
 use App\Services\Payments\PaymentStartRefused;
+use App\Services\Payments\WayBackFromAPayment;
 use App\Services\Payments\WhatAPaymentIsWorth;
 use App\Services\Storefront\AcceptedLegalTexts;
 use App\Services\Storefront\StorefrontPaymentMethods;
@@ -414,16 +415,7 @@ class PaymentController extends Controller
             if (session()->has('payment_mode') && session('payment_mode') == 'app') {
                 return response()->json(['message' => 'Payment succeeded'], 200);
             } else {
-                $data = [];
-                if (!empty($request?->token)) {
-                    $decoded = $request->token ? base64_decode($request->token) : '';
-                    $parts = explode('&&', $decoded);
-                    foreach ($parts as $part) {
-                        [$key, $value] = explode('=', $part);
-                        $data[$key] = $value;
-                    }
-                }
-                $transactionReference = $data['transaction_reference'] ?? null;
+                $transactionReference = WayBackFromAPayment::referenceIn(token: $request['token']);
                 if ($transactionReference) {
                     $orderIds = Order::where(['transaction_ref' => $transactionReference])->get()->pluck('id')->toArray();
                     session(['order_success_ids' => $orderIds]);
@@ -617,7 +609,7 @@ class PaymentController extends Controller
             receiver_id: '100',
             additional_data: $additionalData,
             payment_amount: $paymentAmount,
-            external_redirect_link: $request['payment_platform'] == 'web' ? $request['external_redirect_link'] : null,
+            external_redirect_link: $request['payment_platform'] == 'web' ? WayBackFromAPayment::ofTheShop(address: $request['external_redirect_link']) : null,
             attribute: 'order',
             attribute_id: idate("U")
         );
@@ -749,7 +741,7 @@ class PaymentController extends Controller
             receiver_id: '100',
             additional_data: $additional_data,
             payment_amount: $paymentAmount,
-            external_redirect_link: $request->payment_platform == 'web' ? $request->external_redirect_link : null,
+            external_redirect_link: $request->payment_platform == 'web' ? WayBackFromAPayment::ofTheShop(address: $request->external_redirect_link) : null,
             attribute: 'add_funds_to_wallet',
             attribute_id: idate("U")
         );

@@ -19,9 +19,8 @@ class VerifyCsrfToken extends Middleware
      * @var array
      */
     protected $except = [
-        '/pay-via-ajax', '/success', '/cancel', '/fail', '/ipn', '/bkash/*',
-        '/paytabs-response', '/customer/choose-shipping-address', '/system_settings',
-        '/paytm*', 'payment/paytabs/callback*',
+        // A step of the installer. The other gateways say it themselves, each on its own route.
+        '/system_settings', 'payment/paytabs/callback*',
         // The analytics beacon. navigator.sendBeacon cannot set a header, so a CSRF token cannot
         // reach this route — it is protected by an Origin check, an event-name allow-list that
         // contains nothing money-related, and a per-visitor rate limit instead.
