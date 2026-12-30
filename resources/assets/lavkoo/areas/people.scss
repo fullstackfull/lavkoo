@@ -17,7 +17,7 @@ body.lk .lk-pc__ok { display: inline-grid; place-items: center; width: 20px; hei
 // ---- the card: the whole of it is one link ------------------------------------------------------------------------------------------------------------------------------
 body.lk .lk-pc { position: relative; min-width: 0; color: var(--lk-text); transition: transform var(--lk-press);
   &:active { transform: scale(.985); }
-  &__name { margin: 0; font-size: calc(19px * var(--pc-scale, 1) * var(--lk-scale, 1)); font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; text-wrap: balance; }
+  &__name { margin: 0; color: inherit; font-size: calc(19px * var(--pc-scale, 1) * var(--lk-scale, 1)); font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; text-wrap: balance; }
   &__go { color: inherit; text-decoration: none; &::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; } &:hover { color: inherit; } &:focus-visible { outline: 0; &::after { outline: 2.5px solid var(--lk-primary); outline-offset: 4px; border-radius: var(--lk-r-card); } } }
   &__what { margin: 2px 0 0; color: var(--lk-second-ink); font-size: calc(14.5px * var(--lk-scale, 1)); line-height: 1.5; }
   &__facts { margin: 4px 0 0; color: var(--lk-second-ink); font-size: calc(14px * var(--lk-scale, 1)); }
@@ -30,7 +30,7 @@ body.lk .lk-pc[data-pc-ground="surface"] { background: var(--lk-surface); box-sh
 body.lk .lk-pc[data-pc-ground="tint"] { background: var(--lk-surface-alt); }
 body.lk .lk-pc[data-pc-ground="gradient"] { background: linear-gradient(200deg, var(--lk-surface), color-mix(in srgb, var(--lk-accent) 34%, var(--lk-surface))); }
 body.lk .lk-pc[data-pc-ground="lamp"] { background: var(--lk-lamp); --lk-text: var(--lk-lamp-ink); --lk-second-ink: var(--lk-lamp-ink); color: var(--lk-lamp-ink); }
-body.lk .lk-pc[data-pc-ground="evening"] { background: linear-gradient(160deg, var(--lk-evening), var(--lk-evening-deep)); --lk-text: #FFF9F6; --lk-second-ink: rgb(255 249 246 / .84); color: #FFF9F6; }
+body.lk .lk-pc[data-pc-ground="evening"] { background: linear-gradient(160deg, var(--lk-evening), var(--lk-evening-deep)); --lk-lamp: var(--lk-evening-sand); --lk-lamp-ink: var(--lk-evening-deep); --lk-text: #FFF9F6; --lk-second-ink: rgb(255 249 246 / .84); color: #FFF9F6; }
 
 // 01 a sign under an awning
 body.lk .lk-pc.is-store_logo { display: flex; flex-direction: column; align-items: center; padding: 0 18px 20px; overflow: hidden; border-radius: var(--lk-r-card); text-align: center; &[data-pc-ground="none"] { background: var(--lk-surface); box-shadow: inset 0 0 0 1px var(--lk-border), $lift; } }
@@ -44,13 +44,13 @@ body.lk .lk-pc.is-influencer_portrait .lk-pc__said { padding: 14px 6px 0; }
 body.lk .lk-pc { &[data-pc-shape="arch"] .lk-pc__portrait { border-radius: 50% 50% 20px 20px / 40% 40% 20px 20px; } &[data-pc-shape="round"] .lk-pc__portrait { aspect-ratio: 1; border-radius: 50%; } &[data-pc-shape="soft"] .lk-pc__portrait { border-radius: var(--lk-r-card); } &[data-pc-shape="square"] .lk-pc__portrait { border-radius: 0; } &[data-pc-shape="cut"] .lk-pc__portrait { border-radius: 0; clip-path: polygon(0 0, 100% 0, 100% 86%, 86% 100%, 0 100%); } }
 
 // 04 and 10 a picture to the edge with the words on it
-body.lk .lk-pc.is-full_cover, body.lk .lk-pc.is-editorial { display: flex; flex-direction: column; justify-content: flex-end; aspect-ratio: 3 / 4; padding: 0; overflow: hidden; border-radius: var(--lk-r-card); color: #FFF; container-type: inline-size; box-shadow: $lift; --lk-second-ink: rgb(255 255 255 / .9);
+body.lk .lk-pc.is-full_cover, body.lk .lk-pc.is-editorial { display: flex; flex-direction: column; justify-content: flex-end; aspect-ratio: 3 / 4; padding: 0; overflow: hidden; border-radius: var(--lk-r-card); color: #FFF; container-type: inline-size; box-shadow: $lift; --lk-lamp: var(--lk-evening-sand); --lk-lamp-ink: var(--lk-evening-deep); --lk-second-ink: rgb(255 255 255 / .9);
   .lk-pc__cover { position: absolute; inset: 0; container-type: inline-size; background: linear-gradient(180deg, var(--lk-evening-lit), var(--lk-evening-deep)); &::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 34%, color-mix(in srgb, var(--lk-evening-deep) 92%, transparent) 84%); } } .lk-pc__letter { padding-bottom: 30%; color: var(--lk-evening-sand); }
   .lk-pc__said { position: relative; padding: 20px; } .lk-pc__name { font-size: calc(24px * var(--pc-scale, 1) * var(--lk-scale, 1)); line-height: 1.35; } @container (max-width: 240px) { .lk-pc__line { display: none; } .lk-pc__name { font-size: calc(18px * var(--pc-scale, 1) * var(--lk-scale, 1)); } } }
 body.lk .lk-pc.is-editorial { border-radius: 0; .lk-pc__name { font-weight: 800; a { padding: 0 .22em .06em; background: var(--lk-pane-over); color: var(--lk-text); box-decoration-break: clone; -webkit-box-decoration-break: clone; } } }
 
 // 05 the evening stage
-body.lk .lk-pc.is-luxury_creator { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); align-items: center; gap: clamp(16px, 2.4vw, 34px); padding: clamp(16px, 2.2vw, 30px); border-radius: var(--lk-r-glass); background: radial-gradient(70% 90% at 82% 0, var(--lk-evening-lit), transparent 72%), linear-gradient(160deg, var(--lk-evening), var(--lk-evening-deep)); color: #FFF9F6; box-shadow: $lift; --lk-second-ink: rgb(255 249 246 / .84);
+body.lk .lk-pc.is-luxury_creator { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); align-items: center; gap: clamp(16px, 2.4vw, 34px); padding: clamp(16px, 2.2vw, 30px); border-radius: var(--lk-r-glass); background: radial-gradient(70% 90% at 82% 0, var(--lk-evening-lit), transparent 72%), linear-gradient(160deg, var(--lk-evening), var(--lk-evening-deep)); color: #FFF9F6; box-shadow: $lift; --lk-lamp: var(--lk-evening-sand); --lk-lamp-ink: var(--lk-evening-deep); --lk-second-ink: rgb(255 249 246 / .84);
   .lk-pc__niche { aspect-ratio: 4 / 5; container-type: inline-size; border: 1px solid var(--lk-evening-sand); outline: 1px solid color-mix(in srgb, var(--lk-evening-sand) 45%, transparent); outline-offset: -7px; border-radius: 50% 50% 22px 22px / 38% 38% 22px 22px; background: linear-gradient(180deg, var(--lk-evening-lit), var(--lk-evening-deep)); } .lk-pc__letter { color: var(--lk-evening-sand); }
   .lk-pc__name { font-size: calc(clamp(22px, 1rem + 1.6vw, 36px) * var(--pc-scale, 1) * var(--lk-scale, 1)); font-weight: 400; color: var(--lk-evening-sand); } }
 

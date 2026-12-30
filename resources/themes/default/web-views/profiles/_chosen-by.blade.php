@@ -10,7 +10,7 @@
                 <li>
                     @include('web-views.profiles._picture', ['class' => 'lk-pc__face', 'width' => 64, 'height' => 64])
                     <div>
-                        <a href="{{ $card['url'] }}" dir="auto">{{ $card['name'] }}</a> @include('web-views.profiles._verified')
+                        <a href="{{ $card['url'] }}"><bdi>{{ $card['name'] }}</bdi></a>&nbsp;@include('web-views.profiles._verified')
                         <small>{{ $card['type_name'] }}</small>
                         @if ($__who->says)<p dir="auto">{{ $__who->says }}</p>@endif
                     </div>

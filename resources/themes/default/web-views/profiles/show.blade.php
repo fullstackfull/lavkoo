@@ -15,8 +15,8 @@
         <header class="lk-person">
             <div class="lk-person__said">
                 <p class="lk-person__kind">{{ $card['type_name'] }}</p>
-                <h1 class="lk-person__name" dir="auto">{{ $card['name'] }} @include('web-views.profiles._verified')</h1>
-                @if ($card['headline'])<p class="lk-person__line" dir="auto">{{ $card['headline'] }}</p>@endif
+                <h1 class="lk-person__name"><bdi>{{ $card['name'] }}</bdi>&nbsp;@include('web-views.profiles._verified')</h1>
+                @if ($card['headline'])<p class="lk-person__line"><bdi>{{ $card['headline'] }}</bdi></p>@endif
                 <div class="lk-person__do">
                     @if ($profile->shop)
                         <a class="lk-btn is-main" href="{{ route('vendor-shop', ['slug' => $profile->shop->slug]) }}"><x-lk.icon name="store" />{{ translate('see_the_goods_of_the_shop') }}</a>
@@ -29,18 +29,18 @@
 
         @if (count($lists) > 1)
             <nav class="lk-person__jump" aria-label="{{ translate('what_is_on_this_page') }}">
-                @foreach ($lists as $list)<a class="lk-chip" href="#list-{{ $list->id }}" dir="auto">{{ $list->title ?: translate('profile_list_' . $list->kind) }}</a>@endforeach
+                @foreach ($lists as $list)<a class="lk-chip" href="#list-{{ $list->id }}"><bdi>{{ $list->title ?: translate('profile_list_' . $list->kind) }}</bdi></a>@endforeach
             </nav>
         @endif
 
         @foreach ($lists as $list)
             <section class="lk-person__list" id="list-{{ $list->id }}" aria-labelledby="list-{{ $list->id }}-name">
-                <h2 id="list-{{ $list->id }}-name" dir="auto">{{ $list->title ?: translate('profile_list_' . $list->kind) }}</h2>
+                <h2 id="list-{{ $list->id }}-name"><bdi>{{ $list->title ?: translate('profile_list_' . $list->kind) }}</bdi></h2>
                 @if ($list->intro)<p class="lk-person__intro" dir="auto">{{ $list->intro }}</p>@endif
                 <div class="lk-person__goods">
                     @foreach ($list->products as $product)
                         <div>
-                            @if ($product->pivot->step)<p class="lk-person__step" dir="auto">{{ $product->pivot->step }}</p>@endif
+                            @if ($product->pivot->step)<p class="lk-person__step"><bdi>{{ $product->pivot->step }}</bdi></p>@endif
                             @include('web-views.partials._inline-single-product-without-eye', ['product' => $product])
                             @if ($product->pivot->says)<blockquote class="lk-person__says" dir="auto">{{ $product->pivot->says }}</blockquote>@endif
                         </div>
