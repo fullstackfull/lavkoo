@@ -82,7 +82,7 @@ final class UnitsHeldWhilePaying
     }
 
     /** Whether others are paying for so many of these units that the line cannot be sold any more. */
-    public function areHeldFromThis(object $line, object|array $product): bool
+    public function areHeldFromThis(object|array $line, object|array $product): bool
     {
         $shopper = self::shopperOf(line: $line);
         if ($shopper === null || self::minutes() === 0 || !Schema::hasTable(self::TABLE) || data_get($product, 'product_type') !== 'physical') {
@@ -107,7 +107,7 @@ final class UnitsHeldWhilePaying
             ->delete();
     }
 
-    public function letGoOf(object $line): void
+    public function letGoOf(object|array $line): void
     {
         $shopper = self::shopperOf(line: $line);
         $this->letGo(shopperId: $shopper['customer_id'] ?? null, isGuest: $shopper['is_guest'] ?? false, productId: (int) $line['product_id'], variant: $line['variant']);
@@ -135,7 +135,7 @@ final class UnitsHeldWhilePaying
     }
 
     /** @return array{customer_id: int, is_guest: bool}|null */
-    private static function shopperOf(?object $line): ?array
+    private static function shopperOf(object|array|null $line): ?array
     {
         $id = $line['customer_id'] ?? null;
 
