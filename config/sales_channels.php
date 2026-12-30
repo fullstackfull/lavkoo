@@ -268,8 +268,8 @@ return [
         // The sign-in ALWAYS goes to production, even for a sandbox account: the documentation says to keep the login call on the production host and point only the other
         // calls at the sandbox. A sandbox that answered a sign-in would hand out a session that production does not know.
         'login_always_production' => true,
-        // noon requires a User-Agent on every request.
-        'user_agent' => ['application' => 'PharmacyChannelHub', 'version' => '1.0'],
+        // noon requires a User-Agent on every request: the shop's own name (App\Services\SalesChannels\Support\NameAChannelReads) and this version of the connection.
+        'user_agent' => ['version' => '1.0'],
         // A session lasts 30 days; it is renewed once less than this is left of it, so a run never starts with a session about to lapse.
         'session_refresh_margin_hours' => 24,
         // The JWT noon is sent is rejected if it is more than five minutes away from its clock, so it is made per sign-in and never cached.
