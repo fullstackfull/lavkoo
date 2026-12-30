@@ -183,8 +183,8 @@ return [
     | The shop's own copies
     |--------------------------------------------------------------------------
     | Off until a folder is named, here or on the page of the copies in the panel (which wins).
-    | The folder lies outside the shop. The key is written by `php artisan shop:backup-key` and
-    | belongs in a second place too. `outside_disk` names a disk of config/filesystems.php.
+    | The folder lies outside the shop. The key is a line the owner writes (docs/operations/recovery.md);
+    | the shop makes and changes none. `outside_disk` names a disk of config/filesystems.php.
     */
     'backup' => [
         'directory' => env('BACKUP_DIRECTORY'),

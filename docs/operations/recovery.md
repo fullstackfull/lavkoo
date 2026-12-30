@@ -15,7 +15,7 @@ A plan for the owner of a shop and whoever looks after the server. Print it, or 
 ## The daily copy
 
 1. Make a folder outside the website, for example `/home/<account>/shop-backups`, that the user of the shop may write to.
-2. `php artisan shop:backup-key`, once. Keep the line `BACKUP_KEY` from `.env` in a second place.
+2. Write a line `BACKUP_KEY="base64:…"` into `.env`, once: 32 random bytes in base64, for example from a password store or `openssl rand -base64 32`. Keep that line in a second place: without it no copy can ever be opened. Where the configuration is cached, run `php artisan config:cache`.
 3. Panel, Monitoring, Backups, "Let the shop copy itself": the folder, the hour, how many days a copy is kept. The same can stand in `.env`: `BACKUP_DIRECTORY`, `BACKUP_HOUR`, `BACKUP_KEEP_DAYS`.
 4. `php artisan shop:backup` takes one at once. The planned tasks of the server take the others.
 

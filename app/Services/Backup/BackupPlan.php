@@ -87,6 +87,19 @@ class BackupPlan
         ]));
     }
 
+    public function inWords(string $lack): string
+    {
+        return match ($lack) {
+            'no_place_for_the_copies_is_chosen' => translate('no_place_for_the_copies_is_chosen'),
+            'the_key_that_locks_the_copies_is_missing' => translate('the_key_that_locks_the_copies_is_missing'),
+            'the_access_to_the_outside_storage_is_missing' => translate('the_access_to_the_outside_storage_is_missing'),
+            'the_place_has_to_be_a_full_path_that_begins_with_a_slash' => translate('the_place_has_to_be_a_full_path_that_begins_with_a_slash'),
+            'the_folder_for_the_copies_does_not_exist' => translate('the_folder_for_the_copies_does_not_exist'),
+            'the_folder_for_the_copies_lies_where_a_browser_could_reach_it' => translate('the_folder_for_the_copies_lies_where_a_browser_could_reach_it'),
+            default => translate('the_shop_may_not_write_into_the_folder_for_the_copies'),
+        };
+    }
+
     public function outsideIsSetUp(): bool
     {
         $disk = (array) config('filesystems.disks.' . $this->outsideDisk(), []);

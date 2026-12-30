@@ -21,8 +21,10 @@ class ShopBackupCommand extends Command
 
     public function handle(BackupPlan $plan, ShopBackup $backup): int
     {
+        $this->chooseTheLanguage();
+
         if (!$plan->isOn()) {
-            $this->line($this->word('no_place_for_the_copies_is_chosen') . ' (BACKUP_DIRECTORY)');
+            $this->line(translate('no_place_for_the_copies_is_chosen') . ' (BACKUP_DIRECTORY)');
 
             return $this->option('due') ? self::SUCCESS : self::FAILURE;
         }
@@ -36,7 +38,7 @@ class ShopBackupCommand extends Command
         }
 
         foreach ($plan->lacks() as $lack) {
-            $this->error($this->word($lack));
+            $this->error($plan->inWords(lack: $lack));
         }
 
         if (!$plan->isReady()) {
@@ -46,13 +48,13 @@ class ShopBackupCommand extends Command
         $taken = $backup->take();
 
         if (!$taken['ok']) {
-            $this->error($this->word('the_copy_failed') . ': ' . $taken['error']);
+            $this->error(translate('the_copy_failed') . ': ' . $taken['error']);
 
             return self::FAILURE;
         }
 
-        $this->info($this->word('the_copy_is_taken') . ': ' . $taken['path'] . ' (' . InWords::weighs(bytes: $taken['size']) . ')');
-        $this->line($this->word('the_uploaded_files_are_only_listed_in_the_copy_copy_the_folder_storage_yourself'));
+        $this->info(translate('the_copy_is_taken') . ': ' . $taken['path'] . ' (' . InWords::weighs(bytes: $taken['size']) . ')');
+        $this->line(translate('the_uploaded_files_are_only_listed_in_the_copy_copy_the_folder_storage_yourself'));
 
         return self::SUCCESS;
     }

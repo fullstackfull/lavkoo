@@ -65,7 +65,7 @@
     @if (!$plan['on'])
         <li data-loud="warning"><b>{{ translate('the_shop_takes_no_copies_of_itself') }}</b><span>{{ translate('it_begins_once_you_choose_a_folder_for_them') }}</span></li>
     @elseif (!$plan['ready'])
-        <li data-loud="critical"><b>{{ translate('the_shop_was_told_to_take_copies_and_cannot') }}</b>@foreach ($plan['lacks'] as $lack)<span>{{ translate($lack) }}</span>@endforeach<x-mon.server-says :remedy="$plan['has_key'] ? null : 'php artisan shop:backup-key'" /></li>
+        <li data-loud="critical"><b>{{ translate('the_shop_was_told_to_take_copies_and_cannot') }}</b>@foreach ($plan['lacks'] as $lack)<span>{{ $lack }}</span>@endforeach<x-mon.server-says :remedy="$plan['has_key'] ? null : 'BACKUP_KEY=base64:… (docs/operations/recovery.md)'" /></li>
     @else
         <li data-loud="info"><b>{{ strtr(translate('the_shop_copies_itself_every_day_after_:hour'), [':hour' => sprintf('%02d:20', $plan['hour'])]) }}</b><span>{{ strtr(translate('a_copy_is_kept_for_:days'), [':days' => InWords::counted(of: 'day', count: $plan['keep_days'])]) }}{{ translate('list_comma') }}{{ translate($plan['outside'] ? 'one_goes_to_the_outside_storage_too' : 'none_leaves_this_server') }}</span></li>
     @endif

@@ -14,7 +14,7 @@ use Throwable;
  * What this server has to have right before the shop is safe on it, each point as good, a warning, bad or unknown, with one sentence for the owner.
  * It only reads, and it never carries a key, a password or a path of the server.
  *
- * @phpstan-type Point array{key: string, state: string, says: string, with: array<string, string>, remedy: ?string}
+ * @phpstan-type Point array{key: string, name: string, state: string, says: string, remedy: ?string}
  */
 class InstallationReading
 {
@@ -55,25 +55,25 @@ class InstallationReading
     private function appKey(): array
     {
         return match (PublishedKeys::appKey()) {
-            PublishedKeys::OWN => $this->point(key: 'key_of_the_shop', state: self::GOOD, says: 'the_shop_has_a_key_of_its_own'),
-            PublishedKeys::MISSING => $this->point(key: 'key_of_the_shop', state: self::BAD, says: 'the_shop_has_no_key', remedy: 'php artisan key:generate'),
-            default => $this->point(key: 'key_of_the_shop', state: self::BAD, says: 'the_key_of_the_shop_is_publicly_known_and_locks_nothing', remedy: 'docs/operations/keys.md'),
+            PublishedKeys::OWN => $this->point(key: 'key_of_the_shop', state: self::GOOD, says: translate('the_shop_has_a_key_of_its_own')),
+            PublishedKeys::MISSING => $this->point(key: 'key_of_the_shop', state: self::BAD, says: translate('the_shop_has_no_key'), remedy: 'docs/operations/keys.md'),
+            default => $this->point(key: 'key_of_the_shop', state: self::BAD, says: translate('the_key_of_the_shop_is_publicly_known_and_locks_nothing'), remedy: 'docs/operations/keys.md'),
         };
     }
 
     private function signingKey(): array
     {
-        $remedy = 'php artisan shop:signing-key';
+        $remedy = 'docs/operations/keys.md';
 
         return match (PublishedKeys::signingKey()) {
             PublishedKeys::OWN => $this->point(
                 key: 'signing_key_of_the_apps',
                 state: self::GOOD,
-                says: PublishedKeys::signingKeyStandsInTheConfiguration() ? 'the_apps_are_signed_in_with_a_key_of_the_shop' : 'the_apps_are_signed_in_with_a_key_of_the_shop_from_a_file',
+                says: translate(PublishedKeys::signingKeyStandsInTheConfiguration() ? 'the_apps_are_signed_in_with_a_key_of_the_shop' : 'the_apps_are_signed_in_with_a_key_of_the_shop_from_a_file'),
             ),
-            PublishedKeys::MISSING => $this->point(key: 'signing_key_of_the_apps', state: self::BAD, says: 'there_is_no_signing_key_so_nobody_can_sign_in_to_the_apps', remedy: $remedy),
-            PublishedKeys::BROKEN => $this->point(key: 'signing_key_of_the_apps', state: self::BAD, says: 'the_two_halves_of_the_signing_key_do_not_fit', remedy: $remedy . ' --replace'),
-            default => $this->point(key: 'signing_key_of_the_apps', state: self::BAD, says: 'the_signing_key_of_the_apps_is_publicly_known', remedy: $remedy),
+            PublishedKeys::MISSING => $this->point(key: 'signing_key_of_the_apps', state: self::BAD, says: translate('there_is_no_signing_key_so_nobody_can_sign_in_to_the_apps'), remedy: $remedy),
+            PublishedKeys::BROKEN => $this->point(key: 'signing_key_of_the_apps', state: self::BAD, says: translate('the_two_halves_of_the_signing_key_do_not_fit'), remedy: $remedy),
+            default => $this->point(key: 'signing_key_of_the_apps', state: self::BAD, says: translate('the_signing_key_of_the_apps_is_publicly_known'), remedy: $remedy),
         };
     }
 
@@ -82,37 +82,37 @@ class InstallationReading
         $mode = (string) config('app.mode');
 
         return $mode === 'live'
-            ? $this->point(key: 'mode_of_the_shop', state: self::GOOD, says: 'the_shop_runs_live')
-            : $this->point(key: 'mode_of_the_shop', state: self::BAD, says: 'the_shop_runs_in_the_mode_:mode_and_not_live', with: [':mode' => $mode], remedy: 'APP_MODE=live');
+            ? $this->point(key: 'mode_of_the_shop', state: self::GOOD, says: translate('the_shop_runs_live'))
+            : $this->point(key: 'mode_of_the_shop', state: self::BAD, says: strtr(translate('the_shop_runs_in_the_mode_:mode_and_not_live'), [':mode' => $mode]), remedy: 'APP_MODE=live');
     }
 
     private function debug(): array
     {
         return config('app.debug')
-            ? $this->point(key: 'error_pages', state: self::BAD, says: 'an_error_page_shows_visitors_the_inside_of_the_shop', remedy: 'APP_DEBUG=false')
-            : $this->point(key: 'error_pages', state: self::GOOD, says: 'an_error_page_shows_visitors_nothing_of_the_inside');
+            ? $this->point(key: 'error_pages', state: self::BAD, says: translate('an_error_page_shows_visitors_the_inside_of_the_shop'), remedy: 'APP_DEBUG=false')
+            : $this->point(key: 'error_pages', state: self::GOOD, says: translate('an_error_page_shows_visitors_nothing_of_the_inside'));
     }
 
     private function https(): array
     {
         return str_starts_with(strtolower((string) config('app.url')), 'https://')
-            ? $this->point(key: 'secure_address', state: self::GOOD, says: 'the_address_of_the_shop_is_a_secure_one')
-            : $this->point(key: 'secure_address', state: self::BAD, says: 'the_address_of_the_shop_is_not_a_secure_one', remedy: 'APP_URL=https://…');
+            ? $this->point(key: 'secure_address', state: self::GOOD, says: translate('the_address_of_the_shop_is_a_secure_one'))
+            : $this->point(key: 'secure_address', state: self::BAD, says: translate('the_address_of_the_shop_is_not_a_secure_one'), remedy: 'APP_URL=https://…');
     }
 
     private function worker(): array
     {
         if (config('queue.connections.' . config('queue.default') . '.driver') === 'sync') {
-            return $this->point(key: 'waiting_tasks', state: self::WARNING, says: 'letters_and_messages_are_sent_while_the_customer_waits', remedy: 'QUEUE_CONNECTION=database, php artisan queue:work');
+            return $this->point(key: 'waiting_tasks', state: self::WARNING, says: translate('letters_and_messages_are_sent_while_the_customer_waits'), remedy: 'QUEUE_CONNECTION=database, php artisan queue:work');
         }
 
         $reading = $this->collected(collector: 'queue', name: 'workers_consuming');
         $remedy = $reading?->remedy ?: 'php artisan queue:work';
 
         return match (true) {
-            $reading?->state === Metric::OK && $reading->value === true => $this->point(key: 'waiting_tasks', state: self::GOOD, says: 'the_worker_of_the_waiting_tasks_is_at_work'),
-            in_array($reading?->state, [Metric::COLLECTOR_OFFLINE, Metric::NOT_CONFIGURED], true) => $this->point(key: 'waiting_tasks', state: self::BAD, says: 'no_worker_does_the_waiting_tasks', remedy: $remedy),
-            default => $this->point(key: 'waiting_tasks', state: self::UNKNOWN, says: 'whether_a_worker_does_the_waiting_tasks_cannot_be_seen', remedy: $remedy),
+            $reading?->state === Metric::OK && $reading->value === true => $this->point(key: 'waiting_tasks', state: self::GOOD, says: translate('the_worker_of_the_waiting_tasks_is_at_work')),
+            in_array($reading?->state, [Metric::COLLECTOR_OFFLINE, Metric::NOT_CONFIGURED], true) => $this->point(key: 'waiting_tasks', state: self::BAD, says: translate('no_worker_does_the_waiting_tasks'), remedy: $remedy),
+            default => $this->point(key: 'waiting_tasks', state: self::UNKNOWN, says: translate('whether_a_worker_does_the_waiting_tasks_cannot_be_seen'), remedy: $remedy),
         };
     }
 
@@ -123,10 +123,10 @@ class InstallationReading
         $remedy = '* * * * * php artisan schedule:run';
 
         return match (true) {
-            $installed?->state === Metric::OK && $installed->value === false => $this->point(key: 'planned_tasks', state: self::BAD, says: 'the_planned_tasks_never_ran', remedy: $remedy),
-            $age?->state !== Metric::OK => $this->point(key: 'planned_tasks', state: self::UNKNOWN, says: 'when_the_planned_tasks_last_ran_cannot_be_seen', remedy: $remedy),
-            $age->value > (int) config('monitoring.thresholds.scheduler_late_minutes', 10) => $this->point(key: 'planned_tasks', state: self::BAD, says: 'the_planned_tasks_stopped_the_last_one_ran_:ago', with: [':ago' => InWords::ago(seconds: $age->value * 60)], remedy: $remedy),
-            default => $this->point(key: 'planned_tasks', state: self::GOOD, says: 'the_planned_tasks_run'),
+            $installed?->state === Metric::OK && $installed->value === false => $this->point(key: 'planned_tasks', state: self::BAD, says: translate('the_planned_tasks_never_ran'), remedy: $remedy),
+            $age?->state !== Metric::OK => $this->point(key: 'planned_tasks', state: self::UNKNOWN, says: translate('when_the_planned_tasks_last_ran_cannot_be_seen'), remedy: $remedy),
+            $age->value > (int) config('monitoring.thresholds.scheduler_late_minutes', 10) => $this->point(key: 'planned_tasks', state: self::BAD, says: strtr(translate('the_planned_tasks_stopped_the_last_one_ran_:ago'), [':ago' => InWords::ago(seconds: $age->value * 60)]), remedy: $remedy),
+            default => $this->point(key: 'planned_tasks', state: self::GOOD, says: translate('the_planned_tasks_run')),
         };
     }
 
@@ -137,17 +137,17 @@ class InstallationReading
         try {
             $last = DB::connection(config('monitoring.connection'))->table('monitoring_backups')->where('kind', 'database')->where('status', 'success')->max('started_at');
         } catch (Throwable) {
-            return $this->point(key: 'copies_of_the_database', state: self::UNKNOWN, says: 'the_copies_could_not_be_read_that_does_not_mean_there_are_none');
+            return $this->point(key: 'copies_of_the_database', state: self::UNKNOWN, says: translate('the_copies_could_not_be_read_that_does_not_mean_there_are_none'));
         }
 
         if ($last === null) {
-            return $this->point(key: 'copies_of_the_database', state: self::BAD, says: $lacks[0] ?? 'no_copy_was_ever_reported_here', remedy: $this->backupPlan->isOn() ? 'php artisan shop:backup' : 'BACKUP_DIRECTORY, php artisan shop:backup-key');
+            return $this->point(key: 'copies_of_the_database', state: self::BAD, says: $lacks === [] ? translate('no_copy_was_ever_reported_here') : $this->backupPlan->inWords(lack: $lacks[0]), remedy: $this->backupPlan->isOn() ? 'php artisan shop:backup' : 'BACKUP_DIRECTORY, BACKUP_KEY, docs/operations/recovery.md');
         }
 
         $seconds = (int) Clock::parse($last)->diffInSeconds(Clock::now(), true);
         $isOld = $seconds > (int) config('monitoring.thresholds.backup_age_warning_hours', 36) * 3600;
 
-        return $this->point(key: 'copies_of_the_database', state: $isOld ? self::BAD : ($lacks === [] ? self::GOOD : self::WARNING), says: 'the_last_good_copy_is_from_:ago', with: [':ago' => InWords::ago(seconds: $seconds)], remedy: $isOld ? 'php artisan shop:backup' : null);
+        return $this->point(key: 'copies_of_the_database', state: $isOld ? self::BAD : ($lacks === [] ? self::GOOD : self::WARNING), says: strtr(translate('the_last_good_copy_is_from_:ago'), [':ago' => InWords::ago(seconds: $seconds)]), remedy: $isOld ? 'php artisan shop:backup' : null);
     }
 
     private function folders(): array
@@ -155,8 +155,8 @@ class InstallationReading
         $closed = array_values(array_filter(self::WRITABLE, static fn (string $folder): bool => !is_writable(base_path($folder))));
 
         return $closed === []
-            ? $this->point(key: 'folders_of_the_shop', state: self::GOOD, says: 'the_shop_can_write_into_its_folders')
-            : $this->point(key: 'folders_of_the_shop', state: self::BAD, says: 'the_shop_cannot_write_into_:folders', with: [':folders' => implode(', ', $closed)], remedy: 'chmod -R u+rwX ' . implode(' ', $closed));
+            ? $this->point(key: 'folders_of_the_shop', state: self::GOOD, says: translate('the_shop_can_write_into_its_folders'))
+            : $this->point(key: 'folders_of_the_shop', state: self::BAD, says: strtr(translate('the_shop_cannot_write_into_:folders'), [':folders' => implode(', ', $closed)]), remedy: 'chmod -R u+rwX ' . implode(' ', $closed));
     }
 
     private function compression(): array
@@ -164,12 +164,12 @@ class InstallationReading
         try {
             $answer = Http::timeout(8)->withOptions(['decode_content' => false])->withHeaders(['Accept-Encoding' => 'gzip'])->get((string) config('app.url'));
         } catch (Throwable) {
-            return $this->point(key: 'compressed_pages', state: self::UNKNOWN, says: 'the_shop_could_not_be_visited_at_its_own_address');
+            return $this->point(key: 'compressed_pages', state: self::UNKNOWN, says: translate('the_shop_could_not_be_visited_at_its_own_address'));
         }
 
         return in_array(strtolower($answer->header('Content-Encoding')), ['gzip', 'br', 'zstd'], true)
-            ? $this->point(key: 'compressed_pages', state: self::GOOD, says: 'the_pages_are_sent_compressed')
-            : $this->point(key: 'compressed_pages', state: self::WARNING, says: 'the_pages_are_sent_uncompressed_and_load_slower', remedy: 'docs/operations/web-server.md');
+            ? $this->point(key: 'compressed_pages', state: self::GOOD, says: translate('the_pages_are_sent_compressed'))
+            : $this->point(key: 'compressed_pages', state: self::WARNING, says: translate('the_pages_are_sent_uncompressed_and_load_slower'), remedy: 'docs/operations/web-server.md');
     }
 
     private function closedFiles(): array
@@ -184,12 +184,12 @@ class InstallationReading
                 }
             }
         } catch (Throwable) {
-            return $this->point(key: 'closed_files', state: self::UNKNOWN, says: 'the_shop_could_not_be_visited_at_its_own_address');
+            return $this->point(key: 'closed_files', state: self::UNKNOWN, says: translate('the_shop_could_not_be_visited_at_its_own_address'));
         }
 
         return $open === []
-            ? $this->point(key: 'closed_files', state: self::GOOD, says: 'the_web_server_hands_out_no_file_of_the_inside')
-            : $this->point(key: 'closed_files', state: self::BAD, says: 'the_web_server_hands_out_:files', with: [':files' => implode(', ', $open)], remedy: 'docs/operations/web-server.md');
+            ? $this->point(key: 'closed_files', state: self::GOOD, says: translate('the_web_server_hands_out_no_file_of_the_inside'))
+            : $this->point(key: 'closed_files', state: self::BAD, says: strtr(translate('the_web_server_hands_out_:files'), [':files' => implode(', ', $open)]), remedy: 'docs/operations/web-server.md');
     }
 
     private function collected(string $collector, string $name): ?Metric
@@ -203,9 +203,22 @@ class InstallationReading
         return $reading instanceof Metric ? $reading : null;
     }
 
-    /** @param array<string, string|null> $with */
-    private function point(string $key, string $state, string $says, array $with = [], ?string $remedy = null): array
+    private function point(string $key, string $state, string $says, ?string $remedy = null): array
     {
-        return ['key' => $key, 'state' => $state, 'says' => $says, 'with' => array_map(strval(...), $with), 'remedy' => $remedy];
+        $name = match ($key) {
+            'key_of_the_shop' => translate('key_of_the_shop'),
+            'signing_key_of_the_apps' => translate('signing_key_of_the_apps'),
+            'mode_of_the_shop' => translate('mode_of_the_shop'),
+            'error_pages' => translate('error_pages'),
+            'secure_address' => translate('secure_address'),
+            'waiting_tasks' => translate('waiting_tasks'),
+            'planned_tasks' => translate('planned_tasks'),
+            'copies_of_the_database' => translate('copies_of_the_database'),
+            'folders_of_the_shop' => translate('folders_of_the_shop'),
+            'compressed_pages' => translate('compressed_pages'),
+            default => translate('closed_files'),
+        };
+
+        return ['key' => $key, 'name' => $name, 'state' => $state, 'says' => $says, 'remedy' => $remedy];
     }
 }

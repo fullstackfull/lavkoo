@@ -6,7 +6,6 @@ use App\Services\Monitoring\Checks\CheckRunner;
 use App\Services\Monitoring\Checks\InstallationCheck;
 use App\Services\Monitoring\InstallationReading;
 use App\Services\Security\PublishedKeys;
-use Dotenv\Dotenv;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
@@ -25,6 +24,7 @@ class TheMonitoringSaysHowTheServerIsSetUpTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        session(['local' => 'en']);
         $this->keys = sys_get_temp_dir() . '/keys-of-a-shop-' . bin2hex(random_bytes(4));
         File::makeDirectory($this->keys);
         $this->filesOfPassport = (string) Passport::$keyPath;
@@ -98,7 +98,7 @@ class TheMonitoringSaysHowTheServerIsSetUpTest extends TestCase
     {
         $said = collect(app(InstallationReading::class)->atOnce())->pluck('says', 'key');
 
-        $this->assertSame('letters_and_messages_are_sent_while_the_customer_waits', $said['waiting_tasks']);
+        $this->assertSame('E-mails and messages are sent while the customer waits for the page, because no queue is set', $said['waiting_tasks']);
         $this->assertArrayHasKey('planned_tasks', $said->all());
     }
 
@@ -123,31 +123,14 @@ class TheMonitoringSaysHowTheServerIsSetUpTest extends TestCase
         Http::assertNotSent(fn ($request): bool => $request->method() !== 'HEAD' && !in_array($request->url(), ['https://shop.example', 'https://shop.example/'], true));
     }
 
-    public function test_a_new_signing_pair_goes_into_the_file_env_and_passport_takes_it_from_there(): void
+    public function test_a_pair_the_owner_wrote_into_the_configuration_is_the_one_passport_takes(): void
     {
         [$private, $public] = $this->pair();
-        file_put_contents($this->keys . '/oauth-private.key', $private);
-        file_put_contents($this->keys . '/oauth-public.key', $this->pair()[1]);
-        file_put_contents($this->keys . '/.env', "APP_NAME=Shop\nDB_PASSWORD=secret\n");
-        $this->app->useEnvironmentPath($this->keys);
-        $filesBefore = [hash_file('sha256', $this->keys . '/oauth-private.key'), hash_file('sha256', $this->keys . '/oauth-public.key')];
+        config(['passport.private_key' => str_replace("\n", '\\n', $private), 'passport.public_key' => str_replace("\n", '\\n', $public)]);
 
-        session(['local' => 'en']);
-        $this->artisan('shop:signing-key')->expectsConfirmation('Write a new signing key now?', 'no')->assertFailed();
-        $this->assertStringNotContainsString('PASSPORT', file_get_contents($this->keys . '/.env'));
-
-        $this->assertSame(0, Artisan::call('shop:signing-key', ['--force' => true]));
-        $this->assertStringNotContainsString('PRIVATE KEY', Artisan::output());
-
-        $written = Dotenv::createArrayBacked($this->keys)->load();
-        $this->assertSame('secret', $written['DB_PASSWORD']);
-        config(['passport.private_key' => $written['PASSPORT_PRIVATE_KEY'], 'passport.public_key' => $written['PASSPORT_PUBLIC_KEY']]);
         $this->assertSame(PublishedKeys::OWN, PublishedKeys::signingKey());
         $this->assertNotNull($this->app->make(ResourceServer::class));
-        $this->assertSame($filesBefore, [hash_file('sha256', $this->keys . '/oauth-private.key'), hash_file('sha256', $this->keys . '/oauth-public.key')]);
-
-        $this->assertSame(0, Artisan::call('shop:signing-key', ['--force' => true]));
-        $this->assertSame($written, Dotenv::createArrayBacked($this->keys)->load());
+        $this->assertSame([], File::files($this->keys));
     }
 
     /** @return array{0: string, 1: string} */

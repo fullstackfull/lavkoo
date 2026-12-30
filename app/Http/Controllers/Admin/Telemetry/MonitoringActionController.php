@@ -198,7 +198,7 @@ class MonitoringActionController extends BaseController
 
         $refusal === null
             ? ToastMagic::success(translate($this->backupPlan->isOn() ? 'the_plan_of_the_copies_was_saved' : 'the_shop_takes_no_copies_of_its_own_any_more'))
-            : ToastMagic::error(translate($refusal));
+            : ToastMagic::error($this->backupPlan->inWords(lack: $refusal));
 
         return $this->back('backups');
     }

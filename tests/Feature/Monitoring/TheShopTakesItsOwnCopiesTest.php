@@ -206,24 +206,13 @@ class TheShopTakesItsOwnCopiesTest extends TestCase
         $this->assertFalse($isDue());
     }
 
-    public function test_the_key_is_written_once_and_never_shown(): void
-    {
-        config(['monitoring.backup.key' => null]);
-
-        $this->artisan('shop:backup-key')->doesntExpectOutputToContain('base64:')->assertSuccessful();
-        $first = file_get_contents($this->work . '/shop/.env');
-        $this->assertMatchesRegularExpression('/^BACKUP_KEY="?base64:[A-Za-z0-9+\/]{43}="?$/m', $first);
-
-        $this->artisan('shop:backup-key')->assertSuccessful();
-        $this->assertSame($first, file_get_contents($this->work . '/shop/.env'));
-    }
-
     public function test_the_page_of_the_copies_says_what_the_plan_is(): void
     {
         config(['monitoring.backup.key' => null]);
+        session(['local' => 'en']);
         $plan = app(\App\Services\Monitoring\Panels\BackupsPanel::class)->data('24h', request())['plan'];
 
-        $this->assertSame([true, false, ['the_key_that_locks_the_copies_is_missing']], [$plan['on'], $plan['ready'], $plan['lacks']]);
+        $this->assertSame([true, false, ['The key that locks the copies is missing']], [$plan['on'], $plan['ready'], $plan['lacks']]);
         $this->assertArrayNotHasKey('key', $plan);
     }
 

@@ -23,10 +23,10 @@ class InstallationCheck implements Check
 
     public function run(): CheckResult
     {
-        $dangers = array_column($this->installation->dangers(), 'says');
+        $dangers = array_column($this->installation->dangers(), 'key');
 
         return $dangers === []
             ? CheckResult::ok($this->key(), 'The shop has keys of its own, runs live and keeps its errors to itself.')
-            : CheckResult::failing($this->key(), implode(', ', array_map(static fn (string $danger): string => str_replace('_', ' ', $danger), $dangers)) . '.');
+            : CheckResult::failing($this->key(), 'Not in order: ' . str_replace('_', ' ', implode(', ', $dangers)) . '. The security page of the monitoring says what is the matter.');
     }
 }

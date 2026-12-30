@@ -22,20 +22,25 @@ class ShopStatus extends Command
 
     public function handle(InstallationReading $installation): int
     {
-        $language = ['ar' => 'sa', 'en' => 'en'][$this->option('lang')] ?? null;
-
-        if ($language !== null) {
-            session(['local' => $language]);
-        }
+        $language = $this->folderOf(language: (string) $this->option('lang'));
+        $language === null ? $this->chooseTheLanguage() : session(['local' => $language]);
 
         $points = $this->option('offline') ? $installation->atOnce() : $installation->whole();
-        $this->line($this->word('version_of_the_shop') . ': ' . $this->version());
+        $this->line(translate('version_of_the_shop') . ': ' . $this->version());
 
         foreach ($points as $point) {
-            $this->line(self::SIGNS[$point['state']] . ' ' . $this->word($point['key']) . ': ' . $this->word($point['says'], $point['with']) . ($point['remedy'] === null ? '' : "\n       -> {$point['remedy']}"));
+            $this->line(self::SIGNS[$point['state']] . ' ' . $point['name'] . ': ' . $point['says'] . ($point['remedy'] === null ? '' : "\n       -> {$point['remedy']}"));
         }
 
         return in_array(InstallationReading::BAD, array_column($points, 'state'), true) ? self::FAILURE : self::SUCCESS;
+    }
+
+    /** The folder of words that is written in this language: several countries may share one. */
+    private function folderOf(string $language): ?string
+    {
+        $folders = array_map(basename(...), glob(resource_path('lang/*'), GLOB_ONLYDIR) ?: []);
+
+        return array_values(array_filter($folders, static fn (string $folder): bool => $language !== '' && getLanguageCode(country_code: $folder) === $language))[0] ?? null;
     }
 
     private function version(): string
@@ -43,7 +48,7 @@ class ShopStatus extends Command
         try {
             return app_release_version();
         } catch (Throwable) {
-            return $this->word('cannot_be_read');
+            return translate('cannot_be_read');
         }
     }
 }

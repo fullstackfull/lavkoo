@@ -160,7 +160,7 @@ class BackupsPanel implements Panel
         return [
             'on' => $this->plan->isOn(),
             'ready' => $this->plan->isReady(),
-            'lacks' => $this->plan->isOn() ? $this->plan->lacks() : [],
+            'lacks' => $this->plan->isOn() ? array_map($this->plan->inWords(...), $this->plan->lacks()) : [],
             'directory' => $this->plan->directory(),
             'keep_days' => $this->plan->keepDays(),
             'hour' => $this->plan->hour(),
