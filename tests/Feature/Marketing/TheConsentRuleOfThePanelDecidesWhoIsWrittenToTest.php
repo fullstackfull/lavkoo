@@ -9,6 +9,8 @@ use App\Services\Marketing\MarketingConsent;
 use App\Services\Marketing\MarketingConsentChoice;
 use App\Services\Marketing\MarketingConsentGate;
 use App\Services\Marketing\MarketingConsentRecorder;
+use App\Services\Marketing\MarketingUnsubscribeLink;
+use App\Services\Marketing\Newsletter;
 use App\Services\Privacy\ConsentRules;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -48,6 +50,36 @@ class TheConsentRuleOfThePanelDecidesWhoIsWrittenToTest extends MarketingConsent
 
         $this->assertSame([], $this->whoIsReminded(stage: 2));
         $this->assertFalse(app(MarketingConsentGate::class)->allowsEmail('silent@example.test', 'SA', MarketingConsent::CHANNEL_EMAIL, MarketingConsent::PURPOSE_NEWSLETTER));
+    }
+
+    public function test_who_typed_their_address_into_the_form_of_the_newsletter_is_sent_the_newsletter_and_nothing_else_until_the_no(): void
+    {
+        $this->theRuleIs(ConsentRules::ASK_FIRST);
+        $this->switchAbandonedCartRemindersOn();
+        $this->post(route('subscription'), ['subscription_email' => 'reader@example.test'])->assertRedirect();
+        DB::table('subscriptions')->insert(['email' => 'long-on-the-list@example.test', 'created_at' => now()->subYear()]);
+
+        foreach (['reader@example.test', 'long-on-the-list@example.test'] as $address) {
+            $this->assertTrue($this->isSentTheNewsletter($address), $address);
+            $this->assertFalse(app(MarketingConsentGate::class)->allowsEmail($address, 'SA', MarketingConsent::CHANNEL_EMAIL, MarketingConsent::PURPOSE_ABANDONED_CART));
+        }
+
+        $this->post(MarketingUnsubscribeLink::forEmail(email: 'reader@example.test', market: 'SA', channel: MarketingConsent::CHANNEL_EMAIL, purpose: MarketingConsent::PURPOSE_NEWSLETTER))->assertOk();
+        $this->assertFalse($this->isSentTheNewsletter('reader@example.test'));
+    }
+
+    public function test_where_the_law_fixes_the_rule_an_address_on_the_list_is_no_yes(): void
+    {
+        $this->becomeAShopOf('FR');
+        $this->theRuleIs(ConsentRules::TELL);
+        DB::table('subscriptions')->insert(['email' => 'reader@example.test']);
+
+        $this->assertFalse($this->isSentTheNewsletter('reader@example.test', market: 'FR'));
+    }
+
+    private function isSentTheNewsletter(string $address, string $market = 'SA'): bool
+    {
+        return app(Newsletter::class)->mayBeSentTo(reader: ['email' => $address, 'customer_id' => null], market: $market);
     }
 
     public function test_an_address_that_was_changed_stops_nobody(): void
