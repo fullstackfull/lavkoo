@@ -61878,12 +61878,12 @@ const plain = (words) => words.toLocaleLowerCase().replace(/œ/g, "oe").normaliz
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-513 lines in 2 pull requests.
+519 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 284 | 441 | docs(defects): a refund asked for too late is in the record |
+| 284 | 447 | docs: the record holds what the walk of an invitation found (DEF-PORT-233, DEF-PORT-234) |
 
 ## PR 220
 
@@ -62113,6 +62113,8 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_when_they_place_the_order` | يتيح الدفع الإلكتروني للعملاء الدفع عبر الإنترنت بالبطاقة أو بالمحفظة أو عن طريق البنك عند تأكيد الطلب. |
 | `resources/lang/ae/new-messages.php` | `trendyol_storefront_TR` | تركيا |
 | `resources/lang/ae/new-messages.php` | `this_item_cannot_be_returned_here_so_ask_the_shop` | لا يمكن طلب إرجاع هذا المنتج من هنا، فتواصل مع المتجر |
+| `resources/lang/ae/new-messages.php` | `this_order_has_not_been_paid_so_there_is_nothing_to_refund` | لم يُدفع ثمن هذا الطلب بعد، فلا يوجد مبلغ لاسترداده |
+| `resources/lang/ae/new-messages.php` | `switch_the_wallet_of_the_customers_on_first_or_the_reward_cannot_reach_them` | شغّل محفظة العملاء أولًا، وإلا فلن تصل المكافأة إلى العميل. |
 | `resources/lang/ks/messages.php` | `if_GST_number_is_disabled_here_it_will_not_show_in_invoice` | لن يظهر الرقم الضريبي في الفاتورة |
 | `resources/lang/ks/messages.php` | `product_request_approved_message` | الموافقة على منتج |
 | `resources/lang/ks/new-messages.php` | `storefronts_are_switched_off_so_nothing_reads_these_decisions_yet` | البيع في عدة دول متوقف، لذلك لا يُعمل بأي من هذه القرارات بعد. |
@@ -62260,6 +62262,8 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_when_they_place_the_order` | يتيح الدفع الإلكتروني للعملاء الدفع عبر الإنترنت بالبطاقة أو بالمحفظة أو عن طريق البنك عند تأكيد الطلب. |
 | `resources/lang/ks/new-messages.php` | `trendyol_storefront_TR` | تركيا |
 | `resources/lang/ks/new-messages.php` | `this_item_cannot_be_returned_here_so_ask_the_shop` | لا يمكن طلب إرجاع هذا المنتج من هنا، فتواصل مع المتجر |
+| `resources/lang/ks/new-messages.php` | `this_order_has_not_been_paid_so_there_is_nothing_to_refund` | لم يُدفع ثمن هذا الطلب بعد، فلا يوجد مبلغ لاسترداده |
+| `resources/lang/ks/new-messages.php` | `switch_the_wallet_of_the_customers_on_first_or_the_reward_cannot_reach_them` | شغّل محفظة العملاء أولًا، وإلا فلن تصل المكافأة إلى العميل. |
 | `resources/lang/sa/messages.php` | `if_GST_number_is_disabled_here_it_will_not_show_in_invoice` | لن يظهر الرقم الضريبي في الفاتورة |
 | `resources/lang/sa/messages.php` | `product_request_approved_message` | الموافقة على منتج |
 | `resources/lang/sa/messages.php` | `storefronts_are_switched_off_so_nothing_reads_these_decisions_yet` | البيع في عدة دول متوقف، لذلك لا يُعمل بأي من هذه القرارات بعد. |
@@ -62407,6 +62411,8 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_when_they_place_the_order` | يتيح الدفع الإلكتروني للعملاء الدفع عبر الإنترنت بالبطاقة أو بالمحفظة أو عن طريق البنك عند تأكيد الطلب. |
 | `resources/lang/sa/new-messages.php` | `trendyol_storefront_TR` | تركيا |
 | `resources/lang/sa/new-messages.php` | `this_item_cannot_be_returned_here_so_ask_the_shop` | لا يمكن طلب إرجاع هذا المنتج من هنا، فتواصل مع المتجر |
+| `resources/lang/sa/new-messages.php` | `this_order_has_not_been_paid_so_there_is_nothing_to_refund` | لم يُدفع ثمن هذا الطلب بعد، فلا يوجد مبلغ لاسترداده |
+| `resources/lang/sa/new-messages.php` | `switch_the_wallet_of_the_customers_on_first_or_the_reward_cannot_reach_them` | شغّل محفظة العملاء أولًا، وإلا فلن تصل المكافأة إلى العميل. |
 
 ## The Flutter apps
 
