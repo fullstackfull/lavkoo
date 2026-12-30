@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Privacy;
+namespace Tests\Feature\Analytics;
 
 use App\Models\Product;
 use App\Services\Analytics\AnalyticsEvent;

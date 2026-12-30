@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Privacy;
+namespace Tests\Feature\Customer;
 
 use App\Services\Privacy\CopyOfACustomersData;
 use App\Services\Privacy\RecordsOfACustomer;

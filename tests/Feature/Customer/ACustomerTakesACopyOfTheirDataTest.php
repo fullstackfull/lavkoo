@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Privacy;
+namespace Tests\Feature\Customer;
 
 use App\Http\Middleware\VerifyCsrfToken;
 use App\Jobs\WriteACopyOfACustomersData;

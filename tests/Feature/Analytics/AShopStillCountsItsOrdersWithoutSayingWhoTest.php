@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Privacy;
+namespace Tests\Feature\Analytics;
 
 use App\Http\Middleware\RecordAnalytics;
 use App\Services\Analytics\Analytics;

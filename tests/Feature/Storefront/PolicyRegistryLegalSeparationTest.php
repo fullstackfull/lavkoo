@@ -62,8 +62,6 @@ class PolicyRegistryLegalSeparationTest extends TestCase
         ],
         'security' => ['password_minimum_length', 'auth_attempts_per_minute', 'recaptcha_minimum_score', 'api_requests_per_minute'],
         'analytics' => [
-            // Whether a person is asked first, in each country: a switch of the server's environment and one of this page until 2026-12-30, by the owner's decision 8.
-            'consent_rule_by_country',
             'analytics_enabled', 'analytics_respect_do_not_track', 'analytics_require_consent', 'analytics_mask_ip', 'analytics_store_country',
             'analytics_exclude_bots', 'analytics_exclude_internal', 'analytics_session_gap_minutes', 'analytics_engaged_after_seconds',
             'analytics_retention_event_days', 'analytics_retention_session_days', 'analytics_retention_daily_days',

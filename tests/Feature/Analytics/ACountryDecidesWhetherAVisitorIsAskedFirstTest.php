@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Privacy;
+namespace Tests\Feature\Analytics;
 
 use App\Services\Platform\Policy;
 use App\Services\Privacy\ConsentRules;

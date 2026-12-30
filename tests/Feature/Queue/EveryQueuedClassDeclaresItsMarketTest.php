@@ -93,10 +93,6 @@ class EveryQueuedClassDeclaresItsMarketTest extends QueuedMarketTestCase
             'market' => self::THE_DISPATCHING_REQUEST,
             'reason' => 'A mailable renders in the worker, so its amounts and links are the market\'s. It carries no record to read a market off. Nothing in this repository dispatches it.',
         ],
-        \App\Jobs\WriteACopyOfACustomersData::class => [
-            'market' => self::NO_MARKET_OF_ITS_OWN,
-            'reason' => 'Everything the platform holds about one customer, whichever markets they bought in. The copy of one market would hide the rest from the person it is about.',
-        ],
         \App\Jobs\WritePlatformSitemap::class => [
             'market' => self::NO_MARKET_OF_ITS_OWN,
             'reason' => 'Writes one sitemap over the pages of every market, asked for by an employee who may act for all of them. Binding the dispatcher\'s market would leave the others out of it.',

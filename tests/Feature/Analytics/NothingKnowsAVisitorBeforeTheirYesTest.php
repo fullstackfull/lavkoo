@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Privacy;
+namespace Tests\Feature\Analytics;
 
 use App\Services\Analytics\Support\PrivacyGate;
 use App\Services\Analytics\VisitorContext;

@@ -386,7 +386,7 @@
             "admin.marketplace.settlements.toggle-maker-checker"
         ],
         "tables": 1,
-        "fields": 6,
+        "fields": 8,
         "old look": 0,
         "state": "composed",
         "composed": "The way of a shop's money as a chain of rings, each ring the filter of the list; the periods of the statements lie over one strip of time; terms and separation of duties wait in a drawer."
@@ -445,7 +445,7 @@
             "admin.marketplace.sla.settings",
             "to its own address"
         ],
-        "fields": 12,
+        "fields": 14,
         "old look": 0,
         "state": "composed",
         "composed": "The clock of an order drawn with its green, amber and red hours, and beside it how many orders are in time, running out and late; the shops over a limit show how far past the mark they are."

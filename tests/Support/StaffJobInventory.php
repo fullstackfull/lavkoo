@@ -151,10 +151,6 @@ final class StaffJobInventory
             'class' => self::ONE_RECORD, 'started' => 'Admin\Vendor\VendorController',
             'reason' => 'Welcomes the one seller the event names, created on that request.',
         ],
-        'App\Jobs\WriteACopyOfACustomersData' => [
-            'class' => self::NOT_STAFF_STARTED, 'started' => 'the customer, through CopyOfACustomersData',
-            'reason' => 'A customer asks for a copy of their own data, on the page of their account or in the app; the job carries the number of that one account.',
-        ],
         'App\Jobs\WritePlatformSitemap' => [
             'class' => self::PLATFORM_WIDE, 'started' => 'Admin\Settings\SiteMapController',
             'reason' => 'Writes the site map of every market. The screen that starts it answers a restricted employee like something that does not exist, and the job remembers who asked and does nothing if they have been restricted since (RemembersTheStaffWhoDispatchedIt).',

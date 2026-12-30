@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Services\Privacy\CopyOfACustomersData;
+use Brian2694\Toastr\Facades\Toastr;
 use Illuminate\Http\RedirectResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -25,6 +26,8 @@ class CustomerDataCopyController extends Controller
     {
         $written = $this->copy->read(customerId: (int) auth('customer')->id());
         if ($written === null) {
+            Toastr::warning(translate('no_copy_of_your_data_is_ready'));
+
             return redirect()->to(route('user-account') . '#my-data');
         }
 
