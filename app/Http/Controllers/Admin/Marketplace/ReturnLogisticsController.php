@@ -16,6 +16,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 /**
  * Admin returns logistics (Phase 3, Stage C). The RMA queue and its state transitions; receiving a
@@ -75,7 +76,6 @@ class ReturnLogisticsController extends BaseController
             return back()->withInput();
         }
 
-        $validated['restock'] = (bool) ($validated['restock'] ?? true);
         $rma = $this->returns->authorize($validated, auth('admin')->id(), 'admin');
         ToastMagic::success(translate('return_authorized') . ' — ' . $rma->reference);
 
@@ -96,10 +96,23 @@ class ReturnLogisticsController extends BaseController
         return back();
     }
 
-    public function receive(int $id): RedirectResponse
+    public function receive(Request $request, int $id): RedirectResponse
     {
         $rma = ReturnShipment::findOrFail($id);
-        $result = $this->returns->receive($rma, auth('admin')->id());
+
+        // Nobody else sees the goods: whoever receives them says whether they may be sold again, and nothing is assumed.
+        if ($rma->product_id && !in_array((string) $request['is_fit_for_sale'], ['0', '1'], true)) {
+            ToastMagic::error(translate('say_first_whether_the_goods_are_fit_for_sale'));
+
+            return back();
+        }
+
+        $result = $this->returns->receive(
+            rma: $rma,
+            by: auth('admin')->id(),
+            isFitForSale: $request->boolean('is_fit_for_sale'),
+            note: Str::limit((string) $request['note'], 500, ''),
+        );
 
         if ($result['ok']) {
             $msg = $result['restocked']

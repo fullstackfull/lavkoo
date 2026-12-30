@@ -13,7 +13,9 @@
         @if ($r->seller_id)<span><bdi>{{ $shops[$r->seller_id]['name'] ?? '' }}</bdi></span>@endif
         @if ($r->reason)<q dir="auto">{{ $r->reason }}</q>@endif
         <small class="k-num">{{ $r->reference }}</small>
-        @unless ($r->restock)<em>{{ translate('stays_off_the_shelf') }}</em>@endunless
+        @if ($r->created_by_type === \App\Services\Marketplace\GoodsThatCameBack::OPENED_BY)<span>{{ translate('its_order_was_marked_returned_or_failed') }}</span>@endif
+        @if ($r->isOpen() && $r->restock)<em>{{ translate('expected_back_fit_for_sale') }}</em>@elseif (! $r->isOpen() && ! $r->restock)<em>{{ translate('stays_off_the_shelf') }}</em>@endif
+        @if ($r->note)<q dir="auto">{{ $r->note }}</q>@endif
     </div>
     <div class="k-back__way">
         @if ($here === false)
@@ -26,9 +28,13 @@
     </div>
     <div class="k-back__do">
         @if (in_array($r->status, ['authorized','in_transit']))
-            <form action="{{ route('admin.marketplace.returns.receive', $r->id) }}" method="post">
-                @csrf <button class="k-btn k-btn--primary k-btn--sm" data-k-sure="{{ translate($r->restock && $r->product_id ? 'yes_put_it_on_the_shelf' : 'yes_it_is_here') }}">{{ translate('it_arrived') }}</button>
-            </form>
+            @if ($r->product_id)
+                <button class="k-btn k-btn--primary k-btn--sm" type="button" data-bs-toggle="collapse" data-bs-target="#rc-{{ $r->id }}" aria-expanded="false" aria-controls="rc-{{ $r->id }}">{{ translate('it_arrived') }}</button>
+            @else
+                <form action="{{ route('admin.marketplace.returns.receive', $r->id) }}" method="post">
+                    @csrf <button class="k-btn k-btn--primary k-btn--sm" data-k-sure="{{ translate('yes_it_is_here') }}">{{ translate('it_arrived') }}</button>
+                </form>
+            @endif
             @if ($r->status === 'authorized')
                 <button class="k-btn k-btn--quiet k-btn--sm" type="button" data-bs-toggle="collapse" data-bs-target="#tr-{{ $r->id }}" aria-expanded="false" aria-controls="tr-{{ $r->id }}">{{ translate('it_is_on_its_way') }}</button>
             @endif
@@ -37,6 +43,20 @@
             </form>
         @endif
     </div>
+    @if ($r->isOpen() && $r->product_id)
+        <div class="collapse k-back__sent" id="rc-{{ $r->id }}">
+            <form action="{{ route('admin.marketplace.returns.receive', $r->id) }}" method="post">
+                @csrf
+                <select name="is_fit_for_sale" class="form-control" required aria-label="{{ translate('are_the_goods_here_and_fit_for_sale') }}">
+                    <option value="" selected disabled>{{ translate('are_the_goods_here_and_fit_for_sale') }}</option>
+                    <option value="1">{{ translate('whole_and_unopened_put_them_on_the_shelf') }}</option>
+                    <option value="0">{{ translate('opened_damaged_or_expired_keep_them_off_the_shelf') }}</option>
+                </select>
+                <input type="text" name="note" class="form-control" maxlength="500" placeholder="{{ translate('what_did_you_see') }}" aria-label="{{ translate('what_did_you_see') }}">
+                <button class="k-btn k-btn--primary k-btn--sm">{{ translate('it_arrived') }}</button>
+            </form>
+        </div>
+    @endif
     @if ($r->status === 'authorized')
         <div class="collapse k-back__sent" id="tr-{{ $r->id }}">
             <form action="{{ route('admin.marketplace.returns.transit', $r->id) }}" method="post">

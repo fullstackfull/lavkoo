@@ -32,6 +32,7 @@ use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\MarketOfASettingsRow;
 use App\Services\Wallet\WalletCreditRefused;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
+use App\Services\Marketplace\GoodsThatCameBack;
 use App\Services\Fulfillment\OrderPaymentStatusByHand;
 use App\Services\OrderAddressUpdateService;
 use App\Services\OrderEditReturnAmountService;
@@ -836,7 +837,11 @@ class OrderController extends BaseController
         if ($waits = app(RefundApproval::class)->whyACancellationWaits(request: $request, order: $order)) {
             return response()->json(['status' => 0, 'message' => $waits]);
         }
-        $this->orderRepo->updateStockOnOrderStatusChange($request['id'], $request['order_status']);
+        $this->orderRepo->updateStockOnOrderStatusChange(
+            orderId: $request['id'],
+            status: $request['order_status'],
+            goodsAreFitForSale: $request->boolean(GoodsThatCameBack::FIELD),
+        );
 
         // RF-04: the move to the status IS the claim on whatever that move pays for, and what a cancellation gives back to the customer's
         // wallet is paid in the transaction that made the move. Whether this one pays, how much, once per order and with its line in the

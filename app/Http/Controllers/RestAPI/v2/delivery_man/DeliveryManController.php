@@ -215,12 +215,12 @@ class DeliveryManController extends Controller
             paymentMethod: (string) $order->payment_method,
             paymentIsPaid: $order->payment_status == 'paid',
         ))) {
-            return response()->json(['success' => 0, 'message' => translate(WhoConfirmsAPayment::toldOutsideTheOffice(refusalKey: $moneyFirst, paymentMethod: $order['payment_method']))], 200);
+            return response()->json(['success' => 0, 'message' => WhoConfirmsAPayment::toldOutsideTheOffice(refusalKey: $moneyFirst, paymentMethod: $order['payment_method'])], 200);
         }
 
         // This move adds the balance of an edit to what was paid, so a balance that is not cash waits as the order itself does.
         if ($request['status'] == 'delivered' && WhoConfirmsAPayment::hasABalanceThatIsNotCash(order: $order)) {
-            return response()->json(['success' => 0, 'message' => translate(WhoConfirmsAPayment::ONLY_THE_ADMINISTRATION)], 200);
+            return response()->json(['success' => 0, 'message' => WhoConfirmsAPayment::waitForTheAdministration()], 200);
         }
 
         if ($blockedReason = app(FulfillmentOrderGuard::class)->statusChangeBlockedReason(orderId: (int) $order->id, newStatus: (string) $request['status'])) {
@@ -525,7 +525,7 @@ class DeliveryManController extends Controller
             if ($this->customersCode->isMissingOn($held)) {
                 return 'enter_the_customers_delivery_code_first';
             }
-            if ($refusal = WhoConfirmsAPayment::refusalKey(order: $held)) {
+            if ($refusal = WhoConfirmsAPayment::refusal(order: $held)) {
                 return $refusal;
             }
 
@@ -539,7 +539,7 @@ class DeliveryManController extends Controller
         });
 
         if ($refusal !== null) {
-            $message = translate($refusal);
+            $message = $refusal;
 
             return response()->json(['message' => $message, 'errors' => [['code' => 'order', 'message' => $message]]], 403);
         }

@@ -5,14 +5,17 @@ namespace Tests\Feature\Inventory;
 use App\Models\Order;
 use App\Models\ReturnShipment;
 use App\Models\Seller;
+use App\Services\Marketplace\GoodsThatCameBack;
 use App\Services\Marketplace\ReturnLogisticsService;
 use App\Services\Marketplace\WhatAReturnWithNoLineRestocks;
 use App\Models\StockMovement;
+use App\Services\Platform\Policy;
 use App\Services\Returns\CrossBorderReturn;
 use App\Utils\OrderManager;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Fulfillment\AdminPagesTestCase;
@@ -47,6 +50,13 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
         parent::setUp();
 
         $this->buildTheTablesTheseRoutesTouch();
+        // The readings of a shop that has every returned order go straight back on the shelf. The last section asks what ships: they wait for a look.
+        $this->returnedGoodsWaitForALook(false);
+    }
+
+    protected function returnedGoodsWaitForALook(bool $wait): void
+    {
+        app(Policy::class)->save([GoodsThatCameBack::SWITCH => $wait]);
     }
 
     /**
@@ -182,9 +192,9 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
     }
 
     /** The returns queue receiving goods: POST admin/marketplace/returns/{id}/receive. */
-    protected function receiveThroughThePanel(ReturnShipment $rma): void
+    protected function receiveThroughThePanel(ReturnShipment $rma, bool $isFitForSale = true): void
     {
-        $this->post(route('admin.marketplace.returns.receive', $rma->id))->assertRedirect();
+        $this->post(route('admin.marketplace.returns.receive', $rma->id), ['is_fit_for_sale' => (int) $isFitForSale])->assertRedirect();
     }
 
     /** The returns queue authorising a return: POST admin/marketplace/returns/store, exactly the form's own fields. */
@@ -1247,7 +1257,7 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
         $rma->update(['seller_id' => 5]);
 
         // POST api/v3/seller/returns/{id}/receive, as SellerApiAuthMiddleware hands it to the controller.
-        $request = Request::create('/api/v3/seller/returns/' . $rma->id . '/receive', 'POST');
+        $request = Request::create('/api/v3/seller/returns/' . $rma->id . '/receive', 'POST', ['restock' => true]);
         $request['seller'] = (new Seller())->forceFill(['id' => 5]);
         $answer = app(\App\Http\Controllers\RestAPI\v3\seller\SellerReturnController::class)->receive($request, $rma->id);
 
@@ -1256,5 +1266,197 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
         $this->assertSame(2, $body['restocked_units']);
         $this->assertSame(['asked' => 5, 'restocked' => 2, 'already_back' => 0, 'line_held' => 2], $body['clamped']);
         $this->assertSame(52, $this->reading()['current_stock']);
+    }
+
+    // ---- goods that came back wait until somebody looks at them (OPS-03, OPS-20) ------------------------------------------
+
+    /** @return array<string, array{string, string}> each status that brings goods back, by each of the two writers */
+    public static function statusesThatBringGoodsBack(): array
+    {
+        return [
+            'returned, in the panel' => ['changeStatusThroughThePanel', 'returned'],
+            'failed, in the panel' => ['changeStatusThroughThePanel', 'failed'],
+            'returned, by an app' => ['changeStatusThroughAnApp', 'returned'],
+            'failed, by an app' => ['changeStatusThroughAnApp', 'failed'],
+        ];
+    }
+
+    #[DataProvider('statusesThatBringGoodsBack')]
+    public function test_goods_of_a_returned_order_stay_off_sale_until_somebody_says_they_are_fit(string $change, string $status): void
+    {
+        $this->returnedGoodsWaitForALook(true);
+        $lineId = $this->soldLine(3, variant: 'Red', variations: [['type' => 'Red', 'price' => 10, 'sku' => 'R', 'qty' => 20]]);
+
+        $this->{$change}($status);
+        $this->{$change}($status);
+
+        $this->assertSame(['current_stock' => 50, 'variant_qty' => 20, 'movements' => []], $this->reading('Red'), 'nobody has seen the goods');
+        $this->assertSame($status, DB::table('order_details')->where('id', $lineId)->value('delivery_status'));
+        $waiting = ReturnShipment::where('order_details_id', $lineId)->get();
+        $this->assertCount(1, $waiting, 'a status set twice opens one return');
+        $this->assertSame([3, false, true], [$waiting[0]->qty, $waiting[0]->restock, $waiting[0]->isOpen()]);
+
+        $this->receiveThroughThePanel($waiting[0]);
+
+        $this->assertSame(53, $this->reading('Red')['current_stock']);
+        $this->assertSame(23, $this->reading('Red')['variant_qty']);
+        $this->assertSame([53, 0], $this->shelfAndClaim($lineId));
+    }
+
+    #[DataProvider('statusesThatBringGoodsBack')]
+    public function test_goods_that_are_not_fit_never_reach_the_shelf_whatever_the_order_is_marked_next(string $change, string $status): void
+    {
+        $this->returnedGoodsWaitForALook(true);
+        $lineId = $this->soldLine(3);
+        $this->{$change}($status);
+        $rma = ReturnShipment::where('order_details_id', $lineId)->sole();
+
+        $this->post(route('admin.marketplace.returns.receive', $rma->id), ['is_fit_for_sale' => 0, 'note' => 'the seal is broken'])->assertRedirect();
+
+        $this->assertSame([ReturnShipment::STATUS_RECEIVED, 'the seal is broken'], [$rma->fresh()->status, $rma->fresh()->note]);
+        foreach (['canceled', 'returned', 'failed'] as $next) {
+            $this->{$change}($next);
+            $this->assertSame([50, 0], $this->shelfAndClaim($lineId), $next);
+        }
+
+        $this->{$change}('processing');
+        $this->assertSame([47, 1], $this->shelfAndClaim($lineId), 'three other pieces have to be sent now');
+    }
+
+    public function test_whoever_marks_the_order_returned_with_the_goods_in_hand_says_it_there(): void
+    {
+        $this->returnedGoodsWaitForALook(true);
+        $lineId = $this->soldLine(3);
+
+        $this->post(route('admin.orders.status'), ['id' => self::ORDER, 'order_status' => 'returned', GoodsThatCameBack::FIELD => 1])->assertOk()->assertJson(['status' => 1]);
+
+        $this->assertSame([53, 0], $this->shelfAndClaim($lineId));
+        $this->assertSame(0, ReturnShipment::count());
+    }
+
+    #[DataProvider('writersOfAStatus')]
+    public function test_an_order_taken_up_again_while_its_goods_are_waited_for_keeps_the_figure_of_the_shelf(string $change): void
+    {
+        $this->returnedGoodsWaitForALook(true);
+        $lineId = $this->soldLine(3);
+
+        foreach ([1, 2] as $round) {
+            $this->{$change}('returned');
+            $this->{$change}('processing');
+            $this->assertSame([50, 1], $this->shelfAndClaim($lineId), "round {$round}");
+            $this->assertSame('processing', DB::table('order_details')->where('id', $lineId)->value('delivery_status'));
+            $this->assertSame(0, ReturnShipment::whereIn('status', [ReturnShipment::STATUS_AUTHORIZED, ReturnShipment::STATUS_IN_TRANSIT])->count(), 'nothing is waited for any more');
+        }
+    }
+
+    #[DataProvider('writersOfAStatus')]
+    public function test_a_line_whose_goods_came_back_in_two_conditions_puts_only_the_good_ones_on_the_shelf(string $change): void
+    {
+        $this->returnedGoodsWaitForALook(true);
+        $lineId = $this->soldLine(3);
+        $this->receiveThroughThePanel($this->authorizedReturn(1, $lineId), isFitForSale: false);
+        $this->assertSame([50, 1], $this->shelfAndClaim($lineId));
+
+        $this->{$change}('returned');
+        $rest = ReturnShipment::where('created_by_type', GoodsThatCameBack::OPENED_BY)->sole();
+        $this->assertSame(2, $rest->qty, 'one of the three was looked at already');
+
+        $this->receiveThroughThePanel($rest);
+        $this->assertSame([52, 0], $this->shelfAndClaim($lineId));
+
+        $this->{$change}('processing');
+        $this->assertSame([49, 1], $this->shelfAndClaim($lineId), 'the order is live for three again');
+    }
+
+    #[DataProvider('writersOfAStatus')]
+    public function test_a_cancelled_order_puts_its_goods_back_at_once_unless_they_are_on_their_way(string $change): void
+    {
+        $this->returnedGoodsWaitForALook(true);
+        $lineId = $this->soldLine(3);
+        $this->{$change}('canceled');
+        $this->assertSame([53, 0], $this->shelfAndClaim($lineId), 'they never left');
+
+        $this->{$change}('processing');
+        $this->authorizedReturn(3, $lineId);
+        $this->{$change}('canceled');
+        $this->assertSame([50, 1], $this->shelfAndClaim($lineId), 'they come back through their return');
+    }
+
+    public function test_the_panel_receives_nothing_until_it_is_said_whether_the_goods_are_fit(): void
+    {
+        $lineId = $this->soldLine(2);
+        $rma = $this->authorizedReturn(2, $lineId);
+
+        foreach ([[], ['is_fit_for_sale' => ''], ['is_fit_for_sale' => 'perhaps']] as $answer) {
+            $this->post(route('admin.marketplace.returns.receive', $rma->id), $answer)->assertRedirect();
+        }
+
+        $this->assertTrue($rma->fresh()->isOpen());
+        $this->assertSame([50, 1], $this->shelfAndClaim($lineId));
+    }
+
+    public function test_a_seller_app_that_does_not_say_the_goods_are_fit_keeps_them_off_the_shelf(): void
+    {
+        $lineId = $this->soldLine(2);
+        $rma = $this->authorizedReturn(2, $lineId);
+        $rma->update(['seller_id' => 5]);
+        $request = Request::create('/api/v3/seller/returns/' . $rma->id . '/receive', 'POST');
+        $request['seller'] = (new Seller())->forceFill(['id' => 5]);
+
+        $answer = app(\App\Http\Controllers\RestAPI\v3\seller\SellerReturnController::class)->receive($request, $rma->id);
+
+        $this->assertSame([200, false, 0], [$answer->status(), $answer->getData(true)['restocked'], $answer->getData(true)['restocked_units']]);
+        $this->assertSame(50, $this->reading()['current_stock']);
+    }
+
+    public function test_a_return_expects_no_goods_on_the_shelf_unless_somebody_says_so(): void
+    {
+        $this->soldLine(2);
+
+        $this->post(route('admin.marketplace.returns.store'), ['order_id' => self::ORDER, 'product_id' => self::PRODUCT, 'qty' => 1])->assertRedirect();
+
+        $this->assertFalse(ReturnShipment::sole()->restock);
+    }
+
+    public function test_where_the_installation_does_not_say_a_return_nobody_can_count_puts_nothing_on_the_shelf(): void
+    {
+        $settings = Env::getRepository();
+        $said = $settings->get('GCC_WHAT_A_RETURN_WITH_NO_LINE_RESTOCKS');
+        $settings->clear('GCC_WHAT_A_RETURN_WITH_NO_LINE_RESTOCKS');
+
+        try {
+            $shipped = (require config_path('gcc.php'))['refunds']['what_a_return_with_no_line_restocks'];
+        } finally {
+            $said === null || $settings->set('GCC_WHAT_A_RETURN_WITH_NO_LINE_RESTOCKS', $said);
+        }
+
+        $this->assertSame(WhatAReturnWithNoLineRestocks::NOTHING_UNTIL_A_LINE_NAMES_IT, $shipped);
+    }
+
+    public function test_goods_wait_for_a_look_where_nobody_decided_otherwise(): void
+    {
+        DB::table('business_settings')->where('type', GoodsThatCameBack::SWITCH)->delete();
+        cache()->flush();
+        $this->app->forgetInstance(Policy::class);
+
+        $this->assertTrue($this->app->make(GoodsThatCameBack::class)->waitForALook());
+    }
+
+    public function test_the_order_page_asks_for_the_goods_and_the_queue_offers_both_answers(): void
+    {
+        $this->returnedGoodsWaitForALook(true);
+        $asked = view('partials._are-the-goods-fit-for-sale')->render();
+        $this->assertStringContainsString('name="' . GoodsThatCameBack::FIELD . '"', $asked);
+        $this->assertStringContainsString('data-statuses="returned,failed"', $asked);
+
+        $this->returnedGoodsWaitForALook(false);
+        $this->assertStringNotContainsString(GoodsThatCameBack::FIELD, view('partials._are-the-goods-fit-for-sale')->render());
+
+        $this->authorizedReturn(1, $this->soldLine(1));
+        ReturnShipment::query()->update(['seller_id' => null]);
+        $queue = (string) $this->get(route('admin.marketplace.returns.index'))->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/<select name="is_fit_for_sale"[^>]*required/', $queue);
+        $this->assertStringContainsString('<option value="1">', $queue);
+        $this->assertStringContainsString('<option value="0">', $queue);
     }
 }

@@ -129,6 +129,11 @@ class PolicyRegistry
                     'type' => 'int', 'default' => 3, 'min' => 1, 'max' => 1000,
                     'label' => 'units_on_hand_before_unsold_stock_is_worth_raising',
                 ],
+                'returned_goods_wait_for_a_look' => [
+                    'type' => 'toggle', 'default' => true,
+                    'label' => 'goods_of_a_returned_order_wait_until_somebody_looks_at_them',
+                    'help' => 'off_puts_every_returned_or_failed_order_straight_back_on_the_shelf',
+                ],
             ],
         ],
 

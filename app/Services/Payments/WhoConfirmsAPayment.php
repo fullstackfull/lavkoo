@@ -14,9 +14,6 @@ use App\Services\Fulfillment\OrderPaymentStatusByHand;
  */
 final class WhoConfirmsAPayment
 {
-    /** The translation key of what the refused shop or rider is told. */
-    public const ONLY_THE_ADMINISTRATION = 'the_administration_confirms_this_payment_please_wait_for_it';
-
     private const CASH = 'cash_on_delivery';
 
     private const TRANSFER = 'offline_payment';
@@ -25,19 +22,25 @@ final class WhoConfirmsAPayment
     {
     }
 
-    public static function refusalKey(Order $order): ?string
+    /** What the refused shop or rider is told. */
+    public static function waitForTheAdministration(): string
+    {
+        return translate('the_administration_confirms_this_payment_please_wait_for_it');
+    }
+
+    public static function refusal(Order $order): ?string
     {
         if ($order->payment_method === self::CASH) {
             return null;
         }
 
-        return $order->payment_status !== 'paid' || self::hasABalanceThatIsNotCash(order: $order) ? self::ONLY_THE_ADMINISTRATION : null;
+        return $order->payment_status !== 'paid' || self::hasABalanceThatIsNotCash(order: $order) ? self::waitForTheAdministration() : null;
     }
 
     /** What a shop or a rider is told where a delivery waits for its money: they can record cash, and nothing but cash. */
     public static function toldOutsideTheOffice(string $refusalKey, ?string $paymentMethod): string
     {
-        return $paymentMethod === self::CASH ? $refusalKey : self::ONLY_THE_ADMINISTRATION;
+        return $paymentMethod === self::CASH ? translate($refusalKey) : self::waitForTheAdministration();
     }
 
     /** What an edit left to pay, while the customer has not chosen to pay it in cash. */

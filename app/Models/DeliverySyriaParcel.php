@@ -51,10 +51,10 @@ class DeliverySyriaParcel extends Model
     public function wordOfItsState(): ?string
     {
         return match ($this->dispatch_state) {
-            self::WAITS_FOR_PAYMENT => 'this_parcel_waits_until_the_payment_of_the_order_is_confirmed',
-            self::QUEUED => $this->attempts > 0 ? 'the_courier_did_not_answer_the_parcel_is_sent_again_soon' : 'this_parcel_is_on_its_way_to_the_courier',
-            self::SENDING => 'this_parcel_is_being_sent_to_the_courier_right_now',
-            self::FAILED => 'the_courier_did_not_take_this_parcel',
+            self::WAITS_FOR_PAYMENT => translate('this_parcel_waits_until_the_payment_of_the_order_is_confirmed'),
+            self::QUEUED => $this->attempts > 0 ? translate('the_courier_did_not_answer_the_parcel_is_sent_again_soon') : translate('this_parcel_is_on_its_way_to_the_courier'),
+            self::SENDING => translate('this_parcel_is_being_sent_to_the_courier_right_now'),
+            self::FAILED => translate('the_courier_did_not_take_this_parcel'),
             default => null,
         };
     }

@@ -58,7 +58,7 @@ use App\Services\Loyalty\PointsRecordedOnTheLines;
 use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\LinesOfOneOrder;
 use App\Services\Marketplace\PlatformWalletChain;
-use App\Services\Marketplace\RestockBudget;
+use App\Services\Marketplace\GoodsThatCameBack;
 use App\Services\Marketplace\WhatAnOrderIsCharged;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\CheckoutLegalAcceptance;
@@ -133,8 +133,9 @@ class OrderManager
         ];
     }
 
-    public static function getStockUpdateOnOrderStatusChange($order, $status): void
+    public static function getStockUpdateOnOrderStatusChange($order, $status, bool $goodsAreFitForSale = false): void
     {
+        $cameBack = app(GoodsThatCameBack::class);
         // Restore stock when an order is returned/failed/cancelled; take it back when it moves out of
         // those states. Each detail is handled in its own transaction where the `is_stock_decreased`
         // flag is flipped by a CONDITIONAL update that doubles as the idempotency guard — only the caller
@@ -152,7 +153,7 @@ class OrderManager
                 continue;
             }
 
-            DB::transaction(function () use ($detail, $status, $restoring) {
+            DB::transaction(function () use ($detail, $status, $restoring, $cameBack, $goodsAreFitForSale) {
                 $fromFlag = $restoring ? 1 : 0;
                 $toFlag = $restoring ? 0 : 1;
 
@@ -162,11 +163,15 @@ class OrderManager
                 // Read with the query builder and not the model: OrderDetail eager-loads its storage
                 // relation on every hydration, which this does not need and which needs a table a stock
                 // writer has no business requiring.
-                if (!DB::table('order_details')->where('id', $detail['id'])->lockForUpdate()->first()) {
+                $line = DB::table('order_details')->where('id', $detail['id'])->lockForUpdate()->first();
+                if (!$line) {
                     return;
                 }
 
-                $units = self::unitsThisStatusChangeMoves($detail, $restoring);
+                $takenUpAgain = $restoring ? null : $cameBack->unitsTakenUpAgain(line: $line);
+                $units = $takenUpAgain ?? ($restoring
+                    ? $cameBack->unitsForTheShelf(line: $line, status: $status, isFitForSale: $goodsAreFitForSale)
+                    : max(0, (int) $detail['qty']));
 
                 // A RESTORE THAT PUTS NOTHING BACK MUST NOT TAKE THE LINE'S CLAIM WITH IT. The flag is the
                 // claim on the line's units: 1 means they are off the shelf. Flipping it for a restore of
@@ -182,7 +187,10 @@ class OrderManager
                 $flipped = OrderDetail::where(['id' => $detail['id'], 'is_stock_decreased' => $fromFlag])
                     ->update(['is_stock_decreased' => $toFlag, 'delivery_status' => $status]);
 
-                if (!$flipped) {
+                // A line whose goods were still waited for never gave its claim back: it only follows the status.
+                if ($takenUpAgain !== null) {
+                    OrderDetail::where('id', $detail['id'])->update(['delivery_status' => $status]);
+                } elseif (!$flipped) {
                     return;   // already in the target state — another run handled it; do not touch stock
                 }
 
@@ -226,27 +234,6 @@ class OrderManager
                 app(InventoryService::class)->recordWhatAStatusMoved(before: $product, orderId: $detail['order_id'], units: $units, status: $status);
             });
         }
-    }
-
-    /**
-     * How many units this status change may move for one line.
-     *
-     * RESTORING puts back only what a return has not already put back. This writer used to move the whole
-     * line however much of it had come back through a received return, so a partial return followed by
-     * marking the order returned put four units back for three that left. The line's quantity is a budget
-     * shared with the return receipt (RestockBudget); the is_stock_decreased claim still guards the repeat,
-     * and this guards the overlap.
-     *
-     * RE-TAKING takes the whole line, NOT the remainder. A re-opened line is live for all of its units
-     * again, so all of them are committed to the customer again whatever came back earlier. Bounding this
-     * direction by the budget too left the shelf saying it held units that an open order had already
-     * promised -- an oversell, which is the one error this must not make.
-     */
-    private static function unitsThisStatusChangeMoves(array|object $detail, bool $restoring): int
-    {
-        return $restoring
-            ? app(RestockBudget::class)->unspentUnitsOf($detail['id'], $detail['qty'])
-            : max(0, (int) $detail['qty']);
     }
 
     /**

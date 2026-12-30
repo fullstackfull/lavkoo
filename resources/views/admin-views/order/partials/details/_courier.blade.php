@@ -87,7 +87,7 @@
                 </div>
                 @php($parcel = (getWebConfig(name: 'delivery_syria')['status'] ?? false) ? \App\Models\DeliverySyriaParcel::where('invoice_no', (string) $order['id'])->first() : null)
                 @if (!$isOver && $parcel?->wordOfItsState())
-                    <p class="k-note" role="status">{{ translate($parcel->wordOfItsState()) }}@if ($parcel->last_error): <span dir="auto">{{ $parcel->last_error }}</span>@endif</p>
+                    <p class="k-note" role="status">{{ $parcel->wordOfItsState() }}@if ($parcel->last_error): <span dir="auto">{{ $parcel->last_error }}</span>@endif</p>
                 @endif
                 <div class="k-order__ways">
                     @if (!$isOver)

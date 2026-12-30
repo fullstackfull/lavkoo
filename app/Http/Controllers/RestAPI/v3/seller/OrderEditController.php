@@ -145,7 +145,7 @@ class OrderEditController extends Controller
         }
 
         if (WhoConfirmsAPayment::aTransferOfTheBalanceWaits(order: $order)) {
-            $message = translate(WhoConfirmsAPayment::ONLY_THE_ADMINISTRATION);
+            $message = WhoConfirmsAPayment::waitForTheAdministration();
 
             return response()->json(['message' => $message, 'errors' => [['code' => 'order', 'message' => $message]]], 403);
         }

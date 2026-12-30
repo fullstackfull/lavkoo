@@ -277,7 +277,7 @@ class OrderController extends Controller
             paymentMethod: (string) $order->payment_method,
             paymentIsPaid: $order->payment_status == 'paid',
         ))) {
-            return response()->json(['success' => 0, 'message' => translate(WhoConfirmsAPayment::toldOutsideTheOffice(refusalKey: $moneyFirst, paymentMethod: $order['payment_method']))], 200);
+            return response()->json(['success' => 0, 'message' => WhoConfirmsAPayment::toldOutsideTheOffice(refusalKey: $moneyFirst, paymentMethod: $order['payment_method'])], 200);
         }
 
         if ($order->order_status == 'delivered') {
@@ -438,8 +438,8 @@ class OrderController extends Controller
                 ], 403);
             }
 
-            if ($request['payment_status'] == 'paid' && $refusal = WhoConfirmsAPayment::refusalKey(order: $order)) {
-                return response()->json(['success' => 0, 'message' => translate($refusal), 'errors' => [['code' => 'order', 'message' => translate($refusal)]]], 403);
+            if ($request['payment_status'] == 'paid' && $refusal = WhoConfirmsAPayment::refusal(order: $order)) {
+                return response()->json(['success' => 0, 'message' => $refusal, 'errors' => [['code' => 'order', 'message' => $refusal]]], 403);
             }
 
             if ($request['payment_status'] == 'paid') {

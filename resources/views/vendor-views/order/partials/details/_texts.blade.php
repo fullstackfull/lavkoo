@@ -8,6 +8,7 @@
 <span id="message-status-subtitle-text" data-text="{{ translate("you_will_not_be_able_to_revert_this") }}!"></span>
 <span id="message-status-confirm-text" data-text="{{ translate("yes_change_it") }}!"></span>
 <span id="message-status-cancel-text" data-text="{{ translate("cancel") }}"></span>
+@include('partials._are-the-goods-fit-for-sale')
 <span id="message-status-success-text" data-text="{{ translate("status_change_successfully") }}"></span>
 <span id="message-status-warning-text"
       data-text="{{ translate("account_has_been_deleted_you_can_not_change_the_status") }}"></span>

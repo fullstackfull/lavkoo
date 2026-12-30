@@ -8,7 +8,7 @@ table suffices**, and has a **compatibility, rollback and verification plan**. E
 itself — its class from what it does, its reason from its own docblock, its rollback from its own `down()`, and its verification
 from which test files name what it made. Nothing here is authored beside the code it describes, which is why it cannot drift from it.
 
-Boundary: the file date **`2026-11-07`**. The deployment baseline `698aa1e` contains every migration up to and including 2026-11-06 — the last four being `2026_11_05_100000_create_provider_fulfillment_tables.php`, `2026_11_05_100100_add_fulfillment_provider_to_products_table.php`, `2026_11_06_100000_widen_order_details_delivery_status_for_fulfillment.php`, `2026_11_06_100100_widen_order_details_variation_for_fulfillment.php` — so a migration dated earlier is in the baseline and is not this programme's to classify. There are 491 migrations in the tree; **187** are this programme's and are below.
+Boundary: the file date **`2026-11-07`**. The deployment baseline `698aa1e` contains every migration up to and including 2026-11-06 — the last four being `2026_11_05_100000_create_provider_fulfillment_tables.php`, `2026_11_05_100100_add_fulfillment_provider_to_products_table.php`, `2026_11_06_100000_widen_order_details_delivery_status_for_fulfillment.php`, `2026_11_06_100100_widen_order_details_variation_for_fulfillment.php` — so a migration dated earlier is in the baseline and is not this programme's to classify. There are 492 migrations in the tree; **188** are this programme's and are below.
 
 | Class | Migrations | What it means |
 |---|---:|---|
@@ -16,7 +16,7 @@ Boundary: the file date **`2026-11-07`**. The deployment baseline `698aa1e` cont
 | **new table + column** | 4 | makes a table and adds a column to one that already exists. Both halves are stated below. |
 | **column on an existing table** | 97 | a historical relation changes shape: a column is added to, or widened on, a table that already holds rows. |
 | **data only** | 6 | writes or removes rows and changes no shape. A registration, or a purge of something that must not survive the deploy. |
-| **index on an existing table** | 6 | adds or drops an index or a unique key on a table that already holds rows. No column is added and no row is written. |
+| **index on an existing table** | 7 | adds or drops an index or a unique key on a table that already holds rows. No column is added and no row is written. |
 
 **108 tables are new, and every one of them is named by at least one file under `tests/`** — the verification column below says by how many.
 
@@ -231,6 +231,7 @@ Boundary: the file date **`2026-11-07`**. The deployment baseline `698aa1e` cont
 | `2027_03_28_100000_find_the_products_of_a_market.php` | Every list of the shop asks for the products of one market, and no index began with the market: with sixteen thousand products in eight markets each question read the whole table. An installation whose products are not kept per market, or whose table has such an index already under any name, is left as it is. The index that keeps a code unique inside a market is not such an index: it begins with the market and says nothing of what is on sale. `docs/final-validation/evidence/market-index.md` has the times at 208,000 products. | changes an existing column in place | restores by its own statements | 780 test files, e.g. `tests/Feature/Pos/PosTillStockTest.php` |
 | `2027_03_29_100000_find_the_wallet_and_the_books_of_one_owner.php` | A delivery adds to the wallet of one shop and of one courier and writes the books of one order, and none of these tables could be searched by that owner: every such write read, and held, the rows of all the others, so two deliveries at the same moment stood in each other's way. Additive: a table that has such an index already under any name is left as it is, and no row changes. | changes an existing column in place; re-run is a no-op | restores by its own statements | 156 test files, e.g. `tests/Feature/Wallet/ReturnCreditTest.php` |
 | `2027_03_30_100000_keep_one_row_of_figures_per_product.php` | `commerce:metrics-refresh` writes one row of figures per product by `upsert()`, which needs a unique key to find the row by. Where the table has none, every run added a row for each product: a collection then showed a product once per run, and read all of them for every product. The figures are counted anew by the next run, so the newest row of each product is kept and the older ones go. A table with the key already is left as it is. | changes an existing column in place; re-run is a no-op | restores by its own statements | 6 test files, e.g. `tests/Feature/Queue/WhatTheClockRunsDoesItsWorkTest.php` |
+| `2027_03_31_100200_the_returns_of_an_order_line_are_found_by_their_line.php` | Every change of an order's status asks for the returns of its lines, so they are found by an index and not by reading the table. | changes an existing column in place; re-run is a no-op | restores by its own statements | 14 test files, e.g. `tests/Feature/Fulfillment/CrossBorderReturnTest.php` |
 
 ## What this register does NOT say
 

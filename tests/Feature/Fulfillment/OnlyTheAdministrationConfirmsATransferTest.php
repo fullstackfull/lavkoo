@@ -193,8 +193,8 @@ class OnlyTheAdministrationConfirmsATransferTest extends TestCase
         $this->assertSame(['confirmed', 'paid', 290.0, 0.0], $this->theRecord());
         $line = DB::table('audit_logs')->sole();
         $this->assertSame(['delivery_man', self::DELIVERY_MAN_ID, 'Rami Rider'], [$line->actor_type, (int) $line->actor_id, $line->actor_name]);
-        $this->assertSame(['payment_status' => 'paid', 'edit_due_amount' => 50], json_decode($line->before, true));
-        $this->assertSame(['payment_status' => 'paid', 'edit_due_amount' => 0], json_decode($line->after, true));
+        $this->assertEquals(['payment_status' => 'paid', 'edit_due_amount' => 50], json_decode($line->before, true), 'MySQL keeps the keys of a JSON column in its own order');
+        $this->assertEquals(['payment_status' => 'paid', 'edit_due_amount' => 0], json_decode($line->after, true), 'MySQL keeps the keys of a JSON column in its own order');
     }
 
     public function test_cash_on_delivery_is_written_and_delivered_as_it_was(): void

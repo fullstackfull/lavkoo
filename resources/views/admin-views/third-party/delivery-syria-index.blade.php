@@ -82,7 +82,7 @@
                 <header class="k-part__head"><h2 class="k-part__title" id="k-stuck-name">{{ translate('parcels_that_did_not_reach_the_courier') }}</h2><p class="k-part__lead">{{ translate('open_the_order_to_send_its_parcel_again') }}</p></header>
                 <ul class="k-signs">
                     @foreach ($parcelsThatDidNotGo as $parcel)
-                        <li><b><a href="{{ route('admin.orders.details', ['id' => $parcel->order_id]) }}">{{ translate('order') }} <span class="k-num" dir="ltr">#{{ $parcel->order_id }}</span></a></b><small>{{ translate($parcel->wordOfItsState()) }}</small><span dir="auto">{{ $parcel->last_error }}</span></li>
+                        <li><b><a href="{{ route('admin.orders.details', ['id' => $parcel->order_id]) }}">{{ translate('order') }} <span class="k-num" dir="ltr">#{{ $parcel->order_id }}</span></a></b><small>{{ $parcel->wordOfItsState() }}</small><span dir="auto">{{ $parcel->last_error }}</span></li>
                     @endforeach
                 </ul>
             </section>

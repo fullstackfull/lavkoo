@@ -46,7 +46,8 @@ class ReturnLogisticsService
     /**
      * Authorise a return. Starts the RMA in `authorized` — the goods have not moved yet.
      *
-     * @param array{order_id?: int, order_details_id?: int, refund_request_id?: int, product_id?: int, seller_id?: int, qty?: int, reason?: string, restock?: bool, note?: string} $data
+     * @param array{order_id?: int, order_details_id?: int, refund_request_id?: int, product_id?: int, seller_id?: int, qty?: int, reason?: string, restock?: bool, note?: string, reference?: string} $data
+     *        `restock` is what is expected of the goods. Nothing goes on the shelf unless it is said, here or when they are received.
      */
     public function authorize(array $data, int|string|null $by = null, string $byType = 'admin'): ReturnShipment
     {
@@ -55,7 +56,7 @@ class ReturnLogisticsService
             orderId: $data['order_id'] ?? null,
             productId: $data['product_id'] ?? null,
         ) + [
-            'reference' => $this->nextReference(),
+            'reference' => $data['reference'] ?? $this->nextReference(),
             'order_id' => $data['order_id'] ?? null,
             'order_details_id' => $this->lineThisReturnIsFor($data),
             'refund_request_id' => $data['refund_request_id'] ?? null,
@@ -64,7 +65,7 @@ class ReturnLogisticsService
             'qty' => max(1, (int) ($data['qty'] ?? 1)),
             'reason' => $data['reason'] ?? null,
             'status' => ReturnShipment::STATUS_AUTHORIZED,
-            'restock' => array_key_exists('restock', $data) ? (bool) $data['restock'] : true,
+            'restock' => (bool) ($data['restock'] ?? false),
             'note' => $data['note'] ?? null,
             'created_by' => $by,
             'created_by_type' => $byType,
@@ -103,15 +104,24 @@ class ReturnLogisticsService
      * asking for more than is left restocks what is left and says so in `clamped` — the operator is
      * told rather than quietly corrected.
      *
+     * `$isFitForSale` is what the person who opened the parcel says of the goods, and every door asks for it. Null leaves what the return itself says.
+     *
      * @return array{ok: bool, reason?: string, return?: ReturnShipment, restocked?: bool, balance_after?: int|null, restocked_units?: int, clamped?: array{asked: int, restocked: int, already_back: int, line_held: int}|null}
      */
-    public function receive(ReturnShipment $rma, int|string|null $by = null, string $byType = 'admin'): array
+    public function receive(ReturnShipment $rma, int|string|null $by = null, string $byType = 'admin', ?bool $isFitForSale = null, ?string $note = null): array
     {
         if (!$rma->isOpen()) {
             return ['ok' => false, 'reason' => 'return_is_not_in_a_receivable_state'];
         }
 
-        return DB::transaction(function () use ($rma, $by, $byType) {
+        return DB::transaction(function () use ($rma, $by, $byType, $isFitForSale, $note) {
+            // The line before the return, as a status that closes its order takes them. What earlier returns of the line put back is read further down without a
+            // lock, so the line is waited for before anything is read. On MySQL 8 a question about the schema is a read as well: it fixes what this transaction
+            // sees, and two returns of one line spent the same units.
+            if ($rma->order_details_id) {
+                DB::table('order_details')->where('id', $rma->order_details_id)->lockForUpdate()->value('id');
+            }
+
             // Callers load the return before this transaction, so two receipts of one return can both pass the
             // check above. Re-reading it under a row lock lets only the first one restock; the rest wait, then see it closed.
             $rma = ReturnShipment::whereKey($rma->getKey())->lockForUpdate()->first();
@@ -119,11 +129,8 @@ class ReturnLogisticsService
                 return ['ok' => false, 'reason' => 'return_is_not_in_a_receivable_state'];
             }
 
-            // What earlier returns of the line put back is read further down without a lock, so the line is waited for before anything is. On MySQL 8 a
-            // question about the schema is a read as well: it fixes what this transaction sees, and two returns of one line spent the same units.
-            if ($rma->restock && $rma->order_details_id) {
-                DB::table('order_details')->where('id', $rma->order_details_id)->lockForUpdate()->value('id');
-            }
+            $rma->restock = $isFitForSale ?? $rma->restock;
+            $rma->note = filled($note) ? $note : $rma->note;
 
             $restocked = false;
             $balanceAfter = null;
@@ -177,7 +184,8 @@ class ReturnLogisticsService
                     // followed could not restore them either because the claim was gone.
                     $mayRestock = false;
                     if ($restockedUnits > 0) {
-                        $completesTheLine = $alreadyBack + (int) $rma->qty >= max(0, (int) $line->qty);
+                        $completesTheLine = $alreadyBack + (int) $rma->qty >= max(0, (int) $line->qty)
+                            || app(GoodsThatCameBack::class)->settlesTheLine(return: $rma, line: $line);
                         $mayRestock = $completesTheLine
                             ? $this->claimTheLinesRestore($rma->order_details_id)
                             : (int) $line->is_stock_decreased === 1;
@@ -242,6 +250,14 @@ class ReturnLogisticsService
                 }
             }
 
+            // Goods that are not for sale are settled as well: the last of them closes the line, and nobody is left waiting for its units.
+            if (!$rma->restock && $rma->order_details_id && Schema::hasTable('order_details')) {
+                $line = $this->lockTheLineThisReturnIsFor($rma);
+                if ($line && app(GoodsThatCameBack::class)->settlesTheLine(return: $rma, line: $line)) {
+                    $this->claimTheLinesRestore($line->id);
+                }
+            }
+
             $rma->update([
                 'status' => $restocked ? ReturnShipment::STATUS_RESTOCKED : ReturnShipment::STATUS_RECEIVED,
                 'received_at' => now(),
@@ -250,7 +266,7 @@ class ReturnLogisticsService
             $this->audit?->record(
                 action: 'returns.received',
                 subject: ['type' => 'return_shipment', 'id' => $rma->id],
-                after: ['restocked' => $restocked, 'balance_after' => $balanceAfter, 'restocked_units' => $restocked ? $restockedUnits : 0, 'clamped' => $clamped, 'refused' => $refused],
+                after: ['fit_for_sale' => $rma->restock, 'restocked' => $restocked, 'balance_after' => $balanceAfter, 'restocked_units' => $restocked ? $restockedUnits : 0, 'clamped' => $clamped, 'refused' => $refused],
             );
 
             return [
@@ -364,8 +380,8 @@ class ReturnLogisticsService
                     'qty' => max(1, (int) $orderDetails->qty),
                     'reason' => $refund->refund_reason,
                     // Whether the goods can be sold again is a decision for whoever opens the box,
-                    // not for the moment the refund was approved.
-                    'restock' => true,
+                    // not for the moment the refund was approved: they are asked when they receive it.
+                    'restock' => false,
                 ],
                 by: $sellerId,
                 byType: $byType,

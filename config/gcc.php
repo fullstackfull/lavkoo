@@ -1592,16 +1592,16 @@ return [
         // the receipt then restocked the TYPED quantity in full -- 14 units put back against an order of 13, one unit of stock created
         // from nothing. The table and the reasoning are in `App\Services\Marketplace\WhatAReturnWithNoLineRestocks`.
         //
-        //   'as_today'                       the default: the typed quantity goes on the shelf, uncapped
-        //   'nothing_until_a_line_names_it'  the goods are RECEIVED and nothing is restocked; `refused` carries the reason so a person
+        //   'as_today'                       the typed quantity goes on the shelf, uncapped
+        //   'nothing_until_a_line_names_it'  the default: the goods are RECEIVED and nothing is restocked; `refused` carries the reason so a person
         //                                    decides where the units go -- the same shape as the cross-border refusal beside it (H1-13)
         //
-        // It ships on the default because turning it on REFUSES a restock a Saudi operator gets today, which is what the owner's rule of
-        // 2026-12-20 reserves, even though what it refuses is the invention of stock. A return that names its line is capped by the
-        // budget on both readings. An unrecognised value is read as the default, so a typo never silently refuses a restock.
+        // The stricter reading is the default since stage 1 of the repairs (OPS-03, OPS-20): nothing goes on the shelf that nobody can count. A return
+        // that names its line is capped by the budget on both readings. To reverse: GCC_WHAT_A_RETURN_WITH_NO_LINE_RESTOCKS=as_today. An
+        // unrecognised value is read as `as_today`, so a typo never silently refuses a restock.
         'what_a_return_with_no_line_restocks' => env(
             'GCC_WHAT_A_RETURN_WITH_NO_LINE_RESTOCKS',
-            App\Services\Marketplace\WhatAReturnWithNoLineRestocks::AS_TODAY,
+            App\Services\Marketplace\WhatAReturnWithNoLineRestocks::NOTHING_UNTIL_A_LINE_NAMES_IT,
         ),
 
         // Whether cancelling an order pays the customer's wallet back (E-13, finding E04-F10; e:331). Today a POS sale paid with the wallet
