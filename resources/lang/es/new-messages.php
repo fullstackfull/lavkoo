@@ -4802,7 +4802,7 @@ return [
 	'all_right_reserved' => 'Todos los derechos reservados',
 	'page_links' => 'Page links',
 	'privacy_policy' => 'Política de privacidad',
-	'refund_policy' => 'Refund policy',
+	'refund_policy' => 'Política de reembolso',
 	'preview' => 'Preview',
 	'this_section_you_can_view_the_mail_preview_after_action_on_editor_section.' => 'This section you can view the mail preview after action on editor section.',
 	'The school of life - emotional baggage tote bag - canvas tote bag (navy) x 1' => 'The school of life - emotional baggage tote bag - canvas tote bag (navy) x 1',
