@@ -10,8 +10,8 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 842 | 775 | 67 | 0 | 458 | 926 | 176 | 3504 | 172 |
-| [The platform panel](#the-platform-panel) | 485 | 461 | 24 | 0 | 302 | 691 | 105 | 2494 | 120 |
+| **All** | 842 | 775 | 67 | 0 | 458 | 930 | 180 | 3512 | 173 |
+| [The platform panel](#the-platform-panel) | 485 | 461 | 24 | 0 | 302 | 695 | 109 | 2502 | 121 |
 | [The vendor panel](#the-vendor-panel) | 105 | 99 | 6 | 0 | 71 | 122 | 20 | 483 | 22 |
 | [The website](#the-website) | 202 | 165 | 37 | 0 | 85 | 113 | 13 | 527 | 30 |
 | [Letters and sheets](#letters-and-sheets) | 50 | 50 | 0 | 0 | 0 | 0 | 38 | 0 | 0 |
@@ -49,7 +49,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [installation](platform/installation.json) | 9 | 9 | 0 | 0 | 0 | 5 | 0 | 22 | 0 |
 | [integrations](platform/integrations.json) | 5 | 5 | 0 | 0 | 1 | 7 | 0 | 29 | 0 |
 | [kohl](platform/kohl.json) | 2 | 2 | 0 | 0 | 2 | 2 | 2 | 37 | 4 |
-| [marketplace](platform/marketplace.json) | 32 | 32 | 0 | 0 | 16 | 78 | 2 | 145 | 0 |
+| [marketplace](platform/marketplace.json) | 32 | 32 | 0 | 0 | 16 | 82 | 6 | 150 | 1 |
 | [monitoring](platform/monitoring.json) | 35 | 35 | 0 | 0 | 6 | 18 | 1 | 59 | 0 |
 | [notification](platform/notification.json) | 2 | 2 | 0 | 0 | 0 | 3 | 0 | 6 | 2 |
 | [notification-accounts](platform/notification-accounts.json) | 1 | 1 | 0 | 0 | 1 | 2 | 0 | 9 | 0 |
@@ -77,7 +77,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [telemetry](platform/telemetry.json) | 27 | 27 | 0 | 0 | 1 | 12 | 0 | 30 | 0 |
 | [theme](platform/theme.json) | 4 | 4 | 0 | 0 | 0 | 21 | 1 | 33 | 4 |
 | [theme-features](platform/theme-features.json) | 2 | 2 | 0 | 0 | 0 | 4 | 0 | 5 | 2 |
-| [third-party](platform/third-party.json) | 18 | 17 | 1 | 0 | 62 | 43 | 1 | 129 | 2 |
+| [third-party](platform/third-party.json) | 18 | 17 | 1 | 0 | 62 | 43 | 1 | 132 | 2 |
 | [transaction](platform/transaction.json) | 9 | 9 | 0 | 0 | 1 | 3 | 4 | 15 | 0 |
 | [vat-tax](platform/vat-tax.json) | 2 | 0 | 2 | 0 | 0 | 1 | 0 | 7 | 0 |
 | [vendor](platform/vendor.json) | 14 | 14 | 0 | 0 | 3 | 24 | 5 | 56 | 4 |

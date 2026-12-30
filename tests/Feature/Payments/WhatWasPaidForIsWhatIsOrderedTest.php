@@ -167,7 +167,9 @@ class WhatWasPaidForIsWhatIsOrderedTest extends ApiAddressTestCase
         $this->assertSame(['pending'], DB::table('order_status_histories')->pluck('status')->all());
         $this->assertEquals([125.0], app(WhatAPaymentCovered::class)->of($order->id)->pluck('covered_amount')->map(floatval(...))->all());
 
-        $this->assertSame(125.0, app(WhatAPaymentCovered::class)->ofAnOrderThatCostsMore(order: Order::query()->sole()), 'the page of the order says so');
+        $this->assertSame(125.0, app(WhatAPaymentCovered::class)->ofAnOrderThatCostsMore(order: Order::query()->sole()));
+        $page = view('partials.order._paid-less-than-it-costs', ['order' => Order::query()->sole()])->render();
+        $this->assertMatchesRegularExpression('/data-paid-in-part>.*60\.00.*125\.00/s', $page, 'the page of the order names what is due and what was paid');
 
         digital_payment_place_orders(PaymentRequest::firstOrFail());
         $this->assertSame(1, DB::table('orders')->count(), 'a second word of the gateway finds the order that waits');
