@@ -22,6 +22,7 @@ use App\Services\Payments\AuctionCommissionRegister;
 use App\Services\Payments\OneAccountPerRegistration;
 use App\Services\Payments\PaymentFollowUps;
 use App\Services\Payments\PaymentSettlementScope;
+use App\Services\Payments\VisitOfAPayment;
 use App\Services\Payments\WhatWasPaidMatchesTheOrder;
 use App\Services\Payments\WalletTopUpRegister;
 use App\Services\Payments\WhatAPaymentIsWorth;
@@ -45,7 +46,7 @@ if (!function_exists('digital_payment_success')) {
     {
         PaymentStorefront::ofThePayment(payment: $paymentData, callback: static function () use ($paymentData): void {
             try {
-                digital_payment_place_orders($paymentData);
+                app(VisitOfAPayment::class)->during(payment: $paymentData, callback: static fn () => digital_payment_place_orders($paymentData));
             } catch (\Throwable $failure) {
                 // The money is taken: written down first, and then whoever settled the payment is told as before.
                 app(PaymentFollowUps::class)->orderWasNotBuilt(payment: $paymentData, why: $failure);

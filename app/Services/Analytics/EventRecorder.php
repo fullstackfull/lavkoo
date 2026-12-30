@@ -5,6 +5,7 @@ namespace App\Services\Analytics;
 use App\Services\Analytics\Support\PathNormalizer;
 use App\Services\Analytics\Support\AnalyticsPolicy;
 use App\Services\Monitoring\Support\Redactor;
+use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -38,6 +39,9 @@ use Illuminate\Support\Str;
  */
 class EventRecorder
 {
+    /** In the place of the channel, while the visit that was kept says that its visitor is not measured. */
+    private const NOT_MEASURED = '';
+
     /** @var array<int, array<string, mixed>> */
     private array $buffer = [];
 
@@ -46,11 +50,46 @@ class EventRecorder
 
     private bool $dropped = false;
 
+    /** The way the kept visit came in, or null while the visit is the one of this request. */
+    private ?string $keptChannel = null;
+
     public function __construct(
-        private readonly VisitorContext $context,
+        private VisitorContext $context,
         private readonly PathNormalizer $paths,
         private readonly \App\Services\Analytics\Support\PrivacyGate $privacy,
     ) {
+    }
+
+    /** @return array<string, scalar|null>|null the visit of this request, for {@see self::duringTheVisit()}: empty for a visitor who is not measured, null where the shop measures nobody */
+    public function visitToKeep(Request $request): ?array
+    {
+        if (!app(AnalyticsPolicy::class)->enabled()) {
+            return null;
+        }
+        $visit = $this->privacy->allows($request) ? $this->context->toKeep($request) : null;
+
+        return $visit === null ? [] : $visit + ['channel' => $this->channel($request)];
+    }
+
+    /**
+     * Records what the callback causes under a visit that was kept, and writes it at once: a command has no end of a request to write at. What this request
+     * has queued of its own stays queued under its own visit. What a visitor causes who was not to be measured is not recorded, whoever reports it.
+     *
+     * @param array<string, scalar|null> $kept as {@see self::visitToKeep()} answered it
+     */
+    public function duringTheVisit(array $kept, Closure $callback): mixed
+    {
+        $ofThisRequest = [$this->context, $this->buffer, $this->sessionDelta, $this->keptChannel];
+        [$this->context, $this->buffer, $this->sessionDelta, $this->keptChannel] = [
+            VisitorContext::ofAKeptVisit(kept: $kept), [], [], $kept === [] ? self::NOT_MEASURED : (string) ($kept['channel'] ?? 'web'),
+        ];
+
+        try {
+            return $callback();
+        } finally {
+            $this->flush();
+            [$this->context, $this->buffer, $this->sessionDelta, $this->keptChannel] = $ofThisRequest;
+        }
     }
 
     /**
@@ -69,7 +108,8 @@ class EventRecorder
             // from services that never pass through it — an order placed from the POS, a status
             // change made by an administrator — and a privacy setting that half the callers honour
             // is not a privacy setting.
-            if (!$this->privacy->allows($request)) {
+            // The visitor of a kept visit was asked when it was kept, and this request is somebody else's.
+            if ($this->keptChannel === self::NOT_MEASURED || ($this->keptChannel === null && !$this->privacy->allows($request))) {
                 return;
             }
 
@@ -97,7 +137,7 @@ class EventRecorder
                 'category' => $event->category(),
                 'visitor_id' => $visitorId,
                 'session_id' => null,          // filled on flush: one session lookup per request
-                'channel' => $this->channel($request),
+                'channel' => $this->keptChannel ?? $this->channel($request),
                 'user_type' => $this->context->userType(),
                 'user_id' => $this->context->userId(),
                 'entity_type' => $event->entityType !== null ? Str::limit($event->entityType, 24, '') : null,
