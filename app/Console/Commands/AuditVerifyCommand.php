@@ -12,7 +12,7 @@ class AuditVerifyCommand extends Command
 {
     private const SHOWN = 20;
 
-    protected $signature = 'gcc:audit:verify {--begin-anew : You know why the ties kept outside do not fit or why lines have no seal, such as an older copy of the database put back or a program that was still running during the update: from now on neither is an alarm for the lines there are now}';
+    protected $signature = 'gcc:audit:verify {--begin-anew : You know why the ties kept outside do not fit or why lines have no seal, such as an older copy of the database put back or a program that was still running during the update: from now on neither is an alarm, for the lines it lists}';
 
     protected $description = 'Say whether a line of the panel\'s audit trail was changed, removed or put in past the application, and tie the lines written since the last run. It changes no line';
 
@@ -25,7 +25,7 @@ class AuditVerifyCommand extends Command
         }
 
         if ($this->option('begin-anew')) {
-            $links->beginAnew();
+            $this->beginAnew(links: $links);
         }
 
         $found = $links->verify();
@@ -46,7 +46,7 @@ class AuditVerifyCommand extends Command
         }
 
         if ($found['accepted_unsealed'] > 0) {
-            $this->warn("{$found['accepted_unsealed']} line(s) have no seal and were accepted with --begin-anew, up to line {$outside->acceptedUpToLine()}. A later one is an alarm.");
+            $this->warn("{$found['accepted_unsealed']} line(s) have no seal and were accepted with --begin-anew, by their numbers: {$outside->accepted()}. Any other is an alarm.");
         }
 
         if ($found['untied_since'] !== null) {
@@ -67,5 +67,21 @@ class AuditVerifyCommand extends Command
         }
 
         return self::SUCCESS;
+    }
+
+    private function beginAnew(TrailLinks $links): void
+    {
+        ['accepted' => $accepted, 'refused' => $refused] = $links->beginAnew();
+        foreach ($accepted as $line) {
+            $this->line("Accepted without a seal: line {$line->id} ({$line->action}) of {$line->created_at}");
+        }
+
+        if ($accepted !== []) {
+            $this->warn('Whether these lines ever had a seal cannot be told from the database. Look at each: one you cannot explain was changed or put in past the application.');
+        }
+
+        if ($refused > 0) {
+            $this->warn("{$refused} line(s) without a seal were not accepted: they were tied once, and that tie does not hold any more or is gone.");
+        }
     }
 }

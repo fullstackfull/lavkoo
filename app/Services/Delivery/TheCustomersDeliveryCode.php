@@ -3,6 +3,8 @@
 namespace App\Services\Delivery;
 
 use App\Models\Order;
+use App\Services\Notification\PushToOneDevice;
+use App\Services\Storefront\OrderNotificationContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -20,6 +22,10 @@ final class TheCustomersDeliveryCode
     private const WRONG_CODES_ALLOWED = 5;
 
     private const WAIT_AFTER_THEM_IN_SECONDS = 900;
+
+    public function __construct(private readonly PushToOneDevice $push)
+    {
+    }
 
     public function isAskedFor(): bool
     {
@@ -64,10 +70,25 @@ final class TheCustomersDeliveryCode
     /** Gives the order a new code, which nobody has entered yet. */
     public function replace(Order $order): string
     {
-        $code = (string) random_int(100000, 999999);
-        $this->write($order, ['verification_code' => $code, 'verification_status' => 0]);
+        return $this->put(order: $order, code: $this->aNewCode());
+    }
 
-        return $code;
+    /**
+     * Sends the customer a new code, and says whether it left.
+     *
+     * A code the customer already has is not taken from them for one that did not reach them. An order that has none is given one all the same: the
+     * customer reads it on the page of the order.
+     */
+    public function sendANewOne(Order $order, ?string $toPhone): bool
+    {
+        $code = $this->aNewCode();
+        $isSent = filled($toPhone) && $this->send(order: $order, code: $code, toPhone: $toPhone);
+
+        if ($isSent || $this->codeOf($order) === null) {
+            $this->put(order: $order, code: $code);
+        }
+
+        return $isSent;
     }
 
     /** The code of the order, or nothing: an order the till sold over the counter holds a zero. */
@@ -76,6 +97,33 @@ final class TheCustomersDeliveryCode
         $code = (string) $order->verification_code;
 
         return trim($code, '0 ') === '' ? null : $code;
+    }
+
+    private function aNewCode(): string
+    {
+        return (string) random_int(100000, 999999);
+    }
+
+    private function put(Order $order, string $code): string
+    {
+        $this->write($order, ['verification_code' => $code, 'verification_status' => 0]);
+
+        return $code;
+    }
+
+    /** In the language of the customer and through the account of the market the order was sold in. */
+    private function send(Order $order, string $code, string $toPhone): bool
+    {
+        return OrderNotificationContext::within(order: $order, userType: 'customer', callback: fn (): bool => $this->push->send(
+            fcmToken: $toPhone,
+            data: [
+                'title' => translate('order_verification_code'),
+                'description' => translate('order_verification_code') . ' ' . $code,
+                'order_id' => $order->id,
+                'image' => '',
+                'type' => 'order',
+            ] + OrderNotificationContext::marketOf(order: $order),
+        ));
     }
 
     /** Written whatever the model in hand last read, because the row may have moved since. @param array<string, mixed> $columns */

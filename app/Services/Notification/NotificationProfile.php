@@ -67,10 +67,10 @@ final readonly class NotificationProfile
         return array_replace($settings, is_array($secrets) ? $secrets : []);
     }
 
-    /** Whether this account names its gateways at all, so that a channel whose senders ask gateway by gateway knows to stop asking elsewhere. */
+    /** Whether this account names a sender at all, Zender among them, so that a channel whose senders ask gateway by gateway knows to stop asking elsewhere. */
     public function namesGateways(): bool
     {
-        return is_array($this->setting('gateways'));
+        return is_array($this->setting('gateways')) || is_array($this->setting('zender'));
     }
 
     /**

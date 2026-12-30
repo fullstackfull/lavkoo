@@ -45,7 +45,7 @@ class NoTestReachesALiveProviderTest extends TestCase
      * not reach one either.
      *
      * Most are in `config/`, and `test_no_host_in_the_configuration_is_unclassified` is what keeps this list in step with it. Seven are
-     * NOT in any config and are written into `app/` instead -- `https://fcm.googleapis.com/fcm/send` in `Helpers.php`,
+     * NOT in any config and are written into `app/` instead -- `https://fcm.googleapis.com` in the push trait,
      * `translate.googleapis.com` in `language.php`, `identitytoolkit.googleapis.com` and `oauth2.googleapis.com` in the Firebase and
      * social sign-in services, `sa.myfatoorah.com` (the live portal a payment_url points at), `accept.paymob.com` and
      * `otp.lynomia.com` -- which is the more dangerous half, because no review of the configuration would have found them.

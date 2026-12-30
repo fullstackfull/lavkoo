@@ -538,7 +538,28 @@ trait PushNotificationTrait
 
     protected function sendPushNotificationToDevice(string $fcmToken, array $data): bool|string
     {
-        $postData = [
+        return $this->sendNotificationToHttp($this->messageToOneDevice($fcmToken, $data));
+    }
+
+    /**
+     * Whether the push service took the message. What {@see self::sendPushNotificationToDevice()} returns is the text of its answer, and a refusal is a text too.
+     *
+     * Each call is a message of its own: a code sent once more is not a replay of the one before it.
+     *
+     * @param array<string, mixed> $data
+     */
+    protected function leavesForTheDevice(string $fcmToken, array $data): bool
+    {
+        return self::wasTaken(answer: $this->askThePushService(data: $this->messageToOneDevice($fcmToken, $data), isAMessageOfItsOwn: true));
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     * @return array{message: array<string, mixed>}
+     */
+    private function messageToOneDevice(string $fcmToken, array $data): array
+    {
+        return [
             'message' => [
                 'token' => $fcmToken,
                 'data' => $this->deviceData($data),
@@ -555,7 +576,6 @@ trait PushNotificationTrait
                 ]
             ] + app(PartForBrowsers::class)->opening(page: $data['page'] ?? null)
         ];
-        return $this->sendNotificationToHttp($postData);
     }
 
     /**
@@ -672,6 +692,18 @@ trait PushNotificationTrait
      */
     protected function sendNotificationToHttp(array|null $data): bool|string|null
     {
+        return $this->askThePushService(data: $data);
+    }
+
+    /** What the push service counts as taken: an answer that is not a refusal, whether or not anything was thrown. */
+    private static function wasTaken(mixed $answer): bool
+    {
+        return is_object($answer) && method_exists($answer, 'successful') ? (bool) $answer->successful() : $answer !== false && $answer !== null;
+    }
+
+    /** @param bool $isAMessageOfItsOwn whether it is sent also where one like it, about the same order, was sent before */
+    private function askThePushService(array|null $data, bool $isAMessageOfItsOwn = false): mixed
+    {
         // Every attempt is stored and, where the operator has raised the budget, retried (I1-09). This method used to catch `Exception`
         // and return false, so a market whose Firebase service account had been revoked sent nothing and told nobody: there was no row,
         // no screen and no counter, and the only way to find out was for a customer to say the push never arrived. What FAILED is this
@@ -685,13 +717,11 @@ trait PushNotificationTrait
             recipientType: $recipientType,
             sentTo: $sentTo,
             send: fn (): mixed => $this->postOnePush($data),
-            succeeded: static fn (mixed $answer): bool => is_object($answer) && method_exists($answer, 'successful')
-                ? (bool) $answer->successful()
-                : $answer !== false && $answer !== null,
+            succeeded: self::wasTaken(...),
             // What this push is ABOUT, read out of the payload the caller has already built, so no sender had to be changed to gain a
             // message identity (I1-09). A payload that names no order, refund or auction names no business event, and such a push -- a
             // marketing blast, a broadcast -- is a replay of nothing and is never suppressed.
-            about: MessageIdentity::subjectOf(is_array($data) ? (array) ($data['message']['data'] ?? []) : []),
+            about: $isAMessageOfItsOwn ? null : MessageIdentity::subjectOf(is_array($data) ? (array) ($data['message']['data'] ?? []) : []),
         );
 
         // A phone whose app is gone is let go of here, once for every sender, because this is the last place that sees the push service's own

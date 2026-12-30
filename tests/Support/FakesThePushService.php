@@ -10,16 +10,16 @@ use Illuminate\Support\Facades\Http;
 /**
  * The push service at its HTTP boundary: a service account in the business settings (its private key is the throwaway key of the API test
  * base, which signs the token request) and Google's token endpoint and FCM both answering 200, so a test reads the requests that would have
- * left the server. Needs the business_settings table and useThrowawayPassportKeys().
+ * left the server. Needs the business_settings table and useThrowawayPassportKeys(), or a throwaway key handed over.
  */
 trait FakesThePushService
 {
     protected const FCM_SEND_URL = 'https://fcm.googleapis.com/v1/projects/lavkoo-test/messages:send';
 
-    protected function configureThePushService(): void
+    protected function configureThePushService(?string $privateKey = null): void
     {
-        DB::table('business_settings')->insert(['type' => 'push_notification_key', 'value' => json_encode([
-            'project_id' => 'lavkoo-test', 'client_email' => 'push@lavkoo-test.example', 'private_key' => config('passport.private_key'),
+        DB::table('business_settings')->updateOrInsert(['type' => 'push_notification_key'], ['value' => json_encode([
+            'project_id' => 'lavkoo-test', 'client_email' => 'push@lavkoo-test.example', 'private_key' => $privateKey ?? config('passport.private_key'),
         ])]);
         Cache::flush();
         Http::fake([

@@ -2,9 +2,12 @@
 
 namespace Tests\Feature\Security;
 
+use App\Services\Audit\LineNumbers;
 use App\Services\Audit\TiesKeptOutside;
 use App\Services\Audit\TrailLinks;
 use App\Services\AuditLogger;
+use Illuminate\Cache\ArrayStore;
+use Illuminate\Contracts\Cache\Store;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -12,8 +15,10 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Sleep;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\BuildsAuditLogTable;
 use Tests\Support\BuildsFulfillmentSchema;
+use Tests\Support\CapturesLogRecords;
 use Tests\TestCase;
 
 /** Whoever reaches the database can change the panel's audit trail, and a nightly look says so and where. */
@@ -21,6 +26,7 @@ class AnAuditLineChangedInTheDatabaseIsSeenTest extends TestCase
 {
     use BuildsAuditLogTable;
     use BuildsFulfillmentSchema;
+    use CapturesLogRecords;
 
     /** A folder of its own, for what is kept outside the database. */
     private string $outside;
@@ -180,12 +186,15 @@ class AnAuditLineChangedInTheDatabaseIsSeenTest extends TestCase
     public function test_lines_without_a_seal_are_accepted_up_to_the_moment_the_owner_says_so(): void
     {
         config(['monitoring.backup.directory' => $this->outside . '/copies']);
-        $unsealed = static fn (string $action): int => DB::table('audit_logs')->insertGetId(['action' => $action, 'created_at' => now(), 'updated_at' => now()]);
         $this->artisan('gcc:audit:verify')->assertSuccessful()->run();
-        [$first, $second] = [$unsealed('order.updated'), $unsealed('order.paid')];
+        [$first, $second] = [$this->aLineWithoutASeal('order.updated'), $this->aLineWithoutASeal('order.paid')];
         $this->artisan('gcc:audit:verify')->expectsOutputToContain("Line {$first} (order.updated) has no seal")->assertFailed()->run();
 
-        $this->artisan('gcc:audit:verify --begin-anew')->expectsOutputToContain("2 line(s) have no seal and were accepted with --begin-anew, up to line {$second}")->assertSuccessful()->run();
+        $this->artisan('gcc:audit:verify --begin-anew')
+            ->expectsOutputToContain("Accepted without a seal: line {$first} (order.updated) of " . DB::table('audit_logs')->where('id', $first)->value('created_at'))
+            ->expectsOutputToContain("Accepted without a seal: line {$second} (order.paid) of ")
+            ->expectsOutputToContain("2 line(s) have no seal and were accepted with --begin-anew, by their numbers: {$first}-{$second}.")
+            ->assertSuccessful()->run();
 
         // The logs of old days are thrown away, and what was accepted is said again with each tie.
         File::move(glob($this->outside . '/audit-ties-*.log')[0], $this->outside . '/audit-ties-2020-01-01.log');
@@ -197,7 +206,7 @@ class AnAuditLineChangedInTheDatabaseIsSeenTest extends TestCase
         File::delete($logs[1]);
         $this->artisan('gcc:audit:verify')->expectsOutputToContain('2 line(s) have no seal')->assertSuccessful()->run();
 
-        $later = $unsealed('payout.approved');
+        $later = $this->aLineWithoutASeal('payout.approved');
         $this->artisan('gcc:audit:verify')->expectsOutputToContain("Line {$later} (payout.approved) has no seal")->assertFailed()->run();
     }
 
@@ -211,15 +220,133 @@ class AnAuditLineChangedInTheDatabaseIsSeenTest extends TestCase
         $this->artisan('gcc:audit:verify')->expectsOutputToContain("Between line 0 and line {$line} the trail is not what it was")->assertFailed()->run();
     }
 
-    /** An older copy put back has fewer lines, so what was accepted before says too much. */
-    public function test_the_last_word_of_the_owner_counts_and_not_the_highest_line(): void
+    /** What was accepted are the lines that were looked at, and not every line up to then. */
+    public function test_a_sealed_line_emptied_after_the_owner_has_looked_is_an_alarm(): void
+    {
+        $this->artisan('gcc:audit:verify')->assertSuccessful()->run();
+        app(AuditLogger::class)->record(action: 'payout.approved');
+        $sealed = (int) DB::table('audit_logs')->max('id');
+        $accepted = $this->aLineWithoutASeal('order.updated');
+        $this->artisan('gcc:audit:verify --begin-anew')->assertSuccessful()->run();
+
+        DB::table('audit_logs')->where('id', $sealed)->update(['action' => 'x', 'seal' => null]);
+
+        $this->artisan('gcc:audit:verify')->expectsOutputToContain("Line {$sealed} (x) has no seal")->doesntExpectOutputToContain("Line {$accepted} ")->assertFailed()->run();
+        $this->travel(2)->hours();
+        $this->artisan('gcc:audit:verify')->assertFailed()->run();
+        $this->artisan('gcc:audit:verify')->expectsOutputToContain("Line {$sealed} (x) has no seal")->assertFailed()->run();
+    }
+
+    /** @return array<string, array{callable}> */
+    public static function tiesThatNoLongerSpeakForALine(): array
+    {
+        return [
+            'its tie does not hold' => [static fn () => null],
+            'its tie was taken out' => [static fn () => DB::table('audit_log_links')->delete()],
+            'its tie was made to look like one of another key' => [static fn () => DB::table('audit_log_links')->update(['seal' => 'another:' . str_repeat('0', 64)])],
+        ];
+    }
+
+    /** The tie was made over the seal, so a line that is without one since was changed: this is not accepted with the others. */
+    #[DataProvider('tiesThatNoLongerSpeakForALine')]
+    public function test_a_tied_line_that_lost_its_seal_is_not_accepted(callable $andTheTie): void
+    {
+        $this->artisan('gcc:audit:verify')->assertSuccessful()->run();
+        DB::table('audit_logs')->where('id', 3)->update(['action' => 'x', 'seal' => null]);
+        $andTheTie();
+        $this->aLineWithoutASeal('order.updated');
+
+        $this->artisan('gcc:audit:verify --begin-anew')
+            ->expectsOutputToContain('Accepted without a seal: line 5 (order.updated)')
+            ->expectsOutputToContain('1 line(s) without a seal were not accepted')
+            ->expectsOutputToContain('Line 3 (x) has no seal')
+            ->doesntExpectOutputToContain('Accepted without a seal: line 3')
+            ->assertFailed()->run();
+        $this->artisan('gcc:audit:verify')->expectsOutputToContain('Line 3 (x) has no seal')->assertFailed()->run();
+    }
+
+    /** It had no seal when it was tied, and the tie says so. */
+    public function test_a_line_that_was_tied_without_a_seal_is_accepted(): void
+    {
+        $line = $this->aLineWithoutASeal('order.updated');
+        $this->travel(2)->hours();
+        $this->artisan('gcc:audit:verify')->assertFailed()->run();
+        $this->assertSame($line, (int) DB::table('audit_log_links')->value('up_to_line'));
+
+        $this->artisan('gcc:audit:verify --begin-anew')->expectsOutputToContain("Accepted without a seal: line {$line} ")->assertSuccessful()->run();
+    }
+
+    /** An older copy put back has other lines under the numbers that were accepted before. */
+    public function test_the_last_word_of_the_owner_counts_and_nothing_is_added_up(): void
     {
         $outside = app(TiesKeptOutside::class);
-        $outside->beginAnew(upToLine: 900);
-        $this->assertSame(900, $outside->acceptedUpToLine());
+        $outside->beginAnew(accepted: LineNumbers::of(numbers: [3, 7, 8, 9, 11]));
+        $this->assertSame('3, 7-9, 11', (string) $outside->accepted());
+        $this->assertSame([false, true, true, false, true], array_map($outside->accepted()->has(...), [2, 3, 8, 10, 11]));
 
         app(TrailLinks::class)->beginAnew();
-        $this->assertSame(4, $outside->acceptedUpToLine());
+        $this->assertSame('none', (string) $outside->accepted());
+        $this->assertFalse($outside->accepted()->has(3));
+    }
+
+    /** @return array<string, array{callable}> */
+    public static function storesWithoutAWorkingLock(): array
+    {
+        return [
+            'the table of the locks is not there' => [static fn () => config(['cache.stores.no-locks' => ['driver' => 'database', 'table' => 'cache', 'lock_table' => 'a_table_nobody_made']])],
+            'the store has no locks' => [function (): void {
+                Cache::extend('no-locks', fn () => Cache::repository(new class(new ArrayStore()) implements Store {
+                    public function __construct(private readonly ArrayStore $store) {}
+                    public function get($key) { return $this->store->get($key); }
+                    public function many(array $keys) { return $this->store->many($keys); }
+                    public function put($key, $value, $seconds) { return $this->store->put($key, $value, $seconds); }
+                    public function putMany(array $values, $seconds) { return $this->store->putMany($values, $seconds); }
+                    public function increment($key, $value = 1) { return $this->store->increment($key, $value); }
+                    public function decrement($key, $value = 1) { return $this->store->decrement($key, $value); }
+                    public function forever($key, $value) { return $this->store->forever($key, $value); }
+                    public function forget($key) { return $this->store->forget($key); }
+                    public function flush() { return $this->store->flush(); }
+                    public function getPrefix() { return ''; }
+                }));
+                config(['cache.stores.no-locks' => ['driver' => 'no-locks']]);
+            }],
+        ];
+    }
+
+    #[DataProvider('storesWithoutAWorkingLock')]
+    public function test_without_a_working_lock_the_lines_are_tied_and_it_is_told(callable $theStore): void
+    {
+        $theStore();
+        config(['cache.default' => 'no-locks']);
+        $log = $this->captureLog();
+
+        $this->assertSame(4, app(TrailLinks::class)->link());
+
+        $this->assertSame(1, DB::table('audit_log_links')->count());
+        $this->assertTrue($log->hasWarningThatContains('audit_trail.tied_without_taking_turns'));
+    }
+
+    /** What goes wrong while the lines are tied is neither hidden nor tried twice, with turns or without. */
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function test_an_error_of_the_tying_itself_is_told_as_that(bool $withTurns): void
+    {
+        $withTurns || Cache::shouldReceive('lock')->once()->andThrow(new \BadMethodCallException('no locks'));
+        $asked = 0;
+        DB::connection()->beforeExecuting(static function (string $query) use (&$asked): void {
+            if (str_starts_with(strtolower($query), 'insert into') && str_contains($query, 'audit_log_links')) {
+                $asked++;
+                throw new \PDOException('SQLSTATE[HY000]: General error: 1021 Disk full');
+            }
+        });
+
+        try {
+            app(TrailLinks::class)->link();
+            $this->fail('The error was hidden.');
+        } catch (\PDOException $error) {
+            $this->assertStringContainsString('Disk full', $error->getMessage());
+        }
+        $this->assertSame(1, $asked);
     }
 
     /** The database ends one of two checks that stand in each other's way, and asks for it to be tried once more. */
@@ -302,5 +429,11 @@ class AnAuditLineChangedInTheDatabaseIsSeenTest extends TestCase
     private function migration(): object
     {
         return require database_path('migrations/2027_03_31_100000_seal_the_lines_of_the_audit_trail.php');
+    }
+
+    /** As a program from before the seals writes it. */
+    private function aLineWithoutASeal(string $action): int
+    {
+        return DB::table('audit_logs')->insertGetId(['action' => $action, 'created_at' => now(), 'updated_at' => now()]);
     }
 }
