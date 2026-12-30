@@ -37,19 +37,20 @@ Go on only when the last line is `0`. One library, PhonePe, does not come from G
 
 ```bash
 git switch -c for-the-package <release>
-git diff --no-renames --diff-filter=D --name-only <old> <release> -- . ':!docs' ':!tests' ':!scripts' ':!.github' > ../gone.txt
-git restore --source=<old> --staged --worktree --pathspec-from-file=../gone.txt
+git diff --no-renames --diff-filter=D --name-only <old> <release> -- . ':!docs' ':!tests' ':!scripts' ':!.github' > ../stays-with-the-shop.txt
+git restore --source=<old> --staged --worktree --pathspec-from-file=../stays-with-the-shop.txt
 git restore --source=<old> --staged --worktree -- composer.json composer.lock package.json package-lock.json .htaccess public/.htaccess \
-    robots.txt sitemap.xml public/robots.txt public/sitemap.xml firebase-messaging-sw.js public/firebase-messaging-sw.js
+    artisan robots.txt sitemap.xml public/robots.txt public/sitemap.xml firebase-messaging-sw.js public/firebase-messaging-sw.js
 git commit -m "What the package does not carry"
 php scripts/deploy/build-overlay.php --base=<old> --head=for-the-package --outside=Modules --outside=public --out=../package --archive
 ```
 
-- The builder refuses a release that changes `composer.lock` or takes files away. That is why this branch, which is for the package only and is never joined, leaves those as the shop has them; they are done by hand in step 3 and 4. A file git does not know in `<old>` is left out of the command. When the builder still names a file, put that one back in the same way and do it by hand.
-- `Modules/` and `public/` go in only because `--outside` says so. Read first what changes there (`git diff <old> <release> -- Modules public`), the taxes above all.
+- The builder refuses a release that changes `composer.lock` or takes files away. That is why this branch, which is for the package only and is never joined, leaves those as the shop has them; the libraries, the rules of the web server and the old files have their own steps below. A file git does not know in `<old>` is left out of the command. When the builder still names a file (`artisan`, for example, when only its mode changed), put that one back in the same way and do it by hand.
+- `stays-with-the-shop.txt` is for the builder only. It names the shop's own languages and pictures too: it is **never** used on the server.
+- `Modules/` and `public/` go in only because `--outside` says so. When nothing changed in one of the two, the builder refuses its `--outside`: leave that one out. Read first what changes there (`git diff <old> <release> -- Modules public`), the taxes above all.
 - A migration nobody tried on a copy stops the builder. Try it on a copy; `--unrehearsed="<why>"` only says in the package that nobody did.
 
-Bring `package` and `gone.txt` to the server, into `$SIDE`.
+Bring `package` to the server, into `$SIDE`.
 
 ## 2. Before the change
 
@@ -67,8 +68,10 @@ bash "$SIDE/new/scripts/deploy/verify-backup.sh" --backup=<the folder it printed
 
 ```bash
 php "$SIDE/package/deploy.php" verify --app="$PWD"
-php "$SIDE/package/tools/server-reading.php" --app="$PWD" --out="$SIDE/reading.json"
+php "$SIDE/package/tools/server-reading.php" --app="$PWD" --out="$SIDE/reading.json" --commit=<old>
 ```
+
+`--commit` says which commit the shop runs. It is needed the first time, when no earlier release was brought by this tool; later the tool knows it.
 
 ## 3. The change
 
@@ -92,13 +95,28 @@ php artisan queue:restart
 ```
 
 - Was there a `config.php` in `$SIDE/cache-before`? Then this shop keeps its settings in one file: `php artisan config:cache` after the migration. Otherwise leave that command alone.
-- **The files the release takes away.** They are laid aside, not deleted. A key is left where it is: what becomes of it is the owner's decision, and the new rules of the web server hand out none.
+- **Old files of the program that are not used any more** are laid aside, not deleted. What the shop has and the release has not is **not** the same thing: its own languages, pictures and pages are among that. So the list is made from the other side: [`old-files.sha256`](old-files.sha256) names the files the older program had and the new one has not, each with its checksum. Only a file that is still word for word the one of the older program, and that this shop's own new program does not have either, comes on the list. First the list alone, which changes nothing:
 
 ```bash
-grep -viE '\.(p8|p12|pem|pfx|key|crt)$' "$SIDE/gone.txt" | while IFS= read -r file; do
-  if [ -f "$file" ]; then mkdir -p "$SIDE/gone/$(dirname "$file")" && mv "$file" "$SIDE/gone/$file"; fi
-done
+LC_ALL=C sha256sum -c "$SIDE/new/docs/operations/old-files.sha256" 2>/dev/null | sed -n 's/: OK$//p' | while IFS= read -r file; do
+  [ -e "$SIDE/new/$file" ] || printf '%s\n' "$file"
+done > "$SIDE/lay-aside.txt"
+wc -l "$SIDE/lay-aside.txt"; less "$SIDE/lay-aside.txt"
 ```
+
+  **Read it.** It holds pages, scripts and styles of the older program and nothing else. Take out every line you do not know. An empty list is right too: then there is nothing to do. Then:
+
+```bash
+while IFS= read -r file; do
+  case "/$file" in
+    /storage/*|/public/storage/*|/Modules/*|/public/Modules/*|/vendor/*|*/lang/*|*/upload/*|*/uploads/*|*/.*|*AuthKey*|*oauth-*|*.p8|*.p12|*.pem|*.pfx|*.key|*.crt)
+      echo "left where it is: $file"; continue ;;
+  esac
+  if [ -f "$file" ] && [ ! -e "$SIDE/new/$file" ]; then mkdir -p "$SIDE/gone/$(dirname "$file")" && mv "$file" "$SIDE/gone/$file"; fi
+done < "$SIDE/lay-aside.txt"
+```
+
+  The second half refuses languages, uploads, add-ons, hidden files and keys by itself, whatever stands on the list. What becomes of a key is the owner's decision, and the new rules of the web server hand out none.
 
 - `robots.txt`, `sitemap.xml` and `firebase-messaging-sw.js` the shop writes itself: they stay as they are.
 - `vendor/mpdf/mpdf/tmp` has to be writable for the website, or no invoice is made as a PDF.
@@ -175,7 +193,7 @@ Keep `$SIDE` for a week.
 - **It stays as it is** (the usual way). The migrations remain and nothing that was ordered is lost. The older program lives with the new tables and columns.
 - **The copy of step 2 is put back.** Only when the database itself is damaged: **everything ordered, paid and written since that copy is lost.** `RESTORE.txt` in the folder of the copy holds the line for it.
 
-Then the program:
+Then the program. When the new program does not even start, `php artisan down` ends with an error: go on with the next line, the shop does not answer anyway.
 
 ```bash
 php artisan down
@@ -193,3 +211,14 @@ php artisan up
 ```
 
 With the old `.htaccess` the web server hands out again what the new one refused: bring the new rules back as soon as the reason is found.
+
+## For whoever makes the release: the list of the old files
+
+`old-files.sha256` is written in the repository of the platform (the repositories of the shops do not hold its history) and goes into the release. `<first>` is the oldest program a shop may still run; run it once more for each other old one and join the lists.
+
+```bash
+git diff --no-renames --diff-filter=D --name-only <first> <release> -- . ':!docs' ':!tests' ':!scripts' ':!.github' ':!.claude' \
+  | grep -vE '^"|^(storage|public/storage|resources/lang|Modules|public/Modules|vendor|bootstrap/cache|backup)/|/(lang|uploads?|\.well-known)/|(^|/)\.|AuthKey|oauth-|\.(p8|p12|pem|pfx|key|crt)$|(robots\.txt|sitemap.*\.xml|firebase.*\.js)$' \
+  | while IFS= read -r file; do printf '%s  %s\n' "$(git show "<first>:$file" | sha256sum | cut -d' ' -f1)" "$file"; done \
+  | LC_ALL=C sort -k2 | uniq > docs/operations/old-files.sha256
+```

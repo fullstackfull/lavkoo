@@ -444,7 +444,10 @@ class TheShopTakesItsOwnCopiesTest extends TestCase
 
         try {
             $this->assertSame(1, Artisan::call('shop:restore-backup', ['copy' => $copy, '--database' => $empty]));
-            $this->assertStringContainsString($why, Artisan::output());
+            $said = Artisan::output();
+            $this->assertStringContainsString($why, $said);
+            // The numbers the plan for a bad day promises, and not only the name of the table.
+            $this->assertMatchesRegularExpression(['emptied-at-once' => '/EMPTY +orders +3 when/', 'lost-on-the-way' => '/DIFFERS orders +3 in the dump, restored 2/'][$loss] ?? '/^< (orders\t3|things_of_the_shop\t2)$/m', $said);
             $this->assertSame($wasLoaded, count(DB::select("show tables from `{$empty}`")) > 0);
             $this->assertStringStartsWith('FAILED: ', DB::table('monitoring_backups')->value('restore_test_result'));
             $this->assertSame('failing', app(BackupCheck::class)->run()->status);

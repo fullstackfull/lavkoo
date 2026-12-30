@@ -153,8 +153,9 @@ class ShopBackup
             // It ends well only when every table holds the rows the dump holds, so whatever else it says is a trial that failed.
             if ($loading->run() !== 0) {
                 $this->rememberTheTrial(from: $from, result: $why = $this->lastLines(process: $loading), failed: true);
+                preg_match_all('/^(?:  (?:DIFFERS|EMPTY) |[<>] ).*$/m', $loading->getOutput() . "\n" . $loading->getErrorOutput(), $numbers);
 
-                throw new RuntimeException($why);
+                throw new RuntimeException(implode("\n", ['', ...$numbers[0], $why]));
             }
 
             $files = $this->uploadsMissingFrom(list: $work . '/' . self::UPLOADS);
@@ -470,7 +471,7 @@ class ShopBackup
 
     private function lastLines(Process $process): string
     {
-        $said = array_filter(explode("\n", trim($process->getErrorOutput()) ?: trim($process->getOutput())), static fn (string $line): bool => !preg_match('/stopped unexpectedly|unfinished backup in/', $line));
+        $said = array_filter(explode("\n", trim($process->getErrorOutput()) ?: trim($process->getOutput())), static fn (string $line): bool => !preg_match('/^[<>] |stopped unexpectedly|unfinished backup in/', $line));
 
         return Str::limit(implode(' ', array_slice($said, -3)), 300) ?: 'a program of the server ended with ' . $process->getExitCode();
     }
