@@ -267,7 +267,11 @@ class AnOldSaudiAddressStaysAndAMarketsPageNamesItsOwnTest extends TestCase
     {
         $walks = new ArrayObject();
         $this->walkNoPage(walks: $walks);
-        $published = array_map(static fn (string $path): array => [$path, (string) file_get_contents($path), fileperms($path)], [public_path('sitemap.xml'), base_path('sitemap.xml'), StorefrontRobotsFile::path()]);
+        // A shop whose map was never written has no such file yet, and has none again when this is over.
+        $paths = [public_path('sitemap.xml'), base_path('sitemap.xml'), StorefrontRobotsFile::path()];
+        $unwritten = array_values(array_filter($paths, static fn (string $path): bool => !is_file($path)));
+        array_map('touch', $unwritten);
+        $published = array_map(static fn (string $path): array => [$path, (string) file_get_contents($path), fileperms($path)], $paths);
         array_map(static fn (array $file): bool => chmod($file[0], 0777), $published);
 
         try {
@@ -287,6 +291,7 @@ class AnOldSaudiAddressStaysAndAMarketsPageNamesItsOwnTest extends TestCase
                 file_put_contents($path, $content);
                 chmod($path, $mode & 07777);
             }
+            array_map('unlink', $unwritten);
             array_map('unlink', glob(public_path('sitemap-*-*.xml')) ?: []);
         }
     }

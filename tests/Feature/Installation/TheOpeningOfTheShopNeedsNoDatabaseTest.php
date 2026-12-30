@@ -94,8 +94,8 @@ class TheOpeningOfTheShopNeedsNoDatabaseTest extends TestCase
 
     public function test_a_language_the_shop_does_not_speak_is_answered_in_the_next_one_the_browser_names(): void
     {
-        $this->assertSame('es', $this->words(languages: 'fr-FR,fr;q=0.9,es;q=0.8,en;q=0.7')->code);
-        $this->assertSame('en', $this->words(languages: 'fr-FR')->code);
+        $this->assertSame('es', $this->words(languages: 'de-DE,de;q=0.9,es;q=0.8,en;q=0.7')->code);
+        $this->assertSame('en', $this->words(languages: 'de-DE')->code);
         $this->assertSame('rtl', $this->words(languages: 'ar-SA,ar')->direction());
     }
 
