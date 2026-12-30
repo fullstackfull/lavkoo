@@ -100,6 +100,9 @@ final class TheSignInOfAnAppIsKeptAsADigestTest extends TestCase
 
         $this->assertSame([''], DB::table('delivery_men')->distinct()->pluck('auth_token')->all());
         $this->asks('/api/v2/delivery-man/info', self::FROM_BEFORE)->assertUnauthorized();
+
+        $new = DeliveryMan::query()->create(['f_name' => 'New', 'l_name' => 'Rider', 'phone' => '0555000999', 'identity_number' => '1', 'identity_type' => 'id', 'identity_image' => '[]', 'password' => 'x', 'is_active' => 1]);
+        $this->assertSame('', DB::table('delivery_men')->where('id', $new->id)->value('auth_token'));
     }
 
     public function test_the_tokens_that_are_there_become_digests_and_still_open(): void

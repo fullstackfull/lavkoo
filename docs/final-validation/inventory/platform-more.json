@@ -356,6 +356,7 @@
 {"id":"JB-b1d2df3af9","kind":"job","surface":"platform","name":"Run Seller Bulk Job","key":"app/Jobs/RunSellerBulkJob.php","source":"app/Jobs/RunSellerBulkJob.php","market":"platform","role":"the queue"},
 {"id":"JB-cd10cad664","kind":"job","surface":"platform","name":"Drain Stock Events","key":"app/Jobs/SalesChannels/DrainStockEvents.php","source":"app/Jobs/SalesChannels/DrainStockEvents.php","market":"platform","role":"the queue"},
 {"id":"JB-5c429323ab","kind":"job","surface":"platform","name":"Send Email Job","key":"app/Jobs/SendEmailJob.php","source":"app/Jobs/SendEmailJob.php","market":"platform","role":"the queue"},
+{"id":"JB-7db588cbf5","kind":"job","surface":"platform","name":"Tell The Former Address","key":"app/Jobs/TellTheFormerAddress.php","source":"app/Jobs/TellTheFormerAddress.php","market":"platform","role":"the queue"},
 {"id":"JB-0e2daa9ba0","kind":"job","surface":"platform","name":"Write Platform Sitemap","key":"app/Jobs/WritePlatformSitemap.php","source":"app/Jobs/WritePlatformSitemap.php","market":"platform","role":"the queue"},
 {"id":"JB-b79ba453c8","kind":"job","surface":"platform","name":"Add Fund To Wallet Listener","key":"app/Listeners/AddFundToWalletListener.php","source":"app/Listeners/AddFundToWalletListener.php","market":"platform","role":"the queue"},
 {"id":"JB-528e409578","kind":"job","surface":"platform","name":"Customer Registration Listener","key":"app/Listeners/CustomerRegistrationListener.php","source":"app/Listeners/CustomerRegistrationListener.php","market":"platform","role":"the queue"},

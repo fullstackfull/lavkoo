@@ -42,7 +42,7 @@ trait SignsInWithApple
         if (!Schema::hasTable('login_setups')) {
             Schema::create('login_setups', static function (Blueprint $table): void {
                 $table->id();
-                $table->string('key');
+                $table->string('key')->nullable();
                 $table->text('value')->nullable();
                 $table->timestamps();
             });

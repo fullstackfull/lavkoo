@@ -116,7 +116,8 @@ final class ThePasswordOfANewAccountIsNotKeptReadableTest extends ApiAddressTest
         }
 
         $this->assertSame(0, DB::table('payment_requests')->where('additional_data', 'like', '%"password":%')->count());
-        $this->assertSame(['name' => 'Huda', 'l_name' => '', 'email' => null, 'phone' => '+966550000002', 'referral_code' => 'R2'], json_decode(DB::table('payment_requests')->where('id', $old)->value('additional_data'), true)['new_customer_info']);
+        // MySQL keeps the keys of a json column in an order of its own.
+        $this->assertEquals(['name' => 'Huda', 'l_name' => '', 'email' => null, 'phone' => '+966550000002', 'referral_code' => 'R2'], json_decode(DB::table('payment_requests')->where('id', $old)->value('additional_data'), true)['new_customer_info']);
         $this->assertSame('{"payment_mode":"web","new_customer_info":null}', DB::table('payment_requests')->where('id', $other)->value('additional_data'));
 
         foreach (['before' => $before, 'after' => DB::table('payment_requests')->where('id', $recent)->value('additional_data')] as $when => $additionalData) {

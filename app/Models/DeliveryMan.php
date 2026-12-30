@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * @property int $id
@@ -176,6 +177,12 @@ class DeliveryMan extends Model
     protected static function boot(): void
     {
         parent::boot();
+        // The column gives one and the same token to every rider who comes without one: a rider begins with none, until they sign in.
+        static::creating(static function (self $rider): void {
+            if (!array_key_exists('auth_token', $rider->getAttributes()) && Schema::hasColumn($rider->getTable(), 'auth_token')) {
+                $rider->auth_token = '';
+            }
+        });
         // A sign-in ends when the shop stops the rider, and when somebody else than the rider in their app chooses a new password.
         static::updating(static function (self $rider): void {
             if (!array_key_exists('auth_token', $rider->getAttributes())) {

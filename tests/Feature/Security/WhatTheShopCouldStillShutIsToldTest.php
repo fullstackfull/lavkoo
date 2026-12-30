@@ -18,8 +18,6 @@ final class WhatTheShopCouldStillShutIsToldTest extends TestCase
 {
     use OpensTheWholeShop;
 
-    private const EVERY_APP = 'until_the_client_ids_of_your_apps_are_entered_a_sign_in_made_for_another_app_is_taken_too';
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -37,14 +35,15 @@ final class WhatTheShopCouldStillShutIsToldTest extends TestCase
 
     public function test_the_page_of_the_social_sign_ins_asks_for_the_apps_of_the_shop_and_keeps_them(): void
     {
-        $this->get('/admin/third-party/social-login/view')->assertOk()->assertSee(translate(self::EVERY_APP))->assertSee('name="' . WhoAProviderVouchesFor::APP_CLIENTS . '"', false);
+        $everyApp = translate('until_the_client_ids_of_your_apps_are_entered_a_sign_in_made_for_another_app_is_taken_too');
+        $this->get('/admin/third-party/social-login/view')->assertOk()->assertSee($everyApp)->assertSee('name="' . WhoAProviderVouchesFor::APP_CLIENTS . '"', false);
 
         $this->post(route('admin.third-party.social-login.update', ['google']), ['client_id' => 'web', 'client_secret' => 's', WhoAProviderVouchesFor::APP_CLIENTS => "android-app\r\n ios-app"])->assertRedirect();
         Cache::flush();
 
         $this->assertSame("android-app\nios-app", collect(json_decode(DB::table('business_settings')->where('type', 'social_login')->value('value'), true))->firstWhere('login_medium', 'google')[WhoAProviderVouchesFor::APP_CLIENTS]);
         $this->assertSame([], WhoAProviderVouchesFor::housesThatDoNotAskForWhom());
-        $this->get('/admin/third-party/social-login/view')->assertOk()->assertDontSee(translate(self::EVERY_APP))->assertSee('ios-app');
+        $this->get('/admin/third-party/social-login/view')->assertOk()->assertDontSee($everyApp)->assertSee('ios-app');
     }
 
     public function test_the_page_of_security_tells_what_is_left_open_and_no_longer_what_was_shut(): void

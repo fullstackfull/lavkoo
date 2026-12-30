@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Schema;
  * tokens themselves are not kept anywhere: the code from before would ask these people to sign in again.
  *
  * A rider who had never signed in held the token the column gives by itself, which is one and the same for all of them. Nobody signed in with it: it goes,
- * and the column gives nothing by itself.
+ * and {@see \App\Models\DeliveryMan} no longer takes it.
  */
 return new class extends Migration {
     private const TABLES = ['sellers', 'seller_staff', self::RIDERS];
@@ -59,12 +59,6 @@ return new class extends Migration {
         $nobodys = array_filter([trim((string) $given, "'"), ...$shared]);
 
         $nobodys === [] ?: DB::table(self::RIDERS)->whereIn('auth_token', $nobodys)->update(['auth_token' => '']);
-
-        if (!in_array(trim((string) $given, "'"), ['', 'NULL'], true)) {
-            Schema::table(self::RIDERS, static function (Blueprint $blueprint): void {
-                $blueprint->string('auth_token')->default('')->change();
-            });
-        }
     }
 
     private static function keepTheDigest(string $table, object $person): void
