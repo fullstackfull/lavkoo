@@ -9,6 +9,7 @@ use App\Services\CustomerAccountDeletionService;
 use App\Services\Platform\Policy;
 use App\Services\Privacy\ClosedAccounts;
 use App\Services\Privacy\FormerlyClosedAccounts;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -202,6 +203,53 @@ class WhatFormerlyClosedAccountsLeftGoesOnlyWhenToldToTest extends TestCase
         }
 
         $this->assertSame([500, 120], array_column($this->linesOfTheAuditLog(), 'accounts'));
+    }
+
+    public function test_who_left_only_an_address_is_found_by_the_right_number(): void
+    {
+        $this->operatingRule(key: FormerlyClosedAccounts::IS_CLEARED, value: true);
+        // On a live shop the customer of an address is a text; elsewhere it is a number.
+        Schema::table('shipping_addresses', static fn (Blueprint $table) => $table->string('customer_id', 15)->nullable()->change());
+        $like = array_diff_key((array) DB::table('shipping_addresses')->first(), ['id' => 1]);
+        $address = static fn (int $customerId): array => ['customer_id' => (string) $customerId, 'is_guest' => 0] + $like;
+        $gone = range(2001, 2300);
+        $highest = self::HIGHEST_CUSTOMER;
+        DB::table('shipping_addresses')->insert(array_map($address, [...$gone, 0, 0, $highest, $highest + 1, $highest + 2]));
+        $kept = [
+            $this->aRow('support_tickets', ['customer_id' => 0]), $this->aRow('chattings', ['user_id' => 0, 'sent_by_customer' => 1]), $this->aRow('wishlists', ['customer_id' => 0]),
+            $this->aRow('wishlists', ['customer_id' => $highest + 1]), $this->aRow('support_tickets', ['customer_id' => $highest + 2]),
+        ];
+        $this->assertFalse(DB::table('users')->where('id', 0)->exists());
+        $this->assertSame(301, app(FormerlyClosedAccounts::class)->whatIsLeft()['accounts']);
+
+        $this->theNightlyRound();
+
+        $this->assertSame(0, DB::table('shipping_addresses')->whereIn('customer_id', array_map(strval(...), $gone))->count());
+        $this->assertSame([2, 1, 1, 1], array_map(static fn (int $number): int => DB::table('shipping_addresses')->where(['customer_id' => (string) $number, 'is_guest' => 0])->count(), [0, $highest, $highest + 1, $highest + 2]));
+        foreach ($kept as [$table, $id]) {
+            $this->assertTrue(DB::table($table)->where('id', $id)->exists(), $table);
+        }
+        $listed = DB::table('closed_customer_accounts')->orderBy('customer_id')->pluck('customer_id')->map(static fn (int|string $number): int => (int) $number)->all();
+        $this->assertSame([self::GONE, ...$gone], $listed);
+        $this->assertSame([301], array_column($this->linesOfTheAuditLog(), 'accounts'));
+        $this->assertSame(['accounts' => 0, 'rows' => 0], app(FormerlyClosedAccounts::class)->whatIsLeft());
+    }
+
+    public function test_a_line_of_the_list_that_names_nobody_clears_nothing(): void
+    {
+        $this->operatingRule(key: FormerlyClosedAccounts::IS_CLEARED, value: true);
+        $wrong = [0, self::HIGHEST_CUSTOMER + 1, WholeShop::STRANGER_ID];
+        DB::table('closed_customer_accounts')->insert(array_map(static fn (int $number): array => ['customer_id' => $number, 'closed_at' => now(), 'was_closed_before_the_list' => true], $wrong));
+        $kept = [$this->aRow('support_tickets', ['customer_id' => 0]), $this->aRow('wishlists', ['customer_id' => self::HIGHEST_CUSTOMER + 1])];
+        $before = $this->whatIsThere()['theirs'];
+
+        $this->theNightlyRound();
+
+        foreach ($kept as [$table, $id]) {
+            $this->assertTrue(DB::table($table)->where('id', $id)->exists(), $table);
+        }
+        $this->assertSame($before, $this->whatIsThere()['theirs']);
+        $this->assertFalse(DB::table('closed_customer_accounts')->whereIn('customer_id', $wrong)->exists());
     }
 
     public function test_nothing_goes_that_the_audit_log_cannot_tell(): void

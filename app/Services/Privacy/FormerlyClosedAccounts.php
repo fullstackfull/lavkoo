@@ -74,7 +74,7 @@ final class FormerlyClosedAccounts
             return 0;
         }
         $this->writeDownWhoIsFound(highest: $highest);
-        $due = $this->due();
+        $due = $this->due(highest: $highest);
         if ($due->isEmpty()) {
             return 0;
         }
@@ -146,7 +146,7 @@ final class FormerlyClosedAccounts
         foreach ($this->tables() as $table => $rule) {
             if ($found->count() < self::ACCOUNTS_IN_A_NIGHT) {
                 $found = $found->merge($this->ofGoneAccounts(table: $table, rule: $rule, highest: $highest, known: static fn (Builder $known): Builder => $known)
-                    ->distinct()->limit(self::ACCOUNTS_IN_A_NIGHT)->pluck("{$table}.{$rule['by']}")->map(intval(...)))->unique();
+                    ->distinct()->limit(self::ACCOUNTS_IN_A_NIGHT)->pluck("{$table}.{$rule['by']}")->map(static fn (int|string $number): int => (int) $number))->unique();
             }
         }
         DB::table(self::THE_LIST)->insertOrIgnore($found->take(self::ACCOUNTS_IN_A_NIGHT)
@@ -154,21 +154,23 @@ final class FormerlyClosedAccounts
     }
 
     /**
+     * Every number of the list is asked again: what goes cannot be brought back, so a line that names nobody or somebody who has an account is thrown away.
      * Who waits for something open waits like everybody else: at most the days the owner allows, counted from the night they were found.
      *
      * @return Collection<int, int> the numbers of the accounts
      */
-    private function due(): Collection
+    private function due(int $highest): Collection
     {
         $due = collect();
         $lastDay = now()->subDays($this->policy->int(ClosedAccounts::DAYS_KEPT));
         DB::table(self::THE_LIST)->where('was_closed_before_the_list', true)->whereNull('settled_at')
-            ->chunkById(self::ACCOUNTS_AT_A_TIME, function (Collection $accounts) use (&$due, $lastDay): bool {
+            ->chunkById(self::ACCOUNTS_AT_A_TIME, function (Collection $accounts) use (&$due, $lastDay, $highest): bool {
                 $found = $accounts->pluck('closed_at', 'customer_id');
-                $cameBack = DB::table('users')->whereIn('id', $found->keys())->pluck('id');
-                DB::table(self::THE_LIST)->whereIn('customer_id', $cameBack)->delete();
-                $open = $this->openMatters->ofEach($found->keys()->all());
-                $due = $due->merge($found->except($cameBack->all())
+                $haveAnAccount = DB::table('users')->whereIn('id', $found->keys())->pluck('id', 'id');
+                $gone = $found->filter(static fn (?string $since, int $customerId): bool => $customerId > 0 && $customerId <= $highest && !$haveAnAccount->has($customerId));
+                DB::table(self::THE_LIST)->whereIn('customer_id', $found->diffKeys($gone)->keys())->delete();
+                $open = $this->openMatters->ofEach($gone->keys()->all());
+                $due = $due->merge($gone
                     ->filter(static fn (?string $since, int $customerId): bool => !isset($open[$customerId]) || Carbon::parse($since)->lte($lastDay))->keys());
 
                 return $due->count() < self::ACCOUNTS_IN_A_NIGHT;

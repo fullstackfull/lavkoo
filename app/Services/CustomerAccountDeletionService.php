@@ -56,12 +56,14 @@ class CustomerAccountDeletionService
     public function closeAccount(User $customer): void
     {
         DB::transaction(function () use ($customer): void {
+            $wasInUse = !str_ends_with((string) $customer->email, self::CLOSED_EMAIL_DOMAIN);
             $isSomethingOpen = $this->openMatters->of(customerId: (int) $customer->id) !== [];
             $this->forgetsACustomer->forget(customer: $customer, keepsTheConversations: $isSomethingOpen);
             $staysForTheBooks = $this->holdsMoneyOrHistory($customer);
             $staysForTheBooks || $isSomethingOpen ? $this->anonymise($customer) : $customer->delete();
-            $this->closedAccounts->remember(customerId: (int) $customer->id, isSettled: !$isSomethingOpen, isRowKeptForWhatIsOpen: $isSomethingOpen && !$staysForTheBooks);
+            $this->closedAccounts->remember(customerId: (int) $customer->id, isSettled: !$isSomethingOpen, isRowKeptForWhatIsOpen: $isSomethingOpen && !$staysForTheBooks, wasInUse: $wasInUse);
         });
+        request()->attributes->set(ClosedAccounts::OF_THIS_REQUEST, (int) $customer->id);
         $this->copyOfTheirData->forget(customerId: $customer->id);
     }
 

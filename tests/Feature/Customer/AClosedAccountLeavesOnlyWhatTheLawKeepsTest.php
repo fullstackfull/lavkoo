@@ -2,12 +2,17 @@
 
 namespace Tests\Feature\Customer;
 
+use App\Http\Middleware\AdminMiddleware;
+use App\Http\Middleware\VerifyCsrfToken;
+use App\Models\Admin;
+use App\Services\Analytics\Support\PrivacyGate;
 use App\Services\Privacy\CopyOfACustomersData;
 use App\Services\Privacy\RecordsOfACustomer;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\PublicAnswers\OpensTheWholeShop;
 use Tests\Support\PublicAnswers\WholeShop;
 use Tests\TestCase;
@@ -82,6 +87,45 @@ class AClosedAccountLeavesOnlyWhatTheLawKeepsTest extends TestCase
         $this->assertNotNull($names[0]);
         $this->assertStringNotContainsString((string) WholeShop::CUSTOMER_ID . ':', $names[0]);
         $this->assertTrue(DB::table('telemetry_requests')->where('visitor_id', 'api:customer:' . WholeShop::STRANGER_ID)->exists(), 'The visits of somebody else keep their name.');
+    }
+
+    /** @return array<string, array{0: string}> */
+    public static function doorsOfTheCustomer(): array
+    {
+        return ['the app' => ['app'], 'the website' => ['web'], 'the panel' => ['panel']];
+    }
+
+    #[DataProvider('doorsOfTheCustomer')]
+    public function test_the_request_that_closes_the_account_does_not_write_the_number_down_again(string $door): void
+    {
+        foreach (['telemetry_requests', 'visit_sessions'] as $table) {
+            Schema::drop($table);
+        }
+        (require database_path('installation-tables/2026_08_18_000001_create_telemetry_tables.php'))->up();
+        $number = WholeShop::CUSTOMER_ID;
+        $this->withoutMiddleware(VerifyCsrfToken::class);
+        $this->signIn();
+        $yes = [PrivacyGate::APP_HEADER => PrivacyGate::ACCEPTED];
+        DB::table('orders')->where('customer_id', $number)->update(['order_status' => 'pending']);
+        $this->getJson("/api/v1/customer/account-delete/{$number}", $yes)->assertForbidden();
+        $this->assertSame([$number, "api:customer:{$number}", "api/v1/customer/account-delete/{$number}"], array_values((array) DB::table('telemetry_requests')->first(['user_id', 'visitor_id', 'path'])), 'Who still has an account is counted as before.');
+        DB::table('orders')->where('customer_id', $number)->update(['order_status' => 'delivered']);
+
+        match ($door) {
+            'app' => $this->getJson("/api/v1/customer/account-delete/{$number}", $yes)->assertOk(),
+            'web' => $this->withUnencryptedCookie(PrivacyGate::CONSENT_COOKIE, PrivacyGate::ACCEPTED)->post(route('account-delete', [$number]))->assertRedirect(),
+            'panel' => $this->closeOverThePanel(),
+        };
+
+        $this->assertFalse(DB::table('users')->where(['id' => $number, 'is_active' => 1])->exists());
+        $this->assertSame(2, DB::table('telemetry_requests')->count(), 'The request itself is still counted.');
+        foreach (['telemetry_requests', 'visit_sessions', 'analytics_visitors', 'analytics_sessions', 'analytics_events', 'monitoring_errors', 'monitoring_traces'] as $table) {
+            foreach (DB::table($table)->get() as $row) {
+                $this->assertFalse(($row->user_type ?? null) === 'customer' && (int) $row->user_id === $number, $table);
+                $this->assertNotSame("api:customer:{$number}", $row->visitor_id ?? null, $table);
+                $this->assertDoesNotMatchRegularExpression("~/{$number}(/|$)~", $row->path ?? '', $table);
+            }
+        }
     }
 
     public function test_the_row_that_stays_for_the_books_says_nothing_of_the_person(): void
@@ -196,6 +240,14 @@ class AClosedAccountLeavesOnlyWhatTheLawKeepsTest extends TestCase
     {
         $this->signIn();
         $this->getJson('/api/v1/customer/account-delete/' . WholeShop::CUSTOMER_ID)->assertOk();
+    }
+
+    private function closeOverThePanel(): void
+    {
+        auth('customer')->forgetUser();
+        auth('api')->forgetUser();
+        $this->withoutMiddleware(AdminMiddleware::class)->actingAs(Admin::query()->findOrFail(1), 'admin')
+            ->delete(route('admin.customer.delete', [WholeShop::CUSTOMER_ID]), ['all_the_same' => 1])->assertRedirect();
     }
 
     /** @return array<string, int> */

@@ -365,7 +365,7 @@ class PolicyRegistry
                 FormerlyClosedAccounts::IS_CLEARED => [
                     'type' => 'toggle', 'default' => false,
                     'label' => 'clear_what_formerly_closed_accounts_left_behind',
-                    'help' => 'it_cannot_be_brought_back_take_a_backup_of_the_database_and_the_pictures_first',
+                    'help' => 'addresses_baskets_conversations_and_pictures_go_for_good_take_a_backup_first',
                 ],
             ],
         ],

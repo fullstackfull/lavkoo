@@ -24,6 +24,9 @@ final class ClosedAccounts
 
     public const EMAIL_DOMAIN = '@deleted.invalid';
 
+    /** On the request that closed an account: whose it was. What is counted once the answer is out names them no more. */
+    public const OF_THIS_REQUEST = 'closed_customer_account';
+
     private const TABLE = 'closed_customer_accounts';
 
     /** Closed on one day and settled by the round of the next. */
@@ -35,12 +38,13 @@ final class ClosedAccounts
     {
     }
 
-    public function remember(int $customerId, bool $isSettled, bool $isRowKeptForWhatIsOpen = false): void
+    /** @param bool $wasInUse an account that was brought back and is closed again is closed anew, whatever the list said of the first time */
+    public function remember(int $customerId, bool $isSettled, bool $isRowKeptForWhatIsOpen = false, bool $wasInUse = true): void
     {
         if (Schema::hasTable(self::TABLE)) {
-            // An account that is closed twice was closed the first time: what waits does not wait longer for it.
+            // Closing an account that is closed already does not make what waits wait longer.
             DB::table(self::TABLE)->updateOrInsert(['customer_id' => $customerId], static fn (bool $isKnown): array => [
-                'settled_at' => $isSettled ? now() : null, 'is_row_kept_for_what_is_open' => $isRowKeptForWhatIsOpen, ...($isKnown ? [] : ['closed_at' => now()]),
+                'settled_at' => $isSettled ? now() : null, 'is_row_kept_for_what_is_open' => $isRowKeptForWhatIsOpen, ...($isKnown && !$wasInUse ? [] : ['closed_at' => now(), 'was_closed_before_the_list' => false]),
             ]);
         }
     }
@@ -84,6 +88,12 @@ final class ClosedAccounts
         });
 
         return $due->count();
+    }
+
+    /** What a page asked for names nobody whose account that very request closed. */
+    public static function withoutTheNumber(string $path, int $customerId): string
+    {
+        return implode('/', array_map(static fn (string $part): string => $part === (string) $customerId ? '{id}' : $part, explode('/', $path)));
     }
 
     private static function isClosed(Builder $account): Builder

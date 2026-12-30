@@ -65,22 +65,23 @@ final class ForgetsACustomer
     private function forgetByNumber(array $customerIds, bool $keepsTheConversations, bool $isSure = false): int
     {
         $deleted = 0;
-        $visits = [];
+        $whose = [];
         foreach (RecordsOfACustomer::byNumber() as $table => $rule) {
             $stays = $rule['becomes'] === RecordsOfACustomer::STAYS || ($keepsTheConversations && ($rule['waits'] ?? false));
             if (!$stays && RecordsOfACustomer::isHeldHere(table: $table, rule: $rule)) {
                 $rule['blank'] = array_intersect_key($rule['blank'] ?? [], array_flip(Schema::getColumnListing($table)));
                 $rows = DB::table($table)->whereIn("{$table}.{$rule['by']}", $customerIds)->where($rule['where'] ?? []);
-                $visits[$table] = ($isSure ? RecordsOfACustomer::onlyWhatIsSurelyACustomers(table: $table, rows: $rows) : $rows)->pluck("{$table}.id");
-                $deleted += $this->apply(table: $table, rule: $rule, ids: $visits[$table]);
+                $whose[$table] = ($isSure ? RecordsOfACustomer::onlyWhatIsSurelyACustomers(table: $table, rows: $rows) : $rows)->pluck("{$table}.{$rule['by']}", "{$table}.id");
+                $deleted += $this->apply(table: $table, rule: $rule, ids: $whose[$table]->keys());
             }
         }
         if (Schema::hasColumns('analytics_events', ['entity_type', 'entity_id'])) {
             // What was counted ABOUT an account, such as its registration, names it as the thing and not as the visitor.
             DB::table('analytics_events')->where('entity_type', 'customer')->whereIn('entity_id', array_map(strval(...), $customerIds))->update(['entity_id' => null]);
         }
+        $requests = ($whose['telemetry_requests'] ?? collect())->mapToGroups(static fn (int|string $customerId, int $request): array => [(int) $customerId => $request]);
         foreach ($customerIds as $customerId) {
-            $this->giveTheVisitorANameOfNobody(customerId: $customerId, requests: $visits['telemetry_requests'] ?? collect());
+            $this->giveTheVisitorANameOfNobody(customerId: $customerId, requests: $requests->get($customerId, collect()));
         }
 
         return $deleted;
@@ -103,6 +104,11 @@ final class ForgetsACustomer
         }
         foreach (Schema::hasColumn('telemetry_requests', 'visitor_id') ? $requests->chunk(self::ROWS_AT_A_TIME) : [] as $some) {
             DB::table('telemetry_requests')->whereIn('id', $some)->where('visitor_id', $known)->update(['visitor_id' => $nobody]);
+            // A closing that was refused before asked for a page that carries their number.
+            $asked = Schema::hasColumn('telemetry_requests', 'path') ? DB::table('telemetry_requests')->whereIn('id', $some)->where('path', 'like', "%account-delete/{$customerId}")->distinct()->pluck('path') : [];
+            foreach ($asked as $path) {
+                DB::table('telemetry_requests')->whereIn('id', $some)->where('path', $path)->update(['path' => ClosedAccounts::withoutTheNumber(path: $path, customerId: $customerId)]);
+            }
         }
     }
 
