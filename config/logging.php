@@ -54,6 +54,14 @@ return [
             'days' => 14,
         ],
 
+        // The newest tie of the audit trail, night by night (`App\Services\Audit\TiesKeptOutside`).
+        'audit_ties' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/audit-ties.log'),
+            'level' => 'info',
+            'days' => 400,
+        ],
+
         'slack' => [
             'driver' => 'slack',
             'url' => env('LOG_SLACK_WEBHOOK_URL'),

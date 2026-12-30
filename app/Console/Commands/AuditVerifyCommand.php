@@ -2,9 +2,9 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Audit\TiesKeptOutside;
 use App\Services\Audit\TrailLinks;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /** Made to run every night: says whether the panel's audit trail is what it was, and ties the lines written since. */
@@ -12,11 +12,11 @@ class AuditVerifyCommand extends Command
 {
     private const SHOWN = 20;
 
-    protected $signature = 'gcc:audit:verify';
+    protected $signature = 'gcc:audit:verify {--begin-anew : After an older copy of the database was put back on purpose: do not hold it against the ties kept outside before}';
 
     protected $description = 'Say whether a line of the panel\'s audit trail was changed, removed or put in past the application, and tie the lines written since the last run. It changes no line';
 
-    public function handle(TrailLinks $links): int
+    public function handle(TrailLinks $links, TiesKeptOutside $outside): int
     {
         if (!TrailLinks::areThere()) {
             $this->error('The audit trail has no seals yet: run php artisan migrate.');
@@ -24,8 +24,14 @@ class AuditVerifyCommand extends Command
             return self::FAILURE;
         }
 
+        if ($this->option('begin-anew')) {
+            $outside->beginAnew();
+        }
+
         $found = $links->verify();
         $tied = $links->link();
+        $newest = $links->newest();
+        $places = $newest === null ? [] : $outside->keep(tie: $newest);
 
         foreach (array_slice($found['broken'], 0, self::SHOWN) as $sentence) {
             $this->error($sentence);
@@ -33,6 +39,15 @@ class AuditVerifyCommand extends Command
 
         if ($found['unknown_key'] > 0) {
             $this->warn("{$found['unknown_key']} seal(s) were made with another APP_KEY and cannot be read. Put that key into APP_PREVIOUS_KEYS to check them.");
+        }
+
+        if ($found['other_clock'] > 0) {
+            $this->warn("The time of {$found['other_clock']} line(s) is read some hours apart from the moment they were written: the time zone of the shop or of its database was changed, or these times were.");
+        }
+
+        if ($found['untied_since'] !== null) {
+            Log::warning('audit_trail.was_not_tied', ['since' => $found['untied_since']]);
+            $this->warn("Lines since {$found['untied_since']} were not tied. That is so at the first run and after nights without one; otherwise ties were taken away.");
         }
 
         if ($found['broken'] !== []) {
@@ -43,9 +58,8 @@ class AuditVerifyCommand extends Command
         }
 
         $this->info("The audit trail holds: {$found['tied']} line(s) tied and {$found['sealed']} sealed. {$tied} more tied now.");
-        $newest = DB::table('audit_log_links')->orderByDesc('id')->first();
         if ($newest !== null) {
-            $this->line("The newest tie is number {$newest->id}, {$newest->seal}. Kept somewhere else, it shows later that nobody began the trail anew.");
+            $this->line("The newest tie is number {$newest->id}, {$newest->seal}. Written outside the database into: " . implode(', ', $places) . '.');
         }
 
         return self::SUCCESS;

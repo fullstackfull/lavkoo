@@ -23916,4 +23916,9 @@ return [
 	'i_have_read_it' => 'I have read it',
 	'the_assistant_wrote_this_read_it_before_it_is_saved' => 'The assistant wrote this. Read it before it is saved: it may be wrong about the product.',
 	'these_words_promise_that_a_product_heals' => 'These words promise that a product heals:',
+	'what_the_seals_of_this_trail_prove_and_what_not' => 'What the seals of this trail prove, and what they do not',
+	'what_the_seals_of_this_trail_prove' => 'Every line gets a seal when it is written, and each night the lines are tied together. A line that was changed, taken out or put in directly in the database is found by the nightly check, and so is an end that was cut off.',
+	'what_the_seals_of_this_trail_do_not_prove' => 'They do not show who changed a line and do not bring it back. A line from before the seals can be checked only from its first night on, and one that is taken out before its first night leaves no trace. Whoever has the files of the server as well as the database can make new seals. So the newest tie is also written into the log of the day and into the folder of the backups, if one is named: keep a copy of it outside this server.',
+	'the_newest_tie_of_the_trail' => 'The newest tie',
+	'no_night_has_tied_this_trail_yet' => 'No night has tied this trail yet.',
 ];

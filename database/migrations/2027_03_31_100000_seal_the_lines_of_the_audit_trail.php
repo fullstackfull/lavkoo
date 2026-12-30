@@ -12,7 +12,7 @@ return new class extends Migration {
     public function up(): void
     {
         if (Schema::hasTable('audit_logs') && !Schema::hasColumn('audit_logs', 'seal')) {
-            Schema::table('audit_logs', static fn (Blueprint $table) => $table->string('seal', 80)->nullable());
+            Schema::table('audit_logs', static fn (Blueprint $table) => $table->string('seal', 100)->nullable());
         }
 
         if (!Schema::hasTable('audit_log_links')) {

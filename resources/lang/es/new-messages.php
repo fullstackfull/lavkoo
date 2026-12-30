@@ -20387,4 +20387,9 @@ return [
 	'i_have_read_it' => 'Lo he leído',
 	'the_assistant_wrote_this_read_it_before_it_is_saved' => 'Esto lo escribió el asistente. Léalo antes de guardarlo: puede equivocarse sobre el producto.',
 	'these_words_promise_that_a_product_heals' => 'Estas palabras prometen que un producto cura:',
+	'what_the_seals_of_this_trail_prove_and_what_not' => 'Qué demuestran los sellos de este registro y qué no',
+	'what_the_seals_of_this_trail_prove' => 'Cada línea recibe un sello al escribirse y cada noche las líneas se atan entre sí. La revisión nocturna encuentra una línea cambiada, quitada o añadida directamente en la base de datos, y también un final recortado.',
+	'what_the_seals_of_this_trail_do_not_prove' => 'No muestran quién cambió una línea ni la devuelven. Una línea anterior a los sellos solo puede revisarse desde su primera noche, y la que se quita antes de su primera noche no deja rastro. Quien tenga los archivos del servidor además de la base de datos puede hacer sellos nuevos. Por eso el último lazo se escribe también en el registro del día y en la carpeta de las copias, si hay una indicada: guarde una copia fuera de este servidor.',
+	'the_newest_tie_of_the_trail' => 'El último lazo',
+	'no_night_has_tied_this_trail_yet' => 'Ninguna noche ha atado todavía este registro.',
 ];
