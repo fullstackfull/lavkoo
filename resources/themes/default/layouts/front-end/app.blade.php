@@ -396,7 +396,7 @@
 
 @if($__experience)
     @include('partials.experience.mobile-nav')
-    <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/signature.js') }}?v={{ @filemtime(public_path('assets/lavkoo/js/signature.js')) ?: 1 }}" defer></script>
+    <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/signature.js') }}" defer></script>
 @endif
 
 @stack('script')
