@@ -30791,4 +30791,13 @@ return [
 	'after_wrong_codes_the_door_stays_shut_for_:seconds_seconds_only' => 'بعد إدخال رموز خاطئة كثيرة يبقى الباب مغلقًا :seconds ثانية فقط',
 	'ten_minutes_are_600_seconds_whoever_guesses_codes_then_gets_nowhere' => 'عشر دقائق تساوي 600 ثانية، وعندها لا يصل من يخمّن الرموز إلى شيء.',
 	'open_the_page_of_wrong_tries_and_waiting' => 'افتح صفحة المحاولات الخاطئة والانتظار',
+	'after_wrong_codes_nobody_is_made_to_wait' => 'لا ينتظر أحد بعد إدخال رموز خاطئة',
+	'after_wrong_passwords_nobody_is_made_to_wait' => 'لا ينتظر أحد بعد إدخال كلمات مرور خاطئة',
+	'after_wrong_passwords_the_door_stays_shut_for_:seconds_seconds_only' => 'بعد كلمات مرور خاطئة كثيرة يبقى الباب مغلقًا :seconds ثانية فقط',
+	'make_them_wait_ten_minutes' => 'اجعلهم ينتظرون عشر دقائق',
+	'make_whoever_guesses_wait_ten_minutes' => 'هل تجعل من يخمّن ينتظر عشر دقائق؟',
+	'after_too_many_wrong_tries_the_door_stays_shut_for_600_seconds' => 'بعد محاولات خاطئة كثيرة يبقى الباب مغلقًا 600 ثانية.',
+	'where_not_one_wrong_try_was_allowed_five_are_allowed_then_everything_else_on_this_page_stays_as_it_is_saved' => 'حيث لم تكن أي محاولة خاطئة مسموحة يُسمح بخمس من الآن. وكل ما عدا ذلك في هذه الصفحة يبقى كما هو محفوظ.',
+	'the_shop_cannot_tell_its_visitors_apart' => 'المتجر لا يميّز زواره بعضهم من بعض',
+	'a_server_stands_in_front_of_the_shop_and_all_visitors_seem_to_come_from_it_until_its_address_is_entered_the_limits_against_guessing_are_wider' => 'يقف خادم أمام المتجر، مثل خادم شبكة توزيع المحتوى، ويبدو كل الزوار قادمين منه. وإلى أن يُكتب عنوانه على الخادم تبقى حدود منع التخمين أوسع حتى لا يحجب أحد الآخرين جميعًا.',
 ];

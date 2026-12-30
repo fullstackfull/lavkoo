@@ -13206,4 +13206,13 @@ return [
 	'after_wrong_codes_the_door_stays_shut_for_:seconds_seconds_only' => 'অনেকবার ভুল কোড দেওয়ার পর দরজা মাত্র :seconds সেকেন্ড বন্ধ থাকে',
 	'ten_minutes_are_600_seconds_whoever_guesses_codes_then_gets_nowhere' => 'দশ মিনিট মানে ৬০০ সেকেন্ড। তখন যে কোড অনুমান করে সে কিছুই পায় না।',
 	'open_the_page_of_wrong_tries_and_waiting' => 'ভুল চেষ্টা ও অপেক্ষার পাতা খুলুন',
+	'after_wrong_codes_nobody_is_made_to_wait' => 'ভুল কোডের পর কাউকে অপেক্ষা করতে হয় না',
+	'after_wrong_passwords_nobody_is_made_to_wait' => 'ভুল পাসওয়ার্ডের পর কাউকে অপেক্ষা করতে হয় না',
+	'after_wrong_passwords_the_door_stays_shut_for_:seconds_seconds_only' => 'অনেকবার ভুল পাসওয়ার্ডের পর দরজা মাত্র :seconds সেকেন্ড বন্ধ থাকে',
+	'make_them_wait_ten_minutes' => 'দশ মিনিট অপেক্ষা করান',
+	'make_whoever_guesses_wait_ten_minutes' => 'যে আন্দাজে চেষ্টা করে তাকে দশ মিনিট অপেক্ষা করাবেন?',
+	'after_too_many_wrong_tries_the_door_stays_shut_for_600_seconds' => 'অনেকবার ভুল চেষ্টার পর দরজা ৬০০ সেকেন্ড বন্ধ থাকে।',
+	'where_not_one_wrong_try_was_allowed_five_are_allowed_then_everything_else_on_this_page_stays_as_it_is_saved' => 'যেখানে একটিও ভুল চেষ্টা অনুমোদিত ছিল না সেখানে এখন থেকে পাঁচটি অনুমোদিত। এই পাতার বাকি সব যেমন সংরক্ষিত আছে তেমনই থাকে।',
+	'the_shop_cannot_tell_its_visitors_apart' => 'দোকান তার দর্শনার্থীদের আলাদা করে চিনতে পারে না',
+	'a_server_stands_in_front_of_the_shop_and_all_visitors_seem_to_come_from_it_until_its_address_is_entered_the_limits_against_guessing_are_wider' => 'দোকানের সামনে একটি সার্ভার আছে, যেমন CDN-এর, আর সব দর্শনার্থী সেখান থেকেই আসছে বলে মনে হয়। সার্ভারে তার ঠিকানা লেখা না পর্যন্ত আন্দাজ ঠেকানোর সীমা আরও চওড়া থাকে, যাতে একজন বাকি সবাইকে আটকে না দেয়।',
 ];

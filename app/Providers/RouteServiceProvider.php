@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Illuminate\Http\Request; 
 use App\Services\Platform\Policy;
+use App\Services\Monitoring\VisitorsBehindOneServer;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\RateLimiter;
@@ -348,7 +349,7 @@ class RouteServiceProvider extends ServiceProvider
          * an operator can make this is one request a second each.
          */
         RateLimiter::for('api-requests', static fn (Request $request): Limit => Limit::perMinute(
-            app(Policy::class)->int('api_requests_per_minute'),
+            $request->user() ? app(Policy::class)->int('api_requests_per_minute') : self::ofAnAddress($request, app(Policy::class)->int('api_requests_per_minute')),
         )->by($request->user()?->getAuthIdentifier() ?? $request->route()?->getDomain() . '|' . $request->ip()));
 
         // Opening the form is not an attempt: counted together, a person who opened it and mistyped twice was shut out. The pages keep a limit of their own, because the address of the
@@ -359,18 +360,23 @@ class RouteServiceProvider extends ServiceProvider
             $attempts = app(Policy::class)->int('auth_attempts_per_minute');
 
             if ($request->isMethodSafe()) {
-                return Limit::perMinute(max(self::SIGN_IN_PAGES_PER_MINUTE, $attempts))->by('pages|' . $request->ip());
+                return Limit::perMinute(self::ofAnAddress($request, max(self::SIGN_IN_PAGES_PER_MINUTE, $attempts)))->by('pages|' . $request->ip());
             }
 
-            return self::besideTheAccount(request: $request, ofTheAddress: Limit::perMinute($attempts)->by($request->ip()));
+            return self::besideTheAccount(request: $request, ofTheAddress: Limit::perMinute(self::ofAnAddress($request, $attempts))->by($request->ip()));
         });
 
         // The other steps of an account on the website: registering, a code, a new password. More than signing in is allowed, because one registration
         // takes several of them; the account that is named has the same limit of its own.
         RateLimiter::for('auth-steps', static fn (Request $request): Limit|array => $request->isMethodSafe() ? Limit::none() : self::besideTheAccount(
             request: $request,
-            ofTheAddress: Limit::perMinute(max(self::STEPS_OF_AN_ACCOUNT_PER_MINUTE, app(Policy::class)->int('auth_attempts_per_minute')))->by($request->ip()),
+            ofTheAddress: Limit::perMinute(self::ofAnAddress($request, max(self::STEPS_OF_AN_ACCOUNT_PER_MINUTE, app(Policy::class)->int('auth_attempts_per_minute'))))->by($request->ip()),
         ));
+    }
+
+    private static function ofAnAddress(Request $request, int $ofOneVisitor): int
+    {
+        return app(VisitorsBehindOneServer::class)->limitOfAnAddress(request: $request, ofOneVisitor: $ofOneVisitor);
     }
 
     /** @return Limit|list<Limit> the limit of the address, and one of the account where the request names one */

@@ -20383,4 +20383,13 @@ return [
 	'after_wrong_codes_the_door_stays_shut_for_:seconds_seconds_only' => 'Tras demasiados códigos incorrectos la puerta queda cerrada solo :seconds segundos',
 	'ten_minutes_are_600_seconds_whoever_guesses_codes_then_gets_nowhere' => 'Diez minutos son 600 segundos. Así, quien adivina códigos no llega a nada.',
 	'open_the_page_of_wrong_tries_and_waiting' => 'Abrir la página de intentos fallidos y espera',
+	'after_wrong_codes_nobody_is_made_to_wait' => 'Tras códigos erróneos nadie tiene que esperar',
+	'after_wrong_passwords_nobody_is_made_to_wait' => 'Tras contraseñas erróneas nadie tiene que esperar',
+	'after_wrong_passwords_the_door_stays_shut_for_:seconds_seconds_only' => 'Tras demasiadas contraseñas erróneas la puerta queda cerrada solo :seconds segundos',
+	'make_them_wait_ten_minutes' => 'Hacerles esperar diez minutos',
+	'make_whoever_guesses_wait_ten_minutes' => '¿Hacer esperar diez minutos a quien prueba al azar?',
+	'after_too_many_wrong_tries_the_door_stays_shut_for_600_seconds' => 'Tras demasiados intentos erróneos la puerta queda cerrada 600 segundos.',
+	'where_not_one_wrong_try_was_allowed_five_are_allowed_then_everything_else_on_this_page_stays_as_it_is_saved' => 'Donde no se permitía ningún intento erróneo, se permiten cinco desde entonces. Lo demás de esta página queda como está guardado.',
+	'the_shop_cannot_tell_its_visitors_apart' => 'La tienda no distingue a sus visitantes',
+	'a_server_stands_in_front_of_the_shop_and_all_visitors_seem_to_come_from_it_until_its_address_is_entered_the_limits_against_guessing_are_wider' => 'Hay un servidor delante de la tienda, como el de una CDN, y todos los visitantes parecen venir de él. Hasta que su dirección se indique en el servidor, los límites contra los intentos al azar son más amplios, para que nadie deje fuera a los demás.',
 ];

@@ -9,6 +9,7 @@
         @include('admin-views.system-setup.login-settings.partials.login-settings-menu')
 
         @php($firebaseOTPVerification = getWebConfig(name: 'firebase_otp_verification') ?? [])
+        @include('admin-views.system-setup.login-settings.partials._nobody-waits')
         <form action="{{ route('admin.system-setup.login-settings.otp-setup') }}" method="post" enctype="multipart/form-data" id="update-settings"
               class="k-pane k-sheet form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate"
               data-k-wrong-tries data-k-first="{{ translate('shut_at_the_first_wrong_try') }}" data-k-wrong="{{ translate('wrong_tries') }}" data-k-none="{{ translate('no_wait') }}"

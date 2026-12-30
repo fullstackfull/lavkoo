@@ -16,11 +16,9 @@ use Throwable;
  */
 final readonly class WhatIsLeftOpen
 {
-    private const A_SHORT_BLOCK_IN_SECONDS = 60;
-
     private const HOUSES = ['google' => 'Google', 'facebook' => 'Facebook'];
 
-    public function __construct(private Policy $policy, private AdminSecondFactor $secondFactor, private AdminStepUp $stepUp, private OneTimeCodeBlock $codes)
+    public function __construct(private Policy $policy, private AdminSecondFactor $secondFactor, private AdminStepUp $stepUp, private OneTimeCodeBlock $codes, private VisitorsBehindOneServer $visitors)
     {
     }
 
@@ -28,12 +26,23 @@ final readonly class WhatIsLeftOpen
     public function lines(): array
     {
         try {
-            return array_values(array_filter([...$this->houses(), $this->oldReleases(), $this->codeOfTheHighestRole(), $this->passwordAskedAgain(), $this->wrongCodes()]));
+            return array_values(array_filter([$this->visitorsThatLookLikeOne(), ...$this->houses(), $this->oldReleases(), $this->codeOfTheHighestRole(), $this->passwordAskedAgain(), $this->wrongCodes(), $this->wrongPasswords()]));
         } catch (Throwable $failure) {
             report($failure);
 
             return [];
         }
+    }
+
+    /** @return array<string, ?string>|null */
+    private function visitorsThatLookLikeOne(): ?array
+    {
+        return !$this->visitors->isSaidBy(request: request()) ? null : self::line(
+            loud: 'warning',
+            title: translate('the_shop_cannot_tell_its_visitors_apart'),
+            text: translate('a_server_stands_in_front_of_the_shop_and_all_visitors_seem_to_come_from_it_until_its_address_is_entered_the_limits_against_guessing_are_wider'),
+            server: 'TRUSTED_PROXIES',
+        );
     }
 
     /** @return list<array<string, ?string>> */
@@ -98,9 +107,27 @@ final readonly class WhatIsLeftOpen
     {
         $seconds = $this->codes->blockLength();
 
-        return $seconds >= self::A_SHORT_BLOCK_IN_SECONDS ? null : self::line(
+        return $seconds >= OneTimeCodeBlock::SHORTEST_THAT_COUNTS ? null : self::shortWait(title: $seconds === 0
+            ? translate('after_wrong_codes_nobody_is_made_to_wait')
+            : strtr(translate('after_wrong_codes_the_door_stays_shut_for_:seconds_seconds_only'), [':seconds' => InWords::figure(value: $seconds)]));
+    }
+
+    /** @return array<string, ?string>|null */
+    private function wrongPasswords(): ?array
+    {
+        $seconds = getWebConfig(name: 'temporary_login_block_time');
+
+        return $seconds === null || (int) $seconds >= OneTimeCodeBlock::SHORTEST_THAT_COUNTS ? null : self::shortWait(title: (int) $seconds === 0
+            ? translate('after_wrong_passwords_nobody_is_made_to_wait')
+            : strtr(translate('after_wrong_passwords_the_door_stays_shut_for_:seconds_seconds_only'), [':seconds' => InWords::figure(value: (int) $seconds)]));
+    }
+
+    /** @return array<string, ?string> */
+    private static function shortWait(string $title): array
+    {
+        return self::line(
             loud: 'warning',
-            title: strtr(translate('after_wrong_codes_the_door_stays_shut_for_:seconds_seconds_only'), [':seconds' => InWords::figure(value: $seconds)]),
+            title: $title,
             text: translate('ten_minutes_are_600_seconds_whoever_guesses_codes_then_gets_nowhere'),
             href: route('admin.system-setup.login-settings.otp-setup'),
             way: translate('open_the_page_of_wrong_tries_and_waiting'),

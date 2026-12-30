@@ -21,7 +21,11 @@ use Illuminate\Container\Attributes\Singleton;
 #[Singleton]
 final class OneTimeCodeBlock
 {
-    private const DEFAULT_LENGTH = 600;
+    /** In seconds: what a shop that has set nothing gets, and what the page of wrong tries offers to one that lets everybody go on at once. */
+    public const DEFAULT_LENGTH = 600;
+
+    /** Shorter than this nobody is made to wait who guesses. */
+    public const SHORTEST_THAT_COUNTS = 60;
 
     /** The seconds a row is still blocked for, and 0 when it is not blocked or the block has run out. */
     public function remainingSeconds(?object $row): int

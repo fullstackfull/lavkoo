@@ -23912,4 +23912,13 @@ return [
 	'after_wrong_codes_the_door_stays_shut_for_:seconds_seconds_only' => 'After too many wrong codes the door stays shut for only :seconds seconds',
 	'ten_minutes_are_600_seconds_whoever_guesses_codes_then_gets_nowhere' => 'Ten minutes are 600 seconds. Whoever guesses codes then gets nowhere.',
 	'open_the_page_of_wrong_tries_and_waiting' => 'Open the page of wrong tries and waiting',
+	'after_wrong_codes_nobody_is_made_to_wait' => 'After wrong codes nobody is made to wait',
+	'after_wrong_passwords_nobody_is_made_to_wait' => 'After wrong passwords nobody is made to wait',
+	'after_wrong_passwords_the_door_stays_shut_for_:seconds_seconds_only' => 'After too many wrong passwords the door stays shut for only :seconds seconds',
+	'make_them_wait_ten_minutes' => 'Make them wait ten minutes',
+	'make_whoever_guesses_wait_ten_minutes' => 'Make whoever guesses wait ten minutes?',
+	'after_too_many_wrong_tries_the_door_stays_shut_for_600_seconds' => 'After too many wrong tries the door stays shut for 600 seconds.',
+	'where_not_one_wrong_try_was_allowed_five_are_allowed_then_everything_else_on_this_page_stays_as_it_is_saved' => 'Where not one wrong try was allowed, five are allowed from then on. Everything else on this page stays as it is saved.',
+	'the_shop_cannot_tell_its_visitors_apart' => 'The shop cannot tell its visitors apart',
+	'a_server_stands_in_front_of_the_shop_and_all_visitors_seem_to_come_from_it_until_its_address_is_entered_the_limits_against_guessing_are_wider' => 'A server stands in front of the shop, such as that of a CDN, and all visitors seem to come from it. Until its address is entered on the server, the limits against guessing are wider, so that nobody shuts out everybody else.',
 ];

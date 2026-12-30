@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Services\AdminService;
+use App\Services\Monitoring\VisitorsBehindOneServer;
 use App\Services\Staff\AdminSecondFactor;
 use Closure;
 use Illuminate\Http\Request;
@@ -33,6 +34,8 @@ class AdminMiddleware
                 Auth::guard('admin')->logout();
                 return redirect($this->adminService->signInAddressOf(admin: $admin));
             }
+            app(VisitorsBehindOneServer::class)->learnFrom(request: $request);
+
             return $next($request);
         } else {
             abort(404);
