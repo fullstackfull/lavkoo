@@ -20369,4 +20369,11 @@ return [
 	'off_means_the_parcel_waits_until_you_confirm_the_payment_on_the_order_on_means_it_leaves_and_nothing_is_collected_at_the_door' => 'Desactivado: el paquete espera a que confirme el pago en el pedido. Activado: sale enseguida y no se cobra nada en la puerta.',
 	'parcels_that_did_not_reach_the_courier' => 'Paquetes que no llegaron al transportista',
 	'open_the_order_to_send_its_parcel_again' => 'Abra el pedido para volver a enviar su paquete.',
+	'this_payment_method_is_not_available_now' => 'Este método de pago no está disponible ahora. Elige otro.',
+	'cash_on_delivery_needs_something_to_deliver' => 'No hay nada que entregar en este pedido, así que no se puede pagar en efectivo a la entrega.',
+	'orders_one_customer_may_send_in_ten_minutes' => 'Pedidos que un cliente puede enviar en diez minutos',
+	'orders_one_address_may_send_in_ten_minutes' => 'Pedidos que se pueden enviar desde una dirección de internet en diez minutos',
+	'coupons_one_customer_may_try_in_ten_minutes' => 'Cupones que un cliente puede probar en diez minutos',
+	'coupons_one_address_may_try_in_ten_minutes' => 'Cupones que se pueden probar desde una dirección de internet en diez minutos',
+	'many_customers_of_one_telephone_company_share_one_address' => 'Muchos clientes de una misma compañía telefónica comparten una dirección; deja esta cifra alta.',
 ];

@@ -23898,4 +23898,11 @@ return [
 	'off_means_the_parcel_waits_until_you_confirm_the_payment_on_the_order_on_means_it_leaves_and_nothing_is_collected_at_the_door' => 'Off: the parcel waits until you confirm the payment on the order. On: it leaves at once and nothing is collected at the door.',
 	'parcels_that_did_not_reach_the_courier' => 'Parcels that did not reach the courier',
 	'open_the_order_to_send_its_parcel_again' => 'Open the order to send its parcel again.',
+	'this_payment_method_is_not_available_now' => 'This payment method is not available now. Choose another one.',
+	'cash_on_delivery_needs_something_to_deliver' => 'There is nothing to deliver in this order, so it cannot be paid in cash on delivery.',
+	'orders_one_customer_may_send_in_ten_minutes' => 'Orders one customer may send in ten minutes',
+	'orders_one_address_may_send_in_ten_minutes' => 'Orders one internet address may send in ten minutes',
+	'coupons_one_customer_may_try_in_ten_minutes' => 'Coupons one customer may try in ten minutes',
+	'coupons_one_address_may_try_in_ten_minutes' => 'Coupons that may be tried from one internet address in ten minutes',
+	'many_customers_of_one_telephone_company_share_one_address' => 'Many customers of one telephone company share one address, so keep this one high.',
 ];

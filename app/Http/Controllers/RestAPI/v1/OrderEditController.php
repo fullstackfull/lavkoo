@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\RestAPI\v1;
 
+use App\Services\Checkout\WaysToPay;
 use App\Services\Payments\CheckoutCurrency;
 use App\Events\DigitalProductOtpVerificationEvent;
 use App\Events\RefundEvent;
@@ -91,6 +92,8 @@ class OrderEditController extends Controller
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
         }
 
+        app(WaysToPay::class)->assertIsOpen(method: WaysToPay::WALLET);
+
         $user = Helpers::getCustomerInformation($request);
         if (!$user || $user === 'offline') {
             return response()->json(['message' => 'Unauthorized'], 401);
@@ -102,7 +105,7 @@ class OrderEditController extends Controller
         }
 
         if (getWebConfig('wallet_status') != 1 && $request['payment_method'] == 'wallet') {
-            return response()->json(['message' => translate('wallet_is_deactivated')], 401);
+            return response()->json(['message' => translate('wallet_is_deactivated')], 403);
         }
 
         $response = $this->payEditOrderDueByCustomerWallet(order: $order, customer: $user);

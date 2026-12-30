@@ -13043,4 +13043,11 @@ return [
 	'off_means_the_parcel_waits_until_you_confirm_the_payment_on_the_order_on_means_it_leaves_and_nothing_is_collected_at_the_door' => 'बंद: जब तक आप ऑर्डर पर भुगतान की पुष्टि नहीं करते, पार्सल रुका रहता है। चालू: वह तुरंत निकलता है और दरवाज़े पर कुछ नहीं लिया जाता।',
 	'parcels_that_did_not_reach_the_courier' => 'पार्सल जो कूरियर तक नहीं पहुँचे',
 	'open_the_order_to_send_its_parcel_again' => 'पार्सल दोबारा भेजने के लिए ऑर्डर खोलें।',
+	'this_payment_method_is_not_available_now' => 'यह भुगतान विधि अभी उपलब्ध नहीं है। कोई दूसरी चुनें।',
+	'cash_on_delivery_needs_something_to_deliver' => 'इस ऑर्डर में पहुँचाने के लिए कुछ नहीं है, इसलिए डिलीवरी पर नकद भुगतान नहीं हो सकता।',
+	'orders_one_customer_may_send_in_ten_minutes' => 'एक ग्राहक दस मिनट में कितने ऑर्डर भेज सकता है',
+	'orders_one_address_may_send_in_ten_minutes' => 'एक इंटरनेट पते से दस मिनट में कितने ऑर्डर भेजे जा सकते हैं',
+	'coupons_one_customer_may_try_in_ten_minutes' => 'एक ग्राहक दस मिनट में कितने कूपन आज़मा सकता है',
+	'coupons_one_address_may_try_in_ten_minutes' => 'एक इंटरनेट पते से दस मिनट में कितने कूपन आज़माए जा सकते हैं',
+	'many_customers_of_one_telephone_company_share_one_address' => 'एक ही टेलीफ़ोन कंपनी के कई ग्राहक एक पता साझा करते हैं, इसलिए यह संख्या ऊँची रखें।',
 ];

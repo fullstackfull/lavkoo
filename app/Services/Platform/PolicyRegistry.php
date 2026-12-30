@@ -287,6 +287,24 @@ class PolicyRegistry
                     'type' => 'int', 'default' => 3000, 'min' => 60, 'max' => 100000,
                     'label' => 'api_requests_allowed_per_minute_per_client',
                 ],
+                'checkout_orders_per_customer' => [
+                    'type' => 'int', 'default' => 30, 'min' => 5, 'max' => 100000,
+                    'label' => 'orders_one_customer_may_send_in_ten_minutes',
+                ],
+                'checkout_orders_per_address' => [
+                    'type' => 'int', 'default' => 300, 'min' => 20, 'max' => 100000,
+                    'label' => 'orders_one_address_may_send_in_ten_minutes',
+                    'help' => 'many_customers_of_one_telephone_company_share_one_address',
+                ],
+                'checkout_coupons_per_customer' => [
+                    'type' => 'int', 'default' => 30, 'min' => 5, 'max' => 100000,
+                    'label' => 'coupons_one_customer_may_try_in_ten_minutes',
+                ],
+                'checkout_coupons_per_address' => [
+                    'type' => 'int', 'default' => 300, 'min' => 20, 'max' => 100000,
+                    'label' => 'coupons_one_address_may_try_in_ten_minutes',
+                    'help' => 'many_customers_of_one_telephone_company_share_one_address',
+                ],
             ],
         ],
 

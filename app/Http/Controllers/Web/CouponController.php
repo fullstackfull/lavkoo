@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Services\Checkout\TriesAtCheckout;
 use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
 use App\Services\Analytics\Analytics;
@@ -18,6 +19,8 @@ class CouponController extends Controller
 {
     public function apply(Request $request): JsonResponse|RedirectResponse
     {
+        app(TriesAtCheckout::class)->countACoupon(request: $request);
+
         self::removeCurrentCouponActivity();
 
         $result = OrderManager::getTotalCouponAmount(request: $request, couponCode: $request['code']);

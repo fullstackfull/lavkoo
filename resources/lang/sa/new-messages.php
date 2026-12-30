@@ -21371,4 +21371,11 @@ ____________________________________________________on_search_engines_and_see_th
 	'off_means_the_parcel_waits_until_you_confirm_the_payment_on_the_order_on_means_it_leaves_and_nothing_is_collected_at_the_door' => 'عند الإيقاف: ينتظر الطرد حتى تؤكد الدفع في صفحة الطلب. عند التشغيل: يخرج فورًا ولا يُحصَّل شيء عند الباب.',
 	'parcels_that_did_not_reach_the_courier' => 'طرود لم تصل إلى شركة الشحن',
 	'open_the_order_to_send_its_parcel_again' => 'افتح الطلب لإعادة إرسال طرده.',
+	'this_payment_method_is_not_available_now' => 'طريقة الدفع هذه غير متاحة الآن. اختر طريقة أخرى.',
+	'cash_on_delivery_needs_something_to_deliver' => 'لا يوجد في هذا الطلب ما يُوصَّل، لذلك لا يمكن دفعه نقدًا عند الاستلام.',
+	'orders_one_customer_may_send_in_ten_minutes' => 'عدد الطلبات التي يستطيع العميل الواحد إرسالها خلال عشر دقائق',
+	'orders_one_address_may_send_in_ten_minutes' => 'عدد الطلبات التي يمكن إرسالها من عنوان إنترنت واحد خلال عشر دقائق',
+	'coupons_one_customer_may_try_in_ten_minutes' => 'عدد الكوبونات التي يستطيع العميل الواحد تجربتها خلال عشر دقائق',
+	'coupons_one_address_may_try_in_ten_minutes' => 'عدد الكوبونات التي يمكن تجربتها من عنوان إنترنت واحد خلال عشر دقائق',
+	'many_customers_of_one_telephone_company_share_one_address' => 'يشترك كثير من عملاء شركة الاتصالات الواحدة في عنوان واحد، لذلك أبقِ هذا الرقم مرتفعًا.',
 ];

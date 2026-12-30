@@ -13192,4 +13192,11 @@ return [
 	'off_means_the_parcel_waits_until_you_confirm_the_payment_on_the_order_on_means_it_leaves_and_nothing_is_collected_at_the_door' => 'বন্ধ থাকলে: অর্ডারে পেমেন্ট নিশ্চিত না করা পর্যন্ত পার্সেল অপেক্ষা করে। চালু থাকলে: সঙ্গে সঙ্গে পাঠানো হয় এবং দরজায় কোনো টাকা নেওয়া হয় না।',
 	'parcels_that_did_not_reach_the_courier' => 'যে পার্সেলগুলো কুরিয়ারের কাছে পৌঁছায়নি',
 	'open_the_order_to_send_its_parcel_again' => 'পার্সেলটি আবার পাঠাতে অর্ডারটি খুলুন।',
+	'this_payment_method_is_not_available_now' => 'এই পেমেন্ট পদ্ধতি এখন পাওয়া যাচ্ছে না। অন্য একটি বেছে নিন।',
+	'cash_on_delivery_needs_something_to_deliver' => 'এই অর্ডারে ডেলিভারি দেওয়ার মতো কিছু নেই, তাই ডেলিভারির সময় নগদে পরিশোধ করা যাবে না।',
+	'orders_one_customer_may_send_in_ten_minutes' => 'দশ মিনিটে একজন গ্রাহক কতগুলো অর্ডার পাঠাতে পারবেন',
+	'orders_one_address_may_send_in_ten_minutes' => 'দশ মিনিটে একটি ইন্টারনেট ঠিকানা থেকে কতগুলো অর্ডার পাঠানো যাবে',
+	'coupons_one_customer_may_try_in_ten_minutes' => 'দশ মিনিটে একজন গ্রাহক কতগুলো কুপন চেষ্টা করতে পারবেন',
+	'coupons_one_address_may_try_in_ten_minutes' => 'দশ মিনিটে একটি ইন্টারনেট ঠিকানা থেকে কতগুলো কুপন চেষ্টা করা যাবে',
+	'many_customers_of_one_telephone_company_share_one_address' => 'একই টেলিফোন কোম্পানির অনেক গ্রাহক একটি ঠিকানা ভাগ করেন, তাই এই সংখ্যাটি বেশি রাখুন।',
 ];
