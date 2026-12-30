@@ -30769,4 +30769,11 @@ return [
 	'nothing_is_stopped_what_an_unknown_place_sends_is_written_in_the_log_of_the_server_once_a_day' => 'لا يُمنع شيء. إذا جاء برنامج من موقع غير معروف يُكتب ذلك في سجل الخادم مرة في اليوم',
 	'days_a_browser_refuses_to_open_the_shop_without_https' => 'عدد الأيام التي يرفض فيها المتصفح فتح المتجر من دون https',
 	'zero_is_off_begin_with_1_day_and_raise_it_only_while_the_certificate_renews_by_itself' => 'الصفر يعني أنه متوقف. ابدأ بيوم واحد، ولا تزد المدة إلا إذا كانت شهادة الأمان تتجدد تلقائيًا: إذا انتهت فلن يستطيع الزوار فتح المتجر حتى تُجدَّد. ويشمل ذلك كل عنوان http على النطاق نفسه، ومنه لوحة الاستضافة',
+	'the_keys_of_your_providers' => 'مفاتيح مزوّدي الخدمة لديك',
+	'stored_encrypted' => 'محفوظة مشفّرة',
+	'readable_in_the_database' => 'مقروءة في قاعدة البيانات',
+	'cannot_be_opened_any_more' => 'لم يعد بالإمكان فتحها',
+	'this_shop_runs_on_an_example_app_key_it_needs_its_own_before_its_keys_can_be_encrypted' => 'يعمل هذا المتجر بمفتاح APP_KEY تجريبي، ويحتاج إلى مفتاح خاص به قبل تشفير مفاتيحه',
+	'whoever_looks_after_the_server_can_encrypt_them_in_one_step_after_a_backup' => 'يمكن للمسؤول عن الخادم تشفيرها بخطوة واحدة بعد أخذ نسخة احتياطية',
+	'type_the_keys_that_cannot_be_opened_in_again_on_their_own_pages' => 'أعد كتابة المفاتيح التي لا يمكن فتحها في صفحاتها',
 ];

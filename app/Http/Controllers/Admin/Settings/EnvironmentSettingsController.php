@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Settings;
 
 use App\Enums\ViewPaths\Admin\EnvironmentSettings;
 use App\Http\Controllers\BaseController;
+use App\Services\Settings\StoredKeyConversion;
 use App\Traits\SettingsTrait;
 use App\Traits\UpdateClass;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -25,7 +26,7 @@ class EnvironmentSettingsController extends BaseController
      */
     public function index(Request|null $request, ?string $type = null): View
     {
-        return view('admin-views.system-setup.environment-index');
+        return view('admin-views.system-setup.environment-index', ['storedKeys' => app(StoredKeyConversion::class)->state()]);
     }
 
     public function update(Request $request): RedirectResponse

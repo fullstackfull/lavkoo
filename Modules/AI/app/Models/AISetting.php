@@ -2,6 +2,7 @@
 
 namespace Modules\AI\app\Models;
 
+use App\Services\Settings\StoredCredentials;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -57,4 +58,18 @@ class AISetting extends Model
     ];
 
     protected $casts = ['temperature' => 'float'];
+
+    /** The key of the provider, readable in whichever form the shop keeps it. */
+    public function getApiKeyAttribute(?string $value): ?string
+    {
+        return $value === null ? null : app(StoredCredentials::class)->opened(text: $value, named: 'ai_settings');
+    }
+
+    public function setApiKeyAttribute(?string $value): void
+    {
+        $credentials = app(StoredCredentials::class);
+        $kept = $value === null ? null : $credentials->sealed(text: $value, named: 'ai_settings');
+        $stored = $this->getRawOriginal('api_key');
+        $this->attributes['api_key'] = is_string($stored) && $kept !== null && $credentials->isTheSame(stored: $stored, asked: $kept) ? $stored : $kept;
+    }
 }

@@ -23890,4 +23890,11 @@ return [
 	'nothing_is_stopped_what_an_unknown_place_sends_is_written_in_the_log_of_the_server_once_a_day' => 'Nothing is blocked. A script from an unknown place is written in the server log once a day',
 	'days_a_browser_refuses_to_open_the_shop_without_https' => 'Days a browser refuses to open the shop without https',
 	'zero_is_off_begin_with_1_day_and_raise_it_only_while_the_certificate_renews_by_itself' => '0 is off. Start with 1 day and raise it only if the certificate renews by itself: if it expires, visitors cannot open the shop until it is renewed. Every http address on the same domain is affected, the hosting panel included',
+	'the_keys_of_your_providers' => 'The keys of your providers',
+	'stored_encrypted' => 'Stored encrypted',
+	'readable_in_the_database' => 'Readable in the database',
+	'cannot_be_opened_any_more' => 'Cannot be opened any more',
+	'this_shop_runs_on_an_example_app_key_it_needs_its_own_before_its_keys_can_be_encrypted' => 'This shop runs on an example APP_KEY. It needs one of its own before its keys can be encrypted',
+	'whoever_looks_after_the_server_can_encrypt_them_in_one_step_after_a_backup' => 'Whoever looks after the server can encrypt them in one step, after a backup',
+	'type_the_keys_that_cannot_be_opened_in_again_on_their_own_pages' => 'Type the keys that cannot be opened in again on their own pages',
 ];

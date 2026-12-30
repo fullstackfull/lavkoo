@@ -13184,4 +13184,11 @@ return [
 	'nothing_is_stopped_what_an_unknown_place_sends_is_written_in_the_log_of_the_server_once_a_day' => 'কিছুই আটকানো হয় না। অজানা জায়গা থেকে স্ক্রিপ্ট এলে তা দিনে একবার সার্ভারের লগে লেখা হয়',
 	'days_a_browser_refuses_to_open_the_shop_without_https' => 'কত দিন ব্রাউজার https ছাড়া দোকান খুলতে অস্বীকার করবে',
 	'zero_is_off_begin_with_1_day_and_raise_it_only_while_the_certificate_renews_by_itself' => '0 মানে বন্ধ। 1 দিন দিয়ে শুরু করুন এবং সার্টিফিকেট নিজে থেকে নবায়ন হলে তবেই বাড়ান: মেয়াদ শেষ হলে নবায়ন না হওয়া পর্যন্ত কেউ দোকান খুলতে পারবে না। একই ডোমেইনের সব http ঠিকানায় এটি খাটে, হোস্টিং প্যানেলও',
+	'the_keys_of_your_providers' => 'আপনার পরিষেবা প্রদানকারীদের কী',
+	'stored_encrypted' => 'এনক্রিপ্ট করে রাখা',
+	'readable_in_the_database' => 'ডাটাবেসে পড়া যায়',
+	'cannot_be_opened_any_more' => 'আর খোলা যায় না',
+	'this_shop_runs_on_an_example_app_key_it_needs_its_own_before_its_keys_can_be_encrypted' => 'এই দোকান একটি নমুনা APP_KEY দিয়ে চলছে। কীগুলো এনক্রিপ্ট করার আগে এর নিজস্ব APP_KEY দরকার',
+	'whoever_looks_after_the_server_can_encrypt_them_in_one_step_after_a_backup' => 'সার্ভার যিনি দেখাশোনা করেন তিনি ব্যাকআপ নিয়ে এক ধাপে এগুলো এনক্রিপ্ট করতে পারেন',
+	'type_the_keys_that_cannot_be_opened_in_again_on_their_own_pages' => 'যে কীগুলো খোলা যায় না সেগুলো তাদের নিজ নিজ পাতায় আবার লিখুন',
 ];

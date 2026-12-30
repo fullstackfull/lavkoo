@@ -3,6 +3,7 @@
 namespace App\Models\Builders;
 
 use App\Casts\CredentialSet;
+use App\Models\BusinessSetting;
 use App\Services\AuditLogger;
 use App\Services\AuditTrail;
 use App\Services\Settings\StoredCredentials;
@@ -60,7 +61,7 @@ class AuditedBuilder extends Builder
     {
         return $this->asOneAction(function () use ($values): int {
             $before = $this->snapshot();
-            $affected = parent::update($this->encodedForTheQueryBuilder($values));
+            $affected = parent::update($this->encodedForTheQueryBuilder(values: $values, named: ['type' => $before->first()?->getAttribute('type')]));
 
             $this->record('updated', $before, $values);
 
@@ -193,6 +194,11 @@ class AuditedBuilder extends Builder
             } elseif (is_array($value) && in_array($cast, ['array', 'json', 'object', 'collection'], true)) {
                 $values[$column] = json_encode($value);
             }
+        }
+
+        $setting = $values['type'] ?? $named['type'] ?? null;
+        if ($this->model instanceof BusinessSetting && is_string($values['value'] ?? null) && in_array($setting, StoredCredentials::SETTINGS, true)) {
+            $values['value'] = app(StoredCredentials::class)->sealed(text: $values['value'], named: $setting);
         }
 
         return $values;

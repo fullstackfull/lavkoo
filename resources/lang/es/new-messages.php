@@ -20361,4 +20361,11 @@ return [
 	'nothing_is_stopped_what_an_unknown_place_sends_is_written_in_the_log_of_the_server_once_a_day' => 'No se bloquea nada. Si un script viene de un sitio desconocido, se anota una vez al día en el registro del servidor',
 	'days_a_browser_refuses_to_open_the_shop_without_https' => 'Días en que el navegador se niega a abrir la tienda sin https',
 	'zero_is_off_begin_with_1_day_and_raise_it_only_while_the_certificate_renews_by_itself' => '0 es desactivado. Empiece con 1 día y auméntelo solo si el certificado se renueva solo: si caduca, nadie podrá abrir la tienda hasta que se renueve. Afecta a todas las direcciones http del mismo dominio, incluido el panel del alojamiento',
+	'the_keys_of_your_providers' => 'Las claves de tus proveedores',
+	'stored_encrypted' => 'Guardadas cifradas',
+	'readable_in_the_database' => 'Legibles en la base de datos',
+	'cannot_be_opened_any_more' => 'Ya no se pueden abrir',
+	'this_shop_runs_on_an_example_app_key_it_needs_its_own_before_its_keys_can_be_encrypted' => 'Esta tienda funciona con una APP_KEY de ejemplo. Necesita la suya propia antes de cifrar sus claves',
+	'whoever_looks_after_the_server_can_encrypt_them_in_one_step_after_a_backup' => 'Quien cuida del servidor puede cifrarlas en un solo paso, después de una copia de seguridad',
+	'type_the_keys_that_cannot_be_opened_in_again_on_their_own_pages' => 'Vuelve a escribir en sus páginas las claves que no se pueden abrir',
 ];

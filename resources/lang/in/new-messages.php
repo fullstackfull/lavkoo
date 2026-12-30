@@ -13035,4 +13035,11 @@ return [
 	'nothing_is_stopped_what_an_unknown_place_sends_is_written_in_the_log_of_the_server_once_a_day' => 'कुछ भी रोका नहीं जाता। अनजान जगह से आई स्क्रिप्ट दिन में एक बार सर्वर के लॉग में लिखी जाती है',
 	'days_a_browser_refuses_to_open_the_shop_without_https' => 'कितने दिन ब्राउज़र https के बिना दुकान खोलने से मना करे',
 	'zero_is_off_begin_with_1_day_and_raise_it_only_while_the_certificate_renews_by_itself' => '0 यानी बंद। 1 दिन से शुरू करें और तभी बढ़ाएँ जब सर्टिफ़िकेट अपने आप नया होता हो: उसकी अवधि खत्म हुई तो नया होने तक कोई दुकान नहीं खोल पाएगा। यह उसी डोमेन के हर http पते पर लागू है, होस्टिंग पैनल पर भी',
+	'the_keys_of_your_providers' => 'आपके सेवा प्रदाताओं की कुंजियाँ',
+	'stored_encrypted' => 'एन्क्रिप्ट करके रखी गई',
+	'readable_in_the_database' => 'डेटाबेस में पढ़ी जा सकती हैं',
+	'cannot_be_opened_any_more' => 'अब नहीं खुल सकतीं',
+	'this_shop_runs_on_an_example_app_key_it_needs_its_own_before_its_keys_can_be_encrypted' => 'यह दुकान नमूने की APP_KEY पर चल रही है। कुंजियाँ एन्क्रिप्ट करने से पहले इसे अपनी APP_KEY चाहिए',
+	'whoever_looks_after_the_server_can_encrypt_them_in_one_step_after_a_backup' => 'सर्वर संभालने वाला व्यक्ति बैकअप लेने के बाद एक ही चरण में इन्हें एन्क्रिप्ट कर सकता है',
+	'type_the_keys_that_cannot_be_opened_in_again_on_their_own_pages' => 'जो कुंजियाँ नहीं खुलतीं, उन्हें उनके अपने पन्नों पर फिर से लिखें',
 ];

@@ -3,6 +3,7 @@
 namespace App\Services\Settings;
 
 use App\Casts\CredentialSet;
+use App\Models\BusinessSetting;
 use App\Services\MyFatoorah\GatewayConfigRepository;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Casts\Json;
@@ -52,6 +53,18 @@ final class StoredCredentials
     /** The two columns of `addon_settings` a set is stored in. The model casts both with {@see CredentialSet}. */
     public const COLUMNS = ['live_values', 'test_values'];
 
+    /** The rows of `business_settings` that hold a key somebody else gave the shop. Each is a set as JSON, or the key itself. */
+    public const SETTINGS = [
+        'mail_config', 'mail_config_sendgrid', 'push_notification_key', 'social_login', 'apple_login', 'recaptcha', 'map_api_key_server',
+        'storage_connection_s3_credential',
+    ];
+
+    /** The setting `gcc:stored-keys` leaves behind, so that one step converts what is there and keeps what is saved after it. */
+    public const TURNED_ON = 'stored_keys_are_encrypted';
+
+    /** The name a value of its own is encrypted for: the key of the maps, the key of the text tools. */
+    public const ALONE = 'value';
+
     /** What marks an encrypted value: plain letters, because it is looked for inside JSON text and must be spelled there as it is here. */
     private const MARKER = 'encrypted:v1:';
 
@@ -74,7 +87,13 @@ final class StoredCredentials
     /** Whether the operator asked for it. A save encrypts when they did and {@see refusal()} has nothing against it. */
     public function isWanted(): bool
     {
-        return (bool) config(self::SWITCH, false);
+        return config(self::SWITCH, false) || $this->wasTurnedOn();
+    }
+
+    /** Asked only where a credential is saved, and answered from the table: another process may have turned it on a moment ago. */
+    private function wasTurnedOn(): bool
+    {
+        return (bool) rescue(static fn (): bool => BusinessSetting::query()->where('type', self::TURNED_ON)->value('value') === '1', false, report: false);
     }
 
     /**
@@ -90,6 +109,12 @@ final class StoredCredentials
             return 'the Gateways add-on is published, and it reads these credentials with code of its own that knows only plain values';
         }
 
+        return $this->refusalOfTheKey();
+    }
+
+    /** The one reason that holds for every stored key. The add-on reads only the two columns of the gateways. */
+    public function refusalOfTheKey(): ?string
+    {
         if (hash('sha256', (string) config('app.key')) === self::PUBLISHED_KEY_SHA256) {
             return 'APP_KEY is the example key published in .env.example, so what it encrypts is readable by anybody (docs/gcc/DEFERRED_RISKS.md, DR-2)';
         }
@@ -230,6 +255,81 @@ final class StoredCredentials
         });
 
         return $state;
+    }
+
+    /** A stored text with its keys readable: a set of `business_settings`, or one key alone. Without a marker, the very text it was given. */
+    public function opened(string $text, ?string $named = null): string
+    {
+        if (!$this->holdsCiphertext(text: $text)) {
+            return $text;
+        }
+
+        $set = json_decode($text, true);
+
+        return is_array($set) ? (string) Json::encode($this->decrypted(set: $set, gateway: $named)) : (string) $this->decrypted(set: [self::ALONE => $text], gateway: $named)[self::ALONE];
+    }
+
+    /** The same text as a save should leave it. A key alone is encrypted under one name, because a reader of the value does not always know its row. */
+    public function sealed(string $text, ?string $named = null): string
+    {
+        if (!$this->isWanted()) {
+            return $text;
+        }
+
+        if ($this->refusalOfTheKey() !== null) {
+            Log::warning('stored_keys.stored_in_plain_text', ['setting' => $named, 'reason' => $this->refusalOfTheKey()]);
+
+            return $text;
+        }
+
+        return $this->sealedText(text: $text);
+    }
+
+    /** Whether two texts say the same and are kept the same way: a key encrypted twice is two texts and no change. */
+    public function isTheSame(string $stored, string $asked): bool
+    {
+        return $this->opened(text: $stored) === $this->opened(text: $asked) && $this->stateOfText(text: $stored) === $this->stateOfText(text: $asked);
+    }
+
+    public function sealedText(string $text): string
+    {
+        $set = json_decode($text, true);
+
+        return is_array($set) ? (string) Json::encode($this->encrypted(set: $set)) : $this->alone(value: $text);
+    }
+
+    /** What opens in plain text, and what does not as it stands. */
+    public function plainText(string $text): string
+    {
+        if (!$this->holdsCiphertext(text: $text)) {
+            return $text;
+        }
+
+        $set = json_decode($text, true);
+
+        return is_array($set) ? (string) Json::encode($this->inPlainText(set: $set)) : (string) $this->inPlainText(set: [self::ALONE => $text])[self::ALONE];
+    }
+
+    /** @return array{plain: list<string>, encrypted: list<string>, unreadable: list<string>} */
+    public function stateOfText(string $text): array
+    {
+        $set = json_decode($text, true);
+        if (is_array($set)) {
+            return $this->stateOf(set: $set);
+        }
+
+        $kind = match (true) {
+            !$this->isEncrypted(value: $text) => 'plain',
+            $this->open(value: $text, field: self::ALONE) === null => 'unreadable',
+            default => 'encrypted',
+        };
+
+        return [...['plain' => [], 'encrypted' => [], 'unreadable' => []], ...($text === '' ? [] : [$kind => [self::ALONE]])];
+    }
+
+    private function alone(string $value): string
+    {
+        return $this->isPlain(value: $value) ? self::MARKER . Crypt::encryptString(json_encode([self::ALONE, $value], JSON_THROW_ON_ERROR)) : $value;
     }
 
     private function encrypts(?string $gateway): bool
