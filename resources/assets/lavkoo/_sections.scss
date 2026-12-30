@@ -43,7 +43,7 @@ body.lk .ml-sections {
 
   /* ---- the way on, over the picture that is one itself ---- */
   .ml-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
-  .ml-stretch { position: absolute; inset: 0; z-index: 2; &:focus-visible { outline: 3px solid var(--lk-highlight); outline-offset: -5px; } }
+  .ml-stretch { position: absolute; inset: 0; z-index: 2; &:focus-visible { outline: 3px solid var(--lk-primary); outline-offset: -5px; } }
   .lk-picture { display: block; width: 100%; height: 100%; }
 
   /* ---- a row that goes on beyond its place: it begins where the page begins and runs on to the edges of the screen ---- */

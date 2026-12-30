@@ -22,7 +22,7 @@
     .lk-button:hover { background: var(--press-near); }
     .lk-button--quiet { border-color: var(--line); background: none; color: var(--strong); }
     .lk-button--quiet:hover { background: var(--fill); }
-    :is(.lk-button, .lk-card a, .lk-card input):focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+    :is(.lk-button, .lk-card a, .lk-card input):focus-visible { outline: 3px solid var(--strong); outline-offset: 2px; }
     .lk-wait { width: 44px; height: 44px; margin: 0 auto 20px; border: 3px solid var(--line); border-top-color: var(--press); border-radius: 50%; animation: lk-wait 1s linear infinite; }
     @keyframes lk-wait { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { .lk-wait { animation: none; } }
