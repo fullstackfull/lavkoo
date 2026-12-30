@@ -17,6 +17,7 @@ use App\Services\Analytics\Analytics;
 use App\Services\Checkout\BundleOffers;
 use App\Services\Identity\GuestIdentifier;
 use App\Services\Identity\RegisteredCustomer;
+use App\Services\Identity\PasswordOfAPendingAccount;
 use App\Services\Marketing\MarketingConsentChoice;
 use App\Services\Payments\GatewayCurrencySupport;
 use App\Services\Payments\OfferedOfflinePaymentMethod;
@@ -383,7 +384,7 @@ class PaymentController extends Controller
             'email' => $address['email'],
             'phone' => $address['phone'],
             'is_active' => 1,
-            'password' => $request['password'],
+            ...PasswordOfAPendingAccount::kept($request['password']),
             'referral_code' => Helpers::generate_referer_code(),
             'shipping_id' => $shippingId,
             'billing_id' => $billingId,

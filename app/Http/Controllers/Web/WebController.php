@@ -9,6 +9,7 @@ use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Wallet\MarketBalanceReader;
 use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Services\Identity\RegisteredCustomer;
+use App\Services\Identity\PasswordOfAPendingAccount;
 use App\Services\Payments\Bnpl\BnplOffer;
 use App\Services\Payments\CheckoutCurrency;
 use App\Services\Address\AddressSchema;
@@ -773,7 +774,7 @@ class WebController extends Controller
                 'email' => $newCustomerRegister['email'],
                 'phone' => $newCustomerRegister['phone'],
                 'is_active' => 1,
-                'password' => bcrypt($newCustomerRegister['password']),
+                'password' => PasswordOfAPendingAccount::hashIn($newCustomerRegister),
                 'referral_code' => $newCustomerRegister['referral_code'],
             ]);
             app(MarketingConsentChoice::class)->recordTheCarriedAnswers(
@@ -955,7 +956,7 @@ class WebController extends Controller
                 'email' => $newCustomerRegister['email'],
                 'phone' => $newCustomerRegister['phone'],
                 'is_active' => 1,
-                'password' => bcrypt($newCustomerRegister['password']),
+                'password' => PasswordOfAPendingAccount::hashIn($newCustomerRegister),
                 'referral_code' => $newCustomerRegister['referral_code'],
             ]);
             app(MarketingConsentChoice::class)->recordTheCarriedAnswers(
