@@ -34,6 +34,9 @@ const F = require('./figures');
     const cut = (amount) => Number((Math.floor(amount * 10 ** of.decimals + 1e-4) / 10 ** of.decimals).toFixed(of.decimals));
     // The bill on the screen rounds what is off the goods, and cuts the rest.
     const onTheScreen = (amount, part) => (part === 'discount' ? coins(amount) : cut(amount));
+    // A paper is added up by whoever holds it: its parts are whole coins that make the total, so each of them may stand a part of a coin beside the figure to the last digit.
+    const paper = (said) => ({ ...said, cut: (amount, part) => (part !== 'total' && Math.abs(said[part] - amount) < 1 / 10 ** of.decimals ? said[part] : cut(amount)) });
+    const column = (said) => coins(said.goods + (said.tax ?? 0) - said.discount - said.extra - said.coupon);
     const rung = (parts) => { const sum = F.together(parts); return { ...sum, total: cut(sum.total) }; };
     const quiet = async () => { await till.waitForLoadState('networkidle'); await till.waitForTimeout(500); };
     const TILL = [['GET', '/admin/pos'], ['POST', '/admin/pos/order-place']];
@@ -152,9 +155,13 @@ const F = require('./figures');
     await S.ready(page);
     const ofTheCustomer = await F.billOn(page);
     await shot(page, `${market}-till-sale-of-the-customer`);
+    const invoice = F.billIn(market, await S.paperOf(page, market, first.row.id), { till: true });
+    for (const [name, said] of Object.entries({ 'the receipt': first.receipt, 'the page of the sale': onThePage, 'the page of the customer': ofTheCustomer, 'the invoice': invoice })) {
+        check(`the till: the column of ${name} adds up`, TILL, said.total, column({ discount: 0, extra: 0, coupon: 0, ...said }));
+    }
     const working = `${goods.map((product, at) => `${pieces[at]} × ${product.price}${product.off ? ` − ${pieces[at]} × ${product.off}` : ''}`).join(' + ')} − ${extra} let go by the cashier − coupon ${coupon.code} (${Number(coupon.discount)} %, at most ${Number(coupon.max_discount)})`;
     F.beside({ market, check, about: [...TILL, ['GET', '/admin/orders/details/{id}'], ['GET', '/account-order-details'], ['GET', '/generate-invoice/1']], name: 'the till: cash, with a name', order: first.row.id, working, byHand, places: {
-        'the bill of the till': { ...first.written, cut: onTheScreen }, 'the receipt': { ...first.receipt, cut }, 'the page of the sale': { ...onThePage, cut }, 'the page of the customer': ofTheCustomer, 'the invoice': F.billIn(market, await S.paperOf(page, market, first.row.id), { till: true }), 'the database': F.rowOf(first.row) } });
+        'the bill of the till': { ...first.written, cut: onTheScreen }, 'the receipt': paper(first.receipt), 'the page of the sale': paper(onThePage), 'the page of the customer': paper(ofTheCustomer), 'the invoice': paper(invoice), 'the database': F.rowOf(first.row) } });
 
     // To nobody, by card, with a tenth off the bill.
     const one = cut(goods[1].price - goods[1].off);
@@ -170,7 +177,8 @@ const F = require('./figures');
     await go(till, `/admin/orders/details/${second.row.id}`);
     await quiet();
     F.beside({ market, check, about: TILL, name: 'the till: by card, to nobody, a tenth off', order: second.row.id, working: `3 × ${goods[1].price}${goods[1].off ? ` − 3 × ${goods[1].off}` : ''} − a tenth of it`, byHand: rung({ goods: 3 * goods[1].price, discount: 3 * goods[1].off, extra: tenth }), places: {
-        'the bill of the till': { ...second.written, cut: onTheScreen }, 'the receipt': { ...second.receipt, cut }, 'the page of the sale': { ...await receiptOn(till), cut }, 'the database': F.rowOf(second.row) } });
+        'the bill of the till': { ...second.written, cut: onTheScreen }, 'the receipt': paper(second.receipt), 'the page of the sale': paper(await receiptOn(till)), 'the database': F.rowOf(second.row) } });
+    check('the till: the column of the receipt of a card adds up', TILL, second.receipt.total, column(second.receipt));
     check('the till: a card is taken for the whole of it', TILL, ['card', 'paid', 0], [second.row.payment_method, second.row.payment_status, second.receipt.change]);
 
     // Out of the wallet, and called off by the desk: the money goes back by itself, for the till took it.
