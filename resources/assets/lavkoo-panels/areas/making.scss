@@ -9,7 +9,7 @@
 .k-making :is(.k-field, .k-line):is(.show-for-physical-product, .show-for-digital-product) { &[style*="block"] { display: grid !important; } }
 
 // ---- the writing help stands beside what it writes
-.k-writes { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 2px 12px; border: 0; border-radius: 15px; background: none; color: var(--p-sand); font-size: 13px; font-weight: 700; cursor: pointer; transition: background-color var(--p-fast), color var(--p-fast); &:hover { background: var(--p-fill); color: var(--p-text); } &:disabled { cursor: progress; > svg { animation: k-writes 1.1s var(--p-ease) infinite alternate; } } }
+.k-writes { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 2px 12px; border: 0; border-radius: 15px; background: none; color: var(--p-sand-text); font-size: 13px; font-weight: 700; cursor: pointer; transition: background-color var(--p-fast), color var(--p-fast); &:hover { background: var(--p-fill); color: var(--p-text); } &:disabled { cursor: progress; > svg { animation: k-writes 1.1s var(--p-ease) infinite alternate; } } }
 @keyframes k-writes { to { transform: scale(.72) rotate(24deg); opacity: .5; } }
 
 // ---- a field that is missing
@@ -106,7 +106,7 @@ body.v2-active .k-costs #discount { min-height: 54px; font-size: 17px; }
 .k-land-of-it { position: relative; > .k-flag { position: absolute; top: 50%; inset-inline-start: 12px; translate: 0 -50%; } }
 body.v2-active .k-land-of-it > input[class] { padding-inline-start: 56px; }
 .k-together { position: relative; }
-.k-together__chosen { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 4px; padding: 0; list-style: none; counter-reset: place; &[hidden] { display: none; } > li { counter-increment: place; display: inline-flex; align-items: center; gap: 8px; max-width: 100%; margin: 0; padding: 4px 4px 4px 14px; border-radius: 20px; background: var(--p-tint); color: var(--p-text); font-size: 14px; font-weight: 600; &::before { content: counter(place); color: var(--p-sand); font-weight: 800; } > bdi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } } }
+.k-together__chosen { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 4px; padding: 0; list-style: none; counter-reset: place; &[hidden] { display: none; } > li { counter-increment: place; display: inline-flex; align-items: center; gap: 8px; max-width: 100%; margin: 0; padding: 4px 4px 4px 14px; border-radius: 20px; background: var(--p-tint); color: var(--p-text); font-size: 14px; font-weight: 600; &::before { content: counter(place); color: var(--p-sand-text); font-weight: 800; } > bdi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } } }
 [dir="rtl"] .k-together__chosen > li { padding: 4px 14px 4px 4px; }
 .k-together__ask { position: relative; }
 .k-together__found { position: absolute; z-index: 30; inset: calc(100% + 6px) 0 auto; display: grid; max-height: 268px; overflow-y: auto; padding: 6px; border-radius: 18px; background: var(--p-pane-over); box-shadow: var(--p-float); &[hidden] { display: none; } > button { padding: 10px 12px; border: 0; border-radius: 12px; background: none; color: var(--p-text); font-size: 14px; text-align: start; cursor: pointer; &:is(:hover, :focus-visible) { background: var(--p-tint); outline: 0; } } > p { padding: 10px 12px; } }

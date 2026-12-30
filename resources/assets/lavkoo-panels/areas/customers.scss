@@ -207,7 +207,7 @@ fieldset.k-own-filter__part { min-width: 0; margin: 0; padding: 0; border: 0; le
   tbody:first-of-type .k-book__day th { padding-top: 16px; }
   .k-cell--when { width: 1%; white-space: nowrap; color: var(--p-muted); }
   .k-cell--grows { width: 38%; }
-  .k-table__num { width: 1%; white-space: nowrap; .is-nothing { opacity: .42; } .is-in { color: var(--p-em); font-weight: 600; } }
+  .k-table__num { width: 1%; white-space: nowrap; .is-nothing { opacity: .42; } .is-in { color: var(--p-em-text); font-weight: 600; } }
   .k-cell--who a { color: var(--p-text); &:hover { color: var(--p-link); } }
   .k-table__under { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; }
 }

@@ -6,7 +6,7 @@
   i { flex: 1; min-width: 18px; border-bottom: 2px dotted var(--p-line-strong); translate: 0 -4px; transition: border-color var(--p-fast); }
   b { font-size: 22px; font-weight: 700; line-height: 1; color: var(--p-text); }
   a:hover { color: var(--p-text); i { border-color: var(--p-sand); } }
-  a[aria-current] { color: var(--p-sand); font-weight: 700; b { color: var(--p-sand); } i { border-bottom-style: solid; border-color: var(--p-sand); } }
+  a[aria-current] { color: var(--p-sand-text); font-weight: 700; b { color: var(--p-sand-text); } i { border-bottom-style: solid; border-color: var(--p-sand); } }
   .k-mag__sum small { font-size: 13.5px; color: var(--p-text-2); }
 }
 .k-mag__switch { display: flex; align-items: center; gap: 14px; margin: 0; }

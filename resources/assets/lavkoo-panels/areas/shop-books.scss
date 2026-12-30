@@ -60,7 +60,7 @@
   > .k-vial { flex: none; background: linear-gradient(0deg, transparent 33%, var(--p-line-strong) 33% calc(33% + 1.5px), transparent 0), color-mix(in srgb, var(--p-pane-over) 60%, transparent); }
   > img { width: 54px; height: 54px; border-radius: 14px 14px 4px 4px; object-fit: cover; background: var(--p-pane-over); box-shadow: 0 0 0 1px var(--p-line); } }
 .k-shelves__place + b { margin-top: 8px; }
-.k-shelves__state { grid-column: 1 / -1; padding-inline: 16px 8px; margin-block-end: 4px; font-size: 12.5px; font-weight: 600; color: var(--p-em); .is-soon & { color: var(--p-warn); } .is-out & { color: var(--p-fall); } }
+.k-shelves__state { grid-column: 1 / -1; padding-inline: 16px 8px; margin-block-end: 4px; font-size: 12.5px; font-weight: 600; color: var(--p-em-text); .is-soon & { color: var(--p-warn); } .is-out & { color: var(--p-fall); } }
 .k-shelves__name { grid-column: 1 / -1; display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 2.9em; padding-inline: 16px 12px; font-size: 13.5px; font-weight: 500; line-height: 1.45; text-align: start; transition: color var(--p-fast); }
 [dir="rtl"] .k-shelves__name { text-align: right; }
 .is-out .k-shelves__place > img { filter: grayscale(.75); opacity: .72; }

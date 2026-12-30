@@ -6,14 +6,14 @@
 // ---- batches stand on shelves by the day they expire
 .k-shelf-of { margin: 0 0 34px; h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 0 0 18px; font-size: 19px; font-weight: 800; color: var(--p-text); } h2 small { font-size: 14px; font-weight: 500; color: var(--p-muted); }
   ul { display: flex; flex-wrap: wrap; gap: 30px 0; margin: 0; padding: 0; list-style: none; &::after { content: ""; flex: 1 1 0; height: 128px; border-bottom: 5px solid var(--p-shelf); } }
-  &.is-used_up ul::after { opacity: .55; } &.is-past { padding: 26px 26px 28px; ul::after { border-color: #c89b62; } h2 small { color: var(--p-sand); } }
+  &.is-used_up ul::after { opacity: .55; } &.is-past { padding: 26px 26px 28px; ul::after { border-color: #c89b62; } h2 small { color: var(--p-sand-text); } }
 }
 .k-vial { display: grid; flex: 0 1 25%; grid-template-rows: auto 1fr; min-width: 196px; margin: 0; }
 .k-vial__glass { position: relative; display: grid; justify-items: center; align-items: end; height: 128px; margin-bottom: 12px; border-bottom: 5px solid var(--p-shelf); .k-night & { border-color: #c89b62; } svg { display: block; } img { position: absolute; bottom: 24px; width: 34px; height: 40px; object-fit: cover; border-radius: 6px; box-shadow: 0 0 0 2px var(--p-pane); filter: brightness(var(--p-photo)); .k-night & { box-shadow: 0 0 0 2px #f3e3c7; } } img[src=""] { display: none; } }
 .k-vial__cap { fill: #c89b62; } .k-vial__neck { fill: #a87a44; } .k-vial__body { fill: var(--p-fill); stroke: var(--p-line-strong); stroke-width: 1.4; } .k-vial__inside { fill: var(--p-em); .is-soon & { fill: #d9ab6c; } .is-past & { fill: color-mix(in srgb, var(--p-bad) 58%, transparent); } .is-no_day & { fill: var(--p-quiet-2); } }
 .k-vial__said { display: grid; align-content: start; justify-items: start; gap: 2px; min-width: 0; padding-inline: 14px; form { margin: 10px 0 0; } }
 .k-vial__day { font-size: 16.5px; font-weight: 700; line-height: 1.4; color: var(--p-text); }
-.k-vial__left { font-size: 13.5px; font-weight: 600; color: var(--p-muted); .is-soon &, .is-past & { color: var(--p-sand); } }
+.k-vial__left { font-size: 13.5px; font-weight: 600; color: var(--p-muted); .is-soon &, .is-past & { color: var(--p-sand-text); } }
 .k-vial__name { margin-top: 6px; font-size: 14.5px; font-weight: 600; line-height: 1.45; color: var(--p-text); overflow-wrap: anywhere; }
 .k-vial__more { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 13.5px; line-height: 1.6; color: var(--p-text-2); }
 .k-vial__note { font-size: 13px; line-height: 1.5; color: var(--p-muted); }

@@ -330,7 +330,7 @@
   h3 { margin: 0; font-size: 16px; font-weight: 600; color: var(--p-text); } &[open] .k-sendoff__turn { rotate: 180deg; } }
 .k-sendoff__mark { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1.5px dashed var(--p-line-strong); color: var(--p-text-2); &.is-lit { border: 0; background: var(--p-lamp); color: var(--p-lamp-ink); } }
 .k-sendoff__who { display: grid; gap: 2px; min-width: 0; flex: 1; b { font-size: 16px; font-weight: 600; color: var(--p-text); overflow-wrap: anywhere; } small { font-size: 13.5px; color: var(--p-text-2); } }
-.k-sendoff__is { font-size: 13.5px; font-weight: 600; color: var(--p-text-2); &.is-lit { color: var(--p-em); } }
+.k-sendoff__is { font-size: 13.5px; font-weight: 600; color: var(--p-text-2); &.is-lit { color: var(--p-em-text); } }
 .k-sendoff__turn { flex: none; color: var(--p-text-2); transition: rotate var(--p-fast); }
 .k-sendoff__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); gap: 26px; align-items: start; padding: 8px 24px 24px; > form { display: grid; gap: 24px; } }
 .k-sendoff__do { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding-top: 18px; border-top: 1px solid var(--p-line); label { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-size: 14px; font-weight: 600; color: var(--p-text); cursor: pointer; } }

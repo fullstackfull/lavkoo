@@ -70,7 +70,7 @@
 
 // ---- one rule of the shop: a switch with what it means now under it
 .k-rule { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: start; gap: 6px 12px; padding-block: 2px 16px; border-bottom: 1px solid var(--p-line-strong); }
-.k-rule__scale { margin-top: 1px; color: var(--p-sand); }
+.k-rule__scale { margin-top: 1px; color: var(--p-sand-text); }
 .k-rule__name { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.55; color: var(--p-text); }
 .k-rule__says { grid-column: 2 / -1; margin: 0; font-size: 13px; line-height: 1.6; color: var(--p-muted); }
 

@@ -1,6 +1,6 @@
 // ---- who carries, and on what the price hangs: one road that turns with the answers
 .k-carry { display: grid; gap: 6px; margin-bottom: 34px; padding: 26px 30px 24px; overflow: hidden; }
-.k-carry__said { h2 { margin: 0; font-size: clamp(24px, 1.2rem + 1vw, 34px); font-weight: 800; line-height: 1.3; color: var(--p-text); } p { margin: 4px 0 0; font-size: 15px; color: var(--p-text-2); } .k-carry__whose { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--p-sand); .k-icon { flex: none; } } [hidden] { display: none; } }
+.k-carry__said { h2 { margin: 0; font-size: clamp(24px, 1.2rem + 1vw, 34px); font-weight: 800; line-height: 1.3; color: var(--p-text); } p { margin: 4px 0 0; font-size: 15px; color: var(--p-text-2); } .k-carry__whose { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--p-sand-text); .k-icon { flex: none; } } [hidden] { display: none; } }
 .k-carry__picture { position: relative; height: 176px; margin-block: 4px 14px; }
 .k-carry__ways { position: absolute; inset: 0; width: 100%; height: 100%; path { fill: none; stroke: rgb(199 226 210 / .2); stroke-width: 11; stroke-linecap: round; vector-effect: non-scaling-stroke; } .is-broad { stroke-width: 20; } .is-middle { stroke: #dfbd8d; stroke-width: 2; stroke-dasharray: 11 12; stroke-linecap: butt; } g { transition: opacity var(--p-slow) var(--p-ease); } }
 [dir="rtl"] .k-carry__ways { transform: scaleX(-1); }

@@ -72,7 +72,7 @@ form:has(> .switcher) { display: grid; align-items: center; margin: 0; }
   .is-off { h2 a { color: var(--p-muted); } .k-archway.is-open { background: var(--p-shade); color: var(--p-canvas); box-shadow: none; } } }
 .k-corridor__people { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; font-size: 13px; color: var(--p-text-2); &:hover { color: var(--p-link); } }
 .k-corridor__doors { display: flex; flex-wrap: wrap; gap: 5px; }
-.k-corridor__opens p { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 7px 0 0; font-size: 13px; line-height: 1.6; color: var(--p-text-2); span { color: var(--p-sand); font-weight: 600; } }
+.k-corridor__opens p { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 7px 0 0; font-size: 13px; line-height: 1.6; color: var(--p-text-2); span { color: var(--p-sand-text); font-weight: 600; } }
 .k-corridor .k-table__actions { opacity: 1; }
 
 .k-passages { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 4px 18px; }
@@ -83,7 +83,7 @@ form:has(> .switcher) { display: grid; align-items: center; margin: 0; }
 .k-byname__room { display: grid; grid-template-columns: 290px minmax(0, 1fr); align-content: start; gap: 4px 26px; min-width: 0; margin: 0; padding: 18px 0; border: 0; border-top: 1px solid var(--p-line);
   legend { float: inline-start; display: flex; align-items: center; gap: 9px; width: auto; margin: 0; font-size: 15px; font-weight: 700; color: var(--p-text); }
   > * { grid-column: 1; } .k-byname__rights { display: grid; grid-template-columns: repeat(auto-fill, minmax(238px, 1fr)); align-content: start; column-gap: 18px; grid-column: 2; grid-row: 1 / 5; } }
-.k-byname__door { margin: 0; font-size: 12.5px; color: var(--p-muted); .is-wanted { color: var(--p-sand); font-weight: 600; } &:empty { display: none; } }
+.k-byname__door { margin: 0; font-size: 12.5px; color: var(--p-muted); .is-wanted { color: var(--p-sand-text); font-weight: 600; } &:empty { display: none; } }
 .k-byname__ways { justify-self: start; margin-top: 4px; > button { padding-inline: 8px; font-size: 13px; } }
 .k-right { display: flex; align-items: center; gap: 11px; min-height: 42px; margin: 0; font-size: 14px; color: var(--p-text); cursor: pointer; input { flex: none; margin: 0; } small { display: inline-block; margin-inline-start: 8px; font-size: 12px; color: var(--p-link); &[hidden] { display: none; } } }
 .k-roleplate { display: grid; gap: 12px; .k-corridor__doors { display: grid; grid-template-columns: repeat(7, 32px); justify-content: space-between; } > b { min-height: 30px; font-size: 21px; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; } .k-corridor__doors { gap: 7px; } .k-archway--small { width: 32px; height: 40px; border-radius: 16px 16px 4px 4px; } p { display: flex; align-items: baseline; justify-content: space-between; margin: 0; small { font-size: 13px; color: var(--p-text-2); } span { font-size: 20px; font-weight: 700; } } }
@@ -100,12 +100,12 @@ form:has(> .switcher) { display: grid; align-items: center; margin: 0; }
 .k-nameplate { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 6px 14px; padding: 14px 2px; border-bottom: 1px solid var(--p-line);
   .k-avatar { width: 48px; height: 58px; border: 0; border-radius: 24px 24px 9px 9px; background: linear-gradient(170deg, var(--p-fill-2), var(--p-fill)); color: var(--p-text-2); font-size: 14px; font-weight: 700; img { width: 100%; height: 100%; object-fit: cover; } }
   h3 { margin: 0; font-size: 15.5px; font-weight: 700; line-height: 1.5; a { color: var(--p-text); &:hover { color: var(--p-link); } } }
-  p { display: flex; flex-wrap: wrap; align-items: center; gap: 1px 14px; margin: 0; font-size: 13.5px; line-height: 1.65; > a { color: var(--p-text-2); &:hover { color: var(--p-link); } } .is-none { color: var(--p-sand); } }
+  p { display: flex; flex-wrap: wrap; align-items: center; gap: 1px 14px; margin: 0; font-size: 13.5px; line-height: 1.65; > a { color: var(--p-text-2); &:hover { color: var(--p-link); } } .is-none { color: var(--p-sand-text); } }
   .k-nameplate__reach { flex-wrap: nowrap; font-size: 13px; a { color: var(--p-muted); white-space: nowrap; } .is-mail { min-width: 0; overflow: hidden; text-overflow: ellipsis; } }
   &.is-off { h3 a { color: var(--p-muted); } .k-avatar { background: repeating-linear-gradient(-45deg, var(--p-line-strong) 0 1.5px, transparent 1.5px 6px); img { opacity: .4; filter: grayscale(1); } } } }
-.k-worksin { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--p-text-2); > span { display: inline-flex; align-items: center; gap: 6px; } .is-none { color: var(--p-sand); } }
+.k-worksin { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--p-text-2); > span { display: inline-flex; align-items: center; gap: 6px; } .is-none { color: var(--p-sand-text); } }
 .k-whereabouts { display: flex; align-items: center; min-height: 44px; margin: 0; font-size: 14.5px; font-weight: 600; }
-.k-doorplate { display: grid; justify-items: center; gap: 6px; text-align: center; .k-lanyard__face { width: 148px; margin-bottom: 8px; } > b { min-height: 30px; font-size: 20px; font-weight: 800; overflow-wrap: anywhere; } .k-doorplate__role { min-height: 24px; font-size: 14.5px; color: var(--p-text-2); } .k-corridor__doors { display: grid; grid-template-columns: repeat(7, 32px); justify-content: center; gap: 7px; margin-top: 10px; } .k-doorplate__names { margin: 6px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--p-text-2); } .k-archway--small { width: 32px; height: 40px; border-radius: 16px 16px 4px 4px; } small { font-size: 13px; color: var(--p-sand); &[hidden] { display: none; } } }
+.k-doorplate { display: grid; justify-items: center; gap: 6px; text-align: center; .k-lanyard__face { width: 148px; margin-bottom: 8px; } > b { min-height: 30px; font-size: 20px; font-weight: 800; overflow-wrap: anywhere; } .k-doorplate__role { min-height: 24px; font-size: 14.5px; color: var(--p-text-2); } .k-corridor__doors { display: grid; grid-template-columns: repeat(7, 32px); justify-content: center; gap: 7px; margin-top: 10px; } .k-doorplate__names { margin: 6px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--p-text-2); } .k-archway--small { width: 32px; height: 40px; border-radius: 16px 16px 4px 4px; } small { font-size: 13px; color: var(--p-sand-text); &[hidden] { display: none; } } }
 
 // ---- one person: who they are beside what opens for them
 .k-person { display: grid; grid-template-columns: 300px minmax(0, 1fr); align-items: start; gap: 34px; }
@@ -342,7 +342,7 @@ body.v2-active .k-tabletop .spartan_item_wrapper .file_upload { display: grid !i
   li { display: flex; align-items: center; gap: 8px; margin: 0; &::before { content: ""; flex: none; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--p-line-strong); transition: background-color var(--p-base) var(--p-ease); } &.is-cut { color: var(--p-text); &::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.6 8.3l2.3 2.3 4.5-4.9'/%3E%3C/svg%3E") 50% / 16px no-repeat var(--p-em-lo); box-shadow: none; } } } }
 .k-cutkey__tooth { transform: scaleY(0); transform-origin: 0 34px; transition: transform var(--p-base) var(--p-spring); &.is-cut { transform: none; } }
 .k-cutkey__tooth { transform-box: view-box; }
-.k-cutkey__said { grid-column: 1 / -1; min-height: 1.500em; margin: 0; font-size: 13.500px; font-weight: 600; [data-k-differ] { color: var(--p-sand); } [data-k-fits] { color: var(--p-link); } &:not(:has(> :not([hidden]))) { display: none; } }
+.k-cutkey__said { grid-column: 1 / -1; min-height: 1.500em; margin: 0; font-size: 13.500px; font-weight: 600; [data-k-differ] { color: var(--p-sand-text); } [data-k-fits] { color: var(--p-link); } &:not(:has(> :not([hidden]))) { display: none; } }
 .k-cutkey.is-fitting > svg { fill: var(--p-em); }
 .k-own-word { display: grid; gap: 6px; margin-block: 14px 22px; padding: 16px 20px 18px; border-radius: 18px; background: var(--p-fill); .form-label { margin: 0; } .form-control { max-width: 420px; } }
 
