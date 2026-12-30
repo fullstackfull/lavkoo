@@ -156,7 +156,7 @@ body.v2-active .dropdown-menu .dropdown-item:is(:hover, :focus, .active) { backg
 #{$page} .page-link { border: 0; border-radius: 18px !important; min-width: 36px; min-height: 36px; display: inline-grid; place-items: center; background: transparent; color: var(--p-text-2); font-weight: 600; }
 #{$page} .page-link:hover { background: var(--p-fill-2); }
 #{$page} .page-item.active .page-link { background: var(--p-lamp); color: var(--p-lamp-ink); }
-#{$page} .page-item.disabled .page-link { color: var(--p-muted); opacity: .6; }
+#{$page} .page-item.disabled .page-link { color: var(--p-muted); cursor: default; }
 
 // ---- what floats beside a thing
 body.v2-active .tooltip-inner { background: #053522; color: #f7f4ea; border-radius: 12px; font-size: 13px; padding: 7px 12px; }

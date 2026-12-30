@@ -35,10 +35,12 @@ body.lk .lk-btn {
   &.is-round { @include round-glass; }
   &.is-small { min-height: 44px; padding: 8px 18px; font-size: calc(14px * var(--lk-scale, 1)); }
   &.is-wide { display: flex; width: 100%; }
-  &:disabled, &[aria-disabled="true"] { opacity: .5; box-shadow: none; cursor: not-allowed; transform: none; }
+  &:disabled, &[aria-disabled="true"] { box-shadow: none; cursor: not-allowed; transform: none; }
 }
 body.lk[data-lk-button="gradient"] .lk-btn.is-main { background: linear-gradient(120deg, var(--lk-primary), color-mix(in srgb, var(--lk-primary) calc(100% - var(--lk-gradient) * .5), var(--lk-success))); color: var(--lk-on-primary); }
 body.lk[data-lk-button="outline"] .lk-btn.is-main:not(.lk-keep) { border: 1.5px solid var(--lk-primary); background: transparent; color: var(--lk-primary); box-shadow: none; }
+// A button that sleeps wears the tones of what is quiet, not its own colours faded: it still says what it is and why it waits.
+body.lk .lk-btn.lk-btn.lk-btn:is(:disabled, [aria-disabled="true"]) { &.is-waiting { opacity: .5; } &:not(.is-waiting) { border-color: transparent; color: var(--lk-muted-text); &:not(.is-text) { background: var(--lk-fill); } } }
 // A button says itself that it is at work and that it is done: two rings that turn into one another, then a tick that is drawn.
 body.lk :is(.lk-btn, .btn).is-waiting { color: transparent !important; cursor: progress; pointer-events: none; > * { visibility: hidden; }
   &::before, &::after { content: ""; position: absolute; top: 50%; inset-inline-start: 50%; width: 18px; height: 18px; margin-block-start: -9px; border: 2px solid var(--lk-lamp-ink); border-radius: 50%; animation: lk-ring .9s var(--lk-ease) infinite alternate; }
@@ -90,7 +92,7 @@ body.lk .lk-switch { display: inline-flex; align-items: center; gap: 12px; min-h
   input:checked + .lk-switch__way { background: var(--lk-good); &::after { inset-inline-start: 25px; } } input:focus-visible + .lk-switch__way { outline: 2.5px solid var(--lk-primary); outline-offset: 3px; } input:disabled ~ * { opacity: .5; }
 }
 body.lk .lk-stepper { display: inline-grid; grid-template-columns: 44px minmax(38px, 1fr) 44px; align-items: center; height: 48px; padding: 2px; border-radius: 48px; background: var(--lk-fill-strong); color: var(--lk-text);
-  :is(button, [role="button"]) { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 18px; @include press; &:hover { background: var(--lk-pane-over); } &:disabled { opacity: .35; } }
+  :is(button, [role="button"]) { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 18px; @include press; &:hover { background: var(--lk-pane-over); } &:disabled { background: none; color: var(--lk-muted-text); cursor: not-allowed; } }
   input { width: 100%; min-width: 0; height: 44px; padding: 0; border: 0; background: none; color: inherit; font-family: var(--lk-font-en); font-size: calc(17px * var(--lk-scale, 1)); font-weight: 500; text-align: center; appearance: textfield; &::-webkit-inner-spin-button { display: none; } }
 }
 
@@ -118,7 +120,7 @@ body.lk .lk-line-of-tabs { display: flex; gap: 2px; max-width: 100%; width: fit-
 @media (max-width: 767.98px) { body.lk .lk-pager { .is-far { display: none; } .is-last { display: flex; align-items: center; &::before { content: "…"; margin-inline-end: 6px; color: var(--lk-muted-text); } } } }
 body.lk .lk-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; @include quiet-list; font-family: var(--lk-font-en);
   li > * { display: grid; place-items: center; min-width: 46px; height: 46px; padding: 0 6px; border: 0; border-radius: 46px; background: none; color: var(--lk-text); font-size: calc(15px * var(--lk-scale, 1)); font-weight: 500; text-decoration: none; }
-  a:hover { background: var(--lk-fill-strong); } [aria-current] { background: var(--lk-lamp); color: var(--lk-lamp-ink); font-weight: 700; } .is-way > * { background: var(--lk-fill); } .is-off > * { opacity: .35; }
+  a:hover { background: var(--lk-fill-strong); } [aria-current] { background: var(--lk-lamp); color: var(--lk-lamp-ink); font-weight: 700; } .is-way > * { background: var(--lk-fill); } .is-off > * { color: var(--lk-muted-text); }
 }
 // A name in the other script is read in its own direction and still stands on the side the names around it stand on.
 body.lk :is(span, b, small, strong)[dir="auto"] { text-align: -webkit-match-parent; text-align: match-parent; }
