@@ -105,6 +105,9 @@ class WhatASharedLinkShowsTest extends TestCase
         $drawn = dynamicAsset('public/assets/lavkoo/brand/share-1200x630.png');
         $this->assertSame([$drawn, $drawn], $this->saidOf($page, 'og:image', 'twitter:image'));
 
+        DB::table('business_settings')->insert(['type' => UploadedLogos::SETTING, 'value' => '1']);
+        $this->assertPictureOf($page, 'storage/app/public/company/logo.png');
+
         Storage::disk('public')->delete('company/logo.png');
         $this->bootForAWebRequestAt('http://localhost/');
         $this->assertSame([$drawn, $drawn], $this->saidOf($page, 'og:image', 'twitter:image'), 'and where the owner uploaded no logo');

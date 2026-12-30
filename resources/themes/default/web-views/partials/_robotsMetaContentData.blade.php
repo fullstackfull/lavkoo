@@ -47,10 +47,17 @@
         <meta property="og:image" content="{{ $robotsMetaContentData?->image_full_url['path'] }}">
         <meta name="twitter:image" content="{{ $robotsMetaContentData?->image_full_url['path'] }}">
         <meta name="twitter:card" content="summary_large_image">
+    @elseif($web_config['default_meta_content'])
+        <meta property="og:image" content="{{ \App\Services\Seo\PictureOnASharedLink::firstOf($web_config['default_meta_content']->meta_image_full_url) }}"/>
+        <meta name="twitter:image" content="{{ \App\Services\Seo\PictureOnASharedLink::firstOf($web_config['default_meta_content']->meta_image_full_url) }}"/>
+        <meta name="twitter:card" content="summary_large_image"/>
+    @elseif(!empty($pictureOfTheShop))
+        <meta property="og:image" content="{{ $pictureOfTheShop }}"/>
+        <meta name="twitter:image" content="{{ $pictureOfTheShop }}"/>
+        <meta name="twitter:card" content="summary_large_image"/>
     @else
-        @php($__picture = \App\Services\Seo\PictureOnASharedLink::firstOf($web_config['default_meta_content']?->meta_image_full_url))
-        <meta property="og:image" content="{{ $__picture }}"/>
-        <meta name="twitter:image" content="{{ $__picture }}"/>
+        <meta property="og:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
+        <meta name="twitter:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
         <meta name="twitter:card" content="summary_large_image"/>
     @endif
 

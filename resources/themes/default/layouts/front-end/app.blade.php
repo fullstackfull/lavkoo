@@ -34,7 +34,7 @@
 
     @stack('css_or_js')
 
-    @include(VIEW_FILE_NAMES['robots_meta_content_partials'])
+    @include(VIEW_FILE_NAMES['robots_meta_content_partials'], ['pictureOfTheShop' => \App\Services\Seo\PictureOnASharedLink::firstOf()])
 
     <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/home.css') }}"/>
     <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/responsive1.css') }}"/>

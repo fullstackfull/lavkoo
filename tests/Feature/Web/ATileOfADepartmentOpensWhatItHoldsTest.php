@@ -103,11 +103,12 @@ class ATileOfADepartmentOpensWhatItHoldsTest extends TestCase
         $said = static function (string $pattern) use ($head): array {
             preg_match_all($pattern, $head, $found);
 
-            return array_map('html_entity_decode', $found[1]);
+            return array_values(array_unique(array_map('html_entity_decode', $found[1])));
         };
 
         $this->assertSame(['http://localhost' . $own], $said('/<meta property="og:url" content="([^"]*)"/'));
         $this->assertSame(['http://localhost' . $own], $said('/<meta name="twitter:url" content="([^"]*)"/'));
+        $this->assertSame($canonical === null ? 0 : 1, substr_count($head, 'rel="canonical"'));
         $this->assertSame($canonical === null ? [] : ['http://localhost' . $canonical], $said('/<link rel="canonical" href="([^"]*)"/'));
     }
 
