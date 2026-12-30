@@ -50,6 +50,7 @@ use App\Traits\CommonTrait;
 use App\Models\User;
 use App\Services\Identity\ANewPassword;
 use App\Services\Identity\ProofBeforeAWeightyChange;
+use App\Services\Orders\LinkOfAnOrder;
 use App\Utils\CustomerManager;
 use App\Utils\Helpers;
 use App\Utils\ImageManager;
@@ -796,7 +797,9 @@ class UserProfileController extends Controller
             ->where(['id' => $request['order_id'], 'order_type' => 'default_type'])
             ->first();
 
-        if (!isset($user)) {
+        if (app(LinkOfAnOrder::class)->isFollowedBy(request: $request)) {
+            $orderExist = $order;
+        } elseif (!isset($user)) {
             if (!is_string($request['phone_number'])) {
                 return redirect()->route('track-order.index', ['order_id' => $request['order_id']])->with('Error', translate('invalid_Order_Id_or_phone_Number'));
             }
