@@ -3,8 +3,11 @@
     use App\Services\Address\AddressCountry;
     use App\Services\Storefront\HomeCountry;
     use App\Services\Storefront\StorefrontCurrency;
+    use App\Services\Storefront\StorefrontResolver;
 
     $countryCode = getWebConfig(name: 'country_code');
+    // A register of Saudi Arabia: a shop of another country is asked for its number only where one is written down.
+    $isOnTheBusinessPlatform = HomeCountry::is('SA') || StorefrontResolver::fromConfig()->isEnabled() || filled(getWebConfig(name: 'company_platform_no'));
     $timeZone = getWebConfig(name: 'timezone');
     $commission = getWebConfig('sales_commission');
     $signOfTheShop = getCurrencySymbol(currencyCode: getCurrencyCode(type: 'default'));
@@ -88,10 +91,12 @@
                             <input type="text" class="form-control" id="company-vat-no" name="company_vat_no" maxlength="40" dir="ltr"
                                    value="{{ getWebConfig(name: 'company_vat_no') }}" placeholder="{{ translate('optional') }}">
                         </x-k.field>
+                        @if ($isOnTheBusinessPlatform)
                         <x-k.field :label="translate('business_platform_number')" for="company-platform-no" name="company_platform_no">
                             <input type="text" class="form-control" id="company-platform-no" name="company_platform_no" maxlength="40" dir="ltr"
                                    value="{{ getWebConfig(name: 'company_platform_no') }}" placeholder="{{ translate('optional') }}">
                         </x-k.field>
+                        @endif
                     </div>
                 </x-k.part>
 

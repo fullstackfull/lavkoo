@@ -3,8 +3,12 @@
 namespace Tests\Feature\Storefront;
 
 use App\Enums\Fulfillment\ProviderCode;
+use App\Http\Controllers\Admin\Settings\BusinessSettingsController;
 use App\Models\Admin;
 use App\Services\Fulfillment\Support\ProviderConfig;
+use App\Services\Theme\LocalisedSettings;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ViewErrorBag;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -74,11 +78,51 @@ class ThePanelTakesItsExamplesFromTheShopsCountryTest extends TestCase
         $this->assertSame(['international_00' => $abroad, 'local' => $athome], array_combine($choices[1], $choices[2]));
     }
 
+    /** DEF-PORT-165. */
+    public function test_the_number_in_the_saudi_register_is_asked_of_a_saudi_shop_and_of_one_that_wrote_a_number_down(): void
+    {
+        $this->assertTrue($this->asksForTheNumberOfTheRegister(), 'a shop of Saudi Arabia');
+
+        $this->becomeAShopOf('IQ');
+        $this->assertFalse($this->asksForTheNumberOfTheRegister(), 'a shop of Iraq');
+
+        $this->theShopSets('company_platform_no', '7001234567');
+        $this->assertTrue($this->asksForTheNumberOfTheRegister(), 'a shop of Iraq that wrote a number down');
+        $this->assertStringContainsString('value="7001234567"', $this->theGeneralSettings());
+
+        $this->theShopSets('company_platform_no', '');
+        config(['gcc.storefronts.enabled' => true]);
+        $this->assertTrue($this->asksForTheNumberOfTheRegister(), 'a shop of several countries');
+    }
+
     private function theFieldsOfTorod(): string
     {
         return view('admin-views.fulfillment.partials._torod-fields', [
             'config' => new ProviderConfig(provider: ProviderCode::TorodPoint, enabled: false, baseUrl: '', settings: [], credentials: []), 'secrets' => [], 'secretField' => static fn (string $name): string => '', 'defaultCompanyId' => null, 'page' => [],
             'stockField' => ['path' => null, 'stated' => false], 'provider' => 'torod_point',
         ])->render();
+    }
+
+    private function asksForTheNumberOfTheRegister(): bool
+    {
+        return str_contains($this->theGeneralSettings(), 'name="company_platform_no"');
+    }
+
+    private function theGeneralSettings(): string
+    {
+        return app(BusinessSettingsController::class)->index(request())->render();
+    }
+
+    private function theShopSets(string $what, string $value): void
+    {
+        DB::table('business_settings')->updateOrInsert(['type' => $what], ['value' => $value]);
+        $this->forgetWhatWasRead();
+    }
+
+    private function forgetWhatWasRead(): void
+    {
+        Cache::flush();
+        clearWebConfigCacheKeys();
+        LocalisedSettings::forget();
     }
 }
