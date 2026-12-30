@@ -25,6 +25,11 @@ trait LoadsPassportKeys
         Passport::loadKeysFrom($directory);
     }
 
+    protected function theThrowawayPrivateKey(): string
+    {
+        return (string) file_get_contents($this->passportKeyDirectory . '/oauth-private.key');
+    }
+
     protected function removePassportKeys(): void
     {
         if ($this->passportKeyDirectory === null) {

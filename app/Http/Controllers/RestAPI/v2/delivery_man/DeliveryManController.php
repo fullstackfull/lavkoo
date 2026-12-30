@@ -939,25 +939,11 @@ class DeliveryManController extends Controller
     {
         $order = $this->orderAssignedTo(rider: $request['delivery_man'], orderId: $request['order_id'], relations: ['customer']);
 
-        $fcm_token = $order->customer->cm_firebase_token ?? null;
-        $canBeSent = !$order->is_guest && $fcm_token;
-        // A code the customer already has is not taken from them for one that nobody can be told.
-        if ($canBeSent || $this->customersCode->codeOf($order) === null) {
-            $verification_code = $this->customersCode->replace($order);
-        }
-        if ($canBeSent) {
-            $data = [
-                'title' => translate('order_verification_code'),
-                'description' => translate('order_verification_code') . ' ' . $verification_code,
-                'order_id' => $order->id,
-                'image' => '',
-                'type' => 'order'
-            ];
-            Helpers::send_push_notif_to_device($fcm_token, $data);
-            return response()->json(['message' => 'successfully send verification code'], 200);
-        } else {
+        if (!$this->customersCode->sendANewOne(order: $order)) {
             return response()->json(['message' => translate('the_code_could_not_be_sent_the_customer_finds_it_on_the_page_of_the_order')], 403);
         }
+
+        return response()->json(['message' => 'successfully send verification code'], 200);
     }
 
     public function language_change(Request $request):JsonResponse

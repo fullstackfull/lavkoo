@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
+use Tests\Support\FakesThePushService;
 use Tests\Support\PublicAnswers\OpensTheWholeShop;
 use Tests\Support\PublicAnswers\WholeShop;
 use Tests\TestCase;
@@ -25,6 +26,7 @@ use Tests\TestCase;
  */
 class ARiderReachesOnlyTheOrdersAssignedToThemTest extends TestCase
 {
+    use FakesThePushService;
     use OpensTheWholeShop;
 
     private const PREFIX = 'api/v2/delivery-man/';
@@ -57,7 +59,7 @@ class ARiderReachesOnlyTheOrdersAssignedToThemTest extends TestCase
         $this->withoutMiddleware([ThrottleRequests::class]);
         $this->readsAMissingColumnOnPurpose('whereJsonContains() on SQLite reads "json_each"."value", which no table declares');
         Storage::fake('public');
-        Http::fake();
+        $this->configureThePushService(privateKey: $this->theThrowawayPrivateKey());
 
         DB::table('orders')->update(['order_status' => 'out_for_delivery', 'payment_status' => 'unpaid', 'verification_status' => 0, 'verification_code' => self::CODE]);
         DB::table('users')->update(['cm_firebase_token' => 'the-telephone-of-a-customer']);
