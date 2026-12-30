@@ -556,7 +556,7 @@ Route::get('/cash', function () {
     });
 
     //map api
-    Route::group(['prefix' => 'mapapi'], function () {
+    Route::group(['prefix' => 'mapapi', 'middleware' => 'throttle:map-lookups'], function () {
         Route::controller(MapApiController::class)->group(function () {
             Route::get('place-api-autocomplete', 'placeApiAutocomplete');
             Route::get('distance-api', 'distanceApi');

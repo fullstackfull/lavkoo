@@ -122,7 +122,7 @@ final class EnvironmentAudit
     {
         $problems = array_filter([
             config('session.driver') === 'array' ? 'SESSION_DRIVER is array' : null,
-            config('session.secure') ? null : 'SESSION_SECURE_COOKIE is off',
+            config('session.secure') ?? str_starts_with(strtolower((string) config('app.url')), 'https://') ? null : 'SESSION_SECURE_COOKIE is off',
         ]);
 
         return $this->check('sessions', $problems === [], 'file-backed sessions with secure cookies', implode('; ', $problems) . '.', CompatibilityCheck::WARN);

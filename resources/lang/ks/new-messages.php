@@ -20324,4 +20324,8 @@ return [
 	'write_the_address_as_myfatoorah_gave_it_it_ends_in_myfatoorah_com' => 'اكتب العنوان كما أعطتك إياه ماي فاتورة. ينتهي بـ myfatoorah.com',
 	'only_where_paymera_gave_the_shop_one_the_saved_key_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'فقط إن أعطتك Paymera واحدًا. لا يُعرض المفتاح المحفوظ أبدًا، وترك الحقل فارغًا يبقيه كما هو',
 	'take_the_saved_key_away' => 'احذف المفتاح المحفوظ',
+	'watch_from_where_the_pages_load_their_scripts' => 'راقب من أين تحمّل الصفحات برامجها',
+	'nothing_is_stopped_what_an_unknown_place_sends_is_written_in_the_log_of_the_server_once_a_day' => 'لا يُمنع شيء. إذا جاء برنامج من موقع غير معروف يُكتب ذلك في سجل الخادم مرة في اليوم',
+	'days_a_browser_refuses_to_open_the_shop_without_https' => 'عدد الأيام التي يرفض فيها المتصفح فتح المتجر من دون https',
+	'zero_is_off_begin_with_1_day_and_raise_it_only_while_the_certificate_renews_by_itself' => 'الصفر يعني أنه متوقف. ابدأ بيوم واحد، ولا تزد المدة إلا إذا كانت شهادة الأمان تتجدد تلقائيًا: إذا انتهت فلن يستطيع الزوار فتح المتجر حتى تُجدَّد. ويشمل ذلك كل عنوان http على النطاق نفسه، ومنه لوحة الاستضافة',
 ];

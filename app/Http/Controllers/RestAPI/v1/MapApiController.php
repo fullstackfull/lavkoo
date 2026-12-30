@@ -3,116 +3,58 @@
 namespace App\Http\Controllers\RestAPI\v1;
 
 use App\Http\Controllers\Controller;
+use App\Services\Address\MapLookup;
 use App\Utils\Helpers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
 
 class MapApiController extends Controller
 {
+    private const LATITUDE = 'required|numeric|between:-90,90';
+
+    private const LONGITUDE = 'required|numeric|between:-180,180';
+
+    public function __construct(private readonly MapLookup $map)
+    {
+    }
+
     public function placeApiAutocomplete(Request $request): JsonResponse
     {
-        $validator = Validator::make($request->all(), [
-            'search_text' => 'required',
-        ]);
-
-        if ($validator->errors()->count() > 0) {
-            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
-        }
-
-        $response = Http::withHeaders([
-            'Content-Type' => 'application/json',
-            'X-Goog-Api-Key' => getWebConfig(name: 'map_api_key_server'),
-            'X-Goog-FieldMask' => '*'
-        ])->post('https://places.googleapis.com/v1/places:autocomplete', [
-            'input' => $request->input('search_text'),
-        ]);
-
-        return response()->json($response->json());
+        return $this->refusal(request: $request, rules: ['search_text' => 'required|string|max:200'])
+            ?? response()->json($this->map->suggestions(text: $request->input('search_text'))->json());
     }
 
     public function distanceApi(Request $request): JsonResponse
     {
-        $validator = Validator::make($request->all(), [
-            'origin_lat' => 'required',
-            'origin_lng' => 'required',
-            'destination_lat' => 'required',
-            'destination_lng' => 'required',
-        ]);
-
-        if ($validator->errors()->count() > 0) {
-            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
-        }
-
-        $origin = [
-            "waypoint" => [
-                "location" => [
-                    "latLng" => [
-                        "latitude" => $request['origin_lat'],
-                        "longitude" => $request['origin_lng']
-                    ]
-                ]
-            ]
-        ];
-
-        $destination = [
-            "waypoint" => [
-                "location" => [
-                    "latLng" => [
-                        "latitude" => $request['destination_lat'],
-                        "longitude" => $request['destination_lng']
-                    ]
-                ]
-            ]
-        ];
-
-        $response = Http::withHeaders([
-            'Content-Type' => 'application/json',
-            'X-Goog-Api-Key' => getWebConfig(name: 'map_api_key_server'),
-            'X-Goog-FieldMask' => '*'
-        ])->post('https://routes.googleapis.com/distanceMatrix/v2:computeRouteMatrix', [
-            "origins" => $origin,
-            "destinations" => $destination,
-            "travelMode" => "DRIVE",
-            "routingPreference" => "TRAFFIC_AWARE"
-        ]);
-
-        return response()->json($response->json());
+        return $this->refusal(request: $request, rules: [
+            'origin_lat' => self::LATITUDE,
+            'origin_lng' => self::LONGITUDE,
+            'destination_lat' => self::LATITUDE,
+            'destination_lng' => self::LONGITUDE,
+        ]) ?? response()->json($this->map->way(
+            origin: ['latitude' => $request['origin_lat'], 'longitude' => $request['origin_lng']],
+            destination: ['latitude' => $request['destination_lat'], 'longitude' => $request['destination_lng']],
+        )->json());
     }
 
     public function placeApiDetails(Request $request): JsonResponse
     {
-        $validator = Validator::make($request->all(), [
-            'placeid' => 'required',
-        ]);
-
-        if ($validator->errors()->count() > 0) {
-            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
-        }
-
-        $response = Http::withHeaders([
-            'Content-Type' => 'application/json',
-            'X-Goog-Api-Key' => getWebConfig(name: 'map_api_key_server'),
-            'X-Goog-FieldMask' => '*'
-        ])->get('https://places.googleapis.com/v1/places/' . $request['placeid']);
-
-        return response()->json($response->json());
+        return $this->refusal(request: $request, rules: ['placeid' => ['required', 'string', 'max:512', 'regex:/^[A-Za-z0-9_-]+$/']])
+            ?? response()->json($this->map->place(placeId: $request['placeid'])->json());
     }
 
     public function geocode_api(Request $request): JsonResponse
     {
-        $validator = Validator::make($request->all(), [
-            'lat' => 'required',
-            'lng' => 'required',
-        ]);
+        return $this->refusal(request: $request, rules: ['lat' => self::LATITUDE, 'lng' => self::LONGITUDE])
+            ?? response()->json($this->map->nameOf(latitude: (string) $request['lat'], longitude: (string) $request['lng'])->json());
+    }
 
-        if ($validator->errors()->count() > 0) {
-            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
-        }
+    /** @param array<string, mixed> $rules */
+    private function refusal(Request $request, array $rules): ?JsonResponse
+    {
+        $validator = Validator::make($request->all(), $rules);
 
-        $apiKey = getWebConfig(name: 'map_api_key_server');
-        $response = Http::get('https://maps.googleapis.com/maps/api/geocode/json?latlng=' . $request['lat'] . ',' . $request['lng'] . '&key=' . $apiKey);
-        return response()->json($response->json());
+        return $validator->fails() ? response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403) : null;
     }
 }

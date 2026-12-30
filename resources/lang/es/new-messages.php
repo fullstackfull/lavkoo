@@ -20357,4 +20357,8 @@ return [
 	'write_the_address_as_myfatoorah_gave_it_it_ends_in_myfatoorah_com' => 'Escriba la dirección tal como se la dio MyFatoorah. Termina en myfatoorah.com',
 	'only_where_paymera_gave_the_shop_one_the_saved_key_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'Solo si Paymera le dio una. La clave guardada nunca se muestra, y un campo vacío la deja como está',
 	'take_the_saved_key_away' => 'Quitar la clave guardada',
+	'watch_from_where_the_pages_load_their_scripts' => 'Vigilar desde dónde cargan sus scripts las páginas',
+	'nothing_is_stopped_what_an_unknown_place_sends_is_written_in_the_log_of_the_server_once_a_day' => 'No se bloquea nada. Si un script viene de un sitio desconocido, se anota una vez al día en el registro del servidor',
+	'days_a_browser_refuses_to_open_the_shop_without_https' => 'Días en que el navegador se niega a abrir la tienda sin https',
+	'zero_is_off_begin_with_1_day_and_raise_it_only_while_the_certificate_renews_by_itself' => '0 es desactivado. Empiece con 1 día y auméntelo solo si el certificado se renueva solo: si caduca, nadie podrá abrir la tienda hasta que se renueve. Afecta a todas las direcciones http del mismo dominio, incluido el panel del alojamiento',
 ];

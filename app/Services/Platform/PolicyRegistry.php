@@ -2,7 +2,10 @@
 
 namespace App\Services\Platform;
 
+use App\Http\Middleware\SayHowAPageMayBeUsed;
+use App\Services\Address\MapLookup;
 use App\Services\Money\MoneyRules;
+use App\Services\Security\WhereAPageMayLoadFrom;
 
 /**
  * Every rule the platform applies to itself, declared in one place.
@@ -286,6 +289,30 @@ class PolicyRegistry
                 'api_requests_per_minute' => [
                     'type' => 'int', 'default' => 3000, 'min' => 60, 'max' => 100000,
                     'label' => 'api_requests_allowed_per_minute_per_client',
+                ],
+                MapLookup::PER_MINUTE => [
+                    'type' => 'int', 'default' => 90, 'min' => 10, 'max' => 1000,
+                    'label' => 'map_questions_one_visitor_may_ask_in_a_minute',
+                    'help' => 'every_address_search_in_the_app_is_paid_for_with_your_google_key',
+                ],
+                MapLookup::PER_DAY => [
+                    'type' => 'int', 'default' => 2000, 'min' => 50, 'max' => 100000,
+                    'label' => 'map_questions_one_visitor_may_ask_in_a_day',
+                ],
+                MapLookup::WARN_AFTER => [
+                    'type' => 'int', 'default' => 5000, 'min' => 0, 'max' => 10000000,
+                    'label' => 'write_a_warning_after_this_many_map_questions_of_the_whole_shop_in_a_day',
+                    'help' => 'zero_writes_none_the_warning_is_in_the_log_of_the_server',
+                ],
+                WhereAPageMayLoadFrom::SWITCH => [
+                    'type' => 'toggle', 'default' => true,
+                    'label' => 'watch_from_where_the_pages_load_their_scripts',
+                    'help' => 'nothing_is_stopped_what_an_unknown_place_sends_is_written_in_the_log_of_the_server_once_a_day',
+                ],
+                SayHowAPageMayBeUsed::HTTPS_DAYS => [
+                    'type' => 'int', 'default' => 0, 'min' => 0, 'max' => 730,
+                    'label' => 'days_a_browser_refuses_to_open_the_shop_without_https',
+                    'help' => 'zero_is_off_begin_with_1_day_and_raise_it_only_while_the_certificate_renews_by_itself',
                 ],
             ],
         ],

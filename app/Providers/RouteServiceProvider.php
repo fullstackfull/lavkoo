@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
-use Illuminate\Http\Request; 
+use App\Services\Address\MapLookup;
 use App\Services\Platform\Policy;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\RateLimiter;
@@ -348,6 +350,22 @@ class RouteServiceProvider extends ServiceProvider
         RateLimiter::for('api-requests', static fn (Request $request): Limit => Limit::perMinute(
             app(Policy::class)->int('api_requests_per_minute'),
         )->by($request->user()?->getAuthIdentifier() ?? $request->route()?->getDomain() . '|' . $request->ip()));
+
+        // The map questions of the apps, each paid for with the shop's own key. The installed apps read an empty answer of the map and break on a refusal, so a
+        // visitor over the limit is told what the map itself says when it has nothing.
+        RateLimiter::for('map-lookups', function (Request $request): array {
+            $visitor = $request->bearerToken() && $request->user('api') ? 'customer:' . $request->user('api')->getAuthIdentifier() : 'ip:' . $request->ip();
+            $nothingFound = static fn (Request $request): JsonResponse => match (true) {
+                $request->is('*/place-api-autocomplete') => response()->json(['suggestions' => []]),
+                $request->is('*/geocode-api') => response()->json(['results' => [], 'status' => 'OVER_QUERY_LIMIT']),
+                default => response()->json(['errors' => [['code' => 'limit', 'message' => translate('too_many_requests')]]], 429),
+            };
+
+            return [
+                Limit::perMinute(app(Policy::class)->int(MapLookup::PER_MINUTE))->by('minute|' . $visitor)->response($nothingFound),
+                Limit::perDay(app(Policy::class)->int(MapLookup::PER_DAY))->by('day|' . $visitor)->response($nothingFound),
+            ];
+        });
 
         // Opening the form is not an attempt: counted together, a person who opened it and mistyped twice was shut out. The pages keep a limit of their own, because the address of the
         // administration's form is itself something to be guessed.

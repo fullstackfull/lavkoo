@@ -60,7 +60,12 @@ class PolicyRegistryLegalSeparationTest extends TestCase
             'health_watch_cancellation_rate', 'health_watch_return_rate', 'health_watch_refund_rate', 'health_watch_rating', 'health_watch_strikes',
             'health_at_risk_cancellation_rate', 'health_at_risk_return_rate', 'health_at_risk_refund_rate', 'health_at_risk_rating', 'health_at_risk_strikes',
         ],
-        'security' => ['password_minimum_length', 'auth_attempts_per_minute', 'recaptcha_minimum_score', 'api_requests_per_minute'],
+        'security' => [
+            'password_minimum_length', 'auth_attempts_per_minute', 'recaptcha_minimum_score', 'api_requests_per_minute',
+            // What the apps may ask the map with the shop's key, and what a browser is told of every page, the owner's to decide since 2026-12-30.
+            'map_lookups_per_minute', 'map_lookups_per_day', 'map_lookups_of_the_shop_before_a_warning',
+            'security_watch_page_sources', 'security_https_remembered_for_days',
+        ],
         'analytics' => [
             'analytics_enabled', 'analytics_respect_do_not_track', 'analytics_require_consent', 'analytics_mask_ip', 'analytics_store_country',
             'analytics_exclude_bots', 'analytics_exclude_internal', 'analytics_session_gap_minutes', 'analytics_engaged_after_seconds',

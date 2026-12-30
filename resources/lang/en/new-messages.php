@@ -23886,4 +23886,8 @@ return [
 	'write_the_address_as_myfatoorah_gave_it_it_ends_in_myfatoorah_com' => 'Write the address as MyFatoorah gave it to you. It ends in myfatoorah.com',
 	'only_where_paymera_gave_the_shop_one_the_saved_key_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'Only if Paymera gave you one. The saved key is never shown, and an empty field leaves it as it is',
 	'take_the_saved_key_away' => 'Remove the saved key',
+	'watch_from_where_the_pages_load_their_scripts' => 'Watch where the pages load their scripts from',
+	'nothing_is_stopped_what_an_unknown_place_sends_is_written_in_the_log_of_the_server_once_a_day' => 'Nothing is blocked. A script from an unknown place is written in the server log once a day',
+	'days_a_browser_refuses_to_open_the_shop_without_https' => 'Days a browser refuses to open the shop without https',
+	'zero_is_off_begin_with_1_day_and_raise_it_only_while_the_certificate_renews_by_itself' => '0 is off. Start with 1 day and raise it only if the certificate renews by itself: if it expires, visitors cannot open the shop until it is renewed. Every http address on the same domain is affected, the hosting panel included',
 ];

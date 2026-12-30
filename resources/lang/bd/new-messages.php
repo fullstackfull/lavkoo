@@ -13180,4 +13180,8 @@ return [
 	'write_the_address_as_myfatoorah_gave_it_it_ends_in_myfatoorah_com' => 'মাইফাতুরাহ যেভাবে দিয়েছে ঠিকানাটি সেভাবে লিখুন। এটি myfatoorah.com দিয়ে শেষ হয়',
 	'only_where_paymera_gave_the_shop_one_the_saved_key_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'শুধু Paymera দিয়ে থাকলে। সংরক্ষিত কী কখনো দেখানো হয় না, আর ঘর খালি রাখলে তা যেমন আছে তেমনই থাকে',
 	'take_the_saved_key_away' => 'সংরক্ষিত কী মুছে দিন',
+	'watch_from_where_the_pages_load_their_scripts' => 'পাতাগুলো কোথা থেকে স্ক্রিপ্ট লোড করে তা নজরে রাখুন',
+	'nothing_is_stopped_what_an_unknown_place_sends_is_written_in_the_log_of_the_server_once_a_day' => 'কিছুই আটকানো হয় না। অজানা জায়গা থেকে স্ক্রিপ্ট এলে তা দিনে একবার সার্ভারের লগে লেখা হয়',
+	'days_a_browser_refuses_to_open_the_shop_without_https' => 'কত দিন ব্রাউজার https ছাড়া দোকান খুলতে অস্বীকার করবে',
+	'zero_is_off_begin_with_1_day_and_raise_it_only_while_the_certificate_renews_by_itself' => '0 মানে বন্ধ। 1 দিন দিয়ে শুরু করুন এবং সার্টিফিকেট নিজে থেকে নবায়ন হলে তবেই বাড়ান: মেয়াদ শেষ হলে নবায়ন না হওয়া পর্যন্ত কেউ দোকান খুলতে পারবে না। একই ডোমেইনের সব http ঠিকানায় এটি খাটে, হোস্টিং প্যানেলও',
 ];

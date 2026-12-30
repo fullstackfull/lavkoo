@@ -186,7 +186,7 @@ class IntegrationsPanel implements Panel
             'category' => 'maps',
             'detail' => 'Address autocomplete, place details, delivery distance and reverse geocoding — on the checkout path, so its latency is customer-visible.',
             'client' => 'Http::',
-            'seam' => 'app/Http/Controllers/RestAPI/v1/MapApiController.php:24,70,94,115 and v2/delivery_man/DeliveryManController.php:705',
+            'seam' => 'app/Services/Address/MapLookup.php and v2/delivery_man/DeliveryManController.php:705',
             'recorder' => 'Caught by one Http::globalMiddleware; operation should come from the normalised path so places, distancematrix and geocode stay separable.',
             'service_keys' => ['maps', 'google_maps', 'googlemaps', 'places', 'geocode'],
             'settings' => ['table' => 'business_settings', 'key' => 'map_api_status'],
