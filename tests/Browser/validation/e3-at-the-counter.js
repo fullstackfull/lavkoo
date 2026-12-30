@@ -30,6 +30,9 @@ const F = require('./figures');
     const broken = [];
     till.on('pageerror', (fault) => broken.push(`${new URL(till.url()).pathname}: ${fault.message}`));
     till.on('response', (answer) => answer.status() >= 400 && answer.url().startsWith(BASE) && broken.push(`${answer.status()} ${new URL(answer.url()).pathname}`));
+    // As shipped a till keeps every part of a sale to its last digit, cuts the sum to whole coins, and its panel cuts what it shows (gcc.pos.how_a_till_counts_a_sale, the owner's choice).
+    const cut = (amount) => Number((Math.floor(amount * 10 ** of.decimals + 1e-4) / 10 ** of.decimals).toFixed(of.decimals));
+    const rung = (parts) => { const sum = F.together(parts); return { ...sum, total: cut(sum.total) }; };
     const quiet = async () => { await till.waitForLoadState('networkidle'); await till.waitForTimeout(500); };
     const TILL = [['GET', '/admin/pos'], ['POST', '/admin/pos/order-place']];
 
@@ -82,7 +85,7 @@ const F = require('./figures');
     });
     /** The receipt, whose lines always stand in one order: after the total, how it was paid. */
     const receiptOn = (page) => page.locator('.k-receipt').first().evaluate((paper) => {
-        const figure = (line) => Number((line.querySelector('dd').innerText.match(/\d[\d,]*(?:\.\d+)?/)?.[0] ?? '0').replaceAll(',', ''));
+        const figure = (line) => Number((line.querySelector('dd').innerText.match(/-?\d[\d,]*(?:\.\d+)?/)?.[0] ?? '0').replaceAll(',', ''));
         const [, sums, paid] = [...paper.querySelectorAll('dl')].map((list) => [...list.children]);
         const names = ['goods', 'discount', 'extra', 'subtotal', ...(sums.length > 6 ? ['tax'] : []), 'coupon', 'total'];
 
@@ -118,10 +121,10 @@ const F = require('./figures');
     const before = stock();
     const coupon = rows(`select * from coupons where code = '${market}-TEST-01'`)[0];
     const pieces = [2, 1];
-    const nets = goods.map((product, at) => coins(pieces[at] * product.price - coins(pieces[at] * product.off)));
-    const extra = coins(Math.round(goods[1].price / 20));
-    const off = coins(Math.min((nets[0] + nets[1]) * Number(coupon.discount) / 100, Number(coupon.max_discount) || Infinity));
-    const byHand = F.together({ goods: goods[0].price * 2 + goods[1].price, discount: coins(goods[0].off * 2) + coins(goods[1].off), extra, coupon: off });
+    const nets = goods.map((product, at) => pieces[at] * (product.price - product.off));
+    const extra = goods[1].price < 100 ? coins(goods[1].price / 20) : Math.round(goods[1].price / 20);
+    const off = Math.min((nets[0] + nets[1]) * Number(coupon.discount) / 100, Number(coupon.max_discount) || Infinity);
+    const byHand = rung({ goods: goods[0].price * 2 + goods[1].price, discount: goods[0].off * 2 + goods[1].off, extra, coupon: off });
     await go(till, '/admin/pos');
     await quiet();
     await till.locator('.action-new-order').click().catch(() => {});
@@ -149,11 +152,11 @@ const F = require('./figures');
     await shot(page, `${market}-till-sale-of-the-customer`);
     const working = `${goods.map((product, at) => `${pieces[at]} × ${product.price}${product.off ? ` − ${pieces[at]} × ${product.off}` : ''}`).join(' + ')} − ${extra} let go by the cashier − coupon ${coupon.code} (${Number(coupon.discount)} %, at most ${Number(coupon.max_discount)})`;
     F.beside({ market, check, about: [...TILL, ['GET', '/admin/orders/details/{id}'], ['GET', '/account-order-details'], ['GET', '/generate-invoice/1']], name: 'the till: cash, with a name', order: first.row.id, working, byHand, places: {
-        'the bill of the till': first.written, 'the receipt': first.receipt, 'the page of the sale': onThePage, 'the page of the customer': ofTheCustomer, 'the invoice': F.billIn(market, await S.paperOf(page, market, first.row.id), { till: true }), 'the database': F.rowOf(first.row) } });
+        'the bill of the till': { ...first.written, cut }, 'the receipt': { ...first.receipt, cut }, 'the page of the sale': { ...onThePage, cut }, 'the page of the customer': ofTheCustomer, 'the invoice': F.billIn(market, await S.paperOf(page, market, first.row.id), { till: true }), 'the database': F.rowOf(first.row) } });
 
     // To nobody, by card, with a tenth off the bill.
-    const one = coins(goods[1].price - coins(goods[1].off));
-    const tenth = coins((3 * goods[1].price - coins(3 * goods[1].off)) / 10);
+    const one = cut(goods[1].price - goods[1].off);
+    const tenth = 3 * (goods[1].price - goods[1].off) / 10;
     await go(till, '/admin/pos');
     await quiet();
     await till.locator('.action-new-order').click().catch(() => {});
@@ -164,8 +167,8 @@ const F = require('./figures');
     const second = await ring('till-card', { by: 'card' });
     await go(till, `/admin/orders/details/${second.row.id}`);
     await quiet();
-    F.beside({ market, check, about: TILL, name: 'the till: by card, to nobody, a tenth off', order: second.row.id, working: `3 × ${goods[1].price}${goods[1].off ? ` − 3 × ${goods[1].off}` : ''} − a tenth of it`, byHand: F.together({ goods: 3 * goods[1].price, discount: coins(3 * goods[1].off), extra: tenth }), places: {
-        'the bill of the till': second.written, 'the receipt': second.receipt, 'the page of the sale': await receiptOn(till), 'the database': F.rowOf(second.row) } });
+    F.beside({ market, check, about: TILL, name: 'the till: by card, to nobody, a tenth off', order: second.row.id, working: `3 × ${goods[1].price}${goods[1].off ? ` − 3 × ${goods[1].off}` : ''} − a tenth of it`, byHand: rung({ goods: 3 * goods[1].price, discount: 3 * goods[1].off, extra: tenth }), places: {
+        'the bill of the till': { ...second.written, cut }, 'the receipt': { ...second.receipt, cut }, 'the page of the sale': { ...await receiptOn(till), cut }, 'the database': F.rowOf(second.row) } });
     check('the till: a card is taken for the whole of it', TILL, ['card', 'paid', 0], [second.row.payment_method, second.row.payment_status, second.receipt.change]);
 
     // Out of the wallet, and called off by the desk: the money goes back by itself, for the till took it.

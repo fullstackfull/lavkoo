@@ -56,13 +56,13 @@ const rowOf = (order) => {
 /** What the parts make: whoever works it out by hand gives the parts and not the sum. */
 const together = (parts) => ({ ...parts, total: ['goods', 'tax', 'shipping'].reduce((sum, part) => sum + Number(parts[part] ?? 0), 0) - ['discount', 'extra', 'coupon', 'referral'].reduce((sum, part) => sum + Number(parts[part] ?? 0), 0) });
 
-/** Puts what everybody says beside what was worked out by hand, one judgement per place, and keeps the table. */
+/** Puts what everybody says beside what was worked out by hand, one judgement per place, and keeps the table. A place that cuts a figure where the others round it brings its own `cut`. */
 const beside = ({ market, check, about, name, order, byHand, places, working }) => {
     const parts = Object.keys(PARTS).filter((part) => [byHand, ...Object.values(places)].some((said) => cents(market, said?.[part] ?? 0) !== 0) || part === 'total');
     for (const [place, said] of Object.entries(places)) {
         // The receipt leaves out what is nothing, and a place that asks for a part that is due has to say it.
         const known = parts.filter((part) => said.silentOn === undefined || !said.silentOn.includes(part));
-        check(`${name}: ${place} says what was worked out by hand`, about, Object.fromEntries(known.map((part) => [part, cents(market, byHand[part] ?? 0)])), Object.fromEntries(known.map((part) => [part, cents(market, said[part] ?? 0)])));
+        check(`${name}: ${place} says what was worked out by hand`, about, Object.fromEntries(known.map((part) => [part, (said.cut ?? ((amount) => cents(market, amount)))(byHand[part] ?? 0)])), Object.fromEntries(known.map((part) => [part, cents(market, said[part] ?? 0)])));
     }
     const file = path.join(SHOTS, `figures-${market}.json`);
     const kept = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};

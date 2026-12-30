@@ -246,9 +246,18 @@ const intoTheWallet = (market) => {
     return { isWhole, cut, credited: (amount) => (isWhole ? Number((Number(amount) + 1e-9).toFixed(decimals)) : cut(amount)) };
 };
 
+const ofTheTills = (line) => {
+    const [, sales, missing] = line.match(/(\d+) rows?, ([\d.,]+)/) ?? [];
+    const { decimals } = OF[HOME ?? 'SA'];
+
+    return missing !== undefined && Number(missing.replaceAll(',', '')) <= Number(sales) / 10 ** decimals + 1e-9 && rows("select count(*) as sales from orders where order_type = 'POS' and order_amount <> 0")[0].sales >= Number(sales);
+};
+
 /** What the books miss, but for the parts of a coin the choice above leaves behind on the way into the wallet. */
 const missedByTheBooks = (books, { isWhole }) => (/Differences: \d+/.test(books) ? books.split('\n').filter((line) => /\| +[1-9]\d* +\| [^|]*\|/.test(line) && !/\| +\d+ +\| +0 +\|/.test(line))
-    .filter((line) => isWhole || !line.includes('given back to the wallet, and the wallet did not receive it')) : [books.slice(-400)]);
+    .filter((line) => isWhole || !line.includes('given back to the wallet, and the wallet did not receive it'))
+    // Till sales that were cut to whole coins: less than one coin for each, while the owner keeps the tills as each of them counts.
+    .filter((line) => !(line.includes('the total is not its lines, tax, shipping and discounts') && ofTheTills(line))) : [books.slice(-400)]);
 
 /** The customer of the test world who has the most in a market, and may sign in. */
 const richest = (market) => rows(`select u.id, u.email from users u ${market === HOME ? '' : `join customer_market_wallet_accounts w on w.customer_id = u.id and w.market = '${market}'`}

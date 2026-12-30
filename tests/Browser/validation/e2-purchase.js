@@ -203,7 +203,7 @@ const theMarket = async (browser, market) => {
         const [account] = rows(`select id, phone, f_name from users where email = '${email}'`);
         check('a new account is kept with the phone of the market', [['POST', '/customer/auth/sign-up']], true, account?.phone?.endsWith(S.phoneOf(market, Number(run) + 1)) ?? false, { actual: account?.phone ?? 'no account' });
         // The page left behind still tells what was looked at, and the answer to that would bring its session back over the one of the sign-in.
-        await page.goto('about:blank');
+        await page.waitForLoadState('networkidle').catch(() => {}); await page.goto('about:blank').catch(() => page.goto('about:blank'));
         await page.waitForTimeout(1500);
         await page.context().clearCookies();
         await S.signInOnTheSite(page, market, { email });
