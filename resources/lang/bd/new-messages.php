@@ -13199,4 +13199,7 @@ return [
 	'zero_sets_no_limit_each_list_that_is_taken_is_written_in_the_audit_trail' => '0 মানে কোনো সীমা নেই। নেওয়া প্রতিটি তালিকা অডিট লগে লেখা হয়',
 	'give_a_warning_when_a_list_that_is_taken_has_this_many_lines' => 'নেওয়া তালিকায় এতগুলো লাইন থাকলে সতর্ক করুন',
 	'zero_gives_none_the_warning_is_on_the_security_page_of_the_monitoring' => '0 মানে সতর্কতা নেই। সতর্কতা দেখা যায় মনিটরিংয়ের নিরাপত্তা পাতায় এবং সার্ভারের লগে',
+	'days_the_network_address_of_a_visitor_without_an_account_is_kept' => 'অ্যাকাউন্ট ছাড়া দর্শকের নেটওয়ার্ক ঠিকানা কত দিন রাখা হয়',
+	'days_a_visitor_without_a_cart_an_order_or_an_address_is_kept' => 'কার্ট, অর্ডার বা ঠিকানা নেই এমন দর্শককে কত দিন রাখা হয়',
+	'zero_keeps_them_an_installed_app_that_was_not_opened_for_longer_may_have_to_begin_anew' => '0 মানে রেখে দেওয়া। এর চেয়ে বেশি দিন না খোলা অ্যাপকে নতুন দর্শক হিসেবে শুরু করতে হতে পারে',
 ];

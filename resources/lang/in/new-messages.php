@@ -13050,4 +13050,7 @@ return [
 	'zero_sets_no_limit_each_list_that_is_taken_is_written_in_the_audit_trail' => '0 का मतलब कोई सीमा नहीं। निकाली गई हर सूची ऑडिट लॉग में लिखी जाती है',
 	'give_a_warning_when_a_list_that_is_taken_has_this_many_lines' => 'निकाली गई सूची में इतनी पंक्तियाँ हों तो चेतावनी दें',
 	'zero_gives_none_the_warning_is_on_the_security_page_of_the_monitoring' => '0 का मतलब चेतावनी नहीं। चेतावनी मॉनिटरिंग के सुरक्षा पन्ने पर और सर्वर के लॉग में दिखती है',
+	'days_the_network_address_of_a_visitor_without_an_account_is_kept' => 'बिना खाते वाले विज़िटर का नेटवर्क पता कितने दिन रखा जाता है',
+	'days_a_visitor_without_a_cart_an_order_or_an_address_is_kept' => 'जिस विज़िटर के पास कार्ट, ऑर्डर या पता नहीं है उसे कितने दिन रखा जाता है',
+	'zero_keeps_them_an_installed_app_that_was_not_opened_for_longer_may_have_to_begin_anew' => '0 का मतलब उन्हें रखना है। इससे ज़्यादा समय से न खोला गया ऐप नए विज़िटर के रूप में शुरू हो सकता है',
 ];

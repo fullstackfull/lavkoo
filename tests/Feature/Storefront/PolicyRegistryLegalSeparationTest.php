@@ -72,6 +72,8 @@ class PolicyRegistryLegalSeparationTest extends TestCase
             'analytics_enabled', 'analytics_respect_do_not_track', 'analytics_require_consent', 'analytics_mask_ip', 'analytics_store_country',
             'analytics_exclude_bots', 'analytics_exclude_internal', 'analytics_session_gap_minutes', 'analytics_engaged_after_seconds',
             'analytics_retention_event_days', 'analytics_retention_session_days', 'analytics_retention_daily_days',
+            // How long a visitor without an account is kept.
+            'guest_network_address_kept_days', 'guest_without_anything_kept_days',
         ],
         'developer' => ['developer_console_enabled', 'developer_console_allow_writes', 'developer_console_rate_limit', 'developer_record_response_shapes'],
         'integrations' => ['webhook_max_attempts', 'webhook_timeout_seconds', 'webhook_backoff_minutes'],

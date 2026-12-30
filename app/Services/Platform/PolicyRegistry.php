@@ -6,6 +6,7 @@ use App\Http\Middleware\RecordWhatIsDownloaded;
 use App\Http\Middleware\SayHowAPageMayBeUsed;
 use App\Services\Address\MapLookup;
 use App\Services\Money\MoneyRules;
+use App\Services\Privacy\ForgottenGuests;
 use App\Services\Security\WhereAPageMayLoadFrom;
 
 /**
@@ -382,6 +383,15 @@ class PolicyRegistry
                     'type' => 'int', 'default' => 1100, 'min' => 1, 'max' => 3650,
                     'label' => 'days_the_daily_rollups_are_kept',
                     'help' => 'the_rollups_are_small_and_are_what_every_long_range_chart_reads',
+                ],
+                ForgottenGuests::ADDRESS_DAYS => [
+                    'type' => 'int', 'default' => 30, 'min' => 1, 'max' => 3650,
+                    'label' => 'days_the_network_address_of_a_visitor_without_an_account_is_kept',
+                ],
+                ForgottenGuests::GUEST_DAYS => [
+                    'type' => 'int', 'default' => 0, 'min' => 0, 'max' => 3650,
+                    'label' => 'days_a_visitor_without_a_cart_an_order_or_an_address_is_kept',
+                    'help' => 'zero_keeps_them_an_installed_app_that_was_not_opened_for_longer_may_have_to_begin_anew',
                 ],
             ],
         ],

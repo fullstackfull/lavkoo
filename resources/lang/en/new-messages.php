@@ -23904,4 +23904,7 @@ return [
 	'zero_sets_no_limit_each_list_that_is_taken_is_written_in_the_audit_trail' => '0 sets no limit. Each list that is taken is written in the audit trail',
 	'give_a_warning_when_a_list_that_is_taken_has_this_many_lines' => 'Give a warning when a list that is taken has this many lines',
 	'zero_gives_none_the_warning_is_on_the_security_page_of_the_monitoring' => '0 gives none. The warning is on the security page of the monitoring and in the log of the server',
+	'days_the_network_address_of_a_visitor_without_an_account_is_kept' => 'Days the network address of a visitor without an account is kept',
+	'days_a_visitor_without_a_cart_an_order_or_an_address_is_kept' => 'Days a visitor without a cart, an order or an address is kept',
+	'zero_keeps_them_an_installed_app_that_was_not_opened_for_longer_may_have_to_begin_anew' => '0 keeps them. An installed app that was not opened for longer than this may have to begin as a new visitor',
 ];
