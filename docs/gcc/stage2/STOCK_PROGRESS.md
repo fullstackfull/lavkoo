@@ -26,3 +26,5 @@ By this package, each asks its keeper for a row:
 - `NoSecondStockEngineTest`, `TableOwnershipTest`: `checkout_holds` (units kept while paying, no second stock; owner by product_id).
 - `EveryReaderOfTheStorefrontKey...`, `EveryWriterOfAPaidOrDeliveredOrder...`: `TellTheSellersSystem` took over two readings of the observer.
 Red with files of stage 1: `EveryAddressThatWritesOnAGet`, `EveryAmountIsWritten...`, `NoJobRemovesAHistoricalRecord`, `LedgerRowsAreAppendOnly`, `TheRedesignLosesNoFunction`, `EveryRefusalOneSideMakesAlone`, `NoWordIsAskedForInASpelling` (1282 of 1281), `TheArabicTextsSpellAWordOneWay`, `ThePanelsWearTheirOwnSources`, and `closed_customer_accounts` in `TableOwnershipTest`.
+In `tests/Feature/StaffScope`: `StaffJobInventoryTest` (2), `StaffOrderRouteInventoryTest`, `StaffOrderRoutesTest`, `StaffScopeDocTest` (2) ask for jobs, a controller and routes this package does not have. Told apart by reading; stage 1 alone was not run beside it.
+Folders run at the end and otherwise green: Inventory, Analytics, Refund, Checkout, Fulfillment, Pos, Marketplace. Catalog, Payments and OperationalCosts were run earlier, before the two events.
