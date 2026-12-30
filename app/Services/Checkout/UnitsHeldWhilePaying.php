@@ -1,0 +1,144 @@
+<?php
+
+namespace App\Services\Checkout;
+
+use App\Models\Product;
+use App\Services\Marketplace\InventoryService;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * The last piece belongs to whoever is paying for it: from the moment a payment starts until it is answered, for a few minutes the shop chooses.
+ *
+ * A shopper holds one basket at a time, so starting again replaces what they held. Another shopper is told the units are gone, before they pay. A hold never refuses
+ * a payment that was taken, and a till hands over what is in its hand whatever is held.
+ */
+final class UnitsHeldWhilePaying
+{
+    public const SETTING = 'minutes_held_while_paying';
+
+    public const MINUTES = 15;
+
+    public const MOST_MINUTES = 120;
+
+    private const TABLE = 'checkout_holds';
+
+    private const CLEARED_AT_ONCE = 200;
+
+    /** 0 is a shop that holds nothing. */
+    public static function minutes(): int
+    {
+        $chosen = getWebConfig(name: self::SETTING);
+
+        return is_numeric($chosen) ? max(0, min(self::MOST_MINUTES, (int) $chosen)) : self::MINUTES;
+    }
+
+    /**
+     * Hold the lines of a basket, all of them or none.
+     *
+     * @param Collection<int, covariant object> $lines the lines of one shopper's basket
+     *
+     * @return bool false when somebody else holds or bought what one of them needs
+     */
+    public function hold(Collection $lines): bool
+    {
+        $minutes = self::minutes();
+        $shopper = self::shopperOf(line: $lines->first());
+        if ($minutes === 0 || $shopper === null || !Schema::hasTable(self::TABLE)) {
+            return true;
+        }
+
+        $asked = $lines->groupBy(static fn (object $line): string => $line['product_id'] . "\0" . $line['variant']);
+
+        return DB::transaction(function () use ($asked, $lines, $shopper, $minutes): bool {
+            // In the order a sale locks them, so a payment and an order over the same two products wait for each other and never cross.
+            $products = Product::withoutGlobalScopes()->whereIn('id', $lines->pluck('product_id')->unique()->all())->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $rows = [];
+            foreach ($asked as $same) {
+                $product = $products->get($same->first()['product_id']);
+                if ($product?->product_type !== 'physical') {
+                    continue;
+                }
+
+                $units = (int) $same->sum('quantity');
+                $variant = (string) $same->first()['variant'];
+                if (self::standing(product: $product, variant: $variant) - $this->heldByOthers(productId: $product->id, variant: $variant, shopper: $shopper) < $units) {
+                    return false;
+                }
+                $rows[] = ['product_id' => $product->id, 'variant' => $variant, 'quantity' => $units, 'expires_at' => now()->addMinutes($minutes), 'created_at' => now(), 'updated_at' => now()] + $shopper;
+            }
+
+            // Deleted by their number: a delete that finds nothing would lock the place other shoppers write to.
+            $over = DB::table(self::TABLE)->where($shopper)->orWhere('expires_at', '<=', now())->orderByRaw('expires_at > ? desc', [now()])->limit(self::CLEARED_AT_ONCE)->pluck('id');
+            if ($over->isNotEmpty()) {
+                DB::table(self::TABLE)->whereIn('id', $over)->delete();
+            }
+            DB::table(self::TABLE)->insert($rows);
+
+            return true;
+        }, 3);
+    }
+
+    /** Whether others are paying for so many of these units that the line cannot be sold any more. */
+    public function areHeldFromThis(object $line, object|array $product): bool
+    {
+        $shopper = self::shopperOf(line: $line);
+        if ($shopper === null || self::minutes() === 0 || !Schema::hasTable(self::TABLE) || data_get($product, 'product_type') !== 'physical') {
+            return false;
+        }
+
+        $variant = (string) $line['variant'];
+        $held = $this->heldByOthers(productId: (int) data_get($product, 'id'), variant: $variant, shopper: $shopper);
+
+        return $held > 0 && self::standing(product: $product, variant: $variant) - $held < (int) $line['quantity'];
+    }
+
+    /** The line became an order, or the payment for it came to nothing. */
+    public function letGo(int|string|null $shopperId, bool $isGuest, ?int $productId = null, ?string $variant = null): void
+    {
+        if (blank($shopperId) || !Schema::hasTable(self::TABLE)) {
+            return;
+        }
+
+        DB::table(self::TABLE)->where(['shopper_id' => $shopperId, 'is_guest' => $isGuest])
+            ->when($productId !== null, static fn (Builder $holds): Builder => $holds->where(['product_id' => $productId, 'variant' => (string) $variant]))
+            ->delete();
+    }
+
+    public function letGoOf(object $line): void
+    {
+        $shopper = self::shopperOf(line: $line);
+        $this->letGo(shopperId: $shopper['shopper_id'] ?? null, isGuest: $shopper['is_guest'] ?? false, productId: (int) $line['product_id'], variant: $line['variant']);
+    }
+
+    /** @param array{shopper_id: int, is_guest: bool} $shopper */
+    private function heldByOthers(int $productId, string $variant, array $shopper): int
+    {
+        return (int) DB::table(self::TABLE)->where(['product_id' => $productId, 'variant' => $variant])->where('expires_at', '>', now())
+            ->where(static fn (Builder $holds): Builder => $holds->where('shopper_id', '<>', $shopper['shopper_id'])->orWhere('is_guest', '<>', $shopper['is_guest']))
+            ->when(DB::transactionLevel() > 0, static fn (Builder $holds): Builder => $holds->sharedLock())
+            ->sum('quantity');
+    }
+
+    private static function standing(object|array $product, string $variant): int
+    {
+        $total = (int) data_get($product, 'current_stock');
+        $variation = $product instanceof Product ? $product->getRawOriginal('variation') : data_get($product, 'variation');
+        $counted = is_array($variation) ? $variation : json_decode((string) $variation, true);
+        if (InventoryService::kindsOf(variation: $variation) === []) {
+            return $total;
+        }
+
+        return min($total, (int) (collect($counted)->first(static fn (mixed $kind): bool => is_array($kind) && (string) ($kind['type'] ?? '') === $variant)['qty'] ?? 0));
+    }
+
+    /** @return array{shopper_id: int, is_guest: bool}|null */
+    private static function shopperOf(?object $line): ?array
+    {
+        $id = $line['customer_id'] ?? null;
+
+        return blank($id) ? null : ['shopper_id' => (int) $id, 'is_guest' => (bool) ($line['is_guest'] ?? false)];
+    }
+}

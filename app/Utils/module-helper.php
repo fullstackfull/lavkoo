@@ -41,6 +41,7 @@ use Modules\TaxModule\app\Models\SystemTaxSetup;
 use Modules\TaxModule\app\Models\Tax;
 use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Customer\WalletPosting;
+use App\Services\Checkout\UnitsHeldWhilePaying;
 
 if (!function_exists('digital_payment_success')) {
     /** The gateway reports back in a request that names no storefront, so the order is built in the storefront the payment was started in. */
@@ -263,6 +264,11 @@ if (!function_exists('digital_payment_fail')) {
             // every failure was recorded against the gateway `unknown` for nothing.
             $data = $payment_data;
             $additional = json_decode((string) ($data['additional_data'] ?? '{}'), true) ?: [];
+
+            app(UnitsHeldWhilePaying::class)->letGo(
+                shopperId: $additional['customer_id'] ?? null,
+                isGuest: ($additional['is_guest_in_order'] ?? $additional['is_guest'] ?? 0) == 1,
+            );
 
             app(\App\Services\Analytics\Analytics::class)->paymentAttempted(
                 gateway: (string) ($data['payment_method'] ?? 'unknown'),

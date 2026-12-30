@@ -98,6 +98,7 @@ use App\Services\Payments\WhatAPaymentCovered;
 use App\Services\Payments\WhatWasPaidMatchesTheOrder;
 use App\Services\Pos\HowATillCountsASale;
 use App\Services\Tax\IncludedTax;
+use App\Services\Checkout\UnitsHeldWhilePaying;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
 
@@ -1658,6 +1659,17 @@ class OrderManager
             // real stock, so guarding them would reject orders for a number that means nothing.
             $orderedQuantity = (int) $cartSingleItem['quantity'];
             $isPhysical = ($product['product_type'] ?? 'physical') === 'physical';
+            $held = app(UnitsHeldWhilePaying::class);
+
+            // Units another customer is paying for this minute are sold, whatever the shelf still says.
+            if ($isPhysical && $stockPolicy === 'reject' && $held->areHeldFromThis(line: $cartSingleItem, product: $product)) {
+                throw new \App\Exceptions\InsufficientStockException(
+                    productId: $product['id'],
+                    productName: $product['name'] ?? null,
+                    requested: $orderedQuantity,
+                );
+            }
+            $held->letGoOf(line: $cartSingleItem);
 
             if ($isPhysical && $stockPolicy === 'reject') {
                 $stockTaken = Product::where(['id' => $product['id']])

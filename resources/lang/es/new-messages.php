@@ -20716,4 +20716,6 @@ return [
 	'some_lines_wait_until_you_say_which_kind_came' => 'El resto está recibido. Algunas líneas esperan: indique qué variante llegó en cada una.',
 	'product_variant_not_found' => 'Este producto ya no tiene esa variante. Elija una de las que tiene ahora.',
 	'the_goods_are_in_but_not_on_the_shelf_correct_the_stock_of_their_kind' => 'La mercancía está recibida, pero no ha vuelto a las existencias porque no consta su variante. Añádala en los ajustes de existencias, con su variante.',
+	'the_last_piece_is_kept_for_the_customer_who_is_paying_for_it' => 'Mientras un cliente paga en línea, sus piezas se le guardan y nadie más puede comprar la última. Escriba 0 para no guardar nada.',
+	'keep_it_for_them_for' => 'Guardarlas durante',
 ];

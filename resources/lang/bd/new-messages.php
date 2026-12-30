@@ -13539,4 +13539,6 @@ return [
 	'some_lines_wait_until_you_say_which_kind_came' => 'বাকি সব গৃহীত হয়েছে। কিছু লাইন অপেক্ষায় আছে: প্রতিটিতে কোন ধরন এসেছে তা জানান।',
 	'product_variant_not_found' => 'এই পণ্যে ওই ধরনটি আর নেই। এখন যে ধরনগুলো আছে তার একটি বেছে নিন।',
 	'the_goods_are_in_but_not_on_the_shelf_correct_the_stock_of_their_kind' => 'পণ্য গৃহীত হয়েছে, কিন্তু কোন ধরন তা জানা নেই বলে স্টকে ফেরেনি। স্টক সমন্বয়ে গিয়ে ধরন বেছে এগুলো যোগ করুন।',
+	'the_last_piece_is_kept_for_the_customer_who_is_paying_for_it' => 'গ্রাহক অনলাইনে টাকা দেওয়ার সময় তার পণ্যগুলো তার জন্য রাখা থাকে, যাতে শেষটি অন্য কেউ কিনতে না পারে। কিছু না রাখতে 0 লিখুন।',
+	'keep_it_for_them_for' => 'যতক্ষণ রাখা হবে',
 ];
