@@ -4,13 +4,16 @@ namespace Tests\Feature\Theme;
 
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
+use App\Services\Settings\SettingsInHand;
 use App\Services\Theme\PageSubject;
+use App\Services\Theme\SectionDataResolver;
 use App\Services\Theme\SectionReadiness;
 use App\Services\Theme\SectionRegistry;
 use App\Services\Theme\StorefrontThemeRenderer;
 use App\Services\Theme\StorefrontThemeResolver;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -78,6 +81,32 @@ class ASectionKnowsTheBrandAndTheDepartmentOfItsPageTest extends TestCase
         $this->restoreLanguageFiles();
 
         parent::tearDown();
+    }
+
+    /** DEF-PORT-193. The menu, the footer and the page of a product left the brands out, and a ready section went on showing them. */
+    #[DataProvider('statesOfTheSwitch')]
+    public function test_a_section_of_brands_follows_the_switch_of_the_shop(?string $kept, bool $shown): void
+    {
+        DB::table('business_settings')->where('type', 'product_brand')->delete();
+        if ($kept !== null) {
+            DB::table('business_settings')->insert(['type' => 'product_brand', 'value' => $kept]);
+        }
+        Cache::flush();
+        app()->forgetInstance(SettingsInHand::class);
+        $data = app(SectionDataResolver::class);
+
+        $this->assertSame($shown, $data->brands(limit: 12)->isNotEmpty(), 'the row of brands');
+        $this->assertSame($shown, $data->brandsByLetter(limit: 12)->isNotEmpty(), 'the brands by letter');
+        $this->assertSame($shown, $data->brand(id: self::ROSE) !== null, 'the story of a brand');
+        $this->assertSame($kept === '1', $data->brandShowcase(settings: ['brand_id' => self::ROSE]) !== null, 'a brand with its goods');
+        $this->assertSame($shown, app(SectionReadiness::class)->verdict(type: 'brand_slider', settings: ['limit' => 12], blocks: [])['state'] === SectionReadiness::READY, 'what the studio says of it');
+    }
+
+    /** @return array<string, array{0: ?string, 1: bool}> */
+    public static function statesOfTheSwitch(): array
+    {
+        // A shop that never set it shows its brands as before; the goods of a brand have always waited for the switch itself.
+        return ['on' => ['1', true], 'off' => ['0', false], 'never set' => [null, true]];
     }
 
     /** @param  array<string, mixed>  $settings */

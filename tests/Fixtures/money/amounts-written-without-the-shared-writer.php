@@ -130,8 +130,8 @@ return [
     ],
     'decimals' => [
         'a number of things beside its word: days, pieces, people' => [
-            'app/Utils/language.php' => [
-                'number_format($count, 1)',
+            'app/Services/Localization/NumberInWords.php' => [
+                'number_format($number, 1, $point, $thousands)',
             ],
         ],
         'a part of the hash that names the terms of a discount, read by nobody' => [

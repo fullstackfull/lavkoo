@@ -53,7 +53,7 @@ class SectionDataResolver
     {
         $brandId = (int) ($settings['brand_id'] ?? 0);
 
-        if ($brandId < 1) {
+        if ($brandId < 1 || !$this->showsBrands()) {
             return null;
         }
 
@@ -428,9 +428,15 @@ class SectionDataResolver
         return \App\Services\ShopService::calculateReviews($shop);
     }
 
+    /** The switch of the product settings: a shop that turned its brands off shows them in no section either, as its menu and its footer already leave them out. */
+    private function showsBrands(): bool
+    {
+        return (string) getWebConfig(name: 'product_brand') !== '0';
+    }
+
     public function brand(int $id): ?Brand
     {
-        return $id > 0 ? $this->safely(fn () => Brand::where('status', 1)->whereKey($id)->get(['id', 'name', 'slug', 'image', 'image_storage_type']))->first() : null;
+        return $id > 0 && $this->showsBrands() ? $this->safely(fn () => Brand::where('status', 1)->whereKey($id)->get(['id', 'name', 'slug', 'image', 'image_storage_type']))->first() : null;
     }
 
     /** The shop's own accounts, as its settings list them. */
@@ -441,10 +447,9 @@ class SectionDataResolver
 
     public function brands(int $limit): Collection
     {
-        return $this->safely(fn () => Brand::where('status', 1)
-            ->orderBy('name')
-            ->take($this->bounded($limit, 24))
-            ->get(['id', 'name', 'slug', 'image']));
+        return $this->showsBrands()
+            ? $this->safely(fn () => Brand::where('status', 1)->orderBy('name')->take($this->bounded($limit, 24))->get(['id', 'name', 'slug', 'image']))
+            : collect();
     }
 
     /**
@@ -455,6 +460,10 @@ class SectionDataResolver
      */
     public function brandsByLetter(int $limit): Collection
     {
+        if (!$this->showsBrands()) {
+            return collect();
+        }
+
         $written = static fn (string $name): string => mb_strtoupper(strtr(preg_replace('/^ال(?=\p{Arabic}{2})/u', '', trim($name)) ?? '', ['أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا']));
 
         return $this->safely(fn () => Brand::where('status', 1)->orderBy('name')->take($this->bounded($limit, 400))->get(['id', 'name', 'slug', 'image']))
