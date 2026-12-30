@@ -23,11 +23,14 @@ final class LinkOfAnOrder
         return url(URL::temporarySignedRoute(name: self::ROUTE, expiration: now()->addDays(self::DAYS), parameters: ['order_id' => $orderId], absolute: false));
     }
 
-    /** Whether this request came by such an address, for the very order it names. */
-    public function isFollowedBy(Request $request): bool
+    /** The order this request may be shown because it came by such an address: the one the address was signed for, whatever else the request names. */
+    public function orderOf(Request $request): ?string
     {
-        return $request->isMethodSafe()
+        $isFollowed = $request->isMethodSafe()
             && $request->query->has('signature')
             && URL::hasValidSignature($request, absolute: false, ignoreQuery: array_values(array_diff(array_keys($request->query->all()), self::SIGNED)));
+        $orderId = $isFollowed ? ($request->query->all()['order_id'] ?? null) : null;
+
+        return is_string($orderId) ? $orderId : null;
     }
 }

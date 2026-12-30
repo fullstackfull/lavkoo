@@ -3,9 +3,11 @@
 namespace Tests\Feature\Security;
 
 use App\Mail\OrderPlaced;
+use App\Http\Controllers\Web\UserProfileController;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\PublicAnswers\OpensTheWholeShop;
 use Tests\Support\PublicAnswers\WholeShop;
 use Tests\TestCase;
@@ -56,6 +58,42 @@ final class TheLetterOfAnOrderNamesNoNumberTest extends TestCase
 
         $this->travel(181)->days();
         $this->assertAsks($this->get($address));
+    }
+
+    /** Whatever else a request says beside the address, it is the order of the letter that is shown and that the browser is remembered to have opened. */
+    #[DataProvider('waysOfNamingAnotherOrderBesideTheLetter')]
+    public function test_it_shows_the_order_it_was_signed_for_whatever_the_request_names_beside_it(string $method, string $added, bool $inTheBody, string $type): void
+    {
+        DB::table('orders')->whereIn('id', [WholeShop::CUSTOMERS_ORDER, WholeShop::STRANGERS_ORDER])->update(['order_type' => 'default_type']);
+        $another = ['order_id' => (string) WholeShop::STRANGERS_ORDER, 'from_order_details' => 1];
+        $address = (string) parse_url($letter = $this->addressInTheLetter(), PHP_URL_PATH) . '?' . parse_url($letter, PHP_URL_QUERY) . $added;
+
+        $answer = $this->call($method, $address, [], [], [], ['CONTENT_TYPE' => $type, 'HTTP_X_HTTP_METHOD_OVERRIDE' => 'GET'],
+            $inTheBody ? ($type === 'application/json' ? json_encode($another) : http_build_query($another)) : null);
+
+        if ($answer->getStatusCode() === 200) {
+            $this->assertOpens(WholeShop::CUSTOMERS_ORDER, $answer);
+        }
+        $this->assertNotSame(WholeShop::STRANGERS_ORDER, (int) session(UserProfileController::VERIFIED_TRACKING_ORDER_SESSION_KEY));
+        $this->assertSame($added === '' && $method === 'GET', $answer->getStatusCode() === 200 && $method === 'GET');
+    }
+
+    /** @return array<string, array{string, string, bool, string}> method, what is added to the address, whether a body names another order, and its type */
+    public static function waysOfNamingAnotherOrderBesideTheLetter(): array
+    {
+        $other = WholeShop::STRANGERS_ORDER;
+
+        return [
+            'a json body' => ['GET', '', true, 'application/json'],
+            'a form body' => ['GET', '', true, 'application/x-www-form-urlencoded'],
+            'a posted json body' => ['POST', '', true, 'application/json'],
+            'a posted form' => ['POST', '', true, 'application/x-www-form-urlencoded'],
+            'the name twice in the address' => ['GET', "&order_id={$other}", false, 'text/html'],
+            'the name spelt with a point' => ['GET', "&order.id={$other}", false, 'text/html'],
+            'the name spelt with codes' => ['GET', "&order%5Fid={$other}", false, 'text/html'],
+            'the name after a blank' => ['GET', "&+order_id={$other}", false, 'text/html'],
+            'a list of that name' => ['GET', "&order_id[]={$other}", false, 'text/html'],
+        ];
     }
 
     /** Letters that are out already keep working, and so does the form. */
