@@ -29,6 +29,8 @@ class AClosedAccountLeavesOnlyWhatTheLawKeepsTest extends TestCase
 
     private const VISITS = ['recent_searches', 'analytics_visitors', 'analytics_sessions', 'analytics_events', 'visit_sessions', 'telemetry_requests', 'monitoring_errors', 'monitoring_traces'];
 
+    private const COUNTED_BY_VISITOR = ['analytics_visitors', 'analytics_sessions', 'analytics_events', 'visit_sessions', 'telemetry_requests'];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -38,6 +40,7 @@ class AClosedAccountLeavesOnlyWhatTheLawKeepsTest extends TestCase
         foreach (self::VISITS as $table) {
             $this->letItSayWhoVisited($table);
         }
+        DB::table('refund_requests')->update(['status' => 'refunded']);
     }
 
     protected function tearDown(): void
@@ -61,6 +64,24 @@ class AClosedAccountLeavesOnlyWhatTheLawKeepsTest extends TestCase
         }
         $this->assertSame(0, DB::table('support_ticket_convs')->where('support_ticket_id', WholeShop::CUSTOMER_ID)->count());
         $this->assertSame(1, DB::table('order_details')->where('order_id', WholeShop::CUSTOMERS_ORDER)->count());
+    }
+
+    public function test_nothing_that_was_counted_leads_back_to_the_account(): void
+    {
+        $this->closeOverTheApp();
+
+        $left = [];
+        foreach (self::VISITS as $table) {
+            foreach (DB::table($table)->get() as $row) {
+                in_array('api:customer:' . WholeShop::CUSTOMER_ID, array_map(strval(...), (array) $row), true) && $left[] = $table;
+            }
+        }
+        $this->assertSame([], $left);
+        $names = array_map(static fn (string $table): ?string => DB::table($table)->where('visitor_id', 'like', 'gone:%')->value('visitor_id'), self::COUNTED_BY_VISITOR);
+        $this->assertCount(1, array_unique($names), 'What was one visitor is still counted as one.');
+        $this->assertNotNull($names[0]);
+        $this->assertStringNotContainsString((string) WholeShop::CUSTOMER_ID . ':', $names[0]);
+        $this->assertTrue(DB::table('telemetry_requests')->where('visitor_id', 'api:customer:' . WholeShop::STRANGER_ID)->exists(), 'The visits of somebody else keep their name.');
     }
 
     public function test_the_row_that_stays_for_the_books_says_nothing_of_the_person(): void
@@ -160,14 +181,14 @@ class AClosedAccountLeavesOnlyWhatTheLawKeepsTest extends TestCase
         if (!Schema::hasTable($table)) {
             Schema::create($table, static fn (Blueprint $blueprint) => $blueprint->id());
         }
-        foreach (['user_type' => 'string', 'user_id' => 'unsignedBigInteger'] as $column => $kind) {
+        foreach (['user_type' => 'string', 'user_id' => 'unsignedBigInteger', ...(in_array($table, self::COUNTED_BY_VISITOR, true) ? ['visitor_id' => 'string'] : [])] as $column => $kind) {
             if (!Schema::hasColumn($table, $column)) {
                 Schema::table($table, static fn (Blueprint $blueprint) => $blueprint->{$kind}($column)->nullable());
             }
         }
         DB::table($table)->delete();
         foreach ([WholeShop::CUSTOMER => WholeShop::CUSTOMER_ID, WholeShop::STRANGER => WholeShop::STRANGER_ID] as $owner => $id) {
-            $this->shop->row($table, $owner, ['user_type' => 'customer', 'user_id' => $id]);
+            $this->shop->row($table, $owner, ['user_type' => 'customer', 'user_id' => $id, ...(Schema::hasColumn($table, 'visitor_id') ? ['visitor_id' => "api:customer:{$id}"] : [])]);
         }
     }
 

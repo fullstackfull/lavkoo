@@ -3,11 +3,13 @@
 namespace App\Services\Privacy;
 
 use App\Models\User;
+use App\Services\Telemetry\ClientIdentity;
 use App\Traits\FileManagerTrait;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 /** Takes away what the shop holds about a customer beside the account itself, by the list of {@see RecordsOfACustomer}. */
 final class ForgetsACustomer
@@ -19,25 +21,74 @@ final class ForgetsACustomer
     /** @var list<string> */
     private array $pictures = [];
 
-    /** Reads the address of the account, so it is asked before the account loses it. The pictures go only once the rows are gone for good. */
-    public function forget(User $customer): void
+    /**
+     * Reads the address of the account, so it is asked before the account loses it. The pictures go only once the rows are gone for good.
+     *
+     * @param bool $keepsTheConversations while something is open they are the proof of what was agreed; {@see ClosedAccounts} takes them afterwards
+     */
+    public function forget(User $customer, bool $keepsTheConversations = false): void
     {
         $this->pictures = [];
-        foreach (RecordsOfACustomer::byNumber() as $table => $rule) {
-            $rule['blank'] = array_intersect_key($rule['blank'] ?? [], array_flip(Schema::getColumnListing($table)));
-            if ($rule['becomes'] !== RecordsOfACustomer::STAYS && RecordsOfACustomer::isHeldHere(table: $table, rule: $rule)) {
-                $this->apply(table: $table, rule: $rule, ids: DB::table($table)->where($rule['by'], $customer->id)->where($rule['where'] ?? [])->pluck('id'));
-            }
-        }
-        if (Schema::hasColumns('analytics_events', ['entity_type', 'entity_id'])) {
-            // What was counted ABOUT an account, such as its registration, names it as the thing and not as the visitor.
-            DB::table('analytics_events')->where(['entity_type' => 'customer', 'entity_id' => (string) $customer->id])->update(['entity_id' => null]);
-        }
+        $this->forgetByNumber(customerIds: [(int) $customer->id], keepsTheConversations: $keepsTheConversations);
         foreach (RecordsOfACustomer::byAddress() as $table => $rule) {
             if (Schema::hasTable($table)) {
                 $this->forgetByAddress(table: $table, rule: $rule, customer: $customer);
             }
         }
+        $this->deletePicturesOnceTheRowsAreGone();
+    }
+
+    /** What is left of accounts that are closed and say no address any more. @param list<int> $customerIds */
+    public function forgetClosed(array $customerIds): void
+    {
+        $this->pictures = [];
+        $this->forgetByNumber(customerIds: $customerIds, keepsTheConversations: false);
+        $this->deletePicturesOnceTheRowsAreGone();
+    }
+
+    /** @param list<int> $customerIds */
+    private function forgetByNumber(array $customerIds, bool $keepsTheConversations): void
+    {
+        $visits = [];
+        foreach (RecordsOfACustomer::byNumber() as $table => $rule) {
+            $stays = $rule['becomes'] === RecordsOfACustomer::STAYS || ($keepsTheConversations && ($rule['waits'] ?? false));
+            if (!$stays && RecordsOfACustomer::isHeldHere(table: $table, rule: $rule)) {
+                $rule['blank'] = array_intersect_key($rule['blank'] ?? [], array_flip(Schema::getColumnListing($table)));
+                $visits[$table] = DB::table($table)->whereIn($rule['by'], $customerIds)->where($rule['where'] ?? [])->pluck('id');
+                $this->apply(table: $table, rule: $rule, ids: $visits[$table]);
+            }
+        }
+        if (Schema::hasColumns('analytics_events', ['entity_type', 'entity_id'])) {
+            // What was counted ABOUT an account, such as its registration, names it as the thing and not as the visitor.
+            DB::table('analytics_events')->where('entity_type', 'customer')->whereIn('entity_id', array_map(strval(...), $customerIds))->update(['entity_id' => null]);
+        }
+        foreach ($customerIds as $customerId) {
+            $this->giveTheVisitorANameOfNobody(customerId: $customerId, requests: $visits['telemetry_requests'] ?? collect());
+        }
+    }
+
+    /**
+     * The visits of the app are counted under a name made of the number of the account ({@see ClientIdentity::ofAnAccount()}), and an order that stays leads from
+     * that number to a person. One name of chance takes its place, the same in every table, so that what was one visitor is still counted as one.
+     *
+     * @param Collection<int, int|string> $requests the rows of `telemetry_requests` that were theirs: that table has no index on the visitor
+     */
+    private function giveTheVisitorANameOfNobody(int $customerId, Collection $requests): void
+    {
+        $known = ClientIdentity::ofAnAccount(userType: 'customer', userId: $customerId);
+        $nobody = 'gone:' . Str::random(32);
+        foreach (['analytics_visitors', 'analytics_sessions', 'analytics_events', 'visit_sessions', 'analytics_campaign_clicks'] as $table) {
+            if (Schema::hasColumn($table, 'visitor_id')) {
+                DB::table($table)->where('visitor_id', $known)->update(['visitor_id' => $nobody]);
+            }
+        }
+        foreach (Schema::hasColumn('telemetry_requests', 'visitor_id') ? $requests->chunk(self::ROWS_AT_A_TIME) : [] as $some) {
+            DB::table('telemetry_requests')->whereIn('id', $some)->where('visitor_id', $known)->update(['visitor_id' => $nobody]);
+        }
+    }
+
+    private function deletePicturesOnceTheRowsAreGone(): void
+    {
         $pictures = $this->pictures;
         DB::afterCommit(fn (): array => $pictures === [] ? [] : $this->deleteAll(filePaths: array_values(array_unique($pictures))));
     }
@@ -86,7 +137,8 @@ final class ForgetsACustomer
         foreach ($rule['by'] as $held => $column) {
             $address = (string) $customer->getAttribute($held);
             if ($address !== '' && ($rule['unproven'] || self::isProven(customer: $customer, held: $held))) {
-                DB::table($table)->where($column, $address)->where($rule['where'] ?? [])->delete();
+                // Found first and touched by their number, like the rest: these tables have no index on the address.
+                $this->apply(table: $table, rule: $rule, ids: DB::table($table)->where($column, $address)->where($rule['where'] ?? [])->pluck('id'));
             }
         }
     }

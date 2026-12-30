@@ -46,6 +46,8 @@
             </x-slot:actions>
         </x-k.page-header>
 
+        @includeWhen(session('is_open_with_a_customer'), 'admin-views.customer.partials._still-open', ['asked' => session('is_open_with_a_customer')])
+
         @if ($totalCustomers > 0)
             <p class="k-garden__lead">
                 <span>{{ translate('they_have_an_account') }}: <b class="k-num">{{ number_format($totalCustomers) }}</b></span>

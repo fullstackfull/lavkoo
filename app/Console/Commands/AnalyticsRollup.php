@@ -8,6 +8,7 @@ use App\Services\Analytics\EventRecorder;
 use App\Services\Analytics\Reporting\AnalyticsReporting;
 use App\Services\Analytics\Reporting\TakingsByCurrency;
 use App\Services\Analytics\Support\AnalyticsPolicy;
+use App\Services\CustomerAccountDeletionService;
 use App\Services\Privacy\CopyOfACustomersData;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
@@ -70,9 +71,12 @@ class AnalyticsRollup extends Command
 
     public function handle(): int
     {
-        // What a customer was given of their own data goes after its week, also where nothing is counted.
+        // What a customer was given of their own data goes after its week, and what waited after an account was closed once nothing is open: also where nothing is counted.
         if ($this->option('prune') && ($copies = app(CopyOfACustomersData::class)->forgetOld()) > 0) {
             $this->info("{$copies} copies of customers' own data removed.");
+        }
+        if ($this->option('prune') && ($settled = app(CustomerAccountDeletionService::class)->settleClosedAccounts()) > 0) {
+            $this->info("What was left of {$settled} closed accounts removed.");
         }
 
         if (!app(AnalyticsPolicy::class)->enabled()) {

@@ -8,8 +8,10 @@ use App\Enums\Wallet\MarketBalanceKind;
 use App\Models\Order;
 use App\Models\User;
 use App\Models\WalletTransaction;
+use App\Services\Privacy\ClosedAccounts;
 use App\Services\Privacy\CopyOfACustomersData;
 use App\Services\Privacy\ForgetsACustomer;
+use App\Services\Privacy\OpenMattersOfACustomer;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -29,7 +31,7 @@ use Illuminate\Support\Str;
  * off as it ships, because keeping a row for an order is a retention decision rather than an engineering one. config/gcc.php says why.
  *
  * What the shop holds beside the row -- addresses, conversations, what somebody looked at -- goes in either case, by the list of
- * {@see \App\Services\Privacy\RecordsOfACustomer}, which also says what stays and why.
+ * {@see \App\Services\Privacy\RecordsOfACustomer}, which also says what stays and why. Conversations wait while something is open.
  */
 class CustomerAccountDeletionService
 {
@@ -37,19 +39,36 @@ class CustomerAccountDeletionService
     private const CLOSED = 'deleted';
 
     /** RFC 2606 reserves `.invalid`, so a closed account's placeholder address can never reach anybody. */
-    private const CLOSED_EMAIL_DOMAIN = '@deleted.invalid';
+    private const CLOSED_EMAIL_DOMAIN = ClosedAccounts::EMAIL_DOMAIN;
 
-    public function __construct(private readonly ForgetsACustomer $forgetsACustomer, private readonly CopyOfACustomersData $copyOfTheirData)
-    {
+    public function __construct(
+        private readonly ForgetsACustomer $forgetsACustomer,
+        private readonly CopyOfACustomersData $copyOfTheirData,
+        private readonly OpenMattersOfACustomer $openMatters,
+        private readonly ClosedAccounts $closedAccounts,
+    ) {
     }
 
+    /**
+     * What is open between the shop and the customer keeps their conversations, and an empty row for the shop to find them under. {@see settleClosedAccounts()}
+     * takes both once nothing is open.
+     */
     public function closeAccount(User $customer): void
     {
         DB::transaction(function () use ($customer): void {
-            $this->forgetsACustomer->forget(customer: $customer);
-            $this->holdsMoneyOrHistory($customer) ? $this->anonymise($customer) : $customer->delete();
+            $isSomethingOpen = $this->openMatters->of(customerId: (int) $customer->id) !== [];
+            $this->forgetsACustomer->forget(customer: $customer, keepsTheConversations: $isSomethingOpen);
+            $staysForTheBooks = $this->holdsMoneyOrHistory($customer);
+            $staysForTheBooks || $isSomethingOpen ? $this->anonymise($customer) : $customer->delete();
+            $this->closedAccounts->remember(customerId: (int) $customer->id, isSettled: !$isSomethingOpen, isRowKeptForWhatIsOpen: $isSomethingOpen && !$staysForTheBooks);
         });
         $this->copyOfTheirData->forget(customerId: $customer->id);
+    }
+
+    /** What was kept for something open goes once it is over. @return int how many accounts were settled */
+    public function settleClosedAccounts(): int
+    {
+        return $this->closedAccounts->settle(staysForTheBooks: $this->holdsMoneyOrHistory(...));
     }
 
     /** A balance either way round is money, so a negative one counts: it is a debt the books have to keep. */

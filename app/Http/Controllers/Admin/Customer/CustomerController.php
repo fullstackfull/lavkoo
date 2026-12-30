@@ -26,6 +26,7 @@ use App\Services\Customer\WhatACustomerBought;
 use App\Services\Customer\WhatACustomerHolds;
 use App\Services\Customer\WhatACustomerSaid;
 use App\Services\CustomerService;
+use App\Services\Privacy\OpenMattersOfACustomer;
 use Illuminate\Http\JsonResponse;
 use App\Traits\EmailTemplateTrait;
 use App\Exports\CustomerListExport;
@@ -339,13 +340,19 @@ class CustomerController extends BaseController
      * @return RedirectResponse
      * @throws Exception
      */
-    public function deleteCustomer($id, CustomerService $customerService): RedirectResponse
+    public function deleteCustomer(Request $request, $id, CustomerService $customerService, OpenMattersOfACustomer $openMatters): RedirectResponse
     {
         $customer = $this->customerRepo->getFirstWhere(params: ['id' => $id]);
 
         if ($customer && $this->hasActiveAuctionEngagement(customerId: (int) $customer->id)) {
             ToastMagic::error(translate('this_customer_has_an_ongoing_auction_or_pending_wallet_and_cannot_be_deleted'));
             return back();
+        }
+
+        // Said once before it is done: the administrator may close the account all the same, and what is open keeps its conversations.
+        $open = $customer && !$request->boolean('all_the_same') ? $openMatters->of(customerId: (int) $customer->id) : [];
+        if ($open !== []) {
+            return back()->with('is_open_with_a_customer', ['id' => $customer->id, 'name' => trim("{$customer->f_name} {$customer->l_name}"), 'matters' => $open]);
         }
 
         $customerService->deleteImage(data: $customer);

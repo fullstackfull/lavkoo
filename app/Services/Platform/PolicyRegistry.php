@@ -3,6 +3,7 @@
 namespace App\Services\Platform;
 
 use App\Services\Money\MoneyRules;
+use App\Services\Privacy\ClosedAccounts;
 use App\Services\Privacy\ConsentRules;
 
 /**
@@ -354,6 +355,11 @@ class PolicyRegistry
                     'type' => 'int', 'default' => 1100, 'min' => 1, 'max' => 3650,
                     'label' => 'days_the_daily_rollups_are_kept',
                     'help' => 'the_rollups_are_small_and_are_what_every_long_range_chart_reads',
+                ],
+                ClosedAccounts::DAYS_KEPT => [
+                    'type' => 'int', 'default' => 180, 'min' => 1, 'max' => 3650,
+                    'label' => 'days_the_conversations_of_a_closed_account_wait_at_most',
+                    'help' => 'they_wait_only_while_an_order_a_payment_a_refund_or_a_complaint_is_open',
                 ],
             ],
         ],

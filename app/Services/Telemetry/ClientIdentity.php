@@ -55,6 +55,12 @@ class ClientIdentity
         '00000000-0000-0000-0000-000000000000',
     ];
 
+    /** The name the visits of a signed-in account are counted under. It says whose they were, so it goes when the account is closed. */
+    public static function ofAnAccount(string $userType, int $userId): string
+    {
+        return "api:{$userType}:{$userId}";
+    }
+
     /**
      * @return array{0: ?string, 1: ?string}  the identity and how it was reached; both null when
      *                                        the request offers neither an account, an id, nor an
@@ -63,7 +69,7 @@ class ClientIdentity
     public function forApi(Request $request, ?string $userType, ?int $userId, bool $maskAddress = true): array
     {
         if ($userId !== null) {
-            return ["api:{$userType}:{$userId}", self::BASIS_USER];
+            return [self::ofAnAccount(userType: (string) $userType, userId: $userId), self::BASIS_USER];
         }
 
         $client = $this->clientId($request);

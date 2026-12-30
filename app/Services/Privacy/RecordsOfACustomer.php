@@ -29,9 +29,10 @@ final class RecordsOfACustomer
 
     /**
      * `by` is the column that says whose the row is, and `where` what tells a customer's number from a guest's or an employee's. `copied` are the columns a customer
-     * is given of their own rows. `blank` is what a row that stays loses, `pictures` the folder of the files a column names.
+     * is given of their own rows. `blank` is what a row that stays loses, `pictures` the folder of the files a column names. `waits` is said of a conversation: it is
+     * the proof of what was agreed, so it goes only once nothing is open between the customer and the shop ({@see OpenMattersOfACustomer}, {@see ClosedAccounts}).
      *
-     * @return array<string, array{becomes: string, why: string, by?: string, where?: array<string, mixed>, copied?: list<string>, blank?: array<string, mixed>, pictures?: array<string, string>}>
+     * @return array<string, array{becomes: string, why: string, waits?: bool, by?: string, where?: array<string, mixed>, copied?: list<string>, blank?: array<string, mixed>, pictures?: array<string, string>}>
      */
     public static function byNumber(): array
     {
@@ -49,13 +50,13 @@ final class RecordsOfACustomer
             'abandoned_cart_reminders' => ['becomes' => self::GOES, 'by' => 'customer_id', 'where' => self::REGISTERED, 'why' => 'a letter that was sent to an address',
                 'copied' => ['email', 'sent_at', 'clicked_at']],
             'customer_registration_claims' => ['becomes' => self::GOES, 'by' => 'user_id', 'why' => 'so that the same person can register again'],
-            'chattings' => ['becomes' => self::GOES, 'by' => 'user_id', 'why' => 'a conversation, which no law keeps', 'pictures' => ['attachment' => 'chatting'],
-                'copied' => ['message', 'sent_by_customer', 'sent_by_seller', 'sent_by_admin', 'sent_by_delivery_man', 'created_at']],
-            'support_tickets' => ['becomes' => self::GOES, 'by' => 'customer_id', 'why' => 'a conversation, which no law keeps', 'pictures' => ['attachment' => 'support-ticket'],
-                'copied' => ['id', 'subject', 'type', 'priority', 'description', 'reply', 'status', 'created_at']],
+            'chattings' => ['becomes' => self::GOES, 'waits' => true, 'by' => 'user_id', 'why' => 'a conversation, which no law keeps', 'pictures' => ['attachment' => 'chatting'],
+                'copied' => ['message', 'attachment', 'sent_by_customer', 'sent_by_seller', 'sent_by_admin', 'sent_by_delivery_man', 'created_at']],
+            'support_tickets' => ['becomes' => self::GOES, 'waits' => true, 'by' => 'customer_id', 'why' => 'a conversation, which no law keeps', 'pictures' => ['attachment' => 'support-ticket'],
+                'copied' => ['id', 'subject', 'type', 'priority', 'description', 'attachment', 'reply', 'status', 'created_at']],
 
             'reviews' => ['becomes' => self::LOSES_THE_NAME, 'by' => 'customer_id', 'why' => 'the rating of a product is made of it; the pictures of the customer go', 'pictures' => ['attachment' => 'review'],
-                'blank' => ['attachment' => '[]'], 'copied' => ['product_id', 'order_id', 'rating', 'comment', 'created_at']],
+                'blank' => ['attachment' => '[]'], 'copied' => ['product_id', 'order_id', 'rating', 'comment', 'attachment', 'created_at']],
             'analytics_visitors' => ['becomes' => self::LOSES_THE_NAME, 'by' => 'user_id', 'where' => self::SIGNED_IN, 'why' => 'counted, no longer whose', 'blank' => ['user_type' => null, 'user_id' => null, 'identified_at' => null]],
             'analytics_sessions' => ['becomes' => self::LOSES_THE_NAME, 'by' => 'user_id', 'where' => self::SIGNED_IN, 'why' => 'counted, no longer whose', 'blank' => ['user_type' => null, 'user_id' => null, 'ip_hash' => null],
                 'copied' => ['started_at', 'last_activity_at', 'channel', 'device', 'os', 'browser', 'country', 'source', 'medium', 'campaign', 'landing_path', 'exit_path', 'pageviews']],
@@ -88,6 +89,7 @@ final class RecordsOfACustomer
             'referral_customers' => ['becomes' => self::STAYS, 'by' => 'user_id', 'why' => 'what another customer earned hangs on it', 'copied' => ['refer_by', 'customer_discount_amount', 'is_used', 'created_at']],
             'customer_marketing_consents' => ['becomes' => self::STAYS, 'by' => 'customer_id', 'why' => 'the proof of what was agreed or refused; it holds no address, and a refusal has to go on holding',
                 'copied' => ['channel', 'purpose', 'decision', 'market', 'text_version', 'source', 'recorded_at']],
+            'closed_customer_accounts' => ['becomes' => self::STAYS, 'why' => 'that an account was closed, and when: a number and a date'],
             'storefront_legal_acceptances' => ['becomes' => self::STAYS, 'by' => 'customer_id', 'why' => 'the proof of what was agreed; it holds no name', 'copied' => ['document_type', 'document_version', 'locale', 'order_id', 'accepted_at']],
         ];
     }
@@ -116,7 +118,7 @@ final class RecordsOfACustomer
     public static function belonging(): array
     {
         return [
-            'support_ticket_convs' => ['of' => 'support_tickets', 'by' => 'support_ticket_id', 'from' => 'id', 'pictures' => ['attachment' => 'support-ticket'], 'copied' => ['support_ticket_id', 'customer_message', 'admin_message', 'created_at']],
+            'support_ticket_convs' => ['of' => 'support_tickets', 'by' => 'support_ticket_id', 'from' => 'id', 'pictures' => ['attachment' => 'support-ticket'], 'copied' => ['support_ticket_id', 'customer_message', 'admin_message', 'attachment', 'created_at']],
             'cart_shippings' => ['of' => 'carts', 'by' => 'cart_group_id', 'from' => 'cart_group_id'],
             'order_details' => ['of' => 'orders', 'by' => 'order_id', 'from' => 'id', 'copied' => ['order_id', 'product_id', 'variant', 'qty', 'price', 'tax', 'discount', 'currency_code']],
         ];
