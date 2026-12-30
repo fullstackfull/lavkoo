@@ -32,7 +32,8 @@ final class WhereAMapOpens
         return is_array($kept) && self::isTheOneNobodyChose($kept['lat'] ?? null, $kept['lng'] ?? null) ? self::at() : $kept;
     }
 
-    private static function isChosen(mixed $latitude, mixed $longitude): bool
+    /** Whether a pair names a place somebody chose: not an empty one, not a zero and not Sydney. */
+    public static function isChosen(mixed $latitude, mixed $longitude): bool
     {
         return ((float) $latitude || (float) $longitude) && !self::isTheOneNobodyChose($latitude, $longitude);
     }

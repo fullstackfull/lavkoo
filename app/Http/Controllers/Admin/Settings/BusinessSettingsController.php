@@ -150,8 +150,11 @@ class BusinessSettingsController extends BaseController
         $appGoogleStore = json_encode(['status' => $request['play_store_download_status'] ?? 0, 'link' => $request['play_store_download_url']]);
         $this->businessSettingRepo->updateOrInsert(type: 'download_app_google_store', value: $appGoogleStore);
 
-        $defaultLocation = json_encode(['lat' => $request['latitude'], 'lng' => $request['longitude']]);
-        $this->businessSettingRepo->updateOrInsert(type: 'default_location', value: $defaultLocation);
+        // The form sends no place while nobody chose one on its map: what is stored stays as it is.
+        if (filled($request['latitude']) && filled($request['longitude'])) {
+            $defaultLocation = json_encode(['lat' => $request['latitude'], 'lng' => $request['longitude']]);
+            $this->businessSettingRepo->updateOrInsert(type: 'default_location', value: $defaultLocation);
+        }
 
         $this->businessSettingRepo->updateOrInsert(type: 'timezone', value: $request['timezone']);
         $this->businessSettingRepo->updateOrInsert(type: 'currency_symbol_position', value: $request['currency_symbol_position']);

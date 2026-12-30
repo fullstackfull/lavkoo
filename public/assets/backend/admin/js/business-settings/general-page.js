@@ -18,12 +18,15 @@ async function googleMapInitialize() {
     // Store markers in an array to clear them later
     let markers = [];
 
-    // Add initial marker
-    let marker = new AdvancedMarkerElement({
-        position: myLatLng,
-        map: map,
-    });
-    markers.push(marker);
+    // A pin says that a place is chosen, so there is none while the fields are empty
+    let marker;
+    if (document.getElementById('latitude').value !== '') {
+        marker = new AdvancedMarkerElement({
+            position: myLatLng,
+            map: map,
+        });
+        markers.push(marker);
+    }
 
     let geocoder = new google.maps.Geocoder();
 
