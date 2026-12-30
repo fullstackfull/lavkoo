@@ -5,10 +5,12 @@ namespace Tests\Feature\Security;
 use App\Services\Audit\TiesKeptOutside;
 use App\Services\Audit\TrailLinks;
 use App\Services\AuditLogger;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Sleep;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsAuditLogTable;
 use Tests\Support\BuildsFulfillmentSchema;
@@ -236,6 +238,19 @@ class AnAuditLineChangedInTheDatabaseIsSeenTest extends TestCase
         $this->assertSame(2, $ended);
         $this->assertSame(1, DB::table('audit_log_links')->count());
         $this->assertSame([], app(TrailLinks::class)->verify()['broken']);
+    }
+
+    /** One by hand during the one of the night: they take turns, and the one that waited too long leaves the lines to the other. */
+    public function test_two_checks_at_once_take_turns(): void
+    {
+        Sleep::fake(syncWithCarbon: true);
+        $another = Cache::lock('audit_log_links', 600);
+        $another->get();
+        $this->assertSame(0, app(TrailLinks::class)->link());
+        $this->assertSame(0, DB::table('audit_log_links')->count());
+
+        $another->release();
+        $this->assertSame(4, app(TrailLinks::class)->link());
     }
 
     public function test_nights_without_a_tie_are_told(): void

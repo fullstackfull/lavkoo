@@ -2,6 +2,8 @@
 
 namespace App\Services\Audit;
 
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\LazyCollection;
@@ -20,8 +22,12 @@ final class TrailLinks
 
     private const READ_SIZE = 1000;
 
-    /** Two checks at once, the one of the night and one by hand, may stand in each other's way in the database. */
+    /** Where the cache is not shared, two checks at once may stand in each other's way in the database. */
     private const ATTEMPTS = 5;
+
+    private const SECONDS_OF_A_TURN = 600;
+
+    private const SECONDS_TO_WAIT = 30;
 
     public function __construct(private readonly TiesKeptOutside $outside)
     {
@@ -32,8 +38,17 @@ final class TrailLinks
         return Schema::hasTable(self::LINKS) && Schema::hasColumn(self::TRAIL, TrailSeal::COLUMN);
     }
 
-    /** @return int how many lines the new link ties; none when nothing is old enough */
+    /** @return int how many lines the new link ties; none when nothing is old enough, or while another check ties them */
     public function link(): int
+    {
+        try {
+            return Cache::lock(self::LINKS, self::SECONDS_OF_A_TURN)->block(self::SECONDS_TO_WAIT, fn (): int => $this->linkInTurn());
+        } catch (LockTimeoutException) {
+            return 0;
+        }
+    }
+
+    private function linkInTurn(): int
     {
         return DB::transaction(function (): int {
             $before = DB::table(self::LINKS)->orderByDesc('id')->lockForUpdate()->first();
