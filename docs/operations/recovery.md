@@ -23,7 +23,7 @@ The server needs `bash`, `mysqldump`, `mysql`, `tar`, `gzip` and `sha256sum`, an
 
 **What is in it:** the whole database in one consistent reading, without a table being locked, and the names, sizes and dates of the uploaded files. **What is not:** the uploaded files, the program and `.env`.
 
-**A copy outside the server** goes to any storage that speaks S3. Take a private bucket of its own and a key that may only use that bucket. In `.env`: `BACKUP_S3_KEY`, `BACKUP_S3_SECRET`, `BACKUP_S3_BUCKET`, `BACKUP_S3_REGION`, `BACKUP_S3_ENDPOINT`; then switch it on in the panel, or with `BACKUP_OUTSIDE=true`. When that storage does not answer, the copy on the server is good all the same: the monitoring says that it stands here alone, and the shop sends the same copy again every hour.
+**A copy outside the server** goes to any storage that speaks S3. Take a private bucket of its own and a key that may only use that bucket. In `.env`: `BACKUP_S3_KEY`, `BACKUP_S3_SECRET`, `BACKUP_S3_BUCKET`, `BACKUP_S3_REGION`, `BACKUP_S3_ENDPOINT`; then switch it on in the panel, or with `BACKUP_OUTSIDE=true`. When that storage does not answer, the copy on the server is good all the same: the monitoring says that it stands here alone, and the shop sends the same copy again every hour. The same holds while the access is not written into `.env` yet.
 
 The monitoring warns when the newest good copy is older than 36 hours and is red after 72, or at once when one fails.
 
@@ -31,9 +31,9 @@ The monitoring warns when the newest good copy is older than 36 hours and is red
 
 1. Make an empty database in the hosting panel and let the database user of the shop use it.
 2. `php artisan shop:restore-backup /path/to/shop-backup-….sealed --database=<that database>`
-3. The command compares tables, migrations and row counts with the copy, and says how many uploaded files are missing. Then delete the database.
+3. The command compares every table, every migration and the number of rows of every table with what the copy holds, and says how many uploaded files are missing. Then delete the database.
 
-Where the shop was open while the copy was taken, a few row counts differ (`DIFFERS`) and the command says so. That is normal: every table and every migration was found. When something is really missing it says that the copy was not put back.
+The rows are counted in the copy itself. When a table comes back with fewer or more rows, is empty although the shop had rows in it, or is missing, the command says `DIFFERS` or `EMPTY` with the numbers, ends with an error, and the monitoring turns red: take a new copy at once and try that one. Where the shop was open while the copy was taken, a table can have moved on by a few rows ("the shop was open"). That is said and is normal.
 
 It writes only into a database that is empty, so it cannot touch the running shop.
 

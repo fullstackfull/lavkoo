@@ -234,7 +234,9 @@ What it guarantees, and what it refuses:
 * **Database:** one consistent read (`--single-transaction`, routines, triggers, events, `utf8mb4`), `gzip -t` plus a check that the
   dump ends with mysqldump's completion line, and row counts of ten key tables (`orders`, `order_details`, `products`, `users`,
   `business_settings`, `migrations`, `jobs`, `failed_jobs`, `admins`, `integration_settings`) written to `row-counts.txt`.
-  The counts are taken just after the dump, on a live site: `jobs` and `orders` may legitimately differ by a few rows.
+  Those are taken just after the dump, on a live site, so `jobs` and `orders` may legitimately differ by a few rows. What the dump really
+  holds, table by table, is counted in the dump and written to `rows-in-dump.txt`: a restore is measured by that. A dump without a single row of
+  a table that has rows is refused (but for `jobs` and `failed_jobs`, which do empty).
   `database-contents.txt` names every table, view, routine, trigger and migration the database held; it is read before and after the
   dump, and a backup during which a table or a migration came or went is refused.
 * **Files:** the whole application directory (including `.env` and `storage/app`) except `.git`, logs, caches and compiled views,
@@ -249,13 +251,13 @@ What it guarantees, and what it refuses:
 * `verify-backup.sh` without options **only reads** the backup: the checksums, that the archive and the dump are intact and that
   the dump ends with mysqldump's completion line. That is **not** proof that it loads. The proof is `--restore-test`: it restores the
   backup, the way `restore-backup.sh` would, into a scratch database it creates and drops **on the same MySQL server as the live
-  database**, and passes when that database ends with the tables and the migrations of the backup, nothing else, and its row counts. The
+  database**, and passes when that database ends with the tables and the migrations of the backup, nothing else, and as many rows in every table as the dump holds. The
   scratch database first gets an empty copy of every table the live database was given since the backup, because those are what a restore meets.
   That doubles the database's footprint while it runs and loads the live site, so: run it **off-peak**, it refuses unless about twice
   the dump's uncompressed size is free in MySQL's data directory (checked only when the database runs on this machine, and it refuses if
   the free space cannot be read; `--force-low-disk` skips the check), and it refuses when the live database has scheduled events (they would run in the scratch copy; `--allow-events`).
   If the MySQL account may not create databases (common on shared hosting) or the disk is tight, import `db.sql.gz` into a new empty
-  database on **another** server (or with phpMyAdmin) and compare `database-contents.txt` and `row-counts.txt` by hand. **That
+  database on **another** server (or with phpMyAdmin) and compare `database-contents.txt` and `rows-in-dump.txt` by hand. **That
   comparison is the proof; do not skip it.**
 * `restore-backup.sh` puts the database back to what the backup holds, **and to nothing else**. A dump says nothing about a table it does
   not hold, so one created since the backup would stay behind without its orders and without its line in `migrations`. The script lists what
