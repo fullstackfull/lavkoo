@@ -442,7 +442,7 @@ class Order extends Model
 
     public function getBillingAddressDataAttribute($value)
     {
-        if (empty((array) $value)) {
+        if (blank($value) || empty((array) $value)) {
             return null;
         }
         $decoded = is_string($value) ? json_decode($value) : $value;
@@ -451,7 +451,7 @@ class Order extends Model
 
     public function getShippingAddressDataAttribute($value)
     {
-        if (empty((array) $value)) {
+        if (blank($value) || empty((array) $value)) {
             return null;
         }
         $decoded = is_string($value) ? json_decode($value) : $value;
