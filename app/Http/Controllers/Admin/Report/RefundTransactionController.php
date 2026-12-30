@@ -62,10 +62,10 @@ class RefundTransactionController extends BaseController
 
     public function getRefundTransactionPDF(Request $request): void
     {
-        $companyPhone = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'company_phone'])->value;
-        $companyEmail = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'company_email'])->value;
-        $companyName = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'company_name'])->value;
-        $companyWebLogo = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'company_web_logo'])->value;
+        $companyPhone = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'company_phone'])?->value ?? '';
+        $companyEmail = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'company_email'])?->value ?? '';
+        $companyName = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'company_name'])?->value ?? '';
+        $companyWebLogo = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'company_web_logo'])?->value ?? '';
         // Every refund the screen's search and payment method answer, and not the page of them the screen is on: the paper prints their sum.
         $refundTransactions = $this->getRefundTransactionData($request, dataLimit: 'all');
         // `compact('data')`, with a string, as both expense summaries do it: `compact()` takes an array of NAMES, and this line used to

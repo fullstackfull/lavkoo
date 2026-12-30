@@ -2069,7 +2069,8 @@
         return inTurn(function () {
             return fetch(location.href, {headers: {'X-Requested-With': 'XMLHttpRequest'}}).then(function (response) { return response.text(); }).then(function (html) {
                 var fresh = new DOMParser().parseFromString(html, 'text/html');
-                stamp = fresh.querySelector('.tb-app').dataset.stamp || stamp;
+                var app = fresh.querySelector('.tb-app');
+                stamp = (app && app.dataset.stamp) || stamp;
                 return fresh;
             });
         });

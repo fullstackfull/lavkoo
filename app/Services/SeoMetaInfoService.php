@@ -34,8 +34,8 @@ class SeoMetaInfoService
         return [
             "seoable_type" => $type,
             "seoable_id" => $modelId,
-            "title" => $request['meta_title'] ?? ($seoMetaInfo ? $seoMetaInfo['meta_title'] : null),
-            "description" => $request['meta_description'] ?? ($seoMetaInfo ? $seoMetaInfo['meta_description'] : null),
+            "title" => $request->has('meta_title') ? $request['meta_title'] : $seoMetaInfo?->title,
+            "description" => $request->has('meta_description') ? $request['meta_description'] : $seoMetaInfo?->description,
             ...RulesForSearchEngines::sentIn(request: $request, kept: $seoMetaInfo),
             "image" => $metaImage ?? ($seoMetaInfo ? $seoMetaInfo['image'] : null),
             "created_at" => now(),

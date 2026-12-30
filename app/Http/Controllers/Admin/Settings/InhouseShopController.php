@@ -50,8 +50,8 @@ class InhouseShopController extends BaseController
      */
     public function index(Request|null $request, ?string $type = null): View
     {
-        $temporaryClose = getWebConfig(name: 'temporary_close');
-        $vacation = getWebConfig('vacation_add');
+        $temporaryClose = getWebConfig(name: 'temporary_close') ?: ['status' => 0];
+        $vacation = getWebConfig('vacation_add') ?: ['status' => 0, 'vacation_note' => ''];
         $admin = $this->adminRepo->getFirstWhere(params: ['id' => 1]);
         $minimumOrderAmountStatus = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'minimum_order_amount_status']);
         $minimumOrderAmount = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'minimum_order_amount']);

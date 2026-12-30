@@ -351,10 +351,10 @@ class ShopViewController extends Controller
         } else {
             $temporary_close = getWebConfig(name: 'temporary_close');
             $inhouse_vacation = getWebConfig(name: 'vacation_add');
-            $vacation_start_date = $inhouse_vacation['vacation_start_date'];
-            $vacation_end_date = $inhouse_vacation['vacation_end_date'];
-            $vacation_status = $inhouse_vacation['status'];
-            $temporary_close = $temporary_close['status'];
+            $vacation_start_date = $inhouse_vacation['vacation_start_date'] ?? null;
+            $vacation_end_date = $inhouse_vacation['vacation_end_date'] ?? null;
+            $vacation_status = $inhouse_vacation['status'] ?? 0;
+            $temporary_close = $temporary_close['status'] ?? 0;
         }
 
         if ($temporary_close || ($vacation_status && $current_date >= $vacation_start_date && $current_date <= $vacation_end_date)) {

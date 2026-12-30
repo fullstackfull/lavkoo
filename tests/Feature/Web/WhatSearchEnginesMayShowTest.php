@@ -3,8 +3,13 @@
 namespace Tests\Feature\Web;
 
 use App\Models\Admin;
+use App\Models\Brand;
 use App\Models\Seller;
+use App\Models\SeoMetaInfo;
+use App\Services\SeoMetaInfoService;
+use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -71,6 +76,18 @@ class WhatSearchEnginesMayShowTest extends TestCase
 
         $kept = DB::table('product_seos')->where('product_id', WholeShop::PRODUCT)->sole();
         $this->assertSame(['noindex', 'nofollow', 'noimageindex', 'noarchive', '1'], [$kept->index, $kept->no_follow, $kept->no_image_index, $kept->no_archive, $kept->no_snippet]);
+    }
+
+    /** A form without the two fields keeps what is written there; one that sends them empty clears it. */
+    public function test_the_words_for_a_search_are_kept_by_a_form_that_does_not_ask_for_them(): void
+    {
+        $written = new SeoMetaInfo(['title' => 'Lamps', 'description' => 'Every lamp of the shop', 'image' => 'a.webp']);
+        $savedBy = static fn (array $form): array => Arr::only(app(SeoMetaInfoService::class)->getModelSEOData(
+            request: new Request($form), seoMetaInfo: $written, type: Brand::class, modelId: 1, action: 'update',
+        ), ['title', 'description', 'image']);
+
+        $this->assertSame(['title' => 'Lamps', 'description' => 'Every lamp of the shop', 'image' => 'a.webp'], $savedBy([]));
+        $this->assertSame(['title' => 'Lights', 'description' => null, 'image' => 'a.webp'], $savedBy(['meta_title' => 'Lights', 'meta_description' => null]));
     }
 
     /** @return array<string, array{string, string, array{string, string, int}}> a form, the address it is sent to, and where the choice is kept */

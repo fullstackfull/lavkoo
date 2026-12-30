@@ -117,7 +117,7 @@ final class StarterContent
      */
     public static function namesOf(array $kinds): array
     {
-        $names = ['skin' => translate('skin_care'), 'hair' => translate('hair_care'), 'makeup' => translate('makeup'), 'fragrance' => translate('fragrance'), 'body' => translate('personal_care')];
+        $names = ['skin' => translate('skin_care'), 'hair' => translate('hair_care'), 'makeup' => translate('makeup'), 'fragrance' => translate('fragrance'), 'wellness' => translate('wellness'), 'body' => translate('personal_care')];
 
         return array_values(array_intersect_key($names, array_flip($kinds)));
     }

@@ -8,6 +8,7 @@ use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\Theme\SectionRegistry;
 use App\Services\Theme\ShopScreens;
+use App\Services\Theme\Starters\StarterContent;
 use App\Services\Theme\Starters\StarterDefinitions;
 use App\Services\Theme\Starters\StarterThemeLibrary;
 use App\Services\Theme\Studio\PictureSizes;
@@ -16,6 +17,7 @@ use App\Services\Theme\ThemeCopyToMarket;
 use App\Services\Theme\ThemePortabilityService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use ReflectionClassConstant;
 use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\BuildsThemeWorld;
 use Tests\Support\RestoresLanguageFiles;
@@ -231,6 +233,14 @@ class TheReadyMadeThemesAreAddedAsDraftsTest extends TestCase
         $this->assertEqualsCanonicalizing(['hair', 'makeup', 'fragrance', 'body'], $plan['left_out']);
         $slides = collect($home)->firstWhere('type', 'hero_banner')['blocks'];
         $this->assertStringContainsString('category_id=' . self::SKIN, $slides[1]['settings']['link']);
+    }
+
+    /** The panel names the kinds of category a shop lacks; a kind without a name ended the sentence with nothing. */
+    public function test_every_kind_of_category_a_section_stands_on_has_a_name(): void
+    {
+        $kinds = array_keys((new ReflectionClassConstant(StarterContent::class, 'KINDS'))->getValue());
+
+        $this->assertCount(count($kinds), array_filter(StarterContent::namesOf($kinds)));
     }
 
     public function test_the_pages_of_a_ready_made_theme_have_their_names_and_follow_it_to_another_market(): void

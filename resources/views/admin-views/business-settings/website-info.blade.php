@@ -161,19 +161,19 @@
                     <div class="k-choices k-choices--many">
                         <div class="k-choice k-choice--pictured">
                             <x-k.scene name="parcel" :height="64" />
-                            <input class="form-check-input" type="checkbox" name="cash_on_delivery" id="cash_on_delivery" value="1" {{ $cashOnDelivery['status'] == 1 ? 'checked' : '' }}>
+                            <input class="form-check-input" type="checkbox" name="cash_on_delivery" id="cash_on_delivery" value="1" {{ ($cashOnDelivery['status'] ?? 0) == 1 ? 'checked' : '' }}>
                             <label for="cash_on_delivery">{{ translate('cash_on_delivery') }}</label>
                             <p>{{ translate('enabling_cash_on_delivery') }} ({{ translate('cod') }}) {{ translate('will_make_it_available_as_a_payment_option_for_customers_during_the_checkout_process') }}</p>
                         </div>
                         <div class="k-choice k-choice--pictured">
                             <x-k.scene name="card" :height="64" />
-                            <input class="form-check-input" type="checkbox" name="digital_payment" id="digital_payment" value="1" {{ $digitalPayment['status'] ? 'checked' : '' }}>
+                            <input class="form-check-input" type="checkbox" name="digital_payment" id="digital_payment" value="1" {{ ($digitalPayment['status'] ?? 0) ? 'checked' : '' }}>
                             <label for="digital_payment">{{ translate('digital_payment') }}</label>
                             <p>{{ translate('enabling_digital_payment_will_make_it_available_as_a_payment_option_for_customers_during_the_checkout_process') }}. <a href="{{ route('admin.third-party.payment-method.index') }}" target="_blank">{{ translate('Digital_payment_methods') }}</a></p>
                         </div>
                         <div class="k-choice k-choice--pictured">
                             <x-k.scene name="receipt" :height="64" />
-                            <input class="form-check-input" type="checkbox" name="offline_payment" id="offline_payment" value="1" {{ $offlinePayment['status'] == 1 ? 'checked' : '' }}>
+                            <input class="form-check-input" type="checkbox" name="offline_payment" id="offline_payment" value="1" {{ ($offlinePayment['status'] ?? 0) == 1 ? 'checked' : '' }}>
                             <label for="offline_payment">{{ translate('offline_payment') }}</label>
                             <p>{{ translate('enabling_offline_payment_will_make_it_available_as_a_payment_option_for_customers_during_the_checkout_process') }}. <a href="{{ route('admin.third-party.offline-payment-method.index') }}" target="_blank">{{ translate('Offline_payment_methods') }}</a></p>
                         </div>

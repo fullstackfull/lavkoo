@@ -72,7 +72,7 @@ class CustomerWalletController extends BaseController
     public function index(Request|null $request, ?string $type = null): View
     {
         $range = DaysOfALedger::askedIn(request: $request);
-        $customerStatus = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'wallet_status'])['value'];
+        $customerStatus = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'wallet_status'])?->value;
         $filters = [
             'to' => $range['to'] ?? null,
             'from' => $range['from'] ?? null,

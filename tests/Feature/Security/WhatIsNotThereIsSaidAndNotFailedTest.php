@@ -3,8 +3,10 @@
 namespace Tests\Feature\Security;
 
 use App\Http\Middleware\VerifyCsrfToken;
+use App\Models\Admin;
 use App\Models\Seller;
 use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\PublicAnswers\OpensTheWholeShop;
@@ -135,6 +137,42 @@ class WhatIsNotThereIsSaidAndNotFailedTest extends TestCase
 
         $this->postJson('/shop-follow', ['shop_id' => WholeShop::SHOP_ID])->assertOk()->assertJson(['value' => 1, 'followers' => 1]);
         $this->postJson('/shop-follow', ['shop_id' => WholeShop::SHOP_ID])->assertOk()->assertJson(['value' => 2, 'followers' => 0]);
+    }
+
+    /** @return array<string, array{string}> */
+    public static function addressesOfTheWrongShape(): array
+    {
+        $questions = [
+            'category_ids=5', 'brand_ids=5', 'publishing_house_ids=5', 'author_ids=5', 'category_id[]=1', 'sub_category_id[]=1', 'brand_id[]=1', 'author_id[]=1',
+            'publishing_house_id[]=1', 'data_from[]=x', 'sort_by[]=x', 'offer_type[]=x', 'page[]=2', 'name[]=lamp', 'product_type[]=x', 'min_price[]=1',
+            'search_category_value[]=1',
+        ];
+
+        return array_combine($questions, array_map(static fn (string $question): array => [$question], $questions));
+    }
+
+    /** A link somebody shortened or a robot made up: the list is shown without the part that says nothing. */
+    #[DataProvider('addressesOfTheWrongShape')]
+    public function test_a_list_of_products_leaves_out_what_has_the_wrong_shape(string $question): void
+    {
+        $this->get('/products?' . $question)->assertOk();
+    }
+
+    /** A shop whose settings were never saved, or were lost with a row: its pages stand on what a shop without them has. */
+    public function test_a_page_stands_without_the_row_of_a_setting(): void
+    {
+        DB::table('business_settings')->whereNotIn('type', ['language', 'system_default_currency', 'currency_model', 'company_name', 'login_options'])->delete();
+        Cache::flush();
+        $this->bootForAWebRequestAt('http://localhost/');
+
+        $this->get('/ajax-shop-vacation-check?added_by=admin&user_id=0')->assertOk();
+
+        $this->withoutMiddleware();
+        $this->actingAs(Admin::query()->find(1) ?? (new Admin())->forceFill(['id' => 1, 'admin_role_id' => 1]), 'admin');
+        foreach (['business-settings/web-config', 'customer/wallet/report', 'business-settings/product-settings', 'business-settings/inhouse-shop'] as $page) {
+            $answer = $this->get('/admin/' . $page);
+            $this->assertSame(200, $answer->getStatusCode(), $page . ': ' . $answer->exception?->getMessage());
+        }
     }
 
     public function test_the_invoice_of_an_order_nobody_placed_is_not_there_for_the_platform_or_for_a_shop(): void

@@ -36,6 +36,11 @@ class ProductListController extends Controller
 {
     use LeavesAMissingPage;
 
+    private const SAID_IN_ONE_WORD = [
+        'data_from', 'offer_type', 'sort_by', 'page', 'name', 'product_name', 'search', 'search_category_value', 'product_type', 'min_price', 'max_price',
+        'category_id', 'sub_category_id', 'sub_sub_category_id', 'brand_id', 'publishing_house_id', 'author_id',
+    ];
+
     public function __construct(
         private readonly CategoryPageService                  $categoryPageService,
         private readonly BrandPageService                     $brandPageService,
@@ -46,6 +51,8 @@ class ProductListController extends Controller
 
     public function products(Request $request)
     {
+        $this->dropWhatHasTheWrongShape(request: $request);
+
         $pageOfOne = $this->pageOfWhatTheAddressNames(request: $request);
         if ($pageOfOne) {
             return $pageOfOne;
@@ -60,6 +67,16 @@ class ProductListController extends Controller
         }
 
         return self::default_theme(request: $request, pageType: 'default', pageTitle: $pageTitle);
+    }
+
+    /** A word where a list is asked for, or a list where a word is, says nothing the list of products can be narrowed by: it is left out, and the rest stands. */
+    private function dropWhatHasTheWrongShape(Request $request): void
+    {
+        foreach ($request->query() as $name => $value) {
+            if (str_ends_with($name, '_ids') ? !is_array($value) : is_array($value) && in_array($name, self::SAID_IN_ONE_WORD, true)) {
+                $request->query->remove($name);
+            }
+        }
     }
 
     /**

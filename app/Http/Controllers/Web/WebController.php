@@ -1709,7 +1709,7 @@ class WebController extends Controller
     {
         $status = 2;
         $emailServicesSmtp = getWebConfig(name: 'mail_config');
-        if ($emailServicesSmtp['status'] == 0) {
+        if (($emailServicesSmtp['status'] ?? 0) == 0) {
             $emailServicesSmtp = getWebConfig(name: 'mail_config_sendgrid');
         }
 
@@ -1721,7 +1721,7 @@ class WebController extends Controller
             $smsConfigStatus = Setting::where(['settings_type' => 'sms_config', 'is_active' => 1])->whereIn('key_name', Helpers::getDefaultSMSGateways())->count() > 0 ? 1 : 0;
         }
 
-        if ($emailServicesSmtp['status'] || $smsConfigStatus) {
+        if (($emailServicesSmtp['status'] ?? 0) || $smsConfigStatus) {
             $token = random_int(1000, 9999);
             if ($customer['email'] == '' && $customer['phone'] == '') {
                 return response()->json([
