@@ -21377,4 +21377,11 @@ ____________________________________________________on_search_engines_and_see_th
 	'ask_for_a_copy' => 'اطلب نسخة',
 	'no_copy_of_your_data_is_ready' => 'لا توجد نسخة جاهزة من بياناتك. اطلب نسخة أولًا.',
 	'what_goes_and_what_the_law_keeps_when_an_account_closes' => 'تُمحى عناوينك وسلتك ورغباتك ورسائلك وعمليات بحثك. تبقى الفواتير والمدفوعات ما دام القانون يطلبها، وتبقى مراجعاتك من دون اسمك.',
+	'says_how_many_visitors_opened_the_product_in_the_last_:time_as_the_shop_counted_them_and_nothing_when_they_are_fewer_than_:people' => 'يعرض عدد الزوار الذين فتحوا المنتج خلال آخر :time كما عدّهم المتجر، ولا يعرض شيئًا إن كانوا أقل من :people',
+	'nothing_is_said_while_the_shop_does_not_measure_its_visits_switch_that_on_in_the_settings_of_the_analytics' => 'لا يظهر شيء ما دام المتجر لا يقيس زياراته. شغّل ذلك من إعدادات التحليلات',
+	'a_visitor_who_did_not_let_themselves_be_measured_is_not_in_the_number' => 'الزائر الذي لم يسمح بقياس زيارته ليس ضمن العدد',
+	'an_app_built_to_measure_for_meta_sends_every_lit_station_any_other_app_sends_nothing' => 'التطبيق المبني للقياس لصالح Meta يرسل كل محطة مضاءة، وأي تطبيق آخر لا يرسل شيئًا',
+	'this_page_cannot_see_which_app_your_customers_hold_ask_whoever_builds_it_whether_it_measures_for_meta' => 'لا تعرف هذه الصفحة أي تطبيق لدى عملائك. اسأل من يبني التطبيق هل يقيس لصالح Meta',
+	'visitors_are_asked_first_here_so_nothing_is_sent_from_an_app_that_has_not_brought_their_yes' => 'يُسأل الزوار هنا أولًا، ولذلك يُطلب من التطبيق الذي لم ينقل موافقتهم ألا يرسل شيئًا',
+	'what_you_choose_here_reaches_the_app_the_next_time_it_starts' => 'ما تختاره هنا يصل إلى التطبيق عند فتحه في المرة القادمة',
 ];

@@ -20375,4 +20375,11 @@ return [
 	'ask_for_a_copy' => 'Pedir una copia',
 	'no_copy_of_your_data_is_ready' => 'No hay ninguna copia de tus datos lista. Pide una primero.',
 	'what_goes_and_what_the_law_keeps_when_an_account_closes' => 'Se borran tus direcciones, tu cesta, tus deseos, tus mensajes y tus búsquedas. Las facturas y los pagos se conservan mientras la ley lo exija, y tus opiniones quedan sin tu nombre.',
+	'says_how_many_visitors_opened_the_product_in_the_last_:time_as_the_shop_counted_them_and_nothing_when_they_are_fewer_than_:people' => 'Dice cuántos visitantes abrieron el producto en los últimos :time, según los contó la tienda, y nada cuando son menos de :people',
+	'nothing_is_said_while_the_shop_does_not_measure_its_visits_switch_that_on_in_the_settings_of_the_analytics' => 'No se dice nada mientras la tienda no mida sus visitas. Actívelo en los ajustes de las analíticas',
+	'a_visitor_who_did_not_let_themselves_be_measured_is_not_in_the_number' => 'Un visitante que no permitió que se le midiera no está en el número',
+	'an_app_built_to_measure_for_meta_sends_every_lit_station_any_other_app_sends_nothing' => 'Una aplicación creada para medir para Meta envía cada estación encendida. Cualquier otra no envía nada',
+	'this_page_cannot_see_which_app_your_customers_hold_ask_whoever_builds_it_whether_it_measures_for_meta' => 'Esta página no sabe qué aplicación tienen sus clientes. Pregunte a quien la crea si mide para Meta',
+	'visitors_are_asked_first_here_so_nothing_is_sent_from_an_app_that_has_not_brought_their_yes' => 'Aquí se pregunta primero a los visitantes, por eso a una aplicación que no ha traído su sí se le dice que no envíe nada',
+	'what_you_choose_here_reaches_the_app_the_next_time_it_starts' => 'Lo que elija aquí llega a la aplicación la próxima vez que se abra',
 ];

@@ -124,7 +124,6 @@ class CustomerAccountDeletionService
             'is_active' => 0,
             'is_phone_verified' => 0,
             'is_email_verified' => 0,
-            'email_verified_at' => null,
         ])->save();
     }
 }

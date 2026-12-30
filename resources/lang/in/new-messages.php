@@ -13049,4 +13049,11 @@ return [
 	'ask_for_a_copy' => 'एक प्रति माँगें',
 	'no_copy_of_your_data_is_ready' => 'आपके डेटा की कोई प्रति तैयार नहीं है। पहले एक माँगें।',
 	'what_goes_and_what_the_law_keeps_when_an_account_closes' => 'आपके पते, टोकरी, पसंद, संदेश और खोजें मिटा दी जाती हैं। चालान और भुगतान तब तक रहते हैं जब तक कानून चाहता है, और आपकी समीक्षाएँ आपके नाम के बिना रहती हैं।',
+	'says_how_many_visitors_opened_the_product_in_the_last_:time_as_the_shop_counted_them_and_nothing_when_they_are_fewer_than_:people' => 'पिछले :time में कितने आगंतुकों ने उत्पाद खोला, यह दुकान की गिनती के अनुसार बताता है, और :people से कम होने पर कुछ नहीं बताता',
+	'nothing_is_said_while_the_shop_does_not_measure_its_visits_switch_that_on_in_the_settings_of_the_analytics' => 'जब तक दुकान अपनी विज़िट नहीं मापती, कुछ नहीं दिखता। इसे एनालिटिक्स की सेटिंग से चालू करें',
+	'a_visitor_who_did_not_let_themselves_be_measured_is_not_in_the_number' => 'जिस आगंतुक ने माप की अनुमति नहीं दी, वह इस संख्या में नहीं है',
+	'an_app_built_to_measure_for_meta_sends_every_lit_station_any_other_app_sends_nothing' => 'Meta के लिए मापने हेतु बना ऐप हर जली हुई मंज़िल भेजता है। कोई और ऐप कुछ नहीं भेजता',
+	'this_page_cannot_see_which_app_your_customers_hold_ask_whoever_builds_it_whether_it_measures_for_meta' => 'यह पेज नहीं जानता कि आपके ग्राहकों के पास कौन सा ऐप है। ऐप बनाने वाले से पूछें कि क्या यह Meta के लिए मापता है',
+	'visitors_are_asked_first_here_so_nothing_is_sent_from_an_app_that_has_not_brought_their_yes' => 'यहाँ आगंतुकों से पहले पूछा जाता है, इसलिए जो ऐप उनकी हाँ नहीं लाया उसे कुछ न भेजने को कहा जाता है',
+	'what_you_choose_here_reaches_the_app_the_next_time_it_starts' => 'यहाँ जो आप चुनते हैं वह अगली बार ऐप खुलने पर उस तक पहुँचता है',
 ];

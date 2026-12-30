@@ -63,6 +63,19 @@ class AClosedAccountLeavesOnlyWhatTheLawKeepsTest extends TestCase
         $this->assertSame(1, DB::table('order_details')->where('order_id', WholeShop::CUSTOMERS_ORDER)->count());
     }
 
+    public function test_the_row_that_stays_for_the_books_says_nothing_of_the_person(): void
+    {
+        $person = array_filter((array) DB::table('users')->where('id', WholeShop::CUSTOMER_ID)
+            ->first(['name', 'f_name', 'l_name', 'email', 'phone', 'canonical_phone', 'street_address', 'zip', 'image', 'referral_code', 'social_id', 'cm_firebase_token', 'cm_firebase_token_web']));
+        $this->assertGreaterThan(8, count($person));
+
+        $this->closeOverTheApp();
+
+        $left = (array) DB::table('users')->where('id', WholeShop::CUSTOMER_ID)->first(array_keys($person));
+        $this->assertNotSame([], $left);
+        $this->assertSame([], array_intersect_assoc($person, $left));
+    }
+
     public function test_nothing_of_a_stranger_or_a_guest_with_the_same_number_goes(): void
     {
         DB::table('shipping_addresses')->where('id', WholeShop::GUEST_ID)->update(['customer_id' => WholeShop::CUSTOMER_ID]);
@@ -94,7 +107,8 @@ class AClosedAccountLeavesOnlyWhatTheLawKeepsTest extends TestCase
             Storage::disk('public')->assertMissing("{$folder}/mine.webp");
             Storage::disk('public')->assertExists("{$folder}/theirs.webp");
         }
-        $this->assertSame([5, '[]'], array_values((array) DB::table('reviews')->where('customer_id', WholeShop::CUSTOMER_ID)->first(['rating', 'attachment'])), 'The rating stays, its pictures do not.');
+        $review = DB::table('reviews')->where('customer_id', WholeShop::CUSTOMER_ID)->first(['rating', 'attachment']);
+        $this->assertSame([5, '[]'], [(int) $review->rating, $review->attachment], 'The rating stays, its pictures do not.');
     }
 
     public function test_an_invoice_that_reads_its_address_from_the_address_book_keeps_that_address(): void

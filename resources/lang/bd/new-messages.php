@@ -13198,4 +13198,11 @@ return [
 	'ask_for_a_copy' => 'একটি কপি চান',
 	'no_copy_of_your_data_is_ready' => 'আপনার তথ্যের কোনো কপি প্রস্তুত নেই। প্রথমে একটি চান।',
 	'what_goes_and_what_the_law_keeps_when_an_account_closes' => 'আপনার ঠিকানা, ঝুড়ি, পছন্দের তালিকা, বার্তা ও অনুসন্ধান মুছে ফেলা হয়। আইন যতদিন চায় ততদিন চালান ও পেমেন্ট থাকে, আর আপনার রিভিউ আপনার নাম ছাড়া থেকে যায়।',
+	'says_how_many_visitors_opened_the_product_in_the_last_:time_as_the_shop_counted_them_and_nothing_when_they_are_fewer_than_:people' => 'গত :time এ কতজন দর্শক পণ্যটি খুলেছেন তা দোকানের গণনা অনুযায়ী দেখায়, আর :people এর কম হলে কিছুই দেখায় না',
+	'nothing_is_said_while_the_shop_does_not_measure_its_visits_switch_that_on_in_the_settings_of_the_analytics' => 'দোকান যতক্ষণ দর্শনার্থী না মাপে ততক্ষণ কিছু দেখানো হয় না। অ্যানালিটিক্সের সেটিংস থেকে সেটি চালু করুন',
+	'a_visitor_who_did_not_let_themselves_be_measured_is_not_in_the_number' => 'যে দর্শক মাপার অনুমতি দেননি তিনি এই সংখ্যায় নেই',
+	'an_app_built_to_measure_for_meta_sends_every_lit_station_any_other_app_sends_nothing' => 'Meta-র জন্য মাপার মতো করে তৈরি অ্যাপ প্রতিটি জ্বলা স্টেশন পাঠায়। অন্য কোনো অ্যাপ কিছুই পাঠায় না',
+	'this_page_cannot_see_which_app_your_customers_hold_ask_whoever_builds_it_whether_it_measures_for_meta' => 'আপনার গ্রাহকদের কাছে কোন অ্যাপ আছে তা এই পাতা জানে না। যিনি অ্যাপ তৈরি করেন তাঁকে জিজ্ঞেস করুন এটি Meta-র জন্য মাপে কি না',
+	'visitors_are_asked_first_here_so_nothing_is_sent_from_an_app_that_has_not_brought_their_yes' => 'এখানে দর্শকদের আগে জিজ্ঞেস করা হয়, তাই যে অ্যাপ তাঁদের সম্মতি আনেনি তাকে কিছু না পাঠাতে বলা হয়',
+	'what_you_choose_here_reaches_the_app_the_next_time_it_starts' => 'এখানে যা বেছে নেবেন তা পরেরবার অ্যাপ চালু হলে সেখানে পৌঁছায়',
 ];

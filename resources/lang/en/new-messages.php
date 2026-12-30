@@ -23904,4 +23904,11 @@ return [
 	'ask_for_a_copy' => 'Ask for a copy',
 	'no_copy_of_your_data_is_ready' => 'No copy of your data is ready. Ask for one first.',
 	'what_goes_and_what_the_law_keeps_when_an_account_closes' => 'Your addresses, basket, wishes, messages and searches are erased. Invoices and payments stay as long as the law asks for them, and your reviews stay without your name.',
+	'says_how_many_visitors_opened_the_product_in_the_last_:time_as_the_shop_counted_them_and_nothing_when_they_are_fewer_than_:people' => 'Says how many visitors opened the product in the last :time, as the shop counted them, and nothing when they are fewer than :people',
+	'nothing_is_said_while_the_shop_does_not_measure_its_visits_switch_that_on_in_the_settings_of_the_analytics' => 'Nothing is said while the shop does not measure its visits. Switch that on in the settings of the analytics',
+	'a_visitor_who_did_not_let_themselves_be_measured_is_not_in_the_number' => 'A visitor who did not let themselves be measured is not in the number',
+	'an_app_built_to_measure_for_meta_sends_every_lit_station_any_other_app_sends_nothing' => 'An app built to measure for Meta sends every lit station. Any other app sends nothing',
+	'this_page_cannot_see_which_app_your_customers_hold_ask_whoever_builds_it_whether_it_measures_for_meta' => 'This page cannot see which app your customers hold. Ask whoever builds it whether it measures for Meta',
+	'visitors_are_asked_first_here_so_nothing_is_sent_from_an_app_that_has_not_brought_their_yes' => 'Visitors are asked first here, so an app that has not brought their yes is told to send nothing',
+	'what_you_choose_here_reaches_the_app_the_next_time_it_starts' => 'What you choose here reaches the app the next time it starts',
 ];
