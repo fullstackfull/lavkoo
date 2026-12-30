@@ -29,10 +29,21 @@ class CategoryGovernanceService
             return $global;
         }
 
+        // Null (no row, or the field left blank) inherits; a set value — including 0 — is honoured.
+        return $this->ownReturnWindowDays($categoryId) ?? $global;
+    }
+
+    /** Whether the category itself takes nothing back, which is not the same as a shop that has set no days. */
+    public function takesNothingBack(int|string|null $categoryId): bool
+    {
+        return $categoryId && Schema::hasTable('category_governance') && $this->ownReturnWindowDays($categoryId) === 0;
+    }
+
+    private function ownReturnWindowDays(int|string $categoryId): ?int
+    {
         $window = CategoryGovernance::where('category_id', $categoryId)->value('return_window_days');
 
-        // Null (no row, or the field left blank) inherits; a set value — including 0 — is honoured.
-        return $window === null ? $global : (int) $window;
+        return $window === null ? null : (int) $window;
     }
 
     /**

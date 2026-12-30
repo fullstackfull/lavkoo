@@ -158,6 +158,40 @@ class ACustomerAsksForARefundWhereItIsOfferedTest extends TestCase
         $this->assertSame(1, DB::table('refund_requests')->count());
     }
 
+    /** @return array<string, array{int|null, string, string, bool}> the days of the category, those of the shop, the day the line arrived, whether it may be asked back */
+    public static function whatACategorySays(): array
+    {
+        return [
+            'more days than the shop' => [30, '7', '2026-12-10 12:00:00', true],
+            'more days than the shop, and they are over' => [30, '7', '2026-11-20 12:00:00', false],
+            'fewer days than the shop' => [3, '14', '2026-12-25 12:00:00', false],
+            'nothing of it is taken back' => [0, '14', '2026-12-29 12:00:00', false],
+            'days where the shop set none' => [30, '0', '2026-12-20 12:00:00', true],
+            'none of its own' => [null, '14', '2026-12-20 12:00:00', true],
+        ];
+    }
+
+    /** The page of the product promises the days of its category, and every place that offers or takes a return counts by the same ones. */
+    #[DataProvider('whatACategorySays')]
+    public function test_the_days_are_those_of_the_category_where_it_has_its_own(?int $days, string $daysOfTheShop, string $arrived, bool $isTaken): void
+    {
+        (require database_path('installation-tables/2026_08_09_500004_create_category_governance_table.php'))->up();
+        DB::table('category_governance')->insert(['category_id' => 9, 'return_window_days' => $days, 'created_at' => now(), 'updated_at' => now()]);
+        $this->theOrderIs([], [
+            'refund_started_at' => $arrived,
+            'product_details' => json_encode(['id' => 1, 'name' => 'A dress', 'slug' => 'a-dress', 'product_type' => 'physical', 'category_id' => 9]),
+        ], $daysOfTheShop);
+
+        $this->assertSame($isTaken, str_contains($this->thePage(), 'refundModal' . self::LINE));
+        $this->askInTheApp()->assertStatus($isTaken ? 200 : 302);
+        $this->assertSame($isTaken ? 1 : 0, DB::table('refund_requests')->count());
+
+        DB::table('refund_requests')->delete();
+        DB::table('order_details')->where('id', self::LINE)->update(['refund_request' => 0]);
+        $this->askOnTheWebsite();
+        $this->assertSame($isTaken ? 1 : 0, DB::table('refund_requests')->count());
+    }
+
     public function test_a_second_request_is_answered_as_it_always_was(): void
     {
         $this->askInTheApp()->assertOk();
