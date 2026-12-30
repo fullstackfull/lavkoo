@@ -2,6 +2,7 @@
 
 @section('title', translate('Meta_App_Tracking'))
 
+@use('App\Services\Privacy\ConsentRules')
 @php
     // The road of a customer through the app; each station is told to Meta or kept.
     $events = [
@@ -14,6 +15,7 @@
         'purchase' => ['name' => translate('has_bought'), 'icon' => 'receipt'],
     ];
     $savedEvents = $integration?->events ?? [];
+    $asksFirst = app(ConsentRules::class)->ofThisShop() === ConsentRules::ASK_FIRST;
     $isTold = $integration?->is_active && filled($integration?->meta_app_id);
 @endphp
 
@@ -37,7 +39,7 @@
                 <div class="k-wayfare__head">
                     <div>
                         <h2 id="k-wayfare-name">{{ translate('what_the_app_tells_meta_about_a_customers_way') }}</h2>
-                        <p>{{ $isTold ? translate('every_lit_station_is_told') : translate('nothing_is_told_now_the_stations_are_kept_for_later') }}</p>
+                        <p>{{ $isTold ? translate('an_app_built_to_measure_for_meta_sends_every_lit_station_any_other_app_sends_nothing') : translate('nothing_is_told_now_the_stations_are_kept_for_later') }}</p>
                     </div>
                     <label class="k-wayfare__switch"><span>{{ translate('Enable_Meta_App_Tracking') }}</span>
                         <span class="switcher"><input class="switcher_input" type="checkbox" name="is_active" value="1" {{ $integration?->is_active ? 'checked' : '' }}><span class="switcher_control"></span></span>
@@ -49,6 +51,7 @@
                     @endforeach
                 </ol>
             </section>
+            <p class="k-note">{{ translate('this_page_cannot_see_which_app_your_customers_hold_ask_whoever_builds_it_whether_it_measures_for_meta') }}. {{ $asksFirst ? translate('visitors_are_asked_first_here_so_nothing_is_sent_from_an_app_that_has_not_brought_their_yes') : translate('what_you_choose_here_reaches_the_app_the_next_time_it_starts') }}.</p>
 
             <div class="k-sheet">
                 <x-k.part :title="translate('the_app_as_meta_knows_it')" :lead="translate('Configure_Meta_SDK_settings_and_choose_which_app_events_should_be_sent_to_Meta.')">

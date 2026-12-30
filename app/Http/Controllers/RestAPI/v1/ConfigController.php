@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\RestAPI\v1;
 
+use App\Services\Analytics\Support\PrivacyGate;
 use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Services\Marketplace\PaymentRoutingService;
 use App\Http\Controllers\Controller;
@@ -19,6 +20,7 @@ use App\Services\Storefront\MultiCountryMode;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Marketing\MarketingConsentChoice;
+use App\Services\Privacy\ConsentRules;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Storefront\StorefrontLegalPages;
 use App\Services\Storefront\StorefrontLifecycle;
@@ -130,6 +132,8 @@ class ConfigController extends Controller
 $metaAppTracking = MetaAppIntegration::where('app_type', 'customer')
     ->get()
     ->keyBy('platform');
+// An app that asks nobody, because it was built before the question, tells Meta nothing where this shop asks first.
+$mayAdvertise = app(PrivacyGate::class)->allows(request());
 
 
 
@@ -138,7 +142,7 @@ $metaAppTracking = MetaAppIntegration::where('app_type', 'customer')
 
 'meta_app_tracking' => [
 'android' => isset($metaAppTracking['android']) ? [
-    'enabled' => (bool) $metaAppTracking['android']->is_active,
+    'enabled' => $mayAdvertise && $metaAppTracking['android']->is_active,
     'meta_app_id' => $metaAppTracking['android']->meta_app_id,
     'client_token' => $metaAppTracking['android']->client_token,
     'package_name' => $metaAppTracking['android']->package_name,
@@ -146,7 +150,7 @@ $metaAppTracking = MetaAppIntegration::where('app_type', 'customer')
 ] : null,
 
     'ios' => isset($metaAppTracking['ios']) ? [
-    'enabled' => (bool) $metaAppTracking['ios']->is_active,
+    'enabled' => $mayAdvertise && $metaAppTracking['ios']->is_active,
     'meta_app_id' => $metaAppTracking['ios']->meta_app_id,
     'client_token' => $metaAppTracking['ios']->client_token,
     'bundle_id' => $metaAppTracking['ios']->bundle_id,
@@ -319,6 +323,8 @@ $metaAppTracking = MetaAppIntegration::where('app_type', 'customer')
             // (A2-13). The field names are the server's own, so an app cannot drift from the endpoint that reads the answer.
             // Absent entirely while the forms switch or the consent gate is off, which is every installation today.
             + app(MarketingConsentChoice::class)->apiAsk()
+            // And whether to ask before the app measures or advertises, and how it brings the answer back. Absent where no consent rule is in force.
+            + app(ConsentRules::class)->toldToTheApps()
             // And how an order of this storefront may be paid later (D2-09). A list of its own, because the two above are also what a wallet is
             // topped up with, and nothing but an order is ever paid later. Absent while paying later is off, which is how it ships.
             + $this->waysToPayLater());
