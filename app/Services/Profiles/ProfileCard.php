@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Services\Profiles;
+
+use App\Models\Profile\ProfileType;
+use App\Models\Profile\PublicProfile;
+use Illuminate\Support\Collection;
+
+/** What every place shows of a profile, worked out once, so a list, a page, a section and the app say the same. What is not there is null and is not drawn. */
+class ProfileCard
+{
+    /** Designs that wait for what they are made of, and the one that stands in for each until then. */
+    private const STANDS_IN = ['circular_story' => 'influencer_portrait', 'video_profile' => 'influencer_portrait', 'expandable' => 'luxury_creator', 'featured_campaign' => 'luxury_creator', 'product_showcase' => 'horizontal_compact'];
+
+    public function __construct(
+        private readonly ProfileNames $names,
+        private readonly ProfileAddresses $addresses,
+        private readonly ProfileSettings $settings,
+        private readonly ProfileProducts $products,
+    ) {
+    }
+
+    /**
+     * @param Collection<int, PublicProfile> $profiles with `type` and `shop`
+     * @return Collection<int, array<string, mixed>>
+     */
+    public function ofEach(Collection $profiles): Collection
+    {
+        $goods = $this->products->countsOf($profiles);
+
+        return $profiles->map(fn (PublicProfile $profile): array => $this->of(profile: $profile, goods: $goods[$profile->id] ?? 0));
+    }
+
+    /** @return array<string, mixed> */
+    public function of(PublicProfile $profile, int $goods = 0): array
+    {
+        $name = $profile->name ?: (string) $profile->shop?->name;
+
+        return [
+            'id' => $profile->id,
+            'slug' => $profile->slug,
+            'type' => $profile->type->key,
+            'is_person' => $profile->shop_id === null && !in_array($profile->type->key, ['vendor', 'store', 'brand'], true),
+            'type_name' => $this->names->of(type: $profile->type, place: 'one', gender: $profile->gender),
+            'name' => $name,
+            'initial' => mb_substr(preg_replace('/^ال(?=\p{Arabic}{2})/u', '', trim($name)), 0, 1),
+            'headline' => $profile->headline ?: null,
+            'is_verified' => $profile->is_verified,
+            'avatar' => $this->picture($profile->avatar_full_url) ?? $this->picture($profile->shop?->image_full_url),
+            'cover' => $this->picture($profile->cover_full_url) ?? $this->picture($profile->shop?->banner_full_url),
+            'goods' => $goods > 0 ? $goods : null,
+            'url' => url($this->addresses->path($profile)),
+        ];
+    }
+
+    /**
+     * The design a place gives its cards, as marks of the closed lists of the settings.
+     *
+     * @return array{card: string, shape: string, ground: string, align: string, scale: float}
+     */
+    public function look(?ProfileType $type = null, ?PublicProfile $profile = null, ?int $themeId = null): array
+    {
+        $of = fn (string $key): mixed => $this->settings->get('look.' . $key, typeId: $type?->id, profile: $profile, themeId: $themeId);
+        $card = $of('card');
+
+        return ['card' => self::STANDS_IN[$card] ?? $card, 'shape' => $of('shape'), 'ground' => $of('ground'), 'align' => $of('align'), 'scale' => $of('name_size') / 100];
+    }
+
+    /** @param array<string, mixed>|string|null $stored */
+    private function picture(array|string|null $stored): ?string
+    {
+        return is_array($stored) && ($stored['status'] ?? 404) === 200 ? $stored['path'] : null;
+    }
+}

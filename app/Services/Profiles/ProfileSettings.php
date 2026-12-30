@@ -107,7 +107,7 @@ class ProfileSettings
         try {
             return Cache::rememberForever(self::CACHE_KEY, static fn (): array => ProfileSettingSheet::query()->get()
                 ->mapWithKeys(static fn (ProfileSettingSheet $sheet): array => [
-                    self::address($sheet->scope, $sheet->scope_id, $sheet->storefront_country) => ProfileSettingRegistry::clean(values: $sheet->live, scope: $sheet->scope),
+                    self::address($sheet->scope, $sheet->scope_id, $sheet->storefront_country) => ProfileSettingRegistry::clean(values: $sheet->live ?? [], scope: $sheet->scope),
                 ])->all());
         } catch (QueryException) {
             // Before the tables of the profiles are built every setting is the shipped one, and nothing is on.

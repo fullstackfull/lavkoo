@@ -1984,6 +1984,16 @@
             "scope": "storefront",
             "by": "storefront_country, empty for every market",
             "why": "The shop's own word for a kind of profile in one language. `ProfileNames` reads the market it serves first and then the word of the whole shop."
+        },
+        "profile_collections": {
+            "scope": "derived",
+            "by": "profile_id -> public_profiles",
+            "why": "A list of goods somebody recommends, so its owner is the profile's."
+        },
+        "profile_collection_products": {
+            "scope": "derived",
+            "by": "collection_id -> profile_collections, product_id -> products",
+            "why": "One product of such a list and what is said about it. It holds no price, stock or market: `ProfileProducts` reads the product itself, narrowed to the market that is served."
         }
     },
     "named_by_the_migration_plan": {

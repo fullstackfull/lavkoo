@@ -48,13 +48,15 @@
         "kind": "answer",
         "windows": [
             "k-copy",
+            "k-plan",
             "k-tried"
         ],
         "forms": [
+            "admin.monitoring.actions.backups.plan",
             "admin.monitoring.actions.backups.recorded",
             "admin.monitoring.actions.backups.restore-tested"
         ],
-        "fields": 8,
+        "fields": 12,
         "old look": 0,
         "state": "composed",
         "composed": "A shelf of the last sixteen copies whatever the time chosen, as high as each weighs, sealed when somebody brought it back"

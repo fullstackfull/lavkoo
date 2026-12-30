@@ -35,7 +35,7 @@
             "admin.third-party.delivery-syria",
             "admin.third-party.delivery-syria.verify-sync"
         ],
-        "fields": 12,
+        "fields": 13,
         "old look": 0,
         "state": "composed",
         "composed": "The courier's van with its plate on the road between the pick-up door and the governorates, whose prices stand as road signs."
@@ -325,7 +325,7 @@
             "admin.third-party.social-login.update-apple",
             "admin.third-party.social-media-chat.update"
         ],
-        "fields": 6,
+        "fields": 7,
         "uploads": 1,
         "old look": 0,
         "state": "composed",

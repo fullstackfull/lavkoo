@@ -1,0 +1,66 @@
+@extends('layouts.front-end.app')
+
+@section('title', $card['name'])
+
+@push('css_or_js')
+    @if ($card['cover'] ?? $card['avatar'])<meta property="og:image" content="{{ $card['cover'] ?? $card['avatar'] }}">@endif
+    {!! $schema !!}
+@endpush
+
+@section('content')
+    <x-lk.area name="people" />
+    <div class="container lk-people">
+        <x-lk.trail :to="$listed ? [$listed['title'] => $listed['url'], $card['name'] => null] : [$card['name'] => null]" />
+
+        <header class="lk-person">
+            <div class="lk-person__said">
+                <p class="lk-person__kind">{{ $card['type_name'] }}</p>
+                <h1 class="lk-person__name" dir="auto">{{ $card['name'] }} @include('web-views.profiles._verified')</h1>
+                @if ($card['headline'])<p class="lk-person__line" dir="auto">{{ $card['headline'] }}</p>@endif
+                <div class="lk-person__do">
+                    @if ($profile->shop)
+                        <a class="lk-btn is-main" href="{{ route('vendor-shop', ['slug' => $profile->shop->slug]) }}"><x-lk.icon name="store" />{{ translate('see_the_goods_of_the_shop') }}</a>
+                    @endif
+                    <button type="button" class="lk-btn is-quiet" data-lk-open="lk-person-share" aria-haspopup="dialog"><x-lk.icon name="external" />{{ translate('share') }}</button>
+                </div>
+            </div>
+            @include('web-views.profiles._picture', ['class' => 'lk-person__photo', 'width' => 430, 'height' => 500, 'early' => true])
+        </header>
+
+        @if (count($lists) > 1)
+            <nav class="lk-person__jump" aria-label="{{ translate('what_is_on_this_page') }}">
+                @foreach ($lists as $list)<a class="lk-chip" href="#list-{{ $list->id }}" dir="auto">{{ $list->title ?: translate('profile_list_' . $list->kind) }}</a>@endforeach
+            </nav>
+        @endif
+
+        @foreach ($lists as $list)
+            <section class="lk-person__list" id="list-{{ $list->id }}" aria-labelledby="list-{{ $list->id }}-name">
+                <h2 id="list-{{ $list->id }}-name" dir="auto">{{ $list->title ?: translate('profile_list_' . $list->kind) }}</h2>
+                @if ($list->intro)<p class="lk-person__intro" dir="auto">{{ $list->intro }}</p>@endif
+                <div class="lk-person__goods">
+                    @foreach ($list->products as $product)
+                        <div>
+                            @if ($product->pivot->step)<p class="lk-person__step" dir="auto">{{ $product->pivot->step }}</p>@endif
+                            @include('web-views.partials._inline-single-product-without-eye', ['product' => $product])
+                            @if ($product->pivot->says)<blockquote class="lk-person__says" dir="auto">{{ $product->pivot->says }}</blockquote>@endif
+                        </div>
+                    @endforeach
+                </div>
+            </section>
+        @endforeach
+
+        @if ($profile->about)
+            <section class="lk-person__about" aria-labelledby="lk-person-about">
+                <h2 id="lk-person-about">{{ translate('about') }}</h2>
+                <p dir="auto">{!! nl2br(e($profile->about)) !!}</p>
+            </section>
+        @endif
+
+        @if ($lists->isNotEmpty())<p class="lk-person__sold">{{ translate('each_product_is_sold_and_sent_by_the_shop_named_on_it') }}</p>@endif
+    </div>
+
+    <x-lk.window id="lk-person-share" kind="near" :title="translate('share')">
+        @include('layouts.front-end.partials.modal._share-ways', ['link' => $addressOfThePage])
+        @if ($qr)<div class="lk-person__qr" role="img" aria-label="{{ translate('a_code_that_opens_this_page') }}">{!! $qr !!}</div>@endif
+    </x-lk.window>
+@endsection

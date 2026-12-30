@@ -2418,5 +2418,15 @@
         "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_05_01_100300_create_what_a_profile_recommends": {
+        "creates": [
+            "profile_collections",
+            "profile_collection_products"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

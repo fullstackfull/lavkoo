@@ -45,6 +45,7 @@
                     @if (count($relatedProducts) > 0 && ($__arrangement['related_products'] ?? 'theme') === 'compact')
                         @include('web-views.products.partials._related-low', ['products' => $relatedProducts])
                     @endif
+                    @includeWhen(app(\App\Services\Profiles\ProfileSystem::class)->isShownOn('web'), 'web-views.profiles._chosen-by')
                     @include('web-views.products.partials._shop')
                     @include('web-views.products.partials._words')
                 </div>

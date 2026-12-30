@@ -3,13 +3,15 @@
 namespace App\Services\Profiles;
 
 use App\Models\Profile\ProfileAddress;
-use App\Models\Profile\ProfileType;
 use App\Models\Profile\PublicProfile;
 use Illuminate\Support\Str;
 
 /** The address of a profile: one that holds, and the earlier ones, which lead to it and are never given to somebody else. */
 class ProfileAddresses
 {
+    /** The words of an address that hold a list of their own. */
+    public const LISTED = ['creators', 'influencers', 'experts', 'stores', 'ambassadors', 'partners', 'people'];
+
     /** Pages that stand beside the profiles under the same word. */
     private const RESERVED = ['create', 'edit', 'new', 'list', 'search', 'apply', 'login', 'admin', 'api', 'preview', 'all'];
 
@@ -43,11 +45,5 @@ class ProfileAddresses
         }
 
         return $slug;
-    }
-
-    /** @return list<string> the words a profile may be found under now */
-    public function prefixes(): array
-    {
-        return ProfileType::query()->active()->orderBy('sort')->pluck('prefix')->all();
     }
 }

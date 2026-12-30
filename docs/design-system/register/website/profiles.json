@@ -1,0 +1,18 @@
+{
+    "resources/themes/default/web-views/profiles/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 1,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/profiles/show.blade.php": {
+        "name": "Show",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    }
+}

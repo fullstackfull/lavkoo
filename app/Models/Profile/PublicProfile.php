@@ -4,6 +4,7 @@ namespace App\Models\Profile;
 
 use App\Models\Seller;
 use App\Models\Shop;
+use App\Traits\StorageTrait;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -33,6 +34,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class PublicProfile extends Model
 {
+    use StorageTrait;
+
     public const DRAFT = 'draft';
     public const PENDING = 'pending';
     public const ACTIVE = 'active';
@@ -72,9 +75,26 @@ class PublicProfile extends Model
         return $this->belongsTo(Seller::class, 'seller_id');
     }
 
+    public function collections(): HasMany
+    {
+        return $this->hasMany(ProfileCollection::class, 'profile_id')->orderBy('sort')->orderBy('id');
+    }
+
     public function addresses(): HasMany
     {
         return $this->hasMany(ProfileAddress::class, 'profile_id');
+    }
+
+    /** @return array{key: ?string, path: ?string, status: int}|string|null */
+    public function getAvatarFullUrlAttribute(): array|string|null
+    {
+        return $this->storageLink('profile', $this->avatar, $this->avatar_storage_type ?? 'public');
+    }
+
+    /** @return array{key: ?string, path: ?string, status: int}|string|null */
+    public function getCoverFullUrlAttribute(): array|string|null
+    {
+        return $this->storageLink('profile', $this->cover, $this->cover_storage_type ?? 'public');
     }
 
     /** What a visitor may see now. A profile with an account behind it goes when the account is stopped. */

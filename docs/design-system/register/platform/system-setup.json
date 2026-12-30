@@ -132,7 +132,7 @@
         "forms": [
             "admin.system-setup.environment-setup"
         ],
-        "fields": 3,
+        "fields": 4,
         "old look": 0,
         "state": "composed",
         "composed": "Two levers that act at once for everybody, what is shown when something breaks and whether the shop is in business, with the danger said as soon as the wrong one is chosen; below, on three plates that can only be read, what was set at the installation, the passwords as dots and no longer in the page."
@@ -210,6 +210,9 @@
         "kind": "page",
         "address": "/admin/system-setup/login-settings/otp-setup",
         "seen by": "the head office",
+        "windows": [
+            "k-ten-minutes"
+        ],
         "forms": [
             "admin.system-setup.login-settings.otp-setup"
         ],
