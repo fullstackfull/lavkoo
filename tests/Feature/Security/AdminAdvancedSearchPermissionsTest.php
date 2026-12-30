@@ -689,7 +689,7 @@ class AdminAdvancedSearchPermissionsTest extends TestCase
     /** @param list<string> $groups the employee clicks on the last hit of each of these groups in the box, as the box records it */
     private function clickOnTheHits(Admin $employee, array $groups): void
     {
-        $result = $this->actingAs(Admin::query()->findOrFail(1), 'admin')->getJson(self::V2_SEARCH . '?keyword=' . self::KEYWORD)->json('result');
+        $result = $this->actingAs(Admin::query()->findOrFail(1), 'admin')->getJson(self::V2_SEARCH . '?keyword=' . self::KEYWORD)->assertOk()->json('result');
 
         foreach ($groups as $group) {
             $this->storeAHit(employee: $employee, hit: end($result[$group]));

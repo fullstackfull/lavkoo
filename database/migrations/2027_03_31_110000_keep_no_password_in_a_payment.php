@@ -5,6 +5,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 /**
  * A guest who opens an account while paying types a password, and the payment kept it as it was typed. It keeps the hash now. This does the same for the
@@ -32,9 +33,29 @@ return new class extends Migration {
             });
     }
 
-    /** Deliberately empty: a password that was taken out of a payment is kept nowhere, so it cannot be put back, and it is not to come back. */
+    /**
+     * What somebody typed is kept nowhere and does not come back. The code from before opens the account with the password it finds in the payment and
+     * stops where there is none, so it finds one nobody knows: the account opens, and its owner chooses another through "forgot password". The hash
+     * stays beside it for the way up again.
+     */
     public function down(): void
     {
+        if (!Schema::hasColumn(self::TABLE, 'additional_data')) {
+            return;
+        }
+
+        DB::table(self::TABLE)
+            ->where('additional_data', 'like', '%"new_customer_info"%"password_hash":%')
+            ->select(['id', 'additional_data'])
+            ->chunkById(200, static function (Collection $payments): void {
+                foreach ($payments as $payment) {
+                    $kept = json_decode((string) $payment->additional_data, true);
+                    if (is_array($kept['new_customer_info'] ?? null)) {
+                        $kept['new_customer_info'] += ['password' => Str::random(40)];
+                        DB::table(self::TABLE)->where(['id' => $payment->id, 'additional_data' => $payment->additional_data])->update(['additional_data' => json_encode($kept)]);
+                    }
+                }
+            });
     }
 
     private static function withoutThePassword(object $payment): ?string

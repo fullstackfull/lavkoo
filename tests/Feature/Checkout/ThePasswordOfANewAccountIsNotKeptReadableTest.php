@@ -127,6 +127,29 @@ final class ThePasswordOfANewAccountIsNotKeptReadableTest extends ApiAddressTest
         }
     }
 
+    /** The code from before reads `password` of the payment as it stands and stops where there is none. */
+    public function test_the_way_back_leaves_the_code_from_before_a_password_nobody_knows_and_the_way_up_again_the_one_that_was_typed(): void
+    {
+        $payment = $this->anOldPayment(phone: '+966550000001', daysAgo: 1);
+        $kept = static fn (): array => json_decode(DB::table('payment_requests')->where('id', $payment)->value('additional_data'), true)['new_customer_info'];
+        $migration = require database_path('migrations/2027_03_31_110000_keep_no_password_in_a_payment.php');
+        $migration->up();
+        $hash = $kept()['password_hash'];
+
+        $migration->down();
+        $found = $kept()['password'];
+        $migration->down();
+
+        $this->assertSame([40, $found, $hash], [strlen($found), $kept()['password'], $kept()['password_hash']], 'and going back twice changes nothing more');
+        $this->assertFalse(Hash::check($found, $hash));
+        $this->assertNotSame(self::TYPED, $found);
+
+        $migration->up();
+        $this->assertArrayNotHasKey('password', $kept());
+        $this->theMoneyArrives(DB::table('payment_requests')->where('id', $payment)->value('additional_data'));
+        $this->assertTrue(Hash::check(self::TYPED, User::query()->where('phone', '+966550000001')->sole()->password));
+    }
+
     private function anOldPayment(string $phone, int $daysAgo): string
     {
         $id = (string) Str::uuid();
