@@ -170,6 +170,31 @@ class ASuspendedProductIsPutBackByThePlatformAloneTest extends VendorPanelTestCa
         $this->assertTrue($this->isOnSale());
     }
 
+    public function test_the_approval_of_the_products_own_page_ends_a_suspension_too(): void
+    {
+        $this->theAdministrationSuspends();
+        app(ProductModerationService::class)->reject(productId: self::OWN_PRODUCT);
+        // The shop sends it in again.
+        DB::table('products')->where('id', self::OWN_PRODUCT)->update(['request_status' => 0]);
+
+        app(AdminProductController::class)->approveStatus(new Request(['id' => self::OWN_PRODUCT]));
+
+        $this->assertSame(1, (int) DB::table('products')->where('id', self::OWN_PRODUCT)->value('request_status'));
+        $this->assertSame('approved', DB::table('product_moderation_events')->latest('id')->value('action'));
+        $this->signInAs(self::SELLER)->postJson('/vendor/products/status-update', ['id' => self::OWN_PRODUCT, 'status' => 1])->assertJson(['success' => 1]);
+        $this->assertTrue($this->isOnSale());
+    }
+
+    public function test_the_approval_of_the_products_own_page_works_without_the_table_of_decisions(): void
+    {
+        DB::table('products')->where('id', self::OWN_PRODUCT)->update(['request_status' => 0]);
+        Schema::drop('product_moderation_events');
+
+        app(AdminProductController::class)->approveStatus(new Request(['id' => self::OWN_PRODUCT]));
+
+        $this->assertSame(1, (int) DB::table('products')->where('id', self::OWN_PRODUCT)->value('request_status'));
+    }
+
     public function test_the_suspension_is_told_to_nobody_who_reads_the_product(): void
     {
         $this->theAdministrationSuspends();
