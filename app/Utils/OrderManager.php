@@ -3699,6 +3699,8 @@ Log::warning('Delivery Syria: parcel saved successfully', [
             $editedTotalPaidAmount =  $totalAmount + $order['edit_return_amount'];
         }
 
+        // A till takes the sale cut to whole coins. Its change is counted from that figure: from the uncut sum of the parts, a card that paid the sale to the last coin was given
+        // minus one coin back.
         return [
             'itemPrice' => $itemPrice,
             'itemDiscount' => $itemDiscount,
@@ -3714,7 +3716,7 @@ Log::warning('Delivery Syria: parcel saved successfully', [
             'totalAmount' => $totalAmount,
             'totalTaxAmount' => $order['total_tax_amount'],
             'paidAmount' => $order['paid_amount'],
-            'changeAmount' => ($order['paid_amount'] - $totalAmount),
+            'changeAmount' => $order['order_type'] === 'POS' ? round($order['paid_amount'] - $order['order_amount'], 6) : ($order['paid_amount'] - $totalAmount),
             'due_amount_after_edit' => $order['edit_due_amount'],
             'edited_total_paid_amount' => $editedTotalPaidAmount,
         ];
