@@ -70,7 +70,7 @@ function otp_verify_events() {
             if (field_value != "") otp_value += field_value;
         });
         otp_value_field.val(otp_value);
-        if (otp_value.length === 4) {
+        if (otp_value.length === otp_fields.length) {
             otpFormSubmitBtn.attr("disabled", false);
             otpFormSubmitBtn.removeClass("disabled");
         } else {

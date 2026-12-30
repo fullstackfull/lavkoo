@@ -136,8 +136,8 @@ body.lk .order-choose-payment-method-modal { .payment-method-active { border-col
 body.lk .modal-header-section + .lk-window__shut { margin-inline-start: auto; }
 
 // the figures that prove whose file it is
-body.lk .lk-proof { display: grid; gap: 14px; justify-items: center; padding-bottom: 10px; text-align: center; &__title { margin: 0; font-size: calc(19px * var(--lk-scale, 1)); } p { margin: 0; color: var(--lk-second-ink); line-height: 1.8; } &__figures { display: flex; gap: 12px; margin-block: 6px; }
-  .otp-field { inline-size: 62px; block-size: 74px; padding: 0; border: 1.5px solid var(--lk-side-edge); border-radius: 31px 31px 12px 12px; background: var(--lk-fill); color: var(--lk-text); font: 400 calc(30px * var(--lk-scale, 1)) / 1 var(--lk-font-en); text-align: center; &:focus { border-color: var(--lk-primary); outline: 2px solid var(--lk-primary) !important; outline-offset: 2px; } }
+body.lk .lk-proof { display: grid; gap: 14px; justify-items: center; padding-bottom: 10px; text-align: center; &__title { margin: 0; font-size: calc(19px * var(--lk-scale, 1)); } p { margin: 0; color: var(--lk-second-ink); line-height: 1.8; } &__figures { display: flex; gap: clamp(6px, 2vw, 12px); max-width: 100%; margin-block: 6px; }
+  .otp-field { flex: 0 1 62px; min-width: 0; block-size: 74px; padding: 0; border: 1.5px solid var(--lk-side-edge); border-radius: 31px 31px 12px 12px; background: var(--lk-fill); color: var(--lk-text); font: 400 calc(30px * var(--lk-scale, 1)) / 1 var(--lk-font-en); text-align: center; &:focus { border-color: var(--lk-primary); outline: 2px solid var(--lk-primary) !important; outline-offset: 2px; } }
   .lk-btn.is-wide { width: 100%; } &__said { min-height: 1.8em; font-weight: 600; &.text-danger { color: var(--lk-error) !important; } &.text-success { color: var(--lk-success) !important; } } &__again { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; color: var(--lk-second-ink); } }
 
 // what is read on a screen, handed over

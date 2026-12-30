@@ -1631,7 +1631,7 @@ class WebController extends Controller
         } else {
             $guestEmail = '';
             $guestPhone = '';
-            $token = random_int(1000, 9999);
+            $token = random_int(100000, 999999);
 
             $orderDetailsData = OrderDetail::with('order.customer')->find($request['order_details_id']);
             if (!$orderDetailsData?->order) {
@@ -1723,7 +1723,7 @@ class WebController extends Controller
         }
 
         if (($emailServicesSmtp['status'] ?? 0) || $smsConfigStatus) {
-            $token = random_int(1000, 9999);
+            $token = random_int(100000, 999999);
             if ($customer['email'] == '' && $customer['phone'] == '') {
                 return response()->json([
                     'status' => $status,
