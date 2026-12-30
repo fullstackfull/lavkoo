@@ -44,6 +44,7 @@ use App\Http\Controllers\RestAPI\v3\seller\ShippingMethodController;
 use App\Http\Controllers\RestAPI\v3\seller\ShopController;
 use App\Http\Controllers\RestAPI\v3\seller\UnsentSaleController;
 use App\Http\Controllers\RestAPI\v3\seller\VendorPaymentInfoController;
+use App\Http\Middleware\RecordWhatIsDownloaded;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -710,15 +711,15 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
                     // the same way — an export is not a lower bar than the list it exports.
                     Route::middleware('seller_can:orders.view,orders.manage,finance.view')->group(function () {
                         Route::get('orders', 'orders');
-                        Route::get('orders/export', 'exportOrders');
-                        Route::get('orders/export-pdf', 'exportOrdersPdf');
+                        Route::get('orders/export', 'exportOrders')->middleware(RecordWhatIsDownloaded::class);
+                        Route::get('orders/export-pdf', 'exportOrdersPdf')->middleware(RecordWhatIsDownloaded::class);
                     });
 
                     Route::middleware('seller_can:products.view,products.manage,inventory.manage')->group(function () {
                         Route::get('products', 'products');
-                        Route::get('products/export', 'exportProducts');
+                        Route::get('products/export', 'exportProducts')->middleware(RecordWhatIsDownloaded::class);
                         Route::get('stock', 'stock');
-                        Route::get('stock/export', 'exportStock');
+                        Route::get('stock/export', 'exportStock')->middleware(RecordWhatIsDownloaded::class);
                     });
                 });
             });
@@ -739,7 +740,7 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
             Route::group(['prefix' => 'statement', 'middleware' => 'seller_can:finance.view'], function () {
                 Route::controller(SellerStatementController::class)->group(function () {
                     Route::get('/', 'index');
-                    Route::get('export', 'export');
+                    Route::get('export', 'export')->middleware(RecordWhatIsDownloaded::class);
                 });
             });
 

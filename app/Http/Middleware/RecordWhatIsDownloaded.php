@@ -16,7 +16,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * A list that leaves a panel as a file is written into the audit trail: who took it, which list, with which filters and how many lines. One step for every
- * export of both panels, so that the next one cannot be forgotten.
+ * export of both panels, so that the next one cannot be forgotten. The lists of the sellers' app are written down as well, on the routes that name this step;
+ * they have no limit in an hour, because the installed app would save the refusal as if it were the file.
  *
  * What was typed into a search is kept as "yes": it is a name or a telephone number as often as not, and the trail is kept for years.
  */
@@ -27,6 +28,8 @@ class RecordWhatIsDownloaded
     public const LARGE = 'export_lines_before_a_warning';
 
     private const PANELS = ['admin/', 'vendor/'];
+
+    private const SELLERS_APP = 'api/v3/seller/';
 
     private const SHEETS = ['xlsx', 'xls', 'csv'];
 
@@ -44,11 +47,12 @@ class RecordWhatIsDownloaded
     {
         // Some addresses that give out a list answer every method.
         $isNamedAnExport = preg_match('/export|excel/i', (string) $request->route()?->uri()) === 1;
-        if ((!$isNamedAnExport && !$request->isMethod('GET')) || !$request->is(...array_map(static fn (string $panel): string => $panel . '*', self::PANELS))) {
+        $isOfTheApp = $request->is(self::SELLERS_APP . '*');
+        if ((!$isNamedAnExport && !$request->isMethod('GET')) || !($isOfTheApp || $request->is(...array_map(static fn (string $panel): string => $panel . '*', self::PANELS)))) {
             return $next($request);
         }
 
-        if ($isNamedAnExport && $this->isOverTheLimit(request: $request)) {
+        if ($isNamedAnExport && !$isOfTheApp && $this->isOverTheLimit(request: $request)) {
             return $this->refusal(request: $request);
         }
 
@@ -56,7 +60,7 @@ class RecordWhatIsDownloaded
         $response = $next($request);
 
         if ($this->isAList(response: $response, isNamedAnExport: $isNamedAnExport)) {
-            RateLimiter::hit($this->keyOf(request: $request), self::AN_HOUR);
+            $isOfTheApp || RateLimiter::hit($this->keyOf(request: $request), self::AN_HOUR);
             $this->write(request: $request, response: $response);
         }
 
@@ -93,7 +97,9 @@ class RecordWhatIsDownloaded
         $lines = $request->attributes->get(self::class);
         $most = $this->policy->int(self::LARGE);
         $isLarge = $most > 0 && $lines !== null && $lines >= $most;
-        $what = ['list' => $request->route()?->getName() ?? $request->route()?->uri(), 'file' => $this->fileOf(response: $response), 'lines' => $lines];
+        // The routes of the app share one name.
+        $list = $request->is(self::SELLERS_APP . '*') ? null : $request->route()?->getName();
+        $what = ['list' => $list ?? $request->route()?->uri(), 'file' => $this->fileOf(response: $response), 'lines' => $lines];
 
         $this->audit->record(action: 'export.downloaded', context: $what + ['filters' => $this->filtersOf(request: $request), 'unusually_large' => $isLarge]);
 
@@ -107,7 +113,8 @@ class RecordWhatIsDownloaded
     private function filtersOf(Request $request): array
     {
         return collect($request->except(['_token', '_method']))
-            ->filter(static fn (mixed $value): bool => filled($value))
+            // The sign-in of the app puts the seller among what was asked.
+            ->filter(static fn (mixed $value): bool => filled($value) && !is_object($value))
             ->map(static fn (mixed $value, string $name): mixed => preg_match('/search|name|phone|email/i', $name) === 1 ? 'yes' : mb_substr(is_scalar($value) ? (string) $value : json_encode($value), 0, self::LONGEST_FILTER))
             ->all();
     }
