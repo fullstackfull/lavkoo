@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Unit;
+namespace Tests\Unit\Address;
 
 use App\Models\Order;
 use PHPUnit\Framework\Attributes\DataProvider;
