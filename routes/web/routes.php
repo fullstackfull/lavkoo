@@ -46,6 +46,7 @@ use App\Http\Controllers\Web\UserProfileController;
 use App\Http\Controllers\Web\UserWalletController;
 use App\Http\Controllers\Web\WebController;
 use App\Http\Middleware\VerifyCsrfToken;
+use App\Services\Security\JudgedConnection;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\EnsureGatewayTakesThisPayment;
@@ -67,8 +68,8 @@ use App\Http\Middleware\EnsureGatewayTakesThisPayment;
  * Access-Control-Allow-Origin: *, i.e. an unauthenticated read-anything primitive: cloud
  * instance-metadata (169.254.169.254 -> IAM credentials), internal services, and cross-origin
  * exfiltration of the results. Now: scheme/destination validated by OutboundUrlGuard (public
- * addresses only), redirects disabled (a 302 to 169.254.169.254 would bypass the check),
- * image content-types only, a response-size cap, no wildcard CORS, and rate limited.
+ * addresses only) and the judged address dialled, redirects disabled (a 302 to 169.254.169.254 would
+ * bypass the check), image content-types only, a response-size cap that stops the reading, no wildcard CORS, and rate limited.
  */
 
 Route::get('/image-proxy', function (\App\Services\Security\OutboundUrlGuard $guard) {
@@ -82,9 +83,11 @@ Route::get('/image-proxy', function (\App\Services\Security\OutboundUrlGuard $gu
         abort(403, 'URL not allowed');
     }
 
+    $maxBytes = 5 * 1024 * 1024;
+
     try {
         $response = Http::withHeaders(['User-Agent' => 'Laravel-Image-Proxy'])
-            ->withOptions(['allow_redirects' => false])   // a redirect could point back at private space
+            ->withOptions(JudgedConnection::options(url: $url, verdict: $verdict, maxBytes: $maxBytes))
             ->timeout(5)
             ->get($url);
     } catch (\Throwable) {
@@ -104,7 +107,7 @@ Route::get('/image-proxy', function (\App\Services\Security\OutboundUrlGuard $gu
     }
 
     $body = $response->body();
-    if (strlen($body) > 5 * 1024 * 1024) {
+    if (strlen($body) > $maxBytes) {
         abort(413, 'Image too large');
     }
 
