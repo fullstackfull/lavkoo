@@ -168,7 +168,7 @@
   > li { display: grid; align-content: start; justify-items: start; gap: 2px; margin: 0; min-width: 0; }
   b { font-size: clamp(15px, 1.7vw, 20px); font-weight: 500; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--p-text); }
 }
-.k-borne__ribbon { display: grid; place-items: start center; width: 62px; height: calc(48px + var(--k-share) * 1.5px); margin-bottom: 14px; padding-top: 14px; background: linear-gradient(var(--p-em), color-mix(in srgb, var(--p-em) 62%, transparent)); color: var(--p-em-ink, #fff); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 14px), 0 100%); transform-origin: top; animation: k-ribbon-falls .7s var(--p-ease) both; }
+.k-borne__ribbon { display: grid; place-items: start center; width: 62px; height: calc(48px + var(--k-share) * 1.5px); margin-bottom: 14px; padding-top: 14px; background: linear-gradient(var(--p-em), color-mix(in srgb, var(--p-em) 62%, transparent)); color: var(--p-lamp-ink); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 14px), 0 100%); transform-origin: top; animation: k-ribbon-falls .7s var(--p-ease) both; }
 .k-borne__rail > li:nth-child(2) .k-borne__ribbon { background: linear-gradient(var(--p-sand), color-mix(in srgb, var(--p-sand) 62%, transparent)); color: var(--p-lamp-ink); }
 .k-borne__rail > li:nth-child(3) .k-borne__ribbon { background: linear-gradient(var(--p-fall), color-mix(in srgb, var(--p-fall) 62%, transparent)); color: var(--p-lamp-ink); }
 .k-borne__rail > li[data-k-nothing] .k-borne__ribbon { background: var(--p-fill-2); color: var(--p-muted); }

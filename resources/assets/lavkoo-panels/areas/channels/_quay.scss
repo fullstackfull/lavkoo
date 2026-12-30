@@ -5,7 +5,7 @@
   .k-cable__switch > i { top: 12px; inset-inline-start: -4px; transform: rotate(90deg); [dir="rtl"] & { transform: rotate(-90deg); } }
 }
 .k-quay__way { margin-bottom: 26px; }
-.k-quay__count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-inline-start: 7px; padding: 0 6px; border-radius: 11px; background: var(--p-sand); color: #fff; font-size: 12px; font-weight: 700; }
+.k-quay__count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-inline-start: 7px; padding: 0 6px; border-radius: 11px; background: var(--p-lamp-flat); color: var(--p-lamp-ink); font-size: 12px; font-weight: 700; }
 
 // The line from our house to theirs. Each switch is a lever: closed it carries the light on, open it hangs down and what follows is dark.
 .k-mains { margin-bottom: 40px; padding: 30px 34px 18px; border-radius: 34px; background: var(--p-surface); box-shadow: 0 0 0 1px var(--p-line); }

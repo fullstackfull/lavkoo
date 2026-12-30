@@ -139,7 +139,7 @@ li:last-child > .k-kinds__rail { margin-inline-end: -16px; border-start-end-radi
   > .upload-file > .upload-file__wrapper, > .spartan_item_wrapper > div, > .spartan_item_wrapper > div > .file_upload { width: 100% !important; min-width: 0 !important; height: 100% !important; min-height: 0; aspect-ratio: 1; }
   .upload-file-img { width: 100%; height: 100%; min-width: 0; object-fit: cover; } }
 .k-photos__off::after { content: ''; position: absolute; inset: -8px; }
-.k-photos__off { display: grid !important; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: var(--p-bad); color: #fff; }
+.k-photos__off { display: grid !important; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: var(--p-bad); color: var(--p-lamp-ink); }
 
 // ---- the wall: pictures of different sizes hung close together, the name on the picture and the way to use it
 .k-wall__kinds { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; scrollbar-width: none; > a { flex: none; } }
