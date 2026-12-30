@@ -73,7 +73,7 @@
                                                     {{ translate('Detail Description') }}
                                                 </h4>
                                                 <div class="fs-14 pragraph-clr m-0 p-details-description" style="max-height: 525px">
-                                                    {!! $auctionProduct['details'] !!}
+                                                    {!! \App\Services\Fulfillment\Support\HtmlSanitizer::ofAnEditor($auctionProduct['details']) !!}
                                                 </div>
                                             </div>
                                         @endif

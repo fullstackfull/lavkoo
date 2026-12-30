@@ -61,6 +61,19 @@ final class WhatOthersWroteIsPrintedAsWordsTest extends TestCase
         $this->assertNothingRuns((string) $this->get($address)->assertOk()->getContent());
     }
 
+    /** The pages of the auctions are in this repository and what saves an auction is not, so they are the place where its words are cleaned. */
+    public function test_the_words_of_an_auction_are_shown_and_run_nothing(): void
+    {
+        $pages = resource_path('themes/default/auction/web-views/');
+        $shown = View::file($pages . 'user-profile/partials/_product-details/_description-content.blade.php', ['auctionProduct' => ['details' => self::WORDS]])->render();
+
+        $this->assertStringContainsString('<p class="ql-align-center">كريم</p>', $shown);
+        $this->assertNothingRuns($shown);
+        foreach (['product/_product-details', 'user-profile/partials/_product-details/_description-content', 'user-profile/_auction-update-product', 'user-profile/_auction-recreate-product'] as $page) {
+            $this->assertDoesNotMatchRegularExpression('/\{!!\s*\$(auctionProduct\[.details.\]|descriptionValue)\s*!!\}/', (string) file_get_contents("$pages$page.blade.php"), $page);
+        }
+    }
+
     public function test_a_name_in_a_letter_is_a_name(): void
     {
         $letter = new class {
