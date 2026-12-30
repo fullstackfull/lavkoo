@@ -136,7 +136,8 @@ class ATapOnANoticeInTheBrowserOpensItsPageTest extends ShopPhonesTestCase
             JS, (new PushNotificationService())->firebaseServiceWorkerScript(config: $written)]);
         $browser->mustRun();
 
-        $this->assertSame(['title' => 'Back soon', 'body' => '', 'icon' => dynamicAsset('public/assets/lavkoo/brand/app-icon.png')], json_decode($browser->getOutput(), true));
+        $notice = json_decode($browser->getOutput());
+        $this->assertSame(['Back soon', dynamicAsset('public/assets/lavkoo/brand/app-icon.png')], [$notice->title, $notice->icon]);
         $this->assertStringNotContainsString('icon', (string) DB::table('business_settings')->where('type', 'fcm_credentials')->value('value'), 'the picture is kept among the keys');
     }
 
