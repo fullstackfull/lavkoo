@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\Support\KeepsTranslateOffLanguageFiles;
 use Tests\Support\Wallet\HoldsMoneyInAMarketsWallet;
 use Tests\Support\Wallet\OrderDuePayingHost;
@@ -77,6 +78,22 @@ class OrderEditDueWalletPaymentTest extends TestCase
 
         $this->assertSame($this->paidState(), OrderDueTables::state(self::ORDER_ID));
         $this->assertSame(40.0, WalletTables::walletBalance(self::CUSTOMER_ID));
+    }
+
+    /** The due of the edit is not what the first payment left open. */
+    public function test_an_order_whose_first_payment_did_not_cover_it_waits_on_when_the_due_of_its_edit_is_paid(): void
+    {
+        (require database_path('migrations/2027_03_02_143000_create_order_payment_shares_table.php'))->up();
+        $this->beforeApplicationDestroyed(static fn () => Schema::dropIfExists('order_payment_shares'));
+        DB::table('order_payment_shares')->insert([
+            'order_id' => self::ORDER_ID, 'payment_type' => 'gateway', 'payment_id' => 'the-first', 'payment_amount' => 150, 'payment_currency' => 'SAR',
+            'covered_amount' => 150, 'covered_before' => 0, 'covered_in_all' => 150, 'created_at' => now(),
+        ]);
+        WalletTables::seedCustomer(self::CUSTOMER_ID, 100.0);
+
+        $this->assertTrue($this->pay()['status']);
+
+        $this->assertEquals([0, self::ORDER_AMOUNT + self::DUE, 'unpaid'], array_values((array) DB::table('orders')->first(['edit_due_amount', 'order_amount', 'payment_status'])));
     }
 
     public function test_a_debit_the_wallet_refuses_changes_nothing_and_is_reported_as_a_refusal(): void

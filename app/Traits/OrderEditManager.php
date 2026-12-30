@@ -982,7 +982,8 @@ trait OrderEditManager
                 Order::where('id', $lockedOrder['id'])->update([
                     'edit_due_amount' => 0,
                     'order_amount' => $lockedOrder['order_amount'] + $dueAmount,
-                    'payment_status' => 'paid'
+                    // The due of the edit is all that was paid now: an order whose first payment did not cover it waits on.
+                    'payment_status' => app(WhatAPaymentCovered::class)->ofAnOrderThatCostsMore(order: $lockedOrder) === null ? 'paid' : $lockedOrder['payment_status'],
                 ]);
                 app(WhatAPaymentCovered::class)->ofADue(
                     orderId: $lockedOrder['id'],

@@ -54,10 +54,12 @@ final readonly class DueOfAnEditedOrder
             $stillOwed = $due->minus($paid);
             $edit = OrderEditHistory::where('order_id', $order->id)->latest('id')->first();
 
+            $isPaid = !$stillOwed->isPositive() && $this->covered->ofAnOrderThatCostsMore(order: $order) === null;
+
             $order->update([
                 'order_amount' => Money::of((string) $order->getRawOriginal('order_amount'))->plus($paid)->toScale(self::PLACES),
                 'edit_due_amount' => $stillOwed->max(Money::zero())->toScale(self::PLACES),
-                ...($stillOwed->isPositive() ? [] : ['payment_status' => 'paid']),
+                ...($isPaid ? ['payment_status' => 'paid'] : []),
                 ...($stillOwed->isNegative() ? ['edit_return_amount' => Money::of((string) ($order->getRawOriginal('edit_return_amount') ?? 0))->plus($stillOwed->abs())->toScale(self::PLACES)] : []),
             ]);
             $edit?->update([

@@ -55,6 +55,9 @@ final class WhatAPaymentCovered
     /** The places a stored amount is kept to, which is every digit an amount of the platform has. */
     private const PLACES = 20;
 
+    /** What twenty places and a float may differ by. */
+    private const A_HAIR = 0.000001;
+
     private bool $isMigrated = false;
 
     /** Asked again for as long as the answer is no, so a worker that started before the migration writes the record once it has run. */
@@ -117,18 +120,18 @@ final class WhatAPaymentCovered
     }
 
     /**
-     * What was paid for an order that costs more and waits for the rest. Null for an order that is paid, that nothing was paid for, or that was edited: what
-     * an edit left to pay is said by the edit itself.
+     * What was paid for an order that costs more and waits for the rest. Null for an order that is paid or that nothing was paid for. What an edit left to pay
+     * is said by the edit itself and stands beside the amount of the order until it is paid; what an edit left to give back is not a part of the cost any more.
      */
     public function ofAnOrderThatCostsMore(Order $order): ?float
     {
-        if ($order->payment_status === 'paid' || $order->edited_status) {
+        if ($order->payment_status === 'paid') {
             return null;
         }
 
         $covered = (float) $this->of($order->id)->sum('covered_amount');
 
-        return $covered > 0 && $covered < (float) $order->order_amount ? $covered : null;
+        return $covered > 0 && (float) $order->order_amount - (float) $order->edit_return_amount - $covered > self::A_HAIR ? $covered : null;
     }
 
     /**

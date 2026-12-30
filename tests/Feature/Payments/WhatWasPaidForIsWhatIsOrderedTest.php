@@ -171,6 +171,13 @@ class WhatWasPaidForIsWhatIsOrderedTest extends ApiAddressTestCase
         $page = view('partials.order._paid-less-than-it-costs', ['order' => Order::query()->sole()])->render();
         $this->assertMatchesRegularExpression('/data-paid-in-part>.*60\.00.*125\.00/s', $page, 'the page of the order names what is due and what was paid');
 
+        // An edit adds its own due beside the amount of the order, or takes a part of that amount away: the sixty are missing either way.
+        foreach ([[15, 0, '60\.00'], [0, 25, '35\.00'], [0, 60, null]] as [$due, $toReturn, $missing]) {
+            $edited = Order::query()->sole()->forceFill(['edited_status' => 1, 'edit_due_amount' => $due, 'edit_return_amount' => $toReturn]);
+            $page = view('partials.order._paid-less-than-it-costs', ['order' => $edited])->render();
+            $missing === null ? $this->assertStringNotContainsString('data-paid-in-part', $page) : $this->assertMatchesRegularExpression("/data-paid-in-part>.*{$missing}.*125\.00/s", $page);
+        }
+
         digital_payment_place_orders(PaymentRequest::firstOrFail());
         $this->assertSame(1, DB::table('orders')->count(), 'a second word of the gateway finds the order that waits');
     }

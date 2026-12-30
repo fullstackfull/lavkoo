@@ -95,6 +95,20 @@ class APaidDueMovesTheOrderByWhatWasPaidTest extends TestCase
         $this->assertOrder(paid: 320, due: 0, toReturn: 60, status: 'paid');
     }
 
+    /** The due of the edit is not what the first payment left open. */
+    public function test_an_order_whose_first_payment_did_not_cover_it_is_not_paid_by_the_due_of_an_edit(): void
+    {
+        (require database_path('migrations/2027_03_02_143000_create_order_payment_shares_table.php'))->up();
+        $this->beforeApplicationDestroyed(static fn () => Schema::dropIfExists('order_payment_shares'));
+        DB::table('order_payment_shares')->insert([
+            'order_id' => self::ORDER, 'payment_type' => 'gateway', 'payment_id' => 'the-first', 'payment_amount' => 150, 'payment_currency' => 'SAR',
+            'covered_amount' => 150, 'covered_before' => 0, 'covered_in_all' => 150, 'created_at' => now(),
+        ]);
+
+        $this->thePaymentIsConfirmed();
+        $this->assertOrder(paid: 260, due: 0, toReturn: 0, status: 'unpaid');
+    }
+
     public function test_a_confirmation_that_arrives_again_changes_nothing(): void
     {
         $payment = $this->aPaymentOfTheDue();
