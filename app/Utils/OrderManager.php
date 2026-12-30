@@ -59,6 +59,7 @@ use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\LinesOfOneOrder;
 use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Marketplace\GoodsThatCameBack;
+use App\Services\Marketplace\RestockBudget;
 use App\Services\Marketplace\WhatAnOrderIsCharged;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\CheckoutLegalAcceptance;
@@ -136,6 +137,7 @@ class OrderManager
     public static function getStockUpdateOnOrderStatusChange($order, $status, bool $goodsAreFitForSale = false): void
     {
         $cameBack = app(GoodsThatCameBack::class);
+        $budget = app(RestockBudget::class);
         // Restore stock when an order is returned/failed/cancelled; take it back when it moves out of
         // those states. Each detail is handled in its own transaction where the `is_stock_decreased`
         // flag is flipped by a CONDITIONAL update that doubles as the idempotency guard — only the caller
@@ -153,7 +155,7 @@ class OrderManager
                 continue;
             }
 
-            DB::transaction(function () use ($detail, $status, $restoring, $cameBack, $goodsAreFitForSale) {
+            DB::transaction(function () use ($detail, $status, $restoring, $cameBack, $budget, $goodsAreFitForSale) {
                 $fromFlag = $restoring ? 1 : 0;
                 $toFlag = $restoring ? 0 : 1;
 
@@ -192,6 +194,10 @@ class OrderManager
                     OrderDetail::where('id', $detail['id'])->update(['delivery_status' => $status]);
                 } elseif (!$flipped) {
                     return;   // already in the target state — another run handled it; do not touch stock
+                }
+
+                if (!$restoring) {
+                    $budget->beginANewRoundOf([$line->id]);
                 }
 
                 $product = Product::where('id', $detail['product_id'])->lockForUpdate()->first();

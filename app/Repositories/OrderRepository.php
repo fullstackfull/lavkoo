@@ -14,6 +14,7 @@ use App\Services\Fulfillment\FulfillmentHooks;
 use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\GoodsThatCameBack;
+use App\Services\Marketplace\RestockBudget;
 use App\Services\SalesChannels\Dispatch\ChannelOrderMarker;
 use App\Services\Settlement\DeliverySettlement;
 use App\Services\Storefront\OrderStorefront;
@@ -669,6 +670,7 @@ class OrderRepository implements OrderRepositoryInterface
     public function updateStockOnOrderStatusChange(string|int $orderId, string $status, bool $goodsAreFitForSale = false): bool
     {
         $cameBack = app(GoodsThatCameBack::class);
+        $budget = app(RestockBudget::class);
         $order = $this->order->with('details.product')->find($orderId);
         if (!$order) {
             return false;
@@ -688,7 +690,7 @@ class OrderRepository implements OrderRepositoryInterface
                 continue;
             }
 
-            DB::transaction(function () use ($detail, $status, $restoring, $cameBack, $goodsAreFitForSale) {
+            DB::transaction(function () use ($detail, $status, $restoring, $cameBack, $budget, $goodsAreFitForSale) {
                 $fromFlag = $restoring ? 1 : 0;
                 $toFlag = $restoring ? 0 : 1;
 
@@ -727,6 +729,10 @@ class OrderRepository implements OrderRepositoryInterface
                     $this->orderDetail->where('id', $detail['id'])->update(['delivery_status' => $status]);
                 } elseif (!$flipped) {
                     return;
+                }
+
+                if (!$restoring) {
+                    $budget->beginANewRoundOf([$line->id]);
                 }
 
                 $product = $this->product->where('id', $detail['product_id'])->lockForUpdate()->first();

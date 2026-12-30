@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\Schema;
  *
  * Their units wait as a return of their own (`return_shipments`), which the administration or the shop receives and says of it whether the goods are fit for
  * sale. Whoever changes the status with the goods in their hands may say it there and then. The line keeps its claim (`is_stock_decreased` = 1) until
- * every unit of it is settled. An order that is taken up again is live for all of its units, so all of them leave the shelf again. An order that is cancelled puts its units back as it always did, unless goods of the line are on their way back already.
+ * every unit of it is settled. An order that is taken up again is live for all of its units, so all of them leave the shelf again and a new round
+ * begins: what comes back after that is looked at anew. An order that is cancelled puts its units back as it always did, unless goods of the line are on their way back already.
  *
  * A shop that wants every returned order straight back on the shelf switches it off under the rules of the stock.
  */
@@ -30,8 +31,6 @@ final class GoodsThatCameBack
     public const STATUSES = ['returned', 'failed'];
 
     private const OPEN = [ReturnShipment::STATUS_AUTHORIZED, ReturnShipment::STATUS_IN_TRANSIT];
-
-    private const SETTLED = [ReturnShipment::STATUS_RESTOCKED, ReturnShipment::STATUS_RECEIVED];
 
     public function __construct(
         private readonly Policy $policy,
@@ -56,8 +55,8 @@ final class GoodsThatCameBack
             return $this->budget->unspentUnitsOf($line->id, $line->qty);
         }
 
-        $unsettled = max(0, (int) $line->qty - $this->unitsOf(lineId: $line->id, statuses: self::SETTLED));
-        $onTheirWay = $this->unitsOf(lineId: $line->id, statuses: self::OPEN);
+        $unsettled = max(0, (int) $line->qty - $this->budget->unitsOfTheReturns(orderDetailsId: $line->id, statuses: RestockBudget::SETTLED));
+        $onTheirWay = $this->budget->unitsOfTheReturns(orderDetailsId: $line->id, statuses: self::OPEN);
 
         if (!in_array($status, self::STATUSES, true)) {
             return $onTheirWay === 0 ? $unsettled : 0;
@@ -93,16 +92,16 @@ final class GoodsThatCameBack
             return null;
         }
 
-        $waiting->each(fn (ReturnShipment $return): array => $this->returns->reject($return));
+        $waiting->each(fn (ReturnShipment $return): array => $this->returns->close($return));
 
-        return min((int) $line->qty, $this->unitsOf(lineId: $line->id, statuses: self::SETTLED));
+        return min((int) $line->qty, $this->budget->unitsOfTheReturns(orderDetailsId: $line->id, statuses: RestockBudget::SETTLED));
     }
 
     /** Whether the return being received is the last of its line: every unit of it was looked at, on the shelf or not. The line is locked by the caller. */
     public function settlesTheLine(ReturnShipment $return, object $line): bool
     {
         return $this->waitForALook()
-            && $this->unitsOf(lineId: $line->id, statuses: self::SETTLED) + (int) $return->qty >= (int) $line->qty;
+            && $this->budget->unitsOfTheReturns(orderDetailsId: $line->id, statuses: RestockBudget::SETTLED) + (int) $return->qty >= (int) $line->qty;
     }
 
     private function openFor(object $line, int $units): void
@@ -134,11 +133,5 @@ final class GoodsThatCameBack
         $type = $sold['product_type'] ?? DB::table('products')->where('id', $line->product_id)->value('product_type');
 
         return ($type ?? 'physical') === 'physical';
-    }
-
-    /** @param list<string> $statuses */
-    private function unitsOf(int|string $lineId, array $statuses): int
-    {
-        return (int) DB::table('return_shipments')->where('order_details_id', $lineId)->whereIn('status', $statuses)->sum('qty');
     }
 }

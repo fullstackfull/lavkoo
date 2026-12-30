@@ -23,6 +23,7 @@ use App\Models\OrderDetailsRewards;
 use App\Models\OrderEditHistory;
 use App\Models\OrderTransaction;
 use App\Models\Product;
+use App\Models\ReturnShipment;
 use App\Models\Seller;
 use App\Models\ShippingMethod;
 use App\Models\ShippingType;
@@ -248,7 +249,10 @@ trait OrderEditManager
             OrderDetail::where('order_id', $order->id)->whereNotIn('id', $keepIds)->delete();
         }
 
-        foreach (OrderDetail::where('order_id', $order->id)->get() as $detail) {
+        $linesNow = OrderDetail::where('order_id', $order->id)->get();
+        // An edited line is live for all of its units, those a return had put back among them.
+        app(RestockBudget::class)->beginANewRoundOf($linesNow->modelKeys(), [ReturnShipment::STATUS_RESTOCKED]);
+        foreach ($linesNow as $detail) {
             $units = $this->adjustProductStock($detail['product_id'] ?? null, $detail['variant'] ?? null, (int)($detail['qty'] ?? 0), 'decrement');
             $moved[$detail['product_id']] = ($moved[$detail['product_id']] ?? 0) + $units;
         }

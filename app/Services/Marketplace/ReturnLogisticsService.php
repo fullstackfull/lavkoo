@@ -2,12 +2,14 @@
 
 namespace App\Services\Marketplace;
 
+use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\RefundRequest;
 use App\Models\ReturnShipment;
 use App\Models\StockMovement;
 use App\Services\AuditLogger;
 use App\Services\Returns\CrossBorderReturn;
+use App\Utils\OrderManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -30,6 +32,8 @@ use Illuminate\Support\Facades\Schema;
  */
 class ReturnLogisticsService
 {
+    private const CANCELED = 'canceled';
+
     public function __construct(
         private readonly ?InventoryService $inventory = null,
         private readonly ?AuditLogger $audit = null,
@@ -114,6 +118,16 @@ class ReturnLogisticsService
             return ['ok' => false, 'reason' => 'return_is_not_in_a_receivable_state'];
         }
 
+        $received = $this->takeIn(rma: $rma, by: $by, byType: $byType, isFitForSale: $isFitForSale, note: $note);
+        if ($received['ok']) {
+            $this->giveBackWhatACancellationLeft($received['return']);
+        }
+
+        return $received;
+    }
+
+    private function takeIn(ReturnShipment $rma, int|string|null $by, string $byType, ?bool $isFitForSale, ?string $note): array
+    {
         return DB::transaction(function () use ($rma, $by, $byType, $isFitForSale, $note) {
             // The line before the return, as a status that closes its order takes them. What earlier returns of the line put back is read further down without a
             // lock, so the line is waited for before anything is read. On MySQL 8 a question about the schema is a read as well: it fixes what this transaction
@@ -288,22 +302,53 @@ class ReturnLogisticsService
 
     public function reject(ReturnShipment $rma, ?string $reason = null): array
     {
-        if (!$rma->isOpen()) {
-            return ['ok' => false, 'reason' => 'return_is_not_open'];
+        $rejected = $this->close(rma: $rma, reason: $reason);
+        if ($rejected['ok']) {
+            $this->giveBackWhatACancellationLeft($rejected['return']);
         }
 
-        $rma->update([
-            'status' => ReturnShipment::STATUS_REJECTED,
-            'note' => $reason ?: $rma->note,
-        ]);
+        return $rejected;
+    }
 
-        $this->audit?->record(
-            action: 'returns.rejected',
-            subject: ['type' => 'return_shipment', 'id' => $rma->id],
-            after: ['reason' => $reason],
-        );
+    /** Ends a return nobody waits for any more. The line before the return, as every writer of the two takes them. */
+    public function close(ReturnShipment $rma, ?string $reason = null): array
+    {
+        return DB::transaction(function () use ($rma, $reason): array {
+            if ($rma->order_details_id) {
+                DB::table('order_details')->where('id', $rma->order_details_id)->lockForUpdate()->value('id');
+            }
 
-        return ['ok' => true, 'return' => $rma];
+            // Read again under its lock: the page this comes from may have been opened before somebody received the goods.
+            $rma = ReturnShipment::whereKey($rma->getKey())->lockForUpdate()->first();
+            if (!$rma?->isOpen()) {
+                return ['ok' => false, 'reason' => 'return_is_not_open'];
+            }
+
+            $rma->update([
+                'status' => ReturnShipment::STATUS_REJECTED,
+                'note' => $reason ?: $rma->note,
+            ]);
+
+            $this->audit?->record(
+                action: 'returns.rejected',
+                subject: ['type' => 'return_shipment', 'id' => $rma->id],
+                after: ['reason' => $reason],
+            );
+
+            return ['ok' => true, 'return' => $rma];
+        });
+    }
+
+    /** An order that was cancelled while some of its goods were on their way kept the rest of them back as well. The last of those returns lets them go. */
+    private function giveBackWhatACancellationLeft(ReturnShipment $rma): void
+    {
+        $isKeptBack = $rma->order_details_id && Schema::hasTable('order_details') && DB::table('order_details')
+            ->where(['id' => $rma->order_details_id, 'delivery_status' => self::CANCELED, 'is_stock_decreased' => 1])->exists();
+        $order = $isKeptBack ? Order::with('details')->find($rma->order_id) : null;
+
+        if ($order !== null) {
+            OrderManager::getStockUpdateOnOrderStatusChange($order, self::CANCELED);
+        }
     }
 
     /**
@@ -330,6 +375,22 @@ class ReturnLogisticsService
 
         if ($existing) {
             return $existing;
+        }
+
+        // The goods of an order marked returned are waited for, or were looked at, already: they come back once, so the refund joins that return.
+        $ofTheStatus = Schema::hasColumn('return_shipments', RestockBudget::ROUND)
+            ? ReturnShipment::where('order_details_id', $data['order_details_id'] ?? null)
+                ->whereNotNull('order_details_id')
+                ->where('created_by_type', GoodsThatCameBack::OPENED_BY)
+                ->where('status', '!=', ReturnShipment::STATUS_REJECTED)
+                ->whereNull(['refund_request_id', RestockBudget::ROUND])
+                ->latest('id')
+                ->first()
+            : null;
+        if ($ofTheStatus) {
+            $ofTheStatus->update(['refund_request_id' => $refundRequestId]);
+
+            return $ofTheStatus;
         }
 
         return $this->authorize(

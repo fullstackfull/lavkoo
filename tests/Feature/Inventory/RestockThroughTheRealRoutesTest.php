@@ -143,6 +143,7 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
             $table->text('note')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->string('created_by_type', 24)->nullable();
+            $table->timestamp('round_closed_at')->nullable();
             $table->timestamps();
         });
         Schema::create('stock_movements', static function (Blueprint $table): void {
@@ -218,6 +219,11 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
             'status' => ReturnShipment::STATUS_AUTHORIZED,
             'restock' => true,
         ]);
+    }
+
+    private function beforeAReturnKnowsItsRound(): void
+    {
+        Schema::table('return_shipments', static fn (Blueprint $table) => $table->dropColumn('round_closed_at'));
     }
 
     /** The text of the toasts the last request flashed -- what the operator actually reads. */
@@ -412,6 +418,7 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
 
     public function test_going_round_the_cycle_again_puts_nothing_back_but_never_drains_the_shelf(): void
     {
+        $this->beforeAReturnKnowsItsRound();
         // A known limitation and a defect that grew out of it, so both are pinned here. RestockBudget reads
         // return_shipments, a record over all time and not of the current cycle: once a line has been
         // re-opened, the units its returns put back have left the shelf again and nothing records that, so a
@@ -426,8 +433,7 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
         // where it is, so the shelf stops at 50 and the re-open that follows finds the claim already taken and
         // moves nothing.
         //
-        // Fixing the limitation itself needs the budget to read the current cycle, which the movement log records
-        // since the status writer writes to it.
+        // Since `round_closed_at` the budget reads the current round: see the last section. This is the shop whose migration has not run.
         $lineId = $this->soldLine(3);
         $this->receiveThroughThePanel($this->authorizedReturn(3, $lineId));
         $this->assertSame(53, $this->reading()['current_stock']);
@@ -448,6 +454,7 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
 
     public function test_the_rest_api_copy_of_the_status_writer_never_drains_the_shelf_either(): void
     {
+        $this->beforeAReturnKnowsItsRound();
         // OrderManager::getStockUpdateOnOrderStatusChange is the copy the REST API controllers run (customer
         // cancel, v2/v3 seller, delivery man) and it had the same defect. Driven directly, because no HTTP
         // route in this fixture reaches it; the panel's copy is driven through its route above.
@@ -468,6 +475,7 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
 
     public function test_a_second_genuine_return_of_a_re_opened_line_leaves_the_line_claimed(): void
     {
+        $this->beforeAReturnKnowsItsRound();
         // The goods really are on the receiving desk a second time, and the budget has no room for them
         // (the limitation pinned above). What this must not do is take the line's claim on the way past:
         // the claim said the units were on the shelf while they were on the desk, and the order status
@@ -505,6 +513,7 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
 
     public function test_a_partial_receipt_after_the_line_went_round_the_cycle_leaves_the_claim_alone(): void
     {
+        $this->beforeAReturnKnowsItsRound();
         // Two partial receipts complete the line, the order is re-opened, and a third partial arrives.
         $lineId = $this->soldLine(3);
         $this->receiveThroughThePanel($this->authorizedReturn(1, $lineId));
@@ -1440,6 +1449,164 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
         $this->app->forgetInstance(Policy::class);
 
         $this->assertTrue($this->app->make(GoodsThatCameBack::class)->waitForALook());
+    }
+
+    // ---- an order that goes out a second time comes back a second time ----------------------------------------------------
+
+    /** @return array<string, array{string, bool}> both writers of a status, in a shop that looks at the goods and in one that does not */
+    public static function writersInBothShops(): array
+    {
+        return [
+            'the panel, goods wait' => ['changeStatusThroughThePanel', true], 'the apps, goods wait' => ['changeStatusThroughAnApp', true],
+            'the panel, straight back' => ['changeStatusThroughThePanel', false], 'the apps, straight back' => ['changeStatusThroughAnApp', false],
+        ];
+    }
+
+    #[DataProvider('writersInBothShops')]
+    public function test_goods_that_come_back_a_second_time_are_asked_about_and_put_back_again(string $change, bool $theyWait): void
+    {
+        $this->returnedGoodsWaitForALook($theyWait);
+        $lineId = $this->soldLine(3);
+
+        foreach ([1, 2, 3] as $round) {
+            $this->{$change}('returned');
+            if ($theyWait) {
+                $this->assertSame([50, 1], $this->shelfAndClaim($lineId), "round {$round}: nobody has seen the goods");
+                $this->receiveThroughThePanel($this->whatIsWaitedFor(units: 3));
+            }
+            $this->assertSame([53, 0], $this->shelfAndClaim($lineId), "round {$round}: all three are here");
+
+            $this->{$change}('processing');
+            $this->{$change}('confirmed');
+            $this->assertSame([50, 1], $this->shelfAndClaim($lineId), "round {$round}: all three are out again");
+        }
+    }
+
+    #[DataProvider('writersOfAStatus')]
+    public function test_the_two_rounds_of_a_line_come_back_in_other_quantities(string $change): void
+    {
+        $this->returnedGoodsWaitForALook(true);
+        $lineId = $this->soldLine(3);
+
+        $this->receiveThroughThePanel($this->authorizedReturn(1, $lineId));
+        $this->{$change}('returned');
+        $this->receiveThroughThePanel($this->whatIsWaitedFor(units: 2), isFitForSale: false);
+        $this->assertSame([51, 0], $this->shelfAndClaim($lineId), 'one of the three was good');
+
+        $this->{$change}('processing');
+        $this->assertSame([48, 1], $this->shelfAndClaim($lineId), 'three others went out');
+
+        $this->receiveThroughThePanel($this->authorizedReturn(2, $lineId));
+        $this->{$change}('failed');
+        $this->receiveThroughThePanel($this->whatIsWaitedFor(units: 1));
+        $this->assertSame([51, 0], $this->shelfAndClaim($lineId), 'all of the second three are back, and not one more');
+        $this->{$change}('returned');
+        $this->assertSame([51, 0], $this->shelfAndClaim($lineId));
+    }
+
+    #[DataProvider('writersOfAStatus')]
+    public function test_the_replacement_of_damaged_goods_that_comes_back_whole_goes_on_the_shelf(string $change): void
+    {
+        $this->returnedGoodsWaitForALook(true);
+        $lineId = $this->soldLine(3);
+        $this->{$change}('returned');
+        $this->receiveThroughThePanel($this->whatIsWaitedFor(units: 3), isFitForSale: false);
+        $this->{$change}('processing');
+        $this->assertSame([47, 1], $this->shelfAndClaim($lineId));
+
+        $this->{$change}('returned');
+        $this->receiveThroughThePanel($this->whatIsWaitedFor(units: 3));
+
+        $this->assertSame([50, 0], $this->shelfAndClaim($lineId));
+    }
+
+    public function test_whoever_has_the_goods_in_hand_a_second_time_says_it_there_again(): void
+    {
+        $this->returnedGoodsWaitForALook(true);
+        $lineId = $this->soldLine(3);
+        $this->changeStatusThroughThePanel('returned');
+        $this->receiveThroughThePanel($this->whatIsWaitedFor(units: 3));
+        $this->changeStatusThroughThePanel('processing');
+
+        $this->post(route('admin.orders.status'), ['id' => self::ORDER, 'order_status' => 'returned', GoodsThatCameBack::FIELD => 1])->assertOk();
+
+        $this->assertSame([53, 0], $this->shelfAndClaim($lineId));
+    }
+
+    /** An edited line is live for all of its units, the one a return had put back among them. */
+    public function test_an_edited_line_that_is_cancelled_gives_back_all_of_its_units(): void
+    {
+        $writer = $this->orderEditWriter();
+        $lineId = $this->soldLine(3);
+        $this->receiveThroughThePanel($this->authorizedReturn(1, $lineId));
+        $this->assertSame([51, 1], $this->shelfAndClaim($lineId));
+
+        $writer->addAndUpdateProductsInOrderDetails(Order::with('details')->findOrFail(self::ORDER), $this->editedLine(3), ['applied_tax_cart_list' => []]);
+        $this->assertSame(50, $this->reading()['current_stock']);
+        $this->changeStatusThroughThePanel('canceled');
+
+        $this->assertSame(53, $this->reading()['current_stock']);
+    }
+
+    // ---- small things around a return ------------------------------------------------------------------------------------
+
+    /** @return array<string, array{bool, int}> what is said of the piece that was on its way, and the shelf after it */
+    public static function endsOfAReturn(): array
+    {
+        return ['it is fit' => [true, 53], 'it is not' => [false, 52]];
+    }
+
+    #[DataProvider('endsOfAReturn')]
+    public function test_the_rest_of_a_cancelled_order_goes_back_when_the_piece_on_its_way_has_come(bool $isFit, int $shelf): void
+    {
+        $this->returnedGoodsWaitForALook(true);
+        $lineId = $this->soldLine(3);
+        $rma = $this->authorizedReturn(1, $lineId);
+        $this->changeStatusThroughThePanel('canceled');
+
+        $this->receiveThroughThePanel($rma, isFitForSale: $isFit);
+
+        $this->assertSame([$shelf, 0], $this->shelfAndClaim($lineId));
+    }
+
+    public function test_a_return_that_was_received_meanwhile_is_not_rejected_from_an_older_page(): void
+    {
+        $rma = $this->authorizedReturn(3, $this->soldLine(3));
+        $olderPage = ReturnShipment::find($rma->id);
+        $this->receiveThroughThePanel($rma);
+
+        $said = app(ReturnLogisticsService::class)->reject($olderPage);
+
+        $this->assertFalse($said['ok']);
+        $this->assertSame(ReturnShipment::STATUS_RESTOCKED, $rma->fresh()->status);
+    }
+
+    public function test_a_refund_of_an_order_that_was_marked_returned_joins_the_return_that_waits(): void
+    {
+        $this->returnedGoodsWaitForALook(true);
+        $lineId = $this->soldLine(3);
+        $refund = static fn (int $id): ?ReturnShipment => app(ReturnLogisticsService::class)->authorizeForRefund(
+            refundRequestId: $id,
+            data: ['order_id' => self::ORDER, 'order_details_id' => $lineId, 'product_id' => self::PRODUCT, 'qty' => 3],
+        );
+        $this->changeStatusThroughThePanel('returned');
+        $waiting = $this->whatIsWaitedFor(units: 3);
+
+        $this->assertSame([$waiting->id, 41], [$refund(41)->id, $waiting->fresh()->refund_request_id]);
+        $this->assertSame(1, ReturnShipment::count(), 'the goods come back once');
+
+        $this->receiveThroughThePanel($waiting);
+        $this->changeStatusThroughThePanel('processing');
+        $this->assertNotSame($waiting->id, $refund(42)->id, 'a refund of the next round is about other goods');
+    }
+
+    private function whatIsWaitedFor(int $units): ReturnShipment
+    {
+        $waiting = ReturnShipment::where('created_by_type', GoodsThatCameBack::OPENED_BY)
+            ->whereIn('status', [ReturnShipment::STATUS_AUTHORIZED, ReturnShipment::STATUS_IN_TRANSIT])->sole();
+        $this->assertSame($units, $waiting->qty);
+
+        return $waiting;
     }
 
     public function test_the_order_page_asks_for_the_goods_and_the_queue_offers_both_answers(): void
