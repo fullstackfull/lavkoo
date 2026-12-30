@@ -8,7 +8,9 @@ use App\Http\Controllers\Web\WebController;
 use App\Models\User;
 use App\Services\Checkout\WaysToPay;
 use App\Traits\Payment;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -248,6 +250,19 @@ class EveryOrderDoorObeysTheWaysToPayTest extends ApiAddressTestCase
     }
 
     /** A door that is added beside these and asks nobody is caught here: every method that writes an order or starts a payment names the service. */
+    public function test_the_address_that_writes_passes_every_gate_of_the_one_the_old_apps_use(): void
+    {
+        foreach (['place', 'place-by-wallet'] as $address) {
+            [$reading, $writing] = array_map(
+                static fn (string $verb): array => Route::getRoutes()->match(Request::create("/api/v1/customer/order/{$address}", $verb))->gatherMiddleware(),
+                ['GET', 'POST'],
+            );
+
+            $this->assertSame([], array_diff($reading, $writing), $address);
+            $this->assertContains('storefront.sellable', $writing, $address);
+        }
+    }
+
     public function test_every_handler_that_writes_an_order_or_starts_a_payment_asks_the_one_service(): void
     {
         $silent = [];

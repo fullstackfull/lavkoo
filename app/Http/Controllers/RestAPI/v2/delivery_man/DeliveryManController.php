@@ -523,7 +523,7 @@ class DeliveryManController extends Controller
         $refusal = DB::transaction(function () use ($assigned, $deliveryMan): ?string {
             $held = Order::query()->lockForUpdate()->findOrFail($assigned->id);
             if ($this->customersCode->isMissingOn($held)) {
-                return 'enter_the_customers_delivery_code_first';
+                return translate('enter_the_customers_delivery_code_first');
             }
             if ($refusal = WhoConfirmsAPayment::refusal(order: $held)) {
                 return $refusal;
@@ -539,9 +539,7 @@ class DeliveryManController extends Controller
         });
 
         if ($refusal !== null) {
-            $message = $refusal;
-
-            return response()->json(['message' => $message, 'errors' => [['code' => 'order', 'message' => $message]]], 403);
+            return response()->json(['message' => $refusal, 'errors' => [['code' => 'order', 'message' => $refusal]]], 403);
         }
 
         return response()->json(['message' => translate('Payment status updated')], 200);

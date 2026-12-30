@@ -3,6 +3,7 @@
 namespace App\Services\Checkout;
 
 use App\Exceptions\CheckoutRefusedException;
+use App\Services\Identity\GuestIdentifier;
 use App\Services\Platform\Policy;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Http\Request;
@@ -15,7 +16,7 @@ class TriesAtCheckout
 {
     private const SECONDS = 600;
 
-    public function __construct(private readonly RateLimiter $tries, private readonly Policy $policy)
+    public function __construct(private readonly RateLimiter $tries, private readonly Policy $policy, private readonly GuestIdentifier $guests)
     {
     }
 
@@ -53,15 +54,15 @@ class TriesAtCheckout
         }
     }
 
-    /** Whoever is signed in, or the guest of this session or of this app: the gate before this one has already asked a guest for proof. */
+    /** Whoever is signed in, or the guest of this session or of this app. A guest the caller cannot prove counts for the address alone. */
     private function customer(Request $request): ?string
     {
         $signedIn = $request->is('api/*') ? auth('api')->id() : auth('customer')->id();
-        $guest = $request->is('api/*') ? $request['guest_id'] : session('guest_id');
+        $guest = $request->is('api/*') ? $this->guests->idNamedByTheCaller($request['guest_id']) : (int) session('guest_id');
 
         return match (true) {
             $signedIn !== null => 'customer|' . $signedIn,
-            is_scalar($guest) && $guest !== '' => 'guest|' . $guest,
+            $guest > 0 => 'guest|' . $guest,
             default => null,
         };
     }
