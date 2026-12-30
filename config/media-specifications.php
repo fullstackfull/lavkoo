@@ -122,6 +122,7 @@ return [
     'digital_product' => ['kind' => 'file', 'for' => 'file_the_customer_receives', 'largest' => 'file', 'formats' => ['jpg', 'jpeg', 'png', 'gif', 'zip', 'pdf']],
     'digital_preview' => ['kind' => 'file', 'for' => 'part_a_customer_may_see_before_buying', 'largest' => 'file', 'formats' => ['pdf', 'mp3', 'mp4']],
     'products_sheet' => ['kind' => 'file', 'for' => 'sheet_of_products_to_bring_in', 'largest' => 'file', 'formats' => ['xlsx', 'xls']],
+    'gateway_statement' => ['kind' => 'file', 'for' => 'statement_a_payment_gateway_gives_of_what_it_took', 'largest' => 20480, 'formats' => ['csv']],
     'theme_file' => ['kind' => 'file', 'for' => 'design_saved_from_another_store', 'largest' => 2048, 'formats' => ['json']],
     'sitemap_file' => ['kind' => 'file', 'for' => 'map_of_the_website_for_search_engines', 'largest' => 'file', 'formats' => ['xml']],
     'archive' => ['kind' => 'file', 'for' => 'folder_of_files_in_one_archive', 'largest' => 'file', 'formats' => ['zip']],

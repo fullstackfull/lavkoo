@@ -7,6 +7,10 @@
     <div class="content container-fluid">
         <x-k.page-header :title="translate('financial_reconciliation')" :subtitle="translate('worked_out_now_and_nothing_is_written')" />
 
+        @if ($cases !== null)
+            @include('admin-views.marketplace.partials._payment-cases')
+        @endif
+
         <div class="k-books">
             <header class="k-books__head">
                 <span>{{ translate('what_it_should_be') }}</span>
@@ -44,5 +48,10 @@
                 </section>
             @endforeach
         </div>
+
+        @include('admin-views.marketplace.partials._checks-of-the-money')
+        @if ($seesEveryCountry)
+            @include('admin-views.marketplace.partials._gateway-statement')
+        @endif
     </div>
 @endsection
