@@ -20331,4 +20331,7 @@ return [
 	'a_shipment_sent_by_hand' => 'Un envío mandado a mano',
 	'the_terms_the_policies_and_the_other_pages_of_the_shop' => 'Los términos, las políticas y las demás páginas de la tienda',
 	'currency_and_language' => 'Moneda e idioma',
+	'when_you_refund_an_order_the_money_goes_back_into_the_wallet_of_the_customer_by_itself' => 'Cuando reembolsas un pedido, el dinero vuelve por sí solo al monedero del cliente.',
+	'digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_before_the_product_is_shipped' => 'El pago digital permite a los clientes pagar en línea con tarjeta, con monedero o a través de su banco antes de que se envíe el producto.',
+	'digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_when_they_place_the_order' => 'El pago digital permite a los clientes pagar en línea con tarjeta, con monedero o a través de su banco al hacer el pedido.',
 ];

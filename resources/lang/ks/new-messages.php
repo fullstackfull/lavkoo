@@ -20298,4 +20298,7 @@ return [
 	'a_shipment_sent_by_hand' => 'شحنة تُرسل يدويًا',
 	'the_terms_the_policies_and_the_other_pages_of_the_shop' => 'الشروط والسياسات وصفحات المتجر الأخرى',
 	'currency_and_language' => 'العملة واللغة',
+	'when_you_refund_an_order_the_money_goes_back_into_the_wallet_of_the_customer_by_itself' => 'عند رد مبلغ طلب، يعود المبلغ تلقائيًا إلى محفظة العميل.',
+	'digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_before_the_product_is_shipped' => 'يتيح الدفع الإلكتروني للعملاء الدفع عبر الإنترنت بالبطاقة أو بالمحفظة أو عن طريق البنك قبل شحن المنتج.',
+	'digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_when_they_place_the_order' => 'يتيح الدفع الإلكتروني للعملاء الدفع عبر الإنترنت بالبطاقة أو بالمحفظة أو عن طريق البنك عند تأكيد الطلب.',
 ];

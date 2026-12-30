@@ -23860,4 +23860,7 @@ return [
 	'a_shipment_sent_by_hand' => 'A shipment sent by hand',
 	'the_terms_the_policies_and_the_other_pages_of_the_shop' => 'The terms, the policies and the other pages of the shop',
 	'currency_and_language' => 'Currency and language',
+	'when_you_refund_an_order_the_money_goes_back_into_the_wallet_of_the_customer_by_itself' => 'When you refund an order, the money goes back into the customer\'s wallet by itself.',
+	'digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_before_the_product_is_shipped' => 'Digital payment lets customers pay online by card, by wallet or through their bank, before the product is shipped.',
+	'digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_when_they_place_the_order' => 'Digital payment lets customers pay online by card, by wallet or through their bank, when they place the order.',
 ];

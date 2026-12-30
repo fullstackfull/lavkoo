@@ -47,7 +47,7 @@
             <h3>{{ translate('cash_on_delivery') }}</h3>
             <p>{{ translate('cash_on_delivery_(cod)_means_customers_pay_for_their_online_order_with_cash_when_the_delivery_person_brings_it_to_their_address.') . ' ' . translate('they_deliver_the_products_and_then_collect_the_payment_and_forward_it_to_your_business.') }}</p>
             <h3>{{ translate('digital_payment') }}</h3>
-            <p>{{ translate('digital_payment_lets_customers_pay_online_for_their_orders_using_methods_like_mobile_wallets_eg_(bkash,_nagad,_rocket)_credit_debit_cards_or_internet_banking_integrated_within_the_system_when_the_order_is_placed.') . ' ' . translate('it_is_processed_automatically_and_sent_to_the_business_account_of_admin.') }}</p>
+            <p>{{ translate('digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_when_they_place_the_order') . ' ' . translate('it_is_processed_automatically_and_sent_to_the_business_account_of_admin.') }}</p>
             <h3>{{ translate('offline_payment') }}</h3>
             <p>{{ translate('offline_payment_means_the_customer_places_an_order_on_your_website_but_pays_later_using_a_method_outside_the_website_like_a_direct_bank_transfer_or_paying_cash_in_person.') . ' ' . translate('after_the_payment,_the_customer_or_admin_must_update_the_payment_details_in_the_order.') }}</p>
             <p>{{ translate('the_admin_will_then_check_the_payment_and_manually_confirm_the_order.') }}</p>
