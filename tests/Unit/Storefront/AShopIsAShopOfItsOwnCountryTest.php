@@ -111,16 +111,23 @@ class AShopIsAShopOfItsOwnCountryTest extends TestCase
         $this->assertStringStartsWith('+' . HomeCountry::diallingCode(), $international);
     }
 
-    /** The rules of the office ask for an amount in the shop's own money, and not in that of six countries it does not sell in. */
-    public function test_the_operating_rules_speak_of_the_shops_own_money(): void
+    /** @return array<string, array{string, string}> */
+    public static function theMoneyOfEachShop(): array
     {
-        $this->becomeAShopOf('IQ');
+        return ['Iraq' => ['IQ', 'IQD'], 'Syria' => ['SY', 'SYP'], 'Kuwait' => ['KW', 'KWD'], 'Italy' => ['IT', 'EUR'], 'France' => ['FR', 'EUR']];
+    }
+
+    /** The rules of the office ask for an amount in the shop's own money, and not in that of six countries it does not sell in. */
+    #[DataProvider('theMoneyOfEachShop')]
+    public function test_the_operating_rules_speak_of_the_shops_own_money(string $country, string $currency): void
+    {
+        $this->becomeAShopOf($country);
 
         $asked = array_filter(array_column(app(Policy::class)->shownIn('second_approver'), 'currency'));
 
-        $this->assertSame(['IQD'], array_values($asked));
-        $this->assertSame(0.0, app(SecondApprover::class)->refundAmount('IQD'));
-        $this->assertArrayHasKey('second_approver_refund_amount_iqd', app(Policy::class)->rules('second_approver'));
+        $this->assertSame([$currency], array_values($asked));
+        $this->assertSame(0.0, app(SecondApprover::class)->refundAmount($currency));
+        $this->assertArrayHasKey('second_approver_refund_amount_' . strtolower($currency), app(Policy::class)->rules('second_approver'));
         $this->assertArrayNotHasKey('second_approver_refund_amount_sar', app(Policy::class)->rules('second_approver'));
     }
 

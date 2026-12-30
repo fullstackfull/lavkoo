@@ -47,6 +47,7 @@ trait NamesLegalDocumentTypes
             'policy:second_approver_refund_amount_omr' => 'the Omani rials from which a refund waits for a second administrator: an amount, not the refund policy',
             'policy:second_approver_refund_amount_iqd' => 'the Iraqi dinars from which a refund waits for a second administrator: an amount, not the refund policy',
             'policy:second_approver_refund_amount_syp' => 'the Syrian pounds from which a refund waits for a second administrator: an amount, not the refund policy',
+            'policy:second_approver_refund_amount_eur' => 'the euros from which a refund waits for a second administrator: an amount, not the refund policy',
         ];
     }
 

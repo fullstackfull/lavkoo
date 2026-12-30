@@ -48,6 +48,7 @@ final class SecondApprover
         'OMR' => 'second_approver_refund_amount_omr',
         'IQD' => 'second_approver_refund_amount_iqd',
         'SYP' => 'second_approver_refund_amount_syp',
+        'EUR' => 'second_approver_refund_amount_eur',
     ];
 
     /** Below the smallest part of any currency. */

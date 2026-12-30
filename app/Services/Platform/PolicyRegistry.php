@@ -512,6 +512,11 @@ class PolicyRegistry
                     'label' => 'refund_amount_from_which_a_second_person_approves_syp',
                     'help' => 'zero_switches_the_second_approver_off',
                 ],
+                'second_approver_refund_amount_eur' => [
+                    'type' => 'decimal', 'currency' => 'EUR', 'default' => 0.0, 'min' => 0, 'max' => 100000000,
+                    'label' => 'refund_amount_from_which_a_second_person_approves_eur',
+                    'help' => 'zero_switches_the_second_approver_off',
+                ],
             ],
         ],
 

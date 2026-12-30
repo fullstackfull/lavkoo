@@ -76,8 +76,8 @@ class PolicyRegistryLegalSeparationTest extends TestCase
             'second_approver_for_settlement_destinations', 'second_approver_for_stock_releases', 'second_approver_for_legal_pages', 'second_approver_for_integration_switches',
             'second_approver_refund_amount_sar', 'second_approver_refund_amount_aed', 'second_approver_refund_amount_kwd',
             'second_approver_refund_amount_qar', 'second_approver_refund_amount_bhd', 'second_approver_refund_amount_omr',
-            // The money of a shop of Iraq and of a shop of Syria, whose refunds had no amount to be measured by.
-            'second_approver_refund_amount_iqd', 'second_approver_refund_amount_syp',
+            // The money of a shop of Iraq, of Syria and of a country of the euro, whose refunds had no amount to be measured by.
+            'second_approver_refund_amount_iqd', 'second_approver_refund_amount_syp', 'second_approver_refund_amount_eur',
         ],
         'record_keeping' => [
             'records_kept_days_audit_trail', 'records_kept_days_ledgers', 'records_kept_days_stock_movements', 'records_kept_days_orders',
