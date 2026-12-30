@@ -33,10 +33,10 @@ final class WhenACustomerMayAskForARefund
         };
     }
 
-    /** How many days after its delivery this line may be asked back, and none where nobody has set any. */
-    public static function daysOf(OrderDetail $line): int
+    /** How many days after its delivery this line may be asked back, and none where nobody has set any. A page with many lines reads the days of the shop once. */
+    public static function daysOf(OrderDetail $line, int|string|null $daysOfTheShop = null): int
     {
-        return app(CategoryGovernanceService::class)->returnWindowDays(categoryId: self::categoryOf($line));
+        return app(CategoryGovernanceService::class)->returnWindowDays(categoryId: self::categoryOf($line), daysOfTheShop: $daysOfTheShop);
     }
 
     /** Whole days, as the customer's app counts them: it offers the return through the last day, where the page stops at its first minute. */

@@ -11,11 +11,12 @@
     }
     use Carbon\Carbon;
     $isEligibleForRefundButtonShow = 0;
+    $daysOfTheShop = getWebConfig(name: 'refund_day_limit');
     $current = Carbon::now();
     foreach ($order->details as $key => $detail) {
         $product = $detail?->productAllStatus ?? json_decode($detail->product_details, true);
         if ($product) {
-            $refund_day_limit = \App\Services\Refund\WhenACustomerMayAskForARefund::daysOf($detail);
+            $refund_day_limit = \App\Services\Refund\WhenACustomerMayAskForARefund::daysOf(line: $detail, daysOfTheShop: $daysOfTheShop);
             $length = $detail?->refund_started_at?->diffInDays($current);
             if ($order->order_type == 'default_type' && $order->order_status == 'delivered') {
                 if ($detail->refund_request != 0) {

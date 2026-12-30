@@ -159,7 +159,7 @@ class AnOrderIsChargedWhatItsLinesAreChargedTest extends ApiAddressTestCase
         config([TheLedgerFollowsAnEdit::SETTING => true]);
         (require database_path('migrations/2027_03_02_101500_create_order_item_commission_edits_table.php'))->up();
         if (!Schema::hasColumn('products', 'category_id')) {
-            Schema::table('products', static fn (Blueprint $table) => $table->unsignedBigInteger('category_id')->nullable());
+            Schema::table('products', static fn (Blueprint $table) => $table->string('category_id')->nullable());
         }
         $this->theProductIsCharged(productId: self::SAUDI_PRODUCT, percentage: 20);
         $order = $this->sellThroughTheCheckout(country: 'SA', productId: self::SAUDI_PRODUCT, price: 200);
