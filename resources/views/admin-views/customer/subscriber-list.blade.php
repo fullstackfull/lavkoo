@@ -40,12 +40,6 @@
                     <p><bdi>{{ StorefrontChoice::nameOf(country: $market) }}</bdi></p>
                 @endif
             </div>
-            @if ($isListed = array_filter($listsOf, MarketingConsentGate::theListIsAnAnswerIn(...)))
-                <p>{{ translate('who_is_on_this_list_is_written_to_until_they_say_no') }}</p>
-            @endif
-            @if (array_diff($listsOf, $isListed) && app(MarketingConsentGate::class)->enabled())
-                <p>{{ translate('where_the_law_asks_first_only_who_said_yes_is_written_to') }}</p>
-            @endif
             @if ($hasMarkets)
                 <nav class="k-letter__stamps" aria-label="{{ translate('market') }}">
                     @foreach ($readersOfEach as $country => $readers)
@@ -59,6 +53,12 @@
                 </nav>
             @endif
         </section>
+        @if ($isListed = array_filter($listsOf, MarketingConsentGate::theListIsAnAnswerIn(...)))
+            <p class="k-note">{{ translate('who_is_on_this_list_is_written_to_until_they_say_no') }}</p>
+        @endif
+        @if (array_diff($listsOf, $isListed) && app(MarketingConsentGate::class)->enabled())
+            <p class="k-note">{{ translate('where_the_law_asks_first_only_who_said_yes_is_written_to') }}</p>
+        @endif
 
         <x-k.data-view :title="translate('addresses')" :count="$subscriberList->total()" searchName="searchValue" :searchValue="requestString('searchValue')" :searchPlaceholder="translate('search_by_email')">
             <x-slot:actions>
