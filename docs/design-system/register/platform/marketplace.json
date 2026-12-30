@@ -244,9 +244,10 @@
             "admin.marketplace.reconciliation.payments.close",
             "admin.marketplace.reconciliation.payments.follow-up",
             "admin.marketplace.reconciliation.payments.statement",
+            "admin.marketplace.reconciliation.payments.todays-basket",
             "admin.marketplace.reconciliation.payments.try-again"
         ],
-        "tables": 4,
+        "tables": 5,
         "fields": 5,
         "uploads": 1,
         "old look": 0,
