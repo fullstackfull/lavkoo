@@ -52,6 +52,12 @@ class WhatTheShopSaysOfItselfTest extends TestCase
         }
     }
 
+    /** On an English page the three dots of an Arabic sentence would otherwise stand before its last line, and not behind its last word. */
+    public function test_the_sentence_in_the_foot_reads_in_the_direction_of_its_own_words(): void
+    {
+        $this->assertStringContainsString('<p class="lk-foot__about" dir="auto">من نحن', $this->homeOfAShopThatWrote(self::ABOUT));
+    }
+
     public function test_a_short_text_stands_as_it_was_written(): void
     {
         $page = $this->homeOfAShopThatWrote('<p>Perfumes&nbsp;and care,</p><p>chosen by hand &lt;since 1998&gt;.</p>');

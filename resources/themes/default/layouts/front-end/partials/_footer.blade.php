@@ -63,7 +63,7 @@
                     @endisset
                 </span>
                 @if (!empty($web_config['meta_description']))
-                    <p class="lk-foot__about">{{ $web_config['meta_description'] }}</p>
+                    <p class="lk-foot__about" dir="auto">{{ $web_config['meta_description'] }}</p>
                 @endif
             </div>
             <div class="lk-foot__letter">
