@@ -13,6 +13,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
 
 /** What a person does on the page of the books about payments: a case is tried again or closed, and a gateway's statement is laid beside what the shop recorded. */
 class PaymentCaseController extends Controller
@@ -43,7 +44,7 @@ class PaymentCaseController extends Controller
     {
         abort_unless($this->cases->seesEveryCountry(admin: auth('admin')->user()), 404);
         $asked = $request->validate([
-            'gateway' => 'required|string|max:60',
+            'gateway' => ['required', 'string', Rule::in(array_keys($this->cases->gateways()))],
             'from' => 'required|date',
             'to' => 'required|date|after_or_equal:from',
             'statement' => 'required|file|mimes:csv,txt|max:' . GatewayStatementFile::MOST_KILOBYTES,
