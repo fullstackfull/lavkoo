@@ -213,7 +213,7 @@ class OrderEditService
                     'discount_type' => $activeProduct ? $activeProduct['discount_type'] : ($product['discount_type'] ?? ''),
                     'is_stock_decreased' => $details['is_stock_decreased'],
                     'refund_request' => $details['refund_request'],
-                    'refund_started_at' => now(),
+                    'refund_started_at' => null,
                     'created_at' => $details['created_at'],
                 ]);
             }
@@ -276,7 +276,7 @@ class OrderEditService
             'discount_type' => $product['discount_type'] ?? '',
             'is_stock_decreased' => $details['is_stock_decreased'],
             'refund_request' => $details['refund_request'],
-            'refund_started_at' => now(),
+            'refund_started_at' => null,
             'created_at' => $details['created_at'],
         ];
     }
@@ -384,7 +384,7 @@ class OrderEditService
             'variation' => $searchProductInDetails ? $searchProductInDetails['variation'] : json_encode($variations),
             'discount_type' => $product['discount_type'],
             'refund_request' => 0,
-            'refund_started_at' => now(),
+            'refund_started_at' => null,
             'created_at' => $searchProductInDetails ? $searchProductInDetails['created_at'] : Carbon::now(),
         ]);
 
@@ -764,7 +764,7 @@ class OrderEditService
                 'variation' => $searchProductInDetails ? $searchProductInDetails['variation'] : $variations,
                 'discount_type' => $product['discount_type'],
                 'refund_request' => 0,
-                'refund_started_at' => now(),
+                'refund_started_at' => null,
                 'created_at' => $searchProductInDetails ? $searchProductInDetails['created_at'] : Carbon::now(),
             ]);
         }

@@ -590,8 +590,7 @@ class OrderController extends Controller
         if ($request['order_status'] == 'delivered') {
             $order->payment_status = 'paid';
             Order::where('id', $order->id)->update(['is_pause' => 0]);
-            OrderDetail::where('order_id', $order->id)->update(['delivery_status' => 'delivered', 'payment_status' => 'paid']);
-            OrderDetail::where('order_id', $order['id'])->whereNull('refund_started_at')->update(['refund_started_at' => now()]);
+            OrderDetail::where('order_id', $order->id)->update(['delivery_status' => 'delivered', 'payment_status' => 'paid', 'refund_started_at' => now()]);
         }
         OrderManager::getStockUpdateOnOrderStatusChange($order, $request->order_status);
         if ($request->order_status == 'delivered' && $order['seller_id'] != null) {

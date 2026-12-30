@@ -62,6 +62,7 @@ use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\LinesOfOneOrder;
 use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Marketplace\RestockBudget;
+use App\Services\Marketplace\WhatAnOrderIsCharged;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\CheckoutLegalAcceptance;
 use App\Services\Settlement\DeliverySettlement;
@@ -1801,35 +1802,23 @@ class OrderManager
     }
 
     /**
-     * Makes the commission of an order the sum of what its lines were charged, wherever a commission rule charged one of them.
+     * Gives an order the commission its lines were charged, wherever a commission rule charged one of them.
      *
      * An order is given its commission before it exists: the percentage of its seller, of all that is in the basket. Its lines are charged one by one by the
      * CommissionEngine, which knows the rule of a product, a category or a shop. The payment to the seller is counted from the order's figure, so a seller
      * was paid by a percentage while their books named the rule. The lines are right: they say which rule was applied to what, and are given back one by one.
      *
-     * An order no rule had a say in is charged the same percentage in both places, and keeps the figure it has. So does one whose lines recorded nothing,
-     * since that means the engine did not run and never that there is nothing to charge.
-     *
-     * The sum is kept to the four places the lines are written in. Two would take the fils off a commission in dinars.
+     * An order no rule had a say in is charged the same percentage in both places, and keeps the figure it has. So does one whose lines recorded nothing or
+     * not all, since that means the engine did not run and never that there is nothing to charge.
      */
     public static function syncOrderCommissionFromLines(int|string $orderId): void
     {
         try {
-            if (!Schema::hasTable('order_item_commissions') || !Schema::hasTable('orders')) {
-                return;
+            $charged = app(WhatAnOrderIsCharged::class)->whenItIsPlaced(orderId: $orderId);
+
+            if ($charged !== null) {
+                DB::table('orders')->where('id', $orderId)->update(['admin_commission' => $charged]);
             }
-
-            $charged = DB::table('order_item_commissions')
-                ->where('order_id', $orderId)
-                ->selectRaw('COUNT(commission_rule_id) as by_a_rule, SUM(commission_amount) as commission')
-                ->first();
-
-            if ((int) $charged?->by_a_rule === 0) {
-                return;
-            }
-
-            DB::table('orders')->where('id', $orderId)
-                ->update(['admin_commission' => round((float) $charged->commission, 4)]);
         } catch (\Throwable $exception) {
             // Never the reason an order fails to be placed.
             Log::warning('Commission aggregate sync failed for order ' . $orderId . ': ' . $exception->getMessage());

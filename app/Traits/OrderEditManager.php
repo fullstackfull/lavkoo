@@ -36,6 +36,7 @@ use App\Services\Marketplace\RestockBudget;
 use App\Services\Coupon\CouponOfAPlacedOrder;
 use App\Services\DiscountShares\OrderDiscountShares;
 use App\Services\Marketplace\TheLedgerFollowsAnEdit;
+use App\Services\Marketplace\WhatAnOrderIsCharged;
 use App\Services\OrderEditService;
 use App\Services\Orders\BundleDiscountOfALine;
 use App\Services\Payments\GatewayCurrencySupport;
@@ -223,7 +224,8 @@ trait OrderEditManager
                     'discount_type' => $item['discount_type'] ?? null,
                     'is_stock_decreased' => $item['is_stock_decreased'] ?? 1,
                     'refund_request' => $item['refund_request'] ?? 0,
-                    'refund_started_at' => $item['refund_started_at'] ?? $now,
+                    // The days of a return are counted from the delivery, and an order that was delivered is not edited.
+                    'refund_started_at' => null,
                     'updated_at' => $now,
                 ] + BundleDiscountOfALine::toRecord(discount: (float) ($item[BundleDiscountOfALine::COLUMN] ?? 0))
             );
@@ -500,6 +502,7 @@ trait OrderEditManager
             'tax_model' => $taxConfig['is_included'] ? 'include' : 'exclude',
             'admin_commission' => $this->commissionOfTheEditedOrder(
                 order: $order,
+                editedOrder: $editedOrder,
                 totalCartAmount: $couponSummary['total_cart_amount'] - $this->couponOffTheGoodsOfARecordedOrder(order: $order, couponSummary: $couponSummary),
             ),
 
@@ -552,9 +555,16 @@ trait OrderEditManager
      * What the marketplace charges on the order as it now stands, worked out in the currency the order was sold in, which decides to how many decimals it
      * is kept (d:146). The panel an order is edited from trades in the platform's own money, and asked there the commission of a dinar order lost its fils:
      * 0.917 when the order was placed, 0.92 once its seller had saved it again unchanged.
+     *
+     * Where a commission rule charged a line it goes on charging it: an edit used to put the percentage of the seller back in its place.
      */
-    private function commissionOfTheEditedOrder(object|array $order, int|float $totalCartAmount): float
+    private function commissionOfTheEditedOrder(object|array $order, object|array $editedOrder, int|float $totalCartAmount): float
     {
+        $byTheRules = app(WhatAnOrderIsCharged::class)->whenItIsEdited(order: $order, editedLines: $editedOrder, paidForTheGoods: $totalCartAmount);
+        if ($byTheRules !== null) {
+            return $byTheRules;
+        }
+
         $commission = app(StorefrontCurrency::class)->withinOrderCurrency(
             order: $order,
             callback: fn (): int|string => Helpers::seller_sales_commission($order['seller_is'], $order['seller_id'], $totalCartAmount),
