@@ -3,7 +3,6 @@
 namespace App\Services\Checkout;
 
 use App\Exceptions\CheckoutRefusedException;
-use App\Models\Cart;
 use App\Services\Fulfillment\CheckoutCodGuard;
 use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Storefront\StorefrontPaymentMethods;
@@ -50,7 +49,7 @@ class WaysToPay
         }
 
         if ($method === StorefrontPaymentMethods::CASH_ON_DELIVERY) {
-            $this->refuseWith(message: $this->whyCashCannotBeCollected($cartGroupIds), reason: 'payment-method');
+            $this->refuseWith(message: $cartGroupIds === [] ? null : $this->cash->blockedReason(cartGroupIds: $cartGroupIds), reason: 'payment-method');
         }
     }
 
@@ -88,20 +87,6 @@ class WaysToPay
         }
 
         return $isActive !== null && (int) $isActive !== self::ON;
-    }
-
-    /** @param list<int|string> $cartGroupIds */
-    private function whyCashCannotBeCollected(array $cartGroupIds): ?string
-    {
-        if ($cartGroupIds === []) {
-            return null;
-        }
-
-        $kinds = Cart::whereIn('cart_group_id', $cartGroupIds)->where('is_checked', 1)->distinct()->pluck('product_type');
-
-        return $kinds->isNotEmpty() && !$kinds->contains('physical')
-            ? translate('cash_on_delivery_needs_something_to_deliver')
-            : $this->cash->blockedReason(cartGroupIds: $cartGroupIds);
     }
 
     private function refuseWith(?string $message, string $reason): void

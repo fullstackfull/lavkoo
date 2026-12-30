@@ -197,18 +197,6 @@ class EveryOrderDoorObeysTheWaysToPayTest extends ApiAddressTestCase
         }
     }
 
-    public function test_cash_is_not_collected_for_a_basket_with_nothing_to_deliver(): void
-    {
-        $customer = $this->aCustomerWithABasket(line: ['product_type' => 'digital']);
-
-        foreach (['GET', 'POST'] as $verb) {
-            $this->askTheApp($customer, $verb, '/api/v1/customer/order/place', [])
-                ->assertStatus(403)->assertJsonPath('message', translate('cash_on_delivery_needs_something_to_deliver'));
-        }
-        $this->askTheWebsite($customer, 'checkout-complete', ['payment_method' => 'cash_on_delivery'], withoutLeaving: true)
-            ->assertJson(['status' => 0, 'message' => translate('cash_on_delivery_needs_something_to_deliver')]);
-    }
-
     public function test_a_shop_that_never_said_which_ways_it_takes_has_switched_none_off(): void
     {
         DB::table('business_settings')->whereIn('type', ['cash_on_delivery', 'offline_payment', 'digital_payment', 'wallet_status', 'guest_checkout'])->delete();
