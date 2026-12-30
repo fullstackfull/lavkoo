@@ -47,6 +47,7 @@ class ProfileForm
                 'on_web' => (bool) ($sent['on_web'] ?? false),
                 'is_featured' => (bool) ($sent['is_featured'] ?? false),
                 'sort' => (int) ($sent['sort'] ?? 0),
+                'video_url' => $sent['video_url'] ?? null,
                 'visible_from' => $sent['visible_from'] ?? null,
                 'visible_until' => $sent['visible_until'] ?? null,
             ]);

@@ -38,6 +38,7 @@ class ProfileRequest extends FormRequest
             'other_types.*' => ['integer', Rule::exists('profile_types', 'id')],
             'status' => ['required', Rule::in(PublicProfile::STATUSES)],
             'sort' => ['nullable', 'integer', 'min:-9999', 'max:9999'],
+            'video_url' => ['nullable', 'url:https', 'max:255'],
             'visible_from' => ['nullable', 'date'],
             'visible_until' => ['nullable', 'date', 'after:visible_from'],
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:' . getFileUploadMaxSize(unit: 'kb')],

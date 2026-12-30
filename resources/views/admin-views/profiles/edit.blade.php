@@ -48,6 +48,7 @@
                         </div>
                     @endforeach
                 </div>
+                <x-k.line :label="translate('address_of_a_video')" for="video_url" :hint="translate('it_opens_in_a_new_window_for_example_on_youtube')"><input class="form-control" type="url" id="video_url" name="video_url" maxlength="255" dir="ltr" placeholder="https://" value="{{ old('video_url', $profile->video_url) }}"></x-k.line>
             </x-k.part>
 
             <x-k.part :title="translate('who_is_it')">

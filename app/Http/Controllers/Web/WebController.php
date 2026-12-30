@@ -413,7 +413,7 @@ class WebController extends Controller
         EloquentCollection::make($products)->loadMissing('brand');
 
         return response()->json([
-            'result' => view(VIEW_FILE_NAMES['product_search_result'], compact('products', 'unmatchedTerms'))->render(),
+            'result' => view(VIEW_FILE_NAMES['product_search_result'], compact('products', 'unmatchedTerms') + ['people' => app(\App\Services\Profiles\ProfileDirectory::class)->called(words: $request['name'])])->render(),
             'unmatched_terms' => $unmatchedTerms,
         ]);
     }

@@ -1,5 +1,12 @@
-{{-- What the field of the header finds while one writes: products one goes to, then everything there is for the word. Nothing found says so and shows the ways on. Expects $products, $unmatchedTerms. --}}
+{{-- What the field of the header finds while one writes: products one goes to, then everything there is for the word. Nothing found says so and shows the ways on. Expects $products, $unmatchedTerms and $people, the people and shops of that name. --}}
 @php($__word = is_string(request('name')) ? trim(request('name')) : '')
+@if (($people ?? collect())->isNotEmpty())
+    <ul class="lk-found">
+        @foreach ($people as $__one)
+            <li><a href="{{ $__one['url'] }}"><img src="{{ $__one['avatar'] ?? $__one['cover'] ?? dynamicAsset(path: 'public/assets/lavkoo/placeholders/none.svg') }}" alt="" width="52" height="60" decoding="async"><span class="lk-found__said"><b dir="auto">{{ $__one['name'] }}</b>@if ($__one['type_name'])<small>{{ $__one['type_name'] }}</small>@endif</span></a></li>
+        @endforeach
+    </ul>
+@endif
 @if (count($products ?: []) > 0)
     <ul class="lk-found">
         @foreach ($products as $product)
@@ -14,7 +21,7 @@
         @endforeach
     </ul>
     <button type="submit" class="lk-found__all"><x-lk.icon name="search" /><span>{{ strtr(translate('all_that_was_found_for_a_word'), [':word' => $__word]) }}</span></button>
-@else
+@elseif (($people ?? collect())->isEmpty())
     <div class="lk-found__none">
         <p><b>{{ strtr(translate('nothing_was_found_for_a_word'), [':word' => $__word]) }}</b></p>
         @if (count($unmatchedTerms ?? []) > 0 && $unmatchedTerms !== [$__word])<p>{{ strtr(translate('these_words_found_nothing'), [':words' => implode(' ', array_map(static fn (string $term): string => '«' . $term . '»', $unmatchedTerms))]) }}</p>@endif

@@ -54,6 +54,7 @@
                 'sortBySection' => true,
                 'showProductsFilter' => $__mayAskWhich,
             ])
+            @includeWhen($__word !== '' && $products->currentPage() === 1, 'web-views.profiles._found', ['__words' => $__word])
             @include('web-views.products.partials._list', [
                 'productCategories' => $categories,
                 'productBrands' => $activeBrands,

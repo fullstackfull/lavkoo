@@ -14,6 +14,44 @@
             @if ($__facts)<p class="lk-pc__facts">{{ $__facts }}</p>@endif
             <span class="lk-btn is-quiet is-small lk-pc__way" aria-hidden="true">{{ translate('see_the_page') }}</span>
             @break
+        @case('circular_story')
+            <span class="lk-pc__ring">@include('web-views.profiles._picture', ['class' => 'lk-pc__face', 'width' => 160, 'height' => 160])</span>
+            <h2 class="lk-pc__name">{!! $__name !!}&nbsp;@include('web-views.profiles._verified')</h2>
+            @if ($card['type_name'])<p class="lk-pc__what">{{ $card['type_name'] }}</p>@endif
+            @break
+        @case('product_showcase')
+            <div class="lk-pc__head">
+                @include('web-views.profiles._picture', ['class' => 'lk-pc__face', 'width' => 72, 'height' => 72])
+                <div class="lk-pc__said">
+                    <h2 class="lk-pc__name">{!! $__name !!}&nbsp;@include('web-views.profiles._verified')</h2>
+                    <p class="lk-pc__what">{{ sideBySide([$card['type_name'], $__facts]) }}</p>
+                </div>
+            </div>
+            @include('web-views.profiles._faces')
+            @break
+        @case('expandable')
+            <details class="lk-pc__fold">
+                <summary>
+                    @include('web-views.profiles._picture', ['class' => 'lk-pc__face', 'width' => 72, 'height' => 72])
+                    <span class="lk-pc__said"><strong class="lk-pc__name"><bdi>{{ $card['name'] }}</bdi>&nbsp;@include('web-views.profiles._verified')</strong>@if ($card['type_name'])<span class="lk-pc__what">{{ $card['type_name'] }}</span>@endif</span>
+                    <x-lk.icon name="chevron-down" size="20" class="lk-pc__on" />
+                </summary>
+                @if ($card['headline'])<p class="lk-pc__line"><bdi>{{ $card['headline'] }}</bdi></p>@endif
+                @if ($card['about'])<p class="lk-pc__about" dir="auto">{{ Str::limit($card['about'], 220) }}</p>@endif
+                @if ($__facts)<p class="lk-pc__facts">{{ $__facts }}</p>@endif
+                <a class="lk-btn is-quiet is-small" href="{{ $card['url'] }}">{{ translate('see_the_page') }}</a>
+            </details>
+            @break
+        @case('featured_campaign')
+            @include('web-views.profiles._picture', ['class' => 'lk-pc__cover', 'wide' => true, 'width' => 900, 'height' => 600])
+            <div class="lk-pc__said">
+                @if ($card['type_name'])<p class="lk-pc__what">{{ $card['type_name'] }}</p>@endif
+                <h2 class="lk-pc__name">{!! $__name !!}&nbsp;@include('web-views.profiles._verified')</h2>
+                @if ($card['headline'])<p class="lk-pc__line"><bdi>{{ $card['headline'] }}</bdi></p>@endif
+                @include('web-views.profiles._faces')
+                <span class="lk-btn is-small lk-pc__way" aria-hidden="true">{{ translate('see_the_page') }}</span>
+            </div>
+            @break
         @case('full_cover')
         @case('editorial')
             @include('web-views.profiles._picture', ['class' => 'lk-pc__cover', 'wide' => true, 'width' => 480, 'height' => 640])
@@ -43,7 +81,11 @@
             <x-lk.icon name="chevron-end" size="20" directional class="lk-pc__on" />
             @break
         @default
-            @include('web-views.profiles._picture', ['class' => 'lk-pc__portrait', 'width' => 400, 'height' => 500])
+            {{-- The portrait, and the same with the mark of a film for whoever has one. --}}
+            <div class="lk-pc__stand">
+                @include('web-views.profiles._picture', ['class' => 'lk-pc__portrait', 'width' => 400, 'height' => 500])
+                @if ($__card === 'video_profile' && $card['video'])<span class="lk-pc__film" role="img" aria-label="{{ translate('has_a_video') }}"><x-lk.icon name="play" size="24" /></span>@endif
+            </div>
             <div class="lk-pc__said">
                 <h2 class="lk-pc__name">{!! $__name !!}&nbsp;@include('web-views.profiles._verified')</h2>
                 @if ($card['type_name'])<p class="lk-pc__what">{{ $card['type_name'] }}</p>@endif

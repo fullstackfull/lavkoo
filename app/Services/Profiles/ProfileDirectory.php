@@ -6,6 +6,7 @@ use App\Models\Profile\ProfileType;
 use App\Models\Profile\PublicProfile;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 /** The only reader of the lists of profiles. */
 class ProfileDirectory
@@ -22,17 +23,14 @@ class ProfileDirectory
     {
         $order = $this->settings->get('directory.order', typeId: $type->id);
         $page = $this->shown($surface)->ofTypes([$type->id])
-            ->when($search !== null && $search !== '', static fn (Builder $query) => $query->where(static fn (Builder $either) => $either
-                ->where('name', 'like', '%' . addcslashes($search, '%_\\') . '%')
-                ->orWhereHas('translations', static fn (Builder $said) => $said->where('key', 'name')->where('value', 'like', '%' . addcslashes($search, '%_\\') . '%'))
-                ->orWhere(static fn (Builder $ofTheShop) => $ofTheShop->whereNull('name')->whereHas('shop', static fn (Builder $shop) => $shop->where('name', 'like', '%' . addcslashes($search, '%_\\') . '%')))))
+            ->when($search !== null && $search !== '', fn (Builder $query) => $this->named($query, $search))
             ->when($order === 'manual', static fn (Builder $query) => $query->orderByDesc('is_featured')->orderBy('sort'))
             ->when($order === 'newest', static fn (Builder $query) => $query->orderByDesc('published_at'))
             ->when($order === 'name', static fn (Builder $query) => $query->orderBy('name'))
             ->orderBy('id')
             ->paginate($this->settings->get('directory.per_page', typeId: $type->id));
 
-        return $page->setCollection($this->cards->ofEach($page->getCollection()));
+        return $page->setCollection($this->cards->ofEach($page->getCollection(), look: $this->cards->look(type: $type)['card']));
     }
 
     /** In a shop that sells alone, nobody else's shop is shown. */
@@ -40,6 +38,37 @@ class ProfileDirectory
     {
         return PublicProfile::query()->shown($surface)->with(['type', 'shop', 'translations'])
             ->when(getWebConfig(name: 'business_mode') === 'single', static fn (Builder $query) => $query->where(static fn (Builder $either) => $either->whereNull('shop_id')->orWhereNull('seller_id')));
+    }
+
+    /**
+     * Who is called by these words, for the search of the shop. Nobody while the profiles are off.
+     *
+     * @return Collection<int, array<string, mixed>> cards
+     */
+    public function called(string $words, int $most = 4): Collection
+    {
+        $words = mb_substr(trim($words), 0, 60);
+        if (mb_strlen($words) < 2 || !$this->system->isShownOn('web')) {
+            return collect();
+        }
+
+        return $this->cards->ofEach($this->named($this->shown(), $words)->orderByDesc('is_featured')->orderBy('sort')->orderBy('id')->limit($most)->get());
+    }
+
+    /**
+     * Those a section of a page may be given, for the field the owner chooses them in.
+     *
+     * @param  list<int>|null  $ids
+     * @return Collection<int, array{value: int, label: string}>
+     */
+    public function toChooseFrom(string $words = '', int $most = 30, ?array $ids = null): Collection
+    {
+        return PublicProfile::query()->with(['shop', 'type'])
+            ->when($ids !== null, static fn (Builder $query) => $query->whereKey($ids))
+            ->when($ids === null, static fn (Builder $query) => $query->shown()->limit($most))
+            ->when($words !== '', fn (Builder $query) => $this->named($query, $words))
+            ->orderBy('sort')->orderBy('id')->get()
+            ->map(static fn (PublicProfile $profile): array => ['value' => $profile->id, 'label' => $profile->displayName()])->toBase();
     }
 
     /** @return list<string> the lists that hold somebody and the page of everybody shown, for the map of the shop */
@@ -52,5 +81,14 @@ class ProfileDirectory
         $lists = $everybody->pluck('type.prefix')->unique()->intersect(ProfileAddresses::LISTED);
 
         return [...$lists->map(static fn (string $kind): string => route('profiles', ['kind' => $kind]))->values(), ...$everybody->map(fn (PublicProfile $profile): string => url($this->profileAddresses->path($profile)))];
+    }
+
+    private function named(Builder $query, string $words): Builder
+    {
+        $like = '%' . addcslashes($words, '%_\\') . '%';
+
+        return $query->where(static fn (Builder $either) => $either->where('name', 'like', $like)
+            ->orWhereHas('translations', static fn (Builder $said) => $said->where('key', 'name')->where('value', 'like', $like))
+            ->orWhere(static fn (Builder $ofTheShop) => $ofTheShop->whereNull('name')->whereHas('shop', static fn (Builder $shop) => $shop->where('name', 'like', $like))));
     }
 }

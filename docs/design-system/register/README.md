@@ -10,10 +10,10 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 849 | 775 | 67 | 7 | 460 | 948 | 181 | 3579 | 174 |
-| [The platform panel](#the-platform-panel) | 490 | 461 | 24 | 5 | 304 | 709 | 110 | 2562 | 122 |
+| **All** | 851 | 775 | 67 | 9 | 460 | 948 | 181 | 3580 | 174 |
+| [The platform panel](#the-platform-panel) | 490 | 461 | 24 | 5 | 304 | 709 | 110 | 2563 | 122 |
 | [The vendor panel](#the-vendor-panel) | 105 | 99 | 6 | 0 | 71 | 124 | 20 | 488 | 22 |
-| [The website](#the-website) | 204 | 165 | 37 | 2 | 85 | 115 | 13 | 529 | 30 |
+| [The website](#the-website) | 206 | 165 | 37 | 4 | 85 | 115 | 13 | 529 | 30 |
 | [Letters and sheets](#letters-and-sheets) | 50 | 50 | 0 | 0 | 0 | 0 | 38 | 0 | 0 |
 
 ## The platform panel
@@ -60,7 +60,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [pos](platform/pos.json) | 5 | 5 | 0 | 0 | 14 | 9 | 1 | 61 | 1 |
 | [product](platform/product.json) | 14 | 14 | 0 | 0 | 14 | 22 | 5 | 187 | 14 |
 | [profile](platform/profile.json) | 1 | 1 | 0 | 0 | 2 | 1 | 0 | 5 | 1 |
-| [profiles](platform/profiles.json) | 5 | 0 | 0 | 5 | 0 | 10 | 0 | 37 | 1 |
+| [profiles](platform/profiles.json) | 5 | 0 | 0 | 5 | 0 | 10 | 0 | 38 | 1 |
 | [push-notification](platform/push-notification.json) | 2 | 2 | 0 | 0 | 2 | 2 | 0 | 5 | 0 |
 | [refund](platform/refund.json) | 3 | 3 | 0 | 0 | 7 | 3 | 0 | 13 | 0 |
 | [refund-transaction](platform/refund-transaction.json) | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -130,7 +130,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [seller-view](website/seller-view.json) | 3 | 3 | 0 | 0 | 0 | 4 | 0 | 27 | 2 |
 | [system-partials](website/system-partials.json) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [taxmodule](website/taxmodule.json) | 12 | 12 | 0 | 0 | 6 | 9 | 9 | 24 | 0 |
-| [theme-sections](website/theme-sections.json) | 64 | 64 | 0 | 0 | 0 | 4 | 1 | 5 | 0 |
+| [theme-sections](website/theme-sections.json) | 66 | 64 | 0 | 2 | 0 | 4 | 1 | 5 | 0 |
 | [users-profile](website/users-profile.json) | 23 | 23 | 0 | 0 | 29 | 29 | 0 | 129 | 16 |
 | [web-views](website/web-views.json) | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 

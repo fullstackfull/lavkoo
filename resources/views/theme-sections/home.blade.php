@@ -89,6 +89,8 @@
                 ? $__resolver->vendors((int) ($s['limit'] ?? 8), $s['shop_ids'] ?? null)
                 : collect();
             $vendorShowcase = $type === 'vendor_showcase' ? $__resolver->vendorShowcase($s) : null;
+            $people = $type === 'identity_rail' ? app(\App\Services\Profiles\ProfileSections::class)->rail($s) : null;
+            $person = $type === 'identity_feature' ? app(\App\Services\Profiles\ProfileSections::class)->feature($s) : null;
             $dotd = $type === 'deal_of_the_day' ? $__resolver->dealOfTheDay() : null;
             $offerProducts = match ($type) {
                 'featured_deal' => $__resolver->featuredDealProducts((int) ($s['limit'] ?? 10)),
@@ -141,6 +143,8 @@
             'showcase' => $showcase,
             'vendors' => $vendors->all(),
             'vendorShowcase' => $vendorShowcase,
+            'people' => $people === null ? [] : $people['cards']->all(),
+            'person' => $person,
             'dealOfTheDay' => $dotd,
             'offerProducts' => $offerProducts->all(),
             'coupons' => $coupons->all(),

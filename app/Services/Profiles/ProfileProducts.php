@@ -55,6 +55,22 @@ class ProfileProducts
     }
 
     /**
+     * The pictures of the first products behind each profile.
+     *
+     * @param Collection<int, PublicProfile> $profiles
+     * @return array<int, list<string>> id of the profile => pictures
+     */
+    public function facesOf(Collection $profiles, int $most = 3): array
+    {
+        return $profiles->mapWithKeys(fn (PublicProfile $profile): array => [
+            $profile->id => ($profile->shop_id === null
+                ? $this->collectionsOf($profile)->flatMap->products->unique('id')
+                : Product::query()->active()->where(['added_by' => 'seller', 'user_id' => $profile->seller_id])->latest('id')->limit($most)->get())
+                ->take($most)->map(static fn (Product $product): string => getStorageImages(path: $product->thumbnail_full_url, type: 'product'))->values()->all(),
+        ])->all();
+    }
+
+    /**
      * How many people follow the shop behind each profile, a person once. Nobody follows a person of this shop yet.
      *
      * @param Collection<int, PublicProfile> $profiles

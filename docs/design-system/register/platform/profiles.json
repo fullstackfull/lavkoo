@@ -17,7 +17,7 @@
             "admin.profiles.look",
             "admin.profiles.update"
         ],
-        "fields": 21,
+        "fields": 22,
         "uploads": 1,
         "old look": 0,
         "state": "waits"

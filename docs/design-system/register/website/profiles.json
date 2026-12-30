@@ -12,7 +12,7 @@
     "resources/themes/default/web-views/profiles/show.blade.php": {
         "name": "Show",
         "kind": "page",
-        "old look": 0,
+        "old look": 1,
         "state": "waits"
     }
 }

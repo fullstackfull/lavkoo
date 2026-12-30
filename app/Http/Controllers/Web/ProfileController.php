@@ -67,6 +67,7 @@ class ProfileController extends Controller
             'profile' => $profile,
             'card' => $card,
             'about' => $about,
+            'look' => $cards->look(type: $profile->type, profile: $profile),
             'isShared' => $settings->get('show.share', profile: $profile),
             'lists' => $lists,
             'listed' => $listed,

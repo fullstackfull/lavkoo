@@ -2428,5 +2428,16 @@
         "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_05_01_100400_let_a_profile_have_a_film": {
+        "creates": [],
+        "adds": [
+            "video_url"
+        ],
+        "relies_on": {
+            "public_profiles": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

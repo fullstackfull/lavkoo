@@ -12,7 +12,7 @@
     <div class="container lk-people">
         <x-lk.trail :to="$listed ? [$listed['title'] => $listed['url'], $card['name'] => null] : [$card['name'] => null]" />
 
-        <header class="lk-person">
+        <header class="lk-person is-{{ $look['card'] }}" data-pc-shape="{{ $look['shape'] }}" data-pc-ground="{{ $look['ground'] }}" data-pc-align="{{ $look['align'] }}"@if ($look['scale'] != 1) style="--pc-scale:{{ $look['scale'] }}"@endif>
             <div class="lk-person__said">
                 @if ($card['type_name'])<p class="lk-person__kind">{{ $card['type_name'] }}</p>@endif
                 <h1 class="lk-person__name"><bdi>{{ $card['name'] }}</bdi>&nbsp;@include('web-views.profiles._verified')</h1>
@@ -22,6 +22,7 @@
                     @if ($profile->shop)
                         <a class="lk-btn is-main" href="{{ route('vendor-shop', ['slug' => $profile->shop->slug]) }}"><x-lk.icon name="store" />{{ translate('see_the_goods_of_the_shop') }}</a>
                     @endif
+                    @if ($card['video'])<a class="lk-btn is-quiet" href="{{ $card['video'] }}" target="_blank" rel="noopener nofollow"><x-lk.icon name="play" />{{ translate('watch_the_video') }}</a>@endif
                     @if ($isShared)<button type="button" class="lk-btn is-quiet" data-lk-open="lk-person-share" aria-haspopup="dialog"><x-lk.icon name="external" />{{ translate('share') }}</button>@endif
                 </div>
             </div>

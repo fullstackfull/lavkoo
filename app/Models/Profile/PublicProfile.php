@@ -46,7 +46,7 @@ class PublicProfile extends Model
     public const STATUSES = [self::DRAFT, self::PENDING, self::ACTIVE, self::HIDDEN, self::SUSPENDED, self::REJECTED];
 
     protected $fillable = [
-        'uuid', 'type_id', 'seller_id', 'shop_id', 'brand_id', 'slug', 'name', 'headline', 'about', 'gender', 'avatar', 'avatar_storage_type', 'cover', 'cover_storage_type',
+        'uuid', 'type_id', 'seller_id', 'shop_id', 'brand_id', 'slug', 'name', 'headline', 'about', 'gender', 'avatar', 'avatar_storage_type', 'cover', 'cover_storage_type', 'video_url',
         'status', 'on_web', 'on_app', 'is_verified', 'is_featured', 'sort', 'visible_from', 'visible_until', 'published_at', 'created_by',
     ];
 
@@ -113,5 +113,11 @@ class PublicProfile extends Model
     {
         return $query->where(static fn (Builder $types) => $types->whereIn('type_id', $typeIds)
             ->orWhereHas('otherTypes', static fn (Builder $other) => $other->whereIn('profile_types.id', $typeIds)));
+    }
+
+    /** What it is called: its own name, or the name of its shop. */
+    public function displayName(): string
+    {
+        return $this->said('name') ?: (string) $this->shop?->name;
     }
 }
