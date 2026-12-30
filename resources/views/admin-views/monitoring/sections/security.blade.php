@@ -21,6 +21,8 @@
     $coverage = $panel['audit_coverage'];
     $signals = $panel['signals'];
     $occurrences = $panel['error_occurrences'];
+    $wrong = collect($panel['installation'])->whereIn('state', ['bad', 'warning']);
+    $saying = fn (array $point): string => strtr(translate($point['says']), $point['with']);
     $at = fn (?string $stamp, string $format = 'j M, H:i'): string => $stamp === null ? '—' : dateForItsReaders(date: $stamp, format: $format);
     $knocks = collect($refusals['by_status'])->pluck('hits', 'status');
     $doors = [
@@ -61,6 +63,9 @@
 </section>
 
 <ul class="k-warns">
+    @foreach ($wrong as $point)
+        <li data-loud="{{ $point['state'] === 'bad' ? 'critical' : 'warning' }}"><b>{{ translate($point['key']) }}</b><span>{{ $saying($point) }}</span><x-mon.server-says :remedy="$point['remedy']" /></li>
+    @endforeach
     @if ($collection['state'] !== 'ok')
         <li data-loud="{{ $collection['state'] === 'failed' ? 'warning' : 'info' }}"><b>{{ translate('the_book_of_requests_does_not_answer_so_nothing_at_the_doors_is_counted') }}</b><x-mon.server-says :note="$collection['note']" :remedy="$collection['remedy'] ?? null" /></li>
     @elseif ($collection['range_exceeds_retention'])
@@ -96,6 +101,10 @@
 </section>
 
 <div class="k-mr-folds">
+    <x-mon.fold :title="translate('how_this_server_is_set_up')" :said="$wrong->isEmpty() ? translate('all_in_order') : $wrong->count()">
+        <x-mon.table :columns="[translate('what_was_looked_at'), translate('what_was_found')]" :rows="collect($panel['installation'])->map(fn (array $point) => [translate($point['key']), $saying($point)])->all()" />
+        <p class="k-mr-lead">{{ translate('the_same_and_more_is_told_on_the_server_by') }} <code dir="ltr">php artisan shop:status</code></p>
+    </x-mon.fold>
     <x-mon.fold :title="translate('which_addresses_were_knocked_at')" :said="$refusals['state'] === 'ok' ? count($refusals['rows']) : null">
         @if ($refusals['state'] === 'ok' && !empty($refusals['rows']))
             <x-mon.table :columns="[translate('address'), translate('why_it_stayed_shut'), translate('knocks'), translate('first_time'), translate('the_last_time')]" :rows="collect($refusals['rows'])->map(fn (array $row) => [

@@ -4,6 +4,7 @@ namespace App\Services\Settings;
 
 use App\Casts\CredentialSet;
 use App\Services\MyFatoorah\GatewayConfigRepository;
+use App\Services\Security\PublishedKeys;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Casts\Json;
 use Illuminate\Support\Facades\Crypt;
@@ -55,15 +56,6 @@ final class StoredCredentials
     /** What marks an encrypted value: plain letters, because it is looked for inside JSON text and must be spelled there as it is here. */
     private const MARKER = 'encrypted:v1:';
 
-    /**
-     * The fingerprint of the application key published in `.env.example` (DR-2).
-     *
-     * A fingerprint and not a comparison with the file, because a deployment package does not carry the file, and the server that has no copy
-     * to compare with is the one this is for. `TheStoredGatewayCredentialsAreEncryptedAndMaskedTest` fails when the published key and this line
-     * stop agreeing.
-     */
-    private const PUBLISHED_KEY_SHA256 = '3c31a00b8939d8414babfdd1189a5fd229c14cf0ef270ac1949ca56ae57a0fa6';
-
     /** @var array<string, true> the unreadable credentials already reported in this request or job */
     private array $reported = [];
 
@@ -90,7 +82,7 @@ final class StoredCredentials
             return 'the Gateways add-on is published, and it reads these credentials with code of its own that knows only plain values';
         }
 
-        if (hash('sha256', (string) config('app.key')) === self::PUBLISHED_KEY_SHA256) {
+        if (PublishedKeys::isPublishedAppKey(key: (string) config('app.key'))) {
             return 'APP_KEY is the example key published in .env.example, so what it encrypts is readable by anybody (docs/gcc/DEFERRED_RISKS.md, DR-2)';
         }
 

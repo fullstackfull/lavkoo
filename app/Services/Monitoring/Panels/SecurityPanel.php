@@ -3,6 +3,7 @@
 namespace App\Services\Monitoring\Panels;
 
 use App\Services\Monitoring\EventLog;
+use App\Services\Monitoring\InstallationReading;
 use App\Services\Monitoring\Metric;
 use App\Services\Monitoring\Support\Clock;
 use App\Services\Monitoring\Support\Redactor;
@@ -177,6 +178,7 @@ class SecurityPanel implements Panel
     public function __construct(
         private readonly SeriesReader $reader,
         private readonly Redactor $redactor,
+        private readonly InstallationReading $installation,
     ) {
     }
 
@@ -214,6 +216,7 @@ class SecurityPanel implements Panel
                 'telemetry_retention_days' => $collection['retention_days'],
                 'covered_by_retention' => !$collection['range_exceeds_retention'],
             ],
+            'installation' => $this->installation->atOnce(),
             'collection' => $collection,
             'headline' => $this->headline($refusals, $credentials, $sources, $volume, $activity),
             'refusals' => $refusals,

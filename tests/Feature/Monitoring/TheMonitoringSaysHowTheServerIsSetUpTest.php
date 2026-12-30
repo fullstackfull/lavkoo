@@ -1,0 +1,161 @@
+<?php
+
+namespace Tests\Feature\Monitoring;
+
+use App\Services\Monitoring\Checks\CheckRunner;
+use App\Services\Monitoring\Checks\InstallationCheck;
+use App\Services\Monitoring\InstallationReading;
+use App\Services\Security\PublishedKeys;
+use Dotenv\Dotenv;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
+use Laravel\Passport\Passport;
+use League\OAuth2\Server\ResourceServer;
+use ReflectionClassConstant;
+use Tests\TestCase;
+
+/** A shop on a key everybody has, in another mode than live, or without its worker and its clock is told so in red and in plain words, and no key is ever part of what is told. */
+class TheMonitoringSaysHowTheServerIsSetUpTest extends TestCase
+{
+    private string $keys;
+
+    private string $filesOfPassport;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->keys = sys_get_temp_dir() . '/keys-of-a-shop-' . bin2hex(random_bytes(4));
+        File::makeDirectory($this->keys);
+        $this->filesOfPassport = (string) Passport::$keyPath;
+        Passport::loadKeysFrom($this->keys);
+        config(['app.key' => 'base64:' . base64_encode(random_bytes(32)), 'app.mode' => 'live', 'app.debug' => false, 'app.url' => 'https://shop.example', 'passport.private_key' => null, 'passport.public_key' => null, 'queue.default' => 'sync']);
+    }
+
+    protected function tearDown(): void
+    {
+        Passport::$keyPath = $this->filesOfPassport ?: null;
+        File::deleteDirectory($this->keys);
+        parent::tearDown();
+    }
+
+    public function test_the_key_of_the_example_file_is_known_as_the_public_one(): void
+    {
+        preg_match('/^APP_KEY=(\S+)/m', (string) file_get_contents(base_path('.env.example')), $published);
+        if (($published[1] ?? '') !== '') {
+            config(['app.key' => $published[1]]);
+            $this->assertSame(PublishedKeys::PUBLISHED, PublishedKeys::appKey());
+            $this->assertSame('failing', app(InstallationCheck::class)->run()->status);
+        }
+
+        config(['app.key' => '']);
+        $this->assertSame(PublishedKeys::MISSING, PublishedKeys::appKey());
+    }
+
+    public function test_the_signing_pair_is_judged_by_its_modulus_wherever_it_comes_from(): void
+    {
+        $this->assertSame(PublishedKeys::MISSING, PublishedKeys::signingKey());
+
+        [$private, $public] = $this->pair();
+        file_put_contents($this->keys . '/oauth-private.key', $private);
+        file_put_contents($this->keys . '/oauth-public.key', $public);
+        $this->assertSame([PublishedKeys::OWN, false], [PublishedKeys::signingKey(), PublishedKeys::signingKeyStandsInTheConfiguration()]);
+
+        file_put_contents($this->keys . '/oauth-public.key', $this->pair()[1]);
+        $this->assertSame(PublishedKeys::BROKEN, PublishedKeys::signingKey());
+
+        config(['passport.private_key' => str_replace("\n", '\\n', $private), 'passport.public_key' => $public]);
+        $this->assertSame([PublishedKeys::OWN, true], [PublishedKeys::signingKey(), PublishedKeys::signingKeyStandsInTheConfiguration()]);
+    }
+
+    /** Where a shop still tracks the pair, the fingerprint has to be that one's: read from the public half only. */
+    public function test_a_tracked_signing_key_is_a_known_one(): void
+    {
+        $tracked = storage_path('oauth-public.key');
+        $known = (new ReflectionClassConstant(PublishedKeys::class, 'SIGNING_KEYS'))->getValue();
+        $this->assertNotSame([], $known);
+
+        exec('git -C ' . escapeshellarg(base_path()) . ' ls-files storage/oauth-public.key 2>/dev/null', $found);
+        if ($found !== []) {
+            $this->assertContains(hash('sha256', openssl_pkey_get_details(openssl_pkey_get_public(file_get_contents($tracked)))['rsa']['n']), $known);
+        }
+    }
+
+    public function test_the_mode_and_the_error_pages_are_dangers_and_a_shop_in_order_has_none(): void
+    {
+        [$private, $public] = $this->pair();
+        config(['passport.private_key' => $private, 'passport.public_key' => $public]);
+        $this->assertSame([], app(InstallationReading::class)->dangers());
+        $this->assertSame('ok', app(InstallationCheck::class)->run()->status);
+
+        config(['app.mode' => 'dev', 'app.debug' => true]);
+        $this->assertSame(['mode_of_the_shop', 'error_pages'], array_column(app(InstallationReading::class)->dangers(), 'key'));
+        $this->assertSame('failing', app(InstallationCheck::class)->run()->status);
+        $this->assertContains('installation', app(CheckRunner::class)->keys());
+    }
+
+    public function test_without_a_queue_the_owner_hears_that_customers_wait(): void
+    {
+        $said = collect(app(InstallationReading::class)->atOnce())->pluck('says', 'key');
+
+        $this->assertSame('letters_and_messages_are_sent_while_the_customer_waits', $said['waiting_tasks']);
+        $this->assertArrayHasKey('planned_tasks', $said->all());
+    }
+
+    public function test_the_command_tells_the_owner_in_both_languages_and_no_secret(): void
+    {
+        [$private, $public] = $this->pair();
+        config(['passport.private_key' => $private, 'passport.public_key' => $public, 'database.connections.mysql.password' => 'never-said-aloud']);
+        Http::fake(['shop.example/.env' => Http::response('', 200), 'shop.example' => Http::response('page', 200, ['Content-Encoding' => 'gzip']), 'shop.example/*' => Http::response('', 403)]);
+
+        $this->assertSame(1, Artisan::call('shop:status', ['--lang' => 'en']));
+        $english = Artisan::output();
+        Artisan::call('shop:status', ['--lang' => 'ar']);
+        $arabic = Artisan::output();
+
+        $this->assertStringContainsString('The pages are sent compressed', $english);
+        $this->assertStringContainsString('hands out files nobody should get: .env', $english);
+        $this->assertStringContainsString('The shop runs live', $english);
+        $this->assertStringContainsString('المتجر يعمل في الوضع الحقيقي', $arabic);
+        foreach ([config('app.key'), 'never-said-aloud', substr($private, 100, 40), 'PRIVATE KEY', 'BEGIN'] as $secret) {
+            $this->assertStringNotContainsString($secret, $english . $arabic);
+        }
+        Http::assertNotSent(fn ($request): bool => $request->method() !== 'HEAD' && !in_array($request->url(), ['https://shop.example', 'https://shop.example/'], true));
+    }
+
+    public function test_a_new_signing_pair_goes_into_the_file_env_and_passport_takes_it_from_there(): void
+    {
+        [$private, $public] = $this->pair();
+        file_put_contents($this->keys . '/oauth-private.key', $private);
+        file_put_contents($this->keys . '/oauth-public.key', $this->pair()[1]);
+        file_put_contents($this->keys . '/.env', "APP_NAME=Shop\nDB_PASSWORD=secret\n");
+        $this->app->useEnvironmentPath($this->keys);
+        $filesBefore = [hash_file('sha256', $this->keys . '/oauth-private.key'), hash_file('sha256', $this->keys . '/oauth-public.key')];
+
+        session(['local' => 'en']);
+        $this->artisan('shop:signing-key')->expectsConfirmation('Write a new signing key now?', 'no')->assertFailed();
+        $this->assertStringNotContainsString('PASSPORT', file_get_contents($this->keys . '/.env'));
+
+        $this->assertSame(0, Artisan::call('shop:signing-key', ['--force' => true]));
+        $this->assertStringNotContainsString('PRIVATE KEY', Artisan::output());
+
+        $written = Dotenv::createArrayBacked($this->keys)->load();
+        $this->assertSame('secret', $written['DB_PASSWORD']);
+        config(['passport.private_key' => $written['PASSPORT_PRIVATE_KEY'], 'passport.public_key' => $written['PASSPORT_PUBLIC_KEY']]);
+        $this->assertSame(PublishedKeys::OWN, PublishedKeys::signingKey());
+        $this->assertNotNull($this->app->make(ResourceServer::class));
+        $this->assertSame($filesBefore, [hash_file('sha256', $this->keys . '/oauth-private.key'), hash_file('sha256', $this->keys . '/oauth-public.key')]);
+
+        $this->assertSame(0, Artisan::call('shop:signing-key', ['--force' => true]));
+        $this->assertSame($written, Dotenv::createArrayBacked($this->keys)->load());
+    }
+
+    /** @return array{0: string, 1: string} */
+    private function pair(): array
+    {
+        $pair = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+        openssl_pkey_export($pair, $private);
+
+        return [$private, openssl_pkey_get_details($pair)['key']];
+    }
+}
