@@ -1,0 +1,188 @@
+<?php
+
+namespace App\Services\Privacy;
+
+use App\Jobs\WriteACopyOfACustomersData;
+use App\Models\User;
+use Illuminate\Contracts\Filesystem\Filesystem;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+
+/**
+ * The copy of their own data a customer may ask for: written in the background by the list of {@see RecordsOfACustomer}, kept enciphered on a disk that has no address,
+ * given only to the account it is about, and gone after a week.
+ */
+final class CopyOfACustomersData
+{
+    public const NONE = 'none';
+
+    public const PREPARING = 'preparing';
+
+    public const READY = 'ready';
+
+    public const DAYS_KEPT = 7;
+
+    /** A copy is written once in this time, however often it is asked for. */
+    private const HOURS_BETWEEN_TWO = 24;
+
+    private const MOST_ROWS_OF_A_TABLE = 5000;
+
+    private const FOLDER = 'customer-data';
+
+    /** @return array{state: string, ready_at: ?string, expires_at: ?string} */
+    public function state(int $customerId): array
+    {
+        $readyAt = $this->writtenAt($customerId);
+        $state = match (true) {
+            Cache::has(self::beingWritten($customerId)) => self::PREPARING,
+            $readyAt !== null => self::READY,
+            default => self::NONE,
+        };
+
+        return ['state' => $state, 'ready_at' => $readyAt?->toIso8601String(), 'expires_at' => $readyAt?->copy()->addDays(self::DAYS_KEPT)->toIso8601String()];
+    }
+
+    /** @return array{state: string, ready_at: ?string, expires_at: ?string} */
+    public function ask(int $customerId): array
+    {
+        $isFresh = $this->writtenAt($customerId)?->gt(now()->subHours(self::HOURS_BETWEEN_TWO)) ?? false;
+        if (!$isFresh && Cache::add(self::beingWritten($customerId), true, now()->addHours(self::HOURS_BETWEEN_TWO))) {
+            WriteACopyOfACustomersData::dispatch($customerId);
+        }
+
+        return $this->state($customerId);
+    }
+
+    public function write(int $customerId): void
+    {
+        $customer = User::find($customerId);
+        if ($customer !== null && $customer->is_active) {
+            $this->disk()->put(self::file($customerId), Crypt::encryptString(json_encode($this->of($customer), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)));
+        }
+        $this->isNoLongerWritten($customerId);
+    }
+
+    public function isNoLongerWritten(int $customerId): void
+    {
+        Cache::forget(self::beingWritten($customerId));
+    }
+
+    public function read(int $customerId): ?string
+    {
+        return $this->writtenAt($customerId) === null ? null : Crypt::decryptString((string) $this->disk()->get(self::file($customerId)));
+    }
+
+    public function forget(int $customerId): void
+    {
+        $this->isNoLongerWritten($customerId);
+        $this->disk()->delete(self::file($customerId));
+    }
+
+    /** Takes the copies away whose week is over. */
+    public function forgetOld(): int
+    {
+        $old = array_filter($this->disk()->files(self::FOLDER), fn (string $file): bool => $this->isOver(Carbon::createFromTimestamp($this->disk()->lastModified($file))));
+        $this->disk()->delete(array_values($old));
+
+        return count($old);
+    }
+
+    /** @return array<string, mixed> */
+    public function of(User $customer): array
+    {
+        $held = [];
+        $parents = [];
+        foreach (RecordsOfACustomer::byNumber() as $table => $rule) {
+            if (isset($rule['copied']) && RecordsOfACustomer::isHeldHere(table: $table, rule: $rule)) {
+                $rows = DB::table($table)->where($rule['by'], $customer->id)->where($rule['where'] ?? []);
+                $held[$table] = $this->rows(table: $table, query: $rows, columns: $rule['copied']);
+                $parents[$table] = array_column($held[$table], 'id');
+            }
+        }
+        foreach (RecordsOfACustomer::belonging() as $table => $rule) {
+            if (isset($rule['copied']) && Schema::hasTable($table)) {
+                $held[$table] = $this->rows(table: $table, query: DB::table($table)->whereIn($rule['by'], $parents[$rule['of']] ?? []), columns: $rule['copied']);
+            }
+        }
+        foreach (RecordsOfACustomer::byAddress() as $table => $rule) {
+            foreach (isset($rule['copied']) && Schema::hasTable($table) ? $rule['by'] : [] as $own => $column) {
+                // An address the customer never proved to be theirs may be somebody else's, and so may what was written under it.
+                $held[$table] = ForgetsACustomer::isProven(customer: $customer, held: $own)
+                    ? $this->rows(table: $table, query: DB::table($table)->where($column, $customer->getAttribute($own)), columns: $rule['copied']) : [];
+            }
+        }
+
+        return [
+            'written_at' => now()->toIso8601String(),
+            'account' => $customer->only(['id', 'f_name', 'l_name', 'email', 'phone', 'street_address', 'house_no', 'apartment_no', 'city', 'zip', 'country', 'app_language', 'wallet_balance', 'loyalty_point', 'referral_code', 'login_medium', 'created_at']),
+            ...array_filter($this->withNames($held)),
+        ];
+    }
+
+    /**
+     * @param list<string> $columns
+     * @return list<array<string, mixed>>
+     */
+    private function rows(string $table, Builder $query, array $columns): array
+    {
+        return $query->latest('id')->limit(self::MOST_ROWS_OF_A_TABLE)->get(array_values(array_intersect($columns, Schema::getColumnListing($table))))
+            ->map(static fn (object $row): array => array_map(static function (mixed $value): mixed {
+                // An address that was kept with an order is a text that holds a list.
+                $list = is_string($value) && str_starts_with($value, '{') ? json_decode($value, true) : null;
+
+                return is_array($list) ? $list : $value;
+            }, (array) $row))->all();
+    }
+
+    /** A number of a product or a shop says nothing to the person who reads it. */
+    private function withNames(array $held): array
+    {
+        foreach (['product_id' => 'products', 'shop_id' => 'shops'] as $column => $table) {
+            $names = $this->namesOf(table: $table, ids: collect($held)->flatten(1)->pluck($column)->filter()->unique()->values());
+            foreach ($held as $section => $rows) {
+                $held[$section] = array_map(static fn (array $row): array => isset($row[$column], $names[$row[$column]]) ? [...$row, str_replace('_id', '', $column) => $names[$row[$column]]] : $row, $rows);
+            }
+        }
+
+        return $held;
+    }
+
+    private function namesOf(string $table, Collection $ids): Collection
+    {
+        return $ids->isEmpty() || !Schema::hasTable($table) ? collect() : $ids->chunk(500)->flatMap(fn (Collection $some): array => DB::table($table)->whereIn('id', $some)->get(['id', 'name'])->all())->pluck('name', 'id');
+    }
+
+    private function writtenAt(int $customerId): ?Carbon
+    {
+        $file = self::file($customerId);
+        $writtenAt = $this->disk()->exists($file) ? Carbon::createFromTimestamp($this->disk()->lastModified($file)) : null;
+
+        return $writtenAt === null || $this->isOver($writtenAt) ? null : $writtenAt;
+    }
+
+    private function isOver(Carbon $writtenAt): bool
+    {
+        return $writtenAt->lt(now()->subDays(self::DAYS_KEPT));
+    }
+
+    private function disk(): Filesystem
+    {
+        return Storage::disk('local');
+    }
+
+    private static function file(int $customerId): string
+    {
+        return self::FOLDER . "/{$customerId}.txt";
+    }
+
+    private static function beingWritten(int $customerId): string
+    {
+        return "copy_of_the_data_of_customer_{$customerId}";
+    }
+}

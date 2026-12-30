@@ -30775,4 +30775,12 @@ return [
 	'in_the_countries_of_the_european_union_the_european_economic_area_and_the_united_kingdom_a_visitor_is_always_asked_first_so_it_is_not_changed_here' => 'في بلدان الاتحاد الأوروبي والمنطقة الاقتصادية الأوروبية والمملكة المتحدة يُسأل الزائر أولًا دائمًا، ولذلك لا يتغير هذا هنا',
 	'may_we_count_your_visit_and_show_you_our_offers_on_other_sites_too_the_shop_works_the_same_with_a_no_and_you_can_change_your_answer_at_the_foot_of_any_page' => 'هل تسمح لنا أن نحسب زيارتك، وأن نعرض لك عروضنا في مواقع أخرى أيضًا؟ يعمل المتجر كما هو إن قلت لا، ويمكنك تغيير إجابتك من أسفل أي صفحة.',
 	'privacy_choices' => 'خيارات الخصوصية',
+	'a_copy_of_your_data' => 'نسخة من بياناتك',
+	'a_copy_of_your_data_holds_what_we_know_of_you' => 'تضم ما يعرفه المتجر عنك: بياناتك وعناوينك وطلباتك ورسائلك وما تصفحته. لا يستطيع تنزيلها أحد غيرك.',
+	'your_copy_is_being_written_come_back_in_some_minutes' => 'نجهّز نسختك الآن. عد إلى هذه الصفحة بعد بضع دقائق.',
+	'download_your_copy' => 'نزّل نسختك',
+	'it_can_be_downloaded_for_a_week' => 'يمكنك تنزيلها خلال أسبوع. بعد ذلك تُحذف ويمكنك طلب نسخة جديدة.',
+	'ask_for_a_copy' => 'اطلب نسخة',
+	'no_copy_of_your_data_is_ready' => 'لا توجد نسخة جاهزة من بياناتك. اطلب نسخة أولًا.',
+	'what_goes_and_what_the_law_keeps_when_an_account_closes' => 'تُمحى عناوينك وسلتك ورغباتك ورسائلك وعمليات بحثك. تبقى الفواتير والمدفوعات ما دام القانون يطلبها، وتبقى مراجعاتك من دون اسمك.',
 ];

@@ -8,6 +8,7 @@ use App\Services\Analytics\EventRecorder;
 use App\Services\Analytics\Reporting\AnalyticsReporting;
 use App\Services\Analytics\Reporting\TakingsByCurrency;
 use App\Services\Analytics\Support\AnalyticsPolicy;
+use App\Services\Privacy\CopyOfACustomersData;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -69,6 +70,11 @@ class AnalyticsRollup extends Command
 
     public function handle(): int
     {
+        // What a customer was given of their own data goes after its week, also where nothing is counted.
+        if ($this->option('prune') && ($copies = app(CopyOfACustomersData::class)->forgetOld()) > 0) {
+            $this->info("{$copies} copies of customers' own data removed.");
+        }
+
         if (!app(AnalyticsPolicy::class)->enabled()) {
             $this->warn('Analytics is disabled (ANALYTICS_ENABLED=false); nothing was rolled up.');
 

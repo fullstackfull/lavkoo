@@ -88,6 +88,7 @@
                 <x-lk.button kind="text" data-lk-open="account-goes">{{ translate('delete_account') }}</x-lk.button>
             </div>
         </form>
+        @include('web-views.partials._account-data-copy')
     </x-lk.room>
     @include('web-views.partials._account-goes')
 @endsection

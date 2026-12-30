@@ -13041,4 +13041,12 @@ return [
 	'in_the_countries_of_the_european_union_the_european_economic_area_and_the_united_kingdom_a_visitor_is_always_asked_first_so_it_is_not_changed_here' => 'यूरोपीय संघ, यूरोपीय आर्थिक क्षेत्र और यूनाइटेड किंगडम के देशों में आगंतुक से हमेशा पहले पूछा जाता है, इसलिए यह यहाँ नहीं बदलता',
 	'may_we_count_your_visit_and_show_you_our_offers_on_other_sites_too_the_shop_works_the_same_with_a_no_and_you_can_change_your_answer_at_the_foot_of_any_page' => 'क्या हम आपकी विज़िट गिन सकते हैं, और दूसरी साइटों पर भी अपने ऑफ़र दिखा सकते हैं? मना करने पर भी दुकान वैसे ही चलती है, और किसी भी पेज के नीचे से आप अपना जवाब बदल सकते हैं।',
 	'privacy_choices' => 'निजता के विकल्प',
+	'a_copy_of_your_data' => 'आपके डेटा की एक प्रति',
+	'a_copy_of_your_data_holds_what_we_know_of_you' => 'इसमें वह सब है जो दुकान आपके बारे में जानती है: आपका विवरण, पते, ऑर्डर, संदेश और आपने क्या देखा। इसे केवल आप डाउनलोड कर सकते हैं।',
+	'your_copy_is_being_written_come_back_in_some_minutes' => 'आपकी प्रति तैयार की जा रही है। कुछ मिनट बाद इस पृष्ठ पर लौटें।',
+	'download_your_copy' => 'अपनी प्रति डाउनलोड करें',
+	'it_can_be_downloaded_for_a_week' => 'आप इसे एक सप्ताह तक डाउनलोड कर सकते हैं। उसके बाद यह हटा दी जाती है और आप नई प्रति माँग सकते हैं।',
+	'ask_for_a_copy' => 'एक प्रति माँगें',
+	'no_copy_of_your_data_is_ready' => 'आपके डेटा की कोई प्रति तैयार नहीं है। पहले एक माँगें।',
+	'what_goes_and_what_the_law_keeps_when_an_account_closes' => 'आपके पते, टोकरी, पसंद, संदेश और खोजें मिटा दी जाती हैं। चालान और भुगतान तब तक रहते हैं जब तक कानून चाहता है, और आपकी समीक्षाएँ आपके नाम के बिना रहती हैं।',
 ];

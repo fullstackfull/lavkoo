@@ -13190,4 +13190,12 @@ return [
 	'in_the_countries_of_the_european_union_the_european_economic_area_and_the_united_kingdom_a_visitor_is_always_asked_first_so_it_is_not_changed_here' => 'ইউরোপীয় ইউনিয়ন, ইউরোপীয় অর্থনৈতিক অঞ্চল ও যুক্তরাজ্যের দেশগুলোতে দর্শককে সবসময় আগে জিজ্ঞেস করা হয়, তাই এখানে এটি বদলানো যায় না',
 	'may_we_count_your_visit_and_show_you_our_offers_on_other_sites_too_the_shop_works_the_same_with_a_no_and_you_can_change_your_answer_at_the_foot_of_any_page' => 'আমরা কি আপনার আসা গুনতে পারি, আর অন্য সাইটেও আমাদের অফার দেখাতে পারি? না বললেও দোকান একইভাবে চলে, আর যেকোনো পাতার নিচ থেকে আপনি উত্তর বদলাতে পারেন।',
 	'privacy_choices' => 'গোপনীয়তার পছন্দ',
+	'a_copy_of_your_data' => 'আপনার তথ্যের একটি কপি',
+	'a_copy_of_your_data_holds_what_we_know_of_you' => 'এতে দোকান আপনার সম্পর্কে যা জানে তা আছে: আপনার বিবরণ, ঠিকানা, অর্ডার, বার্তা এবং আপনি যা দেখেছেন। শুধু আপনিই এটি ডাউনলোড করতে পারেন।',
+	'your_copy_is_being_written_come_back_in_some_minutes' => 'আপনার কপি তৈরি হচ্ছে। কয়েক মিনিট পরে এই পৃষ্ঠায় ফিরে আসুন।',
+	'download_your_copy' => 'আপনার কপি ডাউনলোড করুন',
+	'it_can_be_downloaded_for_a_week' => 'আপনি এক সপ্তাহ পর্যন্ত এটি ডাউনলোড করতে পারবেন। তারপর এটি মুছে ফেলা হয় এবং আপনি নতুন একটি চাইতে পারেন।',
+	'ask_for_a_copy' => 'একটি কপি চান',
+	'no_copy_of_your_data_is_ready' => 'আপনার তথ্যের কোনো কপি প্রস্তুত নেই। প্রথমে একটি চান।',
+	'what_goes_and_what_the_law_keeps_when_an_account_closes' => 'আপনার ঠিকানা, ঝুড়ি, পছন্দের তালিকা, বার্তা ও অনুসন্ধান মুছে ফেলা হয়। আইন যতদিন চায় ততদিন চালান ও পেমেন্ট থাকে, আর আপনার রিভিউ আপনার নাম ছাড়া থেকে যায়।',
 ];

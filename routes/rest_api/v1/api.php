@@ -21,6 +21,7 @@ use App\Http\Controllers\RestAPI\v1\ConfigController;
 use App\Http\Controllers\RestAPI\v1\DeepLinkController;
 use App\Http\Controllers\RestAPI\v1\CouponController;
 use App\Http\Controllers\RestAPI\v1\CustomerController;
+use App\Http\Controllers\RestAPI\v1\CustomerDataCopyController;
 use App\Http\Controllers\RestAPI\v1\CustomerRestockRequestController;
 use App\Http\Controllers\RestAPI\v1\DealController;
 use App\Http\Controllers\RestAPI\v1\DealOfTheDayController;
@@ -367,6 +368,11 @@ Route::get('/cash', function () {
             Route::get('info', 'info')->middleware('storefront');
             Route::put('update-profile', 'update_profile');
             Route::get('account-delete/{id}', 'account_delete');
+        });
+        Route::group(['prefix' => 'data-copy', 'middleware' => 'throttle:20,1,data-copy'], function () {
+            Route::get('/', [CustomerDataCopyController::class, 'state']);
+            Route::post('/', [CustomerDataCopyController::class, 'ask']);
+            Route::get('download', [CustomerDataCopyController::class, 'download']);
         });
 
         Route::group(['prefix' => 'address'], function () {

@@ -23896,4 +23896,12 @@ return [
 	'in_the_countries_of_the_european_union_the_european_economic_area_and_the_united_kingdom_a_visitor_is_always_asked_first_so_it_is_not_changed_here' => 'In the countries of the European Union, the European Economic Area and the United Kingdom a visitor is always asked first, so it is not changed here',
 	'may_we_count_your_visit_and_show_you_our_offers_on_other_sites_too_the_shop_works_the_same_with_a_no_and_you_can_change_your_answer_at_the_foot_of_any_page' => 'May we count your visit, and show you our offers on other sites too? The shop works the same with a no, and you can change your answer at the foot of any page.',
 	'privacy_choices' => 'Privacy choices',
+	'a_copy_of_your_data' => 'A copy of your data',
+	'a_copy_of_your_data_holds_what_we_know_of_you' => 'It holds what the shop knows about you: your details, addresses, orders, messages and what you looked at. Only you can download it.',
+	'your_copy_is_being_written_come_back_in_some_minutes' => 'Your copy is being prepared. Come back to this page in a few minutes.',
+	'download_your_copy' => 'Download your copy',
+	'it_can_be_downloaded_for_a_week' => 'You can download it for a week. After that it is removed, and you can ask for a new one.',
+	'ask_for_a_copy' => 'Ask for a copy',
+	'no_copy_of_your_data_is_ready' => 'No copy of your data is ready. Ask for one first.',
+	'what_goes_and_what_the_law_keeps_when_an_account_closes' => 'Your addresses, basket, wishes, messages and searches are erased. Invoices and payments stay as long as the law asks for them, and your reviews stay without your name.',
 ];

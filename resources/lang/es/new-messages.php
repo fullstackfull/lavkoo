@@ -20367,4 +20367,12 @@ return [
 	'in_the_countries_of_the_european_union_the_european_economic_area_and_the_united_kingdom_a_visitor_is_always_asked_first_so_it_is_not_changed_here' => 'En los países de la Unión Europea, el Espacio Económico Europeo y el Reino Unido siempre se pregunta primero al visitante, por eso no se cambia aquí',
 	'may_we_count_your_visit_and_show_you_our_offers_on_other_sites_too_the_shop_works_the_same_with_a_no_and_you_can_change_your_answer_at_the_foot_of_any_page' => '¿Podemos contar su visita y mostrarle también nuestras ofertas en otros sitios? La tienda funciona igual si dice que no, y puede cambiar su respuesta al pie de cualquier página.',
 	'privacy_choices' => 'Opciones de privacidad',
+	'a_copy_of_your_data' => 'Una copia de tus datos',
+	'a_copy_of_your_data_holds_what_we_know_of_you' => 'Contiene lo que la tienda sabe de ti: tus datos, direcciones, pedidos, mensajes y lo que has mirado. Solo tú puedes descargarla.',
+	'your_copy_is_being_written_come_back_in_some_minutes' => 'Estamos preparando tu copia. Vuelve a esta página en unos minutos.',
+	'download_your_copy' => 'Descargar tu copia',
+	'it_can_be_downloaded_for_a_week' => 'Puedes descargarla durante una semana. Después se elimina y puedes pedir otra.',
+	'ask_for_a_copy' => 'Pedir una copia',
+	'no_copy_of_your_data_is_ready' => 'No hay ninguna copia de tus datos lista. Pide una primero.',
+	'what_goes_and_what_the_law_keeps_when_an_account_closes' => 'Se borran tus direcciones, tu cesta, tus deseos, tus mensajes y tus búsquedas. Las facturas y los pagos se conservan mientras la ley lo exija, y tus opiniones quedan sin tu nombre.',
 ];

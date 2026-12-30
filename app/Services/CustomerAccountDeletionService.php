@@ -8,6 +8,8 @@ use App\Enums\Wallet\MarketBalanceKind;
 use App\Models\Order;
 use App\Models\User;
 use App\Models\WalletTransaction;
+use App\Services\Privacy\CopyOfACustomersData;
+use App\Services\Privacy\ForgetsACustomer;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -25,6 +27,9 @@ use Illuminate\Support\Str;
  *
  * An ORDER is history of the same kind, and it is weighed here only when `gcc.account_deletion.keep_the_row_an_order_names` says so --
  * off as it ships, because keeping a row for an order is a retention decision rather than an engineering one. config/gcc.php says why.
+ *
+ * What the shop holds beside the row -- addresses, conversations, what somebody looked at -- goes in either case, by the list of
+ * {@see \App\Services\Privacy\RecordsOfACustomer}, which also says what stays and why.
  */
 class CustomerAccountDeletionService
 {
@@ -34,15 +39,18 @@ class CustomerAccountDeletionService
     /** RFC 2606 reserves `.invalid`, so a closed account's placeholder address can never reach anybody. */
     private const CLOSED_EMAIL_DOMAIN = '@deleted.invalid';
 
+    public function __construct(private readonly ForgetsACustomer $forgetsACustomer, private readonly CopyOfACustomersData $copyOfTheirData)
+    {
+    }
+
     public function closeAccount(User $customer): void
     {
-        if ($this->holdsMoneyOrHistory($customer)) {
-            $this->anonymise($customer);
-
-            return;
-        }
-
-        $customer->delete();
+        DB::transaction(function () use ($customer): void {
+            $this->forgetsACustomer->forget(customer: $customer);
+            $customer->tokens()->update(['revoked' => true]);
+            $this->holdsMoneyOrHistory($customer) ? $this->anonymise($customer) : $customer->delete();
+        });
+        $this->copyOfTheirData->forget(customerId: $customer->id);
     }
 
     /** A balance either way round is money, so a negative one counts: it is a debt the books have to keep. */
@@ -89,36 +97,34 @@ class CustomerAccountDeletionService
      */
     private function anonymise(User $customer): void
     {
-        DB::transaction(function () use ($customer): void {
-            $customer->tokens()->update(['revoked' => true]);
-            $customer->forceFill([
-                'name' => null,
-                'f_name' => self::CLOSED,
-                'l_name' => self::CLOSED,
-                'email' => self::CLOSED . '-' . $customer->id . self::CLOSED_EMAIL_DOMAIN,
-                'phone' => self::CLOSED . '-' . $customer->id,
-                'password' => Hash::make(Str::random(64)),
-                'remember_token' => null,
-                'temporary_token' => null,
-                'image' => null,
-                'street_address' => null,
-                'city' => null,
-                'zip' => null,
-                'country' => null,
-                'house_no' => null,
-                'apartment_no' => null,
-                'cm_firebase_token' => null,
-                'cm_firebase_token_web' => null,
-                'login_medium' => null,
-                'social_id' => null,
-                'referral_code' => null,
-                'payment_card_last_four' => null,
-                'payment_card_brand' => null,
-                'payment_card_fawry_token' => null,
-                'is_active' => 0,
-                'is_phone_verified' => 0,
-                'is_email_verified' => 0,
-            ])->save();
-        });
+        $customer->forceFill([
+            'name' => null,
+            'f_name' => self::CLOSED,
+            'l_name' => self::CLOSED,
+            'email' => self::CLOSED . '-' . $customer->id . self::CLOSED_EMAIL_DOMAIN,
+            'phone' => self::CLOSED . '-' . $customer->id,
+            'password' => Hash::make(Str::random(64)),
+            'remember_token' => null,
+            'temporary_token' => null,
+            'image' => null,
+            'street_address' => null,
+            'city' => null,
+            'zip' => null,
+            'country' => null,
+            'house_no' => null,
+            'apartment_no' => null,
+            'cm_firebase_token' => null,
+            'cm_firebase_token_web' => null,
+            'login_medium' => null,
+            'social_id' => null,
+            'referral_code' => null,
+            'payment_card_last_four' => null,
+            'payment_card_brand' => null,
+            'payment_card_fawry_token' => null,
+            'is_active' => 0,
+            'is_phone_verified' => 0,
+            'is_email_verified' => 0,
+            'email_verified_at' => null,
+        ])->save();
     }
 }
