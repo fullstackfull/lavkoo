@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Services\Identity\WhoAProviderVouchesFor;
 use App\Services\Settings\MaskedCredentials;
 use App\Traits\FileManagerTrait;
 
@@ -19,6 +20,7 @@ class SocialLoginService
                     'client_id' => $request['client_id'],
                     'client_secret' => $request['client_secret'],
                     'status' => 1,
+                    WhoAProviderVouchesFor::APP_CLIENTS => implode("\n", WhoAProviderVouchesFor::listed($request->exists(WhoAProviderVouchesFor::APP_CLIENTS) ? $request[WhoAProviderVouchesFor::APP_CLIENTS] : ($data[WhoAProviderVouchesFor::APP_CLIENTS] ?? null))),
                 ];
                 // A secret the form showed as a mask is the secret that is kept (G-16).
                 $credentialArray[] = app(MaskedCredentials::class)->restore(submitted: $cred, stored: $data);

@@ -61,6 +61,9 @@
 </section>
 
 <ul class="k-warns">
+    @foreach ($panel['left_open'] ?? [] as $open)
+        <li data-loud="{{ $open['loud'] }}"><b>{{ $open['title'] }}</b>@if ($open['text'] !== '' || $open['href'])<span>{{ $open['text'] }} @if ($open['href'])<a href="{{ $open['href'] }}">{{ $open['way'] }}</a>@endif</span>@endif<x-mon.server-says :remedy="$open['server']" /></li>
+    @endforeach
     @if ($collection['state'] !== 'ok')
         <li data-loud="{{ $collection['state'] === 'failed' ? 'warning' : 'info' }}"><b>{{ translate('the_book_of_requests_does_not_answer_so_nothing_at_the_doors_is_counted') }}</b><x-mon.server-says :note="$collection['note']" :remedy="$collection['remedy'] ?? null" /></li>
     @elseif ($collection['range_exceeds_retention'])

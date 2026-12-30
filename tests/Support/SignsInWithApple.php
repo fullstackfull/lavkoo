@@ -39,6 +39,15 @@ trait SignsInWithApple
             $table->string('temporary_token')->nullable();
         });
 
+        if (!Schema::hasTable('login_setups')) {
+            Schema::create('login_setups', static function (Blueprint $table): void {
+                $table->id();
+                $table->string('key');
+                $table->text('value')->nullable();
+                $table->timestamps();
+            });
+        }
+
         $apple = [
             'team_id' => 'TEAM', 'key_id' => 'KEY', 'client_id' => 'shop.test', 'service_file' => 'key.p8',
             'redirect_url' => 'https://shop.test/apple',
