@@ -54,7 +54,7 @@ class TheOwnerKeepsTheProfilesInThePanelTest extends ProfilesOfTheWholeShopTestC
         $this->get(route('admin.profiles.create'))->assertOk();
         $this->get(route('admin.profiles.edit', $huda))->assertOk()->assertSee('name="words[sa][name]"', false)->assertSee('name="products[0][id]" value="' . WholeShop::PRODUCT . '"', false);
         $this->get(route('admin.profiles.types.index'))->assertOk();
-        $this->get(route('admin.profiles.settings.show'))->assertOk()->assertSee('settings[system.on]', false)->assertDontSee('settings[system.app]', false);
+        $this->get(route('admin.profiles.settings.show'))->assertOk()->assertSee('settings[system.on]', false)->assertSee('settings[system.app]', false);
         $this->get(route('admin.profiles.settings.show', ['step' => 'type', 'id' => $huda->type_id]))->assertOk()->assertDontSee('settings[system.on]', false);
         $this->get(route('admin.profiles.settings.show', ['step' => 'profile', 'id' => $huda->id]))->assertOk()->assertSee('settings[look.card]', false);
     }

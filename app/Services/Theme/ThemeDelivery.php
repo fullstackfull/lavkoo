@@ -10,6 +10,7 @@ use App\Models\SocialMedia;
 use App\Models\ThemeBlock;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
+use App\Services\Profiles\ProfilesInTheApp;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Theme\Components\ComponentLibrary;
 use App\Services\Theme\Components\ContainerAreas;
@@ -146,7 +147,7 @@ class ThemeDelivery
             return Cache::remember(
                 StorefrontContext::current()->scopedCacheKey(
                     self::CACHE_PREFIX . $page . '_' . $this->fingerprint($viewer)
-                        . $this->campaignKeyPart($page) . $this->experimentKeyPart($assignments),
+                        . $this->profilesStamp() . $this->campaignKeyPart($page) . $this->experimentKeyPart($assignments),
                 ),
                 self::CACHE_TTL,
                 fn () => $this->build($page, $viewer, null, $assignments),
@@ -577,6 +578,8 @@ class ThemeDelivery
             'brand_story', 'brand_showcase' => $this->brandOf((int) ($settings['brand_id'] ?? 0)),
             'category_showcase' => $this->showcaseOf($settings),
             'vendor_showcase' => $this->shopOf($settings),
+            'identity_rail' => app(ProfilesInTheApp::class)->rail($settings),
+            'identity_feature' => app(ProfilesInTheApp::class)->feature($settings),
             'blog_posts' => ['posts' => $this->resolver->blogPosts(limit: (int) ($settings['limit'] ?? 3))->map($this->postAsRead(...))->values()->all()],
             'trending_searches' => ['terms' => $this->resolver->searchTerms(settings: $settings, blocks: $blocks)
                 ->map(fn (object $term): array => array_filter(['term' => $term->term, 'searches' => $term->searches, 'action' => $term->link === null ? null : $this->actions->resolve($term->link)],
@@ -819,6 +822,14 @@ class ThemeDelivery
     }
 
     /** The cache-key fragment the live campaign set contributes; empty when none is live. */
+    /** What moves when the people a page shows do. Null while the app shows none, which keeps every stamp and key it had. */
+    private function profilesStamp(): ?string
+    {
+        $stamp = rescue(static fn (): string => app(ProfilesInTheApp::class)->stamp(), '', false);
+
+        return $stamp === '' ? null : 'p' . $stamp;
+    }
+
     private function campaignKeyPart(string $page): string
     {
         $stamp = $this->campaignStamp($page);
@@ -840,7 +851,7 @@ class ThemeDelivery
             return $stamp;
         }
 
-        return implode('-', array_filter([$version->checksum, $this->sharedIdentityStamp($version), $stamp], static fn (?string $part): bool => $part !== null));
+        return implode('-', array_filter([$version->checksum, $this->sharedIdentityStamp($version), $this->profilesStamp(), $stamp], static fn (?string $part): bool => $part !== null));
     }
 
     /**

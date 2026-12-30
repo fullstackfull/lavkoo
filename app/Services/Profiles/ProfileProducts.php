@@ -86,11 +86,11 @@ class ProfileProducts
     }
 
     /** @return Collection<int, PublicProfile> who recommends a product, each with what they say (`says`) */
-    public function whoChose(Product $product): Collection
+    public function whoChose(Product $product, string $surface = 'web'): Collection
     {
         $lines = static fn (Builder $lists) => $lists->where('is_shown', true)->whereHas('products', static fn (Builder $goods) => $goods->whereKey($product->id));
 
-        return PublicProfile::query()->shown()->with(['type', 'shop', 'translations'])->whereHas('collections', $lines)
+        return PublicProfile::query()->shown($surface)->with(['type', 'shop', 'translations'])->whereHas('collections', $lines)
             ->orderByDesc('is_featured')->orderBy('sort')->orderBy('id')->limit(self::NAMED_BESIDE_A_PRODUCT * 4)->get()
             ->filter(fn (PublicProfile $profile): bool => $this->settings->get('content.chosen_by', profile: $profile))
             ->take(self::NAMED_BESIDE_A_PRODUCT)

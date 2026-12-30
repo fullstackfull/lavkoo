@@ -45,14 +45,14 @@ class ProfileDirectory
      *
      * @return Collection<int, array<string, mixed>> cards
      */
-    public function called(string $words, int $most = 4): Collection
+    public function called(string $words, int $most = 4, string $surface = 'web'): Collection
     {
         $words = mb_substr(trim($words), 0, 60);
-        if (mb_strlen($words) < 2 || !$this->system->isShownOn('web')) {
+        if (mb_strlen($words) < 2 || !$this->system->isShownOn($surface)) {
             return collect();
         }
 
-        return $this->cards->ofEach($this->named($this->shown(), $words)->orderByDesc('is_featured')->orderBy('sort')->orderBy('id')->limit($most)->get());
+        return $this->cards->ofEach($this->named($this->shown($surface), $words)->orderByDesc('is_featured')->orderBy('sort')->orderBy('id')->limit($most)->get());
     }
 
     /**

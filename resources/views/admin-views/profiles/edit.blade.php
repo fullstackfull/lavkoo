@@ -23,7 +23,7 @@
                         @foreach (PublicProfile::STATUSES as $status)<option value="{{ $status }}" @selected(old('status', $profile->status) === $status)>{{ ProfileSettingWords::status($status) }}</option>@endforeach
                     </select>
                 </x-k.line>
-                @foreach (['on_web' => translate('shown_on_the_website'), 'is_verified' => translate('verified_by_this_shop'), 'is_featured' => translate('stands_first')] as $switch => $label)
+                @foreach (['on_web' => translate('shown_on_the_website'), 'on_app' => translate('shown_in_the_app'), 'is_verified' => translate('verified_by_this_shop'), 'is_featured' => translate('stands_first')] as $switch => $label)
                     <x-k.line :label="$label" :for="$switch" kind="switch">
                         <input type="hidden" name="{{ $switch }}" value="0">
                         <label class="switcher"><input class="switcher_input" type="checkbox" id="{{ $switch }}" name="{{ $switch }}" value="1" @checked(old($switch, $profile->getAttribute($switch)))><span class="switcher_control"></span></label>

@@ -5,7 +5,7 @@ use App\Services\Profiles\ProfileSettingRegistry;
 
 return [
     'order' => 274, 'category' => 'vendors', 'performance' => 'medium', 'accessibility' => ['needs_heading'],
-    'app' => 'the_app_does_not_show_the_people_of_the_shop_yet',
+    'app' => ['version' => 1, 'engine' => 3],
     'preview' => 'showcase', 'label' => 'one_person_or_shop', 'pages' => ['home'],
     'hint' => 'one_of_them_large_with_the_products_they_recommend',
     'schema' => [

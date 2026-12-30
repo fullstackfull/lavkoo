@@ -43,7 +43,7 @@ class ProfileRequest extends FormRequest
             'visible_until' => ['nullable', 'date', 'after:visible_from'],
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:' . getFileUploadMaxSize(unit: 'kb')],
             'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:' . getFileUploadMaxSize(unit: 'kb')],
-            'on_web' => ['boolean'], 'is_featured' => ['boolean'], 'is_verified' => ['boolean'], 'without_avatar' => ['boolean'], 'without_cover' => ['boolean'],
+            'on_web' => ['boolean'], 'on_app' => ['boolean'], 'is_featured' => ['boolean'], 'is_verified' => ['boolean'], 'without_avatar' => ['boolean'], 'without_cover' => ['boolean'],
         ]);
     }
 

@@ -58,7 +58,7 @@ abstract class ProfilesOfTheWholeShopTestCase extends TestCase
     protected function turnOn(array $more = []): void
     {
         $sheets = app(ProfileSheets::class);
-        $sheet = $sheets->keepDraft($sheets->find('store'), ['system.on' => true, 'system.web' => true] + $more);
+        $sheet = $sheets->keepDraft($sheets->find('store'), $more + ['system.on' => true, 'system.web' => true]);
         $sheets->publish(sheet: $sheet, seenRevision: (int) $sheet->revision);
         $this->app->forgetScopedInstances();
     }

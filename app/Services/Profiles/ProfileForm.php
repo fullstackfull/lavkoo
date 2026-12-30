@@ -45,6 +45,7 @@ class ProfileForm
         DB::transaction(function () use ($profile, $sent): void {
             $this->writer->change($profile, $this->own($sent) + [
                 'on_web' => (bool) ($sent['on_web'] ?? false),
+                'on_app' => (bool) ($sent['on_app'] ?? false),
                 'is_featured' => (bool) ($sent['is_featured'] ?? false),
                 'sort' => (int) ($sent['sort'] ?? 0),
                 'video_url' => $sent['video_url'] ?? null,

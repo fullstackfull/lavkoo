@@ -6274,7 +6274,7 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 6249 | موضعها في الصورة | Where it is in the picture | a shared part of the platform | `where_it_is_in_the_picture` (sa, ae, ks) | | |
 | 6250 | الاسم في هذه القائمة | Name in this list | a shared part of the platform | `name_in_this_list` (sa, ae, ks) | | |
 | 6251 | لا يراه غيرك | Only you see it | a name put together in code | `only_you_see_it` (sa, ae, ks) | | |
-| 6252 | خطوة | Step | the panel of the platform, the panel of a shop, the website | `step` (sa, ae, ks) | | |
+| 6252 | خطوة | Step | the panel of the platform, the panel of a shop, the website, the apps | `step` (sa, ae, ks) | | |
 | 6253 | عمود | Column | the panel of the platform, the panel of a shop | `column` (sa, ae, ks) | | |
 | 6254 | ممتلئ | Filled / Full | the panel of the platform, the website | `look_option_primary` (sa, ae, ks)<br>`full` (sa, ae, ks) | | |
 | 6255 | هادئ | Quiet | the panel of the platform, the website, a message or a paper | `look_option_quiet` (sa, ae, ks)<br>`quiet` (sa, ae, ks)<br>`it_is_quiet` (sa, ae, ks) | | |
@@ -16942,7 +16942,7 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 16917 | حدود المتجر | Limits of the shop | a shared part of the platform | `what_the_shop_allows` (sa, ae, ks) | | |
 | 16918 | عرض المشاهير والمتاجر | People and shops are shown | a shared part of the platform | `the_profiles_are_on` (sa, ae, ks) | | |
 | 16919 | يظهر في الموقع | Shown on the website | the panel of the platform | `shown_on_the_website` (sa, ae, ks) | | |
-| 16920 | يظهر في التطبيق | Shown in the app | a shared part of the platform | `shown_in_the_app` (sa, ae, ks) | | |
+| 16920 | يظهر في التطبيق | Shown in the app | the panel of the platform | `shown_in_the_app` (sa, ae, ks) | | |
 | 16921 | ترتيب القائمة | Order of the list | a shared part of the platform | `order_of_the_list` (sa, ae, ks) | | |
 | 16922 | العدد في الصفحة الواحدة | How many on a page | a shared part of the platform | `how_many_on_a_page` (sa, ae, ks) | | |
 | 16923 | عدد المتابعين | The number of followers | a shared part of the platform | `the_number_of_followers` (sa, ae, ks) | | |
@@ -17058,7 +17058,7 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 17033 | نص صفحة القائمة | Text of the list page | the panel of the platform | `text_of_the_list_page` (sa, ae, ks) | | |
 | 17034 | إن تُركت فارغة استُخدمت الكلمة المعتادة. | Left empty, the standard word is used. | the panel of the platform | `left_empty_the_word_of_the_platform_stands` (sa, ae, ks) | | |
 | 17035 | بطاقات للأشخاص والمتاجر، وكل بطاقة تفتح صفحة صاحبها. | Cards of people and shops, each leading to its own page. | a shared part of the platform | `cards_of_the_people_and_shops_each_leading_to_its_own_page` (sa, ae, ks) | | |
-| 17036 | لا يعرض التطبيق هذه البطاقات بعد، وتظهر في الموقع فقط. | The app does not show these cards yet. The website does. | a shared part of the platform | `the_app_does_not_show_the_people_of_the_shop_yet` (sa, ae, ks) | | |
+| 17036 | لا يعرض التطبيق هذه البطاقات بعد، وتظهر في الموقع فقط. | The app does not show these cards yet. The website does. | a name put together in code | `the_app_does_not_show_the_people_of_the_shop_yet` (sa, ae, ks) | | |
 | 17037 | من يظهر هنا | Whom to show | a shared part of the platform | `which_people` (sa, ae, ks) | | |
 | 17038 | اختيارهم بنفسك | Choose them yourself | a shared part of the platform | `choose_them_yourself` (sa, ae, ks) | | |
 | 17039 | اتركه فارغًا ليظهروا بترتيب قائمتك. | Leave it empty to show them in the order of your list. | a shared part of the platform | `leave_empty_to_show_them_in_the_order_of_the_list` (sa, ae, ks) | | |

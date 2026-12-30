@@ -25,18 +25,18 @@ class ProfileSections
 
     /**
      * @param array<string, mixed> $settings of an `identity_rail`
-     * @return array{cards: Collection<int, array<string, mixed>>, look: array<string, mixed>, way: ?string}
+     * @return array{cards: Collection<int, array<string, mixed>>, look: array<string, mixed>, way: ?string, kind: ?ProfileType}
      */
-    public function rail(array $settings): array
+    public function rail(array $settings, string $surface = 'web'): array
     {
         $type = $this->typeOf($settings);
         $look = $this->cards->look(type: $type, asked: $settings['card'] ?? self::AS_SET);
-        if (!$this->system->isShownOn('web')) {
-            return ['cards' => collect(), 'look' => $look, 'way' => null];
+        if (!$this->system->isShownOn($surface)) {
+            return ['cards' => collect(), 'look' => $look, 'way' => null, 'kind' => null];
         }
 
         $picked = array_values(array_filter(array_map(intval(...), explode(',', (string) ($settings['profile_ids'] ?? '')))));
-        $profiles = $this->directory->shown()
+        $profiles = $this->directory->shown($surface)
             ->when($picked !== [], static fn (Builder $query) => $query->whereKey($picked))
             ->when($picked === [] && $type !== null, static fn (Builder $query) => $query->ofTypes([$type->id]))
             ->orderByDesc('is_featured')->orderBy('sort')->orderBy('id')
@@ -45,10 +45,13 @@ class ProfileSections
             $profiles = $profiles->sortBy(static fn (PublicProfile $profile): int => (int) array_search($profile->id, $picked, true))->values();
         }
 
+        $listed = $type !== null && in_array($type->prefix, ProfileAddresses::LISTED, true) ? $type : null;
+
         return [
             'cards' => $this->cards->ofEach($profiles, look: $look['card']),
             'look' => $look,
-            'way' => $type !== null && in_array($type->prefix, ProfileAddresses::LISTED, true) ? url($type->prefix) : null,
+            'way' => $listed !== null ? url($listed->prefix) : null,
+            'kind' => $listed,
         ];
     }
 
@@ -56,9 +59,9 @@ class ProfileSections
      * @param array<string, mixed> $settings of an `identity_feature`
      * @return array{card: array<string, mixed>, look: array<string, mixed>, goods: Collection<int, \App\Models\Product>}|null
      */
-    public function feature(array $settings): ?array
+    public function feature(array $settings, string $surface = 'web'): ?array
     {
-        $profile = $this->system->isShownOn('web') && (int) ($settings['profile_id'] ?? 0) > 0 ? $this->directory->shown()->find((int) $settings['profile_id']) : null;
+        $profile = $this->system->isShownOn($surface) && (int) ($settings['profile_id'] ?? 0) > 0 ? $this->directory->shown($surface)->find((int) $settings['profile_id']) : null;
         if ($profile === null) {
             return null;
         }

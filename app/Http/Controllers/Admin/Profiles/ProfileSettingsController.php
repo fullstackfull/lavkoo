@@ -23,9 +23,6 @@ use Illuminate\Support\Carbon;
 /** The settings of the profiles at one step (the shop, a type, one profile): written beside those in force, looked at, then put in force. */
 class ProfileSettingsController extends Controller
 {
-    /** Nothing in the app reads the profiles yet, so its switch is not offered. */
-    private const NOT_OFFERED = ['system.app'];
-
     public function __construct(private readonly ProfileSheets $sheets, private readonly ProfileSettings $settings)
     {
     }
@@ -46,7 +43,7 @@ class ProfileSettingsController extends Controller
                 $of instanceof PublicProfile => $of->said('name') ?? (string) $of->shop?->name,
                 default => null,
             },
-            'groups' => collect(ProfileSettingRegistry::at($step))->except(self::NOT_OFFERED)->groupBy('group', preserveKeys: true),
+            'groups' => collect(ProfileSettingRegistry::at($step))->groupBy('group', preserveKeys: true),
             'above' => fn (string $key): array => $this->above(key: $key, step: $step, type: $type),
             'allowed' => $this->settings->get('limits.cards'),
             'history' => $sheet->exists ? $this->sheets->history($sheet) : collect(),
@@ -63,13 +60,12 @@ class ProfileSettingsController extends Controller
             'publish_at' => ['nullable', 'date', 'after:now'],
         ]);
         $sheet = $this->sheets->find(scope: $step, scopeId: $id);
-        $kept = array_intersect_key($sheet->live ?? [], array_flip(self::NOT_OFFERED));
         $plan = $sent['do'] === 'draft' && !empty($sent['publish_at']) ? Carbon::parse($sent['publish_at']) : null;
 
         if ($sheet->exists && $sheet->revision !== (int) $sent['seen']) {
             return $this->changedMeanwhile();
         }
-        $sheet = $this->sheets->keepDraft(sheet: $sheet, values: ($sent['settings'] ?? []) + $kept, by: auth('admin')->id(), publishAt: $plan);
+        $sheet = $this->sheets->keepDraft(sheet: $sheet, values: $sent['settings'] ?? [], by: auth('admin')->id(), publishAt: $plan);
 
         if ($sent['do'] === 'look') {
             return $this->look($sheet);
