@@ -2,9 +2,13 @@
 
 namespace Tests\Feature\Storefront;
 
+use App\Enums\Fulfillment\ProviderCode;
 use App\Models\Admin;
+use App\Services\Fulfillment\Support\ProviderConfig;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ViewErrorBag;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\BecomesAShopOfAnotherCountry;
 use Tests\Support\PublicAnswers\OpensTheWholeShop;
 use Tests\TestCase;
 
@@ -14,6 +18,7 @@ use Tests\TestCase;
  */
 class ThePanelTakesItsExamplesFromTheShopsCountryTest extends TestCase
 {
+    use BecomesAShopOfAnotherCountry;
     use OpensTheWholeShop;
 
     protected function setUp(): void
@@ -44,5 +49,36 @@ class ThePanelTakesItsExamplesFromTheShopsCountryTest extends TestCase
                 $this->assertDoesNotMatchRegularExpression('/dhaka|bkash|nagad|rocket|دكا|بيكاش|بكاش|ناجاد|রকেট|ঢাকা|ढाका|बिकाश/iu', $help, "{$drawer} in {$language}");
             }
         }
+    }
+
+    /** @return array<string, array{0: string, 1: string, 2: string}> the country, its number as the world dials it, and as its people do */
+    public static function numbers(): array
+    {
+        return [
+            'Saudi Arabia' => ['SA', '009665XXXXXXXX', '05XXXXXXXX'],
+            'Syria' => ['SY', '009639XXXXXXXX', '09XXXXXXXX'],
+            'Iraq' => ['IQ', '009647XXXXXXXXX', '07XXXXXXXXX'],
+            'Kuwait, where nobody writes a zero before a number' => ['KW', '009655XXXXXXX', '5XXXXXXX'],
+        ];
+    }
+
+    /** DEF-PORT-164. */
+    #[DataProvider('numbers')]
+    public function test_the_warehouse_of_torod_shows_how_a_number_of_the_shops_country_is_written(string $country, string $abroad, string $athome): void
+    {
+        $this->becomeAShopOf($country);
+
+        preg_match('~<select[^>]*name="phone_format".*?</select>~s', $this->theFieldsOfTorod(), $field);
+        preg_match_all('~<option value="(\w+)"[^>]*>([^<]+)</option>~', $field[0], $choices);
+
+        $this->assertSame(['international_00' => $abroad, 'local' => $athome], array_combine($choices[1], $choices[2]));
+    }
+
+    private function theFieldsOfTorod(): string
+    {
+        return view('admin-views.fulfillment.partials._torod-fields', [
+            'config' => new ProviderConfig(provider: ProviderCode::TorodPoint, enabled: false, baseUrl: '', settings: [], credentials: []), 'secrets' => [], 'secretField' => static fn (string $name): string => '', 'defaultCompanyId' => null, 'page' => [],
+            'stockField' => ['path' => null, 'stated' => false], 'provider' => 'torod_point',
+        ])->render();
     }
 }

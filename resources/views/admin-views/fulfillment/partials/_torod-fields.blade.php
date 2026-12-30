@@ -1,4 +1,5 @@
 {{-- Torod Point specific settings, one chapter for each thing it is told. Variables from provider.blade.php: $config, $secrets, $secretField, $defaultCompanyId, $page. --}}
+@php use App\Services\Storefront\HomeCountry; @endphp
 <x-k.part :title="translate('fulfillment_api_credentials')" :lead="translate('fulfillment_api_credentials_help')">
     <x-k.line :label="translate('company_id')" for="company_id" :hint="$defaultCompanyId !== null ? translate('company_id_help') . ' ' . $defaultCompanyId : null"><input class="form-control" id="company_id" name="company_id" inputmode="numeric" value="{{ old('company_id', $config->string('company_id')) }}" placeholder="{{ $defaultCompanyId }}"></x-k.line>
     <x-k.line :label="translate('username')" for="fulfillment_username"><input class="form-control" id="fulfillment_username" name="fulfillment_username" autocomplete="off" placeholder="{{ $secretField('fulfillment_username') }}">
@@ -16,8 +17,8 @@
 <x-k.part :title="translate('warehouse_orders')">
     @include('admin-views.fulfillment.partials._storefront-country-field')
     <x-k.line :label="translate('receiver_phone_format')" for="phone_format"><select class="form-select" id="phone_format" name="phone_format">
-        <option value="international_00" @selected(old('phone_format', $config->string('phone_format', 'international_00')) === 'international_00')>00966XXXXXXXXX</option>
-        <option value="local" @selected(old('phone_format', $config->string('phone_format')) === 'local')>05XXXXXXXX</option>
+        <option value="international_00" @selected(old('phone_format', $config->string('phone_format', 'international_00')) === 'international_00')>00{{ HomeCountry::diallingCode() . HomeCountry::numberLike(hidden: 'X') }}</option>
+        <option value="local" @selected(old('phone_format', $config->string('phone_format')) === 'local')>{{ HomeCountry::nationalNumberLike(hidden: 'X') }}</option>
     </select></x-k.line>
     <x-k.line :label="translate('default_parcel_weight_kg')" for="default_weight_kg"><input class="form-control" id="default_weight_kg" name="default_weight_kg" value="{{ old('default_weight_kg', $config->get('default_weight_kg', 1)) }}" type="number" step="0.1" min="0"></x-k.line>
     <x-k.line :label="translate('cost_field_carries')" for="cost_source" :hint="translate('cost_field_help')"><select class="form-select" id="cost_source" name="cost_source">

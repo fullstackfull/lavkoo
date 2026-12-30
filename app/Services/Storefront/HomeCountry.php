@@ -55,6 +55,12 @@ final class HomeCountry
         return self::read('mobiles_begin_with') . str_repeat($hidden, $length - 1);
     }
 
+    /** The same number as people of this country write it among themselves, with the zero before it where they write one. */
+    public static function nationalNumberLike(string $hidden = 'x'): string
+    {
+        return (self::configured('phone.trunk_zero') ?? true ? '0' : '') . self::numberLike($hidden);
+    }
+
     /** Whether the shop's money is written with the number of decimals typed in the panel, instead of those the standard gives its currency. */
     public static function writesDecimalsAsTyped(): bool
     {
