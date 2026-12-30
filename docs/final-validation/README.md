@@ -93,7 +93,7 @@
 | P0 | 0 | 0 | 0 |
 | P1 | 48 | 48 | 0 |
 | P2 | 230 | 230 | 0 |
-| P3 | 268 | 267 | 1 |
+| P3 | 269 | 268 | 1 |
 | UX | 63 | 62 | 1 |
 | Performance | 3 | 3 | 0 |
 | Compatibility | 2 | 2 | 0 |
@@ -738,6 +738,7 @@
 | DEF-PORT-229 | P2 | The seller app could not open the invoice of a sale that keeps no address | all | reading the empty address left an error of the reader of JSON behind, and the answer that carried the order was refused with it | `an empty address is read as an empty object, which leaves no error, and is answered as before` | PASSED |
 | DEF-PORT-230 | P3 | Five sections stood in the picker of the theme studio as an empty tile | all | they came with shapes the style sheet of the studio had no drawing for | `the four shapes are drawn in the colours of the panel` | PASSED |
 | DEF-PORT-231 | P2 | The first digits of a price a seller typed were cut away in the field | all | the price and its discount stood side by side on a narrow card, and the sign of the currency took a part of each: 83 pixels were left for the figure | `each of the two has the width of the card; the blanks of the bonus rule grow with their figure and the limits of the wallet are wider` | PASSED |
+| DEF-PORT-232 | P3 | The studio went on saying that a version cannot be published after its section was filled in | all | a save told the preview and nothing else: the notices, the panel that publishes, the mark of the row and the line above the fields were read only when the page was opened | `after a save the four are read again while something is said to be missing, and whenever the panel that publishes is opened or a section is shown or hidden` | PASSED |
 | DEF-SEC-01 | Security | Guesses at the password of one shop or one rider were counted per address of the network only | SA, AE, KW, QA, BH, OM, EG, SY | RouteServiceProvider limiter auth | `8abae13c4` | PASSED: refused with 429 after thirty tries on one account from different addresses |
 | DEF-SEC-02 | Security | No answer told the browser how the page may be used (frames, type guessing, referrer) | SA, AE, KW, QA, BH, OM, EG, SY | no middleware wrote the headers | `8abae13c4` | PASSED: WhatEveryAnswerTellsTheBrowserTest |
 | DEF-SEC-03 | P2 | Five addresses answered 500 to a request without its fields or with a page size that is no number | SA, AE, KW, QA, BH, OM, EG, SY | the fields were read before they were asked for | `8abae13c4` | PASSED: they answer 422, 403 or 200 |

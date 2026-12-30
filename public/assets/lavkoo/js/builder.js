@@ -1951,12 +1951,7 @@
             var phone = document.getElementById('tb-onphone-panel');
             if (phone) phone.hidden = true;
             panel.hidden = !panel.hidden;
-            var pictures = document.getElementById('ts-publish-demo');
-            if (panel.hidden || !pictures) return;
-            readAgain().then(function (fresh) {
-                var now = fresh.getElementById('ts-publish-demo');
-                pictures.replaceChildren.apply(pictures, now ? Array.from(now.childNodes) : []);
-            });
+            if (!panel.hidden) readAgain().then(sayWhatStandsInTheWay);
         });
     })();
 
@@ -2058,6 +2053,7 @@
                 window.themeBuilder.onSaved();
                 tellContext();
                 refreshPreview();
+                readAgain().then(sayWhatStandsInTheWay);
             });
     }
 
@@ -2077,6 +2073,47 @@
                 return fresh;
             });
         });
+    }
+
+    /** What stands between this draft and the customers, as it is after the last save: the notices, the panel that publishes, the mark of each row and the line above the fields. */
+    function sayWhatStandsInTheWay(fresh) {
+        var notices = document.getElementById('ts-notices');
+        var renewed = fresh.getElementById('ts-notices');
+        if (notices && renewed && notices.innerHTML !== renewed.innerHTML) {
+            var wasOpen = notices.querySelector('.tb-note--stop[open]');
+            notices.innerHTML = renewed.innerHTML;
+            var stop = notices.querySelector('.tb-note--stop');
+            if (wasOpen && stop) stop.open = true;
+        }
+
+        // The words somebody is writing for this version stay while it could be published before and still can.
+        var panel = document.getElementById('tb-publish-panel');
+        var fresher = fresh.getElementById('tb-publish-panel');
+        var pictures = document.getElementById('ts-publish-demo');
+        var newPictures = fresh.getElementById('ts-publish-demo');
+        if (pictures && newPictures) {
+            pictures.innerHTML = newPictures.innerHTML;
+        } else if (panel && fresher) {
+            panel.innerHTML = fresher.innerHTML;
+        }
+
+        structure.querySelectorAll('.tb-item').forEach(function (item) {
+            var there = fresh.querySelector('#tb-structure .tb-item[data-id="' + item.dataset.id + '"]');
+            var mark = item.querySelector('[data-not-ready]');
+            var newMark = there && there.querySelector('[data-not-ready]');
+            if (!there || !mark && !newMark) return;
+            if (mark && newMark) { mark.replaceWith(newMark); return; }
+            if (newMark) { item.querySelector('.tb-item__label').after(newMark); return; }
+            mark.remove();
+            if (String(item.dataset.id) !== String(state.sectionId)) return;
+            state.dataNote = null;
+            inspector.querySelectorAll('.tb-data-note').forEach(function (note) { note.remove(); });
+        });
+    }
+
+    /** After a save, only while something is said to be missing: a design that lacks nothing is not read again with every word. */
+    function askWhatStillStandsInTheWay() {
+        if (document.querySelector('#ts-notices .tb-note--stop, #tb-structure [data-not-ready]')) readAgain().then(sayWhatStandsInTheWay);
     }
 
     /** Reads the rows and the notices of the page again and leaves everything else of the editor where it is. */
@@ -2287,6 +2324,7 @@
             window.themeBuilder.onSaved();
             setStatus(editSequence === savedAt ? T.saved : T.unsaved, editSequence === savedAt ? 'saved' : 'saving');
             refreshPreview();
+            if (editSequence === savedAt) askWhatStillStandsInTheWay();
         }).catch(function () { setStatus(T.failed, 'error'); });
     }
 
