@@ -96,7 +96,7 @@ final class FollowsUpPayments
 
         if (!$payment->is_paid) {
             $this->ask(payment: $payment, isDry: false);
-        } elseif ($payment->success_hook === HookOfASettledPayment::WRITES_THE_ORDERS) {
+        } elseif (HookOfASettledPayment::writesTheOrdersOf(payment: $payment)) {
             $this->hook->run(payment: $payment);
         }
     }

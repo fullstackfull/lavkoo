@@ -43,6 +43,9 @@ const ALSO_RELIES_ON = [
     '2027_03_29_100000_find_the_wallet_and_the_books_of_one_owner' => [
         'seller_wallets' => ['seller_id'], 'deliveryman_wallets' => ['delivery_man_id'], 'order_transactions' => ['order_id'],
     ],
+    '2027_04_01_100000_find_the_basket_of_one_customer' => [
+        'carts' => ['customer_id', 'is_guest', 'cart_group_id', 'product_id'], 'cart_shippings' => ['cart_group_id'],
+    ],
 ];
 
 /** @var array<string, string> migration => why it may rightly add nothing to a database that has everything it relies on */

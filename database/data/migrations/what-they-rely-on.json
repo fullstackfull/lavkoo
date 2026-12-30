@@ -2213,8 +2213,15 @@
         "creates": [],
         "adds": [],
         "relies_on": {
-            "cart_shippings": [],
-            "carts": []
+            "cart_shippings": [
+                "cart_group_id"
+            ],
+            "carts": [
+                "cart_group_id",
+                "customer_id",
+                "is_guest",
+                "product_id"
+            ]
         },
         "changes_structure": true,
         "may_add_nothing": null
@@ -2223,23 +2230,14 @@
         "creates": [
             "payment_follow_ups"
         ],
-        "adds": [
-            "payment_id",
-            "state",
-            "reason",
-            "times_asked",
-            "next_ask_at",
-            "build_attempts",
-            "next_build_at",
-            "order_group_id",
-            "paid_amount",
-            "ordered_amount",
-            "currency_code",
-            "customer_told_at",
-            "closed_at",
-            "closed_by",
-            "note"
-        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_04_02_100100_find_the_payments_that_are_still_open": {
+        "creates": [],
+        "adds": [],
         "relies_on": {
             "payment_requests": [
                 "created_at",

@@ -99,7 +99,7 @@ final class PaymentFollowUps
             ]);
             Log::critical('payments.paid_and_no_order', ['payment' => $case->payment_id, 'reason' => $reason, 'attempts' => $attempts]);
 
-            $isTheirOrder = (int) $payment['is_paid'] === 1 && $payment['success_hook'] === HookOfASettledPayment::WRITES_THE_ORDERS;
+            $isTheirOrder = (int) $payment['is_paid'] === 1 && HookOfASettledPayment::writesTheOrdersOf(payment: $payment);
             $isRecent = now()->subDays(self::DAYS_THE_CUSTOMER_IS_TOLD_WITHIN)->lessThan($payment['created_at']);
             if ($isTheirOrder && $isRecent && ($isFinal || $attempts >= self::ATTEMPTS_BEFORE_THE_CUSTOMER_IS_TOLD)) {
                 $this->tellTheCustomer(case: $case, payment: $payment);

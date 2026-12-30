@@ -8,9 +8,6 @@ use Illuminate\Support\Facades\Schema;
 /**
  * What is still to be done about a payment after its customer left: asked at its gateway whether it was paid, its order built again, or looked at by the
  * administration. One row a payment, written by {@see \App\Services\Payments\PaymentFollowUps} and by nothing else.
- *
- * With it, two indexes on `payment_requests`, whose rows the scheduled run finds by their state and age and an order's page finds by their reference.
- * Additive: an equal index under another name is left as it is.
  */
 return new class extends Migration {
     public function up(): void
@@ -43,17 +40,6 @@ return new class extends Migration {
                 $table->index(['state', 'updated_at']);
             });
         }
-
-        if (Schema::hasColumns('payment_requests', ['is_paid', 'created_at', 'transaction_id'])) {
-            Schema::table('payment_requests', static function (Blueprint $table): void {
-                if (!self::isFoundBy(['is_paid', 'created_at'])) {
-                    $table->index(['is_paid', 'created_at'], 'payment_requests_paid_since_index');
-                }
-                if (!self::isFoundBy(['transaction_id'])) {
-                    $table->index(['transaction_id'], 'payment_requests_transaction_index');
-                }
-            });
-        }
     }
 
     /** What was decided about a payment is not known anywhere else, so a table that holds it is not dropped. */
@@ -66,17 +52,5 @@ return new class extends Migration {
 
             Schema::drop('payment_follow_ups');
         }
-
-        foreach (['payment_requests_paid_since_index', 'payment_requests_transaction_index'] as $index) {
-            if (Schema::hasTable('payment_requests') && Schema::hasIndex('payment_requests', $index)) {
-                Schema::table('payment_requests', static fn (Blueprint $table) => $table->dropIndex($index));
-            }
-        }
-    }
-
-    /** @param list<string> $columns */
-    private static function isFoundBy(array $columns): bool
-    {
-        return array_any(Schema::getIndexes('payment_requests'), static fn (array $index): bool => array_slice($index['columns'], 0, count($columns)) === $columns);
     }
 };

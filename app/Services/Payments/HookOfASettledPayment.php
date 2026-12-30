@@ -36,6 +36,12 @@ final class HookOfASettledPayment
     {
     }
 
+    /** @param PaymentRequest|array<string, mixed> $payment */
+    public static function writesTheOrdersOf(PaymentRequest|array $payment): bool
+    {
+        return ($payment['success_hook'] ?? null) === self::WRITES_THE_ORDERS;
+    }
+
     public function run(PaymentRequest $payment): void
     {
         $hook = (string) $payment->success_hook;
