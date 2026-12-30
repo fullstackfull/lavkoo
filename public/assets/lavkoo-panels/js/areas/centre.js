@@ -181,7 +181,8 @@
             const time = parts.length > 1 ? words.and.replace(':first', parts[0]).replace(':second', parts[1]) : parts[0];
             const said = (minutes < 0 ? words.late : words.left).replace(':time', time);
             if (clock.textContent !== said) clock.textContent = said;
-            clock.closest('.k-due')?.classList.toggle('is-late', minutes < 0);
+            const state = minutes < 0 ? 'is-late' : minutes <= words.closing ? 'is-closing' : minutes <= words.soon ? 'is-soon' : minutes < 1440 ? 'is-near' : '';
+            ['is-late', 'is-closing', 'is-soon', 'is-near'].forEach((name) => clock.closest('.k-due')?.classList.toggle(name, name === state));
         };
         tick();
         setInterval(tick, 30000);
