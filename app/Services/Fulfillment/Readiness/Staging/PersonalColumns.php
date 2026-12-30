@@ -20,12 +20,12 @@ final class PersonalColumns
     private const STAYS = [
         'the number of another row, a flag, a date or a kind, and not what a person is called' => [
             'admins.email_verified_at', 'admins.identify_type', 'amazon_feed_submissions.message_count', 'auction_commission_receipts.payer_id', 'billing_addresses.address_type',
-            'channel_return_decisions.reason_id', 'chattings.notification_receiver', 'delivery_men.identity_type', 'notification_send_attempts.recipient_type',
+            'channel_return_decisions.reason_id', 'chattings.notification_receiver', 'delivery_men.auth_token_used_at', 'delivery_men.identity_type', 'notification_send_attempts.recipient_type',
             'notification_template_mappings.recipient_field', 'oauth_clients.password_client', 'oauth_clients.personal_access_client', 'order_taxes.tax_payer', 'orders.billing_address',
             'orders.shipping_address', 'platform_admin_audit_logs.token_id', 'provider_api_logs.response_status', 'provider_city_mappings.address_city_id', 'refund_transactions.payer_id',
             'refund_transactions.payment_receiver_id', 'sales_channel_api_logs.response_status', 'seller_automation_rules.created_by_api_key_id', 'seller_bulk_jobs.created_by_api_key_id',
             'seller_webhook_deliveries.response_code', 'shipping_addresses.address_type', 'system_tax_setups.tax_payer', 'transactions.payer_id', 'transactions.payment_receiver_id',
-            'users.email_verified_at', 'users.is_email_verified', 'users.is_phone_verified',
+            'seller_staff.auth_token_used_at', 'sellers.auth_token_used_at', 'users.email_verified_at', 'users.is_email_verified', 'users.is_phone_verified',
         ],
         'a code or a sentence the program itself writes, about an order, a listing or a request and never about who asked' => [
             'amazon_feed_submissions.message_map', 'bnpl_attempt_operations.last_error_message', 'bnpl_attempt_operations.reason', 'bnpl_payment_attempts.last_error_message',

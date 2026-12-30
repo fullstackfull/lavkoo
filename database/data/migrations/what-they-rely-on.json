@@ -2233,9 +2233,15 @@
             "auth_token_used_at"
         ],
         "relies_on": {
-            "delivery_men": [],
-            "seller_staff": [],
-            "sellers": []
+            "delivery_men": [
+                "auth_token"
+            ],
+            "seller_staff": [
+                "auth_token"
+            ],
+            "sellers": [
+                "auth_token"
+            ]
         },
         "changes_structure": true,
         "may_add_nothing": null
