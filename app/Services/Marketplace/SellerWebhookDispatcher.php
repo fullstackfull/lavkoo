@@ -83,6 +83,16 @@ class SellerWebhookDispatcher
         return $this->guard->check($url);
     }
 
+    /** Whether any endpoint of this seller asked for the event: a sale does not work out a message nobody is waiting for. */
+    public function isAwaited(int|string $sellerId, string $event): bool
+    {
+        return Schema::hasTable('seller_webhooks')
+            && SellerWebhook::where('seller_id', $sellerId)
+                ->where('status', SellerWebhook::STATUS_ACTIVE)
+                ->get()
+                ->contains(static fn (SellerWebhook $webhook): bool => $webhook->wants($event));
+    }
+
     /**
      * Queue this event for every endpoint of this seller that asked for it.
      *

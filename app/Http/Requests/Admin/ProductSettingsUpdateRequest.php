@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Services\Checkout\UnitsHeldWhilePaying;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ProductSettingsUpdateRequest extends FormRequest
@@ -17,6 +18,7 @@ class ProductSettingsUpdateRequest extends FormRequest
     {
         return [
             'stock_limit' => 'sometimes|integer|min:0',
+            UnitsHeldWhilePaying::SETTING => 'sometimes|nullable|integer|min:0|max:' . UnitsHeldWhilePaying::MOST_MINUTES,
         ];
     }
 

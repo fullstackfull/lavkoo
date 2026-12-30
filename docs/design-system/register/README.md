@@ -10,8 +10,8 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 851 | 775 | 67 | 9 | 460 | 948 | 181 | 3580 | 174 |
-| [The platform panel](#the-platform-panel) | 490 | 461 | 24 | 5 | 304 | 709 | 110 | 2563 | 122 |
+| **All** | 851 | 775 | 67 | 9 | 460 | 948 | 181 | 3584 | 174 |
+| [The platform panel](#the-platform-panel) | 490 | 461 | 24 | 5 | 304 | 709 | 110 | 2567 | 122 |
 | [The vendor panel](#the-vendor-panel) | 105 | 99 | 6 | 0 | 71 | 124 | 20 | 488 | 22 |
 | [The website](#the-website) | 206 | 165 | 37 | 4 | 85 | 115 | 13 | 529 | 30 |
 | [Letters and sheets](#letters-and-sheets) | 50 | 50 | 0 | 0 | 0 | 0 | 38 | 0 | 0 |
@@ -30,7 +30,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [banner](platform/banner.json) | 4 | 4 | 0 | 0 | 0 | 4 | 0 | 29 | 4 |
 | [blog](platform/blog.json) | 7 | 6 | 1 | 0 | 12 | 22 | 0 | 100 | 17 |
 | [brand](platform/brand.json) | 3 | 3 | 0 | 0 | 2 | 5 | 0 | 15 | 8 |
-| [business-settings](platform/business-settings.json) | 46 | 42 | 4 | 0 | 9 | 42 | 29 | 293 | 13 |
+| [business-settings](platform/business-settings.json) | 46 | 42 | 4 | 0 | 9 | 42 | 29 | 294 | 13 |
 | [category](platform/category.json) | 4 | 4 | 0 | 0 | 4 | 6 | 0 | 49 | 16 |
 | [chatting](platform/chatting.json) | 1 | 1 | 0 | 0 | 0 | 1 | 0 | 1 | 0 |
 | [commerce](platform/commerce.json) | 5 | 5 | 0 | 0 | 4 | 13 | 0 | 36 | 0 |
@@ -49,7 +49,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [installation](platform/installation.json) | 9 | 9 | 0 | 0 | 0 | 5 | 0 | 22 | 0 |
 | [integrations](platform/integrations.json) | 5 | 5 | 0 | 0 | 1 | 7 | 0 | 29 | 0 |
 | [kohl](platform/kohl.json) | 2 | 2 | 0 | 0 | 2 | 2 | 2 | 37 | 4 |
-| [marketplace](platform/marketplace.json) | 32 | 32 | 0 | 0 | 16 | 83 | 7 | 156 | 1 |
+| [marketplace](platform/marketplace.json) | 32 | 32 | 0 | 0 | 16 | 83 | 7 | 159 | 1 |
 | [monitoring](platform/monitoring.json) | 35 | 35 | 0 | 0 | 7 | 19 | 1 | 63 | 0 |
 | [notification](platform/notification.json) | 2 | 2 | 0 | 0 | 0 | 3 | 0 | 6 | 2 |
 | [notification-accounts](platform/notification-accounts.json) | 1 | 1 | 0 | 0 | 1 | 2 | 0 | 9 | 0 |

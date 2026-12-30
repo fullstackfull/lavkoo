@@ -2,6 +2,7 @@
 
 namespace App\Services\SalesChannels\Dispatch;
 
+use App\Events\OrderChangedStatus;
 use App\Enums\Fulfillment\FulfillmentStatus;
 use App\Enums\SalesChannels\ChannelOrderStatus;
 use App\Enums\SalesChannels\DispatchState;
@@ -164,6 +165,7 @@ class ManagedShipmentMirror
         }
         if (!$closed) {
             DB::table('orders')->where('id', $order->id)->update(array_intersect_key(['order_status' => 'canceled', 'updated_at' => now()], array_flip(Schema::getColumnListing('orders'))));
+            OrderChangedStatus::tell(orderId: $order->id, status: 'canceled', previous: $order->order_status);
             $this->audit->record(action: 'sales_channel.managed_order_cancelled', subject: $mapping, context: ['mapping_id' => $mapping->id, 'internal_order_id' => $order->id, 'fulfillment_status' => $status->value]);
             $cancelledOrderId = (int) $order->id;
         }

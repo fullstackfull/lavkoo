@@ -37,6 +37,7 @@ use App\Repositories\DigitalProductPublishingHouseRepository;
 use App\Services\Marketplace\ProductSuspension;
 use App\Services\Catalogue\PriceFilter;
 use App\Services\Catalogue\PostedProductFigures;
+use App\Services\Marketplace\ShelfAsTheFormOpened;
 use App\Services\Marketplace\ShelfCountedByHand;
 use App\Services\Catalogue\ProductMoneyUnit;
 use App\Services\Catalogue\ShelfQuantity;
@@ -985,6 +986,7 @@ class ProductController extends Controller
         }
 
         $stored = $this->theNameAndTheDetailsAsStored(product: $product);
+        ShelfAsTheFormOpened::remember(product: $product, sellerId: $request->seller->id);
 
         return response()->json(array_merge(Helpers::product_data_formatting($this->withItsCurrency(product: $product))->toArray(), $stored), 200);
     }
@@ -1228,7 +1230,6 @@ class ProductController extends Controller
         $productArray += [
             'variation' => $request->product_type == 'physical' ? json_encode($variations) : json_encode([]),
             'unit_price' => $this->amountAsStored(typed: $request->unit_price),
-            'purchase_price' => 0,
             'discount' => $request->discount_type == 'flat' ? $this->amountAsStored(typed: $request->discount) : $request->discount,
             'discount_type' => $request->discount_type,
             'attributes' => $request->product_type == 'physical' ? json_encode($requestChoiceAttributes) : json_encode([]),
@@ -1275,7 +1276,14 @@ class ProductController extends Controller
             ];
         }
 
-        Product::where('id', $id)->update($productArray);
+        // Through the model, as the panel saves it: the price history, the search and the notices of the stock listen to the model.
+        app(ShelfCountedByHand::class)->saveTheForm(
+            productId: $id,
+            update: $productArray,
+            form: $request,
+            write: fn (array $columns): bool => $this->productRepo->update(id: $id, data: $columns),
+        );
+        ShelfAsTheFormOpened::remember(product: Product::withoutGlobalScopes()->findOrFail($id), sellerId: $seller->id);
 
         $this->updateProductAuthorAndPublishingHouse(request: $request, product: $product);
         self::getDigitalProductUpdateProcess($request, $product);
@@ -1434,7 +1442,7 @@ class ProductController extends Controller
         // became a shelf of minus five units.
         $units = ShelfQuantity::unitsOnTheShelf($request['current_stock']);
         if ($product && $units !== null) {
-            $refusal = app(ShelfCountedByHand::class)->set(productId: $product['id'], units: $units, variation: $request['variation']);
+            $refusal = app(ShelfCountedByHand::class)->set(productId: $product['id'], units: $units, variation: $request['variation'], opened: ShelfAsTheFormOpened::sentWith(form: $request));
             if ($refusal !== null) {
                 return response()->json(['message' => ShelfCountedByHand::inWords($refusal)], 403);
             }
@@ -1900,7 +1908,7 @@ class ProductController extends Controller
         // reached an INTEGER column -- stored as it stands on SQLite, refused outright by MySQL in strict mode.
         $units = ShelfQuantity::unitsOnTheShelf($request['current_stock']);
         if ($product && $units !== null) {
-            $refusal = app(ShelfCountedByHand::class)->set(productId: $product['id'], units: $units, variation: $request['variation']);
+            $refusal = app(ShelfCountedByHand::class)->set(productId: $product['id'], units: $units, variation: $request['variation'], opened: ShelfAsTheFormOpened::sentWith(form: $request));
             if ($refusal !== null) {
                 return response()->json(['message' => ShelfCountedByHand::inWords($refusal)], 403);
             }

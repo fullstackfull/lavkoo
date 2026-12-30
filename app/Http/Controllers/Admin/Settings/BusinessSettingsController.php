@@ -30,6 +30,7 @@ use App\Services\BusinessSettingService;
 use App\Http\Requests\Admin\BusinessSettingRequest;
 use App\Contracts\Repositories\CurrencyRepositoryInterface;
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
+use App\Services\Checkout\UnitsHeldWhilePaying;
 use Illuminate\Support\Facades\Cache;
 
 class BusinessSettingsController extends BaseController
@@ -444,6 +445,9 @@ class BusinessSettingsController extends BaseController
     public function updateProductSettings(ProductSettingsUpdateRequest $request): RedirectResponse
     {
         $this->businessSettingRepo->updateOrInsert(type: 'stock_limit', value: $request->get('stock_limit', 0));
+        if ($request->filled(UnitsHeldWhilePaying::SETTING)) {
+            $this->businessSettingRepo->updateOrInsert(type: UnitsHeldWhilePaying::SETTING, value: $request->integer(UnitsHeldWhilePaying::SETTING));
+        }
         $this->businessSettingRepo->updateOrInsert(type: 'product_brand', value: $request->get('product_brand', 0));
         $this->businessSettingRepo->updateOrInsert(type: 'digital_product', value: $request->get('digital_product', 0));
         $this->businessSettingRepo->updateOrInsert(type: 'new_product_approval', value: $request->get('new_product_approval', 0));

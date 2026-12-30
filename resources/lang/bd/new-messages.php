@@ -13774,4 +13774,12 @@ return [
 	'look_option_expandable' => 'চাপলে খোলে',
 	'look_option_featured_campaign' => 'প্রচারণা',
 	'take_this_list_away_question' => 'এই তালিকাটি সরাবেন?',
+	'the_stock_changed_while_the_page_was_open' => 'এই পাতা খোলা থাকার সময় বিক্রি, প্রাপ্তি বা গণনার কারণে স্টক বদলে গেছে। এখন কত আছে দেখতে পাতাটি আবার খুলুন, তারপর আপনার সংখ্যা লিখুন।',
+	'say_which_kind_these_units_are' => 'এই পণ্যের কয়েকটি ধরন আছে। এই ইউনিটগুলো কোন ধরনের তা বেছে নিন।',
+	'some_lines_wait_until_you_say_which_kind_came' => 'বাকি সব গৃহীত হয়েছে। কিছু লাইন অপেক্ষায় আছে: প্রতিটিতে কোন ধরন এসেছে তা জানান।',
+	'product_variant_not_found' => 'এই পণ্যে ওই ধরনটি আর নেই। এখন যে ধরনগুলো আছে তার একটি বেছে নিন।',
+	'the_goods_are_in_but_not_on_the_shelf_correct_the_stock_of_their_kind' => 'পণ্য গৃহীত হয়েছে, কিন্তু কোন ধরন তা জানা নেই বলে স্টকে ফেরেনি। স্টক সমন্বয়ে গিয়ে ধরন বেছে এগুলো যোগ করুন।',
+	'the_last_piece_is_kept_for_the_customer_who_is_paying_for_it' => 'গ্রাহক অনলাইনে টাকা দেওয়ার সময় তার পণ্যগুলো তার জন্য রাখা থাকে, যাতে শেষটি অন্য কেউ কিনতে না পারে। কিছু না রাখতে 0 লিখুন।',
+	'keep_it_for_them_for' => 'যতক্ষণ রাখা হবে',
+	'what_is_left_of_it' => 'বাতিল ও ফেরত অর্ডার বাদ দিয়ে',
 ];

@@ -1,3 +1,4 @@
+@use('App\Services\Checkout\UnitsHeldWhilePaying')
 @php
     $newProductApproval = getWebConfig('new_product_approval');
     $productWiseShippingCostApproval = getWebConfig('product_wise_shipping_cost_approval');
@@ -10,6 +11,12 @@
             <label for="stock_limit">{{ translate('ask_to_restock_when_there_are_left') }}</label>
             <input type="number" class="form-control" name="stock_limit" id="stock_limit" data-k-name="{{ translate('Re-order_Level_Amount') }}" placeholder="{{ translate('ex') . ': ' . '100' }}" value="{{ $stockLimit?->value }}" min="0">
             <x-k.counted of="piece" field="stock_limit" :count="$stockLimit?->value" />
+        </div>
+        <p>{{ translate('the_last_piece_is_kept_for_the_customer_who_is_paying_for_it') }}</p>
+        <div class="k-lowline__say">
+            <label for="minutes_held_while_paying">{{ translate('keep_it_for_them_for') }}</label>
+            <input type="number" class="form-control" name="minutes_held_while_paying" id="minutes_held_while_paying" value="{{ UnitsHeldWhilePaying::minutes() }}" min="0" max="{{ UnitsHeldWhilePaying::MOST_MINUTES }}" inputmode="numeric">
+            <x-k.counted of="minute" field="minutes_held_while_paying" :count="UnitsHeldWhilePaying::minutes()" />
         </div>
         <div class="k-lowline__shelf" aria-hidden="true">
             @foreach ([8, 8, 8, 2, 8, 1, 8] as $left)

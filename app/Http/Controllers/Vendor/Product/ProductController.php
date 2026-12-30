@@ -42,6 +42,7 @@ use App\Services\Fulfillment\ProviderStockOwnership;
 use App\Services\Catalogue\PostedProductFigures;
 use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\SellerMarketScope;
+use App\Services\Marketplace\ShelfAsTheFormOpened;
 use App\Services\Marketplace\ShelfCountedByHand;
 use App\Services\Catalogue\ShelfQuantity;
 use App\Services\Panel\OrderOfAList;
@@ -328,7 +329,15 @@ class ProductController extends BaseController
         $dataArray = $service->getUpdateProductData(request: $request, product: $product, updateBy: 'seller');
         $this->updateProductAuthorAndPublishingHouse(request: $request, product: $product);
 
-        $this->productRepo->update(id: $id, data: $dataArray);
+        $moved = app(ShelfCountedByHand::class)->saveTheForm(
+            productId: $id,
+            update: $dataArray,
+            form: $request,
+            write: fn (array $columns): bool => $this->productRepo->update(id: $id, data: $columns),
+        );
+        if ($moved !== []) {
+            ToastMagic::warning(ShelfCountedByHand::inWords(ShelfCountedByHand::MOVED_MEANWHILE));
+        }
         $this->productRepo->addRelatedTags(request: $request, product: $product);
         $this->translationRepo->update(request: $request, model: 'App\Models\Product', id: $id);
 
@@ -909,7 +918,7 @@ class ProductController extends BaseController
                 ToastMagic::error(translate('product_not_found') . '!');
                 return back();
             }
-            $refusal = app(ShelfCountedByHand::class)->set(productId: $product['id'], units: $stockCount, variation: $dataArray['variation']);
+            $refusal = app(ShelfCountedByHand::class)->set(productId: $product['id'], units: $stockCount, variation: $dataArray['variation'], opened: ShelfAsTheFormOpened::sentWith(form: $request));
             if ($refusal !== null) {
                 ToastMagic::warning(ShelfCountedByHand::inWords($refusal));
                 return back();

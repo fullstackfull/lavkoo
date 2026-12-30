@@ -2,6 +2,7 @@
 
 namespace App\Services\Refund;
 
+use App\Events\OrderChangedStatus;
 use App\Services\Fulfillment\OrderEligibility;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -66,11 +67,16 @@ final class RefundClaims
     /** Claims the cancellation a customer may make alone, of a cash order nobody has taken up. False when it left `pending` since it was read. */
     public function claimCancellationByItsCustomer(int|string $orderId): bool
     {
-        return DB::table('orders')
+        $isClaimed = DB::table('orders')
             ->where('id', $orderId)
             ->where('order_status', 'pending')
             ->where('payment_method', 'cash_on_delivery')
             ->update(['order_status' => 'canceled', 'updated_at' => now()]) === 1;
+        if ($isClaimed) {
+            OrderChangedStatus::tell(orderId: $orderId, status: 'canceled', previous: 'pending');
+        }
+
+        return $isClaimed;
     }
 
     /**
@@ -100,7 +106,7 @@ final class RefundClaims
     {
         $wouldRevive = $readAs !== null && !in_array($status, OrderEligibility::CLOSED_STATUSES, true);
 
-        return DB::table('orders')
+        $isClaimed = DB::table('orders')
             ->where('id', $orderId)
             ->where('order_status', '!=', $status)
             ->where($onlyWhile)
@@ -108,6 +114,11 @@ final class RefundClaims
                 ->where('order_status', $readAs)
                 ->orWhereNotIn('order_status', OrderEligibility::CLOSED_STATUSES)))
             ->update($andSet + ['order_status' => $status, 'updated_at' => now()]) === 1;
+        if ($isClaimed) {
+            OrderChangedStatus::tell(orderId: $orderId, status: $status, previous: $readAs);
+        }
+
+        return $isClaimed;
     }
 
     /** Claims the reward of a delivered order line by marking it delivered. False when its points have already been credited. */

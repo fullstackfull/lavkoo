@@ -34,6 +34,7 @@
         @if ($b->status === 'active' && $b->quantity > 0)
             <form action="{{ route('admin.marketplace.batches.write-off', $b->id) }}" method="post">
                 @csrf
+                @include('admin-views.marketplace.partials.supply._which-kind', ['kinds' => $one['kinds'] ?? []])
                 <button @class(['k-btn k-btn--sm', 'k-btn--primary' => $expired, 'k-btn--secondary' => ! $expired]) data-k-sure="{{ translate('take_these_units_out_of_the_stock') }}: {{ number_format($b->quantity) }}">{{ translate('write_off') }}</button>
             </form>
         @endif

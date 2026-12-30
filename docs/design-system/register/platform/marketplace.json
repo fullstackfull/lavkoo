@@ -40,7 +40,7 @@
             "admin.marketplace.batches.write-off",
             "to its own address"
         ],
-        "fields": 6,
+        "fields": 7,
         "old look": 0,
         "state": "composed",
         "composed": "Bottles on shelves by the day they expire: what is past its day stands first with the key to take it out of the stock, then what comes soon and what has time; what has no day and what is used up share the last row; each bottle is as full as its batch still is."
@@ -135,7 +135,7 @@
             "admin.marketplace.inventory-adjustments.adjust",
             "to its own address"
         ],
-        "fields": 6,
+        "fields": 7,
         "old look": 0,
         "state": "composed",
         "composed": "A count is put right beside the bottle it changes, whose level falls or rises before anything is written; under it the book of the stock, day by day, with what moved, why, what was left, and for a transfer from which house to which."
@@ -217,7 +217,7 @@
             "admin.marketplace.purchase-orders.place",
             "admin.marketplace.purchase-orders.receive"
         ],
-        "fields": 1,
+        "fields": 2,
         "old look": 0,
         "state": "composed",
         "composed": "The paper travels its road, written, ordered, some of it, all of it, with the one next step beside it; each line is counted against what came and can be taken in there."

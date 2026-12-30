@@ -24475,4 +24475,12 @@ return [
 	'look_option_expandable' => 'Opens on a press',
 	'look_option_featured_campaign' => 'Campaign',
 	'take_this_list_away_question' => 'Remove this list?',
+	'the_stock_changed_while_the_page_was_open' => 'The stock changed while this page was open, because something was sold, received or counted. Open it again to see what is there now, then enter your count.',
+	'say_which_kind_these_units_are' => 'This product comes in several kinds. Say which one these units are.',
+	'some_lines_wait_until_you_say_which_kind_came' => 'The rest is received. Some lines wait: say which kind came on each of them.',
+	'product_variant_not_found' => 'This product does not have that variant any more. Choose one of the variants it has now.',
+	'the_goods_are_in_but_not_on_the_shelf_correct_the_stock_of_their_kind' => 'The goods are received but not back in stock, because nothing says which variant they are. Add them under stock adjustments, with their variant.',
+	'the_last_piece_is_kept_for_the_customer_who_is_paying_for_it' => 'While a customer pays online, their pieces are kept for them, so nobody else can buy the last one. Write 0 to keep nothing.',
+	'keep_it_for_them_for' => 'Keep them for',
+	'what_is_left_of_it' => 'After cancelled and returned orders',
 ];

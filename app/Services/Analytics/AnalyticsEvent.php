@@ -47,7 +47,12 @@ final class AnalyticsEvent
     public const ORDER_PLACED = 'order_placed';
     public const ORDER_CANCELLED = 'order_cancelled';
     public const ORDER_DELIVERED = 'order_delivered';
+    public const ORDER_RETURNED = 'order_returned';
+    public const ORDER_FAILED = 'order_failed';
     public const REFUND_REQUESTED = 'refund_requested';
+
+    /** An order that came to nothing: what it was worth is no revenue. */
+    public const LOST_ORDERS = [self::ORDER_CANCELLED, self::ORDER_RETURNED, self::ORDER_FAILED];
 
     // Account.
     public const SIGNED_UP = 'signed_up';
@@ -102,6 +107,8 @@ final class AnalyticsEvent
         self::ORDER_PLACED => 'order',
         self::ORDER_CANCELLED => 'order',
         self::ORDER_DELIVERED => 'order',
+        self::ORDER_RETURNED => 'order',
+        self::ORDER_FAILED => 'order',
         self::REFUND_REQUESTED => 'order',
         self::SIGNED_UP => 'account',
         self::SIGNED_IN => 'account',
@@ -183,6 +190,12 @@ final class AnalyticsEvent
     public function isSellerDomain(): bool
     {
         return (self::CATEGORIES[$this->name] ?? null) === 'seller';
+    }
+
+    /** Whether this is a step of an order that stands already, which its staff make as a rule: who made it is no visitor, and the step counts all the same. */
+    public function isAStepOfAnOrder(): bool
+    {
+        return in_array($this->name, [self::ORDER_DELIVERED, ...self::LOST_ORDERS], true);
     }
 
     /** Whether this is a fact the shop's own books hold whoever the customer is: an order, a payment, and what a seller does in their panel. */

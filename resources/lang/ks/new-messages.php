@@ -20913,4 +20913,12 @@ return [
 	'look_option_expandable' => 'تنفتح بلمسة',
 	'look_option_featured_campaign' => 'حملة',
 	'take_this_list_away_question' => 'هل تريد حذف هذه القائمة؟',
+	'the_stock_changed_while_the_page_was_open' => 'تغيّر المخزون وهذه الصفحة مفتوحة، بسبب بيع أو استلام أو جرد. افتحها من جديد لترى الكمية الحالية، ثم أدخل العدد.',
+	'say_which_kind_these_units_are' => 'لهذا المنتج أكثر من نوع. اختر النوع الذي تعود إليه هذه الوحدات.',
+	'some_lines_wait_until_you_say_which_kind_came' => 'استُلم الباقي. بقيت بنود بانتظارك: اختر النوع الذي وصل في كل منها.',
+	'product_variant_not_found' => 'لم يعد هذا النوع موجودًا في المنتج. اختر واحدًا من أنواعه الحالية.',
+	'the_goods_are_in_but_not_on_the_shelf_correct_the_stock_of_their_kind' => 'استُلمت البضاعة ولم تعد إلى المخزون، لأن نوعها غير محدد. أضفها من تسويات المخزون مع اختيار نوعها.',
+	'the_last_piece_is_kept_for_the_customer_who_is_paying_for_it' => 'عندما يدفع الزبون إلكترونيًا تُحجز له القطع، فلا يشتري غيره آخر قطعة. اكتب 0 لإيقاف الحجز.',
+	'keep_it_for_them_for' => 'مدة الحجز',
+	'what_is_left_of_it' => 'بعد خصم الطلبات الملغاة والمرتجعة',
 ];

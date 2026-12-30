@@ -105,8 +105,10 @@ class PurchaseOrderService
     /**
      * Receive a quantity against one line: bump qty_received, increment the linked product's stock,
      * and re-derive the header status — all in one transaction with the product row locked.
+     *
+     * @param string|null $variant which variant came, where the product has several
      */
-    public function receiveItem(PurchaseOrderItem $item, int $qty, int|string|null $receivedBy = null): array
+    public function receiveItem(PurchaseOrderItem $item, int $qty, int|string|null $receivedBy = null, ?string $variant = null): array
     {
         $po = $item->purchaseOrder;
         if (!$po || !$po->canReceive()) {
@@ -120,7 +122,7 @@ class PurchaseOrderService
             return ['ok' => false, 'reason' => 'cannot_receive_more_than_was_ordered'];
         }
 
-        return DB::transaction(function () use ($item, $qty, $receivedBy, $po) {
+        return DB::transaction(function () use ($item, $qty, $receivedBy, $po, $variant) {
             // Re-read and LOCK the line inside the transaction, then re-check the outstanding cap. The
             // check above is a fast pre-filter on a stale model; without this locked re-check two
             // concurrent receiveItem calls could both pass it and each increment stock, over-receiving
@@ -138,9 +140,10 @@ class PurchaseOrderService
             if ($item->product_id && Schema::hasTable('products')) {
                 $locked = DB::table('products')->where('id', $item->product_id)->lockForUpdate()->first();
                 if ($locked) {
-                    $newStock = (int) $locked->current_stock + $qty;
-                    DB::table('products')->where('id', $item->product_id)
-                        ->update(['current_stock' => $newStock, 'updated_at' => now()]);
+                    $shelved = app(InventoryService::class)->shelve(locked: $locked, units: $qty, variant: $variant);
+                    if (!$shelved['ok']) {
+                        return $shelved;
+                    }
 
                     // Log the receipt into the stock-movement history so the increase has a reason and
                     // a reference back to this PO. Non-throwing: a missing log line must not roll back
@@ -149,9 +152,10 @@ class PurchaseOrderService
                         productId: $item->product_id,
                         type: \App\Models\StockMovement::TYPE_RECEIPT,
                         qtyChange: $qty,
-                        balanceAfter: $newStock,
+                        balanceAfter: $shelved['balance_after'],
                         referenceType: 'purchase_order',
                         referenceId: $po->id,
+                        note: $variant,
                         sellerId: $po->seller_id,
                         createdBy: $receivedBy,
                         createdByType: 'admin',
@@ -174,21 +178,27 @@ class PurchaseOrderService
         });
     }
 
-    /** Receive every outstanding unit on the order in one call. */
+    /**
+     * Receive every outstanding unit on the order in one call. A line whose variant has to be named waits for it.
+     *
+     * @return array{ok: bool, reason?: string, purchase_order?: PurchaseOrder, waiting?: int} `waiting` is how many lines were left
+     */
     public function receiveAll(PurchaseOrder $po, int|string|null $receivedBy = null): array
     {
         if (!$po->canReceive()) {
             return ['ok' => false, 'reason' => 'order_is_not_in_a_receivable_state'];
         }
 
+        $waiting = 0;
         foreach ($po->items as $item) {
             $outstanding = $item->outstanding();
             if ($outstanding > 0) {
-                $this->receiveItem($item, $outstanding, $receivedBy);
+                $received = $this->receiveItem($item, $outstanding, $receivedBy);
+                $waiting += ($received['reason'] ?? null) === InventoryService::WHICH_KIND ? 1 : 0;
             }
         }
 
-        return ['ok' => true, 'purchase_order' => $po->fresh()];
+        return ['ok' => true, 'purchase_order' => $po->fresh(), 'waiting' => $waiting];
     }
 
     public function cancel(PurchaseOrder $po): array

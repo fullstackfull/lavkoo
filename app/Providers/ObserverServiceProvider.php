@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Events\OrderChangedStatus;
+use App\Events\ProductStockMoved;
+use App\Services\Marketplace\TellTheSellersSystem;
+use Illuminate\Support\Facades\Event;
 use App\Models\Admin;
 use App\Models\AdminRole;
 use App\Models\Banner;
@@ -70,6 +74,8 @@ class ObserverServiceProvider extends ServiceProvider
         Order::observe(SellerWebhookEventObserver::class);
         RefundRequest::observe(SellerWebhookEventObserver::class);
         VendorPayoutRequest::observe(SellerWebhookEventObserver::class);
+        Event::listen(OrderChangedStatus::class, [TellTheSellersSystem::class, 'orderChangedStatus']);
+        Event::listen(ProductStockMoved::class, [TellTheSellersSystem::class, 'productStockMoved']);
 
         // The business-page lists of the storefronts are built from their legal texts, so a text saved or deleted through the model clears them.
         StorefrontLegalDocument::observe(StorefrontLegalDocumentObserver::class);

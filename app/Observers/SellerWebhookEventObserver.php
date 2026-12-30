@@ -2,14 +2,13 @@
 
 namespace App\Observers;
 
+use App\Services\Marketplace\TellTheSellersSystem;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\RefundRequest;
 use App\Models\VendorPayoutRequest;
-use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\SellerWebhookDispatcher;
 use App\Services\Storefront\OrderStorefrontSnapshot;
-use App\Services\Storefront\StorefrontCatalog;
 
 /**
  * Where a seller's webhooks are actually raised from.
@@ -26,7 +25,7 @@ class SellerWebhookEventObserver
 {
     public function __construct(
         private readonly SellerWebhookDispatcher $dispatcher,
-        private readonly InventoryService $inventory,
+        private readonly TellTheSellersSystem $sellersSystem,
     ) {
     }
 
@@ -103,24 +102,7 @@ class SellerWebhookEventObserver
             return;
         }
 
-        // The seller's own threshold, from the same place the low-stock detector reads it.
-        $threshold = $this->inventory->stockLimitFor($product->user_id);
-
-        if ($threshold <= 0) {
-            return;
-        }
-
-        $before = (int) $product->getOriginal('current_stock');
-        $after = (int) $product->current_stock;
-
-        if ($before > $threshold && $after <= $threshold) {
-            $this->dispatcher->dispatch($product->user_id, 'product.stock_low', [
-                'product_id' => $product->id,
-                'current_stock' => $after,
-                'previous_stock' => $before,
-                'threshold' => $threshold,
-            ], market: (string) $product->getAttribute(StorefrontCatalog::COLUMN));
-        }
+        $this->sellersSystem->shelfWentDown(product: $product, before: (int) $product->getOriginal('current_stock'), after: (int) $product->current_stock);
     }
 
     /** An order placed with the marketplace itself has no seller to tell. */

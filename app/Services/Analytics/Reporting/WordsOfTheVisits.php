@@ -330,6 +330,8 @@ final class WordsOfTheVisits
             'order_placed' => translate('order_placed'),
             'order_cancelled' => translate('order_cancelled'),
             'order_delivered' => translate('order_delivered'),
+            'order_returned' => translate('order_returned'),
+            'order_failed' => translate('order_failed'),
             'refund_requested' => translate('refund_requested'),
             'signed_up' => translate('signed_up'),
             'signed_in' => translate('signed_in'),
