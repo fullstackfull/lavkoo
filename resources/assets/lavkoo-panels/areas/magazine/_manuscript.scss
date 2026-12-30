@@ -13,7 +13,7 @@ body.v2-active .k-manu .k-manu__cover .k-drop .k-drop__place { border-radius: 4p
 
 .k-manu__title { position: relative; margin-top: 26px; .k-writes { position: absolute; bottom: 100%; inset-inline-end: -8px; } }
 body.v2-active .k-manu .k-manu__title .form-control[class] { min-height: 0; padding: 4px 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: hidden; resize: none; field-sizing: content; font-size: var(--k-letters, clamp(28px, 3.3vw, 46px)); font-weight: 800; line-height: 1.3; text-wrap: balance; color: var(--p-text); text-align: start;
-  &::placeholder { opacity: 1; color: #74857c; font-weight: 700; } &:dir(ltr):not(:placeholder-shown) { letter-spacing: -.015em; } &:focus { box-shadow: 0 2px 0 var(--p-sand-deep, #b98343); outline: 0; } &[aria-invalid="true"], &.is-invalid { box-shadow: 0 2px 0 var(--p-danger, #a8321f); } }
+  &::placeholder { opacity: 1; color: #74857c; font-weight: 700; } &:dir(ltr):not(:placeholder-shown) { letter-spacing: -.015em; } &:focus { box-shadow: 0 2px 0 var(--p-sand-deep, #b98343); outline: 0; } &[aria-invalid="true"], &.is-invalid { box-shadow: 0 2px 0 var(--p-bad); } }
 
 // the line under the title: it is filled in as it will be printed
 .k-manu__byline { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 0 26px; margin: 14px 0 26px; padding: 10px 0; border-block: 1px solid var(--p-line); }
