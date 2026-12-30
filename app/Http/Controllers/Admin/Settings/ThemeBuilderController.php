@@ -577,6 +577,7 @@ class ThemeBuilderController extends BaseController
                     'value' => $shop->id,
                     'label' => $shop->name . ' (' . countOf(of: 'product', count: $shop->products_count) . ')',
                 ]),
+            'profile' => app(\App\Services\Profiles\ProfileDirectory::class)->toChooseFrom(words: $term, most: $limit),
             'flash_deal' => $this->selection->narrowOffered(\App\Models\FlashDeal::where('deal_type', 'flash_deal'), \App\Services\Storefront\StorefrontVisibility::FLASH_DEAL)
                 ->when($term !== '', fn ($query) => $query->where('title', 'like', $like))
                 ->orderByDesc('id')
@@ -664,6 +665,7 @@ class ThemeBuilderController extends BaseController
                 ->map(fn ($row) => ['value' => $row->id, 'label' => $row->name]),
             'shop'       => \App\Models\Shop::whereIn('id', $ids)->get(['id', 'name'])
                 ->map(fn ($row) => ['value' => $row->id, 'label' => $row->name]),
+            'profile'    => app(\App\Services\Profiles\ProfileDirectory::class)->toChooseFrom(ids: $ids),
             'flash_deal' => \App\Models\FlashDeal::whereIn('id', $ids)->get(['id', 'title'])
                 ->map(fn ($row) => ['value' => $row->id, 'label' => $row->title]),
             default      => collect(),

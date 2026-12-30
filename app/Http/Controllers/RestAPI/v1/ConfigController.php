@@ -15,6 +15,7 @@ use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\Bnpl\BnplOffer;
 use App\Services\Payments\GatewayCapabilityRegistry;
 use App\Services\Payments\MethodsThisMarketCanCollectWith;
+use App\Services\Profiles\ProfilesInTheApp;
 use App\Services\Storefront\MarketSupportTelephone;
 use App\Services\Storefront\MultiCountryMode;
 use App\Services\Storefront\StorefrontCatalog;
@@ -327,7 +328,9 @@ $mayAdvertise = app(PrivacyGate::class)->allows(request());
             + app(ConsentRules::class)->toldToTheApps()
             // And how an order of this storefront may be paid later (D2-09). A list of its own, because the two above are also what a wallet is
             // topped up with, and nothing but an order is ever paid later. Absent while paying later is off, which is how it ships.
-            + $this->waysToPayLater());
+            + $this->waysToPayLater()
+            // The kinds of people and shops with a page of their own. Absent while the app shows none, and then the app asks for none.
+            + app(ProfilesInTheApp::class)->toldToTheApps());
     }
 
     /** @return array{storefront_pay_later_methods?: \Illuminate\Support\Collection} */

@@ -1,0 +1,66 @@
+<?php
+
+namespace App\Http\Requests\Admin\Profiles;
+
+use App\Models\Profile\PublicProfile;
+use App\Services\Profiles\ProfileForm;
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+/** What the panel may write about a person or a shop. A shop lends its own name, so only a person has to be given one. */
+class ProfileRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /** @return array<string, ValidationRule|array|string> */
+    public function rules(): array
+    {
+        $profile = $this->profile();
+        $hasShop = $profile ? $profile->shop_id !== null : $this->filled('shop_id');
+
+        return [
+            'type_id' => ['required', 'integer', Rule::exists('profile_types', 'id')],
+            'words' => ['array'],
+            'words.*.name' => ['nullable', 'string', 'max:120'],
+            'words.' . ProfileForm::languages()[0] . '.name' => [$hasShop ? 'nullable' : 'required', 'string', 'max:120'],
+            'words.*.headline' => ['nullable', 'string', 'max:160'],
+            'words.*.about' => ['nullable', 'string', 'max:3000'],
+            'gender' => ['nullable', Rule::in(['f', 'm'])],
+            'slug' => ['nullable', 'string', 'max:60'],
+        ] + ($profile === null ? [
+            'shop_id' => ['nullable', 'integer', Rule::exists('shops', 'id'), Rule::unique('public_profiles', 'shop_id')],
+        ] : [
+            'other_types' => ['array'],
+            'other_types.*' => ['integer', Rule::exists('profile_types', 'id')],
+            'status' => ['required', Rule::in(PublicProfile::STATUSES)],
+            'sort' => ['nullable', 'integer', 'min:-9999', 'max:9999'],
+            'video_url' => ['nullable', 'url:https', 'max:255'],
+            'visible_from' => ['nullable', 'date'],
+            'visible_until' => ['nullable', 'date', 'after:visible_from'],
+            'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:' . getFileUploadMaxSize(unit: 'kb')],
+            'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:' . getFileUploadMaxSize(unit: 'kb')],
+            'on_web' => ['boolean'], 'on_app' => ['boolean'], 'is_featured' => ['boolean'], 'is_verified' => ['boolean'], 'without_avatar' => ['boolean'], 'without_cover' => ['boolean'],
+        ]);
+    }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return [
+            'words.*.name.required' => translate('write_a_name_or_choose_a_shop'),
+            'shop_id.unique' => translate('this_shop_has_a_profile_already'),
+            'visible_until.after' => translate('the_last_day_comes_after_the_first'),
+        ];
+    }
+
+    private function profile(): ?PublicProfile
+    {
+        $profile = $this->route('profile');
+
+        return $profile instanceof PublicProfile ? $profile : null;
+    }
+}

@@ -1950,6 +1950,50 @@
             "scope": "country",
             "by": "storefront_country, NULL being the default country's",
             "why": "How a company sends a shop its money. The six companies pay from six banks, so a withdrawal of money one of them holds is filed only against a method of its country, whichever of its shops the goods were sold in. `2027_03_20_100000` gives the column, `StorefrontMarketRows` is the rule and the model's own scope asks it on every read."
+        },
+        "profile_types": {
+            "scope": "global",
+            "why": "What a public profile is called and under which word of the address it is listed: shop, creator, expert, brand. The same kinds in every market of the shop; the words per market are in `profile_names`."
+        },
+        "public_profiles": {
+            "scope": "seller",
+            "by": "seller_id, NULL being a profile the shop keeps for somebody without an account",
+            "why": "Whom a customer sees of a shop or a creator. A person is one person in every market; what they show is narrowed where it is read, by the market of their goods."
+        },
+        "profile_type_links": {
+            "scope": "derived",
+            "by": "profile_id -> public_profiles",
+            "why": "A further kind of the same profile, so its owner is the profile's."
+        },
+        "profile_addresses": {
+            "scope": "derived",
+            "by": "profile_id -> public_profiles",
+            "why": "Every address a profile has or once had, unique in the whole installation, so its owner is the profile's."
+        },
+        "profile_setting_sheets": {
+            "scope": "storefront",
+            "by": "storefront_country, empty for what holds in every market",
+            "why": "What the shop, one of its markets, a theme, a kind or a profile decided about how profiles are shown. `ProfileSettings` reads the row of the market it serves after the row of the whole shop."
+        },
+        "profile_setting_revisions": {
+            "scope": "derived",
+            "by": "sheet_id -> profile_setting_sheets",
+            "why": "One published state of a sheet, so its market is the sheet's."
+        },
+        "profile_names": {
+            "scope": "storefront",
+            "by": "storefront_country, empty for every market",
+            "why": "The shop's own word for a kind of profile in one language. `ProfileNames` reads the market it serves first and then the word of the whole shop."
+        },
+        "profile_collections": {
+            "scope": "derived",
+            "by": "profile_id -> public_profiles",
+            "why": "A list of goods somebody recommends, so its owner is the profile's."
+        },
+        "profile_collection_products": {
+            "scope": "derived",
+            "by": "collection_id -> profile_collections, product_id -> products",
+            "why": "One product of such a list and what is said about it. It holds no price, stock or market: `ProfileProducts` reads the product itself, narrowed to the market that is served."
         }
     },
     "named_by_the_migration_plan": {

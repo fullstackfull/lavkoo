@@ -2386,5 +2386,58 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_05_01_100000_give_every_shop_an_address_of_its_own": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "shops": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_01_100100_create_the_public_profiles": {
+        "creates": [
+            "profile_types",
+            "public_profiles",
+            "profile_type_links",
+            "profile_addresses"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_01_100200_create_the_settings_and_names_of_the_profiles": {
+        "creates": [
+            "profile_setting_sheets",
+            "profile_setting_revisions",
+            "profile_names"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_01_100300_create_what_a_profile_recommends": {
+        "creates": [
+            "profile_collections",
+            "profile_collection_products"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_01_100400_let_a_profile_have_a_film": {
+        "creates": [],
+        "adds": [
+            "video_url"
+        ],
+        "relies_on": {
+            "public_profiles": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

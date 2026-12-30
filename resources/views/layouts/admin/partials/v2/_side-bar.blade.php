@@ -405,6 +405,11 @@
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="banners" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
 
+                    <a class="v2-nav-item {{ Request::is('admin/profiles*') ? 'v2-is-active' : '' }}" data-item="profiles" href="{{ route('admin.profiles.index') }}">
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('people_and_shops') }}</span></span>
+                        <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="profiles" aria-label="{{ translate('pin') }}"></button></div>
+                    </a>
+
                     <div class="v2-nav-item v2-has-children {{ (Request::is('admin/coupon*') || Request::is('admin/deal*')) ? 'v2-is-active' : '' }}" data-item="offers">
                         <a class="v2-nav-btn" href="{{ route('admin.coupon.add') }}">
                             <span class="v2-nav-label">{{ translate('offers_&_Deals') }}</span>

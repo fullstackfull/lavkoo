@@ -32,6 +32,7 @@ use App\Http\Controllers\Web\CartController;
 use App\Http\Controllers\Web\ChattingController;
 use App\Http\Controllers\Web\CouponController;
 use App\Http\Controllers\Web\CurrencyController;
+use App\Http\Controllers\Web\ProfileController;
 use App\Http\Controllers\Web\StorefrontChoiceController;
 use App\Http\Controllers\Web\DigitalProductDownloadController;
 use App\Http\Controllers\Web\HomeController;
@@ -48,6 +49,7 @@ use App\Http\Controllers\Web\UserProfileController;
 use App\Http\Controllers\Web\UserWalletController;
 use App\Http\Controllers\Web\WebController;
 use App\Http\Middleware\VerifyCsrfToken;
+use App\Services\Profiles\ProfileAddresses;
 use App\Services\Security\JudgedConnection;
 use App\Services\Security\WhereAPageMayLoadFrom;
 use Illuminate\Support\Facades\Http;
@@ -230,6 +232,12 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
         Route::get('brands', 'getAllBrandsView')->name('brands')->middleware('storefront.available');
         Route::get('vendors', 'getAllVendorsView')->name('vendors')->middleware('storefront.available');
         Route::get('seller-profile/{id}', 'seller_profile')->name('seller-profile')->middleware(['storefront.available', 'theme.has:web-views.seller-profile']);
+    });
+
+    /* The public profiles. The words are a closed list; `/vendors` and `/brands` keep the lists they have, and only a single profile is read under them. */
+    Route::controller(ProfileController::class)->middleware('storefront.available')->group(function () {
+        Route::get('{kind}', 'index')->whereIn('kind', ProfileAddresses::LISTED)->name('profiles');
+        Route::get('{kind}/{slug}', 'show')->whereIn('kind', [...ProfileAddresses::LISTED, 'vendors', 'brands'])->where('slug', '[a-z0-9-]+')->name('profile');
     });
 
     Route::controller(PageController::class)->group(function () {

@@ -69,6 +69,13 @@ class SlugRedirectBelongsToItsMarketTest extends TestCase
         $this->assertSame('KW', $this->marketOfTheRuleMade(market: 'kw'), 'the market is compared byte for byte, so the stamp decides the case');
     }
 
+    public function test_the_old_address_of_a_shop_leads_to_the_page_a_shop_has(): void
+    {
+        $made = app(SlugRedirectSuggester::class)->suggest('vendor', 'rose-house', 'rose-garden');
+
+        $this->assertSame([route('vendor-shop', ['slug' => 'rose-house'], false), route('vendor-shop', ['slug' => 'rose-garden'], false)], [$made->from_path, $made->to_path]);
+    }
+
     public function test_a_thing_that_owns_no_market_leaves_the_unmarked_rule_it_always_left(): void
     {
         $made = app(SlugRedirectSuggester::class)->suggest('brand', 'bayer', 'bayer-gulf');

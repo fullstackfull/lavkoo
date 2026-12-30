@@ -68,7 +68,7 @@ final class ComponentLibrary
 
     /** Those that stand on a page more rarely, which wear the area `offers`. */
     private const OFFERS = [
-        'deal_of_the_day', 'featured_product', 'price_tiles', 'bundle', 'coupon_strip', 'trending_searches', 'vendor_slider', 'vendor_showcase', 'brand_directory', 'brand_showcase',
+        'deal_of_the_day', 'featured_product', 'price_tiles', 'bundle', 'coupon_strip', 'trending_searches', 'vendor_slider', 'vendor_showcase', 'identity_rail', 'identity_feature', 'brand_directory', 'brand_showcase',
         'category_showcase', 'countdown', 'shipping_cutoff', 'offer_calendar', 'stats_bar',
     ];
 

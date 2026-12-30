@@ -4,6 +4,7 @@ namespace App\Services\Seo;
 
 use App\Contracts\Repositories\ShopRepositoryInterface;
 use App\Models\BusinessPage;
+use App\Services\Profiles\ProfileDirectory;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -37,6 +38,7 @@ final class PlatformSitemap
         private readonly ShopRepositoryInterface $shopRepo,
         private readonly StorefrontSitemap       $storefrontSitemap,
         private readonly StorefrontRobotsFile    $robotsFile,
+        private readonly ProfileDirectory        $profiles,
     ) {
     }
 
@@ -149,6 +151,7 @@ final class PlatformSitemap
             route('discounted-products'),
             route('track-order.index'),
             ...BusinessPage::query()->where('status', 1)->pluck('slug')->map(static fn (string $slug): string => route('business-page.view', ['slug' => $slug])),
+            ...$this->profiles->addresses(),
         ];
     }
 

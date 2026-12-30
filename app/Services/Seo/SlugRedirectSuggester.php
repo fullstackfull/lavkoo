@@ -24,7 +24,7 @@ class SlugRedirectSuggester
         'product'  => '/product/{slug}',
         'category' => '/products?category_id={slug}',
         'brand'    => '/brand/{slug}',
-        'vendor'   => '/vendor/{slug}',
+        'vendor'   => '/vendor-shop/{slug}',
         'blog'     => '/blog/{slug}',
     ];
 

@@ -42,6 +42,7 @@ $referralAmount = \App\Utils\CustomerManager::getReferralDiscountAmount(
 );
 $totalSavedAmount += $referralAmount;
 
+$shopsOfTheOrder = \App\Models\Shop::whereIn('seller_id', $cart->where('seller_is', 'seller')->pluck('seller_id')->unique())->get()->keyBy('seller_id');
 $isPaying = str_contains(request()->url(), 'checkout-payment');
 $isInTheBasket = !$isPaying && !str_contains(request()->url(), 'checkout-details');
 // Nothing is charged for sending while nobody has said how: that is an open question, not free delivery.
@@ -62,7 +63,8 @@ $goOn = match (true) {
             @if (!$isInTheBasket && $cart->count() > 0)
                 <ul class="lk-sums__goods">
                     @foreach ($cart as $cartItem)
-                        <li><x-lk.arch :src="getStorageImages(path: $cartItem?->product?->thumbnail_full_url, type: 'product')" :width="44" :height="55" /><span class="lk-sums__name">{{ $cartItem->product?->name ?? $cartItem['name'] }}</span><bdi class="lk-sums__many">× {{ $cartItem['quantity'] }}</bdi></li>
+                        @php($soldBy = $cartItem['seller_is'] == 'admin' ? getInHouseShopConfig() : $shopsOfTheOrder->get($cartItem['seller_id']))
+                        <li><x-lk.arch :src="getStorageImages(path: $cartItem?->product?->thumbnail_full_url, type: 'product')" :width="44" :height="55" /><span><span class="lk-sums__name">{{ $cartItem->product?->name ?? $cartItem['name'] }}</span><small data-lk-sold-by>{{ translate('sold_by') }}: <bdi>{{ $soldBy?->name ?? translate('vendor_not_available') }}</bdi></small></span><bdi class="lk-sums__many">× {{ $cartItem['quantity'] }}</bdi></li>
                     @endforeach
                 </ul>
             @endif

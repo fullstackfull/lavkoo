@@ -1,0 +1,121 @@
+<?php
+
+namespace App\Services\Profiles;
+
+use App\Models\Profile\PublicProfile;
+
+/** What the panel calls the settings of the profiles and what each may answer. */
+final class ProfileSettingWords
+{
+    public static function group(string $group): string
+    {
+        return match ($group) {
+            'system' => translate('profiles_in_this_shop'),
+            'directory' => translate('the_lists_of_people'),
+            'show' => translate('what_is_shown_of_somebody'),
+            'content' => translate('products_they_recommend'),
+            'look' => translate('how_a_card_looks'),
+            'limits' => translate('what_the_shop_allows'),
+        };
+    }
+
+    public static function name(string $key): string
+    {
+        return match ($key) {
+            'system.on' => translate('the_profiles_are_on'),
+            'system.web' => translate('shown_on_the_website'),
+            'system.app' => translate('shown_in_the_app'),
+            'directory.order' => translate('order_of_the_list'),
+            'directory.per_page' => translate('how_many_on_a_page'),
+            'directory.followers' => translate('the_number_of_followers'),
+            'show.type' => translate('what_somebody_is_called_under_the_name'),
+            'show.headline' => translate('the_short_line'),
+            'show.count' => translate('the_number_of_products'),
+            'show.about' => translate('the_words_about_them'),
+            'show.share' => translate('the_share_button_and_the_code'),
+            'content.products_max' => translate('most_products_on_a_page'),
+            'content.chosen_by' => translate('named_on_the_page_of_a_product_they_chose'),
+            'look.card' => translate('design_of_the_card'),
+            'look.shape' => translate('shape_of_the_picture'),
+            'look.ground' => translate('ground_of_the_card'),
+            'look.align' => translate('side_of_the_words'),
+            'look.name_size' => translate('size_of_the_name_in_percent'),
+            'limits.cards' => translate('designs_that_may_be_chosen'),
+            'limits.products_max' => translate('no_page_shows_more_products_than'),
+        };
+    }
+
+    public static function answer(string $key, mixed $value): string
+    {
+        return match (true) {
+            is_bool($value) => $value ? translate('Yes') : translate('No'),
+            is_array($value) => sideBySide(array_map(self::card(...), $value)),
+            $key === 'look.card' => self::card($value),
+            is_int($value) => (string) $value,
+            default => self::choice($value),
+        };
+    }
+
+    public static function card(string $card): string
+    {
+        return match ($card) {
+            'store_logo' => translate('card_sign_of_a_shop'),
+            'influencer_portrait' => translate('card_portrait'),
+            'circular_story' => translate('card_round_story'),
+            'full_cover' => translate('card_full_picture'),
+            'luxury_creator' => translate('card_evening'),
+            'minimal' => translate('card_quiet_line'),
+            'product_showcase' => translate('card_with_products'),
+            'video_profile' => translate('card_with_a_video'),
+            'horizontal_compact' => translate('card_small_row'),
+            'editorial' => translate('card_magazine'),
+            'expandable' => translate('card_that_opens'),
+            'featured_campaign' => translate('card_of_a_campaign'),
+        };
+    }
+
+    public static function status(string $status): string
+    {
+        return match ($status) {
+            PublicProfile::DRAFT => translate('profile_not_published'),
+            PublicProfile::PENDING => translate('profile_waits_for_approval'),
+            PublicProfile::ACTIVE => translate('profile_published'),
+            PublicProfile::HIDDEN => translate('profile_hidden'),
+            PublicProfile::SUSPENDED => translate('profile_stopped'),
+            PublicProfile::REJECTED => translate('profile_refused'),
+        };
+    }
+
+    public static function step(string $step): string
+    {
+        return match ($step) {
+            'store', 'store_market' => translate('from_the_settings_of_the_shop'),
+            'theme' => translate('from_the_theme'),
+            'type' => translate('from_the_settings_of_the_type'),
+            'profile' => translate('from_this_profile'),
+            default => translate('as_it_came'),
+        };
+    }
+
+    private static function choice(string $choice): string
+    {
+        return match ($choice) {
+            'manual' => translate('as_i_arrange_them'),
+            'newest' => translate('newest_first'),
+            'name' => translate('by_name'),
+            'arch' => translate('shape_arch'),
+            'round' => translate('shape_round'),
+            'soft' => translate('shape_soft_corners'),
+            'square' => translate('shape_square'),
+            'cut' => translate('shape_cut_corner'),
+            'none' => translate('ground_none'),
+            'surface' => translate('ground_white'),
+            'tint' => translate('ground_tint'),
+            'lamp' => translate('ground_main_colour'),
+            'evening' => translate('ground_dark'),
+            'gradient' => translate('ground_gradient'),
+            'start' => translate('words_at_the_start'),
+            'centre' => translate('words_in_the_middle'),
+        };
+    }
+}

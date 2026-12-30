@@ -6,6 +6,10 @@ use App\Http\Controllers\Admin\ExpenseTransactionReportController;
 use App\Http\Controllers\Admin\Order\OrderEditController;
 use App\Http\Controllers\Admin\Order\PayLaterOrderController;
 use App\Http\Controllers\Admin\Order\PayLaterPromiseController;
+use App\Http\Controllers\Admin\Profiles\ProfileController as PublicProfileController;
+use App\Http\Controllers\Admin\Profiles\ProfileGoodsController;
+use App\Http\Controllers\Admin\Profiles\ProfileSettingsController;
+use App\Http\Controllers\Admin\Profiles\ProfileTypeController;
 use App\Http\Controllers\Admin\Promotion\ClearanceSaleController;
 use App\Http\Controllers\Admin\Promotion\ClearanceSalePrioritySetupController;
 use App\Http\Controllers\Admin\Promotion\ClearanceSaleVendorOfferController;
@@ -1110,6 +1114,35 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
     });
 
     // Coupon
+    // The people and shops that have a public page. Everything of it is off until the shop turns it on in its settings.
+    Route::prefix('profiles')->name('profiles.')->middleware('module:marketing')->group(function () {
+        Route::controller(ProfileSettingsController::class)->prefix('settings')->name('settings.')->group(function () {
+            Route::post('go-back/{revision}', 'goBack')->whereNumber('revision')->name('go-back');
+            Route::get('{step?}/{id?}', 'show')->whereIn('step', ['type', 'profile'])->whereNumber('id')->name('show');
+            Route::post('save/{step?}/{id?}', 'save')->whereIn('step', ['type', 'profile'])->whereNumber('id')->name('save');
+            Route::post('drop-draft/{step?}/{id?}', 'dropDraft')->whereIn('step', ['type', 'profile'])->whereNumber('id')->name('drop-draft');
+        });
+        Route::controller(ProfileTypeController::class)->prefix('types')->name('types.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('{type}', 'update')->whereNumber('type')->name('update');
+        });
+        Route::controller(ProfileGoodsController::class)->name('goods.')->group(function () {
+            Route::get('find-goods', 'find')->name('find');
+            Route::post('{profile}/lists', 'store')->whereNumber('profile')->name('store');
+            Route::post('{profile}/lists/{list}', 'update')->whereNumber(['profile', 'list'])->name('update');
+            Route::post('{profile}/lists/{list}/delete', 'delete')->whereNumber(['profile', 'list'])->name('delete');
+        });
+        Route::controller(PublicProfileController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('new', 'create')->name('create');
+            Route::post('new', 'store')->name('store');
+            Route::post('from-shops', 'fromShops')->name('from-shops');
+            Route::get('{profile}', 'edit')->whereNumber('profile')->name('edit');
+            Route::post('{profile}', 'update')->whereNumber('profile')->name('update');
+        });
+        Route::post('{profile}/look', [ProfileSettingsController::class, 'lookAt'])->whereNumber('profile')->name('look');
+    });
+
     Route::group(['prefix' => 'coupon', 'as' => 'coupon.', 'middleware' => ['module:marketing', 'money.market:coupon']], function () {
         Route::controller(CouponController::class)->group(function () {
             Route::get('add', 'getAddListView')->name('add');

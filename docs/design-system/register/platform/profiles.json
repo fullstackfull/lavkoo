@@ -1,0 +1,57 @@
+{
+    "resources/views/admin-views/profiles/create.blade.php": {
+        "name": "Create",
+        "kind": "page",
+        "forms": [
+            "admin.profiles.store"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/profiles/edit.blade.php": {
+        "name": "Edit",
+        "kind": "page",
+        "forms": [
+            "admin.profiles.goods.find",
+            "admin.profiles.look",
+            "admin.profiles.update"
+        ],
+        "fields": 22,
+        "uploads": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/profiles/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "forms": [
+            "admin.profiles.from-shops",
+            "admin.profiles.look"
+        ],
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/profiles/settings.blade.php": {
+        "name": "Settings",
+        "kind": "page",
+        "forms": [
+            "admin.profiles.settings.drop-draft",
+            "admin.profiles.settings.go-back",
+            "admin.profiles.settings.save"
+        ],
+        "fields": 7,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/profiles/types.blade.php": {
+        "name": "Types",
+        "kind": "page",
+        "forms": [
+            "admin.profiles.types.update"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "waits"
+    }
+}

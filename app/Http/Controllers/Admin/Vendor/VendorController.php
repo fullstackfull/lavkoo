@@ -75,8 +75,8 @@ use App\Contracts\Repositories\StockClearanceProductRepositoryInterface;
 
 class VendorController extends BaseController
 {
-    /** Statuses a bulk action may set. */
-    private const BULK_STATUSES = ['approved', 'suspended', 'rejected'];
+    /** Every status an administrator may give a vendor, alone or many at once. */
+    private const STATUSES = ['approved', 'suspended', 'rejected'];
 
     /** Each id emails that vendor, so the cap stays low. */
     private const BULK_LIMIT = 50;
@@ -203,7 +203,7 @@ class VendorController extends BaseController
         if (empty($ids)) {
             return response()->json(['status' => 0, 'message' => translate('select_at_least_one_vendor')], 422);
         }
-        if (!in_array($status, self::BULK_STATUSES, true)) {
+        if (!in_array($status, self::STATUSES, true)) {
             return response()->json(['status' => 0, 'message' => translate('unsupported_status')], 422);
         }
         if (count($ids) > self::BULK_LIMIT) {
@@ -238,6 +238,11 @@ class VendorController extends BaseController
 
     public function updateStatus(Request $request): RedirectResponse
     {
+        if (!in_array($request['status'], self::STATUSES, true)) {
+            ToastMagic::error(translate('unsupported_status'));
+            return back();
+        }
+
         $vendor = $this->vendorRepo->getFirstWhere(params: ['id' => $request['id']]);
         $this->vendorRepo->update(id: $request['id'], data: ['status' => $request['status']]);
         if ($request['status'] == "approved") {

@@ -429,6 +429,15 @@
                     <small class="nav-subtitle" title="">{{ translate('promotion_management') }}</small>
                 </li>
                 <li>
+                    <a class="nav-link {{ Request::is('admin/profiles*') ? 'active' : '' }}"
+                       href="{{ route('admin.profiles.index') }}" title="{{ translate('people_and_shops') }}">
+                        <i class="fi fi-sr-users"></i>
+                        <span class="aside-mini-hidden-element text-truncate flex-grow-1">
+                            {{ translate('people_and_shops') }}
+                        </span>
+                    </a>
+                </li>
+                <li>
                     <a class="nav-link {{ Request::is('admin/banner*') ? 'active' : '' }}"
                        href="{{ route('admin.banner.list') }}" title="{{ translate('banner_Setup') }}">
                         <i class="fi fi-sr-pennant"></i>

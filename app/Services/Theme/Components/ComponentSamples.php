@@ -8,7 +8,9 @@ use App\Models\Category;
 use App\Models\FlashDeal;
 use App\Models\Product;
 use App\Models\ProductCollection;
+use App\Models\Profile\PublicProfile;
 use App\Models\Shop;
+use App\Services\Profiles\ProfileSystem;
 use App\Services\Theme\SectionRegistry;
 use App\Services\Theme\Studio\ShippedPictures;
 use Illuminate\Http\Request;
@@ -190,7 +192,11 @@ final class ComponentSamples
 
     private function pick(?string $resource, int $position, bool $isMultiple): ?string
     {
+        if ($resource === 'profile' && !app(ProfileSystem::class)->isShownOn('web')) {
+            return null;
+        }
         $query = match ($resource) {
+            'profile' => PublicProfile::query()->shown(),
             'product', null => Product::active(),
             'category' => Category::query()->where('position', 0)->whereIn('id', Product::active()->select('category_id'))->orderBy('priority'),
             'brand' => Brand::query()->where('status', 1)->whereIn('id', Product::active()->select('brand_id')),

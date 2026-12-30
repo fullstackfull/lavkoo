@@ -94,6 +94,7 @@ final class WholeShop
         $this->fillTheCatalogue();
         $this->letPeopleIn();
         $this->takeOrders();
+        $this->writeDownWhoIsWho();
         $this->putSomethingInEveryOtherTable();
         Cache::flush();
 
@@ -504,6 +505,20 @@ final class WholeShop
             $this->row('offline_payments', $owner, ['order_id' => $id, 'payment_info' => ['method_name' => 'Bank', 'the_note' => $this->marks->word(column: 'offline_payments.payment_info', owner: $owner)]]);
         }
         $this->row('offline_payment_methods', self::PLATFORM, ['id' => 1, 'method_name' => 'Bank', 'method_fields' => [['input_name' => 'IBAN', 'input_data' => 'SA00']], 'method_informations' => [['customer_input' => 'name', 'customer_placeholder' => 'name', 'is_required' => 1]], 'status' => 1]);
+    }
+
+    /** A shop with a public profile and what it recommends, in an installation that has not switched the profiles on. */
+    private function writeDownWhoIsWho(): void
+    {
+        $type = DB::table('profile_types')->where('key', 'vendor')->value('id');
+        $this->row('public_profiles', self::SHOP, ['id' => 1, 'type_id' => $type, 'seller_id' => self::SHOP_ID, 'shop_id' => self::SHOP_ID, 'slug' => 'a-shop-with-a-profile', 'status' => 'active', 'gender' => null]);
+        $this->row('profile_type_links', self::SHOP, ['profile_id' => 1, 'type_id' => $type]);
+        $this->row('profile_addresses', self::SHOP, ['profile_id' => 1, 'slug' => 'a-shop-with-a-profile']);
+        $this->row('profile_setting_sheets', self::PLATFORM, ['id' => 1, 'scope' => 'store', 'scope_id' => 0, 'storefront_country' => '', 'live' => ['system.on' => false], 'draft' => null, 'publish_at' => null]);
+        $this->row('profile_setting_revisions', self::PLATFORM, ['sheet_id' => 1, 'revision' => 1, 'values' => ['system.on' => false]]);
+        $this->row('profile_names', self::PLATFORM, ['type_id' => $type, 'storefront_country' => '', 'place' => 'one', 'form' => 'any', 'locale' => 'xx']);
+        $this->row('profile_collections', self::SHOP, ['id' => 1, 'profile_id' => 1, 'kind' => 'picks']);
+        $this->row('profile_collection_products', self::SHOP, ['collection_id' => 1, 'product_id' => self::PRODUCT]);
     }
 
     private function putSomethingInEveryOtherTable(): void

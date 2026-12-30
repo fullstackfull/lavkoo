@@ -3,6 +3,7 @@
 use App\Http\Controllers\Address\AddressCatalogController;
 use App\Http\Controllers\RestAPI\v1\AppHealthController;
 use App\Http\Controllers\RestAPI\v1\AttributeController;
+use App\Http\Controllers\RestAPI\v1\ProfileController;
 use App\Http\Controllers\RestAPI\v1\auth\CustomerAPIAuthController;
 use App\Http\Controllers\RestAPI\v1\auth\EmailVerificationController;
 use App\Http\Controllers\RestAPI\v1\auth\ForgotPasswordController;
@@ -511,6 +512,15 @@ Route::get('/cash', function () {
      * throttled because it walks the theme structure per call; the renderer behind it caches per
      * page, so the throttle is about politeness, not protection.
      */
+    // People and shops with a page of their own. 404 while the app shows none.
+    Route::group(['prefix' => 'profiles', 'middleware' => ['throttle:60,1', 'storefront', 'storefront.available']], function () {
+        Route::controller(ProfileController::class)->group(function () {
+            Route::get('', 'index')->name('api.v1.profiles');
+            Route::get('who-chose/{product}', 'whoChose')->whereNumber('product')->name('api.v1.profiles.who-chose');
+            Route::get('{slug}', 'show')->name('api.v1.profiles.show');
+        });
+    });
+
     Route::group(['prefix' => 'theme', 'middleware' => ['throttle:60,1', 'storefront', 'storefront.available']], function () {
         Route::controller(ThemeSectionController::class)->group(function () {
             Route::get('sections', 'sections')->name('api.v1.theme.sections');
