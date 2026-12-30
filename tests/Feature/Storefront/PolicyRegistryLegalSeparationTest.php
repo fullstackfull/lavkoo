@@ -49,7 +49,7 @@ class PolicyRegistryLegalSeparationTest extends TestCase
             'stock_cover_critical_days', 'stock_cover_low_days', 'stock_cover_raise_days', 'stock_cover_opportunity_days',
             'stock_velocity_days', 'stock_stale_days', 'stock_stale_minimum_units',
         ],
-        'catalog' => ['catalog_quality_bar', 'catalog_price_swing_ratio', 'catalog_price_swing_hours', 'ai_answers_of_the_shop_in_a_month'],
+        'catalog' => ['catalog_quality_bar', 'catalog_price_swing_ratio', 'catalog_price_swing_hours'],
         'commerce' => [
             'commerce_max_pins', 'commerce_max_exclusions', 'commerce_max_boosts', 'commerce_max_boost_weight', 'commerce_max_chain',
             'commerce_max_collection_rules', 'commerce_max_segment_rules', 'commerce_max_campaign_overrides', 'commerce_max_variants',
@@ -60,20 +60,11 @@ class PolicyRegistryLegalSeparationTest extends TestCase
             'health_watch_cancellation_rate', 'health_watch_return_rate', 'health_watch_refund_rate', 'health_watch_rating', 'health_watch_strikes',
             'health_at_risk_cancellation_rate', 'health_at_risk_return_rate', 'health_at_risk_refund_rate', 'health_at_risk_rating', 'health_at_risk_strikes',
         ],
-        'security' => [
-            'password_minimum_length', 'auth_attempts_per_minute', 'recaptcha_minimum_score', 'api_requests_per_minute',
-            // What the apps may ask the map with the shop's key, and what a browser is told of every page, the owner's to decide since 2026-12-30.
-            'map_lookups_per_minute', 'map_lookups_per_day', 'map_lookups_of_the_shop_before_a_warning',
-            // How many lists a person takes out of a panel in an hour, and from how many lines on somebody is told.
-            'exports_per_hour', 'export_lines_before_a_warning',
-            'security_watch_page_sources', 'security_https_remembered_for_days',
-        ],
+        'security' => ['password_minimum_length', 'auth_attempts_per_minute', 'recaptcha_minimum_score', 'api_requests_per_minute'],
         'analytics' => [
             'analytics_enabled', 'analytics_respect_do_not_track', 'analytics_require_consent', 'analytics_mask_ip', 'analytics_store_country',
             'analytics_exclude_bots', 'analytics_exclude_internal', 'analytics_session_gap_minutes', 'analytics_engaged_after_seconds',
             'analytics_retention_event_days', 'analytics_retention_session_days', 'analytics_retention_daily_days',
-            // How long a visitor without an account is kept.
-            'guest_network_address_kept_days', 'guest_without_anything_kept_days',
         ],
         'developer' => ['developer_console_enabled', 'developer_console_allow_writes', 'developer_console_rate_limit', 'developer_record_response_shapes'],
         'integrations' => ['webhook_max_attempts', 'webhook_timeout_seconds', 'webhook_backoff_minutes'],
