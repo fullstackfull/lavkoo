@@ -23,9 +23,9 @@ final class TiesKeptOutside
     /** @return list<string> where it was written */
     public function keep(object $tie): array
     {
-        $accepted = $this->acceptedUpToLine();
+        $accepted = $this->accepted();
         // Said again with each tie, because the logs of old days are thrown away.
-        $line = "tie {$tie->id} of {$this->shop()} up to line {$tie->up_to_line} {$tie->seal}" . ($accepted > 0 ? " (lines without a seal accepted up to line {$accepted})" : '');
+        $line = "tie {$tie->id} of {$this->shop()} up to line {$tie->up_to_line} {$tie->seal}" . ($accepted->isEmpty() ? '' : " (lines without a seal accepted: {$accepted})");
         $places = $this->write(line: $line);
 
         $disk = (string) config('monitoring.backup.outside_disk', 'backup_outside');
@@ -39,13 +39,13 @@ final class TiesKeptOutside
         return $places;
     }
 
-    /** From here on the ties written before are not asked for, and the lines there are now may be without a seal. */
-    public function beginAnew(int $upToLine): void
+    /** From here on the ties written before are not asked for, and these lines, and no others, may be without a seal. */
+    public function beginAnew(LineNumbers $accepted): void
     {
-        $this->write(line: "the ties of {$this->shop()} begin anew (lines without a seal accepted up to line {$upToLine})");
+        $this->write(line: "the ties of {$this->shop()} begin anew (lines without a seal accepted: {$accepted})");
     }
 
-    public function acceptedUpToLine(): int
+    public function accepted(): LineNumbers
     {
         return $this->said()['accepted'];
     }
@@ -53,10 +53,16 @@ final class TiesKeptOutside
     /** What the files of this server say; the outside storage is for a person to look at. @return array<int, string> the seal of each tie by its number */
     public function all(): array
     {
-        return $this->said()['ties'];
+        return array_column($this->said()['ties'], 'seal', 'number');
     }
 
-    /** @return array{ties: array<int, string>, accepted: int} */
+    /** The last line that a tie kept outside speaks for. */
+    public function reach(): int
+    {
+        return max([0, ...array_column($this->said()['ties'], 'up_to_line')]);
+    }
+
+    /** @return array{ties: array<int, array{number: int, up_to_line: int, seal: string}>, accepted: LineNumbers} */
     private function said(): array
     {
         $shop = preg_quote($this->shop(), '~');
@@ -64,25 +70,25 @@ final class TiesKeptOutside
         $accepted = null;
         foreach ([glob($this->logs()) ?: [], array_filter([$this->fileInTheFolder()], is_file(...))] as $files) {
             $here = [];
-            $upToLine = null;
+            $acceptedHere = null;
             foreach ($files as $file) {
                 foreach (file($file, FILE_IGNORE_NEW_LINES) ?: [] as $line) {
                     if (preg_match("~the ties of {$shop} begin anew~", $line) === 1) {
                         $here = [];
-                    } elseif (preg_match("~tie (\d+) of {$shop} up to line \d+ (\S+)~", $line, $tie) === 1) {
-                        $here[(int) $tie[1]] = $tie[2];
+                    } elseif (preg_match("~tie (\d+) of {$shop} up to line (\d+) (\S+)~", $line, $tie) === 1) {
+                        $here[(int) $tie[1]] = ['number' => (int) $tie[1], 'up_to_line' => (int) $tie[2], 'seal' => $tie[3]];
                     }
-                    // The last word counts and not the highest: an older copy of the database may have fewer lines.
-                    if (preg_match("~of {$shop} .*\(lines without a seal accepted up to line (\d+)\)~", $line, $number) === 1) {
-                        $upToLine = (int) $number[1];
+                    // The last word counts and nothing is added up: an older copy of the database has other lines under these numbers.
+                    if (preg_match("~of {$shop} .*\(lines without a seal accepted: ([^)]+)\)~", $line, $numbers) === 1) {
+                        $acceptedHere = LineNumbers::read(text: $numbers[1]);
                     }
                 }
             }
             $ties += $here;
-            $accepted ??= $upToLine;
+            $accepted ??= $acceptedHere;
         }
 
-        return ['ties' => $ties, 'accepted' => $accepted ?? 0];
+        return ['ties' => $ties, 'accepted' => $accepted ?? LineNumbers::of(numbers: [])];
     }
 
     /** @return list<string> */
