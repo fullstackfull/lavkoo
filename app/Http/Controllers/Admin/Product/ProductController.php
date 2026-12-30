@@ -35,6 +35,8 @@ use App\Http\Requests\ProductAddRequest;
 use App\Http\Requests\ProductEditImageRequest;
 use App\Http\Requests\ProductUpdateRequest;
 use App\Repositories\DigitalProductPublishingHouseRepository;
+use App\Services\Marketplace\ProductModerationService;
+use App\Services\Marketplace\ProductSuspension;
 use App\Services\Catalog\BulkImportCountry;
 use App\Services\Catalog\PriceAsItIsMet;
 use App\Services\Catalog\ProductAtAGlance;
@@ -417,6 +419,10 @@ class ProductController extends BaseController
         $this->updateProductAuthorAndPublishingHouse(request: $request, product: $product);
 
         $this->productRepo->update(id: $id, data: $dataArray);
+        // "Edit and approve" is an approval too.
+        if (($dataArray['request_status'] ?? null) === 1) {
+            app(ProductModerationService::class)->approve(productId: $id);
+        }
         $this->productRepo->addRelatedTags(request: $request, product: $product);
         $this->translationRepo->update(request: $request, model: 'App\Models\Product', id: $id);
 
@@ -699,6 +705,9 @@ class ProductController extends BaseController
             $success = $product->added_by == 'seller' && ($product['request_status'] == 0 || $product['request_status'] == 2) ? 0 : 1;
         }
         $updateData = ['status' => $status];
+        if ($success && $status == 1 && app(ProductSuspension::class)->holds(productId: $productId)) {
+            app(ProductModerationService::class)->lift(productId: $productId);
+        }
         $data = $success ? $this->productRepo->update(id: $productId, data: $updateData) : null;
 
         return response()->json([
@@ -1167,10 +1176,11 @@ class ProductController extends BaseController
     public function approveStatus(Request $request): JsonResponse
     {
         $product = $this->productRepo->getFirstWhereWithoutGlobalScope(params: ['id' => $request['id']]);
-        $dataArray = [
-            'request_status' => ($product['request_status'] == 0) ? 1 : 0
-        ];
-        $this->productRepo->update(id: $request['id'], data: $dataArray);
+        $isWaiting = (int) $product['request_status'] === 0;
+        // An approval ends a suspension and is written down, like the one of the moderation. A shop without its table approves as before.
+        if (!$isWaiting || app(ProductModerationService::class)->approve(productId: $product['id']) === null) {
+            $this->productRepo->update(id: $request['id'], data: ['request_status' => (int) $isWaiting]);
+        }
         $this->tellTheShopAboutItsProduct(product: $product, key: 'product_request_approved_message');
         return response()->json(['message' => translate('product_request_approved') . '.']);
     }

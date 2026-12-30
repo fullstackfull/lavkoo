@@ -88,7 +88,7 @@ class DeliverySyriaClient
      * Create a parcel via POST /api/parcel/create-with-security.
      *
      * @param  array<string, mixed>  $payload
-     * @return array{success: bool, message: string, parcel_id?: mixed, tracking_number?: mixed, wallet_status?: mixed, calculation?: mixed}
+     * @return array{success: bool, message: string, is_worth_another_try?: bool, parcel_id?: mixed, tracking_number?: mixed, wallet_status?: mixed, calculation?: mixed}
      */
     public function createParcel(array $payload): array
     {
@@ -102,18 +102,19 @@ class DeliverySyriaClient
                 $payload,
             );
         } catch (Throwable $e) {
-            return ['success' => false, 'message' => 'Could not reach Delivery Syria: ' . $this->safeError($e)];
+            return ['success' => false, 'message' => 'Could not reach Delivery Syria: ' . $this->safeError($e), 'is_worth_another_try' => true];
         }
 
+        $isTheirTrouble = $response->serverError() || $response->tooManyRequests();
         $body = $response->json();
         if (!is_array($body)) {
-            return ['success' => false, 'message' => 'Unexpected response from Delivery Syria (HTTP ' . $response->status() . ').'];
+            return ['success' => false, 'message' => 'Unexpected response from Delivery Syria (HTTP ' . $response->status() . ').', 'is_worth_another_try' => $isTheirTrouble];
         }
 
         // The courier returns success:false for a duplicate invoice_no and other business errors; pass
         // its own message through so the admin sees exactly why.
         return array_merge(
-            ['success' => (bool) ($body['success'] ?? false), 'message' => (string) ($body['message'] ?? '')],
+            ['success' => (bool) ($body['success'] ?? false), 'message' => (string) ($body['message'] ?? ''), 'is_worth_another_try' => $isTheirTrouble],
             array_intersect_key($body, array_flip(['parcel_id', 'tracking_number', 'wallet_status', 'calculation'])),
         );
     }

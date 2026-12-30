@@ -17,7 +17,7 @@ use Tests\TestCase;
  * and the courier's app -- do exactly that today; the vendor panel refuses it, and the seller API v2 refuses every unpaid order including
  * cash on delivery, which is its own deliberate "record the cash first" workflow.
  *
- * The cases below are the table in {@see Rule} measured on this tree, both as the platform runs today and under `one_rule`, which adds the
+ * The cases below are the table in {@see Rule} measured on this tree, both as each channel answered before the owner decided and under `one_rule`, which ships and adds the
  * vendor panel's refusal to each channel's own and loosens none of them. The behavioural half drives all five channels so that the table
  * is not only the rule's own arithmetic: what is asserted is the ORDER -- its status and its payment status after the attempt.
  */
@@ -218,8 +218,19 @@ class ADeliveryNeedsItsMoneyFirstTest extends TestCase
     {
         $this->reading('whatever_an_operator_typed');
 
-        $this->assertSame(Rule::AS_EACH_CHANNEL_DOES_TODAY, Rule::reading());
-        $this->assertNull(Rule::refusalKey(channel: Rule::ADMIN_PANEL, facts: $this->facts(paymentMethod: 'paymob')));
+        $this->assertSame(Rule::ONE_RULE, Rule::reading());
+        $this->assertSame(Rule::PREPAID_UNPAID, Rule::refusalKey(channel: Rule::ADMIN_PANEL, facts: $this->facts(paymentMethod: 'paymob')));
+    }
+
+    /** Decision 3 of the owner: what ships refuses on every channel, and no setting has to be found and switched on for it. */
+    public function test_an_installation_that_set_nothing_delivers_no_prepaid_order_before_its_money(): void
+    {
+        $delivered = [];
+        foreach (self::CHANNELS as $channel) {
+            $delivered[$channel] = $this->attemptThrough(channel: $channel, paymentMethod: 'paymob');
+        }
+
+        $this->assertSame(array_fill_keys(self::CHANNELS, 'confirmed and unpaid'), $delivered);
     }
 
     public function test_today_three_of_the_five_channels_deliver_a_prepaid_order_the_gateway_never_captured(): void

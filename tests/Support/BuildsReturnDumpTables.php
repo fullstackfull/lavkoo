@@ -42,6 +42,7 @@ trait BuildsReturnDumpTables
             $table->text('note')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->string('created_by_type', 24)->nullable();
+            $table->timestamp('round_closed_at')->nullable();
             if ($namesTheMarket) {
                 $table->char(CrossBorderReturn::SOURCE_COLUMN, 2)->nullable();
                 $table->string(CrossBorderReturn::CURRENCY_COLUMN, 8)->nullable();

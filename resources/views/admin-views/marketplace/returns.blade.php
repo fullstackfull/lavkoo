@@ -3,7 +3,7 @@
 @section('title', translate('returns'))
 
 @php
-    $places = ['' => ['all', null], 'authorized' => ['still_with_the_customer', 'home'], 'in_transit' => ['on_the_way_back', 'truck'], 'received' => ['came_and_stays_off_the_shelf', 'check'], 'restocked' => ['back_on_the_shelf', 'layers'], 'rejected' => ['not_taken_back', 'close']];
+    $places = ['' => ['all', null], 'authorized' => ['waiting_for_it_to_set_out', 'home'], 'in_transit' => ['on_the_way_back', 'truck'], 'received' => ['came_and_stays_off_the_shelf', 'check'], 'restocked' => ['back_on_the_shelf', 'layers'], 'rejected' => ['not_taken_back', 'close']];
     $all = array_sum($standing);
 @endphp
 
@@ -55,8 +55,8 @@
             <x-k.field :label="translate('reason')" for="return-reason" :error="$errors->first('reason')"><input type="text" name="reason" id="return-reason" class="form-control" maxlength="120" value="{{ old('reason') }}"></x-k.field>
             <div class="k-shelfwards">
                 <input type="hidden" name="restock" value="0">
-                <input type="checkbox" class="form-check-input" name="restock" id="return-restock" value="1" @checked(old('restock', '1') === '1')>
-                <label for="return-restock"><b>{{ translate('put_it_back_on_the_shelf_when_it_comes') }}</b><small>{{ translate('uncheck_for_damaged_or_unsellable_goods') }}</small></label>
+                <input type="checkbox" class="form-check-input" name="restock" id="return-restock" value="1" @checked(old('restock') === '1')>
+                <label for="return-restock"><b>{{ translate('it_is_expected_back_whole_and_fit_for_sale') }}</b><small>{{ translate('whoever_receives_the_goods_decides_it_when_they_are_here') }}</small></label>
             </div>
             <button class="k-btn k-btn--primary">{{ translate('let_it_come_back') }}</button>
         </form>

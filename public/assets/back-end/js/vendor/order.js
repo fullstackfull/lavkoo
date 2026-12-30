@@ -142,9 +142,13 @@ $(".payment-status").on('click', function (e) {
 
 $("#order_status").on('change', function (e) {
     let value = $(this).val();
+    const goods = document.getElementById('are-the-goods-fit-for-sale');
+    const asked = goods?.dataset.statuses.split(',').includes(value) ? document.createElement('div') : null;
+    asked?.append($("#message-status-subtitle-text").data('text'), goods.querySelector('template').content.cloneNode(true));
     Swal.fire({
         title: $("#message-status-title-text").data('text'),
         text: $("#message-status-subtitle-text").data('text'),
+        html: asked ?? undefined,
         showCancelButton: true,
         icon: "warning",
         confirmButtonColor: '#377dff',
@@ -163,7 +167,8 @@ $("#order_status").on('change', function (e) {
                 method: 'POST',
                 data: {
                     "id": $(this).data('id'),
-                    "order_status": value
+                    "order_status": value,
+                    ...Object.fromEntries(Array.from(asked?.querySelectorAll('[name]') ?? [], (field) => [field.name, field.value]))
                 },
                 success: function (response) {
                     // Money somebody still has to give back by hand stays on the screen until it is read: a toast leaves with the page.

@@ -9,6 +9,7 @@ use App\Services\Identity\GuestIdentifier;
 use Closure;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Testing\TestResponse;
@@ -527,6 +528,7 @@ class AGuestIdOpensNothingWithoutItsSecretTest extends ApiAddressTestCase
     {
         config(['gcc.identity.guest_id.proof' => $reading]);
         $before = $this->whatTheTablesHold();
+        Cache::store('limiter')->flush();
 
         DB::beginTransaction();
         $response = $request();

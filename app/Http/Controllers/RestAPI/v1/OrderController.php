@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\RestAPI\v1;
 
+use App\Services\Checkout\TriesAtCheckout;
+use App\Services\Checkout\WaysToPay;
 use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Identity\GuestIdentifier;
 use App\Enums\Wallet\MarketBalanceKind;
@@ -23,11 +25,11 @@ use App\Services\Address\StorefrontAddressService;
 use App\Services\DigitalFileAddressService;
 use App\Services\DigitalProductFileService;
 use App\Services\Customer\WalletOrderDebit;
-use App\Services\Fulfillment\CheckoutCodGuard;
 use App\Services\Payments\OfferedOfflinePaymentMethod;
 use App\Services\Payments\PaymentMethodsOnTheRoute;
 use App\Services\Fulfillment\CustomerFulfillmentPresenter;
 use App\Services\Storefront\StorefrontCurrency;
+use App\Services\Storefront\StorefrontPaymentMethods;
 use App\Http\Requests\API\v1\RefundStoreRequest;
 use App\Models\Cart;
 use App\Models\Currency;
@@ -276,11 +278,19 @@ class OrderController extends Controller
         return response()->json(['message' => translate('status_not_changeable_now')], 403);
     }
 
+    /** Asked by every door of the app before it reads a price or a shelf: how often, and whether this basket may be paid this way now. */
+    private function assertMayOrder(Request $request, mixed $user, string $method, array $cartGroupIds): void
+    {
+        app(TriesAtCheckout::class)->countAnOrder(request: $request);
+        app(WaysToPay::class)->assertMayPayANewOrder(method: $method, isAGuest: $user === 'offline', cartGroupIds: $cartGroupIds);
+    }
+
     public function place_order(Request $request): JsonResponse
     {
         $user = Helpers::getCustomerInformation($request);
         $newCustomerRegister = null;
         $cartGroupIds = CartManager::get_cart_group_ids(request: $request, type: 'checked');
+        $this->assertMayOrder(request: $request, user: $user, method: StorefrontPaymentMethods::CASH_ON_DELIVERY, cartGroupIds: $cartGroupIds);
         $carts = Cart::whereHas('product', function ($query) {
             return $query->active();
         })->with('product')->whereIn('cart_group_id', $cartGroupIds)->where(['is_checked' => 1])->get();
@@ -293,10 +303,6 @@ class OrderController extends Controller
         $verifyStatus = OrderManager::verifyCartListMinimumOrderAmount($request);
         if ($verifyStatus['status'] == 0) {
             return response()->json(['message' => translate('Check_minimum_order_amount_requirement')], 403);
-        }
-
-        if ($codBlockedReason = app(CheckoutCodGuard::class)->blockedReason($cartGroupIds)) {
-            return response()->json(['message' => $codBlockedReason], 403);
         }
 
         if ($refusal = $this->addressRefusal(request: $request, user: $user)) {
@@ -420,6 +426,7 @@ class OrderController extends Controller
         $user = Helpers::getCustomerInformation($request);
         $newCustomerRegister = null;
         $cartGroupIds = CartManager::get_cart_group_ids(request: $request, type: 'checked');
+        $this->assertMayOrder(request: $request, user: $user, method: StorefrontPaymentMethods::OFFLINE_PAYMENT, cartGroupIds: $cartGroupIds);
         $carts = Cart::whereHas('product', function ($query) {
             return $query->active();
         })->with('product')->whereIn('cart_group_id', $cartGroupIds)->where(['is_checked' => 1])->get();
@@ -548,7 +555,9 @@ class OrderController extends Controller
         // of a guest the request names is read below all the same.
         $this->guests->forgetAGuestTheCallerCannotProve(request: $request);
 
+        $user = Helpers::getCustomerInformation($request);
         $cartGroupIds = CartManager::get_cart_group_ids(request: $request, type: 'checked');
+        $this->assertMayOrder(request: $request, user: $user, method: WaysToPay::WALLET, cartGroupIds: $cartGroupIds);
         $carts = Cart::whereHas('product', function ($query) {
             return $query->active();
         })->with('product')->whereIn('cart_group_id', $cartGroupIds)->where(['is_checked' => 1])->get();
@@ -569,7 +578,6 @@ class OrderController extends Controller
         ]);
         $paymentAmount = WhatTheCustomerPays::ofTheOrders($vendorWiseCartList);
 
-        $user = Helpers::getCustomerInformation($request);
         if ($refusal = $this->addressRefusal(request: $request, user: $user)) {
             return $refusal;
         }

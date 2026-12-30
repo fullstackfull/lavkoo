@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use App\Exceptions\PaymentNamesNoCurrencyException;
+use App\Services\Checkout\WaysToPay;
 use App\Services\Payments\ConfirmedGatewayPolicy;
 use App\Services\Payments\PaymentAccountBinding;
 use App\Services\Storefront\GatewayCurrencyPolicy;
@@ -34,6 +35,7 @@ trait Payment
         }
 
         app(StorefrontPaymentMethods::class)->assertNotSwitchedOff(method: StorefrontPaymentMethods::DIGITAL_PAYMENT);
+        app(WaysToPay::class)->assertIsOpen(method: (string) $payment_info->getPaymentMethod());
         app(GatewayCurrencyPolicy::class)->assertAcceptable(gateway: (string) $payment_info->getPaymentMethod(), currencyCode: $currencyCode);
         app(ConfirmedGatewayPolicy::class)->assertConfirmed(gateway: (string) $payment_info->getPaymentMethod(), currencyCode: $currencyCode);
 

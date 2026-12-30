@@ -4,6 +4,7 @@ namespace Tests\Feature\Storefront;
 
 use App\Http\Middleware\EnsureWalletIsOpenInStorefront;
 use App\Models\User;
+use App\Services\Checkout\WaysToPay;
 use App\Services\Customer\WalletMinorUnit;
 use App\Services\Customer\WalletOrderDebit;
 use App\Services\Refund\WhenACancellationRefundsTheWallet;
@@ -41,6 +42,7 @@ class ACancelledDinarWalletOrderReturnsItsDebitTest extends ApiAddressTestCase
         $this->buildTheSixStorefrontsWorld();
         $this->buildWhatACancellationReads();
         $this->withoutMiddleware(EnsureWalletIsOpenInStorefront::class);
+        $this->app->instance(WaysToPay::class, $this->createStub(WaysToPay::class));
         $this->underRule(WhenACancellationRefundsTheWallet::WALLET_PAYMENTS_ONLY);
     }
 

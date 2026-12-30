@@ -42,6 +42,8 @@ use App\Traits\CustomerTrait;
 use App\Models\OfflinePayments;
 use App\Models\ShippingAddress;
 use App\Events\OrderPlacedEvent;
+use App\Support\AfterTheAnswer;
+use App\Support\WorkForTheClock;
 use App\Models\ReferralCustomer;
 use App\Models\WalletTransaction;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -49,18 +51,15 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Models\DigitalProductVariation;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
-use App\Services\DeliverySyria\DeliverySyriaClient;
 use App\Services\Wallet\WalletPaymentRefused;
-use App\Services\DeliverySyria\DeliverySyriaRateCalculator;
 use App\Services\DiscountShares\OrderDiscountShares;
-use App\Models\DeliverySyriaGovernorateRate;
-use App\Models\DeliverySyriaParcel;
 use App\Services\Fulfillment\FulfillmentHooks;
 use App\Services\Fulfillment\OrderItemOwnershipSnapshotter;
 use App\Services\Loyalty\PointsRecordedOnTheLines;
 use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\LinesOfOneOrder;
 use App\Services\Marketplace\PlatformWalletChain;
+use App\Services\Marketplace\GoodsThatCameBack;
 use App\Services\Marketplace\RestockBudget;
 use App\Services\Marketplace\WhatAnOrderIsCharged;
 use App\Services\Storefront\LedgerOrigin;
@@ -76,8 +75,6 @@ use App\Services\Referral\ReferralRewardService;
 use App\Services\Storefront\OneSellingCompanyPerOrder;
 
 
-use App\Services\DeliverySyria\DeliverySyriaConfigService;
-use App\Services\Storefront\StorefrontShippingMethods;
 use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Customer\WalletOrderDebit;
 use App\Services\Customer\WalletPosting;
@@ -141,8 +138,10 @@ class OrderManager
         ];
     }
 
-    public static function getStockUpdateOnOrderStatusChange($order, $status): void
+    public static function getStockUpdateOnOrderStatusChange($order, $status, bool $goodsAreFitForSale = false): void
     {
+        $cameBack = app(GoodsThatCameBack::class);
+        $budget = app(RestockBudget::class);
         // Restore stock when an order is returned/failed/cancelled; take it back when it moves out of
         // those states. Each detail is handled in its own transaction where the `is_stock_decreased`
         // flag is flipped by a CONDITIONAL update that doubles as the idempotency guard — only the caller
@@ -160,7 +159,7 @@ class OrderManager
                 continue;
             }
 
-            DB::transaction(function () use ($detail, $status, $restoring) {
+            DB::transaction(function () use ($detail, $status, $restoring, $cameBack, $budget, $goodsAreFitForSale) {
                 $fromFlag = $restoring ? 1 : 0;
                 $toFlag = $restoring ? 0 : 1;
 
@@ -170,11 +169,15 @@ class OrderManager
                 // Read with the query builder and not the model: OrderDetail eager-loads its storage
                 // relation on every hydration, which this does not need and which needs a table a stock
                 // writer has no business requiring.
-                if (!DB::table('order_details')->where('id', $detail['id'])->lockForUpdate()->first()) {
+                $line = DB::table('order_details')->where('id', $detail['id'])->lockForUpdate()->first();
+                if (!$line) {
                     return;
                 }
 
-                $units = self::unitsThisStatusChangeMoves($detail, $restoring);
+                $takenUpAgain = $restoring ? null : $cameBack->unitsTakenUpAgain(line: $line);
+                $units = $takenUpAgain ?? ($restoring
+                    ? $cameBack->unitsForTheShelf(line: $line, status: $status, isFitForSale: $goodsAreFitForSale)
+                    : max(0, (int) $detail['qty']));
 
                 // A RESTORE THAT PUTS NOTHING BACK MUST NOT TAKE THE LINE'S CLAIM WITH IT. The flag is the
                 // claim on the line's units: 1 means they are off the shelf. Flipping it for a restore of
@@ -190,8 +193,15 @@ class OrderManager
                 $flipped = OrderDetail::where(['id' => $detail['id'], 'is_stock_decreased' => $fromFlag])
                     ->update(['is_stock_decreased' => $toFlag, 'delivery_status' => $status]);
 
-                if (!$flipped) {
+                // A line whose goods were still waited for never gave its claim back: it only follows the status.
+                if ($takenUpAgain !== null) {
+                    OrderDetail::where('id', $detail['id'])->update(['delivery_status' => $status]);
+                } elseif (!$flipped) {
                     return;   // already in the target state — another run handled it; do not touch stock
+                }
+
+                if (!$restoring) {
+                    $budget->beginANewRoundOf([$line->id]);
                 }
 
                 $product = Product::where('id', $detail['product_id'])->lockForUpdate()->first();
@@ -234,27 +244,6 @@ class OrderManager
                 app(InventoryService::class)->recordWhatAStatusMoved(before: $product, orderId: $detail['order_id'], units: $units, status: $status);
             });
         }
-    }
-
-    /**
-     * How many units this status change may move for one line.
-     *
-     * RESTORING puts back only what a return has not already put back. This writer used to move the whole
-     * line however much of it had come back through a received return, so a partial return followed by
-     * marking the order returned put four units back for three that left. The line's quantity is a budget
-     * shared with the return receipt (RestockBudget); the is_stock_decreased claim still guards the repeat,
-     * and this guards the overlap.
-     *
-     * RE-TAKING takes the whole line, NOT the remainder. A re-opened line is live for all of its units
-     * again, so all of them are committed to the customer again whatever came back earlier. Bounding this
-     * direction by the budget too left the shelf saying it held units that an open order had already
-     * promised -- an oversell, which is the one error this must not make.
-     */
-    private static function unitsThisStatusChangeMoves(array|object $detail, bool $restoring): int
-    {
-        return $restoring
-            ? app(RestockBudget::class)->unspentUnitsOf($detail['id'], $detail['qty'])
-            : max(0, (int) $detail['qty']);
     }
 
     /**
@@ -2427,293 +2416,17 @@ class OrderManager
         }
         }
 
-
-
-
-// Provider fulfillment (M5AZN / Torod Point). The order and its ownership snapshots are committed; this
-// only asks the queue to route it. No provider call happens here — see FulfillmentHooks.
-app(FulfillmentHooks::class)->ordersPlaced(orderIds: $orderPlacedIds);
-
-/*
-|--------------------------------------------------------------------------
-| Delivery Syria automatic dispatch hook
-|--------------------------------------------------------------------------
-|
-| After the order transaction has committed successfully, check every
-| created order. If its selected shipping method is active and its
-| shipping_methods.name is exactly "DeliverySyria", continue with the
-| Delivery Syria integration.
-|
-| This runs for COD and online-paid orders alike because all of them
-| pass through generateOrder().
-|
-*/
-
-foreach ($orderPlacedIds as $deliverySyriaOrderId) {
-    try {
-        $order = Order::find($deliverySyriaOrderId);
-
-        if (!$order) {
-            Log::warning('Delivery Syria: order not found after creation', [
-                'order_id' => $deliverySyriaOrderId,
-            ]);
-
-            continue;
+        // The orders are saved. The basket goes first, then the letters are prepared, and nobody waits for what tells others about the order.
+        // What is left of a group that was ordered, the delivery chosen for it among it. A submit that placed nothing leaves the basket as it is.
+        if (!$answeredFromAnEarlierSubmit && $orderPlacedIds !== []) {
+            CartManager::cartCleanByCartGroupIds(cartGroupIDs: $paidBasket?->groupsWithNothingLeft() ?? collect($vendorWiseCartList)?->pluck('cart_group_id')->toArray() ?? []);
         }
 
-        if (empty($order->shipping_method_id)) {
-            continue;
-        }
-
-        $shippingMethod = ShippingMethod::where('id', $order->shipping_method_id)
-            ->where('status', 1)
-            ->first();
-
-        if (!$shippingMethod) {
-            continue;
-        }
-
-        /*
-         * مهم:
-         * الربط حسب name وليس ID حسب ما اتفقنا.
-         */
-        if ((string) $shippingMethod->name !== 'DeliverySyria') {
-            continue;
-        }
-
-        /*
-        | H1-11: a market is served only by a shipping method that belongs to it.
-        |
-        | Delivery Syria is a Syrian courier, and a Gulf order reaching this hook would be handed to a company that does not deliver in
-        | that country. A market lists only its own methods (H1-14), so such an order should not exist -- but an id stored before
-        | storefronts, or one an API caller chose for itself, would arrive here with nothing to stop it, because the test above is the
-        | method's NAME and says nothing about where the parcel is going.
-        |
-        | It refuses only a DISAGREEMENT: with storefronts off, before the market column exists, or for an order that records no market --
-        | which is every order of the platform as it stands -- this passes and the hook runs exactly as it always has.
-        */
-        if (!app(StorefrontShippingMethods::class)->mayBeUsedBy(methodId: $order->shipping_method_id, market: $order->storefront_country)) {
-            Log::warning('Delivery Syria: the order belongs to a market this shipping method does not', [
-                'order_id' => $order->id,
-                'shipping_method_id' => $order->shipping_method_id,
-                'market' => $order->storefront_country,
-            ]);
-
-            continue;
-        }
-
-        $deliverySyriaConfig = app(DeliverySyriaConfigService::class);
-
-        if (!$deliverySyriaConfig->isReadyForOutbound()) {
-            Log::warning('Delivery Syria: selected but integration is not ready', [
-                'order_id' => $order->id,
-                'shipping_method_id' => $order->shipping_method_id,
-            ]);
-
-            continue;
-        }
-
-        /*
-         * إذا وصلنا لهون:
-         * 1. الأوردر اننشأ بنجاح
-         * 2. وسيلة الشحن فعالة
-         * 3. name = DeliverySyria
-         * 4. التكامل فعال
-         * 5. Secret موجود
-         */
-   $deliverySyriaClient = app(DeliverySyriaClient::class);
-$deliveryCost = (float) $shippingMethod->cost;
-
-Log::warning('Delivery Syria: shipping cost loaded', [
-    'order_id' => $order->id,
-    'shipping_cost' => $deliveryCost,
-]);
-
-
-
-$address = $order->shipping_address_data;
-
-if (!$address) {
-    Log::warning('Delivery Syria: shipping address missing', [
-        'order_id' => $order->id,
-    ]);
-    continue;
-}
-
-/*
-|--------------------------------------------------------------------------
-| Delivery Syria weight
-|--------------------------------------------------------------------------
-|
-| الوزن ينرسل لـ Delivery Syria فقط.
-| لا يُستخدم لحساب تكلفة الشحن داخل Pharmacy Syria.
-|
-*/
-
-$weight = $order->details->sum(function ($detail) {
-
-    $productDetails = json_decode($detail->product_details, true);
-
-    $productWeight = (float) ($productDetails['weight'] ?? 0);
-    $quantity = (float) ($detail->qty ?? 1);
-
-    return $productWeight * $quantity;
-});
-
-if ($weight <= 0) {
-    $weight = 1;
-}
-
-/*
-|--------------------------------------------------------------------------
-| Delivery Syria governorate
-|--------------------------------------------------------------------------
-*/
-
-$governorateName = trim((string) ($address->state ?? ''));
-
-if ($governorateName === '') {
-    $governorateName = trim((string) ($address->city ?? ''));
-}
-
-$invoiceNo = (string) $order->id;
-
-/*
- * COD:
- * إذا الأوردر غير مدفوع، Delivery Syria تجمع قيمة الطلب.
- * إذا مدفوع أونلاين، لا تجمع أي مبلغ.
- */
-$cashCollection = $order->payment_status === 'paid'
-    ? 0
-    : (float) $order->order_amount;
-
-
-
-$payload = [
-    'hub_id' => $deliverySyriaConfig->get('hub_id'),
-    'delivery_type_id' => $deliverySyriaConfig->get('delivery_type_id', '1'),
-    'packaging_id' => $deliverySyriaConfig->get('packaging_id', '1'),
-
-    'weight' => (string) $weight,
-
-    'pickup_phone' => $deliverySyriaConfig->get('pickup_phone'),
-    'pickup_address' => $deliverySyriaConfig->get('pickup_address'),
-    'pickup_lat' => $deliverySyriaConfig->get('pickup_lat'),
-    'pickup_long' => $deliverySyriaConfig->get('pickup_long'),
-
-    'invoice_no' => $invoiceNo,
-
-    'cash_collection' => (string) $cashCollection,
-    'cod_amount2' => (string) $cashCollection,
-
-    'selling_price' => (string) (float) $order->order_amount,
-
-    'customer_name' => (string) ($address->contact_person_name ?? ''),
-
-    'customer_address' => trim(
-        (string) ($address->address ?? '') . ' ' .
-        (string) ($address->city ?? '')
-    ),
-
-    'lat' => (string) ($address->latitude ?? ''),
-    'long' => (string) ($address->longitude ?? ''),
-
-    'customer_phone' => (string) ($address->phone ?? ''),
-
-    'note' => (string) ($order->order_note ?? ''),
-
-    'Governorate' => $governorateName,
-
-    'chargeDetails' => json_encode([
-        'deliveryChargeAmount' => number_format($deliveryCost, 2, '.', ''),
-        'totalDeliveryChargeAmount' => number_format($deliveryCost, 2, '.', ''),
-        'currentPayable' => number_format($deliveryCost, 2, '.', ''),
-        'VatAmount' => '0.00',
-        'vatTex' => 0,
-        'codChargeAmount' => '0.00',
-        'packagingAmount' => '0.00',
-        'liquidFragileAmount' => '0.00',
-    ]),
-];
-Log::warning('Delivery Syria: sending parcel now', [
-    'order_id' => $order->id,
-    'invoice_no' => $invoiceNo,
-    'weight' => $weight,
-    'governorate' => $governorateName,
-    'delivery_cost' => $deliveryCost,
-    'cash_collection' => $cashCollection,
-]);
-
-$response = $deliverySyriaClient->createParcel($payload);
-
-Log::warning('Delivery Syria: parcel response', [
-    'order_id' => $order->id,
-    'success' => $response['success'] ?? false,
-    'message' => $response['message'] ?? null,
-    'parcel_id' => $response['parcel_id'] ?? null,
-    'tracking_number' => $response['tracking_number'] ?? null,
-    'wallet_status' => $response['wallet_status'] ?? null,
-]);
-
-if (empty($response['success'])) {
-    Log::error('Delivery Syria: parcel creation failed', [
-        'order_id' => $order->id,
-        'message' => $response['message'] ?? 'Unknown error',
-    ]);
-
-    continue;
-}
-
-$trackingNumber = $response['tracking_number'] ?? null;
-$walletStatus = $response['wallet_status'] ?? null;
-
-DeliverySyriaParcel::updateOrCreate(
-    [
-        'invoice_no' => $invoiceNo,
-    ],
-    [
-        'order_id' => $order->id,
-        'parcel_id' => $response['parcel_id'] ?? null,
-        'tracking_number' => $trackingNumber,
-        'wallet_status' => $walletStatus,
-        'delivery_charge' => $deliveryCost,
-        'company_type' => $response['calculation']['company_type'] ?? null,
-        'governorate' => $governorateName,
-        'weight' => $weight,
-    ]
-);
-
-Order::where('id', $order->id)->update([
-    'delivery_type' => 'third_party_delivery',
-    'delivery_service_name' => 'Delivery Syria',
-    'third_party_delivery_tracking_id' => $trackingNumber,
-    'delivery_man_id' => null,
-    'updated_at' => now(),
-]);
-
-Log::warning('Delivery Syria: parcel saved successfully', [
-    'order_id' => $order->id,
-    'parcel_id' => $response['parcel_id'] ?? null,
-    'tracking_number' => $trackingNumber,
-]);
-
-
-
-
-
-
-
-    } catch (\Throwable $e) {
-        /*
-         * فشل Delivery Syria لا يجب أن يلغي Order تم إنشاؤه بنجاح.
-         */
-        Log::error('Delivery Syria: automatic dispatch hook failed', [
-            'order_id' => $deliverySyriaOrderId,
-            'message' => $e->getMessage(),
-        ]);
-    }
-}
-
+        session()->forget('coupon_code');
+        session()->forget('coupon_type');
+        session()->forget('coupon_bearer');
+        session()->forget('coupon_discount');
+        session()->forget('coupon_seller_id');
 
         $user = Helpers::getCustomerInformation(($data['requestObj'] ?? request()));
 
@@ -2741,35 +2454,29 @@ Log::warning('Delivery Syria: parcel saved successfully', [
         }
 
 
-        foreach ($orderPlacedNotificationEvents as $orderPlacedEventGroup) {
-            foreach ($orderPlacedEventGroup as $orderPlacedEvent) {
-                if (!empty($orderPlacedEvent)) {
-                    event(new OrderPlacedEvent(notification: $orderPlacedEvent['notificationData']));
-                }
-            }
-        }
+        $tell = static function () use ($orderPlacedNotificationEvents, $orderPlacedMailEvents): void {
+            self::tellOfTheOrders(notificationEvents: $orderPlacedNotificationEvents, mailEvents: $orderPlacedMailEvents);
+        };
+        WorkForTheClock::isExpected() ? WorkForTheClock::leave($tell) : AfterTheAnswer::run($tell);
 
-        foreach ($orderPlacedMailEvents as $orderPlacedMailEventGroup) {
-            foreach ($orderPlacedMailEventGroup as $orderPlacedMailEvent) {
-                try {
-                    event(new OrderPlacedEvent(email: $orderPlacedMailEvent['email'], data: self::getOrderMailData(mail: $orderPlacedMailEvent)));
-                } catch (Exception $exception) {
-                }
-            }
-        }
-
-        // What is left of a group that was ordered, the delivery chosen for it among it. A submit that placed nothing leaves the basket as it is.
-        if (!$answeredFromAnEarlierSubmit && $orderPlacedIds !== []) {
-            CartManager::cartCleanByCartGroupIds(cartGroupIDs: $paidBasket?->groupsWithNothingLeft() ?? collect($vendorWiseCartList)?->pluck('cart_group_id')->toArray() ?? []);
-        }
-
-        session()->forget('coupon_code');
-        session()->forget('coupon_type');
-        session()->forget('coupon_bearer');
-        session()->forget('coupon_discount');
-        session()->forget('coupon_seller_id');
+        // The couriers and the providers of the orders. Nothing of theirs is called here: each is written down and sent by the queue.
+        app(FulfillmentHooks::class)->ordersPlaced(orderIds: $orderPlacedIds);
 
         return $orderPlacedIds;
+    }
+
+    /** One message that cannot be sent keeps no other from going. */
+    private static function tellOfTheOrders(array $notificationEvents, array $mailEvents): void
+    {
+        foreach (array_merge(...array_values($notificationEvents)) as $notificationEvent) {
+            if (!empty($notificationEvent)) {
+                rescue(static fn () => event(new OrderPlacedEvent(notification: $notificationEvent['notificationData'])));
+            }
+        }
+
+        foreach (array_merge(...array_values($mailEvents)) as $mailEvent) {
+            rescue(static fn () => event(new OrderPlacedEvent(email: $mailEvent['email'], data: self::getOrderMailData(mail: $mailEvent))));
+        }
     }
 
     public static function getLoyaltyPointKeys(): array

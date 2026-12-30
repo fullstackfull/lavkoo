@@ -74,9 +74,10 @@ interface OrderRepositoryInterface extends RepositoryInterface
     /**
      * @param string|int $orderId
      * @param string $status
+     * @param bool $goodsAreFitForSale what the person who closes the order says of goods that came back; without a word they wait for a look
      * @return bool
      */
-    public function updateStockOnOrderStatusChange(string|int $orderId, string $status): bool;
+    public function updateStockOnOrderStatusChange(string|int $orderId, string $status, bool $goodsAreFitForSale = false): bool;
 
     /**
      * @param object $order

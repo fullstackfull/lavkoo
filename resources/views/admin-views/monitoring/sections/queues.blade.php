@@ -26,6 +26,21 @@
     <x-mon.missing :state="$panel['backend']['state']" :title="translate('the_queue_cannot_be_read')" :note="$panel['backend']['note'] ?? null" :remedy="$panel['backend']['remedy'] ?? null" />
 @endif
 
+@if ($afterAnOrder = $panel['after_an_order'] ?? null)
+    @if ($afterAnOrder['does'] === 'while_the_customer_waits')
+        <x-mon.missing state="not_configured" :title="translate('who_orders_waits_until_the_letters_and_the_parcel_of_the_order_are_sent')" :remedy="translate('start_the_clock_of_the_shop_or_a_worker_so_that_nobody_waits')">
+            <p><a href="{{ route('admin.monitoring.section', 'scheduler') }}">{{ translate('to_the_clock_of_the_shop') }}</a></p>
+        </x-mon.missing>
+    @else
+        <p class="k-first__calm"><x-k.icon name="check" />{{ $afterAnOrder['does'] === 'by_the_clock'
+            ? translate('the_letters_and_the_parcel_of_an_order_are_sent_by_the_clock_of_the_shop_within_a_minute')
+            : translate('the_letters_and_the_parcel_of_an_order_are_sent_once_the_customer_has_the_answer') }}</p>
+    @endif
+    @if ($afterAnOrder['waiting'] > 0)
+        <p class="k-mr-lead">{{ strtr(translate('orders_whose_letters_wait_for_the_clock_:count_the_first_for_:time'), [':count' => $figure($afterAnOrder['waiting']), ':time' => $waited($afterAnOrder['oldest_seconds']) ?? '—']) }}</p>
+    @endif
+@endif
+
 <section class="k-queueing k-pane k-night k-stage" aria-labelledby="k-queueing-title">
     <header>
         <div>

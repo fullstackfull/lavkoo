@@ -222,6 +222,7 @@
 <span id="payment-status-message" data-title="{{ translate('confirm_payments_before_change_the_status') . '.' }}" data-message="{{ asked(translate('you_want_to_change_this_payment_status')) }}"></span>
 <span id="order-status-url" data-url="{{ route('admin.orders.status') }}"></span>
 @include('admin-views.order.partials._why-this-order-is-cancelled')
+@include('partials._are-the-goods-fit-for-sale')
 <span id="payment-status-url" data-url="{{ route('admin.orders.payment-status') }}"></span>
 <span id="add-delivery-man-url" data-url="{{ url('/admin/orders/add-delivery-man/' . $order['id']) }}/"></span>
 <span id="message-deliveryman-add-success-text" data-text="{{ translate('delivery_man_successfully_assigned') }}"></span>

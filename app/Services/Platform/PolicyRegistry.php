@@ -142,6 +142,11 @@ class PolicyRegistry
                     'type' => 'int', 'default' => 3, 'min' => 1, 'max' => 1000,
                     'label' => 'units_on_hand_before_unsold_stock_is_worth_raising',
                 ],
+                'returned_goods_wait_for_a_look' => [
+                    'type' => 'toggle', 'default' => true,
+                    'label' => 'goods_of_a_returned_order_wait_until_somebody_looks_at_them',
+                    'help' => 'off_puts_every_returned_or_failed_order_straight_back_on_the_shelf',
+                ],
             ],
         ],
 
@@ -358,6 +363,24 @@ class PolicyRegistry
                     'type' => 'toggle', 'default' => true, 'default_from' => [GuestIdentifier::class, 'anOldReleaseMayBuyUntilTheOwnerDecides'],
                     'label' => 'guests_on_an_old_release_of_the_app_may_still_buy',
                     'help' => 'they_see_again_only_what_the_same_phone_has_just_written_turn_it_off_once_the_old_releases_are_out_of_use',
+                ],
+                'checkout_orders_per_customer' => [
+                    'type' => 'int', 'default' => 30, 'min' => 5, 'max' => 100000,
+                    'label' => 'orders_one_customer_may_send_in_ten_minutes',
+                ],
+                'checkout_orders_per_address' => [
+                    'type' => 'int', 'default' => 300, 'min' => 20, 'max' => 100000,
+                    'label' => 'orders_one_address_may_send_in_ten_minutes',
+                    'help' => 'many_customers_of_one_telephone_company_share_one_address',
+                ],
+                'checkout_coupons_per_customer' => [
+                    'type' => 'int', 'default' => 30, 'min' => 5, 'max' => 100000,
+                    'label' => 'coupons_one_customer_may_try_in_ten_minutes',
+                ],
+                'checkout_coupons_per_address' => [
+                    'type' => 'int', 'default' => 300, 'min' => 20, 'max' => 100000,
+                    'label' => 'coupons_one_address_may_try_in_ten_minutes',
+                    'help' => 'many_customers_of_one_telephone_company_share_one_address',
                 ],
             ],
         ],

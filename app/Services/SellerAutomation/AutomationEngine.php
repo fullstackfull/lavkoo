@@ -3,6 +3,7 @@
 namespace App\Services\SellerAutomation;
 
 use App\Models\Product;
+use App\Services\Marketplace\ProductSuspension;
 use App\Services\Platform\Policy;
 use App\Models\ProductPriceChange;
 use App\Models\SellerAutomationAction;
@@ -247,6 +248,10 @@ class AutomationEngine
 
         if ($restore === []) {
             return ['ok' => false, 'reason' => 'automation_reason_not_revertible'];
+        }
+
+        if ((int) ($restore['status'] ?? 0) === 1 && app(ProductSuspension::class)->holds(productId: $product->id)) {
+            return ['ok' => false, 'reason' => 'automation_reason_suspended_by_the_platform'];
         }
 
         PriceChangeRecorder::attributeTo(

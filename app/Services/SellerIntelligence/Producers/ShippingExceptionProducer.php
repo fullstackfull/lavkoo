@@ -2,9 +2,11 @@
 
 namespace App\Services\SellerIntelligence\Producers;
 
+use App\Models\DeliverySyriaParcel;
 use App\Models\SellerInsight;
 use App\Services\Platform\Policy;
 use App\Services\DeliverySyria\DeliverySyriaStatus;
+use App\Services\DeliverySyria\ParcelDispatch;
 use App\Services\SellerIntelligence\InsightDraft;
 use App\Services\SellerIntelligence\InsightMoney;
 use App\Services\SellerIntelligence\InsightProducer;
@@ -55,6 +57,9 @@ class ShippingExceptionProducer implements InsightProducer
             ->where('orders.seller_id', $sellerId)
             ->whereNotIn('orders.order_status', ['delivered', 'canceled', 'returned', 'failed'])
             ->where('delivery_syria_parcels.created_at', '>=', now()->subDays($stopAfterDays))
+            // A parcel that has not been sent is not one the courier is silent about.
+            ->when(ParcelDispatch::isRecorded(), static fn ($parcels) => $parcels->where(static fn ($sent) => $sent
+                ->whereNull('delivery_syria_parcels.dispatch_state')->orWhere('delivery_syria_parcels.dispatch_state', DeliverySyriaParcel::SENT)))
             ->where(function ($query) use ($silentHours) {
                 // Either the courier has gone quiet, or it never said anything in the first place.
                 $query->where('delivery_syria_parcels.status_updated_at', '<=', now()->subHours($silentHours))

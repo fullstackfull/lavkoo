@@ -184,19 +184,18 @@ class StorefrontPaymentMethodCheckoutTest extends ApiAddressTestCase
         $this->assertTaken($this->{$request}($customer, 'KW'), $method, $table);
     }
 
-    /**
-     * Characterisation, not a wish: the routes that take an order or start a payment have never looked at the platform's own switch (only the pages and the apps do), and
-     * a storefront that lists nothing answers exactly as before. Closing that is a change of the Saudi storefront's behaviour, which is not this switch's to make.
-     */
+    /** The platform's own switch holds in every storefront: a country can switch a method off for itself, never on again. */
     #[DataProvider('requestsOfAnApp')]
-    public function test_a_method_the_platform_has_off_is_still_taken_where_no_storefront_switched_it_off_as_it_always_was(string $method, string $request, string $table): void
+    public function test_a_method_the_platform_has_off_is_refused_in_a_storefront_that_did_not_switch_it_off_itself(string $method, string $request, string $table): void
     {
         $this->skipInStrictModeUntilTheCouponCountIsFixed();
         $this->setSetting($method, '{"status":0}');
         $this->switchOff(['AE' => [$method]]);
         $customer = $this->aCustomerWithACartIn('KW');
 
-        $this->assertTaken($this->{$request}($customer, 'KW'), $method, $table);
+        $this->{$request}($customer, 'KW')->assertForbidden()->assertJsonPath('code', 'payment-method');
+        $this->assertDatabaseCount($table, 0);
+        $this->assertNothingWasWritten();
     }
 
     public function test_the_default_storefront_can_refuse_a_method_another_storefront_takes(): void

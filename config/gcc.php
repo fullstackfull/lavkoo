@@ -1592,16 +1592,16 @@ return [
         // the receipt then restocked the TYPED quantity in full -- 14 units put back against an order of 13, one unit of stock created
         // from nothing. The table and the reasoning are in `App\Services\Marketplace\WhatAReturnWithNoLineRestocks`.
         //
-        //   'as_today'                       the default: the typed quantity goes on the shelf, uncapped
-        //   'nothing_until_a_line_names_it'  the goods are RECEIVED and nothing is restocked; `refused` carries the reason so a person
+        //   'as_today'                       the typed quantity goes on the shelf, uncapped
+        //   'nothing_until_a_line_names_it'  the default: the goods are RECEIVED and nothing is restocked; `refused` carries the reason so a person
         //                                    decides where the units go -- the same shape as the cross-border refusal beside it (H1-13)
         //
-        // It ships on the default because turning it on REFUSES a restock a Saudi operator gets today, which is what the owner's rule of
-        // 2026-12-20 reserves, even though what it refuses is the invention of stock. A return that names its line is capped by the
-        // budget on both readings. An unrecognised value is read as the default, so a typo never silently refuses a restock.
+        // The stricter reading is the default since stage 1 of the repairs (OPS-03, OPS-20): nothing goes on the shelf that nobody can count. A return
+        // that names its line is capped by the budget on both readings. To reverse: GCC_WHAT_A_RETURN_WITH_NO_LINE_RESTOCKS=as_today. An
+        // unrecognised value is read as `as_today`, so a typo never silently refuses a restock.
         'what_a_return_with_no_line_restocks' => env(
             'GCC_WHAT_A_RETURN_WITH_NO_LINE_RESTOCKS',
-            App\Services\Marketplace\WhatAReturnWithNoLineRestocks::AS_TODAY,
+            App\Services\Marketplace\WhatAReturnWithNoLineRestocks::NOTHING_UNTIL_A_LINE_NAMES_IT,
         ),
 
         // Whether cancelling an order pays the customer's wallet back (E-13, finding E04-F10; e:331). Today a POS sale paid with the wallet
@@ -2003,18 +2003,17 @@ return [
         // delivery books money nobody received and removes the only record that it is owed. The table, channel by channel and condition by
         // condition, is in `App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst`.
         //
-        //   'as_each_channel_does_today'  the default: each channel's own answer, unchanged, to the condition
-        //   'one_rule'                    each channel's own refusal AND the vendor panel's: a prepaid order whose payment is not paid
-        //                                 may not be marked delivered. Never more permissive than a channel is today; cash on delivery,
-        //                                 which is unpaid until it is delivered, is untouched on every channel.
+        //   'one_rule'                    the default since stage 1 of the master plan (decision 3 of the owner): each channel's own refusal
+        //                                 AND the vendor panel's: a prepaid order whose payment is not paid may not be marked delivered.
+        //                                 Cash on delivery, which is unpaid until it is delivered, is untouched on every channel.
+        //   'one_rule_off_the_couriers_app'  the same on the office channels, the courier's app as it was
+        //   'as_each_channel_does_today'  each channel's own answer, as it was before the decision
         //
-        // It ships on the default because the one rule TAKES AWAY something an operator can do today: an admin with the money in hand must
-        // record it first (`update-payment-status`, which the panel and the seller app both have), and a courier cannot record a payment at
-        // all, so a prepaid order the office left unpaid sticks until the office clears it. Which refusal an operator should meet is the
-        // owner's: docs/gcc/OPEN-FINANCIAL-DECISIONS.md. An unrecognised value is read as the default.
+        // The administration records a transfer or a late payment on the order first and delivers it then. An unrecognised value is read as
+        // the default.
         'when_a_delivery_needs_its_money_first' => env(
             'GCC_WHEN_A_DELIVERY_NEEDS_ITS_MONEY_FIRST',
-            App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst::AS_EACH_CHANNEL_DOES_TODAY,
+            App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst::ONE_RULE,
         ),
 
         // What a payment a gateway took is worth in the unit this platform STORES money in (E-V1). `Convert::usdPaymentModule`

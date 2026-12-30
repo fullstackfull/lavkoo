@@ -113,6 +113,12 @@ class DeliverySyriaConfigService
         return $value === null ? $default : (string) $value;
     }
 
+    /** Whether a parcel leaves while its transfer is not confirmed yet, with nothing to collect at the door. It waits unless the shop said so. */
+    public function sendsBeforeThePaymentIsConfirmed(): bool
+    {
+        return (int) $this->get('send_before_payment_is_confirmed', '0') === 1;
+    }
+
     /** Enabled and has an outbound Secret — the two conditions for any outbound call to be attempted. */
     public function isReadyForOutbound(): bool
     {

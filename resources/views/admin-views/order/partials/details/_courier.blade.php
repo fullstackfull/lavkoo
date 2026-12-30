@@ -85,6 +85,10 @@
                         @if ($order->third_party_delivery_tracking_id)<span>{{translate('track_ID')}}: <bdi class="k-num">{{ $order->third_party_delivery_tracking_id }}</bdi></span>@endif
                     </div>
                 </div>
+                @php($parcel = (getWebConfig(name: 'delivery_syria')['status'] ?? false) ? \App\Models\DeliverySyriaParcel::where('invoice_no', (string) $order['id'])->first() : null)
+                @if (!$isOver && $parcel?->wordOfItsState())
+                    <p class="k-note" role="status">{{ $parcel->wordOfItsState() }}@if ($parcel->last_error): <span dir="auto">{{ $parcel->last_error }}</span>@endif</p>
+                @endif
                 <div class="k-order__ways">
                     @if (!$isOver)
                         <button type="button" class="k-btn k-btn--secondary" data-bs-toggle="modal" data-bs-target="#third_party_delivery_service_modal">{{ translate($order->delivery_service_name ? 'change_the_shipment' : 'name_the_company') }}</button>

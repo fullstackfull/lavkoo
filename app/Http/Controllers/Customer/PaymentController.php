@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Customer;
 
 use App\Services\Payments\BasketAPaymentStartedWith;
 use App\Services\Payments\PricesAPaymentStartedWith;
+use App\Services\Checkout\TriesAtCheckout;
+use App\Services\Checkout\WaysToPay;
 use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Payments\VisitOfAPayment;
 use App\Services\Payments\Bnpl\BnplMode;
@@ -129,6 +131,13 @@ class PaymentController extends Controller
         if ($user === 'offline' && !in_array($request['payment_request_from'], ['app'])) {
             $this->identifiers->forgetAGuestTheCallerCannotProve(request: $request, namedIn: 'customer_id');
         }
+
+        app(TriesAtCheckout::class)->countAnOrder(request: $request);
+        app(WaysToPay::class)->assertMayPayANewOrder(
+            method: (string) $request['payment_method'],
+            isAGuest: $user === 'offline',
+            cartGroupIds: CartManager::get_cart_group_ids(request: $request, type: 'checked'),
+        );
 
         $orderAdditionalData = [];
         $validator = Validator::make($request->all(), [
@@ -805,6 +814,7 @@ class PaymentController extends Controller
 
         $validated = $validator->validated();
         app(StorefrontPaymentMethods::class)->assertChoiceIsNotSwitchedOff(choice: (string) $validated['payment_method']);
+        app(WaysToPay::class)->assertIsOpen(method: (string) $validated['payment_method']);
 
         $order = Order::find($validated['order_id']);
         if (!$order) {

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Checkout\WaysToPay;
 use App\Services\Storefront\StorefrontCurrency;
 use Brian2694\Toastr\Facades\Toastr;
 use Closure;
@@ -19,6 +20,8 @@ class EnsureWalletIsOpenInStorefront
     public function handle(Request $request, Closure $next): Response
     {
         if (app(StorefrontCurrency::class)->hasAWallet()) {
+            app(WaysToPay::class)->assertIsOpen(method: WaysToPay::WALLET);
+
             return $next($request);
         }
 

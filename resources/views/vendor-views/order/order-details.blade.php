@@ -23,6 +23,7 @@
 
     <div id="printableArea" class="k-packs__file">
         @include('vendor-views.order.partials.details._shelf')
+        @include('vendor-views.order.partials.details._returning')
 
         <div class="k-packs__under">
             <div class="k-packs__way">

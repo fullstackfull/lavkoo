@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Web;
 use App\Enums\PagedList;
 use App\Services\Catalogue\BrandLetters;
 use App\Services\Catalogue\PriceFilter;
+use App\Services\Checkout\TriesAtCheckout;
+use App\Services\Checkout\WaysToPay;
 use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Wallet\MarketBalanceReader;
 use App\Services\Identity\OneTimeCodeResendInterval;
@@ -650,6 +652,17 @@ class WebController extends Controller
         );
     }
 
+    /** Asked by every door of the website before it reads a price or a shelf: how often, and whether this basket may be paid this way now. */
+    private function assertMayOrder(Request $request, string $method): void
+    {
+        app(TriesAtCheckout::class)->countAnOrder(request: $request);
+        app(WaysToPay::class)->assertMayPayANewOrder(
+            method: $method,
+            isAGuest: !auth('customer')->check(),
+            cartGroupIds: CartManager::get_cart_group_ids(request: $request, type: 'checked'),
+        );
+    }
+
     public function getCashOnDeliveryCheckoutComplete(Request $request): View|RedirectResponse|JsonResponse
     {
         if ($request['payment_method'] != 'cash_on_delivery') {
@@ -664,6 +677,7 @@ class WebController extends Controller
         if ($answer = $this->answerOfAPageThatPlacedItsOrder(request: $request)) {
             return $answer;
         }
+        $this->assertMayOrder(request: $request, method: StorefrontPaymentMethods::CASH_ON_DELIVERY);
 
         $response = OrderManager::checkValidationForCheckoutPages($request);
         if ($response['status'] == 0) {
@@ -677,16 +691,6 @@ class WebController extends Controller
                 Toastr::error($message);
             }
             return isset($response['redirect']) ? redirect($response['redirect']) : redirect('/');
-        }
-
-        $codBlockedReason = app(CheckoutCodGuard::class)->blockedReason(CartManager::get_cart_group_ids(request: $request, type: 'checked'));
-        if ($codBlockedReason) {
-            if ($request->ajax()) {
-                return response()->json(['status' => 0, 'message' => $codBlockedReason]);
-            }
-            Toastr::error($codBlockedReason);
-
-            return back();
         }
 
         // H1-06: the same engine the API asks, asked here too, so the website and the app refuse the same basket for the same reason. With
@@ -908,6 +912,7 @@ class WebController extends Controller
         if ($answer = $this->answerOfAPageThatPlacedItsOrder(request: $request)) {
             return $answer;
         }
+        $this->assertMayOrder(request: $request, method: StorefrontPaymentMethods::OFFLINE_PAYMENT);
 
         if (!session('address_id') && !session('billing_address_id')) {
             Toastr::error(translate('Please_update_address_information'));
@@ -1041,6 +1046,7 @@ class WebController extends Controller
         if ($answer = $this->answerOfAPageThatPlacedItsOrder(request: $request)) {
             return $answer;
         }
+        $this->assertMayOrder(request: $request, method: WaysToPay::WALLET);
 
         if (!session('address_id') && !session('billing_address_id')) {
             Toastr::error(translate('Please_update_address_information'));

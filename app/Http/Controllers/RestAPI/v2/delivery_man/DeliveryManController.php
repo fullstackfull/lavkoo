@@ -50,6 +50,7 @@ use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Payments\DeliveryMoneyFacts;
 use App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst;
+use App\Services\Payments\WhoConfirmsAPayment;
 
 class DeliveryManController extends Controller
 {
@@ -214,7 +215,12 @@ class DeliveryManController extends Controller
             paymentMethod: (string) $order->payment_method,
             paymentIsPaid: $order->payment_status == 'paid',
         ))) {
-            return response()->json(['success' => 0, 'message' => translate($moneyFirst)], 200);
+            return response()->json(['success' => 0, 'message' => WhoConfirmsAPayment::toldOutsideTheOffice(refusalKey: $moneyFirst, paymentMethod: $order['payment_method'])], 200);
+        }
+
+        // This move adds the balance of an edit to what was paid, so a balance that is not cash waits as the order itself does.
+        if ($request['status'] == 'delivered' && WhoConfirmsAPayment::hasABalanceThatIsNotCash(order: $order)) {
+            return response()->json(['success' => 0, 'message' => WhoConfirmsAPayment::waitForTheAdministration()], 200);
         }
 
         if ($blockedReason = app(FulfillmentOrderGuard::class)->statusChangeBlockedReason(orderId: (int) $order->id, newStatus: (string) $request['status'])) {
@@ -514,34 +520,26 @@ class DeliveryManController extends Controller
         $deliveryMan = $request['delivery_man'];
         $assigned = $this->orderAssignedTo(rider: $deliveryMan, orderId: $request['order_id']);
 
-        $order = DB::transaction(function () use ($assigned): ?Order {
+        $refusal = DB::transaction(function () use ($assigned, $deliveryMan): ?string {
             $held = Order::query()->lockForUpdate()->findOrFail($assigned->id);
             if ($this->customersCode->isMissingOn($held)) {
-                return null;
+                return translate('enter_the_customers_delivery_code_first');
+            }
+            if ($refusal = WhoConfirmsAPayment::refusal(order: $held)) {
+                return $refusal;
             }
 
-            $held->update([
-                'order_amount' => $held['order_amount'] + $held['edit_due_amount'],
-                'payment_status' => 'paid',
-                'edit_due_amount' => 0,
-            ]);
+            app(WhoConfirmsAPayment::class)->recordAllThatWasOpen(
+                orderId: $held->id,
+                note: 'Marked as paid by deliveryman',
+                by: ['type' => 'delivery_man', 'id' => $deliveryMan['id'], 'name' => trim(($deliveryMan['f_name'] ?? '') . ' ' . ($deliveryMan['l_name'] ?? ''))],
+            );
 
-            return $held;
+            return null;
         });
 
-        if ($order === null) {
-            $message = translate('enter_the_customers_delivery_code_first');
-
-            return response()->json(['message' => $message, 'errors' => [['code' => 'order', 'message' => $message]]], 403);
-        }
-
-        if ($order?->latestEditHistory) {
-            OrderEditHistory::where(['id' => $order?->latestEditHistory?->id])->update([
-                'order_due_payment_status' => 'paid',
-                'order_due_payment_method' => $order?->latestEditHistory?->order_due_payment_method ?? 'cash_on_delivery',
-                'order_due_transaction_ref' => '',
-                'order_due_payment_note' => 'Marked as paid by deliveryman',
-            ]);
+        if ($refusal !== null) {
+            return response()->json(['message' => $refusal, 'errors' => [['code' => 'order', 'message' => $refusal]]], 403);
         }
 
         return response()->json(['message' => translate('Payment status updated')], 200);

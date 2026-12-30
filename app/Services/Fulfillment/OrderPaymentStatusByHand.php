@@ -59,11 +59,12 @@ final class OrderPaymentStatusByHand
      * @template TResult
      * @param object|array<string, mixed> $order the order as the screen read it, BEFORE the write
      * @param callable(): TResult $write the write itself
+     * @param array{type: string, id: int|string|null, name: ?string}|null $by who does it, at a door that signs nobody in to a guard
      * @return TResult
      *
      * @throws \App\Exceptions\AuditLineNotWrittenException when the line could not be written and the operator has asked to be refused
      */
-    public function change(object|array $order, string $to, callable $write): mixed
+    public function change(object|array $order, string $to, callable $write, ?array $by = null): mixed
     {
         $from = (string) ($order['payment_status'] ?? '');
 
@@ -73,12 +74,63 @@ final class OrderPaymentStatusByHand
 
         // The transaction is this class's own and not `performMoneyAction()`'s, because that one opens none while the refusal is off: the
         // write and its line are atomic on every installation, and only whether a missing line may STOP them follows the switch.
-        return $this->sensitive->performMoneyAction(fn (): mixed => DB::transaction(function () use ($order, $from, $to, $write): mixed {
+        return $this->sensitive->performMoneyAction(fn (): mixed => DB::transaction(function () use ($order, $from, $to, $write, $by): mixed {
             $result = $write();
 
-            $this->record(order: $order, from: $from, to: $to);
+            $this->record(
+                order: $order,
+                action: $to === Order::PAYMENT_STATUSES[0] ? self::RECORDED : self::UNRECORDED,
+                before: ['payment_status' => $from],
+                after: ['payment_status' => $to],
+                by: $by,
+            );
 
             return $result;
+        }));
+    }
+
+    /**
+     * Everything still open on an order, the balance of an edit with it, written as received: the act the administration confirms a transfer
+     * with, and the one a rider writes the cash with. The row is held while it is read, so two of them at once add a balance only once.
+     *
+     * @param array{type: string, id: int|string|null, name: ?string}|null $by who does it, at a door that signs nobody in to a guard
+     * @return bool false where nothing was open any more
+     */
+    public function receiveAll(int|string $orderId, string $note, ?array $by = null, ?string $balancePaidBy = null): bool
+    {
+        return $this->sensitive->performMoneyAction(fn (): bool => DB::transaction(function () use ($orderId, $note, $by, $balancePaidBy): bool {
+            $order = Order::query()->lockForUpdate()->findOrFail($orderId);
+            $edit = $order->latestEditHistory?->order_due_amount > 0 ? $order->latestEditHistory : null;
+            $balance = (float) $order['edit_due_amount'];
+            $isTheBalanceOpen = $balance > 0 || $edit?->order_due_payment_status === 'unpaid';
+
+            if ($order['payment_status'] === 'paid' && !$isTheBalanceOpen) {
+                return false;
+            }
+
+            $before = ['payment_status' => $order['payment_status']] + ($balance > 0 ? ['edit_due_amount' => $balance] : []);
+            $order->update([
+                'order_amount' => $order['order_amount'] + $balance,
+                'payment_status' => 'paid',
+                'edit_due_amount' => 0,
+            ]);
+            $edit?->update([
+                'order_due_payment_status' => 'paid',
+                'order_due_payment_method' => $edit->order_due_payment_method ?? $balancePaidBy,
+                'order_due_transaction_ref' => '',
+                'order_due_payment_note' => $note,
+            ]);
+            $this->record(
+                order: $order,
+                action: self::RECORDED,
+                before: $before,
+                after: ['payment_status' => 'paid'] + ($balance > 0 ? ['edit_due_amount' => 0] : []),
+                by: $by,
+            );
+            // Whoever carries the order waited for this.
+            DB::afterCommit(static fn () => app(FulfillmentHooks::class)->orderChanged(orderId: $order['id'], changes: ['payment_status' => 'paid']));
+
+            return true;
         }));
     }
 
@@ -88,14 +140,18 @@ final class OrderPaymentStatusByHand
      * `before` and `after` are the column's two words rather than a figure, because that is what moved. The amount is in the context as
      * what the change is ABOUT -- the sum the platform now does or does not say it received -- and the payment method with it, since an
      * offline transfer and a captured card are corrected for different reasons.
+     *
+     * @param array<string, mixed> $before
+     * @param array<string, mixed> $after
+     * @param array{type: string, id: int|string|null, name: ?string}|null $by
      */
-    private function record(object|array $order, string $from, string $to): void
+    private function record(object|array $order, string $action, array $before, array $after, ?array $by): void
     {
         $this->audit->record(
-            action: $to === Order::PAYMENT_STATUSES[0] ? self::RECORDED : self::UNRECORDED,
+            action: $action,
             subject: ['type' => 'order', 'id' => $order['id']],
-            before: ['payment_status' => $from],
-            after: ['payment_status' => $to],
+            before: $before,
+            after: $after,
             context: array_filter([
                 'order_amount' => isset($order['order_amount']) ? (float) $order['order_amount'] : null,
                 'payment_method' => $order['payment_method'] ?? null,
@@ -104,6 +160,7 @@ final class OrderPaymentStatusByHand
                 'seller_id' => $order['seller_id'] ?? null,
             ], static fn (mixed $value): bool => $value !== null && $value !== ''),
             country: $this->marketOfTheOrder($order),
+            actor: $by,
         );
     }
 

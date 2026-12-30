@@ -81,6 +81,7 @@ body.v2-active .k-search .k-input:focus { background-color: var(--p-lit); }
 // A name with a question mark or a counter beside it is no taller than a name alone: fields that share a line begin at one height.
 .k-field__named { display: flex; align-items: center; gap: 4px; min-width: 0; > :where(:not(.k-field__label)) { margin-block: -5px; } > .k-field__label { margin: 0; } > :last-child:not(.k-field__label, .k-help) { margin-inline-start: auto; } }
 [dir="rtl"] .k-field__named > .k-room:last-child { margin-inline: 0 auto; }
+.k-receive { display: grid; grid-template-columns: minmax(min(100%, 340px), 1.3fr) minmax(min(100%, 220px), 1fr) auto; align-items: end; gap: 14px; width: 100%; margin: 0; @media (max-width: 767px) { grid-template-columns: minmax(0, 1fr); > .k-btn { justify-self: start; } } }
 .k-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--k-field, 230px)), 1fr)); gap: 18px 16px; align-items: start; > .is-whole { grid-column: 1 / -1; } }
 
 body.v2-active .k-short { max-width: 190px; }

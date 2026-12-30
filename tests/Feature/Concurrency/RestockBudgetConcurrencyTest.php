@@ -3,9 +3,11 @@
 namespace Tests\Feature\Concurrency;
 
 use App\Models\StockMovement;
+use App\Services\Marketplace\GoodsThatCameBack;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsReturnReceiptSchema;
 use Tests\Support\Concurrency\ConcurrentRunner;
 use Tests\TestCase;
@@ -32,6 +34,8 @@ class RestockBudgetConcurrencyTest extends TestCase
         }
         $this->buildReturnReceiptSchema();
         $this->buildOrdersTable();
+        // A shop that has every returned order go straight back on the shelf: both writers then draw on one budget.
+        DB::table('business_settings')->insert(['type' => GoodsThatCameBack::SWITCH, 'value' => '0']);
     }
 
     protected function tearDown(): void
@@ -148,6 +152,68 @@ class RestockBudgetConcurrencyTest extends TestCase
             StockMovement::where('type', StockMovement::TYPE_RETURN)->where('reference_type', 'return_shipment')->where('reference_id', $rma->id)->count(),
             'the receipt wrote at most one movement row for the return',
         );
+        $this->assertLanguageFilesUnchanged();
+    }
+
+    /** @return array<string, array{string}> the two copies of the status writer */
+    public static function copiesOfTheWriter(): array
+    {
+        return ['the apps' => ['returns.change_order_status'], 'the panels' => ['returns.change_order_status_panel_copy']];
+    }
+
+    /** What ships: the goods of a returned order wait, and are the shop's own. */
+    private function goodsWaitForALook(): void
+    {
+        DB::table('business_settings')->where('type', GoodsThatCameBack::SWITCH)->delete();
+        Schema::table('orders', static function (Blueprint $table): void {
+            $table->string('seller_is')->nullable();
+            $table->unsignedBigInteger('seller_id')->nullable();
+        });
+        DB::table('orders')->where('id', 1)->update(['seller_is' => 'seller', 'seller_id' => 5]);
+        Schema::table('products', static fn (Blueprint $table) => $table->string('product_type')->default('physical'));
+    }
+
+    /** Two people take the order up again, two mark it returned again, two receive it: the second round moves three units each way, once. */
+    #[DataProvider('copiesOfTheWriter')]
+    public function test_two_people_at_every_step_of_a_second_round_move_its_units_once(string $change): void
+    {
+        $this->goodsWaitForALook();
+        $first = $this->returnOf(lineQty: 3, returnQty: 3, stock: 10);
+        app(\App\Services\Marketplace\ReturnLogisticsService::class)->receive($first);
+        $this->assertSame(13, $this->stock($first->product_id));
+        $two = static fn (array $asked): array => array_fill(0, 2, $asked + ['hold_microseconds' => 300000]);
+
+        $this->assertEveryWorkerSucceeded(ConcurrentRunner::run($change, $two(['order' => 1, 'status' => 'processing'])));
+        $this->assertSame(10, $this->stock($first->product_id), 'three went out once');
+
+        $this->assertEveryWorkerSucceeded(ConcurrentRunner::run($change, $two(['order' => 1])));
+        $waiting = DB::table('return_shipments')->where('created_by_type', GoodsThatCameBack::OPENED_BY)->sole();
+        $this->assertSame([3, 10], [(int) $waiting->qty, $this->stock($first->product_id)], 'one return is waited for');
+
+        $received = ConcurrentRunner::run('returns.receive', $two(['rma' => $waiting->id, 'is_fit_for_sale' => true]));
+        $this->assertTrue(ConcurrentRunner::ranAtTheSameTime($received));
+        $this->assertSame(13, $this->stock($first->product_id), 'and put back once');
+        $this->assertSame(0, (int) DB::table('order_details')->where('id', $first->order_details_id)->value('is_stock_decreased'));
+        $this->assertLanguageFilesUnchanged();
+    }
+
+    #[DataProvider('copiesOfTheWriter')]
+    public function test_goods_that_wait_for_a_look_are_written_down_once_and_their_receipt_puts_back_what_it_says(string $change): void
+    {
+        $this->goodsWaitForALook();
+        $rma = $this->returnOf(lineQty: 3, returnQty: 1, stock: 10);
+
+        $this->assertEveryWorkerSucceeded(ConcurrentRunner::run('returns.receive', [
+            ['rma' => $rma->id, 'hold_microseconds' => 300000],
+            ['op' => $change, 'order' => 1, 'hold_microseconds' => 300000],
+        ]));
+        $this->assertEveryWorkerSucceeded(ConcurrentRunner::run($change, array_fill(0, 2, ['order' => 1, 'hold_microseconds' => 300000])));
+
+        $this->assertSame(11, $this->stock($rma->product_id), 'one unit was looked at; the other two are not on sale');
+        $waiting = DB::table('return_shipments')->where('created_by_type', GoodsThatCameBack::OPENED_BY)->get();
+        $this->assertSame([2, 5], [(int) $waiting->sum('qty'), (int) $waiting->first()->seller_id]);
+        $this->assertCount(1, $waiting);
+        $this->assertSame(1, (int) DB::table('order_details')->where('id', $rma->order_details_id)->value('is_stock_decreased'));
         $this->assertLanguageFilesUnchanged();
     }
 

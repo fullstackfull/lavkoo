@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Console\Commands\Concerns\SkipsUntilMigrated;
+use App\Services\DeliverySyria\ParcelDispatch;
 use App\Services\Fulfillment\FulfillmentRecovery;
 use Illuminate\Console\Command;
 
@@ -14,8 +15,13 @@ class FulfillmentRecoverCommand extends Command
 
     protected $description = 'Route eligible orders, dispatch due fulfillments, reconcile unknown outcomes and cancel for closed orders';
 
-    public function handle(FulfillmentRecovery $recovery): int
+    public function handle(FulfillmentRecovery $recovery, ParcelDispatch $parcels): int
     {
+        // The courier Delivery Syria stands beside the providers and needs none of their switches. Said only where there was something to send.
+        if (($tried = $parcels->sendWaiting()) > 0) {
+            $this->line("Delivery Syria: {$tried} waiting parcel(s) tried.");
+        }
+
         if (!config('fulfillment.enabled')) {
             $this->line('Fulfillment integrations are disabled (FULFILLMENT_INTEGRATIONS_ENABLED); nothing to do.');
 
