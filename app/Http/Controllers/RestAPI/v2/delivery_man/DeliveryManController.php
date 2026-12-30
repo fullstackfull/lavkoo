@@ -939,7 +939,8 @@ class DeliveryManController extends Controller
     {
         $order = $this->orderAssignedTo(rider: $request['delivery_man'], orderId: $request['order_id'], relations: ['customer']);
 
-        if (!$this->customersCode->sendANewOne(order: $order)) {
+        $phone = $order->is_guest ? null : $order->customer?->cm_firebase_token;
+        if (!$this->customersCode->sendANewOne(order: $order, toPhone: $phone)) {
             return response()->json(['message' => translate('the_code_could_not_be_sent_the_customer_finds_it_on_the_page_of_the_order')], 403);
         }
 

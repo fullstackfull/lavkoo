@@ -79,10 +79,10 @@ final class TheCustomersDeliveryCode
      * A code the customer already has is not taken from them for one that did not reach them. An order that has none is given one all the same: the
      * customer reads it on the page of the order.
      */
-    public function sendANewOne(Order $order): bool
+    public function sendANewOne(Order $order, ?string $toPhone): bool
     {
         $code = $this->aNewCode();
-        $isSent = $this->send(order: $order, code: $code);
+        $isSent = filled($toPhone) && $this->send(order: $order, code: $code, toPhone: $toPhone);
 
         if ($isSent || $this->codeOf($order) === null) {
             $this->put(order: $order, code: $code);
@@ -112,12 +112,10 @@ final class TheCustomersDeliveryCode
     }
 
     /** In the language of the customer and through the account of the market the order was sold in. */
-    private function send(Order $order, string $code): bool
+    private function send(Order $order, string $code, string $toPhone): bool
     {
-        $fcmToken = $order->is_guest ? null : $order->customer?->cm_firebase_token;
-
-        return filled($fcmToken) && OrderNotificationContext::within(order: $order, userType: 'customer', callback: fn (): bool => $this->push->send(
-            fcmToken: $fcmToken,
+        return OrderNotificationContext::within(order: $order, userType: 'customer', callback: fn (): bool => $this->push->send(
+            fcmToken: $toPhone,
             data: [
                 'title' => translate('order_verification_code'),
                 'description' => translate('order_verification_code') . ' ' . $code,
