@@ -41,6 +41,11 @@
   .is-processing { --k-place: 240ms; }
 }
 @keyframes k-is-set-down { from { transform: translateY(-26px); opacity: 0; } }
+// a sum of thousands or millions stays on its paper: it takes its size from the width of the paper and from its own signs (--k-signs)
+.k-parcel { container-type: inline-size; }
+.k-parcel__said.k-parcel__said > span.k-num { font-size: min(13px, (100cqi - 24px) / (var(--k-signs, 12) * .575)); letter-spacing: -.02em; }
+.is-pending { .k-parcel .k-parcel__said { padding-inline: 10px; } .k-packing__goods .k-packing__pile { flex-basis: 22px; width: 22px; } }
+@container k-packing (max-width: 979px) { .k-packing__goods .k-packing__pile { display: none; } }
 @container k-packing (max-width: 979px) { .k-packing__place:not(.is-out) .k-parcel:nth-child(2) { display: none; } .k-parcel { flex-basis: 148px; } }
 @media (max-width: 767px) {
   .k-packing { padding: 18px 16px 14px; }
