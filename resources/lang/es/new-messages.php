@@ -20392,4 +20392,5 @@ return [
 	'where_not_one_wrong_try_was_allowed_five_are_allowed_then_everything_else_on_this_page_stays_as_it_is_saved' => 'Donde no se permitía ningún intento erróneo, se permiten cinco desde entonces. Lo demás de esta página queda como está guardado.',
 	'the_shop_cannot_tell_its_visitors_apart' => 'La tienda no distingue a sus visitantes',
 	'a_server_stands_in_front_of_the_shop_and_all_visitors_seem_to_come_from_it_until_its_address_is_entered_the_limits_against_guessing_are_wider' => 'Hay un servidor delante de la tienda, como el de una CDN, y todos los visitantes parecen venir de él. Hasta que su dirección se indique en el servidor, los límites contra los intentos al azar son más amplios, para que nadie deje fuera a los demás.',
+	'too_many_wrong_passwords_wait_:minutes_minutes_and_try_again' => 'Demasiadas contraseñas erróneas. Espera :minutes minutos y vuelve a intentarlo.',
 ];

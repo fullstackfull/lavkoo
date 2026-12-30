@@ -110,7 +110,7 @@ class CustomerProfileUpdateRequest extends FormRequest
                 }
 
                 if (app(ProofBeforeAWeightyChange::class)->isMissing(customer: auth('customer')->user(), request: $this)) {
-                    $validator->errors()->add(ProofBeforeAWeightyChange::FIELD, ProofBeforeAWeightyChange::sentence());
+                    $validator->errors()->add(ProofBeforeAWeightyChange::FIELD, app(ProofBeforeAWeightyChange::class)->refusalFor(person: auth('customer')->user()));
                 }
             }
         ];

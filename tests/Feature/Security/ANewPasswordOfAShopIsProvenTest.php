@@ -54,7 +54,7 @@ final class ANewPasswordOfAShopIsProvenTest extends TestCase
     /** @return array<string, array{string, string|null}> the door, and where its refusal has the sentence */
     public static function doors(): array
     {
-        return ['the panel' => ['panel', 'errors.current_password.0'], 'the app' => ['v3', 'message.0.message'], 'older apps' => ['v2', 'message']];
+        return ['the panel' => ['panel', 'errors.current_password.0'], 'the app' => ['v3', 'errors.0.message'], 'older apps' => ['v2', 'errors.0.message']];
     }
 
     #[DataProvider('doors')]
@@ -63,14 +63,32 @@ final class ANewPasswordOfAShopIsProvenTest extends TestCase
         foreach ([[], ['current_password' => 'Not-the-one-1!']] as $proof) {
             $answer = $this->sends($door, ['password' => self::NEW, 'f_name' => 'Taken'] + $proof);
 
-            $this->assertContains($answer->getStatusCode(), [403, 422]);
+            $this->assertSame($door === 'panel' ? 422 : 403, $answer->getStatusCode());
             $this->assertSame(ProofBeforeAWeightyChange::sentence(), $answer->json($sentence));
+            if ($door !== 'panel') {
+                $this->assertSame([ProofBeforeAWeightyChange::sentence(), 'current_password'], [$answer->json('message'), $answer->json('errors.0.error_code')], 'as a customer is answered, and as an older app reads it');
+            }
         }
         $this->assertTrue(Hash::check(self::PRESENT, $this->seller()->password));
         $this->assertSame('A', $this->seller()->f_name, 'nothing of it is saved');
 
         $this->sends($door, ['password' => self::NEW, 'current_password' => self::PRESENT])->assertOk();
         $this->assertTrue(Hash::check(self::NEW, $this->seller()->password));
+    }
+
+    #[DataProvider('doors')]
+    public function test_after_too_many_wrong_ones_it_says_how_long_to_wait(string $door, string $sentence): void
+    {
+        foreach (range(1, 5) as $try) {
+            $this->sends($door, ['password' => self::NEW, 'current_password' => "Guess-$try"]);
+        }
+        $this->travel(290)->seconds();
+
+        $told = $this->sends($door, ['password' => self::NEW, 'current_password' => self::PRESENT])->json($sentence);
+
+        $this->assertSame(strtr(translate('too_many_wrong_passwords_wait_:minutes_minutes_and_try_again'), [':minutes' => '11']), $told);
+        $this->travel(11)->minutes();
+        $this->sends($door, ['password' => self::NEW, 'current_password' => self::PRESENT])->assertOk();
     }
 
     /** The way of a release of the app that has no field for the present password. */

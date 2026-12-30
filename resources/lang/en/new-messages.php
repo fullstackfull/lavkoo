@@ -23921,4 +23921,5 @@ return [
 	'where_not_one_wrong_try_was_allowed_five_are_allowed_then_everything_else_on_this_page_stays_as_it_is_saved' => 'Where not one wrong try was allowed, five are allowed from then on. Everything else on this page stays as it is saved.',
 	'the_shop_cannot_tell_its_visitors_apart' => 'The shop cannot tell its visitors apart',
 	'a_server_stands_in_front_of_the_shop_and_all_visitors_seem_to_come_from_it_until_its_address_is_entered_the_limits_against_guessing_are_wider' => 'A server stands in front of the shop, such as that of a CDN, and all visitors seem to come from it. Until its address is entered on the server, the limits against guessing are wider, so that nobody shuts out everybody else.',
+	'too_many_wrong_passwords_wait_:minutes_minutes_and_try_again' => 'Too many wrong passwords. Wait :minutes minutes, then try again.',
 ];

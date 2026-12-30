@@ -13066,4 +13066,5 @@ return [
 	'where_not_one_wrong_try_was_allowed_five_are_allowed_then_everything_else_on_this_page_stays_as_it_is_saved' => 'जहाँ एक भी गलत कोशिश की अनुमति नहीं थी वहाँ अब से पाँच की अनुमति है। इस पृष्ठ की बाकी सब बातें वैसी ही रहती हैं जैसी सहेजी गई हैं।',
 	'the_shop_cannot_tell_its_visitors_apart' => 'दुकान अपने आगंतुकों को अलग-अलग नहीं पहचान पाती',
 	'a_server_stands_in_front_of_the_shop_and_all_visitors_seem_to_come_from_it_until_its_address_is_entered_the_limits_against_guessing_are_wider' => 'दुकान के आगे एक सर्वर है, जैसे CDN का, और सभी आगंतुक उसी से आते दिखते हैं। जब तक उसका पता सर्वर पर दर्ज नहीं होता, अंदाज़ा रोकने की सीमाएँ चौड़ी रहती हैं, ताकि एक व्यक्ति बाकी सबको बाहर न कर दे।',
+	'too_many_wrong_passwords_wait_:minutes_minutes_and_try_again' => 'कई बार गलत पासवर्ड डाला गया। :minutes मिनट रुकें, फिर दोबारा कोशिश करें।',
 ];

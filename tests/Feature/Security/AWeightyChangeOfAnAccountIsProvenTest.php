@@ -154,13 +154,19 @@ final class AWeightyChangeOfAnAccountIsProvenTest extends TestCase
     }
 
     #[DataProvider('doors')]
-    public function test_the_present_password_is_not_there_to_be_guessed(string $door): void
+    public function test_the_present_password_is_not_there_to_be_guessed_and_whoever_tried_too_often_is_told_how_long_to_wait(string $door): void
     {
-        foreach (range(1, 5) as $try) {
-            $this->assertRefused($door, $this->sends($door, ['email' => 'other@example.test', 'current_password' => "Guess-$try"]));
+        $sends = fn (string $password): TestResponse => $this->sends($door, ['email' => 'other@example.test', 'current_password' => $password]);
+        foreach (range(1, 4) as $try) {
+            $this->assertRefused($door, $sends("Guess-$try"));
         }
 
-        $this->assertRefused($door, $this->sends($door, ['email' => 'other@example.test', 'current_password' => self::PASSWORD]));
+        foreach (['Guess-5', self::PASSWORD] as $password) {
+            $this->assertRefused($door, $sends($password), strtr(translate('too_many_wrong_passwords_wait_:minutes_minutes_and_try_again'), [':minutes' => '15']));
+        }
+        $this->travel(ProofBeforeAWeightyChange::MINUTES_A_SIGN_IN_COUNTS)->minutes();
+        $this->travel(1)->seconds();
+        $this->assertMade($door, $sends(self::PASSWORD));
     }
 
     #[DataProvider('doors')]
@@ -190,11 +196,12 @@ final class AWeightyChangeOfAnAccountIsProvenTest extends TestCase
             : $this->from('/user-account')->post('/user-account-update', $change + self::FORM);
     }
 
-    private function assertRefused(string $door, TestResponse $answer): void
+    private function assertRefused(string $door, TestResponse $answer, ?string $sentence = null): void
     {
+        $sentence ??= ProofBeforeAWeightyChange::sentence();
         $door === 'the app'
-            ? $answer->assertForbidden()->assertJsonPath('errors.0.message', ProofBeforeAWeightyChange::sentence())
-            : $answer->assertRedirect('/user-account')->assertSessionHasErrors(['current_password' => ProofBeforeAWeightyChange::sentence()]);
+            ? $answer->assertForbidden()->assertJsonPath('errors.0.message', $sentence)
+            : $answer->assertRedirect('/user-account')->assertSessionHasErrors(['current_password' => $sentence]);
     }
 
     private function assertMade(string $door, TestResponse $answer): void

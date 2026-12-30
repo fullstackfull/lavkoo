@@ -59,6 +59,28 @@ final readonly class ProofBeforeAWeightyChange
         });
     }
 
+    /** What whoever is refused is told: after too many wrong passwords the right one is not looked at either, so they are told to wait and for how long. */
+    public function refusalFor(Model $person): string
+    {
+        $tries = self::triesOf($person);
+
+        return !RateLimiter::tooManyAttempts($tries, self::WRONG_PASSWORDS)
+            ? self::sentence()
+            : strtr(translate('too_many_wrong_passwords_wait_:minutes_minutes_and_try_again'), [':minutes' => (string) max(1, (int) ceil(RateLimiter::availableIn($tries) / 60))]);
+    }
+
+    /**
+     * The refusal in the shape every release of the apps reads: a sentence, and a list that names the field.
+     *
+     * @return array{message: string, errors: list<array{error_code: string, message: string}>}
+     */
+    public function answerFor(Model $person): array
+    {
+        $sentence = $this->refusalFor(person: $person);
+
+        return ['message' => $sentence, 'errors' => [['error_code' => self::FIELD, 'message' => $sentence]]];
+    }
+
     public static function sentence(): string
     {
         return strtr(translate('write_your_present_password_too_or_sign_in_again_and_change_it_within_:minutes_minutes'), [':minutes' => (string) self::MINUTES_A_SIGN_IN_COUNTS]);
@@ -86,7 +108,7 @@ final readonly class ProofBeforeAWeightyChange
     private function isGiven(Model $person, Request $request): bool
     {
         $typed = $request[self::FIELD];
-        $tries = 'present-password|' . $person->getTable() . '|' . $person->getKey();
+        $tries = self::triesOf($person);
         if (!is_string($typed) || $typed === '' || RateLimiter::tooManyAttempts($tries, self::WRONG_PASSWORDS)) {
             return false;
         }
@@ -99,6 +121,11 @@ final readonly class ProofBeforeAWeightyChange
         RateLimiter::hit($tries, self::MINUTES_A_SIGN_IN_COUNTS * 60);
 
         return false;
+    }
+
+    private static function triesOf(Model $person): string
+    {
+        return 'present-password|' . $person->getTable() . '|' . $person->getKey();
     }
 
     /** However it is written: an app sends with a plus, or with blanks, what the account page sends without. */

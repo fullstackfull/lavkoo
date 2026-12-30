@@ -162,8 +162,9 @@ class SellerController extends Controller
             ], 401);
         }
 
-        if ($request['password'] != null && app(ProofBeforeAWeightyChange::class)->isMissingForSeller(seller: Seller::query()->findOrFail($seller['id']), request: $request)) {
-            return response()->json(['message' => ProofBeforeAWeightyChange::sentence()], 403);
+        $current = Seller::query()->findOrFail($seller['id']);
+        if ($request['password'] != null && app(ProofBeforeAWeightyChange::class)->isMissingForSeller(seller: $current, request: $request)) {
+            return response()->json(app(ProofBeforeAWeightyChange::class)->answerFor(person: $current), 403);
         }
 
         $old_image = Seller::where(['id' => $seller['id']])->first()->image;

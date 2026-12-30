@@ -80,8 +80,9 @@ class UpdateProfileApiRequest extends FormRequest
     public function after(): array
     {
         return [function (Validator $validator): void {
-            if (app(ProofBeforeAWeightyChange::class)->isMissing(customer: $this->user(), request: $this)) {
-                $validator->errors()->add(ProofBeforeAWeightyChange::FIELD, ProofBeforeAWeightyChange::sentence());
+            $proof = app(ProofBeforeAWeightyChange::class);
+            if ($validator->errors()->isEmpty() && $proof->isMissing(customer: $this->user(), request: $this)) {
+                throw new HttpResponseException(response()->json(['errors' => $proof->answerFor(person: $this->user())['errors']], 403));
             }
         }];
     }

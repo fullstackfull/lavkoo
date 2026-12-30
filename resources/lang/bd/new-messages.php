@@ -13215,4 +13215,5 @@ return [
 	'where_not_one_wrong_try_was_allowed_five_are_allowed_then_everything_else_on_this_page_stays_as_it_is_saved' => 'যেখানে একটিও ভুল চেষ্টা অনুমোদিত ছিল না সেখানে এখন থেকে পাঁচটি অনুমোদিত। এই পাতার বাকি সব যেমন সংরক্ষিত আছে তেমনই থাকে।',
 	'the_shop_cannot_tell_its_visitors_apart' => 'দোকান তার দর্শনার্থীদের আলাদা করে চিনতে পারে না',
 	'a_server_stands_in_front_of_the_shop_and_all_visitors_seem_to_come_from_it_until_its_address_is_entered_the_limits_against_guessing_are_wider' => 'দোকানের সামনে একটি সার্ভার আছে, যেমন CDN-এর, আর সব দর্শনার্থী সেখান থেকেই আসছে বলে মনে হয়। সার্ভারে তার ঠিকানা লেখা না পর্যন্ত আন্দাজ ঠেকানোর সীমা আরও চওড়া থাকে, যাতে একজন বাকি সবাইকে আটকে না দেয়।',
+	'too_many_wrong_passwords_wait_:minutes_minutes_and_try_again' => 'অনেকবার ভুল পাসওয়ার্ড দেওয়া হয়েছে। :minutes মিনিট অপেক্ষা করে আবার চেষ্টা করুন।',
 ];

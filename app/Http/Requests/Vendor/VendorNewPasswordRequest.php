@@ -13,7 +13,7 @@ class VendorNewPasswordRequest extends VendorPasswordRequest
     {
         return [function (Validator $validator): void {
             if (app(ProofBeforeAWeightyChange::class)->isMissingForSeller(seller: auth('seller')->user(), request: $this)) {
-                $validator->errors()->add(ProofBeforeAWeightyChange::FIELD, ProofBeforeAWeightyChange::sentence());
+                $validator->errors()->add(ProofBeforeAWeightyChange::FIELD, app(ProofBeforeAWeightyChange::class)->refusalFor(person: auth('seller')->user()));
             }
         }];
     }
