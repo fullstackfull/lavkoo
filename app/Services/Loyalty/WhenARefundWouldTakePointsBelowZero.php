@@ -54,10 +54,13 @@ final class WhenARefundWouldTakePointsBelowZero
      * The website and the app have always refused the customer's request for it, and the four staff routes its settlement, before anything
      * reached {@see debitFor()}: so under `clamp_to_zero` there was never a debit left to clamp, and a customer who had spent their points
      * could not be refunded at all. The clamp takes what is there, so while it is in force every one of those doors is open.
+     *
+     * Only whole points are asked for: an order gives whole points, while a line records its share to the last decimal, and a line of three dinars records a few hundredths of
+     * a point nobody was given.
      */
     public static function refusesTheRefund(float $held, float $wanted): bool
     {
-        return $wanted > 0.0 && $held < $wanted && self::rule() !== self::CLAMP_TO_ZERO;
+        return $wanted > 0.0 && $held < floor($wanted) && self::rule() !== self::CLAMP_TO_ZERO;
     }
 
     /**
@@ -65,6 +68,8 @@ final class WhenARefundWouldTakePointsBelowZero
      *
      * Asked inside the customer's balance lock, with the balance that lock read, so two refunds of one customer cannot both
      * clamp against the same figure.
+     *
+     * Where every whole point is there, what is missing is the part of a point the customer was never given: it is let go, and the balance ends at nothing.
      *
      * @param float $held the points on the account now
      * @param float $debit the points the refund wants back
@@ -75,7 +80,9 @@ final class WhenARefundWouldTakePointsBelowZero
             return $debit;
         }
 
-        return match (self::rule()) {
+        $holdsTheWholePoints = $held >= 0.0 && $held < $debit && $held >= floor($debit);
+
+        return match ($holdsTheWholePoints ? self::CLAMP_TO_ZERO : self::rule()) {
             self::REFUSE => $held - $debit < 0.0 ? null : $debit,
             self::CLAMP_TO_ZERO => $held > 0.0 ? min($debit, $held) : null,
             default => $debit,
