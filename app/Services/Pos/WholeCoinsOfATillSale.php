@@ -36,7 +36,41 @@ final class WholeCoinsOfATillSale
             return $sums;
         }
 
-        [$rate, $decimals] = app(StorefrontCurrency::class)->withinOrderCurrency(order: $order, callback: static fn (): array => [defaultCurrencyRate(), defaultCurrencyDecimalPoints()]);
+        $money = app(StorefrontCurrency::class)->withinOrderCurrency(order: $order, callback: static fn (): array => [defaultCurrencyRate(), defaultCurrencyDecimalPoints()]);
+
+        return self::thatAddUp($sums, (float) $order['order_amount'], $money);
+    }
+
+    /**
+     * The same for the bill on the screen of the till, so that the cashier reads out what the customer is about to hold. The cart is answered with the figures that are shown;
+     * what the form posts and what the sale is written from is asked of the cart itself.
+     *
+     * @param array<string, mixed> $cart what the till counted, as `partials.till._bill` is given it
+     * @return array{goods: float, discountOnProduct: float, couponDiscount: float, extraDiscount: float, saleTax: float, lines: array<int|string, float>}
+     */
+    public static function onTheScreen(array $cart): array
+    {
+        $lines = array_filter($cart['cartItemValue'], 'is_array');
+        $sums = self::thatAddUp([
+            'itemPrice' => $cart['subtotal'] + $cart['discountOnProduct'], 'shippingTotal' => 0, 'taxTotal' => $cart['saleTax'],
+            'itemDiscount' => $cart['discountOnProduct'], 'extraDiscount' => $cart['extraDiscount'], 'couponDiscount' => $cart['couponDiscount'], 'referAndEarnDiscount' => 0,
+            'lines' => array_values(array_map(static fn (array $line): array => self::line((float) $line['price'] * (float) $line['quantity'], (float) $line['price'] * (float) $line['quantity'] - (float) $line['productSubtotal']), $lines)),
+        ], (float) $cart['saleTotal'], [cartAmount(cart: $cart, amount: 1000000) / 1000000, cartCurrencySymbol(cart: $cart)['decimals']]);
+
+        return [
+            'goods' => $sums['itemPrice'], 'discountOnProduct' => $sums['itemDiscount'], 'couponDiscount' => $sums['couponDiscount'], 'extraDiscount' => $sums['extraDiscount'], 'saleTax' => $sums['taxTotal'],
+            'lines' => array_combine(array_keys($lines), array_column($sums['lines'], 'net')),
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $sums
+     * @param array{0: float|int, 1: int} $money the rate the stored figure is printed at, and the decimals it is printed with
+     * @return array<string, mixed>
+     */
+    private static function thatAddUp(array $sums, float $costs, array $money): array
+    {
+        [$rate, $decimals] = $money;
         if (abs($rate - 1.0) > 0.0000001) {
             return $sums;
         }
@@ -49,7 +83,7 @@ final class WholeCoinsOfATillSale
         foreach (self::TAKEN_OFF as $part) {
             $parts[$part] = $coins($sums[$part]);
         }
-        $total = floor($coins($order['order_amount']));
+        $total = floor($coins($costs));
         if (abs($total + array_sum($parts)) >= 1.0) {
             return $sums;
         }

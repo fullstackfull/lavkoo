@@ -64,6 +64,7 @@ final class ThePapersOfATillSaleAddUpTest extends SellerAppTillTestCase
         }
         self::assertSame($lines, array_column($sums['lines'], 'net'));
         $this->assertItAddsUp($sums, $sale['cost'], 'as it is written');
+        $this->assertTheCashierReadsTheSame($sale, $sums);
     }
 
     public function test_no_sale_is_found_whose_paper_does_not_add_up(): void
@@ -85,6 +86,7 @@ final class ThePapersOfATillSaleAddUpTest extends SellerAppTillTestCase
                 $sale = ['lines' => $lines, 'extra' => $percent, 'kind' => 'percent', 'coupon' => $coupon, 'tax' => $tax, 'cost' => $cost];
                 $sums = $this->printed($this->order($sale));
                 $this->assertItAddsUp($sums, $cost, json_encode($sale));
+                $this->assertTheCashierReadsTheSame($sale, $sums);
                 self::assertEqualsWithDelta($coupon, $sums['couponDiscount'], 0.001, 'no part is moved by a whole coin');
                 self::assertEqualsWithDelta($tax, $sums['taxTotal'], 0.001);
             }
@@ -118,6 +120,25 @@ final class ThePapersOfATillSaleAddUpTest extends SellerAppTillTestCase
         foreach ($sums['lines'] as $line) {
             self::assertSame($coins($line['price']) - $coins($line['discount']), $coins($line['net']), $sale);
         }
+    }
+
+    /** The bill on the screen is read out to whoever is handed the paper a moment later. */
+    private function assertTheCashierReadsTheSame(array $sale, array $paper): void
+    {
+        $net = array_sum(array_map(static fn (array $line): float => $line[0] * $line[1] - $line[2], $sale['lines']));
+        $coupon = $sale['coupon'] ?? 0;
+        $screen = WholeCoinsOfATillSale::onTheScreen(cart: [
+            'cartItemValue' => array_map(static fn (array $line): array => ['price' => $line[0], 'quantity' => $line[1], 'productSubtotal' => $line[0] * $line[1] - $line[2]], $sale['lines']),
+            'subtotal' => $net, 'discountOnProduct' => array_sum(array_column($sale['lines'], 2)), 'couponDiscount' => $coupon,
+            'extraDiscount' => ($sale['kind'] ?? 'amount') === 'percent' ? ($net - $coupon) * $sale['extra'] / 100 : $sale['extra'] ?? 0,
+            'saleTax' => $sale['tax'] ?? 0, 'saleTotal' => $sale['cost'],
+        ]);
+
+        self::assertSame(
+            [$paper['itemPrice'], $paper['itemDiscount'], $paper['couponDiscount'], $paper['extraDiscount'], $paper['taxTotal'], array_column($paper['lines'], 'net')],
+            [$screen['goods'], $screen['discountOnProduct'], $screen['couponDiscount'], $screen['extraDiscount'], $screen['saleTax'], array_values($screen['lines'])],
+            json_encode($sale),
+        );
     }
 
     private function printed(Order $order): array
