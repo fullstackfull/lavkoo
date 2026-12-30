@@ -91,9 +91,9 @@
 | الفئة | وُجد | أُصلح | باقٍ |
 | --- | --- | --- | --- |
 | P0 | 0 | 0 | 0 |
-| P1 | 48 | 48 | 0 |
-| P2 | 230 | 230 | 0 |
-| P3 | 271 | 270 | 1 |
+| P1 | 50 | 50 | 0 |
+| P2 | 233 | 233 | 0 |
+| P3 | 273 | 272 | 1 |
 | UX | 63 | 62 | 1 |
 | Performance | 3 | 3 | 0 |
 | Compatibility | 2 | 2 | 0 |
@@ -741,6 +741,13 @@
 | DEF-PORT-232 | P3 | The studio went on saying that a version cannot be published after its section was filled in | all | a save told the preview and nothing else: the notices, the panel that publishes, the mark of the row and the line above the fields were read only when the page was opened | `after a save the four are read again while something is said to be missing, and whenever the panel that publishes is opened or a section is shown or hidden` | PASSED |
 | DEF-PORT-233 | P3 | The first order of an invited customer said that it saved less than was taken off it | all | the line counted the discount of the goods, the coupon and the free delivery, and was never told of the invitation | `the discount of the invitation is counted with the others; no price, total or stored figure changes` | PASSED |
 | DEF-PORT-234 | P3 | The settings said that no reward of an invitation arrives until customers may put money in themselves, and offered a fixed discount in dollars | all | the line was tied to a switch the reward never reads, and not to the wallet itself, which it does need; the sign of the money was written into the page | `the line stands only while the wallet of the customers is off, and says that; the list shows the money of the shop` | PASSED |
+| DEF-PORT-235 | P1 | A commission rule was taken of the goods before the coupon, so a seller who paid for a large coupon could be left with nothing | all | an order charged by a rule took the sum of its lines, and a line is recorded before the coupon wherever nobody recorded who bears it | `the percentage of a rule is taken of what the customer paid for the goods, a fixed amount stays, and neither takes more than the goods brought; an order whose books miss a line keeps the percentage of its seller` | PASSED |
+| DEF-PORT-236 | P1 | Saving an edit of an order put the percentage of the seller back in the place of the commission rule | all | an edit worked the commission out from the percentage of the seller alone | `an edit goes on charging every line at the rate it was sold under, a line that is added is charged by the rule of today, and where the ledger follows an edit the two say one figure` | PASSED |
+| DEF-PORT-237 | P2 | Taking a release back dropped tables that the shop had before it | all | the files that make what an installation is born with dropped on the way back what they had not made | `their way back takes nothing away, as their folder says of them` | PASSED |
+| DEF-PORT-238 | P2 | A return was counted by the days of the shop where the category has days of its own | all | the page of the order and the two doors that take a request read the one setting of the shop | `the page and both doors ask for the days of the category of the line, and those of the shop where it has none` | PASSED |
+| DEF-PORT-239 | P2 | The days of a return ran from an edit of the order and not from its delivery | all | an edit wrote the day a return begins on every line, and the delivery wrote it only where it was empty | `an edit writes no such day, and the delivery always writes its own, also over one an earlier edit left` | PASSED |
+| DEF-PORT-240 | P3 | A shop of the euro had no amount from which a refund waits for a second person | all | the list of amounts named eight currencies and not this one | `the euro has its amount, zero as it ships, which waits for nobody` | PASSED |
+| DEF-PORT-241 | P3 | Small faults the last reading of the code found | all | a parameter of an address was used in whatever shape it came, a setting was read as if its row were always there, one kind of category had no name, and the kept search words were looked up under names their table does not have | `a parameter of the wrong shape is left out, a missing setting counts as off, every kind has its name, and words nobody sent stay` | PASSED |
 | DEF-SEC-01 | Security | Guesses at the password of one shop or one rider were counted per address of the network only | SA, AE, KW, QA, BH, OM, EG, SY | RouteServiceProvider limiter auth | `8abae13c4` | PASSED: refused with 429 after thirty tries on one account from different addresses |
 | DEF-SEC-02 | Security | No answer told the browser how the page may be used (frames, type guessing, referrer) | SA, AE, KW, QA, BH, OM, EG, SY | no middleware wrote the headers | `8abae13c4` | PASSED: WhatEveryAnswerTellsTheBrowserTest |
 | DEF-SEC-03 | P2 | Five addresses answered 500 to a request without its fields or with a page size that is no number | SA, AE, KW, QA, BH, OM, EG, SY | the fields were read before they were asked for | `8abae13c4` | PASSED: they answer 422, 403 or 200 |
