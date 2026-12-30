@@ -2,6 +2,7 @@
 
 namespace App\Services\Fulfillment;
 
+use App\Services\DeliverySyria\ParcelDispatch;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -16,8 +17,10 @@ use App\Services\Fulfillment\Support\PiiRedactor;
  */
 class FulfillmentHooks
 {
-    public function __construct(private readonly FulfillmentQueue $queue)
-    {
+    public function __construct(
+        private readonly FulfillmentQueue $queue,
+        private readonly ParcelDispatch $parcels,
+    ) {
     }
 
     /** @param list<int|string> $orderIds orders just committed by the checkout */
@@ -29,6 +32,7 @@ class FulfillmentHooks
                 $this->queue->dispatchRoute((int) $orderId);
             }
         });
+        $this->parcels->ordersPlaced(orderIds: $orderIds);
     }
 
     /**
@@ -57,6 +61,10 @@ class FulfillmentHooks
                 }
             }
         });
+
+        if (($changes['payment_status'] ?? null) === 'paid') {
+            $this->parcels->paymentWritten(orderId: $orderId);
+        }
     }
 
     private function safely(callable $work): void

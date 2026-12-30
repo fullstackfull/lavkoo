@@ -7,6 +7,7 @@ use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\DeliverySyriaGovernorateRate;
 use App\Services\DeliverySyria\DeliverySyriaClient;
 use App\Services\DeliverySyria\DeliverySyriaConfigService;
+use App\Services\DeliverySyria\ParcelDispatch;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -26,6 +27,7 @@ class DeliverySyriaController extends BaseController
     public function __construct(
         private readonly DeliverySyriaConfigService $config,
         private readonly DeliverySyriaClient $client,
+        private readonly ParcelDispatch $parcels,
     ) {
         // G1-12: the platform's one account with this courier, like the connections of the Integration Center: refused to an employee the country
         // scopes restrict (StaffIntegrationRoutes).
@@ -50,6 +52,8 @@ class DeliverySyriaController extends BaseController
             'inboundPlatform' => DeliverySyriaConfigService::INBOUND_PLATFORM,
             'webhookUrl' => url('/api/delivery-syria/orders/update-status'),
             'rates' => DeliverySyriaGovernorateRate::orderBy('governorate')->get(),
+            'sendsBeforePayment' => $this->config->sendsBeforeThePaymentIsConfirmed(),
+            'parcelsThatDidNotGo' => $this->parcels->thatDidNotGo(),
         ];
 
         return view('admin-views.third-party.delivery-syria-index', $data);
@@ -70,6 +74,7 @@ class DeliverySyriaController extends BaseController
             'pickup_address' => 'nullable|string|max:255',
             'pickup_lat' => 'nullable|string|max:100',
             'pickup_long' => 'nullable|string|max:100',
+            'send_before_payment_is_confirmed' => 'nullable|in:0,1',
         ]);
 
         $status = (int) ($request['status'] ?? 0);
@@ -100,6 +105,7 @@ class DeliverySyriaController extends BaseController
             'pickup_address' => $request['pickup_address'] ?? '',
             'pickup_lat' => $request['pickup_lat'] ?? '',
             'pickup_long' => $request['pickup_long'] ?? '',
+            'send_before_payment_is_confirmed' => (int) ($request['send_before_payment_is_confirmed'] ?? 0),
         ]);
 
         ToastMagic::success(translate('updated_successfully'));

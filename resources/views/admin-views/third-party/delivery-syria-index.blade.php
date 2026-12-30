@@ -55,6 +55,11 @@
                         <x-k.field :label="translate('pickup_longitude')" for="ds-pickup_long"><input type="text" id="ds-pickup_long" class="form-control" name="pickup_long" value="{{ $pickupLong }}" dir="ltr"></x-k.field>
                     </div>
                 </x-k.part>
+                <x-k.part :title="translate('when_a_parcel_leaves')" :lead="translate('a_cash_on_delivery_order_leaves_at_once_the_courier_collects_only_what_the_customer_still_owes')">
+                    <x-k.line :label="translate('send_the_parcel_before_its_transfer_is_confirmed')" for="ds-before-payment" :hint="translate('off_means_the_parcel_waits_until_you_confirm_the_payment_on_the_order_on_means_it_leaves_and_nothing_is_collected_at_the_door')">
+                        <label class="switcher"><input class="switcher_input" type="checkbox" value="1" name="send_before_payment_is_confirmed" id="ds-before-payment" {{ $sendsBeforePayment ? 'checked' : '' }}><span class="switcher_control"></span></label>
+                    </x-k.line>
+                </x-k.part>
                 <x-k.part :title="translate('connection_and_parcel_defaults')" :lead="translate('these_defaults_are_used_when_creating_a_parcel')">
                     <div class="k-fields">
                         <x-k.field class="k-field--wide" :label="translate('base_url')" for="ds-base_url"><input type="text" id="ds-base_url" class="form-control" name="base_url" value="{{ $baseUrl }}" dir="ltr"></x-k.field>
@@ -71,6 +76,17 @@
                 </x-k.save>
             </div>
         </form>
+
+        @if ($parcelsThatDidNotGo->isNotEmpty())
+            <section class="k-part" aria-labelledby="k-stuck-name">
+                <header class="k-part__head"><h2 class="k-part__title" id="k-stuck-name">{{ translate('parcels_that_did_not_reach_the_courier') }}</h2><p class="k-part__lead">{{ translate('open_the_order_to_send_its_parcel_again') }}</p></header>
+                <ul class="k-signs">
+                    @foreach ($parcelsThatDidNotGo as $parcel)
+                        <li><b><a href="{{ route('admin.orders.details', ['id' => $parcel->order_id]) }}">{{ translate('order') }} <span class="k-num" dir="ltr">#{{ $parcel->order_id }}</span></a></b><small>{{ translate($parcel->wordOfItsState()) }}</small><span dir="auto">{{ $parcel->last_error }}</span></li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
 
         <section class="k-part k-courier-calls" aria-labelledby="k-calls-name">
             <header class="k-part__head"><h2 class="k-part__title" id="k-calls-name">{{ translate('inbound_status_webhook') }}</h2><p class="k-part__lead">{{ translate('give_this_endpoint_and_the_webhook_token_to_delivery_syria_so_it_can_push_status_updates') }}.</p></header>

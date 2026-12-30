@@ -127,6 +127,8 @@ final class OrderPaymentStatusByHand
                 after: ['payment_status' => 'paid'] + ($balance > 0 ? ['edit_due_amount' => 0] : []),
                 by: $by,
             );
+            // Whoever carries the order waited for this.
+            DB::afterCommit(static fn () => app(FulfillmentHooks::class)->orderChanged(orderId: $order['id'], changes: ['payment_status' => 'paid']));
 
             return true;
         }));

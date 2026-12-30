@@ -1,7 +1,7 @@
 @php($deliverySyriaRates = \App\Models\DeliverySyriaGovernorateRate::orderBy('governorate')->get())
 @php($deliverySyriaParcel = \App\Models\DeliverySyriaParcel::where('invoice_no', (string) $order['id'])->first())
 <x-k.dialog id="delivery_syria_dispatch_modal" size="narrow" scene="parcel" :title="translate('dispatch_to_delivery_syria')">
-    @if($deliverySyriaParcel && $deliverySyriaParcel->parcel_id)
+    @if($deliverySyriaParcel?->isWithTheCourier())
         <div class="modal-body">
             <p class="k-order__nobody">{{ translate('already_dispatched') }}</p>
             <x-k.facts lines :items="[[translate('tracking'), $deliverySyriaParcel->tracking_number], [translate('wallet_status'), $deliverySyriaParcel->wallet_status]]" />

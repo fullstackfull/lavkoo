@@ -19,10 +19,21 @@ class DeliverySyriaParcel extends Model
     public const WALLET_DEDUCTED = 'deducted';
     public const WALLET_PENDING = 'pending_payment';
 
+    /** How far the sending is ({@see \App\Services\DeliverySyria\ParcelDispatch}); null on a row from before it was written down. */
+    public const WAITS_FOR_PAYMENT = 'waits_for_payment';
+    public const QUEUED = 'queued';
+    public const SENDING = 'sending';
+    public const SENT = 'sent';
+    public const FAILED = 'failed';
+    public const NOT_NEEDED = 'not_needed';
+
+    /** The states a person may send the parcel from. */
+    public const NOT_WITH_THE_COURIER = [self::WAITS_FOR_PAYMENT, self::QUEUED, self::FAILED, self::NOT_NEEDED];
+
     protected $fillable = [
         'order_id', 'invoice_no', 'parcel_id', 'tracking_number', 'wallet_status', 'delivery_charge',
         'company_type', 'governorate', 'weight', 'courier_status', 'courier_status_label', 'note',
-        'status_updated_at',
+        'status_updated_at', 'dispatch_state', 'attempts', 'last_error', 'claimed_at', 'next_attempt_at',
     ];
 
     protected $casts = [
@@ -31,7 +42,27 @@ class DeliverySyriaParcel extends Model
         'weight' => 'decimal:3',
         'courier_status' => 'integer',
         'status_updated_at' => 'datetime',
+        'attempts' => 'integer',
+        'claimed_at' => 'datetime',
+        'next_attempt_at' => 'datetime',
     ];
+
+    /** The translation key of how far it is, as the panel says it; null where there is nothing to say. */
+    public function wordOfItsState(): ?string
+    {
+        return match ($this->dispatch_state) {
+            self::WAITS_FOR_PAYMENT => 'this_parcel_waits_until_the_payment_of_the_order_is_confirmed',
+            self::QUEUED => $this->attempts > 0 ? 'the_courier_did_not_answer_the_parcel_is_sent_again_soon' : 'this_parcel_is_on_its_way_to_the_courier',
+            self::SENDING => 'this_parcel_is_being_sent_to_the_courier_right_now',
+            self::FAILED => 'the_courier_did_not_take_this_parcel',
+            default => null,
+        };
+    }
+
+    public function isWithTheCourier(): bool
+    {
+        return !empty($this->parcel_id) || $this->dispatch_state === self::SENT;
+    }
 
     public function order(): BelongsTo
     {
