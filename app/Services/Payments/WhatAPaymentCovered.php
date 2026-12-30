@@ -69,17 +69,21 @@ final class WhatAPaymentCovered
      * @param string $paidBy {@see GATEWAY} or {@see WALLET}
      * @param mixed $paymentId the payment's own row, when the caller was told it
      * @param mixed $reference the reference the orders carry, which finds a gateway payment nobody named
+     * @param float|null $partPaid what the payment covers of the orders together, in the money they are stored in, where it is less than they cost
      */
-    public function ofTheOrders(array $orderIds, string $paidBy, mixed $paymentId, mixed $reference = null): void
+    public function ofTheOrders(array $orderIds, string $paidBy, mixed $paymentId, mixed $reference = null, ?float $partPaid = null): void
     {
         if ($orderIds === [] || !$this->isRecorded()) {
             return;
         }
 
+        $amounts = DB::table('orders')->whereIn('id', $orderIds)->orderBy('id')->pluck('order_amount', 'id')->all();
+        $inAll = array_sum($amounts);
+
         $this->write(
             paidBy: $paidBy,
             payment: $this->paymentOf(paidBy: $paidBy, paymentId: $paymentId, reference: $reference),
-            covered: DB::table('orders')->whereIn('id', $orderIds)->orderBy('id')->pluck('order_amount', 'id')->all(),
+            covered: $partPaid === null || $inAll <= 0 ? $amounts : array_map(static fn (string|float|int $amount): float => $amount * $partPaid / $inAll, $amounts),
         );
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Customer;
 
+use App\Services\Payments\BasketAPaymentStartedWith;
 use App\Services\Payments\PricesAPaymentStartedWith;
 use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Payments\Bnpl\BnplMode;
@@ -556,6 +557,12 @@ class PaymentController extends Controller
         if (getWebConfig(name: 'currency_model') == 'multi_currency') {
             $paymentAmount = usdToAnotherCurrencyConverter(currencyCode: $currency_code, amount: $paymentAmount);
         }
+        $additionalData[BasketAPaymentStartedWith::KEPT_WITH_A_PAYMENT_AS] = BasketAPaymentStartedWith::toKeep(
+            groups: $vendorWiseCartList,
+            charged: $paymentAmount,
+            shippingAddressId: $additionalData['address_id'],
+            billingAddressId: $additionalData['billing_address_id'],
+        );
 
         /*
          * A routing rule that hides this gateway must refuse the payment, not merely hide the button

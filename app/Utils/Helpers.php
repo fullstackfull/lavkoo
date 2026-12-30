@@ -600,9 +600,10 @@ class Helpers
         return EnvironmentFile::set(path: app()->environmentFilePath(), key: $envKey, value: $envValue);
     }
 
-    public static function sales_commission_before_order($cart_group_id, $coupon_discount): int|string
+    /** @param iterable<\App\Models\Cart>|null $lines what is ordered, where it is not what the basket holds now */
+    public static function sales_commission_before_order($cart_group_id, $coupon_discount, ?iterable $lines = null): int|string
     {
-        $carts = CartManager::getCartListQuery(groupId: $cart_group_id);
+        $carts = $lines ?? CartManager::getCartListQuery(groupId: $cart_group_id);
         $cart_summery = OrderManager::getOrderSummaryBeforePlaceOrder($carts, $coupon_discount);
         return self::seller_sales_commission($carts[0]['seller_is'], $carts[0]['seller_id'], $cart_summery['order_total']);
     }

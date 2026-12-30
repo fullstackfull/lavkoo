@@ -2,6 +2,7 @@
 
 namespace App\Services\Payments\Bnpl;
 
+use App\Services\Payments\BasketAPaymentStartedWith;
 use App\Services\Payments\PricesAPaymentStartedWith;
 use App\Models\Cart;
 use App\Models\PaymentRequest;
@@ -79,6 +80,7 @@ final class BnplPurchaseReader
             newCustomer: null,
             bundleOffers: $recorded[BundleOffers::KEPT_WITH_A_PAYMENT_AS] ?? [],
             prices: new PricesAPaymentStartedWith(lines: $recorded[PricesAPaymentStartedWith::KEPT_WITH_A_PAYMENT_AS] ?? []),
+            basket: BasketAPaymentStartedWith::ofThePayment(additionalData: $recorded),
         );
         $sellers = $settlement->run(static fn (): array => OrderManager::processOrderGenerateData(data: [
             'coupon_code' => $recorded['coupon_code'] ?? null,

@@ -2,6 +2,7 @@
 
 namespace App\Services\Payments;
 
+use App\Services\Checkout\WhatTheCustomerPays;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -16,9 +17,10 @@ use Throwable;
  * whose total is not what the customer was charged, and the only record either way says `payment_status = paid`. The figures
  * that were reproduced when this was recorded are 275 paid against a 375 order.
  *
- * **It reports and never refuses.** The gateway has taken the money by the time this runs. Refusing the order would leave the
+ * **It never refuses.** The gateway has taken the money by the time this runs. Refusing the order would leave the
  * customer paid with nothing to show for it, which is strictly worse than a recorded discrepancy a person can reconcile
- * against a real payment -- the same judgement the settlement already makes about stock (`stock_policy` allow_oversell). So
+ * against a real payment -- the same judgement the settlement already makes about stock (`stock_policy` allow_oversell).
+ * An order that costs more than was paid is written and waits, unpaid ({@see withoutCallingItPaidWhereLessWasPaid()}); and either way
  * this writes one critical line naming the payment, both figures, the currency and the orders, and returns. It cannot throw:
  * a check that breaks a settlement is worse than no check.
  *
@@ -33,13 +35,16 @@ use Throwable;
  */
 final class WhatWasPaidMatchesTheOrder
 {
+    /** Less than any coin: what a sum of binary fractions can be off by. */
+    private const A_HAIR = 0.000001;
+
     /**
      * @param list<int|string> $orderIds the orders this settlement built
      */
-    public function report(mixed $paymentId, mixed $paymentAmount, ?string $currencyCode, array $orderIds): void
+    public function report(mixed $paymentId, mixed $paymentAmount, ?string $currencyCode, array $orderIds, ?BasketAPaymentStartedWith $basket = null): void
     {
         try {
-            $this->compare(paymentId: $paymentId, paymentAmount: $paymentAmount, currencyCode: $currencyCode, orderIds: $orderIds);
+            $this->compare(paymentId: $paymentId, paymentAmount: $paymentAmount, currencyCode: $currencyCode, orderIds: $orderIds, basket: $basket);
         } catch (Throwable $failure) {
             // The money has moved and the orders exist. Nothing this check can discover is worth undoing that.
             report($failure);
@@ -51,21 +56,51 @@ final class WhatWasPaidMatchesTheOrder
     {
         $ordered = (float) DB::table('orders')->whereIn('id', $orderIds)->sum('order_amount');
 
-        if (getWebConfig(name: 'currency_model') !== 'multi_currency') {
-            return $ordered;
-        }
-
-        return (float) usdToAnotherCurrencyConverter(currencyCode: (string) $currencyCode, amount: $ordered);
+        return $this->inTheMoneyOfThePayment(stored: $ordered, currencyCode: $currencyCode);
     }
 
-    private function compare(mixed $paymentId, mixed $paymentAmount, ?string $currencyCode, array $orderIds): void
+    /**
+     * An order that costs more than was paid for it is written, keeps its payment's reference and waits: it is neither confirmed nor called paid, so
+     * nothing is sent and no file opens before the administration has settled the difference. One that costs the same or less is paid.
+     *
+     * Asked before the order is written. What the payment does cover goes back as `payment_taken.covers`, in the money the orders are stored in.
+     *
+     * @param array<string, mixed> $data what generateOrder was given
+     * @param iterable<array<string, mixed>> $groups the orders that are about to be written
+     * @return array<string, mixed>
+     */
+    public function withoutCallingItPaidWhereLessWasPaid(array $data, iterable $groups, ?BasketAPaymentStartedWith $basket): array
+    {
+        $taken = $data['payment_taken']['amount'] ?? null;
+        if (($data['payment_status'] ?? null) !== 'paid' || !is_numeric($taken)) {
+            return $data;
+        }
+
+        $total = WhatTheCustomerPays::ofTheOrders($groups);
+        $owed = $basket?->inTheMoneyCharged(stored: $total) ?? $this->inTheMoneyOfThePayment(stored: $total, currencyCode: $data['payment_taken']['currency'] ?? null);
+        if ($owed <= 0 || (float) $taken + self::A_HAIR >= $owed - $this->oneMinorUnit()) {
+            return $data;
+        }
+
+        return ['payment_status' => 'unpaid', 'order_status' => 'pending', 'payment_taken' => ['covers' => $total * (float) $taken / $owed] + $data['payment_taken']] + $data;
+    }
+
+    private function inTheMoneyOfThePayment(float $stored, mixed $currencyCode): float
+    {
+        return getWebConfig(name: 'currency_model') === 'multi_currency'
+            ? (float) usdToAnotherCurrencyConverter(currencyCode: (string) $currencyCode, amount: $stored)
+            : $stored;
+    }
+
+    private function compare(mixed $paymentId, mixed $paymentAmount, ?string $currencyCode, array $orderIds, ?BasketAPaymentStartedWith $basket): void
     {
         if ($orderIds === [] || !is_numeric($paymentAmount)) {
             return;
         }
 
         $paid = (float) $paymentAmount;
-        $ordered = $this->chargedFor(orderIds: $orderIds, currencyCode: $currencyCode);
+        $ordered = $basket?->inTheMoneyCharged(stored: (float) DB::table('orders')->whereIn('id', $orderIds)->sum('order_amount'))
+            ?? $this->chargedFor(orderIds: $orderIds, currencyCode: $currencyCode);
 
         if (abs($paid - $ordered) <= $this->oneMinorUnit()) {
             return;

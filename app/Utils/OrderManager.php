@@ -86,6 +86,7 @@ use App\Services\Shipping\OrderShippingDecision;
 use App\Services\Shipping\ShippingEligibility;
 use App\Services\Checkout\OrderRefused;
 use App\Exceptions\CouponNoLongerAvailableException;
+use App\Exceptions\PaidBasketCannotBeOrderedException;
 use App\Services\Coupon\CouponAllowance;
 use App\Services\Coupon\CouponEligibleItems;
 use App\Services\Coupon\CouponDiscount;
@@ -95,7 +96,9 @@ use App\Services\Checkout\OneOrderPerCheckoutSubmit;
 use App\Services\Orders\BundleDiscountOfALine;
 use App\Services\Privacy\ReaderOfTheAnswer;
 use App\Services\Payments\OneOrderPerPayment;
+use App\Services\Payments\PaymentSettlementScope;
 use App\Services\Payments\WhatAPaymentCovered;
+use App\Services\Payments\WhatWasPaidMatchesTheOrder;
 use App\Services\Pos\HowATillCountsASale;
 use App\Services\Tax\IncludedTax;
 use Illuminate\Support\Facades\Schema;
@@ -347,8 +350,19 @@ class OrderManager
         $shippingId = $addresses->owned(...$owner, addressId: $firstCart['shipping_address_id'], allowUnsaved: $channel === AddressChannel::Web)?->id ?? 0;
         $billingId = $addresses->owned(...$owner, addressId: $firstCart['billing_address_id'], allowUnsaved: $channel === AddressChannel::Web)?->id ?? 0;
 
+        // The copy a payment kept of an address stays with the order when the customer has deleted the address since, and goes when the address is another's.
+        $isAnothers = static fn (int|string|null $addressId, int|string $ofTheCustomer): bool => $ofTheCustomer === 0 && !empty($addressId) && ShippingAddress::whereKey($addressId)->exists();
+        $shippingIsAnothers = $isAnothers($firstCart['shipping_address_id'], $shippingId);
+        $billingIsAnothers = $isAnothers($firstCart['billing_address_id'], $billingId) || (empty($firstCart['billing_address_id']) && $shippingIsAnothers);
+
         return array_map(
-            static fn (array $cart): array => [...$cart, 'shipping_address_id' => $shippingId, 'billing_address_id' => $billingId],
+            static fn (array $cart): array => [
+                ...$cart,
+                'shipping_address_id' => $shippingId,
+                'billing_address_id' => $billingId,
+                ...($shippingIsAnothers ? ['shipping_address_data' => null] : []),
+                ...($billingIsAnothers ? ['billing_address_data' => null] : []),
+            ],
             $vendorWiseCartList
         );
     }
@@ -1114,6 +1128,12 @@ class OrderManager
 
     public static function processOrderGenerateData(array|object|null $data = []): array
     {
+        // The basket of a payment that is being settled is the one its amount was worked out from, not the one the customer has by now.
+        $paidBasket = PaymentSettlementScope::current()?->basket;
+        if ($paidBasket !== null) {
+            return $paidBasket->groups();
+        }
+
         $taxConfig = self::getTaxSystemType();
         $cartItemsArray = [];
 
@@ -1264,7 +1284,7 @@ class OrderManager
     public static function getOrderAddData(int $orderId, string $orderGroupId, object|array $customerData = [], object|array $cartData = [], object|array $orderData = [], object|array $totalTax = []): array
     {
         $taxConfig = self::getTaxSystemType();
-        $adminCommission = (float)str_replace(",", "", Helpers::sales_commission_before_order($cartData['cart_group_id'], $cartData['coupon_discount']));
+        $adminCommission = (float)str_replace(",", "", Helpers::sales_commission_before_order($cartData['cart_group_id'], $cartData['coupon_discount'], PaymentSettlementScope::current()?->basket === null ? null : $cartData['cart_list']));
 
         // Which rule produced the shipping charge (H1-08), added only where the column exists: a shop that has not run the migration must
         // place orders exactly as it does today, so the key is absent rather than null.
@@ -1307,10 +1327,10 @@ class OrderManager
             'bring_change_amount_currency' => $orderData['bring_change_amount_currency'] ?? null,
             'admin_commission' => $adminCommission,
             'shipping_address' => $cartData['shipping_address_id'],
-            'shipping_address_data' => self::getOrderAddressSnapshot(addressId: $cartData['shipping_address_id']),
+            'shipping_address_data' => $cartData['shipping_address_data'] ?? self::getOrderAddressSnapshot(addressId: $cartData['shipping_address_id']),
             // Falls back to the shipping address so every order carries a billing address.
             'billing_address' => $cartData['billing_address_id'] ?: $cartData['shipping_address_id'],
-            'billing_address_data' => self::getOrderAddressSnapshot(addressId: $cartData['billing_address_id'] ?: $cartData['shipping_address_id']),
+            'billing_address_data' => $cartData['billing_address_data'] ?? self::getOrderAddressSnapshot(addressId: $cartData['billing_address_id'] ?: $cartData['shipping_address_id']),
             'shipping_responsibility' => getWebConfig(name: 'shipping_method'),
             'shipping_cost' => $cartData['shipping_cost'],
             'extra_discount' => $cartData['free_delivery_discount'],
@@ -1547,7 +1567,8 @@ class OrderManager
                 $product['storage_path'] = $product['digital_file_ready_storage_type'] ?? 'public';
             }
 
-            $productDiscount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $cartSingleItem['price']);
+            $productDiscount = PaymentSettlementScope::current()?->basket?->discountOfOneUnit(line: $cartSingleItem)
+                ?? getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $cartSingleItem['price']);
             $bundleDiscount = BundleDiscountOfALine::ofTheBasket(
                 cartLine: $cartSingleItem,
                 leftOfThePrice: ($cartSingleItem['price'] - $productDiscount) * $cartSingleItem['quantity'],
@@ -1974,6 +1995,8 @@ class OrderManager
             'requestObj' => $data['requestObj'] ?? null,
         ]);
         $vendorWiseCartList = OrderManager::scopeOrderAddresses(vendorWiseCartList: $vendorWiseCartList, data: $data, customerInfo: $getCustomerInfo);
+        $paidBasket = PaymentSettlementScope::current()?->basket;
+        $data = app(WhatWasPaidMatchesTheOrder::class)->withoutCallingItPaidWhereLessWasPaid(data: $data, groups: $vendorWiseCartList, basket: $paidBasket);
 
         // No company may invoice another company's sale, so an order never carries two countries' or two selling companies' rows
         // (D1-02). The cart keeps a storefront's rows apart, but only for a request a storefront was resolved for and only while
@@ -2026,7 +2049,7 @@ class OrderManager
         for ($idCollisionAttempt = 1; ; $idCollisionAttempt++) {
         try {
             DB::transaction(function () use (
-                $vendorWiseCartList, $taxConfig, $getCustomerInfo, $orderGroupId, $data, $stockPolicy, $walletPayment, $checkoutSubmit,
+                $vendorWiseCartList, $taxConfig, $getCustomerInfo, $orderGroupId, $data, $stockPolicy, $walletPayment, $checkoutSubmit, $paidBasket,
                 &$orderPlacedIds, &$orderPlacedNotificationEvents, &$orderPlacedMailEvents, &$answeredFromAnEarlierSubmit,
                 &$groupsThatWereGone
             ) {
@@ -2045,7 +2068,7 @@ class OrderManager
                 if (!app(OneOrderPerPayment::class)->mayBuild(
                     paymentId: $data['payment_record_id'] ?? null,
                     transactionRef: $data['transaction_ref'] ?? null,
-                    paymentStatus: $data['payment_status'] ?? null,
+                    paymentStatus: isset($data['payment_taken']) ? 'paid' : ($data['payment_status'] ?? null),
                 )) {
                     return;
                 }
@@ -2068,6 +2091,9 @@ class OrderManager
                 // Before the customer and the products, because the refresh of a basket's prices and delivery holds a line while it asks
                 // for its product: a checkout that asked for them the other way round deadlocked with it.
                 $linesStillInTheBasket = self::lockTheLinesOfTheBasket(vendorWiseCartList: $vendorWiseCartList);
+                if ($paidBasket?->wasOrderedAnotherWay(payer: $getCustomerInfo)) {
+                    throw new PaidBasketCannotBeOrderedException(PaidBasketCannotBeOrderedException::ORDERED_ANOTHER_WAY);
+                }
                 $linesOrdered = [];
                 $owed = 0.0;
 
@@ -2146,7 +2172,7 @@ class OrderManager
             // Telling the customer WHY -- "this basket has already been ordered" -- is the better answer for the person, and it needs a
             // refusal shape every one of the seven placement paths understands. That is option B of item 16 and is the owner's.
             $linesOfTheGroup = self::idsOfTheLines([$vendorWiseCart]);
-            if (array_diff($linesOfTheGroup, $linesStillInTheBasket) !== []) {
+            if ($paidBasket === null && array_diff($linesOfTheGroup, $linesStillInTheBasket) !== []) {
                 $groupsThatWereGone++;
 
                 continue;
@@ -2328,16 +2354,17 @@ class OrderManager
                         throw new WalletPaymentRefused(customerId: $walletPayment['customerId'], amount: $owed);
                     }
                     app(WhatAPaymentCovered::class)->ofTheOrders(orderIds: $orderPlacedIds, paidBy: WhatAPaymentCovered::WALLET, paymentId: $walletDebit->getKey());
-                } elseif (($data['payment_status'] ?? null) === 'paid') {
+                } elseif (($data['payment_status'] ?? null) === 'paid' || isset($data['payment_taken']['covers'])) {
                     app(WhatAPaymentCovered::class)->ofTheOrders(
                         orderIds: $orderPlacedIds,
                         paidBy: WhatAPaymentCovered::GATEWAY,
                         paymentId: $data['payment_record_id'] ?? null,
                         reference: $data['transaction_ref'] ?? null,
+                        partPaid: $data['payment_taken']['covers'] ?? null,
                     );
                 }
 
-                DB::table('carts')->whereIn('id', $linesOrdered)->delete();
+                $paidBasket === null ? DB::table('carts')->whereIn('id', $linesOrdered)->delete() : $paidBasket->takeFromTheBasket();
 
                 // Last, inside the same transaction: the key now names the orders it placed, so a repeat is answered with them. Written
                 // after the wallet debit, because a refused debit throws and this submit then wrote no order to name. A submit that
@@ -2733,7 +2760,7 @@ Log::warning('Delivery Syria: parcel saved successfully', [
 
         // What is left of a group that was ordered, the delivery chosen for it among it. A submit that placed nothing leaves the basket as it is.
         if (!$answeredFromAnEarlierSubmit && $orderPlacedIds !== []) {
-            CartManager::cartCleanByCartGroupIds(cartGroupIDs: collect($vendorWiseCartList)?->pluck('cart_group_id')->toArray() ?? []);
+            CartManager::cartCleanByCartGroupIds(cartGroupIDs: $paidBasket?->groupsWithNothingLeft() ?? collect($vendorWiseCartList)?->pluck('cart_group_id')->toArray() ?? []);
         }
 
         session()->forget('coupon_code');
@@ -2838,7 +2865,7 @@ Log::warning('Delivery Syria: parcel saved successfully', [
             }
         }
         if ($customer != 'offline') {
-            if ($order['payment_method'] != 'cash_on_delivery' && $order['payment_method'] != 'offline_payment') {
+            if ($order['payment_method'] != 'cash_on_delivery' && $order['payment_method'] != 'offline_payment' && $order['order_status'] !== 'pending') {
                 $orderPlacedNotificationEvents[] = [
                     'notification' => true,
                     'notificationData' => (object)[

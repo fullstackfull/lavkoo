@@ -19,8 +19,8 @@ use Tests\Feature\Address\ApiAddressTestCase;
  * figure the customer was charged -- and both records say `paid`. The figures reproduced when this was recorded are 275 paid
  * against a 375 order, which is the case driven below.
  *
- * It REPORTS and never refuses, which the last test here asserts rather than describes: the order is still built, still paid
- * and still carries its reference. The gateway has taken the money by the time this runs, so refusing would leave the customer
+ * It never refuses, which a test here asserts rather than describes: the order is still built and still carries its reference, and
+ * one that costs more than was paid waits unpaid until a person has looked at it. The gateway has taken the money by the time this runs, so refusing would leave the customer
  * paid with nothing to show for it.
  */
 class ASettlementReportsWhatDoesNotMatchTest extends ApiAddressTestCase
@@ -81,14 +81,14 @@ class ASettlementReportsWhatDoesNotMatchTest extends ApiAddressTestCase
         $this->assertSame([['line' => (int) DB::table('carts')->value('id'), 'product' => 1, 'price' => 100.0, 'discount' => 20.0]], $kept);
     }
 
-    public function test_the_order_is_still_built_paid_and_referenced_when_the_figures_do_not_match(): void
+    public function test_the_order_is_still_built_and_referenced_and_is_not_called_paid_when_it_costs_more_than_was_paid(): void
     {
         $this->settle(paid: 275.0, unitPrice: 375.0);
 
         $order = DB::table('orders')->where('transaction_ref', self::REFERENCE)->first();
 
         $this->assertNotNull($order, 'the money has moved: a discrepancy must never cost the customer their order');
-        $this->assertSame('paid', $order->payment_status);
+        $this->assertSame('unpaid', $order->payment_status);
         $this->assertSame(1, DB::table('orders')->count());
     }
 

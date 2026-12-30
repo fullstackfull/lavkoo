@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Payments\BasketAPaymentStartedWith;
 use App\Services\Payments\PricesAPaymentStartedWith;
 use App\Enums\Address\AddressChannel;
 use App\Events\AddFundToWalletEvent;
@@ -146,6 +147,7 @@ if (!function_exists('digital_payment_place_orders')) {
             newCustomer: $newCustomer,
             bundleOffers: $additionalData[BundleOffers::KEPT_WITH_A_PAYMENT_AS] ?? [],
             prices: new PricesAPaymentStartedWith(lines: $additionalData[PricesAPaymentStartedWith::KEPT_WITH_A_PAYMENT_AS] ?? []),
+            basket: BasketAPaymentStartedWith::ofThePayment(additionalData: $additionalData),
         );
         $settlement->run(function () use ($additionalData, $paymentData, $newCustomer, $holder, $customerId, $isGuestInOrder, $requestObj) {
             $orderIds = OrderManager::generateOrder(data: [
@@ -162,6 +164,7 @@ if (!function_exists('digital_payment_place_orders')) {
                 // The payment's own row, whose lock is what stops two deliveries of this callback building two orders
                 // (App\Services\Payments\OneOrderPerPayment, claimed inside the order's transaction).
                 'payment_record_id' => $paymentData['id'] ?? null,
+                'payment_taken' => ['amount' => $paymentData['payment_amount'] ?? null, 'currency' => $paymentData['currency_code'] ?? null],
                 'new_customer_id' => $newCustomer ? $newCustomer['id'] : ($additionalData['new_customer_id'] ?? null),
                 'newCustomerRegister' => $newCustomer,
 
@@ -205,6 +208,7 @@ if (!function_exists('digital_payment_place_orders')) {
                 paymentAmount: $paymentData['payment_amount'] ?? null,
                 currencyCode: isset($paymentData['currency_code']) ? (string) $paymentData['currency_code'] : null,
                 orderIds: $orderIds,
+                basket: PaymentSettlementScope::current()?->basket,
             );
 
             foreach ($orderIds as $orderId) {
