@@ -42,6 +42,7 @@
 <span id="message-copied_success" data-text="{{ translate('copied_successfully') }}"></span>
 {{ $scripts ?? '' }}
 {!! ToastMagic::scripts() !!}
+<script>['DOMContentLoaded', 'load'].forEach((ready) => window.addEventListener(ready, () => document.querySelector('.toast-container')?.classList.add('k-night')));</script>
 @if ($errors->any())
     <script>
         'use strict';

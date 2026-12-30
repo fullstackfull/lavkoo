@@ -2,6 +2,7 @@
 // The way into a panel: the pages of signing in and of a forgotten password.
 // Source of public/assets/lavkoo-panels/css/entry.css. Build it with scripts/build-panels.sh.
 @import "tokens";
+@import "notices";
 
 body.k-entry { margin: 0; min-height: 100vh; background: var(--p-canvas); color: var(--p-text-2); font-family: var(--p-font); font-size: 15px; display: block; }
 .k-entry *, .k-entry *::before { box-sizing: border-box; }
