@@ -85,7 +85,13 @@ final class WhatWasPaidMatchesTheOrder
         return ['payment_status' => 'unpaid', 'order_status' => 'pending', 'payment_taken' => ['covers' => $total * (float) $taken / $owed] + $data['payment_taken']] + $data;
     }
 
-    private function inTheMoneyOfThePayment(float $stored, mixed $currencyCode): float
+    /** Whether more was paid than the orders cost, by more than the converter's rounding can be off. */
+    public function isTooMuch(float $paid, float $ordered): bool
+    {
+        return $paid - $ordered > $this->oneMinorUnit() + self::A_HAIR;
+    }
+
+    public function inTheMoneyOfThePayment(float $stored, mixed $currencyCode): float
     {
         return getWebConfig(name: 'currency_model') === 'multi_currency'
             ? (float) usdToAnotherCurrencyConverter(currencyCode: (string) $currencyCode, amount: $stored)

@@ -2,7 +2,13 @@
 
 namespace Tests\Feature\Payments;
 
+use App\Models\PaymentFollowUp;
+use App\Models\PaymentRequest;
 use App\Services\Payments\DueOfAnEditedOrder;
+use App\Services\Payments\FollowsUpPayments;
+use App\Services\Payments\HookOfASettledPayment;
+use App\Services\Payments\PaymentFollowUps;
+use Illuminate\Database\QueryException;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -117,6 +123,32 @@ class APaidDueMovesTheOrderByWhatWasPaidTest extends TestCase
 
         $order = DB::table('orders')->first(['edit_due_amount', 'payment_status']);
         $this->assertSame([0.0, 'paid'], [(float) $order->edit_due_amount, $order->payment_status]);
+    }
+
+    public function test_a_due_whose_recording_broke_off_is_listed_and_recorded_once_by_another_attempt(): void
+    {
+        Schema::dropIfExists('payment_follow_ups');
+        (require database_path('migrations/2027_04_02_100000_create_payment_follow_ups_table.php'))->up();
+        $payment = PaymentRequest::findOrFail($this->aPaymentOfTheDue());
+        $payment->update(['is_paid' => 1, 'transaction_id' => self::REFERENCE, 'success_hook' => 'customer_order_edit_pay_due_amount_success']);
+        Schema::rename('order_edit_histories', 'away_for_a_moment');
+        try {
+            app(HookOfASettledPayment::class)->run(payment: $payment);
+            $this->fail('Whoever settled the payment is told as before.');
+        } catch (QueryException $failure) {
+            $this->assertStringContainsString('order_edit_histories', $failure->getMessage());
+        } finally {
+            Schema::rename('away_for_a_moment', 'order_edit_histories');
+        }
+
+        $case = PaymentFollowUp::query()->openCases()->sole();
+        $this->assertSame(PaymentFollowUps::NOT_CARRIED_OUT, $case->reason);
+        app(FollowsUpPayments::class)->tryAgain(case: $case);
+        app(FollowsUpPayments::class)->tryAgain(case: $case->refresh());
+
+        $this->assertOrder(paid: 260, due: 0, toReturn: 0, status: 'paid');
+        $this->assertSame(PaymentFollowUp::CLOSED, $case->refresh()->state);
+        Schema::drop('payment_follow_ups');
     }
 
     private function aPaymentOfTheDue(?float $due = 60, float $total = 260): string

@@ -6,6 +6,7 @@ use App\Models\PaymentFollowUp;
 use App\Models\PaymentRequest;
 use App\Services\Payments\Bnpl\BnplMode;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -16,8 +17,8 @@ use Throwable;
  *
  *  - A payment nobody came back from is asked about at its gateway, a few times over a week, and settled where the gateway took the money. Every
  *    gateway that can be asked is asked here, and settled where a return of its own is settled.
- *  - A payment that is paid and has no order gets its order from the basket it was started with. Without one, or where the order cannot be written, it
- *    stands in the list of the administration ({@see PaymentFollowUps}).
+ *  - A payment that is paid and has no order gets its order from the basket it was started with. Without one ({@see PaymentThatKeptNoBasket}), or where
+ *    the order cannot be written, it stands in the list of the administration ({@see PaymentFollowUps}).
  *
  * It fails no payment, captures no money and gives none back.
  */
@@ -51,6 +52,7 @@ final class FollowsUpPayments
         private readonly PaymentFollowUps $followUps,
         private readonly ConcludesAGatewayReturn $concludes,
         private readonly HookOfASettledPayment $hook,
+        private readonly PaymentThatKeptNoBasket $withoutABasket,
     ) {
     }
 
@@ -86,19 +88,41 @@ final class FollowsUpPayments
         }
     }
 
-    /** Asked again, or its order written again, because a person wants it now. Nothing is written twice: a payment settles once and has its orders once. */
+    /**
+     * Asked again, its order written again, or its money credited again, because a person wants it now. Nothing is written twice: a payment settles once, has
+     * its orders once and is credited once.
+     */
     public function tryAgain(PaymentFollowUp $case): void
     {
         $payment = $case->payment;
-        if ($payment === null || !$case->isOpen()) {
+        if ($payment === null || !$this->mayBeTriedAgain(case: $case)) {
             return;
         }
 
         if (!$payment->is_paid) {
             $this->ask(payment: $payment, isDry: false);
-        } elseif (HookOfASettledPayment::writesTheOrdersOf(payment: $payment)) {
-            $this->hook->run(payment: $payment);
+
+            return;
         }
+
+        try {
+            $this->withoutABasket->withNobodyThere(fn () => $this->hook->run(payment: $payment));
+        } catch (Throwable $failure) {
+            report($failure);
+        }
+        $this->finish(payment: $payment->refresh());
+    }
+
+    /** Whether another attempt can change anything about this case and can do no harm. */
+    public function mayBeTriedAgain(PaymentFollowUp $case): bool
+    {
+        $payment = $case->payment;
+
+        return $case->state === PaymentFollowUp::UNBUILT && $payment !== null && match (true) {
+            !$payment->is_paid => true,
+            HookOfASettledPayment::writesTheOrdersOf(payment: $payment) => !PaymentThatKeptNoBasket::isOne(payment: $payment),
+            default => $this->hook->mayRunAgain(payment: $payment),
+        };
     }
 
     /** @param array<string, int> $found */
@@ -122,12 +146,9 @@ final class FollowsUpPayments
                 return;
             }
 
-            $hasItsBasket = BasketAPaymentStartedWith::ofThePayment(additionalData: json_decode((string) $payment->additional_data, true) ?: []) !== null;
-            if (!$isDry && $hasItsBasket) {
-                $this->hook->run(payment: $payment);
-            } elseif (!$isDry) {
-                // The basket of today is not what was paid for weeks ago, so nothing is ordered from it without a person.
-                $this->followUps->orderWasNotBuilt(payment: $payment, why: PaymentFollowUps::NOTHING_TO_ORDER);
+            $hasItsBasket = !PaymentThatKeptNoBasket::isOne(payment: $payment);
+            if (!$isDry) {
+                $this->withoutABasket->withNobodyThere(fn () => $this->hook->run(payment: $payment));
             }
             $found[$hasItsBasket && ($isDry || PaymentSettlementScope::hasOrderFor(transactionId: $payment->transaction_id)) ? 'built' : 'listed']++;
         }
@@ -144,7 +165,7 @@ final class FollowsUpPayments
                 return $state->isPaid();
             }
 
-            $isSettled = $this->concludes->settleWhereItWasPaid(gateway: $gateway, payment: $payment, state: $state);
+            $isSettled = $this->withoutABasket->withNobodyThere(fn (): bool => $this->concludes->settleWhereItWasPaid(gateway: $gateway, payment: $payment, state: $state));
             if ($isSettled) {
                 Log::warning('payments.settled_without_a_return', ['payment' => $payment->id, 'gateway' => $gateway, 'reference' => $state->reference]);
             } elseif (($state->isPaid() || $state->saysTaken) && !$payment->refresh()->is_paid) {
@@ -157,7 +178,7 @@ final class FollowsUpPayments
         } catch (Throwable $failure) {
             report($failure);
             $payment->refresh()->is_paid
-                ? $this->followUps->orderWasNotBuilt(payment: $payment, why: PaymentFollowUps::NOT_CARRIED_OUT)
+                ? $this->hook->listUnlessItIsCarriedOut(payment: $payment)
                 : $this->followUps->wasAsked(payment: $payment, nextAskAt: $this->nextQuestionAbout(payment: $payment));
 
             return (bool) $payment->is_paid;
@@ -187,10 +208,9 @@ final class FollowsUpPayments
             ->orderByDesc('created_at')
             ->pluck('id')
             ->chunk(500)
-            ->flatMap(static fn ($ids) => $ids->diff(PaymentFollowUp::query()->whereIn('payment_id', $ids)->pluck('payment_id')))
-            ->take(max(0, $limit - $due->count()));
+            ->flatMap(static fn ($ids) => $ids->diff(PaymentFollowUp::query()->ofPayments()->whereIn('payment_id', $ids)->pluck('payment_id')));
 
-        return PaymentRequest::query()->whereIn('id', $due->concat($new))->where('is_paid', 0)->get();
+        return PaymentRequest::query()->whereIn('id', $this->bothWithin(limit: $limit, due: $due, new: $new))->where('is_paid', 0)->get();
     }
 
     /** @return iterable<PaymentRequest> paid for an order that is not there: those that are due for another attempt, and those nobody has noticed */
@@ -209,18 +229,38 @@ final class FollowsUpPayments
             ->chunk(500)
             ->flatMap(static function ($payments) {
                 $ordered = DB::table('orders')->whereIn('transaction_ref', $payments->pluck('transaction_id')->filter())->pluck('transaction_ref')->all();
-                $noted = PaymentFollowUp::query()->whereIn('payment_id', $payments->pluck('id'))->where('state', '!=', PaymentFollowUp::ASKING)->pluck('payment_id');
+                $noted = PaymentFollowUp::query()->ofPayments()->whereIn('payment_id', $payments->pluck('id'))->where('state', '!=', PaymentFollowUp::ASKING)->pluck('payment_id');
 
                 return $payments->whereNotIn('transaction_id', $ordered)->pluck('id')->diff($noted);
-            })
-            ->take(max(0, $limit - $due->count()));
+            });
 
-        return PaymentRequest::query()->whereIn('id', $due->concat($unnoticed))->where('is_paid', 1)->orderBy('created_at')->get();
+        return PaymentRequest::query()->whereIn('id', $this->bothWithin(limit: $limit, due: $due, new: $unnoticed))->where('is_paid', 1)->orderBy('created_at')->get();
     }
 
+    /** Half of a run is kept for the payments nobody has looked at yet, so that a long row of old ones does not hold them back. */
+    private function bothWithin(int $limit, Collection $due, Collection $new): Collection
+    {
+        $new = $new->take(max($limit - $due->count(), intdiv($limit, 2)));
+
+        return $due->take($limit - $new->count())->concat($new);
+    }
+
+    /** Those that were not looked at for the longest time come first, and one that stays open goes to the end of the row. */
     private function finishTheCasesThatSettledThemselves(): void
     {
-        PaymentFollowUp::query()->openCases()->with('payment')->oldest('updated_at')->limit(self::MOST_AT_ONCE)->get()
-            ->each(fn (PaymentFollowUp $case) => $case->payment === null ? null : $this->followUps->ordersStandAgainst(payment: $case->payment));
+        PaymentFollowUp::query()->openCases()->ofPayments()->with('payment')->oldest('updated_at')->oldest('id')->limit(self::MOST_AT_ONCE)->get()
+            ->each(function (PaymentFollowUp $case): void {
+                $case->payment === null ?: $this->finish(payment: $case->payment);
+                PaymentFollowUp::query()->openCases()->whereKey($case->id)->update(['updated_at' => now()]);
+            });
+    }
+
+    private function finish(PaymentRequest $payment): void
+    {
+        if (HookOfASettledPayment::writesTheOrdersOf(payment: $payment)) {
+            $this->followUps->ordersStandAgainst(payment: $payment);
+        } elseif ($payment->is_paid && $this->hook->isCarriedOut(payment: $payment) === true) {
+            $this->followUps->closeWhatIsCarriedOut(payment: $payment);
+        }
     }
 }

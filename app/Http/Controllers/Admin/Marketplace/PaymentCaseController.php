@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PaymentFollowUp;
 use App\Services\Payments\FollowsUpPayments;
 use App\Services\Payments\GatewayStatementFile;
+use App\Services\Payments\HookOfASettledPayment;
 use App\Services\Payments\PaymentCases;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -24,9 +25,28 @@ class PaymentCaseController extends Controller
 
     public function tryAgain(string $case): RedirectResponse
     {
-        $this->cases->tryAgain(case: $this->caseOf($case))
-            ? ToastMagic::success(translate('the_order_of_this_payment_is_there_now'))
-            : ToastMagic::warning(translate('this_payment_still_waits_for_you'));
+        $case = $this->caseOf($case);
+        if (!$case->isOpen()) {
+            return $this->isDoneAlready();
+        }
+
+        $this->say(case: $case, isFinished: $this->cases->tryAgain(case: $case));
+
+        return back();
+    }
+
+    public function orderTodaysBasket(Request $request, string $case): RedirectResponse
+    {
+        $told = $request->validate(['seen' => 'required|string|size:64']);
+        $case = $this->caseOf($case);
+        if (!$case->isOpen()) {
+            return $this->isDoneAlready();
+        }
+
+        $isFinished = $this->cases->orderTodaysBasket(case: $case, seen: $told['seen']);
+        $isFinished === null
+            ? ToastMagic::warning(translate('the_basket_has_changed_look_at_it_again'))
+            : $this->say(case: $case, isFinished: $isFinished);
 
         return back();
     }
@@ -34,7 +54,12 @@ class PaymentCaseController extends Controller
     public function close(Request $request, string $case): RedirectResponse
     {
         $told = $request->validate(['note' => 'required|string|max:255']);
-        $this->cases->close(case: $this->caseOf($case), by: (int) auth('admin')->id(), note: $told['note']);
+        $case = $this->caseOf($case);
+        if (!$case->isOpen()) {
+            return $this->isDoneAlready();
+        }
+
+        $this->cases->close(case: $case, by: (int) auth('admin')->id(), note: $told['note']);
         ToastMagic::success(translate('this_payment_is_off_the_list'));
 
         return back();
@@ -69,6 +94,23 @@ class PaymentCaseController extends Controller
         abort_unless($this->cases->seesEveryCountry(admin: auth('admin')->user()), 404);
         $settings->updateOrInsert(type: FollowsUpPayments::SWITCH, value: $request->boolean('status') ? 1 : 0);
         ToastMagic::success(translate('settings_updated_successfully'));
+
+        return back();
+    }
+
+    private function say(PaymentFollowUp $case, bool $isFinished): void
+    {
+        match (true) {
+            !$isFinished => ToastMagic::warning(translate('this_payment_still_waits_for_you')),
+            $case->payment !== null && HookOfASettledPayment::writesTheOrdersOf(payment: $case->payment) => ToastMagic::success(translate('the_order_of_this_payment_is_there_now')),
+            default => ToastMagic::success(translate('what_was_paid_for_is_carried_out_now')),
+        };
+    }
+
+    /** Pressed twice, or by two people. */
+    private function isDoneAlready(): RedirectResponse
+    {
+        ToastMagic::info(translate('this_payment_was_finished_already'));
 
         return back();
     }

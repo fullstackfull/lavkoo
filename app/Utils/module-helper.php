@@ -22,6 +22,7 @@ use App\Services\Payments\AuctionCommissionRegister;
 use App\Services\Payments\OneAccountPerRegistration;
 use App\Services\Payments\PaymentFollowUps;
 use App\Services\Payments\PaymentSettlementScope;
+use App\Services\Payments\PaymentThatKeptNoBasket;
 use App\Services\Payments\VisitOfAPayment;
 use App\Services\Payments\WhatWasPaidMatchesTheOrder;
 use App\Services\Payments\WalletTopUpRegister;
@@ -45,6 +46,13 @@ if (!function_exists('digital_payment_success')) {
     function digital_payment_success($paymentData): void
     {
         PaymentStorefront::ofThePayment(payment: $paymentData, callback: static function () use ($paymentData): void {
+            if (app(PaymentThatKeptNoBasket::class)->isLeftToAPerson(payment: $paymentData)) {
+                Log::critical('payments.paid_and_its_basket_was_not_kept', ['payment' => $paymentData['id'] ?? null, 'reference' => $paymentData['transaction_id'] ?? null]);
+                app(PaymentFollowUps::class)->orderWasNotBuilt(payment: $paymentData, why: PaymentFollowUps::BASKET_NOT_KEPT);
+
+                return;
+            }
+
             try {
                 app(VisitOfAPayment::class)->during(payment: $paymentData, callback: static fn () => digital_payment_place_orders($paymentData));
             } catch (\Throwable $failure) {

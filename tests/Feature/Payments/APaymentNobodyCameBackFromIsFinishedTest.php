@@ -231,7 +231,7 @@ class APaymentNobodyCameBackFromIsFinishedTest extends ApiAddressTestCase
         $this->followUp();
 
         $this->assertSame(['T-new'], DB::table('orders')->pluck('transaction_ref')->all());
-        $this->assertSame([PaymentFollowUp::UNBUILT, PaymentFollowUps::NOTHING_TO_ORDER], $this->theCase());
+        $this->assertSame([PaymentFollowUp::UNBUILT, PaymentFollowUps::BASKET_NOT_KEPT], $this->theCase());
         $this->assertSame($without->id, PaymentFollowUp::query()->openCases()->sole()->payment_id);
     }
 
@@ -255,6 +255,118 @@ class APaymentNobodyCameBackFromIsFinishedTest extends ApiAddressTestCase
         $this->assertSame(PaymentFollowUp::CLOSED, PaymentFollowUp::sole()->state);
     }
 
+    public function test_a_payment_that_kept_no_basket_is_settled_and_never_ordered_from_the_basket_of_today(): void
+    {
+        $this->theCustomerPaysAndClosesThePage();
+        $this->thePaymentKeptNoBasket();
+        $this->theCustomerFillsTheBasketWithSomethingElse();
+        $this->theShopWritesLetters();
+        $this->travel(5)->days();
+
+        $this->followUp();
+
+        $this->assertSame([PaymentFollowUp::UNBUILT, PaymentFollowUps::BASKET_NOT_KEPT], $this->theCase());
+        $this->assertSame([1, 'TST1'], [(int) PaymentRequest::sole()->is_paid, PaymentRequest::sole()->transaction_id], 'the money is recorded');
+        $this->assertSame([0, 1], [DB::table('orders')->count(), DB::table('carts')->count()]);
+        $this->assertCount(1, $this->letters(), 'the customer is told');
+    }
+
+    public function test_a_customer_who_opens_the_return_of_long_ago_gets_no_order_of_the_basket_of_today(): void
+    {
+        $start = $this->theAppStartsAPayment($this->customer, 'SA', self::PAYTABS);
+        $this->thePaymentKeptNoBasket();
+        $this->travel(2)->hours();
+        $this->theCustomerFillsTheBasketWithSomethingElse();
+
+        $this->theCustomerPaysAt(self::PAYTABS, $start);
+
+        $this->assertSame([PaymentFollowUp::UNBUILT, PaymentFollowUps::BASKET_NOT_KEPT], $this->theCase());
+        $this->assertSame(0, DB::table('orders')->count());
+    }
+
+    public function test_a_case_a_person_closed_stays_closed_while_its_order_still_costs_more(): void
+    {
+        $payment = $this->aPaymentOfLessThanItsOrderCosts();
+        app(PaymentFollowUps::class)->close(case: PaymentFollowUp::sole(), by: 1, note: 'The rest came by transfer.');
+
+        app(HookOfASettledPayment::class)->run(payment: $payment);
+        $this->followUp();
+
+        $this->assertSame([PaymentFollowUp::CLOSED, 'The rest came by transfer.'], [PaymentFollowUp::sole()->state, PaymentFollowUp::sole()->note]);
+    }
+
+    public function test_the_customer_of_an_order_that_costs_more_than_was_paid_is_told_once(): void
+    {
+        $this->aPaymentOfLessThanItsOrderCosts();
+        $this->assertNull(PaymentFollowUp::sole()->customer_told_at, 'a shop that writes no letters has told nobody');
+        $this->theShopWritesLetters();
+
+        $this->followUp();
+        $this->followUp();
+
+        $this->assertCount(1, $this->letters());
+    }
+
+    public function test_money_beyond_what_the_order_costs_stands_in_the_list_until_a_person_closed_it(): void
+    {
+        $start = $this->theAppStartsAPayment($this->customer, 'SA', self::PAYTABS);
+        $this->thePaymentKeptNoBasket();
+        $this->theCustomerFillsTheBasketWithSomethingElse();
+
+        $this->theCustomerPaysAt(self::PAYTABS, $start);
+        $this->followUp();
+        $this->followUp();
+
+        $case = PaymentFollowUp::query()->openCases()->sole();
+        $this->assertSame([PaymentFollowUp::OVER, 125.0, 85.0], [$case->state, $case->paid_amount, $case->ordered_amount]);
+        $this->assertSame('paid', DB::table('orders')->sole()->payment_status);
+
+        app(PaymentFollowUps::class)->close(case: $case, by: 1, note: 'Given back at the bank.');
+        $this->followUp();
+        $this->assertSame('Given back at the bank.', PaymentFollowUp::sole()->note);
+    }
+
+    public function test_an_order_that_was_made_smaller_later_is_not_called_overpaid(): void
+    {
+        $this->theCustomerPaysAt(self::PAYTABS, $this->theAppStartsAPayment($this->customer, 'SA', self::PAYTABS));
+        DB::table('orders')->update(['order_amount' => 60]);
+
+        app(HookOfASettledPayment::class)->run(payment: PaymentRequest::sole());
+
+        $this->assertSame(0, PaymentFollowUp::query()->openCases()->count());
+    }
+
+    public function test_a_case_beyond_the_first_hundred_finishes_itself_as_well(): void
+    {
+        $payment = $this->aPaymentOfLessThanItsOrderCosts();
+        for ($number = 0; $number < 100; $number++) {
+            PaymentFollowUp::query()->create(['payment_id' => 'gone-' . $number, 'state' => PaymentFollowUp::UNBUILT, 'updated_at' => now()->subDay()]);
+        }
+        DB::table('orders')->update(['payment_status' => 'paid']);
+
+        $this->followUp();
+        $this->travel(10)->minutes();
+        $this->followUp();
+
+        $this->assertSame(PaymentFollowUp::CLOSED, PaymentFollowUp::query()->where('payment_id', $payment->id)->sole()->state);
+    }
+
+    public function test_a_long_row_of_due_questions_does_not_hold_back_a_payment_nobody_asked_about(): void
+    {
+        $this->theCustomerPaysAndClosesThePage();
+        $new = PaymentRequest::sole();
+        foreach (['a', 'b', 'c', 'd'] as $old) {
+            $waiting = $new->replicate();
+            $waiting->forceFill(['id' => 'old-' . $old, 'payment_method' => 'liqpay'])->save();
+            PaymentFollowUp::query()->create(['payment_id' => 'old-' . $old, 'state' => PaymentFollowUp::ASKING, 'next_ask_at' => now()]);
+        }
+        $this->travel(16)->minutes();
+
+        $this->artisan(FollowsUpPayments::COMMAND, ['--limit' => 4])->assertSuccessful();
+
+        $this->assertSame(1, (int) $new->refresh()->is_paid);
+    }
+
     public function test_a_closed_case_is_not_opened_again(): void
     {
         $start = $this->theAppStartsAPayment($this->customer, 'SA', self::PAYTABS);
@@ -265,6 +377,31 @@ class APaymentNobodyCameBackFromIsFinishedTest extends ApiAddressTestCase
         $this->followUpFor(hours: 2);
 
         $this->assertSame([PaymentFollowUp::CLOSED, 'The money went back at the bank.'], [PaymentFollowUp::sole()->state, PaymentFollowUp::sole()->note]);
+    }
+
+    private function thePaymentKeptNoBasket(): void
+    {
+        foreach (PaymentRequest::query()->get() as $payment) {
+            $kept = json_decode($payment->additional_data, true);
+            unset($kept[BasketAPaymentStartedWith::KEPT_WITH_A_PAYMENT_AS]);
+            DB::table('payment_requests')->where('id', $payment->id)->update(['additional_data' => json_encode($kept)]);
+        }
+    }
+
+    private function theCustomerFillsTheBasketWithSomethingElse(): void
+    {
+        DB::table('products')->insert(['id' => 7, 'name' => 'Something else', 'slug' => 'something-else', 'unit_price' => 60] + (array) DB::table('products')->find(1));
+        DB::table('carts')->update(['id' => 77, 'product_id' => 7, 'price' => 60]);
+    }
+
+    private function aPaymentOfLessThanItsOrderCosts(): PaymentRequest
+    {
+        $start = $this->theAppStartsAPayment($this->customer, 'SA', self::PAYTABS);
+        $this->thePaymentKeptNoBasket();
+        DB::table('carts')->update(['quantity' => 2]);
+        $this->theCustomerPaysAt(self::PAYTABS, $start);
+
+        return PaymentRequest::sole();
     }
 
     private function theCustomerPaysAndClosesThePage(): void

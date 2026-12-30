@@ -377,7 +377,12 @@ class PaymobController extends Controller implements SaysWhatBecameOfAPayment
             );
 
             if ($payment_data === null) {
-                return $this->payment_response($waiting, 'fail');
+                // Settled before, by this transaction or by another one, or not to be settled by it: decided where that is decided for every gateway.
+                return $this->payment_response($waiting, $waiting->refresh()->is_paid ? app(ConcludesAGatewayReturn::class)->pageFor(
+                    gateway: self::GATEWAY,
+                    payment: $waiting,
+                    state: GatewayTransactionState::paid(reference: (string) ($data['id'] ?? ''), minorUnits: $data['amount_cents'] ?? null, currency: (string) ($data['currency'] ?? '')),
+                ) : 'fail');
             }
             app(HookOfASettledPayment::class)->run(payment: $payment_data);
 

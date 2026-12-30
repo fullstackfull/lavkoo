@@ -25,6 +25,7 @@ final class PaymentCases
     public function __construct(
         private readonly PaymentFollowUps $followUps,
         private readonly FollowsUpPayments $run,
+        private readonly TodaysBasketForAPayment $todaysBasket,
         private readonly GatewayStatementCheck $statement,
         private readonly StaffCountryScope $staff,
         private readonly AuditLogger $audit,
@@ -43,12 +44,13 @@ final class PaymentCases
 
     public function waiting(?Admin $admin, int $perPage): LengthAwarePaginator
     {
-        return $this->casesOf(admin: $admin)->with('payment')->orderByDesc('id')->paginate($perPage, pageName: 'cases');
+        return $this->casesOf(admin: $admin)->openCases()->with('payment')->orderByDesc('id')->paginate($perPage, pageName: 'cases');
     }
 
+    /** One that is finished is found as well, so that a button pressed twice is answered. */
     public function find(?Admin $admin, int $case): ?PaymentFollowUp
     {
-        return $this->areKept() ? $this->casesOf(admin: $admin)->find($case) : null;
+        return $this->areKept() ? $this->casesOf(admin: $admin)->where('state', '!=', PaymentFollowUp::ASKING)->find($case) : null;
     }
 
     /**
@@ -60,6 +62,34 @@ final class PaymentCases
         $groups = collect($cases)->pluck('order_group_id')->filter()->unique();
 
         return $groups->isEmpty() ? collect() : Order::query()->whereIn('order_group_id', $groups)->orderBy('id')->get(['id', 'order_group_id'])->groupBy('order_group_id');
+    }
+
+    public function mayBeTriedAgain(PaymentFollowUp $case): bool
+    {
+        return $this->run->mayBeTriedAgain(case: $case);
+    }
+
+    /**
+     * What the customers of those payments that kept no basket have in it today, for a person to compare.
+     *
+     * @param iterable<PaymentFollowUp> $cases
+     * @return array<int, array<string, mixed>|null> by the case; null for an empty basket
+     */
+    public function basketsOfToday(iterable $cases): array
+    {
+        return collect($cases)->filter(fn (PaymentFollowUp $case): bool => $this->todaysBasket->mayBeOrderedFor(case: $case))
+            ->mapWithKeys(fn (PaymentFollowUp $case): array => [$case->id => $this->todaysBasket->of(payment: $case->payment)])->all();
+    }
+
+    /** @return bool|null whether the case is finished by it; null where the basket is not the one the person saw any more */
+    public function orderTodaysBasket(PaymentFollowUp $case, string $seen): ?bool
+    {
+        if (!$this->todaysBasket->mayBeOrderedFor(case: $case) || !$this->todaysBasket->order(payment: $case->payment, seen: $seen)) {
+            return null;
+        }
+        $this->audit->record(action: 'payment.basket_of_today_ordered', subject: $case, context: ['payment' => $case->payment_id]);
+
+        return !$case->refresh()->isOpen();
     }
 
     /** True when the case is finished by it. Only a person may order a basket again that the customer has another order for. */
@@ -104,7 +134,7 @@ final class PaymentCases
     {
         $countries = $this->staff->countriesOf(admin: $admin);
 
-        return PaymentFollowUp::query()->openCases()
+        return PaymentFollowUp::query()
             ->when($countries !== null, static fn (Builder $cases) => $cases->whereHas('payment', static fn (Builder $payment) => $payment->whereIn(MarketOfAPayment::COLUMN, $countries)));
     }
 }

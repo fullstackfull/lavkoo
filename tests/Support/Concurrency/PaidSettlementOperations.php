@@ -5,6 +5,8 @@ namespace Tests\Support\Concurrency;
 use App\Exceptions\PaidBasketCannotBeOrderedException;
 use App\Models\PaymentRequest;
 use App\Models\User;
+use App\Services\Payments\ConcludesAGatewayReturn;
+use App\Services\Payments\GatewayTransactionState;
 use App\Services\Payments\OneOrderPerPayment;
 use App\Services\Refund\GivenBack;
 use App\Services\Refund\WhatAnOrderGaveBack;
@@ -107,6 +109,23 @@ final class PaidSettlementOperations
         } catch (PaidBasketCannotBeOrderedException $refused) {
             return $refused->reason;
         }
+    }
+
+    /**
+     * One return of the customer's browser from a gateway that says it took the money.
+     *
+     * @param array{payment: string, reference: string} $args
+     * @return string the page the customer is sent to
+     */
+    public static function concludeAReturn(array $args): string
+    {
+        self::useTaxIncludedPrices();
+
+        return app(ConcludesAGatewayReturn::class)->pageFor(
+            gateway: 'paytabs',
+            payment: PaymentRequest::findOrFail($args['payment']),
+            state: GatewayTransactionState::paid(reference: $args['reference'], minorUnits: 10000, currency: 'SAR', merchantReference: $args['payment']),
+        );
     }
 
     /**

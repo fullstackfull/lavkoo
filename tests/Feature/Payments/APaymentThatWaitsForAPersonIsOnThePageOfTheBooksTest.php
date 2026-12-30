@@ -8,6 +8,7 @@ use App\Models\PaymentFollowUp;
 use App\Models\PaymentRequest;
 use App\Models\User;
 use App\Services\Marketplace\ReconciliationService;
+use App\Services\Payments\BasketAPaymentStartedWith;
 use App\Services\Payments\ChecksOfTheMoney;
 use App\Services\Payments\FollowsUpPayments;
 use Illuminate\Console\Scheduling\Schedule;
@@ -139,7 +140,51 @@ class APaymentThatWaitsForAPersonIsOnThePageOfTheBooksTest extends ApiAddressTes
 
         $this->post(self::PAGE . "/payments/{$case->id}/close", ['note' => 'Given back at the bank.'])->assertRedirect();
         $this->assertSame([PaymentFollowUp::CLOSED, 'Given back at the bank.', 1], [$case->refresh()->state, $case->note, (int) $case->closed_by]);
-        $this->post(self::PAGE . "/payments/{$case->id}/close", ['note' => 'Again.'])->assertNotFound();
+        $this->post(self::PAGE . "/payments/{$case->id}/close", ['note' => 'Again.'])->assertRedirect();
+        $this->post(self::PAGE . "/payments/{$case->id}/try-again")->assertRedirect();
+        $this->assertSame(['Given back at the bank.', 0], [$case->refresh()->note, DB::table('orders')->count()], 'pressed again, it is done already');
+    }
+
+    public function test_another_attempt_never_orders_the_basket_of_today_for_a_payment_that_kept_none(): void
+    {
+        $case = $this->aPaymentThatKeptNoBasket();
+        $this->asTheAdministration();
+
+        $page = $this->thePage();
+        $this->assertStringContainsString(translate('the_basket_that_was_paid_for_was_not_kept'), $page);
+        $this->assertStringContainsString('1 × Something else', $page);
+        $this->assertStringNotContainsString("/payments/{$case->id}/try-again", $page);
+        $this->assertSame(1, DB::table('carts')->count(), 'looking writes nothing');
+
+        $this->post(self::PAGE . "/payments/{$case->id}/try-again")->assertRedirect();
+
+        $this->assertSame([0, 1], [DB::table('orders')->count(), DB::table('carts')->count()]);
+        $this->assertTrue($case->refresh()->isOpen());
+    }
+
+    public function test_a_person_orders_the_goods_they_were_shown_and_nothing_that_came_into_the_basket_since(): void
+    {
+        $case = $this->aPaymentThatKeptNoBasket();
+        $this->asTheAdministration();
+        $door = self::PAGE . "/payments/{$case->id}/todays-basket";
+        $this->from(self::PAGE)->post($door)->assertSessionHasErrors('seen');
+
+        preg_match('/name="seen" value="([0-9a-f]{64})"/', $this->thePage(), $seen);
+        DB::table('carts')->update(['quantity' => 3]);
+        $this->post($door, ['seen' => $seen[1]])->assertRedirect();
+        $this->assertSame(0, DB::table('orders')->count(), 'it is not the basket they saw');
+
+        DB::table('carts')->update(['quantity' => 1]);
+        $this->post($door, ['seen' => $seen[1]])->assertRedirect();
+        $this->post($door, ['seen' => $seen[1]])->assertRedirect();
+
+        $order = DB::table('orders')->sole();
+        $this->assertEquals([85.0, 'paid', $this->customer->id], [(float) $order->order_amount, $order->payment_status, $order->customer_id]);
+        $this->assertSame([7], DB::table('order_details')->pluck('product_id')->map(intval(...))->all());
+        $this->assertSame([PaymentFollowUp::OVER, 125.0, 85.0], [$case->refresh()->state, $case->paid_amount, $case->ordered_amount]);
+        $page = $this->thePage();
+        $this->assertStringContainsString(translate('more_was_paid_than_the_order_costs'), $page);
+        $this->assertStringNotContainsString($door, $page);
     }
 
     public function test_an_employee_without_the_module_does_none_of_it(): void
@@ -148,7 +193,7 @@ class APaymentThatWaitsForAPersonIsOnThePageOfTheBooksTest extends ApiAddressTes
         $this->forgetTheCustomer();
         $this->signInAsStaff(self::HOLDS_THE_ORDERS_ONLY);
 
-        foreach (["{$case->id}/try-again", "{$case->id}/close", 'follow-up', 'statement'] as $door) {
+        foreach (["{$case->id}/try-again", "{$case->id}/todays-basket", "{$case->id}/close", 'follow-up', 'statement'] as $door) {
             $this->post(self::PAGE . '/payments/' . $door, ['note' => 'x']);
         }
 
@@ -256,6 +301,21 @@ class APaymentThatWaitsForAPersonIsOnThePageOfTheBooksTest extends ApiAddressTes
         Schema::disableForeignKeyConstraints();
         DB::table('products')->where('id', 1)->update(['id' => 1001]);
         $this->theCustomerPaysAt(self::PAYTABS, $start);
+
+        return PaymentFollowUp::query()->openCases()->sole();
+    }
+
+    private function aPaymentThatKeptNoBasket(): PaymentFollowUp
+    {
+        $this->theAppStartsAPayment($this->customer, 'SA', self::PAYTABS)->assertOk();
+        $payment = PaymentRequest::sole();
+        $kept = json_decode($payment->additional_data, true);
+        unset($kept[BasketAPaymentStartedWith::KEPT_WITH_A_PAYMENT_AS]);
+        $payment->update(['is_paid' => 1, 'transaction_id' => 'T-old', 'additional_data' => json_encode($kept)]);
+        DB::table('products')->insert(['id' => 7, 'name' => 'Something else', 'slug' => 'something-else', 'unit_price' => 60] + (array) DB::table('products')->find(1));
+        DB::table('carts')->update(['id' => 77, 'product_id' => 7, 'price' => 60, 'name' => 'Something else']);
+        $this->travel(2)->days();
+        $this->artisan(FollowsUpPayments::COMMAND)->assertSuccessful();
 
         return PaymentFollowUp::query()->openCases()->sole();
     }

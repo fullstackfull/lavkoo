@@ -939,6 +939,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
                 Route::post('statement', 'compare')->name('statement');
                 Route::post('follow-up', 'switchTheFollowUp')->name('follow-up');
                 Route::post('{case}/try-again', 'tryAgain')->whereNumber('case')->name('try-again');
+                Route::post('{case}/todays-basket', 'orderTodaysBasket')->whereNumber('case')->name('todays-basket');
                 Route::post('{case}/close', 'close')->whereNumber('case')->name('close');
             });
         });

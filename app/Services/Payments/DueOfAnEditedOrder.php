@@ -84,6 +84,13 @@ final readonly class DueOfAnEditedOrder
         });
     }
 
+    public function wasRecorded(mixed $payment): bool
+    {
+        $order = Order::query()->withoutGlobalScopes()->find((json_decode($payment['additional_data'] ?? '{}', true) ?: [])['order_id'] ?? null);
+
+        return $order !== null && $this->isRecorded(row: (object) ['additional_data' => $payment['additional_data']], order: $order, reference: $payment['transaction_id'] ?? null);
+    }
+
     /** By its own mark, or by its reference on an edit for a payment recorded before payments were marked. */
     private function isRecorded(?object $row, Order $order, mixed $reference): bool
     {

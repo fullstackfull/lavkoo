@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $payment_id
  * @property string $state
  * @property string|null $reason
+ * @property string $second_reference
  */
 class PaymentFollowUp extends Model
 {
@@ -26,10 +27,16 @@ class PaymentFollowUp extends Model
     /** The order costs more than was paid for it, and waits. */
     public const SHORT = 'short';
 
+    /** More was paid than the order costs. The rest is with the shop until a person has decided about it. */
+    public const OVER = 'over';
+
+    /** A second transaction took money for a payment that was paid already. Its row stands beside the one of the payment itself. */
+    public const TWICE = 'twice';
+
     public const CLOSED = 'closed';
 
     /** What stands in the list of the administration. */
-    public const OPEN_CASES = [self::UNBUILT, self::SHORT];
+    public const OPEN_CASES = [self::UNBUILT, self::SHORT, self::OVER, self::TWICE];
 
     protected $table = 'payment_follow_ups';
 
@@ -40,6 +47,7 @@ class PaymentFollowUp extends Model
         'build_attempts' => 'integer',
         'paid_amount' => 'float',
         'ordered_amount' => 'float',
+        'second_amount' => 'float',
         'next_ask_at' => 'datetime',
         'next_build_at' => 'datetime',
         'customer_told_at' => 'datetime',
@@ -49,6 +57,12 @@ class PaymentFollowUp extends Model
     public function payment(): BelongsTo
     {
         return $this->belongsTo(PaymentRequest::class, 'payment_id');
+    }
+
+    /** The rows of the payments themselves, without those of a second transaction. */
+    public function scopeOfPayments(Builder $query): Builder
+    {
+        return $query->where('second_reference', '');
     }
 
     public function scopeOpenCases(Builder $query): Builder
@@ -63,7 +77,18 @@ class PaymentFollowUp extends Model
 
     public function reasonInWords(): string
     {
+        return match ($this->state) {
+            self::SHORT => translate('the_order_costs_more_than_was_paid'),
+            self::OVER => translate('more_was_paid_than_the_order_costs'),
+            self::TWICE => translate('the_same_payment_was_taken_twice'),
+            default => $this->whyThereIsNoOrder(),
+        };
+    }
+
+    private function whyThereIsNoOrder(): string
+    {
         return match ($this->reason) {
+            PaymentFollowUps::BASKET_NOT_KEPT => translate('the_basket_that_was_paid_for_was_not_kept'),
             PaidBasketCannotBeOrderedException::PRODUCT_GONE => translate('a_product_of_the_basket_is_not_in_the_shop_any_more'),
             PaidBasketCannotBeOrderedException::ORDERED_ANOTHER_WAY => translate('the_same_basket_was_ordered_another_way'),
             PaymentFollowUps::NOTHING_TO_ORDER => translate('nothing_was_left_to_order'),

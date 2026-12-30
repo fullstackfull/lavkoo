@@ -16,7 +16,8 @@ use Throwable;
  * The register of payments that are not finished: those whose gateway is still asked, and those the administration has to look at.
  *
  * Money that was taken stands here until an order stands against it or a person closed the case; it never goes back by itself. A payment has one row,
- * whichever way the news of it came, so the customer is told once and an attempt is counted once.
+ * whichever way the news of it came, so the customer is told once and an attempt is counted once. A second transaction for the same payment has a row
+ * of its own beside it, and only a person closes that one.
  *
  * Until its migration has run nothing is written, and a settlement behaves as it did before there was a register.
  */
@@ -25,6 +26,9 @@ final class PaymentFollowUps
 {
     /** Nothing was kept with the payment, and the basket holds nothing any more. */
     public const NOTHING_TO_ORDER = 'nothing_was_left_to_order';
+
+    /** Nothing was kept with the payment, and what the customer has in the basket by now is not known to be what was paid for. */
+    public const BASKET_NOT_KEPT = 'the_basket_that_was_paid_for_was_not_kept';
 
     /** Writing the order broke off. What broke is in the log, under the payment's id. */
     public const COULD_NOT_BE_WRITTEN = 'the_order_could_not_be_written';
@@ -40,6 +44,7 @@ final class PaymentFollowUps
         PaidBasketCannotBeOrderedException::PRODUCT_GONE,
         PaidBasketCannotBeOrderedException::ORDERED_ANOTHER_WAY,
         self::NOTHING_TO_ORDER,
+        self::BASKET_NOT_KEPT,
         self::TAKEN_AND_NOT_CONFIRMED,
         self::NOT_CARRIED_OUT,
     ];
@@ -72,7 +77,7 @@ final class PaymentFollowUps
     {
         $this->quietly(function () use ($payment, $why): void {
             // What broke may have come after the orders were written: then they are what stands against the payment.
-            if ($this->ordersStandAgainst(payment: $payment)) {
+            if (HookOfASettledPayment::writesTheOrdersOf(payment: $payment) && $this->ordersStandAgainst(payment: $payment)) {
                 return;
             }
 
@@ -100,32 +105,41 @@ final class PaymentFollowUps
             Log::critical('payments.paid_and_no_order', ['payment' => $case->payment_id, 'reason' => $reason, 'attempts' => $attempts]);
 
             $isTheirOrder = (int) $payment['is_paid'] === 1 && HookOfASettledPayment::writesTheOrdersOf(payment: $payment);
-            $isRecent = now()->subDays(self::DAYS_THE_CUSTOMER_IS_TOLD_WITHIN)->lessThan($payment['created_at']);
-            if ($isTheirOrder && $isRecent && ($isFinal || $attempts >= self::ATTEMPTS_BEFORE_THE_CUSTOMER_IS_TOLD)) {
+            if ($isTheirOrder && $this->isNews(payment: $payment) && ($isFinal || $attempts >= self::ATTEMPTS_BEFORE_THE_CUSTOMER_IS_TOLD)) {
                 $this->tellTheCustomer(case: $case, payment: $payment);
             }
         });
     }
 
     /**
-     * What stands against a payment once its orders are written: nothing to do, or orders that cost more than was paid and wait for the administration.
+     * What stands against a payment once its orders are written: nothing to do, orders that cost more than was paid and wait for the administration, or
+     * orders that cost less, which are paid and leave the rest with the shop.
      *
      * @param list<int|string> $orderIds
+     * @param bool $areNew whether they were written by this settlement: an order that costs less by now was changed since, and that is no money too much
      */
-    public function ordersWereBuilt(mixed $payment, array $orderIds, ?BasketAPaymentStartedWith $basket): void
+    public function ordersWereBuilt(mixed $payment, array $orderIds, ?BasketAPaymentStartedWith $basket, bool $areNew = true): void
     {
-        $this->quietly(function () use ($payment, $orderIds, $basket): void {
+        $this->quietly(function () use ($payment, $orderIds, $basket, $areNew): void {
+            $known = $this->caseOf(paymentId: (string) $payment['id']);
+            if (in_array($known?->state, [PaymentFollowUp::CLOSED, PaymentFollowUp::OVER], true)) {
+                return;
+            }
+
             $orders = DB::table('orders')->whereIn('id', $orderIds)->get(['order_group_id', 'order_amount', 'payment_status']);
             $ordered = $basket?->inTheMoneyCharged(stored: (float) $orders->sum('order_amount'))
                 ?? app(WhatWasPaidMatchesTheOrder::class)->chargedFor(orderIds: $orderIds, currencyCode: $payment['currency_code'] ?? null);
-            if ($orders->every(static fn (object $order): bool => $order->payment_status === 'paid') || $ordered <= (float) $payment['payment_amount']) {
-                $this->close(case: PaymentFollowUp::query()->where('payment_id', $payment['id'])->whereNull('closed_at')->first());
+            $isPaid = $orders->every(static fn (object $order): bool => $order->payment_status === 'paid') || $ordered <= (float) $payment['payment_amount'];
+            $isTooMuch = $isPaid && $areNew && app(WhatWasPaidMatchesTheOrder::class)->isTooMuch(paid: (float) $payment['payment_amount'], ordered: $ordered);
+            if ($isPaid && !$isTooMuch) {
+                $this->close(case: $known);
 
                 return;
             }
 
-            $this->rowOf(paymentId: (string) $payment['id'])->update([
-                'state' => PaymentFollowUp::SHORT,
+            $case = $this->rowOf(paymentId: (string) $payment['id']);
+            $case->update([
+                'state' => $isTooMuch ? PaymentFollowUp::OVER : PaymentFollowUp::SHORT,
                 'reason' => null,
                 'next_ask_at' => null,
                 'next_build_at' => null,
@@ -134,7 +148,23 @@ final class PaymentFollowUps
                 'ordered_amount' => $ordered,
                 'currency_code' => $payment['currency_code'] ?? null,
             ]);
+            if (!$isTooMuch && $this->isNews(payment: $payment)) {
+                $this->tellTheCustomer(case: $case, payment: $payment);
+            }
         });
+    }
+
+    /** Written once for each further transaction, however often the gateway repeats the news. */
+    public function wasPaidTwice(PaymentRequest $payment, string $reference, float|string|null $amount, ?string $currency): void
+    {
+        $this->quietly(static fn () => PaymentFollowUp::query()->createOrFirst(['payment_id' => (string) $payment->id, 'second_reference' => $reference], [
+            'state' => PaymentFollowUp::TWICE,
+            'order_group_id' => DB::table('orders')->where('transaction_ref', (string) $payment->transaction_id)->first()->order_group_id ?? null,
+            'paid_amount' => $payment->payment_amount,
+            'currency_code' => $payment->currency_code,
+            'second_amount' => $amount,
+            'second_currency' => $currency,
+        ]));
     }
 
     /** Looks at the orders as they are now: a case whose orders came, or were paid in full since, is finished. */
@@ -150,9 +180,19 @@ final class PaymentFollowUps
             payment: $payment,
             orderIds: $orderIds,
             basket: BasketAPaymentStartedWith::ofThePayment(additionalData: json_decode((string) $payment['additional_data'], true) ?: []),
+            areNew: false,
         );
 
         return true;
+    }
+
+    /** Money for a wallet, or for what an edited order still owed, is where it belongs: nothing is left to do. */
+    public function closeWhatIsCarriedOut(PaymentRequest $payment): void
+    {
+        $this->quietly(function () use ($payment): void {
+            $case = $this->caseOf(paymentId: (string) $payment->id);
+            $this->close(case: $case?->isOpen() ? $case : null);
+        });
     }
 
     /** The gateway was asked and did not say that the money was taken: it is asked again, each time after a longer wait. */
@@ -179,14 +219,24 @@ final class PaymentFollowUps
         }
     }
 
+    /** Whether the money came lately. A payment is touched when it is settled, so one that was found paid days after its start is news as well. */
+    private function isNews(mixed $payment): bool
+    {
+        return now()->subDays(self::DAYS_THE_CUSTOMER_IS_TOLD_WITHIN)->lessThan($payment['updated_at'] ?? $payment['created_at']);
+    }
+
+    private function caseOf(string $paymentId): ?PaymentFollowUp
+    {
+        return PaymentFollowUp::query()->ofPayments()->where('payment_id', $paymentId)->first();
+    }
+
     private function rowOf(string $paymentId): PaymentFollowUp
     {
         try {
-            return PaymentFollowUp::query()->where('payment_id', $paymentId)->first()
-                ?? PaymentFollowUp::query()->create(['payment_id' => $paymentId, 'state' => PaymentFollowUp::ASKING])->refresh();
+            return $this->caseOf(paymentId: $paymentId) ?? PaymentFollowUp::query()->create(['payment_id' => $paymentId, 'state' => PaymentFollowUp::ASKING])->refresh();
         } catch (UniqueConstraintViolationException) {
             // Two answers of one gateway at the same moment.
-            return PaymentFollowUp::query()->where('payment_id', $paymentId)->firstOrFail();
+            return PaymentFollowUp::query()->ofPayments()->where('payment_id', $paymentId)->firstOrFail();
         }
     }
 

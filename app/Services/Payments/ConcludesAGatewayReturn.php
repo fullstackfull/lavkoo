@@ -14,7 +14,8 @@ use Illuminate\Support\Str;
  * made, or under a signature the server checked -- and hands the answer here, and this is the one place that decides what follows from it:
  *
  *   - PAID settles the payment only when the answer is about THIS payment: where it carries a payment id of ours it is this one, the amount
- *     and the currency are the payment's, and the transaction has settled no other payment ({@see SettlesAConfirmedPayment});
+ *     and the currency are the payment's, and the transaction has settled no other payment ({@see SettlesAConfirmedPayment}). A second transaction
+ *     for a payment that is paid already stands in the list of the administration ({@see PaymentFollowUps});
  *   - REFUSED runs the failure hook of a payment that is still waiting, and only of this payment. One that another transaction has settled is
  *     paid, and its page says so: a customer may have been declined once and have paid at the second attempt;
  *   - UNKNOWN settles nothing and fails nothing, because a dropped connection says nothing about whether the money moved. The page then says
@@ -22,7 +23,7 @@ use Illuminate\Support\Str;
  *     still open is written down, because many a gateway tells this shop nothing more and a person has to be able to find it.
  *
  * The success hook runs exactly once, for the return that settled the payment ({@see HookOfASettledPayment}). The same customer opening the
- * same return again is told what is still true of it, and nothing runs a second time.
+ * same return again is told what is still true of it, and nothing runs a second time. Whoever comes back to a payment that is paid never reads that it failed.
  */
 #[Singleton]
 final class ConcludesAGatewayReturn
@@ -36,6 +37,7 @@ final class ConcludesAGatewayReturn
     public function __construct(
         private readonly SettlesAConfirmedPayment $settlement,
         private readonly HookOfASettledPayment $successHook,
+        private readonly PaymentFollowUps $followUps,
     ) {
     }
 
@@ -52,16 +54,21 @@ final class ConcludesAGatewayReturn
         }
 
         if ($this->namesAnotherPayment(gateway: $gateway, payment: $payment, state: $state)) {
-            return self::FAIL;
+            return $this->pageOfWhatIsKnown(payment: $payment);
         }
 
         if ($state->isRefused()) {
             $this->runTheFailureHook(payment: $payment);
 
-            return $payment->is_paid ? self::SUCCESS : self::FAIL;
+            return $this->pageOfWhatIsKnown(payment: $payment);
         }
 
-        return $this->isSettledBy(gateway: $gateway, payment: $payment, state: $state) ? self::SUCCESS : self::FAIL;
+        return $this->isSettledBy(gateway: $gateway, payment: $payment, state: $state) ? self::SUCCESS : $this->pageOfWhatIsKnown(payment: $payment);
+    }
+
+    private function pageOfWhatIsKnown(PaymentRequest $payment): string
+    {
+        return $payment->refresh()->is_paid ? self::SUCCESS : self::FAIL;
     }
 
     /**
@@ -133,7 +140,7 @@ final class ConcludesAGatewayReturn
             return true;
         }
 
-        return $this->wasSettledBefore(gateway: $gateway, payment: $payment, reference: $reference);
+        return $this->wasSettledBefore(gateway: $gateway, payment: $payment, state: $state);
     }
 
     /**
@@ -159,8 +166,9 @@ final class ConcludesAGatewayReturn
     }
 
     /** A payment settled by this same transaction is still settled; one settled by another transaction has been paid for twice. */
-    private function wasSettledBefore(string $gateway, PaymentRequest $payment, string $reference): bool
+    private function wasSettledBefore(string $gateway, PaymentRequest $payment, GatewayTransactionState $state): bool
     {
+        $reference = (string) $state->reference;
         if (!$payment->is_paid) {
             return false;
         }
@@ -170,6 +178,14 @@ final class ConcludesAGatewayReturn
         }
 
         Log::critical('gateway.payment_taken_by_a_second_transaction', ['gateway' => $gateway, 'payment' => $payment->id, 'settled_by' => $payment->transaction_id, 'second' => $reference]);
+        if ($reference !== '') {
+            $this->followUps->wasPaidTwice(
+                payment: $payment,
+                reference: $reference,
+                amount: is_numeric($state->minorUnits) ? $state->minorUnits / CurrencyMinorUnit::inOneUnitOf($state->currency) : null,
+                currency: $state->currency,
+            );
+        }
 
         return false;
     }

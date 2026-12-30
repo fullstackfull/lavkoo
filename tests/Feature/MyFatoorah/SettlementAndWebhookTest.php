@@ -5,6 +5,7 @@ namespace Tests\Feature\MyFatoorah;
 use App\Enums\MyFatoorah\AttemptStatus;
 use App\Models\MyFatoorahPaymentAttempt;
 use App\Models\MyFatoorahWebhookEvent;
+use App\Models\PaymentFollowUp;
 use App\Models\PaymentRequest;
 use App\Services\MyFatoorah\PaymentInitiationService;
 use App\Services\MyFatoorah\PaymentSettlementService;
@@ -12,6 +13,7 @@ use App\Services\MyFatoorah\PaymentVerificationService;
 use App\Services\MyFatoorah\ReconciliationService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * The money-safety properties: a confirmed payment creates exactly one order, however many times, from
@@ -136,6 +138,7 @@ class SettlementAndWebhookTest extends MyFatoorahTestCase
         $verified = app(PaymentVerificationService::class)->verify($this->attempt, 'PAY-1');
         app(PaymentSettlementService::class)->settle($verified['attempt']);
         $this->assertSame(1, $this->orderCount());
+        (require database_path('migrations/2027_04_02_100000_create_payment_follow_ups_table.php'))->up();
 
         $second = MyFatoorahPaymentAttempt::create([
             'payment_request_id' => $this->paymentRequestId,
@@ -159,6 +162,9 @@ class SettlementAndWebhookTest extends MyFatoorahTestCase
         // Money arrived twice: that is a refund decision for a human, not something to discard.
         $this->assertSame(AttemptStatus::Mismatch->value, $second->refresh()->status);
         $this->assertSame('already_paid_elsewhere', $second->last_error_code);
+        $case = PaymentFollowUp::sole();
+        $this->assertSame([PaymentFollowUp::TWICE, $this->paymentRequestId, 'PAY-2', 150.0], [$case->state, $case->payment_id, $case->second_reference, $case->second_amount]);
+        Schema::drop('payment_follow_ups');
     }
 
     // ---------------------------------------------------------------- interrupted settlement

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Marketplace;
 
 use App\Http\Controllers\BaseController;
+use App\Models\PaymentFollowUp;
 use App\Services\Marketplace\PairsOfTheBooks;
 use App\Services\Marketplace\ReconciliationService;
 use App\Services\Payments\ChecksOfTheMoney;
@@ -40,6 +41,8 @@ class ReconciliationController extends BaseController
             'clean' => $this->reconciliation->isClean($results),
             'cases' => $cases,
             'ordersOfCases' => $this->cases->ordersOf(cases: $cases?->items() ?? []),
+            'basketsOfToday' => $this->cases->basketsOfToday(cases: $cases?->items() ?? []),
+            'mayBeTriedAgain' => collect($cases?->items() ?? [])->filter(fn (PaymentFollowUp $case): bool => $this->cases->mayBeTriedAgain(case: $case))->pluck('id')->all(),
             'checks' => ChecksOfTheMoney::lastRuns(),
             'followsUp' => $this->followUp->isOn(),
             'seesEveryCountry' => $this->cases->seesEveryCountry(admin: $admin),

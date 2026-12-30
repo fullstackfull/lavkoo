@@ -13,3 +13,4 @@ Operations::register('paid_settlement.register_and_settle', [PaidSettlementOpera
 Operations::register('paid_settlement.settle_a_due', [PaidSettlementOperations::class, 'settleADue']);
 Operations::register('paid_settlement.take_a_refund', [PaidSettlementOperations::class, 'takeARefundOutOfThePayments']);
 Operations::register('paid_settlement.settle_a_kept_basket', [PaidSettlementOperations::class, 'settleAKeptBasket']);
+Operations::register('paid_settlement.conclude_a_return', [PaidSettlementOperations::class, 'concludeAReturn']);

@@ -5,6 +5,7 @@ namespace App\Services\Payments\Bnpl;
 use App\Enums\Bnpl\Operation;
 use App\Models\BnplAttemptOperation;
 use App\Models\BnplPaymentAttempt;
+use App\Services\Payments\PaymentThatKeptNoBasket;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -218,7 +219,7 @@ final class BnplReconciliation
     /** @param array<string, int> $found */
     private function buildTheOrderOf(BnplPaymentAttempt $attempt, array &$found): void
     {
-        $attempt->hook_attempts === 0 ? $this->release->release($attempt) : $this->release->finish($attempt);
+        app(PaymentThatKeptNoBasket::class)->withNobodyThere(fn () => $attempt->hook_attempts === 0 ? $this->release->release($attempt) : $this->release->finish($attempt));
 
         $found[$attempt->hook_completed_at !== null ? 'orders' : 'no_order']++;
     }
