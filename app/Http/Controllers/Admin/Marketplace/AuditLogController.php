@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Marketplace;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeGovernanceToStaffCountries;
 use App\Models\AuditLog;
+use App\Services\Audit\TrailLinks;
 use App\Services\Marketplace\TheTrailAsAStory;
 use App\Services\Staff\StaffCountryScope;
 use Illuminate\Contracts\View\View;
@@ -63,7 +64,11 @@ class AuditLogController extends BaseController
                 ->unique()->filter()->values()->all();
         }
 
+        $trailIsSealed = TrailLinks::areThere();
+
         return view('admin-views.marketplace.audit-log', [
+            'trailIsSealed' => $trailIsSealed,
+            'newestTie' => $trailIsSealed ? app(TrailLinks::class)->newest() : null,
             'entries' => $entries,
             'days' => TheTrailAsAStory::of(lines: $entries instanceof LengthAwarePaginator ? $entries->items() : $entries),
             'modules' => $modules,

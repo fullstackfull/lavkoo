@@ -35,7 +35,7 @@ final class CredentialSet implements CastsAttributes, ComparesCastableAttributes
         }
 
         $text = is_array($value)
-            ? app(StoredCredentials::class)->encode(set: $value, gateway: $this->gatewayOf(attributes: $attributes))
+            ? app(StoredCredentials::class)->encode(set: $value, gateway: $this->gatewayOf(attributes: $attributes), stored: $model->getRawOriginal($key))
             : Json::encode($value);
 
         return $text !== false ? $text : throw JsonEncodingException::forAttribute($model, $key, json_last_error_msg());

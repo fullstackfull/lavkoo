@@ -17,6 +17,7 @@ use App\Services\Payments\TerminalCurrency;
 use App\Services\Payments\WaysToPayInEachMarket;
 use App\Services\SettingService;
 use App\Services\Settings\MaskedCredentials;
+use App\Services\Settings\StoredCredentials;
 use App\Traits\PaymentGatewayTrait;
 use App\Traits\Processor;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -237,8 +238,10 @@ class PaymentMethodController extends BaseController
             stored: is_array($stored['live_values'] ?? null) ? $stored['live_values'] : null,
         );
 
-        if ($request['gateway'] === 'paymera' && !isset($values['secret_key']) && !$request->boolean('forget_secret_key') && !empty($stored['live_values']['secret_key'])) {
-            $values['secret_key'] = $stored['live_values']['secret_key'];
+        // The form never shows the key Paymera gave the shop, so the one that lies there is put back as it lies there, whether it opens or not.
+        $lying = app(StoredCredentials::class)->asStored(text: $stored?->getRawOriginal('live_values'));
+        if ($request['gateway'] === 'paymera' && !isset($values['secret_key']) && !$request->boolean('forget_secret_key') && !empty($lying['secret_key'])) {
+            $values['secret_key'] = $lying['secret_key'];
         }
 
         $this->settingRepo->updateOrInsert(params: ['key_name' => $request['gateway'], 'settings_type' => 'payment_config'], data: [

@@ -44,6 +44,12 @@ final class SettingsInHand
         return $this->settings;
     }
 
+    /** Whether they can be read without asking the database. */
+    public function areThere(): bool
+    {
+        return $this->settings !== null || Cache::has(CACHE_BUSINESS_SETTINGS_TABLE);
+    }
+
     public function named(string $name): ?BusinessSetting
     {
         $this->all();

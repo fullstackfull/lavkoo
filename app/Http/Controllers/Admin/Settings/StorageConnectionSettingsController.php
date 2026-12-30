@@ -141,7 +141,7 @@ class StorageConnectionSettingsController extends BaseController
         if (!empty($data['endpoint']) && !str_contains($data['endpoint'], 'amazonaws.com')) {
             $s3ClientData['endpoint'] = $data['endpoint'];
         }
-        $s3Client = new S3Client($s3ClientData);
+        $s3Client = app(S3Client::class, ['args' => $s3ClientData]);
         try {
             $s3Client->listBuckets();
         } catch (\Exception $exception) {

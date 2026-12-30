@@ -56,6 +56,7 @@ final class TheTrailAsAStory
         'removed' => ['removed', 'written_off'],
         'created' => ['created', 'made'],
         'added' => ['added', 'placed'],
+        'taken_out' => ['downloaded'],
         'updated' => ['updated', 'changed', 'edited', 'adjusted', 'saved', 'toggled', 'set'],
     ];
 

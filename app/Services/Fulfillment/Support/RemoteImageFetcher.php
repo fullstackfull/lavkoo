@@ -2,6 +2,7 @@
 
 namespace App\Services\Fulfillment\Support;
 
+use App\Services\Security\OutboundUrlGuard;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Psr\Http\Message\ResponseInterface;
@@ -79,9 +80,10 @@ class RemoteImageFetcher
     private function publicAddresses(string $host): array
     {
         $addresses = filter_var($host, FILTER_VALIDATE_IP) ? [$host] : (gethostbynamel($host) ?: []);
+        $guard = new OutboundUrlGuard();
 
         foreach ($addresses as $address) {
-            if (filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+            if (!$guard->isPublicIp($address)) {
                 return [];
             }
         }

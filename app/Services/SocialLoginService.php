@@ -2,13 +2,11 @@
 
 namespace App\Services;
 
+use App\Services\Security\AppleSignInKey;
 use App\Services\Settings\MaskedCredentials;
-use App\Traits\FileManagerTrait;
 
 class SocialLoginService
 {
-    use FileManagerTrait;
-
     public function getUpdateData(object $request, object|null $socialLogin, string $service): array
     {
         $credentialArray = [];
@@ -33,7 +31,7 @@ class SocialLoginService
     {
         $credentialArray = [];
         if ($request->hasfile('service_file')) {
-            $fileName = $this->fileUpload(dir: 'apple-login/', format: 'p8', file: $request->file('service_file'));
+            $fileName = app(AppleSignInKey::class)->keep(file: $request->file('service_file'));
         }
         foreach (settingRowList($appleLogin) as $data) {
             if ($data['login_medium'] == $service) {
@@ -47,7 +45,7 @@ class SocialLoginService
                     'service_file' => $fileName ?? $data['service_file'],
                     'redirect_url' => $request['redirect_url'],
                 ];
-                $credentialArray[] = $cred;
+                $credentialArray[] = app(MaskedCredentials::class)->restore(submitted: $cred, stored: $data);
             } else {
                 $credentialArray[] = $data;
             }

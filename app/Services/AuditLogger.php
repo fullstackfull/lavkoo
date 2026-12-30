@@ -6,6 +6,7 @@ use App\Exceptions\AuditLineNotWrittenException;
 use App\Http\Middleware\SellerApiAuthMiddleware;
 use App\Models\Admin;
 use App\Models\AuditLog;
+use App\Services\Audit\TrailSeal;
 use App\Services\Marketplace\SellerPrincipal;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Storefront\LegalEntityRegistry;
@@ -38,6 +39,14 @@ class AuditLogger
 {
     /** Whether `audit_logs` carries the two columns that say which market and company a line concerns. Asked once per process. */
     private static ?bool $trailNamesItsMarket = null;
+
+    /**
+     * How many letters each column of `audit_logs` holds, null where it says no figure. Kept for the process once the trail has seals; until then asked
+     * for each line, so that a worker started before the update seals its lines from the moment the column is there.
+     *
+     * @var array<string, ?int>
+     */
+    private static array $columnsOfTheTrail = [];
 
     /** Whether a line that cannot be written is an error rather than a missing note, for the length of one action. */
     private static bool $linesAreRequired = false;
@@ -96,7 +105,8 @@ class AuditLogger
             [$subjectType, $subjectId] = $this->resolveSubject($subject);
             [$actorType, $actorId, $actorName] = $this->resolveActor();
 
-            $line = AuditLog::create($this->marketOf($country) + [
+            $columns = $this->columnsOfTheTrail();
+            $line = new AuditLog($this->asTheTrailCanKeepIt(columns: $columns, said: $this->marketOf($country) + [
                 'actor_type' => $actorType,
                 'actor_id' => $actorId,
                 'actor_name' => $actorName,
@@ -108,7 +118,11 @@ class AuditLogger
                 'context' => $this->withTheAskersScope($context),
                 'ip_address' => $this->clientIp(),
                 'user_agent' => $this->userAgent(),
-            ]);
+            ]));
+            if (array_key_exists(TrailSeal::COLUMN, $columns)) {
+                TrailSeal::put(line: $line);
+            }
+            $line->save();
         } catch (AuditLineNotWrittenException $named) {
             // The refusal above, which says WHY the line could not be written: a host whose `audit_logs` has never been migrated. Catching
             // `Throwable` below would wrap it in the generic message and lose that, leaving the two reasons indistinguishable to a reader
@@ -209,10 +223,44 @@ class AuditLogger
             && Schema::hasColumn('audit_logs', 'legal_entity_id');
     }
 
+    /** @return array<string, ?int> */
+    private function columnsOfTheTrail(): array
+    {
+        if (!array_key_exists(TrailSeal::COLUMN, self::$columnsOfTheTrail)) {
+            self::$columnsOfTheTrail = [];
+            foreach (Schema::getColumns('audit_logs') as $column) {
+                self::$columnsOfTheTrail[$column['name']] = preg_match('/char\((\d+)\)/i', $column['type'], $width) === 1 ? (int) $width[1] : null;
+            }
+        }
+
+        return self::$columnsOfTheTrail;
+    }
+
+    /**
+     * The database shortens a text that is too long, and one that is not UTF-8, without a word. It is done here instead, so that the seal is made over the
+     * line that is really kept.
+     *
+     * @param array<string, ?int> $columns
+     * @param array<string, mixed> $said
+     * @return array<string, mixed>
+     */
+    private function asTheTrailCanKeepIt(array $columns, array $said): array
+    {
+        foreach ($said as $column => $value) {
+            if (is_string($value)) {
+                $value = mb_scrub($value, 'UTF-8');
+                $said[$column] = isset($columns[$column]) ? mb_substr($value, 0, $columns[$column], 'UTF-8') : $value;
+            }
+        }
+
+        return $said;
+    }
+
     /** Forgets what was read about the trail's shape, and leaves the trail as it ships, for a test that migrates it mid-run. */
     public static function forget(): void
     {
         self::$trailNamesItsMarket = null;
+        self::$columnsOfTheTrail = [];
         self::$linesAreRequired = false;
     }
 
@@ -361,7 +409,7 @@ class AuditLogger
     private function userAgent(): ?string
     {
         try {
-            return substr((string) request()->userAgent(), 0, 255) ?: null;
+            return mb_substr(mb_scrub((string) request()->userAgent(), 'UTF-8'), 0, 255, 'UTF-8') ?: null;
         } catch (\Throwable) {
             return null;
         }

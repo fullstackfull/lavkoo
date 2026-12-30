@@ -10,8 +10,9 @@ use Modules\AI\app\Exceptions\ValidationException;
 use Modules\AI\app\Models\AISetting;
 use Modules\AI\app\Services\AIResponseValidatorService;
 use Modules\AI\app\Services\AIUsageManagerService;
+use Modules\AI\app\Services\AnswerCleaner;
 use Modules\AI\app\Traits\AIModuleManager;
-use Modules\AI\app\Utils\CurrentAuthUser;
+use Throwable;
 
 class AIProviderManager
 {
@@ -63,9 +64,8 @@ class AIProviderManager
     {
         $providerObject = $this->getAvailableProviderObject();
         $activeProvider = $this->getActiveAIProvider();
-        $aiUsage = new AIUsageManagerService();
+        $aiUsage = app(AIUsageManagerService::class);
         $aiValidator = new AIResponseValidatorService();
-        $isAdmin = CurrentAuthUser::isAdmin();
         $appMode = config('app.mode');
         $section = $options['section'] ?? '';
 
@@ -79,15 +79,13 @@ class AIProviderManager
             Cache::forever($cacheKey, $count + 1);
         }
 
-        $aiSettingLog = $aiUsage->getOrCreateLog($activeProvider);
-
-        if (!$isAdmin) {
-            $aiUsage->checkUsageLimits($aiSettingLog, $activeProvider, $imageUrl, $section);
-        }
-        $response = $providerObject->generate($prompt, $imageUrl);
-
-        if (!$isAdmin) {
-            $aiUsage->incrementUsage($aiSettingLog, $imageUrl, $section);
+        // Counted before it is asked for: requests sent at once cannot pass a limit together.
+        $use = $aiUsage->reserve(provider: $activeProvider, withPicture: !empty($imageUrl), section: $section);
+        try {
+            $response = $providerObject->generate($prompt, $imageUrl);
+        } catch (Throwable $failure) {
+            $aiUsage->giveBack(use: $use);
+            throw $failure;
         }
 
         $validatorMap = [
@@ -117,7 +115,7 @@ class AIProviderManager
             $aiValidator->{$validatorMap[$section]}($response, $options['context'] ?? null);
         }
 
-        return $response;
+        return (new AnswerCleaner())->clean(section: $section, answer: $response);
     }
 
 }

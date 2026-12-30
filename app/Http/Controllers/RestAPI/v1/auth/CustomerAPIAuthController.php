@@ -36,6 +36,7 @@ use GuzzleHttp\Client;
 use Illuminate\Support\Carbon;
 use App\Models\ZenderSetting;
 use App\Services\Identity\PasswordOfAProviderAccount;
+use App\Services\Security\AppleSignInKey;
 use App\Services\ZenderOtpService;
 class CustomerAPIAuthController extends Controller
 {
@@ -752,7 +753,7 @@ class CustomerAPIAuthController extends Controller
                 $aud = 'https://appleid.apple.com';
                 $iat = strtotime('now');
                 $exp = strtotime('+60days');
-                $keyContent = file_get_contents('storage/app/public/apple-login/' . $apple_login['service_file']);
+                $keyContent = app(AppleSignInKey::class)->read(name: $apple_login['service_file']);
                 $token = JWT::encode([
                     'iss' => $teamId,
                     'iat' => $iat,

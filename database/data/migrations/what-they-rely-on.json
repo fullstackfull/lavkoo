@@ -2209,19 +2209,19 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
-    "2027_03_31_100000_ask_before_measuring_advertising_and_marketing": {
-        "creates": [],
-        "adds": [],
-        "relies_on": {},
-        "changes_structure": false,
-        "may_add_nothing": null
-    },
-    "2027_04_01_100000_remember_which_accounts_were_closed": {
+    "2027_03_31_100000_seal_the_lines_of_the_audit_trail": {
         "creates": [
-            "closed_customer_accounts"
+            "audit_log_links"
         ],
-        "adds": [],
-        "relies_on": {},
+        "adds": [
+            "seal",
+            "up_to_line",
+            "lines",
+            "created_at"
+        ],
+        "relies_on": {
+            "audit_logs": []
+        },
         "changes_structure": true,
         "may_add_nothing": null
     }

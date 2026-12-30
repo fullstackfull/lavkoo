@@ -34,7 +34,8 @@ $(document).off('click', '.auto_fill_title').on('click', '.auto_fill_title', fun
 
     $.ajax({
         url: route,
-        type: 'GET',
+        type: 'POST',
+        headers: {'X-CSRF-TOKEN': $('meta[name=\"csrf-token\"]').attr('content')},
         dataType: 'json',
         data: {
             name: name,

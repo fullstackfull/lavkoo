@@ -14,6 +14,7 @@ use App\Rules\OneAccountPerPhone;
 use App\Services\Identity\CustomerPhone;
 use App\Services\Identity\PasswordOfAProviderAccount;
 use App\Services\Identity\RegistrationProof;
+use App\Services\Security\AppleSignInKey;
 use App\Services\SocialLoginConfirmationService;
 use App\Utils\CartManager;
 use App\Utils\Helpers;
@@ -73,7 +74,7 @@ class SocialAuthController extends Controller
                 $aud = 'https://appleid.apple.com';
                 $iat = strtotime('now');
                 $exp = strtotime('+60days');
-                $keyContent = file_get_contents(dynamicStorage(path: 'storage/app/public/apple-login/' . $apple_login->service_file));
+                $keyContent = app(AppleSignInKey::class)->read(name: $apple_login->service_file);
 
                 $token = JWT::encode([
                     'iss' => $teamId,
@@ -271,7 +272,7 @@ class SocialAuthController extends Controller
                 $aud = 'https://appleid.apple.com';
                 $iat = strtotime('now');
                 $exp = strtotime('+60days');
-                $keyContent = file_get_contents(dynamicStorage(path: 'storage/app/public/apple-login/' . $apple_login['service_file']));
+                $keyContent = app(AppleSignInKey::class)->read(name: $apple_login['service_file']);
                 $token = JWT::encode([
                     'iss' => $teamId,
                     'iat' => $iat,

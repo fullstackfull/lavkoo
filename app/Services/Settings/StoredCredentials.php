@@ -3,6 +3,7 @@
 namespace App\Services\Settings;
 
 use App\Casts\CredentialSet;
+use App\Models\BusinessSetting;
 use App\Services\MyFatoorah\GatewayConfigRepository;
 use App\Services\Security\PublishedKeys;
 use Illuminate\Container\Attributes\Scoped;
@@ -53,6 +54,18 @@ final class StoredCredentials
     /** The two columns of `addon_settings` a set is stored in. The model casts both with {@see CredentialSet}. */
     public const COLUMNS = ['live_values', 'test_values'];
 
+    /** The rows of `business_settings` that hold a key somebody else gave the shop. Each is a set as JSON, or the key itself. */
+    public const SETTINGS = [
+        'mail_config', 'mail_config_sendgrid', 'push_notification_key', 'social_login', 'apple_login', 'recaptcha', 'map_api_key_server',
+        'storage_connection_s3_credential',
+    ];
+
+    /** The setting `gcc:stored-keys` leaves behind, so that one step converts what is there and keeps what is saved after it. */
+    public const TURNED_ON = 'stored_keys_are_encrypted';
+
+    /** The name a value of its own is encrypted for: the key of the maps, the key of the text tools. */
+    public const ALONE = 'value';
+
     /** What marks an encrypted value: plain letters, because it is looked for inside JSON text and must be spelled there as it is here. */
     private const MARKER = 'encrypted:v1:';
 
@@ -66,7 +79,13 @@ final class StoredCredentials
     /** Whether the operator asked for it. A save encrypts when they did and {@see refusal()} has nothing against it. */
     public function isWanted(): bool
     {
-        return (bool) config(self::SWITCH, false);
+        return config(self::SWITCH, false) || $this->wasTurnedOn();
+    }
+
+    /** Asked only where a credential is saved, and answered from the table: another process may have turned it on a moment ago. */
+    private function wasTurnedOn(): bool
+    {
+        return (bool) rescue(static fn (): bool => BusinessSetting::query()->where('type', self::TURNED_ON)->value('value') === '1', false, report: false);
     }
 
     /**
@@ -82,6 +101,12 @@ final class StoredCredentials
             return 'the Gateways add-on is published, and it reads these credentials with code of its own that knows only plain values';
         }
 
+        return $this->refusalOfTheKey();
+    }
+
+    /** The one reason that holds for every stored key. The add-on reads only the two columns of the gateways. */
+    public function refusalOfTheKey(): ?string
+    {
         if (PublishedKeys::isPublishedAppKey(key: (string) config('app.key'))) {
             return 'APP_KEY is the example key published in .env.example, so what it encrypts is readable by anybody (docs/gcc/DEFERRED_RISKS.md, DR-2)';
         }
@@ -93,18 +118,21 @@ final class StoredCredentials
      * One set as the text its column holds. False when the set is no valid JSON, which is what the encoder itself answers.
      *
      * @param array<array-key, mixed> $set
+     * @param string|null $stored what the column holds now, so that a credential nobody typed anew is not touched
      */
-    public function encode(array $set, ?string $gateway = null): string|false
+    public function encode(array $set, ?string $gateway = null, ?string $stored = null): string|false
     {
-        return Json::encode($this->encrypts(gateway: $gateway ?? $this->gatewayOf(set: $set)) ? $this->encrypted(set: $set) : $set);
+        $kept = $this->encrypts(gateway: $gateway ?? $this->gatewayOf(set: $set)) ? $this->encrypted(set: $set) : $set;
+
+        return Json::encode($stored !== null && $this->holdsCiphertext(text: $stored) ? $this->withWhatNobodyTyped(before: $this->asStored(text: $stored), typed: $set, after: $kept) : $kept);
     }
 
-    /** A set its caller has already turned into JSON text, as the column should hold it. Off, the very text it was given. */
-    public function encodeText(string $text, ?string $gateway = null): string|false
+    /** A set its caller has already turned into JSON text, as the column should hold it. Off, and with nothing encrypted there, the very text it was given. */
+    public function encodeText(string $text, ?string $gateway = null, ?string $stored = null): string|false
     {
-        $set = $this->isWanted() ? Json::decode($text) : null;
+        $set = $this->isWanted() || ($stored !== null && $this->holdsCiphertext(text: $stored)) ? Json::decode($text) : null;
 
-        return is_array($set) && $this->encrypts(gateway: $gateway ?? $this->gatewayOf(set: $set)) ? Json::encode($this->encrypted(set: $set)) : $text;
+        return is_array($set) ? $this->encode(set: $set, gateway: $gateway, stored: $stored) : $text;
     }
 
     /** What a column's text holds, with every credential readable. */
@@ -222,6 +250,150 @@ final class StoredCredentials
         });
 
         return $state;
+    }
+
+    /** A stored text with its keys readable: a set of `business_settings`, or one key alone. Without a marker, the very text it was given. */
+    public function opened(string $text, ?string $named = null): string
+    {
+        if (!$this->holdsCiphertext(text: $text)) {
+            return $text;
+        }
+
+        $set = json_decode($text, true);
+
+        return is_array($set) ? (string) Json::encode($this->decrypted(set: $set, gateway: $named)) : (string) $this->decrypted(set: [self::ALONE => $text], gateway: $named)[self::ALONE];
+    }
+
+    /**
+     * What a save leaves in the row. A key that did not change stays letter for letter as it lies there, in whichever form, and one that cannot be opened is not
+     * replaced by the empty field the form showed for it: only the owner's own step, or a new key typed in, changes how a key is stored.
+     */
+    public function asSaved(?string $stored, ?string $asked, ?string $named = null): ?string
+    {
+        if ($asked === null) {
+            return $this->asSaved(stored: $stored, asked: '', named: $named) ?: null;
+        }
+
+        $kept = $this->sealed(text: $asked, named: $named);
+        if ($stored === null) {
+            return $kept;
+        }
+        if (!$this->holdsCiphertext(text: $stored) && !$this->holdsCiphertext(text: $kept)) {
+            return is_array(json_decode($stored, true)) && json_decode($stored, true) === json_decode($asked, true) ? $stored : $kept;
+        }
+
+        $kept = $this->withTheUnchangedAsTheyLie(stored: $stored, asked: $asked, kept: $kept);
+
+        return $this->isTheSame(stored: $stored, asked: $kept) ? $stored : $kept;
+    }
+
+    private function withTheUnchangedAsTheyLie(string $stored, string $asked, string $kept): string
+    {
+        [$before, $typed, $after] = array_map(static fn (string $text): mixed => json_decode($text, true), [$stored, $asked, $kept]);
+
+        return is_array($before) && is_array($typed) && is_array($after)
+            ? (string) Json::encode($this->withWhatNobodyTyped(before: $before, typed: $typed, after: $after, inItsOwnForm: true))
+            : $this->unchangedOrNew(before: $stored, typed: $asked, after: $kept, field: self::ALONE, inItsOwnForm: true);
+    }
+
+    /**
+     * The set with every credential nobody typed anew as it lies in the row. A gateway's set follows the older switch where that one was turned on or off by
+     * hand: its form saved once more is how such a shop converts it. The step of `gcc:stored-keys` converts, and no save does.
+     *
+     * @param array<array-key, mixed> $before
+     * @param array<array-key, mixed> $typed
+     * @param array<array-key, mixed> $after
+     * @return array<array-key, mixed>
+     */
+    private function withWhatNobodyTyped(array $before, array $typed, array $after, bool $inItsOwnForm = false): array
+    {
+        $inItsOwnForm = $inItsOwnForm || (!config(self::SWITCH, false) && $this->wasTurnedOn());
+
+        return $this->eachValue(set: $after, change: fn (mixed $value, string $field, bool $isCredential): mixed => $isCredential
+            ? $this->unchangedOrNew(before: data_get($before, $field), typed: data_get($typed, $field), after: $value, field: $field, inItsOwnForm: $inItsOwnForm)
+            : $value);
+    }
+
+    private function unchangedOrNew(mixed $before, mixed $typed, mixed $after, string $field, bool $inItsOwnForm): mixed
+    {
+        if (!is_scalar($before)) {
+            return $after;
+        }
+
+        $was = $this->isEncrypted(value: $before) ? $this->open(value: $before, field: $field) : $before;
+        $is = $this->isEncrypted(value: $typed) ? $this->open(value: $typed, field: $field) : $typed;
+
+        return match (true) {
+            $was === null => blank($is) || $typed === $before ? $before : $after,
+            (string) $was !== (string) $is => $after,
+            default => $inItsOwnForm || $this->isEncrypted(value: $before) === $this->isEncrypted(value: $after) ? $before : $after,
+        };
+    }
+
+    /**
+     * The text encrypted, once the owner has taken the step of `gcc:stored-keys`. The older switch of the gateways does not reach these keys. A key alone is
+     * encrypted under one name, because a reader of the value does not always know its row.
+     */
+    private function sealed(string $text, ?string $named = null): string
+    {
+        if (!$this->wasTurnedOn()) {
+            return $text;
+        }
+
+        if ($this->refusalOfTheKey() !== null) {
+            Log::warning('stored_keys.stored_in_plain_text', ['setting' => $named, 'reason' => $this->refusalOfTheKey()]);
+
+            return $text;
+        }
+
+        return $this->sealedText(text: $text);
+    }
+
+    /** Whether two texts say the same and are kept the same way: a key encrypted twice is two texts and no change. */
+    private function isTheSame(string $stored, string $asked): bool
+    {
+        return $this->opened(text: $stored) === $this->opened(text: $asked) && $this->stateOfText(text: $stored) === $this->stateOfText(text: $asked);
+    }
+
+    public function sealedText(string $text): string
+    {
+        $set = json_decode($text, true);
+
+        return is_array($set) ? (string) Json::encode($this->encrypted(set: $set)) : $this->alone(value: $text);
+    }
+
+    /** What opens in plain text, and what does not as it stands. */
+    public function plainText(string $text): string
+    {
+        if (!$this->holdsCiphertext(text: $text)) {
+            return $text;
+        }
+
+        $set = json_decode($text, true);
+
+        return is_array($set) ? (string) Json::encode($this->inPlainText(set: $set)) : (string) $this->inPlainText(set: [self::ALONE => $text])[self::ALONE];
+    }
+
+    /** @return array{plain: list<string>, encrypted: list<string>, unreadable: list<string>} */
+    public function stateOfText(string $text): array
+    {
+        $set = json_decode($text, true);
+        if (is_array($set)) {
+            return $this->stateOf(set: $set);
+        }
+
+        $kind = match (true) {
+            !$this->isEncrypted(value: $text) => 'plain',
+            $this->open(value: $text, field: self::ALONE) === null => 'unreadable',
+            default => 'encrypted',
+        };
+
+        return [...['plain' => [], 'encrypted' => [], 'unreadable' => []], ...($text === '' ? [] : [$kind => [self::ALONE]])];
+    }
+
+    private function alone(string $value): string
+    {
+        return $this->isPlain(value: $value) ? self::MARKER . Crypt::encryptString(json_encode([self::ALONE, $value], JSON_THROW_ON_ERROR)) : $value;
     }
 
     private function encrypts(?string $gateway): bool

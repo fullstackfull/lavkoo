@@ -564,10 +564,10 @@ Route::get('/cash', function () {
     //map api
     Route::group(['prefix' => 'mapapi'], function () {
         Route::controller(MapApiController::class)->group(function () {
-            Route::get('place-api-autocomplete', 'placeApiAutocomplete');
-            Route::get('distance-api', 'distanceApi');
-            Route::get('place-api-details', 'placeApiDetails');
-            Route::get('geocode-api', 'geocode_api');
+            Route::get('place-api-autocomplete', 'placeApiAutocomplete')->middleware('throttle:map-lookups');
+            Route::get('distance-api', 'distanceApi')->middleware('throttle:map-lookups');
+            Route::get('place-api-details', 'placeApiDetails')->middleware('throttle:map-places');
+            Route::get('geocode-api', 'geocode_api')->middleware('throttle:map-lookups');
         });
     });
 

@@ -119,7 +119,6 @@ class AIAuctionProductController extends Controller
             $result = $this->auctionAIService->generateProductNameFromImage(
                 imageUrl: $imagePath['imageFullPath'],
             );
-            $this->aiContentGeneratorService->deleteAiImage($imagePath['imageName'], 'auction');
 
             return $this->sectionSuccessResponse($this->auctionAIResponseParser->parseTitle($result));
         } catch (Exception $e) {

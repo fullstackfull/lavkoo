@@ -95,7 +95,8 @@ $(document).off('click', '.blog_title_auto_fill').on('click', '.blog_title_auto_
 
     $.ajax({
         url: route,
-        type: 'GET',
+        type: 'POST',
+        headers: {'X-CSRF-TOKEN': $('meta[name=\"csrf-token\"]').attr('content')},
         dataType: 'json',
         data: {
             title: name,
@@ -165,7 +166,8 @@ $(document).on('click', '.blog_description_auto_fill', function () {
 
     $.ajax({
         url: route,
-        type: 'GET',
+        type: 'POST',
+        headers: {'X-CSRF-TOKEN': $('meta[name=\"csrf-token\"]').attr('content')},
         dataType: 'json',
         data: {
             title: name,
@@ -175,6 +177,7 @@ $(document).on('click', '.blog_description_auto_fill', function () {
             if (quillEditor) {
                 quillEditor.root.innerHTML = response.data;
                 $textarea.val(response.data);
+                window.sayWhoWroteIt?.($editorContainer[0]);
             }
 
             if ($button.data('next-action')?.toString() === 'seo_section') {

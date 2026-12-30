@@ -71,7 +71,6 @@ class AIBlogController extends Controller
             $imageFile = $request->file('image');
             $imagePath = $this->aiContentGeneratorService->getBlogImagePath($imageFile);
             $result = $this->aiContentGeneratorService->generateContent(contentType: "generate_blog_title_from_image", description: $request['description'], imageUrl: $imagePath['imageFullPath']);
-            $this->aiContentGeneratorService->deleteAiImage($imagePath['imageName'],'blog');
             return $this->successResponse(data: $result, status: 200);
         } catch (Exception $e) {
             return $this->errorResponseFor($e);

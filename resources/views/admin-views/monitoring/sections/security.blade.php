@@ -33,6 +33,7 @@
     $countOf = fn (int $status): ?int => $status === 429 ? $volume['throttled'] : $knocks->get($status);
     $saidOf = fn (int|string|null $status): string => isset($doors[$status]) ? translate($doors[$status][0]) : ($status ?? translate('it_was_not_reported'));
     $turned = $refusals['state'] === 'ok' ? (int) $refusals['total'] : null;
+    $accounts = ['admin' => translate('admin'), 'seller' => translate('seller'), 'customer' => translate('customer')];
     $lineOf = fn (array $row): AuditLog => (new AuditLog())->forceFill(collect($row)->only(['action', 'actor_type', 'actor_id', 'actor_name', 'subject_type', 'subject_id'])->all() + ['created_at' => $row['occurred_at']]);
     $deeds = collect(TheTrailAsAStory::of(lines: collect($activity['rows'] ?? [])->map($lineOf)))->flatten(1);
     $fieldsOf = collect($activity['rows'] ?? [])->keyBy(fn (array $row) => $row['occurred_at'] . $row['action'] . $row['subject_id']);
@@ -72,7 +73,7 @@
     @endif
     @if ($credentials['state'] === 'ok' && !empty($credentials['rows']))
         <li data-loud="warning"><b>{{ strtr(translate('wrong_passwords_written_down_:count'), [':count' => $credentials['truncated'] ? InWords::figure(value: count($credentials['rows'])) . '+' : InWords::figure(value: count($credentials['rows']))]) }}</b></li>
-    @elseif ($credentials['state'] !== 'ok')
+    @elseif ($credentials['state'] === 'failed')
         <li data-loud="info"><b>{{ translate('wrong_passwords_are_not_written_down_here') }}</b><span>{{ translate('a_request_turned_away_is_not_a_wrong_password') }}</span><x-mon.server-says :note="$credentials['note']" :remedy="$credentials['remedy'] ?? null" /></li>
     @endif
 </ul>
@@ -135,7 +136,7 @@
     </x-mon.fold>
     @if ($credentials['state'] === 'ok' && !empty($credentials['rows']))
         <x-mon.fold :title="translate('wrong_passwords')" :said="count($credentials['rows'])">
-            <x-mon.table :columns="[translate('at_what_time'), translate('who'), translate('what_happened')]" :rows="collect($credentials['rows'])->map(fn (array $row) => [$at($row['occurred_at']), $row['actor_name'] ?? '—', translate($row['action'] === 'auth.locked_out' ? 'the_door_was_locked_for_a_while' : 'the_password_was_wrong')])->all()" />
+            <x-mon.table :columns="[translate('at_what_time'), translate('who'), translate('what_happened')]" :rows="collect($credentials['rows'])->map(fn (array $row) => [$at($row['occurred_at']), $accounts[$row['subject_type'] ?? ''] ?? ($row['subject_type'] ?: '—'), translate($row['action'] === 'auth.locked_out' ? 'the_door_was_locked_for_a_while' : 'the_password_was_wrong')])->all()" />
         </x-mon.fold>
     @endif
     <x-mon.fold :title="translate('faults_that_were_a_shut_door')" :said="$occurrences['state'] === 'ok' ? count($occurrences['rows']) : null">

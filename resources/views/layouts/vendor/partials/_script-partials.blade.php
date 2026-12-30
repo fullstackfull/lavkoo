@@ -27,6 +27,7 @@
 <script src="{{ dynamicAsset(path: 'public/assets/new/back-end/js/select-2-init.js') }}"></script>
 
 
+<script src="{{ dynamicAsset(path: 'public/assets/backend/admin/js/AI/who-wrote-it.js') }}" data-watched='@json(config('ai.words_to_read_twice'))'></script>
 <script src="{{ dynamicAsset(path: 'public/assets/backend/vendor/js/AI/products/product-title-autofill.js') }}"></script>
 <script src="{{ dynamicAsset(path: 'public/assets/backend/vendor/js/AI/products/product-description-autofill.js') }}"></script>
 <script src="{{ dynamicAsset(path: 'public/assets/backend/vendor/js/AI/products/general-setup.js') }}"></script>

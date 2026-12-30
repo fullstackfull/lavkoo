@@ -7,6 +7,7 @@ use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
 use App\Services\Settings\MaskedCredentials;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Exception;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
@@ -15,6 +16,7 @@ use Modules\AI\app\Http\Requests\AICustomerUsagesLimitRequest;
 use Modules\AI\app\Http\Requests\AIVendorUsagesLimitRequest;
 use Modules\AI\app\Models\AISetting;
 use Modules\AI\app\Models\AISettingLog;
+use Modules\AI\app\Utils\CurrentAuthUser;
 
 class AISettingController extends Controller
 {
@@ -34,14 +36,31 @@ class AISettingController extends Controller
     public function getVendorUsagesLimitView()
     {
         $AiSetting = AISetting::first();
-        // What has been written so far, as it is counted when an account writes. Whose account it was is not told here.
-        $counted = AISettingLog::query()->selectRaw('sum(total_generated_count) as words, max(total_generated_count) as most_words, sum(total_image_generated_count) as pictures, max(total_image_generated_count) as most_pictures')->first();
-        $used = [
-            'words' => ['all' => $counted->words, 'most' => $counted->most_words],
-            'pictures' => ['all' => $counted->pictures, 'most' => $counted->most_pictures],
-        ];
+        $used = $this->whatWasWritten();
 
         return view('ai::admin-views.ai-setting.vendors-usage-limits', compact('AiSetting', 'used'));
+    }
+
+    /**
+     * What has been written so far by all accounts, and the most one account had written in this month, the span a limit is for. Whose account it was is not told here.
+     *
+     * @return array{words: array{all: mixed, most: mixed}, pictures: array{all: mixed, most: mixed}}
+     */
+    private function whatWasWritten(): array
+    {
+        $lines = AISettingLog::query();
+        $thisMonth = clone $lines;
+        if (Schema::hasColumn('ai_setting_logs', 'month')) {
+            $lines->where(static fn (Builder $of): Builder => $of->whereNull('actor_type')->orWhereIn('actor_type', [CurrentAuthUser::SELLER, CurrentAuthUser::CUSTOMER]));
+            $thisMonth->where(['actor_type' => CurrentAuthUser::SELLER, 'month' => now()->format('Y-m')]);
+        }
+        $all = $lines->selectRaw('sum(total_generated_count) as words, sum(total_image_generated_count) as pictures')->first();
+        $most = $thisMonth->selectRaw('max(total_generated_count) as words, max(total_image_generated_count) as pictures')->first();
+
+        return [
+            'words' => ['all' => $all->words, 'most' => $most->words],
+            'pictures' => ['all' => $all->pictures, 'most' => $most->pictures],
+        ];
     }
 
     public function getCustomerUsagesLimitView()

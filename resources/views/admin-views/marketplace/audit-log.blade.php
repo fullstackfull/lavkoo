@@ -67,5 +67,9 @@
         @endforelse
 
         @if (method_exists($entries, 'links')) {!! $entries->links() !!} @endif
+
+        @if ($trailIsSealed)
+            @include('admin-views.marketplace.partials._what-the-seals-prove', ['tie' => $newestTie])
+        @endif
     </div>
 @endsection

@@ -24,7 +24,8 @@ $(document).on('click', '.auto_fill_description', function () {
 
     $.ajax({
         url: route,
-        type: 'GET',
+        type: 'POST',
+        headers: {'X-CSRF-TOKEN': $('meta[name=\"csrf-token\"]').attr('content')},
         dataType: 'json',
         data: {
             name: name,
@@ -34,6 +35,7 @@ $(document).on('click', '.auto_fill_description', function () {
             if (quillEditor) {
                 quillEditor.root.innerHTML = response.data.data;
                 $textarea.val(response.data.data);
+                window.sayWhoWroteIt?.($editorContainer[0]);
 
                 if ($textarea.hasClass('product-description-default-language')) {
                     let textWithoutTagsAndEntities = response.data.data.replace(/<[^>]+>|&[^;]+;/g, '');

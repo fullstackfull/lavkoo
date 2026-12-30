@@ -55,6 +55,23 @@ class DeliverySyriaStatus
     /** Platform order_status values whose transition triggers stock/earnings side effects. */
     private const FINANCIAL_ORDER_STATUSES = ['delivered', 'canceled', 'returned', 'failed'];
 
+    /** How far each state stands on the way of a parcel. The two that end it are on no way: a parcel may be given up at any point. */
+    private const STEP = [self::PENDING => 0, self::CONFIRMED => 1, self::PICKED_UP => 2, self::SHIPPED => 3, self::IN_TRANSIT => 4];
+
+    /** The courier sends no time with a report, so a report that stands behind what is known already is taken for a late one. */
+    public static function isBehind(int $code, ?int $known): bool
+    {
+        return isset(self::STEP[$code], self::STEP[$known ?? -1]) && self::STEP[$code] < self::STEP[$known];
+    }
+
+    /** The same question, asked of the state the order itself stands in. */
+    public static function isBehindTheOrder(int $code, ?string $orderStatus): bool
+    {
+        $stands = array_search($orderStatus, self::ORDER_STATUS, true);
+
+        return $stands !== false && self::isBehind(code: $code, known: $stands);
+    }
+
     public static function isValid(int $code): bool
     {
         return array_key_exists($code, self::LABELS);

@@ -64,7 +64,8 @@ $(document).on('click', '.variation_setup_auto_fill', function () {
 
     $.ajax({
         url: route,
-        type: 'GET',
+        type: 'POST',
+        headers: {'X-CSRF-TOKEN': $('meta[name=\"csrf-token\"]').attr('content')},
         dataType: 'json',
         data: {
             name: name,
@@ -78,9 +79,7 @@ $(document).on('click', '.variation_setup_auto_fill', function () {
             }));
 
             $("#product_form").find("input[name='generated_combinations']").remove();
-            $("#product_form").append(
-                `<input type="hidden" name="generated_combinations" value='${JSON.stringify(data.genereate_variation)}'>`
-            );
+            $('#product_form').append($('<input>', {type: 'hidden', name: 'generated_combinations'}).val(JSON.stringify(data.genereate_variation)));
 
             if (data.colors_active) {
                 setProductColorForAI(myColors);

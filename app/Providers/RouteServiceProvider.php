@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
-use Illuminate\Http\Request; 
+use App\Services\Address\MapLookup;
 use App\Services\Platform\Policy;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\RateLimiter;
@@ -348,6 +350,36 @@ class RouteServiceProvider extends ServiceProvider
         RateLimiter::for('api-requests', static fn (Request $request): Limit => Limit::perMinute(
             app(Policy::class)->int('api_requests_per_minute'),
         )->by($request->user()?->getAuthIdentifier() ?? $request->route()?->getDomain() . '|' . $request->ip()));
+
+        // The map questions of the apps, each paid for with the shop's own key. The installed apps read an empty answer of the map and break on a refusal, so a
+        // visitor over the limit is told what the map itself says when it has nothing.
+        //
+        // Many people may stand behind one address (a mobile network, a proxy the shop does not name), so an address has a much higher figure, and the lower one
+        // belongs to the customer or the installed app that asks.
+        RateLimiter::for('map-lookups', static function (Request $request): array {
+            $policy = app(Policy::class);
+            $nothingFound = static fn (Request $request): JsonResponse => match (true) {
+                $request->is('*/place-api-autocomplete') => response()->json(['suggestions' => []]),
+                $request->is('*/geocode-api') => response()->json(['results' => [], 'status' => 'OVER_QUERY_LIMIT']),
+                default => response()->json(['errors' => [['code' => 'limit', 'message' => translate('too_many_requests')]]], 429),
+            };
+            $visitor = MapLookup::visitorOf(request: $request);
+
+            return [
+                ...($visitor === null ? [] : [
+                    Limit::perMinute($policy->int(MapLookup::PER_MINUTE))->by('minute|' . $visitor)->response($nothingFound),
+                    Limit::perDay($policy->int(MapLookup::PER_DAY))->by('day|' . $visitor)->response($nothingFound),
+                ]),
+                Limit::perMinute($policy->int(MapLookup::OF_AN_ADDRESS_PER_MINUTE))->by('minute|ip:' . $request->ip())->response($nothingFound),
+                Limit::perDay($policy->int(MapLookup::OF_AN_ADDRESS_PER_DAY))->by('day|ip:' . $request->ip())->response($nothingFound),
+            ];
+        });
+
+        // Reading a place follows a search that was counted, and the installed app waits for ever where it is refused: only the figure of an address holds it, in a count of its own.
+        RateLimiter::for('map-places', static fn (Request $request): array => [
+            Limit::perMinute(app(Policy::class)->int(MapLookup::OF_AN_ADDRESS_PER_MINUTE))->by('minute|' . $request->ip()),
+            Limit::perDay(app(Policy::class)->int(MapLookup::OF_AN_ADDRESS_PER_DAY))->by('day|' . $request->ip()),
+        ]);
 
         // Opening the form is not an attempt: counted together, a person who opened it and mistyped twice was shut out. The pages keep a limit of their own, because the address of the
         // administration's form is itself something to be guessed.

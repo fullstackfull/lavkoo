@@ -10,7 +10,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  * Class AISettingLog
  *
  * @property int $id
- * @property int $seller_id
+ * @property int $seller_id the number of the account, whichever kind it is
+ * @property string|null $actor_type admin, seller, customer, or shop for the shop as a whole; empty on a count of before
+ * @property string|null $month 2027-01
  * @property int $total_generated_count
  * @property int $total_image_generated_count
  * @property int $limit_at_time
@@ -37,6 +39,8 @@ class AISettingLog extends Model
      */
     protected $fillable = [
         'seller_id',
+        'actor_type',
+        'month',
         'total_generated_count',
         'total_image_generated_count',
         'limit_at_time',

@@ -5,10 +5,9 @@ namespace Tests\Support;
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * A social sign-in of the app from end to end without leaving the machine: the shop's Apple settings, a signing key made for the run and
@@ -58,12 +57,7 @@ trait SignsInWithApple
 
     private function keepAppleSigningKey(): void
     {
-        $folder = storage_path('framework/testing/apple');
-        URL::useAssetOrigin('file://' . $folder);
         openssl_pkey_export(openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']), $key);
-        $path = substr(dynamicStorage(path: 'storage/app/public/apple-login/key.p8'), strlen('file://'));
-        File::ensureDirectoryExists(dirname($path));
-        File::put($path, $key);
-        $this->beforeApplicationDestroyed(static fn () => File::deleteDirectory($folder));
+        Storage::fake('private_keys')->put('apple-login/key.p8', $key);
     }
 }
