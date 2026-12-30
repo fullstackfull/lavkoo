@@ -131,7 +131,6 @@ class AIProductController extends Controller
             $imageFile = $request->file('image');
             $imagePath = $this->aiContentGeneratorService->getAnalyizeImagePath($imageFile);
             $result = $this->aiContentGeneratorService->generateContent(contentType: "generate_title_from_image", imageUrl: $imagePath['imageFullPath']);
-            $this->aiContentGeneratorService->deleteAiImage($imagePath['imageName'],'product');
             $remainingCount = $this->AIUsageManagerService->getGenerateRemainingCount();
             $data = ['data' => $result, 'remaining_count' => $remainingCount];
             return $this->successResponse(data: $data, status: 200);

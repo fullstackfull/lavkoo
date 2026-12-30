@@ -13202,4 +13202,13 @@ return [
 	'days_the_network_address_of_a_visitor_without_an_account_is_kept' => 'অ্যাকাউন্ট ছাড়া দর্শকের নেটওয়ার্ক ঠিকানা কত দিন রাখা হয়',
 	'days_a_visitor_without_a_cart_an_order_or_an_address_is_kept' => 'কার্ট, অর্ডার বা ঠিকানা নেই এমন দর্শককে কত দিন রাখা হয়',
 	'zero_keeps_them_an_installed_app_that_was_not_opened_for_longer_may_have_to_begin_anew' => '0 মানে রেখে দেওয়া। এর চেয়ে বেশি দিন না খোলা অ্যাপকে নতুন দর্শক হিসেবে শুরু করতে হতে পারে',
+	'the_shop_has_had_written_all_it_allows_for_this_month' => 'এই মাসে দোকান যত লেখার অনুমতি দেয় তার সবই ব্যবহার হয়ে গেছে',
+	'texts_the_writing_assistant_may_write_for_the_whole_shop_in_a_month' => 'লেখার সহায়ক এক মাসে পুরো দোকানের জন্য যত লেখা লিখতে পারে',
+	'sellers_customers_and_your_own_people_together_zero_sets_no_limit' => 'বিক্রেতা, গ্রাহক এবং আপনার নিজের লোক সবাই মিলে। শূন্য মানে কোনো সীমা নেই',
+	'times_for_each_vendor_each_month' => 'প্রতি মাসে প্রতি বিক্রেতার জন্য বার',
+	'times_for_each_customer_each_month' => 'প্রতি মাসে প্রতি গ্রাহকের জন্য বার',
+	'used_this_month_by_the_account_that_writes_most' => 'এই মাসে সবচেয়ে বেশি লেখা অ্যাকাউন্টের ব্যবহার',
+	'i_have_read_it' => 'আমি এটি পড়েছি',
+	'the_assistant_wrote_this_read_it_before_it_is_saved' => 'এটি সহায়ক লিখেছে। সংরক্ষণের আগে পড়ুন: পণ্য সম্পর্কে ভুল থাকতে পারে।',
+	'these_words_promise_that_a_product_heals' => 'এই শব্দগুলো পণ্যটি রোগ সারায় বলে প্রতিশ্রুতি দেয়:',
 ];

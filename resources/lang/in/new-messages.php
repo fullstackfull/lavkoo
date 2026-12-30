@@ -13053,4 +13053,13 @@ return [
 	'days_the_network_address_of_a_visitor_without_an_account_is_kept' => 'बिना खाते वाले विज़िटर का नेटवर्क पता कितने दिन रखा जाता है',
 	'days_a_visitor_without_a_cart_an_order_or_an_address_is_kept' => 'जिस विज़िटर के पास कार्ट, ऑर्डर या पता नहीं है उसे कितने दिन रखा जाता है',
 	'zero_keeps_them_an_installed_app_that_was_not_opened_for_longer_may_have_to_begin_anew' => '0 का मतलब उन्हें रखना है। इससे ज़्यादा समय से न खोला गया ऐप नए विज़िटर के रूप में शुरू हो सकता है',
+	'the_shop_has_had_written_all_it_allows_for_this_month' => 'इस महीने के लिए दुकान जितने लेखों की अनुमति देती है वे सब इस्तेमाल हो चुके हैं',
+	'texts_the_writing_assistant_may_write_for_the_whole_shop_in_a_month' => 'लेखन सहायक एक महीने में पूरी दुकान के लिए कितने लेख लिख सकता है',
+	'sellers_customers_and_your_own_people_together_zero_sets_no_limit' => 'विक्रेता, ग्राहक और आपके अपने लोग मिलाकर। शून्य का मतलब कोई सीमा नहीं',
+	'times_for_each_vendor_each_month' => 'हर महीने हर विक्रेता के लिए बार',
+	'times_for_each_customer_each_month' => 'हर महीने हर ग्राहक के लिए बार',
+	'used_this_month_by_the_account_that_writes_most' => 'इस महीने सबसे ज़्यादा लिखने वाले खाते का उपयोग',
+	'i_have_read_it' => 'मैंने इसे पढ़ लिया',
+	'the_assistant_wrote_this_read_it_before_it_is_saved' => 'यह सहायक ने लिखा है। सहेजने से पहले इसे पढ़ें: उत्पाद के बारे में इसमें गलती हो सकती है।',
+	'these_words_promise_that_a_product_heals' => 'ये शब्द वादा करते हैं कि उत्पाद रोग ठीक करता है:',
 ];

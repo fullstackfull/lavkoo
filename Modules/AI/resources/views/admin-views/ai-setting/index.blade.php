@@ -35,7 +35,7 @@
                         {{ translate('AI_Status') }}
                     </label>
                     <dl class="k-writer__limits">
-                        <dt>{{ translate('times_for_each_vendor') }}</dt>
+                        <dt>{{ translate('times_for_each_vendor_each_month') }}</dt>
                         <dd><a href="{{ route('admin.third-party.ai-setting.vendors-usage-limits') }}">{{ translate('written_from_words') }}: <b class="k-num">{{ (int) ($AiSetting->generate_limit ?? 0) }}</b></a></dd>
                         <dd><a href="{{ route('admin.third-party.ai-setting.vendors-usage-limits') }}">{{ translate('written_from_a_picture') }}: <b class="k-num">{{ (int) ($AiSetting->image_upload_limit ?? 0) }}</b></a></dd>
                     </dl>

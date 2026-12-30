@@ -8,6 +8,7 @@ use App\Services\Address\MapLookup;
 use App\Services\Money\MoneyRules;
 use App\Services\Privacy\ForgottenGuests;
 use App\Services\Security\WhereAPageMayLoadFrom;
+use Modules\AI\app\Services\AIUsageManagerService;
 
 /**
  * Every rule the platform applies to itself, declared in one place.
@@ -153,6 +154,11 @@ class PolicyRegistry
                 'catalog_price_swing_hours' => [
                     'type' => 'int', 'default' => 48, 'min' => 1, 'max' => 720,
                     'label' => 'hours_a_price_change_is_watched_for',
+                ],
+                AIUsageManagerService::ANSWERS_OF_THE_SHOP => [
+                    'type' => 'int', 'default' => 0, 'min' => 0, 'max' => 1000000,
+                    'label' => 'texts_the_writing_assistant_may_write_for_the_whole_shop_in_a_month',
+                    'help' => 'sellers_customers_and_your_own_people_together_zero_sets_no_limit',
                 ],
             ],
         ],

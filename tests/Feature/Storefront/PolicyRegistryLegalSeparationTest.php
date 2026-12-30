@@ -49,7 +49,7 @@ class PolicyRegistryLegalSeparationTest extends TestCase
             'stock_cover_critical_days', 'stock_cover_low_days', 'stock_cover_raise_days', 'stock_cover_opportunity_days',
             'stock_velocity_days', 'stock_stale_days', 'stock_stale_minimum_units',
         ],
-        'catalog' => ['catalog_quality_bar', 'catalog_price_swing_ratio', 'catalog_price_swing_hours'],
+        'catalog' => ['catalog_quality_bar', 'catalog_price_swing_ratio', 'catalog_price_swing_hours', 'ai_answers_of_the_shop_in_a_month'],
         'commerce' => [
             'commerce_max_pins', 'commerce_max_exclusions', 'commerce_max_boosts', 'commerce_max_boost_weight', 'commerce_max_chain',
             'commerce_max_collection_rules', 'commerce_max_segment_rules', 'commerce_max_campaign_overrides', 'commerce_max_variants',

@@ -23907,4 +23907,13 @@ return [
 	'days_the_network_address_of_a_visitor_without_an_account_is_kept' => 'Days the network address of a visitor without an account is kept',
 	'days_a_visitor_without_a_cart_an_order_or_an_address_is_kept' => 'Days a visitor without a cart, an order or an address is kept',
 	'zero_keeps_them_an_installed_app_that_was_not_opened_for_longer_may_have_to_begin_anew' => '0 keeps them. An installed app that was not opened for longer than this may have to begin as a new visitor',
+	'the_shop_has_had_written_all_it_allows_for_this_month' => 'The shop has had all the texts written that it allows for this month',
+	'texts_the_writing_assistant_may_write_for_the_whole_shop_in_a_month' => 'Texts the writing assistant may write for the whole shop in a month',
+	'sellers_customers_and_your_own_people_together_zero_sets_no_limit' => 'Sellers, customers and your own people together. Zero sets no limit',
+	'times_for_each_vendor_each_month' => 'Times for each vendor each month',
+	'times_for_each_customer_each_month' => 'Times for each customer each month',
+	'used_this_month_by_the_account_that_writes_most' => 'Used this month by the account that writes most',
+	'i_have_read_it' => 'I have read it',
+	'the_assistant_wrote_this_read_it_before_it_is_saved' => 'The assistant wrote this. Read it before it is saved: it may be wrong about the product.',
+	'these_words_promise_that_a_product_heals' => 'These words promise that a product heals:',
 ];

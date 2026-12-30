@@ -20378,4 +20378,13 @@ return [
 	'days_the_network_address_of_a_visitor_without_an_account_is_kept' => 'Días que se conserva la dirección de red de un visitante sin cuenta',
 	'days_a_visitor_without_a_cart_an_order_or_an_address_is_kept' => 'Días que se conserva a un visitante sin carrito, pedido ni dirección',
 	'zero_keeps_them_an_installed_app_that_was_not_opened_for_longer_may_have_to_begin_anew' => '0 los conserva. Una app instalada que no se abrió durante más tiempo puede tener que empezar como visitante nuevo',
+	'the_shop_has_had_written_all_it_allows_for_this_month' => 'La tienda ya ha usado todos los textos que permite para este mes',
+	'texts_the_writing_assistant_may_write_for_the_whole_shop_in_a_month' => 'Textos que el asistente de escritura puede escribir para toda la tienda en un mes',
+	'sellers_customers_and_your_own_people_together_zero_sets_no_limit' => 'Vendedores, clientes y su propio personal juntos. Cero significa sin límite',
+	'times_for_each_vendor_each_month' => 'Veces por vendedor cada mes',
+	'times_for_each_customer_each_month' => 'Veces por cliente cada mes',
+	'used_this_month_by_the_account_that_writes_most' => 'Usado este mes por la cuenta que más escribe',
+	'i_have_read_it' => 'Lo he leído',
+	'the_assistant_wrote_this_read_it_before_it_is_saved' => 'Esto lo escribió el asistente. Léalo antes de guardarlo: puede equivocarse sobre el producto.',
+	'these_words_promise_that_a_product_heals' => 'Estas palabras prometen que un producto cura:',
 ];

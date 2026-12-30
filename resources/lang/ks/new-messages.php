@@ -20345,4 +20345,13 @@ return [
 	'days_the_network_address_of_a_visitor_without_an_account_is_kept' => 'عدد الأيام التي يُحتفظ فيها بعنوان الشبكة لزائر بلا حساب',
 	'days_a_visitor_without_a_cart_an_order_or_an_address_is_kept' => 'عدد الأيام التي يُحتفظ فيها بزائر ليس لديه سلة ولا طلب ولا عنوان',
 	'zero_keeps_them_an_installed_app_that_was_not_opened_for_longer_may_have_to_begin_anew' => '0 يبقيهم. قد يضطر تطبيق مثبّت لم يُفتح لمدة أطول من ذلك إلى البدء كزائر جديد',
+	'the_shop_has_had_written_all_it_allows_for_this_month' => 'استُخدم كل ما يسمح به المتجر من نصوص المساعد لهذا الشهر',
+	'texts_the_writing_assistant_may_write_for_the_whole_shop_in_a_month' => 'عدد النصوص التي يكتبها مساعد الكتابة للمتجر كله في الشهر',
+	'sellers_customers_and_your_own_people_together_zero_sets_no_limit' => 'البائعون والعملاء وموظفوك معًا. الصفر يعني بلا حد',
+	'times_for_each_vendor_each_month' => 'مرة لكل بائع في كل شهر',
+	'times_for_each_customer_each_month' => 'مرة لكل عميل في كل شهر',
+	'used_this_month_by_the_account_that_writes_most' => 'المستخدم هذا الشهر من أكثر حساب كتابةً',
+	'i_have_read_it' => 'قرأته',
+	'the_assistant_wrote_this_read_it_before_it_is_saved' => 'كتب المساعد هذا النص. اقرأه قبل الحفظ، فقد يخطئ في وصف المنتج.',
+	'these_words_promise_that_a_product_heals' => 'هذه الكلمات تَعِد بأن المنتج يشفي:',
 ];
