@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Events\OrderChangedStatus;
 use App\Http\Controllers\Controller;
 use App\Jobs\Concerns\MarketOfTheWork;
 use App\Models\DeliverySyriaParcel;
@@ -107,6 +108,7 @@ class DeliverySyriaWebhookController extends Controller
                 // Query-builder update: persists the column without firing model events, so none of the
                 // controller-level stock/earnings orchestration can be triggered by this external call.
                 Order::where('id', $order->id)->update(['order_status' => $target, 'updated_at' => now()]);
+                OrderChangedStatus::tell(orderId: $order->id, status: $target, previous: $currentStatus);
                 $applied = true;
             }
         }

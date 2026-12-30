@@ -3,6 +3,7 @@
 namespace App\Services\Marketplace;
 
 use App\Services\PlatformAdmin\PlatformStockReviews;
+use App\Events\ProductStockMoved;
 use App\Exceptions\InsufficientStockException;
 use App\Exceptions\SaleNotRecordedException;
 use App\Models\Product;
@@ -81,6 +82,7 @@ class InventoryService
             }
 
             DB::table('products')->where('id', $productId)->update(['current_stock' => $new, 'updated_at' => now()] + $variation);
+            ProductStockMoved::tell(productId: $productId, before: $current, after: $new);
 
             $movement = $this->record(
                 productId: $productId,
@@ -119,6 +121,7 @@ class InventoryService
 
         $balance = (int) $locked->current_stock + $units;
         DB::table('products')->where('id', $locked->id)->update(['current_stock' => $balance, 'updated_at' => now()] + $variation);
+        ProductStockMoved::tell(productId: $locked->id, before: (int) $locked->current_stock, after: $balance);
         DB::afterCommit(static fn () => cacheRemoveByType(type: 'products'));
 
         return ['ok' => true, 'balance_after' => $balance];
@@ -244,11 +247,13 @@ class InventoryService
             Product::where('id', $productId)->decrement('current_stock', $quantity);
         }
 
+        $left = (int) (Product::where('id', $productId)->value('current_stock') ?? 0);
+        ProductStockMoved::tell(productId: $productId, before: $left + $quantity, after: $left);
         $movement = $this->record(
             productId: $productId,
             type: StockMovement::TYPE_SALE,
             qtyChange: -$quantity,
-            balanceAfter: (int) (Product::where('id', $productId)->value('current_stock') ?? 0),
+            balanceAfter: $left,
             referenceType: $referenceType,
             referenceId: $referenceId,
             sellerId: $this->sellerOfSale($product),

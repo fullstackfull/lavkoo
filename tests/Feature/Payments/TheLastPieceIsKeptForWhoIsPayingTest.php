@@ -91,7 +91,7 @@ final class TheLastPieceIsKeptForWhoIsPayingTest extends ApiAddressTestCase
 
         $this->travel(UnitsHeldWhilePaying::MINUTES + 1)->minutes();
         $this->startsToPay($this->first)->assertOk();
-        $this->assertSame([$this->first->id], DB::table('checkout_holds')->pluck('shopper_id')->map(intval(...))->all());
+        $this->assertSame([$this->first->id], DB::table('checkout_holds')->pluck('customer_id')->map(intval(...))->all());
     }
 
     public function test_a_customer_who_starts_again_holds_the_basket_once(): void

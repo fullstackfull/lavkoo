@@ -24243,4 +24243,5 @@ return [
 	'the_goods_are_in_but_not_on_the_shelf_correct_the_stock_of_their_kind' => 'The goods are received but not back in stock, because nothing says which variant they are. Add them under stock adjustments, with their variant.',
 	'the_last_piece_is_kept_for_the_customer_who_is_paying_for_it' => 'While a customer pays online, their pieces are kept for them, so nobody else can buy the last one. Write 0 to keep nothing.',
 	'keep_it_for_them_for' => 'Keep them for',
+	'what_is_left_of_it' => 'After cancelled and returned orders',
 ];

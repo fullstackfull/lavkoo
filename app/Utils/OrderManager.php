@@ -98,6 +98,7 @@ use App\Services\Payments\WhatAPaymentCovered;
 use App\Services\Payments\WhatWasPaidMatchesTheOrder;
 use App\Services\Pos\HowATillCountsASale;
 use App\Services\Tax\IncludedTax;
+use App\Events\ProductStockMoved;
 use App\Services\Checkout\UnitsHeldWhilePaying;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
@@ -1712,6 +1713,7 @@ class OrderManager
             if ($isPhysical) {
                 try {
                     $balanceAfter = (int) (Product::where('id', $product['id'])->value('current_stock') ?? 0);
+                    ProductStockMoved::tell(productId: $product['id'], before: $balanceAfter + $orderedQuantity, after: $balanceAfter);
                     app(\App\Services\Marketplace\InventoryService::class)->record(
                         productId: $product['id'],
                         type: \App\Models\StockMovement::TYPE_SALE,

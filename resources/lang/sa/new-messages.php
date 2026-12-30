@@ -21716,4 +21716,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'the_goods_are_in_but_not_on_the_shelf_correct_the_stock_of_their_kind' => 'استُلمت البضاعة ولم تعد إلى المخزون، لأن نوعها غير محدد. أضفها من تسويات المخزون مع اختيار نوعها.',
 	'the_last_piece_is_kept_for_the_customer_who_is_paying_for_it' => 'عندما يدفع الزبون إلكترونيًا تُحجز له القطع، فلا يشتري غيره آخر قطعة. اكتب 0 لإيقاف الحجز.',
 	'keep_it_for_them_for' => 'مدة الحجز',
+	'what_is_left_of_it' => 'بعد خصم الطلبات الملغاة والمرتجعة',
 ];

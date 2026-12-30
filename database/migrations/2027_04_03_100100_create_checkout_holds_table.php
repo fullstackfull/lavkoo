@@ -23,14 +23,14 @@ return new class extends Migration
             $table->unsignedBigInteger('product_id');
             $table->string('variant', 191)->default('');
             $table->unsignedInteger('quantity');
-            // A customer's number and a guest's number may be the same number, so the two are kept apart.
-            $table->unsignedBigInteger('shopper_id');
+            // As in the baskets: a guest's number may be the number of another person's account, so the two are kept apart.
+            $table->unsignedBigInteger('customer_id');
             $table->boolean('is_guest')->default(false);
             $table->dateTime('expires_at');
             $table->timestamps();
 
             $table->index(['product_id', 'expires_at'], 'checkout_holds_product_idx');
-            $table->index(['shopper_id', 'is_guest'], 'checkout_holds_shopper_idx');
+            $table->index(['customer_id', 'is_guest'], 'checkout_holds_shopper_idx');
             $table->index('expires_at', 'checkout_holds_expiry_idx');
         });
     }

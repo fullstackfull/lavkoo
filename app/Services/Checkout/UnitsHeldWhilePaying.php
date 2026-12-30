@@ -102,7 +102,7 @@ final class UnitsHeldWhilePaying
             return;
         }
 
-        DB::table(self::TABLE)->where(['shopper_id' => $shopperId, 'is_guest' => $isGuest])
+        DB::table(self::TABLE)->where(['customer_id' => $shopperId, 'is_guest' => $isGuest])
             ->when($productId !== null, static fn (Builder $holds): Builder => $holds->where(['product_id' => $productId, 'variant' => (string) $variant]))
             ->delete();
     }
@@ -110,14 +110,14 @@ final class UnitsHeldWhilePaying
     public function letGoOf(object $line): void
     {
         $shopper = self::shopperOf(line: $line);
-        $this->letGo(shopperId: $shopper['shopper_id'] ?? null, isGuest: $shopper['is_guest'] ?? false, productId: (int) $line['product_id'], variant: $line['variant']);
+        $this->letGo(shopperId: $shopper['customer_id'] ?? null, isGuest: $shopper['is_guest'] ?? false, productId: (int) $line['product_id'], variant: $line['variant']);
     }
 
-    /** @param array{shopper_id: int, is_guest: bool} $shopper */
+    /** @param array{customer_id: int, is_guest: bool} $shopper */
     private function heldByOthers(int $productId, string $variant, array $shopper): int
     {
         return (int) DB::table(self::TABLE)->where(['product_id' => $productId, 'variant' => $variant])->where('expires_at', '>', now())
-            ->where(static fn (Builder $holds): Builder => $holds->where('shopper_id', '<>', $shopper['shopper_id'])->orWhere('is_guest', '<>', $shopper['is_guest']))
+            ->where(static fn (Builder $holds): Builder => $holds->where('customer_id', '<>', $shopper['customer_id'])->orWhere('is_guest', '<>', $shopper['is_guest']))
             ->when(DB::transactionLevel() > 0, static fn (Builder $holds): Builder => $holds->sharedLock())
             ->sum('quantity');
     }
@@ -134,11 +134,11 @@ final class UnitsHeldWhilePaying
         return min($total, (int) (collect($counted)->first(static fn (mixed $kind): bool => is_array($kind) && (string) ($kind['type'] ?? '') === $variant)['qty'] ?? 0));
     }
 
-    /** @return array{shopper_id: int, is_guest: bool}|null */
+    /** @return array{customer_id: int, is_guest: bool}|null */
     private static function shopperOf(?object $line): ?array
     {
         $id = $line['customer_id'] ?? null;
 
-        return blank($id) ? null : ['shopper_id' => (int) $id, 'is_guest' => (bool) ($line['is_guest'] ?? false)];
+        return blank($id) ? null : ['customer_id' => (int) $id, 'is_guest' => (bool) ($line['is_guest'] ?? false)];
     }
 }

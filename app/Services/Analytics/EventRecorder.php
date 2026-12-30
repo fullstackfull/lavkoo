@@ -125,6 +125,10 @@ class EventRecorder
 
             $this->context->resolve($request);
 
+            if ($event->isAStepOfAnOrder() && $this->context->isInternal()) {
+                $isKnown = false;    // the person at the panel is not the customer of the order
+            }
+
             $visitorId = $isKnown ? $this->context->visitorId($request) : self::NOBODY;
 
             if ($visitorId === null) {
@@ -162,7 +166,7 @@ class EventRecorder
                 // A seller-domain event is the shop's own business, not the merchant browsing their
                 // own storefront, so the internal-traffic filter must not reach it — marking these
                 // internal is what made payout_requested and kyc_submitted uncountable.
-                'is_internal' => !$event->isSellerDomain() && $this->context->isInternal(),
+                'is_internal' => !$event->isSellerDomain() && !$event->isAStepOfAnOrder() && $this->context->isInternal(),
                 'dedupe_key' => $isKnown || $event->isOfTheShopsOwnBooks() ? $this->dedupeKey($event, $visitorId, $path) : null,
                 'occurred_at' => Carbon::now(),
             ];

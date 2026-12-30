@@ -11,9 +11,11 @@ Branch `claude/stage2-stock`. Rules for who goes on: one test that fails without
 - Orders to suppliers keep three decimals (migration 2027_04_03_100000, run on MariaDB too).
 - (49ba6944a holds the two above.)
 - The last piece is kept for who is paying online: `UnitsHeldWhilePaying`, table `checkout_holds` (migration 2027_04_03_100100), 15 minutes, set in the panel under product settings, 0 switches it off. Tried on MariaDB with six at once over three pieces.
+- (8aa9c54b4 holds the one above.)
+- Deliveries, cancellations, returns and failed orders stand in the figures whoever makes the move; the page of revenue shows what is left after them. `OrderChangedStatus` and `ProductStockMoved` are raised after commit by the writers that have no model (claims, sales, receipts, corrections, courier reports); the visits and the seller's webhooks listen.
 
 ## Next
-- Deliveries and cancellations in the figures of the shop; one event for stock, order status and product.
+- Writers that still tell nobody: stock given back by a status (`OrderManager::getStockUpdateOnOrderStatusChange`), returns, order edits, the stock syncs of warehouses. Raise `ProductStockMoved` there. Notices to waiting customers (a later package) should listen to it.
 - The cost filled from what was received, for permitted staff.
 
 ## Red
