@@ -51,8 +51,8 @@ class ShopFollowerController extends BaseController
             $customerId = auth('customer')->id();
             $shopFollower = $this->shopFollowerRepo->getFirstWhere(params: ['user_id' => $customerId ,'shop_id' => $request['shop_id']]);
             if ($shopFollower) {
-                $this->shopFollowerRepo->delete(params:['id' => $shopFollower['id']]);
-                $followers = $this->shopFollowerRepo->getListWhere(filters: ['shop_id' => $request['shop_id']],dataLimit: 'all')->count();
+                $this->shopFollowerRepo->delete(params: ['user_id' => $customerId, 'shop_id' => $request['shop_id']]);
+                $followers = $this->shopFollowerRepo->countOfShop(shopId: (int) $request['shop_id']);
                 $text = translate("follow");
                 $message = translate("unfollow_successfully")."!";
                 $value = 2 ;
@@ -60,7 +60,7 @@ class ShopFollowerController extends BaseController
                 $this->shopFollowerRepo->add(
                   data: $this->shopFollowerService->getAddData($customerId,shopId:$request['shop_id'],)
                 );
-                $followers = $this->shopFollowerRepo->getListWhere(filters: ['shop_id' => $request['shop_id']],dataLimit: 'all')->count();
+                $followers = $this->shopFollowerRepo->countOfShop(shopId: (int) $request['shop_id']);
                 $text = translate("Unfollow");
                 $message = translate("follow_successfully")."!";
                 $value = 1 ;

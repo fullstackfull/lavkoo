@@ -41,7 +41,10 @@ class SellerController extends Controller
         }
 
         $data = [];
-        $seller = $shop['author_type'] != 'admin' ? Seller::with(['shop'])->where(['id' => $shop['seller_id']])->first(['id', 'f_name', 'l_name', 'phone', 'image', 'minimum_order_amount']) : null;
+        $seller = $shop['author_type'] != 'admin' ? Seller::with(['shop'])->where(['id' => $shop['seller_id']])->approved()->first(['id', 'f_name', 'l_name', 'phone', 'image', 'minimum_order_amount']) : null;
+        if (!$seller && $shop['author_type'] != 'admin') {
+            return response()->json(['errors' => [['code' => 'shop-001', 'message' => translate('shop_not_found')]]], 404);
+        }
 
         $productIds = Product::active()
             ->when($shop && $shop['author_type'] == 'admin', function ($query) {

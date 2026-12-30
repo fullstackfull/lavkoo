@@ -13385,4 +13385,5 @@ return [
 	'save_that_it_is_on_its_way' => 'रास्ते में है, यह सहेजें',
 	'return_received' => 'वापसी प्राप्त हुई',
 	'return_received_and_restocked' => 'वापसी प्राप्त हुई और माल फिर स्टॉक में रखा गया',
+	'unsupported_status' => 'यह स्थिति समर्थित नहीं है',
 ];

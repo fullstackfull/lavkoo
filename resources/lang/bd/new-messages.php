@@ -13534,4 +13534,5 @@ return [
 	'save_that_it_is_on_its_way' => 'পথে আছে বলে সংরক্ষণ করুন',
 	'return_received' => 'ফেরত পণ্য গৃহীত হয়েছে',
 	'return_received_and_restocked' => 'ফেরত পণ্য গৃহীত ও আবার মজুতে রাখা হয়েছে',
+	'unsupported_status' => 'এই অবস্থাটি সমর্থিত নয়',
 ];
