@@ -31,6 +31,7 @@ class CheckRunner
         StorageCheck::class,
         SslCheck::class,
         BackupCheck::class,
+        MapQuestionsCheck::class,
         SyntheticCheck::class,
     ];
 

@@ -191,9 +191,8 @@ class AnAuditLineChangedInTheDatabaseIsSeenTest extends TestCase
         $this->artisan('gcc:audit:verify')->assertSuccessful()->run();
 
         $page = view('admin-views.marketplace.partials._what-the-seals-prove', ['tie' => app(TrailLinks::class)->newest()])->render();
-        foreach (['what_the_seals_of_this_trail_prove', 'what_the_seals_of_this_trail_do_not_prove'] as $word) {
-            $this->assertStringContainsString(e(translate($word)), $page);
-        }
+        $this->assertStringContainsString(e(translate('what_the_seals_of_this_trail_prove')), $page);
+        $this->assertStringContainsString(e(translate('what_the_seals_of_this_trail_do_not_prove')), $page);
         $this->assertStringContainsString(DB::table('audit_log_links')->value('seal'), $page);
     }
 

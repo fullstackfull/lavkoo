@@ -127,6 +127,7 @@ final class EventsInWords
             'ssl' => translate('the_certificate_of_the_address'),
             'storage' => translate('the_room_for_files'),
             'backup' => translate('the_backup_copies'),
+            'maps' => translate('the_search_for_an_address_on_the_map'),
             'availability' => translate('whether_the_shop_can_be_reached'),
             'unknown' => translate('an_unknown_part'),
             default => $service,

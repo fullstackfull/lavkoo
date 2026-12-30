@@ -13076,4 +13076,5 @@ return [
 	'map_questions_one_network_address_may_ask_in_a_day' => 'एक नेटवर्क पता एक दिन में मानचित्र से जितने प्रश्न पूछ सकता है',
 	'many_visitors_may_share_one_address_so_this_is_much_higher_than_the_figure_of_one_visitor' => 'कई आगंतुक एक ही पता साझा कर सकते हैं, जैसे मोबाइल नेटवर्क पर, इसलिए यह एक आगंतुक की संख्या से बहुत अधिक है।',
 	'a_warning_is_given_on_the_monitoring_page_and_in_the_log_when_four_fifths_are_used' => 'पाँच में से चार भाग उपयोग होने पर, पते की खोज बंद होने से पहले, निगरानी पृष्ठ और लॉग में चेतावनी दी जाती है।',
+	'the_search_for_an_address_on_the_map' => 'मानचित्र पर पते की खोज',
 ];

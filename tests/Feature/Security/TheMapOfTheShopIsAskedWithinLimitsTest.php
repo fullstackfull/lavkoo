@@ -3,6 +3,8 @@
 namespace Tests\Feature\Security;
 
 use App\Services\Address\MapLookup;
+use App\Services\Monitoring\Checks\CheckResult;
+use App\Services\Monitoring\Checks\MapQuestionsCheck;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -64,6 +66,7 @@ class TheMapOfTheShopIsAskedWithinLimitsTest extends TestCase
         for ($asked = 1; $asked <= 100; $asked++) {
             $this->askAs(app: 'app-number-' . intdiv($asked, 9), address: $search)->assertExactJson(['said' => 'by the map']);
             $this->assertSame($asked >= 80, isset($said['maps.an_address_is_near_its_limit']), "told before the search is empty, at {$asked}");
+            $this->assertSame($asked >= 80 ? CheckResult::DEGRADED : CheckResult::OK, app(MapQuestionsCheck::class)->run()->status, "and on the monitoring page, at {$asked}");
         }
         $this->askAs(app: 'app-number-last', address: $search)->assertExactJson(['suggestions' => []]);
         $this->assertSame('127.0.0.0', $said['maps.an_address_is_near_its_limit']['network'], 'and not whose address it is');
@@ -120,6 +123,7 @@ class TheMapOfTheShopIsAskedWithinLimitsTest extends TestCase
             $this->getJson(self::MAP . 'geocode-api?lat=24.7&lng=46.6');
         }
 
+        $this->assertSame(CheckResult::DEGRADED, app(MapQuestionsCheck::class)->run()->status);
         $this->assertSame(['maps.many_lookups_today'], array_values(array_filter($said, static fn (string $line): bool => str_starts_with($line, 'maps.'))));
     }
 }

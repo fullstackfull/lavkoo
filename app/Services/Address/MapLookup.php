@@ -2,7 +2,6 @@
 
 namespace App\Services\Address;
 
-use App\Services\Monitoring\EventLog;
 use App\Services\Platform\Policy;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -37,7 +36,7 @@ class MapLookup
 
     private const WAY_FIELDS = 'originIndex,destinationIndex,status,condition,distanceMeters,duration,staticDuration,localizedValues,fallbackInfo';
 
-    public function __construct(private readonly Policy $policy, private readonly EventLog $diary)
+    public function __construct(private readonly Policy $policy)
     {
     }
 
@@ -101,32 +100,48 @@ class MapLookup
         ]);
     }
 
+    public function askedToday(): int
+    {
+        return (int) RateLimiter::attempts(self::COUNTER . ':' . now()->toDateString());
+    }
+
+    public function isUnusual(int $asked): bool
+    {
+        $warnAfter = $this->policy->int(self::WARN_AFTER);
+
+        return $warnAfter > 0 && $asked >= $warnAfter;
+    }
+
+    /** @return array{rule: string, asked: int, figure: int, network: string}|null the last address that came near its figure, for as long as that matters */
+    public function addressNearItsFigure(): ?array
+    {
+        return Cache::get(self::COUNTER . ':near');
+    }
+
     /** Every question costs the owner money, so a day of unusually many is said once. */
     private function count(): void
     {
-        $warnAfter = $this->policy->int(self::WARN_AFTER);
         $today = RateLimiter::hit(self::COUNTER . ':' . now()->toDateString(), 86400);
 
-        if ($warnAfter > 0 && $today === $warnAfter) {
+        if ($today === $this->policy->int(self::WARN_AFTER)) {
             Log::warning('maps.many_lookups_today', ['lookups' => $today]);
-            $this->diary->record(type: EventLog::ALERT, severity: EventLog::WARNING, title: 'Many map questions today', key: 'maps', context: ['lookups' => $today]);
         }
 
-        $this->sayWhenAnAddressIsNearItsFigure();
+        $this->noteAnAddressNearItsFigure();
     }
 
     /** Over its figure the search of everybody behind that address is empty, so it is said before. A proxy of the shop's own that TRUSTED_PROXIES does not name looks like this. */
-    private function sayWhenAnAddressIsNearItsFigure(): void
+    private function noteAnAddressNearItsFigure(): void
     {
-        $address = request()->ip();
-        foreach ([[self::OF_AN_ADDRESS_PER_MINUTE, now()->format('Y-m-d H:i'), 60], [self::OF_AN_ADDRESS_PER_DAY, now()->toDateString(), 86400]] as [$rule, $time, $seconds]) {
+        $address = (string) request()->ip();
+        foreach ([[self::OF_AN_ADDRESS_PER_MINUTE, now()->format('Y-m-d H:i'), 60, now()->addHour()], [self::OF_AN_ADDRESS_PER_DAY, now()->toDateString(), 86400, now()->endOfDay()]] as [$rule, $time, $seconds, $until]) {
             $figure = $this->policy->int($rule);
-            $asked = RateLimiter::hit(self::COUNTER . ":{$rule}:{$time}:" . md5((string) $address), $seconds);
+            $asked = RateLimiter::hit(self::COUNTER . ":{$rule}:{$time}:" . md5($address), $seconds);
 
-            if ($asked === (int) ceil($figure * self::NEARLY) && Cache::add(self::COUNTER . ":said:{$rule}:" . md5((string) $address), true, 86400)) {
-                $said = ['rule' => $rule, 'asked' => $asked, 'figure' => $figure, 'network' => IpUtils::anonymize((string) $address)];
-                Log::warning('maps.an_address_is_near_its_limit', $said);
-                $this->diary->record(type: EventLog::ALERT, severity: EventLog::WARNING, title: 'One address is near its limit of map questions', key: 'maps', context: $said);
+            if ($asked === (int) ceil($figure * self::NEARLY)) {
+                $near = ['rule' => $rule, 'asked' => $asked, 'figure' => $figure, 'network' => IpUtils::anonymize($address)];
+                Cache::put(self::COUNTER . ':near', $near, $until);
+                Cache::add(self::COUNTER . ":said:{$rule}:" . md5($address), true, 86400) && Log::warning('maps.an_address_is_near_its_limit', $near);
             }
         }
     }
