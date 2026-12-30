@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Telemetry;
 
 use App\Http\Controllers\BaseController;
+use App\Services\Backup\BackupPlan;
 use App\Services\Monitoring\EventLog;
 use App\Services\Monitoring\MonitoringPermissionService;
 use App\Services\Monitoring\Operations\MonitoringAlertRules;
@@ -36,6 +37,7 @@ class MonitoringActionController extends BaseController
         'synthetics' => 'monitoring_settings',
         'timeline' => 'monitoring_events',
         'backups' => 'monitoring_backups',
+        'backup-plan' => 'monitoring_settings',
         'deployments' => 'monitoring_deployments',
         'incidents' => 'monitoring_incidents',
         'alerts' => 'monitoring_alert_rules',
@@ -47,6 +49,7 @@ class MonitoringActionController extends BaseController
         private readonly MonitoringJournal $journal,
         private readonly MonitoringIncidents $incidents,
         private readonly MonitoringAlertRules $rules,
+        private readonly BackupPlan $backupPlan,
     ) {
     }
 
@@ -174,6 +177,28 @@ class MonitoringActionController extends BaseController
         $result['ok']
             ? ToastMagic::success(translate('the_backup_was_recorded'))
             : ToastMagic::error(translate('the_backup_could_not_be_recorded') . ': ' . $result['error']);
+
+        return $this->back('backups');
+    }
+
+    public function saveBackupPlan(Request $request): RedirectResponse
+    {
+        if ($denied = $this->deny('backup-plan')) {
+            return $denied;
+        }
+
+        $validated = $request->validate([
+            'directory' => 'nullable|string|max:150',
+            'keep_days' => 'required|integer|min:1|max:' . BackupPlan::MAX_DAYS,
+            'hour' => 'required|integer|between:0,23',
+            'outside' => 'nullable|boolean',
+        ]);
+
+        $refusal = $this->backupPlan->save(values: $validated);
+
+        $refusal === null
+            ? ToastMagic::success(translate($this->backupPlan->isOn() ? 'the_plan_of_the_copies_was_saved' : 'the_shop_takes_no_copies_of_its_own_any_more'))
+            : ToastMagic::error(translate($refusal));
 
         return $this->back('backups');
     }

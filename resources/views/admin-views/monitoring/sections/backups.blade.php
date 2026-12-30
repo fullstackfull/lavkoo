@@ -6,6 +6,7 @@
 @php
     use App\Services\Monitoring\InWords;
 
+    $plan = $panel['plan'];
     $recorder = $panel['recorder'];
     $freshness = $panel['freshness'];
     $check = $panel['check'];
@@ -39,7 +40,8 @@
         </div>
         @if ($permissions->canEditSettings())
             <div class="k-shelf__do">
-                <button type="button" class="k-btn k-btn--secondary" data-bs-toggle="modal" data-bs-target="#k-copy">{{ translate('report_a_copy') }}</button>
+                <button type="button" class="k-btn k-btn--secondary" data-bs-toggle="modal" data-bs-target="#k-plan">{{ translate($plan['on'] ? 'change_the_plan' : 'let_the_shop_take_copies') }}</button>
+                <button type="button" class="k-btn k-btn--ghost" data-bs-toggle="modal" data-bs-target="#k-copy">{{ translate('report_a_copy') }}</button>
                 <button type="button" class="k-btn k-btn--ghost" data-bs-toggle="modal" data-bs-target="#k-tried">{{ translate('report_a_trial') }}</button>
             </div>
         @endif
@@ -56,10 +58,17 @@
             @for ($empty = 0; $empty < 9; $empty++)<li data-looks="empty" aria-hidden="true" style="--k-tall: {{ [62, 74, 58, 80, 66, 72, 54, 78, 64][$empty] }}%"><a><span></span></a></li>@endfor
         @endif
     </ol>
-    <p class="k-shelf__reads">{{ translate($copies->isEmpty() ? 'a_copy_stands_here_once_the_script_that_takes_it_reports_it' : 'the_height_is_the_size_a_seal_means_it_was_tried_back') }}</p>
+    <p class="k-shelf__reads">{{ translate($copies->isEmpty() ? 'a_copy_stands_here_once_it_is_taken' : 'the_height_is_the_size_a_seal_means_it_was_tried_back') }}</p>
 </section>
 
 <ul class="k-warns">
+    @if (!$plan['on'])
+        <li data-loud="warning"><b>{{ translate('the_shop_takes_no_copies_of_itself') }}</b><span>{{ translate('it_begins_once_you_choose_a_folder_for_them') }}</span></li>
+    @elseif (!$plan['ready'])
+        <li data-loud="critical"><b>{{ translate('the_shop_was_told_to_take_copies_and_cannot') }}</b>@foreach ($plan['lacks'] as $lack)<span>{{ translate($lack) }}</span>@endforeach<x-mon.server-says :remedy="$plan['has_key'] ? null : 'php artisan shop:backup-key'" /></li>
+    @else
+        <li data-loud="info"><b>{{ strtr(translate('the_shop_copies_itself_every_day_after_:hour'), [':hour' => sprintf('%02d:20', $plan['hour'])]) }}</b><span>{{ strtr(translate('a_copy_is_kept_for_:days'), [':days' => InWords::counted(of: 'day', count: $plan['keep_days'])]) }}{{ translate('list_comma') }}{{ translate($plan['outside'] ? 'one_goes_to_the_outside_storage_too' : 'none_leaves_this_server') }}</span></li>
+    @endif
     @if ($freshness['state'] === 'failed')
         <li data-loud="warning"><b>{{ translate('the_copies_could_not_be_read_that_does_not_mean_there_are_none') }}</b><x-mon.server-says :note="$freshness['note']" /></li>
     @elseif ($freshness['verdict'] === 'never_recorded')
@@ -116,8 +125,8 @@
 @include('admin-views.monitoring.actions._backups', ['permissions' => $permissions])
 
 <div class="k-mr-folds">
-    <x-mon.fold :title="translate('how_a_copy_gets_on_this_shelf')">
-        <p class="k-mr-lead">{{ translate('the_shop_takes_no_copies_itself_the_script_that_takes_them_reports_each_one') }}</p>
+    <x-mon.fold :title="translate('copies_another_script_takes')">
+        <p class="k-mr-lead">{{ translate('where_another_script_takes_copies_it_reports_each_one') }}</p>
         <pre class="k-shelf__script" dir="ltr">@foreach ($recorder['example'] as $line){{ $line }}
 @endforeach</pre>
         <p class="k-mr-lead">{{ translate('and_after_one_was_tried_back') }}</p>

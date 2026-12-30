@@ -63,6 +63,7 @@ final class ScheduleInWords
             'seller:retry-webhooks' => translate('task_sends_messages_to_the_shops_again'),
             'seller:run-automation' => translate('task_follows_the_rules_of_the_shops'),
             'seller:run-stuck-bulk-jobs' => translate('task_finishes_stopped_mass_changes'),
+            'shop:backup --due' => translate('task_takes_the_copy_of_the_shop'),
             'telemetry:rollup' => translate('task_counts_the_use_of_the_addresses'),
             'telemetry:rollup --date=yesterday' => translate('task_counts_the_use_of_yesterday'),
             'telemetry:rollup --prune' => translate('task_tidies_the_use_of_the_addresses'),

@@ -2,6 +2,7 @@
 
 namespace App\Services\Monitoring\Checks;
 
+use App\Services\Backup\BackupPlan;
 use App\Services\Monitoring\Metric;
 use App\Services\Monitoring\Support\Clock;
 use App\Services\Monitoring\Support\MonitoringSettings;
@@ -15,13 +16,15 @@ use Illuminate\Support\Facades\DB;
  * backup that has never been restore-tested is a hope, not a backup, which is why the restore test
  * is reported separately rather than folded into "last backup ok".
  *
- * Nothing here runs a backup. This reads the record that a backup tool writes; with no records at
- * all it reports not_configured rather than pretending the shop is unprotected or protected.
+ * Nothing here runs a backup. This reads the record that `shop:backup` or a backup tool writes; with no
+ * records at all it reports not_configured, and failing where the shop was told to take copies and cannot.
  */
 class BackupCheck implements Check
 {
-    public function __construct(private readonly MonitoringSettings $settings)
-    {
+    public function __construct(
+        private readonly MonitoringSettings $settings,
+        private readonly BackupPlan $plan,
+    ) {
     }
 
     public function key(): string
@@ -45,10 +48,16 @@ class BackupCheck implements Check
             return CheckResult::unknown($this->key(), Metric::describeFailure($exception));
         }
 
+        if ($latest === null && $this->plan->isOn()) {
+            return $this->plan->isReady()
+                ? CheckResult::degraded($this->key(), 'A place for the copies is chosen and not one was taken yet. The first comes with the next full hour; php artisan shop:backup takes one now.')
+                : CheckResult::failing($this->key(), 'A place for the copies is chosen and no copy can be taken: ' . implode(', ', $this->plan->lacks()) . '.');
+        }
+
         if ($latest === null) {
             return CheckResult::notConfigured(
                 $this->key(),
-                'No backup has ever been recorded. Point your backup script at php artisan monitoring:backup-recorded (or write a row to monitoring_backups when it finishes) so its age can be watched.',
+                'No backup has ever been recorded. Choose a place for the shop\'s own copies on the page of the backups, or point your backup script at php artisan monitoring:backup-recorded (or write a row to monitoring_backups when it finishes) so its age can be watched.',
             );
         }
 

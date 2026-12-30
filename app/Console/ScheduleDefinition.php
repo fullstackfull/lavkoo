@@ -2,6 +2,7 @@
 
 namespace App\Console;
 
+use App\Services\Backup\BackupPlan;
 use App\Services\OperationalCosts\Support\OperationalCostsSwitch;
 use App\Services\Payments\Bnpl\BnplMode;
 use Illuminate\Console\Scheduling\Schedule;
@@ -268,5 +269,11 @@ class ScheduleDefinition
         | a change log that can never exist.
         */
         $schedule->command('api:snapshot')->weeklyOn(1, '04:10')->withoutOverlapping();
+
+        // The shop's own copy, registered once the owner named a folder for it. It asks every hour whether the hour of the plan went by,
+        // so a server that was asleep then, or a copy that failed, is caught up with.
+        if (app(BackupPlan::class)->isOn()) {
+            $schedule->command('shop:backup --due')->hourlyAt(20)->withoutOverlapping(360)->runInBackground();
+        }
     }
 }

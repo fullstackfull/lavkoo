@@ -1,0 +1,339 @@
+<?php
+
+namespace Tests\Feature\Backup;
+
+use App\Console\ScheduleDefinition;
+use App\Services\Backup\BackupPlan;
+use App\Services\Backup\SealedFile;
+use App\Services\Backup\ShopBackup;
+use App\Services\Monitoring\Checks\BackupCheck;
+use App\Services\Monitoring\Support\Clock;
+use App\Services\Monitoring\Support\MonitoringSettings;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\Process\Process;
+use Tests\Support\RefusesNonTestDatabases;
+use Tests\TestCase;
+
+/** The shop copies its own database once the owner names a folder: locked, kept for the days that were chosen, sent outside where that is wanted, and put back only into an empty database. */
+class TheShopTakesItsOwnCopiesTest extends TestCase
+{
+    use RefusesNonTestDatabases;
+
+    private const TABLES = ['monitoring_settings', 'monitoring_backups', 'monitoring_events', 'audit_logs', 'things_of_the_shop', 'business_settings'];
+
+    private const SECRET = 'a-telephone-number-nobody-else-may-read';
+
+    private string $work;
+
+    private string $copies;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->refuseUnlessDisposableTestDatabase();
+
+        array_map(Schema::dropIfExists(...), self::TABLES);
+        Schema::create('monitoring_settings', function (Blueprint $table): void {
+            $table->id();
+            $table->string('key')->unique();
+            $table->text('value')->nullable();
+            $table->string('type')->default('string');
+            $table->timestamps();
+        });
+        Schema::create('monitoring_backups', function (Blueprint $table): void {
+            $table->id();
+            $table->string('kind');
+            $table->string('status');
+            $table->string('destination')->nullable();
+            $table->unsignedBigInteger('size_bytes')->nullable();
+            $table->unsignedInteger('duration_seconds')->nullable();
+            $table->text('error')->nullable();
+            $table->timestamp('started_at')->nullable();
+            $table->timestamp('finished_at')->nullable();
+            $table->timestamp('restore_tested_at')->nullable();
+            $table->string('restore_test_result')->nullable();
+            $table->timestamps();
+        });
+        Schema::create('business_settings', function (Blueprint $table): void {
+            $table->id();
+            $table->string('type');
+            $table->longText('value')->nullable();
+            $table->timestamps();
+        });
+        Schema::create('things_of_the_shop', function (Blueprint $table): void {
+            $table->id();
+            $table->string('thing');
+        });
+        DB::table('things_of_the_shop')->insert([['thing' => self::SECRET], ['thing' => 'قميص أزرق']]);
+
+        $this->work = sys_get_temp_dir() . '/own-copies-' . bin2hex(random_bytes(4));
+        $this->copies = $this->work . '/copies';
+        File::makeDirectory($this->copies, recursive: true);
+        File::makeDirectory($this->work . '/shop/storage/app/public/product', recursive: true);
+        file_put_contents($this->work . '/shop/storage/app/public/product/shirt.webp', 'a picture');
+        $this->putAShopBesideIt();
+
+        config([
+            'monitoring.connection' => null,
+            'monitoring.backup' => ['directory' => $this->copies, 'keep_days' => 7, 'hour' => 3, 'outside' => false, 'outside_disk' => 'backup_outside', 'key' => 'base64:' . base64_encode(str_repeat('k', 32))],
+        ]);
+        app(MonitoringSettings::class)->forget();
+    }
+
+    protected function tearDown(): void
+    {
+        array_map(Schema::dropIfExists(...), self::TABLES);
+        (new Process(['rm', '-rf', $this->work]))->run();
+        parent::tearDown();
+    }
+
+    public function test_without_a_folder_nothing_is_copied_and_the_clock_is_not_told_of_a_failure(): void
+    {
+        config(['monitoring.backup.directory' => null]);
+
+        $this->artisan('shop:backup --due')->expectsOutputToContain('BACKUP_DIRECTORY')->assertSuccessful();
+        $this->assertSame(0, DB::table('monitoring_backups')->count());
+        $this->assertSame('not_configured', app(BackupCheck::class)->run()->status);
+    }
+
+    public function test_the_clock_knows_the_copy_only_while_a_folder_is_named(): void
+    {
+        $tasks = function (): array {
+            ScheduleDefinition::define($schedule = new Schedule());
+
+            return array_values(array_filter(array_map(static fn ($task): string => $task->expression . strstr((string) $task->command, 'shop:'), $schedule->events()), static fn (string $task): bool => str_contains($task, 'shop:')));
+        };
+
+        $this->assertSame(['20 * * * *shop:backup --due'], $tasks());
+
+        config(['monitoring.backup.directory' => null]);
+        app(MonitoringSettings::class)->forget();
+        $this->assertSame([], $tasks());
+    }
+
+    #[DataProvider('unfitFolders')]
+    public function test_a_folder_a_browser_could_reach_is_refused(string $folder, string $why): void
+    {
+        $folder = strtr($folder, ['{shop}' => base_path(), '{work}' => $this->work]);
+        str_starts_with($folder, $this->work) && !str_ends_with($folder, 'nowhere') && File::ensureDirectoryExists($folder);
+
+        $this->assertSame($why, app(BackupPlan::class)->save(values: ['directory' => $folder]));
+        $this->assertSame(0, DB::table('monitoring_settings')->count());
+    }
+
+    public static function unfitFolders(): array
+    {
+        return [
+            'in the shop' => ['{shop}/storage', 'the_folder_for_the_copies_lies_where_a_browser_could_reach_it'],
+            'in the shop by a detour' => ['{shop}/../' . basename(dirname(__DIR__, 3)) . '/public', 'the_folder_for_the_copies_lies_where_a_browser_could_reach_it'],
+            'beside the shop, in what is served' => ['{work}/public_html/copies', 'the_folder_for_the_copies_lies_where_a_browser_could_reach_it'],
+            'no full path' => ['copies', 'the_place_has_to_be_a_full_path_that_begins_with_a_slash'],
+            'nowhere' => ['{work}/nowhere', 'the_folder_for_the_copies_does_not_exist'],
+        ];
+    }
+
+    public function test_what_the_panel_keeps_wins_over_the_file_and_an_emptied_folder_switches_the_copies_off(): void
+    {
+        $plan = app(BackupPlan::class);
+
+        $this->assertNull($plan->save(values: ['directory' => $this->copies . '/', 'keep_days' => '30', 'hour' => '5', 'outside' => true]));
+        $this->assertSame([$this->copies, 30, 5, true], [$plan->directory(), $plan->keepDays(), $plan->hour(), $plan->goesOutside()]);
+        $this->assertSame(['the_access_to_the_outside_storage_is_missing'], $plan->lacks());
+
+        $this->assertNull($plan->save(values: ['directory' => '']));
+        $this->assertFalse($plan->isOn());
+    }
+
+    public function test_a_plan_without_a_key_takes_nothing_and_stands_in_red(): void
+    {
+        config(['monitoring.backup.key' => null]);
+
+        $this->artisan('shop:backup --due')->assertFailed();
+        $this->assertSame([], File::files($this->copies));
+        $this->assertSame('failing', app(BackupCheck::class)->run()->status);
+    }
+
+    public function test_a_locked_file_opens_with_its_key_whole_and_with_nothing_else(): void
+    {
+        $key = random_bytes(32);
+        $content = random_bytes(2 * 1048576);
+        $path = $this->copies . '/a.sealed';
+        SealedFile::write(path: $path, content: str_split($content, 700001), key: $key);
+        $read = fn (string $path, string $key): string => implode('', iterator_to_array(SealedFile::read(path: $path, key: $key), false));
+
+        $this->assertSame($content, $read($path, $key));
+        $this->assertSame('0600', substr(sprintf('%o', fileperms($path)), -4));
+
+        $bytes = file_get_contents($path);
+        foreach ([
+            'cut' => substr($bytes, 0, -1), 'cut between two pieces' => substr($bytes, 0, 10 + 24 + 1048576 + 17), 'longer' => $bytes . 'x',
+            'changed' => substr_replace($bytes, chr(ord($bytes[5000]) ^ 1), 5000, 1), 'foreign' => 'PK' . $bytes, 'empty' => '',
+        ] as $how => $damaged) {
+            file_put_contents($path, $damaged);
+            $this->assertNotNull($this->refusal(fn () => $read($path, $key)), $how);
+        }
+        file_put_contents($path, $bytes);
+        $this->assertNotNull($this->refusal(fn () => $read($path, random_bytes(32))));
+    }
+
+    public function test_a_copy_is_due_once_a_day_and_a_failing_one_is_not_tried_for_ever(): void
+    {
+        $this->travelTo(now()->setTime(9, 20));
+        $row = fn (string $status, string $destination): bool => DB::table('monitoring_backups')->insert(['kind' => 'database', 'status' => $status, 'destination' => $destination, 'started_at' => Clock::stamp()]);
+        $isDue = fn (): bool => app(ShopBackup::class)->isDue();
+
+        $this->assertTrue($isDue());
+        $row('success', '/somewhere/else/by-another-script.sql');
+        $this->assertTrue($isDue());
+        $row('failed', $this->copies . '/shop-backup-a.sealed');
+        $row('failed', $this->copies . '/shop-backup-b.sealed');
+        $this->assertTrue($isDue());
+        $row('failed', $this->copies . '/shop-backup-c.sealed');
+        $this->assertFalse($isDue());
+
+        $this->travelTo(now()->addDay()->setTime(2, 20));
+        $this->assertFalse($isDue());
+        $this->travelTo(now()->setTime(3, 20));
+        $this->assertTrue($isDue());
+        $row('success', $this->copies . '/shop-backup-d.sealed');
+        $this->assertFalse($isDue());
+    }
+
+    public function test_the_key_is_written_once_and_never_shown(): void
+    {
+        config(['monitoring.backup.key' => null]);
+
+        $this->artisan('shop:backup-key')->doesntExpectOutputToContain('base64:')->assertSuccessful();
+        $first = file_get_contents($this->work . '/shop/.env');
+        $this->assertMatchesRegularExpression('/^BACKUP_KEY="?base64:[A-Za-z0-9+\/]{43}="?$/m', $first);
+
+        $this->artisan('shop:backup-key')->assertSuccessful();
+        $this->assertSame($first, file_get_contents($this->work . '/shop/.env'));
+    }
+
+    public function test_the_page_of_the_copies_says_what_the_plan_is(): void
+    {
+        config(['monitoring.backup.key' => null]);
+        $plan = app(\App\Services\Monitoring\Panels\BackupsPanel::class)->data('24h', request())['plan'];
+
+        $this->assertSame([true, false, ['the_key_that_locks_the_copies_is_missing']], [$plan['on'], $plan['ready'], $plan['lacks']]);
+        $this->assertArrayNotHasKey('key', $plan);
+    }
+
+    public function test_the_tools_of_the_shop_are_the_tools_of_a_release(): void
+    {
+        foreach (File::files(resource_path('backup-tools')) as $tool) {
+            $this->assertFileEquals(base_path('scripts/deploy/' . $tool->getFilename()), $tool->getPathname(), 'copy scripts/deploy/' . $tool->getFilename() . ' over it');
+        }
+        $this->assertCount(5, File::files(resource_path('backup-tools')));
+    }
+
+    public function test_a_dump_that_fails_is_a_failure_with_its_reason_and_leaves_nothing_behind(): void
+    {
+        file_put_contents($this->work . '/shop/.env', "DB_CONNECTION=mysql\nDB_HOST=127.0.0.1\nDB_PORT=1\nDB_DATABASE=nothing_here_test\nDB_USERNAME=nobody\nDB_PASSWORD=never-said\n");
+
+        $this->artisan('shop:backup')->doesntExpectOutputToContain('never-said')->assertFailed();
+
+        $row = DB::table('monitoring_backups')->sole();
+        $this->assertSame('failed', $row->status);
+        $this->assertNotSame('', $row->error);
+        $this->assertSame(['.shop-backup.lock'], array_values(array_diff(scandir($this->copies), ['.', '..'])));
+        $this->assertSame('failing', app(BackupCheck::class)->run()->status);
+    }
+
+    public function test_a_copy_is_taken_locked_sent_outside_and_put_back_into_an_empty_database(): void
+    {
+        $this->needARealDatabase();
+        Storage::fake('backup_outside');
+        config(['monitoring.backup.outside' => true, 'filesystems.disks.backup_outside.driver' => 'local']);
+        foreach (['20200101-030000', '20200102-030000'] as $old) {
+            file_put_contents("{$this->copies}/shop-backup-{$old}.sealed", 'old');
+            Storage::disk('backup_outside')->put("shop-backup-{$old}.sealed", 'old');
+        }
+        file_put_contents($this->copies . '/a-file-of-the-owner.zip', 'not ours');
+
+        $this->assertSame(0, Artisan::call('shop:backup --due'), Artisan::output());
+
+        $row = DB::table('monitoring_backups')->sole();
+        $this->assertSame(['success', filesize($row->destination)], [$row->status, (int) $row->size_bytes]);
+        $left = array_values(array_diff(scandir($this->copies), ['.', '..']));
+        $this->assertSame(['.shop-backup.lock', 'a-file-of-the-owner.zip', basename($row->destination)], $left);
+        $this->assertSame([basename($row->destination)], Storage::disk('backup_outside')->files());
+        $this->assertStringNotContainsString('things_of_the_shop', file_get_contents($row->destination));
+
+        $this->artisan('shop:backup --due')->assertSuccessful();
+        $this->assertSame(1, DB::table('monitoring_backups')->count());
+
+        $empty = DB::connection()->getDatabaseName() . '_back_test';
+        DB::statement("drop database if exists `{$empty}`");
+        try {
+            $this->artisan('shop:restore-backup', ['copy' => $row->destination, '--database' => $empty])->expectsOutputToContain('there is no database')->assertFailed();
+            DB::statement("create database `{$empty}` character set utf8mb4");
+            unlink($this->work . '/shop/storage/app/public/product/shirt.webp');
+
+            $restored = app(ShopBackup::class)->restore(from: $row->destination, database: $empty, key: str_repeat('k', 32));
+
+            $this->assertSame([1, 1], [$restored['listed_files'], $restored['missing_files']]);
+            $this->assertSame([self::SECRET, 'قميص أزرق'], DB::table("{$empty}.things_of_the_shop")->orderBy('id')->pluck('thing')->all());
+            $this->assertNotNull(DB::table('monitoring_backups')->value('restore_tested_at'));
+
+            DB::table("{$empty}.things_of_the_shop")->delete();
+            $this->artisan('shop:restore-backup', ['copy' => $row->destination, '--database' => $empty])->expectsOutputToContain('is not empty')->assertFailed();
+            $this->artisan('shop:restore-backup', ['copy' => $row->destination, '--database' => DB::connection()->getDatabaseName()])->expectsOutputToContain('is not empty')->assertFailed();
+            $this->assertSame([0, 2], [DB::table("{$empty}.things_of_the_shop")->count(), DB::table('things_of_the_shop')->count()]);
+        } finally {
+            DB::statement("drop database if exists `{$empty}`");
+        }
+        $this->assertSame([], glob($this->copies . '/.shop-backup-work-*'));
+    }
+
+    public function test_an_outside_copy_that_does_not_arrive_is_said_and_the_one_here_stays(): void
+    {
+        $this->needARealDatabase();
+        file_put_contents($this->work . '/no-folder', '');
+        config(['monitoring.backup.outside' => true, 'filesystems.disks.backup_outside' => ['driver' => 'local', 'root' => $this->work . '/no-folder/x', 'throw' => true]]);
+
+        $this->artisan('shop:backup')->expectsOutputToContain('the one outside')->assertFailed();
+
+        $row = DB::table('monitoring_backups')->sole();
+        $this->assertSame('failed', $row->status);
+        $this->assertFileExists($row->destination);
+    }
+
+    private function needARealDatabase(): void
+    {
+        if (DB::connection()->getDriverName() === 'sqlite') {
+            $this->markTestSkipped('SQLite has no dump; run this class with phpunit.mysql.xml.');
+        }
+    }
+
+    private function putAShopBesideIt(): void
+    {
+        $settings = DB::connection()->getConfig();
+        file_put_contents($this->work . '/shop/artisan', "<?php\n");
+        file_put_contents($this->work . '/shop/.env', implode("\n", [
+            'DB_CONNECTION=mysql', 'DB_HOST=' . ($settings['host'] ?? '127.0.0.1'), 'DB_PORT=' . ($settings['port'] ?? 1), 'DB_DATABASE=' . (($settings['driver'] ?? '') === 'sqlite' ? 'none_test' : $settings['database']),
+            'DB_USERNAME=' . ($settings['username'] ?? ''), 'DB_PASSWORD="' . ($settings['password'] ?? '') . '"', '',
+        ]));
+        $this->app->useEnvironmentPath($this->work . '/shop');
+        $this->app->useStoragePath($this->work . '/shop/storage');
+    }
+
+    private function refusal(callable $act): ?string
+    {
+        try {
+            $act();
+        } catch (\RuntimeException $exception) {
+            return $exception->getMessage();
+        }
+
+        return null;
+    }
+}

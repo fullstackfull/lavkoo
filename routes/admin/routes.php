@@ -402,6 +402,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
                 Route::post('synthetics/remove', 'removeJourney')->name('synthetics.remove');
                 Route::post('annotate', 'annotate')->name('annotate');
                 Route::post('backups/recorded', 'recordBackup')->name('backups.recorded');
+                Route::post('backups/plan', 'saveBackupPlan')->name('backups.plan');
                 Route::post('backups/restore-tested', 'recordRestoreTest')->name('backups.restore-tested');
                 Route::post('deployments/recorded', 'recordDeployment')->name('deployments.recorded');
                 Route::post('incidents/{action}/{id}', 'incident')
