@@ -6,14 +6,15 @@ The shop never makes, changes, moves or deletes a key by itself, not at an updat
 
 ## The key of the shop (`APP_KEY`)
 
-It locks cookies, signed links and the stored access data of payment, shipping and message services. A shop never runs on the key of the example file.
+It locks cookies, signed links, the stored access data of payment, shipping and message services, the accounts of the sales channels, the second factor of the platform's staff and the message addresses of their phones. A shop never runs on the key of the example file.
 
 To change it on a running shop, at a quiet hour and with a fresh copy of the database:
 
-1. In `.env`, write the present value of `APP_KEY` behind `APP_PREVIOUS_KEYS=`. What is stored already stays readable with it.
+1. In `.env`, write the present value of `APP_KEY` behind `APP_PREVIOUS_KEYS=`. What is stored already stays readable with it. Where values stand there already, put it in front of them with a comma between.
 2. `php artisan key:generate --force`, then `php artisan config:cache` where the configuration is cached.
-3. Open the settings of the payment, shipping and message services and save each one once, so that it is locked with the new key.
-4. Take `APP_PREVIOUS_KEYS` out again after that, and only after `php artisan shop:status` and a test order are well.
+3. **Leave `APP_PREVIOUS_KEYS` where it is, for good.** The old value stays there: whatever was not written again since is still locked with it, and without it staff could not sign in and services would lose their access. New values are locked with the new key alone.
+4. Look: `php artisan shop:status`, a sign-in of the staff, a test order. Then open the settings of the payment, shipping and message services and save each one once, so that they are locked with the new key.
+5. Write both lines, `APP_KEY` and `APP_PREVIOUS_KEYS`, into the password store: an older copy of the database needs the old one.
 
 ## The sign-in key of the apps
 

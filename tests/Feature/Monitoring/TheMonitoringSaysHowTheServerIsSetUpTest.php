@@ -7,11 +7,14 @@ use App\Services\Monitoring\Checks\InstallationCheck;
 use App\Services\Monitoring\InstallationReading;
 use App\Services\Security\PublishedKeys;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Laravel\Passport\Passport;
 use League\OAuth2\Server\ResourceServer;
 use ReflectionClassConstant;
+use RuntimeException;
 use Tests\TestCase;
 
 /** A shop on a key everybody has, in another mode than live, or without its worker and its clock is told so in red and in plain words, and no key is ever part of what is told. */
@@ -102,6 +105,42 @@ class TheMonitoringSaysHowTheServerIsSetUpTest extends TestCase
         $this->assertArrayHasKey('planned_tasks', $said->all());
     }
 
+    public function test_a_database_and_a_cache_that_do_not_answer_are_the_first_things_said(): void
+    {
+        config(['database.connections.away' => ['driver' => 'mysql', 'host' => '127.0.0.1', 'port' => 1, 'database' => 'x', 'username' => 'x', 'password' => 'never-said-aloud'], 'cache.stores.away' => ['driver' => 'database', 'table' => 'cache', 'connection' => 'away']]);
+        $this->assertSame([['the_database', 'good'], ['the_store_of_the_cache', 'good']], $this->firstTwo());
+
+        $before = [config('database.default'), config('cache.default')];
+        config(['database.default' => 'away', 'cache.default' => 'away']);
+        try {
+            $this->assertSame([['the_database', 'bad'], ['the_store_of_the_cache', 'bad']], $this->firstTwo());
+            $this->assertSame(1, Artisan::call('shop:status', ['--offline' => true, '--lang' => 'en']));
+            $this->assertStringContainsString('The database does not answer, so the shop is down', $said = Artisan::output());
+            $this->assertStringNotContainsString('never-said-aloud', $said);
+        } finally {
+            config(['database.default' => $before[0], 'cache.default' => $before[1]]);
+        }
+    }
+
+    public function test_the_modules_are_read_without_the_cache_and_its_failure_stands_in_the_log(): void
+    {
+        $asked = getModuleAssetsProcessingDirectory();
+        Cache::shouldReceive('rememberForever')->andThrow(new RuntimeException('the store is away'));
+        Log::shouldReceive('error')->once()->withArgs(fn (string $said): bool => str_contains($said, 'the store is away'));
+
+        $this->assertSame([$asked, $asked], [getModuleAssetsProcessingDirectory(), getModuleAssetsProcessingDirectory()]);
+    }
+
+    /** What nobody wrote again since a change is still locked with the old key, so the steps never take it away. */
+    public function test_the_steps_for_another_key_leave_the_old_value_in_its_place(): void
+    {
+        $steps = (string) file_get_contents(base_path('docs/operations/keys.md'));
+
+        $this->assertStringContainsString('Leave `APP_PREVIOUS_KEYS` where it is, for good', $steps);
+        $this->assertDoesNotMatchRegularExpression('/(take|remove|delete)[^.]*APP_PREVIOUS_KEYS/i', $steps);
+        $this->assertArrayHasKey('previous_keys', config('app'));
+    }
+
     public function test_the_command_tells_the_owner_in_both_languages_and_no_secret(): void
     {
         [$private, $public] = $this->pair();
@@ -131,6 +170,12 @@ class TheMonitoringSaysHowTheServerIsSetUpTest extends TestCase
         $this->assertSame(PublishedKeys::OWN, PublishedKeys::signingKey());
         $this->assertNotNull($this->app->make(ResourceServer::class));
         $this->assertSame([], File::files($this->keys));
+    }
+
+    /** @return list<array{0: string, 1: string}> */
+    private function firstTwo(): array
+    {
+        return array_map(static fn (array $point): array => [$point['key'], $point['state']], array_slice(app(InstallationReading::class)->atOnce(), 0, 2));
     }
 
     /** @return array{0: string, 1: string} */
