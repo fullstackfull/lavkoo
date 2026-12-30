@@ -99,9 +99,10 @@ php artisan queue:restart
 - **Old files of the program that are not used any more** are laid aside, not deleted. What the shop has and the release has not is **not** the same thing: its own languages, pictures and pages are among that. So the list is made from the other side: [`old-files.sha256`](old-files.sha256) names the files the older program had and the new one has not, each with its checksum. Only a file that is still word for word the one of the older program, and that this shop's own new program does not have either, comes on the list. First the list alone, which changes nothing:
 
 ```bash
-LC_ALL=C sha256sum -c "$SIDE/new/docs/operations/old-files.sha256" 2>/dev/null | sed -n 's/: OK$//p' | while IFS= read -r file; do
-  [ -e "$SIDE/new/$file" ] || printf '%s\n' "$file"
-done > "$SIDE/lay-aside.txt"
+while IFS= read -r line; do
+  file=${line:66}
+  if [ -f "$file" ] && [ ! -e "$SIDE/new/$file" ] && [ "$(sha256sum < "$file" | cut -c1-64)" = "${line:0:64}" ]; then printf '%s\n' "$file"; fi
+done < "$SIDE/new/docs/operations/old-files.sha256" > "$SIDE/lay-aside.txt"
 wc -l "$SIDE/lay-aside.txt"; less "$SIDE/lay-aside.txt"
 ```
 

@@ -338,7 +338,7 @@ class ShopBackup
                 continue;
             }
 
-            $seen = [];
+            $seen = [realpath("{$root}/{$folder}") => true];
             // A folder may be a link to a bigger disk. Each is entered once, or a link to a folder above itself would be followed for ever.
             $within = new RecursiveCallbackFilterIterator(
                 new RecursiveDirectoryIterator("{$root}/{$folder}", RecursiveDirectoryIterator::SKIP_DOTS | RecursiveDirectoryIterator::FOLLOW_SYMLINKS),
