@@ -88,7 +88,7 @@ final readonly class TodaysBasketForAPayment
         $kept = json_decode((string) $payment->additional_data, true) ?: [];
         $payer = isset($kept['is_guest']) && (int) $kept['is_guest'] === 0 ? User::query()->find($kept['customer_id'] ?? null) : null;
         // The address of a guest keeps the id the basket was made under.
-        $guestId = $payer !== null ? null : (($kept['customer_id'] ?? null) ?: ShippingAddress::query()->whereKey($kept['address_id'] ?? null)->value('customer_id'));
+        $guestId = $payer !== null ? null : (($kept['customer_id'] ?? null) ?: ShippingAddress::query()->where('is_guest', 1)->whereKey($kept['address_id'] ?? null)->value('customer_id'));
         $scope = new PaymentSettlementScope(
             registeredPayer: $payer,
             guestId: $guestId,
