@@ -17,15 +17,15 @@
         .form-group { margin-bottom: 14px; text-align: start; }
         .label { display: block; margin-bottom: 8px; color: var(--strong); font-size: 15px; font-weight: 700; }
         input { width: 100%; height: 54px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); font: 400 18px Montserrat, Tajawal, sans-serif; direction: ltr; text-align: left; }
-        input::placeholder { color: var(--soft); opacity: .7; }
+        input::placeholder { color: var(--soft); opacity: 1; }
         #otp { font-size: 24px; letter-spacing: .4em; text-align: center; }
         .help { margin-top: 8px; }
         .lk-card button { width: 100%; margin-top: 10px; }
         .message { display: none; margin-top: 16px; padding: 13px 16px; border-radius: 16px; font-size: 15px; text-align: start; }
         .message.is-shown { display: block; }
-        .message.error { background: #F7DEDF; color: #7A1E22; }
-        .message.success { background: #DCEBDD; color: #0B3B24; }
-        .message.info { background: #F6E9CF; color: #4A3410; }
+        .message.error { background: var(--bad-fill); color: var(--bad); }
+        .message.success { background: var(--good-fill); color: var(--good); }
+        .message.info { background: var(--warn-fill); color: var(--warn); }
         .loading { opacity: .6; pointer-events: none; }
         .security-note { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--soft); font-size: 14px; }
         .phone-display { margin-bottom: 14px; padding: 12px; border-radius: 16px; background: var(--fill); color: var(--strong); font-size: 18px; font-weight: 700; direction: ltr; }

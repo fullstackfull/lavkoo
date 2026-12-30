@@ -341,7 +341,7 @@
 .tb-thumb[data-shape="coupon"]::after { inset-inline-start: 50%; top: 50%; transform: translate(-50%,-50%);
     width: 40%; height: 6px; border-radius: 3px; background: var(--s-draw-soft); }
 .tb-thumb[data-shape="stories"]::before { inset: 14px 8px auto; height: 26px;
-    background: repeating-linear-gradient(90deg,#5b46a8 0 26px,transparent 26px 34px); }
+    background: repeating-linear-gradient(90deg,var(--s-draw) 0 26px,transparent 26px 34px); }
 .tb-thumb[data-shape="stories"]::after { inset: 46px 8px auto; height: 5px; border-radius: 7px;
     background: repeating-linear-gradient(90deg,var(--s-draw) 0 26px,transparent 26px 34px); }
 .tb-thumb[data-shape="beforeafter"]::before { inset: 10px 8px; border-radius: 7px;
