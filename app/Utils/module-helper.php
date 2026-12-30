@@ -1,5 +1,7 @@
 <?php
 
+use App\Services\Payments\BasketAPaymentStartedWith;
+use App\Services\Payments\DueOfAnEditedOrder;
 use App\Services\Payments\PricesAPaymentStartedWith;
 use App\Enums\Address\AddressChannel;
 use App\Events\AddFundToWalletEvent;
@@ -19,13 +21,14 @@ use App\Services\Marketing\MarketingConsentChoice;
 use App\Services\Notification\MessageLanguage;
 use App\Services\Payments\AuctionCommissionRegister;
 use App\Services\Payments\OneAccountPerRegistration;
+use App\Services\Payments\PaymentFollowUps;
 use App\Services\Payments\PaymentSettlementScope;
+use App\Services\Payments\PaymentThatKeptNoBasket;
+use App\Services\Payments\VisitOfAPayment;
 use App\Services\Payments\WhatWasPaidMatchesTheOrder;
 use App\Services\Payments\WalletTopUpRegister;
-use App\Services\Payments\WhatAPaymentCovered;
 use App\Services\Payments\WhatAPaymentIsWorth;
 use App\Services\Settings\StoredCredentials;
-use App\Services\Settlement\MoneyHeldUntilDelivery;
 use App\Services\Storefront\AcceptedLegalTexts;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\PaymentStorefront;
@@ -43,7 +46,23 @@ if (!function_exists('digital_payment_success')) {
     /** The gateway reports back in a request that names no storefront, so the order is built in the storefront the payment was started in. */
     function digital_payment_success($paymentData): void
     {
-        PaymentStorefront::ofThePayment(payment: $paymentData, callback: static fn () => digital_payment_place_orders($paymentData));
+        PaymentStorefront::ofThePayment(payment: $paymentData, callback: static function () use ($paymentData): void {
+            if (app(PaymentThatKeptNoBasket::class)->isLeftToAPerson(payment: $paymentData)) {
+                Log::critical('payments.paid_and_its_basket_was_not_kept', ['payment' => $paymentData['id'] ?? null, 'reference' => $paymentData['transaction_id'] ?? null]);
+                app(PaymentFollowUps::class)->orderWasNotBuilt(payment: $paymentData, why: PaymentFollowUps::BASKET_NOT_KEPT);
+
+                return;
+            }
+
+            try {
+                app(VisitOfAPayment::class)->during(payment: $paymentData, callback: static fn () => digital_payment_place_orders($paymentData));
+            } catch (\Throwable $failure) {
+                // The money is taken: written down first, and then whoever settled the payment is told as before.
+                app(PaymentFollowUps::class)->orderWasNotBuilt(payment: $paymentData, why: $failure);
+
+                throw $failure;
+            }
+        });
     }
 }
 
@@ -56,6 +75,8 @@ if (!function_exists('digital_payment_place_orders')) {
 
         // A gateway delivers a callback more than once and a recovery asks again: one payment builds one order.
         if (PaymentSettlementScope::hasOrderFor(transactionId: $paymentData['transaction_id'] ?? null)) {
+            app(PaymentFollowUps::class)->ordersStandAgainst(payment: $paymentData);
+
             return;
         }
 
@@ -147,6 +168,7 @@ if (!function_exists('digital_payment_place_orders')) {
             newCustomer: $newCustomer,
             bundleOffers: $additionalData[BundleOffers::KEPT_WITH_A_PAYMENT_AS] ?? [],
             prices: new PricesAPaymentStartedWith(lines: $additionalData[PricesAPaymentStartedWith::KEPT_WITH_A_PAYMENT_AS] ?? []),
+            basket: BasketAPaymentStartedWith::ofThePayment(additionalData: $additionalData),
         );
         $settlement->run(function () use ($additionalData, $paymentData, $newCustomer, $holder, $customerId, $isGuestInOrder, $requestObj) {
             $orderIds = OrderManager::generateOrder(data: [
@@ -163,6 +185,7 @@ if (!function_exists('digital_payment_place_orders')) {
                 // The payment's own row, whose lock is what stops two deliveries of this callback building two orders
                 // (App\Services\Payments\OneOrderPerPayment, claimed inside the order's transaction).
                 'payment_record_id' => $paymentData['id'] ?? null,
+                'payment_taken' => ['amount' => $paymentData['payment_amount'] ?? null, 'currency' => $paymentData['currency_code'] ?? null],
                 'new_customer_id' => $newCustomer ? $newCustomer['id'] : ($additionalData['new_customer_id'] ?? null),
                 'newCustomerRegister' => $newCustomer,
 
@@ -196,6 +219,7 @@ if (!function_exists('digital_payment_place_orders')) {
                     // and the one thing worth knowing about a paid payment with no order.
                     'refusal' => OrderRefused::reason(),
                 ]);
+                app(PaymentFollowUps::class)->orderWasNotBuilt(payment: $paymentData, why: PaymentFollowUps::NOTHING_TO_ORDER);
             }
             // What the gateway took against what the orders add up to (D2). Nothing compared them, so a basket that moved
             // between the payment starting and the callback arriving produced an order whose total is not the figure the
@@ -206,7 +230,11 @@ if (!function_exists('digital_payment_place_orders')) {
                 paymentAmount: $paymentData['payment_amount'] ?? null,
                 currencyCode: isset($paymentData['currency_code']) ? (string) $paymentData['currency_code'] : null,
                 orderIds: $orderIds,
+                basket: PaymentSettlementScope::current()?->basket,
             );
+            if ($orderIds !== []) {
+                app(PaymentFollowUps::class)->ordersWereBuilt(payment: $paymentData, orderIds: $orderIds, basket: PaymentSettlementScope::current()?->basket);
+            }
 
             foreach ($orderIds as $orderId) {
                 OrderManager::generateReferBonusForFirstOrder(orderId: $orderId);
@@ -275,39 +303,10 @@ if (!function_exists('customer_order_edit_record_due_payment')) {
         if (!isset($payment_data) || ($payment_data['is_paid'] ?? 0) != 1) {
             return;
         }
-        $additionalData = json_decode($payment_data['additional_data'] ?? '{}', true);
-        if (empty($additionalData['order_id'])) {
-            return;
+        $order = app(DueOfAnEditedOrder::class)->recordPaid(payment: $payment_data);
+        if ($order !== null) {
+            OrderManager::sendPushNotificationAfterDuePayment(order: $order);
         }
-        $order = Order::where('id', $additionalData['order_id'])->first();
-        // What this payment adds to what has been paid for the order. A confirmation that arrives again adds nothing. Two floats are taken from
-        // each other here, and twelve places is what the amount was stored with.
-        $due = round(($additionalData['order_amount'] ?? 0) - $order['order_amount'], 12);
-        DB::transaction(function () use ($additionalData, $payment_data, $order, $due) {
-            $order->update([
-                'edit_due_amount' => 0,
-                'order_amount' => $additionalData['order_amount'] ?? 0,
-                'payment_status' => 'paid',
-            ]);
-            OrderEditHistory::where('order_id', $additionalData['order_id'])
-                ->latest('id')
-                ->limit(1)
-                ->update([
-                    'order_due_payment_status' => 'paid',
-                    'order_due_payment_method' => $payment_data['payment_method'] ?? null,
-                    'order_due_transaction_ref' => $payment_data['transaction_id'] ?? '',
-                    'order_due_payment_note' => $payment_data['order_due_payment_note'] ?? '',
-                ]);
-            app(WhatAPaymentCovered::class)->ofADue(
-                orderId: $order['id'],
-                due: $due,
-                paidBy: WhatAPaymentCovered::GATEWAY,
-                paymentId: $payment_data['id'] ?? null,
-                reference: $payment_data['transaction_id'] ?? null,
-            );
-            app(MoneyHeldUntilDelivery::class)->add(order: $order, amount: $due);
-        });
-        OrderManager::sendPushNotificationAfterDuePayment(order: $order);
     }
 }
 if (!function_exists('customer_order_edit_pay_due_amount_failed')) {

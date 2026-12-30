@@ -7,7 +7,9 @@ use App\Services\Payments\ConcludesAGatewayReturn;
 use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Payments\GatewayAnswer;
 use App\Services\Payments\GatewayConfirmations;
+use App\Services\Payments\GatewayReferencesOfAPayment;
 use App\Services\Payments\GatewayTransactionState;
+use App\Services\Payments\SaysWhatBecameOfAPayment;
 use App\Traits\Processor;
 use Closure;
 use Illuminate\Foundation\Application;
@@ -23,7 +25,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Ramsey\Uuid\Uuid;
 
-class PaypalPaymentController extends Controller
+class PaypalPaymentController extends Controller implements SaysWhatBecameOfAPayment
 {
     use Processor;
 
@@ -112,6 +114,8 @@ class PaypalPaymentController extends Controller
                 ]
             ]));
 
+        GatewayReferencesOfAPayment::keep(payment: $data, reference: $order->text('id'));
+
         // PayPal names the page it wants the customer sent to by one word or the other, depending on how the order was asked for.
         $links = $this->placesOf(answer: $order, list: 'links', named: 'rel');
         $page = $links['approve'] ?? $links['payer-action'] ?? null;
@@ -158,6 +162,15 @@ class PaypalPaymentController extends Controller
         }
 
         return $this->payment_response($payment, app(ConcludesAGatewayReturn::class)->pageFor(gateway: self::GATEWAY, payment: $payment, state: $state));
+    }
+
+    /** An order the customer agreed to and never came back from is not captured here: its money is taken only while the customer looks on. */
+    public function whatBecameOf(PaymentRequest $payment): GatewayTransactionState
+    {
+        return GatewayReferencesOfAPayment::theOneThatWasPaid(
+            payment: $payment,
+            ask: fn (string $id): GatewayTransactionState => $this->stateOf(order: $this->order(id: $id), id: $id),
+        );
     }
 
     /** The order the customer is sent back with, empty for anything that is none of PayPal's. */

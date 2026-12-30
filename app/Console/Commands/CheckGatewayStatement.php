@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Services\Payments\GatewayStatementCheck;
+use App\Services\Payments\GatewayStatementFile;
 use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Console\Command;
 
@@ -14,10 +15,7 @@ use Illuminate\Console\Command;
  * which is not the evidence the recovery sweep settles on (the gateway's own API answer, under its own
  * switch).
  *
- * The file is an ordinary CSV with a header row naming at least a reference, an amount and a currency.
- * Providers spell those differently, so a few names are accepted for each; a header that names none of
- * them is refused with the names it looked for rather than parsed by position, because reading a column
- * of amounts as a column of references would produce a report full of confident nonsense.
+ * What the file has to look like is said by {@see GatewayStatementFile}.
  */
 class CheckGatewayStatement extends Command
 {
@@ -26,16 +24,6 @@ class CheckGatewayStatement extends Command
                             {file : A CSV of the gateway settlement lines}';
 
     protected $description = 'Compare a gateway statement with recorded payments, per company and currency (writes nothing)';
-
-    /** The column names each field is accepted under, lower-cased and with spaces and hyphens read as underscores. */
-    private const COLUMNS = [
-        'reference' => ['reference', 'transaction_id', 'transaction', 'txn_id', 'id', 'gateway_reference'],
-        'amount' => ['amount', 'amount_cents', 'total', 'gross', 'paid_amount', 'settlement_amount'],
-        'currency' => ['currency', 'currency_code', 'iso_currency'],
-    ];
-
-    /** A settlement file is a few thousand lines; anything far larger is not the file the operator meant to give. */
-    private const MOST_BYTES = 20 * 1024 * 1024;
 
     public function handle(GatewayStatementCheck $check, StorefrontCurrency $currencies): int
     {
@@ -48,15 +36,18 @@ class CheckGatewayStatement extends Command
             return self::FAILURE;
         }
 
-        if (filesize($file) > self::MOST_BYTES) {
-            $this->error(sprintf('%s is larger than %d MB, which is not a settlement statement.', $file, self::MOST_BYTES / 1024 / 1024));
+        if (filesize($file) > GatewayStatementFile::MOST_KILOBYTES * 1024) {
+            $this->error(sprintf('%s is larger than %d MB, which is not a settlement statement.', $file, GatewayStatementFile::MOST_KILOBYTES / 1024));
 
             return self::FAILURE;
         }
 
-        $lines = $this->read(file: $file);
+        $lines = GatewayStatementFile::read(file: $file);
 
         if ($lines === null) {
+            $this->error('The header names no reference, amount or currency column. Looked for: '
+                . implode('; ', array_map(static fn (string $field, array $names): string => $field . ' = ' . implode('/', $names), array_keys(GatewayStatementFile::COLUMNS), GatewayStatementFile::COLUMNS)));
+
             return self::FAILURE;
         }
 
@@ -84,6 +75,7 @@ class CheckGatewayStatement extends Command
         );
 
         foreach ([
+            'not_read' => 'The amount is not clear, so the line was not compared',
             'in_the_statement_only' => 'The gateway took money this shop has no settled payment for',
             'recorded_only' => 'Settled here and in no line of the statement',
             'amount_differs' => 'The same reference for two different amounts',
@@ -102,77 +94,5 @@ class CheckGatewayStatement extends Command
         $this->info('Nothing was written. A payment is settled by the recovery sweep or by a gateway confirmation, never by a statement.');
 
         return self::SUCCESS;
-    }
-
-    /**
-     * @return list<array{reference: string, amount: string, currency: string}>|null null when the header names no usable column
-     */
-    private function read(string $file): ?array
-    {
-        $handle = fopen($file, 'rb');
-
-        if ($handle === false) {
-            $this->error("Cannot open {$file}.");
-
-            return null;
-        }
-
-        $header = fgetcsv($handle);
-        $positions = $this->positionsIn(header: is_array($header) ? $header : []);
-
-        if ($positions === null) {
-            fclose($handle);
-            $this->error('The header names no reference, amount or currency column. Looked for: '
-                . implode('; ', array_map(static fn (string $field, array $names): string => $field . ' = ' . implode('/', $names), array_keys(self::COLUMNS), self::COLUMNS)));
-
-            return null;
-        }
-
-        $lines = [];
-
-        while (($row = fgetcsv($handle)) !== false) {
-            if ($row === [null] || $row === []) {
-                continue;
-            }
-
-            $lines[] = [
-                'reference' => trim((string) ($row[$positions['reference']] ?? '')),
-                'amount' => trim((string) ($row[$positions['amount']] ?? '0')),
-                'currency' => trim((string) ($row[$positions['currency']] ?? '')),
-            ];
-        }
-
-        fclose($handle);
-
-        return $lines;
-    }
-
-    /**
-     * @param list<string|null> $header
-     *
-     * @return array{reference: int, amount: int, currency: int}|null
-     */
-    private function positionsIn(array $header): ?array
-    {
-        $normalised = [];
-        foreach ($header as $index => $name) {
-            $normalised[strtolower(str_replace([' ', '-'], '_', trim((string) $name)))] = $index;
-        }
-
-        $positions = [];
-        foreach (self::COLUMNS as $field => $names) {
-            foreach ($names as $name) {
-                if (array_key_exists($name, $normalised)) {
-                    $positions[$field] = $normalised[$name];
-                    break;
-                }
-            }
-
-            if (!array_key_exists($field, $positions)) {
-                return null;
-            }
-        }
-
-        return $positions;
     }
 }

@@ -169,6 +169,38 @@ class VisitorContext
         }
     }
 
+    /**
+     * This visit, to be kept with something that finishes in a request that is not the visitor's: a payment, whose gateway reports it from a server of its own.
+     *
+     * @return array<string, scalar|null>|null null for a visitor nothing can be recorded about
+     */
+    public function toKeep(Request $request): ?array
+    {
+        $this->resolve($request);
+        $sessionId = $this->sessionId($request);
+
+        return $this->visitorId === null || $sessionId === null ? null : [
+            'visitor' => $this->visitorId, 'session' => $sessionId, 'user_type' => $this->userType, 'user_id' => $this->userId,
+            'is_bot' => $this->isBot, 'is_internal' => $this->isInternal,
+        ];
+    }
+
+    /**
+     * The visit that was kept, whatever the request of this moment says of itself.
+     *
+     * @param array<string, scalar|null> $kept as {@see self::toKeep()} wrote it, or empty
+     */
+    public static function ofAKeptVisit(array $kept): self
+    {
+        $context = app()->build(self::class);
+        $context->resolved = true;
+        [$context->visitorId, $context->sessionId] = [$kept['visitor'] ?? null, isset($kept['session']) ? (int) $kept['session'] : null];
+        [$context->userType, $context->userId] = [$kept['user_type'] ?? null, isset($kept['user_id']) ? (int) $kept['user_id'] : null];
+        [$context->isBot, $context->isInternal] = [(bool) ($kept['is_bot'] ?? false), (bool) ($kept['is_internal'] ?? false)];
+
+        return $context;
+    }
+
     public function isBot(): bool
     {
         return $this->isBot;

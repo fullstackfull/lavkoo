@@ -4,11 +4,16 @@ namespace App\Console\Commands;
 
 use App\Console\Commands\Concerns\PrintsInspectionReports;
 use App\Console\Commands\Concerns\ReadsAnEvidenceFile;
+use App\Services\Fulfillment\Readiness\Compatibility\CompatibilityCheck;
 use App\Services\Fulfillment\Readiness\Compatibility\CompatibilityOptions;
+use App\Services\Fulfillment\Readiness\Compatibility\CompatibilityReport;
 use App\Services\Fulfillment\Readiness\Compatibility\ReadOnlyProbe;
 use App\Services\Fulfillment\Readiness\Compatibility\ReadOnlyRunner;
 use App\Services\Orders\Reconciliation\OrderMoneyReconciler;
 use App\Services\Orders\Reconciliation\OrderReconciliationOptions;
+use App\Services\Payments\ChecksOfTheMoney;
+use App\Services\Payments\DifferencesOfACheck;
+use Closure;
 use Illuminate\Console\Command;
 
 /**
@@ -27,6 +32,7 @@ class OrdersReconcileCommand extends Command
         {--connection= : database connection to inspect (default: the application default)}
         {--expect-database= : refuse to run unless the connected database has exactly this name}
         {--allow-production-read-only : run although APP_ENV is production (it only reads)}
+        {--only-new : fail only for a difference that the last run with this option did not find; every difference is still printed}
         {--json : print the report as JSON}';
 
     protected $description = 'Read-only proof that orders, payments, settlements and refunds agree, by market and by currency, with every difference classed (A to E)';
@@ -50,7 +56,14 @@ class OrdersReconcileCommand extends Command
 
     public function handle(ReadOnlyRunner $runner, OrderMoneyReconciler $reconciler): int
     {
-        $options = $this->reconciliationOptions();
+        if ($this->option('only-new') && ($this->option('connection') || $this->option('explained'))) {
+            $this->error('--only-new remembers what the shop itself has open: it goes with neither --connection nor --explained.');
+
+            return self::FAILURE;
+        }
+
+        $differences = new DifferencesOfACheck(check: ChecksOfTheMoney::ORDERS);
+        $options = $this->reconciliationOptions(seesEach: $this->option('only-new') ? $differences->add(...) : null);
         if (is_string($options)) {
             $this->error($options);
 
@@ -67,15 +80,31 @@ class OrdersReconcileCommand extends Command
             static fn (ReadOnlyProbe $probe): array => $reconciler->checks(probe: $probe, options: $options),
         );
 
+        $new = $differences->newOnes();
+        if ($this->option('only-new') && !$this->option('json')) {
+            array_map($this->line(...), $differences->lines());
+        }
+
         $this->option('json')
             ? $this->printReportAsJson($report)
             : $this->printReportAsTable($report, 'Class E blocks a migration of money. A, B and C are counted so that they can be judged; D needs evidence an operator wrote down. Nothing was written to the database.');
 
-        return $report->hasFailures() ? self::FAILURE : self::SUCCESS;
+        if (!$this->option('only-new') || $this->couldNotLook(report: $report)) {
+            return $report->hasFailures() ? self::FAILURE : self::SUCCESS;
+        }
+        $differences->remember();
+
+        return $new === [] ? self::SUCCESS : self::FAILURE;
+    }
+
+    /** A run that was refused, or that failed at something else than a difference, says nothing about what is open. */
+    private function couldNotLook(CompatibilityReport $report): bool
+    {
+        return array_filter($report->checks, static fn (CompatibilityCheck $check): bool => $check->status === CompatibilityCheck::FAIL && !str_starts_with($check->name, 'class E: ')) !== [];
     }
 
     /** @return OrderReconciliationOptions|string the options, or what is wrong with the ones the operator gave */
-    private function reconciliationOptions(): OrderReconciliationOptions|string
+    private function reconciliationOptions(?Closure $seesEach): OrderReconciliationOptions|string
     {
         if (preg_match('/^\d{1,9}$/', (string) $this->option('list-unexplained')) !== 1) {
             return '--list-unexplained must be a whole number that is not negative.';
@@ -89,6 +118,6 @@ class OrdersReconcileCommand extends Command
 
         return is_string($explained)
             ? $explained
-            : new OrderReconciliationOptions(explained: $explained, listUnexplained: (int) $this->option('list-unexplained'));
+            : new OrderReconciliationOptions(explained: $explained, listUnexplained: (int) $this->option('list-unexplained'), seesEach: $seesEach);
     }
 }

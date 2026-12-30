@@ -4,7 +4,9 @@ namespace App\Services\Payments;
 
 use App\Models\PaymentRequest;
 use App\Services\Storefront\StorefrontCurrency;
+use Carbon\CarbonInterface;
 use Illuminate\Container\Attributes\Singleton;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * What a gateway says it took, against what this shop recorded, per company and per currency (D2-16).
@@ -40,6 +42,8 @@ final class GatewayStatementCheck
     /** The company key a payment that names no company is reported under: the platform's own row. */
     public const PLATFORM = 'platform';
 
+    private const REFERENCES_AT_ONCE = 500;
+
     public function __construct(
         private readonly PaymentAccountBinding $binding,
         private readonly StorefrontCurrency $currencies,
@@ -47,31 +51,43 @@ final class GatewayStatementCheck
     }
 
     /**
-     * @param list<array{reference: string, amount: int|float|string, currency: string}> $statement the gateway's settlement lines
+     * @param list<array{reference: string, amount: int|float|string|null, currency: string, line?: int, written?: string}> $statement the gateway's settlement lines; one
+     *                                   whose amount is null was not to be read: it is named, and its payment is said to be neither right nor missing
+     * @param CarbonInterface|null $from with $to, the period the statement is of: a payment settled outside it is matched where a line names it, and
+     *                                   is not reported as missing from the statement
      *
      * @return array{
      *     per_market: array<string, array{company: string, market: ?string, currency: string, lines: int, statement_minor: int, recorded_minor: int, matched: int}>,
      *     in_the_statement_only: list<array{reference: string, amount: string, currency: string}>,
      *     recorded_only: list<array{payment: string, reference: string, amount: string, currency: string, company: string}>,
      *     amount_differs: list<array{reference: string, statement: string, recorded: string, currency: string, company: string}>,
-     *     currency_differs: list<array{reference: string, statement: string, recorded: string}>
+     *     currency_differs: list<array{reference: string, statement: string, recorded: string}>,
+     *     not_read: list<array{line: int|null, reference: string, written: string, currency: string}>
      * }
      */
-    public function compare(string $gateway, array $statement): array
+    public function compare(string $gateway, array $statement, ?CarbonInterface $from = null, ?CarbonInterface $to = null): array
     {
-        $recorded = $this->recordedPayments(gateway: $gateway);
+        $recorded = $from === null || $to === null
+            ? $this->recordedPayments(payments: $this->settledPayments(gateway: $gateway))
+            : $this->paymentsOfThePeriod(gateway: $gateway, statement: $statement, from: $from, to: $to);
         $found = [
             'per_market' => [],
             'in_the_statement_only' => [],
             'recorded_only' => [],
             'amount_differs' => [],
             'currency_differs' => [],
+            'not_read' => [],
         ];
 
         foreach ($statement as $line) {
             $reference = trim((string) ($line['reference'] ?? ''));
             $currency = strtoupper(trim((string) ($line['currency'] ?? '')));
-            $amount = (string) ($line['amount'] ?? '0');
+            if (!is_numeric($line['amount'] ?? null)) {
+                $found['not_read'][] = ['line' => $line['line'] ?? null, 'reference' => $reference, 'written' => (string) ($line['written'] ?? $line['amount'] ?? ''), 'currency' => $currency];
+                unset($recorded[$reference]);
+                continue;
+            }
+            $amount = (string) $line['amount'];
 
             if ($reference === '' || $currency === '') {
                 // A line that names no transaction or no currency cannot be compared with anything, and
@@ -131,20 +147,43 @@ final class GatewayStatementCheck
     }
 
     /**
-     * Every settled payment of this gateway, by the GATEWAY's own reference, with the company and market
-     * it was taken for as the payment froze them.
+     * What was settled in the period, and beside it whatever the statement names that was settled at another time.
+     *
+     * @param list<array{reference: string, amount: int|float|string, currency: string}> $statement
      *
      * @return array<string, array{payment: string, amount: string, currency: string, company: string, market: ?string}>
      */
-    private function recordedPayments(string $gateway): array
+    private function paymentsOfThePeriod(string $gateway, array $statement, CarbonInterface $from, CarbonInterface $to): array
+    {
+        $recorded = $this->recordedPayments(payments: $this->settledPayments(gateway: $gateway)->whereBetween('updated_at', [$from, $to]));
+        $elsewhere = array_diff(array_unique(array_map(static fn (array $line): string => trim((string) ($line['reference'] ?? '')), $statement)), array_map(strval(...), array_keys($recorded)));
+
+        foreach (array_chunk($elsewhere, self::REFERENCES_AT_ONCE) as $references) {
+            $recorded += $this->recordedPayments(payments: $this->settledPayments(gateway: $gateway)->whereIn('transaction_id', $references));
+        }
+
+        return $recorded;
+    }
+
+    /** @return Builder<PaymentRequest> */
+    private function settledPayments(string $gateway): Builder
+    {
+        return PaymentRequest::query()->where('payment_method', $gateway)->where('is_paid', 1)->whereNotNull('transaction_id');
+    }
+
+    /**
+     * Settled payments by the GATEWAY's own reference, with the company and market each was taken for as the
+     * payment froze them.
+     *
+     * @param Builder<PaymentRequest> $payments
+     *
+     * @return array<string, array{payment: string, amount: string, currency: string, company: string, market: ?string}>
+     */
+    private function recordedPayments(Builder $payments): array
     {
         $byReference = [];
 
-        PaymentRequest::query()
-            ->where('payment_method', $gateway)
-            ->where('is_paid', 1)
-            ->whereNotNull('transaction_id')
-            ->orderBy('created_at')
+        $payments->orderBy('created_at')->orderBy('id')
             ->each(function (PaymentRequest $payment) use (&$byReference): void {
                 $reference = trim((string) $payment->transaction_id);
 

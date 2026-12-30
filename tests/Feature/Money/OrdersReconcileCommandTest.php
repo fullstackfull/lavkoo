@@ -5,10 +5,13 @@ namespace Tests\Feature\Money;
 use App\Services\Orders\Reconciliation\NotJudged;
 use App\Services\Orders\Reconciliation\OrderDifference;
 use App\Services\Orders\Reconciliation\OrderMoneyReader;
+use App\Services\Payments\ChecksOfTheMoney;
+use App\Services\Payments\DifferencesOfACheck;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Tests\Support\BuildsTheOrderMoneyWorld;
 use Tests\Support\CapturesTableState;
 use Tests\TestCase;
@@ -295,6 +298,26 @@ class OrdersReconcileCommandTest extends TestCase
         [$exitCode, $report] = $this->reconcile(['--explained' => $this->evidence]);
         $this->assertSame(1, $exitCode);
         $this->assertSame([OrderDifference::SettlementMissing->value => 1], $this->unexplained($report));
+    }
+
+    /** The nightly run warns once of a difference; the page keeps it for as long as it is there. */
+    public function test_a_run_that_looks_for_new_differences_warns_of_each_of_them_once(): void
+    {
+        Storage::fake('local');
+        $look = fn (): int => Artisan::call(ChecksOfTheMoney::ORDERS);
+        $open = static fn (): int => DifferencesOfACheck::lastFoundBy(check: ChecksOfTheMoney::ORDERS)['count'];
+
+        $this->assertSame([0, 0], [$look(), $open()]);
+        $this->plant(OrderDifference::SettlementMissing);
+        $this->assertSame([1, 1], [$look(), $open()], 'new since the last run');
+        $this->assertSame([0, 1], [$look(), $open()], 'known, and still open');
+        $this->assertStringContainsString('Differences: 1, new since the last run: 0.', Artisan::output());
+        $this->plant(OrderDifference::RefundWithoutOrder);
+        $this->assertSame([1, 2], [$look(), $open()], 'a new one beside an old one');
+        $this->assertSame(1, $this->reconcile()[0], 'without the option every open difference still fails');
+
+        $this->artisan('orders:reconcile', ['--only-new' => true, '--expect-database' => 'another_one'])->assertExitCode(1);
+        $this->assertSame(2, $open(), 'a run that was refused forgets nothing');
     }
 
     public function test_an_evidence_file_with_a_line_that_is_not_an_id_is_refused_whole(): void

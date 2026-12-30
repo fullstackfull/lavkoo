@@ -934,6 +934,17 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
         // snapshots and settlements.
         Route::get('reconciliation', [\App\Http\Controllers\Admin\Marketplace\ReconciliationController::class, 'index'])->name('reconciliation');
 
+        // On the same page: the payments that wait for a person, and a gateway's own statement beside what the shop recorded.
+        Route::group(['prefix' => 'reconciliation/payments', 'as' => 'reconciliation.payments.'], function () {
+            Route::controller(\App\Http\Controllers\Admin\Marketplace\PaymentCaseController::class)->group(function () {
+                Route::post('statement', 'compare')->name('statement');
+                Route::post('follow-up', 'switchTheFollowUp')->name('follow-up');
+                Route::post('{case}/try-again', 'tryAgain')->whereNumber('case')->name('try-again');
+                Route::post('{case}/todays-basket', 'orderTodaysBasket')->whereNumber('case')->name('todays-basket');
+                Route::post('{case}/close', 'close')->whereNumber('case')->name('close');
+            });
+        });
+
         // Batch & expiry tracking (Stage C): dated batches, expiry visibility, and write-off of
         // expired stock through the inventory adjustment path.
         Route::group(['prefix' => 'batches', 'as' => 'batches.'], function () {

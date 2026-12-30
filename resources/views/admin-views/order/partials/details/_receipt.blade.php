@@ -116,6 +116,8 @@
         </div>
     @endif
 
+    @include('partials.order._paid-less-than-it-costs')
+
     <div class="k-order__paid">
         <div>
             <b>{{ translate($order['payment_method']) }}</b>

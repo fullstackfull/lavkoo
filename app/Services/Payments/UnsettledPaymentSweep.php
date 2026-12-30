@@ -143,7 +143,7 @@ final class UnsettledPaymentSweep
             return;
         }
 
-        $this->successHook->run(payment: $payment);
+        app(PaymentThatKeptNoBasket::class)->withNobodyThere(fn () => $this->successHook->run(payment: $payment));
     }
 
     /**

@@ -10,6 +10,7 @@ use App\Services\Payments\GatewayAnswer;
 use App\Services\Payments\GatewayReturnLog;
 use App\Services\Payments\GatewayTransactionState;
 use App\Services\Payments\PaymentGatewayMode;
+use App\Services\Payments\SaysWhatBecameOfAPayment;
 use App\Traits\Processor;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Client\PendingRequest;
@@ -275,7 +276,7 @@ class LiqPay
     }
 }
 
-class LiqPayController extends Controller
+class LiqPayController extends Controller implements SaysWhatBecameOfAPayment
 {
     use Processor;
 
@@ -338,6 +339,12 @@ class LiqPayController extends Controller
         $state = $this->outcomeFor(payment: $payment, sent: $sent);
 
         return $this->payment_response($payment, app(ConcludesAGatewayReturn::class)->pageFor(gateway: LiqPay::GATEWAY, payment: $payment, state: $state));
+    }
+
+    /** LiqPay knows a payment by its own id, so nothing else is kept to ask it with. */
+    public function whatBecameOf(PaymentRequest $payment): GatewayTransactionState
+    {
+        return $this->outcomeFor(payment: $payment, sent: GatewayAnswer::of(decoded: null));
     }
 
     /** What the request carries under LiqPay's signature, or, where it carries nothing of LiqPay's, its answer to a question of the shop's own. */

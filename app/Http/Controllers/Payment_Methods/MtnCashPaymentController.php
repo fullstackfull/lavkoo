@@ -8,6 +8,7 @@ use App\Models\MtnCashTerminal;
 use App\Services\Payments\ConcludesAGatewayReturn;
 use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Payments\GatewayTransactionState;
+use App\Services\Payments\SaysWhatBecameOfAPayment;
 use App\Traits\Processor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,7 +21,7 @@ use App\Models\PaymentRequest;
 use Illuminate\Support\Str;
 
 
-class MtnCashPaymentController extends Controller
+class MtnCashPaymentController extends Controller implements SaysWhatBecameOfAPayment
 {
     use Processor;
 
@@ -29,6 +30,9 @@ class MtnCashPaymentController extends Controller
 
     /** The only money MTN Cash takes. */
     private const CURRENCY = 'SYP';
+
+    /** The one status of an invoice that says its money was taken. */
+    private const PAID = 9;
 
     private array $configValues = [];
 
@@ -925,6 +929,17 @@ private function stateOf(PaymentRequest $payment, MtnCashTransaction $transactio
             minorUnits: CurrencyMinorUnit::of(amount: $payment->payment_amount, currencyCode: $payment->currency_code),
             currency: self::CURRENCY,
         );
+}
+
+/** MTN is asked about the invoice this server made for the payment. */
+public function whatBecameOf(PaymentRequest $payment): GatewayTransactionState
+{
+    $transaction = MtnCashTransaction::query()->where('payment_id', $payment->id)->latest('id')->first();
+    $invoice = $transaction === null ? [] : $this->getInvoiceFromMtn((int) $transaction->invoice);
+
+    return ($invoice['success'] ?? false) && (int) $invoice['data']['Status'] === self::PAID
+        ? $this->stateOf(payment: $payment, transaction: $transaction, invoiceData: $invoice['data'])
+        : GatewayTransactionState::unknown();
 }
 
 private function isTheFigureOf(PaymentRequest $payment, mixed $stated): bool

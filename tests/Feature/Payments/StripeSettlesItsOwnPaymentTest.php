@@ -11,8 +11,10 @@ use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Models\PaymentRequest;
+use App\Services\Payments\ConcludesAGatewayReturn;
 use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Payments\GatewayConfirmations;
+use App\Services\Payments\GatewaysThatCanBeAsked;
 use Closure;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -242,6 +244,28 @@ class StripeSettlesItsOwnPaymentTest extends TestCase
         $this->get('/payment/stripe/success?payment_session_id=cs_of_the_test&payment_id=' . Str::uuid())->assertRedirectContains('payment-fail');
 
         $this->assertNothingHappenedTo($payment);
+    }
+
+    public function test_a_session_whose_customer_never_came_back_is_asked_about_and_settles_its_payment_once(): void
+    {
+        $payment = $this->aWaitingPayment();
+        $this->get('/payment/stripe/token?payment_id=' . $payment->id)->assertOk();
+        $this->stripeSays(for: $payment, said: ['payment_status' => 'unpaid', 'status' => 'open']);
+        $this->assertFalse($this->isSettledByAsking($payment));
+        $this->assertNothingHappenedTo($payment);
+
+        $this->stripeSays(for: $payment);
+        $this->assertTrue($this->isSettledByAsking($payment));
+        $this->theCustomerComesBack($payment);
+
+        $this->assertSettledOnce($payment);
+    }
+
+    private function isSettledByAsking(PaymentRequest $payment): bool
+    {
+        $said = GatewaysThatCanBeAsked::named('stripe')->whatBecameOf($payment->refresh());
+
+        return app(ConcludesAGatewayReturn::class)->settleWhereItWasPaid(gateway: 'stripe', payment: $payment, state: $said);
     }
 
     private function aWaitingPayment(float $amount = 100, string $currency = 'SAR'): PaymentRequest

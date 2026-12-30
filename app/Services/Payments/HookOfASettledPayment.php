@@ -8,6 +8,7 @@ use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Throwable;
 
 /**
  * Runs what a payment that has just been settled causes, and keeps hold of the one case in which it may not be caused yet (axis-d:811).
@@ -17,14 +18,30 @@ use Illuminate\Support\Facades\Schema;
  * What is left for the operator is a critical line and the payment itself, marked as held, which `payments:credit-held-top-ups` lists, and credits once
  * the rate is back.
  *
- * Every other failure of a hook goes on to whoever settled the payment, as it always has: this knows what to do about one of them and not about the
- * rest. MyFatoorah keeps a register of its own for a hook that did not finish, and runs it again from there.
+ * An order that could not be written is not the customer's to read either. It stands in the register of what is still to be done
+ * ({@see PaymentFollowUps}), is written again from there, and the customer is told in words of their own.
+ *
+ * Every other failure of a hook goes on to whoever settled the payment, as it always has, and what was paid for and not carried out stands in the same
+ * register. MyFatoorah keeps a register of its own for a hook that did not finish, and runs it again from there.
  */
 #[Singleton]
 final class HookOfASettledPayment
 {
     /** The name a held payment is marked under in its own `additional_data`. */
     public const HELD = 'held_credit';
+
+    /** The hook that writes the orders of a basket, and that may run any number of times: one payment has its orders once. */
+    public const WRITES_THE_ORDERS = 'digital_payment_success';
+
+    public function __construct(private readonly PaymentFollowUps $followUps)
+    {
+    }
+
+    /** @param PaymentRequest|array<string, mixed> $payment */
+    public static function writesTheOrdersOf(PaymentRequest|array $payment): bool
+    {
+        return ($payment['success_hook'] ?? null) === self::WRITES_THE_ORDERS;
+    }
 
     public function run(PaymentRequest $payment): void
     {
@@ -35,9 +52,51 @@ final class HookOfASettledPayment
 
         try {
             call_user_func($hook, $payment);
+            $this->listWhereNothingCameOfIt(payment: $payment);
         } catch (PaymentConversionNotSettledException $refusal) {
             $this->hold(payment: $payment, refusal: $refusal);
+        } catch (Throwable $failure) {
+            if ($hook !== self::WRITES_THE_ORDERS || !$this->followUps->isReady()) {
+                $this->listUnlessItIsCarriedOut(payment: $payment);
+
+                throw $failure;
+            }
+            report($failure);
         }
+    }
+
+    /** For a payment that is no order and broke off. One that broke off after its money was credited, over a letter for example, has nothing left to do. */
+    public function listUnlessItIsCarriedOut(PaymentRequest $payment): void
+    {
+        if (!self::writesTheOrdersOf(payment: $payment) && rescue(fn (): ?bool => $this->isCarriedOut(payment: $payment)) !== true) {
+            $this->followUps->orderWasNotBuilt(payment: $payment, why: PaymentFollowUps::NOT_CARRIED_OUT);
+        }
+    }
+
+    /** A wallet that refuses a credit, and a due whose order is gone, end without a word. */
+    public function listWhereNothingCameOfIt(PaymentRequest $payment): void
+    {
+        if (rescue(fn (): ?bool => $this->isCarriedOut(payment: $payment->refresh())) === false) {
+            $this->followUps->orderWasNotBuilt(payment: $payment, why: PaymentFollowUps::NOT_CARRIED_OUT);
+        }
+    }
+
+    /** Whether a wallet was credited, or a due recorded, for this payment. Null where nothing says so: an order, or a kind of payment that leaves no such mark. */
+    public function isCarriedOut(PaymentRequest $payment): ?bool
+    {
+        return match ($payment->success_hook) {
+            'add_fund_to_wallet_success' => Schema::hasTable(WalletTopUpRegister::TABLE)
+                ? DB::table(WalletTopUpRegister::TABLE)->where('payment_request_id', $payment->id)->exists()
+                : null,
+            'customer_order_edit_pay_due_amount_success' => app(DueOfAnEditedOrder::class)->wasRecorded(payment: $payment),
+            default => null,
+        };
+    }
+
+    /** Whether a person may have it carried out again: only where a second time cannot credit anything twice, and a rate that is missing is not what it waits for. */
+    public function mayRunAgain(PaymentRequest $payment): bool
+    {
+        return $this->isCarriedOut(payment: $payment) === false && !isset((json_decode((string) $payment->additional_data, true) ?: [])[self::HELD]);
     }
 
     /**

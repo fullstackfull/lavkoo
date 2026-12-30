@@ -240,6 +240,16 @@
         "kind": "page",
         "address": "/admin/marketplace/reconciliation",
         "seen by": "the head office",
+        "forms": [
+            "admin.marketplace.reconciliation.payments.close",
+            "admin.marketplace.reconciliation.payments.follow-up",
+            "admin.marketplace.reconciliation.payments.statement",
+            "admin.marketplace.reconciliation.payments.todays-basket",
+            "admin.marketplace.reconciliation.payments.try-again"
+        ],
+        "tables": 5,
+        "fields": 5,
+        "uploads": 1,
         "old look": 0,
         "state": "composed",
         "composed": "Two columns that must say the same, tied by two rings where they agree and with the gap written between them where they do not; every difference names its shop or settlement and leads to it."

@@ -125,7 +125,7 @@ class AGatewayConfirmationSettlesItsOwnPaymentTest extends TestCase
         $paid = $this->anUnpaidTopUp(amount: 100);
         $this->openTheReturn($this->aSignedReturn(transaction: '4455667', amount: 100), forPayment: $paid)->assertRedirectContains('payment-success');
 
-        $this->openTheReturn($this->aSignedReturn(transaction: '7788990', amount: 100), forPayment: $paid)->assertRedirectContains('payment-fail');
+        $this->openTheReturn($this->aSignedReturn(transaction: '7788990', amount: 100), forPayment: $paid)->assertRedirectContains('payment-success');
 
         $this->assertSame(self::OPENING_BALANCE + 100, $this->walletBalanceOf($this->customer));
         $this->assertSame(1, DB::table('wallet_transactions')->count());

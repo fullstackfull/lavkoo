@@ -10,6 +10,8 @@ use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Models\PaymentRequest;
+use App\Services\Payments\ConcludesAGatewayReturn;
+use App\Services\Payments\GatewaysThatCanBeAsked;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -201,6 +203,24 @@ class AnMtnCashInvoiceSettlesThePaymentItWasMadeForTest extends TestCase
     private function confirm(string $payment): TestResponse
     {
         return $this->post('/payment/mtn-cash/confirm', ['payment_id' => $payment, 'otp' => '123456']);
+    }
+
+    public function test_an_invoice_whose_customer_never_came_back_is_asked_about_and_settles_its_payment_once(): void
+    {
+        $payment = PaymentRequest::findOrFail($this->aPaymentWithAnInvoice(invoice: 26010110000012, amount: 1000));
+        $ask = static fn (): bool => app(ConcludesAGatewayReturn::class)->settleWhereItWasPaid(
+            gateway: 'mtn_cash',
+            payment: $payment,
+            state: GatewaysThatCanBeAsked::named('mtn_cash')->whatBecameOf($payment),
+        );
+        $this->assertFalse($ask(), 'MTN is still waiting for it');
+
+        $this->receipts[26010110000012] = ['Status' => self::PAID, 'Invoice' => 26010110000012, 'Transaction' => 'T-1'];
+        $this->assertTrue($ask());
+        $this->assertTrue($ask());
+
+        $this->assertSame([$payment->id], self::$settled);
+        $this->assertSame([1, 'T-1'], $this->paidAndBy($payment->id));
     }
 
     private function aPayment(float $amount): string

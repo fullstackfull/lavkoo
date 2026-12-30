@@ -132,6 +132,38 @@ class AnEditsReturnIsTakenFromTheMoneyHeldTest extends ApiAddressTestCase
         $this->assertSame(40.0, $this->creditedTo($customer));
     }
 
+    // ---- an order that was paid only in part ----------------------------------------------------------------------------------------------
+
+    /** @return iterable<string, array{0: string, 1: float, 2: float, 3: string}> */
+    public static function whatWasPaidOfTheHundred(): iterable
+    {
+        foreach (['admin' => 'the platform sold', 'vendor' => 'a shop sold'] as $soldBy => $said) {
+            yield "{$said}, and more was paid than it costs now" => [$soldBy, 75.0, 15.0, 'paid'];
+            yield "{$said}, and just what it costs now was paid" => [$soldBy, 60.0, 0.0, 'paid'];
+            yield "{$said}, and less was paid than it costs now" => [$soldBy, 50.0, 0.0, 'unpaid'];
+        }
+    }
+
+    /** What was never paid is never given back: the return is measured from what the payment covered, not from what the order used to cost. */
+    #[DataProvider('whatWasPaidOfTheHundred')]
+    public function test_an_order_paid_in_part_gives_back_only_what_was_paid_beyond_it(string $soldBy, float $paid, float $givenBack, string $status): void
+    {
+        [$customer, $orderId, , [$kept]] = $this->anOrderOfAHundred($soldBy);
+        DB::table('order_payment_shares')->where('order_id', $orderId)->update(['covered_amount' => $paid, 'covered_in_all' => $paid, 'payment_amount' => $paid]);
+        DB::table('payment_requests')->update(['payment_amount' => $paid]);
+        DB::table('orders')->where('id', $orderId)->update(['payment_status' => 'unpaid', 'order_status' => 'pending']);
+
+        $this->editItTo($orderId, [$kept => 1], $soldBy);
+        $order = Order::query()->findOrFail($orderId);
+        $this->assertSame([$givenBack, $status], [(float) $order->edit_return_amount, $order->payment_status]);
+
+        if ($givenBack > 0) {
+            $this->giveBackWhatTheEditLeft($orderId, $soldBy);
+        }
+        $this->assertSame($givenBack, $this->creditedTo($customer));
+        $this->assertSame(60.0, (float) Order::query()->findOrFail($orderId)->order_amount);
+    }
+
     // ---- a due ----------------------------------------------------------------------------------------------------------------------------
 
     /** @return iterable<string, array{0: string, 1: string}> */

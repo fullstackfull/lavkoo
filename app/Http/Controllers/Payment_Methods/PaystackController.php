@@ -7,8 +7,10 @@ use App\Models\User;
 use App\Services\Payments\ConcludesAGatewayReturn;
 use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Payments\GatewayAnswer;
+use App\Services\Payments\GatewayReferencesOfAPayment;
 use App\Services\Payments\GatewayTransactionState;
 use App\Services\Payments\PaymentAttemptReference;
+use App\Services\Payments\SaysWhatBecameOfAPayment;
 use App\Services\Payments\WhatAGatewayTook;
 use App\Traits\Processor;
 use Closure;
@@ -24,7 +26,7 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
-class PaystackController extends Controller
+class PaystackController extends Controller implements SaysWhatBecameOfAPayment
 {
     use Processor;
 
@@ -77,12 +79,14 @@ class PaystackController extends Controller
         }
 
         $payer = json_decode($data['payer_information'], true);
+        $reference = PaymentAttemptReference::for(payment: $data);
+        GatewayReferencesOfAPayment::keep(payment: $data, reference: $reference);
 
         $page = $this->ask(call: fn (PendingRequest $http): Response => $http->asForm()->post(self::HOST . '/transaction/initialize', [
             'email' => $payer['email'] ?? "customer@email.com",
             'amount' => (int) CurrencyMinorUnit::of(amount: $data['payment_amount'], currencyCode: $data['currency_code']),
             'currency' => $data['currency_code'],
-            'reference' => PaymentAttemptReference::for(payment: $data),
+            'reference' => $reference,
             'callback_url' => route('paystack.callback', ['payment_id' => $data['id']]),
             'metadata' => [
                 'payment_id' => $data['id'],
@@ -104,6 +108,14 @@ class PaystackController extends Controller
         $state = $this->stateOf(transaction: $this->transaction(reference: $reference), asked: $reference);
 
         return $this->payment_response($payment, app(ConcludesAGatewayReturn::class)->pageFor(gateway: self::GATEWAY, payment: $payment, state: $state));
+    }
+
+    public function whatBecameOf(PaymentRequest $payment): GatewayTransactionState
+    {
+        return GatewayReferencesOfAPayment::theOneThatWasPaid(
+            payment: $payment,
+            ask: fn (string $reference): GatewayTransactionState => $this->stateOf(transaction: $this->transaction(reference: $reference), asked: $reference),
+        );
     }
 
     /** Where a customer who turned back lands. That is the customer's word and not Paystack's, so it fails no payment. */

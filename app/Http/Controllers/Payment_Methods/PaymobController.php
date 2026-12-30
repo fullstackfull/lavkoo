@@ -8,8 +8,11 @@ use App\Services\Payments\ConcludesAGatewayReturn;
 use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Payments\GatewayAccountSecrets;
 use App\Services\Payments\GatewayReturnVerification;
+use App\Services\Payments\GatewayTransactionState;
 use App\Services\Payments\HookOfASettledPayment;
 use App\Services\Payments\PaymentAccountBinding;
+use App\Services\Payments\PaymobTransactionInquiry;
+use App\Services\Payments\SaysWhatBecameOfAPayment;
 use App\Services\Payments\SettlesAConfirmedPayment;
 use App\Traits\Processor;
 use Illuminate\Http\Client\ConnectionException;
@@ -21,7 +24,7 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
 
-class PaymobController extends Controller
+class PaymobController extends Controller implements SaysWhatBecameOfAPayment
 {
     use Processor;
 
@@ -374,7 +377,12 @@ class PaymobController extends Controller
             );
 
             if ($payment_data === null) {
-                return $this->payment_response($waiting, 'fail');
+                // Settled before, by this transaction or by another one, or not to be settled by it: decided where that is decided for every gateway.
+                return $this->payment_response($waiting, $waiting->refresh()->is_paid ? app(ConcludesAGatewayReturn::class)->pageFor(
+                    gateway: self::GATEWAY,
+                    payment: $waiting,
+                    state: GatewayTransactionState::paid(reference: (string) ($data['id'] ?? ''), minorUnits: $data['amount_cents'] ?? null, currency: (string) ($data['currency'] ?? '')),
+                ) : 'fail');
             }
             app(HookOfASettledPayment::class)->run(payment: $payment_data);
 
@@ -402,6 +410,15 @@ class PaymobController extends Controller
         return $state->isOpen() && !$payment->is_paid
             ? $this->stillBeingChecked(payment: $payment, return: $return)
             : $this->payment_response($payment, $page);
+    }
+
+    /** Paymob knows a payment by its own id, so nothing else is kept to ask it with. */
+    public function whatBecameOf(PaymentRequest $payment): GatewayTransactionState
+    {
+        return app(PaymobTransactionInquiry::class)->transactionOfOurReference(
+            account: app(PaymentAccountBinding::class)->accountOf(payment: $payment),
+            ourReference: (string) $payment->id,
+        );
     }
 
     /**

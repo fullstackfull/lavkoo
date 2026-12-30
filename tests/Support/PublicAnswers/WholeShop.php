@@ -62,7 +62,7 @@ final class WholeShop
     /** Columns that take one of a few words, which the code turns into an enum. */
     private const WORDS_WITH_A_MEANING = [
         'order_fulfillments.status' => 'delivered', 'provider_fulfillments.status' => 'delivered', 'provider_fulfillments.provider' => 'delivery_syria',
-        'sellers.app_language' => 'en',
+        'sellers.app_language' => 'en', 'payment_follow_ups.payment_id' => 'a-payment-that-waits-for-a-person',
     ];
 
     private const MOMENTS_TO_COME = '/(end|expire|expires|until|valid_to|release|due)/';
