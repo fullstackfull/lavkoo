@@ -37,7 +37,6 @@ class MonitoringActionController extends BaseController
         'synthetics' => 'monitoring_settings',
         'timeline' => 'monitoring_events',
         'backups' => 'monitoring_backups',
-        'backup-plan' => 'monitoring_settings',
         'deployments' => 'monitoring_deployments',
         'incidents' => 'monitoring_incidents',
         'alerts' => 'monitoring_alert_rules',
@@ -183,7 +182,7 @@ class MonitoringActionController extends BaseController
 
     public function saveBackupPlan(Request $request): RedirectResponse
     {
-        if ($denied = $this->deny('backup-plan')) {
+        if ($denied = $this->deny(section: 'backups', keptIn: 'monitoring_settings')) {
             return $denied;
         }
 
@@ -314,11 +313,11 @@ class MonitoringActionController extends BaseController
      * Reading the console is one capability and changing what it does is another, and this is the
      * second — the same one that already guards retrying a failed job.
      */
-    private function deny(string $section): ?RedirectResponse
+    private function deny(string $section, ?string $keptIn = null): ?RedirectResponse
     {
         $refusal = match (true) {
             !$this->permissions->canEditSettings() => translate('access_Denied') . '!',
-            MonitoringStore::missing(table: self::TABLE_OF[$section]) !== null => translate('monitoring_keeps_nothing_on_this_server_its_tables_are_not_there'),
+            MonitoringStore::missing(table: $keptIn ?? self::TABLE_OF[$section]) !== null => translate('monitoring_keeps_nothing_on_this_server_its_tables_are_not_there'),
             default => null,
         };
 

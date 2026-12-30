@@ -7,6 +7,7 @@ use App\Services\Backup\BackupPlan;
 use App\Services\Backup\SealedFile;
 use App\Services\Backup\ShopBackup;
 use App\Services\Monitoring\Checks\BackupCheck;
+use App\Services\Monitoring\MonitoringPermissionService;
 use App\Services\Monitoring\Support\Clock;
 use App\Services\Monitoring\Support\MonitoringSettings;
 use Illuminate\Console\Scheduling\Schedule;
@@ -204,6 +205,27 @@ class TheShopTakesItsOwnCopiesTest extends TestCase
         $this->assertTrue($isDue());
         $row('success', $this->copies . '/shop-backup-d.sealed');
         $this->assertFalse($isDue());
+    }
+
+    public function test_the_plan_is_saved_from_the_panel_and_only_by_who_may_change_the_settings(): void
+    {
+        $plan = ['directory' => $this->copies, 'keep_days' => 9, 'hour' => 4];
+        $page = route('admin.monitoring.section', ['section' => 'backups']);
+        $this->withoutMiddleware();
+
+        $permissions = $this->mock(MonitoringPermissionService::class);
+        $permissions->shouldReceive('canEditSettings')->times(3)->andReturn(false, true, true);
+
+        $this->post(route('admin.monitoring.actions.backups.plan'), $plan)->assertRedirect($page);
+        $this->assertSame(0, DB::table('monitoring_settings')->count());
+
+        $this->post(route('admin.monitoring.actions.backups.plan'), $plan)->assertRedirect($page);
+        app(MonitoringSettings::class)->forget();
+        $this->assertSame([$this->copies, 9, 4], [app(BackupPlan::class)->directory(), app(BackupPlan::class)->keepDays(), app(BackupPlan::class)->hour()]);
+
+        $this->post(route('admin.monitoring.actions.backups.plan'), ['directory' => public_path()] + $plan)->assertRedirect($page);
+        app(MonitoringSettings::class)->forget();
+        $this->assertSame($this->copies, app(BackupPlan::class)->directory());
     }
 
     public function test_the_page_of_the_copies_says_what_the_plan_is(): void
