@@ -1625,5 +1625,13 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
         $this->assertMatchesRegularExpression('/<select name="is_fit_for_sale"[^>]*required/', $queue);
         $this->assertStringContainsString('<option value="1">', $queue);
         $this->assertStringContainsString('<option value="0">', $queue);
+        $this->assertMatchesRegularExpression('/<label[^>]*for="fit-\d+"[^>]*>\s*Are the goods here/i', $queue, 'the question stands above its answers');
+        $this->assertStringContainsString('Save the receipt of the goods', $queue, 'what sends is not called like what opens');
+        $this->assertStringContainsString('Still with the customer', $queue);
+
+        ReturnShipment::query()->update(['created_by_type' => GoodsThatCameBack::OPENED_BY]);
+        $queue = (string) $this->get(route('admin.marketplace.returns.index'))->assertOk()->getContent();
+        $this->assertStringContainsString('With whoever carried it', $queue);
+        $this->assertStringNotContainsString('Still with the customer', $queue, 'who never had the goods does not hold them');
     }
 }

@@ -23936,4 +23936,10 @@ return [
 	'did_order_parcel_number_written_by_hand' => 'The number of a parcel was written by hand',
 	'an_order_sent_this_way_is_given_to_the_courier_by_itself' => 'An order sent this way is given to the courier by itself',
 	'no_connected_courier' => 'No connected courier',
+	'save_that_it_arrived' => 'Save the receipt of the goods',
+	'with_whoever_carried_it' => 'With whoever carried it',
+	'waiting_for_it_to_set_out' => 'Not on the way back yet',
+	'what_comes_back_from_this_order' => 'What comes back from this order',
+	'choose_an_answer' => 'Choose an answer',
+	'save_that_it_is_on_its_way' => 'Save that it is on its way',
 ];

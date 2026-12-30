@@ -20408,4 +20408,10 @@ return [
 	'did_order_parcel_number_written_by_hand' => 'Se escribió a mano el número de un paquete',
 	'an_order_sent_this_way_is_given_to_the_courier_by_itself' => 'Un pedido enviado así se entrega al transportista automáticamente',
 	'no_connected_courier' => 'Ningún transportista conectado',
+	'save_that_it_arrived' => 'Guardar la recepción',
+	'with_whoever_carried_it' => 'Con quien lo llevaba',
+	'waiting_for_it_to_set_out' => 'Aún no ha emprendido el regreso',
+	'what_comes_back_from_this_order' => 'Lo que vuelve de este pedido',
+	'choose_an_answer' => 'Elija una respuesta',
+	'save_that_it_is_on_its_way' => 'Guardar que está en camino',
 ];

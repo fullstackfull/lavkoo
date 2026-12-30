@@ -20375,4 +20375,10 @@ return [
 	'did_order_parcel_number_written_by_hand' => 'كُتب رقم طرد يدويًا',
 	'an_order_sent_this_way_is_given_to_the_courier_by_itself' => 'يُسلَّم الطلب المرسل بهذه الطريقة إلى شركة الشحن تلقائيًا',
 	'no_connected_courier' => 'بلا شركة شحن مرتبطة',
+	'save_that_it_arrived' => 'احفظ الاستلام',
+	'with_whoever_carried_it' => 'مع من كان يوصّله',
+	'waiting_for_it_to_set_out' => 'لم يبدأ طريق العودة بعد',
+	'what_comes_back_from_this_order' => 'ما يعود من هذا الطلب',
+	'choose_an_answer' => 'اختر الجواب',
+	'save_that_it_is_on_its_way' => 'احفظ أنه في الطريق',
 ];

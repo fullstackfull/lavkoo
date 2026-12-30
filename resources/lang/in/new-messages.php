@@ -13082,4 +13082,10 @@ return [
 	'did_order_parcel_number_written_by_hand' => 'एक पार्सल का नंबर हाथ से लिखा गया',
 	'an_order_sent_this_way_is_given_to_the_courier_by_itself' => 'इस तरह भेजा गया ऑर्डर अपने-आप कूरियर को दिया जाता है',
 	'no_connected_courier' => 'कोई जुड़ा हुआ कूरियर नहीं',
+	'save_that_it_arrived' => 'माल की प्राप्ति सहेजें',
+	'with_whoever_carried_it' => 'जो इसे ले जा रहा था उसके पास',
+	'waiting_for_it_to_set_out' => 'अभी वापसी के रास्ते पर नहीं',
+	'what_comes_back_from_this_order' => 'इस ऑर्डर से जो वापस आ रहा है',
+	'choose_an_answer' => 'एक उत्तर चुनें',
+	'save_that_it_is_on_its_way' => 'रास्ते में है, यह सहेजें',
 ];

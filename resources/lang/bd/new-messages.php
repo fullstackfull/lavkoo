@@ -13231,4 +13231,10 @@ return [
 	'did_order_parcel_number_written_by_hand' => 'একটি পার্সেলের নম্বর হাতে লেখা হয়েছে',
 	'an_order_sent_this_way_is_given_to_the_courier_by_itself' => 'এভাবে পাঠানো অর্ডার নিজে থেকেই কুরিয়ারকে দেওয়া হয়',
 	'no_connected_courier' => 'কোনো সংযুক্ত কুরিয়ার নেই',
+	'save_that_it_arrived' => 'পণ্য গ্রহণ সংরক্ষণ করুন',
+	'with_whoever_carried_it' => 'যিনি বহন করছিলেন তাঁর কাছে',
+	'waiting_for_it_to_set_out' => 'এখনও ফেরার পথে নয়',
+	'what_comes_back_from_this_order' => 'এই অর্ডার থেকে যা ফেরত আসছে',
+	'choose_an_answer' => 'একটি উত্তর বেছে নিন',
+	'save_that_it_is_on_its_way' => 'পথে আছে বলে সংরক্ষণ করুন',
 ];

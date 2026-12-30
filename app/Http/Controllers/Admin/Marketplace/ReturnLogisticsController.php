@@ -5,12 +5,11 @@ namespace App\Http\Controllers\Admin\Marketplace;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeMarketplaceToStaffCountries;
 use App\Models\ReturnShipment;
-use App\Services\Fulfillment\Support\SafeToast;
 use App\Services\Marketplace\GoodsByNumber;
 use App\Services\Marketplace\ReturnLogisticsService;
 use App\Services\Marketplace\ShopsByName;
 use App\Services\Marketplace\TheWayBack;
-use App\Services\Marketplace\WhatAReturnWithNoLineRestocks;
+use App\Services\Marketplace\WhatAReceiptSays;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -114,36 +113,7 @@ class ReturnLogisticsController extends BaseController
             note: Str::limit((string) $request['note'], 500, ''),
         );
 
-        if ($result['ok']) {
-            $msg = $result['restocked']
-                ? translate('return_received_and_restocked') . ' — ' . translate('new_balance') . ': ' . $result['balance_after']
-                : translate('return_received');
-            ToastMagic::success($msg);
-
-            // The line could not give back as many units as the return asked for, so fewer went on the
-            // shelf. Said out loud: a clamp nobody is told about hides the mistake that caused it, and the
-            // operator is the only one who can correct the return. The sentence has to name the bound that
-            // actually applied -- "more was asked for than the line held" of a return for 2 against a line
-            // of 3, whose units two earlier returns had already put back, says the opposite of the truth.
-            if ($clamped = $result['clamped'] ?? null) {
-                SafeToast::warning(
-                    translate($clamped['already_back'] > 0
-                        ? 'some_of_the_lines_units_were_already_back_so_only_the_rest_were_restocked'
-                        : 'more_units_were_asked_for_than_the_line_held_only_the_lines_units_were_restocked'),
-                    $clamped['asked'] . ' → ' . $clamped['restocked'],
-                );
-            }
-
-            // No shelf took the goods at all: no order line says how many may go back, or they belong to another market. "Return received"
-            // alone reads as though the units were in the stock, and the person at the desk is the one who has to put them somewhere.
-            if ($refused = $result['refused'] ?? null) {
-                SafeToast::warning(translate($refused === WhatAReturnWithNoLineRestocks::NO_LINE_NAMES_THE_UNITS
-                    ? 'no_order_line_names_the_units_this_return_would_put_back'
-                    : 'shelf_belongs_to_another_market'));
-            }
-        } else {
-            ToastMagic::error(translate($result['reason']));
-        }
+        WhatAReceiptSays::tell(result: $result);
 
         return back();
     }

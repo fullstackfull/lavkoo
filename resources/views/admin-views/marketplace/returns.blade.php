@@ -3,7 +3,7 @@
 @section('title', translate('returns'))
 
 @php
-    $places = ['' => ['all', null], 'authorized' => ['still_with_the_customer', 'home'], 'in_transit' => ['on_the_way_back', 'truck'], 'received' => ['came_and_stays_off_the_shelf', 'check'], 'restocked' => ['back_on_the_shelf', 'layers'], 'rejected' => ['not_taken_back', 'close']];
+    $places = ['' => ['all', null], 'authorized' => ['waiting_for_it_to_set_out', 'home'], 'in_transit' => ['on_the_way_back', 'truck'], 'received' => ['came_and_stays_off_the_shelf', 'check'], 'restocked' => ['back_on_the_shelf', 'layers'], 'rejected' => ['not_taken_back', 'close']];
     $all = array_sum($standing);
 @endphp
 
