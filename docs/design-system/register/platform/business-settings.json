@@ -268,7 +268,7 @@
         "forms": [
             "admin.business-settings.invoice-settings.update"
         ],
-        "fields": 9,
+        "fields": 7,
         "uploads": 1,
         "old look": 0,
         "state": "composed",
