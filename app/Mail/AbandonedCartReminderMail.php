@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Mail\Concerns\CanBeStoppedFromTheMailbox;
 use App\Models\AbandonedCartReminder;
 use App\Models\Cart;
 use App\Services\Marketing\MarketingStorefront;
@@ -21,7 +22,7 @@ use Illuminate\Queue\SerializesModels;
  */
 class AbandonedCartReminderMail extends Mailable
 {
-    use Queueable, SerializesModels;
+    use CanBeStoppedFromTheMailbox, Queueable, SerializesModels;
 
     public function __construct(
         public AbandonedCartReminder $reminder,

@@ -5,6 +5,8 @@ namespace App\Services\Marketing;
 use App\Models\CustomerMarketingConsent;
 use App\Models\User;
 use App\Services\Markets\MarketRegister;
+use App\Services\Privacy\ConsentRules;
+use App\Services\Storefront\StorefrontCountry;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Schema;
 
@@ -44,12 +46,13 @@ final class MarketingConsentGate
     private ?bool $tableExists = null;
 
     /**
-     * Is the gate in force? The switch AND the table, because the code is deployed before its migration runs and a
+     * Is the gate in force? A switch AND the table. The switch is the consent rule of the panel ({@see ConsentRules}), or the environment of a server that was
+     * switched on before there was one. The table is asked for because the code is deployed before its migration runs and a
      * missing table must mean "behave exactly as before", never an error in a mail command.
      */
     public function enabled(): bool
     {
-        return (bool) Config::get('marketing.consent.enabled') && $this->recordable();
+        return (Config::get('marketing.consent.enabled') || app(ConsentRules::class)->decidesMarketing()) && $this->recordable();
     }
 
     /**
@@ -176,9 +179,15 @@ final class MarketingConsentGate
             && ($customer === null || !MarketingAddressRefusal::standsAgainstTheChannel(customer: $customer, market: $market, channel: $channel));
     }
 
-    /** The policy in force for a market: what an unanswered question means there. */
+    /** The policy in force for a market: what an unanswered question means there. The rule of the panel comes before what the environment says. */
     public function policyFor(string $market): string
     {
+        $rules = app(ConsentRules::class);
+
+        if ($rules->isInForce() || ConsentRules::isFixedIn(StorefrontCountry::of($market))) {
+            return $rules->of(storefront: $market) === ConsentRules::ASK_FIRST ? MarketingConsent::POLICY_OPT_IN : MarketingConsent::POLICY_OPT_OUT;
+        }
+
         $perMarket = Config::get('marketing.consent.policies.' . MarketingConsent::market($market));
         $isAnswered = is_string($perMarket) && $perMarket !== '';
 

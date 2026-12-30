@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Mail\Concerns\CanBeStoppedFromTheMailbox;
 use App\Services\Marketing\MarketingStorefront;
 use App\Services\Storefront\StorefrontPathPrefix;
 use App\Services\Storefront\StorefrontUrl;
@@ -17,7 +18,7 @@ use Illuminate\Queue\SerializesModels;
  */
 class NewsletterMail extends Mailable
 {
-    use Queueable, SerializesModels;
+    use CanBeStoppedFromTheMailbox, Queueable, SerializesModels;
 
     public function __construct(
         public string $title,
