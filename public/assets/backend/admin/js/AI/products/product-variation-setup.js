@@ -65,7 +65,8 @@ $(document).on('click', '.variation_setup_auto_fill', function () {
 
     $.ajax({
         url: route,
-        type: 'GET',
+        type: 'POST',
+        headers: {'X-CSRF-TOKEN': $('meta[name=\"csrf-token\"]').attr('content')},
         dataType: 'json',
         data: {
             name: name,
@@ -73,7 +74,7 @@ $(document).on('click', '.variation_setup_auto_fill', function () {
         },
         success: function (response) {
             $("#product_form").find("input[name='generated_combinations']").remove();
-            $("#product_form").append(`<input type="hidden" name="generated_combinations" value='${JSON.stringify(response.data.genereate_variation)}'>`);
+            $('#product_form').append($('<input>', {type: 'hidden', name: 'generated_combinations'}).val(JSON.stringify(response.data.genereate_variation)));
 
 
             const myColors = response.data.colors.map(color => ({

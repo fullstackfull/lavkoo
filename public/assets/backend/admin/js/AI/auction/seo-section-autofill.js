@@ -104,7 +104,8 @@ $(document).ready(function () {
 
         $.ajax({
             url: route,
-            type: 'GET',
+            type: 'POST',
+            headers: {'X-CSRF-TOKEN': $('meta[name=\"csrf-token\"]').attr('content')},
             dataType: 'json',
             data: {
                 name: title,
