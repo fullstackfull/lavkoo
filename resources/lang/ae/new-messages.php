@@ -30767,4 +30767,6 @@ return [
 	'take_the_saved_key_away' => 'احذف المفتاح المحفوظ',
 	'guests_on_an_old_release_of_the_app_may_still_buy' => 'زوار الإصدار القديم من التطبيق ما زالوا يستطيعون الشراء',
 	'they_see_again_only_what_the_same_phone_has_just_written_turn_it_off_once_the_old_releases_are_out_of_use' => 'لا يرون مجددًا إلا ما كتبه الهاتف نفسه في الساعات الأخيرة. أوقفه بعد أن تخرج الإصدارات القديمة من الاستخدام: عندها على هذا الزائر أن يحدّث التطبيق أو يسجّل الدخول.',
+	'days_after_which_a_sign_in_of_an_app_nobody_uses_is_over' => 'عدد الأيام التي ينتهي بعدها تسجيل دخول في التطبيق لا يستخدمه أحد',
+	'whoever_opens_the_app_at_least_this_often_stays_signed_in_it_holds_for_customers_sellers_staff_and_riders' => 'من يفتح التطبيق ضمن هذه المدة يبقى مسجّل الدخول. ينطبق ذلك على العملاء والبائعين وموظفيهم ومندوبي التوصيل.',
 ];

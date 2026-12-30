@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Services\Marketplace\SellerMarketScope;
 use App\Utils\Helpers;
+use App\Services\Identity\SignInOfAnApp;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,10 +18,12 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * The STORED grant is asked and not the one in force, so that turning the feature off, with the kill switch on, does not open this door to a shop that was
  * granted the Emirates alone. Nothing at all is read while grants are not read.
+ *
+ * It stands before every address of v2, whose controllers read the token themselves, so what they found to be in use is written down here.
  */
 class EnsureLegacySellerIsLimitedToNoMarket
 {
-    public function __construct(private readonly SellerMarketScope $markets)
+    public function __construct(private readonly SellerMarketScope $markets, private readonly SignInOfAnApp $signIns)
     {
     }
 
@@ -29,7 +32,10 @@ class EnsureLegacySellerIsLimitedToNoMarket
         $seller = $this->markets->grantsAreRead() ? Helpers::getSellerByToken($request) : null;
 
         if ($seller === null || $this->markets->marketsThatNarrow(grant: $this->markets->marketsGrantedToShop(sellerId: $seller->id)) === null) {
-            return $next($request);
+            $response = $next($request);
+            $this->signIns->noteTheUse();
+
+            return $response;
         }
 
         return response()->json(['errors' => [

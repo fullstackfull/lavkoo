@@ -3,6 +3,7 @@
 namespace App\Services\Platform;
 
 use App\Services\Identity\GuestIdentifier;
+use App\Services\Identity\SignInOfAnApp;
 use App\Services\Money\MoneyRules;
 
 /**
@@ -287,6 +288,11 @@ class PolicyRegistry
                 'api_requests_per_minute' => [
                     'type' => 'int', 'default' => 3000, 'min' => 60, 'max' => 100000,
                     'label' => 'api_requests_allowed_per_minute_per_client',
+                ],
+                SignInOfAnApp::DAYS_UNUSED => [
+                    'type' => 'int', 'default' => 90, 'min' => 7, 'max' => 730,
+                    'label' => 'days_after_which_a_sign_in_of_an_app_nobody_uses_is_over',
+                    'help' => 'whoever_opens_the_app_at_least_this_often_stays_signed_in_it_holds_for_customers_sellers_staff_and_riders',
                 ],
                 GuestIdentifier::THE_RULE => [
                     'type' => 'toggle', 'default' => true, 'default_from' => [GuestIdentifier::class, 'anOldReleaseMayBuyUntilTheOwnerDecides'],

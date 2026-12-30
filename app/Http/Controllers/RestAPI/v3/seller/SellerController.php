@@ -30,6 +30,7 @@ use App\Models\WithdrawRequest;
 use App\Models\User;
 use App\Repositories\OrderTransactionRepository;
 use App\Services\DashboardService;
+use App\Services\Identity\SignInOfAnApp;
 use App\Services\Marketplace\VendorWithdrawalMethod;
 use App\Services\Money\WhatABalanceIsCountedIn;
 use App\Services\WithdrawRequestService;
@@ -459,8 +460,7 @@ class SellerController extends Controller
         // after a password change came back 401, all the way to the login screen.
         $token = null;
         if ($request['password'] != null) {
-            $token = Str::random(50);
-            Seller::where(['id' => $seller['id']])->update(['auth_token' => $token]);
+            $token = app(SignInOfAnApp::class)->begin(person: $current);
             $this->devices->letGoOfThePerson(sellerId: (int) $seller['id'], staffId: null);
         }
 

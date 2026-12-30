@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Services\Platform\Policy;
 use App\Models\SellerApiKey;
 use App\Models\SellerStaff;
+use App\Services\Identity\SignInOfAnApp;
 use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Schema;
@@ -188,7 +189,7 @@ class SellerAuditTrailService
                 'status' => $staff->status,
                 // Not the token itself, ever. Whether one exists is the useful fact; its value is
                 // a credential, and an endpoint that returned it would be handing out the shop.
-                'signed_in' => !empty($staff->auth_token),
+                'signed_in' => app(SignInOfAnApp::class)->isHeldBy($staff),
                 'last_login_at' => $staff->last_login_at,
             ];
         }

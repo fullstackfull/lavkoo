@@ -13182,4 +13182,6 @@ return [
 	'take_the_saved_key_away' => 'সংরক্ষিত কী মুছে দিন',
 	'guests_on_an_old_release_of_the_app_may_still_buy' => 'অ্যাপের পুরোনো সংস্করণের অতিথিরা এখনও কিনতে পারেন',
 	'they_see_again_only_what_the_same_phone_has_just_written_turn_it_off_once_the_old_releases_are_out_of_use' => 'একই ফোন গত কয়েক ঘণ্টায় যা লিখেছে, তাঁরা শুধু তা-ই আবার দেখেন। পুরোনো সংস্করণ আর ব্যবহৃত না হলে এটি বন্ধ করুন: তখন এমন অতিথিকে অ্যাপ হালনাগাদ করতে বা সাইন ইন করতে হবে।',
+	'days_after_which_a_sign_in_of_an_app_nobody_uses_is_over' => 'কেউ ব্যবহার না করলে যত দিন পরে অ্যাপের সাইন-ইন শেষ হয়',
+	'whoever_opens_the_app_at_least_this_often_stays_signed_in_it_holds_for_customers_sellers_staff_and_riders' => 'যিনি অন্তত এতবার অ্যাপ খোলেন, তিনি সাইন-ইন অবস্থায় থাকেন। এটি গ্রাহক, বিক্রেতা, তাঁদের কর্মী ও ডেলিভারি কর্মীদের জন্য প্রযোজ্য।',
 ];

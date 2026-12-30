@@ -668,7 +668,8 @@ class DeliveryManController extends Controller
         }
         $delivery_man = $request['delivery_man'];
         $delivery_man = DeliveryMan::find($delivery_man->id);
-        $delivery_man->is_active = $request->status;
+        // Whether they are on duty is the rider's to say. Whether they may work (`is_active`) is said by the shop alone.
+        $delivery_man->is_online = $request->status;
 
         if ($delivery_man->save()) {
             return response()->json('Status changed successfully', 200);
@@ -693,6 +694,7 @@ class DeliveryManController extends Controller
         $delivery_man->image = $imageName;
         if (!empty($request->password)) {
             $delivery_man->password = bcrypt(str_replace(' ', '', $request['password']));
+            $delivery_man->keepsTheirSignIn = true;
         }
 
         if ($delivery_man->save()) {

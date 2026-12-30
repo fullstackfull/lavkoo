@@ -23888,4 +23888,6 @@ return [
 	'take_the_saved_key_away' => 'Remove the saved key',
 	'guests_on_an_old_release_of_the_app_may_still_buy' => 'Guests on an old release of the app may still buy',
 	'they_see_again_only_what_the_same_phone_has_just_written_turn_it_off_once_the_old_releases_are_out_of_use' => 'They see again only what the same phone has written in the last hours. Turn it off once the old releases are out of use: such a guest then has to update the app or sign in.',
+	'days_after_which_a_sign_in_of_an_app_nobody_uses_is_over' => 'Days after which a sign-in of an app nobody uses is over',
+	'whoever_opens_the_app_at_least_this_often_stays_signed_in_it_holds_for_customers_sellers_staff_and_riders' => 'Whoever opens the app at least this often stays signed in. It holds for customers, sellers, their staff and riders.',
 ];

@@ -202,7 +202,7 @@ const SHOWN = "p.status = 1 and p.request_status = 1 and p.storefront_country = 
 
                 return { status: answer.status };
             };
-            const on = () => Number(one(`select is_active a from delivery_men where id = ${rider.id}`).a);
+            const onDuty = () => Number(one(`select is_online a from delivery_men where id = ${rider.id}`).a);
             const v2 = (method, address) => [method, `/api/v2/delivery-man${address}`];
             rows(`insert into reviews (product_id, customer_id, delivery_man_id, comment, attachment, rating, status, is_saved, created_at, updated_at) values (0, ${me}, ${rider.id}, 'on time', '[]', 5, 1, 0, now(), now())`);
             const review = one(`select max(id) id from reviews where delivery_man_id = ${rider.id}`).id;
@@ -210,7 +210,7 @@ const SHOWN = "p.status = 1 and p.request_status = 1 and p.storefront_country = 
             const theirs = one(`select id from reviews where coalesce(delivery_man_id, 0) <> ${rider.id} limit 1`).id;
             check('/save-review: the rider keeps a review of their own and no other', [v2('PUT', '/save-review')], [200, 1, 404], [saved.status, Number(one(`select is_saved s from reviews where id = ${review}`).s), (await drive('PUT', '/save-review', { review_id: theirs, is_saved: 1 })).status]);
             const off = await drive('POST', '/change-status', { status: 0 });
-            const then = on();
+            const then = onDuty();
             rows(`update delivery_men set is_active = 1, auth_token = '${rider.auth_token}' where id = ${rider.id}`);
             check('/change-status: the rider goes off duty', [v2('POST', '/change-status')], [200, 0], [off.status, then]);
             rows(`delete from reviews where id = ${review}`);

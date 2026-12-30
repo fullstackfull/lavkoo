@@ -49,7 +49,10 @@ class DeliveryMan extends Model
         'fcm_token' => null,
     ];
 
-    protected $hidden = ['password', 'auth_token'];
+    protected $hidden = ['password', 'auth_token', 'auth_token_used_at'];
+
+    /** Set where the rider chooses a new password in their own app, which is the only sign-in they have. */
+    public bool $keepsTheirSignIn = false;
 
     protected $fillable = [
         'seller_id',
@@ -173,6 +176,15 @@ class DeliveryMan extends Model
     protected static function boot(): void
     {
         parent::boot();
+        // A sign-in ends when the shop stops the rider, and when somebody else than the rider in their app chooses a new password.
+        static::updating(static function (self $rider): void {
+            if (!array_key_exists('auth_token', $rider->getAttributes())) {
+                return;
+            }
+            if (($rider->isDirty('is_active') && $rider->is_active !== 1) || ($rider->isDirty('password') && !$rider->keepsTheirSignIn)) {
+                $rider->auth_token = '';
+            }
+        });
         static::saved(function ($model) {
             $file = 'image';
             $storage = config('filesystems.disks.default') ?? 'public';

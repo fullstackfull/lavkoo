@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Services\Marketplace\SellerApiKeyService;
 use App\Services\Marketplace\SellerPermissionService;
 use App\Services\Marketplace\SellerPrincipal;
+use App\Services\Identity\SignInOfAnApp;
 use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,6 +22,7 @@ class SellerApiAuthMiddleware
     public function __construct(
         private readonly SellerPermissionService $permissions,
         private readonly SellerApiKeyService $apiKeys,
+        private readonly SignInOfAnApp $signIns,
     ) {
     }
 
@@ -57,6 +59,7 @@ class SellerApiAuthMiddleware
                 ?? $this->apiKeys->resolve($token[1]);
 
             if ($principal instanceof SellerPrincipal) {
+                $this->signIns->noteTheUse();
                 $request['seller'] = $principal->seller;
                 // On the request's attribute bag, not its input bag: the input bag holds what the
                 // caller sent and accepts only scalars and arrays. Attributes are where the

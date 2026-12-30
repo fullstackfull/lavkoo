@@ -15,12 +15,16 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Models\SellerStaff;
+use App\Services\Identity\SignInOfAnApp;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Str;
 
 class LoginController extends Controller
 {
+    public function __construct(private readonly SignInOfAnApp $signIns)
+    {
+    }
+
     /**
      * Issue an API token to a staff member, or null when these are not valid staff credentials.
      *
@@ -49,10 +53,9 @@ class LoginController extends Controller
             return null;
         }
 
-        $token = Str::random(50);
-        $staff->forceFill(['auth_token' => $token, 'last_login_at' => now()])->save();
+        $staff->forceFill(['last_login_at' => now()])->save();
 
-        return $token;
+        return $this->signIns->begin(person: $staff);
     }
 
     public function login(Request $request): JsonResponse
@@ -92,8 +95,7 @@ class LoginController extends Controller
         // who HAS proved who they are; everyone else gets the one generic refusal. `validate()` rather than `attempt()`, because a seller
         // who is not approved must not end up signed in on the guard.
         if (isset($seller) && $seller['status'] == 'approved' && auth('seller')->attempt($data)) {
-            $token = Str::random(50);
-            Seller::where(['id' => auth('seller')->id()])->update(['auth_token' => $token]);
+            $token = $this->signIns->begin(person: $seller);
             if (SellerWallet::where('seller_id', $seller['id'])->first() == false) {
                 DB::table('seller_wallets')->insert([
                     'seller_id' => $seller['id'],

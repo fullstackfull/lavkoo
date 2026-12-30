@@ -20359,4 +20359,6 @@ return [
 	'take_the_saved_key_away' => 'Quitar la clave guardada',
 	'guests_on_an_old_release_of_the_app_may_still_buy' => 'Los invitados con una versión antigua de la aplicación aún pueden comprar',
 	'they_see_again_only_what_the_same_phone_has_just_written_turn_it_off_once_the_old_releases_are_out_of_use' => 'Solo vuelven a ver lo que el mismo teléfono ha escrito en las últimas horas. Desactívelo cuando ya no se usen las versiones antiguas: ese invitado tendrá entonces que actualizar la aplicación o iniciar sesión.',
+	'days_after_which_a_sign_in_of_an_app_nobody_uses_is_over' => 'Días tras los que termina una sesión de la aplicación que nadie usa',
+	'whoever_opens_the_app_at_least_this_often_stays_signed_in_it_holds_for_customers_sellers_staff_and_riders' => 'Quien abre la aplicación al menos con esta frecuencia sigue con la sesión iniciada. Vale para clientes, vendedores, su personal y repartidores.',
 ];

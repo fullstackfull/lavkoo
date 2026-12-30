@@ -13033,4 +13033,6 @@ return [
 	'take_the_saved_key_away' => 'सहेजी गई कुंजी हटाएँ',
 	'guests_on_an_old_release_of_the_app_may_still_buy' => 'ऐप के पुराने संस्करण के अतिथि अब भी खरीद सकते हैं',
 	'they_see_again_only_what_the_same_phone_has_just_written_turn_it_off_once_the_old_releases_are_out_of_use' => 'वे केवल वही दोबारा देखते हैं जो उसी फ़ोन ने पिछले कुछ घंटों में लिखा है। पुराने संस्करण उपयोग में न रहें तो इसे बंद करें: तब ऐसे अतिथि को ऐप अपडेट करना या साइन इन करना होगा।',
+	'days_after_which_a_sign_in_of_an_app_nobody_uses_is_over' => 'जितने दिनों बाद ऐप का कोई अनुपयोगी साइन-इन समाप्त हो जाता है',
+	'whoever_opens_the_app_at_least_this_often_stays_signed_in_it_holds_for_customers_sellers_staff_and_riders' => 'जो कम से कम इतनी बार ऐप खोलता है, वह साइन-इन रहता है। यह ग्राहकों, विक्रेताओं, उनके कर्मचारियों और डिलीवरी कर्मियों पर लागू होता है।',
 ];
