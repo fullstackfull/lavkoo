@@ -913,8 +913,8 @@ body.v2-active {
 /* Dark-mode tooltip: lighter background to stand out against dark surface */
 body:has(.app-v2.v2-theme-dark) .v2-tooltip,
 body:has(.app-v2.v2-theme-dark) .v2-tooltip::before {
-  background: #E8ECF5;
-  color: #1A2236;
+  background: var(--p-text);
+  color: var(--p-canvas);
 }
 
 /* =====================================================================
@@ -1256,7 +1256,7 @@ body:has(.app-v2.v2-theme-dark) .v2-tooltip::before {
   pointer-events: none;
   transform: translateX(-8px);
   transition: opacity 140ms ease, transform 140ms ease;
-  font-family: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--p-font);
   font-size: 14px;
   color: var(--v2-sidebar-fg, #1A2236);
 }
@@ -1275,8 +1275,8 @@ body:has(.app-v2.v2-theme-dark) .v2-tooltip::before {
 .app-v2:not(.v2-collapsed) ~ .v2-rail-flyout,
 .app-v2:not(.v2-collapsed) .v2-rail-flyout { display: none; }
 .app-v2 > .v2-rail .v2-rail-btn.v2-is-peeking:not(.v2-is-active) {
-  background: #F0F3FB;
-  color: #1A2236;
+  background: var(--p-fill-2);
+  color: var(--p-text);
 }
 
 /* =====================================================================
@@ -1466,14 +1466,7 @@ body.demo.page-scrolled .app-v2       { height: 100vh; height: 100dvh; }
 }
 .app-v2.v2-theme-dark > .v2-rail .v2-rail-btn.v2-is-active::before { background: var(--v2-primary); }
 
-/* Flyout + palette in dark mode pick up the dark tokens directly */
-.app-v2.v2-theme-dark ~ .v2-rail-flyout,
-body:has(.app-v2.v2-theme-dark) .v2-rail-flyout {
-  background: #1A2236;
-  border-color: #2C3551;
-  color: #E8ECF5;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
-}
+/* Palette in dark mode picks up the dark tokens directly; the flyout is dressed by the look of the panels in both */
 body:has(.app-v2.v2-theme-dark) .v2-palette {
   background: #1A2236;
   color: #E8ECF5;
@@ -1662,8 +1655,8 @@ body:has(.app-v2.v2-theme-dark) .v2-kbd {
 .app-v2 > .v2-rail .v2-rail-setup-badge {
   position: absolute;
   top: -6px; right: -6px;
-  background: var(--v2-primary, #1F4FD6);
-  color: #FFFFFF;
+  background: var(--v2-primary);
+  color: var(--p-on-primary);
   font-size: 9.5px; font-weight: 700;
   padding: 2px 6px;
   border-radius: 999px;
