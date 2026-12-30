@@ -3,7 +3,7 @@
 @use('App\Services\Seo\RulesForSearchEngines')
 @if(isset($productDetails) && isset($metaContentData))
     @php
-        $__title = $metaContentData->title ?: $productDetails->name;
+        $__title = $titleInASearch ?? $metaContentData->title ?: $productDetails->name;
         $__sentence = $metaContentData->description ? Str::limit($metaContentData->description, 160) : (BeginningOfAText::inPlainWords($productDetails->details) ?: $productDetails->name);
         $__picture = PictureOnASharedLink::firstOf($metaContentData->image_full_url, $productDetails->thumbnail_full_url);
     @endphp

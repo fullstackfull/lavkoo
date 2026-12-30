@@ -1,6 +1,10 @@
 @extends('layouts.front-end.app')
 
-@section('title', $product['name'])
+@php
+    $titleInASearch = \App\Services\Seo\WrittenForAPage::titleOf(shown: $product, row: $productDetailsMeta, inColumn: 'name');
+@endphp
+
+@section('title', $titleInASearch)
 
 @push('begins_at_night')
 1

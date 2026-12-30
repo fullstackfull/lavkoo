@@ -17,4 +17,23 @@ final class WrittenForAPage
 
         return $row?->title;
     }
+
+    /**
+     * What a product or a post is called in a tab, in a search and on a shared link: the title written for it, or else its name. The form of a product puts the
+     * name into that field by itself, in the language the shop is written in. Such a copy is nobody's title, so a reader of another language is told the name
+     * in his own.
+     *
+     * @param string $inColumn where the row keeps its name
+     */
+    public static function titleOf(Model $shown, ?Model $row, string $inColumn): string
+    {
+        $name = (string) $shown->getAttribute($inColumn);
+        $written = (string) $row?->title;
+
+        if (in_array($written, ['', $name, $shown->getRawOriginal($inColumn)], true)) {
+            return $name;
+        }
+
+        return $shown->translations()->where(['key' => $inColumn, 'value' => $written])->exists() ? $name : $written;
+    }
 }

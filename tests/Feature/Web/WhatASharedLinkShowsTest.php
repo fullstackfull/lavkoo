@@ -130,6 +130,55 @@ class WhatASharedLinkShowsTest extends TestCase
         $this->assertSame(['A lamp for <reading>', 'Brass, made by hand.'], $this->saidOf(self::PRODUCT, 'og:title', 'og:description'));
     }
 
+    /** @return array<string, array{string, array{string, int, string}, array{string, string}, array<string, string>}> a page, where its name stands, where the title for the search stands, and the table and the kind its names in other languages are kept under */
+    public static function pagesWithATitleForTheSearch(): array
+    {
+        return [
+            'a product' => [self::PRODUCT, ['products', WholeShop::PRODUCT, 'name'], ['product_seos', 'product_id'], ['translations', 'translationable', 'App\Models\Product']],
+            'a post' => [self::POST, ['blogs', 1, 'title'], ['blog_seos', 'blog_id'], ['blog_translations', 'translation', 'Modules\Blog\app\Models\Blog']],
+        ];
+    }
+
+    /**
+     * @param array{string, int, string} $named
+     * @param array{string, string} $kept
+     */
+    #[DataProvider('pagesWithATitleForTheSearch')]
+    public function test_the_tab_carries_the_title_written_for_the_search(string $page, array $named, array $kept): void
+    {
+        DB::table($kept[0])->updateOrInsert([$kept[1] => $named[1]], ['title' => 'Written for "the search"']);
+
+        $this->assertSame('Written for "the search"', $this->nameOfTheTab($page));
+        $this->assertSame(1, substr_count((string) strstr((string) $this->get($page)->getContent(), '</head>', true), '<title>'));
+    }
+
+    /**
+     * The form of a product puts the name into the field of that title while it is typed.
+     *
+     * @param array{string, int, string} $named
+     * @param array{string, string} $kept
+     * @param array{string, string, string} $translated
+     */
+    #[DataProvider('pagesWithATitleForTheSearch')]
+    public function test_a_title_that_is_only_a_copy_of_the_name_is_told_in_the_language_of_the_reader(string $page, array $named, array $kept, array $translated): void
+    {
+        [$table, $id, $name] = $named;
+        [$names, $of, $kind] = $translated;
+        DB::table($table)->where('id', $id)->update([$name => 'Desk lamp']);
+        DB::table($names)->insert([$of . '_type' => $kind, $of . '_id' => $id, 'locale' => 'sa', 'key' => $name, 'value' => 'مصباح مكتب']);
+
+        foreach (['Desk lamp', 'مصباح مكتب'] as $copied) {
+            DB::table($kept[0])->updateOrInsert([$kept[1] => $id], ['title' => $copied]);
+
+            foreach (['en' => 'Desk lamp', 'sa' => 'مصباح مكتب'] as $language => $told) {
+                $this->withSession(['local' => $language]);
+
+                $this->assertSame($told, $this->nameOfTheTab($page), $copied . ' in ' . $language);
+                $this->assertSame([$told, $told], $this->saidOf($page, 'og:title', 'twitter:title'), $copied . ' in ' . $language);
+            }
+        }
+    }
+
     /** @return array<string, array{string}> */
     public static function lists(): array
     {

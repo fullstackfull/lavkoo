@@ -4,7 +4,7 @@
 @use('Modules\Blog\app\Services\Frontend\FrontendBlogService')
 @if(isset($blogDetails) && isset($metaContentData))
     @php
-        $__title = $metaContentData->title ?: $blogDetails->title;
+        $__title = $titleInASearch ?? $metaContentData->title ?: $blogDetails->title;
         $__sentence = $metaContentData->description ? Str::limit($metaContentData->description, 160) : (BeginningOfAText::inPlainWords($blogDetails->description) ?: $blogDetails->title);
         $__picture = PictureOnASharedLink::firstOf($metaContentData->image_full_url, $blogDetails->thumbnail_full_url);
     @endphp
