@@ -2395,5 +2395,28 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_05_01_100100_create_the_public_profiles": {
+        "creates": [
+            "profile_types",
+            "public_profiles",
+            "profile_type_links",
+            "profile_addresses"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_01_100200_create_the_settings_and_names_of_the_profiles": {
+        "creates": [
+            "profile_setting_sheets",
+            "profile_setting_revisions",
+            "profile_names"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }
