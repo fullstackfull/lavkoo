@@ -29,6 +29,12 @@ class ALibraryWithAKnownFaultStopsTheBuildTest extends TestCase
         $this->assertSame(2, $this->ask('The network is down')->getExitCode());
     }
 
+    public function test_a_composer_that_names_no_grades_did_not_check(): void
+    {
+        $this->assertSame(2, $this->ask('{"advisories": {"acme/library": [{"advisoryId": "PKSA-1", "title": "A fault"}]}}')->getExitCode());
+        $this->assertSame(1, $this->ask($this->report('High'))->getExitCode());
+    }
+
     public function test_an_exception_has_a_reason_and_ends_on_its_day(): void
     {
         $exception = ['advisory' => 'PKSA-1', 'package' => 'acme/library', 'reason' => 'the part is not used', 'until' => '2027-01-31'];

@@ -42,13 +42,20 @@ foreach ($exceptions as $exception) {
     }
 }
 
+// A composer before 2.7 names no grades at all. "Not one of them is serious" would then only mean that nobody asked.
+$named = array_merge(...array_values(array_map(static fn ($advisories): array => array_values((array) $advisories), $report['advisories'])));
+if ($named !== [] && array_filter($named, static fn ($advisory): bool => array_key_exists('severity', (array) $advisory)) === []) {
+    fwrite(STDERR, "library-advisories: this composer does not say how serious a fault is (it is older than 2.7), so nothing was checked.\n");
+    exit(2);
+}
+
 $stopping = 0;
 $total = 0;
 foreach ($report['advisories'] as $package => $advisories) {
     foreach ((array) $advisories as $advisory) {
         $total++;
         $id = (string) ($advisory['advisoryId'] ?? '');
-        $grade = (string) ($advisory['severity'] ?? '') ?: 'not graded';
+        $grade = strtolower((string) ($advisory['severity'] ?? '')) ?: 'not graded';
         $isAllowed = isset($allowed[$id]);
         $stops = in_array($grade, STOPS, true) && !$isAllowed;
         $stopping += $stops ? 1 : 0;
