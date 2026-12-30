@@ -3,9 +3,11 @@
 namespace Tests\Feature\Address;
 
 use App\Events\OrderPlacedEvent;
+use App\Models\Admin;
 use App\Models\DeliverySyriaParcel;
 use App\Models\Order;
 use App\Services\DeliverySyria\DeliverySyriaConfigService;
+use App\Services\DeliverySyria\NumberOfAParcel;
 use App\Services\DeliverySyria\ParcelDispatch;
 use App\Services\Fulfillment\OrderPaymentStatusByHand;
 use App\Services\Monitoring\Support\Clock;
@@ -43,6 +45,9 @@ class ACheckoutDoesNotWaitForTheCourierTest extends ApiAddressTestCase
 
     private ?Closure $courierAnswers = null;
 
+    /** @var list<array<string, mixed>> the parcels of the courier's own list, all unpaid there */
+    private array $inItsList = [];
+
     /** @var list<Migration> */
     private array $migrations = [];
 
@@ -73,6 +78,10 @@ class ACheckoutDoesNotWaitForTheCourierTest extends ApiAddressTestCase
         $this->theCourierIsOn();
 
         Http::fake([self::HOST . '/*' => function (SentRequest $request): mixed {
+            if (str_contains($request->url(), '/api/parcel/list-with-security')) {
+                return Http::response(['success' => true, 'data' => $request->data()['visible'] == 0 ? $this->inItsList : [], 'meta' => ['last_page' => 1]]);
+            }
+
             $this->happened[] = 'the courier was called with ' . DB::table('carts')->count() . ' in the basket';
             $this->sent[] = $request->data();
 
@@ -89,6 +98,7 @@ class ACheckoutDoesNotWaitForTheCourierTest extends ApiAddressTestCase
         Schema::dropIfExists('order_edit_histories');
         Schema::dropIfExists('monitoring_scheduled_runs');
         Schema::dropIfExists('jobs');
+        Schema::dropIfExists('audit_logs');
 
         parent::tearDown();
     }
@@ -134,6 +144,7 @@ class ACheckoutDoesNotWaitForTheCourierTest extends ApiAddressTestCase
     private function theClockComesRoundAfter(int $minutes): void
     {
         $this->travel($minutes)->minutes();
+        $this->artisan('seller:run-stuck-bulk-jobs')->assertSuccessful();
         $this->artisan('fulfillment:recover')->assertSuccessful();
     }
 
@@ -160,7 +171,9 @@ class ACheckoutDoesNotWaitForTheCourierTest extends ApiAddressTestCase
             $table->string('status', 20);
             $table->timestamp('started_at')->nullable();
         });
-        DB::table('monitoring_scheduled_runs')->insert(['task' => WorkForTheClock::TASK, 'status' => 'success', 'started_at' => Clock::now()->subMinutes($minutesAgo)->toDateTimeString()]);
+        foreach ([WorkForTheClock::TAKES_UP_WHAT_IS_KEPT, WorkForTheClock::SENDS_THE_PARCELS] as $task) {
+            DB::table('monitoring_scheduled_runs')->insert(['task' => $task, 'status' => 'success', 'started_at' => Clock::now()->subMinutes($minutesAgo)->toDateTimeString()]);
+        }
     }
 
     public function test_where_the_server_cannot_close_the_answer_the_clock_calls_the_courier_and_sends_the_letters(): void
@@ -314,6 +327,102 @@ class ACheckoutDoesNotWaitForTheCourierTest extends ApiAddressTestCase
         $this->assertCount(2, $this->sent);
     }
 
+    /** The parcel arrived and its answer was lost; asked again, the courier knows the number of the invoice. */
+    private function theCourierKnowsTheInvoice(array $inItsList = []): void
+    {
+        $this->courierAnswers = static fn () => Http::response(['success' => false, 'message' => 'invoice_no already exists'], 422);
+        $this->inItsList = $inItsList;
+    }
+
+    /** @return array<string, array{bool}> */
+    public static function howAnAnswerIsLost(): array
+    {
+        return ['it timed out' => [false], 'the process was killed while it waited' => [true]];
+    }
+
+    #[DataProvider('howAnAnswerIsLost')]
+    public function test_a_parcel_whose_answer_was_lost_is_with_the_courier_and_its_number_is_looked_up(bool $wasKilled): void
+    {
+        $this->courierAnswers = static fn () => throw new ConnectionException('timed out');
+        $order = $this->placeAnOrder();
+        if ($wasKilled) {
+            DB::table('delivery_syria_parcels')->update(['dispatch_state' => 'sending', 'claimed_at' => now(), 'next_attempt_at' => null, 'last_error' => null]);
+        }
+        $this->theCourierKnowsTheInvoice(inItsList: [
+            ['id' => 7, 'invoice_no' => $order->id . '9', 'tracking_number' => 'NOT-OURS'], ['id' => 8, 'invoice_no' => (string) $order->id, 'tracking_number' => 'T-8', 'wallet_status' => 'deducted'],
+        ]);
+
+        $this->theClockComesRoundAfter(minutes: 11);
+
+        $this->assertSame(['sent', '8', 'T-8', null], [$this->parcel()->dispatch_state, (string) $this->parcel()->parcel_id, $this->parcel()->tracking_number, $this->parcel()->last_error]);
+        $this->assertSame(['third_party_delivery', 'T-8'], [$order->refresh()->delivery_type, $order->third_party_delivery_tracking_id]);
+        $this->assertCount(0, app(ParcelDispatch::class)->thatDidNotGo());
+    }
+
+    public function test_a_parcel_whose_number_nobody_tells_is_not_called_lost_and_a_person_writes_the_number(): void
+    {
+        $this->courierAnswers = static fn () => throw new ConnectionException('timed out');
+        $order = $this->placeAnOrder();
+        $this->theCourierKnowsTheInvoice();
+        $this->theClockComesRoundAfter(minutes: 3);
+        $asked = count($this->sent);
+
+        $this->assertSame(['sent', null], [$this->parcel()->dispatch_state, $this->parcel()->tracking_number]);
+        $this->assertCount(0, app(ParcelDispatch::class)->thatDidNotGo(), 'it travels');
+        $this->assertCount(1, app(NumberOfAParcel::class)->unknown());
+        $this->assertSame(translate('the_courier_has_this_parcel_but_its_number_did_not_reach_the_shop'), DeliverySyriaParcel::first()->wordOfItsState());
+        $this->assertTrue(app(ParcelDispatch::class)->sendByHand(order: $order->refresh(), governorate: 'Damascus', weight: 1, deliveryCost: 1)['refused']);
+
+        $this->theCourierKnowsTheInvoice(inItsList: [['id' => 8, 'invoice_no' => (string) $order->id, 'tracking_number' => 'T-8']]);
+        $this->theClockComesRoundAfter(minutes: 5);
+        $this->assertNull($this->parcel()->tracking_number, 'not before its time');
+
+        app(NumberOfAParcel::class)->writeByHand(order: $order, trackingNumber: 'BY-HAND');
+        $this->theClockComesRoundAfter(minutes: 60);
+
+        $this->assertSame(['BY-HAND', 'BY-HAND'], [$this->parcel()->tracking_number, $order->refresh()->third_party_delivery_tracking_id]);
+        $this->assertCount($asked, $this->sent, 'nothing is sent a second time');
+    }
+
+    public function test_the_clock_finds_a_number_the_list_did_not_hold_at_first(): void
+    {
+        $this->courierAnswers = static fn () => throw new ConnectionException('timed out');
+        $order = $this->placeAnOrder();
+        $this->theCourierKnowsTheInvoice();
+        $this->theClockComesRoundAfter(minutes: 3);
+        $this->assertNull($this->parcel()->tracking_number);
+
+        $this->inItsList = [['id' => 8, 'invoice_no' => (string) $order->id, 'tracking_number' => 'T-8']];
+        $this->theClockComesRoundAfter(minutes: 15);
+
+        $this->assertSame('T-8', $this->parcel()->tracking_number);
+    }
+
+    public function test_a_number_the_courier_knows_at_the_first_try_is_not_ours(): void
+    {
+        $this->theCourierKnowsTheInvoice(inItsList: []);
+        $this->placeAnOrder();
+
+        $this->assertSame(['failed', 'invoice_no already exists'], [$this->parcel()->dispatch_state, $this->parcel()->last_error]);
+    }
+
+    public function test_the_administration_writes_the_number_of_any_parcel_and_a_line_says_who(): void
+    {
+        (require database_path('migrations/2026_12_29_100000_create_audit_logs_and_name_the_market_each_line_concerns.php'))->up();
+        $order = $this->anOrderNotSentYet(['payment_status' => 'unpaid']);
+        $this->withoutMiddleware()->actingAs((new Admin())->forceFill(['id' => 1, 'admin_role_id' => 1, 'status' => 1, 'name' => 'Owner']), 'admin');
+        $write = fn (string $number) => $this->post(route('admin.orders.delivery-syria.number'), ['order_id' => $order->id, 'tracking_number' => $number])->assertRedirect();
+
+        $write('T-55');
+        $write('T-55');
+        $write('T-56');
+
+        $this->assertSame(['T-56', 'sent', 'T-56'], [$this->parcel()->tracking_number, $this->parcel()->dispatch_state, $order->refresh()->third_party_delivery_tracking_id]);
+        $lines = DB::table('audit_logs')->where('action', NumberOfAParcel::WRITTEN_BY_HAND)->orderBy('id')->get();
+        $this->assertSame(['T-55', 'T-56'], $lines->map(static fn (object $line): string => json_decode($line->after, true)['tracking_number'])->all());
+        $this->assertSame([], $this->sent, 'nobody was asked');
+    }
+
     public function test_two_who_come_at_once_send_one_parcel(): void
     {
         $order = $this->anOrderNotSentYet(['payment_status' => 'unpaid']);
@@ -372,6 +481,48 @@ class ACheckoutDoesNotWaitForTheCourierTest extends ApiAddressTestCase
 
         $this->assertCount(1, $this->sent);
         $this->assertSame('not_needed', $this->parcel()->dispatch_state);
+    }
+
+    public function test_an_order_without_an_address_is_not_sent(): void
+    {
+        $order = $this->anOrderNotSentYet(['shipping_address_data' => null]);
+
+        app(ParcelDispatch::class)->ordersPlaced(orderIds: [$order->id]);
+
+        $this->assertSame([[], 0], [$this->sent, DB::table('delivery_syria_parcels')->count()]);
+    }
+
+    public function test_a_parcel_written_down_before_the_migration_ran_is_taken_up_after_it_and_an_old_one_is_not(): void
+    {
+        $order = $this->anOrderNotSentYet(['payment_status' => 'unpaid', 'payment_method' => 'offline_payment']);
+        $this->migrations[1]->down();
+        app(ParcelDispatch::class)->ordersPlaced(orderIds: [$order->id]);
+        DB::table('delivery_syria_parcels')->insert(['order_id' => 1, 'invoice_no' => '1', 'governorate' => 'Homs', 'weight' => 1]);
+        $this->migrations[1]->up();
+
+        $this->theClockComesRoundAfter(minutes: 1);
+        $this->assertSame([], $this->sent, 'the money first');
+
+        DB::table('orders')->where('id', $order->id)->update(['payment_status' => 'paid']);
+        $this->theClockComesRoundAfter(minutes: 1);
+
+        $this->assertSame([(string) $order->id], array_column($this->sent, 'invoice_no'));
+        $this->assertNull(DB::table('delivery_syria_parcels')->where('invoice_no', '1')->value('dispatch_state'));
+    }
+
+    public function test_the_page_of_the_order_and_the_page_of_the_courier_say_it(): void
+    {
+        $this->courierAnswers = static fn () => Http::response(['success' => true, 'parcel_id' => 'P-1']);
+        $order = $this->placeAnOrder();
+        $said = translate('the_courier_has_this_parcel_but_its_number_did_not_reach_the_shop');
+        Schema::hasTable('delivery_syria_governorate_rates') || (require database_path('installation-tables/2026_08_10_800010_create_delivery_syria_governorate_rates_table.php'))->up();
+
+        $window = view('admin-views.order._delivery-syria-dispatch-modal', ['order' => $order])->render();
+
+        $this->assertStringContainsString(e($said), $window);
+        $this->assertStringContainsString('name="tracking_number"', $window);
+        $this->assertStringContainsString(route('admin.orders.delivery-syria.number'), $window);
+        $this->assertCount(1, app(NumberOfAParcel::class)->unknown());
     }
 
     public function test_the_columns_come_and_go_and_a_shop_without_them_still_sends(): void

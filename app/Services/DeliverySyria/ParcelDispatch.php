@@ -22,7 +22,7 @@ use Throwable;
  * the clock where the server cannot close the answer first ({@see WorkForTheClock}). Its
  * row is the lock: whoever turns it from "waits to be sent" into "is being sent" sends it, and nobody else can. A courier that cannot be reached
  * is tried again by the clock (`fulfillment:recover`, every minute); one that says no is not, and the order's page shows what it said. The invoice
- * number is the order's own on every try, and the courier takes a number only once.
+ * number is the order's own on every try, and the courier takes a number only once: see {@see NumberOfAParcel} for a parcel whose answer was lost.
  */
 class ParcelDispatch
 {
@@ -46,6 +46,7 @@ class ParcelDispatch
         private readonly DeliverySyriaClient $client,
         private readonly DeliverySyriaConfigService $config,
         private readonly ParcelOfAnOrder $parcels,
+        private readonly NumberOfAParcel $numbers,
     ) {
     }
 
@@ -129,7 +130,7 @@ class ParcelDispatch
         return $this->sendClaimed(order: $order, governorate: $governorate, weight: $weight, deliveryCost: $deliveryCost, mayBeTriedAgain: false);
     }
 
-    /** What the clock does: lets go what was paid for since, takes up what was left lying, and sends what is due. Returns how many tries it made. */
+    /** What the clock does: lets go what was paid for since, takes up what was left lying, sends what is due, and looks for the numbers that are missing. Returns how many tries it made. */
     public function sendWaiting(): int
     {
         if (!$this->config->isReadyForOutbound() || !self::isRecorded()) {
@@ -139,6 +140,10 @@ class ParcelDispatch
         DeliverySyriaParcel::where('dispatch_state', DeliverySyriaParcel::SENDING)
             ->where('claimed_at', '<', now()->subMinutes(self::FORGOTTEN_AFTER_MINUTES))
             ->update(['dispatch_state' => DeliverySyriaParcel::QUEUED, 'next_attempt_at' => now()]);
+
+        // Written down before the row could say how far it is, and not sent then: no parcel of an earlier version stands here without its governorate.
+        DeliverySyriaParcel::whereNull(['dispatch_state', 'parcel_id', 'tracking_number', 'courier_status', 'governorate'])
+            ->update(['dispatch_state' => DeliverySyriaParcel::WAITS_FOR_PAYMENT, 'attempts' => 1]);
 
         foreach ($this->idsOfThoseWaitingForAPaymentThatCame() as $orderId) {
             $this->release(orderId: $orderId);
@@ -150,6 +155,8 @@ class ParcelDispatch
         foreach ($due as $orderId) {
             $this->sendInTheMarketOfItsOrder(orderId: (int) $orderId);
         }
+
+        $this->numbers->lookForThoseUnknown();
 
         return $due->count();
     }
@@ -190,7 +197,7 @@ class ParcelDispatch
 
     private function handOn(int $orderId): void
     {
-        if (self::isRecorded() && WorkForTheClock::isExpected()) {
+        if (self::isRecorded() && WorkForTheClock::isExpected(task: WorkForTheClock::SENDS_THE_PARCELS)) {
             DeliverySyriaParcel::where('invoice_no', (string) $orderId)->where('dispatch_state', DeliverySyriaParcel::QUEUED)->update(['next_attempt_at' => now()]);
 
             return;
@@ -239,6 +246,7 @@ class ParcelDispatch
             report($failure);
             $answer = ['success' => false, 'message' => class_basename($failure)];
         }
+        $answer = $this->asTheCourierHoldsIt(orderId: $order->id, answer: $answer);
 
         empty($answer['success'])
             ? $this->itFailed(orderId: $order->id, message: (string) $answer['message'], mayBeTriedAgain: $mayBeTriedAgain && ($answer['is_worth_another_try'] ?? false))
@@ -247,30 +255,33 @@ class ParcelDispatch
         return $answer;
     }
 
+    /**
+     * An invoice number the courier knows already, after an earlier try of ours: that try arrived and its answer was lost. The parcel is with the
+     * courier, under the number its list gives or under none yet.
+     *
+     * @param array<string, mixed> $answer
+     * @return array<string, mixed>
+     */
+    private function asTheCourierHoldsIt(int $orderId, array $answer): array
+    {
+        if (!empty($answer['success']) || ($answer['is_worth_another_try'] ?? false) || !self::isRecorded() || !NumberOfAParcel::saysItIsKnown(message: (string) $answer['message'])
+            || DeliverySyriaParcel::where('invoice_no', (string) $orderId)->where('attempts', '>', 1)->doesntExist()) {
+            return $answer;
+        }
+
+        return ['success' => true, 'message' => translate('the_courier_has_this_parcel_already_from_an_earlier_try')] + ($this->numbers->lookUp(invoiceNo: (string) $orderId) ?? []);
+    }
+
     /** @param array<string, mixed> $answer */
     private function itIsWithTheCourier(Order $order, array $answer, string $governorate, float $weight, float $deliveryCost): void
     {
-        $trackingNumber = $answer['tracking_number'] ?? null;
-        $progress = self::isRecorded() ? ['dispatch_state' => DeliverySyriaParcel::SENT, 'last_error' => null, 'next_attempt_at' => null] : [];
-
-        // The row first and by itself: whatever happens to the order's line, the parcel is with the courier and is not sent again.
-        DeliverySyriaParcel::where('invoice_no', (string) $order->id)->update($progress + [
+        $this->numbers->write(orderId: $order->id, trackingNumber: empty($answer['tracking_number']) ? null : (string) $answer['tracking_number'], columns: [
             'parcel_id' => $answer['parcel_id'] ?? null,
-            'tracking_number' => $trackingNumber,
             'wallet_status' => $answer['wallet_status'] ?? null,
             'delivery_charge' => $answer['calculation']['calculated_delivery_charge'] ?? $deliveryCost,
             'company_type' => $answer['calculation']['company_type'] ?? null,
             'governorate' => $governorate,
             'weight' => $weight,
-        ]);
-
-        // The columns the panel writes for any courier company. By the query builder: no event of the order fires, so no stock and no earning moves.
-        Order::where('id', $order->id)->update([
-            'delivery_type' => 'third_party_delivery',
-            'delivery_service_name' => 'Delivery Syria',
-            'third_party_delivery_tracking_id' => $trackingNumber,
-            'delivery_man_id' => null,
-            'updated_at' => now(),
         ]);
     }
 

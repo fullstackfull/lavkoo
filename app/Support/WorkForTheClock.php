@@ -17,13 +17,15 @@ use Throwable;
  * What waits for the clock because the customer would wait for it otherwise.
  *
  * A shop on the `sync` driver has no worker, and {@see AfterTheAnswer} only helps where the server can close the answer before the process goes on.
- * Without either, slow work is kept in the shop's own `jobs` table and done by the task that wakes every minute. Where that task does not run, which
+ * Without either, slow work is kept in the shop's own `jobs` table and done by a task that wakes every minute. Where that task does not run, which
  * the monitoring knows from its last run, nothing is left for it: the work is done at once, as before.
  */
 final class WorkForTheClock
 {
-    /** The task that does it. One name for both questions: whether it runs, and what it does. */
-    public const TASK = 'fulfillment:recover';
+    /** The two tasks of every minute that take it up: one what is kept here, the other the parcels, which stand in a table of their own. */
+    public const TAKES_UP_WHAT_IS_KEPT = 'seller:run-stuck-bulk-jobs';
+
+    public const SENDS_THE_PARCELS = 'fulfillment:recover';
 
     private const CONNECTION = 'database';
 
@@ -36,9 +38,9 @@ final class WorkForTheClock
     private const READER = ['local', 'direction', 'currency_code', 'currency_symbol', 'currency_exchange_rate'];
 
     /** The customer waits for whatever this request still does, and somebody comes within the minute who can do it instead. */
-    public static function isExpected(): bool
+    public static function isExpected(string $task = self::TAKES_UP_WHAT_IS_KEPT): bool
     {
-        return self::hasNoWorker() && AfterTheAnswer::isWhereSomebodyWaits() && !AfterTheAnswer::canCloseTheAnswerFirst() && self::isRunning();
+        return self::hasNoWorker() && AfterTheAnswer::isWhereSomebodyWaits() && !AfterTheAnswer::canCloseTheAnswerFirst() && self::isRunning(task: $task);
     }
 
     public static function hasNoWorker(): bool
@@ -47,11 +49,11 @@ final class WorkForTheClock
     }
 
     /** Read from what the task itself wrote down. No record, or none that can be read, is a clock nobody may rely on. */
-    public static function isRunning(): bool
+    public static function isRunning(string $task = self::TAKES_UP_WHAT_IS_KEPT): bool
     {
         try {
             return DB::connection(config('monitoring.connection', 'monitoring'))->table('monitoring_scheduled_runs')
-                ->where('task', self::TASK)->where('status', 'success')
+                ->where('task', $task)->where('status', 'success')
                 ->where('started_at', '>=', Clock::now()->subMinutes((int) config('monitoring.thresholds.scheduler_late_minutes', 10)))
                 ->exists();
         } catch (Throwable) {

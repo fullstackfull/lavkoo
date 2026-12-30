@@ -7,6 +7,7 @@ use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\DeliverySyriaGovernorateRate;
 use App\Services\DeliverySyria\DeliverySyriaClient;
 use App\Services\DeliverySyria\DeliverySyriaConfigService;
+use App\Services\DeliverySyria\NumberOfAParcel;
 use App\Services\DeliverySyria\ParcelDispatch;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -28,6 +29,7 @@ class DeliverySyriaController extends BaseController
         private readonly DeliverySyriaConfigService $config,
         private readonly DeliverySyriaClient $client,
         private readonly ParcelDispatch $parcels,
+        private readonly NumberOfAParcel $numbers,
     ) {
         // G1-12: the platform's one account with this courier, like the connections of the Integration Center: refused to an employee the country
         // scopes restrict (StaffIntegrationRoutes).
@@ -54,6 +56,7 @@ class DeliverySyriaController extends BaseController
             'rates' => DeliverySyriaGovernorateRate::orderBy('governorate')->get(),
             'sendsBeforePayment' => $this->config->sendsBeforeThePaymentIsConfirmed(),
             'parcelsThatDidNotGo' => $this->parcels->thatDidNotGo(),
+            'parcelsWithoutANumber' => $this->numbers->unknown(),
         ];
 
         return view('admin-views.third-party.delivery-syria-index', $data);

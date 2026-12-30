@@ -47,7 +47,7 @@ final class WhatAnOrderLeavesForTheClockIsSaidTest extends TestCase
         $this->assertStringContainsString($waits, $page, 'no worker and no clock');
         $this->assertStringContainsString(route('admin.monitoring.section', 'scheduler'), $page);
 
-        DB::table('monitoring_scheduled_runs')->insert(['task' => WorkForTheClock::TASK, 'status' => 'success', 'started_at' => Clock::now()->subMinute()->toDateTimeString()]);
+        DB::table('monitoring_scheduled_runs')->insert(['task' => WorkForTheClock::TAKES_UP_WHAT_IS_KEPT, 'status' => 'success', 'started_at' => Clock::now()->subMinute()->toDateTimeString()]);
         WorkForTheClock::leave(static fn (): bool => true);
 
         $page = $this->page();

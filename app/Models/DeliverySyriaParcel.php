@@ -55,8 +55,14 @@ class DeliverySyriaParcel extends Model
             self::QUEUED => $this->attempts > 0 ? translate('the_courier_did_not_answer_the_parcel_is_sent_again_soon') : translate('this_parcel_is_on_its_way_to_the_courier'),
             self::SENDING => translate('this_parcel_is_being_sent_to_the_courier_right_now'),
             self::FAILED => translate('the_courier_did_not_take_this_parcel'),
+            self::SENT => $this->isWithoutANumber() ? translate('the_courier_has_this_parcel_but_its_number_did_not_reach_the_shop') : null,
             default => null,
         };
+    }
+
+    public function isWithoutANumber(): bool
+    {
+        return $this->dispatch_state === self::SENT && empty($this->tracking_number);
     }
 
     public function isWithTheCourier(): bool

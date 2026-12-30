@@ -4,11 +4,12 @@ namespace App\Console\Commands;
 
 use App\Models\SellerBulkJob;
 use App\Services\Marketplace\Bulk\SellerBulkJobService;
+use App\Support\WorkForTheClock;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Runs bulk jobs the queue never picked up.
+ * Runs bulk jobs the queue never picked up, and what a shop without a worker leaves for the clock ({@see WorkForTheClock}).
  *
  * Bulk work is dispatched to the queue, which is right: a seller changing four hundred prices should
  * not hold a request open. But it makes the feature depend on a worker actually running, and a
@@ -25,10 +26,13 @@ class RunStuckSellerBulkJobs extends Command
     protected $signature = 'seller:run-stuck-bulk-jobs {--minutes=2 : How long a job may wait before this runs it}
                                                        {--limit=5 : How many to run in one sweep}';
 
-    protected $description = 'Run seller bulk jobs the queue has not picked up';
+    protected $description = 'Run what no worker took: the letters of a checkout and the bulk jobs of the sellers';
 
     public function handle(SellerBulkJobService $bulkJobs): int
     {
+        // What a checkout left for the clock, first: these letters wait for nobody else.
+        WorkForTheClock::doWhatWaits(clock: $this);
+
         if (!Schema::hasTable('seller_bulk_jobs')) {
             return self::SUCCESS;
         }

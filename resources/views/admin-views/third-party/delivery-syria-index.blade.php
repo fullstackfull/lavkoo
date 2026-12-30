@@ -88,6 +88,17 @@
             </section>
         @endif
 
+        @if ($parcelsWithoutANumber->isNotEmpty())
+            <section class="k-part" aria-labelledby="k-nameless-name">
+                <header class="k-part__head"><h2 class="k-part__title" id="k-nameless-name">{{ translate('parcels_the_courier_has_whose_number_is_missing') }}</h2><p class="k-part__lead">{{ translate('the_shop_looks_for_the_number_at_the_courier_for_two_days_you_can_also_write_it_on_the_page_of_the_order') }}</p></header>
+                <ul class="k-signs">
+                    @foreach ($parcelsWithoutANumber as $parcel)
+                        <li><b><a href="{{ route('admin.orders.details', ['id' => $parcel->order_id]) }}">{{ translate('order') }} <span class="k-num" dir="ltr">#{{ $parcel->order_id }}</span></a></b></li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
         <section class="k-part k-courier-calls" aria-labelledby="k-calls-name">
             <header class="k-part__head"><h2 class="k-part__title" id="k-calls-name">{{ translate('inbound_status_webhook') }}</h2><p class="k-part__lead">{{ translate('give_this_endpoint_and_the_webhook_token_to_delivery_syria_so_it_can_push_status_updates') }}.</p></header>
             <div class="k-copy"><span class="k-copy__name">{{ translate('endpoint') }}: POST</span><code id="ds-endpoint" dir="ltr">{{ $webhookUrl }}</code><button type="button" class="k-btn k-btn--secondary k-btn--sm copy-to-clipboard" data-id="#ds-endpoint"><x-k.icon name="copy" :size="15" />{{ translate('copy') }}</button></div>
