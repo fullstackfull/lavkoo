@@ -25,7 +25,7 @@ class ProfileProducts
         $most = $this->settings->get('content.products_max', profile: $profile);
 
         return $profile->collections()->where('is_shown', true)
-            ->with(['products' => static fn ($products) => $products->active()->with(['clearanceSale' => static fn ($sale) => $sale->active()])->withCount('reviews')->withAvg('reviews', 'rating')])
+            ->with(['translations', 'products' => static fn ($products) => $products->active()->with(['clearanceSale' => static fn ($sale) => $sale->active()])->withCount('reviews')->withAvg('reviews', 'rating')])
             ->get()
             ->each(static fn (ProfileCollection $list) => $list->setRelation('products', $list->products->take($most)))
             ->filter(static fn (ProfileCollection $list): bool => $list->products->isNotEmpty())
@@ -54,12 +54,27 @@ class ProfileProducts
         ])->all();
     }
 
+    /**
+     * How many people follow the shop behind each profile, a person once. Nobody follows a person of this shop yet.
+     *
+     * @param Collection<int, PublicProfile> $profiles
+     * @return array<int, int> id of the profile => number
+     */
+    public function followersOf(Collection $profiles): array
+    {
+        $asked = $profiles->filter(fn (PublicProfile $profile): bool => $profile->shop_id !== null && $this->settings->get('directory.followers', profile: $profile));
+        $counts = $asked->isEmpty() ? collect() : DB::table('shop_followers')->whereIn('shop_id', $asked->pluck('shop_id'))
+            ->select('shop_id')->selectRaw('count(distinct user_id) as people')->groupBy('shop_id')->pluck('people', 'shop_id');
+
+        return $asked->mapWithKeys(static fn (PublicProfile $profile): array => [$profile->id => (int) $counts->get($profile->shop_id, 0)])->all();
+    }
+
     /** @return Collection<int, PublicProfile> who recommends a product, each with what they say (`says`) */
     public function whoChose(Product $product): Collection
     {
         $lines = static fn (Builder $lists) => $lists->where('is_shown', true)->whereHas('products', static fn (Builder $goods) => $goods->whereKey($product->id));
 
-        return PublicProfile::query()->shown()->with(['type', 'shop'])->whereHas('collections', $lines)
+        return PublicProfile::query()->shown()->with(['type', 'shop', 'translations'])->whereHas('collections', $lines)
             ->orderByDesc('is_featured')->orderBy('sort')->orderBy('id')->limit(self::NAMED_BESIDE_A_PRODUCT * 4)->get()
             ->filter(fn (PublicProfile $profile): bool => $this->settings->get('content.chosen_by', profile: $profile))
             ->take(self::NAMED_BESIDE_A_PRODUCT)

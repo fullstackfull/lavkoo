@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 /** A list of goods somebody recommends. The goods themselves belong to whoever sells them. */
 class ProfileCollection extends Model
 {
+    use SaysInLanguages;
+
     public const KINDS = ['picks', 'routine', 'set'];
 
     protected $fillable = ['profile_id', 'kind', 'title', 'intro', 'is_shown', 'sort'];
@@ -29,7 +31,7 @@ class ProfileCollection extends Model
 
     public function heading(): string
     {
-        return $this->title ?: match ($this->kind) {
+        return $this->said('title') ?: match ($this->kind) {
             'routine' => translate('profile_list_routine'),
             'set' => translate('profile_list_set'),
             default => translate('profile_list_picks'),

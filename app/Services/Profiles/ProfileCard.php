@@ -27,28 +27,31 @@ class ProfileCard
     public function ofEach(Collection $profiles): Collection
     {
         $goods = $this->products->countsOf($profiles);
+        $followers = $this->products->followersOf($profiles);
 
-        return $profiles->map(fn (PublicProfile $profile): array => $this->of(profile: $profile, goods: $goods[$profile->id] ?? 0));
+        return $profiles->map(fn (PublicProfile $profile): array => $this->of(profile: $profile, goods: $goods[$profile->id] ?? 0, followers: $followers[$profile->id] ?? 0));
     }
 
     /** @return array<string, mixed> */
-    public function of(PublicProfile $profile, int $goods = 0): array
+    public function of(PublicProfile $profile, int $goods = 0, int $followers = 0): array
     {
-        $name = $profile->name ?: (string) $profile->shop?->name;
+        $isShown = fn (string $key): bool => $this->settings->get($key, profile: $profile);
+        $name = $profile->said('name') ?: (string) $profile->shop?->name;
 
         return [
             'id' => $profile->id,
             'slug' => $profile->slug,
             'type' => $profile->type->key,
             'is_person' => $profile->shop_id === null && !in_array($profile->type->key, ['vendor', 'store', 'brand'], true),
-            'type_name' => $this->names->of(type: $profile->type, place: 'one', gender: $profile->gender),
+            'type_name' => $isShown('show.type') ? $this->names->of(type: $profile->type, place: 'one', gender: $profile->gender) : '',
             'name' => $name,
             'initial' => mb_substr(preg_replace('/^ال(?=\p{Arabic}{2})/u', '', trim($name)), 0, 1),
-            'headline' => $profile->headline ?: null,
+            'headline' => $isShown('show.headline') ? $profile->said('headline') : null,
             'is_verified' => $profile->is_verified,
             'avatar' => $this->picture($profile->avatar_full_url) ?? $this->picture($profile->shop?->image_full_url),
             'cover' => $this->picture($profile->cover_full_url) ?? $this->picture($profile->shop?->banner_full_url),
-            'goods' => $goods > 0 ? $goods : null,
+            'goods' => $goods > 0 && $isShown('show.count') ? $goods : null,
+            'followers' => $followers > 0 && $isShown('directory.followers') ? $followers : null,
             'url' => url($this->addresses->path($profile)),
         ];
     }

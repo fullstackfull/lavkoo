@@ -14,14 +14,15 @@
 
         <header class="lk-person">
             <div class="lk-person__said">
-                <p class="lk-person__kind">{{ $card['type_name'] }}</p>
+                @if ($card['type_name'])<p class="lk-person__kind">{{ $card['type_name'] }}</p>@endif
                 <h1 class="lk-person__name"><bdi>{{ $card['name'] }}</bdi>&nbsp;@include('web-views.profiles._verified')</h1>
                 @if ($card['headline'])<p class="lk-person__line"><bdi>{{ $card['headline'] }}</bdi></p>@endif
+                @if ($card['followers'])<p class="lk-person__facts">{{ translate('followers') }}: {{ number_format($card['followers']) }}</p>@endif
                 <div class="lk-person__do">
                     @if ($profile->shop)
                         <a class="lk-btn is-main" href="{{ route('vendor-shop', ['slug' => $profile->shop->slug]) }}"><x-lk.icon name="store" />{{ translate('see_the_goods_of_the_shop') }}</a>
                     @endif
-                    <button type="button" class="lk-btn is-quiet" data-lk-open="lk-person-share" aria-haspopup="dialog"><x-lk.icon name="external" />{{ translate('share') }}</button>
+                    @if ($isShared)<button type="button" class="lk-btn is-quiet" data-lk-open="lk-person-share" aria-haspopup="dialog"><x-lk.icon name="external" />{{ translate('share') }}</button>@endif
                 </div>
             </div>
             @include('web-views.profiles._picture', ['class' => 'lk-person__photo', 'width' => 430, 'height' => 500, 'early' => true])
@@ -36,7 +37,7 @@
         @foreach ($lists as $list)
             <section class="lk-person__list" id="list-{{ $list->id }}" aria-labelledby="list-{{ $list->id }}-name">
                 <h2 id="list-{{ $list->id }}-name"><bdi>{{ $list->heading() }}</bdi></h2>
-                @if ($list->intro)<p class="lk-person__intro" dir="auto">{{ $list->intro }}</p>@endif
+                @if ($list->said('intro'))<p class="lk-person__intro" dir="auto">{{ $list->said('intro') }}</p>@endif
                 <div class="lk-person__goods">
                     @foreach ($list->products as $product)
                         <div>
@@ -49,18 +50,20 @@
             </section>
         @endforeach
 
-        @if ($profile->about)
+        @if ($about)
             <section class="lk-person__about" aria-labelledby="lk-person-about">
                 <h2 id="lk-person-about">{{ translate('a_word_about_them') }}</h2>
-                <p dir="auto">{!! nl2br(e($profile->about)) !!}</p>
+                <p dir="auto">{!! nl2br(e($about)) !!}</p>
             </section>
         @endif
 
         @if ($lists->isNotEmpty())<p class="lk-person__sold">{{ translate('each_product_is_sold_and_sent_by_the_shop_named_on_it') }}</p>@endif
     </div>
 
+    @if ($isShared)
     <x-lk.window id="lk-person-share" kind="near" :title="translate('share')">
         @include('layouts.front-end.partials.modal._share-ways', ['link' => $addressOfThePage])
         @if ($qr)<div class="lk-person__qr" role="img" aria-label="{{ translate('a_code_that_opens_this_page') }}">{!! $qr !!}</div>@endif
     </x-lk.window>
+    @endif
 @endsection

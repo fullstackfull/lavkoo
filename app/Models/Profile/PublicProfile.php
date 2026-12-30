@@ -34,7 +34,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class PublicProfile extends Model
 {
-    use StorageTrait;
+    use SaysInLanguages, StorageTrait;
 
     public const DRAFT = 'draft';
     public const PENDING = 'pending';

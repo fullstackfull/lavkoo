@@ -21,6 +21,14 @@ class ProfileSettings
     /** @var array<string, array<string, mixed>> sheets read as a draft for one preview */
     private array $drafts = [];
 
+    /** The one profile a preview was made of, which may be looked at before it is shown. */
+    private ?int $profileLookedAt = null;
+
+    public function isPreviewing(PublicProfile $profile): bool
+    {
+        return $this->profileLookedAt === $profile->id;
+    }
+
     public function get(string $key, ?int $typeId = null, ?PublicProfile $profile = null, ?int $themeId = null): mixed
     {
         return $this->explain(key: $key, typeId: $typeId, profile: $profile, themeId: $themeId)['value'];
@@ -51,6 +59,7 @@ class ProfileSettings
     /** Reads this sheet as its draft until the request ends. Only a preview does so. */
     public function previewing(ProfileSettingSheet $sheet): void
     {
+        $this->profileLookedAt = $sheet->scope === 'profile' ? $sheet->scope_id : null;
         if (is_array($sheet->draft)) {
             $this->drafts[self::address($sheet->scope, $sheet->scope_id, $sheet->storefront_country)] = ProfileSettingRegistry::clean(values: $sheet->draft, scope: $sheet->scope);
         }

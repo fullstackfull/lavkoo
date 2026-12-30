@@ -45,11 +45,12 @@ class ProfileController extends Controller
         ]);
     }
 
-    public function show(Request $request, string $kind, string $slug, ProfileSystem $system, ProfileAddresses $addresses, ProfileDirectory $directory, ProfileCard $cards, ProfileProducts $products, ProfileNames $names): Response|RedirectResponse
+    public function show(Request $request, string $kind, string $slug, ProfileSystem $system, ProfileAddresses $addresses, ProfileDirectory $directory, ProfileCard $cards, ProfileProducts $products, ProfileNames $names, ProfileSettings $settings): Response|RedirectResponse
     {
         $isPreview = $this->open(request: $request, system: $system);
         $profile = $addresses->find($slug);
-        abort_if($profile === null || $directory->shown()->whereKey($profile->id)->doesntExist(), 404);
+        $isLookedAt = $isPreview && $profile !== null && $settings->isPreviewing($profile);
+        abort_if($profile === null || (!$isLookedAt && $directory->shown()->whereKey($profile->id)->doesntExist()), 404);
 
         $path = $addresses->path($profile);
         if ($path !== "/$kind/$slug") {
@@ -57,19 +58,22 @@ class ProfileController extends Controller
         }
 
         $lists = $products->collectionsOf($profile);
-        $card = $cards->of(profile: $profile, goods: $lists->flatMap->products->unique('id')->count());
+        $card = $cards->of(profile: $profile, goods: $lists->flatMap->products->unique('id')->count(), followers: $products->followersOf(collect([$profile]))[$profile->id] ?? 0);
+        $about = $settings->get('show.about', profile: $profile) ? $profile->said('about') : null;
         $address = url($path);
         $listed = ['title' => $names->of($profile->type, 'list_title'), 'url' => url($profile->type->prefix)];
 
         return $this->answer(isPreview: $isPreview, view: 'web-views.profiles.show', data: [
             'profile' => $profile,
             'card' => $card,
+            'about' => $about,
+            'isShared' => $settings->get('show.share', profile: $profile),
             'lists' => $lists,
             'listed' => $listed,
             'addressOfThePage' => $address,
             'qr' => app(QrCode::class)->svg(text: $address),
             'schema' => $this->schemaOf(card: $card, address: $address, listed: $listed),
-            'robotsMetaContentData' => $this->saidToSearchEngines(title: $card['name'], description: $card['headline'] ?? mb_substr((string) $profile->about, 0, 160) ?: $card['type_name']),
+            'robotsMetaContentData' => $this->saidToSearchEngines(title: $card['name'], description: $card['headline'] ?? mb_substr((string) $about, 0, 160) ?: $card['type_name']),
         ]);
     }
 
@@ -98,7 +102,8 @@ class ProfileController extends Controller
         if ($draft !== null) {
             app(ProfileSettings::class)->previewing($draft);
         }
-        abort_unless($system->isShownOn('web'), 404);
+        // A look at a draft comes before the shop turns the profiles on.
+        abort_unless($draft !== null || $system->isShownOn('web'), 404);
 
         return $draft !== null;
     }

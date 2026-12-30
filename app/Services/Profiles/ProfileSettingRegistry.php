@@ -28,6 +28,12 @@ final class ProfileSettingRegistry
         'directory.per_page' => ['type' => 'int', 'default' => 24, 'min' => 6, 'max' => 60, 'scopes' => ['store', 'type'], 'group' => 'directory'],
         'directory.followers' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store', 'type', 'profile'], 'group' => 'directory'],
 
+        'show.type' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store', 'type', 'profile'], 'group' => 'show'],
+        'show.headline' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store', 'type', 'profile'], 'group' => 'show'],
+        'show.count' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store', 'type', 'profile'], 'group' => 'show'],
+        'show.about' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store', 'type', 'profile'], 'group' => 'show'],
+        'show.share' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store', 'type', 'profile'], 'group' => 'show'],
+
         'content.products_max' => ['type' => 'int', 'default' => 60, 'min' => 1, 'max' => 200, 'scopes' => ['store', 'type', 'profile'], 'group' => 'content'],
         'content.chosen_by' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store', 'type', 'profile'], 'group' => 'content'],
 
@@ -52,6 +58,12 @@ final class ProfileSettingRegistry
     public static function of(string $key): array
     {
         return self::KEYS[$key] ?? throw new \InvalidArgumentException('Unknown setting of the profiles: ' . $key);
+    }
+
+    /** @return array<string, array<string, mixed>> what a step may say, key => rule */
+    public static function at(string $scope): array
+    {
+        return array_filter(self::KEYS, static fn (array $rule): bool => in_array($scope, $rule['scopes'], true));
     }
 
     /**

@@ -24,6 +24,7 @@ class ProfileDirectory
         $page = $this->shown($surface)->ofTypes([$type->id])
             ->when($search !== null && $search !== '', static fn (Builder $query) => $query->where(static fn (Builder $either) => $either
                 ->where('name', 'like', '%' . addcslashes($search, '%_\\') . '%')
+                ->orWhereHas('translations', static fn (Builder $said) => $said->where('key', 'name')->where('value', 'like', '%' . addcslashes($search, '%_\\') . '%'))
                 ->orWhere(static fn (Builder $ofTheShop) => $ofTheShop->whereNull('name')->whereHas('shop', static fn (Builder $shop) => $shop->where('name', 'like', '%' . addcslashes($search, '%_\\') . '%')))))
             ->when($order === 'manual', static fn (Builder $query) => $query->orderByDesc('is_featured')->orderBy('sort'))
             ->when($order === 'newest', static fn (Builder $query) => $query->orderByDesc('published_at'))
@@ -37,7 +38,7 @@ class ProfileDirectory
     /** In a shop that sells alone, nobody else's shop is shown. */
     public function shown(string $surface = 'web'): Builder
     {
-        return PublicProfile::query()->shown($surface)->with(['type', 'shop'])
+        return PublicProfile::query()->shown($surface)->with(['type', 'shop', 'translations'])
             ->when(getWebConfig(name: 'business_mode') === 'single', static fn (Builder $query) => $query->where(static fn (Builder $either) => $either->whereNull('shop_id')->orWhereNull('seller_id')));
     }
 
