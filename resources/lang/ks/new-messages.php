@@ -20382,4 +20382,7 @@ return [
 	'what_was_paid_for_is_carried_out_now' => 'تم الآن تنفيذ ما دُفع ثمنه',
 	'this_payment_was_finished_already' => 'انتهت معالجة هذه الدفعة من قبل',
 	'that_order_was_placed_already_this_page_shows_your_new_basket' => 'تم تقديم ذلك الطلب من قبل. تعرض هذه الصفحة سلتك الجديدة.',
+	'these_lines_were_not_compared' => 'لم تُقارن هذه الأسطر',
+	'it_is_not_clear_what_their_amounts_mean_write_them_with_a_point_before_the_coins_and_compare_the_file_again' => 'معنى المبالغ فيها غير واضح. اكتبها في الملف بهذا الشكل 1250.00 ثم قارن مرة أخرى.',
+	'the_file_says' => 'المكتوب في الملف',
 ];

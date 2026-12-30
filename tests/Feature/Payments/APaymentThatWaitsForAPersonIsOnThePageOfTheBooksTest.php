@@ -11,6 +11,7 @@ use App\Services\Marketplace\ReconciliationService;
 use App\Services\Payments\BasketAPaymentStartedWith;
 use App\Services\Payments\ChecksOfTheMoney;
 use App\Services\Payments\FollowsUpPayments;
+use App\Services\Payments\GatewayStatementFile;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\UploadedFile;
@@ -20,6 +21,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Testing\TestResponse;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\BuildsSixStorefrontCheckoutWorld;
 use Tests\Support\BuildsStaffScopeWorld;
@@ -247,6 +249,59 @@ class APaymentThatWaitsForAPersonIsOnThePageOfTheBooksTest extends ApiAddressTes
         $found = $this->compare("reference,amount_cents,currency\nT-long-ago,9000,SAR\n")->assertOk()->original->getData()['statement'];
 
         $this->assertSame([[], [], 1], [$found['in_the_statement_only'], $found['recorded_only'], $found['per_market']['platform|SAR']['matched']]);
+    }
+
+    /** @return array<string, array{string, string}> a file as gateways and spreadsheets write it, and the amount its first line means */
+    public static function filesOfOneLine(): array
+    {
+        $plain = "Transaction ID,Amount,Currency\n";
+
+        return [
+            'thousands with a comma' => [$plain . "T-same,\"1,250.00\",SAR\n", '1250.00'],
+            'thousands with a point' => ["Transaction ID;Amount;Currency\nT-same;1.250,00;SAR\n", '1250.00'],
+            'a comma before the coins' => ["Transaction ID;Amount;Currency\nT-same;1250,5;SAR\n", '1250.5'],
+            'a tab between the columns' => ["Transaction ID\tAmount\tCurrency\r\nT-same\t1250\tSAR\r\n", '1250'],
+            'what the other lines say' => [$plain . "T-same,\"1,250\",SAR\nT-2,12.50,SAR\n", '1250'],
+            'a dinar has three places' => [$plain . "T-same,1.250,KWD\n", '1.250'],
+            'the currency beside the figure' => [$plain . "T-same,1250.00 SAR,SAR\n", '1250.00'],
+            'a title above the names' => ["Settlement report\n\nPeriod,2027\n" . $plain . "T-same,1250.00,SAR\n", '1250.00'],
+            'text that must stay text' => [$plain . "\"=\"\"T-same\"\"\",1250.00,sar\n", '1250.00'],
+            'two bytes a letter' => ["\xFF\xFE" . mb_convert_encoding("Transaction ID\tAmount\tCurrency\nT-same\t1250.00\tSAR\n", 'UTF-16LE', 'UTF-8'), '1250.00'],
+            'two bytes a letter without a mark' => [mb_convert_encoding($plain . "T-same,1250.00,SAR\n", 'UTF-16BE', 'UTF-8'), '1250.00'],
+            'in the smallest coin' => ["reference,amount_cents,currency\nT-same,\"125,000\",SAR\n", '1250'],
+        ];
+    }
+
+    #[DataProvider('filesOfOneLine')]
+    public function test_a_file_is_read_as_it_was_meant(string $file, string $amount): void
+    {
+        file_put_contents($path = tempnam(sys_get_temp_dir(), 'statement'), $file);
+        $first = GatewayStatementFile::read(file: $path)[0] ?? null;
+        unlink($path);
+
+        $this->assertSame(['T-same', $amount], [$first['reference'] ?? null, $first['amount'] ?? null]);
+        $this->assertContains($first['currency'], ['SAR', 'KWD']);
+    }
+
+    /** @return array<string, array{string}> */
+    public static function figuresNobodyCanTell(): array
+    {
+        return ['thousands or coins' => ['1.250'], 'thousands or coins with a comma' => ['1,250'], 'a word' => ['none'], 'nothing' => [''], 'in brackets' => ['(12.00)'], 'two points' => ['12.50.00']];
+    }
+
+    /** Never a guess and never nothing: the line is named, and its payment is said to be neither missing nor right. */
+    #[DataProvider('figuresNobodyCanTell')]
+    public function test_a_figure_nobody_can_tell_is_named_and_not_compared(string $written): void
+    {
+        $this->aSettledPayment(reference: 'T-unclear', amount: 1250, at: now()->subDay());
+        $this->asTheAdministration();
+
+        $answer = $this->compare("Transaction ID,Amount,Currency\nT-unclear,\"{$written}\",SAR\n")->assertOk();
+
+        $found = $answer->original->getData()['statement'];
+        $this->assertSame([['line' => 2, 'reference' => 'T-unclear', 'written' => $written, 'currency' => 'SAR']], $found['not_read']);
+        $this->assertSame([[], [], [], []], [$found['per_market'], $found['recorded_only'], $found['in_the_statement_only'], $found['amount_differs']]);
+        $this->assertStringContainsString(translate('these_lines_were_not_compared'), $answer->getContent());
     }
 
     public function test_a_file_that_names_no_column_is_refused_in_words(): void

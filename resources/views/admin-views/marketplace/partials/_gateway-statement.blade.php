@@ -60,6 +60,26 @@
                 </table>
             </div>
 
+            @if ($statement['not_read'] !== [])
+                <h3 class="k-title mt-4">{{ translate('these_lines_were_not_compared') }} <span class="k-num">({{ number_format(count($statement['not_read'])) }})</span></h3>
+                <p class="k-note">{{ translate('it_is_not_clear_what_their_amounts_mean_write_them_with_a_point_before_the_coins_and_compare_the_file_again') }}</p>
+                <div class="k-table-wrap">
+                    <table class="k-table k-table--folds">
+                        <thead><tr><th>{{ translate('reference_at_the_provider') }}</th><th class="k-table__num">{{ translate('line') }}</th><th class="k-table__num">{{ translate('the_file_says') }}</th></tr></thead>
+                        <tbody>
+                            @foreach (array_slice($statement['not_read'], 0, $most) as $line)
+                                <tr>
+                                    <td class="k-cell--grows"><bdi class="k-num" dir="ltr">{{ $line['reference'] !== '' ? $line['reference'] : '—' }}</bdi></td>
+                                    <td class="k-table__num"><span class="k-num">{{ $line['line'] }}</span></td>
+                                    <td class="k-table__num"><bdi dir="ltr">{{ $line['written'] !== '' ? $line['written'] : '—' }}</bdi></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                @if (count($statement['not_read']) > $most)<p class="k-note">{{ translate('only_the_first_of_them_are_shown') }}</p>@endif
+            @endif
+
             @foreach ([
                 'in_the_statement_only' => translate('the_gateway_took_it_and_the_shop_did_not_record_it'),
                 'recorded_only' => translate('the_shop_recorded_it_and_the_statement_does_not_name_it'),

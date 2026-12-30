@@ -51,7 +51,8 @@ final class GatewayStatementCheck
     }
 
     /**
-     * @param list<array{reference: string, amount: int|float|string, currency: string}> $statement the gateway's settlement lines
+     * @param list<array{reference: string, amount: int|float|string|null, currency: string, line?: int, written?: string}> $statement the gateway's settlement lines; one
+     *                                   whose amount is null was not to be read: it is named, and its payment is said to be neither right nor missing
      * @param CarbonInterface|null $from with $to, the period the statement is of: a payment settled outside it is matched where a line names it, and
      *                                   is not reported as missing from the statement
      *
@@ -60,7 +61,8 @@ final class GatewayStatementCheck
      *     in_the_statement_only: list<array{reference: string, amount: string, currency: string}>,
      *     recorded_only: list<array{payment: string, reference: string, amount: string, currency: string, company: string}>,
      *     amount_differs: list<array{reference: string, statement: string, recorded: string, currency: string, company: string}>,
-     *     currency_differs: list<array{reference: string, statement: string, recorded: string}>
+     *     currency_differs: list<array{reference: string, statement: string, recorded: string}>,
+     *     not_read: list<array{line: int|null, reference: string, written: string, currency: string}>
      * }
      */
     public function compare(string $gateway, array $statement, ?CarbonInterface $from = null, ?CarbonInterface $to = null): array
@@ -74,12 +76,18 @@ final class GatewayStatementCheck
             'recorded_only' => [],
             'amount_differs' => [],
             'currency_differs' => [],
+            'not_read' => [],
         ];
 
         foreach ($statement as $line) {
             $reference = trim((string) ($line['reference'] ?? ''));
             $currency = strtoupper(trim((string) ($line['currency'] ?? '')));
-            $amount = (string) ($line['amount'] ?? '0');
+            if (!is_numeric($line['amount'] ?? null)) {
+                $found['not_read'][] = ['line' => $line['line'] ?? null, 'reference' => $reference, 'written' => (string) ($line['written'] ?? $line['amount'] ?? ''), 'currency' => $currency];
+                unset($recorded[$reference]);
+                continue;
+            }
+            $amount = (string) $line['amount'];
 
             if ($reference === '' || $currency === '') {
                 // A line that names no transaction or no currency cannot be compared with anything, and

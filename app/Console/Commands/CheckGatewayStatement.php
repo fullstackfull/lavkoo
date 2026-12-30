@@ -75,6 +75,7 @@ class CheckGatewayStatement extends Command
         );
 
         foreach ([
+            'not_read' => 'The amount is not clear, so the line was not compared',
             'in_the_statement_only' => 'The gateway took money this shop has no settled payment for',
             'recorded_only' => 'Settled here and in no line of the statement',
             'amount_differs' => 'The same reference for two different amounts',

@@ -20415,4 +20415,7 @@ return [
 	'what_was_paid_for_is_carried_out_now' => 'Lo que se pagó ya está hecho',
 	'this_payment_was_finished_already' => 'Este pago ya estaba resuelto',
 	'that_order_was_placed_already_this_page_shows_your_new_basket' => 'Ese pedido ya se realizó. Esta página muestra su nueva cesta.',
+	'these_lines_were_not_compared' => 'Estas líneas no se compararon',
+	'it_is_not_clear_what_their_amounts_mean_write_them_with_a_point_before_the_coins_and_compare_the_file_again' => 'No está claro qué significan sus importes. Escríbalos en el archivo como 1250.00 y vuelva a comparar.',
+	'the_file_says' => 'El archivo dice',
 ];

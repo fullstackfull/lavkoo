@@ -13238,4 +13238,7 @@ return [
 	'what_was_paid_for_is_carried_out_now' => 'যার জন্য টাকা দেওয়া হয়েছিল তা এখন সম্পন্ন হয়েছে',
 	'this_payment_was_finished_already' => 'এই পেমেন্টের কাজ আগেই শেষ হয়েছে',
 	'that_order_was_placed_already_this_page_shows_your_new_basket' => 'সেই অর্ডারটি আগেই দেওয়া হয়েছে। এই পাতায় আপনার নতুন ঝুড়ি দেখানো হচ্ছে।',
+	'these_lines_were_not_compared' => 'এই লাইনগুলো মেলানো হয়নি',
+	'it_is_not_clear_what_their_amounts_mean_write_them_with_a_point_before_the_coins_and_compare_the_file_again' => 'এগুলোর পরিমাণ স্পষ্ট নয়। ফাইলে 1250.00 এভাবে লিখে আবার মেলান।',
+	'the_file_says' => 'ফাইলে লেখা আছে',
 ];

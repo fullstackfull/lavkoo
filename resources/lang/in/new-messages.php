@@ -13089,4 +13089,7 @@ return [
 	'what_was_paid_for_is_carried_out_now' => 'जिसके लिए भुगतान हुआ था वह अब पूरा हो गया है',
 	'this_payment_was_finished_already' => 'इस भुगतान का काम पहले ही पूरा हो चुका है',
 	'that_order_was_placed_already_this_page_shows_your_new_basket' => 'वह ऑर्डर पहले ही दिया जा चुका है। यह पेज आपकी नई टोकरी दिखाता है।',
+	'these_lines_were_not_compared' => 'इन पंक्तियों की तुलना नहीं की गई',
+	'it_is_not_clear_what_their_amounts_mean_write_them_with_a_point_before_the_coins_and_compare_the_file_again' => 'इनकी राशि का अर्थ स्पष्ट नहीं है। फ़ाइल में इन्हें 1250.00 की तरह लिखें और फिर तुलना करें।',
+	'the_file_says' => 'फ़ाइल में लिखा है',
 ];
