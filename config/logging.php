@@ -1,5 +1,6 @@
 <?php
 
+use App\Logging\KeepTheLogByDay;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -45,13 +46,16 @@ return [
             'driver' => 'single',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
+            // The file of a day that has passed is put aside under its date, and kept this many days.
+            'tap' => [KeepTheLogByDay::class],
+            'days' => (int) env('LOG_DAYS', 14),
         ],
 
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
-            'days' => 14,
+            'days' => (int) env('LOG_DAYS', 14),
         ],
 
         'slack' => [

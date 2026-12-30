@@ -421,7 +421,7 @@ class AppServiceProvider extends ServiceProvider
 
             try {
                 if (!in_array(request()->ip(), ['127.0.0.1', '::1'])) {
-                    $this->autoClearDebugBarLogs();
+                    $this->clearDebugBarFiles();
                 }
             } catch (Exception $exception) {
             }
@@ -479,13 +479,11 @@ class AppServiceProvider extends ServiceProvider
         });
     }
 
-    protected function autoClearDebugBarLogs(): void
+    protected function clearDebugBarFiles(): void
     {
         $key = 'debugbar:last_clear';
-        $minutes = 60;
-        $lastClear = Cache::get($key);
 
-        if (!$lastClear || now()->diffInMinutes($lastClear) >= $minutes) {
+        if (Cache::get($key) === null) {
             $debugBarPath = storage_path('debugbar');
             if (File::exists($debugBarPath)) {
                 foreach (File::files($debugBarPath) as $file) {
@@ -493,12 +491,7 @@ class AppServiceProvider extends ServiceProvider
                 }
             }
 
-            $logFile = storage_path('logs/laravel.log');
-            if (File::exists($logFile)) {
-                file_put_contents($logFile, '');
-            }
-
-            Cache::put($key, now(), $minutes);
+            Cache::put($key, now(), now()->addHour());
         }
     }
 }
