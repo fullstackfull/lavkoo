@@ -43,8 +43,11 @@ return new class extends Migration
                 continue;
             }
 
-            Schema::table($table, static function (Blueprint $definition) use ($columns, $digits, $decimals): void {
+            Schema::table($table, static function (Blueprint $definition) use ($table, $columns, $digits, $decimals): void {
                 foreach ($columns as $column) {
+                    if (!Schema::hasColumn($table, $column)) {
+                        continue;
+                    }
                     $definition->decimal($column, $digits, $decimals)->default(0)->change();
                 }
             });

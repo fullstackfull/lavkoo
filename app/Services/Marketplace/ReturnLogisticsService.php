@@ -2,6 +2,7 @@
 
 namespace App\Services\Marketplace;
 
+use App\Events\ProductStockMoved;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\RefundRequest;
@@ -251,6 +252,7 @@ class ReturnLogisticsService
                         );
                     }
                     DB::table('products')->where('id', $rma->product_id)->update($restock);
+                    ProductStockMoved::tell(productId: $rma->product_id, before: (int) $locked->current_stock, after: $balanceAfter);
 
                     ($this->inventory ?? app(InventoryService::class))->record(
                         productId: $rma->product_id,

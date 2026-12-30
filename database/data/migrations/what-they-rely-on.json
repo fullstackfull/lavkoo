@@ -2386,5 +2386,24 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_04_03_100000_carry_three_decimals_on_purchase_orders": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "purchase_order_items": [],
+            "purchase_orders": []
+        },
+        "changes_structure": false,
+        "may_add_nothing": null
+    },
+    "2027_04_03_100100_create_checkout_holds_table": {
+        "creates": [
+            "checkout_holds"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

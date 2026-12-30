@@ -14,9 +14,15 @@ Branch `claude/stage2-stock`. Rules for who goes on: one test that fails without
 - (8aa9c54b4 holds the one above.)
 - Deliveries, cancellations, returns and failed orders stand in the figures whoever makes the move; the page of revenue shows what is left after them. `OrderChangedStatus` and `ProductStockMoved` are raised after commit by the writers that have no model (claims, sales, receipts, corrections, courier reports); the visits and the seller's webhooks listen.
 
-## Next
-- Writers that still tell nobody: stock given back by a status (`OrderManager::getStockUpdateOnOrderStatusChange`), returns, order edits, the stock syncs of warehouses. Raise `ProductStockMoved` there. Notices to waiting customers (a later package) should listen to it.
-- The cost filled from what was received, for permitted staff.
+- (b4685245d, b4b41dbc3 and the commit of this line hold the one above, with stock given back by a status, a return or an order edit.) The seller's webhooks: `TellTheSellersSystem`.
 
-## Red
-- nothing known yet
+## Next
+- The cost of a product filled from what was received (`PurchaseOrderService::receiveItem`), a field for permitted staff, and with it the margin floor. First settle which answers of the shop carry the cost, and take it only from an order in the product's own money.
+- Writers that still raise no `ProductStockMoved`: the warehouse syncs (`ProviderStockOwnership`, the importers). Notices to waiting customers (a later package) should listen to it.
+
+## Red (guards; their lists were not edited)
+By this package, each asks its keeper for a row:
+- `GccMigrationsContractTest` (no change on the way up): 2027_04_03_100000 widens four amounts from two decimals to three.
+- `NoSecondStockEngineTest`, `TableOwnershipTest`: `checkout_holds` (units kept while paying, no second stock; owner by product_id).
+- `EveryReaderOfTheStorefrontKey...`, `EveryWriterOfAPaidOrDeliveredOrder...`: `TellTheSellersSystem` took over two readings of the observer.
+Red with files of stage 1: `EveryAddressThatWritesOnAGet`, `EveryAmountIsWritten...`, `NoJobRemovesAHistoricalRecord`, `LedgerRowsAreAppendOnly`, `TheRedesignLosesNoFunction`, `EveryRefusalOneSideMakesAlone`, `NoWordIsAskedForInASpelling` (1282 of 1281), `TheArabicTextsSpellAWordOneWay`, `ThePanelsWearTheirOwnSources`, and `closed_customer_accounts` in `TableOwnershipTest`.

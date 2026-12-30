@@ -76,7 +76,7 @@ class InventoryService
                 return ['ok' => false, 'reason' => 'adjustment_would_make_stock_negative'];
             }
 
-            $variation = $this->variationMovedBy(stored: $product->variation, variant: $variant, delta: $delta);
+            $variation = $this->variationMovedBy(stored: $product->variation ?? null, variant: $variant, delta: $delta);
             if (is_string($variation)) {
                 return ['ok' => false, 'reason' => $variation];
             }
@@ -280,6 +280,7 @@ class InventoryService
 
         $balance = (int) Product::where('id', $before->id)->value('current_stock');
         $moved = $balance - (int) $before->current_stock;
+        ProductStockMoved::tell(productId: $before->id, before: (int) $before->current_stock, after: $balance);
 
         $this->record(
             productId: $before->id,
@@ -300,6 +301,7 @@ class InventoryService
         if ($product === null || $units === 0 || ($product->product_type ?? 'physical') !== 'physical') {
             return;
         }
+        ProductStockMoved::tell(productId: $productId, before: (int) $product->current_stock - $units, after: (int) $product->current_stock);
 
         $this->record(
             productId: $productId,

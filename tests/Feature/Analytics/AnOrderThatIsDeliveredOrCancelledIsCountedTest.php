@@ -35,16 +35,16 @@ final class AnOrderThatIsDeliveredOrCancelledIsCountedTest extends TestCase
         Schema::dropIfExists('orders');
         Schema::create('orders', static function ($table): void {
             $table->id();
-            $table->string('order_status');
-            $table->string('payment_method')->default('cash_on_delivery');
-            $table->double('order_amount');
+            $table->string('order_status', 50)->default('pending');
+            $table->string('payment_method', 100);
+            $table->double('order_amount')->default(0);
             $table->string('currency_code')->nullable();
-            $table->string('seller_is')->default('admin');
-            $table->integer('seller_id')->nullable();
+            $table->string('seller_is')->nullable();
+            $table->bigInteger('seller_id')->nullable();
             $table->timestamps();
         });
         foreach ([1 => 100, 2 => 40, 3 => 25] as $id => $amount) {
-            DB::table('orders')->insert(['id' => $id, 'order_status' => 'pending', 'order_amount' => $amount, 'currency_code' => 'SAR']);
+            DB::table('orders')->insert(['id' => $id, 'order_status' => 'pending', 'payment_method' => 'cash_on_delivery', 'seller_is' => 'admin', 'order_amount' => $amount, 'currency_code' => 'SAR']);
         }
     }
 

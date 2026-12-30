@@ -2,17 +2,13 @@
 
 namespace App\Observers;
 
-use App\Events\OrderChangedStatus;
-use App\Events\ProductStockMoved;
+use App\Services\Marketplace\TellTheSellersSystem;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\RefundRequest;
 use App\Models\VendorPayoutRequest;
-use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\SellerWebhookDispatcher;
 use App\Services\Storefront\OrderStorefrontSnapshot;
-use App\Services\Storefront\StorefrontCatalog;
-use Throwable;
 
 /**
  * Where a seller's webhooks are actually raised from.
@@ -29,7 +25,7 @@ class SellerWebhookEventObserver
 {
     public function __construct(
         private readonly SellerWebhookDispatcher $dispatcher,
-        private readonly InventoryService $inventory,
+        private readonly TellTheSellersSystem $sellersSystem,
     ) {
     }
 
@@ -93,39 +89,6 @@ class SellerWebhookEventObserver
         }
     }
 
-    /** An order moved by a writer that has no model at hand. */
-    public function orderChangedStatus(OrderChangedStatus $moved): void
-    {
-        try {
-            $order = Order::withoutGlobalScopes()->find($moved->orderId);
-            if ($order !== null && $this->belongsToSeller($order)) {
-                $this->dispatcher->dispatch($order->seller_id, 'order.status_changed', [
-                    'order_id' => $order->id,
-                    'order_status' => $moved->status,
-                    'previous_status' => $moved->previous,
-                ], market: $this->marketOfOrder($order));
-            }
-        } catch (Throwable $failure) {
-            report($failure);
-        }
-    }
-
-    /** Units sold, received, returned or corrected without the model of the product. */
-    public function productStockMoved(ProductStockMoved $moved): void
-    {
-        try {
-            if ($moved->after >= $moved->before) {
-                return;
-            }
-            $product = Product::withoutGlobalScopes()->find($moved->productId);
-            if ($product !== null && $product->added_by === 'seller' && $this->dispatcher->isAwaited(sellerId: $product->user_id, event: 'product.stock_low')) {
-                $this->tellThatItFellBelow(product: $product, before: $moved->before, after: $moved->after);
-            }
-        } catch (Throwable $failure) {
-            report($failure);
-        }
-    }
-
     /**
      * Sent once, on the way down.
      *
@@ -139,26 +102,7 @@ class SellerWebhookEventObserver
             return;
         }
 
-        $this->tellThatItFellBelow(product: $product, before: (int) $product->getOriginal('current_stock'), after: (int) $product->current_stock);
-    }
-
-    private function tellThatItFellBelow(Product $product, int $before, int $after): void
-    {
-        // The seller's own threshold, from the same place the low-stock detector reads it.
-        $threshold = $this->inventory->stockLimitFor($product->user_id);
-
-        if ($threshold <= 0) {
-            return;
-        }
-
-        if ($before > $threshold && $after <= $threshold) {
-            $this->dispatcher->dispatch($product->user_id, 'product.stock_low', [
-                'product_id' => $product->id,
-                'current_stock' => $after,
-                'previous_stock' => $before,
-                'threshold' => $threshold,
-            ], market: (string) $product->getAttribute(StorefrontCatalog::COLUMN));
-        }
+        $this->sellersSystem->shelfWentDown(product: $product, before: (int) $product->getOriginal('current_stock'), after: (int) $product->current_stock);
     }
 
     /** An order placed with the marketplace itself has no seller to tell. */
