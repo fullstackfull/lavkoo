@@ -95,6 +95,28 @@ class ThePanelTakesItsExamplesFromTheShopsCountryTest extends TestCase
         $this->assertTrue($this->asksForTheNumberOfTheRegister(), 'a shop of several countries');
     }
 
+    /** DEF-PORT-166. */
+    public function test_a_telephone_field_opens_on_the_shops_country_where_the_panel_names_none(): void
+    {
+        DB::table('business_settings')->where('type', 'country_code')->delete();
+        $this->forgetWhatWasRead();
+        $this->becomeAShopOf('SY');
+
+        $pages = [
+            'the website' => $this->get(route('contacts'))->getContent(),
+            'the forgotten password of a seller' => view('vendor-views.auth.forgot-password.index')->render(),
+            'the panel of the staff' => view('layouts.admin.partials._translator-for-js')->render(),
+            'the panel of the sellers' => view('layouts.vendor.partials._translated-message-container')->render(),
+        ];
+        foreach ($pages as $whose => $page) {
+            preg_match('~class="system-default-country-code" data-value="([^"]*)"~', $page, $opens);
+            $this->assertSame('SY', $opens[1] ?? null, $whose);
+        }
+
+        $this->theShopSets('country_code', 'JO');
+        $this->assertStringContainsString('class="system-default-country-code" data-value="JO"', view('layouts.admin.partials._translator-for-js')->render(), 'what the panel names comes first');
+    }
+
     private function theFieldsOfTorod(): string
     {
         return view('admin-views.fulfillment.partials._torod-fields', [
