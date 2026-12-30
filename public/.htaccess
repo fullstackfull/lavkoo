@@ -6,7 +6,7 @@
     # index.php is the only script of this folder. Any other one is not part of the shop
     RewriteRule (?i)(^|/)\.(?!well-known(/|$)) - [F,L]
     RewriteCond %{REQUEST_FILENAME} -f
-    RewriteRule (?i)^(?!index\.php(/|$)).*\.(php[0-9]?|phtml|pht|phps|phar)(/|$) - [F,L]
+    RewriteRule (?i)^(?!index\.php(/|$)).*\.((php[0-9]*|phtml|pht|phps|phar)([./]|$)|(cgi|pl|py|shtml)(/|$)) - [F,L]
     # An archive is served as an upload of the shop (a file sent in a message), and nowhere else
     RewriteCond %{REQUEST_FILENAME} -f
     RewriteRule (?i)^(?!storage/).*\.(zip|rar|7z|tar|t?gz|tgz|bz2|xz)$ - [F,L]
@@ -42,14 +42,9 @@
 
 # What is never a page of the shop, whatever folder it lies in: copies of a database, logs, scripts, key stores, earlier versions of a file, and
 # the lists of the libraries
-<FilesMatch "(?i)(\.(sql|dump|sqlite3?)(\.[a-z0-9]+)*|\.(db|log|bak|bk|old|orig|save|swp|swo|tmp|sh|bash|bat|cmd|ini|lock|inc|jks|keystore|ppk|kdbx|ovpn)|~)$|^(artisan|error_log|web\.config|composer\.json|package(-lock)?\.json|modules_statuses\.json|routes\.json|webpack\.mix\.js)$">
-    <IfModule mod_authz_core.c>
-        Require all denied
-    </IfModule>
-    <IfModule !mod_authz_core.c>
-        Order allow,deny
-        Deny from all
-    </IfModule>
+<FilesMatch "(?i)(\.(sql|mysql|dump|sqlite3?)(\.[a-z0-9]+)*|\.(db|rdb|wpress|log|bak|bk|old|orig|save|swp|swo|tmp|sh|bash|bat|cmd|ini|env|lock|inc|jks|keystore|ppk|kdbx|ovpn|p8|p12|pem|pfx|key|crt)|~)$|^id_(rsa|dsa|ecdsa|ed25519)(\.pub)?$|^(artisan|error_log|web\.config|composer\.json|package(-lock)?\.json|modules_statuses\.json|routes\.json|webpack\.mix\.js)$">
+    Order allow,deny
+    Deny from all
 </FilesMatch>
 
 # The words of the shop travel compressed

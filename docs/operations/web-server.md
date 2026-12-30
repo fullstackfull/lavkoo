@@ -4,7 +4,7 @@ The domain of a shop points at the folder `public/` of the application. Where a 
 
 ## Apache and LiteSpeed
 
-Nothing to set up: `.htaccess` and `public/.htaccess` carry the rules. They need `mod_rewrite` and `AllowOverride All`. Two parts work only where their module is switched on, and are skipped where it is not:
+Nothing to set up: `.htaccess` and `public/.htaccess` carry the rules. They need `mod_rewrite` and `AllowOverride All`, or at least `FileInfo Limit Options`. Two parts work only where their module is switched on, and are skipped where it is not:
 
 | Part | Module |
 |---|---|
@@ -46,12 +46,12 @@ server {
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
         fastcgi_pass unix:/run/php/php8.3-fpm.sock;
     }
-    location ~* \.(php[0-9]?|phtml|pht|phps|phar)(/|$) { return 404; }
+    location ~* \.((php[0-9]*|phtml|pht|phps|phar)([./]|$)|(cgi|pl|py|shtml)(/|$)) { return 404; }
 
     # Never a page of the shop
-    location ~* (\.(sql|dump|sqlite3?)(\.[a-z0-9]+)*|\.(db|log|bak|bk|old|orig|save|swp|swo|tmp|sh|bash|bat|cmd|ini|lock|inc|jks|keystore|ppk|kdbx|ovpn|key|pem|p8|p12|pfx)|~)$ { return 404; }
+    location ~* (\.(sql|mysql|dump|sqlite3?)(\.[a-z0-9]+)*|\.(db|rdb|wpress|log|bak|bk|old|orig|save|swp|swo|tmp|sh|bash|bat|cmd|ini|env|lock|inc|jks|keystore|ppk|kdbx|ovpn|key|pem|p8|p12|pfx|crt)|~)$ { return 404; }
     location ~* ^/(?!storage/).*\.(zip|rar|7z|tar|t?gz|bz2|xz)$ { return 404; }
-    location ~* /(error_log|web\.config|composer\.json|routes\.json)$ { return 404; }
+    location ~* /(id_(rsa|dsa|ecdsa|ed25519)(\.pub)?|error_log|web\.config|composer\.json|routes\.json)$ { return 404; }
 
     # A service worker that is kept is one that cannot be corrected
     location = /firebase-messaging-sw.js { add_header Cache-Control "no-cache"; try_files $uri /index.php?$query_string; }

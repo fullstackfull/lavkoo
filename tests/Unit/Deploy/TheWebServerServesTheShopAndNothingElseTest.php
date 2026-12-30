@@ -26,12 +26,14 @@ class TheWebServerServesTheShopAndNothingElseTest extends TestCase
     private const SERVED = [
         'robots.txt', 'sitemap.xml', 'favicon.ico', 'firebase-messaging-sw.js', 'google1a2b3c4d5e6f7a8b.html', 'ads.txt', 'app-ads.txt', 'manifest.json',
         '.well-known/assetlinks.json', '.well-known/apple-app-site-association', '.well-known/acme-challenge/x_Yz-1', '.well-known/pki-validation/0A1B.txt',
+        '.well-known/apple-developer-merchantid-domain-association', '.well-known/apple-developer-merchantid-domain-association.txt', '.well-known/security.txt', '.well-known/jwks.json',
         'storage/app/public/product/thumbnail/2026-01-01-a.webp', 'storage/app/public/chatting/list.zip', 'storage/app/public/seller/logo.png',
         'Modules/Gateways/public/assets/payment.css', 'Modules/TaxModule/module-assets/thumbnail.png',
         'public/assets/front-end/css/theme.css', 'public/assets/back-end/js/app.js', 'public/assets/lavkoo/fonts/a.woff2', 'public/assets/installation/logo.svg',
         'public/assets/back-end/img/placeholder/product.png', 'public/json/admin/lang/en.json', 'public/json/admin/admin_formatted_routes.json',
         'public/assets/product_bulk_format.xlsx', 'public/uploads/app-carousel/one.webp', 'public/Modules/TaxModule/module-assets/thumbnail.png',
-        'public/.well-known/assetlinks.json', 'public/.well-known/apple-app-site-association', 'public/firebase-messaging-sw.js', 'public/favicon.ico',
+        'public/.well-known/assetlinks.json', 'public/.well-known/apple-app-site-association', 'public/.well-known/apple-developer-merchantid-domain-association',
+        'public/.well-known/acme-challenge/x_Yz-1', 'public/assets/front-end/js/pl.js', 'public/assets/front-end/img/keyboard.png', 'public/assets/front-end/js/environment.js', 'public/firebase-messaging-sw.js', 'public/favicon.ico',
         'public/robots.txt', 'public/sitemap.xml', 'public/storage/product/thumbnail/2026-01-01-a.webp', 'public/storage/chatting/list.zip',
         'public/packages/devrabiul/laravel-toaster-magic/js/laravel-toaster-magic.js',
     ];
@@ -50,6 +52,9 @@ class TheWebServerServesTheShopAndNothingElseTest extends TestCase
         'Modules/AI/config/config.php', 'Modules/AI/composer.json', 'Modules/AI/AIProviders/public/index.php', 'Modules/Gateways/public/run.php',
         'public/.env', 'public/a.sql', 'public/site.zip', 'public/assets.zip', 'public/test.php', 'public/js/default/index.php', 'public/storage/shell.php', 'public/routes.json',
         'public/web.config', 'public/error_log', 'public/assets/back-end/AuthKey.p8', 'public/.well-known/admin/index.php',
+        'A.PEM', 'x.P8', 'apple.Key', 'server.crt', 'id_rsa', 'id_ed25519.pub', 'prod.env', 'dump.mysql', 'dump.mysql.gz', 'dump.rdb', 'shop.wpress',
+        'storage/app/public/x.php.jpg', 'storage/app/public/x.php74', 'storage/app/public/x.shtml', 'storage/app/public/x.cgi', 'storage/app/public/x.pl', 'storage/app/public/x.PY',
+        'public/server.CRT', 'public/id_rsa', 'public/prod.env', 'public/a.mysql', 'public/a.pem', 'public/storage/x.php.jpg', 'public/storage/x.php74', 'public/storage/x.cgi', 'public/storage/x.shtml',
     ];
 
     /** Addresses without a file, in the application's hands: some begin with the name of a folder that is refused. */
@@ -117,6 +122,22 @@ class TheWebServerServesTheShopAndNothingElseTest extends TestCase
         $this->assertSame([200, self::APPLICATION], array_values(array_intersect_key($this->ask(pointedAt: $pointedAt, path: 'index.php/admin/dashboard'), ['status' => 0, 'body' => 0])));
     }
 
+    /** Some hosts allow a shop fewer kinds of rule than others, and one that is not allowed answers every address with an error. */
+    #[DataProvider('foldersADomainPointsAt')]
+    public function test_a_host_that_allows_no_rules_of_access_serves_the_shop_and_refuses_the_same(string $pointedAt): void
+    {
+        $this->needsApache();
+        $of = fn (array $paths): array => $pointedAt === 'public' ? $this->underPublic($paths) : $paths;
+
+        $this->assertSame([200, self::APPLICATION], array_values(array_intersect_key($this->ask(pointedAt: "{$pointedAt}.strict", path: ''), ['status' => 0, 'body' => 0])));
+        foreach ($of(self::SERVED) as $path) {
+            $this->assertSame(200, $this->ask(pointedAt: "{$pointedAt}.strict", path: $path)['status'], $path);
+        }
+        foreach ($of(self::REFUSED) as $path) {
+            $this->assertContains($this->ask(pointedAt: "{$pointedAt}.strict", path: $path)['status'], [403, 404], $path);
+        }
+    }
+
     #[DataProvider('foldersADomainPointsAt')]
     public function test_the_words_of_the_shop_travel_compressed_and_pictures_as_they_are(string $pointedAt): void
     {
@@ -182,7 +203,7 @@ class TheWebServerServesTheShopAndNothingElseTest extends TestCase
     private function isRefusedByThePatterns(string $rules, string $path): bool
     {
         $text = (string) file_get_contents(self::ROOT . '/' . $rules);
-        preg_match_all('/<FilesMatch "([^"]+)">\s*(?:<IfModule mod_authz_core\.c>\s*Require all denied|Order allow,deny\s*Deny from all)/', $text, $names);
+        preg_match_all('/<FilesMatch "([^"]+)">\s*Order allow,deny\s*Deny from all/', $text, $names);
         preg_match_all('/^\s*RewriteRule (\S+) - \[F,L]$/m', $text, $paths);
         $this->assertGreaterThan(1, count($names[1]));
         $this->assertGreaterThan(2, count($paths[1]));
@@ -238,6 +259,8 @@ class TheWebServerServesTheShopAndNothingElseTest extends TestCase
             file_put_contents("{$site}/{$under}index.php", str_pad(self::APPLICATION, self::PADDING));
         }
 
+        exec('cp -a ' . escapeshellarg($site) . ' ' . escapeshellarg(self::$folder . '/strict'));
+
         $probe = stream_socket_server('tcp://127.0.0.1:0');
         self::$port = (int) explode(':', stream_socket_get_name($probe, false))[1];
         fclose($probe);
@@ -268,6 +291,11 @@ class TheWebServerServesTheShopAndNothingElseTest extends TestCase
                 AllowOverride All
                 Require all granted
             </Directory>
+            <Directory "{$folder}/strict">
+                Options FollowSymLinks
+                AllowOverride FileInfo Limit Options=All,MultiViews
+                Require all granted
+            </Directory>
             <VirtualHost 127.0.0.1:{$port}>
                 ServerName application.test
                 DocumentRoot "{$site}"
@@ -275,6 +303,14 @@ class TheWebServerServesTheShopAndNothingElseTest extends TestCase
             <VirtualHost 127.0.0.1:{$port}>
                 ServerName public.test
                 DocumentRoot "{$site}/public"
+            </VirtualHost>
+            <VirtualHost 127.0.0.1:{$port}>
+                ServerName application.strict.test
+                DocumentRoot "{$folder}/strict"
+            </VirtualHost>
+            <VirtualHost 127.0.0.1:{$port}>
+                ServerName public.strict.test
+                DocumentRoot "{$folder}/strict/public"
             </VirtualHost>
             CONF);
         chmod($folder, 0755);
