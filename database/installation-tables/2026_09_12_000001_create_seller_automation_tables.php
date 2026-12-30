@@ -140,8 +140,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('seller_automation_actions');
-        Schema::dropIfExists('seller_automation_runs');
-        Schema::dropIfExists('seller_automation_rules');
     }
 };

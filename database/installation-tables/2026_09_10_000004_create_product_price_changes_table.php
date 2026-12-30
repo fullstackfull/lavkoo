@@ -62,6 +62,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('product_price_changes');
     }
 };

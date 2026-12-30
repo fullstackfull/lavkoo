@@ -59,11 +59,5 @@ return new class extends Migration {
 
     public function down(): void
     {
-        if (Schema::hasColumn('theme_sections', 'experience_page_id')) {
-            Schema::table('theme_sections', function (Blueprint $table) {
-                $table->dropIndex(['experience_page_id', 'sort_order']);
-                $table->dropColumn('experience_page_id');
-            });
-        }
     }
 };

@@ -45,16 +45,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (!Schema::hasTable('theme_versions')) {
-            return;
-        }
-
-        Schema::table('theme_versions', function (Blueprint $table) {
-            foreach (['revision', 'checksum'] as $column) {
-                if (Schema::hasColumn('theme_versions', $column)) {
-                    $table->dropColumn($column);
-                }
-            }
-        });
     }
 };

@@ -27,10 +27,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (Schema::hasTable('seller_automation_actions') && Schema::hasColumn('seller_automation_actions', 'superseded_at')) {
-            Schema::table('seller_automation_actions', function (Blueprint $table) {
-                $table->dropColumn('superseded_at');
-            });
-        }
     }
 };

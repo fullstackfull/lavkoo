@@ -35,10 +35,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (Schema::hasTable('seller_automation_rules') && Schema::hasColumn('seller_automation_rules', 'suspended_by')) {
-            Schema::table('seller_automation_rules', function (Blueprint $table) {
-                $table->dropColumn('suspended_by');
-            });
-        }
     }
 };

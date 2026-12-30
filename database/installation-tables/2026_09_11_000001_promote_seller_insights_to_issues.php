@@ -190,26 +190,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (!Schema::hasTable('seller_insights')) {
-            return;
-        }
-
-        foreach (['si_seller_status_idx', 'si_status_due_idx'] as $index) {
-            if ($this->hasIndex('seller_insights', $index)) {
-                Schema::table('seller_insights', fn (Blueprint $table) => $table->dropIndex($index));
-            }
-        }
-
-        Schema::table('seller_insights', function (Blueprint $table) {
-            foreach ([
-                'category', 'status', 'impact_score', 'affected_count', 'due_at',
-                'first_detected_at', 'last_detected_at', 'detection_count', 'escalation_level',
-                'assigned_staff_id', 'resolution_type', 'resolution_message', 'metadata',
-            ] as $column) {
-                if (Schema::hasColumn('seller_insights', $column)) {
-                    $table->dropColumn($column);
-                }
-            }
-        });
     }
 };

@@ -95,6 +95,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('vendor_ledger_entries');
     }
 };

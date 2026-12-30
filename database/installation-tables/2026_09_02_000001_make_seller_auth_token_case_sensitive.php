@@ -30,7 +30,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        $this->apply('utf8mb4_unicode_ci');
     }
 
     private function apply(string $collation): void

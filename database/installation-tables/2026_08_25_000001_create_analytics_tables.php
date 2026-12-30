@@ -320,19 +320,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        $schema = Schema::connection($this->getConnection());
-
-        foreach ([
-            'analytics_health',
-            'analytics_saved_reports',
-            'analytics_campaign_clicks',
-            'analytics_campaigns',
-            'analytics_daily',
-            'analytics_events',
-            'analytics_sessions',
-            'analytics_visitors',
-        ] as $table) {
-            $schema->dropIfExists($table);
-        }
     }
 };

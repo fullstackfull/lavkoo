@@ -26,12 +26,5 @@ return new class extends Migration {
 
     public function down(): void
     {
-        Schema::table('banners', function (Blueprint $table) {
-            foreach (['layout', 'priority'] as $column) {
-                if (Schema::hasColumn('banners', $column)) {
-                    $table->dropColumn($column);
-                }
-            }
-        });
     }
 };

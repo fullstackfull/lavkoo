@@ -29,8 +29,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        $this->dropIndex('order_status_histories', 'osh_order_time_idx');
-        $this->dropIndex('stock_movements', 'sm_seller_time_idx');
     }
 
     /**

@@ -21,10 +21,5 @@ return new class extends Migration {
 
     public function down(): void
     {
-        if (Schema::hasColumn('banners', 'mobile_photo')) {
-            Schema::table('banners', function (Blueprint $table) {
-                $table->dropColumn('mobile_photo');
-            });
-        }
     }
 };

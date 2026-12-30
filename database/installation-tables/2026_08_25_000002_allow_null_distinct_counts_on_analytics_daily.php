@@ -38,8 +38,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        // Not narrowed back. A stored null is a row this platform deliberately could not measure,
-        // and turning it into a zero on the way down would invent the number the fold refused to.
     }
 
     private function widen(?string $connection, string $column): void

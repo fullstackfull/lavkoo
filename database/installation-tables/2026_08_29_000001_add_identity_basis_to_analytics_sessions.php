@@ -33,12 +33,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        $schema = Schema::connection(config('analytics.connection') ?: config('database.default'));
-
-        if ($schema->hasTable('analytics_sessions') && $schema->hasColumn('analytics_sessions', 'identity_basis')) {
-            $schema->table('analytics_sessions', function (Blueprint $table) {
-                $table->dropColumn('identity_basis');
-            });
-        }
     }
 };

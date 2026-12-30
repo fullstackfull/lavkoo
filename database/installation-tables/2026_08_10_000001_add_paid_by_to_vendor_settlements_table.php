@@ -21,10 +21,5 @@ return new class extends Migration {
 
     public function down(): void
     {
-        if (Schema::hasTable('vendor_settlements') && Schema::hasColumn('vendor_settlements', 'paid_by')) {
-            Schema::table('vendor_settlements', function (Blueprint $table) {
-                $table->dropColumn('paid_by');
-            });
-        }
     }
 };

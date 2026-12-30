@@ -96,7 +96,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('approval_decisions');
-        Schema::dropIfExists('approval_requests');
     }
 };

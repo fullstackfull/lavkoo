@@ -35,10 +35,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (Schema::hasTable('seller_staff') && Schema::hasColumn('seller_staff', 'auth_token')) {
-            Schema::table('seller_staff', function (Blueprint $table) {
-                $table->dropColumn('auth_token');
-            });
-        }
     }
 };

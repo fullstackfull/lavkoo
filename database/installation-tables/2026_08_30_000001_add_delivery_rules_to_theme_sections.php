@@ -78,22 +78,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (!Schema::hasTable('theme_sections')) {
-            return;
-        }
-
-        if (Schema::hasColumn('theme_sections', 'uuid')) {
-            Schema::table('theme_sections', function (Blueprint $table) {
-                $table->dropIndex('theme_sections_uuid_index');
-            });
-        }
-
-        Schema::table('theme_sections', function (Blueprint $table) {
-            foreach (['uuid', 'starts_at', 'ends_at', 'platforms', 'audience'] as $column) {
-                if (Schema::hasColumn('theme_sections', $column)) {
-                    $table->dropColumn($column);
-                }
-            }
-        });
     }
 };

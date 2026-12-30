@@ -27,10 +27,5 @@ return new class extends Migration {
 
     public function down(): void
     {
-        if (Schema::hasColumn('theme_sections', 'channels')) {
-            Schema::table('theme_sections', function (Blueprint $table) {
-                $table->dropColumn('channels');
-            });
-        }
     }
 };

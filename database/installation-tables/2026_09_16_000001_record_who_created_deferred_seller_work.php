@@ -32,12 +32,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        foreach (['seller_automation_rules', 'seller_bulk_jobs'] as $table) {
-            if (Schema::hasTable($table) && Schema::hasColumn($table, 'created_by_api_key_id')) {
-                Schema::table($table, function (Blueprint $blueprint) {
-                    $blueprint->dropColumn('created_by_api_key_id');
-                });
-            }
-        }
     }
 };

@@ -71,6 +71,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('abandoned_cart_reminders');
     }
 };

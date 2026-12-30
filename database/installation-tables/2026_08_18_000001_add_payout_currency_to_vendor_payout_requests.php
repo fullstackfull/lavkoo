@@ -35,16 +35,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (!Schema::hasTable('vendor_payout_requests')) {
-            return;
-        }
-
-        Schema::table('vendor_payout_requests', function (Blueprint $table) {
-            foreach (['payout_currency', 'payout_amount', 'exchange_rate'] as $column) {
-                if (Schema::hasColumn('vendor_payout_requests', $column)) {
-                    $table->dropColumn($column);
-                }
-            }
-        });
     }
 };

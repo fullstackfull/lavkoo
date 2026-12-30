@@ -26,13 +26,5 @@ return new class extends Migration {
 
     public function down(): void
     {
-        if (!Schema::hasColumn('products', 'barcode')) {
-            return;
-        }
-
-        Schema::table('products', function (Blueprint $table) {
-            $table->dropIndex(['barcode']);
-            $table->dropColumn('barcode');
-        });
     }
 };

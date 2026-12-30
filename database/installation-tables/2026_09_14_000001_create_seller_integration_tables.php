@@ -111,8 +111,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('seller_webhook_deliveries');
-        Schema::dropIfExists('seller_webhooks');
-        Schema::dropIfExists('seller_api_keys');
     }
 };

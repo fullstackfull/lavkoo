@@ -29,13 +29,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (!Schema::hasTable('theme_versions') || !Schema::hasColumn('theme_versions', 'publish_at')) {
-            return;
-        }
-
-        Schema::table('theme_versions', function (Blueprint $table) {
-            $table->dropIndex(['publish_at']);
-            $table->dropColumn('publish_at');
-        });
     }
 };

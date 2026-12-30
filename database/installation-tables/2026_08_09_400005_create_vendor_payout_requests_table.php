@@ -88,7 +88,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('vendor_bank_change_logs');
-        Schema::dropIfExists('vendor_payout_requests');
     }
 };

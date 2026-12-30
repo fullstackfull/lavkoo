@@ -46,6 +46,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('delivery_syria_governorate_rates');
     }
 };

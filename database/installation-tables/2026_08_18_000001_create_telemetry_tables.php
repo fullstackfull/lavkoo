@@ -67,8 +67,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('telemetry_requests');
-        Schema::dropIfExists('telemetry_daily');
-        Schema::dropIfExists('visit_sessions');
     }
 };

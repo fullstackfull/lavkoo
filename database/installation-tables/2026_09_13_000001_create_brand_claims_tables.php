@@ -90,7 +90,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('brand_claim_documents');
-        Schema::dropIfExists('brand_claims');
     }
 };

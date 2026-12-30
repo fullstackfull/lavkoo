@@ -45,19 +45,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (!Schema::hasTable('admin_roles') || !Schema::hasColumn('admin_roles', 'module_access')) {
-            return;
-        }
-
-        if (DB::connection()->getDriverName() !== 'mysql') {
-            return;
-        }
-
-        // Only narrow again if every stored value still fits, or the rollback itself would be the
-        // truncation this migration exists to prevent.
-        $longest = (int) DB::table('admin_roles')->selectRaw('MAX(CHAR_LENGTH(module_access)) AS length')->value('length');
-        if ($longest <= 250) {
-            DB::statement('ALTER TABLE `admin_roles` MODIFY `module_access` VARCHAR(250) NULL');
-        }
     }
 };

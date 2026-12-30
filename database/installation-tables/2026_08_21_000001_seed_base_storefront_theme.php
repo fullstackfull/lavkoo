@@ -69,10 +69,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (!Schema::hasTable('themes')) {
-            return;
-        }
-        // theme_versions/sections cascade from the theme row.
-        DB::table('themes')->where('slug', self::SLUG)->where('is_system', true)->delete();
     }
 };

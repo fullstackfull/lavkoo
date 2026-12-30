@@ -70,7 +70,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('api_changes');
-        Schema::dropIfExists('api_snapshots');
     }
 };

@@ -219,19 +219,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        $schema = Schema::connection($this->getConnection());
-
-        foreach ([
-            'monitoring_settings',
-            'monitoring_backups',
-            'monitoring_deployments',
-            'monitoring_incidents',
-            'monitoring_alert_states',
-            'monitoring_alert_rules',
-            'monitoring_scheduled_runs',
-            'monitoring_check_results',
-        ] as $table) {
-            $schema->dropIfExists($table);
-        }
     }
 };

@@ -42,6 +42,23 @@ class WhatAnInstallationIsBornWithIsMadeWhereItIsMissingTest extends TestCase
         $this->assertSame([], $changed);
     }
 
+    /** A file that found its table there is written down as run all the same, and taking the release back would have dropped the books of the sellers with it. */
+    public function test_taking_the_release_back_takes_none_of_them(): void
+    {
+        foreach ($this->tablesMadeByTheFiles() as $table) {
+            Schema::withoutForeignKeyConstraints(fn () => DB::table($table)->insert($this->aRowOf($table)));
+        }
+        $before = $this->everything();
+        $files = glob(database_path('installation-tables/*.php'));
+        $this->assertGreaterThan(80, count($files));
+
+        foreach (array_reverse($files) as $file) {
+            (require $file)->down();
+        }
+
+        $this->assertSame($before, $this->everything());
+    }
+
     public function test_a_shop_that_has_not_is_given_each_of_them(): void
     {
         $made = $this->tablesMadeByTheFiles();

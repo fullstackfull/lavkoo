@@ -33,16 +33,5 @@ return new class extends Migration {
 
     public function down(): void
     {
-        if (Schema::hasColumn('categories', 'mobile_icon')) {
-            Schema::table('categories', function (Blueprint $table) {
-                $table->dropColumn('mobile_icon');
-            });
-        }
-
-        if (Schema::hasColumn('brands', 'mobile_image')) {
-            Schema::table('brands', function (Blueprint $table) {
-                $table->dropColumn('mobile_image');
-            });
-        }
     }
 };

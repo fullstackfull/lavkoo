@@ -46,27 +46,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        $schema = Schema::connection(config('analytics.connection') ?: config('database.default'));
-
-        if (!$schema->hasTable('analytics_events')) {
-            return;
-        }
-
-        $existing = $this->indexNames($schema);
-
-        $schema->table('analytics_events', function (Blueprint $table) use ($existing) {
-            if (in_array('analytics_event_real_time', $existing, true)) {
-                $table->dropIndex('analytics_event_real_time');
-            }
-
-            if (!in_array('analytics_events_name_index', $existing, true)) {
-                $table->index('name');
-            }
-
-            if (!in_array('analytics_events_session_id_index', $existing, true)) {
-                $table->index('session_id');
-            }
-        });
     }
 
     /**

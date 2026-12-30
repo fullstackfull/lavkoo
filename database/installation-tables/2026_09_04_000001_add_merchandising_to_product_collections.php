@@ -24,11 +24,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (Schema::hasTable('product_collections')
-            && Schema::hasColumn('product_collections', 'merchandising')) {
-            Schema::table('product_collections', function (Blueprint $table) {
-                $table->dropColumn('merchandising');
-            });
-        }
     }
 };

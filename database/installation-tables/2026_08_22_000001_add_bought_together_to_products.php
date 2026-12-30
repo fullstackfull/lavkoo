@@ -23,10 +23,5 @@ return new class extends Migration {
 
     public function down(): void
     {
-        if (Schema::hasColumn('products', 'bought_together_ids')) {
-            Schema::table('products', function (Blueprint $table) {
-                $table->dropColumn('bought_together_ids');
-            });
-        }
     }
 };

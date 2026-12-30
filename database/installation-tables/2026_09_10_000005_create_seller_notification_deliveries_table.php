@@ -80,6 +80,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('seller_notification_deliveries');
     }
 };
