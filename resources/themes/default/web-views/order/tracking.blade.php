@@ -3,15 +3,6 @@
 @section('title', translate('track_Order') . ' #' . $orderDetails['id'])
 
 @push('css_or_js')
-    <meta property="og:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
-    <meta property="og:title" content="{{$web_config['company_name']}} "/>
-    <meta property="og:url" content="{{url()->current()}}">
-    <meta property="og:description" content="{{ $web_config['meta_description'] }}">
-    <meta property="twitter:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
-    <meta property="twitter:card" content="summary_large_image"/>
-    <meta property="twitter:title" content="{{$web_config['company_name']}}"/>
-    <meta property="twitter:url" content="{{url()->current()}}">
-    <meta property="twitter:description" content="{{ $web_config['meta_description'] }}">
     <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/payment.css') }}">
 @endpush
 

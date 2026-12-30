@@ -88,6 +88,28 @@ class WhatASharedLinkShowsTest extends TestCase
         $this->assertPictureOf(self::PRODUCT, 'storage/app/public/company/logo.png');
     }
 
+    /** @return array<string, array{string}> */
+    public static function pagesWithoutAPictureOfTheirOwn(): array
+    {
+        return self::lists() + ['the home page' => ['/'], 'the way to the shop' => ['/contacts'], 'where an order is' => ['/track-order'], 'the basket' => ['/shop-cart']];
+    }
+
+    #[DataProvider('pagesWithoutAPictureOfTheirOwn')]
+    public function test_a_page_without_a_picture_shows_the_one_the_shop_wears_where_the_owner_chose_none(string $page): void
+    {
+        $this->assertSame(0, DB::table('robots_meta_contents')->where('page_name', 'default')->count());
+        $this->assertPictureOf($page, 'storage/app/public/company/logo.png');
+
+        File::ensureDirectoryExists($this->servedFolder . '/assets/lavkoo/brand');
+        File::put($this->servedFolder . '/assets/lavkoo/brand/share-1200x630.png', 'a picture');
+        $drawn = dynamicAsset('public/assets/lavkoo/brand/share-1200x630.png');
+        $this->assertSame([$drawn, $drawn], $this->saidOf($page, 'og:image', 'twitter:image'));
+
+        Storage::disk('public')->delete('company/logo.png');
+        $this->bootForAWebRequestAt('http://localhost/');
+        $this->assertSame([$drawn, $drawn], $this->saidOf($page, 'og:image', 'twitter:image'), 'and where the owner uploaded no logo');
+    }
+
     /** @return array<string, array{string, array{string, int, string, string, ?string}, array{string, array<string, int|string|null>}|null}> a page, where its words stand and what stands there when it has no text, and its row for the search engines */
     public static function pagesNobodyWroteWordsFor(): array
     {
