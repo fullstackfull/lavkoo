@@ -11,13 +11,18 @@ const { OF, amounts } = require('./shopper');
 /** What is taken off one piece, to the last digit: 5 % of 7.870 is 0.3935, and two pieces are 0.787 cheaper. The shop writes whole coins once for each line, so a sum is cut there and not at the piece. */
 const offOf = (product) => Number((['percent', 'percentage'].includes(product.discount_type) ? Number(product.unit_price) * Number(product.discount) / 100 : Number(product.discount)).toFixed(8));
 
+/** What the shop adds to so many of a hundred of its goods: nothing where its prices hold the tax already. */
+const taxRate = () => { const [set] = rows('select tax_ids, is_included from system_tax_setups where is_active = 1 and is_default = 1'); return !set || Number(set.is_included) ? 0 : Number(rows(`select sum(tax_rate) as rate from taxes where is_active = 1 and id in (${JSON.parse(set.tax_ids ?? '[0]').map(Number).join() || 0})`)[0].rate ?? 0); };
+/** The tax of each line, to the last digit: of what it costs once its own part of the coupon is off. */
+const taxesOf = (nets, off = 0) => { const all = nets.reduce((sum, net) => sum + net, 0); return nets.map((net) => taxRate() / 100 * (net - off * net / all)); };
+
 const PARTS = { goods: 'the goods', discount: 'off the goods', extra: 'off at the till', coupon: 'the coupon', referral: 'the invitation', tax: 'the tax', shipping: 'the sending', total: 'together' };
-/** The words the shop writes before each part of its receipt, in the two languages it has. */
+/** The words the shop writes before each part of its receipt, in the languages the walks read. */
 const WORDS = {
-    goods: ['سعر المنتج', 'item price'], discount: ['خصم المنتج', 'item discount'], extra: ['خصم إضافي', 'extra discount'], coupon: ['خصم الكوبون', 'coupon discount'],
-    referral: ['خصم الدعوة', 'referral discount'], tax: ['الضريبة', 'tax'], shipping: ['الشحن', 'shipping'],
+    goods: ['سعر المنتج', 'item price', "prix de l'article", 'prezzo articolo'], discount: ['خصم المنتج', 'item discount', "remise sur l'article", 'sconto articolo'], extra: ['خصم إضافي', 'extra discount', 'remise supplémentaire', 'sconto extra'], coupon: ['خصم الكوبون', 'coupon discount', 'remise du code promo', 'sconto coupon'],
+    referral: ['خصم الدعوة', 'referral discount', 'remise de parrainage', 'sconto invito'], tax: ['الضريبة', 'tax', 'taxe', 'imposta'], shipping: ['الشحن', 'shipping', 'livraison', 'spedizione'],
 };
-const marks = Object.fromEntries(Object.entries(OF).map(([market, { currency }]) => [market, currency]));
+const marks = Object.fromEntries(Object.entries(OF).map(([market, { currency }]) => [market, currency === 'EUR' ? '€' : currency]));
 const cents = (market, amount) => Number((Math.abs(Number(amount)) + 1e-9).toFixed(OF[market].decimals));
 
 /** The paper on the page of the order, for its customer and for whoever looked it up with its number and a phone. */
@@ -74,4 +79,4 @@ const beside = ({ market, check, about, name, order, byHand, places, working }) 
         + table.parts.map((part) => `| ${PARTS[part]} | ${written(table.byHand[part] ?? 0)} | ${Object.values(table.places).map((said) => (said.silentOn?.includes(part) ? '–' : written(said[part] ?? 0))).join(' | ')} |`).join('\n') + '\n').join(''));
 };
 
-module.exports = { offOf, billOn, billIn, rowOf, together, beside };
+module.exports = { taxRate, taxesOf, offOf, billOn, billIn, rowOf, together, beside };

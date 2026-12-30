@@ -33,7 +33,7 @@ const F = require('./figures');
     // As shipped a till keeps every part of a sale to its last digit, cuts the sum to whole coins, and its panel cuts what it shows (gcc.pos.how_a_till_counts_a_sale, the owner's choice).
     const cut = (amount) => Number((Math.floor(amount * 10 ** of.decimals + 1e-4) / 10 ** of.decimals).toFixed(of.decimals));
     // A paper is added up by whoever holds it: its parts are whole coins that make the total, so each of them may stand a part of a coin beside the figure to the last digit.
-    const paper = (said) => ({ ...said, cut: (amount, part) => (part !== 'total' && Math.abs(said[part] - amount) < 1 / 10 ** of.decimals ? said[part] : cut(amount)) });
+    const paper = (said) => ({ ...said, cut: (amount, part) => (part !== 'total' && Math.abs(said[part] - amount) < 1 / 10 ** of.decimals ? Number(said[part]) : cut(amount)) });
     const column = (said) => coins(said.goods + (said.tax ?? 0) - said.discount - said.extra - said.coupon);
     const rung = (parts) => { const sum = F.together(parts); return { ...sum, total: cut(sum.total) }; };
     const quiet = async () => { await till.waitForLoadState('networkidle'); await till.waitForTimeout(500); };
@@ -131,7 +131,7 @@ const F = require('./figures');
     const nets = goods.map((product, at) => pieces[at] * (product.price - product.off));
     const extra = goods[1].price < 100 ? coins(goods[1].price / 20) : Math.round(goods[1].price / 20);
     const off = Math.min((nets[0] + nets[1]) * Number(coupon.discount) / 100, Number(coupon.max_discount) || Infinity);
-    const byHand = rung({ goods: goods[0].price * 2 + goods[1].price, discount: goods[0].off * 2 + goods[1].off, extra, coupon: off });
+    const byHand = rung({ goods: goods[0].price * 2 + goods[1].price, discount: goods[0].off * 2 + goods[1].off, extra, coupon: off, tax: F.taxesOf(nets, off + extra).reduce((sum, tax) => sum + tax, 0) });
     await go(till, '/admin/pos');
     await quiet();
     await till.locator('.action-new-order').click().catch(() => {});
@@ -162,12 +162,12 @@ const F = require('./figures');
         check(`the till: the column of ${name} adds up`, TILL, said.total, column({ discount: 0, extra: 0, coupon: 0, ...said }));
     }
     check('the till: the lines are the same on the screen and on the paper, and make the goods without what is off them', TILL, [first.receipt.lines, coins(first.receipt.goods - first.receipt.discount)], [first.written.lines, coins(first.receipt.lines.reduce((sum, amount) => sum + amount, 0))]);
-    const working = `${goods.map((product, at) => `${pieces[at]} × ${product.price}${product.off ? ` − ${pieces[at]} × ${product.off}` : ''}`).join(' + ')} − ${extra} let go by the cashier − coupon ${coupon.code} (${Number(coupon.discount)} %, at most ${Number(coupon.max_discount)})`;
+    const working = `${goods.map((product, at) => `${pieces[at]} × ${product.price}${product.off ? ` − ${pieces[at]} × ${product.off}` : ''}`).join(' + ')} − ${extra} let go by the cashier − coupon ${coupon.code} (${Number(coupon.discount)} %, at most ${Number(coupon.max_discount)}) + ${F.taxRate()} % tax`;
     F.beside({ market, check, about: [...TILL, ['GET', '/admin/orders/details/{id}'], ['GET', '/account-order-details'], ['GET', '/generate-invoice/1']], name: 'the till: cash, with a name', order: first.row.id, working, byHand, places: {
-        'the bill of the till': paper(first.written), 'the receipt': paper(first.receipt), 'the page of the sale': paper(onThePage), 'the page of the customer': paper(ofTheCustomer), 'the invoice': paper(invoice), 'the database': F.rowOf(first.row) } });
+        'the bill of the till': paper(first.written), 'the receipt': paper(first.receipt), 'the page of the sale': paper(onThePage), 'the page of the customer': paper(ofTheCustomer), 'the invoice': paper(invoice), 'the database': paper(F.rowOf(first.row)) } });
 
     // To nobody, by card, with a tenth off the bill.
-    const one = cut(goods[1].price - goods[1].off);
+    const one = cut((goods[1].price - goods[1].off) * (1 + F.taxRate() / 100));
     const tenth = 3 * (goods[1].price - goods[1].off) / 10;
     await go(till, '/admin/pos');
     await quiet();
@@ -179,8 +179,8 @@ const F = require('./figures');
     const second = await ring('till-card', { by: 'card' });
     await go(till, `/admin/orders/details/${second.row.id}`);
     await quiet();
-    F.beside({ market, check, about: TILL, name: 'the till: by card, to nobody, a tenth off', order: second.row.id, working: `3 × ${goods[1].price}${goods[1].off ? ` − 3 × ${goods[1].off}` : ''} − a tenth of it`, byHand: rung({ goods: 3 * goods[1].price, discount: 3 * goods[1].off, extra: tenth }), places: {
-        'the bill of the till': paper(second.written), 'the receipt': paper(second.receipt), 'the page of the sale': paper(await receiptOn(till)), 'the database': F.rowOf(second.row) } });
+    F.beside({ market, check, about: TILL, name: 'the till: by card, to nobody, a tenth off', order: second.row.id, working: `3 × ${goods[1].price}${goods[1].off ? ` − 3 × ${goods[1].off}` : ''} − a tenth of it`, byHand: rung({ goods: 3 * goods[1].price, discount: 3 * goods[1].off, extra: tenth, tax: 9 * tenth * F.taxRate() / 100 }), places: {
+        'the bill of the till': paper(second.written), 'the receipt': paper(second.receipt), 'the page of the sale': paper(await receiptOn(till)), 'the database': paper(F.rowOf(second.row)) } });
     check('the till: the column of the receipt of a card adds up, and the bill says the same', TILL, [second.receipt.total, true], [column(second.receipt), ['goods', 'discount', 'extra', 'total'].every((part) => second.written[part] === second.receipt[part])]);
     check('the till: a card is taken for the whole of it', TILL, ['card', 'paid', 0], [second.row.payment_method, second.row.payment_status, second.receipt.change]);
 

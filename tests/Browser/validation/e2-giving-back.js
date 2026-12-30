@@ -78,8 +78,9 @@ const { askBack, payBack } = require('./returns');
     const nets = goods.map((product, at) => coins(pieces[at] * product.price - coins(pieces[at] * product.off)));
     const taken = coins(Math.min((nets[0] + nets[1]) * Number(coupon.discount) / 100, Number(coupon.max_discount) || Infinity));
     const sending = Number(S.STANDARD.cost);
-    const paid = F.together({ goods: goods[0].price * pieces[0] + goods[1].price * pieces[1], discount: coins(goods[0].off * pieces[0]) + coins(goods[1].off * pieces[1]), coupon: taken, shipping: sending });
-    const working = `${goods.map((product, at) => `${pieces[at]} × ${product.price}${product.off ? ` − ${pieces[at]} × ${product.off}` : ''}`).join(' + ')} − coupon ${coupon.code} (${Number(coupon.discount)} %, at most ${Number(coupon.max_discount)}) + ${sending}`;
+    const taxes = F.taxesOf(nets, taken).map(coins);
+    const paid = F.together({ goods: goods[0].price * pieces[0] + goods[1].price * pieces[1], discount: coins(goods[0].off * pieces[0]) + coins(goods[1].off * pieces[1]), coupon: taken, tax: taxes[0] + taxes[1], shipping: sending });
+    const working = `${goods.map((product, at) => `${pieces[at]} × ${product.price}${product.off ? ` − ${pieces[at]} × ${product.off}` : ''}`).join(' + ')} − coupon ${coupon.code} (${Number(coupon.discount)} %, at most ${Number(coupon.max_discount)}) + ${F.taxRate()} % tax + ${sending}`;
     F.beside({ market, check, about: [['POST', '/checkout-complete']], name: 'an order that will come back', order: bought.id, working, byHand: paid, places: { 'the page of the payment': page.toBePaid, 'the database': F.rowOf(bought) } });
     const steps = [];
     for (const status of ['confirmed', 'processing', 'out_for_delivery']) steps.push((await S.askPanel(owner, `${BASE}/admin/orders/status`, { id: bought.id, order_status: status })).said);
@@ -97,8 +98,10 @@ const { askBack, payBack } = require('./returns');
     const back = [];
     for (const [at, line] of lines.entries()) {
         const part = at ? 'the rest' : 'a part';
-        const byHand = coins(nets[at] - shares[at]);
-        const exact = nets[at] - taken * nets[at] / (nets[0] + nets[1]);
+        const byHand = coins(nets[at] - shares[at] + taxes[at]);
+        // The desk shares the coupon out by what the lines came to with their tax, and keeps every digit of it.
+        const costs = nets.map((net, line) => net + taxes[line]);
+        const exact = costs[at] - taken * costs[at] / (costs[0] + costs[1]);
         const credited = intoTheWallet(exact);
         const [had, hadPoints] = [wallet(), points()];
         const { promised, request } = await askBack(page, market, { order: bought.id, line: line.id, picture: `${market}-give-back-${at + 1}` });

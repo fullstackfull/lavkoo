@@ -14,9 +14,9 @@ const option = (name, otherwise) => process.argv.find((word) => word.startsWith(
 const MARKETS = process.argv.slice(2).filter((word) => /^[A-Z]{2}$/.test(word));
 const ONLY = option('only')?.split(',');
 const width = Number(option('width', 1440));
-const language = option('language', 'sa');
+const language = option('language', S.TONGUE);
 const isDark = process.argv.includes('--dark');
-const device = `${width < 600 ? 'phone' : 'desktop'} ${width} ${language === 'en' ? 'English' : 'Arabic'}${isDark ? ' dark' : ''}`;
+const device = `${width < 600 ? 'phone' : 'desktop'} ${width} ${{ en: 'English', fr: 'French', it: 'Italian' }[language] ?? 'Arabic'}${isDark ? ' dark' : ''}`;
 const run = Date.now().toString().slice(-7);
 
 // The goods a visitor may buy: shown, approved, in stock, and of a shop that trades.
@@ -27,7 +27,7 @@ const goodsOf = (market) => rows(`select p.id, p.slug, p.unit_price, p.discount,
 
 /** Words nobody should read on a page of this language: a key of the language files, and what a missing value turns into. */
 const strange = (text) => [...new Set([...text.matchAll(/\b[a-z]+(?:_[a-z]+)+\b|\bundefined\b|\bNaN\b|\bnull\b|New-messages\.\S+|messages\.\w+/gi)].map(([word]) => word))].filter((word) => !/@|test/.test(word));
-const marksOf = (text) => [...new Set([...text.matchAll(/\b(SAR|AED|KWD|QAR|BHD|OMR|EGP|SYP|IQD|USD)\b|ر\.س|E£|﷼/g)].map(([mark]) => mark))];
+const marksOf = (text) => [...new Set([...text.matchAll(/\b(SAR|AED|KWD|QAR|BHD|OMR|EGP|SYP|IQD|USD)\b|ر\.س|E£|﷼|€/g)].map(([mark]) => mark))];
 
 const theMarket = async (browser, market) => {
     const { check, faults, count } = judge('e2-purchase', { market, device });
@@ -42,7 +42,7 @@ const theMarket = async (browser, market) => {
     const price = (product, full) => coins(net(product, full));
     // What the standard way of sending costs, as its row says it: the one the shopper picks.
     const sending = Number((S.STANDARD ?? rows(`select cost from shipping_methods where title = 'Standard delivery' and creator_type = 'admin' and storefront_country = '${market}' and status = 1 order by id limit 1`)[0])?.cost ?? 0);
-    const evidence = async (page, name) => shot(page, `${market}-${name}-${width}${language === 'en' ? '-en' : ''}${isDark ? '-dark' : ''}`);
+    const evidence = async (page, name) => shot(page, `${market}-${name}-${width}${language === S.TONGUE ? '' : `-${language}`}${isDark ? '-dark' : ''}`);
     const enter = async () => {
         const page = await visitor(browser, { width, height: width < 600 ? 844 : 1000, context: { colorScheme: isDark ? 'dark' : 'light', isMobile: width < 600, hasTouch: width < 600 } });
         page.setDefaultTimeout(WAIT);
@@ -52,7 +52,7 @@ const theMarket = async (browser, market) => {
         page.broken = broken;
         await S.open(page, `${shop}/`);
         if (ALONE) check('the page offers no country to choose', [['GET', '/']], 0, await page.locator('input[name=storefront], a[href*="storefront/choose"]').count());
-        if (language !== 'sa') {
+        if (language !== S.TONGUE) {
             await S.ready(page);
             await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), page.evaluate((code) => document.querySelector(`[data-language-code="${code}"]`).click(), language)]);
         }
@@ -94,7 +94,7 @@ const theMarket = async (browser, market) => {
     if (wanted('looking')) {
         const page = await enter();
         const seen = [];
-        for (const [name, address] of [['home', '/'], ['category', '/category/skin-care'], ['search', `/products?name=${language === 'en' ? 'serum' : 'سيروم'}&data_from=search&page=1`], ['all goods', '/products']]) {
+        for (const [name, address] of [['home', '/'], ['category', '/category/skin-care'], ['search', `/products?name=${({ sa: 'سيروم', ae: 'سيروم', ks: 'سيروم', it: 'siero' })[language] ?? 'serum'}&data_from=search&page=1`], ['all goods', '/products']]) {
             await S.open(page, shop + address);
             const text = await page.locator('body').innerText();
             const slugs = await page.locator('a[href*="/product/"]').evaluateAll((links) => [...new Set(links.map((link) => link.href.split('/product/')[1].split('?')[0]))]);
@@ -174,7 +174,7 @@ const theMarket = async (browser, market) => {
             check('guest: the page of the order has no raw word', [['GET', '/track-order/result']], [], strange(found));
             if (ALONE) F.beside({ market, check, about: [['GET', '/shop-cart'], ['GET', '/checkout-payment'], ['GET', '/track-order/result'], ['GET', '/generate-invoice/1']], name: 'a guest pays at the door', order: orders[0].id,
                 working: `2 × ${chosen.price}${Number(optional.discount) ? ` − 2 × ${coins(chosen.price - net(optional, chosen.price))}` : ''} + ${sending}`,
-                byHand: F.together({ goods: 2 * chosen.price, discount: 2 * coins(chosen.price - net(optional, chosen.price)), shipping: sending }),
+                byHand: F.together({ goods: 2 * chosen.price, discount: 2 * coins(chosen.price - net(optional, chosen.price)), tax: coins(F.taxesOf([2 * net(optional, chosen.price)])[0]), shipping: sending }),
                 places: { 'the basket': page.inTheBasket, 'the page of the payment': page.toBePaid, 'the order page': await F.billOn(page), 'the invoice': F.billIn(market, paper), 'the database': F.rowOf(orders[0]) } });
             await evidence(page, 'tracking');
         }
@@ -237,9 +237,11 @@ const theMarket = async (browser, market) => {
             const due = coins(Math.min(coupon.discount_type === 'percentage' ? Number(lines) * Number(coupon.discount) / 100 : Number(coupon.discount), Number(coupon.max_discount) || Infinity));
             check('new customer: the coupon takes off what it promises', [['POST', '/coupon/apply']], due, coins(orders[0].discount_amount));
             const off = coins(Number(dear.unit_price) - net(dear));
-            await everybodySays(page, ALONE ? 'a new customer with a coupon' : 'card and coupon', { shown, orders, token, places: { 'the basket': { ...page.inTheBasket, silentOn: ['coupon', 'total'] }, 'the page of the payment': page.toBePaid },
+            // The basket knows no coupon yet, so its tax is that of the whole price.
+            if (ALONE && F.taxRate()) check('new customer: the basket says the tax of the goods before the coupon', [['GET', '/shop-cart']], coins(F.taxesOf([pieces * net(dear)])[0]), coins(page.inTheBasket.tax));
+            await everybodySays(page, ALONE ? 'a new customer with a coupon' : 'card and coupon', { shown, orders, token, places: { 'the basket': { ...page.inTheBasket, silentOn: ['coupon', 'tax', 'total'] }, 'the page of the payment': page.toBePaid },
                 working: `${pieces} × ${Number(dear.unit_price)}${off ? ` − ${pieces} × ${off}` : ''} − coupon ${coupon.code} (${Number(coupon.discount)} ${coupon.discount_type === 'percentage' ? '%' : of.currency}, at most ${Number(coupon.max_discount)}) + ${sending}`,
-                byHand: { goods: pieces * Number(dear.unit_price), discount: pieces * off, coupon: due, shipping: sending } });
+                byHand: { goods: pieces * Number(dear.unit_price), discount: pieces * off, coupon: due, tax: coins(F.taxesOf([pieces * net(dear)], due)[0]), shipping: sending } });
         }
         check('new customer: nothing on the pages fails', [['GET', '/checkout-details']], [], [...new Set(page.broken)]);
         await page.context().close();
@@ -277,7 +279,7 @@ const theMarket = async (browser, market) => {
             }
             const off = coins(Number(product.unit_price) - net(product));
             await everybodySays(page, ALONE ? { wallet: 'paid from the wallet', transfer: 'paid by a bank transfer' }[name] : name, { shown, orders, token, places: { 'the basket': page.inTheBasket, 'the page of the payment': page.toBePaid },
-                working: `${Number(product.unit_price)}${off ? ` − ${off}` : ''} + ${sending}`, byHand: { goods: Number(product.unit_price), discount: off, shipping: sending } });
+                working: `${Number(product.unit_price)}${off ? ` − ${off}` : ''} + ${sending}`, byHand: { goods: Number(product.unit_price), discount: off, tax: coins(F.taxesOf([Number(product.unit_price) - off])[0]), shipping: sending } });
         }
         check('wallet and transfer: nothing on the pages fails', [['GET', '/wallet']], [], [...new Set(page.broken)]);
         await page.context().close();

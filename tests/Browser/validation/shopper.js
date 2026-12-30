@@ -16,7 +16,7 @@ const EVERY = {
     SY: { country: 'Syrian Arab Republic', currency: 'SYP', decimals: 2, dial: '963', phone: '99', digits: 9, city: 'Damascus' },
 };
 // A country only shops of one country sell in. Such a shop writes its money with the number of decimals its owner typed in the panel.
-const ELSEWHERE = { IQ: { country: 'Iraq', currency: 'IQD', dial: '964', phone: '77', digits: 10, city: 'Baghdad' } };
+const ELSEWHERE = { IQ: { country: 'Iraq', currency: 'IQD', dial: '964', phone: '77', digits: 10, city: 'Baghdad' }, IT: { country: 'Italy', currency: 'EUR', dial: '39', phone: '333', digits: 10, city: 'Milano' } };
 const written = () => Number(rows("select value from business_settings where type = 'decimal_point_settings'")[0].value);
 const OF = ALONE ? { [ALONE]: { ...(EVERY[ALONE] ?? ELSEWHERE[ALONE]), decimals: written() } } : EVERY;
 /** The market the platform started in, which has no part of its own in the address. */
@@ -24,7 +24,11 @@ const HOME = ALONE ?? 'SA';
 /** The way of sending the walks choose. A shop of one country may still offer the one of its first dump beside its own, and names its own in its own language: it is the cheapest of those. */
 const STANDARD = ALONE ? rows("select id, cost from shipping_methods where creator_type = 'admin' and status = 1 and title <> 'Company Vehicle' order by cost limit 1")[0] ?? null : null;
 /** What a person of a shop of one country writes about themselves is in the shop's language, as its pictures are shown to its owner. */
-const PEOPLE = ALONE
+/** The language a shop opens in: the one its owner marked as the first, and Arabic in the first installation. */
+const TONGUE = ALONE ? JSON.parse(rows("select value from business_settings where type = 'language'")[0].value).find((language) => language.default)?.code ?? 'sa' : 'sa';
+const PEOPLE = ALONE && TONGUE === 'fr'
+    ? { guest: 'Invitée Exemple', newcomer: ['Cliente', 'Exemple'], address: 'Via Esempio 7', city: 'Milano', courier: 'Livreur de la boutique', days: '1 à 2 jours', shop: 'Via Esempio 1, Milano' }
+    : ALONE
     ? { guest: 'ضيفة تجريبية', newcomer: ['زبونة', 'تجريبية'], address: 'شارع المثال، مبنى 7', city: { IQ: 'بغداد', KW: 'السالمية', SY: 'دمشق' }[ALONE], courier: 'مندوب المتجر', days: 'من يوم إلى يومين' }
     : { guest: 'Test Guest', newcomer: ['Test', 'Newcomer'], address: 'Invented building 7, Example Street', courier: 'Own courier of shop', days: '1 to 2 days' };
 const phoneOf = (market, number) => OF[market].phone + String(number).padStart(OF[market].digits - OF[market].phone.length, '0');
@@ -247,6 +251,7 @@ const intoTheWallet = (market) => {
 };
 
 const ofTheTills = (line) => {
+    if (line.includes('The recorded tax rows are the tax of their orders')) return rows("select count(*) as others from orders o where o.order_type <> 'POS' and abs(o.total_tax_amount - (select coalesce(sum(t.tax_amount), 0) from order_taxes t where t.order_id = o.id)) > 0.005")[0].others === '0';
     const [, sales, missing] = line.match(/(\d+) rows?, ([\d.,]+)/) ?? [];
     const { decimals } = OF[HOME ?? 'SA'];
 
@@ -257,7 +262,7 @@ const ofTheTills = (line) => {
 const missedByTheBooks = (books, { isWhole }) => (/Differences: \d+/.test(books) ? books.split('\n').filter((line) => /\| +[1-9]\d* +\| [^|]*\|/.test(line) && !/\| +\d+ +\| +0 +\|/.test(line))
     .filter((line) => isWhole || !line.includes('given back to the wallet, and the wallet did not receive it'))
     // Till sales that were cut to whole coins: less than one coin for each, while the owner keeps the tills as each of them counts.
-    .filter((line) => !(line.includes('the total is not its lines, tax, shipping and discounts') && ofTheTills(line))) : [books.slice(-400)]);
+    .filter((line) => !(/the total is not its lines, tax, shipping and discounts|The recorded tax rows are the tax of their orders/.test(line) && ofTheTills(line))) : [books.slice(-400)]);
 
 /** The customer of the test world who has the most in a market, and may sign in. */
 const richest = (market) => rows(`select u.id, u.email from users u ${market === HOME ? '' : `join customer_market_wallet_accounts w on w.customer_id = u.id and w.market = '${market}'`}
@@ -287,4 +292,5 @@ const areApart = (site, parts) => site.locator(parts).evaluateAll((found) => {
 });
 
 module.exports = {
+    TONGUE,
     paperOf, areApart, STANDARD, PEOPLE, HOME, isOf, moneyOf, countryOf, pointsOf, intoTheWallet, missedByTheBooks, standardOf, richest, walletOf, ask, askPanel, signIn, fill, buy, words, OF, phoneOf, amounts, shopOf, open, ready, after, signInOnTheSite, intoTheBasket, tick, sumsOn, sendBy, toTheAddress, writeAddress, agreeToTheTerms, toThePayment, payOnTheSite, ordersAfter, lastOrder };

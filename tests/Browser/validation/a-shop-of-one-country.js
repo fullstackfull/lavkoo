@@ -75,7 +75,7 @@ const write = async (page, form, fields) => {
         const [{ value: company }] = rows("select value from business_settings where type = 'company_name'");
         await go(owner, '/admin/business-settings/inhouse-shop?action=edit');
         await owner.waitForFunction(() => window.jQuery && document.readyState === 'complete');
-        const words = await send(owner, 'form[action$="/business-settings/inhouse-shop"]', { name: company, address: 'شارع المثال، مبنى 1' });
+        const words = await send(owner, 'form[action$="/business-settings/inhouse-shop"]', { name: company, address: require('./shopper').PEOPLE.shop ?? 'شارع المثال، مبنى 1' });
         check('the owner: the platform has given its own shop a name', [['POST', '/admin/business-settings/inhouse-shop']], company, rows(`select id, name from shops where id = ${ours.id}`)[0].name, { note: words });
     }
     if (isBack) fs.unlinkSync(KEPT);
