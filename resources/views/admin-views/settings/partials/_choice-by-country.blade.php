@@ -11,7 +11,7 @@
         @foreach ($countries as $country)
             @php($answer = $current[$country] ?? $field['options'][0])
             <div class="k-rule__country k-rule__country--choice">
-                <label for="{{ $key }}_{{ $country }}"><x-k.flag :market="$country" /> {{ StorefrontChoice::nameOf(country: $country) }}</label>
+                <label class="d-flex align-items-center gap-2" for="{{ $key }}_{{ $country }}"><x-k.flag :market="$country" /> {{ StorefrontChoice::nameOf(country: $country) }}</label>
                 @if (in_array($country, $fixed, true))
                     <input type="hidden" name="{{ $key }}[{{ $country }}]" value="{{ $field['options'][0] }}">
                     <select class="form-control" id="{{ $key }}_{{ $country }}" disabled><option>{{ ConsentRules::inWords($field['options'][0]) }}</option></select>
