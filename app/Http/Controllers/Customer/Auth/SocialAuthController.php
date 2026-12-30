@@ -16,6 +16,7 @@ use App\Services\Web\CustomerAuthService;
 use App\Utils\CustomerManager;
 use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
+use App\Services\Identity\OneTimeCodeBlock;
 use App\Services\Identity\PasswordOfAProviderAccount;
 use App\Utils\CartManager;
 use Brian2694\Toastr\Facades\Toastr;
@@ -418,7 +419,7 @@ class SocialAuthController extends Controller
         $firebaseOTPVerification = getWebConfig(name: 'firebase_otp_verification') ?? [];
         $maxOTPHit = getWebConfig(name: 'maximum_otp_hit') ?? 5;
         $maxOTPHitTime = app(OneTimeCodeResendInterval::class)->seconds();// seconds
-        $tempBlockTime = getWebConfig(name: 'temporary_block_time') ?? 600; // seconds
+        $tempBlockTime = app(OneTimeCodeBlock::class)->blockLength(); // seconds
         $verificationData = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $identity]);
         $OTPVerificationData = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $identity, 'token' => $request['token']]);
 

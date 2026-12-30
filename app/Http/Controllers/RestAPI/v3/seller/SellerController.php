@@ -30,6 +30,9 @@ use App\Models\WithdrawRequest;
 use App\Models\User;
 use App\Repositories\OrderTransactionRepository;
 use App\Services\DashboardService;
+use App\Services\Identity\ANewPassword;
+use App\Services\Identity\ProofBeforeAWeightyChange;
+use App\Services\Identity\SignInOfAnApp;
 use App\Services\Marketplace\VendorWithdrawalMethod;
 use App\Services\Money\WhatABalanceIsCountedIn;
 use App\Services\WithdrawRequestService;
@@ -49,7 +52,6 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 use Modules\Auction\app\Enums\ApprovalStatus;
 use Modules\Auction\app\Enums\OwnerType;
 use Modules\Auction\app\Models\AuctionProduct;
@@ -411,6 +413,9 @@ class SellerController extends Controller
         // cooling window — and this path wrote the same four columns directly and did neither, so a
         // payout redirect performed from the app left no trace and no delay behind it.
         $current = Seller::where(['id' => $seller['id']])->first();
+        if ($request['password'] != null && app(ProofBeforeAWeightyChange::class)->isMissingForSeller(seller: $current, request: $request)) {
+            return response()->json(app(ProofBeforeAWeightyChange::class)->answerFor(person: $current), 403);
+        }
         $previousBank = [
             'bank_name' => $current->bank_name, 'branch' => $current->branch,
             'holder_name' => $current->holder_name, 'account_no' => $current->account_no,
@@ -459,8 +464,8 @@ class SellerController extends Controller
         // after a password change came back 401, all the way to the login screen.
         $token = null;
         if ($request['password'] != null) {
-            $token = Str::random(50);
-            Seller::where(['id' => $seller['id']])->update(['auth_token' => $token]);
+            app(ANewPassword::class)->ofSeller(id: $seller['id']);
+            $token = app(SignInOfAnApp::class)->begin(person: $current);
             $this->devices->letGoOfThePerson(sellerId: (int) $seller['id'], staffId: null);
         }
 

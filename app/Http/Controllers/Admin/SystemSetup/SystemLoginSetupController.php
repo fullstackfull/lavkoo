@@ -11,6 +11,7 @@ use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\LoginSetupRequest;
 use App\Http\Requests\Admin\OtpSetupRequest;
 use App\Models\LoginSetup;
+use App\Services\Identity\OneTimeCodeBlock;
 use App\Traits\CacheManagerTrait;
 use App\Traits\FileManagerTrait;
 use App\Traits\SettingsTrait;
@@ -143,7 +144,7 @@ class SystemLoginSetupController extends BaseController
     {
         $maximumOtpHit = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'maximum_otp_hit'])->value ?? 0;
         $otpResendTime = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'otp_resend_time'])->value ?? 0;
-        $temporaryBlockTime = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'temporary_block_time'])->value ?? 0;
+        $temporaryBlockTime = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'temporary_block_time'])->value ?? OneTimeCodeBlock::DEFAULT_LENGTH;
         $maximumLoginHit = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'maximum_login_hit'])->value ?? 0;
         $temporaryLoginBlockTime = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'temporary_login_block_time'])->value ?? 0;
         return view('admin-views.system-setup.login-settings.otp-setup', compact('maximumOtpHit', 'otpResendTime',

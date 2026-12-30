@@ -5,12 +5,12 @@ namespace App\Http\Controllers\RestAPI\v2\seller\auth;
 use App\Http\Controllers\Controller;
 use App\Models\Seller;
 use App\Models\SellerWallet;
+use App\Services\Identity\SignInOfAnApp;
 use App\Utils\Helpers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 
 class LoginController extends Controller
 {
@@ -32,8 +32,7 @@ class LoginController extends Controller
 
         $seller = Seller::where(['email' => $request['email']])->first();
         if (isset($seller) && $seller['status'] == 'approved' && auth('seller')->attempt($data)) {
-            $token = Str::random(50);
-            Seller::where(['id' => auth('seller')->id()])->update(['auth_token' => $token]);
+            $token = app(SignInOfAnApp::class)->begin(person: $seller);
             if (SellerWallet::where('seller_id', $seller['id'])->first() == false) {
                 DB::table('seller_wallets')->insert([
                     'seller_id' => $seller['id'],

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\RestAPI\v1;
 
 use App\Services\Payments\CheckoutCurrency;
+use App\Services\Identity\WhatAGuestReadsBack;
 use App\Events\DigitalProductOtpVerificationEvent;
 use App\Events\RefundEvent;
 use App\Http\Controllers\Controller;
@@ -68,7 +69,7 @@ class OrderEditController extends Controller
             return null;
         }
 
-        return $query->where(['customer_id' => $guestId, 'is_guest' => 1])->first();
+        return app(WhatAGuestReadsBack::class)->ordersOf(query: $query, guestId: $guestId)->first();
     }
 
     /** A guest_id is only ever a positive whole number in plain digits; anything else would let the database coerce it into another id. */

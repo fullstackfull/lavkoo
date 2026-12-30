@@ -14,7 +14,6 @@ use App\Models\DeliveryMan;
 use App\Utils\ImageManager;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\App;
-use Illuminate\Support\Str;
 use App\Models\SellerWallet;
 use App\Utils\BackEndHelper;
 use Illuminate\Http\Request;
@@ -23,6 +22,8 @@ use App\Models\WithdrawRequest;
 use App\Models\OrderTransaction;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Services\Identity\ANewPassword;
+use App\Services\Identity\ProofBeforeAWeightyChange;
 use App\Traits\ClosesASellerAccountOnlyWhenNothingIsOutstanding;
 use App\Traits\SellerOwnedRecords;
 use Illuminate\Support\Facades\Validator;
@@ -161,6 +162,11 @@ class SellerController extends Controller
             ], 401);
         }
 
+        $current = Seller::query()->findOrFail($seller['id']);
+        if ($request['password'] != null && app(ProofBeforeAWeightyChange::class)->isMissingForSeller(seller: $current, request: $request)) {
+            return response()->json(app(ProofBeforeAWeightyChange::class)->answerFor(person: $current), 403);
+        }
+
         $old_image = Seller::where(['id' => $seller['id']])->first()->image;
         $image = $request->file('image');
         if ($image != null) {
@@ -183,9 +189,7 @@ class SellerController extends Controller
         ]);
 
         if ($request['password'] != null) {
-            Seller::where(['id' => $seller['id']])->update([
-                'auth_token' => Str::random('50')
-            ]);
+            app(ANewPassword::class)->ofSeller(id: $seller['id']);
             app(SellerDevices::class)->letGoOfThePerson(sellerId: (int) $seller['id'], staffId: null);
         }
 

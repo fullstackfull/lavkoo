@@ -9,6 +9,7 @@ use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Wallet\MarketBalanceReader;
 use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Services\Identity\RegisteredCustomer;
+use App\Services\Identity\PasswordOfAPendingAccount;
 use App\Services\Payments\Bnpl\BnplOffer;
 use App\Services\Payments\CheckoutCurrency;
 use App\Services\Address\AddressSchema;
@@ -773,7 +774,7 @@ class WebController extends Controller
                 'email' => $newCustomerRegister['email'],
                 'phone' => $newCustomerRegister['phone'],
                 'is_active' => 1,
-                'password' => bcrypt($newCustomerRegister['password']),
+                'password' => PasswordOfAPendingAccount::hashIn($newCustomerRegister),
                 'referral_code' => $newCustomerRegister['referral_code'],
             ]);
             app(MarketingConsentChoice::class)->recordTheCarriedAnswers(
@@ -955,7 +956,7 @@ class WebController extends Controller
                 'email' => $newCustomerRegister['email'],
                 'phone' => $newCustomerRegister['phone'],
                 'is_active' => 1,
-                'password' => bcrypt($newCustomerRegister['password']),
+                'password' => PasswordOfAPendingAccount::hashIn($newCustomerRegister),
                 'referral_code' => $newCustomerRegister['referral_code'],
             ]);
             app(MarketingConsentChoice::class)->recordTheCarriedAnswers(
@@ -1630,7 +1631,7 @@ class WebController extends Controller
         } else {
             $guestEmail = '';
             $guestPhone = '';
-            $token = random_int(1000, 9999);
+            $token = random_int(100000, 999999);
 
             $orderDetailsData = OrderDetail::with('order.customer')->find($request['order_details_id']);
             if (!$orderDetailsData?->order) {
@@ -1722,7 +1723,7 @@ class WebController extends Controller
         }
 
         if (($emailServicesSmtp['status'] ?? 0) || $smsConfigStatus) {
-            $token = random_int(1000, 9999);
+            $token = random_int(100000, 999999);
             if ($customer['email'] == '' && $customer['phone'] == '') {
                 return response()->json([
                     'status' => $status,

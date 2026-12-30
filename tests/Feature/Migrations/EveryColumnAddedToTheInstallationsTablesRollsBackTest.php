@@ -190,6 +190,7 @@ class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
 
     /** The platform's own migrations that make a table one of ours alters, so that table is production's and not a drawing of it. */
     private const TABLES_THE_PLATFORM_MIGRATES = [
+        '2016_06_01_000002_create_oauth_access_tokens_table',
         '2021_10_02_190207_create_cart_shippings_table',
         '2021_10_07_184442_create_phone_or_email_verifications_table',
         '2022_02_14_114359_create_refund_requests_table',

@@ -5,6 +5,8 @@ namespace App\Services\Platform;
 use App\Http\Middleware\RecordWhatIsDownloaded;
 use App\Http\Middleware\SayHowAPageMayBeUsed;
 use App\Services\Address\MapLookup;
+use App\Services\Identity\GuestIdentifier;
+use App\Services\Identity\SignInOfAnApp;
 use App\Services\Money\MoneyRules;
 use App\Services\Privacy\ClosedAccounts;
 use App\Services\Privacy\ConsentRules;
@@ -346,6 +348,16 @@ class PolicyRegistry
                     'type' => 'int', 'default' => 0, 'min' => 0, 'max' => 730,
                     'label' => 'days_a_browser_refuses_to_open_the_shop_without_https',
                     'help' => 'zero_is_off_begin_with_1_day_and_raise_it_only_while_the_certificate_renews_by_itself',
+                ],
+                SignInOfAnApp::DAYS_UNUSED => [
+                    'type' => 'int', 'default' => 90, 'min' => 7, 'max' => 730,
+                    'label' => 'days_after_which_a_sign_in_of_an_app_nobody_uses_is_over',
+                    'help' => 'whoever_opens_the_app_at_least_this_often_stays_signed_in_it_holds_for_customers_sellers_staff_and_riders',
+                ],
+                GuestIdentifier::THE_RULE => [
+                    'type' => 'toggle', 'default' => true, 'default_from' => [GuestIdentifier::class, 'anOldReleaseMayBuyUntilTheOwnerDecides'],
+                    'label' => 'guests_on_an_old_release_of_the_app_may_still_buy',
+                    'help' => 'they_see_again_only_what_the_same_phone_has_just_written_turn_it_off_once_the_old_releases_are_out_of_use',
                 ],
             ],
         ],

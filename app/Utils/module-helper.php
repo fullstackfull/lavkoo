@@ -14,6 +14,7 @@ use App\Services\Checkout\BundleOffers;
 use App\Services\Checkout\OrderRefused;
 use App\Services\Identity\CustomerPhone;
 use App\Services\Identity\RegisteredCustomer;
+use App\Services\Identity\PasswordOfAPendingAccount;
 use App\Services\Marketing\MarketingConsentChoice;
 use App\Services\Notification\MessageLanguage;
 use App\Services\Payments\AuctionCommissionRegister;
@@ -81,7 +82,7 @@ if (!function_exists('digital_payment_place_orders')) {
                     'email' => $newCustomerInfo['email'],
                     'phone' => $newCustomerInfo['phone'],
                     'is_active' => 1,
-                    'password' => bcrypt($newCustomerInfo['password']),
+                    'password' => PasswordOfAPendingAccount::hashIn($newCustomerInfo),
                     'referral_code' => $newCustomerInfo['referral_code'],
                 ]),
             );

@@ -39,7 +39,7 @@ class PhoneVerificationController extends Controller
             ], 200);
         }
 
-        $token = (config('app.mode') == 'live') ? random_int(1000, 9999) : 1234;
+        $token = (config('app.mode') == 'live') ? random_int(100000, 999999) : 123456;
         DB::table('phone_or_email_verifications')->insert([
             'phone_or_email' => $request['phone'],
             'token' => $token,
@@ -71,7 +71,7 @@ class PhoneVerificationController extends Controller
         $user = User::where(['temporary_token' => $request->temporary_token])->first();
         $phoneNumber = OneTimeCodeNumber::sentTo($request['phone']);
         $token = PhoneOrEmailVerification::where('phone_or_email', $phoneNumber)->first();
-        $temp_block_time = getWebConfig(name: 'temporary_block_time') ?? 5; //minute
+        $temp_block_time = app(OneTimeCodeBlock::class)->blockLength(); // seconds
 
         // Time Difference in Minutes
         $time_differance = 0;
@@ -93,7 +93,7 @@ class PhoneVerificationController extends Controller
         }
 
         if ($time_differance == 0) {
-            $new_token = (config('app.mode') == 'live') ? random_int(1000, 9999) : 1234;
+            $new_token = (config('app.mode') == 'live') ? random_int(100000, 999999) : 123456;
             if ($token) {
                 $token->token = $new_token;
                 $token->otp_hit_count = 0;
@@ -139,7 +139,7 @@ class PhoneVerificationController extends Controller
         }
 
         $max_otp_hit = getWebConfig(name: 'maximum_otp_hit') ?? 5;
-        $temp_block_time = getWebConfig(name: 'temporary_block_time') ?? 5; //minute
+        $temp_block_time = app(OneTimeCodeBlock::class)->blockLength(); // seconds
         $verify = PhoneOrEmailVerification::where(['phone_or_email' => $request['phone'], 'token' => $request['otp']])->withinLifetime()->first();
 
         if (isset($verify)) {

@@ -7,6 +7,7 @@ use App\Services\Platform\PasswordPolicy;
 use App\Http\Controllers\Controller;
 use App\Models\DeliveryMan;
 use App\Models\PasswordReset;
+use App\Services\Identity\SignInOfAnApp;
 use App\Utils\Helpers;
 use App\Utils\RequestText;
 use App\Utils\SMSModule;
@@ -15,7 +16,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 use Modules\Gateways\Traits\SmsGateway;
 
 class LoginController extends Controller
@@ -50,10 +50,7 @@ class LoginController extends Controller
         }
 
         if (isset($d_man) && $d_man['is_active'] == 1 && Hash::check($request->password, $d_man->password)) {
-            $token = Str::random(50);
-            $d_man->auth_token = $token;
-            $d_man->save();
-            return response()->json(['token' => $token], 200);
+            return response()->json(['token' => app(SignInOfAnApp::class)->begin(person: $d_man)], 200);
         } else {
             $errors = [];
             array_push($errors, ['code' => 'auth-001', 'message' => 'Invalid credential or account suspended']);
@@ -180,7 +177,7 @@ class LoginController extends Controller
             return response()->json(['message' => translate('Invalid_OTP')], 403);
         }
 
-        DeliveryMan::whereKey($deliveryMan['id'])->update(['password' => bcrypt(str_replace(' ', '', $request['password']))]);
+        $deliveryMan->update(['password' => bcrypt(str_replace(' ', '', $request['password']))]);
 
         PasswordReset::where('user_type', 'delivery_man')->whereIn('identity', $identities)->delete();
 

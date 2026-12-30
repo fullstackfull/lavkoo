@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\KeepsFieldsForItsOwner;
+use App\Services\Identity\SignInOfAnApp;
 use App\Services\Privacy\ReaderOfTheAnswer;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Traits\DemoMaskingTrait;
@@ -102,6 +103,7 @@ class Seller extends Authenticatable
     protected $hidden = [
         'password',
         'auth_token',
+        'auth_token_used_at',
         'remember_token',
         'cm_firebase_token',
         'cm_firebase_token_web',
@@ -192,7 +194,7 @@ class Seller extends Authenticatable
         // A session token is only good for the status it was issued under, so any change of status ends it, whoever changes it.
         static::updating(function ($model) {
             if ($model->isDirty('status')) {
-                $model->auth_token = Str::random(80);
+                $model->auth_token = SignInOfAnApp::digestOf(Str::random(80));
                 // The web panel's remember-me cookie is a session too: without this, a cookie issued (or stolen) before a suspension works
                 // again after the seller is approved, whether or not the seller made a request while suspended.
                 $model->remember_token = Str::random(60);

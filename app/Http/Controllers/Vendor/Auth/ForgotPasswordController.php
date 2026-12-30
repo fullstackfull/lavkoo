@@ -27,6 +27,7 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 use App\Models\ZenderSetting;
+use App\Services\Identity\ANewPassword;
 use App\Services\ZenderOtpService;
 
 class ForgotPasswordController extends BaseController
@@ -318,6 +319,7 @@ class ForgotPasswordController extends BaseController
         if ($passwordResetData) {
             $vendor = $this->vendorRepo->getFirstWhere(params: ['identity' => $passwordResetData['identity']]);
             $this->vendorRepo->update(id: $vendor['id'], data: ['password' => bcrypt($request['password'])]);
+            app(ANewPassword::class)->ofSeller(id: $vendor['id']);
             $this->devices->letGoOfThePerson(sellerId: (int) $vendor['id'], staffId: null);
             $this->passwordResetRepo->delete(params: ['id' => $passwordResetData['id']]);
             if ($request->ajax()) {

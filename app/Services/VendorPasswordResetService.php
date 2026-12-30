@@ -6,9 +6,9 @@ use App\Contracts\Repositories\PasswordResetRepositoryInterface;
 use App\Contracts\Repositories\PhoneOrEmailVerificationRepositoryInterface;
 use App\Models\Seller;
 use App\Services\Fulfillment\Support\SaudiPhone;
+use App\Services\Identity\ANewPassword;
 use App\Services\Marketplace\SellerDevices;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 /**
  * Whose password a reset changes, decided by equality and by nothing else.
@@ -106,13 +106,11 @@ class VendorPasswordResetService
      */
     public function resetPassword(Seller $seller, string $identity, string $proof, string $password, bool $endSessions = false): void
     {
-        $changes = ['password' => bcrypt(str_replace(' ', '', $password))];
-        if ($endSessions) {
-            $changes['auth_token'] = Str::random(50);
-        }
-
-        DB::transaction(function () use ($seller, $identity, $proof, $changes): void {
-            Seller::whereKey($seller->getKey())->update($changes);
+        DB::transaction(function () use ($seller, $identity, $proof, $password, $endSessions): void {
+            Seller::whereKey($seller->getKey())->update(['password' => bcrypt(str_replace(' ', '', $password))]);
+            if ($endSessions) {
+                app(ANewPassword::class)->ofSeller(id: $seller->getKey());
+            }
             $this->passwordResetRepo->delete(params: ['user_type' => self::USER_TYPE, 'identity' => $identity]);
             $this->phoneOrEmailVerificationRepo->delete(params: ['phone_or_email' => $identity, 'token' => $proof]);
             $this->phoneOrEmailVerificationRepo->delete(params: ['phone_or_email' => $identity, 'token' => null]);

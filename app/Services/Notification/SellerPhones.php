@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\Seller;
 use App\Models\SellerDevice;
 use App\Models\SellerInsight;
+use App\Services\Identity\SignInOfAnApp;
 use App\Services\Marketplace\SellerDevices;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\SellerPermissionService;
@@ -44,6 +45,7 @@ final class SellerPhones
         private readonly SellerDevices $devices,
         private readonly SellerPermissionService $permissions,
         private readonly SellerMarketScope $markets,
+        private readonly SignInOfAnApp $signIns,
     ) {
     }
 
@@ -276,7 +278,7 @@ final class SellerPhones
     /** Nobody signed in to the seller app holds a phone of it: signing out empties the one session token a person has. */
     private function isSignedInToTheApp(SellerPrincipal $person): bool
     {
-        return !empty(($person->staff ?? $person->seller)->auth_token);
+        return $this->signIns->isHeldBy($person->staff ?? $person->seller);
     }
 
     /** The market the order records, whether or not that market is open now. An order with no record is the default market's, as everywhere. */

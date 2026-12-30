@@ -22,6 +22,7 @@ use App\Services\Documents\Paper;
 use App\Traits\CommonTrait;
 use App\Models\User;
 use App\Services\Catalog\ProductAsOthersReadIt;
+use App\Services\Identity\SignInOfAnApp;
 use App\Services\Money\MoneyRules;
 use App\Services\Notification\WhatAMessageSays;
 use App\Services\Payments\PaymentSettlementScope;
@@ -552,7 +553,7 @@ class Helpers
     {
         $token = explode(' ', $request->header('authorization'));
         if (count($token) > 1 && strlen($token[1]) > 30) {
-            return Seller::approved()->where(['auth_token' => $token['1']])->first();
+            return app(SignInOfAnApp::class)->holderOf(people: Seller::approved(), token: $token[1]);
         }
         return null;
     }

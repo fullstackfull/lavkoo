@@ -8,6 +8,7 @@ use App\Services\Platform\PasswordPolicy;
 use App\Models\SellerRole;
 use App\Models\SellerStaff;
 use App\Services\DeveloperPortal\ApiDoc;
+use App\Services\Identity\SignInOfAnApp;
 use App\Services\Marketplace\SellerAuditTrailService;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\SellerPermissionService;
@@ -34,6 +35,7 @@ class SellerSecurityController extends Controller
         private readonly SellerTeamService $team,
         private readonly SellerAuditTrailService $trail,
         private readonly SellerMarketScope $markets,
+        private readonly SignInOfAnApp $signIns,
     ) {
     }
 
@@ -185,7 +187,7 @@ class SellerSecurityController extends Controller
                     'seller_role_id' => $staff->seller_role_id,
                     'role' => $staff->role?->name,
                     'status' => $staff->status,
-                    'signed_in' => !empty($staff->auth_token),
+                    'signed_in' => $this->signIns->isHeldBy($staff),
                     'last_login_at' => $staff->last_login_at,
                 ])->values(),
         ], 200);
@@ -336,7 +338,7 @@ class SellerSecurityController extends Controller
             'holders' => $this->trail->accessHolders(
                 sellerId: $request->seller->id,
                 ownerName: trim("{$request->seller->f_name} {$request->seller->l_name}"),
-                ownerHasToken: !empty($request->seller->auth_token),
+                ownerHasToken: $this->signIns->isHeldBy($request->seller),
             ),
         ], 200);
     }

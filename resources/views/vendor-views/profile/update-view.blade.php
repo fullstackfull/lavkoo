@@ -70,6 +70,9 @@
                 </div>
                 <div id="password-div" class="k-pane k-mine__form">
                     <div class="k-who__lines">
+                        <x-k.field :label="translate('your_present_password')" for="presentPassword" :hint="\App\Services\Identity\ProofBeforeAWeightyChange::sentence()">
+                            <input type="password" class="form-control" id="presentPassword" autocomplete="current-password" name="current_password" dir="ltr">
+                        </x-k.field>
                         <x-k.field :label="translate('new_password')" for="newPassword" required>
                             <div class="input-group" dir="ltr">
                                 <input type="password" class="js-toggle-password form-control password-check" id="newPassword" autocomplete="new-password" name="password" required minlength="8" data-required-msg="{{ translate('password_field_is_required') }}"

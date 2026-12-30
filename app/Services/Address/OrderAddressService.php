@@ -6,6 +6,7 @@ use App\Enums\Address\AddressChannel;
 use App\Enums\Fulfillment\FulfillmentStatus;
 use App\Models\ProviderFulfillment;
 use App\Models\ShippingAddress;
+use App\Services\Identity\WhatAGuestReadsBack;
 use App\Services\Fulfillment\FulfillmentSchema;
 use App\Services\ShippingAddressService;
 use Illuminate\Database\Eloquent\Builder;
@@ -28,6 +29,7 @@ class OrderAddressService
     public function __construct(
         private readonly CheckoutAddressGuard $guard,
         private readonly ShippingAddressService $addresses,
+        private readonly WhatAGuestReadsBack $readBack,
     ) {
     }
 
@@ -68,7 +70,8 @@ class OrderAddressService
 
     /**
      * Refuses an order whose delivery or billing address is not the caller's, no longer exists, or cannot be used on this channel.
-     * An empty id means the order carries no such address and is left alone.
+     * An empty id means the order carries no such address and is left alone. An address that a guest known by its number alone wrote long ago
+     * or somewhere else is not the caller's either, because an order is answered with the address it was given.
      *
      * @throws ValidationException
      */
@@ -88,7 +91,7 @@ class OrderAddressService
                 guestId: $guestId,
                 allowUnsaved: $channel === AddressChannel::Web,
             );
-            if ($address === null) {
+            if ($address === null || !$this->readBack->mayUse($address)) {
                 throw ValidationException::withMessages(['address' => [translate('address_not_found')]]);
             }
 

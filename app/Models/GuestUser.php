@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $ip_address
  * @property string|null $fcm_token
  * @property string|null $secret_hash SHA-256 of the secret that proves a caller is this guest; null for a guest who was given none
+ * @property string|null $read_back what a guest known by its number alone has just written ({@see \App\Services\Identity\WhatAGuestReadsBack})
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
@@ -38,7 +39,7 @@ class GuestUser extends Model
      * @var array
      */
     protected $hidden = [
-        'secret_hash',
+        'secret_hash', 'read_back',
     ];
 
     /**

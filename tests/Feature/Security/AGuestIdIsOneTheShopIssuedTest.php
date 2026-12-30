@@ -153,14 +153,14 @@ class AGuestIdIsOneTheShopIssuedTest extends TestCase
         $this->assertSame(401, $this->gate(['guest_id' => (string) ($guest->id - 1)]));
     }
 
-    /** Older builds name guest 1 with their calls for the catalogue. A shop that gave out random ids from its first day has no such guest until it makes one. */
-    public function test_the_requirement_refuses_nobody_until_the_guest_older_builds_name_exists(): void
+    /** Older builds name guest 1 with their calls for the catalogue. A shop that gave out random ids from its first day has no such guest, and is closed to neither. */
+    public function test_the_guest_older_builds_name_passes_whether_or_not_there_is_one_and_no_other_does(): void
     {
         config(['gcc.identity.guest_id.must_be_issued' => true, 'gcc.identity.guest_id.unguessable' => true]);
         $guest = app(GuestIdentifier::class)->create(['ip_address' => '127.0.0.1', 'created_at' => now()]);
 
         $this->assertSame('passed', $this->gate(['guest_id' => '1']));
-        $this->assertSame('passed', $this->gate(['guest_id' => (string) ($guest->id - 1)]));
+        $this->assertSame(401, $this->gate(['guest_id' => (string) ($guest->id - 1)]));
 
         DB::table('guest_users')->insert(['id' => 1]);
         $this->app->instance('request', Request::create('/'));

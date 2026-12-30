@@ -17,6 +17,7 @@ use App\Services\Analytics\Analytics;
 use App\Services\Checkout\BundleOffers;
 use App\Services\Identity\GuestIdentifier;
 use App\Services\Identity\RegisteredCustomer;
+use App\Services\Identity\PasswordOfAPendingAccount;
 use App\Services\Marketing\MarketingConsentChoice;
 use App\Services\Payments\GatewayCurrencySupport;
 use App\Services\Payments\OfferedOfflinePaymentMethod;
@@ -53,6 +54,7 @@ use App\Http\Controllers\Web\UserProfileController;
 use Brian2694\Toastr\Facades\Toastr;
 use Illuminate\Http\RedirectResponse;
 use App\Library\Payment as PaymentInfo;
+use App\Services\Identity\WhatAGuestReadsBack;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
@@ -336,6 +338,19 @@ class PaymentController extends Controller
         return $decision->refused() ? $decision->message() : null;
     }
 
+    /**
+     * Whom the gateway is told a guest is: the address this payment is for, or else the newest one that may be read back to them.
+     *
+     * @param array<string, mixed> $usedIn what is kept with the payment
+     */
+    private function addressOfTheGuestWhoPays(mixed $guestId, array $usedIn): ?ShippingAddress
+    {
+        $addresses = app(WhatAGuestReadsBack::class)->savedAddressesOf(query: ShippingAddress::query(), guestId: $guestId);
+        $usedHere = array_filter([$usedIn['address_id'] ?? null, $usedIn['billing_address_id'] ?? null]);
+
+        return (clone $addresses)->whereKey($usedHere)->first() ?? $addresses->latest()->first();
+    }
+
     /** Does an active routing rule hide the chosen gateway for this order's amount and destination? */
     private function routingHidesTheChosenMethod(string $method, float $amount, int|string|null $addressId): bool
     {
@@ -384,7 +399,7 @@ class PaymentController extends Controller
             'email' => $address['email'],
             'phone' => $address['phone'],
             'is_active' => 1,
-            'password' => $request['password'],
+            ...PasswordOfAPendingAccount::kept($request['password']),
             'referral_code' => Helpers::generate_referer_code(),
             'shipping_id' => $shippingId,
             'billing_id' => $billingId,
@@ -515,7 +530,7 @@ class PaymentController extends Controller
         $totalInTheShopsCurrency = usdAmountInDefaultCurrency(amount: $paymentAmount);
 
         if ($customer == 'offline') {
-            $address = ShippingAddress::where(['customer_id' => $request['customer_id'], 'is_guest' => 1])->latest()->first();
+            $address = $this->addressOfTheGuestWhoPays(guestId: $request['customer_id'], usedIn: $additionalData);
             if ($address) {
                 $payer = new Payer(
                     $address->contact_person_name,

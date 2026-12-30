@@ -25,18 +25,16 @@ use App\Traits\CustomerTrait;
 use App\Utils\Helpers;
 use App\Utils\RequestText;
 use App\Utils\SMSModule;
-use Firebase\JWT\JWT;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Http\JsonResponse;
-use GuzzleHttp\Client;
 use Illuminate\Support\Carbon;
 use App\Models\ZenderSetting;
+use App\Services\Identity\OneTimeCodeBlock;
 use App\Services\Identity\PasswordOfAProviderAccount;
-use App\Services\Security\AppleSignInKey;
 use App\Services\ZenderOtpService;
 class CustomerAPIAuthController extends Controller
 {
@@ -450,7 +448,7 @@ class CustomerAPIAuthController extends Controller
 
         $maxOTPHit = getWebConfig(name: 'maximum_otp_hit') ?? 5;
         $maxOTPHitTime = app(OneTimeCodeResendInterval::class)->seconds();// seconds
-        $tempBlockTime = getWebConfig(name: 'temporary_block_time') ?? 600; // seconds
+        $tempBlockTime = app(OneTimeCodeBlock::class)->blockLength(); // seconds
 
         $verify = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $request['email'], 'token' => $request['token']]);
         $verificationData = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $request['email']]);
@@ -720,94 +718,10 @@ class CustomerAPIAuthController extends Controller
         return response()->json(['token' => $token], 200);
     }
 
+    /** No route leads here. Whoever gives it one gets the answer of the address the app asks. */
     public function customerSocialLogin(Request $request): JsonResponse
     {
-        $validator = Validator::make($request->all(), [
-            'token' => 'required',
-            'unique_id' => 'required',
-            'email' => 'required_if:medium,google,facebook',
-            'medium' => 'required|in:google,facebook,apple',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
-        }
-
-        $client = new Client();
-        $token = $request['token'];
-        $email = $request['email'];
-        $uniqueId = $request['unique_id'];
-
-        try {
-            if ($request['medium'] == 'google') {
-                $res = $client->request('GET', 'https://www.googleapis.com/oauth2/v3/userinfo?access_token=' . $token);
-                $data = json_decode($res->getBody()->getContents(), true);
-            } elseif ($request['medium'] == 'facebook') {
-                $res = $client->request('GET', 'https://graph.facebook.com/' . $uniqueId . '?access_token=' . $token . '&&fields=name,email');
-                $data = json_decode($res->getBody()->getContents(), true);
-            } elseif ($request['medium'] == 'apple') {
-                $apple_login = getWebConfig(name: 'apple_login');
-                $teamId = $apple_login['team_id'];
-                $keyId = $apple_login['key_id'];
-                $sub = $apple_login['client_id'];
-                $aud = 'https://appleid.apple.com';
-                $iat = strtotime('now');
-                $exp = strtotime('+60days');
-                $keyContent = app(AppleSignInKey::class)->read(name: $apple_login['service_file']);
-                $token = JWT::encode([
-                    'iss' => $teamId,
-                    'iat' => $iat,
-                    'exp' => $exp,
-                    'aud' => $aud,
-                    'sub' => $sub,
-                ], $keyContent, 'ES256', $keyId);
-
-                $redirect_uri = $apple_login['redirect_url'] ?? 'www.example.com/apple-callback';
-
-                $res = Http::asForm()->post('https://appleid.apple.com/auth/token', [
-                    'grant_type' => 'authorization_code',
-                    'code' => $uniqueId,
-                    'redirect_uri' => $redirect_uri,
-                    'client_id' => $sub,
-                    'client_secret' => $token,
-                ]);
-
-                $claims = explode('.', $res['id_token'])[1];
-                $data = json_decode(base64_decode($claims), true);
-            }
-        } catch (\Exception $exception) {
-            $errors = [];
-            $errors[] = ['code' => 'auth-001', 'message' => 'Invalid Token'];
-            return response()->json([
-                'errors' => $errors
-            ], 401);
-        }
-
-        if (!isset($claims) && isset($data)) {
-            if (strcmp($email, $data['email']) != 0) {
-                return response()->json(['error' => translate('email_does_not_match')], 403);
-            }
-        }
-
-        $existingUser = $this->customerRepo->getFirstWhere(params: ['email' => $data['email']]);
-        $temporaryToken = Str::random(40);
-
-        if (!$existingUser) {
-            return response()->json(['temp_token' => $temporaryToken, 'status' => false], 200);
-        }
-
-        if ($existingUser['is_active'] != 1) {
-            return response()->json(['errors' => [
-                ['code' => 'active', 'message' => translate('This_user_is_not_active!')]
-            ]], 403);
-        }
-
-        if ($existingUser->email_verified_at != null) {
-            $token = $existingUser->createToken('LaravelAuthApp')->accessToken;
-            return response()->json(['token' => $token, 'status' => true], 200);
-        } else {
-            return response()->json(['user' => $existingUser, 'status' => false], 200);
-        }
+        return app(SocialAuthController::class)->customerSocialLogin($request);
     }
 
     public function registrationWithSocialMedia(Request $request): JsonResponse

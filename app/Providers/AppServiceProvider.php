@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Enums\PagedList;
 use App\Enums\GlobalConstant;
+use App\Http\Middleware\LimitRequestsOfAnAddress;
+use App\Listeners\Security\EndTheSessionsOfAnOldPassword;
 use App\Services\Marketplace\InsightsInTheGrant;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Lang;
@@ -68,6 +70,7 @@ use App\Traits\UpdateClass;
 use App\Utils\Helpers;
 use App\Utils\ProductManager;
 use App\Utils\RequestArea;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Exception;
 use Illuminate\Cache\Events\CacheFlushed;
 use Illuminate\Cache\Events\KeyForgetFailed;
@@ -115,6 +118,7 @@ class AppServiceProvider extends ServiceProvider
         // without this line every one of those constructors received null and
         // every `$this->audit?->record()` in the marketplace was a silent no-op.
         $this->app->singleton(AuditLogger::class);
+        $this->app->bind(ThrottleRequests::class, LimitRequestsOfAnAddress::class);
 
         // One read of the markets an operator has opened, for one request or one queued job and no longer: a worker that kept its first
         // answer would go on serving the markets of the hour it was started in. `StorefrontResolver::fromConfig()` is built on 169
@@ -205,6 +209,7 @@ class AppServiceProvider extends ServiceProvider
         // it relies on Laravel's listener auto-discovery, and discovery only finds `handle` and
         // `__invoke`, never a subscriber's own method names.
         Event::subscribe(RecordAuthenticationEvents::class);
+        Event::subscribe(EndTheSessionsOfAnOldPassword::class);
 
         // Laravel says that a cache was emptied by `clear()` and is silent about `flush()`, which is the one this application calls.
         Repository::macro('flush', fn (): bool => $this->clear());

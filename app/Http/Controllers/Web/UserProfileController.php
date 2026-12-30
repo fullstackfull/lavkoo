@@ -48,6 +48,9 @@ use App\Models\SupportTicket;
 use App\Models\Wishlist;
 use App\Traits\CommonTrait;
 use App\Models\User;
+use App\Services\Identity\ANewPassword;
+use App\Services\Identity\ProofBeforeAWeightyChange;
+use App\Services\Orders\LinkOfAnOrder;
 use App\Utils\CustomerManager;
 use App\Utils\Helpers;
 use App\Utils\ImageManager;
@@ -124,8 +127,12 @@ class UserProfileController extends Controller
             'is_phone_verified' => $request['phone'] == $user['phone'] ? $user['is_phone_verified'] : 0,
             'is_email_verified' => $request['email'] == $user['email'] ? $user['is_email_verified'] : 0,
             'image' => $imageName,
-            'password' => strlen($request['password']) > 5 ? bcrypt($request['password']) : auth('customer')->user()->password,
+            'password' => filled($request['password']) ? bcrypt($request['password']) : $user['password'],
         ]);
+        if (filled($request['password'])) {
+            app(ANewPassword::class)->ofCustomer(id: $user['id']);
+        }
+        app(ProofBeforeAWeightyChange::class)->tellTheFormerAddress(former: $user['email'], new: $request['email']);
 
         // The answers to the marketing boxes of the account page, a yes or a no per channel (A2-13). It writes nothing while
         // `marketing.consent.ask_on_the_forms` is off, which is how it ships.
@@ -785,39 +792,43 @@ class UserProfileController extends Controller
         $user = auth('customer')->user();
         $user_phone = $request['phone_number'] ?? '';
 
+        $signedFor = app(LinkOfAnOrder::class)->orderOf(request: $request);
+        $orderId = $signedFor ?? $request['order_id'];
         $orderExist = null;
         $order = Order::with('shippingAddress', 'billingAddress', 'details', 'latestEditHistory')
-            ->where(['id' => $request['order_id'], 'order_type' => 'default_type'])
+            ->where(['id' => $orderId, 'order_type' => 'default_type'])
             ->first();
 
-        if (!isset($user)) {
+        if ($signedFor !== null) {
+            $orderExist = $order;
+        } elseif (!isset($user)) {
             if (!is_string($request['phone_number'])) {
-                return redirect()->route('track-order.index', ['order_id' => $request['order_id']])->with('Error', translate('invalid_Order_Id_or_phone_Number'));
+                return redirect()->route('track-order.index', ['order_id' => $orderId])->with('Error', translate('invalid_Order_Id_or_phone_Number'));
             }
 
             if ($order && $order->is_guest) {
                 $orderExist = $this->storefrontAddresses->orderWasPlacedWithPhone(order: $order, phone: $request['phone_number']) ? $order : null;
             } elseif ($order && $this->storefrontAddresses->orderBelongsToCustomerWithPhone(order: $order, phone: $request['phone_number'])) {
-                $orderExist = Order::with('latestEditHistory')->where('id', $request['order_id'])
+                $orderExist = Order::with('latestEditHistory')->where('id', $orderId)
                     ->ownedByCustomer(customerId: $order->customer_id)
                     ->whereHas('details')
                     ->first();
             } else {
-                return redirect()->route('track-order.index', ['order_id' => $request['order_id'], 'phone_number' => $request['phone_number']])->with('Error', translate('invalid_Order_Id_or_phone_Number'));
+                return redirect()->route('track-order.index', ['order_id' => $orderId, 'phone_number' => $request['phone_number']])->with('Error', translate('invalid_Order_Id_or_phone_Number'));
             }
         } else {
-            $order = Order::with('details', 'latestEditHistory')->where('id', $request['order_id'])->first();
+            $order = Order::with('details', 'latestEditHistory')->where('id', $orderId)->first();
             if ($order && $order->is_guest) {
                 $orderExist = $this->storefrontAddresses->orderWasPlacedWithPhone(order: $order, phone: $request['phone_number']) ? $order : null;
             } elseif ($user->phone == $request['phone_number']) {
-                $orderExist = $this->customersOwnOrder(orderId: $request['order_id'], customerId: $user->id);
+                $orderExist = $this->customersOwnOrder(orderId: $orderId, customerId: $user->id);
             }
 
             // Arriving from the customer's own order-details screen, where they are already signed in, so the telephone number is not asked
             // for a second time. Only when nothing has been opened yet: a guest order the branch above opened by its telephone number is
             // somebody's verified order and is not re-asked as this customer's.
             if (!$orderExist && $request['from_order_details'] == 1) {
-                $orderExist = $this->customersOwnOrder(orderId: $request['order_id'], customerId: $user->id);
+                $orderExist = $this->customersOwnOrder(orderId: $orderId, customerId: $user->id);
             }
         }
 
@@ -831,7 +842,7 @@ class UserProfileController extends Controller
             return $this->trackingPageOf(orderDetails: $orderExist, phone: $user_phone);
         }
 
-        return redirect()->route('track-order.index', ['order_id' => $request['order_id'], 'phone_number' => $request['phone_number']])->with('Error', translate('invalid_Order_Id_or_phone_Number'));
+        return redirect()->route('track-order.index', ['order_id' => $orderId, 'phone_number' => $request['phone_number']])->with('Error', translate('invalid_Order_Id_or_phone_Number'));
     }
 
     private function trackingPageOf(Order $orderDetails, ?string $phone): View

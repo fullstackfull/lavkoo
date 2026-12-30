@@ -2209,6 +2209,17 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_03_31_100000_add_read_back_to_guest_users_table": {
+        "creates": [],
+        "adds": [
+            "read_back"
+        ],
+        "relies_on": {
+            "guest_users": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_03_31_100000_ask_before_measuring_advertising_and_marketing": {
         "creates": [],
         "adds": [],
@@ -2230,6 +2241,41 @@
             "audit_logs": []
         },
         "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_31_110000_keep_no_password_in_a_payment": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": false,
+        "may_add_nothing": null
+    },
+    "2027_03_31_120000_keep_the_sign_ins_of_the_apps_as_digests": {
+        "creates": [],
+        "adds": [
+            "auth_token_used_at"
+        ],
+        "relies_on": {
+            "delivery_men": [
+                "auth_token"
+            ],
+            "seller_staff": [
+                "auth_token"
+            ],
+            "sellers": [
+                "auth_token"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_31_130000_add_last_used_at_to_oauth_access_tokens_table": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "oauth_access_tokens": []
+        },
+        "changes_structure": false,
         "may_add_nothing": null
     },
     "2027_04_01_100000_remember_which_accounts_were_closed": {

@@ -8,6 +8,7 @@ use App\Services\Monitoring\Metric;
 use App\Services\Monitoring\Support\Clock;
 use App\Services\Monitoring\Support\Redactor;
 use App\Services\Monitoring\Support\SeriesReader;
+use App\Services\Monitoring\WhatIsLeftOpen;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -180,6 +181,7 @@ class SecurityPanel implements Panel
         private readonly SeriesReader $reader,
         private readonly Redactor $redactor,
         private readonly InstallationReading $installation,
+        private readonly WhatIsLeftOpen $leftOpen,
     ) {
     }
 
@@ -219,6 +221,7 @@ class SecurityPanel implements Panel
             ],
             'installation' => $this->installation->atOnce(),
             'collection' => $collection,
+            'left_open' => $this->leftOpen->lines(),
             'headline' => $this->headline($refusals, $credentials, $sources, $volume, $activity),
             'refusals' => $refusals,
             'sources' => $sources,

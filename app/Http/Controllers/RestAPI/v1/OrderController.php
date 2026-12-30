@@ -49,6 +49,7 @@ use App\Utils\CustomerManager;
 use App\Utils\Helpers;
 use App\Utils\ImageManager;
 use App\Services\Checkout\OrderRefused;
+use App\Services\Identity\WhatAGuestReadsBack;
 use App\Services\Storefront\RefundOrderMoney;
 use App\Services\Shipping\ShippingEligibility;
 use App\Utils\OrderManager;
@@ -206,7 +207,7 @@ class OrderController extends Controller
             ->where(function ($query) use ($request) {
                 auth('api')->check()
                     ? $query->ownedByCustomer(customerId: auth('api')->id())
-                    : $query->where(['customer_id' => $request['guest_id'], 'is_guest' => 1]);
+                    : app(WhatAGuestReadsBack::class)->ordersOf(query: $query, guestId: $request['guest_id']);
             })
             ->first();
 
@@ -238,7 +239,7 @@ class OrderController extends Controller
             ->where(function ($query) use ($request) {
                 auth('api')->check()
                     ? $query->ownedByCustomer(customerId: auth('api')->id())
-                    : $query->where(['customer_id' => $request['guest_id'], 'is_guest' => 1]);
+                    : app(WhatAGuestReadsBack::class)->ordersOf(query: $query, guestId: $request['guest_id']);
             })
             ->first();
         if (!$order) {
@@ -897,7 +898,7 @@ class OrderController extends Controller
         }
 
         if ($emailServices_smtp['status'] || $smsConfigStatus) {
-            $token = random_int(1000, 9999);
+            $token = random_int(100000, 999999);
             if ($customer['email'] == '' && $customer['phone'] == '') {
                 return response()->json([
                     'status' => $status,
@@ -1056,7 +1057,7 @@ class OrderController extends Controller
         } else {
             $guest_email = '';
             $guest_phone = '';
-            $token = random_int(1000, 9999);
+            $token = random_int(100000, 999999);
 
             $order_details_data = OrderDetail::with('order.customer')->find($request->order_details_id);
             if (!$order_details_data || $order_details_data->order->payment_status !== 'paid') {
@@ -1175,7 +1176,7 @@ class OrderController extends Controller
 
         } else {
             if (!is_string($request['phone_number'])) {
-                return response()->json(['message' => translate('answer_invalid_phone_number')], 403);
+                return $this->nothingToTrack();
             }
 
             $user_id = User::where('phone', $request['phone_number'])->first();
@@ -1184,11 +1185,15 @@ class OrderController extends Controller
             } elseif ($user_id) {
                 $orderExist = $this->customersOwnOrder(orderId: $request['order_id'], customerId: $user_id->id);
             } else {
-                return response()->json(['message' => translate('answer_invalid_phone_number')], 403);
+                return $this->nothingToTrack();
             }
         }
 
         if (isset($orderExist)) {
+            if ($orderExist->is_guest) {
+                app(WhatAGuestReadsBack::class)->rememberOrder($orderExist);
+            }
+
             $details = OrderDetail::with(['order.deliveryMan', 'order.latestEditHistory', 'order.orderEditHistory', 'verificationImages', 'seller.shop', 'product', 'latestEditHistory'])
                 ->where(['order_id' => $orderExist['id']])
                 ->get();
@@ -1211,6 +1216,12 @@ class OrderController extends Controller
             return response()->json($details, 200);
         }
 
+        return $this->nothingToTrack();
+    }
+
+    /** One answer whether the number is unknown here, belongs to somebody else or the order does not exist: which of them it was is told to nobody. */
+    private function nothingToTrack(): JsonResponse
+    {
         return response()->json(['message' => translate('answer_invalid_order_id_or_phone_number')], 403);
     }
 

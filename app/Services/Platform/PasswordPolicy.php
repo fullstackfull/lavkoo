@@ -45,6 +45,12 @@ class PasswordPolicy
         ];
     }
 
+    /** How long it has to be, for the person who chooses it. */
+    public function sentence(): string
+    {
+        return strtr(translate('minimum_:value_characters'), [':value' => (string) $this->minimumLength()]);
+    }
+
     /** The same rules for the call sites that build a pipe-delimited string. */
     public function ruleString(bool $required = true): string
     {

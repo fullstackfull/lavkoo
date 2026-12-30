@@ -6,6 +6,7 @@ use App\Services\Address\MapLookup;
 use App\Services\Platform\Policy;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Services\Monitoring\VisitorsBehindOneServer;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\RateLimiter;
@@ -18,6 +19,8 @@ class RouteServiceProvider extends ServiceProvider
     private const ATTEMPTS_AT_AN_ACCOUNT = 30;
 
     private const MINUTES_OF_AN_ACCOUNT = 10;
+
+    private const STEPS_OF_AN_ACCOUNT_PER_MINUTE = 15;
 
     /**
      * This namespace is applied to your controller routes.
@@ -348,7 +351,7 @@ class RouteServiceProvider extends ServiceProvider
          * an operator can make this is one request a second each.
          */
         RateLimiter::for('api-requests', static fn (Request $request): Limit => Limit::perMinute(
-            app(Policy::class)->int('api_requests_per_minute'),
+            $request->user() ? app(Policy::class)->int('api_requests_per_minute') : self::ofAnAddress($request, app(Policy::class)->int('api_requests_per_minute')),
         )->by($request->user()?->getAuthIdentifier() ?? $request->route()?->getDomain() . '|' . $request->ip()));
 
         // The map questions of the apps, each paid for with the shop's own key. The installed apps read an empty answer of the map and break on a refusal, so a
@@ -385,23 +388,40 @@ class RouteServiceProvider extends ServiceProvider
         // administration's form is itself something to be guessed.
         //
         // An account has a limit of its own beside that of the address, because a guess sent from many addresses is under every one of theirs.
-        RateLimiter::for('auth', function (Request $request): Limit|array {
+        RateLimiter::for('auth', static function (Request $request): Limit|array {
             $attempts = app(Policy::class)->int('auth_attempts_per_minute');
 
             if ($request->isMethodSafe()) {
-                return Limit::perMinute(max(self::SIGN_IN_PAGES_PER_MINUTE, $attempts))->by('pages|' . $request->ip());
+                return Limit::perMinute(self::ofAnAddress($request, max(self::SIGN_IN_PAGES_PER_MINUTE, $attempts)))->by('pages|' . $request->ip());
             }
 
-            $account = collect(['email', 'email_or_phone', 'phone', 'user_id', 'user_identity', 'identity'])
-                ->map(static fn (string $field): mixed => $request->input($field))
-                ->first(static fn (mixed $name): bool => is_scalar($name) && $name !== '');
-            $ofTheAddress = Limit::perMinute($attempts)->by($request->ip());
-
-            return $account === null ? $ofTheAddress : [
-                $ofTheAddress,
-                Limit::perMinutes(self::MINUTES_OF_AN_ACCOUNT, self::ATTEMPTS_AT_AN_ACCOUNT)
-                    ->by('account|' . $request->path() . '|' . hash('sha256', mb_strtolower(trim((string) $account)))),
-            ];
+            return self::besideTheAccount(request: $request, ofTheAddress: Limit::perMinute(self::ofAnAddress($request, $attempts))->by($request->ip()));
         });
+
+        // The other steps of an account on the website: registering, a code, a new password. More than signing in is allowed, because one registration
+        // takes several of them; the account that is named has the same limit of its own.
+        RateLimiter::for('auth-steps', static fn (Request $request): Limit|array => $request->isMethodSafe() ? Limit::none() : self::besideTheAccount(
+            request: $request,
+            ofTheAddress: Limit::perMinute(self::ofAnAddress($request, max(self::STEPS_OF_AN_ACCOUNT_PER_MINUTE, app(Policy::class)->int('auth_attempts_per_minute'))))->by($request->ip()),
+        ));
+    }
+
+    private static function ofAnAddress(Request $request, int $ofOneVisitor): int
+    {
+        return app(VisitorsBehindOneServer::class)->limitOfAnAddress(request: $request, ofOneVisitor: $ofOneVisitor);
+    }
+
+    /** @return Limit|list<Limit> the limit of the address, and one of the account where the request names one */
+    private static function besideTheAccount(Request $request, Limit $ofTheAddress): Limit|array
+    {
+        $account = collect(['email', 'email_or_phone', 'phone', 'user_id', 'user_identity', 'identity'])
+            ->map(static fn (string $field): mixed => $request->input($field))
+            ->first(static fn (mixed $name): bool => is_scalar($name) && $name !== '');
+
+        return $account === null ? $ofTheAddress : [
+            $ofTheAddress,
+            Limit::perMinutes(self::MINUTES_OF_AN_ACCOUNT, self::ATTEMPTS_AT_AN_ACCOUNT)
+                ->by('account|' . $request->path() . '|' . hash('sha256', mb_strtolower(trim((string) $account)))),
+        ];
     }
 }

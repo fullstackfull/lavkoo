@@ -32,6 +32,7 @@ use App\Models\LoginSetup;
 use App\Models\PhoneOrEmailVerification;
 use App\Models\User;
 use App\Rules\OneAccountPerPhone;
+use App\Services\Identity\OneTimeCodeBlock;
 use App\Services\Identity\PasswordOfAProviderAccount;
 use Illuminate\Support\Arr;
 
@@ -408,7 +409,7 @@ class CustomerAuthController extends Controller
         $identity = $this->identityFrom($request);
         $maxOTPHit = getWebConfig(name: 'maximum_otp_hit') ?? 5;
         $maxOTPHitTime = app(OneTimeCodeResendInterval::class)->seconds(); // seconds
-        $tempBlockTime = getWebConfig(name: 'temporary_block_time') ?? 600; // seconds
+        $tempBlockTime = app(OneTimeCodeBlock::class)->blockLength(); // seconds
         $verificationData = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $identity]);
         $OTPVerificationData = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $identity, 'token' => $request['token']]);
 
