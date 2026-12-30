@@ -28,7 +28,55 @@ final class KeepTheLogByDay
         }
     }
 
+    /**
+     * Done with the rights of the one the log belongs to: the clock may run as root beside a website that runs as somebody else, and a file of
+     * root would be closed to the website from midnight on. Where the rights cannot be taken on, the file is left to its owner.
+     */
     public function putAside(string $path, int $days): void
+    {
+        if (!$this->isOfAnEarlierDay(path: $path)) {
+            return;
+        }
+
+        $owner = (int) @fileowner($path);
+        $user = $this->whoRuns();
+
+        if ($user === $owner) {
+            $this->change(path: $path, days: $days);
+
+            return;
+        }
+
+        if ($user !== 0 || !function_exists('posix_seteuid') || !function_exists('posix_setegid')) {
+            return;
+        }
+
+        $group = posix_getegid();
+        if (!posix_setegid((int) filegroup($path))) {
+            return;
+        }
+
+        try {
+            posix_seteuid($owner) && $this->change(path: $path, days: $days);
+        } finally {
+            posix_seteuid($user);
+            posix_setegid($group);
+        }
+    }
+
+    /** Some hosts take the functions that say it away, so a file made for the purpose tells it as well. */
+    private function whoRuns(): int
+    {
+        if (function_exists('posix_geteuid')) {
+            return posix_geteuid();
+        }
+
+        $file = tmpfile();
+
+        return $file === false ? -1 : (int) fstat($file)['uid'];
+    }
+
+    private function change(string $path, int $days): void
     {
         if (!$this->isOfAnEarlierDay(path: $path) || ($lock = @fopen(dirname($path) . '/.rotation.lock', 'c')) === false) {
             return;
@@ -36,9 +84,12 @@ final class KeepTheLogByDay
 
         // Another request may have done it between the look and the lock.
         if (flock($lock, LOCK_EX | LOCK_NB) && $this->isOfAnEarlierDay(path: $path)) {
+            $mode = fileperms($path) & 0777;
             $aside = $this->nameOf(path: $path, day: date('Y-m-d', (int) filemtime($path)));
 
             if (!file_exists($aside) && @rename($path, $aside)) {
+                // Made at once and with the same rights, so that whoever writes next finds the file open as it was.
+                @touch($path) && @chmod($path, $mode);
                 $this->removeOlderThan(path: $path, days: $days);
             }
         }

@@ -64,6 +64,30 @@ class TheLogOfAShopIsKeptTest extends TestCase
         $this->assertStringNotContainsString('yesterday', file_get_contents($this->log()));
     }
 
+    /** The clock of a server may run as root and the website as somebody else: the file of the new day stays the website's. */
+    public function test_the_file_of_a_new_day_belongs_to_the_one_who_had_the_file_of_the_day_before(): void
+    {
+        if (!function_exists('posix_geteuid') || posix_geteuid() !== 0) {
+            $this->markTestSkipped('Only root can write into the log of somebody else.');
+        }
+
+        file_put_contents($this->log(), "yesterday\n");
+        chmod($this->log(), 0640);
+        foreach ([$this->directory, $this->directory . '/logs', $this->log()] as $path) {
+            chown($path, 65534);
+            chgrp($path, 65534);
+        }
+        touch($this->log(), strtotime('yesterday noon'));
+
+        Log::channel('single')->error('today');
+
+        clearstatcache();
+        $this->assertSame("yesterday\n", file_get_contents($this->aside('yesterday')));
+        $this->assertSame([65534, 65534, 0640], [fileowner($this->log()), filegroup($this->log()), fileperms($this->log()) & 0777]);
+        $this->assertStringContainsString('today', file_get_contents($this->log()));
+        $this->assertSame([0, 0], [posix_geteuid(), posix_getegid()]);
+    }
+
     public function test_a_line_of_the_same_day_goes_on_in_the_same_file(): void
     {
         file_put_contents($this->log(), "this morning\n");
