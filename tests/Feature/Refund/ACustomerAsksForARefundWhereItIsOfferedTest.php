@@ -18,8 +18,9 @@ use Tests\Support\Loyalty\LoyaltyTables;
 use Tests\TestCase;
 
 /**
- * The pages of an order offer no return of an order that was called off or is past its days; the doors behind them took a request for one. They refuse it
- * now, and take whatever the page offers.
+ * The pages of an order offer a return of what was delivered and is within its days; the doors behind them took a request for anything, so the money of
+ * an order nobody had paid could be asked for, and the desk paid it into the wallet. The doors refuse now what is certainly wrong, and take whatever
+ * the page offers.
  */
 class ACustomerAsksForARefundWhereItIsOfferedTest extends TestCase
 {
@@ -31,6 +32,8 @@ class ACustomerAsksForARefundWhereItIsOfferedTest extends TestCase
     private const LINE = 401;
 
     private const CUSTOMER = 2;
+
+    private const NOT_PAID = 'This order has not been paid yet, so there is nothing to refund';
 
     private const NOT_HERE = 'This item cannot be returned here. Please ask the shop';
 
@@ -71,6 +74,8 @@ class ACustomerAsksForARefundWhereItIsOfferedTest extends TestCase
     public static function whatIsNotOffered(): array
     {
         return [
+            'nobody paid it' => [['order_status' => 'pending', 'payment_status' => 'unpaid'], ['refund_started_at' => null], '14', self::NOT_PAID],
+            'nobody paid it, in a shop that set no days' => [['order_status' => 'pending', 'payment_status' => 'unpaid'], ['refund_started_at' => null], '0', self::NOT_PAID],
             'paid and cancelled' => [['order_status' => 'canceled'], [], '14', self::NOT_HERE],
             'paid and never handed over' => [['order_status' => 'failed'], [], '14', self::NOT_HERE],
             'paid and already back in the shop' => [['order_status' => 'returned'], [], '14', self::NOT_HERE],

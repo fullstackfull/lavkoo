@@ -6,13 +6,18 @@ use App\Models\Order;
 use App\Models\OrderDetail;
 
 /**
- * When a customer's request for the money of a line of their order comes too late or for an order that was called off, for the two doors that take it.
- * Only the pages of the order and the customer's app asked, so a request sent past them was taken.
+ * When a customer's request for the money of a line of their order is certainly wrong, for the two doors that take it. Only the pages of the order and
+ * the app asked anything, so a request sent past them was taken for an order nobody had paid, and the desk that pays it does not look.
  *
- * A shop that set no days, and a line that does not say when it arrived, are answered as before.
+ * It is narrower than what the pages offer: a delivered order that still says unpaid, a shop that set no days, and a line that does not say when it
+ * arrived, are answered as before.
  */
 final class WhenACustomerMayAskForARefund
 {
+    private const PAID = 'paid';
+
+    private const DELIVERED = 'delivered';
+
     private const CALLED_OFF = ['canceled', 'failed', 'returned'];
 
     /** Why this line cannot be asked back, in the words its customer reads, or null when it can. Whether it was asked back already is the claim's to say. */
@@ -20,6 +25,7 @@ final class WhenACustomerMayAskForARefund
     {
         return match (true) {
             in_array($order->order_status, self::CALLED_OFF, true) => translate('this_item_cannot_be_returned_here_so_ask_the_shop'),
+            $order->payment_status !== self::PAID && $order->order_status !== self::DELIVERED => translate('this_order_has_not_been_paid_so_there_is_nothing_to_refund'),
             self::isPastItsDays($line) => translate('the_return_period_is_over'),
             default => null,
         };

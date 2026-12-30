@@ -13010,4 +13010,5 @@ return [
 	'digital_payment_lets_customers_pay_online_by_card_by_wallet_or_through_their_bank_when_they_place_the_order' => 'डिजिटल भुगतान से ग्राहक ऑर्डर देते समय कार्ड, वॉलेट या अपने बैंक के ज़रिए ऑनलाइन भुगतान कर सकते हैं।',
 	'trendyol_storefront_TR' => 'तुर्किये',
 	'this_item_cannot_be_returned_here_so_ask_the_shop' => 'यह वस्तु यहाँ से वापस नहीं की जा सकती। कृपया दुकान से पूछें',
+	'this_order_has_not_been_paid_so_there_is_nothing_to_refund' => 'इस ऑर्डर का भुगतान अभी नहीं हुआ है, इसलिए रिफ़ंड के लिए कुछ नहीं है',
 ];

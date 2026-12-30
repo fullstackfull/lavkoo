@@ -91,8 +91,8 @@
 | الفئة | وُجد | أُصلح | باقٍ |
 | --- | --- | --- | --- |
 | P0 | 0 | 0 | 0 |
-| P1 | 49 | 49 | 0 |
-| P2 | 228 | 228 | 0 |
+| P1 | 48 | 48 | 0 |
+| P2 | 229 | 229 | 0 |
 | P3 | 267 | 266 | 1 |
 | UX | 63 | 62 | 1 |
 | Performance | 3 | 3 | 0 |
@@ -702,7 +702,7 @@
 | DEF-PORT-181 | P2 | A courier of another country stood at the checkout after selling in several countries was turned off | all | the switch was refused only while another country held products or orders, and with it off every row is read as one of the shop itself | `the switch is refused while another country still offers any of these, and the refusal names what and where; what is turned off or deleted there does not keep it on` | PASSED |
 | DEF-PORT-182 | P2 | The letter with the bought files said «order # {orderId}» | all | the tills hand the sold order to the letter and not its number apart, and the place that fills the words asked only for the number | `where a letter is given an order and no number apart, the number of that order is written` | PASSED |
 | DEF-PORT-183 | P2 | The customer settings could not be saved in a shop that gives no loyalty points | all | an installation keeps 0 as the rate, the page sends it back, and the rate was asked to be 1 or more although the points are off | `the rate has to be 1 or more only where loyalty points are on; a rate below 0 is refused as before` | PASSED |
-| DEF-PORT-184 | P1 | A refund could be asked for, and paid to the wallet, for an order nobody had delivered or paid | all | only the pages asked whether the order is delivered, sent to its customer and within the days allowed; the two doors behind them did not, and the desk that pays asks neither question | `one class holds the rule of the page, asked by the three parts of the page that show the button and by both doors; a refusal says why, and whatever was offered is still taken. The days are whole days on the page as well, as the app counts them` | PASSED |
+| DEF-PORT-184 | P2 | A refund could be asked for after its days were over, and for an order that was cancelled | all | only the pages of the order and the app asked; the two doors behind them did not | `both doors ask one class and say why they refuse: an order called off, failed or returned, an order that is neither paid nor delivered, and an order past its days where the shop set a number of days above 0 and the day of delivery is known. A shop that set no days, or a line that does not say when it arrived, is answered as before; the pages are as they were` | PASSED |
 | DEF-PORT-190 | P2 | A map without a place opened on Riyadh in the seller app of every shop | all | the place to begin with was written into the app | `it opens on the capital of the home country` | PASSED |
 | DEF-PORT-191 | P3 | The Arabic examples in the seller's forms were Saudi in every shop | all | the English examples are general and the Arabic ones were written for Saudi Arabia | `the Arabic of the six shops says what the English says` | PASSED |
 | DEF-PORT-192 | P3 | The Facebook sign-in window on Android carried the name of another shop | all | left over from the first shop | `it says the app's own label; the label itself is unchanged` | PASSED |
