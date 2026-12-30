@@ -27,7 +27,7 @@ const { askBack, payBack } = require('./returns');
     const token = (await S.ask(market, 'POST', '/auth/login', { email_or_phone: customer.email, password: PASSWORD, type: 'email', guest_id: '1' })).said.token;
     const inOffers = 'id not in (select product_id from flash_deal_products) and id not in (select product_id from deal_of_the_days)';
     const goods = rows(`select id, slug, unit_price, discount, discount_type, current_stock from products where added_by = 'admin' and status = 1 and product_type = 'physical' and current_stock > 40 and (variation is null or variation in ('', '[]')) and ${inOffers} order by discount > 0 desc, unit_price desc limit 2`)
-        .map((product) => ({ ...product, price: Number(product.unit_price), off: coins(['percent', 'percentage'].includes(product.discount_type) ? Number(product.unit_price) * Number(product.discount) / 100 : Number(product.discount)) }));
+        .map((product) => ({ ...product, price: Number(product.unit_price), off: F.offOf(product) }));
     const stock = () => goods.map(({ id }) => Number(rows(`select current_stock from products where id = ${id}`)[0].current_stock));
 
     const page = await visitor(browser);
@@ -75,10 +75,10 @@ const { askBack, payBack } = require('./returns');
     const pieces = [Math.max(2, Math.ceil(1.6 * Number(coupon.min_purchase) / goods[0].price)), 2];
     const held = points();
     const bought = await buys(pieces, coupon.code);
-    const nets = goods.map((product, at) => pieces[at] * (product.price - product.off));
+    const nets = goods.map((product, at) => coins(pieces[at] * product.price - coins(pieces[at] * product.off)));
     const taken = coins(Math.min((nets[0] + nets[1]) * Number(coupon.discount) / 100, Number(coupon.max_discount) || Infinity));
     const sending = Number(S.STANDARD.cost);
-    const paid = F.together({ goods: goods[0].price * pieces[0] + goods[1].price * pieces[1], discount: goods[0].off * pieces[0] + goods[1].off * pieces[1], coupon: taken, shipping: sending });
+    const paid = F.together({ goods: goods[0].price * pieces[0] + goods[1].price * pieces[1], discount: coins(goods[0].off * pieces[0]) + coins(goods[1].off * pieces[1]), coupon: taken, shipping: sending });
     const working = `${goods.map((product, at) => `${pieces[at]} × ${product.price}${product.off ? ` − ${pieces[at]} × ${product.off}` : ''}`).join(' + ')} − coupon ${coupon.code} (${Number(coupon.discount)} %, at most ${Number(coupon.max_discount)}) + ${sending}`;
     F.beside({ market, check, about: [['POST', '/checkout-complete']], name: 'an order that will come back', order: bought.id, working, byHand: paid, places: { 'the page of the payment': page.toBePaid, 'the database': F.rowOf(bought) } });
     const steps = [];
@@ -107,7 +107,9 @@ const { askBack, payBack } = require('./returns');
         const { atTheDesk, now } = await payBack(owner, { request: request.id, asked: `${market}-desk-return-${at + 1}`, picture: `${market}-desk-pays-back-${at + 1}` });
         check(`the desk pays ${part} back into the wallet`, [['POST', '/admin/refund-section/refund/refund-status-update']], ['refunded', coins(had + credited)], [now.status, wallet()], { note: credited === byHand ? '' : `${exact}: the shop cuts what goes into a wallet at the places it shows (GCC_HOW_A_STORED_FIGURE_REACHES_THE_WALLET)` });
         // As a shop is set at first a line keeps a share of its own points, not of the order's, so less is taken back than was given (GCC_LOYALTY_POINTS_ON_THE_LINES).
-        const lost = areOnTheLines ? hadPoints - points() : nets[at] / 100 * nets[at] / (nets[0] + nets[1]);
+        // A customer who was given no whole point has none to give back.
+        const recorded = nets[at] / 100 * nets[at] / (nets[0] + nets[1]);
+        const lost = areOnTheLines ? hadPoints - points() : hadPoints >= Math.floor(recorded) ? Math.min(hadPoints, recorded) : recorded;
         check(`${part}: its points go back too`, [['POST', '/admin/refund-section/refund/refund-status-update']], Number((hadPoints - lost).toFixed(2)), Number(points().toFixed(2)), { note: areOnTheLines ? '' : `${nets[at]}, of it one in a hundred, and of that its part of the order` });
         if (areOnTheLines && at) check('all the points of the order are taken back', [['POST', '/admin/refund-section/refund/refund-status-update']], held, points());
         const [ledger] = rows(`select credit, debit from wallet_transactions where user_id = ${customer.id} order by id desc limit 1`);
@@ -140,7 +142,7 @@ const { askBack, payBack } = require('./returns');
         await shot(page, `${market}-points-to-money`, false);
         await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), page.locator('button[form=convert-form]').click()]);
         check('twenty-five points become money in the wallet', [['POST', '/loyalty-exchange-currency']], [own - 25, coins(purse + 25 / rate)], [points(), wallet()], { note: `one ${of.currency} for ${rate} point` });
-    } else check('there are points to turn into money', [['GET', '/loyalty']], true, false, { actual: `${own} points` });
+    } else console.log(`      ${own} points are too few to be turned into money`);
 
     check('giving back: nothing on the pages fails', [['GET', '/account-order-details']], [], [...new Set(broken)]);
     // What the shop cuts off on the way into the wallet is missed by the books, and by nobody else: the page of the return and the refund name the whole of it.

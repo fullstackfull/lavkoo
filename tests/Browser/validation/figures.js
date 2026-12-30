@@ -8,6 +8,9 @@ const path = require('path');
 const { SHOTS, rows } = require('./lib');
 const { OF, amounts } = require('./shopper');
 
+/** What is taken off one piece, to the last digit: 5 % of 7.870 is 0.3935, and two pieces are 0.787 cheaper. The shop writes whole coins once for each line, so a sum is cut there and not at the piece. */
+const offOf = (product) => Number((['percent', 'percentage'].includes(product.discount_type) ? Number(product.unit_price) * Number(product.discount) / 100 : Number(product.discount)).toFixed(8));
+
 const PARTS = { goods: 'the goods', discount: 'off the goods', extra: 'off at the till', coupon: 'the coupon', referral: 'the invitation', tax: 'the tax', shipping: 'the sending', total: 'together' };
 /** The words the shop writes before each part of its receipt, in the two languages it has. */
 const WORDS = {
@@ -71,4 +74,4 @@ const beside = ({ market, check, about, name, order, byHand, places, working }) 
         + table.parts.map((part) => `| ${PARTS[part]} | ${written(table.byHand[part] ?? 0)} | ${Object.values(table.places).map((said) => (said.silentOn?.includes(part) ? '–' : written(said[part] ?? 0))).join(' | ')} |`).join('\n') + '\n').join(''));
 };
 
-module.exports = { billOn, billIn, rowOf, together, beside };
+module.exports = { offOf, billOn, billIn, rowOf, together, beside };

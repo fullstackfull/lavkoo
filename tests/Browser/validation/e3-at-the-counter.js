@@ -20,7 +20,7 @@ const F = require('./figures');
     const wallet = () => coins(S.walletOf(market, customer.id));
     const inOffers = 'id not in (select product_id from flash_deal_products) and id not in (select product_id from deal_of_the_days)';
     const goods = rows(`select id, name, unit_price, discount, discount_type from products where added_by = 'admin' and status = 1 and product_type = 'physical' and current_stock > 40 and (variation is null or variation in ('', '[]')) and ${inOffers} order by discount > 0 desc, unit_price desc limit 2`)
-        .map((product) => ({ ...product, price: Number(product.unit_price), off: coins(['percent', 'percentage'].includes(product.discount_type) ? Number(product.unit_price) * Number(product.discount) / 100 : Number(product.discount)) }));
+        .map((product) => ({ ...product, price: Number(product.unit_price), off: F.offOf(product) }));
     const stock = () => goods.map(({ id }) => Number(rows(`select current_stock from products where id = ${id}`)[0].current_stock));
 
     const till = await signIn(browser, 'owner');
@@ -118,10 +118,10 @@ const F = require('./figures');
     const before = stock();
     const coupon = rows(`select * from coupons where code = '${market}-TEST-01'`)[0];
     const pieces = [2, 1];
-    const nets = goods.map((product, at) => pieces[at] * (product.price - product.off));
+    const nets = goods.map((product, at) => coins(pieces[at] * product.price - coins(pieces[at] * product.off)));
     const extra = coins(Math.round(goods[1].price / 20));
     const off = coins(Math.min((nets[0] + nets[1]) * Number(coupon.discount) / 100, Number(coupon.max_discount) || Infinity));
-    const byHand = F.together({ goods: goods[0].price * 2 + goods[1].price, discount: goods[0].off * 2 + goods[1].off, extra, coupon: off });
+    const byHand = F.together({ goods: goods[0].price * 2 + goods[1].price, discount: coins(goods[0].off * 2) + coins(goods[1].off), extra, coupon: off });
     await go(till, '/admin/pos');
     await quiet();
     await till.locator('.action-new-order').click().catch(() => {});
@@ -152,8 +152,8 @@ const F = require('./figures');
         'the bill of the till': first.written, 'the receipt': first.receipt, 'the page of the sale': onThePage, 'the page of the customer': ofTheCustomer, 'the invoice': F.billIn(market, await S.paperOf(page, market, first.row.id), { till: true }), 'the database': F.rowOf(first.row) } });
 
     // To nobody, by card, with a tenth off the bill.
-    const one = goods[1].price - goods[1].off;
-    const tenth = coins(one * 3 / 10);
+    const one = coins(goods[1].price - coins(goods[1].off));
+    const tenth = coins((3 * goods[1].price - coins(3 * goods[1].off)) / 10);
     await go(till, '/admin/pos');
     await quiet();
     await till.locator('.action-new-order').click().catch(() => {});
@@ -164,7 +164,7 @@ const F = require('./figures');
     const second = await ring('till-card', { by: 'card' });
     await go(till, `/admin/orders/details/${second.row.id}`);
     await quiet();
-    F.beside({ market, check, about: TILL, name: 'the till: by card, to nobody, a tenth off', order: second.row.id, working: `3 × ${goods[1].price}${goods[1].off ? ` − 3 × ${goods[1].off}` : ''} − a tenth of it`, byHand: F.together({ goods: 3 * goods[1].price, discount: 3 * goods[1].off, extra: tenth }), places: {
+    F.beside({ market, check, about: TILL, name: 'the till: by card, to nobody, a tenth off', order: second.row.id, working: `3 × ${goods[1].price}${goods[1].off ? ` − 3 × ${goods[1].off}` : ''} − a tenth of it`, byHand: F.together({ goods: 3 * goods[1].price, discount: coins(3 * goods[1].off), extra: tenth }), places: {
         'the bill of the till': second.written, 'the receipt': second.receipt, 'the page of the sale': await receiptOn(till), 'the database': F.rowOf(second.row) } });
     check('the till: a card is taken for the whole of it', TILL, ['card', 'paid', 0], [second.row.payment_method, second.row.payment_status, second.receipt.change]);
 

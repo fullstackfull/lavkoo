@@ -18,7 +18,7 @@ const F = require('./figures');
     const browser = await launch();
     const sellers = [1, 2].map((number) => rows(`select s.id, s.email, h.name from sellers s join shops h on h.seller_id = s.id where s.email = 'seller${number}.${small}@world.test'`)[0]);
     const goods = sellers.map((seller) => rows(`select id, slug, unit_price, discount, discount_type from products where added_by = 'seller' and user_id = ${seller.id} and status = 1 and request_status = 1 and current_stock > 20 and (variation is null or variation in ('', '[]')) order by discount desc, id limit 1`)[0])
-        .map((product) => ({ ...product, price: Number(product.unit_price), off: coins(product.discount_type === 'percent' || product.discount_type === 'percentage' ? Number(product.unit_price) * Number(product.discount) / 100 : Number(product.discount)) }));
+        .map((product) => ({ ...product, price: Number(product.unit_price), off: F.offOf(product) }));
     const pieces = [2, 1];
     const buyer = `customer4.${small}@world.test`;
     const token = (await S.ask(market, 'POST', '/auth/login', { email_or_phone: buyer, password: PASSWORD, type: 'email', guest_id: '1' })).said.token;
@@ -42,7 +42,7 @@ const F = require('./figures');
         const orders = S.ordersAfter(market, last);
         const about = [['GET', '/shop-cart'], ['POST', '/customer/set-shipping-method'], ['GET', '/checkout-payment'], ['POST', '/checkout-complete']];
         check(`${title}: an order for each shop, each with its own sending`, about, goods.map((product, at) => [sellers[at].id, 'seller', carriedBy, ways[at]]), sellers.map((seller) => orders.find((order) => order.seller_id === seller.id)).map((order) => [order?.seller_id, order?.seller_is, order?.shipping_responsibility, Number(order?.shipping_cost)]));
-        const byHand = goods.map((product, at) => F.together({ goods: pieces[at] * product.price, discount: pieces[at] * product.off, shipping: ways[at] }));
+        const byHand = goods.map((product, at) => F.together({ goods: pieces[at] * product.price, discount: coins(pieces[at] * product.off), shipping: ways[at] }));
         const working = goods.map((product, at) => `${pieces[at]} × ${product.price}${product.off ? ` − ${pieces[at]} × ${product.off}` : ''} + ${ways[at]}`);
         const both = F.together(Object.fromEntries(['goods', 'discount', 'shipping'].map((part) => [part, byHand[0][part] + byHand[1][part]])));
         const inRows = orders.map((order) => F.rowOf(order));
