@@ -135,6 +135,8 @@ class TheShopTakesItsOwnCopiesTest extends TestCase
             'in the shop' => ['{shop}/storage', 'the_folder_for_the_copies_lies_where_a_browser_could_reach_it'],
             'in the shop by a detour' => ['{shop}/../' . basename(dirname(__DIR__, 3)) . '/public', 'the_folder_for_the_copies_lies_where_a_browser_could_reach_it'],
             'beside the shop, in what is served' => ['{work}/public_html/copies', 'the_folder_for_the_copies_lies_where_a_browser_could_reach_it'],
+            'where some servers keep their sites' => ['{work}/www/copies', 'the_folder_for_the_copies_lies_where_a_browser_could_reach_it'],
+            'the root of the server' => ['/', 'the_folder_has_to_be_one_of_its_own_and_not_the_root_of_the_server'],
             'no full path' => ['copies', 'the_place_has_to_be_a_full_path_that_begins_with_a_slash'],
             'nowhere' => ['{work}/nowhere', 'the_folder_for_the_copies_does_not_exist'],
         ];
@@ -193,17 +195,19 @@ class TheShopTakesItsOwnCopiesTest extends TestCase
         $this->assertTrue($isDue());
         $row('success', '/somewhere/else/by-another-script.sql');
         $this->assertTrue($isDue());
-        $row('failed', $this->copies . '/shop-backup-a.sealed');
-        $row('failed', $this->copies . '/shop-backup-b.sealed');
+        $row('failed', $this->nameOfACopy(taken: '20260101-030000'));
+        $row('failed', $this->nameOfACopy(taken: '20260101-030001'));
         $this->assertTrue($isDue());
-        $row('failed', $this->copies . '/shop-backup-c.sealed');
+        $row('failed', $this->nameOfACopy(taken: '20260101-030002'));
         $this->assertFalse($isDue());
 
         $this->travelTo(now()->addDay()->setTime(2, 20));
         $this->assertFalse($isDue());
         $this->travelTo(now()->setTime(3, 20));
         $this->assertTrue($isDue());
-        $row('success', $this->copies . '/shop-backup-d.sealed');
+        $row('success', $this->copies . '/shop-backup-of-another-shop-20260101-030004.sealed');
+        $this->assertTrue($isDue());
+        $row('success', $this->nameOfACopy(taken: '20260101-030005'));
         $this->assertFalse($isDue());
     }
 
@@ -255,7 +259,7 @@ class TheShopTakesItsOwnCopiesTest extends TestCase
         $row = DB::table('monitoring_backups')->sole();
         $this->assertSame('failed', $row->status);
         $this->assertNotSame('', $row->error);
-        $this->assertSame(['.shop-backup.lock'], array_values(array_diff(scandir($this->copies), ['.', '..'])));
+        $this->assertSame([basename($this->lockFile())], array_values(array_diff(scandir($this->copies), ['.', '..'])));
         $this->assertSame('failing', app(BackupCheck::class)->run()->status);
     }
 
@@ -265,9 +269,15 @@ class TheShopTakesItsOwnCopiesTest extends TestCase
         Storage::fake('backup_outside');
         config(['monitoring.backup.outside' => true, 'filesystems.disks.backup_outside.driver' => 'local']);
         foreach (['20200101-030000', '20200102-030000'] as $old) {
-            file_put_contents("{$this->copies}/shop-backup-{$old}.sealed", 'old');
-            Storage::disk('backup_outside')->put("shop-backup-{$old}.sealed", 'old');
+            file_put_contents($this->nameOfACopy(taken: $old), 'old');
+            Storage::disk('backup_outside')->put(basename($this->nameOfACopy(taken: $old)), 'old');
         }
+        // Another shop of the same account uses the same places, and its copies stopped long ago.
+        $ofAnother = 'shop-backup-of-another-shop-20200101-030000.sealed';
+        file_put_contents("{$this->copies}/{$ofAnother}", 'theirs');
+        Storage::disk('backup_outside')->put($ofAnother, 'theirs');
+        $theirLock = fopen($this->copies . '/.shop-backup-of-another-shop-lock', 'c');
+        flock($theirLock, LOCK_EX);
         file_put_contents($this->copies . '/a-file-of-the-owner.zip', 'not ours');
 
         $this->assertSame(0, Artisan::call('shop:backup --due'), Artisan::output());
@@ -275,8 +285,8 @@ class TheShopTakesItsOwnCopiesTest extends TestCase
         $row = DB::table('monitoring_backups')->sole();
         $this->assertSame(['success', filesize($row->destination)], [$row->status, (int) $row->size_bytes]);
         $left = array_values(array_diff(scandir($this->copies), ['.', '..']));
-        $this->assertSame(['.shop-backup.lock', 'a-file-of-the-owner.zip', basename($row->destination)], $left);
-        $this->assertSame([basename($row->destination)], Storage::disk('backup_outside')->files());
+        $this->assertEqualsCanonicalizing([basename($this->lockFile()), '.shop-backup-of-another-shop-lock', 'a-file-of-the-owner.zip', $ofAnother, basename($row->destination)], $left);
+        $this->assertEqualsCanonicalizing([$ofAnother, basename($row->destination)], Storage::disk('backup_outside')->files());
         $this->assertStringNotContainsString('things_of_the_shop', file_get_contents($row->destination));
 
         $this->artisan('shop:backup --due')->assertSuccessful();
@@ -339,11 +349,97 @@ class TheShopTakesItsOwnCopiesTest extends TestCase
         file_put_contents($this->work . '/no-folder', '');
         config(['monitoring.backup.outside' => true, 'filesystems.disks.backup_outside' => ['driver' => 'local', 'root' => $this->work . '/no-folder/x', 'throw' => true]]);
 
-        $this->artisan('shop:backup')->expectsOutputToContain('the one outside')->assertFailed();
+        $this->artisan('shop:backup --due')->expectsOutputToContain('the one outside')->assertFailed();
 
         $row = DB::table('monitoring_backups')->sole();
-        $this->assertSame('failed', $row->status);
+        $this->assertSame('success', $row->status);
+        $this->assertStringContainsString('the one outside', $row->error);
         $this->assertFileExists($row->destination);
+        $this->assertSame('degraded', app(BackupCheck::class)->run()->status);
+        session(['local' => 'en']);
+        $copies = collect(app(\App\Services\Monitoring\InstallationReading::class)->whole())->firstWhere('key', 'copies_of_the_database');
+        $this->assertSame('warning', $copies['state']);
+        $this->assertStringContainsString('The outside storage did not take it', $copies['says']);
+        $this->assertStringContainsString('outside storage', app(BackupCheck::class)->run()->detail);
+
+        // The next hour asks the outside storage again and takes no second copy.
+        $this->artisan('shop:backup --due')->expectsOutputToContain('the one outside')->assertFailed();
+        Storage::fake('backup_outside');
+        config(['filesystems.disks.backup_outside.driver' => 'local']);
+        $this->artisan('shop:backup --due')->assertSuccessful();
+
+        $this->assertNull(DB::table('monitoring_backups')->sole()->error);
+        $this->assertSame([basename($row->destination)], Storage::disk('backup_outside')->files());
+    }
+
+    /** Rows come in while a shop that is open is copied, so what is counted beside the dump is not always what stands in it. */
+    public function test_a_copy_of_an_open_shop_is_back_and_its_moved_counts_are_said_and_no_failure(): void
+    {
+        $this->needARealDatabase();
+        $this->artisan('shop:backup')->assertSuccessful();
+        $copy = DB::table('monitoring_backups')->value('destination');
+        $this->moveACountIn(copy: $copy);
+        $empty = DB::connection()->getDatabaseName() . '_open_test';
+        DB::statement("drop database if exists `{$empty}`");
+        DB::statement("create database `{$empty}` character set utf8mb4");
+
+        try {
+            session(['local' => 'en']);
+            $this->assertSame(0, Artisan::call('shop:restore-backup', ['copy' => $copy, '--database' => $empty]), $said = Artisan::output());
+            $this->assertStringContainsString('DIFFERS', $said = Artisan::output() ?: $said);
+            $this->assertSame(2, DB::table("{$empty}.things_of_the_shop")->count());
+            $this->assertNotNull(DB::table('monitoring_backups')->value('restore_tested_at'));
+        } finally {
+            DB::statement("drop database if exists `{$empty}`");
+        }
+    }
+
+    public function test_a_folder_of_uploads_that_is_a_link_is_listed_and_a_link_in_a_circle_is_not_followed_for_ever(): void
+    {
+        $uploads = $this->work . '/shop/storage/app/public';
+        File::makeDirectory($this->work . '/bigger-disk');
+        file_put_contents($this->work . '/bigger-disk/hat.webp', 'a picture');
+        symlink($this->work . '/bigger-disk', $uploads . '/hats');
+        symlink($uploads, $uploads . '/product/round');
+
+        $listed = array_keys(iterator_to_array((new \ReflectionMethod(ShopBackup::class, 'uploads'))->invoke(app(ShopBackup::class))));
+
+        $this->assertContains('public/hats/hat.webp', $listed);
+        $this->assertCount(2, array_unique(array_map(basename(...), $listed)));
+        $this->assertLessThan(5, count($listed));
+    }
+
+    private function nameOfACopy(string $taken): string
+    {
+        return $this->copies . '/shop-backup-' . $this->database() . "-{$taken}.sealed";
+    }
+
+    private function lockFile(): string
+    {
+        return $this->copies . '/.shop-backup-' . $this->database() . '-lock';
+    }
+
+    private function database(): string
+    {
+        return trim((string) preg_replace('/[^A-Za-z0-9_-]+/', '-', DB::connection()->getDatabaseName()), '-');
+    }
+
+    /** Writes the copy again with another number of rows beside the dump, as if one had been written between the count and the dump. */
+    private function moveACountIn(string $copy): void
+    {
+        $key = str_repeat('k', 32);
+        $open = $this->work . '/open';
+        File::makeDirectory($open);
+        file_put_contents($this->work . '/open.tar', implode('', iterator_to_array(SealedFile::read(path: $copy, key: $key), false)));
+        (new Process(['tar', '-xf', $this->work . '/open.tar', '-C', $open]))->mustRun();
+        $counts = (string) file_get_contents($open . '/row-counts.txt');
+        $moved = preg_replace('/^(?!\()(\S+)\t(\d+)$/m', "$1\t99", $counts, 1);
+        $this->assertNotSame($counts, $moved);
+        file_put_contents($open . '/row-counts.txt', $moved);
+        file_put_contents($open . '/SHA256SUMS', str_replace(hash('sha256', $counts), hash('sha256', $moved), file_get_contents($open . '/SHA256SUMS')));
+        (new Process(['tar', '-cf', $this->work . '/open.tar', '-C', $open, '.']))->mustRun();
+        unlink($copy);
+        SealedFile::write(path: $copy, content: [file_get_contents($this->work . '/open.tar')], key: $key);
     }
 
     private function needARealDatabase(): void

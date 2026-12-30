@@ -962,7 +962,7 @@ if (!function_exists('getModuleAssetsProcessingDirectory')) {
     function getModuleAssetsProcessingDirectory(): string
     {
         $cacheKey = 'SYSTEM_DOMAIN_POINTED_DIRECTORY_' . md5($_SERVER['SCRIPT_FILENAME']);
-        return Cache::rememberForever($cacheKey, function () {
+        $asksTheFolders = function () {
             $scriptPath = realpath(dirname($_SERVER['SCRIPT_FILENAME']));
             $basePath = realpath(base_path());
             $publicPath = realpath(public_path());
@@ -973,6 +973,17 @@ if (!function_exists('getModuleAssetsProcessingDirectory')) {
                 return 'root';
             }
             return 'unknown';
-        });
+        };
+
+        try {
+            return Cache::rememberForever($cacheKey, $asksTheFolders);
+        } catch (Throwable $exception) {
+            // Asked while the modules are read, so without this a store that is away ends every command and every page here. Said once per process.
+            static $wasSaid = false;
+            $wasSaid || Log::error('The store of the cache does not answer: ' . $exception->getMessage());
+            $wasSaid = true;
+
+            return $asksTheFolders();
+        }
     }
 }

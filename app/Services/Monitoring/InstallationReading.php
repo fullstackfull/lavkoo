@@ -6,6 +6,7 @@ use App\Services\Backup\BackupPlan;
 use App\Services\Monitoring\Collectors\CollectorRegistry;
 use App\Services\Monitoring\Support\Clock;
 use App\Services\Security\PublishedKeys;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Throwable;
@@ -37,7 +38,7 @@ class InstallationReading
     /** @return list<Point> what a page may ask without waiting for anything */
     public function atOnce(): array
     {
-        return [$this->appKey(), $this->signingKey(), $this->mode(), $this->debug(), $this->https(), $this->worker(), $this->clock()];
+        return [$this->database(), $this->cache(), $this->appKey(), $this->signingKey(), $this->mode(), $this->debug(), $this->https(), $this->worker(), $this->clock()];
     }
 
     /** @return list<Point> all of it, with two visits to the shop's own address */
@@ -50,6 +51,28 @@ class InstallationReading
     public function dangers(): array
     {
         return array_values(array_filter([$this->appKey(), $this->signingKey(), $this->mode(), $this->debug()], static fn (array $point): bool => $point['state'] === self::BAD));
+    }
+
+    private function database(): array
+    {
+        try {
+            DB::connection()->selectOne('select 1 as answers');
+        } catch (Throwable) {
+            return $this->point(key: 'the_database', state: self::BAD, says: translate('the_database_does_not_answer_so_the_shop_is_down'), remedy: 'DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME');
+        }
+
+        return $this->point(key: 'the_database', state: self::GOOD, says: translate('the_database_answers'));
+    }
+
+    private function cache(): array
+    {
+        try {
+            Cache::get('installation_reading_asks');
+        } catch (Throwable) {
+            return $this->point(key: 'the_store_of_the_cache', state: self::BAD, says: translate('the_store_of_the_cache_does_not_answer_and_pages_fail_without_it'), remedy: 'CACHE_DRIVER, REDIS_HOST, REDIS_PORT');
+        }
+
+        return $this->point(key: 'the_store_of_the_cache', state: self::GOOD, says: translate('the_store_of_the_cache_answers'));
     }
 
     private function appKey(): array
@@ -135,7 +158,7 @@ class InstallationReading
         $lacks = $this->backupPlan->isOn() ? $this->backupPlan->lacks() : [];
 
         try {
-            $last = DB::connection(config('monitoring.connection'))->table('monitoring_backups')->where('kind', 'database')->where('status', 'success')->max('started_at');
+            $last = DB::connection(config('monitoring.connection'))->table('monitoring_backups')->where('kind', 'database')->where('status', 'success')->orderByDesc('started_at')->first(['started_at', 'error']);
         } catch (Throwable) {
             return $this->point(key: 'copies_of_the_database', state: self::UNKNOWN, says: translate('the_copies_could_not_be_read_that_does_not_mean_there_are_none'));
         }
@@ -144,10 +167,13 @@ class InstallationReading
             return $this->point(key: 'copies_of_the_database', state: self::BAD, says: $lacks === [] ? translate('no_copy_was_ever_reported_here') : $this->backupPlan->inWords(lack: $lacks[0]), remedy: $this->backupPlan->isOn() ? 'php artisan shop:backup' : 'BACKUP_DIRECTORY, BACKUP_KEY, docs/operations/recovery.md');
         }
 
-        $seconds = (int) Clock::parse($last)->diffInSeconds(Clock::now(), true);
+        $seconds = (int) Clock::parse($last->started_at)->diffInSeconds(Clock::now(), true);
         $isOld = $seconds > (int) config('monitoring.thresholds.backup_age_warning_hours', 36) * 3600;
 
-        return $this->point(key: 'copies_of_the_database', state: $isOld ? self::BAD : ($lacks === [] ? self::GOOD : self::WARNING), says: strtr(translate('the_last_good_copy_is_from_:ago'), [':ago' => InWords::ago(seconds: $seconds)]), remedy: $isOld ? 'php artisan shop:backup' : null);
+        $isHereAlone = !empty($last->error);
+        $says = strtr(translate('the_last_good_copy_is_from_:ago'), [':ago' => InWords::ago(seconds: $seconds)]) . ($isHereAlone ? '. ' . translate('the_outside_storage_did_not_take_it_and_is_asked_again_every_hour') : '');
+
+        return $this->point(key: 'copies_of_the_database', state: $isOld ? self::BAD : ($lacks === [] && !$isHereAlone ? self::GOOD : self::WARNING), says: $says, remedy: $isOld ? 'php artisan shop:backup' : null);
     }
 
     private function folders(): array
@@ -206,6 +232,8 @@ class InstallationReading
     private function point(string $key, string $state, string $says, ?string $remedy = null): array
     {
         $name = match ($key) {
+            'the_database' => translate('the_database'),
+            'the_store_of_the_cache' => translate('the_store_of_the_cache'),
             'key_of_the_shop' => translate('key_of_the_shop'),
             'signing_key_of_the_apps' => translate('signing_key_of_the_apps'),
             'mode_of_the_shop' => translate('mode_of_the_shop'),

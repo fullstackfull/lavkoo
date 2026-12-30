@@ -8,22 +8,22 @@ A plan for the owner of a shop and whoever looks after the server. Print it, or 
 - [ ] A sign-in to the hosting panel and to the address (DNS), with two people who have it.
 - [ ] A daily copy of the database, and one outside the server.
 - [ ] A copy of the folder `storage/app/public` (pictures and other uploaded files), as often as you can bear to lose them.
-- [ ] A copy of the `.env` file, or at least of `APP_KEY`, `BACKUP_KEY`, `PASSPORT_PRIVATE_KEY` and `PASSPORT_PUBLIC_KEY`, in a password store. Not beside the copies.
+- [ ] A copy of the `.env` file, or at least of `APP_KEY`, `APP_PREVIOUS_KEYS` where it is there, `BACKUP_KEY`, `PASSPORT_PRIVATE_KEY` and `PASSPORT_PUBLIC_KEY`, in a password store. Not beside the copies.
 - [ ] A visitor from outside: a free service that asks for the front page every few minutes and writes to you when it does not answer. The shop's own monitoring stands on the same server and is silent when the server is.
 - [ ] Every three months: put a copy back into an empty database (below) and note how long it took.
 
 ## The daily copy
 
-1. Make a folder outside the website, for example `/home/<account>/shop-backups`, that the user of the shop may write to.
+1. Make a folder outside the website, for example `/home/<account>/shop-backups`, that the user of the shop may write to and nobody else may read. Shops of one account may share a folder, because each copy carries the name of its database; a folder and an hour of its own for each shop is still easier to read.
 2. Write a line `BACKUP_KEY="base64:…"` into `.env`, once: 32 random bytes in base64, for example from a password store or `openssl rand -base64 32`. Keep that line in a second place: without it no copy can ever be opened. Where the configuration is cached, run `php artisan config:cache`.
 3. Panel, Monitoring, Backups, "Let the shop copy itself": the folder, the hour, how many days a copy is kept. The same can stand in `.env`: `BACKUP_DIRECTORY`, `BACKUP_HOUR`, `BACKUP_KEEP_DAYS`.
 4. `php artisan shop:backup` takes one at once. The planned tasks of the server take the others.
 
-The server needs `bash`, `mysqldump`, `mysql`, `tar` and `gzip`.
+The server needs `bash`, `mysqldump`, `mysql`, `tar`, `gzip` and `sha256sum`, and PHP has to be allowed to start programs (`proc_open`).
 
 **What is in it:** the whole database in one consistent reading, without a table being locked, and the names, sizes and dates of the uploaded files. **What is not:** the uploaded files, the program and `.env`.
 
-**A copy outside the server** goes to any storage that speaks S3. Take a private bucket of its own and a key that may only use that bucket. In `.env`: `BACKUP_S3_KEY`, `BACKUP_S3_SECRET`, `BACKUP_S3_BUCKET`, `BACKUP_S3_REGION`, `BACKUP_S3_ENDPOINT`; then switch it on in the panel, or with `BACKUP_OUTSIDE=true`.
+**A copy outside the server** goes to any storage that speaks S3. Take a private bucket of its own and a key that may only use that bucket. In `.env`: `BACKUP_S3_KEY`, `BACKUP_S3_SECRET`, `BACKUP_S3_BUCKET`, `BACKUP_S3_REGION`, `BACKUP_S3_ENDPOINT`; then switch it on in the panel, or with `BACKUP_OUTSIDE=true`. When that storage does not answer, the copy on the server is good all the same: the monitoring says that it stands here alone, and the shop sends the same copy again every hour.
 
 The monitoring warns when the newest good copy is older than 36 hours and is red after 72, or at once when one fails.
 
@@ -31,13 +31,15 @@ The monitoring warns when the newest good copy is older than 36 hours and is red
 
 1. Make an empty database in the hosting panel and let the database user of the shop use it.
 2. `php artisan shop:restore-backup /path/to/shop-backup-….sealed --database=<that database>`
-3. The command compares tables, migrations and row counts with the copy, and says which uploaded files are missing. Then delete the database.
+3. The command compares tables, migrations and row counts with the copy, and says how many uploaded files are missing. Then delete the database.
+
+Where the shop was open while the copy was taken, a few row counts differ (`DIFFERS`) and the command says so. That is normal: every table and every migration was found. When something is really missing it says that the copy was not put back.
 
 It writes only into a database that is empty, so it cannot touch the running shop.
 
 ## When the shop is down
 
-1. **Look.** Does the front page answer? Does the hosting panel? `php artisan shop:status` says what is wrong on the server itself.
+1. **Look.** Does the front page answer? Does the hosting panel? `php artisan shop:status` says what is wrong on the server itself, first of all whether the database and the cache answer.
 2. **Say it.** Tell the people on the list. Write down the time and what was seen.
 3. **Keep it as it is.** Before anything is repaired, take a copy of the database and of the files as they are.
 4. **Close it** if orders could be lost or harm could go on: `php artisan down`.

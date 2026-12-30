@@ -42,6 +42,7 @@ class ShopRestoreBackup extends Command
 
         $this->line($restored['report']);
         $this->info(translate('the_copy_is_back_in_the_database') . ' ' . $database);
+        $restored['counts_moved'] && $this->line(translate('all_tables_are_there_some_counts_differ_because_the_shop_was_open_while_the_copy_was_taken'));
         $this->line(strtr(translate('of_:listed_uploaded_files_the_copy_names_:missing_are_not_in_the_folder_storage'), [':listed' => number_format($restored['listed_files']), ':missing' => number_format($restored['missing_files'])]));
 
         return self::SUCCESS;

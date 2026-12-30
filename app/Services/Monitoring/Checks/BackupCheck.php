@@ -90,6 +90,10 @@ class BackupCheck implements Check
             return CheckResult::degraded($this->key(), "The last successful backup is {$ageHours} hour(s) old.", context: $context);
         }
 
+        if (!empty($latest->error)) {
+            return CheckResult::degraded($this->key(), 'The last backup is good on this server and did not reach the outside storage: ' . mb_substr((string) $latest->error, 0, 160), context: $context);
+        }
+
         if ($latest->restore_tested_at === null) {
             return CheckResult::degraded(
                 $this->key(),

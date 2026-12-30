@@ -80,6 +80,9 @@
     @elseif (in_array($freshness['verdict'], ['overdue', 'stale'], true))
         <li data-loud="{{ $freshness['verdict'] === 'stale' ? 'critical' : 'warning' }}"><b>{{ translate('the_newest_good_copy_is_older_than_it_should_be') }}</b><span>{{ $at($freshness['newest_successful']['started_at'] ?? null) }}</span><x-mon.server-says :remedy="$recorder['record_command']" /></li>
     @endif
+    @if (($copies->first()['status'] ?? null) === 'success' && !empty($copies->first()['error']))
+        <li data-loud="warning"><b>{{ translate('the_newest_copy_stands_on_this_server_alone') }}</b><span>{{ translate('the_outside_storage_did_not_take_it_and_is_asked_again_every_hour') }}</span><x-mon.server-says :note="$copies->first()['error']" /></li>
+    @endif
     @if ($restore['verdict'] === 'failed')
         <li data-loud="critical"><b>{{ translate('the_last_trial_did_not_bring_the_copy_back') }}</b><span><bdi>{{ $restore['result'] }}</bdi></span><x-mon.server-says :note="$restore['note'] ?? null" :remedy="$restore['remedy'] ?? null" /></li>
     @elseif ($restore['verdict'] === 'never_restore_tested')

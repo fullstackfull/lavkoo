@@ -34,7 +34,7 @@ class ShopBackupCommand extends Command
         }
 
         if ($this->option('due') && !$backup->isDue()) {
-            return self::SUCCESS;
+            return $this->tellOfTheOutside(error: $backup->sendWhatIsOwed()['error']);
         }
 
         foreach ($plan->lacks() as $lack) {
@@ -56,6 +56,17 @@ class ShopBackupCommand extends Command
         $this->info(translate('the_copy_is_taken') . ': ' . $taken['path'] . ' (' . InWords::weighs(bytes: $taken['size']) . ')');
         $this->line(translate('the_uploaded_files_are_only_listed_in_the_copy_copy_the_folder_storage_yourself'));
 
-        return self::SUCCESS;
+        return $this->tellOfTheOutside(error: $taken['outside_error']);
+    }
+
+    private function tellOfTheOutside(?string $error): int
+    {
+        if ($error === null) {
+            return self::SUCCESS;
+        }
+
+        $this->error(translate('the_copy_here_is_good_and_did_not_reach_the_outside_storage_it_is_sent_again_every_hour') . ': ' . $error);
+
+        return self::FAILURE;
     }
 }

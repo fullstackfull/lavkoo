@@ -16,7 +16,7 @@ use Illuminate\Support\Carbon;
 class BackupPlan
 {
     /** Folders web servers commonly hand out: a copy does not belong below one. */
-    private const SERVED_FOLDERS = ['public_html', 'htdocs', 'httpdocs', 'public', 'html'];
+    private const SERVED_FOLDERS = ['public_html', 'htdocs', 'httpdocs', 'public', 'html', 'www', 'web', 'httpd'];
 
     public const MAX_DAYS = 365;
 
@@ -96,6 +96,7 @@ class BackupPlan
             'the_place_has_to_be_a_full_path_that_begins_with_a_slash' => translate('the_place_has_to_be_a_full_path_that_begins_with_a_slash'),
             'the_folder_for_the_copies_does_not_exist' => translate('the_folder_for_the_copies_does_not_exist'),
             'the_folder_for_the_copies_lies_where_a_browser_could_reach_it' => translate('the_folder_for_the_copies_lies_where_a_browser_could_reach_it'),
+            'the_folder_has_to_be_one_of_its_own_and_not_the_root_of_the_server' => translate('the_folder_has_to_be_one_of_its_own_and_not_the_root_of_the_server'),
             default => translate('the_shop_may_not_write_into_the_folder_for_the_copies'),
         };
     }
@@ -118,6 +119,7 @@ class BackupPlan
 
         return match (true) {
             $stands === null => 'the_place_has_to_be_a_full_path_that_begins_with_a_slash',
+            $stands === '/' => 'the_folder_has_to_be_one_of_its_own_and_not_the_root_of_the_server',
             $stands === false || !is_dir($stands) => 'the_folder_for_the_copies_does_not_exist',
             $this->isServed(directory: $stands) => 'the_folder_for_the_copies_lies_where_a_browser_could_reach_it',
             !is_writable($stands) => 'the_shop_may_not_write_into_the_folder_for_the_copies',
@@ -131,7 +133,8 @@ class BackupPlan
      */
     public function save(array $values): ?string
     {
-        $directory = rtrim(trim((string) ($values['directory'] ?? '')), '/');
+        $directory = trim((string) ($values['directory'] ?? ''));
+        $directory = $directory === '' ? '' : (rtrim($directory, '/') ?: '/');
         $refusal = $directory === '' ? null : $this->refusalOf(directory: $directory);
 
         if ($refusal !== null) {
