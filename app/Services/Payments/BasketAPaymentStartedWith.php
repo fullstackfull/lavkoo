@@ -4,6 +4,7 @@ namespace App\Services\Payments;
 
 use App\Exceptions\PaidBasketCannotBeOrderedException;
 use App\Models\Cart;
+use App\Models\PaymentRequest;
 use App\Models\Product;
 use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\DiscountShares\DiscountTerms;
@@ -26,6 +27,9 @@ final readonly class BasketAPaymentStartedWith
 
     /** The number is raised when the shape below changes, and a payment kept under another one is settled like one that kept none. */
     private const SHAPE = 1;
+
+    /** Set where a person looked at the order the customer has besides and wants this one written as well. */
+    private const ORDERED_ALL_THE_SAME = 'ordered_all_the_same';
 
     /** @param array<string, mixed> $kept */
     private function __construct(private array $kept)
@@ -60,6 +64,19 @@ final readonly class BasketAPaymentStartedWith
         $kept = $additionalData[self::KEPT_WITH_A_PAYMENT_AS] ?? null;
 
         return is_array($kept) && ($kept['shape'] ?? null) === self::SHAPE && ($kept['groups'] ?? []) !== [] ? new self(kept: $kept) : null;
+    }
+
+    /** A person has decided that this basket is ordered although the customer has another order for it. */
+    public static function orderAllTheSame(PaymentRequest $payment): void
+    {
+        $additionalData = json_decode((string) $payment->additional_data, true) ?: [];
+        if (self::ofThePayment(additionalData: $additionalData) === null) {
+            return;
+        }
+
+        $additionalData[self::KEPT_WITH_A_PAYMENT_AS][self::ORDERED_ALL_THE_SAME] = true;
+        $payment->additional_data = json_encode($additionalData);
+        $payment->save();
     }
 
     /**
@@ -99,12 +116,16 @@ final readonly class BasketAPaymentStartedWith
      * Then a second order is not what they paid for, and a person decides. Only lines that are not in the basket any more are looked for, so an order for
      * something else, or for more of the same, stands in the way of nothing.
      *
-     * Asked with the lines of the basket held, by a locking read, so that an order written a moment ago is seen.
+     * Asked with the lines of the basket held, by locking reads of the orders and of their lines, so that an order written a moment ago is seen.
      *
      * @param array<string, mixed> $payer what getCustomerInfoForOrder() worked out
      */
     public function wasOrderedAnotherWay(array $payer): bool
     {
+        if (!empty($this->kept[self::ORDERED_ALL_THE_SAME])) {
+            return false;
+        }
+
         $gone = $this->linesNotInTheBasket();
         $payers = collect([
             ['customer_id' => $payer['customer_id'] ?? null, 'is_guest' => empty($payer['is_guest']) ? 0 : 1],
@@ -125,6 +146,7 @@ final readonly class BasketAPaymentStartedWith
         return $orders->isNotEmpty() && DB::table('order_details')
             ->whereIn('order_id', $orders)
             ->whereIn('product_id', $gone->pluck('product_id'))
+            ->sharedLock()
             ->get(['product_id', 'variant'])
             ->contains(static fn (object $sold): bool => $gone->contains(static fn (array $line): bool => self::isTheSameThing(line: $line, other: $sold)));
     }

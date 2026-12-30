@@ -28,9 +28,9 @@ class APaidDueMovesTheOrderByWhatWasPaidTest extends TestCase
         OrderDueTables::create();
         Schema::table('order_edit_histories', function (Blueprint $table): void {
             $table->string('order_due_transaction_ref')->nullable();
-            $table->string('order_due_payment_note')->nullable();
+            $table->text('order_due_payment_note')->nullable();
         });
-        Schema::table('orders', fn (Blueprint $table) => $table->string('seller_is')->default('admin'));
+        Schema::table('orders', fn (Blueprint $table) => $table->string('seller_is')->nullable()->default('admin'));
         $this->createPaymentRequestsTable(fresh: true);
         OrderDueTables::seedEditedOrder(self::ORDER, customerId: 1, orderAmount: 200, dueAmount: 60);
     }

@@ -7,10 +7,12 @@ use App\Models\User;
 use App\Services\Payments\ConcludesAGatewayReturn;
 use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Payments\GatewayAnswer;
+use App\Services\Payments\GatewayReferencesOfAPayment;
 use App\Services\Payments\GatewayReturnLog;
 use App\Services\Payments\GatewayTransactionState;
 use App\Services\Payments\PaymentAttemptReference;
 use App\Services\Payments\PaymentGatewayCatalog;
+use App\Services\Payments\SaysWhatBecameOfAPayment;
 use App\Traits\Processor;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -19,7 +21,7 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Validator;
 
-class BkashPaymentController extends Controller
+class BkashPaymentController extends Controller implements SaysWhatBecameOfAPayment
 {
     use Processor;
 
@@ -88,7 +90,7 @@ class BkashPaymentController extends Controller
         }
         $payer = json_decode($data['payer_information']);
 
-        $page = $this->ask(token: $this->tokenFor(payment: $data), path: '/tokenized/checkout/create', fields: [
+        $started = $this->ask(token: $this->tokenFor(payment: $data), path: '/tokenized/checkout/create', fields: [
             'mode' => '0011',
             'amount' => CurrencyMinorUnit::inWholeUnits(amount: $data->payment_amount, currencyCode: $data->currency_code),
             'currency' => $data->currency_code,
@@ -96,7 +98,9 @@ class BkashPaymentController extends Controller
             'payerReference' => !empty($payer->phone) ? $payer->phone : getWebConfig(name: 'company_phone'),
             'merchantInvoiceNumber' => PaymentAttemptReference::for(payment: $data),
             'callbackURL' => route('bkash.callback', ['payment_id' => $data->id]),
-        ])->text('bkashURL');
+        ]);
+        GatewayReferencesOfAPayment::keep(payment: $data, reference: $started->text('paymentID'));
+        $page = $started->text('bkashURL');
 
         return $page === '' ? $this->payment_response($data, ConcludesAGatewayReturn::FAIL) : redirect()->away($page);
     }
@@ -147,6 +151,16 @@ class BkashPaymentController extends Controller
         );
 
         return $state;
+    }
+
+    /** One the customer agreed to and never came back from is not executed here: bKash takes the money only when it is told to. */
+    public function whatBecameOf(PaymentRequest $payment): GatewayTransactionState
+    {
+        return GatewayReferencesOfAPayment::theOneThatWasPaid(payment: $payment, ask: function (string $id) use ($payment): GatewayTransactionState {
+            $answer = $this->ask(token: $this->tokenFor(payment: $payment), path: '/tokenized/checkout/payment/status', fields: ['paymentID' => $id]);
+
+            return $this->isCompleted($answer) ? $this->paid($answer) : GatewayTransactionState::unknown();
+        });
     }
 
     /** A refusal says why and not of which payment, and the answer to the question says of which. */

@@ -64,6 +64,17 @@ final class ConcludesAGatewayReturn
         return $this->isSettledBy(gateway: $gateway, payment: $payment, state: $state) ? self::SUCCESS : self::FAIL;
     }
 
+    /**
+     * What an answer comes to that the server asked for with no customer there: a payment the gateway took the money of is settled as a return settles it,
+     * and anything else is left as it stands. A refusal fails nothing here, because the customer may be at the gateway with another card.
+     */
+    public function settleWhereItWasPaid(string $gateway, PaymentRequest $payment, GatewayTransactionState $state): bool
+    {
+        return $state->isPaid()
+            && !$this->namesAnotherPayment(gateway: $gateway, payment: $payment, state: $state)
+            && $this->isSettledBy(gateway: $gateway, payment: $payment, state: $state);
+    }
+
     /** An open payment whose customer may have paid. The line is louder where the gateway says it took the money, and not what for or how much. */
     private function leaveOpen(string $gateway, PaymentRequest $payment, GatewayTransactionState $state): string
     {

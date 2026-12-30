@@ -8,6 +8,7 @@ use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Throwable;
 
 /**
  * Runs what a payment that has just been settled causes, and keeps hold of the one case in which it may not be caused yet (axis-d:811).
@@ -17,14 +18,23 @@ use Illuminate\Support\Facades\Schema;
  * What is left for the operator is a critical line and the payment itself, marked as held, which `payments:credit-held-top-ups` lists, and credits once
  * the rate is back.
  *
- * Every other failure of a hook goes on to whoever settled the payment, as it always has: this knows what to do about one of them and not about the
- * rest. MyFatoorah keeps a register of its own for a hook that did not finish, and runs it again from there.
+ * An order that could not be written is not the customer's to read either. It stands in the register of what is still to be done
+ * ({@see PaymentFollowUps}), is written again from there, and the customer is told in words of their own.
+ *
+ * Every other failure of a hook goes on to whoever settled the payment, as it always has. MyFatoorah keeps a register of its own for a hook that did not finish, and runs it again from there.
  */
 #[Singleton]
 final class HookOfASettledPayment
 {
     /** The name a held payment is marked under in its own `additional_data`. */
     public const HELD = 'held_credit';
+
+    /** The hook that writes the orders of a basket, and that may run any number of times: one payment has its orders once. */
+    public const WRITES_THE_ORDERS = 'digital_payment_success';
+
+    public function __construct(private readonly PaymentFollowUps $followUps)
+    {
+    }
 
     public function run(PaymentRequest $payment): void
     {
@@ -37,6 +47,11 @@ final class HookOfASettledPayment
             call_user_func($hook, $payment);
         } catch (PaymentConversionNotSettledException $refusal) {
             $this->hold(payment: $payment, refusal: $refusal);
+        } catch (Throwable $failure) {
+            if ($hook !== self::WRITES_THE_ORDERS || !$this->followUps->isReady()) {
+                throw $failure;
+            }
+            report($failure);
         }
     }
 

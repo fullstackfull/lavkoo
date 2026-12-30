@@ -10,6 +10,7 @@ use App\Services\Payments\GatewayAnswer;
 use App\Services\Payments\GatewayReturnLog;
 use App\Services\Payments\GatewayTransactionState;
 use App\Services\Payments\PaymentGatewayCatalog;
+use App\Services\Payments\SaysWhatBecameOfAPayment;
 use App\Traits\Processor;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Client\PendingRequest;
@@ -23,7 +24,7 @@ use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\Validator;
 use Throwable;
 
-class MercadoPagoController extends Controller
+class MercadoPagoController extends Controller implements SaysWhatBecameOfAPayment
 {
     use Processor;
 
@@ -118,6 +119,22 @@ class MercadoPagoController extends Controller
         }
 
         return $this->payment_response($payment, $payment->is_paid ? ConcludesAGatewayReturn::SUCCESS : ConcludesAGatewayReturn::FAIL);
+    }
+
+    /** MercadoPago is asked for the charges that name this payment, so nothing else is kept to ask it with. */
+    public function whatBecameOf(PaymentRequest $payment): GatewayTransactionState
+    {
+        $charges = GatewayAnswer::to(gateway: self::GATEWAY, call: fn (PendingRequest $http): Response => $http
+            ->withToken((string) ($this->config->access_token ?? ''))
+            ->get(self::PAYMENTS_URL . '/search', ['external_reference' => $payment->id, 'sort' => 'date_created', 'criteria' => 'desc']));
+
+        foreach ($charges->entries('results') as $charge) {
+            if ($charge->text('status') === 'approved') {
+                return $this->stateOf(answer: $charge);
+            }
+        }
+
+        return GatewayTransactionState::unknown();
     }
 
     /**

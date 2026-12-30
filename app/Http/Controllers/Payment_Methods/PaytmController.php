@@ -8,10 +8,12 @@ use App\Models\User;
 use App\Services\Payments\ConcludesAGatewayReturn;
 use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Payments\GatewayAnswer;
+use App\Services\Payments\GatewayReferencesOfAPayment;
 use App\Services\Payments\GatewayReturnLog;
 use App\Services\Payments\GatewayTransactionState;
 use App\Services\Payments\PaymentAttemptReference;
 use App\Services\Payments\PaymentGatewayCatalog;
+use App\Services\Payments\SaysWhatBecameOfAPayment;
 use App\Traits\Processor;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
@@ -26,7 +28,7 @@ use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Validator;
 
-class PaytmController extends Controller
+class PaytmController extends Controller implements SaysWhatBecameOfAPayment
 {
     use Processor;
 
@@ -374,6 +376,7 @@ class PaytmController extends Controller
 
         $paramList = array();
         $ORDER_ID = PaymentAttemptReference::for(payment: $data);
+        GatewayReferencesOfAPayment::keep(payment: $data, reference: $ORDER_ID);
         $CUST_ID = $data['payer_id'];
         $INDUSTRY_TYPE_ID = $request["INDUSTRY_TYPE_ID"];
         $CHANNEL_ID = $request["CHANNEL_ID"];
@@ -423,6 +426,14 @@ class PaytmController extends Controller
             : $this->stateOfOrder(payment: $payment, orderId: $signed->text('ORDERID'));
 
         return $this->payment_response($payment, app(ConcludesAGatewayReturn::class)->pageFor(gateway: self::GATEWAY, payment: $payment, state: $state));
+    }
+
+    public function whatBecameOf(PaymentRequest $payment): GatewayTransactionState
+    {
+        return GatewayReferencesOfAPayment::theOneThatWasPaid(
+            payment: $payment,
+            ask: fn (string $orderId): GatewayTransactionState => $this->stateOfOrder(payment: $payment, orderId: $orderId),
+        );
     }
 
     /** What Paytm answers about an order: which payment it was for, what became of it, and how much was taken. */

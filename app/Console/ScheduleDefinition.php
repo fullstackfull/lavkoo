@@ -4,6 +4,8 @@ namespace App\Console;
 
 use App\Services\OperationalCosts\Support\OperationalCostsSwitch;
 use App\Services\Payments\Bnpl\BnplMode;
+use App\Services\Payments\ChecksOfTheMoney;
+use App\Services\Payments\FollowsUpPayments;
 use Illuminate\Console\Scheduling\Schedule;
 
 /**
@@ -207,6 +209,21 @@ class ScheduleDefinition
         // every day missing, permanently, once the raw rows aged out.
         $schedule->command('telemetry:rollup --date=yesterday')->dailyAt('00:20')->withoutOverlapping();
         $schedule->command('telemetry:rollup --prune')->dailyAt('01:30')->withoutOverlapping();
+
+        /*
+        | Payments whose customer never came back: asked about at their gateway, settled where the money was taken, and
+        | the orders of paid payments that have none written. One run for every gateway that can be asked. On as it ships;
+        | the shop switches it off in the panel, and the command reads that switch.
+        */
+        $schedule->command(FollowsUpPayments::COMMAND)->everyTenMinutes()->withoutOverlapping(30);
+
+        /*
+        | Whether orders, payments, settlements and refunds still agree, every night. Both only read and end with a failure
+        | where they find a difference, which is what warns the operators; what they printed is kept for the page of the books.
+        | In the foreground, because the exit of a command that runs behind the scheduler is not seen by it.
+        */
+        $schedule->command(ChecksOfTheMoney::ORDERS)->dailyAt('04:20')->withoutOverlapping(120)->storeOutput();
+        $schedule->command(ChecksOfTheMoney::TAX_ROWS)->dailyAt('04:35')->withoutOverlapping(120)->storeOutput();
 
         /*
         | MyFatoorah: verify payments in flight and settle any that turn out to be paid.

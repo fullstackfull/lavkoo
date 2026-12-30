@@ -74,7 +74,7 @@ trait PushNotificationTrait
             if ($type == 'promoter') {
                 $getCustomer = ReferralCustomer::where('user_id', $order->customer->id)->first();
                 $getPromoter = User::where('id', $getCustomer->refer_by)->first();
-                $fcmToken = $getPromoter?->cm_firebase_token;
+                $fcmToken = $this->phoneOfACustomer(customer: $getPromoter);
                 $lang = $getPromoter?->app_language ?? $lang;
                 $value = $this->pushNotificationMessage(key: $key, userType: 'customer', lang: $lang);
                 if ($fcmToken && $value) {
@@ -192,6 +192,11 @@ trait PushNotificationTrait
         } catch (Exception $exception) {
             // As below: a message that cannot be told to a phone is still a message that was sent.
         }
+    }
+
+    protected function phoneOfACustomer(?object $customer): ?string
+    {
+        return $customer?->cm_firebase_token;
     }
 
     /** One chat push to one device, in the language its holder reads. What stops one device does not stop the next. */

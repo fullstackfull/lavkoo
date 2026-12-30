@@ -20,6 +20,7 @@ use App\Services\Marketing\MarketingConsentChoice;
 use App\Services\Notification\MessageLanguage;
 use App\Services\Payments\AuctionCommissionRegister;
 use App\Services\Payments\OneAccountPerRegistration;
+use App\Services\Payments\PaymentFollowUps;
 use App\Services\Payments\PaymentSettlementScope;
 use App\Services\Payments\WhatWasPaidMatchesTheOrder;
 use App\Services\Payments\WalletTopUpRegister;
@@ -42,7 +43,16 @@ if (!function_exists('digital_payment_success')) {
     /** The gateway reports back in a request that names no storefront, so the order is built in the storefront the payment was started in. */
     function digital_payment_success($paymentData): void
     {
-        PaymentStorefront::ofThePayment(payment: $paymentData, callback: static fn () => digital_payment_place_orders($paymentData));
+        PaymentStorefront::ofThePayment(payment: $paymentData, callback: static function () use ($paymentData): void {
+            try {
+                digital_payment_place_orders($paymentData);
+            } catch (\Throwable $failure) {
+                // The money is taken: written down first, and then whoever settled the payment is told as before.
+                app(PaymentFollowUps::class)->orderWasNotBuilt(payment: $paymentData, why: $failure);
+
+                throw $failure;
+            }
+        });
     }
 }
 
@@ -55,6 +65,8 @@ if (!function_exists('digital_payment_place_orders')) {
 
         // A gateway delivers a callback more than once and a recovery asks again: one payment builds one order.
         if (PaymentSettlementScope::hasOrderFor(transactionId: $paymentData['transaction_id'] ?? null)) {
+            app(PaymentFollowUps::class)->ordersStandAgainst(payment: $paymentData);
+
             return;
         }
 
@@ -197,6 +209,7 @@ if (!function_exists('digital_payment_place_orders')) {
                     // and the one thing worth knowing about a paid payment with no order.
                     'refusal' => OrderRefused::reason(),
                 ]);
+                app(PaymentFollowUps::class)->orderWasNotBuilt(payment: $paymentData, why: PaymentFollowUps::NOTHING_TO_ORDER);
             }
             // What the gateway took against what the orders add up to (D2). Nothing compared them, so a basket that moved
             // between the payment starting and the callback arriving produced an order whose total is not the figure the
@@ -209,6 +222,9 @@ if (!function_exists('digital_payment_place_orders')) {
                 orderIds: $orderIds,
                 basket: PaymentSettlementScope::current()?->basket,
             );
+            if ($orderIds !== []) {
+                app(PaymentFollowUps::class)->ordersWereBuilt(payment: $paymentData, orderIds: $orderIds, basket: PaymentSettlementScope::current()?->basket);
+            }
 
             foreach ($orderIds as $orderId) {
                 OrderManager::generateReferBonusForFirstOrder(orderId: $orderId);

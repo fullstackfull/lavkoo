@@ -8,8 +8,11 @@ use App\Services\Payments\ConcludesAGatewayReturn;
 use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Payments\GatewayAccountSecrets;
 use App\Services\Payments\GatewayReturnVerification;
+use App\Services\Payments\GatewayTransactionState;
 use App\Services\Payments\HookOfASettledPayment;
 use App\Services\Payments\PaymentAccountBinding;
+use App\Services\Payments\PaymobTransactionInquiry;
+use App\Services\Payments\SaysWhatBecameOfAPayment;
 use App\Services\Payments\SettlesAConfirmedPayment;
 use App\Traits\Processor;
 use Illuminate\Http\Client\ConnectionException;
@@ -21,7 +24,7 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
 
-class PaymobController extends Controller
+class PaymobController extends Controller implements SaysWhatBecameOfAPayment
 {
     use Processor;
 
@@ -402,6 +405,15 @@ class PaymobController extends Controller
         return $state->isOpen() && !$payment->is_paid
             ? $this->stillBeingChecked(payment: $payment, return: $return)
             : $this->payment_response($payment, $page);
+    }
+
+    /** Paymob knows a payment by its own id, so nothing else is kept to ask it with. */
+    public function whatBecameOf(PaymentRequest $payment): GatewayTransactionState
+    {
+        return app(PaymobTransactionInquiry::class)->transactionOfOurReference(
+            account: app(PaymentAccountBinding::class)->accountOf(payment: $payment),
+            ourReference: (string) $payment->id,
+        );
     }
 
     /**

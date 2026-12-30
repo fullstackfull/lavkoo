@@ -2218,5 +2218,36 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_04_02_100000_create_payment_follow_ups_table": {
+        "creates": [
+            "payment_follow_ups"
+        ],
+        "adds": [
+            "payment_id",
+            "state",
+            "reason",
+            "times_asked",
+            "next_ask_at",
+            "build_attempts",
+            "next_build_at",
+            "order_group_id",
+            "paid_amount",
+            "ordered_amount",
+            "currency_code",
+            "customer_told_at",
+            "closed_at",
+            "closed_by",
+            "note"
+        ],
+        "relies_on": {
+            "payment_requests": [
+                "created_at",
+                "is_paid",
+                "transaction_id"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }
