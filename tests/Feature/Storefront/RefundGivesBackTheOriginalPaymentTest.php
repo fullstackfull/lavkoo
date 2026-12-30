@@ -805,6 +805,7 @@ class RefundGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
         $this->turnTheOriginalPaymentPayoutOn();
 
         [$customer, , $line] = $this->placeFrom('SA', 1);
+        $this->theGoodsCame($line);
         $this->askForRefund($customer, 'SA', $line);
         $this->theRateOfBecomes('SAR', self::RATE_AT_THE_REFUND);
 
