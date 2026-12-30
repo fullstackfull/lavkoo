@@ -9,6 +9,7 @@ use App\Services\Identity\SignInOfAnApp;
 use App\Services\Platform\Policy;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\PublicAnswers\OpensTheWholeShop;
@@ -117,6 +118,17 @@ final class TheSignInOfAnAppIsKeptAsADigestTest extends TestCase
 
         foreach (self::people() as [$who, $address]) {
             $this->assertSame(SignInOfAnApp::digestOf(self::FROM_BEFORE), $this->person($who)->auth_token);
+            $this->asks($address, self::FROM_BEFORE)->assertOk();
+        }
+
+        $migration->down();
+        foreach (self::people() as [$who, $address]) {
+            $this->assertFalse(Schema::hasColumn((new $who())->getTable(), SignInOfAnApp::USED_AT));
+            $this->assertSame(SignInOfAnApp::digestOf(self::FROM_BEFORE), $this->person($who)->auth_token);
+        }
+
+        $migration->up();
+        foreach (self::people() as [$who, $address]) {
             $this->asks($address, self::FROM_BEFORE)->assertOk();
         }
     }

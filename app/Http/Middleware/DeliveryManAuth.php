@@ -25,7 +25,7 @@ class DeliveryManAuth
         $token = explode(' ', (string) $request->header('authorization'));
         if (count($token) > 1 && strlen($token[1]) > 30) {
             $d_man = $this->signIns->holderOf(people: DeliveryMan::query(), token: $token[1]);
-            if ($d_man?->is_active === 1) {
+            if ($d_man && $d_man->is_active !== 0) {
                 $this->signIns->noteTheUse();
                 $request['delivery_man'] = $d_man;
                 return $next($request);

@@ -30,11 +30,11 @@ final class PasswordBehindASession
         session()->put(self::KEY . self::STAFF, self::digest(id: $staff->getKey(), password: $staff->password));
     }
 
-    /** A session from before this was asked takes the password it is found under. */
+    /** As {@see isStillGood()}, for an employee of a shop. */
     public function isStillGoodForStaff(SellerStaff $staff): bool
     {
         $kept = session(self::KEY . self::STAFF);
-        if (!is_string($kept)) {
+        if (!is_string($kept) || !str_starts_with($kept, $staff->getKey() . ':')) {
             $this->keepOfStaff($staff);
 
             return true;

@@ -192,8 +192,10 @@ class TheNewsletterSenderTest extends TwoShopsTestCase
         $this->createWalletAndLoyaltyLedgers();
         app(CustomerAccountDeletionService::class)->closeAccount(customer: $closes->refresh());
         foreach ([$moves, $wasReminded, $movesAndSaidNothing] as $number => $customer) {
+            $customer->forceFill(['password' => bcrypt('the-present-one')])->save();
             $this->askTheApi(fn (): TestResponse => $this->asCustomer($customer)->putJson('/api/v1/customer/update-profile', [
                 'f_name' => $customer->f_name, 'l_name' => $customer->l_name, 'phone' => $customer->phone, 'email' => "moved-{$number}@example.test",
+                'current_password' => 'the-present-one',
             ], ['X-Storefront' => 'SA']))->assertOk();
         }
         $this->newsletter(options: ['issue' => '2027-02']);

@@ -2229,13 +2229,15 @@
     },
     "2027_03_31_120000_keep_the_sign_ins_of_the_apps_as_digests": {
         "creates": [],
-        "adds": [],
+        "adds": [
+            "auth_token_used_at"
+        ],
         "relies_on": {
             "delivery_men": [],
             "seller_staff": [],
             "sellers": []
         },
-        "changes_structure": false,
+        "changes_structure": true,
         "may_add_nothing": null
     },
     "2027_03_31_130000_add_last_used_at_to_oauth_access_tokens_table": {

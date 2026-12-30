@@ -16,58 +16,53 @@ use Illuminate\Support\Facades\Schema;
  * and {@see \App\Models\DeliveryMan} no longer takes it.
  */
 return new class extends Migration {
-    private const TABLES = ['sellers', 'seller_staff', self::RIDERS];
-
-    private const RIDERS = 'delivery_men';
-
+    /** Each table is written by its name, so that whoever reads this sees which rows it touches. */
     public function up(): void
     {
-        if (Schema::hasColumn(self::RIDERS, 'auth_token')) {
+        if (Schema::hasColumn('delivery_men', 'auth_token')) {
             $this->takeAwayWhatIsNobodysOwn();
+            Schema::hasColumn('delivery_men', SignInOfAnApp::USED_AT) || Schema::table('delivery_men', static fn (Blueprint $table) => $table->timestamp('auth_token_used_at')->nullable());
+            DB::table('delivery_men')->where('auth_token', '!=', '')->select(['id', 'auth_token'])->chunkById(500, static fn (Collection $people) => $people
+                ->reject(self::isKept(...))->each(static fn (object $one) => DB::table('delivery_men')->where((array) $one)->update(self::digestOf($one))));
         }
 
-        foreach (self::TABLES as $table) {
-            if (!Schema::hasColumn($table, 'auth_token')) {
-                continue;
-            }
-            if (!Schema::hasColumn($table, SignInOfAnApp::USED_AT)) {
-                Schema::table($table, static function (Blueprint $blueprint): void {
-                    $blueprint->timestamp(SignInOfAnApp::USED_AT)->nullable();
-                });
-            }
+        if (Schema::hasColumn('sellers', 'auth_token')) {
+            Schema::hasColumn('sellers', SignInOfAnApp::USED_AT) || Schema::table('sellers', static fn (Blueprint $table) => $table->timestamp('auth_token_used_at')->nullable());
+            DB::table('sellers')->where('auth_token', '!=', '')->select(['id', 'auth_token'])->chunkById(500, static fn (Collection $people) => $people
+                ->reject(self::isKept(...))->each(static fn (object $one) => DB::table('sellers')->where((array) $one)->update(self::digestOf($one))));
+        }
 
-            DB::table($table)->whereNotNull('auth_token')->where('auth_token', '!=', '')->select(['id', 'auth_token'])
-                ->chunkById(500, static fn (Collection $people) => $people->each(static fn (object $person) => self::keepTheDigest($table, $person)));
+        if (Schema::hasColumn('seller_staff', 'auth_token')) {
+            Schema::hasColumn('seller_staff', SignInOfAnApp::USED_AT) || Schema::table('seller_staff', static fn (Blueprint $table) => $table->timestamp('auth_token_used_at')->nullable());
+            DB::table('seller_staff')->where('auth_token', '!=', '')->select(['id', 'auth_token'])->chunkById(500, static fn (Collection $people) => $people
+                ->reject(self::isKept(...))->each(static fn (object $one) => DB::table('seller_staff')->where((array) $one)->update(self::digestOf($one))));
         }
     }
 
     public function down(): void
     {
-        foreach (self::TABLES as $table) {
-            if (Schema::hasColumn($table, SignInOfAnApp::USED_AT)) {
-                Schema::table($table, static function (Blueprint $blueprint): void {
-                    $blueprint->dropColumn(SignInOfAnApp::USED_AT);
-                });
-            }
-        }
+        !Schema::hasColumn('delivery_men', SignInOfAnApp::USED_AT) || Schema::table('delivery_men', static fn (Blueprint $table) => $table->dropColumn('auth_token_used_at'));
+        !Schema::hasColumn('sellers', SignInOfAnApp::USED_AT) || Schema::table('sellers', static fn (Blueprint $table) => $table->dropColumn('auth_token_used_at'));
+        !Schema::hasColumn('seller_staff', SignInOfAnApp::USED_AT) || Schema::table('seller_staff', static fn (Blueprint $table) => $table->dropColumn('auth_token_used_at'));
     }
 
     private function takeAwayWhatIsNobodysOwn(): void
     {
-        $given = collect(Schema::getColumns(self::RIDERS))->firstWhere('name', 'auth_token')['default'];
-        $shared = DB::table(self::RIDERS)->where('auth_token', '!=', '')->groupBy('auth_token')->havingRaw('count(*) > 1')->pluck('auth_token')->all();
+        $given = collect(Schema::getColumns('delivery_men'))->firstWhere('name', 'auth_token')['default'];
+        $shared = DB::table('delivery_men')->where('auth_token', '!=', '')->groupBy('auth_token')->havingRaw('count(*) > 1')->pluck('auth_token')->all();
         $nobodys = array_filter([trim((string) $given, "'"), ...$shared]);
 
-        $nobodys === [] ?: DB::table(self::RIDERS)->whereIn('auth_token', $nobodys)->update(['auth_token' => '']);
+        $nobodys === [] ?: DB::table('delivery_men')->whereIn('auth_token', $nobodys)->update(['auth_token' => '']);
     }
 
-    private static function keepTheDigest(string $table, object $person): void
+    private static function isKept(object $one): bool
     {
-        if (SignInOfAnApp::isADigest($person->auth_token)) {
-            return;
-        }
+        return SignInOfAnApp::isADigest($one->auth_token);
+    }
 
-        DB::table($table)->where(['id' => $person->id, 'auth_token' => $person->auth_token])
-            ->update(['auth_token' => SignInOfAnApp::digestOf($person->auth_token), SignInOfAnApp::USED_AT => now()]);
+    /** @return array<string, mixed> */
+    private static function digestOf(object $one): array
+    {
+        return ['auth_token' => SignInOfAnApp::digestOf($one->auth_token), SignInOfAnApp::USED_AT => now()];
     }
 };
