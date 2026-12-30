@@ -42,14 +42,14 @@ final class OwnedTokenGuard extends TokenGuard
             && $this->isInUse(token: $token);
     }
 
-    /** One that was never used counts from the day it was given. */
+    /** One without a day is in use, and its days are counted from this request on: nobody is signed out by a day that was never written. */
     private function isInUse(Token $token): bool
     {
         if (!array_key_exists(self::USED_AT, $token->getAttributes())) {
             return true;
         }
 
-        $lastUsed = $token->getAttribute(self::USED_AT) ?? $token->created_at;
+        $lastUsed = $token->getAttribute(self::USED_AT);
         if ($lastUsed !== null && SignInOfAnApp::isOver(lastUsed: CarbonImmutable::parse($lastUsed), days: app(Policy::class)->int(SignInOfAnApp::DAYS_UNUSED))) {
             return false;
         }

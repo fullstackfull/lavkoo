@@ -56,13 +56,31 @@ final class ASignInOfACustomersAppEndsWhenNobodyUsesItTest extends TestCase
         $this->ask()->assertUnauthorized();
     }
 
-    /** One that was given after the migration and never used counts from the day it was given. */
-    public function test_a_sign_in_that_was_never_used_counts_from_the_day_it_was_given(): void
+    /** A migration that was stopped half way leaves rows without a day: they are in use, and their days are counted from the next request. */
+    public function test_a_sign_in_without_a_day_is_in_use_and_is_given_one(): void
     {
         $this->migrates();
-        DB::table(self::TOKENS)->update([OwnedTokenGuard::USED_AT => null, 'created_at' => now()->subDays(91)]);
+        DB::table(self::TOKENS)->update([OwnedTokenGuard::USED_AT => null, 'created_at' => now()->subDays(300)]);
 
+        $this->ask()->assertOk();
+        $this->assertNotNull(DB::table(self::TOKENS)->value(OwnedTokenGuard::USED_AT));
+        $this->travel(app(Policy::class)->int(SignInOfAnApp::DAYS_UNUSED) + 1)->days();
         $this->ask()->assertUnauthorized();
+    }
+
+    public function test_the_migration_goes_on_where_it_was_stopped_and_leaves_the_days_that_are_there(): void
+    {
+        $this->migrates();
+        $row = (array) DB::table(self::TOKENS)->first();
+        DB::table(self::TOKENS)->update([OwnedTokenGuard::USED_AT => '2026-01-02 03:04:05']);
+        foreach (array_chunk(range(1, 2300), 100) as $some) {
+            DB::table(self::TOKENS)->insert(array_map(static fn (int $number): array => ['id' => "stopped-$number", OwnedTokenGuard::USED_AT => null] + $row, $some));
+        }
+
+        $this->migrates();
+
+        $this->assertSame(0, DB::table(self::TOKENS)->whereNull(OwnedTokenGuard::USED_AT)->count());
+        $this->assertSame('2026-01-02 03:04:05', DB::table(self::TOKENS)->where('id', $row['id'])->value(OwnedTokenGuard::USED_AT));
     }
 
     public function test_the_migration_signs_nobody_out_and_before_it_everything_is_as_it_was(): void
