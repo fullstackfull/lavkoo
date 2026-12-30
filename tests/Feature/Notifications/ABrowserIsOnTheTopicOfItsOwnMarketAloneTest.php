@@ -131,6 +131,8 @@ class ABrowserIsOnTheTopicOfItsOwnMarketAloneTest extends TwoShopsTestCase
     {
         config(['gcc.storefronts.enabled' => false, 'marketing.consent.enabled' => false]);
         $this->pushService->joined['browser'] = ['sixvalley_AE'];
+        // Every page has read the shop's settings before it comes to its topics; whether consent is asked for is one of them.
+        getWebConfig(name: 'company_name');
         DB::enableQueryLog();
 
         $this->assertSame(['sixvalley', self::MAINTENANCE], getFCMTopicListToSubscribe());

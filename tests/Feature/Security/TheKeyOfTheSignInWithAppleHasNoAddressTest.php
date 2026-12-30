@@ -14,7 +14,7 @@ use Tests\TestCase;
 /** A new key is written where no address leads, and the key a shop already has goes on working from its old place until the page is saved. */
 class TheKeyOfTheSignInWithAppleHasNoAddressTest extends TestCase
 {
-    private const KEY = "-----BEGIN PRIVATE KEY-----\nnot a real one\n-----END PRIVATE KEY-----\n";
+    private const KEY = "the words of a key, which are read and never understood here\n";
 
     protected function setUp(): void
     {
