@@ -199,7 +199,7 @@
         {"axis": "d", "opens": "Webhook dedupe keys are unique per account"}
       ],
       "pull_requests": ["152"],
-      "open_besides": [{"what": "the platform's own connection still answers for every company that has no account of its own, and no company but the Saudi one has had an account checked", "document": "config/myfatoorah.php", "words": "the Saudi account and the default for every payment that names no other"}]
+      "open_besides": [{"what": "the platform's own connection still answers for every company that has no account of its own, and no company but the Saudi one has had an account checked", "document": "config/myfatoorah.php", "words": "the account of the shop's own country and the default for every payment that names no other"}]
     },
     "R-017": {
       "criteria": [
