@@ -64,6 +64,9 @@ final class OrderMoneyTally
         }
 
         $this->add(group: $kind->value, market: $market, currency: $currency, amount: $amount);
+        if ($this->options->seesEach !== null) {
+            ($this->options->seesEach)($kind->value, $id, $amount);
+        }
 
         if (count($this->listed[$kind->value] ?? []) < $this->options->listLimit()) {
             $this->listed[$kind->value][] = $id;

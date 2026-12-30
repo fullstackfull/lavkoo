@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\Marketplace\ReconciliationService;
 use App\Services\Payments\BasketAPaymentStartedWith;
 use App\Services\Payments\ChecksOfTheMoney;
+use App\Services\Payments\DifferencesOfACheck;
 use App\Services\Payments\FollowsUpPayments;
 use App\Services\Payments\GatewayStatementFile;
 use Illuminate\Console\Scheduling\Schedule;
@@ -18,6 +19,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
 use Illuminate\Testing\TestResponse;
 use Mockery\MockInterface;
@@ -324,6 +326,23 @@ class APaymentThatWaitsForAPersonIsOnThePageOfTheBooksTest extends ApiAddressTes
         $this->assertStringContainsString('E 3 orders differ', $page);
         $this->assertStringNotContainsString('an older run', $page);
         $this->assertStringContainsString(translate('not_seen_yet'), $page, 'a check no run was seen of is not said to be well');
+    }
+
+    public function test_a_difference_that_warned_before_is_still_named_on_the_page_and_the_check_is_not_called_in_order(): void
+    {
+        Storage::fake('local');
+        $this->theMonitoringWritesDownItsRuns();
+        DB::connection(config('monitoring.connection'))->table('monitoring_scheduled_runs')->insert(['task' => ChecksOfTheMoney::ORDERS, 'status' => 'success', 'started_at' => '2027-01-02 01:20:00']);
+        $found = new DifferencesOfACheck(check: ChecksOfTheMoney::ORDERS);
+        $found->add('payments: a paid order with no captured payment', '731', 40.0);
+        $found->remember();
+        $this->asTheAdministration();
+
+        $page = $this->thePage();
+
+        $this->assertStringContainsString('731', $page);
+        $this->assertStringContainsString(translate('nothing_new_since_the_last_run'), $page);
+        $this->assertStringNotContainsString(translate('in_order'), $page);
     }
 
     public function test_the_checks_run_every_night_in_front_of_the_scheduler_so_that_a_difference_is_seen(): void

@@ -21420,4 +21420,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'these_lines_were_not_compared' => 'لم تُقارن هذه الأسطر',
 	'it_is_not_clear_what_their_amounts_mean_write_them_with_a_point_before_the_coins_and_compare_the_file_again' => 'معنى المبالغ فيها غير واضح. اكتبها في الملف بهذا الشكل 1250.00 ثم قارن مرة أخرى.',
 	'the_file_says' => 'المكتوب في الملف',
+	'differences_that_are_still_open' => 'فروق لم تُحل بعد',
+	'nothing_new_since_the_last_run' => 'لا جديد منذ آخر تشغيل',
 ];

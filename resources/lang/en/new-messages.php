@@ -23947,4 +23947,6 @@ return [
 	'these_lines_were_not_compared' => 'These lines were not compared',
 	'it_is_not_clear_what_their_amounts_mean_write_them_with_a_point_before_the_coins_and_compare_the_file_again' => 'It is not clear what their amounts mean. Write them like 1250.00 in the file and compare it again.',
 	'the_file_says' => 'The file says',
+	'differences_that_are_still_open' => 'Differences that are still open',
+	'nothing_new_since_the_last_run' => 'Nothing new since the last run',
 ];

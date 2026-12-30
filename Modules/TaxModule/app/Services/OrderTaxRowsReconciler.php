@@ -3,6 +3,7 @@
 namespace Modules\TaxModule\app\Services;
 
 use Carbon\CarbonInterface;
+use Closure;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -36,6 +37,7 @@ final class OrderTaxRowsReconciler
     /**
      * @param float $tolerance the largest difference, in the currency of the order, that is rounding and not a difference
      * @param int $listLimit how many orders of each class are named (the counts and the sums always cover all of them)
+     * @param Closure(string, string, float): void|null $seesEach is told of every order that differs: its class, its id and by how much
      * @return array{
      *     orders: int,
      *     reconciled: int,
@@ -44,7 +46,7 @@ final class OrderTaxRowsReconciler
      *     without_rows: array{count: int, carried: float, recorded: float, orders: list<array{id: int, carried: float, recorded: float}>}
      * }
      */
-    public function reconcile(?CarbonInterface $from = null, ?CarbonInterface $to = null, float $tolerance = 0.005, int $listLimit = 20): array
+    public function reconcile(?CarbonInterface $from = null, ?CarbonInterface $to = null, float $tolerance = 0.005, int $listLimit = 20, ?Closure $seesEach = null): array
     {
         $report = ['orders' => 0, self::RECONCILED => 0] + array_fill_keys(self::CLASSES, ['count' => 0, 'carried' => 0.0, 'recorded' => 0.0, 'orders' => []]);
 
@@ -52,7 +54,7 @@ final class OrderTaxRowsReconciler
             ->select(['id', 'total_tax_amount'])
             ->when($from !== null, static fn ($query) => $query->where('created_at', '>=', $from))
             ->when($to !== null, static fn ($query) => $query->where('created_at', '<=', $to))
-            ->chunkById(self::ORDERS_PER_READ, function (Collection $orders) use (&$report, $tolerance, $listLimit): void {
+            ->chunkById(self::ORDERS_PER_READ, function (Collection $orders) use (&$report, $tolerance, $listLimit, $seesEach): void {
                 $recorded = $this->recordedTaxOf(orderIds: $orders->pluck('id')->all());
 
                 foreach ($orders as $order) {
@@ -67,6 +69,9 @@ final class OrderTaxRowsReconciler
                         continue;
                     }
 
+                    if ($seesEach !== null) {
+                        $seesEach($class, (string) $order->id, $carried - ($rowsAddUpTo ?? 0.0));
+                    }
                     $report[$class]['count']++;
                     $report[$class]['carried'] += $carried;
                     $report[$class]['recorded'] += $rowsAddUpTo ?? 0.0;

@@ -20418,4 +20418,6 @@ return [
 	'these_lines_were_not_compared' => 'Estas líneas no se compararon',
 	'it_is_not_clear_what_their_amounts_mean_write_them_with_a_point_before_the_coins_and_compare_the_file_again' => 'No está claro qué significan sus importes. Escríbalos en el archivo como 1250.00 y vuelva a comparar.',
 	'the_file_says' => 'El archivo dice',
+	'differences_that_are_still_open' => 'Diferencias todavía pendientes',
+	'nothing_new_since_the_last_run' => 'Nada nuevo desde la última ejecución',
 ];

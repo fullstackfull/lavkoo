@@ -2,9 +2,12 @@
 
 namespace Tests\Feature\Address;
 
+use App\Services\Payments\ChecksOfTheMoney;
+use App\Services\Payments\DifferencesOfACheck;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\PendingCommand;
 use Modules\TaxModule\app\Services\OrderTaxRowsReconciler;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -182,6 +185,22 @@ class OrderTaxRowsReconcileTest extends ApiAddressTestCase
         $this->recordOneOrderOfEachClass();
 
         $this->reconcile($options)->expectsOutputToContain($message)->assertExitCode(1);
+    }
+
+    /** An order that differs more than it did is a new difference as well. */
+    public function test_a_run_that_looks_for_new_differences_warns_of_each_of_them_once(): void
+    {
+        Storage::fake('local');
+        $this->recordOneOrderOfEachClass();
+
+        $this->artisan(ChecksOfTheMoney::TAX_ROWS)->expectsOutputToContain('Differences: 3, new since the last run: 3.')->assertExitCode(1);
+        $this->artisan(ChecksOfTheMoney::TAX_ROWS)->expectsOutputToContain('Differences: 3, new since the last run: 0.')->assertExitCode(0);
+        DB::table('order_taxes')->where('order_id', 3)->update(['tax_amount' => 14]);
+        $this->artisan(ChecksOfTheMoney::TAX_ROWS)->expectsOutputToContain('Differences: 3, new since the last run: 1.')->assertExitCode(1);
+        $this->reconcile(['--only-new' => true, '--from' => '2026-11-01'])->assertExitCode(1);
+        $this->reconcile()->assertExitCode(1);
+
+        $this->assertSame(['short' => ['2'], 'over' => ['3'], 'without_rows' => ['4']], DifferencesOfACheck::lastFoundBy(check: ChecksOfTheMoney::TAX_ROWS)['kinds']);
     }
 
     public function test_a_database_without_the_rows_table_is_refused(): void

@@ -13241,4 +13241,6 @@ return [
 	'these_lines_were_not_compared' => 'এই লাইনগুলো মেলানো হয়নি',
 	'it_is_not_clear_what_their_amounts_mean_write_them_with_a_point_before_the_coins_and_compare_the_file_again' => 'এগুলোর পরিমাণ স্পষ্ট নয়। ফাইলে 1250.00 এভাবে লিখে আবার মেলান।',
 	'the_file_says' => 'ফাইলে লেখা আছে',
+	'differences_that_are_still_open' => 'যে পার্থক্যগুলো এখনও খোলা আছে',
+	'nothing_new_since_the_last_run' => 'শেষ পরীক্ষার পর নতুন কিছু নেই',
 ];

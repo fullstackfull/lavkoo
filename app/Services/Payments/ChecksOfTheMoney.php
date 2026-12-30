@@ -14,11 +14,14 @@ use Throwable;
 final class ChecksOfTheMoney
 {
     /** The scheduler runs it on the shop's own database, where it only reads. */
-    public const ORDERS = 'orders:reconcile --allow-production-read-only';
+    public const ORDERS = 'orders:reconcile --allow-production-read-only --only-new';
 
-    public const TAX_ROWS = 'orders:tax-rows-reconcile';
+    public const TAX_ROWS = 'orders:tax-rows-reconcile --only-new';
 
-    /** @return list<array{name: string, status: ?string, at: ?Carbon, said: ?string}> `status` is null where no run was seen */
+    /**
+     * @return list<array{name: string, status: ?string, at: ?Carbon, said: ?string, open: ?array{at: Carbon, count: int, kinds: array<string, list<string>>}}> `status` is null where no run was seen;
+     *     `open` is every difference the last run found, also the ones it did not warn of
+     */
     public static function lastRuns(): array
     {
         return array_map(static function (string $command, string $name): array {
@@ -29,6 +32,7 @@ final class ChecksOfTheMoney
                 'status' => $run?->status,
                 'at' => $run === null ? null : Clock::display($run->started_at),
                 'said' => trim((string) ($run?->output ?: $run?->error)) ?: null,
+                'open' => DifferencesOfACheck::lastFoundBy(check: $command),
             ];
         }, array_keys(self::all()), self::all());
     }

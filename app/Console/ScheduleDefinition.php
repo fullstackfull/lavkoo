@@ -219,7 +219,7 @@ class ScheduleDefinition
 
         /*
         | Whether orders, payments, settlements and refunds still agree, every night. Both only read and end with a failure
-        | where they find a difference, which is what warns the operators; what they printed is kept for the page of the books.
+        | where they find a difference the night before did not have, which is what warns the operators; the page of the books names all that are open.
         | In the foreground, because the exit of a command that runs behind the scheduler is not seen by it.
         */
         $schedule->command(ChecksOfTheMoney::ORDERS)->dailyAt('04:20')->withoutOverlapping(120)->storeOutput();
