@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Web;
 
+use App\Services\Seo\BeginningOfAText;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Theme\StorefrontBrand;
 use Illuminate\Support\Facades\Cache;
@@ -40,6 +41,15 @@ class WhatTheShopSaysOfItselfTest extends TestCase
         $this->assertSame('من نحن متجر متخصص في العناية بالبشرة & العطور، نختار لك كل ما هو أصلي ونضمنه. نوصل طلبك إلى باب بيتك في كل المدن خلال يومين، ونرد على أسئلتك في كل يوم من أيام…', $said);
         $this->assertLessThanOrEqual(161, mb_strlen($said));
         $this->assertSame([$said, $said, $said], $this->descriptionsOf($page));
+    }
+
+    public function test_no_comma_or_dash_stands_before_the_three_dots(): void
+    {
+        $words = str_repeat('كلمات ', 25) . 'كلمة';
+
+        foreach (['،', '؛', ',', ' -', '...'] as $mark) {
+            $this->assertSame($words . '…', BeginningOfAText::inPlainWords($words . $mark . str_repeat(' بعدها', 10)), $mark);
+        }
     }
 
     public function test_a_short_text_stands_as_it_was_written(): void
