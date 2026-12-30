@@ -269,10 +269,53 @@ final class StoredCredentials
         return is_array($set) ? (string) Json::encode($this->decrypted(set: $set, gateway: $named)) : (string) $this->decrypted(set: [self::ALONE => $text], gateway: $named)[self::ALONE];
     }
 
-    /** The same text as a save should leave it. A key alone is encrypted under one name, because a reader of the value does not always know its row. */
-    public function sealed(string $text, ?string $named = null): string
+    /**
+     * What a save leaves in the row. A key that did not change stays letter for letter as it lies there, in whichever form, and one that cannot be opened is not
+     * replaced by the empty field the form showed for it: only the owner's own step, or a new key typed in, changes how a key is stored.
+     */
+    public function asSaved(?string $stored, string $asked, ?string $named = null): string
     {
-        if (!$this->isWanted()) {
+        $kept = $this->sealed(text: $asked, named: $named);
+        if ($stored === null || (!$this->holdsCiphertext(text: $stored) && !$this->holdsCiphertext(text: $kept))) {
+            return $kept;
+        }
+
+        $kept = $this->withTheUnchangedAsTheyLie(stored: $stored, asked: $asked, kept: $kept);
+
+        return $this->isTheSame(stored: $stored, asked: $kept) ? $stored : $kept;
+    }
+
+    private function withTheUnchangedAsTheyLie(string $stored, string $asked, string $kept): string
+    {
+        [$before, $typed, $after] = array_map(static fn (string $text): mixed => json_decode($text, true), [$stored, $asked, $kept]);
+        if (!is_array($before) || !is_array($typed) || !is_array($after)) {
+            return $this->unchangedOrNew(before: $stored, typed: $asked, after: $kept, field: self::ALONE);
+        }
+
+        return (string) Json::encode($this->eachValue(set: $after, change: fn (mixed $value, string $field, bool $isCredential): mixed => $isCredential
+            ? $this->unchangedOrNew(before: data_get($before, $field), typed: data_get($typed, $field), after: $value, field: $field)
+            : $value));
+    }
+
+    private function unchangedOrNew(mixed $before, mixed $typed, mixed $after, string $field): mixed
+    {
+        if (!is_string($before)) {
+            return $after;
+        }
+
+        $was = $this->isEncrypted(value: $before) ? $this->open(value: $before, field: $field) : $before;
+        $is = $this->isEncrypted(value: $typed) ? $this->open(value: $typed, field: $field) : $typed;
+
+        return $was === null ? (blank($is) ? $before : $after) : ($was === $is ? $before : $after);
+    }
+
+    /**
+     * The text encrypted, once the owner has taken the step of `gcc:stored-keys`. The older switch of the gateways does not reach these keys. A key alone is
+     * encrypted under one name, because a reader of the value does not always know its row.
+     */
+    private function sealed(string $text, ?string $named = null): string
+    {
+        if (!$this->wasTurnedOn()) {
             return $text;
         }
 
@@ -286,7 +329,7 @@ final class StoredCredentials
     }
 
     /** Whether two texts say the same and are kept the same way: a key encrypted twice is two texts and no change. */
-    public function isTheSame(string $stored, string $asked): bool
+    private function isTheSame(string $stored, string $asked): bool
     {
         return $this->opened(text: $stored) === $this->opened(text: $asked) && $this->stateOfText(text: $stored) === $this->stateOfText(text: $asked);
     }

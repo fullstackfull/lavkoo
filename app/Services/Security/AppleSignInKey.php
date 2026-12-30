@@ -12,8 +12,8 @@ use RuntimeException;
 /**
  * The private key a shop signs in to Apple with: a file no address leads to, read by the application alone.
  *
- * A key uploaded before 2026-12-30 lies among the public files. It is read where it lies, its folder is closed to the web server at the first reading, and it moves
- * to the private folder when the page of the sign-in is saved the next time.
+ * A key uploaded before 2026-12-30 lies among the public files. It stays there and is read there, and its folder is closed to the web server at the first reading.
+ * Nothing here moves, changes or deletes a key: only a key the owner uploads goes to the private folder.
  */
 final class AppleSignInKey
 {
@@ -43,24 +43,6 @@ final class AppleSignInKey
         $this->closeThePublicFolder();
 
         return $this->publicDisk(path: $path)?->get($path) ?? throw new RuntimeException('The key of the sign-in with Apple is not in its folder.');
-    }
-
-    /** Moves a key of the older place. The public copy goes only after the private one has been read back. */
-    public function moveIn(?string $name): void
-    {
-        $path = PlainFileName::isPlain($name) ? self::FOLDER . $name : null;
-        $public = $path === null ? null : $this->publicDisk(path: $path);
-        if ($public === null) {
-            return;
-        }
-
-        $key = (string) $public->get($path);
-        if (!$this->private()->exists($path)) {
-            $this->private()->put($path, $key);
-        }
-        if ($key !== '' && $this->private()->get($path) === $key) {
-            $public->delete($path);
-        }
     }
 
     private function private(): Filesystem

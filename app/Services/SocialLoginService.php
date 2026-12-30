@@ -35,7 +35,6 @@ class SocialLoginService
         }
         foreach (settingRowList($appleLogin) as $data) {
             if ($data['login_medium'] == $service) {
-                app(AppleSignInKey::class)->moveIn(name: $data['service_file'] ?? null);
                 $cred = [
                     'login_medium' => $service,
                     'client_id' => $request['client_id'],

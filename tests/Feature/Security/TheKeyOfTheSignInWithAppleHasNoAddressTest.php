@@ -41,13 +41,18 @@ class TheKeyOfTheSignInWithAppleHasNoAddressTest extends TestCase
         $this->assertStringContainsString('Require all denied', (string) Storage::disk('public')->get('apple-login/.htaccess'));
     }
 
-    public function test_the_next_save_moves_the_key_and_keeps_its_name(): void
+    /** The owner changes keys, and nobody else: neither a save of the page nor a new key touches the file that is there. */
+    public function test_a_save_and_a_new_key_leave_the_old_file_where_it_lies(): void
     {
         Storage::disk('public')->put('apple-login/2024-01-01-old.txt', self::KEY);
 
         $this->assertSame('2024-01-01-old.txt', $this->saved(kept: '2024-01-01-old.txt'));
-        Storage::disk('public')->assertMissing('apple-login/2024-01-01-old.txt');
-        $this->assertSame(self::KEY, app(AppleSignInKey::class)->read(name: '2024-01-01-old.txt'));
+        $this->assertSame([], Storage::disk('private_keys')->allFiles());
+
+        $new = $this->saved(kept: '2024-01-01-old.txt', upload: UploadedFile::fake()->createWithContent('AuthKey_AB12.p8', 'a new key'));
+
+        $this->assertSame(self::KEY, Storage::disk('public')->get('apple-login/2024-01-01-old.txt'));
+        $this->assertSame(['a new key', self::KEY], [app(AppleSignInKey::class)->read(name: $new), app(AppleSignInKey::class)->read(name: '2024-01-01-old.txt')]);
     }
 
     public function test_a_name_that_is_no_file_of_the_folder_reads_nothing(): void

@@ -61,7 +61,7 @@ class AuditedBuilder extends Builder
     {
         return $this->asOneAction(function () use ($values): int {
             $before = $this->snapshot();
-            $affected = parent::update($this->encodedForTheQueryBuilder(values: $values, named: ['type' => $before->first()?->getAttribute('type')]));
+            $affected = parent::update($this->encodedForTheQueryBuilder(values: $values, named: ['type' => $before->first()?->getAttribute('type')], stored: $before->containsOneItem() ? $before->first() : null));
 
             $this->record('updated', $before, $values);
 
@@ -113,7 +113,7 @@ class AuditedBuilder extends Builder
             $existing = $this->clone()->where($attributes)->first();
             $result = $this->toBase()->updateOrInsert(
                 $attributes,
-                is_callable($values) ? $values : $this->encodedForTheQueryBuilder(values: $values, named: $attributes),
+                is_callable($values) ? $values : $this->encodedForTheQueryBuilder(values: $values, named: $attributes, stored: $existing),
             );
 
             $resolved = is_callable($values) ? [] : $values;
@@ -177,9 +177,10 @@ class AuditedBuilder extends Builder
      *
      * @param  array<string, mixed>  $values
      * @param  array<string, mixed>  $named  the columns that say which row it is, where the values do not
+     * @param  Model|null  $stored  that row as it lies there
      * @return array<string, mixed>
      */
-    private function encodedForTheQueryBuilder(array $values, array $named = []): array
+    private function encodedForTheQueryBuilder(array $values, array $named = [], ?Model $stored = null): array
     {
         $casts = $this->model->getCasts();
         $gateway = $values['key_name'] ?? $named['key_name'] ?? null;
@@ -198,7 +199,7 @@ class AuditedBuilder extends Builder
 
         $setting = $values['type'] ?? $named['type'] ?? null;
         if ($this->model instanceof BusinessSetting && is_string($values['value'] ?? null) && in_array($setting, StoredCredentials::SETTINGS, true)) {
-            $values['value'] = app(StoredCredentials::class)->sealed(text: $values['value'], named: $setting);
+            $values['value'] = app(StoredCredentials::class)->asSaved(stored: $stored?->getRawOriginal('value'), asked: $values['value'], named: $setting);
         }
 
         return $values;

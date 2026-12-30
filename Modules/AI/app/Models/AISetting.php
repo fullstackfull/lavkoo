@@ -67,9 +67,6 @@ class AISetting extends Model
 
     public function setApiKeyAttribute(?string $value): void
     {
-        $credentials = app(StoredCredentials::class);
-        $kept = $value === null ? null : $credentials->sealed(text: $value, named: 'ai_settings');
-        $stored = $this->getRawOriginal('api_key');
-        $this->attributes['api_key'] = is_string($stored) && $kept !== null && $credentials->isTheSame(stored: $stored, asked: $kept) ? $stored : $kept;
+        $this->attributes['api_key'] = $value === null ? null : app(StoredCredentials::class)->asSaved(stored: $this->getRawOriginal('api_key'), asked: $value, named: 'ai_settings');
     }
 }

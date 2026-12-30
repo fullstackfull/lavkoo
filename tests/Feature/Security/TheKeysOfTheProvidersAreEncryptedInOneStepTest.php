@@ -38,7 +38,7 @@ class TheKeysOfTheProvidersAreEncryptedInOneStepTest extends TestCase
             $table->id();
             $table->string('ai_name');
             $table->text('api_key');
-            $table->integer('status')->default(0);
+            $table->tinyInteger('status')->default(0);
             $table->timestamps();
         });
         DB::table('ai_settings')->insert(['ai_name' => 'OpenAI', 'api_key' => 'ai-secret', 'status' => 1]);
@@ -119,6 +119,53 @@ class TheKeysOfTheProvidersAreEncryptedInOneStepTest extends TestCase
         $this->assertEverybodyReads(mail: 'mail-secret');
     }
 
+    /** The older switch of the payment and SMS keys was set for those. It does not reach the others. */
+    public function test_a_save_encrypts_nothing_without_the_step_even_where_the_older_switch_is_on(): void
+    {
+        config([StoredCredentials::SWITCH => true]);
+
+        $this->saveTheMail(host: 'other.shop.test', password: 'mail-secret');
+        AISetting::query()->first()->update(['status' => 0, 'api_key' => 'ai-secret']);
+
+        $this->assertStringContainsString('mail-secret', $this->rowOf('mail_config'));
+        $this->assertSame('ai-secret', DB::table('ai_settings')->value('api_key'));
+    }
+
+    public function test_a_save_that_does_not_change_the_key_leaves_it_as_it_lies(): void
+    {
+        $this->artisan('gcc:stored-keys encrypt --apply')->assertSuccessful()->run();
+        $sealed = json_decode($this->rowOf('mail_config'), true)['password'];
+
+        foreach (['by the model', 'by the query'] as $number => $way) {
+            $this->saveTheMail(host: "host-{$number}.shop.test", password: 'mail-secret', byTheModel: $way === 'by the model');
+
+            $stored = json_decode($this->rowOf('mail_config'), true);
+            $this->assertSame(["host-{$number}.shop.test", $sealed], [$stored['host'], $stored['password']], $way);
+        }
+
+        $this->saveTheMail(host: 'mail.shop.test', password: '');
+        $this->assertSame('', json_decode($this->rowOf('mail_config'), true)['password'], 'the owner takes a key away by saving the field empty');
+    }
+
+    /** The form shows an empty field for a key this APP_KEY does not open. Saving the page is not a wish to lose it. */
+    public function test_a_save_does_not_throw_away_a_key_that_cannot_be_opened(): void
+    {
+        $this->artisan('gcc:stored-keys encrypt --apply')->assertSuccessful()->run();
+        $sealed = json_decode($this->rowOf('mail_config'), true)['password'];
+        $sealedAi = DB::table('ai_settings')->value('api_key');
+        $this->useTheApplicationKey(key: 'base64:' . base64_encode(random_bytes(32)));
+
+        $this->saveTheMail(host: 'other.shop.test', password: '');
+        $this->saveTheMail(host: 'third.shop.test', password: '', byTheModel: false);
+        AISetting::query()->first()->update(['status' => 0, 'api_key' => '']);
+
+        $this->assertSame($sealed, json_decode($this->rowOf('mail_config'), true)['password']);
+        $this->assertSame($sealedAi, DB::table('ai_settings')->value('api_key'));
+
+        $this->saveTheMail(host: 'mail.shop.test', password: 'new-secret');
+        $this->assertSame('new-secret', json_decode(BusinessSetting::query()->where('type', 'mail_config')->first()->value, true)['password']);
+    }
+
     public function test_a_shop_on_the_example_key_is_refused_and_told(): void
     {
         preg_match('/^APP_KEY=(\S+)$/m', (string) file_get_contents(base_path('.env.example')), $published);
@@ -150,6 +197,13 @@ class TheKeysOfTheProvidersAreEncryptedInOneStepTest extends TestCase
         $this->artisan('gcc:stored-keys encrypt --apply')->assertSuccessful()->run();
         $this->assertStringNotContainsString('gcc:stored-keys encrypt', $this->plate());
         $this->assertMatchesRegularExpression('/id="stored_keys_encrypted" value="4"/', $this->plate());
+    }
+
+    private function saveTheMail(string $host, string $password, bool $byTheModel = true): void
+    {
+        $value = ['value' => json_encode(['status' => 1, 'host' => $host, 'password' => $password])];
+        $row = BusinessSetting::query()->where(['type' => 'mail_config']);
+        $byTheModel ? $row->first()->update($value) : $row->update($value);
     }
 
     private function plate(): string

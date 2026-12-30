@@ -49,9 +49,6 @@ class BusinessSetting extends Model
             return;
         }
 
-        $credentials = app(StoredCredentials::class);
-        $kept = $credentials->sealed(text: $value, named: $type);
-        $stored = $this->getRawOriginal('value');
-        $this->attributes['value'] = is_string($stored) && $credentials->isTheSame(stored: $stored, asked: $kept) ? $stored : $kept;
+        $this->attributes['value'] = app(StoredCredentials::class)->asSaved(stored: $this->getRawOriginal('value'), asked: $value, named: $type);
     }
 }
