@@ -19,6 +19,7 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Services\BrandPageService;
 use App\Services\CategoryPageService;
+use App\Services\Seo\StorefrontSeo;
 use App\Utils\ProductManager;
 use Brian2694\Toastr\Facades\Toastr;
 use Illuminate\Contracts\View\View;
@@ -274,6 +275,11 @@ class ProductListController extends Controller
             category: $this->categoryPageService->resolveCategory(request: $request)
         );
         $brandPageHeader = $this->brandPageService->getPageHeader(brand: $brand, request: $request);
+        $shown = match ($pageType) {
+            'category' => $categoryPageHeader['category'],
+            'brand' => $brand,
+            default => null,
+        };
 
         return view(VIEW_FILE_NAMES['products_view_page'], [
             'pageTitleContent' => $pageTitle ?? translate('products'),
@@ -284,6 +290,11 @@ class ProductListController extends Controller
             'robotsMetaContentData' => $metaData,
             'categoryPageHeader' => $categoryPageHeader,
             'brandPageHeader' => $brandPageHeader,
+            'addressOfThePage' => $shown === null ? null : app(StorefrontSeo::class)->canonicalOfAList(
+                url: route($pageType . '-products', ['slug' => $shown->wordInItsAddress()]),
+                request: $request,
+                page: $products->currentPage(),
+            ),
         ]);
     }
 

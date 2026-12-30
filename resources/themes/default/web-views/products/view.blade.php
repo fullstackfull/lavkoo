@@ -4,9 +4,7 @@
 
 @push('css_or_js')
     <meta property="og:title" content="@include('web-views.partials._name-of-the-page')"/>
-    <meta property="og:url" content="{{url()->current()}}">
     <meta property="twitter:title" content="@include('web-views.partials._name-of-the-page')"/>
-    <meta property="twitter:url" content="{{url()->current()}}">
 @endpush
 
 @section('content')

@@ -76,6 +76,17 @@ final class StorefrontSeo
     }
 
     /**
+     * The same for a list, whose second page is a page of its own. A department stands at its word and at its number, and is narrowed and sorted behind
+     * either, so whatever was asked for beside the page of the list leads to the one address.
+     */
+    public function canonicalOfAList(string $url, Request $request, int $page): string
+    {
+        $address = $this->canonicalInItsLanguage(url: $url, request: $request);
+
+        return $page > 1 ? $address . (str_contains($address, '?') ? '&' : '?') . Arr::query(['page' => $page]) : $address;
+    }
+
+    /**
      * The canonical address of a page served under a market's path, or null for a page asked for at a bare address, whose head says what
      * it has always said.
      *

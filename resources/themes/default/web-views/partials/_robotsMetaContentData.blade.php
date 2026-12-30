@@ -36,8 +36,8 @@
     @endif
 
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="{{ url()->current() }}">
-    <meta name="twitter:url" content="{{ url()->current() }}">
+    <meta property="og:url" content="{{ $addressOfThePage ?? url()->current() }}">
+    <meta name="twitter:url" content="{{ $addressOfThePage ?? url()->current() }}">
 
     @if(isset($robotsMetaContentData) && isset($robotsMetaContentData?->meta_image_full_url) && $robotsMetaContentData?->meta_image_full_url['path'])
         <meta property="og:image" content="{{ $robotsMetaContentData?->meta_image_full_url['path'] }}">
@@ -63,6 +63,8 @@
     @endisset
 
 @endif
-@isset($marketPageCanonical)
+@if(isset($addressOfThePage))
+    <link rel="canonical" href="{{ $addressOfThePage }}">
+@elseif(isset($marketPageCanonical))
     <link rel="canonical" href="{{ $marketPageCanonical }}">
-@endisset
+@endif

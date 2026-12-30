@@ -95,6 +95,49 @@ class ATileOfADepartmentOpensWhatItHoldsTest extends TestCase
         ];
     }
 
+    #[DataProvider('addressesOfOnePage')]
+    public function test_every_address_of_one_page_names_the_same_one(string $address, string $own, ?string $canonical): void
+    {
+        DB::table('categories')->where('id', 20)->update(['slug' => '']);
+        $head = (string) strstr($this->page($address), '</head>', true);
+        $said = static function (string $pattern) use ($head): array {
+            preg_match_all($pattern, $head, $found);
+
+            return array_map('html_entity_decode', $found[1]);
+        };
+
+        $this->assertSame(['http://localhost' . $own], $said('/<meta property="og:url" content="([^"]*)"/'));
+        $this->assertSame(['http://localhost' . $own], $said('/<meta name="twitter:url" content="([^"]*)"/'));
+        $this->assertSame($canonical === null ? [] : ['http://localhost' . $canonical], $said('/<link rel="canonical" href="([^"]*)"/'));
+    }
+
+    /** @return array<string, array{string, string, ?string}> an address, and the one a shared link and a search engine are told */
+    public static function addressesOfOnePage(): array
+    {
+        $of = static fn (string $address, string $own): array => [$address, $own, $own];
+
+        return [
+            'a tile of a department' => $of('/products?category_id=10', '/category/make-up'),
+            'the menu' => $of('/category/make-up', '/category/make-up'),
+            'a banner of a deep one' => $of('/products?category_id=12&data_from=category', '/category/lipsticks'),
+            'narrowed and sorted' => $of('/category/make-up?max_price=5&sort_by=low-high', '/category/make-up'),
+            'its second page' => $of('/products?category_id=10&page=2', '/category/make-up?page=2'),
+            'a department without a word' => $of('/products?category_id=20', '/category/id_20'),
+            'a department that holds one that is gone' => ['/category/make-up?sub_sub_category_id=99', '/category/make-up', null],
+            'a tile of a brand' => $of('/products?brand_id=6', '/brand/olive'),
+            'the list of brands' => $of('/brand/olive', '/brand/olive'),
+            'every product' => ['/products', '/products', null],
+        ];
+    }
+
+    /** In another language it is another page, and the shop goes on naming the page that is open. */
+    public function test_a_page_opened_in_a_language_names_its_address_in_that_language(): void
+    {
+        preg_match('/<link rel="canonical" href="([^"]*)"/', $this->page('/products?category_id=10&page=2&language=en'), $said);
+
+        $this->assertSame('http://localhost/category/make-up?language=en&page=2', html_entity_decode($said[1] ?? ''));
+    }
+
     /** @param  list<array{0: string, 1: array<string, mixed>}>  $sections */
     private function compose(array $sections): void
     {
