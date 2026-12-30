@@ -1,8 +1,11 @@
 {{-- What is measured of live visitors, and for how long it is kept. What is stored wins over the environment, and the environment over what the shop was shipped with. Beside the rules stands the line that a visit
      leaves behind, and it changes with the rules; below them stand the facts there is nothing to decide about. --}}
+@use('App\Services\Privacy\ConsentRules')
 @php
     $values = $data['values'];
+    $isAskedFirst = app(ConsentRules::class)->ofThisShop() === ConsentRules::ASK_FIRST;
     $groups = [
+        [translate('when_a_visitor_is_asked'), [ConsentRules::RULE]],
         [translate('whether_a_visit_is_measured'), ['analytics_enabled', 'analytics_respect_do_not_track', 'analytics_require_consent']],
         [translate('what_is_kept_of_it'), ['analytics_mask_ip', 'analytics_store_country']],
         [translate('what_counts_in_the_reports'), ['analytics_exclude_bots', 'analytics_exclude_internal', 'analytics_session_gap_minutes', 'analytics_engaged_after_seconds']],
@@ -29,12 +32,13 @@
                 @foreach ($keys as $key)
                     @continue(!isset($fields[$key]))
                     @php($isASwitch = $fields[$key]['type'] === 'toggle')
-                    <x-k.line :label="translate($fields[$key]['label'])" :for="$key" :kind="$isASwitch ? 'switch' : 'middle'" :hint="empty($fields[$key]['help']) ? null : translate($fields[$key]['help'])">
+                    <x-k.line :label="translate($fields[$key]['label'])" :for="$key" :kind="match ($fields[$key]['type']) { 'toggle' => 'switch', 'choice_by_country' => 'whole', default => 'middle' }" :hint="empty($fields[$key]['help']) ? null : translate($fields[$key]['help'])">
                         @if ($isASwitch)
                             <input type="hidden" name="{{ $key }}" value="0">
                             <label class="switcher"><input type="checkbox" class="switcher_input" id="{{ $key }}" name="{{ $key }}" value="1" @checked(old($key, $values[$key]))><span class="switcher_control"></span></label>
                         @endif
                         @includeUnless($isASwitch, 'admin-views.settings.partials._policy-field', ['key' => $key, 'field' => $fields[$key], 'value' => $values[$key]])
+                        @error("$key.*")<span class="k-field__error" role="alert">{{ $message }}</span>@enderror
                         @error($key)<span class="k-field__error" role="alert">{{ $message }}</span>@enderror
                     </x-k.line>
                 @endforeach
@@ -79,7 +83,7 @@
             [translate('country'), $values['analytics_store_country'] ? ($data['country_header'] ?: translate('Not_Configured')) : translate('not_stored')],
             [translate('fingerprinting'), translate('none_identity_is_a_random_first_party_cookie_the_visitor_can_clear')],
             [translate('do_not_track_and_global_privacy_control'), $values['analytics_respect_do_not_track'] ? translate('honoured_such_visits_are_not_recorded') : translate('not_honoured')],
-            [translate('cookie_consent'), $values['analytics_require_consent'] ? translate('required_before_anything_is_recorded') : translate('not_required')],
+            [translate('cookie_consent'), $isAskedFirst ? translate('required_before_anything_is_recorded') : translate('not_required')],
         ]" />
         <p class="k-note">{{ translate('event_properties_pass_through_the_same_redactor_the_monitoring_system_uses_so_a_password_an_otp_a_token_or_a_card_number_cannot_reach_these_tables') }}</p>
     </div>

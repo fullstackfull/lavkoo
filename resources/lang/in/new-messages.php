@@ -13031,4 +13031,12 @@ return [
 	'write_the_address_as_myfatoorah_gave_it_it_ends_in_myfatoorah_com' => 'पता वैसा ही लिखें जैसा माईफ़ातूराह ने दिया है। यह myfatoorah.com पर ख़त्म होता है',
 	'only_where_paymera_gave_the_shop_one_the_saved_key_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'केवल तब जब Paymera ने दी हो। सहेजी गई कुंजी कभी नहीं दिखाई जाती, और खाली छोड़ने पर वह वैसी ही रहती है',
 	'take_the_saved_key_away' => 'सहेजी गई कुंजी हटाएँ',
+	'consent_rule_by_country' => 'देश के अनुसार सहमति का नियम',
+	'when_a_visitor_is_asked' => 'आगंतुक से कब पूछा जाता है',
+	'before_measuring_advertising_and_marketing_messages' => 'माप, विज्ञापन और मार्केटिंग संदेशों से पहले',
+	'one_answer_for_all_three_nothing_waits_for_the_basket_the_sign_in_the_language_or_the_letters_of_an_order' => 'तीनों के लिए एक ही जवाब। बास्केट, साइन-इन, भाषा और ऑर्डर के संदेश इसका इंतज़ार कभी नहीं करते',
+	'ask_first' => 'पहले पूछें',
+	'tell_and_allow_to_refuse' => 'बताएँ, और मना करने दें',
+	'do_not_ask' => 'न पूछें',
+	'in_the_countries_of_the_european_union_the_european_economic_area_and_the_united_kingdom_a_visitor_is_always_asked_first_so_it_is_not_changed_here' => 'यूरोपीय संघ, यूरोपीय आर्थिक क्षेत्र और यूनाइटेड किंगडम के देशों में आगंतुक से हमेशा पहले पूछा जाता है, इसलिए यह यहाँ नहीं बदलता',
 ];

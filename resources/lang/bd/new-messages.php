@@ -13180,4 +13180,12 @@ return [
 	'write_the_address_as_myfatoorah_gave_it_it_ends_in_myfatoorah_com' => 'মাইফাতুরাহ যেভাবে দিয়েছে ঠিকানাটি সেভাবে লিখুন। এটি myfatoorah.com দিয়ে শেষ হয়',
 	'only_where_paymera_gave_the_shop_one_the_saved_key_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'শুধু Paymera দিয়ে থাকলে। সংরক্ষিত কী কখনো দেখানো হয় না, আর ঘর খালি রাখলে তা যেমন আছে তেমনই থাকে',
 	'take_the_saved_key_away' => 'সংরক্ষিত কী মুছে দিন',
+	'consent_rule_by_country' => 'দেশ অনুযায়ী সম্মতির নিয়ম',
+	'when_a_visitor_is_asked' => 'দর্শককে কখন জিজ্ঞেস করা হয়',
+	'before_measuring_advertising_and_marketing_messages' => 'মাপা, বিজ্ঞাপন ও মার্কেটিং বার্তার আগে',
+	'one_answer_for_all_three_nothing_waits_for_the_basket_the_sign_in_the_language_or_the_letters_of_an_order' => 'তিনটির জন্য একটিই উত্তর। ঝুড়ি, সাইন-ইন, ভাষা ও অর্ডারের বার্তা এর জন্য কখনো অপেক্ষা করে না',
+	'ask_first' => 'আগে জিজ্ঞেস করুন',
+	'tell_and_allow_to_refuse' => 'জানান, আর না বলার সুযোগ দিন',
+	'do_not_ask' => 'জিজ্ঞেস করবেন না',
+	'in_the_countries_of_the_european_union_the_european_economic_area_and_the_united_kingdom_a_visitor_is_always_asked_first_so_it_is_not_changed_here' => 'ইউরোপীয় ইউনিয়ন, ইউরোপীয় অর্থনৈতিক অঞ্চল ও যুক্তরাজ্যের দেশগুলোতে দর্শককে সবসময় আগে জিজ্ঞেস করা হয়, তাই এখানে এটি বদলানো যায় না',
 ];

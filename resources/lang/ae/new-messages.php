@@ -30765,4 +30765,12 @@ return [
 	'write_the_address_as_myfatoorah_gave_it_it_ends_in_myfatoorah_com' => 'اكتب العنوان كما أعطتك إياه ماي فاتورة. ينتهي بـ myfatoorah.com',
 	'only_where_paymera_gave_the_shop_one_the_saved_key_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'فقط إن أعطتك Paymera واحدًا. لا يُعرض المفتاح المحفوظ أبدًا، وترك الحقل فارغًا يبقيه كما هو',
 	'take_the_saved_key_away' => 'احذف المفتاح المحفوظ',
+	'consent_rule_by_country' => 'قاعدة الموافقة لكل بلد',
+	'when_a_visitor_is_asked' => 'متى يُسأل الزائر',
+	'before_measuring_advertising_and_marketing_messages' => 'قبل القياس والإعلانات ورسائل التسويق',
+	'one_answer_for_all_three_nothing_waits_for_the_basket_the_sign_in_the_language_or_the_letters_of_an_order' => 'إجابة واحدة للثلاثة. السلة وتسجيل الدخول واللغة ورسائل الطلب لا تنتظرها أبدًا',
+	'ask_first' => 'اسأل أولًا',
+	'tell_and_allow_to_refuse' => 'أخبره واسمح له بالرفض',
+	'do_not_ask' => 'لا تسأل',
+	'in_the_countries_of_the_european_union_the_european_economic_area_and_the_united_kingdom_a_visitor_is_always_asked_first_so_it_is_not_changed_here' => 'في بلدان الاتحاد الأوروبي والمنطقة الاقتصادية الأوروبية والمملكة المتحدة يُسأل الزائر أولًا دائمًا، ولذلك لا يتغير هذا هنا',
 ];

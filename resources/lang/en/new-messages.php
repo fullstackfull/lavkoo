@@ -23886,4 +23886,12 @@ return [
 	'write_the_address_as_myfatoorah_gave_it_it_ends_in_myfatoorah_com' => 'Write the address as MyFatoorah gave it to you. It ends in myfatoorah.com',
 	'only_where_paymera_gave_the_shop_one_the_saved_key_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'Only if Paymera gave you one. The saved key is never shown, and an empty field leaves it as it is',
 	'take_the_saved_key_away' => 'Remove the saved key',
+	'consent_rule_by_country' => 'Consent rule by country',
+	'when_a_visitor_is_asked' => 'When a visitor is asked',
+	'before_measuring_advertising_and_marketing_messages' => 'Before measuring, advertising and marketing messages',
+	'one_answer_for_all_three_nothing_waits_for_the_basket_the_sign_in_the_language_or_the_letters_of_an_order' => 'One answer for all three. The basket, the sign-in, the language and the letters about an order never wait for it',
+	'ask_first' => 'Ask first',
+	'tell_and_allow_to_refuse' => 'Tell, and allow to refuse',
+	'do_not_ask' => 'Do not ask',
+	'in_the_countries_of_the_european_union_the_european_economic_area_and_the_united_kingdom_a_visitor_is_always_asked_first_so_it_is_not_changed_here' => 'In the countries of the European Union, the European Economic Area and the United Kingdom a visitor is always asked first, so it is not changed here',
 ];

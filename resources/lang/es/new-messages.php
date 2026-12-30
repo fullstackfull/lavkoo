@@ -20357,4 +20357,12 @@ return [
 	'write_the_address_as_myfatoorah_gave_it_it_ends_in_myfatoorah_com' => 'Escriba la dirección tal como se la dio MyFatoorah. Termina en myfatoorah.com',
 	'only_where_paymera_gave_the_shop_one_the_saved_key_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'Solo si Paymera le dio una. La clave guardada nunca se muestra, y un campo vacío la deja como está',
 	'take_the_saved_key_away' => 'Quitar la clave guardada',
+	'consent_rule_by_country' => 'Regla de consentimiento por país',
+	'when_a_visitor_is_asked' => 'Cuándo se pregunta al visitante',
+	'before_measuring_advertising_and_marketing_messages' => 'Antes de medir, anunciar y enviar mensajes de marketing',
+	'one_answer_for_all_three_nothing_waits_for_the_basket_the_sign_in_the_language_or_the_letters_of_an_order' => 'Una sola respuesta para los tres. La cesta, el inicio de sesión, el idioma y los mensajes de un pedido nunca la esperan',
+	'ask_first' => 'Preguntar primero',
+	'tell_and_allow_to_refuse' => 'Informar y permitir rechazar',
+	'do_not_ask' => 'No preguntar',
+	'in_the_countries_of_the_european_union_the_european_economic_area_and_the_united_kingdom_a_visitor_is_always_asked_first_so_it_is_not_changed_here' => 'En los países de la Unión Europea, el Espacio Económico Europeo y el Reino Unido siempre se pregunta primero al visitante, por eso no se cambia aquí',
 ];
