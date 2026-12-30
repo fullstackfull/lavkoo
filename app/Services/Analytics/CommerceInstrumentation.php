@@ -50,7 +50,7 @@ class CommerceInstrumentation
             orderId: (int) $refund->order_id,
             refundId: (int) $refund->id,
             amount: (float) $refund->amount,
-            currency: Order::where('id', $refund->order_id)->value('currency_code'),
+            currency: Order::withoutGlobalScopes()->find($refund->order_id)?->currency_code,
         )));
         Wishlist::created(fn (Wishlist $wishlist) => $this->safely(fn () => $this->analytics->wishlistAdded((int) $wishlist->product_id)));
         // The compare tray is written through the model from the web controller and would be

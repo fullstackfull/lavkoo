@@ -20,7 +20,9 @@ final class TheSellersSystemHearsOfEveryWriterTest extends PosTillTestCase
 
         (require database_path('migrations/2025_06_26_233404_add_stock_limit_to_sellers_table.php'))->up();
         DB::table('sellers')->where('id', self::SELLER_ID)->update(['stock_limit' => 5]);
-        $this->mock(SellerWebhookDispatcher::class)->shouldReceive('dispatch')->andReturnUsing(function (mixed $seller, string $event, array $payload): void {
+        $dispatcher = $this->mock(SellerWebhookDispatcher::class);
+        $dispatcher->shouldReceive('isAwaited')->andReturn(true);
+        $dispatcher->shouldReceive('dispatch')->andReturnUsing(function (mixed $seller, string $event, array $payload): void {
             $this->told[] = [$event, $payload];
         });
     }

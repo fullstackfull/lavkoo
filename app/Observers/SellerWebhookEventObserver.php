@@ -114,8 +114,11 @@ class SellerWebhookEventObserver
     public function productStockMoved(ProductStockMoved $moved): void
     {
         try {
+            if ($moved->after >= $moved->before) {
+                return;
+            }
             $product = Product::withoutGlobalScopes()->find($moved->productId);
-            if ($product !== null && $product->added_by === 'seller') {
+            if ($product !== null && $product->added_by === 'seller' && $this->dispatcher->isAwaited(sellerId: $product->user_id, event: 'product.stock_low')) {
                 $this->tellThatItFellBelow(product: $product, before: $moved->before, after: $moved->after);
             }
         } catch (Throwable $failure) {
