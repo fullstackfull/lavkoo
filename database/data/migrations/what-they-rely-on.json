@@ -2208,5 +2208,15 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_04_01_100000_find_the_basket_of_one_customer": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "cart_shippings": [],
+            "carts": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }
