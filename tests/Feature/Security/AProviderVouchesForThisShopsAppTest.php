@@ -56,6 +56,7 @@ final class AProviderVouchesForThisShopsAppTest extends TestCase
                 'google, for the app' => ['google', ['aud' => 'our-app', 'azp' => 'our-app'], true],
                 'google, for the website' => ['google', ['aud' => 'our-website'], true],
                 'google, for another app' => ['google', ['aud' => 'another-app', 'azp' => 'another-app'], false],
+                'google, for another app, asked for by ours' => ['google', ['aud' => 'another-app', 'azp' => 'our-app'], false],
                 'google, for nobody named' => ['google', [], false],
                 'facebook, for the app' => ['facebook', ['id' => 'our-app'], true],
                 'facebook, for another app' => ['facebook', ['id' => 'another-app'], false],
@@ -113,6 +114,15 @@ final class AProviderVouchesForThisShopsAppTest extends TestCase
 
             parse_str($this->asked[0]['request']->getUri()->getQuery(), $query);
             $this->assertSame(['/me', 'token&fields=other', 'id,name,email'], [$this->asked[0]['request']->getUri()->getPath(), $query['access_token'], $query['fields']]);
+        }
+    }
+
+    public function test_a_list_in_the_place_of_a_token_is_refused_in_words(): void
+    {
+        $sent = ['token' => 'a-token', 'unique_id' => 'layla', 'email' => 'layla@example.test', 'medium' => 'google'];
+
+        foreach (['token', 'unique_id'] as $field) {
+            $this->postJson(self::DOORS['the address of the app'], [$field => ['a', 'b']] + $sent)->assertForbidden()->assertJsonPath('errors.0.code', $field);
         }
     }
 

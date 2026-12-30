@@ -18,6 +18,7 @@ use App\Services\Identity\WhoAProviderVouchesFor;
 use App\Services\SocialLoginConfirmationService;
 use App\Utils\CartManager;
 use App\Utils\Helpers;
+use Illuminate\Validation\Rule;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -200,8 +201,8 @@ class SocialAuthController extends Controller
     public function customerSocialLogin(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'token' => 'required',
-            'unique_id' => 'required',
+            'token' => 'required|string',
+            'unique_id' => ['required', Rule::prohibitedIf(static fn (): bool => is_array($request['unique_id']))],
             'email' => 'required_if:medium,google,facebook',
             'medium' => 'required|in:google,facebook,apple',
         ]);

@@ -92,11 +92,7 @@ class WhoAProviderVouchesFor
     /** @return array<string, mixed> */
     private function google(string $token): array
     {
-        $this->refuseUnlessMadeForUs(medium: self::GOOGLE, madeFor: function () use ($token): array {
-            $answer = $this->get(url: 'https://oauth2.googleapis.com/tokeninfo', query: ['access_token' => $token]);
-
-            return [$answer['aud'] ?? null, $answer['azp'] ?? null];
-        });
+        $this->refuseUnlessMadeForUs(medium: self::GOOGLE, madeFor: fn (): array => [$this->get(url: 'https://oauth2.googleapis.com/tokeninfo', query: ['access_token' => $token])['aud'] ?? null]);
 
         return $this->get(url: 'https://www.googleapis.com/oauth2/v3/userinfo', query: ['access_token' => $token]);
     }
