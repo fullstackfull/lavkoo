@@ -11,8 +11,6 @@ use Illuminate\Support\Facades\Log;
 /** One order as the courier Delivery Syria is told about it, whether the checkout sends it or a person of the administration does. */
 class ParcelOfAnOrder
 {
-    private const NAME_OF_THE_METHOD = 'DeliverySyria';
-
     public function __construct(
         private readonly DeliverySyriaConfigService $config,
         private readonly StorefrontShippingMethods $methods,
@@ -28,8 +26,12 @@ class ParcelOfAnOrder
 
         $method = ShippingMethod::where(['id' => $order->shipping_method_id, 'status' => 1])->first();
 
-        // The method is known by its name and not by its id, as agreed with the courier.
-        if ($method === null || (string) $method->name !== self::NAME_OF_THE_METHOD) {
+        if ($method === null || !MethodOfTheCourier::is(method: $method)) {
+            return null;
+        }
+
+        // A till or a channel may write an order without an address: the courier has nowhere to go with it.
+        if (empty($order->shipping_address_data)) {
             return null;
         }
 

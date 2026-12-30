@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\ShippingMethod;
+use App\Services\DeliverySyria\MethodOfTheCourier;
 use App\Services\Markets\NewMarketShipping;
 use App\Services\Storefront\StorefrontShippingMethods;
 use Illuminate\Foundation\Http\FormRequest;
@@ -26,6 +27,7 @@ class ShippingMethodRequest extends FormRequest
             'duration' => 'required',
             // Money a customer pays: `numeric` was asked here from the first commit and a bound never was. ShippingMethod::COST_RULES.
             'cost' => ShippingMethod::COST_RULES,
+            MethodOfTheCourier::FIELD => ['nullable', Rule::in([MethodOfTheCourier::CHOICE])],
             ...$this->mayNameAMarket() ? [StorefrontShippingMethods::COLUMN => ['nullable', Rule::in(array_keys($this->newMarkets()->marketsToChooseFrom()))]] : [],
         ];
     }
@@ -34,6 +36,12 @@ class ShippingMethodRequest extends FormRequest
     public function market(): ?string
     {
         return $this->mayNameAMarket() ? $this->validated(StorefrontShippingMethods::COLUMN) ?? $this->newMarkets()->marketOfWhoWorksForNoOther() : null;
+    }
+
+    /** Null where the form did not ask, which is every form of a shop that works with no courier company. */
+    public function carriedBy(): ?string
+    {
+        return $this->has(MethodOfTheCourier::FIELD) ? (string) $this->validated(MethodOfTheCourier::FIELD) : null;
     }
 
     /** A method that exists keeps the market it was made for. */
