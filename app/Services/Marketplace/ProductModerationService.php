@@ -22,7 +22,8 @@ use Illuminate\Support\Facades\Schema;
  *   approved       -> request_status 1  (live and sellable)
  *   rejected       -> request_status 2  (denied; a resubmit is a new pending)
  *   needs_changes  -> request_status 2  (denied, but the seller is told what to fix and may resubmit)
- *   suspended      -> status 0          (an approved product taken offline; request_status untouched)
+ *   suspended      -> status 0          (an approved product taken offline; request_status untouched, and `suspended_at` holds it there)
+ *   lifted         -> status 1          (the platform puts a suspended product back; nobody else can)
  *
  * Every decision is written to the unified audit log, so product governance shares the same trail as
  * settlements and payouts rather than keeping a private one.
@@ -33,6 +34,7 @@ class ProductModerationService
     public const ACTION_REJECTED = 'rejected';
     public const ACTION_NEEDS_CHANGES = 'needs_changes';
     public const ACTION_SUSPENDED = 'suspended';
+    public const ACTION_LIFTED = 'suspension_lifted';
 
     /** The structured reasons a moderator can cite, from the spec's own list. */
     public const REASONS = [
@@ -41,13 +43,13 @@ class ProductModerationService
         'prohibited_item', 'poor_description', 'other',
     ];
 
-    public function __construct(private readonly AuditLogger $audit)
+    public function __construct(private readonly AuditLogger $audit, private readonly ProductSuspension $suspension)
     {
     }
 
     public function approve(int|string $productId, ?string $note = null): ?ProductModerationEvent
     {
-        return $this->decide($productId, self::ACTION_APPROVED, newRequestStatus: 1, note: $note);
+        return $this->decide($productId, self::ACTION_APPROVED, newRequestStatus: 1, suspended: false, note: $note);
     }
 
     /**
@@ -68,7 +70,13 @@ class ProductModerationService
     /** Take an already-approved product offline without denying it. Toggles `status`, not request_status. */
     public function suspend(int|string $productId, array $reasonCodes = [], ?string $note = null): ?ProductModerationEvent
     {
-        return $this->decide($productId, self::ACTION_SUSPENDED, deactivate: true, reasonCodes: $reasonCodes, note: $note);
+        return $this->decide($productId, self::ACTION_SUSPENDED, status: 0, suspended: true, reasonCodes: $reasonCodes, note: $note);
+    }
+
+    /** Put a suspended product back on sale. */
+    public function lift(int|string $productId, ?string $note = null): ?ProductModerationEvent
+    {
+        return $this->decide($productId, self::ACTION_LIFTED, status: 1, suspended: false, note: $note);
     }
 
     /**
@@ -79,7 +87,8 @@ class ProductModerationService
         int|string $productId,
         string $action,
         ?int $newRequestStatus = null,
-        bool $deactivate = false,
+        ?int $status = null,
+        ?bool $suspended = null,
         array $reasonCodes = [],
         ?string $note = null,
     ): ?ProductModerationEvent {
@@ -95,18 +104,22 @@ class ProductModerationService
         // Keep only reasons from the known list; a typo'd code should not become a silent category.
         $reasonCodes = array_values(array_intersect($reasonCodes, self::REASONS));
 
-        return DB::transaction(function () use ($product, $action, $newRequestStatus, $deactivate, $reasonCodes, $note) {
+        return DB::transaction(function () use ($product, $action, $newRequestStatus, $status, $suspended, $reasonCodes, $note) {
             $previous = (int) $product->request_status;
 
             $updates = [];
             if ($newRequestStatus !== null) {
                 $updates['request_status'] = $newRequestStatus;
             }
-            if ($deactivate) {
-                $updates['status'] = 0;
+            if ($status !== null) {
+                $updates['status'] = $status;
+            }
+            if ($suspended !== null && $this->suspension->isKept()) {
+                $updates['suspended_at'] = $suspended ? now() : null;
             }
             if ($updates) {
                 Product::where('id', $product->id)->update($updates);
+                cacheRemoveByType(type: 'products');
             }
 
             $moderator = auth('admin')->user();

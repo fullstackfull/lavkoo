@@ -8,6 +8,7 @@ use App\Contracts\Repositories\TranslationRepositoryInterface;
 use App\Exceptions\PlatformAdminApiException;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\Marketplace\ProductSuspension;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Media\MediaSpecifications;
 use App\Services\PlatformAdmin\PlatformAdminPresenter;
@@ -267,7 +268,7 @@ final class PlatformOwnProducts
             throw PlatformAdminApiException::notPossible(reason: self::NO_PRICE);
         }
 
-        if ($isVisible && (int) $product->request_status !== 1) {
+        if ($isVisible && ((int) $product->request_status !== 1 || app(ProductSuspension::class)->holds(productId: $productId))) {
             throw PlatformAdminApiException::notPossible(reason: self::NOT_APPROVED);
         }
 

@@ -4,6 +4,7 @@ namespace App\Services\SellerAutomation\Actions;
 
 use App\Models\Product;
 use App\Models\SellerAutomationAction as ActionRecord;
+use App\Services\Marketplace\ProductSuspension;
 use App\Services\AuditLogger;
 use App\Services\Marketplace\SellerPrincipal;
 use App\Services\SellerAutomation\AutomationAction;
@@ -64,6 +65,10 @@ class PublishListingAction implements AutomationAction
 
         if ((int) $subject->request_status !== self::APPROVED) {
             return ['ok' => false, 'reason' => 'automation_reason_not_approved', 'label' => $subject->getRawOriginal('name')];
+        }
+
+        if (app(ProductSuspension::class)->holds(productId: $subject->id)) {
+            return ['ok' => false, 'reason' => 'automation_reason_suspended_by_the_platform', 'label' => $subject->getRawOriginal('name')];
         }
 
         if ((int) $subject->current_stock <= 0) {

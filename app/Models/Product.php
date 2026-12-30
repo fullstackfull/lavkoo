@@ -6,6 +6,7 @@ use App\Models\Concerns\KeepsFieldsForItsOwner;
 use App\Models\Scopes\SellerMarketProductScope;
 use App\Models\Scopes\StaffCountryProductScope;
 use App\Services\Catalog\ProductAsOthersReadIt;
+use App\Services\Marketplace\ProductSuspension;
 use App\Services\Privacy\ReaderOfTheAnswer;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Traits\CacheManagerTrait;
@@ -141,6 +142,7 @@ class Product extends Model
      */
     protected $casts = [
         'user_id' => 'integer',
+        'suspended_at' => 'datetime',
         'shop_id' => 'integer',
         'added_by' => 'string',
         'name' => 'string',
@@ -193,7 +195,7 @@ class Product extends Model
     ];
 
     /** The owning country and the company that sells it are storefront rules, not part of what the apps read: no payload changes when the columns appear. */
-    protected $hidden = ['storefront_country', 'legal_entity_id'];
+    protected $hidden = ['storefront_country', 'legal_entity_id', 'suspended_at'];
 
     protected $appends = ['scan_code', 'is_shop_temporary_close', 'thumbnail_full_url', 'preview_file_full_url', 'color_images_full_url', 'meta_image_full_url', 'images_full_url', 'digital_file_ready_full_url'];
 
@@ -537,6 +539,13 @@ class Product extends Model
     protected static function boot(): void
     {
         parent::boot();
+
+        // Whatever door this write came through: a product the platform suspended goes on sale by its lift and by nothing else.
+        static::updating(static function (self $product): void {
+            if ($product->isDirty('status') && (int) $product->status === 1 && app(ProductSuspension::class)->holds($product->getKey())) {
+                $product->status = 0;
+            }
+        });
 
         static::saved(function ($model) {
             cacheRemoveByType(type: 'products');

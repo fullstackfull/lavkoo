@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\Translation;
 use App\Rules\DisallowedExtension;
 use App\Rules\StoredFileNames;
+use App\Services\Marketplace\ProductSuspension;
 use App\Services\DigitalProductFileService;
 use App\Utils\Convert;
 use App\Services\Money\TheStoresExchangeRate;
@@ -701,6 +702,9 @@ class ProductController extends Controller
         $product = Product::ofSeller(sellerId: $seller['id'])->find($request->id);
         if (!$product) {
             return $this->recordNotFound(code: 'product', message: 'product_not_found');
+        }
+        if ((int) $request->status === 1 && $suspension = app(ProductSuspension::class)->refusal(productId: $product->id)) {
+            return response()->json(['message' => $suspension], 403);
         }
         $product->status = $request->status;
         $product->save();

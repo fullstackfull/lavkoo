@@ -35,6 +35,8 @@ use App\Http\Requests\ProductAddRequest;
 use App\Http\Requests\ProductEditImageRequest;
 use App\Http\Requests\ProductUpdateRequest;
 use App\Repositories\DigitalProductPublishingHouseRepository;
+use App\Services\Marketplace\ProductModerationService;
+use App\Services\Marketplace\ProductSuspension;
 use App\Services\Catalog\BulkImportCountry;
 use App\Services\Catalog\PriceAsItIsMet;
 use App\Services\Catalog\ProductAtAGlance;
@@ -699,6 +701,9 @@ class ProductController extends BaseController
             $success = $product->added_by == 'seller' && ($product['request_status'] == 0 || $product['request_status'] == 2) ? 0 : 1;
         }
         $updateData = ['status' => $status];
+        if ($success && $status == 1 && app(ProductSuspension::class)->holds(productId: $productId)) {
+            app(ProductModerationService::class)->lift(productId: $productId);
+        }
         $data = $success ? $this->productRepo->update(id: $productId, data: $updateData) : null;
 
         return response()->json([
