@@ -62,7 +62,7 @@ body.lk :is(h1, h2, h3, h4, h5, h6) { color: var(--lk-text); font-weight: var(--
 body.lk :is(small, .small) { font-size: max(80%, calc(12.5px * var(--lk-scale, 1))); }
 body.lk :is(div, p, span, li, label, small, b, strong, th, td, dt, dd):where(:not(.badge, [class*="badge-"], [class*="ml-"], [class*="for-discount"])) { color: inherit; }
 body.lk .container { max-width: calc(var(--lk-container) + 30px); }
-body.lk ::selection { background: var(--lk-sand); color: var(--lk-pane-over); }
+body.lk ::selection { background: var(--lk-primary); color: var(--lk-on-primary); }
 body.lk :focus-visible { outline: 2.5px solid var(--lk-primary); outline-offset: 3px; border-radius: 8px; }
 
 // The utilities older pages colour themselves with.
