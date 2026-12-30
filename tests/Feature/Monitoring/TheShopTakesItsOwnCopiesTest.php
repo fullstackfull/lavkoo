@@ -195,19 +195,19 @@ class TheShopTakesItsOwnCopiesTest extends TestCase
         $this->assertTrue($isDue());
         $row('success', '/somewhere/else/by-another-script.sql');
         $this->assertTrue($isDue());
-        $row('failed', $this->nameOfACopy(taken: '20260101-030000'));
-        $row('failed', $this->nameOfACopy(taken: '20260101-030001'));
+        $row('failed', $this->nameOfACopy(taken: '20260101_030000'));
+        $row('failed', $this->nameOfACopy(taken: '20260101_030001'));
         $this->assertTrue($isDue());
-        $row('failed', $this->nameOfACopy(taken: '20260101-030002'));
+        $row('failed', $this->nameOfACopy(taken: '20260101_030002'));
         $this->assertFalse($isDue());
 
         $this->travelTo(now()->addDay()->setTime(2, 20));
         $this->assertFalse($isDue());
         $this->travelTo(now()->setTime(3, 20));
         $this->assertTrue($isDue());
-        $row('success', $this->copies . '/shop-backup-of-another-shop-20260101-030004.sealed');
+        $row('success', $this->copies . '/shop-backup-of-another-shop-20260101_030004.sealed');
         $this->assertTrue($isDue());
-        $row('success', $this->nameOfACopy(taken: '20260101-030005'));
+        $row('success', $this->nameOfACopy(taken: '20260101_030005'));
         $this->assertFalse($isDue());
     }
 
@@ -268,12 +268,12 @@ class TheShopTakesItsOwnCopiesTest extends TestCase
         $this->needARealDatabase();
         Storage::fake('backup_outside');
         config(['monitoring.backup.outside' => true, 'filesystems.disks.backup_outside.driver' => 'local']);
-        foreach (['20200101-030000', '20200102-030000'] as $old) {
+        foreach (['20200101_030000', '20200102_030000'] as $old) {
             file_put_contents($this->nameOfACopy(taken: $old), 'old');
             Storage::disk('backup_outside')->put(basename($this->nameOfACopy(taken: $old)), 'old');
         }
         // Another shop of the same account uses the same places, and its copies stopped long ago.
-        $ofAnother = 'shop-backup-of-another-shop-20200101-030000.sealed';
+        $ofAnother = 'shop-backup-of-another-shop-20200101_030000.sealed';
         file_put_contents("{$this->copies}/{$ofAnother}", 'theirs');
         Storage::disk('backup_outside')->put($ofAnother, 'theirs');
         $theirLock = fopen($this->copies . '/.shop-backup-of-another-shop-lock', 'c');
@@ -284,6 +284,7 @@ class TheShopTakesItsOwnCopiesTest extends TestCase
 
         $row = DB::table('monitoring_backups')->sole();
         $this->assertSame(['success', filesize($row->destination)], [$row->status, (int) $row->size_bytes]);
+        $this->assertMatchesRegularExpression('/\d{8}_\d{6}\.sealed$/', $row->destination, 'the page takes a longer row of digits for the number of a card and hides it');
         $left = array_values(array_diff(scandir($this->copies), ['.', '..']));
         $this->assertEqualsCanonicalizing([basename($this->lockFile()), '.shop-backup-of-another-shop-lock', 'a-file-of-the-owner.zip', $ofAnother, basename($row->destination)], $left);
         $this->assertEqualsCanonicalizing([$ofAnother, basename($row->destination)], Storage::disk('backup_outside')->files());

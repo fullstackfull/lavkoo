@@ -63,7 +63,7 @@ class ShopBackup
     public function take(): array
     {
         $began = Clock::now();
-        $path = $this->plan->directory() . '/' . $this->prefix() . $began->format('Ymd-His') . '.sealed';
+        $path = $this->plan->directory() . '/' . $this->prefix() . $began->format('Ymd_His') . '.sealed';
         $removed = 0;
         $outsideError = null;
 
@@ -285,7 +285,7 @@ class ShopBackup
         }
 
         arsort($dated);
-        $limit = Clock::now()->subDays($this->plan->keepDays())->format('Ymd-His');
+        $limit = Clock::now()->subDays($this->plan->keepDays())->format('Ymd_His');
 
         return array_keys(array_filter(array_slice($dated, 1, null, true), static fn (string $taken): bool => $taken < $limit));
     }
@@ -293,7 +293,7 @@ class ShopBackup
     /** When a copy of THIS shop was taken, by its name, and null for every other file. */
     private function dateIn(string $name): ?string
     {
-        return preg_match('/^' . preg_quote($this->prefix(), '/') . '(\d{8}-\d{6})\.sealed$/', $name, $match) === 1 ? $match[1] : null;
+        return preg_match('/^' . preg_quote($this->prefix(), '/') . '(\d{8}_\d{6})\.sealed$/', $name, $match) === 1 ? $match[1] : null;
     }
 
     private function prefix(): string
