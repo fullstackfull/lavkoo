@@ -3,6 +3,7 @@
 namespace App\Services\Identity;
 
 use App\Services\Platform\Policy;
+use Illuminate\Support\Facades\Cache;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Container\Attributes\Scoped;
@@ -44,8 +45,23 @@ final class SignInOfAnApp
         $this->write(person: $person, values: self::keepsDigests($person)
             ? [self::TOKEN => self::digestOf($token), self::USED_AT => now()]
             : [self::TOKEN => $token]);
+        Cache::put(self::keyOf($person), self::digestOf($token), now()->addMinutes(ProofBeforeAWeightyChange::MINUTES_A_SIGN_IN_COUNTS));
 
         return $token;
+    }
+
+    /** Whether the sign-in this person holds was given to them a moment ago. */
+    public function hasJustBegun(Model $person): bool
+    {
+        $kept = (string) $person->getAttribute(self::TOKEN);
+        $given = Cache::get(self::keyOf($person));
+
+        return $kept !== '' && is_string($given) && hash_equals($given, self::isADigest($kept) ? $kept : self::digestOf($kept));
+    }
+
+    private static function keyOf(Model $person): string
+    {
+        return 'signed_in_a_moment_ago|' . $person->getTable() . '|' . $person->getKey();
     }
 
     /** Whoever holds this token among the people asked about, or nobody. */

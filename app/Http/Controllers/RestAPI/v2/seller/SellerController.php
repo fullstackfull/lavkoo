@@ -23,6 +23,7 @@ use App\Models\OrderTransaction;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Services\Identity\ANewPassword;
+use App\Services\Identity\ProofBeforeAWeightyChange;
 use App\Traits\ClosesASellerAccountOnlyWhenNothingIsOutstanding;
 use App\Traits\SellerOwnedRecords;
 use Illuminate\Support\Facades\Validator;
@@ -159,6 +160,10 @@ class SellerController extends Controller
             return response()->json([
                 'auth-001' => translate('Your existing session token does not authorize you any more')
             ], 401);
+        }
+
+        if ($request['password'] != null && app(ProofBeforeAWeightyChange::class)->isMissingForSeller(seller: Seller::query()->findOrFail($seller['id']), request: $request)) {
+            return response()->json(['message' => ProofBeforeAWeightyChange::sentence()], 403);
         }
 
         $old_image = Seller::where(['id' => $seller['id']])->first()->image;

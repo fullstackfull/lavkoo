@@ -107,7 +107,7 @@ final class ANewPasswordEndsTheOtherSessionsTest extends TestCase
         $typed = ['password' => self::NEW, 'confirm_password' => self::NEW];
 
         return [
-            'the profile of the panel' => [static fn (self $test) => $test->patch('/vendor/profile/update/' . WholeShop::SHOP_ID, $typed)->assertOk(), true],
+            'the profile of the panel' => [static fn (self $test) => $test->patch('/vendor/profile/update/' . WholeShop::SHOP_ID, $typed + ['current_password' => self::OLD])->assertOk(), true],
             'a reset by the link of the panel' => [static function (self $test) use ($typed): void {
                 DB::table('password_resets')->insert(['identity' => 'owner@example.test', 'token' => 'the-link', 'user_type' => 'seller', 'created_at' => now()]);
                 $test->post(route('vendor.auth.forgot-password.reset-password'), ['reset_token' => 'the-link'] + $typed)->assertRedirect();
@@ -140,7 +140,7 @@ final class ANewPasswordEndsTheOtherSessionsTest extends TestCase
         $token = str_repeat('of-the-app', 5);
         DB::table('sellers')->where('id', WholeShop::SHOP_ID)->update(['auth_token' => SignInOfAnApp::digestOf($token)]);
 
-        $new = $this->putJson('/api/v3/seller/seller-update', ['f_name' => 'A', 'l_name' => 'B', 'phone' => '0555555555', 'bank_name' => 'N', 'branch' => 'N', 'account_no' => '1', 'holder_name' => 'H', 'password' => self::NEW], ['Authorization' => "Bearer $token"])->assertOk()->json('token');
+        $new = $this->putJson('/api/v3/seller/seller-update', ['f_name' => 'A', 'l_name' => 'B', 'phone' => '0555555555', 'bank_name' => 'N', 'branch' => 'N', 'account_no' => '1', 'holder_name' => 'H', 'password' => self::NEW, 'current_password' => self::OLD], ['Authorization' => "Bearer $token"])->assertOk()->json('token');
 
         $this->assertFalse($this->isLetInAs('seller', $elsewhere));
         $this->getJson('/api/v3/seller/seller-info', ['Authorization' => "Bearer $token"])->assertUnauthorized();

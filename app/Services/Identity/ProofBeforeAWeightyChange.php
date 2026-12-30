@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\RateLimiter;
 /**
  * Before the password of a customer is replaced, or the e-mail address or the number their account is reached by, whoever asks proves that they are the
  * customer: with the present password, or by having signed in a moment ago. The second one is the way of an account whose password nobody knows
- * ({@see PasswordOfAProviderAccount}) and of a release of the app that has no field for the first. An open session alone is no proof.
+ * ({@see PasswordOfAProviderAccount}) and of a release of the app that has no field for the first. An open session alone is no proof. A seller who
+ * replaces the password of the shop proves the same.
  */
 final readonly class ProofBeforeAWeightyChange
 {
@@ -23,13 +24,23 @@ final readonly class ProofBeforeAWeightyChange
 
     private const WRONG_PASSWORDS = 5;
 
-    public function __construct(private PasswordBehindASession $sessions)
+    public function __construct(private PasswordBehindASession $sessions, private SignInOfAnApp $signIns)
     {
     }
 
     public function isMissing(Model $customer, Request $request): bool
     {
-        return $this->isWeighty(customer: $customer, request: $request) && !$this->hasJustSignedIn(request: $request) && !$this->isGiven(customer: $customer, request: $request);
+        return $this->isWeighty(customer: $customer, request: $request) && !$this->hasJustSignedIn(request: $request) && !$this->isGiven(person: $customer, request: $request);
+    }
+
+    /** For a request that replaces the password of this seller. */
+    public function isMissingForSeller(Model $seller, Request $request): bool
+    {
+        $hasJustSignedIn = $request->is('api/*')
+            ? $this->signIns->hasJustBegun(person: $seller)
+            : self::isAMomentAgo($this->sessions->signedInAt(guard: 'seller'));
+
+        return !$hasJustSignedIn && !$this->isGiven(person: $seller, request: $request);
     }
 
     /** Tells the address the account was reached by until now, so that a change its owner did not make is seen by them. The change is made already: a letter that cannot be sent is reported and spoils nothing. */
@@ -64,20 +75,23 @@ final readonly class ProofBeforeAWeightyChange
 
     private function hasJustSignedIn(Request $request): bool
     {
-        $since = $request->is('api/*') ? $request->user()?->token()?->created_at : $this->sessions->signedInAt(guard: 'customer');
+        return self::isAMomentAgo($request->is('api/*') ? $request->user()?->token()?->created_at : $this->sessions->signedInAt(guard: 'customer'));
+    }
 
+    private static function isAMomentAgo(mixed $since): bool
+    {
         return $since !== null && Carbon::parse($since)->gt(now()->subMinutes(self::MINUTES_A_SIGN_IN_COUNTS));
     }
 
-    private function isGiven(Model $customer, Request $request): bool
+    private function isGiven(Model $person, Request $request): bool
     {
         $typed = $request[self::FIELD];
-        $tries = 'present-password|' . $customer->getKey();
+        $tries = 'present-password|' . $person->getTable() . '|' . $person->getKey();
         if (!is_string($typed) || $typed === '' || RateLimiter::tooManyAttempts($tries, self::WRONG_PASSWORDS)) {
             return false;
         }
 
-        if (Hash::check($typed, (string) $customer['password'])) {
+        if (Hash::check($typed, (string) $person['password'])) {
             RateLimiter::clear($tries);
 
             return true;

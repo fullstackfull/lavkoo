@@ -306,7 +306,7 @@ class VendorStaffPermissionsTest extends VendorPanelTestCase
     /** @return array<string, string> a valid password form: the panel posts the new password twice */
     private function passwordForm(): array
     {
-        return ['password' => self::NEW_PASSWORD, 'confirm_password' => self::NEW_PASSWORD];
+        return ['password' => self::NEW_PASSWORD, 'confirm_password' => self::NEW_PASSWORD, 'current_password' => self::OWN_PASSWORD];
     }
 
     /** @return array<string, string> a valid profile form */

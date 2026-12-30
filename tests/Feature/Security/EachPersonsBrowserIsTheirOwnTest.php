@@ -101,7 +101,7 @@ class EachPersonsBrowserIsTheirOwnTest extends VendorPanelTestCase
         $this->saveTheBrowser(self::STAFF_BROWSER);
         $this->flushSession();
 
-        $this->signInAs(self::SELLER)->patchJson('/vendor/profile/update/' . self::SELLER, ['password' => 'Another-Pass-1!', 'confirm_password' => 'Another-Pass-1!'])->assertOk();
+        $this->signInAs(self::SELLER)->patchJson('/vendor/profile/update/' . self::SELLER, ['password' => 'Another-Pass-1!', 'confirm_password' => 'Another-Pass-1!', 'current_password' => self::OWN_PASSWORD])->assertOk();
 
         $this->assertSame([self::STAFF_BROWSER], $this->toldOf(SellerPushSubject::Orders));
     }
