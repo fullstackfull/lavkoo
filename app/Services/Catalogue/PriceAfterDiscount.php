@@ -25,6 +25,13 @@ final class PriceAfterDiscount
         return $products->orderByRaw($price . ($direction === 'desc' ? ' desc' : ' asc'), $bindings);
     }
 
+    public static function sortByNearness(Builder $products, float $to): Builder
+    {
+        [$price, $bindings] = self::written();
+
+        return $products->orderByRaw("ABS(ROUND($price, 4) - (? + 0))", [...$bindings, round($to, 4)]);
+    }
+
     /** Only the products whose price lies between the two, in the shop's own money; an end that is not given narrows nothing. */
     public static function between(Builder $products, float|int|null $from, float|int|null $to): Builder
     {

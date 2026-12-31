@@ -272,6 +272,7 @@ Route::get('/cash', function () {
                 Route::any('suggestion-product', 'get_suggestion_product');
                 Route::get('details/{slug}', 'getProductDetails');
                 Route::get('related-products/{slug}', 'get_related_products');
+                Route::get('bought-together/{slug}', 'getBoughtTogether');
                 Route::get('best-sellings', 'getBestSellingProducts');
                 Route::get('home-categories', 'get_home_categories');
                 Route::get('discounted-product', 'get_discounted_product');

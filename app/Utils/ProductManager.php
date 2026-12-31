@@ -17,6 +17,7 @@ use App\Services\Catalogue\PriceAfterDiscount;
 use App\Services\Catalogue\PriceFilter;
 use App\Services\Catalogue\ProductFilters;
 use App\Services\Catalogue\RatingFilter;
+use App\Services\Catalogue\SimilarProducts;
 use Closure;
 use Exception;
 use Illuminate\Support\Facades\Request as FacadesRequest;
@@ -343,14 +344,12 @@ class ProductManager
     {
         $user = Helpers::getCustomerInformation($request);
         $product = Product::find($product_id);
-        $products = Product::active()->with(['rating', 'flashDealProducts.flashDeal', 'tags', 'seller.shop', 'clearanceSale' => function ($query) {
+        $products = SimilarProducts::of(product: $product)->with(['rating', 'flashDealProducts.flashDeal', 'tags', 'seller.shop', 'clearanceSale' => function ($query) {
             return $query->active();
         }])
             ->withCount(['reviews', 'wishList' => function ($query) use ($user) {
                 $query->where('customer_id', $user != 'offline' ? $user->id : '0');
             }])
-            ->where('category_ids', $product->category_ids)
-            ->where('id', '!=', $product->id)
             ->limit(10)
             ->get();
 

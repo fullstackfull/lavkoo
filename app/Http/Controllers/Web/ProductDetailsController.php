@@ -7,9 +7,12 @@ use App\Contracts\Repositories\OrderDetailRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\ReviewRepositoryInterface;
 use App\Http\Controllers\Controller;
+use App\Models\Product;
 use App\Models\ProductSeo;
+use App\Models\Review;
 use App\Repositories\DealOfTheDayRepository;
 use App\Repositories\WishlistRepository;
+use App\Services\Catalogue\SimilarProducts;
 use App\Services\ProductService;
 use App\Traits\LeavesAMissingPage;
 use App\Traits\ProductTrait;
@@ -24,6 +27,8 @@ class ProductDetailsController extends Controller
     use LeavesAMissingPage;
 
     use ProductTrait;
+
+    private const SIMILAR_PRODUCTS = 12;
 
     public function __construct(
         private readonly ProductRepositoryInterface        $productRepo,
@@ -106,41 +111,22 @@ class ProductDetailsController extends Controller
                 offset: 1
             );
 
-            if ($product['added_by'] == 'seller') {
-                $productsForReview = $this->productRepo->getWebListWithScope(
-                    scope: 'active',
-                    filters: ['added_by' => $product['added_by'], 'seller_id' => $product['user_id']],
-                    withCount: ['reviews' => 'reviews']
-                );
-            } else {
-                $productsForReview = $this->productRepo->getWebListWithScope(
-                    scope: 'active',
-                    filters: ['added_by' => 'in_house', 'seller_id' => $product['user_id']],
-                    withCount: ['reviews' => 'reviews']
-                );
-            }
-
-            $totalReviews = 0;
-            foreach ($productsForReview as $item) {
-                $totalReviews += $item->reviews_count;
-            }
+            $productsOfTheShop = Product::active()->withoutGlobalScope('translate')->where('added_by', $product['added_by'])
+                ->when($product['added_by'] === 'seller', static fn ($query) => $query->where('user_id', $product['user_id']));
+            $countOfProducts = (clone $productsOfTheShop)->count();
+            $totalReviews = Review::active()->whereIn('product_id', $productsOfTheShop->select('products.id'))->count();
             $countOrder = $this->orderDetailRepo->getListWhereCount(filters: ['product_id' => $product['id']]);
             $countWishlist = $this->wishlistRepo->getListWhereCount(filters: ['product_id' => $product['id']]);
-            $relatedProducts = $this->productRepo->getWebListWithScope(
-                scope: 'active',
-                filters: ['category_id' => $product['category_id']],
-                whereNotIn: ['id' => [$product['id']]],
-                relations: ['reviews' => 'reviews', 'brand' => 'brand', 'clearanceSale' => 'clearanceSale'],
-                dataLimit: 12,
-                offset: 1
-            );
+            $relatedProducts = SimilarProducts::of(product: $product)
+                ->with(['reviews' => static fn ($query) => $query->active(), 'brand', 'clearanceSale' => static fn ($query) => $query->active()])
+                ->limit(self::SIMILAR_PRODUCTS)->get();
             $dealOfTheDay = $this->dealOfTheDayRepo->getFirstWhere(['product_id' => $product['id'], 'status' => 1]);
             $currentDate = date('Y-m-d');
 
             $previewFileInfo = getFileInfoFromURL(url: $product?->preview_file_full_url['path']);
 
             return view(VIEW_FILE_NAMES['products_details'], compact('product', 'initialProductConfig', 'initialProductQuantity','initialProductPrice','countWishlist', 'countOrder', 'relatedProducts',
-                'dealOfTheDay', 'currentDate', 'overallRating', 'wishlistStatus', 'productReviews', 'rating', 'totalReviews', 'productsForReview', 'moreProductFromSeller', 'decimalPointSettings', 'previewFileInfo', 'productAuthorsInfo', 'productPublishingHouseInfo', 'firstVariationQuantity', 'productDetailsMeta'));
+                'dealOfTheDay', 'currentDate', 'overallRating', 'wishlistStatus', 'productReviews', 'rating', 'totalReviews', 'countOfProducts', 'moreProductFromSeller', 'decimalPointSettings', 'previewFileInfo', 'productAuthorsInfo', 'productPublishingHouseInfo', 'firstVariationQuantity', 'productDetailsMeta'));
         }
 
         Toastr::error(translate('not_found'));

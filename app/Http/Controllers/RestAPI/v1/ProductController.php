@@ -23,6 +23,7 @@ use App\Models\Review;
 use App\Models\ShippingMethod;
 use App\Models\Shop;
 use App\Models\StockClearanceProduct;
+use App\Services\Storefront\BoughtTogetherService;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Models\Wishlist;
 use App\Services\Catalogue\BooksInAList;
@@ -356,6 +357,16 @@ class ProductController extends Controller
         return response()->json([
             'errors' => ['code' => 'product-001', 'message' => translate('product_not_found')]
         ], 404);
+    }
+
+    /** What goes with a product, by the same picks and the same switch as on its page of the website. */
+    public function getBoughtTogether(string $slug, BoughtTogetherService $boughtTogether): JsonResponse
+    {
+        $product = Product::active()->where('slug', $slug)->first();
+        $companions = $product ? $boughtTogether->for($product) : new EloquentCollection();
+        $companions->load(['digitalVariation', 'seller.shop', 'clearanceSale' => static fn ($query) => $query->active()]);
+
+        return response()->json(['products' => $companions->isEmpty() ? [] : Helpers::product_data_formatting($companions, true)]);
     }
 
     public function get_product_reviews(Request $request, $slug)
