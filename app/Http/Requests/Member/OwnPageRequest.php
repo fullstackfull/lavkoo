@@ -21,7 +21,8 @@ class OwnPageRequest extends FormRequest
     {
         $member = MemberPrincipal::of($this);
 
-        return ($member->may('words') ? ProfileRequest::rulesOfTheWords(isNamed: $member->profile->shop_id === null) + ['words' => ['array:' . implode(',', ProfileForm::languages())]] : [])
+        // A picture may be sent alone; a name is asked for where words are.
+        return ($member->may('words') && $this->has('words') ? ProfileRequest::rulesOfTheWords(isNamed: $member->profile->shop_id === null) + ['words' => ['array:' . implode(',', ProfileForm::languages())]] : [])
             + ($member->may('pictures') ? ProfileRequest::rulesOfThePictures() : []);
     }
 

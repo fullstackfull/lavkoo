@@ -105,6 +105,8 @@ class MemberAccounts
     public function stop(ProfileMember $member): void
     {
         $this->change($member, ['state' => ProfileMember::STOPPED, 'invitation' => null, 'invited_until' => null], 'member_stopped');
+        // Whoever is let in again later signs in again, on a phone too.
+        $member->account?->forceFill(['auth_token' => null])->save();
     }
 
     public function letInAgain(ProfileMember $member): void

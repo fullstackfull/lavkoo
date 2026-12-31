@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Services\Marketplace\OutsideSellers;
 use App\Services\Profiles\Members\MemberDoor;
 use Closure;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -22,7 +23,7 @@ class EnsureOutsideSellersAreOn
 
     public function handle(Request $request, Closure $next, ?string $of = null): Response
     {
-        if (($of === self::WHO_SIGNED_IN && !$request->headers->has('authorization')) || !OutsideSellers::areOff()) {
+        if (($of === self::WHO_SIGNED_IN && !$request->headers->has('authorization')) || !OutsideSellers::areOff() || $this->isAMemberAtTheDoorOfTheApp($request)) {
             return $next($request);
         }
 
@@ -31,10 +32,19 @@ class EnsureOutsideSellersAreOn
             return redirect()->route('member.login');
         }
 
+        return $request->is('api/*') || $request->expectsJson() ? self::refusal() : response()->view('vendor-views.auth.sellers-are-off', status: 403);
+    }
+
+    public static function refusal(): JsonResponse
+    {
         $said = OutsideSellers::said();
 
-        return $request->is('api/*') || $request->expectsJson()
-            ? response()->json(['message' => $said, 'error' => $said, 'errors' => [['code' => self::REASON, 'message' => $said]]], 403)
-            : response()->view('vendor-views.auth.sellers-are-off', status: 403);
+        return response()->json(['message' => $said, 'error' => $said, 'errors' => [['code' => self::REASON, 'message' => $said]]], 403);
+    }
+
+    /** The app has one sign-in for everybody, so it is the sign-in itself that tells a seller apart from a member, once the password was right. */
+    private function isAMemberAtTheDoorOfTheApp(Request $request): bool
+    {
+        return $request->is('api/v3/seller/auth/login') && $request->boolean(MemberDoor::AN_APP_THAT_KNOWS_MEMBERS) && $this->members->isOpen();
     }
 }

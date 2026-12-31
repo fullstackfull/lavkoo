@@ -14418,4 +14418,5 @@ return [
 	'features_papers' => 'কাগজ ও হিসাব',
 	'features_connections' => 'সংযোগ',
 	'features_safety' => 'নিরাপত্তা',
+	'your_sign_in_is_over_sign_in_again' => 'আপনার সাইন-ইনের মেয়াদ শেষ। আবার সাইন ইন করুন।',
 ];

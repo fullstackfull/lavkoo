@@ -61,6 +61,13 @@ class AuthResolver
             'header' => 'A shared secret configured with the courier',
             'note' => 'Inbound courier webhook. The secret is configured in the Delivery Syria settings, never in the request.',
         ],
+        'App\Http\Middleware\MemberApiMiddleware' => [
+            'scheme' => 'bearer',
+            'mechanism' => 'member_token',
+            'actor' => 'member',
+            'header' => 'Authorization: Bearer <member_token>',
+            'note' => 'The token the sign-in of the seller app returns to somebody who looks after a public page and sells nothing. It opens these addresses alone, and no token of a seller opens them.',
+        ],
         'App\Http\Middleware\AuthenticatePlatformAdmin' => [
             'scheme' => 'bearer',
             'mechanism' => 'platform_admin_token',

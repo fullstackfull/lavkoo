@@ -4,12 +4,16 @@ namespace App\Services\Profiles\Commission;
 
 use App\Models\Profile\ProfileCommissionLine as Line;
 use App\Models\Profile\ProfileLedgerEntry;
+use App\Models\Profile\ProfileStatement;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /** What is expected, approved and paid, each apart: what is expected is owed to nobody, and what is approved is not paid yet. */
 class CommissionFigures
 {
+    private const LINES_ON_A_PAGE = 25;
+
     public function __construct(private readonly CommissionStage $stage, private readonly CommissionLedger $ledger)
     {
     }
@@ -37,6 +41,18 @@ class CommissionFigures
             'expected' => round((float) $lines->get($chain)?->expected, 4), 'ready' => round((float) $lines->get($chain)?->ready, 4),
             'approved' => (float) $owed->get($chain)?->balance_after, 'paid' => round((float) $paid->get($chain)?->paid, 4),
         ])->values();
+    }
+
+    /** @return LengthAwarePaginator<int, Line> what a person's figures came from, the newest first, for that person: a product and what is left of it, and no order */
+    public function linesOf(int $profileId): LengthAwarePaginator
+    {
+        return Line::query()->with('product')->where(['profile_id' => $profileId, 'is_trial' => $this->speaksOfATrial()])->where('status', '!=', Line::NOTHING)->latest('id')->paginate(self::LINES_ON_A_PAGE);
+    }
+
+    /** @return Collection<int, ProfileStatement> what this person was paid */
+    public function paymentsTo(int $profileId): Collection
+    {
+        return ProfileStatement::query()->where(['profile_id' => $profileId, 'status' => ProfileStatement::PAID])->latest('paid_on')->get();
     }
 
     /**

@@ -131,6 +131,10 @@ class RouteServiceProvider extends ServiceProvider
             ->middleware('api')
             ->namespace($this->namespace)
             ->group(base_path('routes/rest_api/v3/seller.php'));
+
+        Route::prefix('api')
+            ->middleware('api')
+            ->group(base_path('routes/rest_api/v3/member.php'));
     }
 
     /**

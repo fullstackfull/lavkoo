@@ -3,14 +3,10 @@
 namespace App\Http\Controllers\Member;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\Web\ProfileController;
 use App\Http\Requests\Admin\Profiles\ProfileGoodsRequest;
 use App\Http\Requests\Member\OwnPageRequest;
 use App\Http\Requests\Vendor\VendorPasswordRequest;
-use App\Models\Product;
 use App\Models\Profile\ProfileChangeRequest;
-use App\Models\Profile\ProfileCommissionLine;
-use App\Models\Profile\ProfileStatement;
 use App\Services\Profiles\Commission\CommissionFigures;
 use App\Services\Profiles\Commission\CommissionStage;
 use App\Services\Profiles\Credit\CreditFigures;
@@ -20,12 +16,10 @@ use App\Services\Profiles\Members\MemberDoor;
 use App\Services\Profiles\Members\MemberDraft;
 use App\Services\Profiles\Members\MemberPrincipal;
 use App\Services\Profiles\Members\PageAsItWouldBe;
-use App\Services\Profiles\ProfileAddresses;
 use App\Services\Profiles\ProfileCard;
 use App\Services\Profiles\ProfileForm;
 use App\Services\Profiles\ProfileGoods;
 use App\Services\Profiles\ProfileRefusedException;
-use App\Services\Profiles\ProfileSettingRegistry;
 use App\Services\Profiles\ProfileSettings;
 use Closure;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -33,14 +27,11 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Hash;
 
 /** What a member does with the own page. Every act is on the page of whoever is signed in, and none of them reaches customers before the shop approves it. */
 class OwnPageController extends Controller
 {
-    private const LINES_ON_A_PAGE = 25;
-
     public function __construct(private readonly MemberDraft $draft, private readonly PageAsItWouldBe $would)
     {
     }
@@ -52,24 +43,16 @@ class OwnPageController extends Controller
 
     public function savePage(OwnPageRequest $request): RedirectResponse
     {
-        $member = MemberPrincipal::of($request);
-        $sent = $request->validated();
-
-        return $this->kept(function () use ($member, $sent): void {
-            isset($sent['words']) && $this->draft->writeWords($member, $sent['words']);
-            $pictures = array_filter(Arr::only($sent, [...ProfileForm::PICTURES, 'without_avatar', 'without_cover']));
-            $pictures !== [] && $this->draft->writePictures($member, $pictures);
-        });
+        return $this->kept(fn () => $this->draft->writePage(MemberPrincipal::of($request), $request->validated()));
     }
 
     public function look(Request $request, ProfileSettings $settings): View
     {
         $member = MemberPrincipal::of($request);
-        $unworn = $settings->get('system.storefronts') ? [] : ProfileSettingRegistry::WORN_IN_A_STOREFRONT;
 
         return $this->show($request, 'look', [
-            'keys' => array_filter(ProfileSettingRegistry::at('profile'), static fn (array $rule, string $key): bool => $rule['group'] === 'look' && !in_array($key, $unworn, true), ARRAY_FILTER_USE_BOTH),
-            'values' => $this->content($member)['look'] ?? $this->would->lookOf($member->profile),
+            'keys' => $this->draft->keysOfTheLook(),
+            'values' => $this->draft->contentOf($member)['look'] ?? $this->would->lookOf($member->profile),
             'above' => static fn (string $key): array => $settings->explain(key: $key, typeId: $member->profile->type_id),
             'allowed' => $settings->get('limits.cards'),
         ]);
@@ -86,18 +69,12 @@ class OwnPageController extends Controller
     {
         $member = MemberPrincipal::of($request);
 
-        return $this->show($request, 'goods', ['lists' => $this->would->listsOf($member->profile, $this->content($member))]);
+        return $this->show($request, 'goods', ['lists' => $this->would->listsOf($member->profile, $this->draft->contentOf($member))]);
     }
 
     public function findGoods(ProfileGoods $goods): JsonResponse
     {
-        $words = mb_substr(trim(requestString('q')), 0, 80);
-
-        return response()->json(['goods' => $words === '' ? [] : $goods->find($words)->map(static fn (Product $product): array => [
-            'id' => $product->id,
-            'name' => $goods->labelOf(product: $product),
-            'picture' => getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product'),
-        ])->all()]);
+        return response()->json(['goods' => $goods->toPickFrom(requestString('q'))]);
     }
 
     public function saveList(ProfileGoodsRequest $request, ?string $list = null): RedirectResponse
@@ -135,8 +112,8 @@ class OwnPageController extends Controller
         return $this->show($request, 'earnings', [
             'isTrial' => $figures->speaksOfATrial(),
             'sums' => CommissionFigures::byCurrency($figures->each($profile->id)),
-            'lines' => ProfileCommissionLine::query()->with('product')->where(['profile_id' => $profile->id, 'is_trial' => $figures->speaksOfATrial()])->where('status', '!=', ProfileCommissionLine::NOTHING)->latest('id')->paginate(self::LINES_ON_A_PAGE),
-            'statements' => ProfileStatement::query()->where(['profile_id' => $profile->id, 'status' => ProfileStatement::PAID])->latest('paid_on')->get(),
+            'lines' => $figures->linesOf($profile->id),
+            'statements' => $figures->paymentsTo($profile->id),
         ]);
     }
 
@@ -149,17 +126,16 @@ class OwnPageController extends Controller
     }
 
     /** The page as customers would see it with these changes, for an hour and for whoever has the link. */
-    public function lookAt(Request $request, ProfileAddresses $addresses): RedirectResponse
+    public function lookAt(Request $request): RedirectResponse
     {
-        $member = MemberPrincipal::of($request);
-        $asked = $this->draft->openOf($member);
-        if ($asked === null) {
+        $address = $this->draft->addressToLookAt(MemberPrincipal::of($request));
+        if ($address === null) {
             ToastMagic::error(translate('there_is_nothing_to_send_yet'));
 
             return redirect()->route('member.page');
         }
 
-        return redirect()->to(url($addresses->path($member->profile)) . '?' . ProfileController::PREVIEW . '=' . PageAsItWouldBe::token($asked));
+        return redirect()->to($address);
     }
 
     public function send(Request $request): RedirectResponse
@@ -204,7 +180,7 @@ class OwnPageController extends Controller
     private function show(Request $request, string $view, array $data = []): View
     {
         $member = MemberPrincipal::of($request);
-        $page = $this->would->of($member->profile, $content = $this->content($member));
+        $page = $this->would->of($member->profile, $content = $this->draft->contentOf($member));
         $last = $this->draft->lastOf($member);
 
         return view('web-views.member.' . $view, $data + [
@@ -217,12 +193,6 @@ class OwnPageController extends Controller
             'parts' => array_values(array_intersect(MemberPrincipal::ABILITIES, array_keys($content))),
             'languages' => ProfileForm::languages(),
         ]);
-    }
-
-    /** @return array<string, mixed> what this person wrote and may still change */
-    private function content(MemberPrincipal $member): array
-    {
-        return Arr::only($this->draft->openOf($member)?->content ?? [], $member->abilities);
     }
 
     private function kept(Closure $act, ?string $said = null): RedirectResponse
