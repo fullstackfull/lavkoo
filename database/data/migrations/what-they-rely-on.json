@@ -2523,5 +2523,29 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_05_06_100000_let_everyday_questions_find_their_rows": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "business_settings": [],
+            "categories": [],
+            "chattings": [],
+            "coupons": [],
+            "digital_product_variations": [],
+            "flash_deal_products": [],
+            "loyalty_point_transactions": [],
+            "payment_requests": [],
+            "product_compares": [],
+            "product_seos": [],
+            "refund_requests": [],
+            "shipping_addresses": [],
+            "stock_clearance_products": [],
+            "users": [],
+            "wallet_transactions": [],
+            "wishlists": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }
