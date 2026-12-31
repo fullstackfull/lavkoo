@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Address\ApiAddressTestCase;
+use Tests\Support\BuildsWhatAHandedOverSaleBooks;
 use Tests\Support\KeepsTranslateOffLanguageFiles;
 
 /**
@@ -22,6 +23,7 @@ use Tests\Support\KeepsTranslateOffLanguageFiles;
  */
 class PosStockDecrementOrderTest extends ApiAddressTestCase
 {
+    use BuildsWhatAHandedOverSaleBooks;
     use KeepsTranslateOffLanguageFiles;
 
     private const SELLER_ID = 5;
@@ -40,6 +42,7 @@ class PosStockDecrementOrderTest extends ApiAddressTestCase
         parent::setUp();
 
         $this->createOrderPipelineTables();
+        $this->createWhatAHandedOverSaleBooks();
         $this->useTaxIncludedPrices();
         DB::table('products')->insert([
             ['id' => 1, 'name' => 'Paracetamol', 'added_by' => 'seller', 'user_id' => self::SELLER_ID, 'unit_price' => 30, 'current_stock' => self::STOCK],
@@ -148,6 +151,7 @@ class PosStockDecrementOrderTest extends ApiAddressTestCase
     /** The shelf of the till under test: the in-house shop's goods at the admin panel, the seller's at the vendor's. */
     private function giveTheThreeProductsTo(string $controller): void
     {
+        $this->signInAtTheTillOf(tillClass: $controller, sellerId: self::SELLER_ID);
         DB::table('products')->whereIn('id', array_keys(self::CART_LINES))->update(
             $controller === AdminPOSOrderController::class
                 ? ['added_by' => 'admin', 'user_id' => 0]

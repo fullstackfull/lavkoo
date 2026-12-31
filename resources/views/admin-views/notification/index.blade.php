@@ -17,6 +17,7 @@
             default => Moment::day(\Illuminate\Support\Carbon::parse($day)),
         };
     @endphp
+    <x-k.area name="supply" script />
     <x-k.area name="messages" script />
     <div class="content container-fluid k-messages">
         <x-k.page-header :title="translate('send_notification')" :subtitle="translate('one_message_to_every_customer_with_the_app')" />

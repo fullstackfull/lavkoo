@@ -11,6 +11,7 @@ use App\Services\Notification\BroadcastMarkets;
 use App\Services\Notification\ReadersOfABroadcast;
 use App\Services\NotificationService;
 use App\Services\Notification\SellerPhones;
+use App\Services\Notification\WhereABroadcastLeads;
 use App\Traits\FileManagerTrait;
 use App\Traits\PushNotificationTrait;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -36,6 +37,7 @@ class NotificationController extends BaseController
         private readonly NotificationService             $notificationService,
         private readonly BroadcastMarkets                $markets,
         private readonly SellerPhones                    $sellerPhones,
+        private readonly WhereABroadcastLeads            $leads,
     )
     {
 
@@ -61,6 +63,7 @@ class NotificationController extends BaseController
             'marketChoices' => $this->markets->choices(),
             'mayChooseEveryMarket' => $this->markets->mayChooseEveryMarket(),
             'broadcastMarkets' => $this->markets,
+            'leads' => $this->leads,
             'readers' => app(ReadersOfABroadcast::class)->countsOf(notificationIds: $notifications->pluck('id')->all()),
         ]);
     }
@@ -122,6 +125,12 @@ class NotificationController extends BaseController
         return redirect()->back();
     }
 
+    /** The pages of a kind a message may lead to, by their name. */
+    public function pages(Request $request): JsonResponse
+    {
+        return response()->json($this->leads->find(kind: (string) $request->query('kind'), words: trim((string) $request->query('q'))));
+    }
+
     /**
      * @param string|int $id
      * @return View
@@ -129,7 +138,7 @@ class NotificationController extends BaseController
     public function getUpdateView(string|int $id): View
     {
         $notification = $this->theirBroadcast(id: $id);
-        return view('admin-views.notification.update-view', ['notification' => $notification, 'sentTo' => $this->markets->named(markets: $this->markets->of(stored: $notification[BroadcastMarkets::COLUMN] ?? null))]);
+        return view('admin-views.notification.update-view', ['notification' => $notification, 'leads' => $this->leads, 'sentTo' => $this->markets->named(markets: $this->markets->of(stored: $notification[BroadcastMarkets::COLUMN] ?? null))]);
     }
 
     /**

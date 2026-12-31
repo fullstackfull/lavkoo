@@ -56,12 +56,14 @@ use App\Services\DiscountShares\OrderDiscountShares;
 use App\Services\Fulfillment\FulfillmentHooks;
 use App\Services\Fulfillment\OrderItemOwnershipSnapshotter;
 use App\Services\Loyalty\PointsRecordedOnTheLines;
+use App\Services\Marketplace\CategoriesUpwards;
 use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\LinesOfOneOrder;
 use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Marketplace\GoodsThatCameBack;
 use App\Services\Marketplace\RestockBudget;
 use App\Services\Marketplace\WhatAnOrderIsCharged;
+use App\Services\Marketplace\WhatATierBrings;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\CheckoutLegalAcceptance;
 use App\Services\Settlement\DeliverySettlement;
@@ -1369,8 +1371,7 @@ class OrderManager
             $sellerIs = $cartItem['seller_is'] ?? 'admin';
             $sellerId = $cartItem['seller_id'] ?? null;
 
-            // `products.category_id` is the leaf category; category rules are matched against it.
-            $categoryId = $product['category_id'] ?? null;
+            $categoryId = CategoriesUpwards::ofAProduct(product: $product);
 
             // What money this line's three rows are in (D1-06). Read ONCE and handed to the snapshot and to both ledger entries below, so the
             // commission charged on a line and the earning it is charged against cannot carry two different currencies -- the reason the company
@@ -1444,7 +1445,8 @@ class OrderManager
                 //
                 // Zero, the default, leaves `max()` returning the window, so a platform that has not set it sees no
                 // change of any kind.
-                $holdingDays = app(Policy::class)->int('payout_holding_days');
+                // A seller of a poor standing may wait longer, where the owner chose so.
+                $holdingDays = max(app(Policy::class)->int('payout_holding_days'), app(WhatATierBrings::class)->holdingDaysOf(sellerId: (int) $sellerId));
 
                 // The earning and its commission MUST mature together. releaseMatured() only matures
                 // pending entries whose available_at is set (whereNotNull('available_at')); a commission

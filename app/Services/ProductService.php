@@ -5,6 +5,9 @@ namespace App\Services;
 
 use App\Events\RestockProductNotificationEvent;
 use App\Models\Color;
+use App\Services\Marketplace\ProductReview\ProductChangeReview;
+use App\Services\Catalog\WhatACategoryAsksOfAProduct;
+use App\Services\Marketplace\ProductReview\WhatIsLookedAt;
 use App\Services\Catalog\BulkImportCountry;
 use App\Services\Catalog\ProductSheet;
 use App\Services\Catalogue\PostedProductFigures;
@@ -153,7 +156,9 @@ class ProductService
                     $dbColorFilterImages = [];
                     foreach ($dbColorImage as $colorImage) {
                         if ($colorImage['color'] === $color) {
-                            $this->delete(filePath: 'product/' . $colorImage['image_name']);
+                            if (!app(ProductChangeReview::class)->keepsThePictures()) {
+                                $this->delete(filePath: 'product/' . $colorImage['image_name']);
+                            }
                             $imageName = $this->upload(dir: 'product/', format: 'webp', image: $request->file($image));
 
                             $productImages = collect($productImages)->filter(function ($productImageItem) use ($colorImage) {
@@ -681,12 +686,7 @@ class ProductService
             'video_provider' => 'youtube',
             'video_url' => $request['video_url'],
             'status' => $addedBy == 'admin' ? 1 : 0,
-            // A seller product needs approval when the global new-product-approval flag is on OR its
-            // category is governed as requiring moderation — this is what makes the category-governance
-            // `requires_moderation` field actually gate a product. Only ever adds a review step (never
-            // removes one); with no governance configured requiresModeration() returns false, so the
-            // behaviour is unchanged.
-            'request_status' => $addedBy == 'admin' ? 1 : ((getWebConfig(name: 'new_product_approval') == 1 || app(\App\Services\Marketplace\CategoryGovernanceService::class)->requiresModeration($request['category_id'])) ? 0 : 1),
+            'request_status' => $addedBy == 'admin' ? 1 : app(WhatIsLookedAt::class)->firstState([$request['category_id'], $request['sub_category_id'], $request['sub_sub_category_id']], (int) auth('seller')->id()),
             'shipping_cost' => $request['product_type'] == 'physical' ? $this->amountAsStored(typed: $request['shipping_cost']) : 0,
             'multiply_qty' => ($request['product_type'] == 'physical') ? ($request['multiply_qty'] == 'on' ? 1 : 0) : 0, //to be changed in form multiply_qty
             'color_image' => json_encode($processedImages['colored_image_names']),
@@ -774,7 +774,7 @@ class ProductService
 
         if ($request->file('image')) {
             $dataArray += [
-                'thumbnail' => $this->update(dir: 'product/thumbnail/', oldImage: $product['thumbnail'], format: 'webp', image: $request['image'], fileType: 'image'),
+                'thumbnail' => $this->update(dir: 'product/thumbnail/', oldImage: app(ProductChangeReview::class)->keepsThePictures() ? null : $product['thumbnail'], format: 'webp', image: $request['image'], fileType: 'image'),
                 'thumbnail_storage_type' => $storage
             ];
         }
@@ -850,6 +850,14 @@ class ProductService
             return self::getUniqueProductSKUCode(country: $country);
         }
         return $code;
+    }
+
+    /** A sheet names no attributes, so a product whose category asks for some waits until it has them. */
+    private function firstStateOfALine(array $line): int
+    {
+        return app(WhatACategoryAsksOfAProduct::class)->missingOf(categoryId: $line['category_id'], attributes: []) !== []
+            ? 0
+            : app(WhatIsLookedAt::class)->firstState([$line['category_id'], $line['sub_category_id'], $line['sub_sub_category_id']], (int) auth('seller')->id());
     }
 
     /**
@@ -953,7 +961,7 @@ class ProductService
                 'images' => json_encode(['def.png']),
                 'thumbnail' => $thumbnail,
                 'status' => $addedBy == 'admin' && $collection['status'] == 1 ? 1 : 0,
-                'request_status' => $addedBy == 'admin' ? 1 : (getWebConfig(name: 'new_product_approval') == 1 ? 0 : 1),
+                'request_status' => $addedBy == 'admin' ? 1 : $this->firstStateOfALine(line: $collection),
                 'colors' => json_encode([]),
                 'attributes' => json_encode([]),
                 'choice_options' => json_encode([]),

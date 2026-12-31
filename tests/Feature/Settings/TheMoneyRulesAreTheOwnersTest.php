@@ -8,6 +8,7 @@ use App\Services\Loyalty\PointsRecordedOnTheLines;
 use App\Services\Money\MoneyRules;
 use App\Services\Platform\Policy;
 use App\Services\Pos\HowATillCountsASale;
+use App\Services\Settlement\AWalletSaleAtAShopsTill;
 use App\Utils\Helpers;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
@@ -35,6 +36,7 @@ class TheMoneyRulesAreTheOwnersTest extends TestCase
             'the till' => [MoneyRules::TILLS_ROUND_AS_THE_CHECKOUT, static fn (): bool => HowATillCountsASale::reading() === HowATillCountsASale::AS_THE_CHECKOUT_DOES],
             'the coupon' => [MoneyRules::COUPONS_ARE_JUDGED_BY_THEIR_DISCOUNT, static fn (): bool => CouponDiscount::isJudgedByItsShare()],
             'the points' => [MoneyRules::POINTS_ARE_TAKEN_BACK_AS_GIVEN, static fn (): bool => PointsRecordedOnTheLines::areInForce()],
+            'the wallet at a till' => [MoneyRules::A_WALLET_SALE_IS_OWED_TO_THE_SHOP, static fn (): bool => MoneyRules::isOn(rule: MoneyRules::A_WALLET_SALE_IS_OWED_TO_THE_SHOP)],
         ];
     }
 
@@ -66,7 +68,7 @@ class TheMoneyRulesAreTheOwnersTest extends TestCase
     public function test_what_the_environment_switched_on_is_on_until_the_owner_says_otherwise(string $rule, callable $isCountedSo): void
     {
         config([HowAStoredFigureReachesTheWallet::SETTING => HowAStoredFigureReachesTheWallet::EVERY_PATH_AS_STORED, HowATillCountsASale::SETTING => HowATillCountsASale::AS_THE_CHECKOUT_DOES,
-            'gcc.coupons.percentage_of_the_eligible_total' => true, PointsRecordedOnTheLines::SETTING => true]);
+            'gcc.coupons.percentage_of_the_eligible_total' => true, PointsRecordedOnTheLines::SETTING => true, AWalletSaleAtAShopsTill::SETTING => true]);
 
         $this->assertTrue($isCountedSo());
         $this->operatingRule(key: $rule, value: false);

@@ -176,7 +176,8 @@
             "variant_product": "int",
             "variation": "string",
             "video_provider": "null",
-            "video_url": "null"
+            "video_url": "null",
+            "waiting_change": "null"
         }
     }
 }

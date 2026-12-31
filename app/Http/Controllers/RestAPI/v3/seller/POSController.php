@@ -32,6 +32,7 @@ use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\PasswordResetService;
 use App\Services\Payments\WhatAPaymentCovered;
+use App\Services\Pos\GoodsHandedOver;
 use App\Services\Pos\PosSaleKeys;
 use App\Services\Pos\SellerApiCartPrice;
 use App\Services\Pos\SellerAppCart;
@@ -109,6 +110,7 @@ class POSController extends Controller
         private readonly CustomersASellerMayServe                   $mayServe,
         private readonly TillCustomers                              $tillCustomers,
         private readonly PosSaleKeys                                $saleKeys,
+        private readonly GoodsHandedOver                            $goodsHandedOver,
     )
     {
     }
@@ -647,6 +649,9 @@ class POSController extends Controller
                     app(WhatAPaymentCovered::class)->ofTheOrders(orderIds: [$generateOrderID], paidBy: WhatAPaymentCovered::WALLET, paymentId: $walletDebit->getKey());
                     app(AWalletSaleAtAShopsTill::class)->record(orderId: $generateOrderID, debit: $walletDebit);
                 }
+                if ($fulfillment === 'instant') {
+                    $this->goodsHandedOver->book(orderId: $generateOrderID, by: LedgerActor::Seller);
+                }
                 if ($idempotencyKey !== null) {
                     $this->saleKeys->recordOrder(sellerId: $seller->id, key: $idempotencyKey, orderId: $generateOrderID);
                 }
@@ -666,6 +671,10 @@ class POSController extends Controller
             return $this->walletBalanceNeededResponse();
         } catch (PosSaleReplayedException $exception) {
             return $exception->orderId === null ? $this->saleWasWrittenOffResponse() : response()->json(['order_id' => $exception->orderId], 200);
+        }
+
+        if ($fulfillment === 'instant') {
+            $this->goodsHandedOver->thankWhoBroughtTheCustomer(orderId: $generateOrderID, customerId: $customerId);
         }
 
         if ($isDigitalProduct) {

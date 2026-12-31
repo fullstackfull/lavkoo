@@ -43,7 +43,7 @@ class DeepLinkPublish extends Command
             return self::SUCCESS;
         }
 
-        $intended = $links->paths(AppLinkService::PLATFORM_IOS);
+        $intended = $links->paths(AppLinkService::PLATFORM_IOS, settings: $settings);
         $published = $writer->published();
 
         $this->line('Published paths: ' . ($published['paths'] === [] ? 'none' : implode(', ', $published['paths'])));

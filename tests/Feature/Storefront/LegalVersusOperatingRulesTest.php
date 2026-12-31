@@ -225,6 +225,7 @@ class LegalVersusOperatingRulesTest extends TestCase
                 'int' => (string) ($definition['default'] === $definition['max'] ? $definition['min'] : $definition['default'] + 1),
                 'decimal', 'ratio' => (string) ($definition['default'] === $definition['max'] ? $definition['min'] : $definition['default'] + 0.01),
                 'toggle' => $definition['default'] ? '0' : '1',
+                'choice' => end($definition['options']),
                 'days_by_country' => [self::STOREFRONT => $definition['min']],
                 'choice_by_country' => [self::STOREFRONT => end($definition['options'])],
                 default => null,

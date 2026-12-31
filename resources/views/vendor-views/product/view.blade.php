@@ -66,6 +66,10 @@
             <div class="k-came-back">@include('vendor-views.product.partials._why-it-came-back', ['said' => $whyItCameBack])</div>
         @endif
 
+        @if ($change)
+            @include('vendor-views.product.partials._change-that-waits', ['change' => $change, 'isOnTheForm' => false])
+        @endif
+
         @include('vendor-views.product.partials.file._counter')
         @include('vendor-views.product.partials.file._sells')
 

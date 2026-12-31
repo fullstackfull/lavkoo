@@ -4,6 +4,7 @@ namespace App\Services\Catalog;
 
 use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -29,6 +30,9 @@ use Illuminate\Support\Facades\Schema;
  * read them as two. The index is therefore the stricter of the pair, never the looser; `ProductCodeReadiness` groups with the same
  * collation, so a pair the index would refuse is counted by the report before it is applied.
  *
+ * **A barcode is the article's and not ours.** It is held once in a shop, so that one scan at its till answers one product, and any
+ * number of shops may sell the article. A code is ours and is held once in the country.
+ *
  * **What applies it, and the one order that does.** `blockers()` is read only. Two paths create the index, and BOTH are gated on the
  * country-scoped codes switch, so nothing here changes the products table while the feature is dormant:
  *
@@ -49,8 +53,15 @@ final class ProductCodeIndex
     /** kind => [the generated column MySQL and MariaDB index, the index name] */
     private const INDEXES = [
         'code' => ['products_code_key', 'products_country_code_unique'],
-        'barcode' => ['products_barcode_key', 'products_country_barcode_unique'],
+        'barcode' => ['products_barcode_key', 'products_shop_barcode_unique'],
     ];
+
+    private const A_BARCODE_ONCE_PER_COUNTRY = 'products_country_barcode_unique';
+
+    /** The generated column that names the shop a product belongs to: the seller, or nought for everything of the platform, whoever of its people wrote it. */
+    private const SHOP_KEY = 'products_shop_key';
+
+    private const SHOP = "CASE WHEN added_by = 'seller' THEN user_id ELSE 0 END";
 
     /** @return list<string> the kinds of code this table holds: the barcode column is guarded because two services already guard it */
     public static function kinds(): array
@@ -87,6 +98,7 @@ final class ProductCodeIndex
         return DB::table(self::TABLE)
             ->whereNotNull($kind)->where($kind, '!=', '')
             ->groupBy(StorefrontCatalog::COLUMN, $kind)
+            ->when(self::isHeldOncePerShop($kind), static fn (Builder $rows) => $rows->groupByRaw(self::SHOP))
             ->havingRaw('count(*) > 1')
             ->get([StorefrontCatalog::COLUMN])
             ->count();
@@ -130,9 +142,35 @@ final class ProductCodeIndex
                 : 'DROP INDEX IF EXISTS ' . self::indexName($kind));
         }
 
-        if (self::usesGeneratedColumn($connection) && Schema::hasColumn(self::TABLE, self::generatedColumn($kind))) {
-            $connection->statement('ALTER TABLE ' . self::TABLE . ' DROP COLUMN ' . self::generatedColumn($kind));
+        if (self::isHeldOncePerShop($kind)) {
+            self::dropTheOneThatHeldABarcodeOncePerCountry();
         }
+
+        foreach (self::usesGeneratedColumn($connection) ? [self::generatedColumn($kind), ...(self::isHeldOncePerShop($kind) ? [self::SHOP_KEY] : [])] : [] as $column) {
+            if (Schema::hasColumn(self::TABLE, $column)) {
+                $connection->statement('ALTER TABLE ' . self::TABLE . ' DROP COLUMN ' . $column);
+            }
+        }
+    }
+
+    public static function holdsABarcodeOncePerCountry(): bool
+    {
+        return Schema::hasIndex(self::TABLE, self::A_BARCODE_ONCE_PER_COUNTRY);
+    }
+
+    public static function dropTheOneThatHeldABarcodeOncePerCountry(): void
+    {
+        if (self::holdsABarcodeOncePerCountry()) {
+            $connection = Schema::getConnection();
+            $connection->statement(self::usesGeneratedColumn($connection)
+                ? 'ALTER TABLE ' . self::TABLE . ' DROP INDEX ' . self::A_BARCODE_ONCE_PER_COUNTRY
+                : 'DROP INDEX IF EXISTS ' . self::A_BARCODE_ONCE_PER_COUNTRY);
+        }
+    }
+
+    private static function isHeldOncePerShop(string $kind): bool
+    {
+        return $kind === 'barcode' && Schema::hasColumns(self::TABLE, ['added_by', 'user_id']);
     }
 
     /**
@@ -145,7 +183,9 @@ final class ProductCodeIndex
         $index = self::indexName($kind);
 
         if (!self::usesGeneratedColumn($connection)) {
-            return 'CREATE UNIQUE INDEX ' . $index . ' ON ' . self::TABLE . ' (' . $country . ', ' . $kind . ') WHERE ' . $kind . ' IS NOT NULL AND ' . $kind . " <> ''";
+            $shop = self::isHeldOncePerShop($kind) ? ', (' . self::SHOP . ')' : '';
+
+            return 'CREATE UNIQUE INDEX ' . $index . ' ON ' . self::TABLE . ' (' . $country . ', ' . $kind . $shop . ') WHERE ' . $kind . ' IS NOT NULL AND ' . $kind . " <> ''";
         }
 
         $generated = self::generatedColumn($kind);
@@ -153,7 +193,14 @@ final class ProductCodeIndex
         if (!Schema::hasColumn(self::TABLE, $generated)) {
             $clauses[] = 'ADD COLUMN ' . $generated . ' ' . self::typeOf($kind) . ' AS (NULLIF(' . $kind . ", '')) VIRTUAL";
         }
-        $clauses[] = 'ADD UNIQUE INDEX ' . $index . ' (' . $country . ', ' . $generated . ')';
+        $shop = '';
+        if (self::isHeldOncePerShop($kind)) {
+            $shop = ', ' . self::SHOP_KEY;
+            if (!Schema::hasColumn(self::TABLE, self::SHOP_KEY)) {
+                $clauses[] = 'ADD COLUMN ' . self::SHOP_KEY . ' BIGINT AS (' . self::SHOP . ') VIRTUAL';
+            }
+        }
+        $clauses[] = 'ADD UNIQUE INDEX ' . $index . ' (' . $country . ', ' . $generated . $shop . ')';
 
         return 'ALTER TABLE ' . self::TABLE . ' ' . implode(', ', $clauses);
     }

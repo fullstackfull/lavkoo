@@ -285,3 +285,6 @@
 @media (max-width: 1099px) { .k-papertable { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .k-lyingpaper { transition: none; } }
 .k-whole-shop { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 16px; background: var(--p-warn-soft); font-size: 15px; line-height: 1.7; color: var(--p-text); .k-icon { flex: none; } .k & { margin: 0 0 24px; } }
+
+// ---- the words a shop sells under
+.k-agreement { max-height: min(62vh, 640px); overflow-y: auto; padding: 4px 20px 20px 4px; font-size: 16px; line-height: 1.9; color: var(--p-text); overflow-wrap: anywhere; + form { margin-top: 18px; } }

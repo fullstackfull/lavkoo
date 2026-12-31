@@ -110,14 +110,15 @@ class AppLinkService
      * app's own intent filters, so the Android list is what the app team has to mirror — which is
      * exactly why it is worth publishing rather than leaving in somebody's notes.
      *
+     * @param  array<string, mixed>|null  $settings  the setup that is being saved, where it is not the stored one
      * @return array<int, string>
      */
-    public function paths(string $platform): array
+    public function paths(string $platform, ?array $settings = null): array
     {
         $key = $platform === self::PLATFORM_ANDROID ? 'deeplinks.android_paths' : 'deeplinks.ios_paths';
         $paths = array_values(array_filter(array_map(
             static fn ($path) => trim((string) $path),
-            (array) config($key, [])
+            [...(array) config($key, []), ...($platform === self::PLATFORM_IOS && $this->iphonesOpenEveryPage($settings) ? (array) config('deeplinks.ios_paths_of_later_apps', []) : [])]
         )));
         array_push($paths, ...array_map(static fn (string $word): string => "/$word/*", app(ProfileAddresses::class)->thatOpenTheApp()));
 
@@ -130,6 +131,12 @@ class AppLinkService
         }
 
         return array_values(array_unique([...$paths, ...$this->withinEachMarket($paths)]));
+    }
+
+    /** An iPhone hands over every path of the list, whichever version of the app is on it, and an earlier one opens its home page for a path it does not know. */
+    public function iphonesOpenEveryPage(?array $settings = null): bool
+    {
+        return (bool) (($settings ?? $this->settings())['ios_opens_every_page'] ?? false);
     }
 
     /**

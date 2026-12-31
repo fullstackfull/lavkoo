@@ -85,7 +85,7 @@ class AssociationFileWriter
                 'details' => [
                     [
                         'appID' => $team . '.' . $bundle,
-                        'paths' => $this->links->paths(AppLinkService::PLATFORM_IOS) ?: ['*'],
+                        'paths' => $this->links->paths(AppLinkService::PLATFORM_IOS, settings: $settings) ?: ['*'],
                     ],
                 ],
             ],
@@ -166,7 +166,7 @@ class AssociationFileWriter
             return false;
         }
 
-        return $published['paths'] === $this->links->paths(AppLinkService::PLATFORM_IOS);
+        return $published['paths'] === $this->links->paths(AppLinkService::PLATFORM_IOS, settings: $settings);
     }
 
     /**

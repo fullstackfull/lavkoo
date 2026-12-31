@@ -1,3 +1,4 @@
+@php use App\Services\Marketplace\SellerAgreement; @endphp
 @php
     $pictures = [
         'image' => ['person', 'vendor_image', 'choose_a_picture'],
@@ -57,7 +58,7 @@
     </fieldset>
     <div class="lk-field">
         <x-lk.choice many plain>
-            <x-slot:input><input type="checkbox" id="terms-checkbox" required></x-slot:input>
+            <x-slot:input><input type="checkbox" id="terms-checkbox" name="agreed_to" value="{{ app(SellerAgreement::class)->version() }}" required></x-slot:input>
             <span>{{ translate('i_agree_with_the') }} <a href="{{ route('business-page.view', ['slug' => 'terms-and-conditions']) }}" target="_blank">{{ translate('terms_&_conditions') }}</a></span>
         </x-lk.choice>
     </div>

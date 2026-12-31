@@ -818,7 +818,7 @@
                 @endif
 
                 @if (Route::has('admin.marketplace.approvals.index'))
-                    <div class="v2-nav-item v2-has-children {{ (Request::is('admin/marketplace/approvals*') || Request::is('admin/marketplace/seller-verification*') || Request::is('admin/marketplace/seller-scorecard*') || Request::is('admin/marketplace/sla*') || Request::is('admin/marketplace/product-moderation*') || Request::is('admin/marketplace/category-governance*') || Request::is('admin/marketplace/seller-operations*')) ? 'v2-is-active' : '' }}" data-item="marketplace-sellers">
+                    <div class="v2-nav-item v2-has-children {{ (Request::is('admin/marketplace/approvals*') || Request::is('admin/marketplace/seller-verification*') || Request::is('admin/marketplace/seller-scorecard*') || Request::is('admin/marketplace/sla*') || Request::is('admin/marketplace/product-moderation*') || Request::is('admin/marketplace/product-changes*') || Request::is('admin/marketplace/category-governance*') || Request::is('admin/marketplace/seller-operations*')) ? 'v2-is-active' : '' }}" data-item="marketplace-sellers">
                         <a class="v2-nav-btn" href="{{ route('admin.marketplace.approvals.index') }}">
                             <span class="v2-nav-label">{{ translate('seller_governance') }}</span>
                         </a>
@@ -871,6 +871,10 @@
                                 <span class="v2-nav-child-label">{{ translate('product_moderation') }}</span>
                             </a>
                         @endif
+                        <a class="v2-nav-child {{ Request::is('admin/marketplace/product-changes*') ? 'v2-is-on' : '' }}" href="{{ route('admin.marketplace.product-changes.index') }}">
+                            <span class="v2-nav-child-dot" data-tone="primary"></span>
+                            <span class="v2-nav-child-label">{{ translate('changes_of_approved_products') }}</span>
+                        </a>
                         @if (Route::has('admin.marketplace.category-governance.index'))
                             <a class="v2-nav-child {{ Request::is('admin/marketplace/category-governance*') ? 'v2-is-on' : '' }}" href="{{ route('admin.marketplace.category-governance.index') }}">
                                 <span class="v2-nav-child-dot" data-tone="primary"></span>

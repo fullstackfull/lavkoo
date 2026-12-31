@@ -25,6 +25,7 @@ use Tests\Support\BuildsSixStorefrontCheckoutWorld;
 use Tests\Support\BuildsStorefrontCart;
 use Tests\Support\BuildsStorefrontCatalog;
 use Tests\Support\BuildsStorefrontMoneyWorld;
+use Tests\Support\BuildsWhatAHandedOverSaleBooks;
 use Tests\Support\SignsInPlatformAdmins;
 use Tests\Support\Wallet\OrderDuePayingHost;
 
@@ -51,6 +52,7 @@ class TheMoneyAMarketTookIsItsPaidOrdersTest extends ApiAddressTestCase
     use BuildsStorefrontCart;
     use BuildsStorefrontCatalog;
     use BuildsStorefrontMoneyWorld;
+    use BuildsWhatAHandedOverSaleBooks;
     use SignsInPlatformAdmins;
 
     private const REPORTS = '/api/platform-admin/v1/reports';
@@ -74,6 +76,7 @@ class TheMoneyAMarketTookIsItsPaidOrdersTest extends ApiAddressTestCase
         $this->createWalletAndLoyaltyLedgers();
         (require database_path('migrations/2026_01_11_211839_create_order_edit_histories_table.php'))->up();
         $this->createTheTablesTheOrderEditUses();
+        $this->createWhatAHandedOverSaleBooks();
         $this->setSetting('wallet_status', '1');
         $this->setAddressMode(AddressSchema::MODE_SOFT);
         $this->buildTheTablesOfThePlatformApi();
@@ -232,6 +235,7 @@ class TheMoneyAMarketTookIsItsPaidOrdersTest extends ApiAddressTestCase
             'productType' => 'physical', 'image' => null, 'discount' => 0, 'variant' => '', 'variations' => [],
         ]]]);
 
+        $this->signInAtTheTillOf(tillClass: POSOrderController::class, sellerId: 0);
         $request = Request::create('/pos/place-order', 'POST', array_filter([
             'amount' => self::PRICE_IN['SA'], 'paid_amount' => $handedOver, 'type' => $type, 'fulfillment' => 'instant',
         ], static fn (mixed $value): bool => $value !== null));

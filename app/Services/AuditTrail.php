@@ -6,6 +6,7 @@ use App\Models\Admin;
 use App\Models\AdminRole;
 use App\Models\Banner;
 use App\Models\BusinessSetting;
+use App\Models\CommissionRule;
 use App\Models\Coupon;
 use App\Models\DealOfTheDay;
 use App\Models\FeatureDeal;
@@ -105,6 +106,8 @@ final class AuditTrail
         WithdrawalMethod::class      => ['module' => 'payment', 'subject' => 'withdrawal_method'],
         PaymentGatewayAccount::class => ['module' => 'payment', 'subject' => 'gateway_account'],
 
+        CommissionRule::class => ['module' => 'commission', 'subject' => 'rule'],
+
         AdminRole::class => ['module' => 'access', 'subject' => 'role'],
         Admin::class     => ['module' => 'access', 'subject' => 'employee'],
 
@@ -123,6 +126,7 @@ final class AuditTrail
         BusinessSetting::class       => ['type'],
         Setting::class               => ['key_name'],
         PaymentGatewayAccount::class => ['storefront_country', 'gateway', 'environment'],
+        CommissionRule::class        => ['label', 'scope_type', 'scope_id'],
     ];
 
     /** The action name for an event on this model, or null if the model is not audited. */

@@ -316,6 +316,43 @@ class BroadcastMarketTest extends ApiAddressTestCase
         $this->assertSame(0, (int) DB::table('notifications')->where('id', $id)->value('notification_count'), 'a resend that published nothing was counted');
     }
 
+    /** A page chosen for the message goes with it, is named to Android as an offer, and is remembered for a resend and for the inbox. */
+    public function test_a_broadcast_opens_the_page_that_was_chosen_for_it(): void
+    {
+        (require database_path('migrations/2027_05_05_100000_let_a_broadcast_lead_to_a_page.php'))->up();
+
+        $this->broadcast(title: 'Kuwaiti sale', markets: ['KW'], leadsTo: ['leads_to' => 'collection', 'leads_to_one' => ['collection' => 'best_selling', 'url' => 'https://elsewhere.test']]);
+
+        $message = $this->pushesSent()[0]['message'];
+        $this->assertSame(url('/best-selling-products'), $message['data']['link']);
+        $this->assertSame('offers', $message['android']['notification']['channel_id']);
+        $this->assertSame(url('/best-selling-products'), $this->inboxOf(market: 'KW')['notification'][0]['link']);
+
+        app(NotificationController::class)->resendNotification(Request::create(uri: '/admin/notification/resend-notification', method: 'POST', parameters: ['id' => DB::table('notifications')->value('id')]));
+        $this->assertSame(url('/best-selling-products'), $this->pushesSent()[1]['message']['data']['link']);
+    }
+
+    public function test_a_broadcast_without_a_page_carries_no_link_with_the_column_and_without_it(): void
+    {
+        $this->broadcast(title: 'Before the migration', markets: ['KW'], leadsTo: ['leads_to' => 'cart']);
+        (require database_path('migrations/2027_05_05_100000_let_a_broadcast_lead_to_a_page.php'))->up();
+        $this->broadcast(title: 'After it', markets: ['KW']);
+
+        foreach ($this->pushesSent() as $push) {
+            $this->assertArrayNotHasKey('link', $push['message']['data']);
+        }
+        $this->assertCount(2, $this->pushesSent());
+    }
+
+    public function test_a_kind_without_the_one_that_is_meant_is_refused(): void
+    {
+        $request = NotificationRequest::create(uri: '/admin/notification/add', method: 'POST', parameters: ['title' => 'A', 'description' => 'B', 'leads_to' => 'product', 'leads_to_one' => ['product' => '']]);
+        $request->setContainer(app())->setRedirector(app('redirect'));
+
+        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        $request->validateResolved();
+    }
+
     private function askTheMarketingStop(): void
     {
         config(['gcc.notifications.broadcast_asks_the_marketing_stop' => true]);
@@ -330,13 +367,16 @@ class BroadcastMarketTest extends ApiAddressTestCase
         );
     }
 
-    /** @param list<string> $markets */
-    private function broadcast(string $title, array $markets): void
+    /**
+     * @param list<string> $markets
+     * @param array<string, mixed> $leadsTo
+     */
+    private function broadcast(string $title, array $markets, array $leadsTo = []): void
     {
         app(NotificationController::class)->add(NotificationRequest::create(
             uri: '/admin/notification/add',
             method: 'POST',
-            parameters: ['title' => $title, 'description' => 'Ten per cent off', 'storefront_countries' => $markets],
+            parameters: ['title' => $title, 'description' => 'Ten per cent off', 'storefront_countries' => $markets] + $leadsTo,
         ));
     }
 

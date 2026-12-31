@@ -26,8 +26,7 @@
         ],
         "fields": 1,
         "old look": 0,
-        "state": "composed",
-        "composed": "The parts of the shop as things on the dark stage under one question and three counts, then each part as an open list in which a feature says how it stands, why, and where it is switched"
+        "state": "waits"
     },
     "resources/views/admin-views/settings/index.blade.php": {
         "name": "Settings",

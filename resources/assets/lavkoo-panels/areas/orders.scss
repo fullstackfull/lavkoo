@@ -46,6 +46,8 @@ a.k-order__who:hover { color: var(--p-text); text-decoration: underline; text-un
 .k-order__slip { @include ink; position: relative; margin: 0 26px -48px; padding: 16px 22px 30px; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, #fdf3dd, #f3e2bf); box-shadow: 0 10px 22px rgb(10 50 33 / .1); font-size: 15px; font-weight: 500; line-height: 1.7; rotate: -.4deg; }
 .k-order__slip + .k-order__goods { z-index: 1; background-color: var(--p-canvas); }
 
+.k-order__marks { margin: 0 0 22px; padding: 18px 22px; border-radius: 20px; background: var(--p-warn-soft); color: var(--p-text); h2 { display: flex; align-items: center; gap: 9px; margin: 0 0 8px; font-size: 16.5px; font-weight: 700; } ul { margin: 0; padding: 0; list-style: none; } li { padding: 4px 0; font-size: 15px; line-height: 1.7; } p { margin: 10px 0 0; font-weight: 600; small { font-weight: 400; } } form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } }
+
 .k-order__goods { padding: 22px 26px 18px; }
 .k-order__goods > .k-pane__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 20px; margin: 0; .k-note a { font-weight: 700; color: var(--p-link); } }
 .k-order__table { display: grid; grid-template-columns: 76px minmax(0, 1fr) 54px minmax(142px, max-content); column-gap: 18px; }
@@ -158,7 +160,7 @@ a.k-order__who:hover { color: var(--p-text); text-decoration: underline; text-un
 @container k-order (max-width: 779px) {
   .k-order__file { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .k-order__wide, .k-order__money { display: contents; }
-  .k-order__slip { order: 1; margin-bottom: -42px; } .k-order__goods { order: 2; } .k-order__receipt { order: 3; } .k-order__promise { order: 4; } .k-order__out { order: 5; } .k-order__story { order: 6; }
+  .k-order__marks { order: 0; } .k-order__slip { order: 1; margin-bottom: -42px; } .k-order__goods { order: 2; } .k-order__receipt { order: 3; } .k-order__promise { order: 4; } .k-order__out { order: 5; } .k-order__story { order: 6; }
   .k-order__stage { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .k-order__tools { justify-content: flex-start; }
 }

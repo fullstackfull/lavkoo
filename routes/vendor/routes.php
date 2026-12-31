@@ -6,6 +6,9 @@ use App\Enums\ViewPaths\Vendor\POS;
 use App\Enums\ViewPaths\Vendor\POSOrder;
 use App\Enums\ViewPaths\Vendor\Refund;
 use App\Enums\ViewPaths\Vendor\Review;
+use App\Http\Middleware\AskWhetherAShopMayAddProducts;
+use App\Http\Middleware\HoldWhatAShopLooksAt;
+use App\Http\Controllers\Vendor\Marketplace\SellerAgreementController;
 use App\Http\Controllers\Vendor\Auth\ForgotPasswordController;
 use App\Http\Controllers\Vendor\Auth\LoginController;
 use App\Http\Controllers\Vendor\Auth\RegisterController;
@@ -86,7 +89,11 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
             });
         });
 
-        Route::group(['middleware' => ['seller', 'seller_staff_access', 'seller_panel_market']], function () {
+        Route::group(['middleware' => ['seller', 'seller_staff_access', 'seller_panel_market', 'seller_agrees']], function () {
+            Route::controller(SellerAgreementController::class)->prefix('agreement')->name('agreement.')->group(function () {
+                Route::get('/', 'show')->name('show');
+                Route::post('/', 'agree')->name('agree');
+            });
             Route::controller(FirebaseController::class)->group(function () {
                 Route::post('system/save-fcm-web-token', 'saveSellerWebToken')->name('system.save-fcm-web-token');
             });
@@ -160,8 +167,8 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
             Route::group(['prefix' => 'products', 'as' => 'products.', 'middleware' => 'money.market:seller-product'], function () {
                 Route::controller(ProductController::class)->group(function () {
                     Route::get('list/{type}', 'index')->name('list');
-                    Route::get('add', 'getAddView')->name('add');
-                    Route::post('add', 'add');
+                    Route::get('add', 'getAddView')->name('add')->middleware(AskWhetherAShopMayAddProducts::class);
+                    Route::post('add', 'add')->middleware(AskWhetherAShopMayAddProducts::class);
                     Route::get('get-categories', 'getCategories')->name('get-categories');
                     Route::post('sku-combination', 'getSkuCombinationView')->name('sku-combination');
                     Route::post('digital-variation-combination', 'getDigitalVariationCombinationView')->name('digital-variation-combination');
@@ -178,12 +185,13 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                     Route::get('stock-limit-list', 'getStockLimitListView')->name('stock-limit-list');
                     Route::post('update-quantity', 'updateQuantity')->name('update-quantity');
                     Route::get('update/{id}', 'getUpdateView')->name('update');
-                    Route::post('update/{id}', 'update');
-                    Route::post('update-product-images/{id}', 'updateProductImages')->name('update-product-images');
-                    Route::post('delete-image', 'deleteImage')->name('delete-image');
+                    Route::post('update/{id}', 'update')->middleware(HoldWhatAShopLooksAt::class);
+                    Route::post('update-product-images/{id}', 'updateProductImages')->name('update-product-images')->middleware(HoldWhatAShopLooksAt::class . ':on');
+                    Route::post('delete-image', 'deleteImage')->name('delete-image')->middleware(HoldWhatAShopLooksAt::class . ':on');
+                    Route::post('take-back-the-change/{id}', 'takeBackTheChange')->name('take-back-the-change')->whereNumber('id');
                     Route::get('get-variations', 'getVariations')->name('get-variations');
-                    Route::get('bulk-import', 'getBulkImportView')->name('bulk-import');
-                    Route::post('bulk-import', 'importBulkProduct');
+                    Route::get('bulk-import', 'getBulkImportView')->name('bulk-import')->middleware(AskWhetherAShopMayAddProducts::class);
+                    Route::post('bulk-import', 'importBulkProduct')->middleware(AskWhetherAShopMayAddProducts::class);
                     Route::get('search', 'getSearchedProductsView')->name('search-product');
                     Route::get('product-gallery', 'getProductGalleryView')->name('product-gallery');
                     Route::get('stock-limit-status', 'getStockLimitStatus')->name('stock-limit-status');

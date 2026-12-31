@@ -111,7 +111,11 @@
         "kind": "page",
         "address": "/admin/vendors/view/1/setting",
         "seen by": "the head office",
+        "windows": [
+            "seller-commission"
+        ],
         "forms": [
+            "admin.vendors.sales-commission-update",
             "admin.vendors.update-setting",
             "admin.vendors.updateStatus"
         ],

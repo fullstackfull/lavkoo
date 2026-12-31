@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Services\Notification\BroadcastMarkets;
+use App\Services\Notification\WhereABroadcastLeads;
 use App\Traits\FileManagerTrait;
 
 class NotificationService
@@ -21,6 +22,7 @@ class NotificationService
             'image' => $image,
             'notification_count' => 1,
             ...app(BroadcastMarkets::class)->columnFor(markets: $markets),
+            ...$this->pageItOpens(request: $request),
         ];
     }
     /**
@@ -34,6 +36,17 @@ class NotificationService
             'description' => $request['description'],
             'image' => $image,
             ...($markets === null ? [] : app(BroadcastMarkets::class)->columnFor(markets: $markets)),
+            ...$this->pageItOpens(request: $request),
         ];
+    }
+
+    /**
+     * A form without the question, as an older one, changes nothing about the page.
+     *
+     * @return array{link?: string|null}
+     */
+    private function pageItOpens(object $request): array
+    {
+        return $request['leads_to'] === null ? [] : app(WhereABroadcastLeads::class)->columnFor(kind: $request['leads_to'], chosen: (array) $request['leads_to_one']);
     }
 }

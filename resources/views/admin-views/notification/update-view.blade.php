@@ -8,6 +8,7 @@
 
         $picture = empty($notification['image']) ? null : getStorageImages(path: $notification->image_full_url, type: 'backend-basic');
     @endphp
+    <x-k.area name="supply" script />
     <x-k.area name="messages" script />
     <div class="content container-fluid k-messages">
         <x-k.page-header :title="translate('push_notification_update')" :back="route('admin.notification.index')" :backLabel="translate('what_was_sent')" />

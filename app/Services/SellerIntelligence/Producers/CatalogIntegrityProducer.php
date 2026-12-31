@@ -3,7 +3,7 @@
 namespace App\Services\SellerIntelligence\Producers;
 
 use App\Models\SellerInsight;
-use App\Services\Marketplace\CategoryGovernanceService;
+use App\Services\Catalog\WhatACategoryAsksOfAProduct;
 use App\Services\SellerIntelligence\InsightDraft;
 use App\Services\SellerIntelligence\InsightProducer;
 use App\Services\SellerIntelligence\InsightSentence;
@@ -33,7 +33,7 @@ class CatalogIntegrityProducer implements InsightProducer
 
     private const LIMIT = 200;
 
-    public function __construct(private readonly CategoryGovernanceService $governance)
+    public function __construct(private readonly WhatACategoryAsksOfAProduct $categoryAsks)
     {
     }
 
@@ -94,7 +94,7 @@ class CatalogIntegrityProducer implements InsightProducer
     /**
      * Products missing what their own category requires.
      *
-     * Reads the governance service rather than a copy of its rules, so a marketplace that changes
+     * Asks where the forms ask rather than keeping a copy of the rules, so a marketplace that changes
      * what a category demands changes what this reports on the next sweep — with no second list of
      * requirements to fall out of step.
      *
@@ -110,15 +110,12 @@ class CatalogIntegrityProducer implements InsightProducer
             ->where(['added_by' => 'seller', 'user_id' => $sellerId])
             ->whereNotNull('category_id')
             ->limit(self::LIMIT)
-            ->get(['id', 'name', 'category_id', 'attributes', 'choice_options']);
+            ->get(['id', 'name', 'category_id', 'attributes', 'product_type']);
 
         $incomplete = [];
 
         foreach ($products as $product) {
-            $missing = $this->governance->missingRequiredAttributes(
-                categoryId: $product->category_id,
-                productAttributes: $this->attributesOf($product),
-            );
+            $missing = array_values($this->categoryAsks->missingOn(product: $product));
 
             if ($missing !== []) {
                 $incomplete[$product->id] = $missing;
@@ -153,23 +150,5 @@ class CatalogIntegrityProducer implements InsightProducer
             ),
             metadata: ['count' => count($incomplete), 'sample' => array_slice($incomplete, 0, 10, true)],
         );
-    }
-
-    /**
-     * The attribute keys a product actually carries, from whichever column holds them.
-     *
-     * @return array<string, mixed>
-     */
-    private function attributesOf(object $product): array
-    {
-        foreach (['attributes', 'choice_options'] as $column) {
-            $decoded = json_decode($product->{$column} ?? '', true);
-
-            if (is_array($decoded) && $decoded !== []) {
-                return $decoded;
-            }
-        }
-
-        return [];
     }
 }

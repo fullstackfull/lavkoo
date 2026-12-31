@@ -4,6 +4,7 @@ namespace App\Services\Payments;
 
 use App\Models\User;
 use App\Services\Notification\MessageLanguage;
+use App\Services\Notification\PartForAndroid;
 use App\Services\Storefront\PaymentStorefront;
 use App\Traits\PushNotificationTrait;
 use Illuminate\Support\Facades\Mail;
@@ -79,7 +80,7 @@ final class TellsAPayerTheirOrderIsLookedAt
 
         try {
             // A type an installed app does not know opens its list of notifications.
-            $answer = $this->sendPushNotificationToDevice(fcmToken: $to, data: ['title' => $subject, 'description' => $body, 'image' => '', 'type' => 'payment']);
+            $answer = $this->sendPushNotificationToDevice(fcmToken: $to, data: ['title' => $subject, 'description' => $body, 'image' => '', 'type' => 'payment', PartForAndroid::NAMED_BY => PartForAndroid::ORDERS]);
 
             // The push service names a message it took, and writes an error where it took none.
             return is_string($answer) && isset(json_decode($answer, true)['name']);

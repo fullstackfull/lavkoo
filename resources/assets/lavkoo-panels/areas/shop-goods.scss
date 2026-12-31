@@ -57,7 +57,9 @@ body.has-side .k-vitrine { @media (min-width: 1200px) { grid-template-columns: m
 
 // ---- the list of the shop's own goods
 .k-ware__niche.is-behind { opacity: .62; filter: saturate(.35) brightness(var(--p-photo)); }
-.k-waits { font-style: normal; font-weight: 600; color: var(--p-info); }
+.k-waits, .k-refused { font-style: normal; font-weight: 600; color: var(--p-info); }
+.k-refused { color: var(--p-bad); }
+.k-asked-for { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; max-width: 860px; margin-block: 0 22px; padding: 14px 18px; border-radius: 18px; background: color-mix(in srgb, var(--p-info) 11%, transparent); font-size: 15px; line-height: 1.6; > .k-icon { flex: none; color: var(--p-info); } > div { flex: 1 1 260px; min-width: 0; } b { font-weight: 700; } p { margin: 2px 0 0; color: var(--p-text-2); } q { display: block; quotes: none; &::before, &::after { content: none; } } form { margin: 0; } &.is-refused { background: var(--p-bad-soft); > .k-icon { color: var(--p-bad); } } }
 .k-why { display: flex; align-items: flex-start; gap: 7px; margin-top: 3px; font-size: 13.5px; line-height: 1.55; color: var(--p-bad); > .k-icon { flex: none; margin-top: 3px; } > span { min-width: 0; } b { font-weight: 700; } q { color: var(--p-text-2); quotes: none; &::before, &::after { content: none; } } }
 .k-glance .k-why { q { display: block; } margin: 0; padding: 12px 14px; border-radius: 16px; background: var(--p-bad-soft); font-size: 14.5px; }
 .k-glance .k-left > i { width: 17px; height: 36px; margin-block: -6px; }

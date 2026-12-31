@@ -11,6 +11,7 @@ use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Enums\GlobalConstant;
 use App\Http\Requests\Admin\DeepLinkRequest;
 use App\Http\Requests\Admin\ProductSettingsUpdateRequest;
+use App\Services\Marketplace\ProductReview\WhatIsLookedAt;
 use App\Services\DeepLink\AppLinkService;
 use App\Services\DeepLink\AssociationFileWriter;
 use App\Services\SettingService;
@@ -335,7 +336,7 @@ class BusinessSettingsController extends BaseController
         // drift apart the moment the published list changes in code, which is exactly what
         // happened when campaign short links became app links, so the screen shows both.
         $linkPaths = [
-            'ios' => $appLinks->paths(AppLinkService::PLATFORM_IOS),
+            'ios' => $appLinks->paths(AppLinkService::PLATFORM_IOS, settings: $deeplink),
             'android' => $appLinks->paths(AppLinkService::PLATFORM_ANDROID),
         ];
         $published = $writer->published();
@@ -365,6 +366,7 @@ class BusinessSettingsController extends BaseController
                     'android_sha256_fingerprint' => $request['android_sha256_fingerprint'],
                     'playstore_redirect_url' => $request['playstore_redirect_url'],
                     'app_store_redirect_url' => $request['app_store_redirect_url'],
+                    'ios_opens_every_page' => $request->boolean('ios_opens_every_page'),
                 ])
             );
 
@@ -455,6 +457,7 @@ class BusinessSettingsController extends BaseController
         $this->businessSettingRepo->updateOrInsert(type: 'product_brand', value: $request->get('product_brand', 0));
         $this->businessSettingRepo->updateOrInsert(type: 'digital_product', value: $request->get('digital_product', 0));
         $this->businessSettingRepo->updateOrInsert(type: 'new_product_approval', value: $request->get('new_product_approval', 0));
+        WhatIsLookedAt::choose($request->array(WhatIsLookedAt::SETTING));
         $this->businessSettingRepo->updateOrInsert(type: 'product_wise_shipping_cost_approval', value: $request->get('product_wise_shipping_cost_approval', 0));
 
         $this->businessSettingRepo->updateOrInsert(type: 'product_live_viewers_status', value: $request->get('product_live_viewers_status', 0));

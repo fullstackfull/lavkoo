@@ -119,7 +119,7 @@
         const lookedAt = JSON.parse(then.dataset.kThen).map(String);
         const roads = [...then.querySelectorAll('[data-k-road-of]')];
         const follow = () => {
-            const wanted = lookedAt.includes(String(valueOf('category_id', then))) ? 'looked_at' : 'kept_aside';
+            const wanted = ['category_id', 'sub_category_id', 'sub_sub_category_id'].some((of) => lookedAt.includes(String(valueOf(of, then)))) ? 'looked_at' : 'kept_aside';
             roads.forEach((road) => {
                 const isWanted = road.dataset.kRoadOf === wanted;
                 if (isWanted && road.hidden && !isStill()) road.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: EASE });
@@ -127,6 +127,6 @@
             });
         };
         whenChanged(then.closest('form'), follow);
-        window.jQuery(then.closest('form')).on('change', '#category_id', follow);
+        window.jQuery(then.closest('form')).on('change', '#category_id, #sub-category-select, #sub-sub-category-select', follow);
     });
 })();

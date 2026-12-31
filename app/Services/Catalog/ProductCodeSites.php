@@ -68,9 +68,9 @@ final class ProductCodeSites
 
     private const SITES = [
         ['A1', 'ProductAddRequest: code', self::COVERED, 'Unique inside the country the add action saves the product in (the admin\'s choice, the table default for a vendor).'],
-        ['A2', 'ProductAddRequest: barcode', self::COVERED, 'Unique inside the same country.'],
+        ['A2', 'ProductAddRequest: barcode', self::COVERED, 'Unique inside the same country, and there inside the shop where other sellers sell.'],
         ['A3', 'ProductUpdateRequest: code', self::COVERED, 'Unique inside the product\'s own country; the product itself is ignored.'],
-        ['A4', 'ProductUpdateRequest: barcode', self::COVERED, 'Unique inside the product\'s own country; the product itself is ignored.'],
+        ['A4', 'ProductUpdateRequest: barcode', self::COVERED, 'Unique inside the product\'s own country, and there inside the shop where other sellers sell; the product itself is ignored.'],
         ['A5', 'RestAPI v2 seller ProductController::add_new', self::COVERED, 'Unique inside the table default country, where a seller product is saved.'],
         ['A6', 'RestAPI v2 seller ProductController::update', self::COVERED, 'Unique inside the product\'s own country; the product itself is ignored.'],
         ['A7', 'RestAPI v3 seller ProductController::add_new', self::COVERED, 'Unique inside the table default country, where a seller product is saved.'],

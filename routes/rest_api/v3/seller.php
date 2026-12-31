@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\AskWhetherAShopMayAddProducts;
+use App\Http\Middleware\HoldWhatAShopLooksAt;
 use App\Http\Controllers\RestAPI\v3\seller\auth\ForgotPasswordController;
 use App\Http\Controllers\RestAPI\v3\seller\auth\LoginController as VendorLoginController;
 use App\Http\Controllers\RestAPI\v3\seller\auth\RegisterController;
@@ -125,6 +127,7 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
                 Route::delete('account-delete', 'account_delete');
                 Route::get('account-delete', 'account_delete');
                 Route::put('seller-update', 'seller_info_update');
+                Route::post('agreement', 'agree');
             });
 
             // The shop's own settings.
@@ -213,11 +216,12 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
                     // The two forms that type a price. It is stored in the money of its product's own market (b:52): the market the
                     // request works in for a new product, the market the product is stored in for one that exists.
                     Route::middleware('money.market:seller-product')->group(function () {
-                        Route::post('add', 'add_new');
-                        Route::put('update/{id}', 'updateProduct');
+                        Route::post('add', 'add_new')->middleware(AskWhetherAShopMayAddProducts::class);
+                        Route::put('update/{id}', 'updateProduct')->middleware(HoldWhatAShopLooksAt::class);
                     });
                     Route::delete('delete/{id}', 'delete');
-                    Route::get('delete-image', 'deleteImage');
+                    Route::get('delete-image', 'deleteImage')->middleware(HoldWhatAShopLooksAt::class . ':on');
+                    Route::post('take-back-the-change/{id}', 'takeBackTheChange')->whereNumber('id');
                     Route::get('delete-preview-file', 'deletePreviewFile');
                     Route::get('restock-request-delete', 'deleteRestockRequest');
                 });

@@ -192,6 +192,7 @@ final class StaffMarketplaceRoutes
         // the product it names is checked as the pickers are.
         CommissionRuleController::class => [
             'index' => ['product.input:preview_product_id?', 'list'],
+            'find' => ['list'],
             'store' => ['commission_rule.posted'],
             'update' => ['commission_rule.route:id', 'commission_rule.posted'],
             'toggle' => ['commission_rule.route:id'],

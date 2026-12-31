@@ -10,6 +10,7 @@ use App\Services\ShopService;
 use App\Services\VendorService;
 use Illuminate\Http\JsonResponse;
 use App\Services\RecaptchaService;
+use App\Services\Marketplace\SellerAgreement;
 use App\Traits\EmailTemplateTrait;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -43,6 +44,7 @@ class RegisterController extends BaseController
         private readonly BusinessSettingRepositoryInterface $businessSettingRepo,
         private readonly HelpTopicRepositoryInterface       $helpTopicRepo,
         private readonly VendorRegistrationReasonRepository $vendorRegistrationReasonRepo,
+        private readonly SellerAgreement                    $agreement,
     )
     {
     }
@@ -89,6 +91,7 @@ class RegisterController extends BaseController
         $vendor = $this->vendorRepo->add(data: $this->vendorService->getAddData($request));
         $this->shopRepo->add($this->shopService->getAddShopDataForRegistration(request: $request, vendorId: $vendor['id']));
         $this->vendorWalletRepo->add($this->vendorService->getInitialWalletData(vendorId: $vendor['id']));
+        $this->agreement->agree(sellerId: $vendor['id'], source: 'panel', shown: $request->input('agreed_to'));
 
         $data = [
             'vendorName' => $request['f_name'],

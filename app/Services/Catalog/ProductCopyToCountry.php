@@ -128,7 +128,7 @@ final class ProductCopyToCountry
 
         [$images, $imagesNotCopied] = $this->copiedImages($source);
         $code = $this->keptWhenFree(value: $source->code, column: 'code', target: $target);
-        $barcode = $this->keptWhenFree(value: $source->barcode, column: 'barcode', target: $target);
+        $barcode = $this->keptWhenFree(value: $source->barcode, column: 'barcode', target: $target, sellerId: $source->added_by === 'seller' ? (int) $source->user_id : null);
         [$variation, $skusNotKept] = $this->variantsFreeInTheTarget(stored: $attributes['variation'] ?? null, target: $target);
 
         $copy = new Product();
@@ -200,7 +200,7 @@ final class ProductCopyToCountry
     }
 
     /** The code or the barcode when nothing in the target country holds it, and nothing when something does: the admin types a new one there. */
-    private function keptWhenFree(mixed $value, string $column, string $target): ?string
+    private function keptWhenFree(mixed $value, string $column, string $target, ?int $sellerId = null): ?string
     {
         if (!is_string($value) || $value === '') {
             return null;
@@ -208,7 +208,7 @@ final class ProductCopyToCountry
 
         $taken = $column === 'code'
             ? $this->codeScope->isCodeTaken(code: $value, country: $target)
-            : $this->codeScope->isBarcodeTaken(barcode: $value, country: $target);
+            : $this->codeScope->isBarcodeTakenInTheShop(barcode: $value, country: $target, sellerId: $sellerId);
 
         return $taken ? null : $value;
     }

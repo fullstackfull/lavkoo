@@ -29,6 +29,7 @@ use App\Services\Shipping\ShippingEligibility;
 use App\Services\CustomerAccountDeletionGuardService;
 use App\Services\CustomerAccountDeletionService;
 use App\Services\DigitalFileAddressService;
+use App\Services\SupportTicketService;
 use App\Services\Fulfillment\CustomerFulfillmentPresenter;
 use App\Services\Identity\WhatAGuestReadsBack;
 use App\Services\ShippingAddressService;
@@ -268,6 +269,13 @@ class CustomerController extends Controller
             return response()->json(['message' => translate('answer_successfully_close_the_ticket')], 200);
         }
         return response()->json(['message' => translate('answer_ticket_not_found')], 403);
+    }
+
+    public function deleteSupportTicket(int $id, SupportTicketService $tickets): JsonResponse
+    {
+        return $tickets->deleteOf(customerId: (int) auth('api')->id(), ticketId: $id)
+            ? response()->json(['message' => translate('the_ticket_is_deleted')])
+            : response()->json(['message' => translate('ticket_not_found')], 404);
     }
 
     public function add_to_wishlist(Request $request):JsonResponse

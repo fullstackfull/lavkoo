@@ -9,6 +9,7 @@ use App\Services\Checkout\TriesAtCheckout;
 use App\Services\Checkout\WaysToPay;
 use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Marketplace\OutsideSellers;
+use App\Services\Marketplace\ReviewsOfShops;
 use App\Services\Wallet\MarketBalanceReader;
 use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Services\Identity\RegisteredCustomer;
@@ -344,12 +345,9 @@ class WebController extends Controller
             ->when($isNarrowed, fn ($query) => $query->whereHas('products', $whatIsAskedFor))
             ->withCount(['products' => $whatIsAskedFor]);
 
-        $vendorsList = $shopQuery
-            ->with(['seller' => fn($query) => $query->withCount('orders')
-                ->with(['product.reviews' => fn($query) => $query->active()])
-            ])
-            ->get()
-            ->map(fn($shop) => $this->shopService::calculateReviews($shop));
+        $vendorsList = $shopQuery->with(['seller' => fn($query) => $query->withCount('orders')])->get();
+        $reviews = ReviewsOfShops::of(sellerIds: $vendorsList->pluck('seller_id'));
+        $vendorsList = $vendorsList->map(fn($shop) => $this->shopService::calculateReviews($shop, $reviews[$shop->seller_id] ?? ReviewsOfShops::NONE));
 
         $inhouseShop = $this->shopService->getInhouseShopData($request);
         if ($inhouseShop) {

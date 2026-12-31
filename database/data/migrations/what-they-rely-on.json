@@ -2512,6 +2512,26 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_05_05_100000_keep_the_changes_of_a_product_that_wait": {
+        "creates": [
+            "product_changes"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_05_100000_let_a_broadcast_lead_to_a_page": {
+        "creates": [],
+        "adds": [
+            "link"
+        ],
+        "relies_on": {
+            "notifications": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_05_05_100000_let_a_profile_lead_to_its_social_networks": {
         "creates": [],
         "adds": [
@@ -2526,6 +2546,23 @@
     "2027_05_05_110000_let_customers_follow_somebody_without_a_shop": {
         "creates": [
             "profile_followers"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_05_110000_let_every_shop_keep_the_barcode_of_an_article": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_05_120000_keep_what_a_seller_agreed_to": {
+        "creates": [
+            "seller_agreement_texts",
+            "seller_agreements"
         ],
         "adds": [],
         "relies_on": {},

@@ -5,6 +5,7 @@ namespace Tests\Feature\Security;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\BuildsSellerApiWorld;
+use Tests\Support\BuildsWhatAHandedOverSaleBooks;
 
 /**
  * The world the seller app's point of sale is driven in: the tables those two routes touch, three products with one owner each, and a
@@ -32,6 +33,7 @@ use Tests\Support\BuildsSellerApiWorld;
 trait BuildsSellerApiPosWorld
 {
     use BuildsSellerApiWorld;
+    use BuildsWhatAHandedOverSaleBooks;
 
     protected const OWN_PRODUCT = 10;
 
@@ -210,6 +212,7 @@ trait BuildsSellerApiPosWorld
             $table->text('variation')->nullable();
             $table->timestamps();
         });
+        $this->createWhatAHandedOverSaleBooks();
     }
 
     protected function seedProducts(): void

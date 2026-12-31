@@ -63,7 +63,7 @@
         "forms": [
             "admin.system-setup.app-deep-link-store"
         ],
-        "fields": 6,
+        "fields": 7,
         "old look": 0,
         "state": "composed",
         "composed": "The answers of the two phones stand at one side; at the other a message with a link of the shop and what a tap on it does on each phone, app or browser, following the fields. Below are the addresses the phones know, named by what they open and folded under the flag of each market, and above all of it the word that the published list is old."

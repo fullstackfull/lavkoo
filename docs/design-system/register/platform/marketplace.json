@@ -81,7 +81,10 @@
         "address": "/admin/marketplace/commission-rules",
         "seen by": "the head office",
         "windows": [
-            "new-rule"
+            "'rule-delete-' . $rule->id",
+            "'rule-switch-' . $rule->id",
+            "new-rule",
+            "rule-new"
         ],
         "forms": [
             "admin.marketplace.commission-rules.destroy",
@@ -89,7 +92,7 @@
             "admin.marketplace.commission-rules.toggle",
             "to its own address"
         ],
-        "fields": 16,
+        "fields": 13,
         "old look": 0,
         "state": "composed",
         "composed": "A ladder of sentences, the rule that is asked first on the top rung; a sale tried beside it is worked out by the server and lights the rung that took it. A new rule is written in a drawer, which opens again with what was written when something in it was wrong."
@@ -179,6 +182,24 @@
         "old look": 0,
         "state": "composed",
         "composed": "A queue of transfer slips, who waits longest first, each torn at a stub that carries what can be done with it now; what is over lies beneath as plain lines."
+    },
+    "resources/views/admin-views/marketplace/product-changes/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "A queue of what waits, each change with its pictures before and after"
+    },
+    "resources/views/admin-views/marketplace/product-changes/show.blade.php": {
+        "name": "Show",
+        "kind": "page",
+        "forms": [
+            "admin.marketplace.product-changes.accept"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The approved product and the wanted one stand side by side, part by part"
     },
     "resources/views/admin-views/marketplace/product-moderation.blade.php": {
         "name": "Product moderation",

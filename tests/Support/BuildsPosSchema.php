@@ -23,6 +23,8 @@ use RuntimeException;
  */
 trait BuildsPosSchema
 {
+    use BuildsWhatAHandedOverSaleBooks;
+
     /**
      * A real engine keeps the tables between tests, so each test starts by dropping them.
      *
@@ -415,6 +417,7 @@ trait BuildsPosSchema
             DB::table('shops')->insert(['id' => 1, 'seller_id' => 0, 'author_type' => 'admin', 'name' => 'In-house shop']);
         }
 
+        $this->createWhatAHandedOverSaleBooks();
         $this->createTaxModuleTables();
         $this->runStoreMigrations([
             'database/migrations/2024_11_02_075917_create_stock_clearance_setups_table.php',

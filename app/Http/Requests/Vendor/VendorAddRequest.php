@@ -43,6 +43,7 @@ class VendorAddRequest extends FormRequest
             'tax_identification_number' => 'nullable|string',
             'tin_expire_date' => 'nullable|date|after_or_equal:today',
             'tin_certificate' => 'nullable|mimes:pdf,doc,docx,jpg|max:5120',
+            'agreed_to' => 'nullable|string|size:64',
         ];
     }
 

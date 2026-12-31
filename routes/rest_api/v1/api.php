@@ -390,6 +390,7 @@ Route::get('/cash', function () {
                 Route::get('conv/{ticket_id}', 'get_support_ticket_conv');
                 Route::post('reply/{ticket_id}', 'reply_support_ticket');
                 Route::get('close/{id}', 'support_ticket_close');
+                Route::delete('delete/{id}', 'deleteSupportTicket')->whereNumber('id');
             });
         });
 
