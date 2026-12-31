@@ -23,8 +23,18 @@ final class DailyManagementRoutes
         'platform_admin.banners.view' => 'banners',
         'platform_admin.coupon_drafts.view' => 'coupon_drafts',
         'platform_admin.campaign_drafts.view' => 'campaign_drafts',
+        ...self::SETTLING_READS,
         ...self::FIGURE_READS,
         ...self::THEME_READS,
+    ];
+
+    /** @var array<string, string> what is read before an order is settled or a customer answered; the file of each stands in `settling` */
+    public const SETTLING_READS = [
+        'platform_admin.order_delivery.view' => 'order_delivery',
+        'platform_admin.order_cancellation.view' => 'order_cancellation',
+        'platform_admin.order_rider.view' => 'rider_appointment',
+        'platform_admin.offline_payment.view' => 'offline_payments',
+        'platform_admin.customer_answers.view' => 'customer_answers',
     ];
 
     /** @var array<string, string> what the figures, the offers, the coupons and the sets of F-048 are read from */
@@ -89,6 +99,11 @@ final class DailyManagementRoutes
         'platform_admin.theme_versions.keep' => 'theme_versions',
         'platform_admin.theme_publication.publish' => 'theme_publication',
         'platform_admin.theme_versions.restore' => 'theme_restoration',
+        'platform_admin.order_delivery.record' => 'order_delivery',
+        'platform_admin.order_cancellation.record' => 'order_cancellation',
+        'platform_admin.order_rider.appoint' => 'rider_appointment',
+        'platform_admin.offline_payment.confirm' => 'offline_payments',
+        'platform_admin.customer_answers.write' => 'customer_answers',
     ];
 
     /** The acts that weigh most: a second factor proved more recently still, and the figure or the version the person saw. */
@@ -97,6 +112,9 @@ final class DailyManagementRoutes
         'platform_admin.own_products.stock',
         'platform_admin.theme_publication.publish',
         'platform_admin.theme_versions.restore',
+        'platform_admin.order_delivery.record',
+        'platform_admin.order_cancellation.record',
+        'platform_admin.offline_payment.confirm',
     ];
 
     /** The step-up a route carries, by how much its act weighs. */

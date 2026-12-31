@@ -97,7 +97,9 @@ class DailyManagementContractFixturesTest extends PlatformAdminTestCase
 
     public function test_every_read_there_is_has_a_file_and_no_file_stands_alone(): void
     {
-        $this->assertCount(count(DailyManagementRoutes::READINESS) + count(DailyManagementRoutes::READS), $this->reads(), 'a read of daily management is not rendered');
+        $settling = array_map(static fn (string $path): string => 'platform_admin.' . basename($path, '.json') . '.view', glob(self::DIRECTORY . '/../settling/*.json'));
+        $this->assertEqualsCanonicalizing(array_keys(DailyManagementRoutes::SETTLING_READS), $settling, 'rendered by OrdersAreSettledAndCustomersAnsweredFromThePhoneTest');
+        $this->assertCount(count(DailyManagementRoutes::READINESS) + count(DailyManagementRoutes::READS), [...$this->reads(), ...$settling], 'a read of daily management is not rendered');
 
         $committed = array_map(static fn (string $path): string => basename($path, '.json'), glob(self::DIRECTORY . '/*.json'));
         $this->assertEqualsCanonicalizing([...array_keys($this->reads()), 'theme_change', ...array_keys(self::REFUSAL_CODES)], $committed);

@@ -22,6 +22,7 @@ class GrantModelTest extends TestCase
         'offers', 'offer_drafts', 'offer_changes', 'offer_products', 'offer_switch', 'coupons', 'coupon_changes', 'coupon_switch',
         'product_sets', 'product_set_drafts', 'product_set_changes', 'product_set_switch',
         'theme_versions', 'theme_publication', 'theme_restoration',
+        'order_delivery', 'order_cancellation', 'rider_appointment', 'offline_payments', 'customer_answers',
     ];
 
     use BuildsPlatformAdminWorld;
@@ -66,7 +67,7 @@ class GrantModelTest extends TestCase
         $this->assertSame($expected, PlatformAdminGrant::CAPABILITIES);
         // The number is in the assertion and not in the name of this test: a count in a name is checked by nothing, and one of them said
         // sixteen while the registry held fourteen.
-        $this->assertCount(62, PlatformAdminGrant::CAPABILITIES);
+        $this->assertCount(67, PlatformAdminGrant::CAPABILITIES);
         $this->assertSame(
             ['support_assignment', 'stock_reviews', 'alert_acknowledgement', 'market_notes', 'market_settings', 'seller_task_approvals', ...self::DAILY_MANAGEMENT],
             PlatformAdminGrant::CAPABILITIES_OF_DAILY_OPERATIONS,

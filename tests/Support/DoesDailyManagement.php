@@ -11,6 +11,8 @@ use Illuminate\Testing\TestResponse;
 /** One request for each act of daily management, as a phone sends it, and the operator who sends it. For a case that built {@see BuildsDailyManagementWorld}. */
 trait DoesDailyManagement
 {
+    use SettlesOrdersFromAPhone;
+
     /** @var array<string, string> what a phone read before it asks for a change, by the row */
     private array $stampsRead = [];
 
@@ -99,6 +101,11 @@ trait DoesDailyManagement
             'theme_versions.keep' => ['theme-versions', ['draft_id' => $this->draft->id, 'stamp' => $this->stamp(), 'name' => 'Before the feast'], $market],
             'theme_publication.publish' => ['theme-publication', $this->publicationOfTheDraft(), $market],
             'theme_versions.restore' => ['theme-versions/' . $this->publishedVersion() . '/restoration', ['draft_id' => $this->draft->id], $market],
+            'order_delivery.record' => ['orders/' . self::ORDER . '/delivery', ['from' => 'pending'], null],
+            'order_cancellation.record' => ['orders/' . self::ORDER . '/cancellation', ['from' => 'pending'], null],
+            'order_rider.appoint' => ['orders/' . self::ORDER . '/rider', ['rider_id' => self::RIDER, 'seen' => 0], null],
+            'offline_payment.confirm' => ['orders/' . self::ORDER . '/offline-payment', ['stamp' => $this->stampsRead['offline_payment'] ??= $this->stampOfThePayment()], null],
+            'customer_answers.write' => ["support-issues/{$this->issue}/answers", ['text' => 'It is on its way', 'seen' => 0], null],
         };
 
         return ['path' => $path, 'body' => $body, 'market' => $market];
@@ -111,6 +118,10 @@ trait DoesDailyManagement
         $read = ['offers' => self::OFFER, 'coupons' => self::COUPON, 'product_sets' => self::PRODUCT_SET][$rows] ?? null;
         if ($read !== null && in_array($what, ['change', 'switch'], true)) {
             $this->stampOf(rows: str_replace('_', '-', $rows), id: $read);
+        }
+
+        if ($act === 'offline_payment.confirm') {
+            $this->stampsRead['offline_payment'] = $this->stampOfThePayment();
         }
 
         if ($act === 'theme_draft.start') {
