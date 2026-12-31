@@ -474,7 +474,7 @@ return [
 	'stop_offers_and_news_by_email' => 'ইমেইলে অফার ও খবর বন্ধ করুন',
 	'this_store_will_no_longer_send_you_offers_and_news_this_way' => 'এই দোকান আর এভাবে আপনাকে অফার ও খবর পাঠাবে না',
 	'you_receive_this_newsletter_because_you_signed_up_for_it' => 'আমাদের দোকানে এই নিউজলেটারের জন্য নাম দিয়েছেন বলে এটি পাচ্ছেন',
-	'this_whatsapp_template_has_no_unsubscribe_link' => 'This WhatsApp template has no unsubscribe link, and marketing is not sent without one. Choose a template that has it, or map one of the template variables to Marketing Unsubscribe Link (marketing.unsubscribe_url)',
+	'this_whatsapp_template_has_no_unsubscribe_link' => 'এই WhatsApp টেমপ্লেটে সদস্যতা বাতিলের লিঙ্ক নেই, আর সেটি ছাড়া বিপণন বার্তা পাঠানো হয় না। লিঙ্কসহ একটি টেমপ্লেট বেছে নিন, অথবা টেমপ্লেটের একটি ভেরিয়েবল Marketing Unsubscribe Link (marketing.unsubscribe_url)-এর সঙ্গে যুক্ত করুন',
 	'buy_now_pay_later' => 'এখন কিনুন, পরে পরিশোধ করুন',
 	'promised_by_the_provider' => 'প্রদানকারীর প্রতিশ্রুত',
 	'partly_captured' => 'আংশিক সংগৃহীত',
@@ -15834,4 +15834,6 @@ return [
 	'only_visitors_who_may_be_measured_are_counted' => 'শুধু যাদের পরিমাপ করা যায় সেই দর্শকেরা গোনা হন।',
 	'each_visitor_is_counted_once_and_an_order_that_was_cancelled_or_came_back_is_left_out' => 'প্রত্যেক দর্শক একবার গোনা হন। বাতিল বা ফেরত আসা অর্ডার বাদ থাকে।',
 	'a_product_belongs_to_the_part_it_was_taken_from_last_within_a_day' => 'পণ্যটি এক দিনের মধ্যে শেষ যে অংশ থেকে নেওয়া হয়েছে তার।',
+	'ready' => 'প্রস্তুত',
+	'lines' => 'লাইন',
 ];
