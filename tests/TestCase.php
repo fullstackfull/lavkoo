@@ -2,20 +2,23 @@
 
 namespace Tests;
 
+use App\Models\User as CustomerOfTheCode;
 use App\Services\Address\AddressSchema;
 use App\Services\AuditLogger;
-use App\Services\SalesChannels\Dispatch\ChannelOrderMarker;
-use App\Services\Staff\StaffCountryScope;
 use App\Services\Fulfillment\FulfillmentSchema;
+use App\Services\SalesChannels\Dispatch\ChannelOrderMarker;
 use App\Services\Shipping\CrossBorderPolicy;
 use App\Services\Shipping\OrderCustomsQuote;
 use App\Services\Shipping\OrderShippingDecision;
 use App\Services\Shipping\ProductDestinationPermission;
 use App\Services\Shipping\RegulatedShippingGate;
+use App\Services\Staff\StaffCountryScope;
 use App\Services\Storefront\CouponCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontVisibility;
 use App\Services\Theme\LocalisedSettings;
+use App\User as CustomerOfTheGuards;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
@@ -33,6 +36,21 @@ abstract class TestCase extends BaseTestCase
 
     /** Whether this run has already said that it shares its working tree with another, which it says once. */
     private static bool $sharedTreeWasRefused = false;
+
+    /**
+     * Signs a customer in as the model the guards read (`config/auth.php`), which is not the one most of the code and of the tests name. Handed the other one, a test
+     * passes where a real customer is refused by the type of an argument.
+     */
+    public function be(Authenticatable $user, $guard = null): static
+    {
+        if ($user::class === CustomerOfTheCode::class) {
+            $token = $user->token();
+            $user = (new CustomerOfTheGuards())->newFromBuilder(attributes: $user->getAttributes(), connection: $user->getConnectionName());
+            $token === null ?: $user->withAccessToken($token);
+        }
+
+        return parent::be($user, $guard);
+    }
 
     /** Every test builds its own database, so what the schema classes remembered about the previous one must not carry over. */
     protected function setUp(): void
