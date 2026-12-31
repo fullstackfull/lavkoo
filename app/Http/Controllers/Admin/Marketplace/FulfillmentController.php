@@ -8,6 +8,7 @@ use App\Models\OrderFulfillment;
 use App\Models\Warehouse;
 use App\Services\Marketplace\FulfillmentService;
 use App\Services\Marketplace\GoodsByNumber;
+use App\Services\Marketplace\OrderFollowsItsParcel;
 use App\Services\Marketplace\ParcelsBeingPacked;
 use App\Services\Marketplace\ShopsByName;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -18,7 +19,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Admin order fulfilment (Phase 3, Stage C). The pick/pack/ship queue and its forward-only
- * transitions, driven by FulfillmentService — which never touches order status.
+ * transitions, driven by FulfillmentService.
  */
 class FulfillmentController extends BaseController
 {
@@ -61,6 +62,7 @@ class FulfillmentController extends BaseController
             'warehouses' => $warehouses,
             'status' => $request?->input('status'),
             'flow' => OrderFulfillment::FLOW,
+            'ordersFollow' => OrderFollowsItsParcel::isOn(),
         ]);
     }
 
@@ -70,9 +72,11 @@ class FulfillmentController extends BaseController
             'order_id' => 'required|integer|exists:orders,id',
             'seller_id' => 'nullable|integer|exists:sellers,id',
             'warehouse_id' => 'nullable|integer',
+            'units' => 'nullable|array|max:500',
+            'units.*' => 'nullable|integer|min:0',
         ]);
 
-        $result = $this->fulfillment->open($validated['order_id'], $validated['seller_id'] ?? null, $validated['warehouse_id'] ?? null, auth('admin')->id());
+        $result = $this->fulfillment->open($validated['order_id'], $validated['seller_id'] ?? null, $validated['warehouse_id'] ?? null, auth('admin')->id(), $validated['units'] ?? []);
         $result['ok'] ? ToastMagic::success(translate('fulfilment_opened') . ' — ' . $result['fulfillment']->reference) : ToastMagic::error(translate($result['reason']));
 
         return back();
@@ -93,7 +97,7 @@ class FulfillmentController extends BaseController
             ['carrier' => $validated['carrier'] ?? null, 'tracking_number' => $validated['tracking_number'] ?? null],
             auth('admin')->id(),
         );
-        $result['ok'] ? ToastMagic::success(translate('fulfilment_updated')) : ToastMagic::error(translate($result['reason']));
+        $result['ok'] ? ToastMagic::success(translate('fulfilment_updated')) : ToastMagic::error($result['said'] ?? translate($result['reason']));
 
         return back();
     }

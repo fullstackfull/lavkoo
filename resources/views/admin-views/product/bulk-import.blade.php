@@ -60,6 +60,11 @@
                         <span><b>{{translate('Without_Any_Data')}}</b> <small>{{ translate('only_the_names_of_the_columns') }}</small></span>
                         <x-k.icon name="download" :size="19" />
                     </a>
+                    <a href="{{ route('admin.products.sheet.export') }}" class="k-take">
+                        <span class="k-take__sheet is-filled" aria-hidden="true"></span>
+                        <span><b>{{ translate('the_products_i_have') }}</b> <small>{{ translate('change_them_in_the_sheet_and_bring_it_back') }}</small></span>
+                        <x-k.icon name="download" :size="19" />
+                    </a>
                 </div>
             </li>
 
@@ -94,6 +99,7 @@
                 <form class="product-form form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate k-bring" action="{{route('admin.products.bulk-import')}}" method="POST"
                       enctype="multipart/form-data" novalidate="novalidate">
                     @csrf
+                    @include('admin-views.product.partials._what-a-sheet-does')
                     @include('admin-views.product.partials._bulk-import-country')
                     <div class="form-group">
                         <label class="k-bring__place input_image" for="inputFile" data-title="{{translate('drag_&_drop_file_or_browse_file')}}">

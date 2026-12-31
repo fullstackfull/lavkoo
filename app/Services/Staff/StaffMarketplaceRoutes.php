@@ -153,7 +153,9 @@ final class StaffMarketplaceRoutes
         BatchController::class => [
             'index' => ['product.input:product_id?', 'list'],
             'store' => ['product.input:product_id'],
+            'show' => ['batch.route:id'],
             'writeOff' => ['batch.route:id'],
+            'callBack' => ['batch.route:id'],
         ],
         PurchaseOrderController::class => [
             'index' => ['list'],

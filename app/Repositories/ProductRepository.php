@@ -11,6 +11,7 @@ use App\Models\Product;
 use App\Models\Tag;
 use App\Models\Translation;
 use App\Models\Wishlist;
+use App\Services\Catalog\ReorderPoint;
 use App\Traits\CacheManagerTrait;
 use App\Traits\ProductTrait;
 use Illuminate\Database\Eloquent\Builder;
@@ -23,7 +24,6 @@ use App\Services\Catalog\ProductCodeScope;
 use App\Services\Catalog\ProductShelf;
 use App\Services\Catalog\ShopWindow;
 use App\Services\Fulfillment\ProductSource;
-use App\Services\Seo\ProductsGoneForGood;
 use App\Services\Search\ProductsToIndex;
 
 class ProductRepository implements ProductRepositoryInterface
@@ -322,7 +322,37 @@ class ProductRepository implements ProductRepositoryInterface
 
     public function getWebListWithScope(array $orderBy = [], ?string $searchValue = null, ?string $scope = null, array $filters = [], array $whereHas = [], array $whereIn = [], array $whereNotIn = [], array $relations = [], array $withCount = [], array $withSum = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
     {
-        $query = $this->product
+        $query = $this->webList(orderBy: $orderBy, searchValue: $searchValue, scope: $scope, filters: $filters, whereHas: $whereHas, whereIn: $whereIn, whereNotIn: $whereNotIn, relations: $relations, withCount: $withCount, withSum: $withSum);
+        $filters += ['searchValue' => $searchValue];
+
+        if ($dataLimit == 'all') {
+            return $query->get();
+        }
+
+        $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
+        $currentPage = LengthAwarePaginator::resolveCurrentPage();
+        $currentPageItems = (clone $query)->forPage(page: $currentPage, perPage: $dataLimit)->get();
+
+        return new LengthAwarePaginator(
+            $currentPageItems->values(),
+            $query->count(),
+            $dataLimit,
+            $currentPage,
+            [
+                'path' => LengthAwarePaginator::resolveCurrentPath(),
+                'query' => request()->query()
+            ]
+        );
+    }
+
+    public function getIdsOfTheWebList(?string $searchValue = null, array $filters = [], array $whereIn = []): array
+    {
+        return $this->webList(searchValue: $searchValue, filters: $filters, whereIn: $whereIn)->toBase()->orderBy('products.id')->pluck('products.id')->map(intval(...))->all();
+    }
+
+    private function webList(array $orderBy = [], ?string $searchValue = null, ?string $scope = null, array $filters = [], array $whereHas = [], array $whereIn = [], array $whereNotIn = [], array $relations = [], array $withCount = [], array $withSum = []): Builder
+    {
+        return $this->product
             ->when(isset($scope) && $scope == 'active', function ($query) {
                 return $query->active();
             })
@@ -476,26 +506,6 @@ class ProductRepository implements ProductRepositoryInterface
                     $query->orderBy($column, $direction);
                 }
             });
-        $filters += ['searchValue' => $searchValue];
-
-        if ($dataLimit == 'all') {
-            return $query->get();
-        }
-
-        $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
-        $currentPage = LengthAwarePaginator::resolveCurrentPage();
-        $currentPageItems = (clone $query)->forPage(page: $currentPage, perPage: $dataLimit)->get();
-
-        return new LengthAwarePaginator(
-            $currentPageItems->values(),
-            $query->count(),
-            $dataLimit,
-            $currentPage,
-            [
-                'path' => LengthAwarePaginator::resolveCurrentPath(),
-                'query' => request()->query()
-            ]
-        );
     }
 
     public function update(string $id, array $data): bool
@@ -651,8 +661,7 @@ class ProductRepository implements ProductRepositoryInterface
     public function delete(array $params): bool
     {
         cacheRemoveByType(type: 'products');
-        $this->product->where($params)->get()->each(app(ProductsGoneForGood::class)->remember(...));
-        return $this->product->where($params)->delete();
+        return $this->product->where($params)->get()->each->delete()->isNotEmpty();
     }
 
     public function getStockLimitListWhere(array $orderBy = [], ?string $searchValue = null, array $filters = [], array $withCount = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
@@ -691,7 +700,7 @@ class ProductRepository implements ProductRepositoryInterface
                 return $query->where('current_stock', 0);
             })
             ->when($stockLimit > 0, function ($query) use ($stockLimit) {
-                return $query->where('current_stock', '<', $stockLimit);
+                return ReorderPoint::lowOnly(products: $query, belowTheShops: (int) $stockLimit);
             })
             ->when(isset($filters['level']), static fn ($query) => $query->where('current_stock', $filters['level'] === 'gone' ? '<=' : '>', 0))
             ->when(!empty($orderBy), function ($query) use ($orderBy) {

@@ -12,15 +12,17 @@ class ProductBatch extends Model
 {
     public const STATUS_ACTIVE = 'active';
     public const STATUS_DEPLETED = 'depleted';
+    public const STATUS_RECALLED = 'recalled';
 
     protected $fillable = [
-        'product_id', 'seller_id', 'batch_number', 'expiry_date', 'quantity', 'initial_quantity',
+        'product_id', 'seller_id', 'variant', 'warehouse_id', 'batch_number', 'expiry_date', 'quantity', 'initial_quantity',
         'status', 'reference_type', 'reference_id', 'note', 'created_by',
     ];
 
     protected $casts = [
         'product_id' => 'integer',
         'seller_id' => 'integer',
+        'warehouse_id' => 'integer',
         'expiry_date' => 'date',
         'quantity' => 'integer',
         'initial_quantity' => 'integer',
@@ -33,6 +35,17 @@ class ProductBatch extends Model
     {
         return $this->expiry_date !== null
             && $this->expiry_date->endOfDay()->lessThan($now ?? now());
+    }
+
+    public function mayBeSold(): bool
+    {
+        return $this->status !== self::STATUS_RECALLED && !$this->isExpired();
+    }
+
+    /** Units nobody said a number or a day of. */
+    public function isUnnamed(): bool
+    {
+        return $this->batch_number === null && $this->expiry_date === null;
     }
 
     /** Still holding stock and not yet expired. */

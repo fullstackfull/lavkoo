@@ -1,12 +1,13 @@
 {{-- A product read beside its list. Expects what App\Services\Catalog\ProductAtAGlance::of() answers. --}}
 @php
+    use App\Services\Catalog\ProductShelf;
     use App\Services\Storefront\StorefrontChoice;
 
     $isOfAShop = $product->added_by === 'seller';
     $isPhysical = $product->product_type === 'physical';
     $before = productMoney(product: $product, amount: $product->unit_price);
     $reduced = getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'string', price: $product->unit_price, from: 'panel');
-    $limit = $isOfAShop && (int) $product->seller?->stock_limit >= 1 ? (int) $product->seller->stock_limit : max(1, (int) getWebConfig(name: 'stock_limit'));
+    $limit = ProductShelf::limitOf(product: $product);
     $stockState = match (true) {
         $product->current_stock <= 0 => ['danger', translate('Out_of_Stock')],
         $product->current_stock <= $limit => ['warning', translate('Low_Stock')],

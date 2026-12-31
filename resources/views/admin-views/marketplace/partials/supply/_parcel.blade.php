@@ -16,6 +16,12 @@
         @if ($f->seller_id)<bdi>{{ $shops[$f->seller_id]['name'] ?? '' }}</bdi>@endif
         @if ($f->warehouse_id)<bdi>{{ $in['warehouse'] ?? translate('warehouse') . ' #' . $f->warehouse_id }}</bdi>@endif
     </p>
+    @if ($in['items'])
+        <details class="k-packing__list">
+            <summary>{{ translate('what_lies_in_it') }}</summary>
+            <ul>@foreach ($in['items'] as $item)<li><b class="k-num">{{ $item['units'] }}×</b> <bdi>{{ $item['name'] }}</bdi>@if ($item['variant']) <small><bdi>{{ $item['variant'] }}</bdi></small>@endif</li>@endforeach</ul>
+        </details>
+    @endif
     @if ($f->isOpen() && $next)
         <div class="k-packing__do">
             @if ($next === 'shipped')

@@ -2,6 +2,8 @@
 
 namespace App\Events;
 
+use App\Services\Marketplace\Batches\BatchesFollowTheStock;
+use App\Services\Marketplace\Batches\StockCause;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -14,8 +16,10 @@ final readonly class ProductStockMoved
     {
     }
 
-    public static function tell(int|string $productId, int $before, int $after): void
+    /** Said inside the transaction that moved the shelf and after it did, so that the batches move with it or not at all. */
+    public static function tell(int|string $productId, int $before, int $after, ?StockCause $cause = null): void
     {
+        app(BatchesFollowTheStock::class)->follow(productId: $productId, cause: $cause, before: $before);
         if ($before !== $after) {
             DB::afterCommit(static fn () => event(new self(productId: (int) $productId, before: $before, after: $after)));
         }

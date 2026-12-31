@@ -109,6 +109,7 @@ a.k-order__who:hover { color: var(--p-text); text-decoration: underline; text-un
 
 .k-order__returning { > h2 { margin-bottom: 8px; } ul { margin: 0; padding: 0; list-style: none; } li { display: grid; gap: 12px; margin: 0; padding: 16px 0; border-top: 1px solid var(--p-line); } p { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--p-text-2); } b { color: var(--p-text); } em { font-style: normal; font-weight: 700; color: var(--p-link); } q { flex-basis: 100%; quotes: "«" "»"; } form { margin: 0; } }
 .k-order__story { > h2 { margin-bottom: 16px; } q { display: block; quotes: none; } }
+.k-order__notes { > h2 { margin-bottom: 4px; } form { display: grid; justify-items: start; gap: 12px; margin: 14px 0 20px; .k-field { width: 100%; } } }
 .k-order__films { display: flex; gap: 8px; margin-top: 8px; padding: 0; border: 0; background: none; img { width: 68px; height: 68px; border-radius: 14px; object-fit: cover; transition: scale var(--p-base) var(--p-spring); } &:hover img { scale: 1.04; } &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 4px; border-radius: 14px; } }
 
 // ---- the windows
@@ -282,3 +283,6 @@ a.k-order__who:hover { color: var(--p-text); text-decoration: underline; text-un
 .k-courier-cash__off { display: flex; align-items: center; gap: 8px; margin-bottom: 22px !important; font-weight: 700; color: var(--p-bad); }
 @container k-courier-cash (max-width: 899px) { .k-courier-cash__sides { grid-template-columns: minmax(0, 1fr); } }
 @container k-courier-cash (max-width: 619px) { .k-courier-cash__couriers a { grid-template-columns: minmax(0, 1fr); > :not(h2) { grid-column: 1; } } .k-courier-cash__owed { font-size: 36px; } .k-courier-cash__stage .k-courier-cash__owed { font-size: 42px; } }
+.k-order :is(.k-order__parcels, .k-order__topack) { margin: 12px 0 16px; padding: 0; list-style: none; font-size: 14.5px; color: var(--p-text-2); > li { padding-block: 10px; + li { border-top: 1px solid var(--p-line); } } }
+.k-order__parcels > li { display: flex; flex-wrap: wrap; gap: 2px 18px; a { font-weight: 600; color: var(--p-em-text, var(--p-text)); } }
+.k-order__topack > li { display: grid; grid-template-columns: minmax(0, 1fr) 92px auto; align-items: center; gap: 12px; label { margin: 0; color: var(--p-text); } small { display: block; color: var(--p-muted); } .k-note { margin: 0; } }

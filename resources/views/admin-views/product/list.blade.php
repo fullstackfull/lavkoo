@@ -4,6 +4,7 @@
 
 @section('content')
     @php
+        use App\Services\Catalog\ProductsAsked;
         use App\Services\Catalog\ProductShelf;
         use App\Services\Fulfillment\ProductSource;
         use App\Services\Storefront\ProductCountry;
@@ -58,6 +59,7 @@
             'filter_fulfillment_sources' => $tracksSource ? [translate('fulfillment_source'), implode(' / ', array_map(static fn ($source) => ProductSource::label(source: (string) $source), Arr::wrap(request('filter_fulfillment_sources'))))] : null,
         ]);
         $applied = array_diff_key(array_intersect_key($applied, $currentFilters), $openlyAsked);
+        $changeable = Arr::only($currentFilters, ProductsAsked::NAMES);
         $hasFilters = array_diff_key($currentFilters, $ofThisList) !== [];
 
         // A vendor product awaiting approval, or denied, cannot be published or
@@ -74,7 +76,9 @@
                             :href="route('admin.products.export-excel', ['type' => request('type')] + $currentFilters + $sorting->inTheAddress())">
                     {{ translate('export') }}
                 </x-k.button>
+                <x-k.button variant="ghost" icon="trash" :href="route('admin.products.archive.index')">{{ translate('deleted_products') }}</x-k.button>
                 @if ($isInHouse)
+                    <x-k.button variant="secondary" icon="tag" :href="route('admin.products.in-bulk.create', $changeable)">{{ translate('change_many_at_once') }}</x-k.button>
                     <x-k.button variant="primary" icon="plus" :href="route('admin.products.add')">
                         {{ translate('Add_New_Product') }}
                     </x-k.button>
@@ -126,6 +130,9 @@
                     <x-k.button variant="secondary" size="sm" icon="check" data-k-bulk-action="publish" data-k-sure="{{ translate('press_again_to_confirm') }}"><span>{{ translate('publish') }}</span></x-k.button>
                     <x-k.button variant="secondary" size="sm" icon="eye-off" data-k-bulk-action="unpublish" data-k-sure="{{ translate('press_again_to_confirm') }}"><span>{{ translate('unpublish') }}</span></x-k.button>
                     <x-k.button variant="secondary" size="sm" icon="star" data-k-bulk-action="feature" data-k-sure="{{ translate('press_again_to_confirm') }}"><span>{{ translate('toggle_featured') }}</span></x-k.button>
+                    @if ($isInHouse)
+                        <x-k.button variant="secondary" size="sm" icon="tag" data-k-chosen-go="{{ route('admin.products.in-bulk.create') }}"><span>{{ translate('prices_and_stock') }}</span></x-k.button>
+                    @endif
                 </x-slot:bulk>
             @endunless
 
@@ -208,6 +215,11 @@
                 failed: @json(translate('could_not_update_the_products')),
                 skipped: @json(translate('skipped')),
             };
+
+            view.addEventListener('click', function (event) {
+                var way = event.target.closest('[data-k-chosen-go]');
+                if (way && Kohl.selectedIds(view).length) location.href = way.getAttribute('data-k-chosen-go') + '?chosen=' + Kohl.selectedIds(view).join(',');
+            });
 
             view.addEventListener('click', function (event) {
                 var trigger = event.target.closest('[data-k-bulk-action]');

@@ -63,4 +63,49 @@
             draw();
         }));
     });
+
+    // ---- many products changed at once: what they would cost is asked for while the figure is typed
+    onStart('[data-k-in-bulk]', (form) => {
+        const place = form.querySelector('[data-k-in-bulk-preview]');
+        const unit = form.querySelector('[data-k-unit]');
+        const value = form.querySelector('[name="value"]');
+        const nothing = place.innerHTML;
+        let waits;
+        let asked = 0;
+        const look = async () => {
+            const turn = ++asked;
+            if (value.value === '') { place.innerHTML = nothing; return; }
+            const answer = await fetch(form.dataset.kInBulk, { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'text/html, application/json' } });
+            if (turn !== asked) return;
+            place.innerHTML = answer.ok ? await answer.text() : nothing;
+        };
+        const changed = () => {
+            const mode = form.querySelector('[name="mode"]:checked').value;
+            if (unit) unit.textContent = mode.endsWith('percent') ? '%' : unit.dataset.kMoney;
+            clearTimeout(waits);
+            waits = setTimeout(look, 350);
+        };
+        form.addEventListener('input', changed);
+        form.addEventListener('change', changed);
+        changed();
+    });
+
+    // ---- a long work goes on while its page is open, and the page shows its end
+    onStart('[data-k-goes-on]', async (road) => {
+        const token = document.querySelector('meta[name="csrf-token"]').content;
+        const bar = road.querySelector('.k-meter__bar');
+        const said = road.querySelector('[data-k-percent]');
+        for (let failed = 0; failed < 5;) {
+            try {
+                const answer = await fetch(road.dataset.kGoesOn, { method: 'POST', headers: { 'X-CSRF-TOKEN': token, 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' } });
+                if (!answer.ok) throw new Error(answer.status);
+                const { isOpen, percent } = await answer.json();
+                bar.style.setProperty('--k-part', percent);
+                said.textContent = `${percent}%`;
+                if (!isOpen) { window.location.reload(); return; }
+                failed = 0;
+            } catch { failed += 1; }
+            await new Promise((goOn) => { setTimeout(goOn, 700); });
+        }
+    });
 })();

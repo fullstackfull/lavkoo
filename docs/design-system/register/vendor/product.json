@@ -11,7 +11,7 @@
             "vendor.products.add"
         ],
         "tables": 1,
-        "fields": 54,
+        "fields": 55,
         "uploads": 5,
         "old look": 0,
         "state": "composed",
@@ -46,7 +46,7 @@
         "forms": [
             "vendor.products.bulk-import"
         ],
-        "fields": 1,
+        "fields": 2,
         "uploads": 1,
         "old look": 0,
         "state": "composed",
@@ -65,7 +65,7 @@
             "vendor.products.take-back-the-change"
         ],
         "tables": 1,
-        "fields": 54,
+        "fields": 55,
         "uploads": 5,
         "old look": 0,
         "state": "composed",
@@ -140,6 +140,17 @@
         "old look": 0,
         "state": "composed",
         "composed": "A slip for each thing customers asked for hangs on a rail, the thicker the more people wait, and is filled from there; its times read in twelve hours like every other list"
+    },
+    "resources/views/vendor-views/product/sheet.blade.php": {
+        "name": "Sheet",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What a sheet that was brought would do: four figures, one button that does it, and each line with what was struck out and what comes; the refused lines first, with their column and why."
     },
     "resources/views/vendor-views/product/stock-limit-list.blade.php": {
         "name": "Stock limit products",

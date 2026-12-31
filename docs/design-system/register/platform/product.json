@@ -11,11 +11,21 @@
             "admin.products.store"
         ],
         "tables": 1,
-        "fields": 59,
+        "fields": 60,
         "uploads": 5,
         "old look": 0,
         "state": "composed",
         "composed": "A bench: the product grows on a lit stage as the customer will meet it, in the list, on a phone or a computer, with its price written by the shop, its stock in a bottle or its file as a sheet of paper, while the chapters of the form fill their beads"
+    },
+    "resources/views/admin-views/product/archive.blade.php": {
+        "name": "Archive",
+        "kind": "page",
+        "forms": [
+            "admin.products.archive.restore"
+        ],
+        "old look": 0,
+        "state": "composed",
+        "composed": "The deleted products that were sold, each with its picture, who deleted it and one press that brings it back."
     },
     "resources/views/admin-views/product/barcode.blade.php": {
         "name": "Barcode",
@@ -39,11 +49,42 @@
             "admin.products.bulk-import"
         ],
         "tables": 1,
-        "fields": 1,
+        "fields": 2,
         "uploads": 1,
         "old look": 0,
         "state": "composed",
         "composed": "One road with three halts: take the sheet, fill it as the drawn sheet shows, bring it back; a sheet that was refused is answered with every line and column that is wrong."
+    },
+    "resources/views/admin-views/product/in-bulk/_preview.blade.php": {
+        "name": "Preview",
+        "kind": "answer",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The first products with what stands now and what comes, the refused ones with their reason, and how many there are in all."
+    },
+    "resources/views/admin-views/product/in-bulk/create.blade.php": {
+        "name": "Create",
+        "kind": "page",
+        "forms": [
+            "admin.products.in-bulk.store"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What is asked at one side in three short steps, and at the other the products as they would come out, which follow while it is typed."
+    },
+    "resources/views/admin-views/product/in-bulk/show.blade.php": {
+        "name": "Show",
+        "kind": "page",
+        "forms": [
+            "admin.products.in-bulk.take-back"
+        ],
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "How far the work is in one large bar, then each product with before and after, those that were refused first; one button takes it all back."
     },
     "resources/views/admin-views/product/list.blade.php": {
         "name": "Product List",
@@ -134,6 +175,17 @@
         "state": "composed",
         "composed": "People who wait before an empty niche: how many, since when, for which kind, and the way to fill the shelf."
     },
+    "resources/views/admin-views/product/sheet.blade.php": {
+        "name": "Sheet",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What a sheet that was brought would do: four figures, one button that does it, and each line with what was struck out and what comes; the refused lines first, with their column and why."
+    },
     "resources/views/admin-views/product/stock-limit-list.blade.php": {
         "name": "Stock limit products",
         "kind": "page",
@@ -164,7 +216,7 @@
             "admin.products.add"
         ],
         "tables": 1,
-        "fields": 59,
+        "fields": 60,
         "uploads": 5,
         "old look": 0,
         "state": "composed",

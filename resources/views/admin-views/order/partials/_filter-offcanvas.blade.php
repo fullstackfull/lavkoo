@@ -1,5 +1,7 @@
 {{-- What the list of orders is narrowed by, asked as people ask it. order.js answers the period, the shop and the customer. --}}
 @php
+    use App\Models\OrderStaffNote;
+    use App\Services\Orders\NotesOfTheStaff;
     use App\Services\Storefront\StorefrontChoice;
 
     $whens = ['all' => 'any_time', 'today' => 'Today', 'this_week' => 'this_Week', 'this_month' => 'this_Month', 'this_year' => 'this_Year', 'custom_date' => 'a_period_of_your_own'];
@@ -9,6 +11,7 @@
     ];
     $settled = request('order_amount_settlement', []);
 @endphp
+@inject('notesOfTheStaff', NotesOfTheStaff::class)
 <form action="{{ route('admin.orders.list', ['status' => request('status')]) }}" id="form-data" method="GET">
     <div class="offcanvas offcanvas-end k-asks" tabindex="-1" id="offcanvasOrderFilter" aria-labelledby="offcanvasOrderFilterLabel">
         <header class="offcanvas-header">
@@ -83,6 +86,17 @@
                     <div class="k-asks__chips">
                         @foreach ($places as $place => $name)
                             <label><input type="checkbox" id="inlineCheckbox{{ $loop->iteration }}" name="order_current_status[]" value="{{ $place }}" {{ in_array($place, $orderStatus) ? 'checked' : '' }}><x-k.state :status="$place">{{ translate($name) }}</x-k.state></label>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
+
+            @if ($notesOfTheStaff->areKept())
+                <section>
+                    <h3>{{ translate('did_the_customer_confirm_by_phone') }}</h3>
+                    <div class="k-segments k-segments--fields" role="radiogroup" data-k-segments aria-label="{{ translate('did_the_customer_confirm_by_phone') }}">
+                        @foreach (['' => 'All', OrderStaffNote::CONFIRMED => 'confirmed_by_phone', NotesOfTheStaff::NOT_CONFIRMED => 'not_confirmed_yet'] as $call => $name)
+                            <label><input class="visually-hidden" type="radio" name="{{ NotesOfTheStaff::FILTER }}" value="{{ $call }}" @checked(requestString(NotesOfTheStaff::FILTER) === $call)>{{ translate($name) }}</label>
                         @endforeach
                     </div>
                 </section>

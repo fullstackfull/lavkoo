@@ -131,7 +131,7 @@ final class ProductFacts
         foreach ($this->asked() as $fact) {
             $column = self::COLUMN . $this->nameInASheet(names: $fact->names);
             if ($fact->hasChoices()) {
-                $named = array_map(mb_strtolower(...), array_map(trim(...), explode(self::BETWEEN_CHOICES, (string) ($row[$column] ?? ''))));
+                $named = self::choicesNamedIn(cell: (string) ($row[$column] ?? ''));
                 $written[$fact->id]['choices'] = $fact->choices->filter(static fn (ProductFactChoice $choice): bool => array_intersect(array_map(mb_strtolower(...), WordsInLanguages::written(words: $choice->names)), $named) !== [])->modelKeys();
                 continue;
             }
@@ -149,6 +149,50 @@ final class ProductFacts
         foreach ($this->asked()->isEmpty() ? [] : array_values($productIds) as $line => $productId) {
             $this->keep(productId: (int) $productId, written: $rows[$line] ?? []);
         }
+    }
+
+    /** @return array<string, string> what stands on a product, by the columns of a sheet */
+    public function asInASheet(Product $product): array
+    {
+        $values = $this->asked()->isEmpty() ? new Collection() : $this->writtenOn(productId: $product->id);
+        $cells = [];
+        foreach ($values->isEmpty() ? [] : $this->asked() as $fact) {
+            $column = self::COLUMN . $this->nameInASheet(names: $fact->names);
+            $written = $values->where('product_fact_id', $fact->id);
+            if ($fact->hasChoices()) {
+                $cells[$column] = $fact->choices->whereIn('id', $written->pluck('product_fact_choice_id'))->map(fn (ProductFactChoice $choice): string => $this->nameInASheet(names: $choice->names))->implode(self::BETWEEN_CHOICES);
+                continue;
+            }
+            foreach ($written->first()?->words ?? [] as $language => $text) {
+                $cells[$column . ' (' . $language . ')'] = $text;
+            }
+        }
+
+        return array_filter($cells, static fn (string $cell): bool => $cell !== '');
+    }
+
+    /** Whether the shop has every choice a cell of a sheet names. A text may say anything. */
+    public function hasWhatACellNames(string $column, string $cell): bool
+    {
+        $fact = $this->asked()->first(fn (ProductFact $fact): bool => $fact->hasChoices() && self::COLUMN . $this->nameInASheet(names: $fact->names) === $column);
+        $known = $fact?->choices->flatMap(static fn (ProductFactChoice $choice): array => array_values(WordsInLanguages::written(words: $choice->names)))->map(static fn (string $name): string => mb_strtolower($name))->all() ?? [];
+
+        return $fact === null || array_diff(self::choicesNamedIn(cell: $cell), $known) === [];
+    }
+
+    /** @param array<string, string> $cells the columns a line of a sheet changes; what the others hold stays */
+    public function keepWhatALineBrought(Product $product, array $cells): void
+    {
+        $brought = array_filter($cells, static fn (string $column): bool => str_starts_with($column, self::COLUMN), ARRAY_FILTER_USE_KEY);
+        if ($brought !== []) {
+            $this->keep(productId: $product->id, written: $this->readFromASheet(row: $brought + $this->asInASheet(product: $product)));
+        }
+    }
+
+    /** @return list<string> */
+    private static function choicesNamedIn(string $cell): array
+    {
+        return array_values(array_filter(array_map(static fn (string $name): string => mb_strtolower(trim($name)), explode(self::BETWEEN_CHOICES, $cell)), static fn (string $name): bool => $name !== ''));
     }
 
     /** @param list<string> $choices what a customer chose, by number @return list<list<int>> of each fact its chosen ones; a number that is none of the filters is left out */

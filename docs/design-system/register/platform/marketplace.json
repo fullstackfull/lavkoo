@@ -27,6 +27,16 @@
         "state": "composed",
         "composed": "The trail told as a story: a day, and in it who did what to which thing in one sentence; what one hand did several times is told once, and which field became what unfolds under it. The kind of person is chosen by one press."
     },
+    "resources/views/admin-views/marketplace/batch-orders.blade.php": {
+        "name": "Batch orders",
+        "kind": "page",
+        "forms": [
+            "admin.marketplace.batches.call-back"
+        ],
+        "old look": 0,
+        "state": "composed",
+        "composed": "One batch: what is left of it and the orders that hold its units, with the press that calls it back."
+    },
     "resources/views/admin-views/marketplace/batches.blade.php": {
         "name": "Batches and expiry",
         "kind": "page",
@@ -40,7 +50,7 @@
             "admin.marketplace.batches.write-off",
             "to its own address"
         ],
-        "fields": 7,
+        "fields": 8,
         "old look": 0,
         "state": "composed",
         "composed": "Bottles on shelves by the day they expire: what is past its day stands first with the key to take it out of the stock, then what comes soon and what has time; what has no day and what is used up share the last row; each bottle is as full as its batch still is."
@@ -238,7 +248,7 @@
             "admin.marketplace.purchase-orders.place",
             "admin.marketplace.purchase-orders.receive"
         ],
-        "fields": 2,
+        "fields": 5,
         "old look": 0,
         "state": "composed",
         "composed": "The paper travels its road, written, ordered, some of it, all of it, with the one next step beside it; each line is counted against what came and can be taken in there."
@@ -521,7 +531,7 @@
             "admin.marketplace.warehouses.transfer",
             "to its own address"
         ],
-        "fields": 10,
+        "fields": 11,
         "old look": 0,
         "state": "composed",
         "composed": "A street of buildings at night, each with the boxes that stand in it, the lamp over the first one and its shutters down where it is closed; one product, found by its name, is followed through all of them and put or moved from there."

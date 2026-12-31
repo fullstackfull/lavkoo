@@ -62,6 +62,7 @@
                 <div class="k-order__carried">
                     @include('admin-views.order.partials.details._courier')
                     @include('admin-views.order._fulfillments-card', ['order' => $order])
+                    @include('admin-views.order.partials.details._packing')
                     @if (!$isStoryBesideTheMoney)
                         @include('admin-views.order.partials.details._story')
                     @endif
@@ -72,6 +73,7 @@
         <div class="k-order__money">
             @include('admin-views.order.partials.details._receipt')
             @include('admin-views.order._pay-later-card', ['order' => $order])
+            @include('admin-views.order.partials.details._staff-notes')
             @if ($isStoryBesideTheMoney)
                 @include('admin-views.order.partials.details._story')
             @endif

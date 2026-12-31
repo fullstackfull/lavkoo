@@ -2,6 +2,7 @@
 
 namespace App\Utils;
 
+use App\Services\Marketplace\Batches\StockCause;
 use App\Services\OperationalCosts\Support\Money;
 use App\Services\Checkout\WholeCoins;
 use App\Services\Checkout\WhatTheCustomerPays;
@@ -248,7 +249,7 @@ class OrderManager
                         Product::where(['id' => $product['id']])->update(['current_stock' => 0]);
                     }
                 }
-                app(InventoryService::class)->recordWhatAStatusMoved(before: $product, orderId: $detail['order_id'], units: $units, status: $status);
+                app(InventoryService::class)->recordWhatAStatusMoved(before: $product, orderId: $detail['order_id'], units: $units, status: $status, variant: $detail['variant']);
             });
         }
     }
@@ -1716,9 +1717,14 @@ class OrderManager
             // reconcile against current_stock. Physical products only, and non-throwing — a missing log
             // line must never roll back the order.
             if ($isPhysical) {
+                $balanceAfter = (int) (Product::where('id', $product['id'])->value('current_stock') ?? 0);
+                ProductStockMoved::tell(
+                    productId: $product['id'],
+                    before: $balanceAfter + $orderedQuantity,
+                    after: $balanceAfter,
+                    cause: StockCause::order(orderId: $orderId, variant: $cartSingleItem['variant'], onlyWhatMayBeSold: $stockPolicy === 'reject'),
+                );
                 try {
-                    $balanceAfter = (int) (Product::where('id', $product['id'])->value('current_stock') ?? 0);
-                    ProductStockMoved::tell(productId: $product['id'], before: $balanceAfter + $orderedQuantity, after: $balanceAfter);
                     app(\App\Services\Marketplace\InventoryService::class)->record(
                         productId: $product['id'],
                         type: \App\Models\StockMovement::TYPE_SALE,

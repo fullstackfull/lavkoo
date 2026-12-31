@@ -83,6 +83,7 @@
                 @endif
 
                 @include('admin-views.product.partials.file._said')
+                @include('admin-views.product.partials.file._history')
             </div>
             <div class="k-file__aside">
                 @include('admin-views.product.partials.file._found')

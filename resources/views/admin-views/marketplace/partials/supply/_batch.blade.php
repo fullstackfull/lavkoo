@@ -30,13 +30,18 @@
             @if ($b->batch_number)<span>{{ translate('batch') }}: <bdi class="k-num">{{ $b->batch_number }}</bdi></span>@endif
             <span>{{ translate('units') }}: <b class="k-num">{{ number_format($b->quantity) }}</b>@if ($b->initial_quantity > $b->quantity) {{ lcfirst(translate('of')) }} <span class="k-num">{{ number_format($b->initial_quantity) }}</span>@endif</span>
         </span>
+        @if ($follows && $b->warehouse_id && $warehouses->count() > 1)<span class="k-vial__note"><bdi>{{ $warehouses[$b->warehouse_id] ?? '' }}</bdi></span>@endif
+        @if ($b->variant)<span class="k-vial__note"><bdi>{{ $b->variant }}</bdi></span>@endif
         @if ($b->note)<span class="k-vial__note"><bdi>{{ $b->note }}</bdi></span>@endif
         @if ($b->status === 'active' && $b->quantity > 0)
             <form action="{{ route('admin.marketplace.batches.write-off', $b->id) }}" method="post">
                 @csrf
-                @include('admin-views.marketplace.partials.supply._which-kind', ['kinds' => $one['kinds'] ?? []])
+                @include('admin-views.marketplace.partials.supply._which-kind', ['kinds' => $b->variant ? [] : ($one['kinds'] ?? [])])
                 <button @class(['k-btn k-btn--sm', 'k-btn--primary' => $expired, 'k-btn--secondary' => ! $expired]) data-k-sure="{{ translate('take_these_units_out_of_the_stock') }}: {{ number_format($b->quantity) }}">{{ translate('write_off') }}</button>
             </form>
+        @endif
+        @if ($follows && !$b->isUnnamed())
+            <a class="k-link" href="{{ route('admin.marketplace.batches.show', $b->id) }}">{{ translate($b->status === 'recalled' ? 'who_has_it' : 'its_orders') }}</a>
         @endif
     </div>
 </li>

@@ -34,9 +34,13 @@ use App\Models\Product;
 use App\Models\ProductChange;
 use App\Services\Marketplace\ProductReview\ProductChangeReview;
 use App\Services\Marketplace\ProductReview\TheChangeAsItsSellerReadsIt;
+use App\Models\ProductWork;
+use App\Services\Catalog\ProductArchive;
 use App\Services\Marketplace\ProductSuspension;
 use App\Services\Catalog\PriceAsItIsMet;
 use App\Services\Catalog\ProductAtAGlance;
+use App\Services\Catalog\Sheets\SheetOfProducts;
+use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Catalog\ShopWindow;
 use App\Services\Catalog\ThoseWhoWait;
 use App\Services\Catalog\WhyItCameBack;
@@ -842,19 +846,22 @@ class ProductController extends BaseController
         return view('vendor-views.product.barcode', compact('product', 'barcodes'));
     }
 
-    public function delete(string|int $id, ProductService $service): RedirectResponse
+    public function delete(string|int $id, ProductService $service, ProductArchive $archive): RedirectResponse
     {
         $product = $this->productRepo->getFirstWhere(params: ['id' => $id, 'user_id' => auth('seller')->id(), 'added_by' => 'seller']);
 
         if ($product) {
+            $isKept = $archive->keepIfSold(product: $product);
             $this->translationRepo->delete(model: 'App\Models\Product', id: $id);
             $this->cartRepo->delete(params: ['product_id' => $id]);
             $this->wishlistRepo->delete(params: ['product_id' => $id]);
             $this->flashDealProductRepo->delete(params: ['product_id' => $id]);
             $this->dealOfTheDayRepo->delete(params: ['product_id' => $id]);
-            $service->deleteImages(product: $product);
+            if (!$isKept) {
+                $service->deleteImages(product: $product);
+            }
             $this->productRepo->delete(params: ['id' => $id]);
-            ToastMagic::success(translate('product_removed_successfully'));
+            ToastMagic::success(translate($isKept ? 'the_product_was_deleted_and_is_kept_because_it_was_sold' : 'product_removed_successfully'));
         } else {
             ToastMagic::error(translate('invalid_product'));
         }
@@ -1016,7 +1023,14 @@ class ProductController extends BaseController
             return back();
         }
         $shopId = $this->shopRepo->getFirstWhere(params: ['seller_id' => auth('seller')->user()->id])['id'] ?? null;
-        $dataArray = $service->getImportBulkProductData(request: $request, addedBy: 'seller', shopId: $shopId);
+        $looked = app(SheetOfProducts::class)->look(
+            file: $request->file('products_file'), mode: $request[SheetOfProducts::DOES], country: app(SellerMarketScope::class)->newProductAttributes()[StorefrontCatalog::COLUMN] ?? null, shopId: $shopId,
+            by: ['seller_id' => auth('seller')->id(), 'by_name' => trim(auth('seller')->user()->f_name . ' ' . auth('seller')->user()->l_name)],
+        );
+        if ($looked instanceof ProductWork) {
+            return redirect()->route('vendor.products.sheet.show', $looked);
+        }
+        $dataArray = $looked === null ? $service->getImportBulkProductData(request: $request, addedBy: 'seller', shopId: $shopId) : ['status' => false] + $looked;
         if (!$dataArray['status']) {
             ToastMagic::error($dataArray['message']);
             return back()->withInput($request->only(SellerMarketScope::REQUEST_FIELD))->with('sheetRefusal', ['said' => $dataArray['message'], 'faults' => array_slice($dataArray['faults'] ?? [], 0, 200)]);
@@ -1025,6 +1039,7 @@ class ProductController extends BaseController
         $importedProductIds = $this->productRepo->addArrayAndGetIds(data: $dataArray['products']);
         app(InventoryService::class)->recordWhatAnImportBrought(productIds: $importedProductIds);
         app(ProductFacts::class)->keepWhatASheetBrought(productIds: $importedProductIds, rows: $dataArray['productsFacts']);
+        $service->finishTheProductsOfASheet(productIds: $importedProductIds, taxes: $dataArray['productsTax']);
         ToastMagic::success($dataArray['message']);
         return back();
     }

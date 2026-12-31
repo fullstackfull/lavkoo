@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Marketplace;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeMarketplaceToStaffCountries;
 use App\Models\Product;
+use App\Models\Shop;
 use App\Models\Warehouse;
 use App\Services\Marketplace\WarehouseMarkets;
 use App\Services\Marketplace\GoodsByNumber;
@@ -24,6 +25,9 @@ use Illuminate\Support\Facades\Schema;
  */
 class WarehouseController extends BaseController
 {
+    /** A list a person still reads; the shops after them are found on their own page. */
+    private const MOST_SHOPS = 300;
+
     public function __construct(
         private readonly WarehouseService $warehouses,
         private readonly AuditLogger $audit,
@@ -41,7 +45,7 @@ class WarehouseController extends BaseController
     {
         $warehouses = collect();
         if (Schema::hasTable('warehouses')) {
-            $listing = Warehouse::ownedBy(null)->orderByDesc('is_default')->orderBy('name');
+            $listing = Warehouse::query()->orderByRaw('seller_id is not null')->orderByDesc('is_default')->orderBy('name');
             $bound = $this->staff->boundCountries();
 
             // A1-18: a warehouse carries no market of its own, so a restricted employee was shown every shelf -- the one thing on these
@@ -72,6 +76,7 @@ class WarehouseController extends BaseController
             'breakdown' => $breakdown,
             'goods' => $product ? (GoodsByNumber::of(productIds: [$product->id])[$product->id] ?? null) : null,
             'street' => $this->buildings->of(warehouses: $warehouses),
+            'shops' => Shop::whereNotNull('seller_id')->where('author_type', '!=', 'admin')->orderBy('name')->limit(self::MOST_SHOPS)->pluck('name', 'seller_id'),
             'waiting' => $product ? [] : $this->buildings->waitingForAPlace(most: 6),
         ]);
     }
@@ -83,15 +88,16 @@ class WarehouseController extends BaseController
             'code' => 'nullable|string|max:40',
             'address' => 'nullable|string|max:512',
             'is_default' => 'nullable|boolean',
+            'seller_id' => 'nullable|integer|exists:sellers,id',
         ]);
-        $validated['seller_id'] = null;
+        $validated['seller_id'] ??= null;
         $validated['is_default'] = (bool) ($validated['is_default'] ?? false);
         $validated['status'] = Warehouse::STATUS_ACTIVE;
         $validated['created_by'] = auth('admin')->id();
 
-        // Only one default platform warehouse at a time.
+        // Only one default warehouse of the platform at a time, and one of each shop.
         if ($validated['is_default']) {
-            Warehouse::ownedBy(null)->update(['is_default' => false]);
+            Warehouse::ownedBy($validated['seller_id'])->update(['is_default' => false]);
         }
 
         $warehouse = Warehouse::create($validated);
@@ -103,7 +109,7 @@ class WarehouseController extends BaseController
 
     public function update(Request $request, int $id): RedirectResponse
     {
-        $warehouse = Warehouse::ownedBy(null)->findOrFail($id);
+        $warehouse = Warehouse::findOrFail($id);
         $validated = $request->validate([
             'name' => 'required|string|max:191',
             'code' => 'nullable|string|max:40',
@@ -112,7 +118,7 @@ class WarehouseController extends BaseController
             'is_default' => 'nullable|boolean',
         ]);
         if (($validated['is_default'] ?? false)) {
-            Warehouse::ownedBy(null)->where('id', '!=', $id)->update(['is_default' => false]);
+            Warehouse::ownedBy($warehouse->seller_id)->where('id', '!=', $id)->update(['is_default' => false]);
         }
         $warehouse->update($validated + ['is_default' => (bool) ($validated['is_default'] ?? false)]);
         ToastMagic::success(translate('warehouse_updated'));

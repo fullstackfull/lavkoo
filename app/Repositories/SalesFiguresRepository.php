@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\OrderTransaction;
 use App\Models\Product;
+use App\Services\Catalog\ReorderPoint;
 use App\Services\Dashboard\DashboardPeriod;
 use App\Services\Dashboard\SalesFigures;
 use App\Services\Marketplace\ShopInTheGrant;
@@ -142,7 +143,7 @@ class SalesFiguresRepository implements SalesFiguresRepositoryInterface
     public function getStockStates(int $platformLimit, ?string $market = null, ?ShopInTheGrant $shop = null): object
     {
         // How little is little is the shop's own limit where it has set one, as on every other screen that says so.
-        $limit = 'CASE WHEN sellers.stock_limit >= 1 THEN sellers.stock_limit ELSE ' . max(1, $platformLimit) . ' END';
+        $limit = ReorderPoint::sql(otherwise: 'CASE WHEN sellers.stock_limit >= 1 THEN sellers.stock_limit ELSE ' . max(1, $platformLimit) . ' END');
 
         return $this->product->newQuery()
             ->leftJoin('sellers', static function (JoinClause $join): void {

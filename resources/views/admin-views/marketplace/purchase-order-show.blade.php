@@ -62,6 +62,15 @@
                                 <input type="hidden" name="item_id" value="{{ $item->id }}">
                                 @include('admin-views.marketplace.partials.supply._which-kind', ['kinds' => $one['kinds'] ?? []])
                                 <input type="number" name="qty" class="form-control" min="1" max="{{ $item->outstanding() }}" value="{{ $item->outstanding() }}" inputmode="numeric" aria-label="{{ translate('how_many_came') }}">
+                                @if ($follows)
+                                    <input type="text" name="batch_number" class="form-control" maxlength="120" dir="ltr" placeholder="{{ translate('batch_number') }}" aria-label="{{ translate('batch_number') }}">
+                                    <input type="date" name="expiry_date" class="form-control" aria-label="{{ translate('expiry_date') }}" title="{{ translate('expiry_date') }}">
+                                    @if ($warehouses->count() > 1)
+                                        <select name="warehouse_id" class="form-control" aria-label="{{ translate('warehouse') }}">
+                                            @foreach ($warehouses as $warehouseId => $name)<option value="{{ $warehouseId }}">{{ $name }}</option>@endforeach
+                                        </select>
+                                    @endif
+                                @endif
                                 <button class="k-btn k-btn--secondary">{{ translate('they_came') }}</button>
                             </form>
                         @endif

@@ -14,7 +14,7 @@
 @section('content')
     <x-k.area name="supply" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('fulfilment')" :subtitle="translate('pick_pack_and_ship_orders_this_does_not_change_the_order_status')">
+        <x-k.page-header :title="translate('fulfilment')" :subtitle="translate($ordersFollow ? 'an_order_goes_out_with_its_last_parcel' : 'pick_pack_and_ship_orders_this_does_not_change_the_order_status')">
             <x-slot:actions>
                 <button type="button" class="k-btn k-btn--primary" data-bs-toggle="offcanvas" data-bs-target="#new-parcel" aria-controls="new-parcel"><x-k.icon name="plus" :size="16" />{{ translate('put_an_order_on_the_table') }}</button>
             </x-slot:actions>

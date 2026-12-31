@@ -1,4 +1,5 @@
 @use('App\Services\Catalog\LeastMargin')
+@use('App\Services\Catalog\LowShelves')
 @use('App\Services\Checkout\UnitsHeldWhilePaying')
 @use('App\Services\Marketplace\ProductReview\TheChangeAsItsSellerReadsIt')
 @use('App\Services\Marketplace\ProductReview\WhatIsLookedAt')
@@ -15,6 +16,19 @@
             <label for="stock_limit">{{ translate('ask_to_restock_when_there_are_left') }}</label>
             <input type="number" class="form-control" name="stock_limit" id="stock_limit" data-k-name="{{ translate('Re-order_Level_Amount') }}" placeholder="{{ translate('ex') . ': ' . '100' }}" value="{{ $stockLimit?->value }}" min="0">
             <x-k.counted of="piece" field="stock_limit" :count="$stockLimit?->value" />
+        </div>
+        <p>{{ translate('a_letter_about_your_own_goods_that_run_low') }}</p>
+        <div class="k-lowline__say">
+            <label for="{{ LowShelves::SETTING }}">{{ translate('send_it') }}</label>
+            <select class="form-select" name="{{ LowShelves::SETTING }}" id="{{ LowShelves::SETTING }}">
+                @foreach ([LowShelves::NONE => 'never', LowShelves::AT_ONCE => 'as_soon_as_something_runs_low', LowShelves::DAILY => 'every_morning', LowShelves::BOTH => 'every_morning_and_as_soon_as_something_runs_low'] as $when => $words)
+                    <option value="{{ $when }}" @selected(LowShelves::letters() === $when)>{{ translate($words) }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="k-lowline__say">
+            <label for="{{ LowShelves::ADDRESS }}">{{ translate('to') }}</label>
+            <input type="email" class="form-control" dir="ltr" name="{{ LowShelves::ADDRESS }}" id="{{ LowShelves::ADDRESS }}" value="{{ getWebConfig(name: LowShelves::ADDRESS) }}" placeholder="{{ getWebConfig(name: 'company_email') }}">
         </div>
         <p>{{ translate('the_last_piece_is_kept_for_the_customer_who_is_paying_for_it') }}</p>
         <div class="k-lowline__say">

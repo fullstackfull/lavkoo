@@ -2790,5 +2790,78 @@
         "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_05_10_100000_let_the_staff_write_notes_on_an_order": {
+        "creates": [
+            "order_staff_notes"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_10_100100_create_the_works_on_many_products": {
+        "creates": [
+            "product_works",
+            "product_work_lines"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_11_100100_add_at_how_many_a_product_runs_low": {
+        "creates": [
+            "low_shelves"
+        ],
+        "adds": [
+            "low_stock_at",
+            "product_id",
+            "left",
+            "told_at"
+        ],
+        "relies_on": {
+            "products": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_12_100100_create_the_archive_of_products": {
+        "creates": [
+            "archived_products"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_13_100100_let_the_batches_follow_the_stock": {
+        "creates": [
+            "batch_movements"
+        ],
+        "adds": [
+            "variant",
+            "warehouse_id",
+            "product_id",
+            "batch_id",
+            "units",
+            "cause",
+            "order_id",
+            "created_at"
+        ],
+        "relies_on": {
+            "product_batches": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_14_100100_say_what_lies_in_a_parcel": {
+        "creates": [
+            "order_fulfillment_lines"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

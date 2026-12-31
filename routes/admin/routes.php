@@ -9,8 +9,11 @@ use App\Http\Controllers\Admin\ExpenseTransactionReportController;
 use App\Http\Controllers\Admin\Order\CourierCashController;
 use App\Http\Controllers\Admin\Order\OrderEditController;
 use App\Http\Controllers\Admin\Order\MarksOfAnOrderController;
+use App\Http\Controllers\Admin\Order\OrderPapersController;
+use App\Http\Controllers\Admin\Order\OrderStaffNoteController;
 use App\Http\Controllers\Admin\Order\PayLaterOrderController;
 use App\Http\Controllers\Admin\Order\PayLaterPromiseController;
+use App\Http\Controllers\Admin\Product\ProductArchiveController;
 use App\Http\Controllers\Admin\Profiles\ProfileController as PublicProfileController;
 use App\Http\Controllers\Admin\Profiles\AdviceController;
 use App\Http\Controllers\Admin\Profiles\CommissionController;
@@ -59,6 +62,8 @@ use App\Http\Controllers\Admin\LongSheetController;
 use App\Http\Controllers\Admin\Product\ProductController;
 use App\Http\Controllers\Admin\Product\ProductFactController;
 use App\Http\Controllers\Admin\Product\ProductQuestionController;
+use App\Http\Controllers\Admin\Product\ProductSheetController;
+use App\Http\Controllers\Admin\Product\ProductsInBulkController;
 use App\Http\Controllers\Admin\ThirdParty\MailController;
 use App\Http\Controllers\Admin\Product\CategoryController;
 use App\Http\Controllers\Admin\Promotion\BannerController;
@@ -549,6 +554,27 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
         });
     });
 
+    Route::group(['prefix' => 'products/sheet', 'as' => 'products.sheet.', 'middleware' => ['module:catalog', 'money.market'], 'controller' => ProductSheetController::class], function () {
+        Route::get('products', 'export')->name('export');
+        Route::get('{work}', 'show')->name('show');
+        Route::post('{work}/begin', 'begin')->name('begin');
+        Route::post('{work}/go-on', 'goOn')->name('go-on');
+        Route::get('{work}/refused', 'refused')->name('refused');
+    });
+
+    Route::group(['prefix' => 'products/deleted', 'as' => 'products.archive.', 'middleware' => ['module:catalog', 'money.market'], 'controller' => ProductArchiveController::class], function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('{archived}/restore', 'restore')->name('restore');
+    });
+    Route::group(['prefix' => 'products/in-bulk', 'as' => 'products.in-bulk.', 'middleware' => ['module:catalog', 'money.market'], 'controller' => ProductsInBulkController::class], function () {
+        Route::get('/', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::post('preview', 'preview')->name('preview');
+        Route::get('{work}', 'show')->name('show');
+        Route::post('{work}/go-on', 'goOn')->name('go-on');
+        Route::post('{work}/take-back', 'takeBack')->name('take-back');
+    });
+
     Route::group(['prefix' => 'products', 'as' => 'products.'], function () {
         Route::controller(ProductController::class)->group(function () {
             // The reviews filter (people) and the deal-of-the-day page (marketing) both search with this one.
@@ -595,6 +621,9 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::post('{attempt}/cancel', 'cancel')->whereNumber('attempt')->name('cancel')->middleware('admin_step_up');
             Route::post('{attempt}/refund', 'refund')->whereNumber('attempt')->name('refund')->middleware('admin_step_up');
         });
+        Route::post('staff-note', [OrderStaffNoteController::class, 'store'])->name('staff-note');
+        // The papers of the orders that were ticked in the list, in one file.
+        Route::get('papers', [OrderPapersController::class, 'show'])->name('papers');
         Route::controller(OrderController::class)->group(function () {
             Route::get('list/{status}', 'index')->name('list');
             Route::get('export-excel/{status}', 'exportList')->name('export-excel');
@@ -1043,7 +1072,9 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::controller(\App\Http\Controllers\Admin\Marketplace\BatchController::class)->group(function () {
                 Route::get('/', 'index')->name('index');
                 Route::post('/', 'store')->name('store');
+                Route::get('{id}', 'show')->whereNumber('id')->name('show');
                 Route::post('{id}/write-off', 'writeOff')->whereNumber('id')->name('write-off');
+                Route::post('{id}/call-back', 'callBack')->whereNumber('id')->name('call-back');
             });
         });
 

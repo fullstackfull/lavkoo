@@ -18,6 +18,8 @@ use App\Http\Controllers\Admin\Order\ExchangeController;
 use App\Http\Controllers\Admin\Order\MoneyOfCancelledOrderController;
 use App\Http\Controllers\Admin\Order\OrderEditController;
 use App\Http\Controllers\Admin\Order\MarksOfAnOrderController;
+use App\Http\Controllers\Admin\Order\OrderPapersController;
+use App\Http\Controllers\Admin\Order\OrderStaffNoteController;
 use App\Http\Controllers\Admin\Order\PayLaterOrderController;
 use App\Http\Controllers\Admin\Order\PayLaterPromiseController;
 use App\Http\Controllers\Admin\Order\RefundController;
@@ -178,6 +180,12 @@ final class StaffOrderRoutes
             'removeEditOrderProduct' => ['order.input:order_id', 'product.input:product_id'],
             'updateEditOrderProductList' => ['order.input:order_id'],
             'generateEditOrderByProductList' => ['order.input:order_id', 'edit:order_id'],
+        ],
+        OrderPapersController::class => [
+            'show' => ['order.inputs:ids'],
+        ],
+        OrderStaffNoteController::class => [
+            'store' => ['order.input:order_id'],
         ],
         DeliverySyriaDispatchController::class => [
             'dispatchOrder' => ['order.input:order_id'],

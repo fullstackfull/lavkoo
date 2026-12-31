@@ -267,6 +267,28 @@
         "type": "page"
     },
     {
+        "page_title": "deleted_products",
+        "page_title_value": "deleted_products",
+        "key": "YWRtaW4vcHJvZHVjdHMvZGVsZXRlZA==",
+        "uri": "admin/products/deleted",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/product/archive",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "change_many_at_once",
+        "page_title_value": "change_many_at_once",
+        "key": "YWRtaW4vcHJvZHVjdHMvaW4tYnVsaw==",
+        "uri": "admin/products/in-bulk",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/product/in-bulk/create",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "pay_later_payments_that_need_a_person",
         "page_title_value": "pay_later_payments_that_need_a_person",
         "key": "YWRtaW4vb3JkZXJzL3BheS1sYXRlci1wcm9taXNlcw==",

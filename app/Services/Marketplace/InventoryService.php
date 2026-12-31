@@ -2,6 +2,7 @@
 
 namespace App\Services\Marketplace;
 
+use App\Services\Marketplace\Batches\StockCause;
 use App\Services\PlatformAdmin\PlatformStockReviews;
 use App\Events\ProductStockMoved;
 use App\Exceptions\InsufficientStockException;
@@ -47,10 +48,11 @@ class InventoryService
      * Apply a reasoned manual adjustment to a product's stock.
      *
      * @param string|null $variant the variant whose own quantity moves with the total; a product that is counted by several has to be told which
+     * @param StockCause|null $cause the batch the units are of, where somebody named it
      *
      * @return array{ok: bool, reason?: string, balance_after?: int, is_written_down?: bool} `is_written_down` is false when the stock moved and its line in the ledger could not be kept
      */
-    public function adjust(int|string $productId, int $delta, string $reason, ?string $note = null, int|string|null $by = null, string $byType = 'admin', ?string $variant = null): array
+    public function adjust(int|string $productId, int $delta, string $reason, ?string $note = null, int|string|null $by = null, string $byType = 'admin', ?string $variant = null, ?StockCause $cause = null): array
     {
         if (!Schema::hasTable('products')) {
             return ['ok' => false, 'reason' => 'products_unavailable'];
@@ -59,7 +61,7 @@ class InventoryService
             return ['ok' => false, 'reason' => 'adjustment_cannot_be_zero'];
         }
 
-        return DB::transaction(function () use ($productId, $delta, $reason, $note, $by, $byType, $variant) {
+        return DB::transaction(function () use ($productId, $delta, $reason, $note, $by, $byType, $variant, $cause) {
             $product = DB::table('products')->where('id', $productId)->lockForUpdate()->first();
             if (!$product) {
                 return ['ok' => false, 'reason' => 'product_not_found'];
@@ -82,7 +84,7 @@ class InventoryService
             }
 
             DB::table('products')->where('id', $productId)->update(['current_stock' => $new, 'updated_at' => now()] + $variation);
-            ProductStockMoved::tell(productId: $productId, before: $current, after: $new);
+            ProductStockMoved::tell(productId: $productId, before: $current, after: $new, cause: $cause);
 
             $movement = $this->record(
                 productId: $productId,
@@ -112,7 +114,7 @@ class InventoryService
      *
      * @return array{ok: bool, reason?: string, balance_after?: int}
      */
-    public function shelve(object $locked, int $units, ?string $variant): array
+    public function shelve(object $locked, int $units, ?string $variant, ?StockCause $cause = null): array
     {
         $variation = $this->variationMovedBy(stored: $locked->variation ?? null, variant: $variant, delta: $units);
         if (is_string($variation)) {
@@ -121,7 +123,7 @@ class InventoryService
 
         $balance = (int) $locked->current_stock + $units;
         DB::table('products')->where('id', $locked->id)->update(['current_stock' => $balance, 'updated_at' => now()] + $variation);
-        ProductStockMoved::tell(productId: $locked->id, before: (int) $locked->current_stock, after: $balance);
+        ProductStockMoved::tell(productId: $locked->id, before: (int) $locked->current_stock, after: $balance, cause: $cause ?? StockCause::receipt(variant: $variant));
         DB::afterCommit(static fn () => cacheRemoveByType(type: 'products'));
 
         return ['ok' => true, 'balance_after' => $balance];
@@ -248,7 +250,12 @@ class InventoryService
         }
 
         $left = (int) (Product::where('id', $productId)->value('current_stock') ?? 0);
-        ProductStockMoved::tell(productId: $productId, before: $left + $quantity, after: $left);
+        ProductStockMoved::tell(
+            productId: $productId,
+            before: $left + $quantity,
+            after: $left,
+            cause: StockCause::order(orderId: $referenceId, variant: $variant, onlyWhatMayBeSold: $rejects),
+        );
         $movement = $this->record(
             productId: $productId,
             type: StockMovement::TYPE_SALE,
@@ -272,7 +279,7 @@ class InventoryService
      *
      * The shelf stops at nothing, so what is written is what it lost and not what the line asked for.
      */
-    public function recordWhatAStatusMoved(Product $before, int|string $orderId, int $units, string $status): void
+    public function recordWhatAStatusMoved(Product $before, int|string $orderId, int $units, string $status, ?string $variant = null): void
     {
         if (($before->product_type ?? 'physical') !== 'physical') {
             return;    // its sale wrote no movement either: a file has no shelf
@@ -280,7 +287,7 @@ class InventoryService
 
         $balance = (int) Product::where('id', $before->id)->value('current_stock');
         $moved = $balance - (int) $before->current_stock;
-        ProductStockMoved::tell(productId: $before->id, before: (int) $before->current_stock, after: $balance);
+        ProductStockMoved::tell(productId: $before->id, before: (int) $before->current_stock, after: $balance, cause: StockCause::order(orderId: $orderId, variant: $variant));
 
         $this->record(
             productId: $before->id,
@@ -301,7 +308,7 @@ class InventoryService
         if ($product === null || $units === 0 || ($product->product_type ?? 'physical') !== 'physical') {
             return;
         }
-        ProductStockMoved::tell(productId: $productId, before: (int) $product->current_stock - $units, after: (int) $product->current_stock);
+        ProductStockMoved::tell(productId: $productId, before: (int) $product->current_stock - $units, after: (int) $product->current_stock, cause: StockCause::order(orderId: $orderId));
 
         $this->record(
             productId: $productId,
@@ -316,9 +323,9 @@ class InventoryService
     }
 
     /** A stock somebody typed: the one a product is listed with, or a count over the one that stood. */
-    public function recordWhatAPersonCounted(Product $product, string $type, int $change, ?string $reason): void
+    public function recordWhatAPersonCounted(Product $product, string $type, int $change, ?string $reason, ?array $by = null): void
     {
-        [$person, $id] = $this->whoIsAtWork();
+        [$person, $id] = $by ?? $this->whoIsAtWork();
 
         $this->record(
             productId: $product->id,
@@ -336,12 +343,15 @@ class InventoryService
         }
     }
 
-    /** @param list<int> $productIds the products of one sheet, which are written to the table without their model */
-    public function recordWhatAnImportBrought(array $productIds): void
+    /**
+     * @param list<int> $productIds the products of one sheet, which are written to the table without their model
+     * @param array{0: string, 1: int|null}|null $by who brought it, where the request does not say it
+     */
+    public function recordWhatAnImportBrought(array $productIds, ?array $by = null): void
     {
         foreach (Product::whereIn('id', $productIds)->where('product_type', 'physical')->where('current_stock', '>', 0)->get() as $product) {
-            ProductStockMoved::tell(productId: $product->id, before: 0, after: (int) $product->current_stock);
-            $this->recordWhatAPersonCounted(product: $product, type: StockMovement::TYPE_RECEIPT, change: (int) $product->current_stock, reason: null);
+            ProductStockMoved::tell(productId: $product->id, before: 0, after: (int) $product->current_stock, cause: StockCause::receipt());
+            $this->recordWhatAPersonCounted(product: $product, type: StockMovement::TYPE_RECEIPT, change: (int) $product->current_stock, reason: null, by: $by);
         }
     }
 

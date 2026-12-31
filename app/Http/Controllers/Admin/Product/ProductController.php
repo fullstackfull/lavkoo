@@ -35,6 +35,8 @@ use App\Http\Requests\ProductAddRequest;
 use App\Http\Requests\ProductEditImageRequest;
 use App\Http\Requests\ProductUpdateRequest;
 use App\Repositories\DigitalProductPublishingHouseRepository;
+use App\Services\Catalog\HistoryOfAProduct;
+use App\Services\Catalog\ProductArchive;
 use App\Services\Marketplace\ProductModerationService;
 use App\Services\Marketplace\ProductSuspension;
 use App\Services\Catalog\BulkImportCountry;
@@ -42,6 +44,8 @@ use App\Services\Catalog\CostOfTheGoods;
 use App\Services\Catalog\LeastMargin;
 use App\Services\Catalog\PriceAsItIsMet;
 use App\Services\Catalog\ProductAtAGlance;
+use App\Services\Catalog\ProductsAsked;
+use App\Services\Catalog\Sheets\SheetOfProducts;
 use App\Services\Catalog\ProductShelf;
 use App\Services\Catalogue\ProductFacts;
 use App\Services\DigitalProductFileService;
@@ -72,6 +76,7 @@ use App\Utils\ProductManager;
 use App\Utils\DateRangeFilter;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use App\Models\Product;
+use App\Models\ProductWork;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -79,8 +84,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Maatwebsite\Excel\Facades\Excel;
-use Modules\TaxModule\app\Models\SystemTaxSetup;
-use Modules\TaxModule\app\Models\Taxable;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -140,19 +143,7 @@ class ProductController extends BaseController
     public function index(Request|null $request, ?string $type = null): View
     {
         $type = $type == 'vendor' ? 'seller' : 'in_house';
-        $filters = [
-            'added_by' => $type,
-            'status' => $request['status'],
-            'request_status' => $request['request_status'],
-            'seller_id' => $request['seller_id'],
-            'filter_sort_by' => $request['filter_sort_by'] ?? 'latest',
-            'filter_category_ids' => $request['filter_category_ids'] ?? [],
-            'filter_sub_category_ids' => $request['filter_sub_category_ids'] ?? [],
-            'filter_sub_sub_category_ids' => $request['filter_sub_sub_category_ids'] ?? [],
-            // The execution source, beside the country (C-01). Empty while the column has not been added, so nothing is narrowed then.
-            'fulfillment_sources' => ProductSource::filterOf($request['filter_fulfillment_sources'] ?? null),
-            'shelf' => ProductShelf::asked(state: $request['shelf']),
-        ];
+        $filters = ProductsAsked::filters(request: $request, type: $type);
 
         $taxData = $this->getTaxSystemType();
         $productWiseTax = $taxData['productWiseTax'] && !$taxData['is_included'];
@@ -633,7 +624,7 @@ class ProductController extends BaseController
         $reviews = $this->reviewRepo->getListWhere(filters: ['product_id' => ['product_id' => $id], 'whereNull' => ['column' => 'delivery_man_id']], relations: ['customer', 'reply'], dataLimit: PagedList::sizeOrTheShopsDefault());
         ['days' => $days, 'recently' => $recently] = app(ProductAtAGlance::class)->of(product: $product);
 
-        return view('admin-views.product.view', compact('product', 'reviews', 'productActive', 'productColors', 'addedBy', 'isActive', 'shopHas', 'productWiseTax', 'days', 'recently'));
+        return view('admin-views.product.view', compact('product', 'reviews', 'productActive', 'productColors', 'addedBy', 'isActive', 'shopHas', 'productWiseTax', 'days', 'recently') + ['history' => HistoryOfAProduct::of(product: $product)]);
     }
 
     /** The product as it is read beside its list. */
@@ -966,24 +957,27 @@ class ProductController extends BaseController
         return view('admin-views.product.stock-limit-list', compact('products', 'searchValue', 'status', 'sortOrderQty', 'stockLimit', 'level', 'counts'));
     }
 
-    public function delete(string|int $id, ProductService $service): RedirectResponse
+    public function delete(string|int $id, ProductService $service, ProductArchive $archive): RedirectResponse
     {
         $product = $this->productRepo->getFirstWhere(params: ['id' => $id]);
         $addedBy = $product['added_by'];
 
         if ($product) {
+            $isKept = $archive->keepIfSold(product: $product);
             $this->translationRepo->delete(model: 'App\Models\Product', id: $id);
             $this->cartRepo->delete(params: ['product_id' => $id]);
             $this->wishlistRepo->delete(params: ['product_id' => $id]);
             $this->flashDealProductRepo->delete(params: ['product_id' => $id]);
             $this->dealOfTheDayRepo->delete(params: ['product_id' => $id]);
-            $service->deleteImages(product: $product);
+            if (!$isKept) {
+                $service->deleteImages(product: $product);
+            }
             $this->productRepo->delete(params: ['id' => $id]);
             $bannerIds = $this->bannerRepo->getListWhere(filters: ['resource_type' => 'product', 'resource_id' => $product['id']])->pluck('id');
             $bannerIds->map(function ($bannerId) {
                 $this->bannerRepo->update(id: $bannerId, data: ['published' => 0, 'resource_id' => null]);
             });
-            ToastMagic::success(translate('product_removed_successfully'));
+            ToastMagic::success(translate($isKept ? 'the_product_was_deleted_and_is_kept_because_it_was_sold' : 'product_removed_successfully'));
         } else {
             ToastMagic::error(translate('invalid_product'));
         }
@@ -1092,7 +1086,15 @@ class ProductController extends BaseController
             'products_file' => 'required'
         ]);
         $shopId = getInHouseShopConfig('id') ?? null;
-        $dataArray = $service->getImportBulkProductData(request: $request, addedBy: 'admin', shopId: $shopId);
+        $country = app(BulkImportCountry::class);
+        $looked = $country->refusal(chosen: $request[BulkImportCountry::FIELD]) !== null ? null : app(SheetOfProducts::class)->look(
+            file: $request->file('products_file'), mode: $request[SheetOfProducts::DOES], country: $country->forRows(chosen: $request[BulkImportCountry::FIELD]), shopId: $shopId,
+            by: ['admin_id' => auth('admin')->id(), 'by_name' => auth('admin')->user()?->name],
+        );
+        if ($looked instanceof ProductWork) {
+            return redirect()->route('admin.products.sheet.show', $looked);
+        }
+        $dataArray = $looked === null ? $service->getImportBulkProductData(request: $request, addedBy: 'admin', shopId: $shopId) : ['status' => false] + $looked;
         if (!$dataArray['status']) {
             ToastMagic::error($dataArray['message']);
             return back()->withInput($request->only(BulkImportCountry::FIELD))->with('sheetRefusal', ['said' => $dataArray['message'], 'faults' => array_slice($dataArray['faults'] ?? [], 0, 200)]);
@@ -1100,36 +1102,9 @@ class ProductController extends BaseController
         $importedProductIds = $this->productRepo->addArrayAndGetIds(data: $dataArray['products']);
         app(InventoryService::class)->recordWhatAnImportBrought(productIds: $importedProductIds);
         app(ProductFacts::class)->keepWhatASheetBrought(productIds: $importedProductIds, rows: $dataArray['productsFacts']);
-        $productTaxIds = array_combine($importedProductIds, $dataArray['productsTax']);
-        $SystemTaxVat = SystemTaxSetup::where('is_active', 1)->where('is_default', 1)->first();
-
-        $allTaxIds = collect($dataArray['productsTax'])->flatten()->map(function ($ids) {
-            return explode(',', $ids);
-        })->flatten()->unique();
-        $validTaxIds = \Modules\TaxModule\app\Models\Tax::whereIn('id', $allTaxIds)->pluck('id')->toArray();
-        $rowsToInsert = [];
-        foreach ($productTaxIds as $productId => $productTaxList) {
-            $taxIds = explode(',', $productTaxList);
-            foreach ($taxIds as $taxId) {
-                if (in_array($taxId, $validTaxIds)) {
-                    $rowsToInsert[] = [
-                        'taxable_type' => 'App\Models\Product',
-                        'taxable_id' => $productId,
-                        'system_tax_setup_id' => $SystemTaxVat->id,
-                        'tax_id' => $taxId,
-                        'tax_for' => 'tax_for_orders',
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ];
-                }
-            }
-        }
-        if (!empty($rowsToInsert)) {
-            Taxable::insert($rowsToInsert);
-        }
+        $service->finishTheProductsOfASheet(productIds: $importedProductIds, taxes: $dataArray['productsTax']);
         ToastMagic::success($dataArray['message']);
         return back();
-
     }
 
     public function updatedProductList(Request $request, ?string $type = null): View

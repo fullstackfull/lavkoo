@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Enums\PagedList;
 use App\Services\Analytics\Analytics;
+use App\Services\Orders\NotesOfTheStaff;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Contracts\Repositories\OrderRepositoryInterface;
 use App\Models\Order;
@@ -268,6 +269,7 @@ class OrderRepository implements OrderRepositoryInterface
                     $query->where('checked', $filters['checked']);
                 }
             )->when(isset($filters['filter']), fn ($query) => $this->narrowToTheKind(query: $query, filterType: $filters['filter'])
+            )->when(isset($filters['by_phone']), fn ($query) => app(NotesOfTheStaff::class)->narrow(orders: $query, asked: $filters['by_phone'])
             )->when(isset($filters['date_type']) && $filters['date_type'] === 'today', function ($query) {
                     $query->whereDate('created_at', Carbon::today());
                 }
@@ -404,6 +406,7 @@ class OrderRepository implements OrderRepositoryInterface
                 }
             )->when(isset($filters['storefront_country']), fn ($query) => app(OrderStorefront::class)->narrow(orders: $query, country: $filters['storefront_country'])
             )->when(isset($filters['filter']), fn ($query) => $this->narrowToTheKind(query: $query, filterType: $filters['filter'])
+            )->when(isset($filters['by_phone']), fn ($query) => app(NotesOfTheStaff::class)->narrow(orders: $query, asked: $filters['by_phone'])
             )->when($searchValue, fn ($query) => $this->narrowToTheWords(query: $query, searchValue: $searchValue, servedBySeller: $servedBySeller)
             )->when(!empty($whereIn['payment_status']), function ($query) use ($whereIn) {
                     $query->whereIn('payment_status', $whereIn['payment_status']);
@@ -743,7 +746,7 @@ class OrderRepository implements OrderRepositoryInterface
                         $this->product->where(['id' => $product['id']])->update(['current_stock' => 0]);
                     }
                 }
-                app(InventoryService::class)->recordWhatAStatusMoved(before: $product, orderId: $detail['order_id'], units: $units, status: $status);
+                app(InventoryService::class)->recordWhatAStatusMoved(before: $product, orderId: $detail['order_id'], units: $units, status: $status, variant: $detail['variant']);
             });
         }
 

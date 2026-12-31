@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Rules\StoredFileNames;
+use App\Services\Catalog\ReorderPoint;
 use App\Traits\ResponseHandler;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -76,6 +77,7 @@ class ProductUpdateRequest extends FormRequest
             'discount_type' => 'required|in:percent,flat',
             'shipping_cost' => 'required_if:product_type,==,physical|gt:-1',
             'minimum_order_qty' => 'required|numeric|min:1',
+            ReorderPoint::COLUMN => ReorderPoint::RULE,
             'code' => [
                 'required',
                 'regex:/^[a-zA-Z0-9]+$/',

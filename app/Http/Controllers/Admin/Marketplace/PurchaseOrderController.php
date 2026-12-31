@@ -9,7 +9,9 @@ use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Models\Scopes\StaffCountryProductRowScope;
 use App\Models\Supplier;
+use App\Models\Warehouse;
 use App\Services\Catalog\LeastMargin;
+use App\Services\Marketplace\Batches\BatchesFollowTheStock;
 use App\Services\Marketplace\GoodsByNumber;
 use App\Services\Marketplace\GoodsOnTheirWay;
 use App\Services\Marketplace\PurchaseOrderService;
@@ -134,7 +136,14 @@ class PurchaseOrderController extends BaseController
     {
         $order = PurchaseOrder::ownedBy(null)->with(['supplier', 'items'])->findOrFail($id);
 
-        return view('admin-views.marketplace.purchase-order-show', ['order' => $order, 'goods' => GoodsByNumber::of(productIds: $order->items->pluck('product_id'))]);
+        $follows = app(BatchesFollowTheStock::class)->isOn();
+
+        return view('admin-views.marketplace.purchase-order-show', [
+            'order' => $order,
+            'goods' => GoodsByNumber::of(productIds: $order->items->pluck('product_id')),
+            'follows' => $follows,
+            'warehouses' => $follows ? Warehouse::ownedBy(null)->where('status', Warehouse::STATUS_ACTIVE)->orderByDesc('is_default')->orderBy('name')->pluck('name', 'id') : collect(),
+        ]);
     }
 
     public function place(int $id): RedirectResponse
@@ -167,6 +176,9 @@ class PurchaseOrderController extends BaseController
             'item_id' => 'required|integer',
             'qty' => 'required|integer|min:1',
             'variant' => 'nullable|string|max:191',
+            'batch_number' => 'nullable|string|max:120',
+            'expiry_date' => 'nullable|date',
+            'warehouse_id' => 'nullable|integer|exists:warehouses,id',
         ]);
 
         $item = PurchaseOrderItem::where(['id' => $validated['item_id'], 'purchase_order_id' => $order->id])->first();
@@ -175,7 +187,9 @@ class PurchaseOrderController extends BaseController
             return back();
         }
 
-        $result = $this->service->receiveItem($item, $validated['qty'], auth('admin')->id(), $validated['variant'] ?? null);
+        $result = $this->service->receiveItem($item, $validated['qty'], auth('admin')->id(), $validated['variant'] ?? null, [
+            'number' => $validated['batch_number'] ?? null, 'expiry' => $validated['expiry_date'] ?? null, 'warehouse' => $validated['warehouse_id'] ?? null,
+        ]);
         $result['ok'] ? ToastMagic::success(translate('items_received')) : ToastMagic::error(translate($result['reason']));
         $this->warnOfThinMargins(productIds: array_filter([$item->product_id]));
 
