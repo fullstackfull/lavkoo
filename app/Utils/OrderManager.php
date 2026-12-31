@@ -1371,8 +1371,7 @@ class OrderManager
             $sellerIs = $cartItem['seller_is'] ?? 'admin';
             $sellerId = $cartItem['seller_id'] ?? null;
 
-            // A rule of any category the product stands in may be the one that is taken, so the line names the deepest.
-            $categoryId = CategoriesUpwards::deepestOf(product: $product);
+            $categoryId = CategoriesUpwards::ofAProduct(product: $product);
 
             // What money this line's three rows are in (D1-06). Read ONCE and handed to the snapshot and to both ledger entries below, so the
             // commission charged on a line and the earning it is charged against cannot carry two different currencies -- the reason the company

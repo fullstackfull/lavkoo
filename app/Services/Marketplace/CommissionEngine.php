@@ -21,8 +21,9 @@ use Illuminate\Support\Facades\Schema;
  * choice is never arbitrary. A rule may carry an explicit priority to float a campaign above a
  * product override, which is why the number is stored rather than derived at read time.
  *
- * A category rule holds for everything beneath its category. Of several with one priority the
- * nearest category to the product has the say, whichever was written first.
+ * A category rule is taken for the products whose main category it names. Where the owner switched
+ * it on (CategoriesUpwards), it holds for everything beneath its category, and of several with one
+ * priority the nearest category to the product has the say, whichever was written first.
  *
  * ## Compatibility
  *
@@ -59,7 +60,7 @@ class CommissionEngine
 
     /**
      * @param array{product_id?: int|null, category_id?: int|null, seller_id?: int|null, seller_is?: string, currency?: string|null} $line
-     *        `category_id` is the deepest category the product stands in; those above it are found from there
+     *        `category_id` is the category the product names for its commission (CategoriesUpwards)
      *        `currency` is the money the line is sold in, which says how many decimals its figures are kept with (SellerMoney)
      * @param float $commissionableAmount line total after product discount, before commission
      * @param LinesOfOneOrder|null $order the lines of the same order that were calculated before this one, or null for a line that stands by itself
@@ -198,7 +199,7 @@ class CommissionEngine
             percentage: $percentage,
             fixedAmount: 0,
             commissionableAmount: $commissionableAmount,
-            commission: max(0, min($commissionableAmount * $percentage / 100, $commissionableAmount)),
+            commission: min($commissionableAmount * $percentage / 100, $commissionableAmount),
             order: $order,
             label: 'legacy_seller_percentage',
             currency: $line['currency'] ?? null,

@@ -141,6 +141,6 @@ final class WhatAnOrderIsCharged
 
     private function categoryOf(mixed $line): int|string|null
     {
-        return CategoriesUpwards::deepestOfALine(copy: $line['product_details'] ?? null, productId: $line['product_id']);
+        return CategoriesUpwards::ofALine(copy: $line['product_details'] ?? null, productId: $line['product_id']);
     }
 }

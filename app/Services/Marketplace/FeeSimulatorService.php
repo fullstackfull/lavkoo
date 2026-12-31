@@ -67,7 +67,7 @@ class FeeSimulatorService
             'seller_is' => 'seller',
             'seller_id' => $sellerId,
             'product_id' => $product?->id,
-            'category_id' => $input['category_id'] ?? CategoriesUpwards::deepestOf(product: $product),
+            'category_id' => isset($input['category_id']) ? CategoriesUpwards::ofAProductIn(categoryId: $input['category_id']) : CategoriesUpwards::ofAProduct(product: $product),
             'currency' => $currency,
         ];
 

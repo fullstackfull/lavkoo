@@ -744,6 +744,16 @@ class PolicyRegistry
                     'label' => 'owe_a_shop_what_its_customer_paid_from_the_wallet_at_the_till',
                     'help' => 'off_the_platform_keeps_that_money_and_records_nothing_owed_to_the_shop',
                 ],
+                MoneyRules::A_CATEGORY_RULE_REACHES_BENEATH => [
+                    'type' => 'toggle', 'default' => false, 'default_from' => [MoneyRules::class, 'untilTheOwnerDecides'],
+                    'label' => 'let_a_commission_rule_of_a_category_hold_for_all_beneath_it',
+                    'help' => 'off_only_a_rule_of_a_main_category_counts_on_the_rule_of_the_nearest_category_is_taken',
+                ],
+                MoneyRules::A_SALE_HANDED_OVER_IS_BOOKED => [
+                    'type' => 'toggle', 'default' => false, 'default_from' => [MoneyRules::class, 'untilTheOwnerDecides'],
+                    'label' => 'book_a_sale_at_the_till_of_the_seller_app_like_every_delivered_order',
+                    'help' => 'off_its_coupon_stands_in_no_list_of_expenses_and_whoever_invited_the_customer_gets_no_reward_for_it',
+                ],
             ],
         ],
 

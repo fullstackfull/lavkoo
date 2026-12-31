@@ -218,6 +218,6 @@ final class TheLedgerFollowsAnEdit
     /** The category the line was sold under, from its own copy of the product; the product itself only where that copy does not say. */
     private function categoryOf(OrderDetail $line): int|string|null
     {
-        return CategoriesUpwards::deepestOfALine(copy: is_object($line->product_details) ? (array) $line->product_details : $line->product_details, productId: $line->product_id);
+        return CategoriesUpwards::ofALine(copy: is_object($line->product_details) ? (array) $line->product_details : $line->product_details, productId: $line->product_id);
     }
 }

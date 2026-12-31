@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Marketplace;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeMarketplaceToStaffCountries;
 use App\Models\CommissionRule;
+use App\Services\Marketplace\CategoriesUpwards;
 use App\Services\Marketplace\CommissionEngine;
 use App\Services\Marketplace\CommissionRulesInTheirOrder;
 use App\Services\Marketplace\WhatARuleIsFor;
@@ -61,6 +62,7 @@ class CommissionRuleController extends BaseController
             'scopeTypes' => [CommissionEngine::SCOPE_GLOBAL, CommissionEngine::SCOPE_CATEGORY, CommissionEngine::SCOPE_VENDOR, CommissionEngine::SCOPE_PRODUCT],
             'rateTypes' => [CommissionEngine::RATE_PERCENTAGE, CommissionEngine::RATE_FIXED, CommissionEngine::RATE_PERCENTAGE_PLUS_FIXED],
             'preview' => $preview,
+            'reachesBeneath' => CategoriesUpwards::areAsked(),
             'known' => fn (string $scope, mixed $id): ?array => is_scalar($id) ? WhatARuleIsFor::one(scope: $scope, id: $id) : null,
         ]);
     }

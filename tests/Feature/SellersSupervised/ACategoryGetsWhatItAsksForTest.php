@@ -125,6 +125,18 @@ class ACategoryGetsWhatItAsksForTest extends SupervisedSellersTestCase
 
         $this->theCategoryAsks(['required_attributes' => ['strength', self::SIZE]]);
         $this->assertSame([self::SIZE], app(CategoryGovernanceService::class)->requiredAttributes(categoryId: 1), 'a word once typed asks for nothing');
-        $this->get('/admin/marketplace/category-governance')->assertOk()->assertSee('value="' . self::SIZE . '" checked', false)->assertDontSee('tax_class');
+        $this->get('/admin/marketplace/category-governance')->assertOk()->assertSee('value="' . self::SIZE . '" checked', false);
+    }
+
+    public function test_the_tax_class_of_a_category_is_kept_and_shown_and_said_to_count_for_nothing(): void
+    {
+        $save = fn (array $rules) => $this->asTheOwner()->post('/admin/marketplace/category-governance/update', ['category_id' => 1, 'return_window_days' => '', 'restriction_note' => ''] + $rules)->assertSessionHasNoErrors();
+        $save(['tax_class' => 'reduced rate']);
+        $this->assertSame('reduced rate', CategoryGovernance::query()->where('category_id', 1)->value('tax_class'));
+        $this->get('/admin/marketplace/category-governance')->assertOk()
+            ->assertSeeInOrder(['Tax class: reduced rate', 'name="tax_class"', 'value="reduced rate"', 'no tax is counted from it']);
+
+        $save(['tax_class' => '']);
+        $this->assertSame(['reduced rate', null], [$this->trailOf('category.governance_updated')[1]->before['tax_class'], $this->trailOf('category.governance_updated')[1]->after['tax_class']]);
     }
 }

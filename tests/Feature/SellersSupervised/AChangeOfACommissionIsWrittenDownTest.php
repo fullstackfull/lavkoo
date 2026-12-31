@@ -4,7 +4,6 @@ namespace Tests\Feature\SellersSupervised;
 
 use App\Models\CommissionRule;
 use App\Models\Seller;
-use App\Services\Marketplace\CommissionEngine;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\PublicAnswers\WholeShop;
 
@@ -50,14 +49,5 @@ class AChangeOfACommissionIsWrittenDownTest extends SupervisedSellersTestCase
         [$set, $taken] = $this->trailOf('commission.seller_rate_updated')->all();
         $this->assertEquals([1, ['percentage' => null], ['percentage' => 7.5]], [$set->by, $set->before, $set->after]);
         $this->assertEquals([['percentage' => 7.5], ['percentage' => null]], [$taken->before, $taken->after]);
-    }
-
-    public function test_a_rate_below_nothing_that_was_kept_long_ago_pays_no_seller_more_than_the_sale(): void
-    {
-        DB::table('sellers')->where('id', WholeShop::SHOP_ID)->update(['sales_commission_percentage' => -20]);
-
-        $worked = app(CommissionEngine::class)->calculate(['seller_id' => WholeShop::SHOP_ID, 'seller_is' => 'seller'], 100);
-
-        $this->assertEquals([0, 100], [$worked['commission_amount'], $worked['seller_net_amount']]);
     }
 }

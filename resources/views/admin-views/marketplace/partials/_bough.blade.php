@@ -3,6 +3,7 @@
     $asked = $attributes->whereIn('id', array_filter($gov?->required_attributes ?? [], is_int(...)));
     $leaves = array_filter([
         $gov?->requires_moderation ? translate('every_product_is_looked_at_before_it_is_sold') : null,
+        $gov?->tax_class ? translate('tax_class') . ': ' . $gov->tax_class : null,
         $asked->isNotEmpty() ? translate('a_product_must_say') . ': ' . sideBySide($asked->pluck('name')->all()) : null,
         $gov?->shipping_restricted ? translate('they_leave_the_country_only_with_a_permit') . ($gov->restriction_note ? ': ' . $gov->restriction_note : '') : null,
     ]);
@@ -36,6 +37,9 @@
             <input type="hidden" name="category_id" value="{{ $category->id }}">
             <x-k.field :label="translate('return_window_days')" :for="'rw-' . $category->id">
                 <input type="number" min="0" max="3650" class="form-control" id="rw-{{ $category->id }}" name="return_window_days" value="{{ $gov?->return_window_days }}" placeholder="{{ translate('inherit') }} ({{ $globalReturnDays }})">
+            </x-k.field>
+            <x-k.field :label="translate('tax_class')" :for="'tc-' . $category->id" :hint="translate('a_note_for_you_no_tax_is_counted_from_it')">
+                <input type="text" class="form-control" id="tc-{{ $category->id }}" name="tax_class" maxlength="60" value="{{ $gov?->tax_class }}" placeholder="{{ translate('standard') }}">
             </x-k.field>
             @if ($attributes->isNotEmpty())
                 <fieldset class="k-asks is-wide">

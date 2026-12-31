@@ -6,6 +6,7 @@ use App\Enums\SessionKey;
 use App\Http\Controllers\Admin\POS\POSOrderController as AdminPanelTill;
 use App\Http\Controllers\Vendor\POS\POSOrderController as VendorPanelTill;
 use App\Models\User;
+use App\Services\Money\MoneyRules;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -18,8 +19,8 @@ use Tests\Support\BuildsWhatAHandedOverSaleBooks;
 use Tests\Support\FollowsASaleThroughTheSellersAccounts;
 
 /**
- * DEF-SHOP-37: a sale over the counter is delivered as it is written in the till of the seller app, and books with itself what a click on "delivered" would have
- * booked a request later, once. In the till of either panel it is paid and waits, and a person says when it was handed over (the owner's word of 2026-12-30).
+ * DEF-SHOP-37: a sale over the counter is delivered as it is written in the till of the seller app and notes the first day of its returns. Where the owner
+ * switched it on, it also books with itself what a click on "delivered" would have booked a request later, once. In the till of either panel it is paid and waits, and a person says when it was handed over (the owner's word of 2026-12-30).
  *
  * The figures are worked by hand. Two units at 100.55 are 201.10; the coupon of 10.00 leaves 191.10. Every till is given the same goods and the same coupon.
  */
@@ -50,6 +51,7 @@ class ASaleOverTheCounterIsClosedAsItIsRungUpTest extends ApiAddressTestCase
         $this->buildTheWorldOfASellersSale();
         $this->createWhatAHandedOverSaleBooks();
         $this->createTheTablesOfATill();
+        $this->setSetting(type: MoneyRules::A_SALE_HANDED_OVER_IS_BOOKED, value: '1');
         $this->customer = $this->makeCustomer(['wallet_balance' => 1000, 'email' => 'counter@example.test', 'phone' => '+966500000001']);
     }
 
@@ -99,6 +101,24 @@ class ASaleOverTheCounterIsClosedAsItIsRungUpTest extends ApiAddressTestCase
             $this->assertSame([['delivered', 'paid'], $this->theCouponIsWrittenOff($till), 1], [array_slice($books['order'], 0, 2), $this->expenses(), $books['history']]);
             $this->assertSame([['delivered', 'paid', '2026-12-10 09:00:00']], $this->linesOf($order));
         }
+    }
+
+    #[DataProvider('tillsThatClose')]
+    public function test_as_shipped_it_moves_no_money_and_stands_in_no_report_of_it(string $till): void
+    {
+        $this->setSetting(type: MoneyRules::A_SALE_HANDED_OVER_IS_BOOKED, value: '0');
+        $friend = $this->makeCustomer(['wallet_balance' => 0, 'email' => 'friend@example.test', 'phone' => '+966500000002']);
+        DB::table('users')->where('id', $this->customer->id)->update(['referred_by' => $friend->id]);
+        $this->setSetting(type: 'ref_earning_status', value: '1');
+        $this->setSetting(type: 'ref_earning_exchange_rate', value: '15');
+        $rowsOfMoney = static fn (): array => array_map(static fn (string $table): int => DB::table($table)->count(), ['transactions', 'order_transactions', 'seller_wallets', 'admin_wallets', 'wallet_transactions']);
+        $before = $rowsOfMoney();
+
+        $order = $this->sell($till, 'instant', 'cash');
+
+        $this->assertSame([$before, 0.0], [$rowsOfMoney(), $this->figure(DB::table('users')->where('id', $friend->id)->value('wallet_balance'))]);
+        $this->assertSame([['delivered', 'paid', '2026-12-10 09:00:00']], $this->linesOf($order));
+        $this->assertSame(['delivered'], DB::table('order_status_histories')->where('order_id', $order->id)->pluck('status')->all());
     }
 
     #[DataProvider('tillsThatClose')]

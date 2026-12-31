@@ -49,6 +49,7 @@ class CategoryGovernanceController extends BaseController
         $validated = $request->validate([
             'category_id' => 'required|integer',
             'return_window_days' => 'nullable|integer|min:0|max:3650',
+            'tax_class' => 'nullable|string|max:60',
             'required_attributes' => 'nullable|array',
             'required_attributes.*' => 'integer|exists:attributes,id',
             'requires_moderation' => 'nullable|boolean',
@@ -65,6 +66,7 @@ class CategoryGovernanceController extends BaseController
                 // An empty return-window field means "inherit" — stored as null, not 0, so the
                 // resolver falls back to the global rather than reading it as "no returns".
                 'return_window_days' => ($validated['return_window_days'] === null || $validated['return_window_days'] === '') ? null : (int) $validated['return_window_days'],
+                'tax_class' => ($validated['tax_class'] ?? null) ?: null,
                 'required_attributes' => $attributes ?: null,
                 'requires_moderation' => (bool) ($validated['requires_moderation'] ?? false),
                 'shipping_restricted' => (bool) ($validated['shipping_restricted'] ?? false),
@@ -90,6 +92,6 @@ class CategoryGovernanceController extends BaseController
     /** @return array<string, mixed>|null */
     private function rulesOf(?CategoryGovernance $rules): ?array
     {
-        return $rules?->only(['return_window_days', 'required_attributes', 'requires_moderation', 'shipping_restricted', 'restriction_note']);
+        return $rules?->only(['return_window_days', 'tax_class', 'required_attributes', 'requires_moderation', 'shipping_restricted', 'restriction_note']);
     }
 }

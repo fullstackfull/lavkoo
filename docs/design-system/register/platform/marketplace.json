@@ -70,7 +70,7 @@
         "forms": [
             "admin.marketplace.category-governance.update"
         ],
-        "fields": 5,
+        "fields": 6,
         "old look": 0,
         "state": "composed",
         "composed": "A tree: the return rule of the whole shop at its root, a category on every branch with a leaf for each rule of its own, and the form unfolding at the branch it changes."

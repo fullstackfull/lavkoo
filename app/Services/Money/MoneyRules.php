@@ -36,6 +36,12 @@ final class MoneyRules
     /** What a customer pays from their wallet at a shop's till is owed to that shop. */
     public const A_WALLET_SALE_IS_OWED_TO_THE_SHOP = 'money_a_wallet_sale_is_owed_to_the_shop';
 
+    /** The commission rule of a category holds for the categories beneath it too, and the nearest has the say. */
+    public const A_CATEGORY_RULE_REACHES_BENEATH = 'money_a_category_rule_reaches_beneath';
+
+    /** A sale handed over at the till of the seller app is written into the books as one that was marked delivered. */
+    public const A_SALE_HANDED_OVER_IS_BOOKED = 'money_a_sale_handed_over_is_booked';
+
     public static function isOn(string $rule): bool
     {
         return (bool) app(Policy::class)->get($rule);
