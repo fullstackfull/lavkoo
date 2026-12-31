@@ -152,6 +152,7 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
             Route::controller(WholesalePriceController::class)->prefix('wholesale')->group(function () {
                 Route::middleware('seller_can:products.view,products.manage')->group(function () {
                     Route::get('/', 'index');
+                    Route::get('goods', 'goods');
                     Route::get('{group}', 'show')->whereNumber('group');
                 });
                 Route::middleware('seller_can:products.manage')->group(function () {

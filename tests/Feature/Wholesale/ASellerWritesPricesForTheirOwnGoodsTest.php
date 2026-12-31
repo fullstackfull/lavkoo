@@ -44,6 +44,17 @@ class ASellerWritesPricesForTheirOwnGoodsTest extends TestCase
         $this->assertSame([WholeShop::IN_HOUSE_PRODUCT], WholesalePrice::query()->pluck('product_id')->all());
     }
 
+    public function test_a_seller_finds_its_own_goods_alone_to_write_a_price_for(): void
+    {
+        $found = fn (string $token, string $words): array => $this->of($token)->getJson(self::API . '/goods?search=' . urlencode($words))->assertOk()->json('goods');
+
+        $this->assertSame([[WholeShop::PRODUCT, 98]], array_map(static fn (array $one): array => [$one['id'], (int) $one['public_price']], $found(WholeShop::SHOP_TOKEN, 'Lamp')));
+        $this->assertSame([WholeShop::OTHER_PRODUCT], array_column($found(WholeShop::OTHER_SHOP_TOKEN, 'Lamp'), 'id'));
+        $this->assertSame([], $found(WholeShop::SHOP_TOKEN, 'Lamp ' . WholeShop::IN_HOUSE_PRODUCT));
+        $this->assertSame([], $found(WholeShop::SHOP_TOKEN, ''));
+        $this->assertIsArray($found(WholeShop::SHOP_TOKEN, 'Lamp')[0]['kinds']);
+    }
+
     public function test_the_seller_centre_shows_and_changes_the_goods_of_its_seller_alone(): void
     {
         $platform = $this->price(price: 70.35);

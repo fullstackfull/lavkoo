@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\WholesaleGroup;
 use App\Services\Catalog\PriceInItsProductsMoney;
+use App\Services\Marketplace\GoodsByNumber;
 use App\Services\Wholesale\WholesaleOfASeller;
 use App\Services\Wholesale\WholesalePriceList;
 use App\Services\Wholesale\WholesaleRefusedException;
@@ -19,6 +20,10 @@ use Symfony\Component\HttpFoundation\Response;
 /** The wholesale prices of a seller's own goods, for the app of the sellers. */
 class WholesalePriceController extends Controller
 {
+    private const MOST_FOUND = 20;
+
+    private const LONGEST_WORDS = 100;
+
     public function __construct(private readonly WholesaleSettings $settings, private readonly WholesaleOfASeller $wholesale, private readonly WholesalePriceList $prices)
     {
     }
@@ -53,6 +58,16 @@ class WholesalePriceController extends Controller
             'last_page' => $products->lastPage(),
             'products' => $products->map(fn (Product $product): array => $this->told(product: $product, sellerId: $sellerId))->values(),
         ]);
+    }
+
+    /** The seller's own goods that are meant by a name or a number, each with its kinds, to write a price for one. */
+    public function goods(Request $request): JsonResponse
+    {
+        $own = $this->prices->productsOf(sellerId: (int) $request->seller->id);
+        $meant = GoodsByNumber::meantBy(words: mb_substr(requestString('search'), 0, self::LONGEST_WORDS), most: self::MOST_FOUND, among: clone $own);
+        $products = $own->whereKey(array_column($meant, 'id'))->with(['digitalVariation', 'clearanceSale', 'translations'])->get()->sortBy(static fn (Product $product): int => (int) array_search($product->id, array_column($meant, 'id'), true));
+
+        return response()->json(['goods' => $products->map(fn (Product $product): array => $this->named(product: $product) + ['kinds' => $this->prices->kindsOf(product: $product)])->values()]);
     }
 
     public function store(Request $request, int $group): JsonResponse
@@ -109,20 +124,31 @@ class WholesalePriceController extends Controller
     /** @return array<string, mixed> amounts in the money of the product, as they are typed */
     private function told(Product $product, int $sellerId): array
     {
-        $shown = static fn (float $stored): float => round(PriceInItsProductsMoney::shown(product: $product, stored: $stored), productPriceDecimals($product));
+        return $this->named(product: $product) + [
+            'prices' => array_map(fn (array $step): array => [
+                'id' => $step['id'], 'variant' => $step['variant'], 'from_quantity' => $step['from'],
+                'price' => $this->shown(product: $product, stored: $step['price']), 'public_price' => $this->shown(product: $product, stored: $step['public']),
+                'is_below_cost' => $step['is_below_cost'], 'is_no_lower' => $step['is_no_lower'],
+            ], $this->prices->stairs(product: $product, sellerId: $sellerId)),
+        ];
+    }
 
+    /** @return array<string, mixed> */
+    private function named(Product $product): array
+    {
         return [
             'id' => $product->id,
             'name' => $product->nameForItsReader(),
             'code' => $product->code,
             'thumbnail_full_url' => $product->thumbnail_full_url,
             'currency' => withinTheMarketOfProduct(product: $product, callback: static fn (): string => (string) getCurrencyCode()),
-            'public_price' => $shown($this->prices->publicPriceOf(product: $product)),
-            'prices' => array_map(static fn (array $step): array => [
-                'id' => $step['id'], 'variant' => $step['variant'], 'from_quantity' => $step['from'], 'price' => $shown($step['price']), 'public_price' => $shown($step['public']),
-                'is_below_cost' => $step['is_below_cost'], 'is_no_lower' => $step['is_no_lower'],
-            ], $this->prices->stairs(product: $product, sellerId: $sellerId)),
+            'public_price' => $this->shown(product: $product, stored: $this->prices->publicPriceOf(product: $product)),
         ];
+    }
+
+    private function shown(Product $product, float $stored): float
+    {
+        return round(PriceInItsProductsMoney::shown(product: $product, stored: $stored), productPriceDecimals($product));
     }
 
     private function thereIsNone(): JsonResponse
