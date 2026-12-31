@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use RuntimeException;
 use Tests\Support\BuildsPurchaseOrderWorld;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
@@ -157,6 +158,30 @@ final class WhatTheGoodsCostComesWithThemTest extends TestCase
         $rules = (new ProductSettingsUpdateRequest())->rules();
         $this->assertTrue(Validator::make([LeastMargin::SETTING => '-1'], $rules)->fails());
         $this->assertTrue(Validator::make([LeastMargin::SETTING => 'much'], $rules)->fails());
+    }
+
+    /** The way back is refused while it would lose a fils, and is open again once no amount has one. */
+    public function test_the_third_decimal_is_taken_back_only_when_no_amount_needs_it(): void
+    {
+        $migration = require database_path('migrations/2027_04_03_100000_carry_three_decimals_on_purchase_orders.php');
+        $this->receive(product: $this->platformProduct(), units: 10, cost: 1.375, currency: 'KWD');
+        $costs = static fn (): array => DB::table('purchase_order_items')->pluck('unit_cost')->map(static fn (mixed $cost): float => (float) $cost)->all();
+
+        $refused = '';
+        try {
+            $migration->down();
+        } catch (RuntimeException $answer) {
+            $refused = $answer->getMessage();
+        }
+        $this->assertStringContainsString('would lose it', $refused);
+        $this->assertSame([1.375], $costs());
+
+        DB::table('purchase_order_items')->update(['unit_cost' => 1.38, 'line_total' => 13.8]);
+        DB::table('purchase_orders')->update(['subtotal' => 13.8, 'total' => 13.8]);
+        $migration->down();
+        $this->assertSame([1.38], $costs());
+        $migration->up();
+        $this->assertSame([1.38], $costs());
     }
 
     private function sellIn(string $code): void
