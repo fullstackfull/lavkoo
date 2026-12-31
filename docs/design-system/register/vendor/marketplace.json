@@ -6,7 +6,8 @@
             "vendor.agreement.agree"
         ],
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The words a seller agrees to stand on one sheet, with the version and one button beneath them."
     },
     "resources/views/vendor-views/marketplace/payouts.blade.php": {
         "name": "Payouts",

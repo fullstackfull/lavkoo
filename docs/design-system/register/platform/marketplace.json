@@ -81,7 +81,10 @@
         "address": "/admin/marketplace/commission-rules",
         "seen by": "the head office",
         "windows": [
-            "new-rule"
+            "'rule-delete-' . $rule->id",
+            "'rule-switch-' . $rule->id",
+            "new-rule",
+            "rule-new"
         ],
         "forms": [
             "admin.marketplace.commission-rules.destroy",
