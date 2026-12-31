@@ -18,6 +18,7 @@ use App\Services\Profiles\ProfileSettings;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\PublicAnswers\WholeShop;
@@ -280,6 +281,18 @@ class AMemberLooksAfterTheOwnPageTest extends ProfilesOfTheWholeShopTestCase
         DB::table('sellers')->where('id', $member->seller_id)->update(['password' => bcrypt('The-Fourth-4!')]);
         Auth::forgetGuards();
         $this->get('/my-page')->assertRedirect(route('member.login'));
+    }
+
+    public function test_the_migration_goes_back_only_while_nobody_is_kept_in_its_tables(): void
+    {
+        $migration = require database_path('migrations/2027_05_02_100000_let_a_person_look_after_their_own_page.php');
+        $migration->down();
+        $this->assertSame([false, false], array_map(Schema::hasTable(...), ['profile_members', 'profile_change_requests']));
+        $migration->up();
+        $migration->up();
+        $this->joined();
+        $this->expectException(\RuntimeException::class);
+        $migration->down();
     }
 
     public function test_every_page_of_it_opens(): void
