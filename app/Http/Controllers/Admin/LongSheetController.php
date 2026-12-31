@@ -26,6 +26,7 @@ class LongSheetController extends Controller
         $sheet = $this->sheets->ofTheReader(panel: 'admin')->where('status', LongSheet::READY)->findOrFail($id);
         // An employee may have lost the right to this list since they asked for it.
         abort_unless($screens->opensTheAddress(address: $sheet->address, admin: auth('admin')->user()), 403);
+        abort_unless($this->sheets->isOfTheCountriesOfItsAsker(sheet: $sheet), 404);
 
         abort_unless($this->sheets->disk()->exists($sheet->path), 404);
 

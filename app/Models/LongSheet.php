@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $user_id
  * @property int|null $staff_id the person of the seller's team who asked for it
  * @property string $address
- * @property array<string, mixed>|null $asked_with the session it was asked in, until the sheet is written
+ * @property array<string, mixed>|null $asked_with the session it was asked in until the sheet is written, and then the countries of the employee it was written with
  * @property int $lines
  * @property string $status
  * @property string|null $name

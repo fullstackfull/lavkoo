@@ -35,6 +35,7 @@ use App\Http\Controllers\Admin\Settings\ThemeManagementController;
 use App\Http\Controllers\Admin\Settings\ThemeSettingsController;
 use App\Http\Controllers\Admin\Settings\ThemeStudioController;
 use App\Http\Controllers\Admin\Vendor\VendorController;
+use App\Models\Admin;
 use App\Services\Commerce\CampaignMarkets;
 use App\Services\Notification\CartMarketingMarkets;
 use App\Services\Notification\NewsletterMarkets;
@@ -185,13 +186,32 @@ final class StaffMarketScreens
     /** The same question for an address of the panel that is not the one being opened, asked of every permission its route stands behind. */
     public function opensTheAddress(string $address, mixed $admin): bool
     {
+        $request = self::requestOf(address: $address);
+
+        return collect($request->route()->gatherMiddleware())
+            ->filter(static fn (mixed $gate): bool => is_string($gate) && str_starts_with($gate, 'module:'))
+            ->every(fn (string $gate): bool => $this->opens(request: $request, admin: $admin, modules: explode(',', Str::after($gate, 'module:'))));
+    }
+
+    /**
+     * The countries an address of the panel answers an employee for as they stand now, in order.
+     *
+     * @return list<string>|null null when the employee is not restricted
+     */
+    public function countriesBehindTheAddress(string $address, ?Admin $admin): ?array
+    {
+        $countries = app(StaffCountryScope::class)->countriesFor(admin: $admin, modules: StaffModuleAccess::modulesOf(request: self::requestOf(address: $address)));
+
+        return $countries === null ? null : collect($countries)->sort()->values()->all();
+    }
+
+    private static function requestOf(string $address): Request
+    {
         $request = Request::create(uri: $address);
         $route = Routes::getRoutes()->match($request);
         $request->setRouteResolver(static fn (): Route => $route);
 
-        return collect($route->gatherMiddleware())
-            ->filter(static fn (mixed $gate): bool => is_string($gate) && str_starts_with($gate, 'module:'))
-            ->every(fn (string $gate): bool => $this->opens(request: $request, admin: $admin, modules: explode(',', Str::after($gate, 'module:'))));
+        return $request;
     }
 
     /** @return string one of {@see SOME_COUNTRY}, {@see DEFAULT_MARKET} and {@see EVERY_COUNTRY} */
