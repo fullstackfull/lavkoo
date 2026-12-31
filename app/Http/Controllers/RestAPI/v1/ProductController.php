@@ -33,6 +33,7 @@ use App\Services\Catalogue\PriceFilter;
 use App\Services\Catalogue\ProductFacts;
 use App\Services\Catalogue\ProductFilterChoices;
 use App\Services\Catalogue\ProductFilters;
+use App\Services\ProductCards\OffersInLists;
 use App\Services\ProductService;
 use App\Services\Retention\ReviewEligibilityService;
 use App\Services\Reviews\BoughtHere;
@@ -141,6 +142,7 @@ class ProductController extends Controller
             to: PriceFilter::askedFor($request['price_max'] ?: null),
         );
         $prices = PriceAfterDiscount::endsOf(products: $products);
+        $products = request('offer_type') == 'clearance_sale' ? $products : app(OffersInLists::class)->once(products: $products);
 
         if (request('offer_type') == 'clearance_sale') {
             $products = ProductManager::getPriorityWiseClearanceSaleProductsQuery(query: $products, dataLimit: PagedList::sizeOrTheShopsDefault($request['limit']), offset: PagedList::pageCountedFromOne($request['offset']));
@@ -758,7 +760,7 @@ class ProductController extends Controller
                 }
                 $ids = array_unique($categories);
 
-                $products = $this->product->with([
+                $products = app(OffersInLists::class)->once(products: $this->product->with([
                         'compareList' => function ($query) use ($user) {
                             return $query->where('user_id', $user != 'offline' ? $user->id : 0);
                         },
@@ -777,10 +779,10 @@ class ProductController extends Controller
                                     ->orWhere('sub_category_id', 'like', "%{$id}%");
                         }
                     })
-                    ->inRandomOrder()
+                    )->inRandomOrder()
                     ->paginate($limit, ['*'], 'page', $offset);
             } else {
-                $products = $this->product->with([
+                $products = app(OffersInLists::class)->once(products: $this->product->with([
                         'compareList' => function ($query) use ($user) {
                             return $query->where('user_id', $user != 'offline' ? $user->id : 0);
                         },
@@ -792,11 +794,11 @@ class ProductController extends Controller
                         $query->where('customer_id', $user != 'offline' ? $user->id : '0');
                     }])
                     ->active()
-                    ->inRandomOrder()
+                    )->inRandomOrder()
                     ->paginate($limit, ['*'], 'page', $offset);
             }
         } else {
-            $products = $this->product->with([
+            $products = app(OffersInLists::class)->once(products: $this->product->with([
                     'compareList' => function ($query) use ($user) {
                         return $query->where('user_id', $user != 'offline' ? $user->id : 0);
                     },
@@ -808,7 +810,7 @@ class ProductController extends Controller
                     $query->where('customer_id', $user != 'offline' ? $user->id : '0');
                 }])
                 ->active()
-                ->inRandomOrder()
+                )->inRandomOrder()
                 ->paginate($limit, ['*'], 'page', $offset);
         }
 

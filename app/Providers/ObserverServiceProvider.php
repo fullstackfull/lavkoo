@@ -40,6 +40,7 @@ use App\Observers\AuditTrailObserver;
 use App\Observers\AutomationClaimObserver;
 use App\Observers\MarketShadowWriteObserver;
 use App\Observers\ProductCameBackObserver;
+use App\Observers\ProductCardObserver;
 use App\Observers\ProductPriceObserver;
 use App\Observers\ProductSearchIndexObserver;
 use App\Observers\ProductStockObserver;
@@ -77,6 +78,7 @@ class ObserverServiceProvider extends ServiceProvider
             ProductPriceObserver::class,
             ProductStockObserver::class,
             ProductCameBackObserver::class,
+            ProductCardObserver::class,
             SellerWebhookEventObserver::class,
             AutomationClaimObserver::class,
         ]);

@@ -10,6 +10,7 @@ use App\Models\FlashDeal;
 use App\Models\FlashDealProduct;
 use App\Models\Product;
 use App\Models\PublishingHouse;
+use App\Services\ProductCards\OffersInLists;
 use Illuminate\Support\Facades\Cache;
 
 class CategoryManager
@@ -100,7 +101,7 @@ class CategoryManager
                 return $query->where('product_type', 'digital')->whereIn('id', $ids);
             });
 
-        $products = ProductManager::getPriorityWiseCategoryWiseProductsQuery(query: $products, dataLimit: $dataLimit ?? 'all', offset: $request['offset'] ?? 1);
+        $products = ProductManager::getPriorityWiseCategoryWiseProductsQuery(query: app(OffersInLists::class)->once(products: $products), dataLimit: $dataLimit ?? 'all', offset: $request['offset'] ?? 1);
 
         $currentDate = date('Y-m-d H:i:s');
         $products?->map(function ($product) use ($currentDate) {
