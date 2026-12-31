@@ -50,6 +50,17 @@ final readonly class CardsOfASeller
         return $this->markets->narrowQuery(Product::ofSeller(sellerId: $sellerId));
     }
 
+    /** @return Builder<Product> those on sale that stand on no card yet */
+    public function withoutACard(int $sellerId, string $words): Builder
+    {
+        $words = trim($words);
+
+        return $this->ownProducts(sellerId: $sellerId)->where(['products.status' => 1, 'products.request_status' => 1])
+            ->whereNotIn('products.id', ProductCardOffer::query()->select('product_id')->where('seller_id', $sellerId))
+            ->when($words !== '', static fn (Builder $found): Builder => $found->where(static fn (Builder $either): Builder => $either
+                ->where('products.name', 'like', '%' . addcslashes($words, '%_\\') . '%')->orWhere('products.barcode', $words)->orWhere('products.code', $words)));
+    }
+
     /**
      * The articles of other sellers a product of theirs may be: by its barcode, or by words of the name.
      *
