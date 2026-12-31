@@ -8,11 +8,12 @@
 @endpush
 
 @section('content')
+    @php($design = $look['card'])
     <x-lk.area name="people" />
     <div class="container lk-people">
         <x-lk.trail :to="$listed ? [$listed['title'] => $listed['url'], $card['name'] => null] : [$card['name'] => null]" />
 
-        <header class="lk-person is-{{ $look['card'] }}" data-pc-shape="{{ $look['shape'] }}" data-pc-ground="{{ $look['ground'] }}" data-pc-align="{{ $look['align'] }}"@if ($look['scale'] != 1) style="--pc-scale:{{ $look['scale'] }}"@endif>
+        <header class="lk-person is-{{ $design }}" data-pc-shape="{{ $look['shape'] }}" data-pc-ground="{{ $look['ground'] }}" data-pc-align="{{ $look['align'] }}"@if ($look['scale'] != 1) style="--pc-scale:{{ $look['scale'] }}"@endif>
             <div class="lk-person__said">
                 @if ($card['type_name'])<p class="lk-person__kind">{{ $card['type_name'] }}</p>@endif
                 <h1 class="lk-person__name"><bdi>{{ $card['name'] }}</bdi>&nbsp;@include('web-views.profiles._verified')</h1>

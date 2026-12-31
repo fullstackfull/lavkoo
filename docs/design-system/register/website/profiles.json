@@ -6,13 +6,15 @@
             "to its own address"
         ],
         "fields": 1,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "People or shops under one arch each, with their name, what they are and how much they chose"
     },
     "resources/themes/default/web-views/profiles/show.blade.php": {
         "name": "Show",
         "kind": "page",
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "One person as the cover of a magazine: a tall picture, a sentence of theirs, then what they chose in its order"
     }
 }

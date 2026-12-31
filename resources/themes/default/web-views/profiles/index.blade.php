@@ -3,6 +3,7 @@
 @section('title', $title)
 
 @section('content')
+    @php($design = $look['card'])
     <x-lk.area name="people" />
     <div class="container lk-people">
         <x-lk.page-head :title="$title" :text="$text" :to="[$title => null]">
@@ -18,7 +19,7 @@
                 <a class="lk-btn is-main" href="{{ $search === '' ? route('home') : url()->current() }}">{{ $search === '' ? translate('continue_shopping') : translate('see_all') }}</a>
             </x-lk.empty>
         @else
-            <div class="lk-people__all is-{{ $look['card'] }}">
+            <div class="lk-people__all is-{{ $design }}">
                 @foreach ($cards as $card)
                     @include('web-views.profiles._card')
                 @endforeach
