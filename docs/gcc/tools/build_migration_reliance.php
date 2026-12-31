@@ -51,6 +51,7 @@ const ALSO_RELIES_ON = [
         'purchase_orders' => ['subtotal', 'total'], 'purchase_order_items' => ['unit_cost', 'line_total'],
     ],
     '2027_05_01_100000_give_every_shop_an_address_of_its_own' => ['shops' => ['slug', 'name'], 'shop_followers' => ['shop_id', 'user_id']],
+    '2027_05_05_100000_lead_the_old_address_of_a_category_to_its_page' => ['redirects' => ['created_by_type', 'from_path', 'to_path']],
 ];
 
 /** @var array<string, string> migration => why it may rightly add nothing to a database that has everything it relies on */

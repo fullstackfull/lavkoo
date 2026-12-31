@@ -2524,7 +2524,13 @@
     "2027_05_05_100000_lead_the_old_address_of_a_category_to_its_page": {
         "creates": [],
         "adds": [],
-        "relies_on": {},
+        "relies_on": {
+            "redirects": [
+                "created_by_type",
+                "from_path",
+                "to_path"
+            ]
+        },
         "changes_structure": false,
         "may_add_nothing": null
     },
