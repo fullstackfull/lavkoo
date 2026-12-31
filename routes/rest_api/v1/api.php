@@ -518,6 +518,7 @@ Route::get('/cash', function () {
             Route::get('', 'index')->name('api.v1.profiles');
             Route::get('who-chose/{product}', 'whoChose')->whereNumber('product')->name('api.v1.profiles.who-chose');
             Route::get('{slug}', 'show')->name('api.v1.profiles.show');
+            Route::get('{slug}/goods', 'goods')->name('api.v1.profiles.goods');
         });
     });
 

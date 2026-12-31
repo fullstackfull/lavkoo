@@ -7,6 +7,9 @@ use App\Models\Profile\ProfileSettingRevision;
 use App\Models\Profile\ProfileType;
 use App\Models\Profile\PublicProfile;
 use App\Models\Shop;
+use App\Models\ThemeVersion;
+use App\Services\Theme\StorefrontThemeResolver;
+use App\Services\Theme\ThemeManager;
 use Illuminate\Support\Collection;
 
 /** The people and shops as the customer app is told of them: words in the language that was asked for, addresses in full, and nothing of the account behind anybody. */
@@ -18,6 +21,8 @@ class ProfilesInTheApp
         private readonly ProfileNames $names,
         private readonly ProfileSettings $settings,
         private readonly ProfileSections $sections,
+        private readonly ProfileStorefront $storefronts,
+        private readonly StorefrontLook $looks,
     ) {
     }
 
@@ -114,6 +119,37 @@ class ProfilesInTheApp
     public function shareAddress(PublicProfile $profile, string $address): ?string
     {
         return $profile->on_web && $this->system->isShownOn('web') && $this->settings->get('show.share', profile: $profile) ? $address : null;
+    }
+
+    /**
+     * The small shop behind a page, or nothing while it is closed, which is all an older app was ever told.
+     *
+     * @return array{is_open: true, way_back: bool, sells_all: bool, look: array<string, array<string, mixed>>}|null
+     */
+    public function smallShop(PublicProfile $profile): ?array
+    {
+        return $this->storefronts->isOpen($profile) ? [
+            'is_open' => true,
+            'way_back' => (bool) $this->settings->get('storefront.way_back', profile: $profile),
+            'sells_all' => $profile->shop_id !== null,
+            'look' => $this->lookOf($profile),
+        ] : null;
+    }
+
+    /**
+     * What the small shop wears otherwise than the app itself does, in the words of the look the app already reads.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function lookOf(PublicProfile $profile): array
+    {
+        $own = app(ThemeManager::class)->resolveSettings(app(StorefrontThemeResolver::class)->versionServedToTheApps(), ThemeVersion::CHANNEL_APP)['experience'];
+        $worn = $this->looks->worn(experience: $own, of: $profile);
+
+        return array_filter(array_map(
+            static fn (string $group): array => array_diff_assoc($worn[$group], $own[$group]),
+            ['light' => 'light', 'dark' => 'dark', 'typography' => 'typography', 'glass' => 'glass'],
+        ));
     }
 
     /** What changes when anything an app was sent of them changes, or nothing while it shows none. */
