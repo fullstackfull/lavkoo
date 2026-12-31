@@ -36,6 +36,7 @@ class StorefrontThemeAppContractTest extends TestCase
     private const OF_THE_THIRD_ENGINE = [
         'ticker', 'product_signs', 'campaign_takeover', 'floating_strip', 'editorial_collection', 'brand_directory', 'compare_products',
         'page_core', 'recently_viewed', 'newsletter', 'blog_posts', 'trending_searches', 'vendor_showcase', 'quote', 'offer_calendar',
+        'identity_rail', 'identity_feature',
     ];
 
     /** The section types that came with the second engine: a build that names no engine is one that shipped before them. */

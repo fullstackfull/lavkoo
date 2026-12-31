@@ -101,13 +101,13 @@ class StorefrontOrderWritersTest extends TestCase
      */
     private const WRITERS = [
         'App\Http\Controllers\RestAPI\v1\OrderController::place_order' => [
-            'creator' => self::GENERATE_ORDER, 'kind' => self::CHECKOUT, 'entry_points' => ['GET api/v1/customer/order/place'], 'gate' => true,
+            'creator' => self::GENERATE_ORDER, 'kind' => self::CHECKOUT, 'entry_points' => ['GET api/v1/customer/order/place', 'POST api/v1/customer/order/place'], 'gate' => true,
         ],
         'App\Http\Controllers\RestAPI\v1\OrderController::placeOrderByOfflinePayment' => [
             'creator' => self::GENERATE_ORDER, 'kind' => self::CHECKOUT, 'entry_points' => ['POST api/v1/customer/order/place-by-offline-payment'], 'gate' => true,
         ],
         'App\Http\Controllers\RestAPI\v1\OrderController::placeOrderByWallet' => [
-            'creator' => self::GENERATE_ORDER, 'kind' => self::CHECKOUT, 'entry_points' => ['GET api/v1/customer/order/place-by-wallet'], 'gate' => true,
+            'creator' => self::GENERATE_ORDER, 'kind' => self::CHECKOUT, 'entry_points' => ['GET api/v1/customer/order/place-by-wallet', 'POST api/v1/customer/order/place-by-wallet'], 'gate' => true,
         ],
         'App\Http\Controllers\Web\WebController::getCashOnDeliveryCheckoutComplete' => [
             'creator' => self::GENERATE_ORDER, 'kind' => self::CHECKOUT, 'entry_points' => ['checkout-complete'], 'gate' => true,
