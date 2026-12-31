@@ -14,14 +14,15 @@ class RedirectStoreRequest extends FormRequest
 
     /**
      * Normalize the source path exactly as the storefront middleware will compare it, and coerce
-     * the scalar fields, before validation runs.
+     * the scalar fields, before validation runs. The question part stays: without it a rule for `/products?tag=old` moved every
+     * list of products there is.
      */
     protected function prepareForValidation(): void
     {
         $resolver = new RedirectResolverService();
 
         $this->merge([
-            'from_path'   => is_string($this->from_path) ? $resolver->normalizePath($this->from_path) : $this->from_path,
+            'from_path'   => is_string($this->from_path) ? $resolver->normalizeAddress($this->from_path) : $this->from_path,
             'to_path'     => is_string($this->to_path) ? trim($this->to_path) : $this->to_path,
             'status_code' => (int) ($this->status_code ?: 301),
             'match_type'  => in_array($this->match_type, ['exact', 'prefix'], true) ? $this->match_type : 'exact',

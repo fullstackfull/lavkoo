@@ -6,6 +6,7 @@ use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Enums\PagedList;
 use App\Http\Controllers\Controller;
 use App\Services\Seo\RulesForSearchEngines;
+use App\Services\Seo\SlugRedirectSuggester;
 use App\Traits\FileManagerTrait;
 use App\Traits\SettingsTrait;
 use Brian2694\Toastr\Facades\Toastr;
@@ -45,6 +46,7 @@ class BlogController extends Controller
         private readonly StorageModel                       $storageModel,
         private readonly BusinessSettingRepositoryInterface $businessSettingRepo,
         private readonly FrontendBlogService                $frontendBlogService,
+        private readonly SlugRedirectSuggester              $slugRedirects,
     )
     {
     }
@@ -237,7 +239,9 @@ class BlogController extends Controller
         $data = $request->is_draft
             ? $this->prepareDraftData($request, $blog, $storage)
             : $this->preparePublishedData($request, $blog, $storage);
+        $addressSoFar = $blog->is_published ? $blog->slug : null;
         $blog->update($data);
+        $this->slugRedirects->suggest(entityType: 'blog', oldSlug: $addressSoFar, newSlug: $data['slug']);
         $this->updateBlogTranslation(request: $request, id: $blog->id);
         // The outer arm this guard used to carry, `($request->is_draft && !$blog) || (!$request->is_draft && $blog)`,
         // read as a rule and worked as none: `$blog` is always truthy here, the refusal above sees to that, so it

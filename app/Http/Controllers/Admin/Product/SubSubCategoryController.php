@@ -12,6 +12,7 @@ use App\Http\Requests\Admin\CategoryUpdateRequest;
 use App\Http\Requests\Admin\SubCategoryAddRequest;
 use App\Services\Catalogue\CategoryTree;
 use App\Services\CategoryService;
+use App\Services\Seo\SlugRedirectSuggester;
 use App\Services\SeoMetaInfoService;
 use App\Traits\PaginatorTrait;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -32,6 +33,7 @@ class SubSubCategoryController extends BaseController
         private readonly CategoryService                $categoryService,
         private readonly SeoMetaInfoRepositoryInterface $seoMetaInfoRepo,
         private readonly TranslationRepositoryInterface $translationRepo,
+        private readonly SlugRedirectSuggester          $slugRedirects,
     )
     {
     }
@@ -88,9 +90,11 @@ class SubSubCategoryController extends BaseController
     public function update(CategoryUpdateRequest $request, CategoryService $categoryService): JsonResponse
     {
         $category = $this->categoryRepo->getFirstWhere(params: ['id' => $request['id']]);
+        $oldSlug = $category['slug'] ?? null;
         $dataArray = $categoryService->getUpdateData(request: $request, data: $category);
         $this->categoryRepo->update(id: $request['id'], data: $dataArray);
         $this->translationRepo->update(request: $request, model: 'App\Models\Category', id: $request['id']);
+        $this->slugRedirects->suggest(entityType: 'category', oldSlug: $oldSlug, newSlug: $dataArray['slug'] ?? $oldSlug);
 
         ToastMagic::success(translate('Sub_Sub_Category_updated_successfully'));
         return response()->json();
