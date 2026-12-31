@@ -22,6 +22,9 @@ final readonly class PaidOrder
         public bool $isFromAMarketplace,
         public bool $isASale,
         public string $placedAt,
+        public string $rate,
+        public string $paidWith,
+        public bool $isPaid,
         public array $lines,
     ) {
     }

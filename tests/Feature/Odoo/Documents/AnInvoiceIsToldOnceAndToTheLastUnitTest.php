@@ -104,6 +104,21 @@ class AnInvoiceIsToldOnceAndToTheLastUnitTest extends TestCase
         $this->assertSame([['quantity' => 2, 'price_unit' => '0.00']], MoveLines::exactPrices(amount: Money::zero(), quantity: 2, decimals: 2));
     }
 
+    public function test_a_line_that_is_told_as_two_comes_to_its_tax_when_each_is_rounded_by_itself(): void
+    {
+        for ($units = 1; $units <= 200; $units++) {
+            $net = Money::of($units)->dividedBy(100);
+            $tax = $net->times('0.15')->round(2);
+            foreach ([2, 3, 7] as $quantity) {
+                $parts = MoveLines::exactPrices(amount: $net, quantity: $quantity, decimals: 2, tax: $tax);
+                $amounts = array_map(static fn (array $part): Money => Money::of($part['price_unit'])->times($part['quantity']), $parts);
+                $this->assertTrue(Money::sum($amounts)->equals($net));
+                $this->assertSame($quantity, array_sum(array_column($parts, 'quantity')));
+            }
+        }
+        $this->assertSame([['quantity' => 2, 'price_unit' => '0.34'], ['quantity' => 1, 'price_unit' => '0.35']], MoveLines::exactPrices(amount: Money::of('1.03'), quantity: 3, decimals: 2, tax: Money::of('0.15')));
+    }
+
     public function test_told_ten_times_and_cut_after_it_was_made_it_is_one_invoice(): void
     {
         $this->open(DocumentSwitches::DRAFT_INVOICE, DocumentSwitches::POST_INVOICE);
@@ -183,6 +198,18 @@ class AnInvoiceIsToldOnceAndToTheLastUnitTest extends TestCase
         $this->tell();
         $this->odoo->records['account.move'][array_key_first($this->odoo->records['account.move'])]['amount_total'] = '120';
         $this->open(DocumentSwitches::POST_INVOICE);
+
+        $this->tell();
+
+        $this->assertSame(['invoicing.create_invoice'], $this->odoo->namesSent());
+        $this->assertSame(DocumentState::Differs, OdooDocument::query()->sole()->state);
+    }
+
+    public function test_a_price_that_a_tax_on_top_cannot_say_is_never_posted_a_unit_away(): void
+    {
+        // Five with a tax of ten in it is 4.55 and 0.45. On top of 4.55 Odoo comes to 0.46, and no other price comes to five either.
+        $this->open(DocumentSwitches::DRAFT_INVOICE, DocumentSwitches::POST_INVOICE);
+        $this->sold(lines: [['price' => 5]], as: ['order_amount' => 5, 'tax_model' => 'include']);
 
         $this->tell();
 

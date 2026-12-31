@@ -16,7 +16,15 @@ use App\Services\OperationalCosts\Support\Money;
 /** Writes down where each document stands, so that one that was never sent says why. */
 class DocumentBook
 {
-    private const STATES = ['draft' => DocumentState::Draft, 'posted' => DocumentState::Posted, 'cancel' => DocumentState::Cancelled];
+    private const STATES = [
+        'draft' => DocumentState::Draft,
+        'posted' => DocumentState::Posted,
+        'in_process' => DocumentState::Posted,
+        'paid' => DocumentState::Posted,
+        'cancel' => DocumentState::Cancelled,
+        'canceled' => DocumentState::Cancelled,
+        'rejected' => DocumentState::Cancelled,
+    ];
 
     public function waits(OdooScope $scope, DocumentKind $kind, LocalRef $of, DocumentWaits $because, ?int $orderId = null): OdooDocument
     {

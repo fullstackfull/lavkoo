@@ -8,6 +8,7 @@ use App\Services\Odoo\Contracts\LinkBook;
 use App\Services\Odoo\Contracts\OdooWrite;
 use App\Services\Odoo\Contracts\PolicyBook;
 use App\Services\Odoo\Contracts\ReadsOdoo;
+use App\Services\Odoo\Contracts\ShopOutbox;
 use App\Services\Odoo\Contracts\TellsOdoo;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
@@ -23,7 +24,7 @@ use RuntimeException;
  *
  * It is no proof about a real Odoo.
  */
-final class PlaysOdooForDocuments implements ReadsOdoo, LinkBook, PolicyBook
+final class PlaysOdooForDocuments implements ReadsOdoo, LinkBook, PolicyBook, ShopOutbox
 {
     /** @var array<string, array<int, array<string, mixed>>> by model and number */
     public array $records = [];
@@ -44,6 +45,12 @@ final class PlaysOdooForDocuments implements ReadsOdoo, LinkBook, PolicyBook
 
     /** The step after which the line is cut: it was done there and nobody here heard of it. */
     public ?string $cutAfter = null;
+
+    /** Release 17 keeps the reference of a payment in another field. */
+    public bool $isSeventeen = false;
+
+    /** @var list<ShopEvent> */
+    public array $recorded = [];
 
     private int $next = 1000;
 
@@ -106,7 +113,12 @@ final class PlaysOdooForDocuments implements ReadsOdoo, LinkBook, PolicyBook
 
     public function has(OdooScope $scope, string $model, array $fields = []): bool
     {
-        return true;
+        return !($this->isSeventeen && $model === 'account.payment' && $fields === ['memo']);
+    }
+
+    public function record(ShopEvent $event): void
+    {
+        $this->recorded[] = $event;
     }
 
     public function remoteOf(OdooScope $scope, LocalRef $local, string $model): ?RemoteRef
@@ -173,20 +185,59 @@ final class PlaysOdooForDocuments implements ReadsOdoo, LinkBook, PolicyBook
     {
         if ($write->method() === 'create') {
             $values = $write->values();
-            $id = $this->put($write->model(), $write->model() === 'account.move' ? $this->addUp(values: $values, decimals: $decimals) : $values + ['state' => 'draft']);
+            $id = $this->put($write->model(), $write->model() === 'account.move' ? $this->addUp(values: $values, decimals: $decimals) : $values + ['state' => 'draft', 'company_id' => 10]);
 
             return new RemoteRef(model: $write->model(), id: $id);
         }
         $on = $write->on() ?? throw new RuntimeException("{$write->name()} names no record.");
         match ($write->method()) {
-            'action_post' => $this->records[$on->model][$on->id]['state'] = 'posted',
-            default => null,
+            'action_post' => $on->model === 'account.payment' ? $this->postAPayment($on->id) : $this->postAMove($on->id),
+            'js_assign_outstanding_line' => $this->setAgainst(move: $on->id, line: $write->values()['line_id']),
+            default => throw new RuntimeException("Unknown method {$write->method()}."),
         };
-        if ($write->method() === 'action_post') {
-            $this->records[$on->model][$on->id]['name'] = 'DOC/' . $on->id;
-        }
 
         return $on;
+    }
+
+    private function postAMove(int $id): void
+    {
+        $move = &$this->records['account.move'][$id];
+        $move['state'] = 'posted';
+        $move['name'] = "DOC/{$id}";
+        $invoice = &$this->records['account.move'][$move['reversed_entry_id'] ?: 0];
+        if ($move['move_type'] !== 'out_refund' || !isset($invoice['amount_residual'])) {
+            unset($this->records['account.move'][0]);
+
+            return;
+        }
+        // Odoo settles a posted note with what its invoice still has open, by itself.
+        $both = min((float) $move['amount_residual'], (float) $invoice['amount_residual']);
+        $move['amount_residual'] = bcsub((string) $move['amount_residual'], (string) $both, 6);
+        $invoice['amount_residual'] = bcsub((string) $invoice['amount_residual'], (string) $both, 6);
+    }
+
+    private function postAPayment(int $id): void
+    {
+        $payment = &$this->records['account.payment'][$id];
+        $payment['state'] = $this->isSeventeen ? 'posted' : 'in_process';
+        $payment['name'] = "PAY/{$id}";
+        $this->put('account.move.line', [
+            'payment_id' => $id, 'account_type' => 'asset_receivable', 'parent_state' => 'posted', 'reconciled' => false,
+            'amount_residual_currency' => ($payment['payment_type'] === 'inbound' ? '-' : '') . $payment['amount'],
+        ]);
+    }
+
+    private function setAgainst(int $move, int $line): void
+    {
+        $document = &$this->records['account.move'][$move];
+        $item = &$this->records['account.move.line'][$line];
+        $open = ltrim((string) $item['amount_residual_currency'], '-');
+        $both = bccomp($open, (string) $document['amount_residual'], 6) < 0 ? $open : (string) $document['amount_residual'];
+        $document['amount_residual'] = bcsub((string) $document['amount_residual'], $both, 6);
+        $isTaken = str_starts_with((string) $item['amount_residual_currency'], '-');
+        $item['amount_residual_currency'] = ($isTaken ? '-' : '') . bcsub($open, $both, 6);
+        $item['reconciled'] = bccomp($open, $both, 6) === 0;
+        $document[$isTaken ? 'line_ids.matched_credit_ids.credit_move_id.payment_id' : 'line_ids.matched_debit_ids.debit_move_id.payment_id'][] = $item['payment_id'];
     }
 
     /** @param array<string, mixed> $values */
@@ -241,6 +292,7 @@ final class PlaysOdooForDocuments implements ReadsOdoo, LinkBook, PolicyBook
             $isSo = match ($operator) {
                 '=' => is_array($held) ? in_array($wanted, $held, true) : $held === $wanted,
                 '!=' => $held !== $wanted,
+                'not in' => !in_array($held, $wanted, true),
                 'in' => is_array($held) ? array_intersect($held, $wanted) !== [] : in_array($held, $wanted, true),
                 default => throw new RuntimeException("Unknown operator {$operator}."),
             };

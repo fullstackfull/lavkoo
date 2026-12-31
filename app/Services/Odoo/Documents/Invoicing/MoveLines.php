@@ -23,6 +23,9 @@ use App\Services\OperationalCosts\Support\Money;
  */
 class MoveLines
 {
+    /** How far from the even price another split is looked for. */
+    private const OTHER_PRICES_TRIED = 20;
+
     public function __construct(
         private readonly LinkBook $links,
         private readonly PolicyBook $policies,
@@ -59,7 +62,8 @@ class MoveLines
             if ($sold !== null) {
                 $shared['sale_line_ids'] = [[6, 0, [$sold->id]]];
             }
-            foreach (self::exactPrices(amount: $told, quantity: $amount['quantity'], decimals: $order->decimals) as $part) {
+            $tax = $amount['of']->isInThePriceThere ? null : $amount['tax'];
+            foreach (self::exactPrices(amount: $told, quantity: $amount['quantity'], decimals: $order->decimals, tax: $tax) as $part) {
                 $commands[] = [0, 0, $shared + $part];
             }
         }
@@ -67,20 +71,34 @@ class MoveLines
         return $commands;
     }
 
-    /** @return list<array{quantity: int, price_unit: string}> */
-    public static function exactPrices(Money $amount, int $quantity, int $decimals): array
+    /**
+     * @param Money|null $tax what Odoo has to come to on top of the amount, rounding it line by line; null where the tax is in the price
+     * @return list<array{quantity: int, price_unit: string}>
+     */
+    public static function exactPrices(Money $amount, int $quantity, int $decimals, ?Money $tax = null): array
     {
         $unit = 10 ** $decimals;
         $pieces = max(1, $quantity);
         $units = (int) $amount->times($unit)->round(0)->toScale(0);
         $low = intdiv($units, $pieces);
         $dearer = $units % $pieces;
-        $priced = static fn (int $count, int $price): array => ['quantity' => $count, 'price_unit' => Money::of($price)->dividedBy($unit)->toScale($decimals)];
+        $ways = $dearer === 0 ? [[[$pieces, $low]]] : [[[$pieces - $dearer, $low], [$dearer, $low + 1]]];
+        if ($dearer !== 0 && $tax !== null) {
+            foreach (range($low + 1, max(0, $low - self::OTHER_PRICES_TRIED)) as $price) {
+                $ways[] = [[$pieces - 1, $price], [1, $units - ($pieces - 1) * $price]];
+            }
+        }
 
-        return array_values(array_filter([
-            $pieces === $dearer ? null : $priced($pieces - $dearer, $low),
-            $dearer === 0 ? null : $priced($dearer, $low + 1),
-        ]));
+        $comesToTheTax = static fn (array $way): bool => $tax === null || Money::sum(array_map(
+            static fn (array $part): Money => $amount->isZero() ? Money::zero() : Money::of($part[0] * $part[1])->dividedBy($unit)->times($tax)->dividedBy($amount, scale: 12)->round($decimals),
+            $way,
+        ))->equals($tax);
+        $right = array_values(array_filter($ways, static fn (array $way): bool => min(array_column($way, 1)) >= 0 && $comesToTheTax($way)));
+
+        return array_map(static fn (array $part): array => [
+            'quantity' => $part[0],
+            'price_unit' => Money::of($part[1])->dividedBy($unit)->toScale($decimals),
+        ], $right[0] ?? $ways[0]);
     }
 
     private function taxOf(OdooScope $scope, PaidOrder $order, PaidLine $line): LineTax

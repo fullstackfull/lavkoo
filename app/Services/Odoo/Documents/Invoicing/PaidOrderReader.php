@@ -65,6 +65,9 @@ final class PaidOrderReader
             isFromAMarketplace: ($order->payment_method ?? '') === (string) config('sales_channels.dispatch.payment_method', self::A_MARKETPLACE),
             isASale: InvoiceNumberAllocator::isDue($order),
             placedAt: (string) $order->created_at,
+            rate: (string) $rate,
+            paidWith: (string) ($order->payment_method ?? ''),
+            isPaid: ($order->payment_status ?? '') === 'paid',
             lines: $parts->map(static fn (array $part, int $place): PaidLine => new PaidLine(
                 kind: $part['kind'],
                 line: $part['line'],

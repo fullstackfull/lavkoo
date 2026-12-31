@@ -8,6 +8,7 @@ use App\Enums\Odoo\InvoiceIssuer;
 use App\Enums\Odoo\OdooDomain;
 use App\Services\Odoo\Contracts\LinkBook;
 use App\Services\Odoo\Contracts\PolicyBook;
+use App\Services\Odoo\Contracts\ShopOutbox;
 use App\Services\Odoo\Contracts\TellsOdoo;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
@@ -21,6 +22,7 @@ use App\Services\Odoo\Documents\DocumentStep;
 use App\Services\Odoo\Documents\DocumentSwitches;
 use App\Services\Odoo\Documents\DocumentWaits;
 use App\Services\Odoo\Documents\OdooAnswer;
+use App\Services\Odoo\Documents\Orders\OrdersOfAScope;
 use App\Services\Odoo\Documents\State\DocumentBook;
 use App\Services\OperationalCosts\Support\Money;
 use App\Services\Storefront\InvoiceNumberAllocator;
@@ -32,10 +34,8 @@ class TellsInvoices implements TellsOdoo
     /** Asked again when the money comes in and when the goods are handed over: the first of the two makes the invoice, the second finds it. */
     public const HEARS = ['order.paid', 'order.delivered', 'order.edited', 'invoice.asked_again'];
 
-    public const SOLD_BY_THE_COMPANY = 'principal';
-
     public function __construct(
-        private readonly PaidOrderReader $orders,
+        private readonly OrdersOfAScope $orders,
         private readonly MoveLines $lines,
         private readonly InvoiceSteps $steps,
         private readonly CustomerThere $customers,
@@ -44,6 +44,7 @@ class TellsInvoices implements TellsOdoo
         private readonly LinkBook $links,
         private readonly PolicyBook $policies,
         private readonly InvoiceNumberAllocator $numbers,
+        private readonly ShopOutbox $outbox,
     ) {
     }
 
@@ -65,8 +66,8 @@ class TellsInvoices implements TellsOdoo
 
         $of = new LocalRef(type: 'order', id: $event->of->id);
         try {
-            $order = $this->orders->read(orderId: (int) $of->id);
-            if ($order === null || !$this->isOurs(scope: $scope, order: $order)) {
+            $order = $this->orders->of(scope: $scope, orderId: (int) $of->id);
+            if ($order === null || !$order->isASale || !$this->isSince(scope: $scope, order: $order) || !$this->issuer(scope: $scope)->makesOneInOdoo()) {
                 return;
             }
             $there = $this->standing(scope: $scope, of: $of, order: $order);
@@ -91,29 +92,30 @@ class TellsInvoices implements TellsOdoo
         yield $this->steps->post(name: 'invoicing.post_invoice', domain: OdooDomain::Invoicing, scope: $scope, of: $of, draft: $there);
 
         $posted = $this->steps->read(scope: $scope, document: $there->ref);
-        if ($posted !== null) {
-            $this->book->saw(scope: $scope, kind: DocumentKind::Invoice, of: $of, there: $posted, told: $order->total, orderId: $order->id);
+        if ($posted !== null && $this->book->saw(scope: $scope, kind: DocumentKind::Invoice, of: $of, there: $posted, told: $order->total, orderId: $order->id)->state === DocumentState::Posted) {
+            $this->outbox->record($this->isPosted(order: $order, event: $event));
         }
     }
 
-    /** Whether an invoice of this order is made from here at all. A sale of a marketplace belongs to the channels and a ticket to its session. */
-    private function isOurs(OdooScope $scope, PaidOrder $order): bool
+    /** What waited for the invoice may go on: the money that pays it and the notes that correct it. */
+    private function isPosted(PaidOrder $order, ShopEvent $event): ShopEvent
     {
-        if (!$order->isASale || $order->isFromAMarketplace || ($order->isATillSale && $this->switches->isOn(ability: DocumentSwitches::TILL_SESSIONS, scope: $scope))) {
-            return false;
-        }
-        if ($scope->legalEntityId !== null && $order->legalEntityId !== $scope->legalEntityId) {
-            throw new DocumentWaits(reason: DocumentWaits::COMPANY_IS_ANOTHER);
-        }
-        $startsOn = $this->policies->startsOn($scope, OdooDomain::Invoicing);
-        if ($startsOn === null || substr($order->placedAt, 0, 10) < $startsOn) {
-            return false;
-        }
-        if ($order->isOfASeller && $this->policies->setting($scope, OdooDomain::Invoicing, 'seller_sales') !== self::SOLD_BY_THE_COMPANY) {
-            throw new DocumentWaits(reason: DocumentWaits::SELLER_POLICY_NOT_SET);
-        }
+        return new ShopEvent(
+            domain: OdooDomain::Invoicing,
+            name: 'invoice.posted',
+            of: new LocalRef(type: 'order', id: (string) $order->id),
+            orderedBy: $event->orderedBy,
+            storefrontCountry: $event->storefrontCountry,
+            legalEntityId: $event->legalEntityId,
+            channel: $event->channel,
+        );
+    }
 
-        return $this->issuer(scope: $scope)->makesOneInOdoo();
+    private function isSince(OdooScope $scope, PaidOrder $order): bool
+    {
+        $startsOn = $this->policies->startsOn($scope, OdooDomain::Invoicing);
+
+        return $startsOn !== null && substr($order->placedAt, 0, 10) >= $startsOn;
     }
 
     private function issuer(OdooScope $scope): InvoiceIssuer

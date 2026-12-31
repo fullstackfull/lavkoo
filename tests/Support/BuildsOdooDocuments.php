@@ -5,6 +5,7 @@ namespace Tests\Support;
 use App\Services\Odoo\Contracts\LinkBook;
 use App\Services\Odoo\Contracts\PolicyBook;
 use App\Services\Odoo\Contracts\ReadsOdoo;
+use App\Services\Odoo\Contracts\ShopOutbox;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\ShopEvent;
@@ -43,16 +44,17 @@ trait BuildsOdooDocuments
                 Schema::create($table, static fn (Blueprint $blueprint) => self::columnsOf(blueprint: $blueprint, columns: $structure[$table]['columns']));
             }
         }
+        Schema::table('refund_requests', static fn (Blueprint $blueprint) => $blueprint->unsignedInteger('quantity')->nullable());
         (require database_path('migrations/2027_07_04_100000_create_the_odoo_documents.php'))->up();
         clearWebConfigCacheKeys();
 
         $this->odoo = new PlaysOdooForDocuments();
-        foreach ([ReadsOdoo::class, LinkBook::class, PolicyBook::class] as $contract) {
+        foreach ([ReadsOdoo::class, LinkBook::class, PolicyBook::class, ShopOutbox::class] as $contract) {
             $this->app->instance($contract, $this->odoo);
         }
         $this->odoo->put(model: 'res.currency', values: ['name' => 'SAR'], id: 1);
         $this->odoo->put(model: 'res.currency', values: ['name' => 'KWD'], id: 2);
-        $this->odoo->settings = ['invoicing.issuer' => 'odoo', 'invoicing.sale_journal' => 7, 'invoicing.shipping_product' => 90, 'invoicing.guest_partner' => 60, 'returns.credit_note_journal' => 7];
+        $this->odoo->settings = ['invoicing.issuer' => 'odoo', 'invoicing.sale_journal' => 7, 'invoicing.shipping_product' => 90, 'invoicing.guest_partner' => 60, 'payments.journal.cash_on_delivery' => 21, 'payments.journal.myfatoorah' => 22, 'payments.journal.tabby' => 23, 'payments.journal.wallet' => 24, 'payments.journal.cash' => 25];
         $this->odoo->link(new LocalRef(type: 'customer', id: '5'), 'res.partner', 50);
         foreach ([1, 2, 3] as $product) {
             $this->odoo->link(new LocalRef(type: 'product', id: (string) $product), 'product.product', 70 + $product);
@@ -113,6 +115,30 @@ trait BuildsOdooDocuments
         }
 
         return $id;
+    }
+
+    /** Money the desk gave back on a line of an order. */
+    protected function givenBack(int $id, int $order, int $line, string $amount, ?int $quantity = null, string $by = 'cash', string $on = '2026-07-01 09:00:00'): void
+    {
+        DB::table('refund_requests')->insert([
+            'id' => $id, 'order_id' => $order, 'order_details_id' => $line, 'status' => 'refunded', 'amount' => $amount, 'quantity' => $quantity, 'customer_id' => 5, 'created_at' => $on, 'updated_at' => $on,
+        ]);
+        DB::table('refund_transactions')->insert(['refund_id' => $id, 'order_id' => $order, 'payment_method' => $by, 'amount' => $amount, 'created_at' => $on, 'updated_at' => $on]);
+    }
+
+    /** @param array<int, string> $covered what a payment paid of each order */
+    protected function paidThrough(string $payment, array $covered, string $way = 'myfatoorah', string $currency = 'SAR', string $by = 'gateway'): void
+    {
+        $all = (string) array_sum($covered);
+        if ($by === 'gateway') {
+            DB::table('payment_requests')->insert(['id' => $payment, 'payment_amount' => $all, 'currency_code' => $currency, 'payment_method' => $way, 'is_paid' => 1]);
+        }
+        foreach ($covered as $order => $amount) {
+            DB::table('order_payment_shares')->insert([
+                'order_id' => $order, 'payment_type' => $by, 'payment_id' => $payment, 'payment_amount' => $all, 'payment_currency' => $currency, 'covered_amount' => $amount,
+                'covered_before' => 0, 'covered_in_all' => $all, 'created_at' => '2026-06-15 09:00:00',
+            ]);
+        }
     }
 
     /** @return array<string, mixed> */
