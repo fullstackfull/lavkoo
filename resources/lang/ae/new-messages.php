@@ -33493,4 +33493,5 @@ return [
 	'feature_what_coupons_on_wholesale_goods' => 'يعمل الكوبون أيضًا على البضاعة التي تباع بسعر مجموعة.',
 	'feature_sellers_have_wholesale_prices' => 'أسعار جملة للبائعين',
 	'feature_what_sellers_have_wholesale_prices' => 'يمكن للبائعين أن يعطوا المجموعات سعرًا خاصًا لبضاعتهم.',
+	'sheet_of_the_prices_of_a_wholesale_group' => 'جدول أسعار مجموعة الجملة',
 ];

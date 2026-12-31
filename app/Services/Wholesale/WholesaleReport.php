@@ -15,7 +15,7 @@ final readonly class WholesaleReport
     }
 
     /**
-     * @return list<array{currency_code: ?string, currency_rate: mixed, paid: float, at_public_prices: float, less: float, orders: int, units: int, groups: list<array{name: string, orders: int, units: int, paid: float, at_public_prices: float, less: float}>}>
+     * @return list<array{currency_code: ?string, currency_rate: mixed, paid: float, at_public_prices: float, less: float, orders: int, units: int, groups: list<array{name: string, orders: int, units: int, paid: float, at_public_prices: float, less: float, part: float|int}>}>
      */
     public function of(ReportWindow $window, ?int $sellerId = null): array
     {
@@ -29,6 +29,7 @@ final readonly class WholesaleReport
                 'paid' => (float) $row->paid,
                 'at_public_prices' => (float) $row->at_public_prices,
                 'less' => (float) $row->at_public_prices - (float) $row->paid,
+                'part' => $row->at_public_prices > 0 ? round($row->paid / $row->at_public_prices * 100, 1) : 0,
             ])->sortByDesc('paid')->values();
 
             return [

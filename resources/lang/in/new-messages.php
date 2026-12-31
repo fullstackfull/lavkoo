@@ -15814,4 +15814,5 @@ return [
 	'feature_what_coupons_on_wholesale_goods' => 'समूह के दाम पर बिकने वाले सामान पर भी कूपन चलता है।',
 	'feature_sellers_have_wholesale_prices' => 'विक्रेताओं के थोक दाम',
 	'feature_what_sellers_have_wholesale_prices' => 'विक्रेता अपने सामान के लिए समूहों को दाम दे सकते हैं।',
+	'sheet_of_the_prices_of_a_wholesale_group' => 'थोक समूह के दामों की शीट',
 ];

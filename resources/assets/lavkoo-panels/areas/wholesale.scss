@@ -30,7 +30,7 @@
 .k-stairs > li.is-below { > i { background: linear-gradient(180deg, var(--p-fall), color-mix(in srgb, var(--p-fall) 50%, transparent)); } em { color: var(--p-bad); } }
 .k-stairs > li.is-idle { > i { background: var(--p-hatch, var(--p-fill-2)); box-shadow: inset 0 0 0 1px var(--p-line-strong); } em { color: var(--p-muted); } }
 
-.k-trade__sheet { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--p-line); > div { flex: 1 1 260px; p { margin: 2px 0 0; font-size: 14px; color: var(--p-text-2); } } > form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; input[type="file"] { width: auto; max-width: 260px; } } }
+.k-trade__sheet { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--p-line); > div { flex: 1 1 260px; p { margin: 2px 0 0; font-size: 14px; color: var(--p-text-2); } } > form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; input[type="file"] { width: auto; max-width: 260px; } } .media-guide { flex-basis: 100%; } }
 
 // ---- who buys in it
 .k-trade__members { margin: 0; padding: 0; list-style: none; > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; margin: 0; padding: 12px 0; border-top: 1px solid var(--p-line); > form { margin: 0; } b { display: block; font-size: 15px; overflow-wrap: anywhere; } small { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 13.5px; color: var(--p-muted); } } }

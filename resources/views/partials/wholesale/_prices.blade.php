@@ -51,6 +51,6 @@
     <footer class="k-trade__sheet">
         <div><b>{{ translate('many_prices_at_once') }}</b><p>{{ translate('take_the_sheet_change_it_and_bring_it_back_an_emptied_price_goes_away') }}</p></div>
         <a class="k-btn k-btn--secondary" href="{{ $to('export') }}"><x-k.icon name="download" :size="16" /> {{ translate('take_the_sheet') }}</a>
-        <form method="post" action="{{ $to('import') }}" enctype="multipart/form-data">@csrf<label class="visually-hidden" for="sheet">{{ translate('sheet') }}</label><input class="form-control" type="file" id="sheet" name="sheet" accept=".xlsx,.csv" required><button class="k-btn k-btn--secondary"><x-k.icon name="upload" :size="16" /> {{ translate('bring_the_sheet') }}</button></form>
+        <form method="post" action="{{ $to('import') }}" enctype="multipart/form-data">@csrf<label class="visually-hidden" for="sheet">{{ translate('sheet') }}</label><input class="form-control" type="file" data-picture="wholesale_sheet" id="sheet" name="sheet" accept=".csv,.xlsx" required><button class="k-btn k-btn--secondary"><x-k.icon name="upload" :size="16" /> {{ translate('bring_the_sheet') }}</button><x-media-guide for="wholesale_sheet" /></form>
     </footer>
 </x-k.pane>

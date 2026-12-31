@@ -15963,4 +15963,5 @@ return [
 	'feature_what_coupons_on_wholesale_goods' => 'দলের দামে বিক্রি হওয়া পণ্যেও কুপন কাজ করে।',
 	'feature_sellers_have_wholesale_prices' => 'বিক্রেতাদের পাইকারি দাম',
 	'feature_what_sellers_have_wholesale_prices' => 'বিক্রেতারা নিজেদের পণ্যের জন্য দলগুলোকে দাম দিতে পারেন।',
+	'sheet_of_the_prices_of_a_wholesale_group' => 'পাইকারি দলের দামের শিট',
 ];

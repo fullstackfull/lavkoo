@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Admin\Wholesale;
 
+use App\Services\Wholesale\WholesaleGroups;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class WholesaleGroupRequest extends FormRequest
 {
@@ -16,12 +18,12 @@ class WholesaleGroupRequest extends FormRequest
         $this->merge(['is_active' => $this->boolean('is_active')]);
     }
 
-    /** @return array<string, list<string>> */
+    /** @return array<string, list<mixed>> */
     public function rules(): array
     {
         return [
             'name' => ['required', 'string', 'min:2', 'max:120'],
-            'storefront_country' => ['nullable', 'string', 'max:8'],
+            'storefront_country' => ['nullable', 'string', Rule::in(app(WholesaleGroups::class)->countriesToChoose())],
             'is_active' => ['boolean'],
             // A whole price is never taken off by a slip of the hand.
             'percent' => ['nullable', 'numeric', 'min:0', 'max:90'],

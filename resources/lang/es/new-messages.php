@@ -23141,4 +23141,5 @@ return [
 	'feature_what_coupons_on_wholesale_goods' => 'Un cupón también vale para los artículos vendidos al precio de un grupo.',
 	'feature_sellers_have_wholesale_prices' => 'Precios al por mayor de los vendedores',
 	'feature_what_sellers_have_wholesale_prices' => 'Los vendedores pueden dar a los grupos un precio por sus propios artículos.',
+	'sheet_of_the_prices_of_a_wholesale_group' => 'Hoja de los precios de un grupo mayorista',
 ];

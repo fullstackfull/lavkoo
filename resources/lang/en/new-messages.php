@@ -26622,4 +26622,5 @@ return [
 	'feature_what_coupons_on_wholesale_goods' => 'A coupon also counts for goods that are sold at the price of a group.',
 	'feature_sellers_have_wholesale_prices' => 'Sellers have wholesale prices',
 	'feature_what_sellers_have_wholesale_prices' => 'Sellers may give the groups a price for their own goods.',
+	'sheet_of_the_prices_of_a_wholesale_group' => 'Sheet of the prices of a wholesale group',
 ];

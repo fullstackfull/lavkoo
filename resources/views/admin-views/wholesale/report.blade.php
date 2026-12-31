@@ -24,7 +24,7 @@
                     <tbody>
                         @foreach ($money['groups'] as $row)
                             <tr>
-                                <td><b dir="auto">{{ $row['name'] }}</b><span class="k-trade__measure" aria-hidden="true"><i style="--k-part: {{ $row['at_public_prices'] > 0 ? round($row['paid'] / $row['at_public_prices'] * 100, 1) : 0 }}%"></i></span></td>
+                                <td><b dir="auto">{{ $row['name'] }}</b><span class="k-trade__measure" aria-hidden="true"><i style="--k-part: {{ $row['part'] }}%"></i></span></td>
                                 <td class="k-table__num" data-k-called="{{ translate('orders') }}"><span class="k-num">{{ number_format($row['orders']) }}</span></td>
                                 <td class="k-table__num" data-k-called="{{ translate('pieces') }}"><span class="k-num">{{ number_format($row['units']) }}</span></td>
                                 <td class="k-table__num" data-k-called="{{ translate('paid_by_the_groups') }}"><span class="k-num">{{ orderMoney(order: $money, amount: $row['paid']) }}</span></td>
