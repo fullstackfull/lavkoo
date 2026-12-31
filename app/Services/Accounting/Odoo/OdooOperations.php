@@ -76,6 +76,13 @@ final class OdooOperations
             // one operation in this application that writes into somebody else's ledger. It records a cost that has been incurred and
             // offers nothing for sale, so a market's stop is no reason to hold it back.
             'odoo.create_draft_entry' => Ops::write(['POST'], $read, [Ops::SCOPE_ACCOUNTING_POSTING], side: Side::FinishesAPlacedOrder, switches: Ops::SWITCHES_ODOO),
+
+            // ---- the shop and Odoo, both ways (docs/odoo/engine.md) ----------------------------------------------
+            // Records of the business, people among them, so no body of either is kept in the log. Which model and which method may be
+            // asked for is decided before this, in `App\Services\Odoo\Engine\WriteRegister`; the write has an approval of its own, and offers
+            // nothing for sale: Odoo is where a sale is kept and not where it is made.
+            'odoo.engine_read' => ['logsBodies' => false] + Ops::read(['POST'], capabilities: $read, people: true, switches: Ops::SWITCHES_ODOO),
+            'odoo.engine_write' => ['logsBodies' => false] + Ops::write(['POST'], $read, [Ops::SCOPE_ODOO_BUSINESS], side: Side::FinishesAPlacedOrder, people: true, switches: Ops::SWITCHES_ODOO),
         ];
     }
 

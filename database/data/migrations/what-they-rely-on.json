@@ -2945,6 +2945,29 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_07_01_100000_create_the_odoo_engine": {
+        "creates": [
+            "odoo_installations",
+            "odoo_databases",
+            "odoo_connections",
+            "odoo_shapes",
+            "odoo_scopes",
+            "odoo_policies",
+            "odoo_stops",
+            "odoo_links",
+            "odoo_events",
+            "odoo_writes",
+            "odoo_heard",
+            "odoo_cursors",
+            "odoo_conflicts",
+            "odoo_approvals",
+            "odoo_trail"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_07_04_100000_create_the_odoo_documents": {
         "creates": [
             "odoo_documents"
