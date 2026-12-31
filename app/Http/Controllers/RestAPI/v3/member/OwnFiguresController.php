@@ -8,6 +8,7 @@ use App\Services\Profiles\Commission\CommissionStage;
 use App\Services\Profiles\Credit\CreditFigures;
 use App\Services\Profiles\Credit\ProfileLinks;
 use App\Services\Profiles\Members\MemberPrincipal;
+use App\Services\Profiles\ProfileRefusedException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -45,6 +46,22 @@ class OwnFiguresController extends MemberApiController
             translate('the_link_is_ready'),
             fn (MemberPrincipal $member): array => $this->told->links($member, CreditFigures::period(requestString('days'))),
         );
+    }
+
+    #[ApiDoc(
+        summary: 'The address of one of the own pages, at the moment it is sent to somebody: a link of theirs where the shop lets them have one',
+        audience: ApiDoc::VENDOR_APP,
+        stability: ApiDoc::BETA,
+        since: 'v3',
+        group: 'profile',
+    )]
+    public function share(OwnLinkRequest $request, ProfileLinks $links): JsonResponse
+    {
+        try {
+            return response()->json(['address' => $links->send(MemberPrincipal::of($request)->profile, $request->validated('opens'))]);
+        } catch (ProfileRefusedException $refused) {
+            return self::refused($refused->getMessage());
+        }
     }
 
     #[ApiDoc(

@@ -54,6 +54,7 @@ class MemberInTheApp
                 ...array_intersect_key($card, array_flip(['name', 'initial', 'headline', 'about', 'type_name', 'avatar', 'cover', 'is_verified'])),
                 'address' => $card['url'],
                 'is_shown' => PublicProfile::query()->shown()->whereKey($member->profile->id)->exists(),
+                'share' => $this->links->pageToShare($member->profile) === null ? null : ProfileLink::PAGE . '-0',
                 'standing' => ProfileSettingWords::status($member->profile->status),
             ],
             'changes' => $this->whereTheChangesAre($member, $content),
@@ -104,17 +105,22 @@ class MemberInTheApp
     /** @return array<string, mixed> */
     public function goods(MemberPrincipal $member): array
     {
+        $shared = $this->links->allToShare($member->profile);
+        $toShare = static fn (string $opens, int $id): ?string => isset($shared["$opens-$id"]) ? "$opens-$id" : null;
+
         return [
             'kinds' => [['value' => 'picks', 'name' => translate('profile_list_picks')], ['value' => 'routine', 'name' => translate('profile_list_routine')], ['value' => 'set', 'name' => translate('profile_list_set')]],
             'most_in_a_list' => ProfileGoods::MOST_IN_A_LIST,
             'lists' => $this->would->listsOf($member->profile, $this->draft->contentOf($member))->map(static fn (ProfileCollection $list): array => [
                 'id' => $list->id,
+                'share' => $toShare(ProfileLink::LIST, $list->id),
                 'kind' => $list->kind,
                 'heading' => $list->heading(),
                 'is_shown' => $list->is_shown,
                 'words' => self::said($list, ['title', 'intro']),
                 'products' => $list->products->map(static fn (Product $product): array => [
                     'id' => $product->id, 'name' => $product->nameForItsReader(), 'picture' => self::pictureOf($product), 'says' => $product->pivot->says, 'step' => $product->pivot->step,
+                    'share' => $toShare(ProfileLink::PRODUCT, $product->id),
                 ])->all(),
             ])->all(),
         ];

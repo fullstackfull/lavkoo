@@ -38,6 +38,7 @@
     </ol>
     <template data-k-goods-line>@include('admin-views.profiles._goods-line', $__line('_at_'))</template>
     <div class="k-people__do">
+        @if ($list && isset($shared["list-$list->id"]))@include('web-views.member._share', ['choice' => "list-$list->id", 'named' => $list->heading(), 'looks' => 'k-btn k-btn--secondary k-people__share'])@endif
         @if ($list)<button type="submit" class="k-btn k-btn--ghost" formaction="{{ $remove ?? route('admin.profiles.goods.delete', [$profile, $list->id]) }}" formnovalidate data-k-sure="{{ translate('take_this_list_away_question') }}"><x-k.icon name="trash" :size="16" /> {{ translate('take_this_list_away') }}</button>@endif
         <button type="submit" class="k-btn k-btn--primary">{{ translate('save_the_list') }}</button>
     </div>

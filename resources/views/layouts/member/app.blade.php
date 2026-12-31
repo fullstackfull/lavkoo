@@ -45,7 +45,11 @@
 </header>
 
 <main class="k-own__room k-people">
-    <x-k.page-header :title="translate('my_page')" :subtitle="translate('customers_see_your_changes_after_the_shop_approves_them')" />
+    <x-k.page-header :title="translate('my_page')" :subtitle="translate('customers_see_your_changes_after_the_shop_approves_them')">
+        @if ($__shared = app(ProfileLinks::class)->pageToShare($member->profile))
+            <x-slot:actions>@include('web-views.member._share', ['shared' => ['page-0' => ['address' => $__shared]], 'choice' => 'page-0', 'named' => $card['name'], 'looks' => 'k-btn k-btn--secondary', 'word' => translate('share_my_page')])</x-slot:actions>
+        @endif
+    </x-k.page-header>
     <x-k.tabs :items="array_values(array_filter([
         ['label' => $member->may('words') || !$member->may('pictures') ? translate('my_words_and_pictures') : translate('pictures'), 'href' => route('member.page'), 'active' => $at === 'page'],
         $member->may('goods') ? ['label' => translate('products_i_recommend'), 'href' => route('member.goods'), 'active' => $at === 'goods'] : null,

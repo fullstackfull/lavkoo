@@ -255,6 +255,19 @@ class ALookAfterMemberInTheAppTest extends CommissionTestCase
         $this->assertNoCustomerIn($said->getContent(), $last);
     }
 
+    public function test_the_app_is_told_what_may_be_sent_and_asks_for_its_address_when_it_is(): void
+    {
+        $list = ProfileCollection::query()->create(['profile_id' => $this->noor->id, 'kind' => 'picks', 'title' => 'My evening']);
+        $list->products()->attach([WholeShop::IN_HOUSE_PRODUCT => ['says' => null]]);
+        $token = $this->token();
+        $this->asks($token, 'get', 'page')->assertOk()->assertJsonPath('page.share', 'page-0');
+        $this->asks($token, 'get', 'goods')->assertOk()->assertJsonPath('lists.0.share', "list-$list->id")->assertJsonPath('lists.0.products.0.share', 'product-' . WholeShop::IN_HOUSE_PRODUCT);
+        $this->asks($token, 'post', 'share', ['opens' => 'page-0'])->assertOk()->assertJsonStructure(['address']);
+        $this->asks($token, 'post', 'share', ['opens' => 'page-1'])->assertUnprocessable();
+        $this->noor->update(['on_web' => false]);
+        $this->asks($token, 'get', 'page')->assertOk()->assertJsonPath('page.share', null);
+    }
+
     public function test_what_is_earned_is_there_when_it_is_on_and_a_trial_is_no_money(): void
     {
         $token = $this->token();

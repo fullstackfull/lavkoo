@@ -1,0 +1,3 @@
+{{-- Sends one of the own pages to somebody. Pass $shared and $choice (`ProfileLinks::allToShare()`), $named and $looks, the classes it wears; $word where it says more than "share".
+     It is a link to the page, so it works without the script and also while the shop reads the changes. --}}
+<a class="{{ $looks }}" href="{{ $shared[$choice]['address'] }}" target="_blank" rel="noopener" data-k-share="{{ $choice }}" data-k-share-at="{{ route('member.share') }}" data-k-copied="{{ translate('copied_successfully') }}" @empty($word) aria-label="{{ translate('share') }}: {{ $named }}" data-k-tip="{{ translate('share') }}" @endempty><x-k.icon name="send" :size="16" />@isset($word) {{ $word }}@elseif (str_contains($looks, 'k-btn')) {{ translate('share') }}@endisset</a>

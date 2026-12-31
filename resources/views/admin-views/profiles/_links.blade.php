@@ -44,6 +44,7 @@
                 </div>
             </details>
             <button type="button" class="k-btn k-btn--secondary" data-k-copy="{{ $__address }}" data-k-copied="{{ translate('copied_successfully') }}" aria-label="{{ translate('copy') }}: {{ $__names[$link->id] }}"><x-k.icon name="copy" :size="16" /> <span>{{ translate('copy') }}</span></button>
+            <a class="k-round" href="{{ $__address }}" data-k-share data-k-beside-copy aria-label="{{ translate('share') }}: {{ $__names[$link->id] }}" data-k-tip="{{ translate('share') }}"><x-k.icon name="send" :size="17" /></a>
         </li>
     @endforeach
 </ul>

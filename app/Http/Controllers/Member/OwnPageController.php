@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Member;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Profiles\ProfileGoodsRequest;
+use App\Http\Requests\Member\OwnLinkRequest;
 use App\Http\Requests\Member\OwnPageRequest;
 use App\Http\Requests\Vendor\VendorPasswordRequest;
 use App\Models\Profile\ProfileChangeRequest;
@@ -65,11 +66,11 @@ class OwnPageController extends Controller
         return $this->kept(fn () => $this->draft->writeLook(MemberPrincipal::of($request), $sent['settings']));
     }
 
-    public function goods(Request $request): View
+    public function goods(Request $request, ProfileLinks $links): View
     {
         $member = MemberPrincipal::of($request);
 
-        return $this->show($request, 'goods', ['lists' => $this->would->listsOf($member->profile, $this->draft->contentOf($member))]);
+        return $this->show($request, 'goods', ['lists' => $this->would->listsOf($member->profile, $this->draft->contentOf($member)), 'shared' => $links->allToShare($member->profile)]);
     }
 
     public function findGoods(ProfileGoods $goods): JsonResponse
@@ -101,6 +102,16 @@ class OwnPageController extends Controller
             'coupons' => $profile->coupons()->with('coupon')->get(),
             'choices' => $links->areMadeByThem() ? $links->choicesOf($profile) : [],
         ]);
+    }
+
+    /** The address of one of the own pages, at the moment it is sent to somebody. */
+    public function share(OwnLinkRequest $request, ProfileLinks $links): JsonResponse
+    {
+        try {
+            return response()->json(['address' => $links->send(MemberPrincipal::of($request)->profile, $request->validated('opens'))]);
+        } catch (ProfileRefusedException $refused) {
+            return response()->json(['message' => $refused->getMessage()], 422);
+        }
     }
 
     /** What this person earns: expected, approved and paid, each apart. No customer and no number of an order stands on it. */

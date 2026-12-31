@@ -3,11 +3,13 @@
 namespace App\Services\Profiles;
 
 use App\Models\Profile\ProfileCollection;
+use App\Models\Profile\ProfileLink;
 use App\Models\Profile\ProfileSettingRevision;
 use App\Models\Profile\ProfileType;
 use App\Models\Profile\PublicProfile;
 use App\Models\Shop;
 use App\Models\ThemeVersion;
+use App\Services\Profiles\Credit\ProfileLinks;
 use App\Services\Theme\StorefrontThemeResolver;
 use App\Services\Theme\ThemeManager;
 use Illuminate\Support\Collection;
@@ -23,6 +25,7 @@ class ProfilesInTheApp
         private readonly ProfileSections $sections,
         private readonly ProfileStorefront $storefronts,
         private readonly StorefrontLook $looks,
+        private readonly ProfileLinks $links,
     ) {
     }
 
@@ -115,10 +118,10 @@ class ProfilesInTheApp
         return $profile->shop_id === null || $profile->seller_id === null ? null : Shop::active()->whereKey($profile->shop_id)->value('slug');
     }
 
-    /** Where a page may be sent to somebody, which only is where the website shows it. */
-    public function shareAddress(PublicProfile $profile, string $address): ?string
+    /** Where a page may be sent to somebody, which only is where the website shows it: the own link of its person where there is one. */
+    public function shareAddress(PublicProfile $profile, string $opens = ProfileLink::PAGE): ?string
     {
-        return $profile->on_web && $this->system->isShownOn('web') && $this->settings->get('show.share', profile: $profile) ? $address : null;
+        return $profile->on_web && $this->system->isShownOn('web') && $this->settings->get('show.share', profile: $profile) ? $this->links->toShare($profile, $opens) : null;
     }
 
     /**
@@ -133,7 +136,7 @@ class ProfilesInTheApp
             'way_back' => (bool) $this->settings->get('storefront.way_back', profile: $profile),
             'sells_all' => $profile->shop_id !== null,
             'look' => $this->lookOf($profile),
-            'share_url' => $this->shareAddress($profile, $this->storefronts->address($profile)),
+            'share_url' => $this->shareAddress($profile, ProfileLink::SHOP),
         ] : null;
     }
 
