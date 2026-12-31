@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Inventory;
 
+use App\Http\Controllers\Admin\Settings\BusinessSettingsController;
+use App\Http\Requests\Admin\ProductSettingsUpdateRequest;
 use App\Models\Admin;
 use App\Models\AdminRole;
 use App\Models\Product;
@@ -13,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Validator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsPurchaseOrderWorld;
 use Tests\Support\RestoresLanguageFiles;
@@ -129,12 +132,31 @@ final class WhatTheGoodsCostComesWithThemTest extends TestCase
         $this->assertNull($margin->warningAbout(productIds: [$thin, $kinds, $good]), 'it is off until somebody sets it');
 
         $this->setting(type: LeastMargin::SETTING, value: '20');
-        $this->assertStringEndsWith('Thin · Kinds', (string) $margin->warningAbout(productIds: [$thin, $kinds, $good]));
+        $this->assertStringEndsWith('Thin, Kinds', (string) $margin->warningAbout(productIds: [$thin, $kinds, $good]));
         $this->assertSame(120.0, $margin->leastPriceOf(product: Product::find($good)));
 
         $this->signInWith('catalog');
         $this->assertNull($margin->warningAbout(productIds: [$thin]));
         $this->assertEquals($before, DB::table('products')->get()->all());
+    }
+
+    public function test_the_margin_is_kept_as_it_was_typed_and_a_form_without_it_leaves_it(): void
+    {
+        $save = fn (array $form) => app(BusinessSettingsController::class)->updateProductSettings(ProductSettingsUpdateRequest::create('/', 'POST', $form));
+        $kept = static fn (): ?string => DB::table('business_settings')->where('type', LeastMargin::SETTING)->value('value');
+
+        $save([LeastMargin::SETTING => '12.5']);
+        $this->assertSame('12.5', $kept());
+
+        $save(['stock_limit' => 3]);
+        $this->assertSame('12.5', $kept());
+
+        $save([LeastMargin::SETTING => '0']);
+        $this->assertSame('0', $kept());
+
+        $rules = (new ProductSettingsUpdateRequest())->rules();
+        $this->assertTrue(Validator::make([LeastMargin::SETTING => '-1'], $rules)->fails());
+        $this->assertTrue(Validator::make([LeastMargin::SETTING => 'much'], $rules)->fails());
     }
 
     private function sellIn(string $code): void

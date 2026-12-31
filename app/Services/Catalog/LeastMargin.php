@@ -56,7 +56,7 @@ final class LeastMargin
             ->filter(fn (Product $product): bool => $this->isBelow(product: $product) && $this->costs->mayBeSeen(country: ProductCountry::ofProduct(productId: $product->id)));
 
         return $below->isEmpty() ? null : strtr(translate('the_price_is_below_the_margin_you_set_:names'), [
-            ':names' => $below->take(self::NAMES_SAID)->map(static fn (Product $product): string => $product->nameForItsReader())->implode(' · ') . ($below->count() > self::NAMES_SAID ? ' …' : ''),
+            ':names' => sideBySide($below->take(self::NAMES_SAID)->map(static fn (Product $product): string => $product->nameForItsReader())->all()) . ($below->count() > self::NAMES_SAID ? ' …' : ''),
         ]);
     }
 
