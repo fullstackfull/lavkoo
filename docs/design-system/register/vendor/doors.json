@@ -53,7 +53,8 @@
         "name": "Sellers are off",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The door of the panel with one sentence for a seller of before, who hears that orders and money are kept, and the way back to the shop"
     },
     "resources/views/vendor-views/auth/staff-login.blade.php": {
         "name": "Auth: staff login",
