@@ -18,6 +18,7 @@ use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\NullOutput;
 use Tests\Support\PublicAnswers\OpensTheWholeShop;
 use Tests\Support\PublicAnswers\WholeShop;
+use Tests\Support\KeepsTheFilesOfTheRoot;
 use Tests\Support\ReadsTheMapOfTheShop;
 use Tests\TestCase;
 
@@ -25,6 +26,7 @@ use Tests\TestCase;
 class TheMapOfTheShopIsWrittenEveryDayTest extends TestCase
 {
     use OpensTheWholeShop;
+    use KeepsTheFilesOfTheRoot;
     use ReadsTheMapOfTheShop;
 
     private const SHOP = 'https://shop.example';

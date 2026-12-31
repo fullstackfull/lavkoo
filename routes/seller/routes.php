@@ -3,7 +3,10 @@
 use App\Http\Controllers\Seller\AuditController;
 use App\Http\Controllers\Seller\AutomationController;
 use App\Http\Controllers\Seller\AutomationHistoryController;
+use App\Http\Controllers\Seller\BrandController;
+use App\Http\Controllers\Seller\BulkJobController;
 use App\Http\Controllers\Seller\ControlTowerController;
+use App\Http\Controllers\Seller\FinanceController;
 use App\Http\Controllers\Seller\FoundationController;
 use App\Http\Controllers\Seller\HomeController;
 use App\Http\Controllers\Seller\InventoryController;
@@ -12,7 +15,9 @@ use App\Http\Controllers\Seller\OpportunityController;
 use App\Http\Controllers\Seller\OrderController;
 use App\Http\Controllers\Seller\HelpController;
 use App\Http\Controllers\Seller\PreferencesController;
+use App\Http\Controllers\Seller\PricingController;
 use App\Http\Controllers\Seller\ProductController;
+use App\Http\Controllers\Seller\ReturnController;
 use App\Http\Controllers\Seller\SearchController;
 use Illuminate\Support\Facades\Route;
 
@@ -78,6 +83,55 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
             Route::get('inventory', 'index')->name('inventory.index');
             Route::get('inventory/movements', 'movements')->name('inventory.movements');
             Route::get('inventory/movements/export', 'exportMovements')->name('inventory.movements.export');
+        });
+
+        // ── what the seller's app could do and the web could not ───────────
+        // The same services and the same permissions as routes/rest_api/v3/seller.php asks for them.
+        Route::controller(ReturnController::class)->prefix('returns')->as('returns.')->group(function () {
+            Route::middleware('seller_can:orders.view,orders.manage')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('{id}', 'show')->name('show')->whereNumber('id');
+            });
+            Route::middleware('seller_can:orders.manage')->group(function () {
+                Route::post('{id}/in-transit', 'markInTransit')->name('in-transit')->whereNumber('id');
+                Route::post('{id}/receive', 'receive')->name('receive')->whereNumber('id');
+                Route::post('{id}/reject', 'reject')->name('reject')->whereNumber('id');
+            });
+        });
+
+        Route::controller(FinanceController::class)->prefix('finance')->as('finance.')->middleware('seller_can:finance.view')->group(function () {
+            Route::get('statements', 'statements')->name('statements');
+            Route::get('statements/export', 'export')->name('statements.export');
+            Route::get('reconciliation', 'reconciliation')->name('reconciliation');
+            Route::get('fees', 'fees')->name('fees');
+        });
+
+        Route::controller(BrandController::class)->prefix('brands')->as('brands.')->group(function () {
+            Route::middleware('seller_can:products.view,products.manage')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('{id}/documents/{documentId}', 'document')->name('document')->whereNumber(['id', 'documentId']);
+            });
+            Route::middleware('seller_can:products.manage')->group(function () {
+                Route::post('/', 'store')->name('store');
+                Route::post('{id}/documents', 'attach')->name('attach')->whereNumber('id');
+                Route::delete('{id}/documents/{documentId}', 'detach')->name('detach')->whereNumber(['id', 'documentId']);
+                Route::post('{id}/submit', 'submit')->name('submit')->whereNumber('id');
+                Route::post('{id}/withdraw', 'withdraw')->name('withdraw')->whereNumber('id');
+            });
+        });
+
+        Route::controller(PricingController::class)->prefix('pricing')->as('pricing.')->group(function () {
+            Route::middleware('seller_can:products.view,products.manage')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('history', 'history')->name('history');
+            });
+            // The floor holds for the whole shop, so nobody who works in some of its markets alone sets it.
+            Route::put('/', 'save')->name('save')->middleware(['seller_can:products.manage', 'seller_shop_markets:panel']);
+        });
+
+        Route::controller(BulkJobController::class)->prefix('bulk-jobs')->as('bulk-jobs.')->middleware('seller_can:products.view,products.manage')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('{id}', 'show')->name('show')->whereNumber('id');
         });
 
         // ── wave 3 · automation ──────────────────────────────────────────

@@ -167,6 +167,18 @@ final class TheSheetsAndLabelsOfAShopTest extends TestCase
         $this->assertStringNotContainsString('Long Gone', $paper);
     }
 
+    public function test_the_app_gets_the_same_labels_for_the_orders_it_names_and_none_of_another_shop(): void
+    {
+        $asked = fn (int ...$orders): TestResponse => $this->sellerApi('GET', 'orders/labels?' . http_build_query(['order_ids' => $orders]));
+
+        $labels = $asked(101, 102, 103, self::OTHER_SHOPS_ORDER)->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->assertSame(2, preg_match_all('~/Type /Page\b(?!s)~', (string) $labels->getContent()));
+
+        DB::table('orders')->where('id', self::OTHER_SHOPS_ORDER)->update(['order_status' => 'confirmed', 'shipping_address_data' => $this->anAddress(name: 'Not Theirs')]);
+        $asked(self::OTHER_SHOPS_ORDER)->assertUnprocessable()->assertJsonPath('errors.0.code', 'orders');
+        $asked()->assertUnprocessable();
+    }
+
     public function test_the_logo_of_a_label_stands_clear_of_the_line_below_it(): void
     {
         $orders = app(OrderList::class)->waitingForACarrier(self::SELLER, request())->take(1);

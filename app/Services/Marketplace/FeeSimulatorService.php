@@ -103,6 +103,7 @@ class FeeSimulatorService
                 'discount_type' => $product->discount_type,
             ],
             'excludes' => self::EXCLUDED,
+            'currency' => $currency,
         ];
     }
 

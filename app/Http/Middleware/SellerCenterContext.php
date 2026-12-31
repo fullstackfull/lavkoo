@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\SellerPermissionService;
 use App\Services\Marketplace\SellerPrincipal;
 use Closure;
@@ -23,7 +24,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class SellerCenterContext
 {
-    public function __construct(private readonly SellerPermissionService $permissions)
+    public function __construct(private readonly SellerPermissionService $permissions, private readonly SellerMarketScope $markets)
     {
     }
 
@@ -47,6 +48,8 @@ class SellerCenterContext
         }
 
         $request->attributes->set(SellerApiAuthMiddleware::PRINCIPAL, $principal);
+        // The classic panel is held to the markets of whoever is signed in by a middleware of its own group, which these pages are not in.
+        $this->markets->bindPanel(request: $request);
 
         return $next($request);
     }

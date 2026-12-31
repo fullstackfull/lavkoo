@@ -64,6 +64,36 @@
         "state": "composed",
         "composed": "What the rule would do now: the sentence, the count and each product turning from one state to the other, and nothing is changed."
     },
+    "resources/views/seller-views/brands/index.blade.php": {
+        "name": "Brand registry",
+        "kind": "page",
+        "forms": [
+            "seller.brands.attach",
+            "seller.brands.detach",
+            "seller.brands.store",
+            "seller.brands.submit",
+            "seller.brands.withdraw"
+        ],
+        "fields": 5,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The brands that are sold with whether they may be; each claim a letter with its papers, sent from the letter itself"
+    },
+    "resources/views/seller-views/bulk-jobs/index.blade.php": {
+        "name": "Bulk changes",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each change of many goods as a slip with what became of it"
+    },
+    "resources/views/seller-views/bulk-jobs/show.blade.php": {
+        "name": "Bulk change",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "One change as a letter: how many were changed, and each refused one by name with its reason"
+    },
     "resources/views/seller-views/control-tower.blade.php": {
         "name": "Nav control tower",
         "kind": "page",
@@ -72,6 +102,42 @@
         "old look": 0,
         "state": "composed",
         "composed": "Lamps by area over the four queues; every cause is one line of time on which its orders lie as beads before and after now, opened in place; the scale reads whole in English on a small desk"
+    },
+    "resources/views/seller-views/finance/fees.blade.php": {
+        "name": "Fee simulator",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One sale is asked about and answered on the same sheet: what remains for the shop first, how it was worked out below"
+    },
+    "resources/views/seller-views/finance/reconciliation.blade.php": {
+        "name": "Reconciliation",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A letter that follows the money from the sale to the account in four lines, stamped whether it adds up, and names each order that fell out"
+    },
+    "resources/views/seller-views/finance/statements.blade.php": {
+        "name": "Statements",
+        "kind": "page",
+        "windows": [
+            "k-asks"
+        ],
+        "forms": [
+            "#k-asks-form"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The account as a diary by day with the balance after each line; what can be taken out today stands above it"
     },
     "resources/views/seller-views/foundation.blade.php": {
         "name": "Foundation",
@@ -201,6 +267,24 @@
         "state": "composed",
         "composed": "A closed bag, whom to ask and which right is missing, inside the shell."
     },
+    "resources/views/seller-views/pricing/history.blade.php": {
+        "name": "Price history",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each change as a slip with the picture of the goods and the price as was and is, by who or what changed it"
+    },
+    "resources/views/seller-views/pricing/index.blade.php": {
+        "name": "Lowest price",
+        "kind": "page",
+        "forms": [
+            "seller.pricing.save"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The floor of the prices as one letter with a stamp whether it holds, and how many goods it can be worked out for"
+    },
     "resources/views/seller-views/products/index.blade.php": {
         "name": "Nav products",
         "kind": "page",
@@ -216,5 +300,26 @@
         "old look": 0,
         "state": "composed",
         "composed": "Every offer a line with its face in an arch, what is missing in words beside a bar, price and stock; filters in a drawer, cards on the phone."
+    },
+    "resources/views/seller-views/returns/index.blade.php": {
+        "name": "Returns",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Goods that come back lie as slips with their picture, reason and stage; each stage is one tap, and the slip leads to the letter where they are received"
+    },
+    "resources/views/seller-views/returns/show.blade.php": {
+        "name": "Return",
+        "kind": "page",
+        "forms": [
+            "seller.returns.in-transit",
+            "seller.returns.receive",
+            "seller.returns.reject",
+            "to its own address"
+        ],
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One return as a letter: the picture of its stage and a stamp, whose goods and why, then one question at a time: did they arrive and can they be sold, are they on their way, or are they refused"
     }
 }

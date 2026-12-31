@@ -3,10 +3,9 @@
 namespace App\Http\Controllers\RestAPI\v3\seller;
 
 use App\Http\Controllers\Controller;
-use App\Models\VendorLedgerEntry;
 use App\Services\DeveloperPortal\ApiDoc;
 use App\Services\Marketplace\SellerLedgerStatementService;
-use App\Services\OperationalCosts\Reports\CsvExporter;
+use App\Services\Marketplace\SellerStatementFile;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -19,7 +18,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class SellerStatementController extends Controller
 {
-    public function __construct(private readonly SellerLedgerStatementService $statements)
+    public function __construct(private readonly SellerLedgerStatementService $statements, private readonly SellerStatementFile $file)
     {
     }
 
@@ -40,7 +39,7 @@ class SellerStatementController extends Controller
     public function index(Request $request): JsonResponse
     {
         $sellerId = $request->seller->id;
-        $filters = $this->filters($request);
+        $filters = SellerStatementFile::filtersOf($request);
 
         $entries = $this->statements->statement(
             sellerId: $sellerId,
@@ -74,66 +73,7 @@ class SellerStatementController extends Controller
     )]
     public function export(Request $request): StreamedResponse
     {
-        $sellerId = $request->seller->id;
-        $filters = $this->filters($request);
-
-        // Bounded, and said so in the documentation rather than silently truncated: a file that
-        // quietly stops at 5,000 lines would be reconciled against and found to disagree.
-        $entries = collect($this->statements->statement($sellerId, $filters, perPage: 5000, page: 1)->items());
-        $rows = $this->statements->rows($entries);
-        $currencies = $this->statements->currenciesOf($entries);
-
-        // Only the lines of an account in two currencies say which one they are in, so only its file has the column.
-        $namesTheCurrency = isset($rows[0]['currency_code']);
-
-        return response()->streamDownload(function () use ($rows, $currencies, $namesTheCurrency) {
-            $handle = fopen('php://output', 'w');
-            fwrite($handle, CsvExporter::BYTE_ORDER_MARK);
-            fputcsv($handle, [
-                translate('date'), translate('type'), translate('description'), translate('order'),
-                translate('credit'), translate('debit'), translate('balance'), translate('status'),
-                translate('payout'), translate('settlement'),
-                ...($namesTheCurrency ? [translate('Currency')] : []),
-            ]);
-
-            foreach ($rows as $row) {
-                fputcsv($handle, [
-                    $row['created_at'],
-                    translate($row['entry_type']),
-                    $row['description'],
-                    $row['order_id'],
-                    amountForAFile(amount: $row['credit'], currencyCode: $currencies[$row['id']]),
-                    amountForAFile(amount: $row['debit'], currencyCode: $currencies[$row['id']]),
-                    amountForAFile(amount: $row['balance_after'], currencyCode: $currencies[$row['id']]),
-                    translate($row['status']),
-                    $row['payout_reference'],
-                    $row['settlement_reference'],
-                    ...($namesTheCurrency ? [$row['currency_code']] : []),
-                ]);
-            }
-
-            fclose($handle);
-        }, 'statement.csv', ['Content-Type' => 'text/csv']);
-    }
-
-    /** @return array<string, mixed> */
-    private function filters(Request $request): array
-    {
-        return [
-            'entry_type' => $request->query('entry_type'),
-            'status' => $request->query('status'),
-            'from' => $this->date($request, 'from'),
-            'to' => $this->date($request, 'to'),
-        ];
-    }
-
-    private function date(Request $request, string $key): ?string
-    {
-        $value = $request->query($key);
-
-        // Only a plain calendar date is accepted. Anything else is dropped rather than passed to the
-        // query, so a malformed range widens to everything instead of erroring or matching nothing.
-        return is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? $value : null;
+        return $this->file->download(sellerId: $request->seller->id, filters: SellerStatementFile::filtersOf($request));
     }
 
     private function limit(Request $request): int

@@ -1,0 +1,26 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "id": 7000,
+            "market": "KW",
+            "status": "pending",
+            "is_paid": false,
+            "total": "0.00SAR",
+            "said": [
+                {
+                    "name": "Reference",
+                    "value": "TR-55"
+                }
+            ],
+            "note": null,
+            "stamp": "4bb701b47460fce72c7af7439be3dc152fb81e64",
+            "is_possible": true,
+            "why_not": null
+        },
+        "meta": {
+            "market": "KW",
+            "generated_at": "2026-11-17T06:00:00Z"
+        }
+    }
+}

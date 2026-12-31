@@ -658,6 +658,7 @@ class ProductController extends Controller
             'discount' => 'required|gt:-1',
             'shipping_cost' => 'required_if:product_type,==,physical|gt:-1',
             'code' => ['required', 'min:6', 'max:20', 'regex:/^[a-zA-Z0-9]+$/', $codeScope->uniqueRuleForCode(country: $codeScope->countryOfNewProduct(addedBy: 'seller'))],
+            'barcode' => $codeScope->rulesForBarcode(country: $codeScope->countryOfNewProduct(addedBy: 'seller'), sellerId: (int) $seller['id']),
             'minimum_order_qty' => 'required|numeric|min:1',
         ] + PostedProductFigures::rules(fields: array_keys($request->all())), [
             'name.required' => translate('Product name is required!'),
@@ -740,6 +741,7 @@ class ProductController extends Controller
             'product_type' => $request['product_type'],
             'digital_product_type' => $request['product_type'] == 'digital' ? $request['digital_product_type'] : null,
             'code' => $request['code'],
+            'barcode' => $request['barcode'] ?: null,
             'minimum_order_qty' => $request['minimum_order_qty'],
             'details' => $requestDescription[array_search(Helpers::default_lang(), $requestLanguage)],
             'images' => json_encode($requestImages),
@@ -1046,6 +1048,7 @@ class ProductController extends Controller
             'shipping_cost' => 'required_if:product_type,==,physical|gt:-1',
             'minimum_order_qty' => 'required|numeric|min:1',
             'code' => ['required', 'min:6', 'max:20', 'regex:/^[a-zA-Z0-9]+$/', $codeScope->uniqueRuleForCode(country: $codeScope->countryOfProduct($product), ignoreProductId: $product->id)],
+            'barcode' => $codeScope->rulesForBarcode(country: $codeScope->countryOfProduct($product), sellerId: (int) $product->user_id, ignoreProductId: $product->id),
             'images' => [new StoredFileNames()],
             'thumbnail' => [new StoredFileNames()],
             'color_image' => [new StoredFileNames()],
@@ -1175,6 +1178,11 @@ class ProductController extends Controller
             'thumbnail' => $request->thumbnail,
             'thumbnail_storage_type' => $product->thumbnail == $request->thumbnail ? $product->thumbnail_storage_type : $storage,
         ];
+
+        // An app from before the barcode names none, and leaves the one that is kept alone.
+        if ($request->has('barcode')) {
+            $productArray['barcode'] = $request['barcode'] ?: null;
+        }
 
         if ($request->product_type == 'digital') {
             if ($request->digital_product_type == 'ready_product' && $request->digital_file_ready) {

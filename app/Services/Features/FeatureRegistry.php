@@ -288,7 +288,7 @@ final class FeatureRegistry
             ], page: ['admin.third-party.map-api']),
             new Feature(key: 'owners_app', group: 'connections', reach: [Feature::PANEL], switch: FeatureSwitch::server('gcc.platform_admin.enabled', 'GCC_PLATFORM_ADMIN_ENABLED'), needs: [
                 Need::given(static fn (): bool => app(PlatformAdminSchema::class)->ready(), 'the_database_update_has_not_run'),
-            ]),
+            ], page: ['admin.settings.phone-access.index']),
         ];
     }
 

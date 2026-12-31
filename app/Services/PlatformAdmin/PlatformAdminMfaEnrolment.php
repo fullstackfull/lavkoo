@@ -9,8 +9,9 @@ use App\Models\PlatformAdminMfaFactor;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Enrolling, activating, resetting and looking at the second factor of an admin. It is called only by the console commands an operator runs on the
- * server: nothing a request can reach makes, widens or removes a factor. Every change is audited with the operator who made it, and no line of the trail,
+ * Enrolling, activating, resetting and looking at the second factor of an admin. It is called by the console commands an operator runs on the
+ * server, and by the page of the panel that only the main administrator opens and that ships switched off ({@see PhoneAccessOfThePanel}): nothing of the platform
+ * admin API itself makes, widens or removes a factor. Every change is audited with the operator who made it, and no line of the trail,
  * no message and nothing returned for display after the enrolment carries a secret or a code.
  */
 final class PlatformAdminMfaEnrolment
@@ -35,14 +36,14 @@ final class PlatformAdminMfaEnrolment
      *
      * @throws PlatformAdminMfaRefusedException
      */
-    public function enrol(int $adminId, bool $replace): EnrolledFactor
+    public function enrol(int $adminId, bool $replace, ?PanelOperator $operator = null): EnrolledFactor
     {
         $admin = $this->activeAdminOf(adminId: $adminId);
         $grant = $this->activeGrantOf(admin: $admin);
         $secret = Totp::newSecret();
         $codes = RecoveryCodes::generate();
 
-        DB::transaction(function () use ($admin, $grant, $secret, $codes, $replace): void {
+        DB::transaction(function () use ($admin, $grant, $secret, $codes, $replace, $operator): void {
             $adminId = (int) $admin->getKey();
             $existing = $this->factors->forAdmin(adminId: $adminId, lock: true);
 
@@ -68,7 +69,7 @@ final class PlatformAdminMfaEnrolment
                 'recovery_codes' => array_map(static fn (string $code): array => ['hash' => RecoveryCodes::hash(normalized: (string) RecoveryCodes::normalized(typed: $code)), 'used_at' => null], $codes),
             ]);
 
-            $this->audit->record(action: 'mfa.enrolled', adminId: $adminId, context: ConsoleOperator::auditContext(extra: $context));
+            $this->audit->record(action: 'mfa.enrolled', adminId: $adminId, context: PanelOperator::contextOf(operator: $operator, extra: $context));
         }, attempts: PlatformAdminAudit::DEADLOCK_ATTEMPTS);
 
         $base32 = Base32::encode(bytes: $secret);
@@ -86,14 +87,14 @@ final class PlatformAdminMfaEnrolment
      *
      * @throws PlatformAdminMfaRefusedException
      */
-    public function confirm(int $adminId, string $code): void
+    public function confirm(int $adminId, string $code, ?PanelOperator $operator = null): void
     {
         $admin = Admin::query()->select(['id', 'created_at'])->find($adminId) ?? throw new PlatformAdminMfaRefusedException("Admin {$adminId} does not exist.");
 
-        $failure = DB::transaction(fn (): ?string => $this->activateWith(admin: $admin, code: $code), attempts: PlatformAdminAudit::DEADLOCK_ATTEMPTS);
+        $failure = DB::transaction(fn (): ?string => $this->activateWith(admin: $admin, code: $code, operator: $operator), attempts: PlatformAdminAudit::DEADLOCK_ATTEMPTS);
 
         if ($failure !== null) {
-            $this->audit->record(action: 'mfa.confirm_failed', adminId: $adminId, context: ConsoleOperator::auditContext(extra: ['reason' => $failure]));
+            $this->audit->record(action: 'mfa.confirm_failed', adminId: $adminId, context: PanelOperator::contextOf(operator: $operator, extra: ['reason' => $failure]));
 
             throw new PlatformAdminMfaRefusedException(match ($failure) {
                 self::FACTOR_UNREADABLE => "The secret of admin {$adminId} cannot be read with this application key. Run gcc:platform-admin:mfa:enroll {$adminId} --replace.",
@@ -149,7 +150,7 @@ final class PlatformAdminMfaEnrolment
     }
 
     /** @return array{admin_id: int, factor: string, since: ?string, codes_left: ?int, secret: ?string, sessions_with: int, sessions_without: int} */
-    private function statusOf(int $adminId): array
+    public function statusOf(int $adminId): array
     {
         $factor = $this->factors->forAdmin(adminId: $adminId);
         $admin = Admin::query()->select(['id', 'created_at'])->find($adminId);
@@ -177,7 +178,7 @@ final class PlatformAdminMfaEnrolment
      *
      * @throws PlatformAdminMfaRefusedException when there is nothing to activate, which leaves no line, because nothing was tried
      */
-    private function activateWith(Admin $admin, string $code): ?string
+    private function activateWith(Admin $admin, string $code, ?PanelOperator $operator): ?string
     {
         $adminId = (int) $admin->getKey();
         $factor = $this->factors->forAdmin(adminId: $adminId, lock: true) ?? throw new PlatformAdminMfaRefusedException("Admin {$adminId} has no second factor. Run gcc:platform-admin:mfa:enroll {$adminId} first.");
@@ -201,7 +202,7 @@ final class PlatformAdminMfaEnrolment
         }
 
         $factor->forceFill(['confirmed_at' => now(), 'last_used_step' => $step])->save();
-        $this->audit->record(action: 'mfa.confirmed', adminId: $adminId, context: ConsoleOperator::auditContext());
+        $this->audit->record(action: 'mfa.confirmed', adminId: $adminId, context: PanelOperator::contextOf(operator: $operator));
 
         return null;
     }

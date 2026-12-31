@@ -97,6 +97,18 @@ final class ProductCodeScope
         return $this->uniqueRule(column: 'code', country: $country, ignoreProductId: $ignoreProductId);
     }
 
+    /**
+     * What a form asks of a barcode. It comes off a box, not from us: optional, and unique inside the shop in the product's country, so two
+     * products of one till can never answer the same scan.
+     *
+     * @param int|null $sellerId the shop that would hold it, null for the platform
+     * @return list<string|Unique>
+     */
+    public function rulesForBarcode(?string $country, ?int $sellerId, ?int $ignoreProductId = null): array
+    {
+        return ['nullable', 'string', 'regex:/^[a-zA-Z0-9\-]+$/', 'max:64', $this->uniqueRuleForBarcodeInTheShop(country: $country, sellerId: $sellerId, ignoreProductId: $ignoreProductId)];
+    }
+
     public function uniqueRuleForBarcode(?string $country, ?int $ignoreProductId = null): Unique
     {
         return $this->uniqueRule(column: 'barcode', country: $country, ignoreProductId: $ignoreProductId);

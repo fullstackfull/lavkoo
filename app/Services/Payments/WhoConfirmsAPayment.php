@@ -16,7 +16,7 @@ final class WhoConfirmsAPayment
 {
     private const CASH = 'cash_on_delivery';
 
-    private const TRANSFER = 'offline_payment';
+    public const TRANSFER = 'offline_payment';
 
     public function __construct(private readonly OrderPaymentStatusByHand $byHand)
     {
@@ -70,8 +70,8 @@ final class WhoConfirmsAPayment
         return $this->byHand->change(order: $order, to: Order::PAYMENT_STATUSES[0], write: $write, by: $by);
     }
 
-    /** @param array{type: string, id: int|string|null, name: ?string} $by */
-    public function recordAllThatWasOpen(int|string $orderId, string $note, array $by): bool
+    /** @param array{type: string, id: int|string|null, name: ?string}|null $by who says it, at a door that signs nobody in to a guard */
+    public function recordAllThatWasOpen(int|string $orderId, string $note, ?array $by = null): bool
     {
         return $this->byHand->receiveAll(orderId: $orderId, note: $note, by: $by, balancePaidBy: self::CASH);
     }

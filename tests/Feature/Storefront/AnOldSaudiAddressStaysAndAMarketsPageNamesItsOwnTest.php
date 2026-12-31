@@ -31,6 +31,7 @@ use Tests\Support\ApprovesStorefrontTax;
 use Tests\Support\BuildsLedgerTables;
 use Tests\Support\BuildsSeoRedirectRules;
 use Tests\Support\BuildsStorefrontLegalDocuments;
+use Tests\Support\KeepsTheFilesOfTheRoot;
 use Tests\Support\OpensRealWebsitePages;
 use Tests\Support\RemovesFilesItCreated;
 use Tests\TestCase;
@@ -55,6 +56,7 @@ class AnOldSaudiAddressStaysAndAMarketsPageNamesItsOwnTest extends TestCase
     use BuildsLedgerTables;
     use BuildsSeoRedirectRules;
     use BuildsStorefrontLegalDocuments;
+    use KeepsTheFilesOfTheRoot;
     use OpensRealWebsitePages;
     use RemovesFilesItCreated;
 

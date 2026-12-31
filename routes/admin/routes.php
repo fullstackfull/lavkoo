@@ -313,6 +313,20 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::post('{feature}', 'turn')->name('turn')->middleware('admin_step_up');
         });
 
+    // Who may manage the shop from the phone (GCC-20): the main administrator's page alone, in every one of its addresses.
+    Route::controller(\App\Http\Controllers\Admin\Settings\PhoneAccessController::class)
+        ->prefix('settings/phone-access')->name('settings.phone-access.')->middleware(EnsureMasterAdmin::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::middleware('throttle:20,1,phone-access')->group(function () {
+                Route::post('/', 'give')->name('give');
+                Route::post('{admin}/withdraw', 'withdraw')->whereNumber('admin')->name('withdraw');
+                Route::post('{admin}/sign-out', 'signOut')->whereNumber('admin')->name('sign-out');
+                Route::post('{admin}/second-factor', 'enrol')->whereNumber('admin')->name('enrol');
+                Route::post('{admin}/second-factor/confirm', 'confirm')->whereNumber('admin')->name('confirm');
+            });
+        });
+
     /*
     | Platform policies: every rule the platform applies to itself, in one place.
     |

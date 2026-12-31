@@ -2,6 +2,7 @@
 
 namespace App\Services\Admin;
 
+use App\Services\AdminService;
 use App\Services\Storefront\StorefrontResolver;
 use App\Utils\Helpers;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +26,13 @@ use Illuminate\Support\Facades\Route;
  */
 class SettingsIndexService
 {
+    /** Stands in the place of a permission for a page that is the main administrator's alone. */
+    private const MAIN_ADMINISTRATOR = '@main';
+
+    public function __construct(private readonly AdminService $admins)
+    {
+    }
+
     /**
      * @return array<int, array{title:string, module:string, icon:string, items:array}>
      */
@@ -120,6 +128,7 @@ class SettingsIndexService
                 'items'  => [
                     ['admin.settings.features.index', translate('features_of_the_shop'), translate('every_feature_on_or_off_and_why'), 'feature switch on off module plugin', 'shop_features'],
                     ['admin.settings.authentication.index', translate('Authentication_Security'), translate('the_bot_defence_on_your_sign_in_forms_and_how_a_customer_recovers_their_account'), 'recaptcha captcha bot login password reset otp security'],
+                    ['admin.settings.phone-access.index', translate('the_shop_from_the_phone'), translate('who_may_manage_the_shop_in_the_management_app_and_with_which_keys'), 'phone app admin access grant second factor platform', self::MAIN_ADMINISTRATOR],
                     ['admin.settings.policies.index', translate('operating_rules'), translate('the_rules_the_platform_applies_to_itself_thresholds_limits_and_windows'), 'policy threshold limit rule window stock password webhook payout'],
                     ['admin.system-setup.environment-setup', translate('System_Setup'), translate('environment_and_application_configuration'), 'environment system config env'],
                     ['admin.system-setup.language.index', translate('languages'), translate('the_languages_your_panel_and_store_offer'), 'language translation locale arabic english'],
@@ -160,7 +169,7 @@ class SettingsIndexService
             foreach ($group['items'] as $item) {
                 [$routeName, $title, $description, $keywords] = $item;
                 // A page whose route asks for another permission than its group names that one as its fifth word.
-                if (!Helpers::module_permission_check($item[4] ?? $group['module']) || !Route::has($routeName)) {
+                if (!$this->isOpen(module: $item[4] ?? $group['module']) || !Route::has($routeName)) {
                     continue;           // not this role's page, an uninstalled add-on or a route that no longer exists
                 }
                 $items[] = [
@@ -179,6 +188,11 @@ class SettingsIndexService
         }
 
         return $prepared;
+    }
+
+    private function isOpen(string $module): bool
+    {
+        return $module === self::MAIN_ADMINISTRATOR ? $this->admins->isMasterAdmin(admin: auth('admin')->user()) : (bool) Helpers::module_permission_check($module);
     }
 
     /** Total reachable settings pages, for the page header. */

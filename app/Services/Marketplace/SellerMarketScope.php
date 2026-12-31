@@ -653,7 +653,7 @@ final class SellerMarketScope
             return false;
         }
 
-        $present = Product::withoutGlobalScope('translate')->whereKey($ids)->pluck('id')->map('intval')->all();
+        $present = Product::withoutGlobalScopes()->whereKey($ids)->pluck('id')->map('intval')->all();
         $granted = $this->narrowQuery(Product::withoutGlobalScope('translate')->whereKey($ids))->pluck('id')->map('intval')->all();
 
         return array_diff($present, $granted) !== [];

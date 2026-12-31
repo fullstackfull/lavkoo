@@ -22,6 +22,7 @@ use App\Contracts\Repositories\PublishingHouseRepositoryInterface;
 use App\Contracts\Repositories\ShippingAddressRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Http\Controllers\Controller;
+use App\Models\Order;
 use App\Models\OrderEditHistory;
 use App\Repositories\DeliveryManRepository;
 use App\Repositories\OrderTransactionRepository;
@@ -29,14 +30,21 @@ use App\Repositories\WalletTransactionRepository;
 use App\Services\CartService;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\OrderEditService;
+use App\Services\Orders\SettlingAnEditedOrder;
+use App\Services\Orders\TheDifferenceIsNotSettled;
 use App\Services\Payments\WhoConfirmsAPayment;
 use App\Services\ProductService;
+use App\Services\Refund\ThePaymentsCannotGiveThisBack;
 use App\Traits\OrderEditManager;
 use App\Traits\SellerOwnedRecords;
 use App\Utils\Convert;
+use App\Utils\Helpers;
+use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Throwable;
 
 class OrderEditController extends Controller
 {
@@ -69,6 +77,7 @@ class OrderEditController extends Controller
         private readonly OrderDetailsRewardsRepositoryInterface          $orderDetailsRewardsRepo,
         private readonly OrderEditHistoryRepositoryInterface             $orderEditHistoryRepo,
         private readonly SellerMarketScope                               $markets,
+        private readonly SettlingAnEditedOrder                           $settling,
     )
     {
     }
@@ -157,6 +166,61 @@ class OrderEditController extends Controller
             'status' => 'success',
             'message' => translate('Switched_to_COD_successfully'),
         ]);
+    }
+
+    /** What the last edit left over goes back to the customer, by the same service as in the panel. */
+    public function returnAmountToCustomer(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), SettlingAnEditedOrder::RETURN_RULES);
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
+        return $this->settled(
+            request: $request,
+            relations: ['latestEditHistory'],
+            settle: fn (Order $order) => $this->settling->giveBack(order: $order, asked: $validator->validated(), seller: $request->seller),
+            done: 'Amount_returned_successfully',
+            failed: 'Failed_to_return_amount_',
+        );
+    }
+
+    /** The shop received the cash of the order, or of what an edit added to it. */
+    public function markDueAmountAsPaid(Request $request): JsonResponse
+    {
+        return $this->settled(
+            request: $request,
+            relations: ['latestEditHistory'],
+            settle: fn (Order $order) => $this->settling->receive(order: $order, seller: $request->seller),
+            done: 'Mark_as_paid_successfully',
+            failed: 'something_went_wrong',
+        );
+    }
+
+    /** @param Closure(Order): void $settle */
+    private function settled(Request $request, array $relations, Closure $settle, string $done, string $failed): JsonResponse
+    {
+        $order = $this->ownedOrder(request: $request, relations: $relations);
+        if (!$order) {
+            return $this->recordNotFound(code: 'order', message: 'order_not_found');
+        }
+
+        try {
+            $settle($order);
+        } catch (TheDifferenceIsNotSettled|ThePaymentsCannotGiveThisBack $refusal) {
+            return $this->refused(message: $refusal->getMessage(), status: 403);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return $this->refused(message: translate($failed), status: 500);
+        }
+
+        return response()->json(['status' => 'success', 'message' => translate($done)]);
+    }
+
+    private function refused(string $message, int $status): JsonResponse
+    {
+        return response()->json(['message' => $message, 'errors' => [['code' => 'order', 'message' => $message]]], $status);
     }
 
     /** The order of this shop that the request names, inside the markets it was granted: outside them it is not found, as the order list has it. */

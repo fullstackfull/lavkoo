@@ -7,6 +7,7 @@ use App\Services\Seo\StorefrontRobotsFile;
 use App\Services\Storefront\StorefrontPathPrefix;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
+use Tests\Support\KeepsTheFilesOfTheRoot;
 use Tests\Support\TokenStream;
 use Tests\TestCase;
 
@@ -33,6 +34,8 @@ use Tests\TestCase;
  */
 final class TheRobotsFileNamesEveryMarketTest extends TestCase
 {
+    use KeepsTheFilesOfTheRoot;
+
     private const OPERATORS_FILE = "User-agent: *\nDisallow: /login/admin/\n";
 
     private const PUBLISHED = ['sitemap.xml', 'sitemap-2027-02-09-100000-ae.xml', 'sitemap-2027-02-09-100000-kw.xml'];

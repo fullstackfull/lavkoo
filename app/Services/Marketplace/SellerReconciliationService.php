@@ -55,6 +55,16 @@ class SellerReconciliationService
     ) {
     }
 
+    /** What the figures of a window in one currency are written in. {@see forSeller()} does not say it: its answer is the one the seller's app has always read. */
+    public function currencyOfTheWindow(int|string $sellerId, ?string $from = null, ?string $to = null): string
+    {
+        [$start, $end] = $this->window($from, $to);
+
+        return (string) (array_key_first($this->deliveredByCurrency($sellerId, $start, $end)
+            + $this->recordedByCurrency($sellerId, $start, $end)['figures']
+            + $this->creditedByCurrency($sellerId, $start, $end)) ?? $this->currencies->codeOf(null));
+    }
+
     /**
      * @return array{
      *     from: string, to: string,
