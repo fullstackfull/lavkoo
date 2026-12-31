@@ -146,8 +146,8 @@ class BrandController extends BaseController
     public function exportList(Request $request): BinaryFileResponse
     {
         $brands = $this->brandRepo->getListWhere(searchValue: requestString('searchValue') ?: null, filters: ['with_order_lines_count' => true], dataLimit: 'all');
-        $active = $this->brandRepo->getListWhere(filters: ['status' => 1], dataLimit: 'all')->count();
-        $inactive = $this->brandRepo->getListWhere(filters: ['status' => 0], dataLimit: 'all')->count();
+        $active = $this->brandRepo->getListWhere(filters: ['status' => 1], dataLimit: 1)->total();
+        $inactive = $this->brandRepo->getListWhere(filters: ['status' => 0], dataLimit: 1)->total();
         return Excel::download(new BrandListExport(
             [
                 'brands' => $brands,

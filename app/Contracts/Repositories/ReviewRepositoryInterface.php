@@ -29,6 +29,13 @@ interface ReviewRepositoryInterface extends RepositoryInterface
      */
     public function countByRating(?string $searchValue = null, array $filters = [], array $whereInFilters = [], array $nullFields = []): array;
 
+    /**
+     * How many reviews were asked for, and how many stars those that are shown give on the average.
+     *
+     * @return array{total: int, average: float}
+     */
+    public function getTotalAndAverage(array $filters): array;
+
 
     /**
      * @param string $whereHas

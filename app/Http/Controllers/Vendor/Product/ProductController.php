@@ -201,7 +201,7 @@ class ProductController extends BaseController
         $categories = $this->categoryRepo->getListWhere(filters: ['position' => 0], dataLimit: 'all');
         $subCategory = $this->categoryRepo->getFirstWhere(params: ['id' => $request['sub_category_id']]);
         $subCategoryList = $this->categoryRepo->getListWhere(filters: ['parent_id' => $request['category_id']], dataLimit: 'all');
-        $totalRestockProducts = $this->restockProductRepo->getListWhere(filters: $filters, dataLimit: 'all')->count();
+        $totalRestockProducts = $this->restockProductRepo->getListWhere(filters: $filters, dataLimit: 1)->total();
         return view('vendor-views.product.request-restock-list', compact('restockProducts', 'brands',
             'categories', 'subCategory', 'filters', 'totalRestockProducts', 'subCategoryList'));
     }

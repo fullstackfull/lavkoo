@@ -870,6 +870,51 @@ class ProductManager
         return array_unique($colorsMerge);
     }
 
+    /**
+     * What a list is put in order by. Where only a page of it is shown, no more is read of each product than the order goes by.
+     *
+     * @param  list<string>  $needed  the relations among it
+     */
+    private static function readToSort(Builder $query, int|string|null $dataLimit, array $needed = []): Collection
+    {
+        if ($dataLimit === 'all') {
+            return $query->get();
+        }
+
+        return self::ofFewColumns(query: $query, columns: ['id', 'name', 'product_type', 'current_stock', 'added_by', 'user_id'], needed: $needed)->get();
+    }
+
+    /**
+     * The same list, read by these columns of a product and what is counted of it.
+     *
+     * @param  list<string>  $columns
+     * @param  list<string>  $needed
+     */
+    private static function ofFewColumns(Builder $query, array $columns, array $needed = []): Builder
+    {
+        $few = (clone $query)->withoutGlobalScope('translate')->setEagerLoads(array_intersect_key($query->getEagerLoads(), array_flip($needed)));
+        $few->getQuery()->columns = [
+            ...array_map(static fn (string $column): string => 'products.' . $column, $columns),
+            ...array_filter($few->getQuery()->columns ?? [], static fn ($column): bool => !in_array($column, ['*', 'products.*'], true)),
+        ];
+
+        return $few;
+    }
+
+    /** A page of a list that was put in order: the products it shows are read whole, and stand where they stood. */
+    private static function pageOfTheSorted(Builder $query, Collection $sorted, int|string|null $dataLimit, int|string|null $offset, ?array $appends): LengthAwarePaginator
+    {
+        $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
+        $currentPage = $offset ?? Paginator::resolveCurrentPage('page');
+        $shown = $sorted->forPage($currentPage, $dataLimit);
+        $whole = $shown->isEmpty() ? collect() : $query->whereIntegerInRaw('products.id', $shown->pluck('id'))->get()->keyBy('id');
+
+        return new LengthAwarePaginator(items: $shown->map(static fn ($product) => $whole->get($product->id))->filter(), total: $sorted->count(), perPage: $dataLimit, currentPage: $currentPage, options: [
+            'path' => Paginator::resolveCurrentPath(),
+            'appends' => $appends,
+        ]);
+    }
+
     public static function getPriorityWiseFeaturedProductsQuery($query, $dataLimit = 'all', $offset = 1, $appends = null)
     {
         $featuredProductSortBy = getWebConfig(name: 'featured_product_priority');
@@ -904,7 +949,8 @@ class ProductManager
                 $query = $query->orderBy('name', 'desc');
             }
 
-            $query = $query->where(['featured' => 1])->get();
+            $whole = $query->where(['featured' => 1]);
+            $query = self::readToSort(query: $whole, dataLimit: $dataLimit);
 
             if ($featuredProductSortBy['out_of_stock_product'] == 'desc') {
                 $query = self::mergeStockAndOutOfStockProduct(query: $query);
@@ -915,14 +961,7 @@ class ProductManager
             }
 
             if ($dataLimit != 'all') {
-                $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
-                $currentPage = $offset ?? Paginator::resolveCurrentPage('page');
-                $totalSize = $query->count();
-                $results = $query->forPage($currentPage, $dataLimit);
-                return new LengthAwarePaginator($results, $totalSize, $dataLimit, $currentPage, [
-                    'path' => Paginator::resolveCurrentPath(),
-                    'appends' => $appends,
-                ]);
+                return self::pageOfTheSorted(query: $whole, sorted: $query, dataLimit: $dataLimit, offset: $offset, appends: $appends);
             }
 
             return $query;
@@ -972,7 +1011,8 @@ class ProductManager
                 $query = $query->orderBy('name', 'desc');
             }
 
-            $query = $query->get();
+            $whole = $query;
+            $query = self::readToSort(query: $whole, dataLimit: $dataLimit);
 
             if ($topRatedProductSortBy['out_of_stock_product'] == 'desc') {
                 $query = self::mergeStockAndOutOfStockProduct(query: $query);
@@ -1001,14 +1041,7 @@ class ProductManager
             }
 
             if ($dataLimit != 'all') {
-                $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
-                $currentPage = $offset ?? Paginator::resolveCurrentPage('page');
-                $totalSize = $query->count();
-                $results = $query->forPage($currentPage, $dataLimit);
-                return new LengthAwarePaginator($results, $totalSize, $dataLimit, $currentPage, [
-                    'path' => Paginator::resolveCurrentPath(),
-                    'appends' => $appends,
-                ]);
+                return self::pageOfTheSorted(query: $whole, sorted: $query, dataLimit: $dataLimit, offset: $offset, appends: $appends);
             }
 
             return $query;
@@ -1057,7 +1090,8 @@ class ProductManager
                 $query = $query->orderBy('name', 'desc');
             }
 
-            $query = $query->get();
+            $whole = $query;
+            $query = self::readToSort(query: $whole, dataLimit: $dataLimit);
 
             if ($bestSellingProductSortBy['out_of_stock_product'] == 'desc') {
                 $query = self::mergeStockAndOutOfStockProduct(query: $query);
@@ -1068,14 +1102,7 @@ class ProductManager
             }
 
             if ($dataLimit != 'all') {
-                $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
-                $currentPage = $offset ?? Paginator::resolveCurrentPage('page');
-                $totalSize = $query->count();
-                $results = $query->forPage($currentPage, $dataLimit);
-                return new LengthAwarePaginator(items: $results, total: $totalSize, perPage: $dataLimit, currentPage: $currentPage, options: [
-                    'path' => Paginator::resolveCurrentPath(),
-                    'appends' => $appends,
-                ]);
+                return self::pageOfTheSorted(query: $whole, sorted: $query, dataLimit: $dataLimit, offset: $offset, appends: $appends);
             }
 
             return $query;
@@ -1135,7 +1162,8 @@ class ProductManager
                 $query = $query->orderBy('name', 'desc');
             }
 
-            $query = $query->get();
+            $whole = $query;
+            $query = self::readToSort(query: $whole, dataLimit: $dataLimit);
 
             if ($newArrivalProductSortBy['out_of_stock_product'] == 'desc') {
                 $query = self::mergeStockAndOutOfStockProduct(query: $query);
@@ -1146,14 +1174,7 @@ class ProductManager
             }
 
             if ($dataLimit != 'all') {
-                $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
-                $currentPage = $offset ?? Paginator::resolveCurrentPage('page');
-                $totalSize = $query->count();
-                $results = $query->forPage($currentPage, $dataLimit);
-                return new LengthAwarePaginator(items: $results, total: $totalSize, perPage: $dataLimit, currentPage: $currentPage, options: [
-                    'path' => Paginator::resolveCurrentPath(),
-                    'appends' => $appends,
-                ]);
+                return self::pageOfTheSorted(query: $whole, sorted: $query, dataLimit: $dataLimit, offset: $offset, appends: $appends);
             }
 
             return $query;
@@ -1168,7 +1189,8 @@ class ProductManager
         return $query->get();
     }
 
-    public static function getPriorityWiseCategoryWiseProductsQuery($query, $dataLimit = 'all', $offset = 1, $appends = null)
+    /** The products of a category in the order the shop has set, as far as the database can put them in order. */
+    public static function inTheOrderOfACategory(Builder $query): Builder
     {
         $categoryWiseProductSortBy = getWebConfig(name: 'category_wise_product_list_priority');
 
@@ -1202,7 +1224,35 @@ class ProductManager
                 $query = $query->orderBy('name', 'desc');
             }
 
-            $query = $query->get();
+            return $query;
+        }
+
+        return $query->orderBy('order_details_count', 'desc');
+    }
+
+    /**
+     * The products each of these categories begins with, in its order.
+     *
+     * @param  iterable<int, int>  $categoryIds
+     * @return array<int, list<int>>
+     */
+    public static function firstOfEachCategory(iterable $categoryIds, int $many): array
+    {
+        $all = self::inTheOrderOfACategory(query: Product::active()->whereIn('category_id', $categoryIds))->orderBy('products.id');
+
+        return self::ofFewColumns(query: $all, columns: ['id', 'category_id'])->toBase()->get()->groupBy('category_id')
+            ->map(static fn ($products): array => $products->take($many)->pluck('id')->all())->all();
+    }
+
+    public static function getPriorityWiseCategoryWiseProductsQuery($query, $dataLimit = 'all', $offset = 1, $appends = null)
+    {
+        $categoryWiseProductSortBy = getWebConfig(name: 'category_wise_product_list_priority');
+
+        $query = self::inTheOrderOfACategory(query: $query);
+
+        if ($categoryWiseProductSortBy && ($categoryWiseProductSortBy['custom_sorting_status'] == 1)) {
+            $whole = $query;
+            $query = self::readToSort(query: $whole, dataLimit: $dataLimit);
 
             if ($categoryWiseProductSortBy['temporary_close_sorting'] == 'hide') {
                 $inHouseShopInTemporaryClose = Cache::get(IN_HOUSE_SHOP_TEMPORARY_CLOSE_STATUS) ?? 0;
@@ -1228,20 +1278,11 @@ class ProductManager
             }
 
             if ($dataLimit != 'all') {
-                $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
-                $currentPage = $offset ?? Paginator::resolveCurrentPage('page');
-                $totalSize = $query->count();
-                $results = $query->forPage($currentPage, $dataLimit);
-                return new LengthAwarePaginator(items: $results, total: $totalSize, perPage: $dataLimit, currentPage: $currentPage, options: [
-                    'path' => Paginator::resolveCurrentPath(),
-                    'appends' => $appends,
-                ]);
+                return self::pageOfTheSorted(query: $whole, sorted: $query, dataLimit: $dataLimit, offset: $offset, appends: $appends);
             }
 
             return $query;
         }
-
-        $query = $query->orderBy('order_details_count', 'desc');
 
         if ($dataLimit != 'all') {
             return $query->paginate(PagedList::sizeOrTheShopsDefault(asked: $dataLimit), ['*'], 'page', request()->get('page', $offset));
@@ -1280,7 +1321,8 @@ class ProductManager
                 });
             }
 
-            $query = $query->get();
+            $whole = $query;
+            $query = self::readToSort(query: $whole, dataLimit: $dataLimit);
 
             if ($featureDealSortBy['sort_by'] == 'latest_created') {
                 $query = $query->sortByDesc('id');
@@ -1313,14 +1355,7 @@ class ProductManager
             }
 
             if ($dataLimit != 'all') {
-                $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
-                $currentPage = $offset ?? Paginator::resolveCurrentPage('page');
-                $totalSize = $query->count();
-                $results = $query->forPage($currentPage, $dataLimit);
-                return new LengthAwarePaginator($results, $totalSize, $dataLimit, $currentPage, [
-                    'path' => Paginator::resolveCurrentPath(),
-                    'appends' => $appends,
-                ]);
+                return self::pageOfTheSorted(query: $whole, sorted: $query, dataLimit: $dataLimit, offset: $offset, appends: $appends);
             }
 
             if ($query) {
@@ -1402,6 +1437,17 @@ class ProductManager
 
     public static function getPriorityWiseFlashDealsProductsQuery($id = null, $userId = null, $dataLimit = 10): array
     {
+        $flashDeal = self::flashDealOfToday(id: $id);
+        $flashDealProducts = $flashDeal ? self::productsOfTheFlashDeal(flashDeal: $flashDeal, userId: $userId) : null;
+
+        return [
+            'flashDeal' => $flashDeal,
+            'flashDealProducts' => $dataLimit === 'all' ? $flashDealProducts : $flashDealProducts?->take($dataLimit),
+        ];
+    }
+
+    public static function flashDealOfToday(int|string|null $id = null): ?FlashDeal
+    {
         $cacheKey = storefrontCacheKey(key: 'cache_flash_deal_' . ($id ?? 'default'));
         $cacheKeys = Cache::get(CACHE_FLASH_DEAL_KEYS, []);
 
@@ -1410,7 +1456,7 @@ class ProductManager
             Cache::put(CACHE_FLASH_DEAL_KEYS, $cacheKeys, CACHE_FOR_3_HOURS);
         }
 
-        $flashDeal = rememberInTheLanguageRead(key: $cacheKey, keptFor: CACHE_FOR_3_HOURS, read: function () use ($id) {
+        return rememberInTheLanguageRead(key: $cacheKey, keptFor: CACHE_FOR_3_HOURS, read: function () use ($id) {
             return FlashDeal::where(['deal_type' => 'flash_deal', 'status' => 1])
                 ->when($id, function ($query) use ($id) {
                     return $query->where(['id' => $id]);
@@ -1421,20 +1467,28 @@ class ProductManager
                 ->withCount('activeProducts as products_count')
                 ->first();
         });
+    }
 
-        if ($flashDeal) {
-            $flashDealProducts = ProductManager::getPriorityWiseFlashDealsProductsQuerySorting(
-                query: Product::active()->with(['compareList', 'clearanceSale' => function ($query) {
-                    return $query->active();
-                }]),
-                flashDeal: $flashDeal,
-                userId: $userId,
-            );
-        }
-        return [
-            'flashDeal' => $flashDeal ?? null,
-            'flashDealProducts' => isset($flashDealProducts) ? ($dataLimit === 'all' ? $flashDealProducts : $flashDealProducts?->take($dataLimit)) : null,
-        ];
+    public static function productsOfTheFlashDeal(FlashDeal $flashDeal, int|string|null $userId = null): Collection
+    {
+        return self::getPriorityWiseFlashDealsProductsQuerySorting(
+            query: Product::active()->with(['compareList', 'clearanceSale' => function ($query) {
+                return $query->active();
+            }]),
+            flashDeal: $flashDeal,
+            userId: $userId,
+        );
+    }
+
+    /** Whether a customer would find anything behind the way to the flash deal. */
+    public static function hasProductsInTheFlashDeal(FlashDeal $flashDeal): bool
+    {
+        $priority = getWebConfig(name: 'flash_deal_priority');
+        $isSoldOutHidden = is_array($priority) && $priority['custom_sorting_status'] == 1 && $priority['out_of_stock_product'] == 'hide';
+
+        return Product::active()->flashDeal($flashDeal['id'])
+            ->when($isSoldOutHidden, static fn ($query) => $query->where(static fn ($query) => $query->where('product_type', 'digital')->orWhere('current_stock', '>', 0)))
+            ->exists();
     }
 
     public static function getPriorityWiseFlashDealsProductsQuerySorting($query, $flashDeal, $userId = null)
@@ -2154,7 +2208,8 @@ class ProductManager
                 });
             }
 
-            $query = $query->get();
+            $whole = $query;
+            $query = self::readToSort(query: $whole, dataLimit: $dataLimit, needed: ['clearanceSale']);
 
             if ($stockClearanceProductSortBy['sort_by'] == 'latest_created') {
                 $query = $query->sortByDesc('id');
@@ -2191,14 +2246,7 @@ class ProductManager
             }
 
             if ($dataLimit != 'all') {
-                $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
-                $currentPage = $offset ?? Paginator::resolveCurrentPage('page');
-                $totalSize = $query->count();
-                $results = $query->forPage($currentPage, $dataLimit);
-                return new LengthAwarePaginator(items: $results, total: $totalSize, perPage: $dataLimit, currentPage: $currentPage, options: [
-                    'path' => Paginator::resolveCurrentPath(),
-                    'appends' => $appends,
-                ]);
+                return self::pageOfTheSorted(query: $whole, sorted: $query, dataLimit: $dataLimit, offset: $offset, appends: $appends);
             }
 
             return $query;
@@ -2211,34 +2259,17 @@ class ProductManager
         return $query->get();
     }
 
-    public static function cacheCartListAllUserKeys(string $cacheKey): void
-    {
-        $cacheKeys = Cache::get(CACHE_CART_LIST_ALL_USER_CACHE_KEYS, []);
-        if (!in_array($cacheKey, $cacheKeys)) {
-            $cacheKeys[] = $cacheKey;
-            Cache::put(CACHE_CART_LIST_ALL_USER_CACHE_KEYS, $cacheKeys, CACHE_FOR_3_HOURS);
-        }
-    }
-
     public static function updateProductPriceInCartList(object|array $request): void
     {
         $user = Helpers::getCustomerInformation($request);
 
-        // The parentheses are the fix of a precedence bug as well as of the fallback: `.` binds tighter than `??`, so this read
-        // `('guest_' . session('guest_id')) ?? ...` -- never null, so the fallback was dead and a caller with no session got the key
-        // `cache_cart_list_for_guest_`, which every such caller shares and therefore reads one another's cart list out of.
-        $cacheKey = storefrontCacheKey(key: 'cache_cart_list_for_' . ($user == 'offline' ? 'guest_' . (session('guest_id') ?? app(GuestIdentifier::class)->idNamedByTheCaller($request->guest_id)) : 'customer_' . $user->id));
-        self::cacheCartListAllUserKeys(cacheKey: $cacheKey);
-
-        $cartItemsList = Cache::remember($cacheKey, CACHE_FOR_3_HOURS, function () use ($request, $user) {
-            return Cart::with(['product.digitalVariation'])->whereHas('product', function ($query) {
-                return $query->active();
-            })->when($user == 'offline', function ($query) use ($request) {
-                return $query->where(['customer_id' => session('guest_id') ?? app(GuestIdentifier::class)->idNamedByTheCaller($request->guest_id), 'is_guest' => 1]);
-            })->when($user != 'offline', function ($query) use ($user) {
-                return $query->where(['customer_id' => $user->id, 'is_guest' => '0']);
-            })->get();
-        });
+        $cartItemsList = Cart::with(['product.digitalVariation'])->whereHas('product', function ($query) {
+            return $query->active();
+        })->when($user == 'offline', function ($query) use ($request) {
+            return $query->where(['customer_id' => session('guest_id') ?? app(GuestIdentifier::class)->idNamedByTheCaller($request->guest_id), 'is_guest' => 1]);
+        })->when($user != 'offline', function ($query) use ($user) {
+            return $query->where(['customer_id' => $user->id, 'is_guest' => '0']);
+        })->get();
 
         foreach ($cartItemsList as $cartItem) {
             $cartItemProduct = $cartItem?->product;

@@ -1145,9 +1145,8 @@ const CACHE_FOR_ALL_PRODUCTS_COLOR_LIST = 'cache_for_all_products_color_list';
 const CACHE_FOR_PRODUCTS_MAX_UNIT_PRICE = 'cache_for_products_max_unit_price';
 const CACHE_FOR_PRODUCTS_MIN_UNIT_PRICE = 'cache_for_products_min_unit_price';
 const CACHE_FOR_CURRENCY_TABLE = 'cache_for_currency_table';
-const CACHE_FOR_ALL_PRODUCTS_REVIEW_LIST = 'cache_for_all_products_review_list';
+const CACHE_OF_THE_SHELVES = 'cache_of_the_shelves';
 const CACHE_BANNER_ALL_CACHE_KEYS = 'cache_banner_all_cache_keys';
-const CACHE_CART_LIST_ALL_USER_CACHE_KEYS = 'cache_cart_list_all_user_cache_keys';
 const CACHE_FOR_ANALYTIC_SCRIPT_ACTIVE_LIST = 'cache_for_analytic_script_active_list';
 const CACHE_FOR_RANDOM_SINGLE_PRODUCT = 'cache_for_random_single_product';
 const CACHE_FOR_HOME_PAGE_JUST_FOR_YOU_PRODUCT_LIST = 'cache_for_home_page_just_for_you_product_list';
@@ -1158,7 +1157,7 @@ const CACHE_FOR_IN_HOUSE_SHIPPING_TYPE = 'cache_for_in_house_shipping_type';
 const CACHE_FOR_BUSINESS_PAGES_LIST = 'cache_for_business_page_list';
 
 const CACHE_FOR_VENDOR_ALL_PRODUCT_LIST = 'cache_for_vendor_all_product_list';
-const CACHE_FOR_IN_HOUSE_ALL_PRODUCT_LIST = 'cache_for_in_house_all_product_list';
+const CACHE_FOR_IN_HOUSE_ALL_PRODUCT_LIST = 'cache_for_in_house_product_counts';
 const CACHE_FOR_ADMIN_SIDEBAR_ALL_PRODUCT_LIST = 'cache_for_admin_sidebar_all_product_list';
 const CACHE_HOME_PAGE_AUCTION_PRODUCTS_LIST = 'cache_home_page_auction_products_list';
 

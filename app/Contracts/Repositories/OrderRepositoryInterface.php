@@ -61,17 +61,6 @@ interface OrderRepositoryInterface extends RepositoryInterface
     public function updateAmountDate(object $request, string|int $userId, string $userType): bool;
 
     /**
-     * @param array $filters
-     * @param string|null $dateType
-     * @param array $filterDate
-     * @param array $relations
-     * @param int|string $dataLimit
-     * @param int|null $offset
-     * @return Collection|LengthAwarePaginator
-     */
-    public function getListWhereDate(array $filters = [], ?string $dateType = null, array $filterDate = [] , array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator ;
-
-    /**
      * @param string|int $orderId
      * @param string $status
      * @param bool $goodsAreFitForSale what the person who closes the order says of goods that came back; without a word they wait for a look

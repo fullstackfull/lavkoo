@@ -1215,11 +1215,9 @@ class WebController extends Controller
         abort_if($product === null, 404);
         $initialProductConfig = ProductManager::getInitialProductQuantity($product);
 
-        $order_details = OrderDetail::where('product_id', $product->id)->get();
-        $wishlists = Wishlist::where('product_id', $product->id)->get();
         $wishlist_status = Wishlist::where(['product_id' => $product->id, 'customer_id' => auth('customer')->id()])->count();
-        $countOrder = count($order_details);
-        $countWishlist = count($wishlists);
+        $countOrder = OrderDetail::where('product_id', $product->id)->count();
+        $countWishlist = Wishlist::where('product_id', $product->id)->count();
         $relatedProducts = Product::active()->with(['reviews'])->withCount('reviews')->where('category_ids', $product->category_ids)->where('id', '!=', $product->id)->limit(12)->get();
         $currentDate = date('Y-m-d');
         $productAuthorsInfo = $this->productService->getProductAuthorsInfo(product: $product);

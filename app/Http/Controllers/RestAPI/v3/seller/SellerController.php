@@ -12,8 +12,6 @@ use App\Services\Marketplace\SellerPrincipal;
 use App\Services\Marketplace\SellerRevenueCurrency;
 use App\Services\Money\TheStoresExchangeRate;
 use App\Services\Marketplace\PayoutService;
-use App\Contracts\Repositories\ProductRepositoryInterface;
-use App\Contracts\Repositories\ReviewRepositoryInterface;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\API\v3\SellerUpdateRequest;
 use App\Http\Requests\API\v3\ShopInfoUpdateRequest;
@@ -65,8 +63,6 @@ class SellerController extends Controller
     public function __construct(
         private readonly OrderTransactionRepository $orderTransactionRepo,
         private readonly DashboardService           $dashboardService,
-        private readonly ProductRepositoryInterface $productRepo,
-        private readonly ReviewRepositoryInterface  $reviewRepo,
         private readonly WithdrawRequestService     $withdrawRequestService,
         private readonly SellerMarketScope          $markets,
         private readonly WhatABalanceIsCountedIn    $countedIn,
@@ -82,7 +78,7 @@ class SellerController extends Controller
         $seller = $request->seller;
 
         $allProductids = $this->markets->productIdsInTheGrant(sellerId: $seller['id'])
-            ?? $this->productRepo->getListWithScope(filters: ['added_by' => 'seller', 'seller_id' => $seller['id']], dataLimit: 'all')->pluck('id')->toArray();
+            ?? Product::withoutGlobalScope('translate')->where(['added_by' => 'seller', 'user_id' => $seller['id']])->pluck('id')->toArray();
         $shop = Shop::where(['seller_id' => $seller['id']])->first();
         $shop['rating'] = round(Review::whereIn('product_id', $allProductids)->avg('rating'), 3);
         $shop['rating_count'] = Review::whereIn('product_id', $allProductids)->count();
@@ -90,12 +86,7 @@ class SellerController extends Controller
         $shop['stock_limit'] = $seller['stock_limit'];
         $shop['total_products'] = count($allProductids);
         $shop['total_orders'] = $this->markets->narrowOrders(Order::where(['seller_is' => 'seller', 'seller_id' => $seller['id']]))->count();
-        $shop['total_reviews'] = $this->reviewRepo->getListWhereIn(filters: [
-            'seller_is' => 'seller',
-            'seller_id' => $seller['id'],
-        ], whereInFilters: [
-            'product_id' => !empty($allProductids) ? $allProductids : [null],
-        ], dataLimit: 'all')->count();
+        $shop['total_reviews'] = $shop['rating_count'];
 
         return response()->json($shop, 200);
     }

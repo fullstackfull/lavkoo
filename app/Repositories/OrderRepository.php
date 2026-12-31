@@ -432,31 +432,6 @@ class OrderRepository implements OrderRepositoryInterface
             ->toArray();
     }
 
-    public function getListWhereDate(array $filters = [], ?string $dateType = null, array $filterDate = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
-    {
-        return $this->order->with($relations)
-            ->when($filters['order_status'], function ($query) use ($filters) {
-                $query->where('order_status', $filters['order_status']);
-            })
-            ->when(isset($filters['seller_is']) && $filters['seller_is'] == 'seller', function ($query) use ($filters) {
-                $query->where(['seller_is' => 'seller', 'seller_id' => $filters['seller_id']]);
-            })
-            ->when($dateType == 'today', function ($query) {
-                $query->whereDate('created_at', Carbon::today());
-            })
-            ->when($dateType == 'this_week', function ($query) {
-                $query->whereBetween('created_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()]);
-            })
-            ->when($dateType == 'this_month', function ($query) {
-                $query->whereMonth('created_at', Carbon::now()->month)
-                    ->whereYear('created_at', Carbon::now()->year);
-            })
-            ->when($dateType == 'this_year', function ($query) {
-                $query->whereYear('created_at', Carbon::now()->year);
-            })
-            ->get();
-    }
-
     public function getListWhereCount(?string $searchValue = null, array $filters = [], array $relations = []): int
     {
         $query = $this->order->with($relations);
