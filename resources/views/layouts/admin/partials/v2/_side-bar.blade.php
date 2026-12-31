@@ -921,7 +921,7 @@
                                 <span class="v2-nav-child-label">{{ translate('returns') }}</span>
                             </a>
                         @endif
-                        @if (Route::has('admin.marketplace.fulfillments.index'))
+                        @if (Route::has('admin.marketplace.fulfillments.index') && app(\App\Services\Platform\Policy::class)->get('the_packing_table_is_used'))
                             <a class="v2-nav-child {{ Request::is('admin/marketplace/fulfillments*') ? 'v2-is-on' : '' }}" href="{{ route('admin.marketplace.fulfillments.index') }}">
                                 <span class="v2-nav-child-dot" data-tone="primary"></span>
                                 <span class="v2-nav-child-label">{{ translate('fulfilment') }}</span>

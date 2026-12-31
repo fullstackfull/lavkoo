@@ -51,6 +51,7 @@
             "third_party_delivery_service_modal"
         ],
         "forms": [
+            "admin.marketplace.fulfillments.store",
             "admin.orders.address-update",
             "admin.orders.customer-due-amount",
             "admin.orders.customer-due-amount-mark-as-paid",
@@ -66,7 +67,7 @@
             "admin.orders.update-deliver-info"
         ],
         "tables": 2,
-        "fields": 38,
+        "fields": 39,
         "uploads": 1,
         "old look": 0,
         "state": "composed",

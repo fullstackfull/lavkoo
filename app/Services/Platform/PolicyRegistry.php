@@ -153,6 +153,16 @@ class PolicyRegistry
                     'label' => 'every_sale_leaves_the_batch_that_expires_first',
                     'help' => 'the_batches_and_the_warehouses_then_always_hold_what_the_product_holds_until_then_they_are_records_a_sale_does_not_change',
                 ],
+                'the_packing_table_is_used' => [
+                    'type' => 'toggle', 'default' => true,
+                    'label' => 'orders_are_packed_on_the_packing_table',
+                    'help' => 'off_takes_the_table_out_of_the_menu_and_off_the_page_of_an_order',
+                ],
+                'a_parcel_that_left_moves_its_order' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'an_order_goes_out_with_its_last_parcel',
+                    'help' => 'the_order_is_then_out_for_delivery_with_the_company_and_the_tracking_number_of_its_parcels_and_the_customer_is_told',
+                ],
                 'expired_batches_leave_the_shelf' => [
                     'type' => 'toggle', 'default' => true,
                     'label' => 'expired_batches_leave_the_stock_by_themselves',

@@ -265,3 +265,6 @@ a.k-order__who:hover { color: var(--p-text); text-decoration: underline; text-un
 .k-queue__group--week { --k-tone: var(--p-sand-lo); }
 .k-queue__group--days { --k-tone: var(--p-shelf); }
 @media (max-width: 599px) { .k-queue ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 0; } .k-queue__group > span { display: block; margin-inline-start: 6px; } }
+.k-order :is(.k-order__parcels, .k-order__topack) { margin: 12px 0 16px; padding: 0; list-style: none; font-size: 14.5px; color: var(--p-text-2); > li { padding-block: 10px; + li { border-top: 1px solid var(--p-line); } } }
+.k-order__parcels > li { display: flex; flex-wrap: wrap; gap: 2px 18px; a { font-weight: 600; color: var(--p-em-text, var(--p-text)); } }
+.k-order__topack > li { display: grid; grid-template-columns: minmax(0, 1fr) 92px auto; align-items: center; gap: 12px; label { margin: 0; color: var(--p-text); } small { display: block; color: var(--p-muted); } .k-note { margin: 0; } }
