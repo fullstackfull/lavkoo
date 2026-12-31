@@ -11,6 +11,7 @@ use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Services\Marketplace\CommissionEngine;
+use Illuminate\Database\Query\Expression;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -74,9 +75,16 @@ class StaffSliceFiveScreensTest extends TestCase
             $table->string('f_name')->nullable();
             $table->string('l_name')->nullable();
         });
-        Schema::table('order_details', static function (Blueprint $table): void {
+        // Built anew, because SQLite adds no NOT NULL column with such a default to a table that stands. A line always keeps the product it was sold as.
+        Schema::drop('order_details');
+        Schema::create('order_details', static function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('order_id')->nullable();
+            $table->unsignedBigInteger('product_id')->nullable();
             $table->unsignedBigInteger('seller_id')->nullable();
-            $table->text('product_details')->nullable();
+            $table->integer('qty')->default(1);
+            $table->string('delivery_status')->nullable();
+            $table->longText('product_details')->default(new Expression("('[]')"));
         });
 
         $this->insertStaffProduct(id: 1, country: 'SA');
