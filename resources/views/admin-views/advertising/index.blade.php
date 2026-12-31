@@ -112,10 +112,10 @@
                                 <li>
                                     <x-k.flag :market="$file['market']" />
                                     <div>
-                                        <h3>{{ StorefrontChoice::nameOf(country: StorefrontCountry::of($file['market'])) }} · {{ languageNameForItsReaders(code: $file['language'], name: $languageNames[$file['language']] ?? $file['language']) }}</h3>
-                                        <p>@if ($state){{ translate('products') }}: <b class="k-num">{{ number_format($state['goods']) }}</b> · <time datetime="{{ $state['at'] }}">{{ \Illuminate\Support\Carbon::parse($state['at'])->diffForHumans() }}</time>@else{{ translate('it_is_written_within_the_hour') }}@endif</p>
+                                        <h3>{{ sideBySide([StorefrontChoice::nameOf(country: StorefrontCountry::of($file['market'])), languageNameForItsReaders(code: $file['language'], name: $languageNames[$file['language']] ?? $file['language'])]) }}</h3>
+                                        <p>@if ($state){{ translate('products') }}: <b class="k-num">{{ number_format($state['goods']) }}</b></p><p><time datetime="{{ $state['at'] }}">{{ \Illuminate\Support\Carbon::parse($state['at'])->diffForHumans() }}</time>@else{{ translate('it_is_written_within_the_hour') }}@endif</p>
                                         @if ($state && $state['left_out'])
-                                            <p>{{ translate('left_out') }}: @foreach ($state['left_out'] as $reason => $count){{ $reasons[$reason] ?? $reason }} <b class="k-num">{{ number_format($count) }}</b>@unless ($loop->last) · @endunless @endforeach</p>
+                                            <p>{{ translate('left_out') }}: {{ sideBySide(collect($state['left_out'])->map(static fn (int $count, string $reason): string => ($reasons[$reason] ?? $reason) . ' ' . number_format($count))->all()) }}</p>
                                         @endif
                                     </div>
                                     @if ($state)
