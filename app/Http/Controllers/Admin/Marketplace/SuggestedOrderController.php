@@ -8,6 +8,7 @@ use App\Models\PurchaseOrder;
 use App\Models\Supplier;
 use App\Services\Marketplace\Buying\BuyingDesk;
 use App\Services\Marketplace\Buying\BuyingRule;
+use App\Services\Marketplace\Buying\CountsThePaces;
 use App\Services\Marketplace\Buying\DraftsForSuppliers;
 use App\Services\Marketplace\Buying\PurchaseTerms;
 use App\Services\Marketplace\Buying\SheetOfWhatToOrder;
@@ -55,6 +56,16 @@ class SuggestedOrderController extends BaseController
             lines: $this->desk->lines(asked: $asked),
             withSuppliers: true,
         ), 'what-to-order.xlsx');
+    }
+
+    public function count(CountsThePaces $paces): RedirectResponse
+    {
+        $this->onlyWhileItIsOn();
+        $paces->count();
+        $this->desk->forgetHowMany();
+        ToastMagic::success(translate('it_is_counted'));
+
+        return back();
     }
 
     public function draft(Request $request, DraftsForSuppliers $drafts): RedirectResponse

@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Unit\Buying;
+namespace Tests\Unit\Marketplace;
 
 use App\Services\Marketplace\Buying\Advice;
 use App\Services\Marketplace\Buying\BuyingRule;

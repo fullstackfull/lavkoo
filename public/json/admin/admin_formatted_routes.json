@@ -762,6 +762,17 @@
         "type": "page"
     },
     {
+        "page_title": "what_to_order",
+        "page_title_value": "what_to_order",
+        "key": "YWRtaW4vbWFya2V0cGxhY2UvcHVyY2hhc2Utb3JkZXJzL3N1Z2dlc3RlZA==",
+        "uri": "admin/marketplace/purchase-orders/suggested",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/marketplace/suggested-orders",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "purchase_orders",
         "page_title_value": "purchase_orders",
         "key": "YWRtaW4vbWFya2V0cGxhY2UvcHVyY2hhc2Utb3JkZXJz",

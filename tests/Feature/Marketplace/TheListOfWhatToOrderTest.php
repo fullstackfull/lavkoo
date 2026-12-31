@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Buying;
+namespace Tests\Feature\Marketplace;
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Middleware\VerifyCsrfToken;
@@ -9,6 +9,7 @@ use App\Models\Admin;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseTerm;
 use App\Models\Seller;
+use App\Packages\AdvanceSearch\AdvanceSearch;
 use App\Services\Catalog\LowShelves;
 use App\Services\Marketplace\Buying\BuyingDesk;
 use App\Services\Marketplace\PurchaseOrderService;
@@ -61,12 +62,13 @@ final class TheListOfWhatToOrderTest extends TestCase
         $this->sells(id: 501, left: 1, aDay: 2);
         $this->asTheAdmin();
 
-        foreach (['get' => ['', '/export'], 'post' => ['', '/terms']] as $verb => $ends) {
+        foreach (['get' => ['', '/export'], 'post' => ['', '/terms', '/count']] as $verb => $ends) {
             foreach ($ends as $end) {
                 $this->assertSame(404, $this->{$verb}(self::LIST . $end)->status(), $verb . $end);
             }
         }
         $this->get('/admin/marketplace/suppliers')->assertOk()->assertDontSee('delivery_days')->assertDontSee('purchase-orders/suggested');
+        $this->assertContains('admin/marketplace/purchase-orders/suggested', (new AdvanceSearch(type: 'admin', keyword: 'order'))->getThemeWiseSkipRoutesList());
         $this->assertArrayNotHasKey('to_order', app(DashboardController::class)->getOrderStatusData());
         $this->assertSame(0, DB::table('sales_paces')->count());
 
@@ -139,6 +141,17 @@ final class TheListOfWhatToOrderTest extends TestCase
         $this->assertSame([0, 0], [PurchaseOrder::count(), PurchaseTerm::count()]);
     }
 
+    public function test_opening_the_list_counts_nothing_and_the_first_count_is_asked_for(): void
+    {
+        $this->sells(id: 501, left: 0, aDay: 1);
+        $this->asTheAdmin()->get(self::LIST)->assertOk()->assertSee('suggested/count')->assertDontSee('Goods 501');
+        $this->assertSame(0, DB::table('sales_paces')->count());
+
+        $this->post(self::LIST . '/count')->assertRedirect();
+
+        $this->get(self::LIST)->assertSee('Goods 501')->assertDontSee('suggested/count');
+    }
+
     public function test_the_terms_of_a_supplier_change_the_number_and_a_product_has_one_usual_supplier(): void
     {
         [$rose, $oud] = [$this->supplierCalled('Rose'), $this->supplierCalled('Oud')];
@@ -169,7 +182,8 @@ final class TheListOfWhatToOrderTest extends TestCase
         $orders->place($order);
         $orders->receiveAll($order->fresh(), 1);
 
-        $this->assertSame(['Red' => 44, 'Blue' => 90], array_column(json_decode(DB::table('products')->where('id', 501)->value('variation'), true), 'qty', 'type'));
+        $pieces = collect(json_decode(DB::table('products')->where('id', 501)->value('variation'), true))->pluck('qty', 'type');
+        $this->assertSame([44, 90], [$pieces['Red'], $pieces['Blue']]);
     }
 
     public function test_an_employee_of_one_country_sees_and_orders_only_its_goods(): void

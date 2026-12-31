@@ -1045,6 +1045,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
                 Route::get('export', 'export')->name('suggested.export');
                 Route::post('/', 'draft')->name('suggested.draft');
                 Route::post('terms', 'saveTerms')->name('suggested.terms');
+                Route::post('count', 'count')->name('suggested.count');
             });
             Route::controller(\App\Http\Controllers\Admin\Marketplace\PurchaseOrderController::class)->group(function () {
                 Route::get('/', 'index')->name('index');

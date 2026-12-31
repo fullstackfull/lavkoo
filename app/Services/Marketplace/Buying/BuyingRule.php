@@ -11,6 +11,9 @@ final class BuyingRule
 
     public const SWITCH_FOR_SELLERS = 'sellers_see_what_to_order';
 
+    /** The page of the panel, which the search leads nobody to while the switch is off. */
+    public const PAGE = 'admin/marketplace/purchase-orders/suggested';
+
     public function __construct(private readonly Policy $policy)
     {
     }

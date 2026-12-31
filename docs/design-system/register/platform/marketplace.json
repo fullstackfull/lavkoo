@@ -504,6 +504,7 @@
             "buying-terms"
         ],
         "forms": [
+            "admin.marketplace.purchase-orders.suggested.count",
             "admin.marketplace.purchase-orders.suggested.draft",
             "admin.marketplace.purchase-orders.suggested.terms",
             "to its own address"

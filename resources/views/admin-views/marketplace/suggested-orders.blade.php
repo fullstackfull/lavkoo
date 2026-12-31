@@ -43,6 +43,14 @@
             </p>
         </section>
 
+        @if (!$isCounted)
+            <form class="k-first-count" action="{{ route('admin.marketplace.purchase-orders.suggested.count') }}" method="post">
+                @csrf
+                <x-k.word>{{ translate('how_fast_the_goods_sell_is_counted_every_night') }}</x-k.word>
+                <button class="k-btn k-btn--primary">{{ translate('count_it_now') }}</button>
+            </form>
+        @endif
+
         <form method="get" class="k-sieve k-sieve--buying">
             <div class="k-sieve__which">
                 <x-k.choose for="buying-view" look="words" :label="translate('which_goods')">

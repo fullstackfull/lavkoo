@@ -26579,4 +26579,5 @@ return [
 	'pieces_in_a_carton' => 'Pieces in a carton',
 	'it_is_usually_ordered_from_this_supplier' => 'It is usually ordered from this supplier',
 	'what_a_supplier_already_sends_you_is_not_known_here_so_take_it_off_yourself' => 'What a supplier is already sending you is not known here. Take it off the number yourself.',
+	'statement_a_payment_gateway_gives_of_what_it_took' => 'Statement a payment gateway gives of what it took',
 ];

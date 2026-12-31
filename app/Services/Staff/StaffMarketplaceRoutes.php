@@ -172,6 +172,7 @@ final class StaffMarketplaceRoutes
             'export' => ['list'],
             'draft' => ['product.items:lines'],
             'saveTerms' => ['product.input:product_id'],
+            'count' => ['list'],
         ],
         // The reviews of the catalogue. A review is about one product, so the market of that product is the market of the review: the list,
         // its export and the per-shop averages of the vendor picker are narrowed through it (`StaffCountryProductRowScope` on `Review`), and

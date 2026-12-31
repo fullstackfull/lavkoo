@@ -17,6 +17,7 @@
             </x-slot:actions>
         </x-k.page-header>
 
+        @if (!$isCounted)<p class="k-note">{{ translate('how_fast_the_goods_sell_is_counted_every_night') }}</p>@endif
         <x-k.data-view searchName="search" :searchValue="$asked['search']" :searchPlaceholder="translate('name_or_code')">
             <x-slot:quick>
                 <a class="k-quick" href="{{ $see(BuyingDesk::TO_ORDER) }}" @if ($isToOrder) aria-current="true" @endif>{{ translate('to_order') }}: <b class="k-num">{{ number_format($toOrder) }}</b></a>

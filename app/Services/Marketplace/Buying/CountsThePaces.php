@@ -47,12 +47,10 @@ final class CountsThePaces
         return $sold->count();
     }
 
-    /** For the first who opens the list, before the first night. */
-    public function countIfNobodyDid(): void
+    /** False before the first night, when a person may ask for the first count. */
+    public function isCounted(): bool
     {
-        if (!DB::table('sales_paces')->exists()) {
-            $this->count();
-        }
+        return DB::table('sales_paces')->exists();
     }
 
     /** @param Collection<int, Collection<int, object>> $kindsOfEach what was sold of the kinds, by product */

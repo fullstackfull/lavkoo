@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Buying;
+namespace Tests\Feature\Marketplace;
 
 use App\Models\PurchaseOrder;
 use App\Models\Supplier;

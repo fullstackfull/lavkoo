@@ -27,7 +27,7 @@ final readonly class Advice
     public function inWords(): array
     {
         return array_map(static fn (array $sentence): string => strtr(translate($sentence[0]), collect($sentence[1])->map(static fn (int|float $figure, string $of): string => match ($of) {
-            ':rate' => rtrim(rtrim(number_format($figure, 2), '0'), '.'),
+            ':rate' => (string) round($figure, 2),
             ':days', ':delivery', ':cover', ':reserve' => countOf(of: 'day', count: (int) $figure),
             default => countOf(of: 'piece', count: (int) $figure),
         })->all()), $this->why);

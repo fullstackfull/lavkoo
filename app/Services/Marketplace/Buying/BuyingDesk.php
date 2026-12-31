@@ -71,8 +71,6 @@ final readonly class BuyingDesk
      */
     public function lines(array $asked, ?int $sellerId = null): Collection
     {
-        $this->paces->countIfNobodyDid();
-
         return $this->asAskedFor(everything: $this->everything(asked: $asked, sellerId: $sellerId), asked: $asked);
     }
 
@@ -82,7 +80,6 @@ final readonly class BuyingDesk
      */
     public function page(array $asked, int $page, string $address, ?int $sellerId = null): array
     {
-        $this->paces->countIfNobodyDid();
         $everything = $this->everything(asked: $asked, sellerId: $sellerId);
         $toOrder = $this->ofTheView(lines: $everything, view: self::TO_ORDER);
         $shown = $this->asAskedFor(everything: $everything, asked: $asked);
@@ -101,6 +98,7 @@ final readonly class BuyingDesk
             'goods' => GoodsByNumber::of(productIds: $productIds),
             'standsIn' => $this->buying->standsIn(productIds: $productIds)->groupBy('product_id'),
             'terms' => PurchaseTerm::query()->whereIn('product_id', $productIds)->get()->groupBy('product_id'),
+            'isCounted' => $this->paces->isCounted(),
             'rule' => $this->rule,
             'asked' => $asked,
         ];

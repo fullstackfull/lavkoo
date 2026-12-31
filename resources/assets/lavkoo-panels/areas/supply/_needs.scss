@@ -9,6 +9,8 @@
 .k-dry__rule.k-dry__rule { display: flex; flex-wrap: wrap; grid-column: 1 / -1; gap: 4px 26px; margin: 0; font-size: 14px; color: var(--p-text-2); b { font-weight: 600; color: var(--p-text); } a { margin-inline-start: auto; color: var(--p-link); } }
 .k-sieve--buying { align-items: center; .k-sieve__more { display: flex; flex-wrap: wrap; gap: 10px; min-width: 0; > select { width: auto; max-width: 210px; } .k-search { flex: 1 1 200px; } } }
 
+.k-first-count { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 0 0 24px; > :first-child { flex: 1 1 320px; margin: 0; } }
+
 // ---- one line of them: the goods, the figures, how long they last on the road of a delivery, and the number to order
 .k-needs { margin: 0; padding: 0; list-style: none; }
 .k-needs__all { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 0; font-size: 14px; font-weight: 600; color: var(--p-text-2); cursor: pointer; }
