@@ -3,6 +3,11 @@
 namespace App\Services\Refund;
 
 use App\Services\Payments\Bnpl\BnplMode;
+use App\Services\Platform\Policy;
+use App\Services\Privacy\ConsentRules;
+use App\Services\Storefront\HomeCountry;
+use App\Services\Storefront\OrderStorefrontSnapshot;
+use App\Services\Storefront\StorefrontCountry;
 use ArrayAccess;
 
 /**
@@ -24,6 +29,9 @@ use ArrayAccess;
  */
 final class WhenACancellationRefundsTheWallet
 {
+    /** The name of the rule on the page of operating rules. */
+    public const RULE = 'money_of_a_cancelled_order';
+
     /** The default: only a POS sale paid with the wallet refunds itself, which is the platform as it runs today. */
     public const MANUAL_AS_TODAY = 'manual_as_today';
 
@@ -33,18 +41,45 @@ final class WhenACancellationRefundsTheWallet
     /** Option C: automatic where the money came from the wallet, by hand where it has to go back the way it came in. */
     public const WALLET_PAYMENTS_ONLY = 'wallet_payments_only';
 
+    public const RULES = [self::MANUAL_AS_TODAY, self::EVERY_PAID_CANCELLATION, self::WALLET_PAYMENTS_ONLY];
+
     private const PAID = 'paid';
 
     private const COUNTER_SALE_PREFIX = 'pos_order_cancel_';
 
     private const ORDER_PREFIX = 'order_cancel_';
 
-    /** Which rule is in force. An unrecognised value is read as today's behaviour, so a typo in the environment cannot move money. */
+    /** Which rule is in force. What the owner chose in the panel is obeyed first, then the server's own setting. */
     public static function rule(): string
+    {
+        return (string) app(Policy::class)->get(self::RULE);
+    }
+
+    /** What stands while the owner has not decided. An unrecognised value is read as today's behaviour, so a typo in the environment cannot move money. */
+    public static function untilTheOwnerDecides(): string
     {
         $named = (string) config('gcc.refunds.when_a_cancellation_refunds_the_wallet');
 
-        return in_array($named, [self::EVERY_PAID_CANCELLATION, self::WALLET_PAYMENTS_ONLY], true) ? $named : self::MANUAL_AS_TODAY;
+        return in_array($named, self::RULES, true) ? $named : self::MANUAL_AS_TODAY;
+    }
+
+    /**
+     * The rule for one order. In the countries where money has to go back the way it was paid, only what the wallet paid goes to the wallet by itself: anything else
+     * needs the customer's word ({@see CancellationRefund::payIntoTheWalletAsAgreed()}).
+     *
+     * @param array<string, mixed>|ArrayAccess<string, mixed> $order
+     */
+    public static function ruleFor(array|ArrayAccess $order): string
+    {
+        $rule = self::rule();
+
+        return $rule === self::EVERY_PAID_CANCELLATION && self::goesBackAsItWasPaid($order) ? self::WALLET_PAYMENTS_ONLY : $rule;
+    }
+
+    /** @param array<string, mixed>|ArrayAccess<string, mixed> $order */
+    public static function goesBackAsItWasPaid(array|ArrayAccess $order): bool
+    {
+        return ConsentRules::isFixedIn(StorefrontCountry::of((string) (($order[OrderStorefrontSnapshot::COLUMN] ?? null) ?: HomeCountry::code())));
     }
 
     /**
@@ -75,7 +110,7 @@ final class WhenACancellationRefundsTheWallet
      */
     public static function pays(array|ArrayAccess $order): bool
     {
-        return self::hasAWalletToPay($order) && match (self::rule()) {
+        return self::hasAWalletToPay($order) && match (self::ruleFor($order)) {
             self::EVERY_PAID_CANCELLATION, self::WALLET_PAYMENTS_ONLY => self::isPaid($order),
             default => self::isACounterSaleFromTheWallet($order),
         };
@@ -89,7 +124,7 @@ final class WhenACancellationRefundsTheWallet
      */
     public static function givesBackOnlyWhatTheWalletPaid(array|ArrayAccess $order): bool
     {
-        return self::rule() === self::WALLET_PAYMENTS_ONLY || app(BnplMode::class)->concerns((string) ($order['payment_method'] ?? ''));
+        return self::ruleFor($order) === self::WALLET_PAYMENTS_ONLY || app(BnplMode::class)->concerns((string) ($order['payment_method'] ?? ''));
     }
 
     /**

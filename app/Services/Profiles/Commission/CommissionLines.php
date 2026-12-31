@@ -345,7 +345,7 @@ class CommissionLines
     /** An order that was closed and is open again gives back what the closing took. */
     private function bringBack(Line $line, int|string $orderId): bool
     {
-        $taken = $line->movements()->whereIn('kind', [Movement::CANCEL, Movement::REOPEN])->selectRaw('sum(amount_change) as amount, sum(base_change) as base')->toBase()->first();
+        $taken = $line->movements()->whereIn('kind', [Movement::CANCEL, Movement::REOPEN])->reorder()->selectRaw('sum(amount_change) as amount, sum(base_change) as base')->toBase()->first();
         [$amount, $base] = [round(-(float) $taken->amount, 4), round(-(float) $taken->base, 4)];
         if (($amount <= 0 && $base <= 0) || ($movement = $this->moved($line, Movement::REOPEN, 'order', $orderId . '.' . $this->times($line, Movement::REOPEN), $base, $amount)) === null) {
             return false;

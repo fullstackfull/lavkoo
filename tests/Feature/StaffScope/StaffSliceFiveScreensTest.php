@@ -74,19 +74,32 @@ class StaffSliceFiveScreensTest extends TestCase
             $table->string('f_name')->nullable();
             $table->string('l_name')->nullable();
         });
-        Schema::table('order_details', static function (Blueprint $table): void {
+        // Built anew, because SQLite adds no NOT NULL column to a table that stands. A line always keeps the product it was sold as.
+        Schema::drop('order_details');
+        Schema::create('order_details', static function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('order_id')->nullable();
+            $table->unsignedBigInteger('product_id')->nullable();
             $table->unsignedBigInteger('seller_id')->nullable();
+            $table->integer('qty')->default(1);
+            $table->string('delivery_status')->nullable();
+            $table->longText('product_details');
+            $table->string('variant')->nullable();
         });
 
         $this->insertStaffProduct(id: 1, country: 'SA');
         $this->insertStaffProduct(id: 2, country: 'KW');
         $this->insertStaffProduct(id: 3, country: 'KW');
 
-        $this->insertStaffOrderOfProduct(orderId: 101, productId: 1);
-        $this->insertStaffOrderOfProduct(orderId: 102, productId: 2);
-        $this->insertStaffOrderOfProduct(orderId: 103, productId: 1);
-        DB::table('order_details')->insert(['order_id' => 103, 'product_id' => 2]);
-        DB::table('orders')->insert(['id' => 104, 'seller_is' => 'admin', 'seller_id' => 1, 'order_status' => 'delivered']);
+        foreach ([101, 102, 103, 104] as $orderId) {
+            DB::table('orders')->insert(['id' => $orderId, 'seller_is' => 'admin', 'seller_id' => 1, 'order_status' => 'delivered']);
+        }
+        DB::table('order_details')->insert([
+            ['order_id' => 101, 'product_id' => 1, 'product_details' => '[]'],
+            ['order_id' => 102, 'product_id' => 2, 'product_details' => '[]'],
+            ['order_id' => 103, 'product_id' => 1, 'product_details' => '[]'],
+            ['order_id' => 103, 'product_id' => 2, 'product_details' => '[]'],
+        ]);
 
         DB::table('reviews')->insert([
             ['id' => 11, 'product_id' => 1, 'customer_id' => 1, 'order_id' => 101, 'rating' => 5, 'status' => 0],

@@ -7,7 +7,7 @@
         "forms": [
             "admin.business-settings.abandoned-cart.update"
         ],
-        "fields": 5,
+        "fields": 8,
         "old look": 0,
         "state": "composed",
         "composed": "The basket that was left and the reminder that goes to it, drawn as the hours between the two; a window that is the wrong way round is said before saving"
@@ -308,7 +308,7 @@
         "forms": [
             "admin.business-settings.product-settings.index"
         ],
-        "fields": 13,
+        "fields": 16,
         "old look": 0,
         "state": "composed",
         "composed": "The page of a product and its shelf are drawn, and every rule stands where the customer or the seller meets it; what depends on a switch waits for it"

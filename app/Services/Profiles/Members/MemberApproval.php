@@ -25,13 +25,15 @@ class MemberApproval
         private readonly ProfileGoods $goods,
         private readonly ProfileSheets $sheets,
         private readonly AuditLogger $audit,
+        private readonly MemberLetters $letters,
+        private readonly PeopleOfTheReader $people,
     ) {
     }
 
-    /** How many people wait for a word of the shop. */
+    /** How many people wait for a word of the employee at the screen. */
     public function waiting(): int
     {
-        return ProfileChangeRequest::query()->waiting()->count();
+        return $this->people->narrow(rows: ProfileChangeRequest::query()->waiting(), column: 'seller_id')->count();
     }
 
     /** @return array<string, mixed> what would be put on the page: the parts this person may change today */
@@ -51,6 +53,7 @@ class MemberApproval
             $this->put($held->profile, $content, $by);
             $held->fill(['state' => ProfileChangeRequest::APPROVED, 'reason' => null, 'decided_at' => now(), 'decided_by' => $by])->save();
             $this->audit->recordOrFail(action: 'profile.change_approved', subject: $held->profile, before: null, after: ['request' => $held->id, 'parts' => array_keys($content)]);
+            $this->letters->approved($held, array_keys($content));
         });
     }
 
@@ -60,6 +63,7 @@ class MemberApproval
             $held = $this->held($request, $seen);
             $held->fill(['state' => ProfileChangeRequest::SENT_BACK, 'reason' => $reason, 'decided_at' => now(), 'decided_by' => $by])->save();
             $this->audit->recordOrFail(action: 'profile.change_sent_back', subject: $held->profile, before: null, after: ['request' => $held->id, 'reason' => $reason]);
+            $this->letters->refused($held);
         });
     }
 
@@ -76,6 +80,9 @@ class MemberApproval
         }
         if (isset($content['look'])) {
             $this->sheets->dress($profile, $content['look'], $by);
+        }
+        if (isset($content['networks'])) {
+            $this->writer->change($profile, ['networks' => $content['networks'] ?: null]);
         }
         if (isset($content['goods'])) {
             $kept = [];

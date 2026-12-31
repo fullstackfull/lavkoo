@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsEveryChangeAsOneAction;
 use App\Models\Scopes\StaffCountryProductRowScope;
 use App\Services\Marketplace\CommissionEngine;
 use Illuminate\Database\Eloquent\Builder;
@@ -15,6 +16,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class CommissionRule extends Model
 {
+    use RecordsEveryChangeAsOneAction;
+
     protected $fillable = [
         'scope_type', 'scope_id', 'rate_type', 'percentage', 'fixed_amount',
         'min_amount', 'max_amount', 'priority', 'is_active',

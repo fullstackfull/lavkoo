@@ -1,0 +1,23 @@
+{
+    "resources/views/admin-views/product-facts/form.blade.php": {
+        "name": "Form",
+        "kind": "page",
+        "forms": [
+            "admin.product-facts.update"
+        ],
+        "fields": 7,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One fact on a narrow page: its name in every language, its kind as cards, its choices as a list that grows."
+    },
+    "resources/views/admin-views/product-facts/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "forms": [
+            "admin.product-facts.delete"
+        ],
+        "old look": 0,
+        "state": "composed",
+        "composed": "The facts as rows of a list that is put in order by hand, each with its kind, its choices and where it is asked."
+    }
+}

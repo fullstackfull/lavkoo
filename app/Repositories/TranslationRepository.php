@@ -4,11 +4,13 @@ namespace App\Repositories;
 
 use App\Contracts\Repositories\TranslationRepositoryInterface;
 use App\Models\Translation;
+use App\Services\Search\ProductsToIndex;
 
 class TranslationRepository implements TranslationRepositoryInterface
 {
     public function __construct(
-        private readonly Translation $translation
+        private readonly Translation     $translation,
+        private readonly ProductsToIndex $productsToIndex,
     )
     {
     }
@@ -30,6 +32,7 @@ class TranslationRepository implements TranslationRepositoryInterface
                 }
             }
         }
+        $this->productsToIndex->add(type: $model, ids: [$id]);
         return true;
     }
 
@@ -52,6 +55,7 @@ class TranslationRepository implements TranslationRepositoryInterface
                 }
             }
         }
+        $this->productsToIndex->add(type: $model, ids: [$id]);
         return true;
     }
 
@@ -68,18 +72,21 @@ class TranslationRepository implements TranslationRepositoryInterface
                 'value' => $value
             ]
         );
+        $this->productsToIndex->add(type: $model, ids: [$id]);
         return true;
     }
 
     public function delete(string $model, int|string $id): bool
     {
         $this->translation->where('translationable_type', $model)->where('translationable_id', $id)->delete();
+        $this->productsToIndex->add(type: $model, ids: [$id]);
         return true;
     }
 
     public function deleteData(string $model, int|string $id, string $lang, string $key): bool
     {
         $this->translation->where(['translationable_type' => $model, 'translationable_id' => $id, 'locale' => $lang, 'key' => $key])->delete();
+        $this->productsToIndex->add(type: $model, ids: [$id]);
 
         return true;
     }

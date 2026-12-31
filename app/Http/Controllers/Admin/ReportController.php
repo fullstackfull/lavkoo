@@ -1426,7 +1426,7 @@ class ReportController extends Controller
             return [null];
         }
 
-        return $recorded
+        return $this->withWhatRecordsNoCurrency(recorded: $recorded)
             // A TOTAL order, so one window's lines come out in the same order from one read to the next: no engine promises
             // an order for a DISTINCT, and a table whose rows move between two reads of the same figures cannot be checked.
             // The currencies that are recorded, alphabetically, and then the group that records none, which is history.
@@ -1440,6 +1440,28 @@ class ReportController extends Controller
             ])
             ->values()
             ->all();
+    }
+
+    /**
+     * What records no currency is written in the shop's own. Where the period holds that currency too, at the rate the shop writes in today,
+     * the two are one money and one line; at another rate they stay two, as any currency recorded at two rates does.
+     *
+     * @param  Collection<string, Collection<int, object>>  $recorded  by the code of the currency, '' for what records none
+     * @return Collection<string, Collection<int, object>>
+     */
+    private function withWhatRecordsNoCurrency(Collection $recorded): Collection
+    {
+        $ofTheShop = getCurrencyCode();
+        $rate = $recorded->has('') && $recorded->has($ofTheShop) ? $this->earningRateOf(recorded: $recorded[$ofTheShop]->pluck('currency_rate')) : null;
+        if ($rate === null || abs(orderAmount(order: ['currency_code' => $ofTheShop, 'currency_rate' => $rate], amount: 1000) - orderAmount(order: null, amount: 1000)) > 0.0001) {
+            return $recorded;
+        }
+
+        $unrecorded = $recorded[''];
+
+        return $recorded->except([''])->put($ofTheShop, $recorded[$ofTheShop]->concat(
+            $unrecorded->map(static fn (object $row): object => (object) ['spelling' => $row->spelling, 'currency_rate' => $rate]),
+        ));
     }
 
     /**

@@ -32,7 +32,7 @@
                     <li @class(['k-slips__one', 'is-off' => $taxVat->is_active != 1])>
                         <header>
                             <h2 dir="auto">{{ $taxVat->name }}</h2>
-                            <b class="k-num">{{ $taxVat->tax_rate }}%</b>
+                            <b class="k-num">{{ percentInFigures(figure: $taxVat->tax_rate) }}</b>
                         </header>
                         @include('taxmodule::6valley.tax.partials._slip', ['rate' => $taxVat->tax_rate, 'says' => $taxVat->name])
                         <p class="k-slips__where">
@@ -58,7 +58,7 @@
                                     <input
                                         class="switcher_input custom-modal-plugin"
                                         type="checkbox" value="1" name="is_active"
-                                        id="vat-tax-{{ $taxVat->id }}-status" aria-label="{{ translate('Status') }}: {{ $taxVat->name }} {{ $taxVat->tax_rate }}%"
+                                        id="vat-tax-{{ $taxVat->id }}-status" aria-label="{{ translate('Status') }}: {{ $taxVat->name }} {{ percentInFigures(figure: $taxVat->tax_rate) }}"
                                         {{ $taxVat->is_active == 1 ? 'checked' : '' }}
                                         data-modal-type="input-change-form"
                                         data-modal-form="#vat-tax-{{ $taxVat->id }}-status-form"

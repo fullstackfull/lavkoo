@@ -5,6 +5,7 @@ namespace App\Services\Theme;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\Commerce\SegmentResolver;
+use App\Services\Settings\TablesOfTheShop;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontPathPrefix;
 use App\Services\Theme\Components\ComponentSamples;
@@ -723,8 +724,8 @@ class StorefrontThemeRenderer
 
     private function tablesReady(): bool
     {
-        return Schema::hasTable('themes')
-            && Schema::hasTable('theme_versions')
-            && Schema::hasTable('theme_sections');
+        $tables = app(TablesOfTheShop::class);
+
+        return $tables->has('themes') && $tables->has('theme_versions') && $tables->has('theme_sections');
     }
 }

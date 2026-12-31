@@ -171,7 +171,7 @@ class EventRecorder
                 'occurred_at' => Carbon::now(),
             ];
 
-            $this->accumulate($event);
+            $this->accumulate($event, $this->keptChannel ?: $this->channel($request));
         } catch (\Throwable) {
             // Recording an event must never be the reason a page fails.
         }
@@ -337,13 +337,14 @@ class EventRecorder
                 ->where('id', '>', $watermark)
                 ->whereIn('dedupe_key', $keys)
                 ->when($sessionId !== null, fn ($query) => $query->where('session_id', $sessionId))
-                ->get(['name', 'value']);
+                ->get(['name', 'value', 'channel']);
         } catch (\Throwable) {
             return $delta;
         }
 
         foreach ($rows as $row) {
             $delta['events'] = ($delta['events'] ?? 0) + 1;
+            $delta['went_on'] = ($delta['went_on'] ?? false) || $this->wentOnInAnApp(name: $row->name, channel: $row->channel);
 
             match ($row->name) {
                 AnalyticsEvent::PAGE_VIEWED => $delta['pageviews'] = ($delta['pageviews'] ?? 0) + 1,
@@ -369,8 +370,14 @@ class EventRecorder
         return $delta;
     }
 
-    private function accumulate(AnalyticsEvent $event): void
+    private function wentOnInAnApp(string $name, ?string $channel): bool
     {
+        return $channel === 'app' && AnalyticsEvent::isASecondPageOfAnApp($name);
+    }
+
+    private function accumulate(AnalyticsEvent $event, string $channel): void
+    {
+        $this->sessionDelta['went_on'] = ($this->sessionDelta['went_on'] ?? false) || $this->wentOnInAnApp(name: $event->name, channel: $channel);
         $this->sessionDelta['events'] = ($this->sessionDelta['events'] ?? 0) + 1;
 
         match ($event->name) {
@@ -421,6 +428,10 @@ class EventRecorder
                 'is_bounce' => DB::raw("CASE WHEN {$total} >= 2 THEN 0 ELSE is_bounce END"),
                 'is_engaged' => DB::raw("CASE WHEN {$total} >= 2 THEN 1 ELSE is_engaged END"),
             ] + $update;
+        }
+
+        if ($delta['went_on'] ?? false) {
+            $update = ['is_bounce' => false, 'is_engaged' => true] + $update;
         }
 
         if ($update !== []) {

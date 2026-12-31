@@ -18,6 +18,7 @@ enum GuardedAction: string
     case StockRelease = 'stock_release';
     case IntegrationSwitch = 'integration_switch';
     case LegalPage = 'legal_page';
+    case CommissionRate = 'commission_rate';
     case Refund = 'refund';
 
     /** Lowering or switching off one of these settings: guarded by the setting it weakens, for as long as that setting is on. */
@@ -43,6 +44,7 @@ enum GuardedAction: string
             self::StockRelease => 'second_approver_for_stock_releases',
             self::IntegrationSwitch => 'second_approver_for_integration_switches',
             self::LegalPage => 'second_approver_for_legal_pages',
+            self::CommissionRate => 'second_approver_for_commission_rates',
             self::Refund, self::SecondApproverSetting => null,
         };
     }

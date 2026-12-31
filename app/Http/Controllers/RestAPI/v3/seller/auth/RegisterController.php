@@ -8,6 +8,7 @@ use App\Http\Requests\API\v3\SellerRegistrationRequest;
 use App\Models\Admin;
 use App\Models\Seller;
 use App\Models\Shop;
+use App\Services\Marketplace\SellerAgreement;
 use App\Services\VendorService;
 use App\Utils\Helpers;
 use App\Utils\ImageManager;
@@ -79,6 +80,11 @@ class RegisterController extends Controller
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
+            // An app of before does not say that its terms were ticked, and nothing is written down for it.
+            if ($request->boolean('agreed_to_the_terms')) {
+                $agreement = app(SellerAgreement::class);
+                $agreement->agree(sellerId: $seller->id, source: 'app', shown: $agreement->version());
+            }
             DB::commit();
             $data = [
                 'vendorName' => $request['f_name'],

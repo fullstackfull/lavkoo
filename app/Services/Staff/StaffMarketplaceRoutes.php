@@ -14,8 +14,11 @@ use App\Http\Controllers\Admin\Marketplace\PurchaseOrderController;
 use App\Http\Controllers\Admin\Marketplace\ReturnLogisticsController;
 use App\Http\Controllers\Admin\Marketplace\SellerScorecardController;
 use App\Http\Controllers\Admin\Marketplace\SettlementController;
+use App\Http\Controllers\Admin\Marketplace\SettlementPapersController;
 use App\Http\Controllers\Admin\Marketplace\WarehouseController;
+use App\Http\Controllers\Admin\Product\ProductQuestionController;
 use App\Http\Controllers\Admin\Product\ReviewController;
+use App\Models\ProductQuestion;
 use App\Services\Marketplace\CommissionEngine;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -55,6 +58,7 @@ use Illuminate\Support\Facades\Schema;
  *   order.input:{n}          one order id in the request: every product of its lines must be in scope, and it must have a line (`{n}?` when
  *                            the screen may be opened without one)
  *   review.input:{n}         a review id in the request: the product it is about must be in scope
+ *   question.route:{p}       a question about a product: that product must be in scope
  *   return.route:{n}         a return id in the path, and `return.posted` the return a form asks for: a return names a product, an order or
  *                            both, and whichever it names must be in scope -- one that names neither belongs to no market
  *   fulfillment.route:{n}    a fulfilment id in the path: the order it ships must be in scope
@@ -149,7 +153,9 @@ final class StaffMarketplaceRoutes
         BatchController::class => [
             'index' => ['product.input:product_id?', 'list'],
             'store' => ['product.input:product_id'],
+            'show' => ['batch.route:id', 'list:orders'],
             'writeOff' => ['batch.route:id'],
+            'callBack' => ['batch.route:id'],
         ],
         PurchaseOrderController::class => [
             'index' => ['list'],
@@ -172,6 +178,12 @@ final class StaffMarketplaceRoutes
             'search' => ['none'],
             'getCustomerList' => ['none'],
         ],
+        // A question is about one product, as a review is.
+        ProductQuestionController::class => [
+            'index' => ['list'],
+            'show' => ['question.route:question'],
+            'hide' => ['question.route:question'],
+        ],
         // The returns queue. A return names an order, a line, a product or several of those, and is judged by what it names; the queue is
         // narrowed through the ORDER each return is of.
         ReturnLogisticsController::class => [
@@ -192,6 +204,7 @@ final class StaffMarketplaceRoutes
         // the product it names is checked as the pickers are.
         CommissionRuleController::class => [
             'index' => ['product.input:preview_product_id?', 'list'],
+            'find' => ['list'],
             'store' => ['commission_rule.posted'],
             'update' => ['commission_rule.route:id', 'commission_rule.posted'],
             'toggle' => ['commission_rule.route:id'],
@@ -222,6 +235,12 @@ final class StaffMarketplaceRoutes
             'cancel' => ['unavailable'],
             'toggleMakerChecker' => ['unavailable'],
             'updateTerms' => ['unavailable'],
+        ],
+        SettlementPapersController::class => [
+            'chooseDays' => ['unavailable'],
+            'bankFile' => ['unavailable'],
+            'writeInvoice' => ['unavailable'],
+            'printInvoice' => ['unavailable'],
         ],
         BrandRegistryController::class => [
             'index' => ['unavailable'],
@@ -441,6 +460,7 @@ final class StaffMarketplaceRoutes
             $subject === 'order' && $optional && StaffRouteIds::blank(value: $value) => [],
             $subject === 'order' => self::productsOfAnOrder(orderId: $value),
             $subject === 'review' => self::productOfARow(table: 'reviews', rowId: $value),
+            $subject === 'question' => self::productOfARow(table: 'product_questions', rowId: $value instanceof ProductQuestion ? $value->id : $value),
             $subject === 'return' && $kind === 'route' => self::productsOfAReturn(returnId: $value),
             $subject === 'fulfillment' && $kind === 'route' => self::orderOfAFulfillment(fulfillmentId: $value),
             $subject === 'commission_rule' && $kind === 'route' => self::productOfACommissionRuleRow(ruleId: $value),

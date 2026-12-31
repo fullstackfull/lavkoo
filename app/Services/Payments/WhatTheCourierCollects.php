@@ -3,6 +3,7 @@
 namespace App\Services\Payments;
 
 use App\Models\Order;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * What whoever hands an order over takes from the customer at the door, in the money the order is stored in: the cash of an unpaid
@@ -22,6 +23,22 @@ final class WhatTheCourierCollects
             && $order->latestEditHistory?->order_due_payment_status !== 'paid';
 
         return $isTheBalanceCash ? max(0.0, (float) $order->edit_due_amount) : 0.0;
+    }
+
+    /** What was taken at the door of an order that has arrived, whether or not the books call it paid by now. */
+    public static function amountTaken(Order $order): float
+    {
+        return $order->payment_method === self::CASH
+            ? max(0.0, (float) $order->order_amount - (float) $order->paid_amount)
+            : max(0.0, $order->latestEditHistory?->order_due_payment_method === self::CASH ? (float) $order->latestEditHistory->order_due_amount : 0.0);
+    }
+
+    /** @param Builder<Order> $orders the orders of which cash is taken at the door */
+    public static function narrow(Builder $orders): Builder
+    {
+        return $orders->where(static fn (Builder $either): Builder => $either
+            ->where('payment_method', self::CASH)
+            ->orWhereHas('latestEditHistory', static fn (Builder $edit): Builder => $edit->where('order_due_payment_method', self::CASH)->where('order_due_amount', '>', 0)));
     }
 
     /** Whether the money that has to come before the parcel is in: cash comes at the door, everything else is confirmed first. */

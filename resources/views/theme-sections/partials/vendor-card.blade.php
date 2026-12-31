@@ -12,9 +12,9 @@
 @endphp
 <a class="ml-vendor is-{{ $__variant }} {{ $__closed ? 'is-closed' : '' }}" href="{{ $__shopUrl }}">
     @if (!in_array($__variant, ['compact', 'logos'], true))
-        <span class="ml-vendor__cover"><img src="{{ getStorageImages(path: $shop->banner_full_url, type: 'shop-banner') }}" alt="" width="480" height="240" loading="lazy" decoding="async"></span>
+        <span class="ml-vendor__cover"><img {{ sizedPicture(getStorageImages(path: $shop->banner_full_url, type: 'shop-banner'), sizes: 'auto, (max-width: 767.98px) 100vw, 480px') }} alt="" width="480" height="240" loading="lazy" decoding="async"></span>
     @endif
-    <span class="ml-vendor__logo"><img src="{{ getStorageImages(path: $shop->image_full_url, type: 'shop') }}" alt="" width="120" height="120" loading="lazy" decoding="async"></span>
+    <span class="ml-vendor__logo"><img {{ sizedPicture(getStorageImages(path: $shop->image_full_url, type: 'shop'), sizes: '120px') }} alt="" width="120" height="120" loading="lazy" decoding="async"></span>
     <span class="ml-vendor__id">
         <b><bdi>{{ $shop->name }}</bdi></b>
         @if ($__official && $__variant === 'storefront')

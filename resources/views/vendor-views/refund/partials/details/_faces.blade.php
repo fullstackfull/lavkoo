@@ -12,7 +12,7 @@
         <h2>{{ translate('as_it_left_your_shop') }}</h2>
         <span>
             <img src="{{ getStorageImages(path: $isProductUnavailable ? '' : $refund->product->thumbnail_full_url, type: 'backend-product') }}" alt="">
-            <b class="k-num" dir="ltr">× {{ $line->qty }}</b>
+            <b class="k-num" dir="ltr">× {{ $refund->quantity ?? $line->qty }}</b>
         </span>
         <figcaption>
             @if($isProductUnavailable)

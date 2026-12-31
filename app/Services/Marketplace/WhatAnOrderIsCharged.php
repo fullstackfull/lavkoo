@@ -141,9 +141,6 @@ final class WhatAnOrderIsCharged
 
     private function categoryOf(mixed $line): int|string|null
     {
-        $copy = $line['product_details'] ?? null;
-        $copy = is_string($copy) ? json_decode($copy, true) : $copy;
-
-        return $copy['category_id'] ?? DB::table('products')->where('id', $line['product_id'])->value('category_id');
+        return CategoriesUpwards::ofALine(copy: $line['product_details'] ?? null, productId: $line['product_id']);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Profile\SaysInLanguages;
 use App\Traits\StorageTrait;
 use App\Utils\RequestArea;
 use Carbon\Carbon;
@@ -25,6 +26,9 @@ class BusinessPage extends Model
 {
     use StorageTrait;
     use HasFactory;
+    use SaysInLanguages;
+
+    public const WORDS = ['title'];
 
     protected $fillable = [
         'title',

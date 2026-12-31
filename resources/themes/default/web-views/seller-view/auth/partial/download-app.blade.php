@@ -13,7 +13,7 @@
             </div>
         </div>
         @if (!empty($downloadVendorApp?->image))
-            <img class="lk-pocket__picture" src="{{ getStorageImages(path: imagePathProcessing(imageData: $downloadVendorApp?->image, path: 'vendor-registration-setting'), type: 'product') }}" width="480" height="420" alt="" loading="lazy">
+            <img class="lk-pocket__picture" {{ sizedPicture(getStorageImages(path: imagePathProcessing(imageData: $downloadVendorApp?->image, path: 'vendor-registration-setting'), type: 'product'), sizes: 'auto, (max-width: 767.98px) 100vw, 480px') }} width="480" height="420" alt="" loading="lazy">
         @else
             <div class="lk-pocket__phone" data-lk-scheme="dark" aria-hidden="true"><i></i><x-lk.scene name="receipt" :height="150" /><i></i><i></i></div>
         @endif

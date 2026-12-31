@@ -6,7 +6,7 @@
             <span class="for-discount-value p-1 pl-2 pr-2 font-bold fs-13">
                 <span class="direction-ltr d-block">
                     @if ($product->discount_type == 'percent')
-                        -{{round($product->discount,(!empty($decimal_point_settings) ? $decimal_point_settings: 0))}}%
+                        -{{ percentInFigures(figure: round($product->discount,(!empty($decimal_point_settings) ? $decimal_point_settings: 0))) }}
                     @elseif($product->discount_type =='flat')
                         <bdi dir="ltr">-{{ webCurrencyConverter(amount: $product->discount) }}</bdi>
                     @endif
@@ -18,7 +18,7 @@
             <div class="d-flex align-items-center justify-content-center p-12px">
                 <div class="flash-deals-background-image">
                     <img class="__img-125px" alt=""
-                         src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}">
+                         {{ sizedPicture(getStorageImages(path: $product->thumbnail_full_url, type: 'product'), sizes: '(max-width: 767.98px) 100vw, 1200px') }}>
                 </div>
             </div>
             <div class="flash_deal_product_details pl-3 pr-3 pr-1 d-flex mt-3">

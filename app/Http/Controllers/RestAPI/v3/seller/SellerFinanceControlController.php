@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\ProductPriceChange;
 use App\Services\DeveloperPortal\ApiDoc;
 use App\Services\Marketplace\FeeSimulatorService;
+use App\Services\Marketplace\PriceChangesOfAShop;
 use App\Services\Marketplace\PricingPolicyService;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\SellerPrincipal;
@@ -15,7 +16,6 @@ use App\Services\Marketplace\SellerReconciliationService;
 use App\Utils\Helpers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 
 /**
@@ -32,6 +32,7 @@ class SellerFinanceControlController extends Controller
         private readonly FeeSimulatorService $simulator,
         private readonly PricingPolicyService $pricing,
         private readonly SellerMarketScope $markets,
+        private readonly PriceChangesOfAShop $priceChanges,
     ) {
     }
 
@@ -125,7 +126,7 @@ class SellerFinanceControlController extends Controller
         // a 500 rather than an answer. An empty page would be the wrong answer too: it says this shop's prices have never
         // changed, where the truth is that no change is recorded anywhere. `state` is the same word
         // {@see SellerAnalyticsController::index()} answers for its own absent tables, so the app has one shape to read.
-        if (!Schema::hasTable('product_price_changes')) {
+        if (!$this->priceChanges->isRecorded()) {
             return response()->json([
                 'state' => 'not_installed',
                 'total_size' => 0,
@@ -135,25 +136,12 @@ class SellerFinanceControlController extends Controller
             ], 200);
         }
 
-        $changes = ProductPriceChange::query()
-            // Scoped through the products table rather than on the denormalised seller_id, which this
-            // read never touches: that column is written by the recorder, and a row that predates it
-            // or was written by something else must not become a way to read another shop's history.
-            //
-            // And narrowed to the granted markets, which the shop clause alone does not do (K-09). This answers a ROW PER
-            // PRICE CHANGE naming its product, not one figure about the shop, so a token granted Saudi alone was reading the
-            // pricing history -- previous price, new price, who changed it and why -- of the same shop's products in every
-            // other market. Asked of the scope through an Eloquent query, because `narrowQuery()` reads the market column's
-            // name from StorefrontCatalog and checks the table carries it; `withoutGlobalScope('translate')` is the same
-            // reading `pricingPolicy()` below takes, a product read that wants no translation join.
-            ->whereIn('product_id', $this->markets->narrowQuery(
-                Product::withoutGlobalScope('translate')
-                    ->where(['added_by' => 'seller', 'user_id' => $request->seller->id])
-            )->select('id'))
-            ->when($request->filled('product_id'), fn ($query) => $query->where('product_id', (int) $request->get('product_id')))
-            ->when($request->filled('source'), fn ($query) => $query->where('source', $request->get('source')))
-            ->orderByDesc('id')
-            ->paginate(min(100, max(1, (int) $request->get('limit', 25))));
+        $changes = $this->priceChanges->page(
+            sellerId: $request->seller->id,
+            productId: $request->filled('product_id') ? (int) $request->get('product_id') : null,
+            source: $request->filled('source') ? (string) $request->get('source') : null,
+            perPage: min(100, max(1, (int) $request->get('limit', 25))),
+        );
 
         return response()->json([
             'state' => 'ok',

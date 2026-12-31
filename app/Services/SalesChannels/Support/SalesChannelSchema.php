@@ -35,6 +35,12 @@ final class SalesChannelSchema
         'inventory_reservations' => ['sales_channel', 'account_id', 'applied_to_platform_at'],
     ];
 
+    /** The same answer, asked of the database once: for what runs with every move of a shelf. */
+    public static function isInPlace(): bool
+    {
+        return once(static fn (): bool => self::ready());
+    }
+
     public static function ready(): bool
     {
         foreach (self::REQUIRED as $table) {

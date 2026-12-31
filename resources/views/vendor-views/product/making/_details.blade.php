@@ -1,6 +1,7 @@
 {{-- What the shop itself has to know: its codes, how it is counted, the tax on it, and what bringing it costs. --}}
 @php
     use App\Services\Catalog\ProductFormPrefill;
+    use App\Services\Catalog\ProductShelf;
 
     $product ??= null;
     $prefill = $product ? ProductFormPrefill::ofASellersForm(source: $product) : null;
@@ -31,12 +32,15 @@
                 <input type="number" min="1" step="1" value="{{ $product->minimum_order_qty ?? 1 }}" placeholder="1" name="minimum_order_qty" id="minimum_order_qty" inputmode="numeric"
                        data-required-msg="{{ translate('minimum_order_qty_is_required') }}" class="form-control only-number-input" required>
             </x-k.field>
+            <x-k.field class="physical_product_show" :label="translate('tell_me_when_there_are_left')" for="low_stock_at" :hint="translate('empty_means_the_number_of_the_shop')">
+                <input type="number" min="0" step="1" value="{{ old('low_stock_at', $product?->low_stock_at) }}" placeholder="{{ ProductShelf::limitOfTheShop(shopsOwn: auth('seller')->user()->stock_limit) }}" name="low_stock_at" id="low_stock_at" inputmode="numeric" class="form-control only-number-input">
+            </x-k.field>
             @if ($productWiseTax)
                 <x-k.field class="is-whole" :label="translate('Select_Vat/Tax_Rate')" for="tax-ids" required>
                     <select class="custom-select multiple-select2 multiple-select-tax-input" name="tax_ids[]" id="tax-ids" multiple="multiple" data-placeholder="{{ translate('Type_&_Select_Vat/Tax_Rate') }}">
                         <option value="all">{{ translate('All') }}</option>
                         @foreach ($taxVats as $taxVat)
-                            <option value="{{ $taxVat->id }}" @selected(in_array($taxVat->id, $taxVatIds ?? []))>{{ $taxVat->name }} ({{ $taxVat->tax_rate }}%)</option>
+                            <option value="{{ $taxVat->id }}" @selected(in_array($taxVat->id, $taxVatIds ?? []))>{{ $taxVat->name }} ({{ percentInFigures(figure: $taxVat->tax_rate) }})</option>
                         @endforeach
                     </select>
                 </x-k.field>

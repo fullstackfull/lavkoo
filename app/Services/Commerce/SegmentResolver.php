@@ -6,7 +6,6 @@ use App\Models\CustomerSegment;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -105,17 +104,13 @@ class SegmentResolver
     public function metricsFor(int $customerId): array
     {
         return Cache::remember('commerce_segment_ctx_' . $customerId, self::METRICS_TTL, function () use ($customerId) {
-            $orders = DB::table('orders')
-                ->where('customer_id', $customerId)
-                ->where('is_guest', 0)
-                ->selectRaw('COUNT(*) as orders_count, MAX(created_at) as last_order_at, COALESCE(SUM(order_amount), 0) as total_spent')
-                ->first();
+            $orders = OrdersThatCount::byCustomer(customerId: $customerId)->first();
 
             $registeredAt = User::query()->whereKey($customerId)->value('created_at');
 
             return [
                 'orders_count'            => (int) ($orders->orders_count ?? 0),
-                'days_since_last_order'   => $orders->last_order_at !== null
+                'days_since_last_order'   => ($orders->last_order_at ?? null) !== null
                     ? (int) floor(Carbon::parse($orders->last_order_at)->diffInDays(now()))
                     : null,
                 'days_since_registration' => $registeredAt !== null

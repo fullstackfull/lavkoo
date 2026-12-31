@@ -790,8 +790,12 @@ function describe(string $path, array $tests): array
         $throughAHelpersColumns = $addedToExisting !== [];
     }
 
-    $writesData = str_contains($up, 'DB::table(')
-        && (bool) preg_match('/->(insert|update|delete|upsert|updateOrInsert|truncate)\(/', $up);
+    // An `up()` that only hands its work to a private helper of its own writes what the helper writes: read from the file with `down()` cut out,
+    // as the columns above are, and only when `up()` itself names no table and no schema call.
+    $undo = methodBody($source, 'down');
+    $writer = str_contains($up, 'DB::') || str_contains($up, 'Schema::') || $undo === null ? $up : str_replace($undo, '', $source);
+    $writesData = str_contains($writer, 'DB::table(')
+        && (bool) preg_match('/->(insert|insertOrIgnore|update|delete|upsert|updateOrInsert|truncate)\(/', $writer);
     $changesIndexes = (bool) preg_match('/->(unique|index|dropUnique|dropIndex|dropPrimary)\(/', $up)
         || (bool) preg_match('/CREATE\s+(UNIQUE\s+)?INDEX|DROP\s+INDEX/i', $up)
         || (bool) preg_match('/\w*Index::(create|drop)\(/', $up);

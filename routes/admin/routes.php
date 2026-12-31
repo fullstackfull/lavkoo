@@ -1,20 +1,33 @@
 <?php
 
+use App\Http\Middleware\ScopePromotionsToStaffCountries;
+use App\Http\Controllers\Admin\Marketplace\CommissionRuleController as CommissionRuleOfTheMarketplaceController;
+use App\Http\Controllers\Admin\Marketplace\ProductChangeController;
 use App\Http\Controllers\Admin\AdvancedSearchController;
 use App\Http\Controllers\Admin\BusinessSettings\WebsiteSetupController;
 use App\Http\Controllers\Admin\ExpenseTransactionReportController;
+use App\Http\Controllers\Admin\Order\CourierCashController;
 use App\Http\Controllers\Admin\Order\OrderEditController;
+use App\Http\Controllers\Admin\Order\MarksOfAnOrderController;
+use App\Http\Controllers\Admin\Order\OrderPapersController;
+use App\Http\Controllers\Admin\Order\OrderStaffNoteController;
 use App\Http\Controllers\Admin\Order\PayLaterOrderController;
 use App\Http\Controllers\Admin\Order\PayLaterPromiseController;
+use App\Http\Controllers\Admin\Product\ProductArchiveController;
 use App\Http\Controllers\Admin\Profiles\ProfileController as PublicProfileController;
+use App\Http\Controllers\Admin\Profiles\AdviceController;
 use App\Http\Controllers\Admin\Profiles\CommissionController;
 use App\Http\Controllers\Admin\Profiles\CommissionLineController;
 use App\Http\Controllers\Admin\Profiles\CommissionRuleController;
 use App\Http\Controllers\Admin\Profiles\CommissionStatementController;
+use App\Http\Controllers\Admin\Profiles\ProfileCompareController;
 use App\Http\Controllers\Admin\Profiles\ProfileGoodsController;
 use App\Http\Controllers\Admin\Profiles\ProfileLinkController;
 use App\Http\Controllers\Admin\Profiles\ProfileMemberController;
+use App\Http\Controllers\Admin\Profiles\ProfileSettingFileController;
 use App\Http\Controllers\Admin\Profiles\ProfileSettingsController;
+use App\Http\Controllers\Admin\Profiles\ProfileStepsController;
+use App\Http\Controllers\Admin\Profiles\QuietProfilesController;
 use App\Http\Controllers\Admin\Profiles\ProfileTypeController;
 use App\Http\Controllers\Admin\Promotion\ClearanceSaleController;
 use App\Http\Controllers\Admin\Promotion\ClearanceSalePrioritySetupController;
@@ -32,6 +45,8 @@ use App\Http\Controllers\Admin\POS\CartController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DashboardFiguresController;
 use App\Http\Controllers\Admin\Auth\LoginController;
+use App\Http\Controllers\Admin\Order\ExchangeController;
+use App\Http\Controllers\Admin\Order\MoneyOfCancelledOrderController;
 use App\Http\Controllers\Admin\Order\OrderController;
 use App\Http\Controllers\Admin\OrderReportController;
 use App\Http\Controllers\Admin\Order\RefundController;
@@ -43,7 +58,12 @@ use App\Http\Controllers\Admin\EmailTemplatesController;
 use App\Http\Controllers\Admin\Product\ReviewController;
 use App\Http\Controllers\Admin\Settings\AddonController;
 use App\Http\Controllers\Admin\Settings\PagesController;
+use App\Http\Controllers\Admin\LongSheetController;
 use App\Http\Controllers\Admin\Product\ProductController;
+use App\Http\Controllers\Admin\Product\ProductFactController;
+use App\Http\Controllers\Admin\Product\ProductQuestionController;
+use App\Http\Controllers\Admin\Product\ProductSheetController;
+use App\Http\Controllers\Admin\Product\ProductsInBulkController;
 use App\Http\Controllers\Admin\ThirdParty\MailController;
 use App\Http\Controllers\Admin\Product\CategoryController;
 use App\Http\Controllers\Admin\Promotion\BannerController;
@@ -128,6 +148,9 @@ use App\Http\Controllers\Admin\Notification\PushNotificationSettingsController;
 use App\Http\Controllers\Admin\ThirdParty\MetaAppIntegrationController;
 //التكامل مع باقي المنصات////////////////////////////////////////////////////////////////// 30/8/2026
 use App\Http\Controllers\Admin\CartMarketingController;
+use App\Http\Controllers\Admin\CustomerMessagesController;
+use App\Http\Controllers\Admin\AdvertisingController;
+use App\Http\Controllers\Admin\GroupMessagesController;
 use App\Http\Controllers\Admin\ManualMessageController;
 use App\Http\Controllers\Admin\AppCarouselController;
 use App\Http\Controllers\Admin\ZenderSettingController;
@@ -168,6 +191,29 @@ Route::prefix('admin')->as('admin.')->middleware(['admin', 'actch:admin_panel'])
                 Route::get('/', 'index')->name('index');
                 Route::post('/send', 'send')->name('send');
             });
+    });
+
+    Route::prefix('customer-messages')->as('customer-messages.')->middleware('module:marketing')->controller(CustomerMessagesController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'update')->name('update');
+        Route::get('/{kind}/letter', 'letter')->name('letter');
+    });
+
+    Route::prefix('customer-messages/groups')->as('customer-messages.groups.')->middleware('module:marketing')->controller(GroupMessagesController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{message}', 'show')->name('show')->whereNumber('message');
+        Route::post('/{message}/try-out', 'tryOut')->name('try-out')->whereNumber('message');
+        Route::post('/{message}/schedule', 'schedule')->name('schedule')->whereNumber('message');
+        Route::post('/{message}/stop', 'stop')->name('stop')->whereNumber('message');
+        Route::post('/{message}/delete', 'destroy')->name('delete')->whereNumber('message');
+    });
+
+    Route::prefix('advertising')->as('advertising.')->middleware('module:marketing')->controller(AdvertisingController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/goods', 'keepOut')->name('goods');
+        Route::post('/decide', 'decide')->name('decide');
+        Route::post('/key', 'keepKey')->name('key')->middleware(['module:3rd_party_setup', 'admin_step_up', 'second_approver:credential_change']);
     });
 
     Route::prefix('app-carousel')->as('app-carousel.')->middleware('module:marketing')->controller(AppCarouselController::class)->group(function () {
@@ -308,6 +354,20 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::post('{feature}', 'turn')->name('turn')->middleware('admin_step_up');
         });
 
+    // Who may manage the shop from the phone (GCC-20): the main administrator's page alone, in every one of its addresses.
+    Route::controller(\App\Http\Controllers\Admin\Settings\PhoneAccessController::class)
+        ->prefix('settings/phone-access')->name('settings.phone-access.')->middleware(EnsureMasterAdmin::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::middleware('throttle:20,1,phone-access')->group(function () {
+                Route::post('/', 'give')->name('give');
+                Route::post('{admin}/withdraw', 'withdraw')->whereNumber('admin')->name('withdraw');
+                Route::post('{admin}/sign-out', 'signOut')->whereNumber('admin')->name('sign-out');
+                Route::post('{admin}/second-factor', 'enrol')->whereNumber('admin')->name('enrol');
+                Route::post('{admin}/second-factor/confirm', 'confirm')->whereNumber('admin')->name('confirm');
+            });
+        });
+
     /*
     | Platform policies: every rule the platform applies to itself, in one place.
     |
@@ -375,11 +435,13 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             // Named routes first: a {section} catch-all registered before these would swallow them.
             Route::get('live-feed', 'live')->name('live-feed');
             Route::get('export/{dimension}', 'export')->name('export');
+            Route::get('buyers-export', 'exportBuyers')->name('buyers-export');
             Route::get('campaign/{id}/qr', 'campaignQr')->name('campaign.qr')->whereNumber('id');
             // Writes are POSTs: creating a campaign issues a public link, and toggling one takes a
             // live link out of service. Neither belongs behind a URL a browser can prefetch.
             Route::post('campaign', 'storeCampaign')->name('campaign.store');
             Route::post('campaign/{id}/toggle', 'toggleCampaign')->name('campaign.toggle')->whereNumber('id');
+            Route::post('search-words', [\App\Http\Controllers\Admin\Telemetry\SearchWordsController::class, 'update'])->name('search-words');
             Route::get('{section}', 'index')->name('section');
         });
 
@@ -519,6 +581,33 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
         });
     });
 
+    Route::group(['prefix' => 'products/sheet', 'as' => 'products.sheet.', 'middleware' => ['module:catalog', 'money.market']], function () {
+        Route::controller(ProductSheetController::class)->group(function () {
+            Route::get('products', 'export')->name('export');
+            Route::get('{work}', 'show')->name('show');
+            Route::post('{work}/begin', 'begin')->name('begin');
+            Route::post('{work}/go-on', 'goOn')->name('go-on');
+            Route::get('{work}/refused', 'refused')->name('refused');
+        });
+    });
+
+    Route::group(['prefix' => 'products/deleted', 'as' => 'products.archive.', 'middleware' => ['module:catalog', 'money.market']], function () {
+        Route::controller(ProductArchiveController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('{archived}/restore', 'restore')->name('restore');
+        });
+    });
+    Route::group(['prefix' => 'products/in-bulk', 'as' => 'products.in-bulk.', 'middleware' => ['module:catalog', 'money.market']], function () {
+        Route::controller(ProductsInBulkController::class)->group(function () {
+            Route::get('/', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::post('preview', 'preview')->name('preview');
+            Route::get('{work}', 'show')->name('show');
+            Route::post('{work}/go-on', 'goOn')->name('go-on');
+            Route::post('{work}/take-back', 'takeBack')->name('take-back');
+        });
+    });
+
     Route::group(['prefix' => 'products', 'as' => 'products.'], function () {
         Route::controller(ProductController::class)->group(function () {
             // The reviews filter (people) and the deal-of-the-day page (marketing) both search with this one.
@@ -542,6 +631,16 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::post('delivery-syria/dispatch', 'dispatchOrder')->name('delivery-syria.dispatch');
             Route::post('delivery-syria/number', 'writeTheNumber')->name('delivery-syria.number');
         });
+        // What couriers of other companies took at the doors, beside the sheets they send of it. A 404 while its rule is off.
+        Route::controller(CourierCashController::class)->prefix('courier-cash')->name('courier-cash.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('count-from', 'countFrom')->name('count-from');
+            Route::get('courier', 'courier')->name('courier');
+            Route::post('sheets', 'take')->middleware('throttle:20,1')->name('take');
+            Route::get('sheets/{statement}', 'sheet')->whereNumber('statement')->name('sheet');
+            Route::post('sheets/{statement}/take-back', 'takeBack')->whereNumber('statement')->name('take-back');
+            Route::post('by-hand', 'writeByHand')->name('by-hand');
+        });
         // The money a buy-now-pay-later provider has promised for one order. No order has these while gcc.payments.bnpl.mode is off.
         Route::controller(PayLaterOrderController::class)->prefix('pay-later/{id}')->name('pay-later.')->whereNumber('id')->middleware('admin_step_up')->group(function () {
             Route::post('capture', 'capture')->name('capture');
@@ -555,12 +654,16 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::post('{attempt}/cancel', 'cancel')->whereNumber('attempt')->name('cancel')->middleware('admin_step_up');
             Route::post('{attempt}/refund', 'refund')->whereNumber('attempt')->name('refund')->middleware('admin_step_up');
         });
+        Route::post('staff-note', [OrderStaffNoteController::class, 'store'])->name('staff-note');
+        // The papers of the orders that were ticked in the list, in one file.
+        Route::get('papers', [OrderPapersController::class, 'show'])->name('papers');
         Route::controller(OrderController::class)->group(function () {
             Route::get('list/{status}', 'index')->name('list');
             Route::get('export-excel/{status}', 'exportList')->name('export-excel');
             // Opened from the order screens (orders), the POS order screen (pos) and the customer and vendor views (people): the list takes the place of the group's permission.
             Route::get('generate-invoice/{id}', 'generateInvoice')->name('generate-invoice')->withoutMiddleware(['module:orders'])->middleware('module:orders,pos,people');
             Route::get('details/{id}', 'getView')->name('details');
+            Route::post('marks/{id}', [MarksOfAnOrderController::class, 'decide'])->name('marks')->whereNumber('id');
             Route::get('quick-view/{id}', 'getQuickView')->name('quick-view')->whereNumber('id');
             Route::post('address-update', 'updateAddress')->name('address-update'); // update address from order details
             Route::post('update-deliver-info', 'updateDeliverInfo')->name('update-deliver-info');
@@ -611,6 +714,16 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::post('{value}/status', 'status')->name('status');
             Route::post('{value}/delete', 'delete')->name('delete');
         });
+    });
+
+    // What a product tells of itself: ingredients, how to use, skin type
+    Route::controller(ProductFactController::class)->prefix('product-facts')->name('product-facts.')->middleware('module:catalog')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('new', 'create')->name('create');
+        Route::post('new', 'store')->name('store');
+        Route::get('{fact}', 'edit')->name('edit');
+        Route::post('{fact}', 'update')->name('update');
+        Route::post('{fact}/delete', 'delete')->name('delete');
     });
 
     // Brand
@@ -721,6 +834,12 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
         });
     });
 
+    // The long lists a person of the team asked for, each one's own: no module is asked, for a list of any of them may be among these
+    Route::controller(LongSheetController::class)->prefix('long-sheets')->name('long-sheets.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('{id}', 'download')->whereNumber('id')->name('download');
+    });
+
     Route::group(['prefix' => 'report', 'as' => 'report.', 'middleware' => ['module:reports']], function () {
         Route::controller(InhouseProductSaleController::class)->group(function () {
             Route::get('inhouse-product-sale', 'index')->name('inhouse-product-sale');
@@ -740,7 +859,8 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::post('bulk-status', 'bulkUpdateStatus')->name('bulk-status');
             Route::get('export', 'exportList')->name('export');
 
-            Route::post('sales-commission-update/{id}', 'updateSalesCommission')->name('sales-commission-update');
+            Route::post('sales-commission-update/{id}', 'updateSalesCommission')->name('sales-commission-update')
+                ->middleware(['admin_step_up', 'second_approver:commission_rate']);
             Route::get('order-details/{order_id}/{vendor_id}', 'getOrderDetailsView')->name('order-details');
             Route::get('view/{id}/{tab?}', 'getView')->name('view');
             Route::post( 'update_setting/{id}', 'updateSetting')->name('update-setting');
@@ -805,6 +925,12 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             });
             Route::get('ledger/{sellerId}', 'ledger')->whereNumber('sellerId')->name('ledger');
         });
+        Route::controller(\App\Http\Controllers\Admin\Marketplace\SettlementPapersController::class)->prefix('settlements')->name('settlements.')->group(function () {
+            Route::post('bank-file', 'bankFile')->name('bank-file');
+            Route::post('days/{sellerId}', 'chooseDays')->whereNumber('sellerId')->name('days');
+            Route::post('{id}/commission-invoice', 'writeInvoice')->whereNumber('id')->name('write-invoice');
+            Route::get('commission-invoices/{invoice}', 'printInvoice')->whereNumber('invoice')->name('commission-invoice');
+        });
 
         // Admin lifecycle for seller-initiated ledger payouts: review/approve, mark paid, or reject
         // (releasing the reservation). The seller side shipped without this, leaving requested payouts
@@ -833,7 +959,16 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             });
         });
 
-        // Per-category governance (spec item 10): return window, tax class, required attributes and a
+        Route::group(['prefix' => 'product-changes', 'as' => 'product-changes.'], function () {
+            Route::controller(ProductChangeController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('{product}/{change}', 'show')->whereNumber(['product', 'change'])->name('show');
+                Route::post('{product}/{change}/accept', 'accept')->whereNumber(['product', 'change'])->name('accept');
+                Route::post('{product}/{change}/refuse', 'refuse')->whereNumber(['product', 'change'])->name('refuse');
+            });
+        });
+
+        // Per-category governance (spec item 10): return window, required attributes and a
         // moderation flag, each inheriting the global default when left blank.
         Route::group(['prefix' => 'category-governance', 'as' => 'category-governance.'], function () {
             Route::controller(\App\Http\Controllers\Admin\Marketplace\CategoryGovernanceController::class)->group(function () {
@@ -970,7 +1105,9 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::controller(\App\Http\Controllers\Admin\Marketplace\BatchController::class)->group(function () {
                 Route::get('/', 'index')->name('index');
                 Route::post('/', 'store')->name('store');
+                Route::get('{id}', 'show')->whereNumber('id')->name('show');
                 Route::post('{id}/write-off', 'writeOff')->whereNumber('id')->name('write-off');
+                Route::post('{id}/call-back', 'callBack')->whereNumber('id')->name('call-back');
             });
         });
 
@@ -1013,12 +1150,15 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
         // by scope (global/category/vendor/product) and priority. Non-breaking: no active rule leaves the
         // engine on its legacy flat percentage.
         Route::group(['prefix' => 'commission-rules', 'as' => 'commission-rules.'], function () {
-            Route::controller(\App\Http\Controllers\Admin\Marketplace\CommissionRuleController::class)->group(function () {
+            Route::controller(CommissionRuleOfTheMarketplaceController::class)->group(function () {
                 Route::get('/', 'index')->name('index');
-                Route::post('/', 'store')->name('store');
-                Route::post('{id}/toggle', 'toggle')->whereNumber('id')->name('toggle');
-                Route::put('{id}', 'update')->whereNumber('id')->name('update');
-                Route::delete('{id}', 'destroy')->whereNumber('id')->name('destroy');
+                Route::get('find', 'find')->name('find');
+                Route::middleware(['admin_step_up', 'second_approver:commission_rate'])->group(function () {
+                    Route::post('/', 'store')->name('store');
+                    Route::post('{id}/toggle', 'toggle')->whereNumber('id')->name('toggle');
+                    Route::put('{id}', 'update')->whereNumber('id')->name('update');
+                    Route::delete('{id}', 'destroy')->whereNumber('id')->name('destroy');
+                });
             });
         });
 
@@ -1125,6 +1265,11 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::post('add-review-reply', 'addReviewReply')->name('add-review-reply');
             Route::any('search-vendor', 'searchVendor')->name('search-vendor');
         });
+        Route::controller(ProductQuestionController::class)->prefix('questions')->name('questions.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('{question}/show', 'show')->whereNumber('question')->name('show');
+            Route::post('{question}/hide', 'hide')->whereNumber('question')->name('hide');
+        });
     });
 
     // Coupon
@@ -1132,9 +1277,23 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
     Route::prefix('profiles')->name('profiles.')->middleware('module:marketing')->group(function () {
         Route::controller(ProfileSettingsController::class)->prefix('settings')->name('settings.')->group(function () {
             Route::post('go-back/{revision}', 'goBack')->whereNumber('revision')->name('go-back');
-            Route::get('{step?}/{id?}', 'show')->whereIn('step', ['type', 'profile'])->whereNumber('id')->name('show');
-            Route::post('save/{step?}/{id?}', 'save')->whereIn('step', ['type', 'profile'])->whereNumber('id')->name('save');
-            Route::post('drop-draft/{step?}/{id?}', 'dropDraft')->whereIn('step', ['type', 'profile'])->whereNumber('id')->name('drop-draft');
+            Route::get('{step?}/{id?}', 'show')->whereIn('step', ['country', 'theme', 'type', 'profile'])->whereAlphaNumeric('id')->name('show');
+            Route::post('save/{step?}/{id?}', 'save')->whereIn('step', ['country', 'theme', 'type', 'profile'])->whereAlphaNumeric('id')->name('save');
+            Route::post('drop-draft/{step?}/{id?}', 'dropDraft')->whereIn('step', ['country', 'theme', 'type', 'profile'])->whereAlphaNumeric('id')->name('drop-draft');
+        });
+        Route::controller(QuietProfilesController::class)->prefix('quiet')->name('quiet.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'hide')->name('hide');
+        });
+        Route::get('steps', [ProfileStepsController::class, 'index'])->name('steps.index');
+        Route::controller(ProfileSettingFileController::class)->prefix('settings-file')->name('settings-file.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('take-out', 'takeOut')->name('take-out');
+            Route::post('bring-in', 'bringIn')->name('bring-in');
+            Route::get('{file}', 'show')->whereNumber('file')->name('show');
+            Route::post('{file}/agree', 'agree')->whereNumber('file')->name('agree');
+            Route::post('{file}/throw-away', 'throwAway')->whereNumber('file')->name('throw-away');
+            Route::post('{file}/take-back', 'takeBack')->whereNumber('file')->name('take-back');
         });
         Route::controller(ProfileTypeController::class)->prefix('types')->name('types.')->group(function () {
             Route::get('/', 'index')->name('index');
@@ -1144,6 +1303,8 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::get('/', 'index')->name('index');
             Route::post('invite', 'invite')->name('invite');
             Route::post('applications', 'takeFromTheApplications')->name('applications');
+            Route::post('asking/{asking}/accept', 'accept')->whereNumber('asking')->name('accept');
+            Route::post('asking/{asking}/refuse', 'refuse')->whereNumber('asking')->name('refuse');
             Route::post('{member}/allow', 'allow')->whereNumber('member')->name('allow');
             Route::post('{member}/link', 'newLink')->whereNumber('member')->name('link');
             Route::post('{member}/stop', 'stop')->whereNumber('member')->name('stop');
@@ -1152,6 +1313,10 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::post('changes/{change}/approve', 'approve')->whereNumber('change')->name('approve');
             Route::post('changes/{change}/send-back', 'sendBack')->whereNumber('change')->name('send-back');
             Route::post('changes/{change}/look', 'look')->whereNumber('change')->name('look');
+        });
+        Route::controller(ProfileCompareController::class)->prefix('comparison')->name('compared.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('export', 'export')->name('export');
         });
         Route::controller(ProfileGoodsController::class)->name('goods.')->group(function () {
             Route::get('find-goods', 'find')->name('find');
@@ -1176,6 +1341,12 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::post('{profile}', 'update')->whereNumber('profile')->name('update');
         });
         Route::post('{profile}/look', [ProfileSettingsController::class, 'lookAt'])->whereNumber('profile')->name('look');
+    });
+
+    // What the figures of those people suggest. A permission of its own, and not there while the shop has it off.
+    Route::controller(AdviceController::class)->prefix('creator-advice')->name('creator-advice.')->middleware('module:creator_advice')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('words/{profile}', 'words')->whereNumber('profile')->middleware('throttle:10,1')->name('words');
     });
 
     // What those people earn. A permission of its own that nobody holds but the master role, and no page of it is there while the shop has it off.
@@ -1303,6 +1474,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::post('delete', 'delete')->name('delete');
             Route::post('update-status', 'updateStatus')->name('update-status');
             Route::post('resend-notification', 'resendNotification')->name('resend-notification');
+            Route::get('pages', 'pages')->name('pages')->middleware(ScopePromotionsToStaffCountries::class);
         });
     });
 
@@ -2075,6 +2247,7 @@ Route::post(
                     Route::post('index', 'update');
                     Route::delete('index', 'delete');
                     Route::delete('delete-selected-error-logs', 'deleteSelectedErrorLogs')->name('delete-selected-error-logs');
+                    Route::post('recording', 'updateRecording')->name('recording');
                 });
             });
         });
@@ -2161,6 +2334,11 @@ Route::post(
 
     Route::group(['prefix' => 'refund-section', 'as' => 'refund-section.', 'middleware' => ['module:orders']], function () {
         Route::group(['prefix' => 'refund', 'as' => 'refund.'], function () {
+            Route::controller(MoneyOfCancelledOrderController::class)->prefix('cancelled-orders')->name('cancelled-orders.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::post('{order}/give-back', 'giveBack')->whereNumber('order')->name('give-back')->middleware('admin_step_up');
+            });
+            Route::post('send-another/{id}', [ExchangeController::class, 'send'])->whereNumber('id')->name('send-another');
             Route::controller(RefundController::class)->group(function () {
                 Route::get('list/{status}', 'index')->name('list');
                 Route::get('export/{status}', 'exportList')->name('export');

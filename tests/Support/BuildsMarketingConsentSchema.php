@@ -185,6 +185,8 @@ trait BuildsMarketingConsentSchema
             $table->unsignedBigInteger('customer_id')->nullable();
             $table->boolean('is_guest')->default(false);
             $table->string('email');
+            $table->string('channel', 16)->default('email');
+            $table->string('currency', 8)->nullable();
             $table->integer('stage')->default(1);
             $table->decimal('cart_value', 24, 3)->default(0);
             $table->integer('item_count')->default(0);

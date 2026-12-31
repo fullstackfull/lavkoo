@@ -9,7 +9,7 @@
         <x-letter.press :href="$shopUrl">{{ translate('shop_now') }}</x-letter.press>
     </x-letter.body>
     <x-letter.closing :shop="$companyName">
-        <p {{ LetterLook::of(part: 'foot-said') }}>{{ translate('you_receive_this_newsletter_because_you_signed_up_for_it') }}</p>
+        <p {{ LetterLook::of(part: 'foot-said') }}>{{ translate('you_receive_this_because_you_agreed_to_offers_and_news') }}</p>
         <p {{ LetterLook::of(part: 'foot-said') }}><a href="{{ $unsubscribeUrl }}" {{ LetterLook::of(part: 'foot-stop') }}>{{ translate('stop_offers_and_news_by_email') }}</a></p>
     </x-letter.closing>
 </x-letter>

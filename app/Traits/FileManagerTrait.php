@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use App\Services\DigitalProductFileService;
+use App\Services\Media\UploadedPictures;
 use App\Utils\InstallationDisk;
 use App\Utils\PlainFileName;
 use App\Utils\SharedProductFile;
@@ -40,20 +41,21 @@ trait FileManagerTrait
                 $imageName = Carbon::now()->toDateString() . "-" . uniqid() . ".gif";
                 Storage::disk($storage)->put($dir . $imageName, file_get_contents($image));
             } else {
-                if (in_array(request()->ip(), ['127.0.0.1', '::1']) && !(imagetypes() & IMG_WEBP) || env('APP_DEBUG') && !(imagetypes() & IMG_WEBP)) {
+                if (in_array(request()->ip(), ['127.0.0.1', '::1']) && !(imagetypes() & IMG_WEBP) || config('app.debug') && !(imagetypes() & IMG_WEBP)) {
                     $format = 'png';
                 }
                 if (!StoredFileExtension::isRasterImage($image)) {
                     throw ValidationException::withMessages(['image' => translate('the_file_is_not_a_supported_image')]);
                 }
                 try {
-                    $imageWebp = Image::make($image)->encode($format);
+                    $imageWebp = UploadedPictures::withinReason(Image::make($image))->encode($format);
                 } catch (NotReadableException) {
                     throw ValidationException::withMessages(['image' => translate('the_file_is_not_a_supported_image')]);
                 }
                 $imageName = Carbon::now()->toDateString() . "-" . uniqid() . "." . $format;
                 Storage::disk($storage)->put($dir . $imageName, $imageWebp);
                 $imageWebp->destroy();
+                UploadedPictures::makeAfterThePage(path: $dir . $imageName);
             }
         } else {
             $imageName = 'def.png';
@@ -141,6 +143,7 @@ trait FileManagerTrait
             Storage::disk($storage)->makeDirectory($dir);
         }
         Storage::disk($storage)->put($dir . $copyName, Storage::disk($sourceDisk)->get($dir . $fileName));
+        UploadedPictures::makeAfterThePage(path: $dir . $copyName);
         Cache::forget('cache_all_files_for_public_storage');
         cacheRemoveByType(type: 'file_manager');
 
@@ -215,6 +218,7 @@ trait FileManagerTrait
         $stored = array_filter($filePaths, fn (string $filePath): bool => PlainFileName::staysInside(path: $filePath) && $this->checkFileExists(filePath: $filePath)['status']);
         foreach (array_diff($stored, SharedProductFile::sharedAmong(paths: $stored)) as $filePath) {
             Storage::disk($this->checkFileExists(filePath: $filePath)['disk'])->delete($filePath);
+            UploadedPictures::forget(path: $filePath);
             app(DigitalProductFileService::class)->deletePrivateCopy(path: $filePath);
         }
     }

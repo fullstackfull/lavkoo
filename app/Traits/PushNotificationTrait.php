@@ -9,6 +9,8 @@ use App\Services\Notification\NotificationAttemptLog;
 use App\Services\Notification\NotificationProfiles;
 use App\Services\Notification\MarketNotificationText;
 use App\Services\Notification\MessageIdentity;
+use App\Services\Notification\PartForAndroid;
+use App\Services\Notification\MessageLanguage;
 use App\Services\Notification\PartForBrowsers;
 use App\Services\Notification\SellerPhone;
 use App\Services\Notification\SellerPhones;
@@ -20,7 +22,10 @@ use App\Models\NotificationMessage;
 use App\Models\Order;
 use App\Models\ReferralCustomer;
 use App\Models\User;
+use Closure;
 use Exception;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Pool;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Throwable;
@@ -28,6 +33,12 @@ use Throwable;
 trait PushNotificationTrait
 {
     use CommonTrait;
+
+    private const SECONDS_TO_REACH_THE_PUSH_SERVICE = 3;
+
+    private const SECONDS_TO_ANSWER_A_PUSH = 8;
+
+    private const PUSHES_AT_ONCE = 10;
 
     /**
      * The two keys `config('gcc.notifications.vendor_due_payment_and_refund_request')` adds to the map, each reading the
@@ -66,6 +77,7 @@ trait PushNotificationTrait
                         'image' => '',
                         'type' => 'order',
                         'message_key' => $key,
+                        PartForAndroid::NAMED_BY => PartForAndroid::ORDERS,
                     ] + OrderNotificationContext::marketOf(order: $order);
                     $this->sendPushNotificationToDevice($fcmToken, $postData);
                 }
@@ -87,6 +99,7 @@ trait PushNotificationTrait
                         'image' => '',
                         'type' => 'referral_code_used',
                         'message_key' => $key,
+                        PartForAndroid::NAMED_BY => PartForAndroid::OFFERS,
                     ];
                     $this->sendPushNotificationToDevice($fcmToken, $postData);
                 }
@@ -227,7 +240,7 @@ trait PushNotificationTrait
                         $messageFromType = '';
                     }
                     $data = [
-                        'title' => translate('message'),
+                        'title' => app(MessageLanguage::class)->write(language: $lang, callback: static fn (): string => translate('message')),
                         'description' => $value,
                         'order_id' => '',
                         'image' => '',
@@ -236,6 +249,7 @@ trait PushNotificationTrait
                         'notification_key' => $key,
                         'notification_from' => $messageFromType,
                         'page' => $type === 'seller' ? route('vendor.messages.index', $messageFromType === 'delivery_man' ? 'delivery-man' : 'customer') : null,
+                        PartForAndroid::NAMED_BY => $type === 'customer' ? PartForAndroid::CHAT : null,
                     ];
                     $this->sendChattingPushNotificationToDevice($fcm_token, $data);
                 }
@@ -272,6 +286,7 @@ trait PushNotificationTrait
                 'image' => '',
                 'type' => 'block',
                 'message_key' => $key,
+                PartForAndroid::NAMED_BY => $type === 'customer' ? PartForAndroid::ORDERS : null,
             ];
             $this->sendPushNotificationToDevice($fcmToken, $data);
         }
@@ -441,8 +456,12 @@ trait PushNotificationTrait
 
     protected function sendPushNotificationToMultipleDevices(array $tokens, array $data): void
     {
-        foreach (array_unique(array_filter($tokens)) as $token) {
-            $this->sendPushNotificationToDevice($token, $data);
+        foreach (array_chunk(array_unique(array_filter($tokens)), self::PUSHES_AT_ONCE) as $some) {
+            $messages = array_map(fn (string $token): array => $this->messageToOneDevice($token, $data), $some);
+
+            foreach ($this->postTogether(messages: $messages) as $place => $answer) {
+                $this->askThePushService(data: $messages[$place], isAMessageOfItsOwn: true, answered: static fn (): mixed => $answer);
+            }
         }
     }
 
@@ -491,8 +510,11 @@ trait PushNotificationTrait
             'recipient_type' => (string)($data['recipient_type'] ?? ''),
         ];
 
-        if (isset($data['storefront']) && (string) $data['storefront'] !== '') {
-            $deviceData['storefront'] = (string) $data['storefront'];
+        // Said only where there is something to say: an app that never heard of a key is sent the message it always was.
+        foreach (['storefront', 'product_id', 'slug', 'status', 'opens', 'told_when_opened'] as $key) {
+            if (isset($data[$key]) && (string) $data[$key] !== '') {
+                $deviceData[$key] = (string) $data[$key];
+            }
         }
 
         return $deviceData + $this->theMoneyTheAmountInThisPayloadIsWrittenIn(deviceData: $deviceData);
@@ -574,7 +596,7 @@ trait PushNotificationTrait
                         ]
                     ]
                 ]
-            ] + app(PartForBrowsers::class)->opening(page: $data['page'] ?? null)
+            ] + PartForAndroid::inTheChannel(channel: $data[PartForAndroid::NAMED_BY] ?? null) + app(PartForBrowsers::class)->opening(page: $data['page'] ?? null)
         ];
     }
 
@@ -617,7 +639,7 @@ trait PushNotificationTrait
                         ]
                     ]
                 ]
-            ] + app(PartForBrowsers::class)->opening(page: $data['page'] ?? null)
+            ] + PartForAndroid::inTheChannel(channel: $data[PartForAndroid::NAMED_BY] ?? null) + app(PartForBrowsers::class)->opening(page: $data['page'] ?? null)
         ];
         return $this->sendNotificationToHttp($postData);
     }
@@ -649,7 +671,7 @@ trait PushNotificationTrait
                     'auction_product_name' => (string)($data['auction_product_name'] ?? ''),
                     'auction_product_thumbnail_full_url' => (string)($data['auction_product_thumbnail_full_url'] ?? ''),
                     'is_read'          => '0',
-                ],
+                ] + (empty($data['link']) ? [] : ['link' => (string)$data['link']]),
                 'notification' => [
                     'title' => (string)($data['title'] ?? ''),
                     'body' => (string)($data['description'] ?? ''),
@@ -661,7 +683,9 @@ trait PushNotificationTrait
                         ]
                     ]
                 ]
-            ] + app(PartForBrowsers::class)->openingTheShopOf(audience: $condition ?? $topic)
+            ] + PartForAndroid::inTheChannel(channel: PartForAndroid::OFFERS)
+                + app(PartForBrowsers::class)->opening(page: $data['link'] ?? null)
+                + app(PartForBrowsers::class)->openingTheShopOf(audience: $condition ?? $topic)
         ];
 
         // One message has one address: the push service refuses a message that names both.
@@ -701,8 +725,11 @@ trait PushNotificationTrait
         return is_object($answer) && method_exists($answer, 'successful') ? (bool) $answer->successful() : $answer !== false && $answer !== null;
     }
 
-    /** @param bool $isAMessageOfItsOwn whether it is sent also where one like it, about the same order, was sent before */
-    private function askThePushService(array|null $data, bool $isAMessageOfItsOwn = false): mixed
+    /**
+     * @param bool $isAMessageOfItsOwn whether it is sent also where one like it, about the same order, was sent before
+     * @param Closure():mixed|null $answered what the service said to the first attempt, where it left together with others
+     */
+    private function askThePushService(array|null $data, bool $isAMessageOfItsOwn = false, ?Closure $answered = null): mixed
     {
         // Every attempt is stored and, where the operator has raised the budget, retried (I1-09). This method used to catch `Exception`
         // and return false, so a market whose Firebase service account had been revoked sent nothing and told nobody: there was no row,
@@ -716,7 +743,12 @@ trait PushNotificationTrait
             templateKey: is_array($data) ? (string) ($data['message']['data']['type'] ?? 'push') : 'push',
             recipientType: $recipientType,
             sentTo: $sentTo,
-            send: fn (): mixed => $this->postOnePush($data),
+            send: function () use ($data, &$answered): mixed {
+                $attempt = $answered ?? fn (): mixed => $this->postOnePush($data);
+                $answered = null;
+
+                return $attempt();
+            },
             succeeded: self::wasTaken(...),
             // What this push is ABOUT, read out of the payload the caller has already built, so no sender had to be changed to gain a
             // message identity (I1-09). A payload that names no order, refund or auction names no business event, and such a push -- a
@@ -762,19 +794,51 @@ trait PushNotificationTrait
     private function postOnePush(array|null $data): mixed
     {
         try {
-            $market = app(NotificationProfiles::class)->for(channel: NotificationProfiles::PUSH)?->credential('service_account');
-            $key = is_array($market) ? $market : (array) getWebConfig('push_notification_key');
-            if (isset($key['project_id'])) {
-                $url = 'https://fcm.googleapis.com/v1/projects/' . $key['project_id'] . '/messages:send';
-                $headers = [
-                    'Authorization' => 'Bearer ' . $this->getAccessToken($key),
-                    'Content-Type' => 'application/json',
-                ];
-            }
-            return Http::withHeaders($headers)->post($url, $data);
+            $door = $this->doorOfThePushService();
+
+            return $door === null ? false : self::withinALimit(call: Http::withHeaders($door['headers']))->post($door['url'], $data);
         } catch (Exception $exception) {
             return false;
         }
+    }
+
+    /**
+     * @param list<array<string, mixed>> $messages
+     * @return list<mixed> the answer to each, in the order of the messages; false for one that brought none
+     */
+    private function postTogether(array $messages): array
+    {
+        try {
+            $door = $this->doorOfThePushService();
+            $answers = $door === null ? [] : Http::pool(static fn (Pool $pool): array => array_map(
+                static fn (array $message): mixed => self::withinALimit(call: $pool->withHeaders($door['headers']))->post($door['url'], $message),
+                $messages,
+            ));
+        } catch (Exception $exception) {
+            $answers = [];
+        }
+
+        return array_map(
+            static fn (int $place): mixed => ($answers[$place] ?? false) instanceof Throwable ? false : $answers[$place] ?? false,
+            array_keys($messages),
+        );
+    }
+
+    /** @return array{url: string, headers: array<string, string>}|null */
+    private function doorOfThePushService(): ?array
+    {
+        $market = app(NotificationProfiles::class)->for(channel: NotificationProfiles::PUSH)?->credential('service_account');
+        $key = is_array($market) ? $market : (array) getWebConfig('push_notification_key');
+
+        return isset($key['project_id']) ? [
+            'url' => 'https://fcm.googleapis.com/v1/projects/' . $key['project_id'] . '/messages:send',
+            'headers' => ['Authorization' => 'Bearer ' . $this->getAccessToken($key), 'Content-Type' => 'application/json'],
+        ] : null;
+    }
+
+    private static function withinALimit(PendingRequest $call): PendingRequest
+    {
+        return $call->connectTimeout(self::SECONDS_TO_REACH_THE_PUSH_SERVICE)->timeout(self::SECONDS_TO_ANSWER_A_PUSH);
     }
 
     protected function getAccessToken($key): string|null
@@ -799,7 +863,7 @@ trait PushNotificationTrait
             openssl_sign($unsignedJwt, $signature, $key['private_key'], OPENSSL_ALGO_SHA256);
             $jwt = $unsignedJwt . '.' . base64_encode($signature);
 
-            $response = Http::asForm()->post('https://oauth2.googleapis.com/token', [
+            $response = self::withinALimit(call: Http::asForm())->post('https://oauth2.googleapis.com/token', [
                 'grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer',
                 'assertion' => $jwt,
             ]);

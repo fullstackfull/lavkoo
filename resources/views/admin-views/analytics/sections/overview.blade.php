@@ -12,11 +12,11 @@
                 @if ($visits['change_pct'] === null){{ translate('no_baseline') }}
                 @elseif ($visits['change_pct'] == 0){{ translate('as_many_as_before') }}
                 @else
-                    {{ $visits['change_pct'] > 0 ? translate('more_than_before_by') : translate('less_than_before_by') }} <bdi class="k-num">{{ abs($visits['change_pct']) }}%</bdi>
+                    {{ $visits['change_pct'] > 0 ? translate('more_than_before_by') : translate('less_than_before_by') }} <bdi class="k-num">{{ percentInFigures(figure: abs($visits['change_pct'])) }}</bdi>
                 @endif
             </p>
             <dl>
-                <div><dt>{{ translate('visitors') }}</dt><dd class="k-num" data-k-metric="visitors">@if ($totals['visitors']['approximate'] ?? null)&ge;@endif{{ number_format($totals['visitors']['value']) }}</dd></div>
+                <div><dt>{{ translate('visitors') }}</dt><dd class="k-num" data-k-metric="visitors">@if ($totals['visitors']['approximate'] ?? null)&ge;@endif{{ $totals['visitors']['value'] === null ? '—' : number_format($totals['visitors']['value']) }}</dd></div>
                 <div><dt>{{ translate('pageviews') }}</dt><dd class="k-num" data-k-metric="pageviews">{{ number_format($totals['pageviews']['value']) }}</dd></div>
                 <div class="is-lit"><dt>{{ translate('orders') }}</dt><dd class="k-num" data-k-metric="orders">{{ number_format($totals['orders']['value']) }}</dd></div>
             </dl>
@@ -31,7 +31,7 @@
             </ul>
         </div>
         @if ($totals['visitors']['approximate'] ?? null)
-            <p class="k-day-stage__floor">{{ translate('app_visits_could_only_be_identified_by_network_so_devices_sharing_one_count_once') }}: {{ number_format($totals['visitors']['approximate']['sessions']) }} ({{ $totals['visitors']['approximate']['share_pct'] }}%)</p>
+            <p class="k-day-stage__floor">{{ translate('app_visits_could_only_be_identified_by_network_so_devices_sharing_one_count_once') }}: {{ number_format($totals['visitors']['approximate']['sessions']) }} ({{ percentInFigures(figure: $totals['visitors']['approximate']['share_pct']) }})</p>
         @endif
     @else
         @include('admin-views.analytics.sections._empty', ['state' => $totals['state'] ?? 'no_traffic'])

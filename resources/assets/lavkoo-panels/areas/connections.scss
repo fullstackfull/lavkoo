@@ -333,6 +333,7 @@
 @import "connections/accounts";
 @import "connections/writer";
 @import "connections/books";
+@import "connections/adverts";
 
 // ---- what holds on every page of the area: a hint stands on the side its own letters begin, a short word still makes a button, a password is as wide as a password
 [dir="rtl"] :is([dir="ltr"], [dir="ltr"] *):is(input, textarea)::placeholder { unicode-bidi: plaintext; text-align: start; }

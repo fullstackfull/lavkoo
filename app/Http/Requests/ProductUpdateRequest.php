@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Rules\StoredFileNames;
+use App\Services\Catalog\ReorderPoint;
 use App\Traits\ResponseHandler;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -17,6 +18,7 @@ use App\Http\Requests\Concerns\RefusesWhatBothProductFormsRefuse;
 use App\Services\Catalog\CostOfTheGoods;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Catalog\ProductVariantSku;
+use App\Services\Catalog\WhatACategoryAsksOfAProduct;
 use App\Services\Catalogue\PostedProductFigures;
 use App\Services\Marketplace\ShelfCountedByHand;
 
@@ -75,20 +77,14 @@ class ProductUpdateRequest extends FormRequest
             'discount_type' => 'required|in:percent,flat',
             'shipping_cost' => 'required_if:product_type,==,physical|gt:-1',
             'minimum_order_qty' => 'required|numeric|min:1',
+            ReorderPoint::COLUMN => ReorderPoint::RULE,
             'code' => [
                 'required',
                 'regex:/^[a-zA-Z0-9]+$/',
                 'max:20',
                 $codeScope->uniqueRuleForCode(country: $country, ignoreProductId: $product->id),
             ],
-            // The barcode comes off a box, not from us: optional, and unique inside the product's country, so
-            // two products of one country can never answer the same scan.
-            'barcode' => [
-                'nullable',
-                'regex:/^[a-zA-Z0-9\-]+$/',
-                'max:64',
-                $codeScope->uniqueRuleForBarcode(country: $country, ignoreProductId: $product->id),
-            ],
+            'barcode' => $codeScope->rulesForBarcode(country: $country, sellerId: $product->added_by === 'seller' ? (int) $product->user_id : null, ignoreProductId: $product->id),
             CostOfTheGoods::FIELD => CostOfTheGoods::RULE,
             'video_url' => 'nullable|url',
             'existing_thumbnail' => [new StoredFileNames()],
@@ -140,6 +136,7 @@ class ProductUpdateRequest extends FormRequest
             function (Validator $validator) {
                 $this->validateBrandEntitlement($validator);
                 $this->refuseVariantSkusAlreadyInUse($validator);
+                app(WhatACategoryAsksOfAProduct::class)->refuse(validator: $validator, request: $this, productId: (int) $this->route('id'));
 
                 $this->refuseADescriptionThatIsOnlyMarkup($validator);
 

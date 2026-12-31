@@ -12,7 +12,7 @@ use Tests\TestCase;
 /**
  * The AI auto-fill helpers of the auction form answer a REFUSAL where the auction add-on is not installed, not a fault.
  *
- * `modules_statuses.json` enables five modules and two of their directories are in no checkout of this repository: `Modules/Gateways`
+ * `modules_statuses.json` names five modules and two of their directories are in no checkout of this repository: `Modules/Gateways`
  * is ignored at `.gitignore:25`, and `Modules/Auction` was never committed at all -- `git log --all -- Modules/Auction` is zero
  * commits -- because both are bought and dropped in per installation. So an installation without the auction add-on is not a
  * hypothetical: it is this repository, every CI run of it, and every developer's checkout.

@@ -56,7 +56,7 @@ jobs:
         with:
           # The merge-base needs both sides; a shallow clone of the head alone cannot name what changed.
           fetch-depth: 0
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
           coverage: none
@@ -88,7 +88,7 @@ jobs:
         php: ['8.2', '8.3']
     steps:
       - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ matrix.php }}
           coverage: none
@@ -146,7 +146,7 @@ jobs:
             pattern: '/^Tests.Feature.[N-Z]/'
     steps:
       - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ matrix.php }}
           extensions: ${{ env.PHP_EXTENSIONS }}
@@ -337,7 +337,10 @@ jobs:
             # tests/Feature/Marketplace, tests/Feature/Payments and tests/Feature/Pos have groups of their own below and are not repeated here.
             # tests/Feature/AI adds up what every seller has had written, tests/Feature/Support reads who waits for an answer. MEASURED 2026-12-28 on
             # MariaDB 10.11.14 with DB_STRICT_TESTS=1: 2 and 12 tests, green, 1.6s and 6.4s.
-            paths: tests/Feature/AI tests/Feature/Api tests/Feature/Auth tests/Feature/Blog tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Currency tests/Feature/Inventory tests/Feature/Monitoring tests/Feature/Profiles tests/Feature/Payment tests/Feature/Permissions tests/Feature/Referral tests/Feature/Refund tests/Feature/Shipping tests/Feature/Support tests/Feature/Web tests/Feature/Console tests/Feature/Vendor tests/Unit/Commerce tests/Unit/DeliveryMan tests/Unit/Architecture tests/Unit/Customer tests/Unit/Http tests/Unit/Loyalty tests/Unit/Marketplace tests/Unit/PlatformAdmin tests/Unit/Security tests/Unit/Utils tests/Unit/Wallet
+            # tests/Feature/CourierCash is the cash a rider brings back, tests/Feature/Orders the payment and the edits of an order, tests/Feature/Media
+            # the pictures a person sends, tests/Feature/SellersSupervised a shop that looks at what its sellers do. MEASURED 2026-12-31 on
+            # MariaDB 10.11.14 with DB_STRICT_TESTS=1: 10, 8, 5 and 77 tests, green, the last one 9m28s.
+            paths: tests/Feature/CourierCash tests/Feature/Media tests/Feature/Orders tests/Feature/SellersSupervised tests/Feature/AI tests/Feature/Api tests/Feature/Auth tests/Feature/Blog tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Currency tests/Feature/Inventory tests/Feature/Monitoring tests/Feature/Profiles tests/Feature/Payment tests/Feature/Permissions tests/Feature/Referral tests/Feature/Refund tests/Feature/Shipping tests/Feature/Support tests/Feature/Web tests/Feature/Console tests/Feature/Vendor tests/Unit/Commerce tests/Unit/DeliveryMan tests/Unit/Architecture tests/Unit/Customer tests/Unit/Http tests/Unit/Loyalty tests/Unit/Marketplace tests/Unit/PlatformAdmin tests/Unit/Security tests/Unit/Utils tests/Unit/Wallet
           # The named gate of the Saudi store (master tracker M2-01): the golden answers of the checkout, recorded from main, on both real engines. The pack is also in the
           # Address group; this job is the one a branch protection rule can require by name.
           - group: Saudi baseline pack
@@ -416,7 +419,7 @@ jobs:
       DB_PASSWORD: ci-root-password
     steps:
       - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
           extensions: ${{ env.PHP_EXTENSIONS }}
@@ -494,7 +497,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
           coverage: none
@@ -513,7 +516,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
           coverage: none
@@ -538,7 +541,7 @@ jobs:
           for repository in lavkooapp lavkooappseller; do
             git clone --quiet "https://github.com/fullstackfull/$repository.git" "../$repository"
           done
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
           extensions: ${{ env.PHP_EXTENSIONS }}
@@ -610,7 +613,7 @@ jobs:
             git clone --quiet --depth 1 --branch "$APPS_BRANCH" "$address" "../$repository" || git clone --quiet --depth 1 "$address" "../$repository"
             echo "$repository: $(git -C "../$repository" log -1 --format='%H %s')"
           done
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
           extensions: ${{ env.PHP_EXTENSIONS }}
@@ -673,7 +676,7 @@ jobs:
         run: |
           git clone --quiet --depth 1 --branch "$APPS_BRANCH" "https://github.com/fullstackfull/${{ matrix.repository }}.git" ../app
           git -C ../app log -1 --format='%H %s'
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
           extensions: ${{ env.PHP_EXTENSIONS }}
@@ -780,7 +783,7 @@ jobs:
         with:
           # The second step reads which commit came first, and a shallow clone has no first.
           fetch-depth: 0
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
           coverage: none
@@ -813,7 +816,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
           coverage: none
@@ -838,7 +841,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
           coverage: none
@@ -898,7 +901,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
           extensions: ${{ env.PHP_EXTENSIONS }}
@@ -991,7 +994,7 @@ jobs:
       DB_PASSWORD: ci-root-password
     steps:
       - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
           extensions: ${{ env.PHP_EXTENSIONS }}
@@ -1073,7 +1076,7 @@ jobs:
             echo "::error::gcc/release/security-hotfix no longer ends at $HOTFIX_TIP, so a green suite here would not be about the release."
             exit 1
           fi
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
           extensions: ${{ env.PHP_EXTENSIONS }}
@@ -1130,7 +1133,7 @@ jobs:
           # which commit was reviewed, and its content must not change because the target branch moved.
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
           coverage: none
@@ -1170,7 +1173,7 @@ jobs:
           # The pull request's own head, as the package job uses, so the tool that judges the change is the one the change carries.
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
           coverage: none
@@ -1306,7 +1309,7 @@ jobs:
       DB_PASSWORD: ci-root-password
     steps:
       - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
           extensions: ${{ env.PHP_EXTENSIONS }}
@@ -1403,7 +1406,7 @@ jobs:
               tests/Feature/Money tests/Feature/Console tests/Feature/Vendor tests/Feature/Profiles tests/Unit/Commerce tests/Unit/DeliveryMan tests/Feature/DiscountShares tests/Unit/DiscountShares tests/Feature/Marketing tests/Feature/Auth tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Pos tests/Feature/Refund tests/Unit/Http tests/Unit/Loyalty tests/Unit/PlatformAdmin tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Unit/Catalog tests/Feature/Banner tests/Feature/Theme tests/Unit/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/Dashboard tests/Feature/Analytics tests/Feature/Deals tests/Unit/Analytics tests/Unit/Reports tests/Feature/CustomerApi
           - group: fulfillment, costs and the rest
             paths: >-
-              tests/Feature/StrictModeTest.php tests/Feature/Fulfillment tests/Unit/Fulfillment tests/Feature/OperationalCosts tests/Unit/OperationalCosts tests/Feature/Payments tests/Unit/Payments tests/Feature/Accounting tests/Unit/Accounting tests/Feature/SellerV3 tests/Feature/Shipping tests/Feature/Customer tests/Unit/Customer tests/Feature/Loyalty tests/Feature/Api tests/Feature/Blog tests/Feature/Inventory tests/Feature/Permissions tests/Feature/Marketplace tests/Unit/Marketplace tests/Feature/Referral tests/Feature/Support tests/Feature/Web tests/Unit/Architecture tests/Unit/Security tests/Feature/Catalogue tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Feature/Seeders tests/Feature/Currency tests/Unit/Localization
+              tests/Feature/StrictModeTest.php tests/Feature/Fulfillment tests/Unit/Fulfillment tests/Feature/OperationalCosts tests/Unit/OperationalCosts tests/Feature/Payments tests/Unit/Payments tests/Feature/Accounting tests/Unit/Accounting tests/Feature/SellerV3 tests/Feature/Shipping tests/Feature/Customer tests/Unit/Customer tests/Feature/Loyalty tests/Feature/Api tests/Feature/Blog tests/Feature/Inventory tests/Feature/Permissions tests/Feature/Marketplace tests/Unit/Marketplace tests/Feature/Referral tests/Feature/Support tests/Feature/Web tests/Unit/Architecture tests/Unit/Security tests/Feature/Catalogue tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Feature/Seeders tests/Feature/Currency tests/Unit/Localization tests/Feature/CourierCash tests/Feature/Media tests/Feature/Orders tests/Feature/SellersSupervised
     services:
       mysql:
         image: mariadb:11.4.2
@@ -1427,7 +1430,7 @@ jobs:
       DB_STRICT_TESTS: '1'
     steps:
       - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
           extensions: ${{ env.PHP_EXTENSIONS }}
@@ -1515,7 +1518,7 @@ jobs:
       DB_STRICT_TESTS: '1'
     steps:
       - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
           extensions: ${{ env.PHP_EXTENSIONS }}
@@ -1584,7 +1587,7 @@ jobs:
       DB_STRICT_TESTS: '1'
     steps:
       - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
           extensions: ${{ env.PHP_EXTENSIONS }}
@@ -1693,7 +1696,7 @@ jobs:
       DB_STRICT_TESTS: '1'
     steps:
       - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
           extensions: ${{ env.PHP_EXTENSIONS }}
@@ -1764,7 +1767,7 @@ jobs:
       DB_STRICT_TESTS: '1'
     steps:
       - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
           extensions: ${{ env.PHP_EXTENSIONS }}

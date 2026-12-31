@@ -14,6 +14,7 @@ use App\Http\Middleware\NoIndexUnlaunchedStorefront;
 use App\Http\Middleware\PreviewThemeInLanguage;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
+use App\Http\Middleware\RecordWhatIsDownloaded;
 use App\Http\Middleware\RedirectStoppedStorefront;
 use App\Http\Middleware\RefuseAForeignAskForAChange;
 use App\Http\Middleware\StartSessionThatStaysEnded;
@@ -178,6 +179,8 @@ class ThePreviewMarkIsWhereTheWebGroupPutsItTest extends TestCase
                 RecordAnalytics::class,
                 // It answers 404 for an auction address, so it stands after the mark and that answer carries it.
                 EnsureAuctionsAreOffered::class,
+                // It refuses a panel one list too many in an hour, which is no page of a preview, and stands after the mark.
+                RecordWhatIsDownloaded::class,
                 // Appended by the debug bar's own service provider while it is enabled, after everything this file declares. It is
                 // listed because the assertion is of the WHOLE group: leaving it out would mean asserting a group this application does
                 // not have, and a package that moved itself earlier in the list is exactly the kind of change worth noticing.

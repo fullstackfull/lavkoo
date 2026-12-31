@@ -36,7 +36,7 @@
                             @if ($arm['path'])<path @class(['k-river__branch', 'is-ours' => $name === 'commission_given']) style="--k-turn: {{ $loop->index }}" d="{{ $arm['path'] }}" />@endif
                         @endforeach
                     </svg>
-                    <p class="k-river__stays" style="--k-at: {{ $river['end'] }}"><span>{{ translate('what_stays') }}</span><b class="k-num">{{ $river['left'] }}%</b></p>
+                    <p class="k-river__stays" style="--k-at: {{ $river['end'] }}"><span>{{ translate('what_stays') }}</span><b class="k-num">{{ percentInFigures(figure: $river['left']) }}</b></p>
                     <ul class="k-river__goes">
                         @foreach ($branches as $name => $words)
                             <li @class(['is-dry' => !$river['branches'][$name]['path'], 'is-ours' => $name === 'commission_given']) style="--k-at: {{ $river['branches'][$name]['at'] }}"><span>{{ translate($words) }}</span><b dir="ltr">{{ orderMoney(order: $block, amount: $goes[$name]) }}</b></li>

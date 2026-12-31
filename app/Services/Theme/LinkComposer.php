@@ -93,7 +93,7 @@ class LinkComposer
             'cart', 'wishlist' => self::FIXED[$kind],
 
             'search' => is_string($reference) && trim($reference) !== ''
-                ? '/searched-products?' . http_build_query(['name' => trim($reference)])
+                ? '/products?' . http_build_query(['name' => trim($reference), 'data_from' => 'search'])
                 : null,
 
             // Anything the merchant typed themselves, kept exactly as typed — an external link is a

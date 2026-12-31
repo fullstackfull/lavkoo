@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\Review;
 use App\Models\Seller;
 use App\Models\Shop;
+use App\Services\Analytics\CatalogueViews;
 use App\Services\Marketplace\OutsideSellers;
 use App\Traits\CacheManagerTrait;
 use App\Traits\InHouseTrait;
@@ -46,6 +47,8 @@ class SellerController extends Controller
         if (!$seller && $shop['author_type'] != 'admin') {
             return response()->json(['errors' => [['code' => 'shop-001', 'message' => translate('shop_not_found')]]], 404);
         }
+
+        app(CatalogueViews::class)->shopOpened(shop: $shop);
 
         $productIds = Product::active()
             ->when($shop && $shop['author_type'] == 'admin', function ($query) {

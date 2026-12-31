@@ -1,6 +1,7 @@
 @extends('layouts.front-end.app')
 
-@section('title', nameForItsReaders($businessPage?->title))
+@section('sentence', \App\Services\Seo\BeginningOfAText::inPlainWords($businessPage?->description))
+@section('title', nameForItsReaders($businessPage?->said('title')))
 
 @php($otherPages = collect($web_config['business_pages'] ?? [])->where('slug', '!=', $businessPage?->slug))
 
@@ -8,10 +9,10 @@
     <x-lk.area name="pages" script />
     <article class="container lk-told">
         <header class="lk-told__head">
-            <h1>{{ nameForItsReaders($businessPage?->title) }}</h1>
+            <h1>{{ nameForItsReaders($businessPage?->said('title')) }}</h1>
             <div class="lk-told__picture">
                 @if (($businessPage?->banner_full_url['status'] ?? 404) == 200)
-                    <img src="{{ getStorageImages(path: $businessPage?->banner_full_url, type: 'business-page') }}" alt="" width="1240" height="420" fetchpriority="high">
+                    <img {{ sizedPicture(getStorageImages(path: $businessPage?->banner_full_url, type: 'business-page'), sizes: '(max-width: 767.98px) 100vw, 1240px') }} alt="" width="1240" height="420" fetchpriority="high">
                 @else
                     <x-lk.drawn wide :seed="(int) $businessPage?->id" />
                 @endif
@@ -29,7 +30,7 @@
             <nav class="lk-told__others" aria-label="{{ translate('more_pages_of_the_shop') }}">
                 <b>{{ translate('more_pages_of_the_shop') }}</b>
                 @foreach ($otherPages as $otherPage)
-                    <a href="{{ businessPageUrl(slug: $otherPage['slug']) }}">{{ nameForItsReaders($otherPage['title']) }}</a>
+                    <a href="{{ businessPageUrl(slug: $otherPage['slug']) }}">{{ nameForItsReaders($otherPage->said('title')) }}</a>
                 @endforeach
             </nav>
         @endif

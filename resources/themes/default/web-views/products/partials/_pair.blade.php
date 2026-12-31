@@ -1,10 +1,10 @@
 {{-- The product and what goes with it, one total and one button. Each is put in the basket by the request its own page sends, one after the other. --}}
-<section class="lk-pair" aria-labelledby="lk-pair-title" data-lk-pair>
+<section class="lk-pair" @include('system-partials._counted-part', ['part' => 'bought-together']) aria-labelledby="lk-pair-title" data-lk-pair>
     <h2 class="lk-said-over" id="lk-pair-title">{{ translate('frequently_bought_together') }}</h2>
 
     <ul class="lk-pair__pictures" aria-hidden="true">
         @foreach ($pair as $item)
-            <li><span class="lk-arch"><img src="{{ getStorageImages(path: $item['product']->thumbnail_full_url, type: 'product') }}" alt="" loading="lazy" width="180" height="225"></span></li>
+            <li><span class="lk-arch"><img {{ sizedPicture(getStorageImages(path: $item['product']->thumbnail_full_url, type: 'product'), sizes: '180px') }} alt="" loading="lazy" width="180" height="225"></span></li>
         @endforeach
     </ul>
 

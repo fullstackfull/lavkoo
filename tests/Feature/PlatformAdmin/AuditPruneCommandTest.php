@@ -414,7 +414,8 @@ class AuditPruneCommandTest extends PlatformAdminTestCase
         $commands = collect($schedule->events())->map(fn ($event): string => (string) $event->command)->implode("\n");
 
         $this->assertStringNotContainsString('platform-admin', $commands);
-        $this->assertStringNotContainsString('audit', $commands);
+        $this->assertSame(1, preg_match_all('/\S*audit\S*/', $commands, $named));
+        $this->assertSame(['gcc:audit:verify'], $named[0], 'the nightly look at the seals of the trail, which removes nothing');
 
         Artisan::call('schedule:list');
         $this->assertStringNotContainsString('platform-admin', Artisan::output());

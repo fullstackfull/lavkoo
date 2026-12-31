@@ -5,6 +5,7 @@ namespace Tests\Feature\Catalog;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Http\Requests\ProductAddRequest;
 use App\Http\Requests\ProductUpdateRequest;
+use App\Models\Seller;
 use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Http\Request;
@@ -21,6 +22,8 @@ use Tests\TestCase;
 class SixCountryFormGatesTest extends TestCase
 {
     use BuildsCodeScopeCatalog, BuildsCountryMatrix;
+
+    private const SHOP = 7;
 
     protected function setUp(): void
     {
@@ -176,26 +179,46 @@ class SixCountryFormGatesTest extends TestCase
 
     // ---- A1, A2 for a vendor ---------------------------------------------------------------------------------------------------
 
+    /** The code is held against every shop; the barcode of an article only against the shop's own products, because every shop may sell that article. */
     public function test_with_the_switch_on_a_vendor_add_is_checked_in_the_table_default_country_whatever_country_the_request_names(): void
     {
         $this->scopeCodesByCountry();
         $failures = [];
-        foreach ($this->orderedPairs() as [$from, $to]) {
-            $this->matrixCase($failures, $from === 'SA', $this->refuses($this->addErrors($this->pairInput($from, $to, $to), panel: 'vendor')), "held in {$from}, a vendor asks for {$to}");
-            $this->matrixCase($failures, $from === 'SA', $this->refuses($this->addErrors($this->pairInput($from, $to), panel: 'vendor')), "held in {$from}, a vendor names no country");
+        foreach ([false, true] as $areOfTheShop) {
+            $areOfTheShop && $this->giveTheHoldersToTheShop();
+            foreach ($this->orderedPairs() as [$from, $to]) {
+                foreach (["asks for {$to}" => $to, 'names no country' => null] as $asked => $country) {
+                    $errors = $this->addErrors($this->pairInput($from, $to, $country), panel: 'vendor');
+                    $case = "held in {$from}" . ($areOfTheShop ? ' by the same shop' : '') . ", a vendor {$asked}";
+                    $this->matrixCase($failures, $from === 'SA', in_array('code', $errors, true), "{$case}: the code is refused");
+                    $this->matrixCase($failures, $from === 'SA' && $areOfTheShop, in_array('barcode', $errors, true), "{$case}: the barcode is refused");
+                }
+            }
         }
 
         $this->assertMatrixHolds($failures);
     }
 
-    public function test_with_the_switch_off_a_vendor_add_refuses_every_pair(): void
+    public function test_with_the_switch_off_a_vendor_add_refuses_every_code_and_every_barcode_of_its_own_shop(): void
     {
         $failures = [];
-        foreach ($this->orderedPairs() as [$from, $to]) {
-            $this->matrixCase($failures, true, $this->refuses($this->addErrors($this->pairInput($from, $to, $to), panel: 'vendor')), "held in {$from}, a vendor asks for {$to}");
+        foreach ([false, true] as $areOfTheShop) {
+            $areOfTheShop && $this->giveTheHoldersToTheShop();
+            foreach ($this->orderedPairs() as [$from, $to]) {
+                $errors = $this->addErrors($this->pairInput($from, $to, $to), panel: 'vendor');
+                $case = "held in {$from}" . ($areOfTheShop ? ' by the same shop' : '') . ", a vendor asks for {$to}";
+                $this->matrixCase($failures, true, in_array('code', $errors, true), "{$case}: the code is refused");
+                $this->matrixCase($failures, $areOfTheShop, in_array('barcode', $errors, true), "{$case}: the barcode is refused");
+            }
         }
 
         $this->assertMatrixHolds($failures);
+    }
+
+    private function giveTheHoldersToTheShop(): void
+    {
+        auth('seller')->setUser((new Seller())->forceFill(['id' => self::SHOP]));
+        DB::table('products')->update(['added_by' => 'seller', 'user_id' => self::SHOP]);
     }
 
     // ---- A3, A4: the edit form ---------------------------------------------------------------------------------------------------

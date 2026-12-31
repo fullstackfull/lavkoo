@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $type
  * @property string|null $script_id
  * @property string|null $script
+ * @property string|null $server_key encrypted, for {@see \App\Services\Advertising\AdKeys} alone
  * @property bool $is_active
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -35,7 +36,7 @@ class AnalyticScript extends Model
     ];
 
     /** Which market a row is of decides who reads it; it is no part of what an app or a page is answered. */
-    protected $hidden = ['storefront_country'];
+    protected $hidden = ['storefront_country', 'server_key'];
 
     protected $casts = [
         'name' => 'string',

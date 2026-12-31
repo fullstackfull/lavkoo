@@ -18,7 +18,7 @@
         <div class="k-ribbon" aria-hidden="true" {{ $money->marks($block) }}>
             @foreach ($ways as $way => $words)
                 @if ($paidInAll > 0 && ($block['statistics'][$way] ?? 0) > 0)
-                    <i @class(['k-ribbon__part', 'is-hatched' => $way === 'return_amount']) data-k-slice="{{ $slices[$way] }}" style="--k-share: {{ round($block['statistics'][$way] / $paidInAll * 100, 2) }}" data-k-tip="{{ translate($words) }}" data-k-tip-note="{{ round($block['statistics'][$way] / $paidInAll * 100, 1) }}%"></i>
+                    <i @class(['k-ribbon__part', 'is-hatched' => $way === 'return_amount']) data-k-slice="{{ $slices[$way] }}" style="--k-share: {{ round($block['statistics'][$way] / $paidInAll * 100, 2) }}" data-k-tip="{{ translate($words) }}" data-k-tip-note="{{ percentInFigures(figure: round($block['statistics'][$way] / $paidInAll * 100, 1)) }}"></i>
                 @endif
             @endforeach
         </div>

@@ -82,7 +82,7 @@
             @endif
 
             @if (count($relatedProducts) > 0 && (isset($smallShop) || ($__arrangement['related_products'] ?? 'theme') !== 'compact'))
-                <section class="lk-item__like" aria-labelledby="similar-products">
+                <section class="lk-item__like" @includeUnless(isset($smallShop), 'system-partials._counted-part', ['part' => 'similar-products']) aria-labelledby="similar-products">
                     <header class="lk-row-head">
                         <h2 id="similar-products">{{ isset($smallShop) ? translate('more_from_this_small_shop') : translate('similar_products') }}</h2>
                         @if (isset($smallShop))

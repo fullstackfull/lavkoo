@@ -1,0 +1,26 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "id": 1,
+            "market": "KW",
+            "subject": "Late",
+            "status": "open",
+            "last_id": 0,
+            "longest": 189,
+            "lines": [
+                {
+                    "id": 0,
+                    "by": "customer",
+                    "text": "Written by the customer",
+                    "pictures": 0,
+                    "at": "2026-11-17T01:00:00Z"
+                }
+            ]
+        },
+        "meta": {
+            "market": "KW",
+            "generated_at": "2026-11-17T06:00:00Z"
+        }
+    }
+}

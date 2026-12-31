@@ -21,6 +21,14 @@ trait SaysInLanguages
         return ($word ?: $this->getAttribute($field)) ?: null;
     }
 
+    /** The same object with its words in the language of whoever reads them, for a page or an answer. Saving it afterwards writes none of them. */
+    public function forItsReader(): static
+    {
+        $words = array_map($this->said(...), array_combine(self::WORDS, self::WORDS));
+
+        return $this->forceFill($words)->syncOriginalAttributes(self::WORDS)->unsetRelation('translations');
+    }
+
     /**
      * Says other words in this object alone, for a look at them before anybody else sees them. Nothing is written.
      *

@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Admin\Commerce;
 use App\Http\Controllers\BaseController;
 use App\Models\ExperienceExperiment;
 use App\Models\ThemeSection;
+use App\Services\Analytics\Reporting\WhatThePartsSold;
+use App\Services\Analytics\Reporting\Window;
+use App\Services\Analytics\WayToTheBasket;
 use App\Services\AuditLogger;
 use App\Services\Commerce\ExperimentRules;
 use App\Services\Commerce\ExperimentVersions;
@@ -16,6 +19,7 @@ use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -30,18 +34,22 @@ class ExperimentController extends BaseController
         private readonly AuditLogger $audit,
         private readonly StorefrontThemeResolver $themes,
         private readonly ExperimentVersions $versions,
+        private readonly WayToTheBasket $way,
+        private readonly WhatThePartsSold $parts,
     ) {
     }
 
     public function index(?Request $request, ?string $type = null): View
     {
         $ready = $this->ready();
+        $experiments = $ready ? ExperienceExperiment::query()->orderByDesc('id')->get() : collect();
 
         return view('admin-views.commerce.experiments', [
             'ready'       => $ready,
             'enabled'     => (bool) config('commerce.enabled', true),
             'versions'    => $this->versions,
-            'experiments' => $ready ? ExperienceExperiment::query()->orderByDesc('id')->get() : collect(),
+            'experiments' => $experiments,
+            'results'     => $this->way->isFollowed() ? $this->resultsOf($experiments) : [],
             // The sections an experiment can target: what is LIVE, because control means "as
             // published" and a draft section has no shoppers to measure.
             'sections'    => $this->publishedSections(),
@@ -233,6 +241,17 @@ class ExperimentController extends BaseController
     {
         \Illuminate\Support\Facades\Cache::forget('commerce_experiments_' . $page);
         app(\App\Services\Theme\ThemeDelivery::class)->flush();
+    }
+
+    /**
+     * @param Collection<int, ExperienceExperiment> $experiments
+     * @return array<int, array<string, array<string, mixed>>> number of the experiment => what came of each of its versions in the last 30 days, of those that were started
+     */
+    private function resultsOf(Collection $experiments): array
+    {
+        return $experiments->where('status', '!=', 'draft')->mapWithKeys(fn (ExperienceExperiment $experiment): array => [
+            $experiment->id => $this->parts->ofExperiment(key: $experiment->key, versions: array_map(strval(...), array_column($experiment->variantRows(), 'key')), window: Window::make('30d')),
+        ])->all();
     }
 
     private function ready(): bool

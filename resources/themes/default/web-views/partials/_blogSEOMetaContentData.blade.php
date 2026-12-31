@@ -30,6 +30,7 @@
     <meta name="robots" content="{{ RulesForSearchEngines::saidBy($metaContentData) }}">
     @foreach(FrontendBlogService::alternatesOf($blogDetails) as $language => $address)
         <link rel="alternate" type="text/html" hreflang="{{ $language }}" href="{{ $address }}" title="{{ $blogDetails->title }}"/>
+        @if($loop->first)<link rel="alternate" type="text/html" hreflang="x-default" href="{{ $address }}"/>@endif
     @endforeach
 
 @endif

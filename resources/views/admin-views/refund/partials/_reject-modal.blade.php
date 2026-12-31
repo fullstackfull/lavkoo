@@ -5,7 +5,7 @@
         <input type="hidden" name="id" value="{{ $refund->id}}">
         <input type="hidden" name="refund_status" value="rejected">
         <div class="modal-body k-return__fields">
-            <x-k.field :label="translate('rejection_note')" :for="'k-rejected-' . $refund['id']" required>
+            <x-k.field :label="translate('rejection_note')" :for="'k-rejected-' . $refund['id']" :hint="translate('the_customer_reads_this_note')" required>
                 <textarea class="form-control" id="k-rejected-{{ $refund['id'] }}" name="rejected_note" rows="4" dir="auto" placeholder="{{ translate('please_write_the_reject_reason').'...'}}" required></textarea>
             </x-k.field>
         </div>

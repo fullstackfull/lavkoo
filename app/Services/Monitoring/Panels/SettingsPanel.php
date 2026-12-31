@@ -2,6 +2,7 @@
 
 namespace App\Services\Monitoring\Panels;
 
+use App\Services\Monitoring\Ingest\AppFaultRecorder;
 use App\Services\Monitoring\Ingest\MetricSink;
 use App\Services\Monitoring\Operations\MonitoringConfiguration;
 use App\Services\Monitoring\Metric;
@@ -54,7 +55,7 @@ class SettingsPanel implements Panel
      * operator their stored rows were dead weight when those rows are the only way to configure
      * either check.
      */
-    private const OVERRIDABLE_PREFIXES = ['thresholds.', 'retention.', 'energy.', 'ssl_url', 'synthetics'];
+    private const OVERRIDABLE_PREFIXES = ['thresholds.', 'retention.', 'energy.', AppFaultRecorder::SWITCH, 'ssl_url', 'synthetics'];
 
     /** The settings table is bounded by its unique key; this is the guard against a surprise. */
     private const MAX_STORED_ROWS = 200;
@@ -71,6 +72,7 @@ class SettingsPanel implements Panel
         'thresholds' => 'the_numbers_that_decide_whether_a_reading_is_healthy_degraded_or_critical',
         'tracing' => 'how_much_of_the_traffic_is_recorded_span_by_span_and_where_those_traces_go',
         'privacy' => 'what_is_removed_from_live_traffic_before_any_of_it_is_written_down',
+        'apps' => 'what_the_customer_app_may_tell_the_shop_about_itself',
         'energy' => 'whether_power_draw_may_be_estimated_and_what_a_kilowatt_hour_is_priced_at',
         'integrations' => 'the_outside_endpoints_monitoring_reads_from_and_the_one_it_exposes',
     ];
@@ -213,6 +215,14 @@ class SettingsPanel implements Panel
             'thresholds' => $this->thresholdRows($stored),
             'tracing' => $this->tracingRows($stored),
             'privacy' => $this->privacyRows($stored),
+            'apps' => [$this->row(
+                stored: $stored,
+                path: AppFaultRecorder::SWITCH,
+                label: 'fault_traces',
+                what: 'whether_the_customer_app_may_say_where_in_its_code_it_broke',
+                env: 'MONITORING_APP_FAULTS',
+                note: 'Places in the code only. The words of an error, the phone and the customer are never sent, and an app whose customer has not agreed to being measured sends nothing.',
+            )],
             'energy' => $this->energyRows($stored),
             'integrations' => $this->integrationRows($stored),
             default => [],

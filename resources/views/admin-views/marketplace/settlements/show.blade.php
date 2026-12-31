@@ -15,6 +15,7 @@
             @include('admin-views.marketplace.settlements.partials._paper')
             @include('admin-views.marketplace.settlements.partials._steps')
         </div>
+        @includeWhen($invoicesCommission, 'admin-views.marketplace.settlements.partials._commission-invoice')
         @include('admin-views.marketplace.settlements.partials._claimed')
     </div>
 @endsection

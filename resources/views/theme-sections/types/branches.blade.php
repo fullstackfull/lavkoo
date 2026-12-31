@@ -17,4 +17,5 @@
             </li>
         @endforeach
     </ol>
+    {!! app(\App\Services\Seo\WhatAPageTellsAMachine::class)->ofThePlaces(places: $__places) !!}
 @endif

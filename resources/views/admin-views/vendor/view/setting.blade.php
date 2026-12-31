@@ -13,15 +13,16 @@
         @include('admin-views.vendor.partials._shopline', ['part' => 'setting'])
 
         <div class="k-rules">
-            <form action="{{ route('admin.vendors.update-setting',['id'=>$seller['id']]) }}" method="post" id="update-setting-form-0" class="k-rule" data-k-rule>
+            <form action="{{ route('admin.vendors.sales-commission-update',['id'=>$seller['id']]) }}" method="post" id="update-setting-form-0" class="k-rule" data-k-rule>
                 @csrf
                 <i class="k-rule__coin" data-k-coin data-k-platform="{{ $platform }}" style="--k-share: {{ (float) ($own ?? $platform) }}" aria-hidden="true"></i>
                 <div class="k-rule__said">
                     <h2>{{ translate('sales_commission') }}</h2>
                     <p class="k-rule__line" data-k-when-on @if ($own === null) hidden @endif><label for="commission">{{ translate('of_every_sale_the_platform_keeps') }}</label>
-                        <span dir="ltr"><input type="number" name="commission" id="commission" class="k-num" value="{{ $own !== null ? (float) $own : ($platform ?: '') }}" min="1" max="100" step="any" inputmode="decimal" required><b>%</b></span></p>
-                    <p class="k-rule__line" data-k-when-off @if ($own !== null) hidden @endif>{{ translate('the_rate_of_the_platform_counts') }} <b class="k-num">{{ $platform }}%</b></p>
+                        <span dir="ltr"><input type="number" name="commission" id="commission" class="k-num" value="{{ $own !== null ? (float) $own : ($platform ?: '') }}" min="0" max="100" step="any" inputmode="decimal" required><b>%</b></span></p>
+                    <p class="k-rule__line" data-k-when-off @if ($own !== null) hidden @endif>{{ translate('the_rate_of_the_platform_counts') }} <b class="k-num">{{ percentInFigures(figure: $platform) }}</b></p>
                     <small>{{ translate('without_its_own_rate_the_one_of_the_platform_counts') }}</small>
+                    <x-k.step-up id="seller-commission" action="commission_rate" class="mt-2" />
                 </div>
                 <div class="k-rule__do">
                     <label class="switcher" for="commission-status">

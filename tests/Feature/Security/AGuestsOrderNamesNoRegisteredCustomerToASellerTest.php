@@ -166,6 +166,8 @@ final class AGuestsOrderNamesNoRegisteredCustomerToASellerTest extends TestCase
 
     private const A_REVIEW = 'whoever wrote a review, and a guest writes none';
 
+    private const A_QUESTION = 'whoever asked about a product, and only somebody signed in asks';
+
     private const A_REFUND = 'whoever asked for a refund, and a guest asks for none';
 
     /**
@@ -183,6 +185,8 @@ final class AGuestsOrderNamesNoRegisteredCustomerToASellerTest extends TestCase
         'app/Http/Controllers/RestAPI/v3/seller/OrderController.php::updateOrderDetails' => [3, self::ANSWERS_A_MESSAGE],
         'app/Http/Controllers/RestAPI/v3/seller/POSController.php::place_order' => [1, 'a sale at the counter, which is never a guest\'s'],
         'app/Http/Controllers/RestAPI/v3/seller/ProductController.php::review_list' => [1, self::A_REVIEW],
+        'app/Http/Controllers/RestAPI/v3/seller/ProductQuestionController.php::answer' => [1, self::A_QUESTION],
+        'app/Http/Controllers/RestAPI/v3/seller/ProductQuestionController.php::index' => [1, self::A_QUESTION],
         'app/Http/Controllers/RestAPI/v3/seller/RefundController.php::(file)' => [1, self::A_REFUND],
         'app/Http/Controllers/RestAPI/v3/seller/RefundController.php::getSingleItem' => [1, self::A_REFUND],
         'app/Http/Controllers/RestAPI/v3/seller/SellerController.php::shop_product_reviews' => [2, self::A_REVIEW],
@@ -196,6 +200,7 @@ final class AGuestsOrderNamesNoRegisteredCustomerToASellerTest extends TestCase
         'app/Http/Controllers/Vendor/Order/OrderController.php::updateAmountDate' => [1, self::ANSWERS_A_MESSAGE],
         'app/Http/Controllers/Vendor/Order/OrderController.php::updateStatus' => [1, self::ANSWERS_A_MESSAGE],
         'app/Http/Controllers/Vendor/Product/ProductController.php::getView' => [1, self::A_REVIEW],
+        'app/Http/Controllers/Vendor/ProductQuestionController.php::index' => [1, self::A_QUESTION],
         'app/Http/Controllers/Vendor/RefundController.php::getList' => [1, self::A_REFUND],
         'app/Http/Controllers/Vendor/ReviewController.php::exportList' => [1, self::A_REVIEW],
         'app/Http/Controllers/Vendor/ReviewController.php::index' => [1, self::A_REVIEW],

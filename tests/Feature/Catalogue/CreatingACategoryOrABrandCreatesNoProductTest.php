@@ -47,6 +47,7 @@ class CreatingACategoryOrABrandCreatesNoProductTest extends TestCase
         'app/Http/Controllers/RestAPI/v3/seller/ProductController.php' => ['writes' => 1, 'action' => 'a seller posting a product to api/v3'],
         'app/Services/Fulfillment/Providers/M5azn/M5aznProductImporter.php' => ['writes' => 1, 'action' => 'the M5azn marketplace import, which an operator starts'],
         'app/Services/Catalog/ProductCopyToCountry.php' => ['writes' => 1, 'action' => 'an admin copying one named product into one named country'],
+        'app/Services/Catalog/ProductArchive.php' => ['writes' => 1, 'action' => 'an employee bringing back one deleted product that was sold'],
     ];
 
     /** The shapes that bring a products row into being. A new one belongs in this list and in CREATORS at the same time. */

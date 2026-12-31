@@ -40,8 +40,8 @@ class TheShopGetsTheCommissionOfARefundBackTest extends ApiAddressTestCase
         $this->buildTheWorldOfASellersSale();
         $this->createTheLedgerOfTheCustomersWallet();
         // products.category_id is a column of the dump; the shelf of this world leaves it out.
-        if (!Schema::hasColumn('products', 'category_id')) {
-            Schema::table('products', static fn (Blueprint $table) => $table->string('category_id')->nullable());
+        foreach (array_diff(['category_id', 'sub_category_id', 'sub_sub_category_id'], Schema::getColumnListing('products')) as $level) {
+            Schema::table('products', static fn (Blueprint $table) => $table->string($level)->nullable());
         }
         if (is_file(database_path(self::MIGRATION))) {
             (require database_path(self::MIGRATION))->up();

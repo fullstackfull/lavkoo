@@ -20,6 +20,7 @@ use App\Models\OrderEditHistory;
 use App\Services\Approvals\RefundApproval;
 use App\Services\Approvals\SecondApprover;
 use App\Services\CustomerWalletService;
+use App\Services\DeliverySyria\FinishedByTheCourier;
 use App\Services\DigitalProductFileService;
 use App\Services\Loyalty\PointsOfADelivery;
 use App\Services\Loyalty\WhenADeliveryEarnsPoints;
@@ -50,6 +51,7 @@ use App\Traits\PdfGenerator;
 use Illuminate\Http\Request;
 use App\Enums\GlobalConstant;
 use App\Traits\CustomerTrait;
+use App\Services\Orders\NotesOfTheStaff;
 use App\Services\Orders\OrderAtAGlance;
 use App\Services\Orders\OrdersByTheirWait;
 use App\Services\OrderService;
@@ -174,6 +176,8 @@ class OrderController extends BaseController
         $paymentPaidStatus = Arr::wrap($request['payment_status']);
         $orderStatus = Arr::wrap($request['order_current_status']);
         [$markets, $market, $sorting] = $this->marketAndOrderAsked(request: $request);
+        $courierSays = FinishedByTheCourier::asked($request['courier_says']);
+        $finishedByTheCourier = FinishedByTheCourier::waiting();
 
         $filters = [
             'order_status' => $status === 'all' ? $orderStatus : $status,
@@ -186,6 +190,8 @@ class OrderController extends BaseController
             'seller_id' => $vendorId,
             'seller_is' => $vendorIs,
             'storefront_country' => $market,
+            'courier_says' => $courierSays,
+            NotesOfTheStaff::FILTER => requestString(NotesOfTheStaff::FILTER) ?: null,
         ];
         $orderAmountSettlement = $request->input('order_amount_settlement', []);
 
@@ -276,6 +282,8 @@ class OrderController extends BaseController
             'orderTypes',
             'deliveryMan',
             'waiting',
+            'courierSays',
+            'finishedByTheCourier',
         ));
     }
 
@@ -283,7 +291,7 @@ class OrderController extends BaseController
     {
         $validated = $request->validate([
             'order_id' => 'required|exists:orders,id',
-            'amount' => 'required|numeric|min:1',
+            'amount' => 'required|numeric|gt:0',
             'order_return_payment_method' => 'required|string|in:wallet,manually',
             'order_return_payment_note' => 'required|string|max:255',
         ]);
@@ -486,6 +494,7 @@ class OrderController extends BaseController
         }
 
         [, $market, $sorting] = $this->marketAndOrderAsked(request: $request);
+        $courierSays = FinishedByTheCourier::asked($request['courier_says']);
 
         $filters = [
             'order_status' => $status,
@@ -498,6 +507,8 @@ class OrderController extends BaseController
             'seller_id' => $vendorId,
             'seller_is' => $vendorIs,
             'storefront_country' => $market,
+            'courier_says' => $courierSays,
+            NotesOfTheStaff::FILTER => requestString(NotesOfTheStaff::FILTER) ?: null,
         ];
 
         $dateType = $request['date_type'];

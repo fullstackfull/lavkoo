@@ -21,6 +21,14 @@
         "state": "composed",
         "composed": "The lock in its round light, the button that opens a new password, the address for programs without buttons, and what to do when nobody asked"
     },
+    "resources/views/email-templates/back-in-stock.blade.php": {
+        "name": "Back in stock",
+        "kind": "letter",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The product under its glass bell, its photograph and name on a slip, and one button to its page"
+    },
     "resources/views/email-templates/customer-message.blade.php": {
         "name": "Customer message",
         "kind": "letter",
@@ -78,6 +86,14 @@
         "state": "composed",
         "composed": "The house of every letter a template of the panel writes: the lamp-lit stage with the object of the occasion, the merchant's own words on ivory, one gold button, the torn receipt and the night foot; every rule inline so that no mail program undresses it"
     },
+    "resources/views/email-templates/low-shelves.blade.php": {
+        "name": "Low shelves",
+        "kind": "letter",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The letter of what ran low: each product with how many are left, the way to the list and to the batches that expire soon."
+    },
     "resources/views/email-templates/mail-tester.blade.php": {
         "name": "Mail tester",
         "kind": "letter",
@@ -98,6 +114,13 @@
         "old look": 0,
         "state": "composed",
         "composed": "The megaphone calls the heading of the issue, its words stand quietly below, one button leads to the shop, and the way to stop it is in the foot"
+    },
+    "resources/views/email-templates/order-news.blade.php": {
+        "name": "Order news",
+        "kind": "letter",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The state of the order as the scene over the letter: the van and its road, the goods at the door, the empty bag or the returned coins, and one button to the order"
     },
     "resources/views/email-templates/order-placed-v2.blade.php": {
         "name": "Order placed v2",
@@ -120,6 +143,21 @@
         "old look": 0,
         "state": "composed",
         "composed": "The open box in the street of shops: a new order, its number, and the button into the order on the desk of the shop"
+    },
+    "resources/views/email-templates/price-drop.blade.php": {
+        "name": "Price drop",
+        "kind": "letter",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The product with the price it had struck through beside the one it has now, and what else on the wish list costs less"
+    },
+    "resources/views/email-templates/review-invitation.blade.php": {
+        "name": "Review invitation",
+        "kind": "letter",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The goods of the order that wait for a word, each with its photograph, and one button to write it"
     },
     "resources/views/email-templates/vendor-registration.blade.php": {
         "name": "Vendor registration",

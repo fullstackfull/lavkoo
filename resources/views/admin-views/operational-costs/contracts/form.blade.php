@@ -96,7 +96,7 @@
             </section>
 
             <section class="k-agreeing__rest">
-                <x-k.field :label="translate('reconciliation_tolerance_percent')" for="tolerance_percent" :hint="translate('reconciliation_tolerance_help') . ': ' . config('operational_costs.reconciliation.tolerance_percent') . '%'" :error="$errors->first('tolerance_percent')">
+                <x-k.field :label="translate('reconciliation_tolerance_percent')" for="tolerance_percent" :hint="translate('reconciliation_tolerance_help') . ': ' . percentInFigures(figure: config('operational_costs.reconciliation.tolerance_percent'))" :error="$errors->first('tolerance_percent')">
                     <input class="k-input" type="number" min="0" max="999" step="any" id="tolerance_percent" name="tolerance_percent" value="{{ old('tolerance_percent', $contract?->settings['tolerance_percent'] ?? null) }}">
                 </x-k.field>
                 <x-k.field :label="translate('notes')" for="notes" :error="$errors->first('notes')">

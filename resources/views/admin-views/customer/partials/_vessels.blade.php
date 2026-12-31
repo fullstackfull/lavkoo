@@ -18,7 +18,7 @@
                 <p class="k-holds__label">{{ $label }}{{ $lead['where'] ? ' - ' . $lead['where'] : '' }}</p>
                 <p class="k-holds__figure k-num">{{ $lead['says'] }}</p>
                 @if ($lead['left'] !== null)
-                    <p class="k-holds__left">{{ translate('still_there_of_all_that_came_in') . ': ' . number_format($lead['left'] * 100) . '%' }}</p>
+                    <p class="k-holds__left">{{ translate('still_there_of_all_that_came_in') . ': ' . percentInFigures(figure: number_format($lead['left'] * 100)) }}</p>
                 @elseif ($lead['isNothing'])
                     <p class="k-holds__left">{{ translate('nothing_ever_came_in') }}</p>
                 @endif

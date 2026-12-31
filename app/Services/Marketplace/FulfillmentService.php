@@ -2,17 +2,20 @@
 
 namespace App\Services\Marketplace;
 
+use App\Models\Order;
 use App\Models\OrderFulfillment;
+use App\Models\OrderFulfillmentLine;
 use App\Services\AuditLogger;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Order fulfilment workflow — pick / pack / ship (Phase 3, Stage C).
  *
- * A forward-only state machine over an overlay record. It never writes `orders.order_status`: it
- * enriches the middle of the order flow (the warehouse work) without altering the state machine the
- * storefront and apps depend on. `advance()` refuses to move backward or to repeat a state, and stamps
- * the packed/shipped timestamps as those points are reached.
+ * A forward-only state machine over an overlay record. An order may have several parcels, each with the
+ * units that lie in it. `advance()` refuses to move backward or to repeat a state, and stamps the
+ * packed/shipped timestamps as those points are reached. The status of the order is not touched unless
+ * the shop switched {@see OrderFollowsItsParcel} on.
  */
 class FulfillmentService
 {
@@ -21,33 +24,47 @@ class FulfillmentService
     }
 
     /**
-     * Open a fulfilment for an order (per seller). Refuses a second open one for the same order+seller
-     * so the workflow can't fork.
+     * Opens a parcel for an order, or for the part of one shop in it. What nobody chose units for holds everything that lies in no parcel yet.
      *
+     * @param array<int|string, mixed> $units how many of each line of the order
      * @return array{ok: bool, reason?: string, fulfillment?: OrderFulfillment}
      */
-    public function open(int|string $orderId, int|string|null $sellerId = null, int|string|null $warehouseId = null, int|string|null $by = null): array
+    public function open(int|string $orderId, int|string|null $sellerId = null, int|string|null $warehouseId = null, int|string|null $by = null, array $units = []): array
     {
         if (!Schema::hasTable('order_fulfillments')) {
             return ['ok' => false, 'reason' => 'fulfilment_unavailable'];
         }
 
-        $existing = OrderFulfillment::where('order_id', $orderId)
-            ->where('seller_id', $sellerId)
-            ->whereNotIn('status', [OrderFulfillment::STATUS_SHIPPED, OrderFulfillment::STATUS_CANCELED])
-            ->exists();
-        if ($existing) {
-            return ['ok' => false, 'reason' => 'an_open_fulfilment_already_exists_for_this_order'];
-        }
+        $fulfillment = DB::transaction(function () use ($orderId, $sellerId, $warehouseId, $by, $units): OrderFulfillment|string {
+            Order::withoutGlobalScopes()->whereKey($orderId)->lockForUpdate()->first(['id']);
+            $left = PartsOfAnOrder::left(orderId: (int) $orderId, sellerId: $sellerId === null ? null : (int) $sellerId);
+            if (array_sum($left) === 0) {
+                return $this->hasOpen(orderId: $orderId, sellerId: $sellerId) ? 'an_open_fulfilment_already_exists_for_this_order' : 'nothing_of_this_order_is_left_to_pack';
+            }
+            $chosen = PartsOfAnOrder::chosen(chosen: $units, left: $left);
+            if ($chosen === null) {
+                return 'choose_no_more_units_than_are_left_to_pack';
+            }
 
-        $fulfillment = OrderFulfillment::create([
-            'reference' => $this->nextReference(),
-            'order_id' => $orderId,
-            'seller_id' => $sellerId,
-            'warehouse_id' => $warehouseId,
-            'status' => OrderFulfillment::STATUS_PENDING,
-            'created_by' => $by,
-        ]);
+            $parcel = OrderFulfillment::create([
+                'reference' => $this->nextReference(),
+                'order_id' => $orderId,
+                'seller_id' => $sellerId,
+                'warehouse_id' => $warehouseId,
+                'status' => OrderFulfillment::STATUS_PENDING,
+                'created_by' => $by,
+            ]);
+            if (PartsOfAnOrder::areWritten()) {
+                foreach ($chosen as $lineId => $many) {
+                    OrderFulfillmentLine::create(['order_fulfillment_id' => $parcel->id, 'order_detail_id' => $lineId, 'units' => $many]);
+                }
+            }
+
+            return $parcel;
+        });
+        if (is_string($fulfillment)) {
+            return ['ok' => false, 'reason' => $fulfillment];
+        }
 
         $this->audit?->record(
             action: 'fulfilment.opened',
@@ -62,7 +79,7 @@ class FulfillmentService
      * Move a fulfilment forward to a later status. Forward-only: the target must sit further along the
      * flow than the current status.
      *
-     * @return array{ok: bool, reason?: string, fulfillment?: OrderFulfillment}
+     * @return array{ok: bool, reason?: string, said?: string, fulfillment?: OrderFulfillment} said is the refusal of the order itself, in the words of the reader
      */
     public function advance(OrderFulfillment $fulfillment, string $toStatus, array $extra = [], int|string|null $by = null): array
     {
@@ -87,7 +104,20 @@ class FulfillmentService
             $attributes['tracking_number'] = $extra['tracking_number'] ?? $fulfillment->tracking_number;
         }
 
-        $fulfillment->update($attributes);
+        $before = $fulfillment->only(['status', 'packed_at', 'picked_at', 'shipped_at', 'carrier', 'tracking_number']);
+        if (OrderFulfillment::whereKey($fulfillment->id)->where('status', $fulfillment->status)->update($attributes) === 0) {
+            return ['ok' => false, 'reason' => 'a_fulfilment_can_only_move_forward'];
+        }
+        $fulfillment->refresh();
+
+        if ($toStatus === OrderFulfillment::STATUS_SHIPPED && OrderFollowsItsParcel::isOn()) {
+            $refusal = app(OrderFollowsItsParcel::class)->goOutWith(parcel: $fulfillment);
+            if ($refusal !== null) {
+                $fulfillment->update($before);
+
+                return ['ok' => false, 'reason' => 'the_order_cannot_go_out', 'said' => $refusal];
+            }
+        }
 
         $this->audit?->record(
             action: 'fulfilment.advanced',
@@ -121,6 +151,12 @@ class FulfillmentService
         );
 
         return ['ok' => true, 'fulfillment' => $fulfillment];
+    }
+
+    private function hasOpen(int|string $orderId, int|string|null $sellerId): bool
+    {
+        return OrderFulfillment::withoutGlobalScopes()->where(['order_id' => $orderId, 'seller_id' => $sellerId])
+            ->whereNotIn('status', [OrderFulfillment::STATUS_SHIPPED, OrderFulfillment::STATUS_CANCELED])->exists();
     }
 
     private function nextReference(): string

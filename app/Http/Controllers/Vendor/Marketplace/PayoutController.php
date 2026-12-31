@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Vendor\Marketplace;
 
 use App\Http\Controllers\BaseController;
 use App\Models\VendorPayoutRequest;
+use App\Services\Marketplace\CommissionInvoices;
 use App\Services\Marketplace\PayoutService;
 use App\Services\Marketplace\VendorLedger;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -23,6 +24,7 @@ class PayoutController extends BaseController
     public function __construct(
         private readonly PayoutService $payouts,
         private readonly VendorLedger $ledger,
+        private readonly CommissionInvoices $invoices,
     ) {
     }
 
@@ -47,6 +49,7 @@ class PayoutController extends BaseController
             'balances' => $balances,
             'inCoolingPeriod' => $this->payouts->isHeldUp(sellerId: $sellerId, balances: $balances),
             'payoutCurrencies' => $payoutCurrencies,
+            'commissionInvoices' => $this->invoices->ofShop(sellerId: $sellerId),
             'requests' => VendorPayoutRequest::where('seller_id', $sellerId)
                 ->where('seller_is', 'seller')
                 ->latest('id')

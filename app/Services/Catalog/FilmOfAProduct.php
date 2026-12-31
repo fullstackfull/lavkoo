@@ -12,6 +12,15 @@ final class FilmOfAProduct
 {
     private const A_FILM = '#^(?:https?:)?(?://)?(?:www\.|m\.)?(youtube(?:-nocookie)?\.com)/embed/([\w-]+)(\?[\w\-=&%.;]*)?$#i';
 
+    /** The addresses a person copies while watching: of the page, of the short one, of a short film and of a live one. */
+    private const AS_IT_IS_WATCHED = '#^(?:https?://)?(?:(?:www\.|m\.)?youtube\.com/(?:watch\?(?:[^\#\s]*&)?v=|shorts/|live/|embed/)|youtu\.be/)([\w-]{6,20})(?=[?&\#/]|$)#i';
+
+    /** The address a frame may open for a film whose address was copied from YouTube, or null where it is none. It asks for no cookies before the film plays. */
+    public static function embedOf(?string $copied): ?string
+    {
+        return preg_match(self::AS_IT_IS_WATCHED, trim((string) $copied), $found) === 1 ? 'https://www.youtube-nocookie.com/embed/' . $found[1] : null;
+    }
+
     /** The address a frame may open, always over https, or null where it is none. */
     public static function addressOf(?string $given): ?string
     {

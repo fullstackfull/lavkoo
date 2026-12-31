@@ -22,8 +22,11 @@ use Illuminate\Support\Facades\View;
  */
 trait BuildsBusinessPages
 {
+    use BuildsTranslations;
+
     protected function buildBusinessPageTables(): void
     {
+        $this->buildTranslationsTable();
         Schema::create('business_settings', function (Blueprint $table) {
             $table->id();
             $table->string('type')->nullable();

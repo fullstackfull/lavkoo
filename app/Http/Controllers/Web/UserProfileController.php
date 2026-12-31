@@ -4,19 +4,20 @@ namespace App\Http\Controllers\Web;
 
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Enums\PagedList;
-use App\Services\Loyalty\TheOrdersLoyaltyReward;
 use App\Enums\Wallet\MarketBalanceKind;
-use App\Services\Refund\RefundClaims;
-use App\Services\Refund\WhenACustomerMayAskForARefund;
+use App\Http\Requests\API\v1\ReturnRequestRules;
+use App\Services\Refund\CancellationByItsCustomer;
+use App\Services\Refund\FilingAReturn;
+use App\Services\Refund\PiecesOfALine;
+use App\Services\Refund\ReturnNotTaken;
+use App\Services\Refund\ReturnsOfACustomer;
 use App\Services\Wallet\MarketBalanceReader;
 use App\Services\Loyalty\WhenARefundWouldTakePointsBelowZero;
 use App\Services\Marketing\MarketingConsentChoice;
 use App\Contracts\Repositories\OrderDetailsRewardsRepositoryInterface;
-use App\Contracts\Repositories\OrderStatusHistoryRepositoryInterface;
 use App\Contracts\Repositories\RestockProductRepositoryInterface;
 use App\Contracts\Repositories\RestockProductCustomerRepositoryInterface;
 use App\Contracts\Repositories\RobotsMetaContentRepositoryInterface;
-use App\Events\RefundEvent;
 use App\Http\Requests\Web\CustomerProfileUpdateRequest;
 use App\Models\OrderEditHistory;
 use App\Models\OrderStatusHistory;
@@ -25,8 +26,8 @@ use App\Services\Address\AddressSchema;
 use App\Services\Address\StorefrontAddressService;
 use App\Services\CustomerAccountDeletionGuardService;
 use App\Services\CustomerAccountDeletionService;
+use App\Services\SupportTicketService;
 use App\Services\Fulfillment\Support\SaudiPhone;
-use App\Services\OrderStatusHistoryService;
 use App\Services\Referral\WhatAnInvitationPromises;
 use App\Services\Storefront\OrderMarketReading;
 use App\Services\Storefront\OrderOnItsRoad;
@@ -51,11 +52,10 @@ use App\Models\User;
 use App\Services\Identity\ANewPassword;
 use App\Services\Identity\ProofBeforeAWeightyChange;
 use App\Services\Orders\LinkOfAnOrder;
+use App\Services\Orders\OrderHistory;
 use App\Utils\CustomerManager;
 use App\Utils\Helpers;
 use App\Utils\ImageManager;
-use App\Services\Storefront\RefundOrderMoney;
-use App\Utils\OrderManager;
 use Brian2694\Toastr\Facades\Toastr;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -86,13 +86,12 @@ class UserProfileController extends Controller
         private readonly RestockProductRepositoryInterface         $restockProductRepo,
         private readonly RestockProductCustomerRepositoryInterface $restockProductCustomerRepo,
         private readonly OrderDetailsRewardsRepositoryInterface    $orderDetailsRewardsRepo,
-        private readonly OrderStatusHistoryRepositoryInterface     $orderStatusHistoryRepo,
-        private readonly OrderStatusHistoryService                 $orderStatusHistoryService,
         private readonly StorefrontAddressService                  $storefrontAddresses,
         private readonly StorefrontPaymentMethods                  $storefrontPaymentMethods,
         private readonly CustomerAccountDeletionGuardService       $accountDeletionGuard,
         private readonly CustomerAccountDeletionService            $customerAccountDeletionService,
         private readonly OrderMarketReading                        $orderMarketReading,
+        private readonly SupportTicketService                      $supportTickets,
     )
     {
         // The address book is the signed-in customer's: nobody else can add, open, change or remove an address.
@@ -286,6 +285,15 @@ class UserProfileController extends Controller
         return redirect()->back();
     }
 
+    public function address_default(Request $request): RedirectResponse
+    {
+        $this->storefrontAddresses->offerFirst(addressId: $request['id'])
+            ? Toastr::success(translate('this_address_is_offered_first_from_now_on'))
+            : Toastr::error(translate('not_found'));
+
+        return redirect()->back();
+    }
+
     /**
      * Checks the address form the way the page always has and says why it was refused, or null when it may go on. A Saudi address
      * gives its place as region, city and National Address, so the free-text city is only asked of an address that picked none from a list; the
@@ -367,14 +375,17 @@ class UserProfileController extends Controller
         $offlinePaymentStatus = getWebConfig(name: 'offline_payment');
         $cashOnDeliveryStatus = getWebConfig(name: 'cash_on_delivery');
         $pickedMarket = $request['storefront'];
+        $pickedState = OrderHistory::state(asked: $request['state']);
+        $soughtWords = OrderHistory::words(asked: $request['search']);
+        $isNarrowed = $pickedState !== null || $soughtWords !== '';
         $ordersOfTheCustomer = $this->order->with('orderEditHistory', 'latestEditHistory', 'details.productAllStatus', 'seller.shop')
             ->withSum('orderDetails', 'qty')
             ->where(['customer_id' => auth('customer')->id(), 'is_guest' => '0'])
             ->when($pickedMarket, fn ($query) => $this->orderMarketReading->narrowToPickedMarket($query, $pickedMarket));
-        $orders = (clone $ordersOfTheCustomer)->orderBy('id', $order_by)->paginate(10)->appends($request->all());
+        $orders = app(OrderHistory::class)->narrow(orders: clone $ordersOfTheCustomer, state: $pickedState, words: $soughtWords)->orderBy('id', $order_by)->paginate(10)->appends($request->all());
         $this->orderMarketReading->nameOn($orders);
         // The order that is nearest to the door leads the first page, however far back in the list it stands.
-        $orderOnItsWay = $orders->currentPage() === 1 ? OrderOnItsRoad::nearestToTheDoor(orders: clone $ordersOfTheCustomer) : null;
+        $orderOnItsWay = $orders->currentPage() === 1 && !$isNarrowed ? OrderOnItsRoad::nearestToTheDoor(orders: clone $ordersOfTheCustomer) : null;
         $this->orderMarketReading->nameOn(collect($orderOnItsWay ? [$orderOnItsWay] : []));
         // Empty while storefronts are off and while the customer has bought in one market only, which is what leaves the page as it is today.
         $marketsToOffer = $this->orderMarketReading->marketsOfCustomer(customerId: auth('customer')->id());
@@ -389,6 +400,9 @@ class UserProfileController extends Controller
             'cashOnDeliveryStatus',
             'marketsToOffer',
             'pickedMarket',
+            'pickedState',
+            'soughtWords',
+            'isNarrowed',
         ));
     }
 
@@ -693,38 +707,11 @@ class UserProfileController extends Controller
     {
 
         if (auth('customer')->check()) {
-            // Ownership: without the customer_id scope any logged-in customer could delete another
-            // customer's ticket (and its conversations + attachment files) by id.
-            $support = SupportTicket::where('id', $request->id)->where('customer_id', auth('customer')->id())->first();
-            if (!$support) {
+            if (!$this->supportTickets->deleteOf(customerId: (int) auth('customer')->id(), ticketId: (int) $request->id)) {
                 Toastr::warning(translate('Invalid_ticket'));
                 return back();
             }
 
-            if ($support->attachment && !is_array($support->attachment) && count(json_decode($support->attachment)) > 0) {
-                foreach (json_decode($support->attachment, true) as $image) {
-                    ImageManager::delete('/support-ticket/' . $image);
-                }
-            } else if ($support->attachment && is_array($support->attachment) && count($support->attachment) > 0) {
-                foreach ($support->attachment as $image) {
-                    ImageManager::delete('/support-ticket/' . $image['file_name']);
-                }
-            }
-
-            foreach ($support->conversations as $conversation) {
-                if ($conversation->attachment && !is_array($support->attachment) && count(json_decode($conversation->attachment)) > 0) {
-                    foreach (json_decode($conversation->attachment, true) as $image) {
-                        ImageManager::delete('/support-ticket/' . $image);
-                    }
-                } else if ($conversation->attachment && is_array($conversation->attachment) && count($conversation->attachment) > 0) {
-                    foreach ($conversation->attachment as $image) {
-                        ImageManager::delete('/support-ticket/' . $image['file_name']);
-                    }
-                }
-            }
-            $support->conversations()->delete();
-
-            $support->delete();
             return redirect()->back();
         } else {
             return redirect()->back();
@@ -909,11 +896,7 @@ class UserProfileController extends Controller
             Toastr::error(translate('order_not_found'));
             return back();
         }
-        if (app(RefundClaims::class)->claimCancellationByItsCustomer($order['id'])) {
-            OrderManager::getStockUpdateOnOrderStatusChange($order, 'canceled');
-            $orderStatusHistoryData = $this->orderStatusHistoryService->getOrderHistoryData(orderId: $id, userId: auth('customer')->id(), userType: 'customer', status: 'canceled');
-            $this->orderStatusHistoryRepo->add($orderStatusHistoryData);
-            OrderManager::removeOldStatusHistory(orderId: $id, orderStatus: 'canceled');
+        if (app(CancellationByItsCustomer::class)->cancel(order: $order, customerId: auth('customer')->id())) {
             Toastr::success(translate('successfully_canceled'));
         } elseif ($order['payment_method'] == 'offline_payment') {
             Toastr::error(translate('The_order_status_cannot_be_updated_as_it_is_an_offline_payment'));
@@ -934,7 +917,7 @@ class UserProfileController extends Controller
         }
 
         $loyaltyPointStatus = getWebConfig(name: 'loyalty_point_status');
-        if ($loyaltyPointStatus == 1) {
+        if ($loyaltyPointStatus == 1 && !PiecesOfALine::mayBeSplit()) {
             $loyaltyPoint = CustomerManager::countLoyaltyPointForAmount($id);
             if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) app(MarketBalanceReader::class)->forTheOrder(kind: MarketBalanceKind::Loyalty, customer: $user, orderId: $orderDetails->order_id), wanted: (float) $loyaltyPoint)) {
                 Toastr::warning(translate('you_have_not_sufficient_loyalty_point_to_refund_this_order') . '!!');
@@ -947,24 +930,21 @@ class UserProfileController extends Controller
         ]);
     }
 
-    public function store_refund(Request $request): RedirectResponse
+    public function store_refund(Request $request, FilingAReturn $filing): RedirectResponse
     {
-        $request->validate([
+        $asked = $request->validate([
             'order_details_id' => 'required',
             'amount' => 'required',
-            'refund_reason' => 'required'
-
+            'refund_reason' => 'required_without:reason_code',
+            ...ReturnRequestRules::all(),
         ]);
-        if ($request->file('images')) {
-            foreach ($request->file('images') as $img) {
-                $extension = $img->getClientOriginalExtension();
-                if (in_array($extension, getDisallowedExtensionsListArray())) {
-                    Toastr::error(translate('Invalid_file_format_given_') . $extension);
-                    return redirect()->back();
-                }
+        foreach ($request->file('images') ?? [] as $image) {
+            $extension = $image->getClientOriginalExtension();
+            if (in_array($extension, getDisallowedExtensionsListArray())) {
+                Toastr::error(translate('Invalid_file_format_given_') . $extension);
+                return redirect()->back();
             }
         }
-        $orderDetailsReward = $this->orderDetailsRewardsRepo->getFirstWhere(params: ['order_details_id' => $request['order_details_id'], 'reward_type' => 'loyalty_point']);
         $orderDetails = OrderDetail::find($request->order_details_id);
         $user = auth('customer')->user();
 
@@ -975,53 +955,12 @@ class UserProfileController extends Controller
             return back();
         }
 
-        $pointsOfTheLine = app(TheOrdersLoyaltyReward::class)->pointsOfTheLine($orderDetailsReward);
-        if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) app(MarketBalanceReader::class)->forTheOrder(kind: MarketBalanceKind::Loyalty, customer: $user, orderId: $orderDetails->order_id), wanted: $pointsOfTheLine)) {
-            Toastr::warning(translate('you_have_not_sufficient_loyalty_point_to_refund_this_order') . '!!');
+        try {
+            $filing->file(line: $orderDetails, customer: $user, asked: $asked, images: $request->file('images') ?? []);
+        } catch (ReturnNotTaken $refusal) {
+            $refusal->isAboutPoints ? Toastr::warning($refusal->getMessage() . '!!') : Toastr::error($refusal->getMessage());
             return back();
         }
-        if ($orderDetails->refund_request != 0) {
-            Toastr::error(translate('already_applied_for_refund_request!!'));
-            return back();
-        }
-
-        $refundRequest = new RefundRequest;
-        $refundRequest->order_details_id = $request->order_details_id;
-        $refundRequest->customer_id = auth('customer')->id();
-        $refundRequest->status = 'pending';
-        $refundRequest->amount = OrderManager::getRefundDetailsForSingleOrderDetails(orderDetailsId: $orderDetails['id'])['total_refundable_amount'];
-        $refundRequest->product_id = $orderDetails->product_id;
-        $refundRequest->order_id = $orderDetails->order_id;
-        $refundRequest->refund_reason = $request->refund_reason;
-        $order = Order::find($orderDetails->order_id);
-        if ($refusal = WhenACustomerMayAskForARefund::whyNot(order: $order, line: $orderDetails)) {
-            Toastr::error($refusal);
-            return back();
-        }
-
-        foreach (app(RefundOrderMoney::class)->of(order: $order, table: 'refund_requests') as $column => $value) {
-            $refundRequest->{$column} = $value;
-        }
-
-        if ($request->file('images')) {
-            $images = [];
-            foreach ($request->file('images') as $img) {
-                $images[] = [
-                    'image_name' => ImageManager::upload('refund/', 'webp', $img),
-                    'storage' => getWebConfig(name: 'storage_connection_type') ?? 'public',
-                ];
-            }
-            $refundRequest->images = $images;
-        }
-        $isFiled = DB::transaction(fn (): bool => app(RefundClaims::class)->claimLineForARequest($orderDetails->id) && $refundRequest->save());
-        if (!$isFiled) {
-            Toastr::error(translate('already_applied_for_refund_request!!'));
-            return back();
-        }
-        $orderDetails->refresh();
-
-        $order = Order::find($orderDetails->order_id);
-        event(new RefundEvent(status: 'refund_request', order: $order, refund: $refundRequest, orderDetails: $orderDetails));
 
         Toastr::success(translate('refund_requested_successful!!'));
         return redirect()->route('account-order-details', ['id' => $orderDetails->order_id]);
@@ -1058,9 +997,11 @@ class UserProfileController extends Controller
         if (!$order_details || !Order::where('id', $order_details->order_id)->ownedByCustomer(customerId: auth('customer')->id())->exists()) {
             abort(404);
         }
-        $refund = RefundRequest::with(['product', 'order'])->where('customer_id', auth('customer')->id())
-            ->where('order_details_id', $order_details->id)->first();
-        abort_if($refund === null, 404);
+        $refunds = RefundRequest::with(['product', 'order'])->where('customer_id', auth('customer')->id())
+            ->where('order_details_id', $order_details->id)->latest('id')->get();
+        abort_if($refunds->isEmpty(), 404);
+        $refund = $refunds->first();
+        $told = app(ReturnsOfACustomer::class)->of(line: $order_details, requests: $refunds);
         $product = $this->product->find($order_details->product_id);
         $order = $this->order->find($order_details->order_id);
 
@@ -1068,14 +1009,14 @@ class UserProfileController extends Controller
             if ($product) {
                 return response()->json([
                     'status' => 1,
-                    'view' => view(VIEW_FILE_NAMES['refund_details'], compact('order_details', 'refund', 'product', 'order'))->render(),
+                    'view' => view(VIEW_FILE_NAMES['refund_details'], compact('order_details', 'refund', 'refunds', 'told', 'product', 'order'))->render(),
                 ]);
             }
             return response()->json(['status' => 0, 'message' => translate('product_not_found')]);
         }
 
         if ($product) {
-            return view('web-views.users-profile.refund-details-page', compact('order_details', 'refund', 'product', 'order'));
+            return view('web-views.users-profile.refund-details-page', compact('order_details', 'refund', 'refunds', 'told', 'product', 'order'));
         }
 
         Toastr::error(translate('product_not_found'));
@@ -1120,7 +1061,7 @@ class UserProfileController extends Controller
 
     public function user_coupons(Request $request): View
     {
-        $coupons = Coupon::active()->forStorefront()->with('seller')
+        $coupons = Coupon::active()->forStorefront()->offeredTo(customerId: auth('customer')->id())->with('seller')
             ->whereIn('customer_id', [auth('customer')->id(), '0'])
             ->whereDate('start_date', '<=', date('Y-m-d'))
             ->whereDate('expire_date', '>=', date('Y-m-d'))

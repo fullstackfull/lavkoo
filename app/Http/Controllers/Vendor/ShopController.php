@@ -56,22 +56,10 @@ class ShopController extends BaseController
         $freeDeliveryStatus = getWebConfig(name: 'free_delivery_status');
         $freeDeliveryResponsibility = getWebConfig(name: 'free_delivery_responsibility');
 
-        $allProductids = $this->productRepo->getListWithScope(filters: ['added_by' => 'seller', 'seller_id' => auth('seller')->id()], dataLimit: 'all')->pluck('id')->toArray();
-
-        $totalProducts = count($allProductids);
-
-        $filters = [
-            'seller_id' => auth('seller')->id(),
-            'seller_is' => 'seller',
-        ];
-
-        $totalOrders = $this->orderRepo->getListWhere(filters: $filters, dataLimit: 'all')->count();
-        $reviews = $this->reviewRepo->getListWhereIn(filters: [
-            'seller_is' => 'seller',
-            'seller_id' => auth('seller')->id(),
-        ], whereInFilters: [
-            'product_id' => !empty($allProductids) ? $allProductids : [null],
-        ], dataLimit: 'all');
+        $vendorId = auth('seller')->id();
+        $totalProducts = $this->productRepo->getListWithScope(filters: ['added_by' => 'seller', 'seller_id' => $vendorId], dataLimit: 1)->total();
+        $totalOrders = $this->orderRepo->getListWhereCount(filters: ['seller_id' => $vendorId, 'seller_is' => 'seller']);
+        $reviews = $this->reviewRepo->getTotalAndAverage(filters: ['product_user_id' => $vendorId]);
 
         return view('vendor-views.shop.index', [
             'shop' => $shop,
@@ -82,8 +70,8 @@ class ShopController extends BaseController
             'freeDeliveryResponsibility' => $freeDeliveryResponsibility,
             'totalProducts' => $totalProducts,
             'totalOrders' => $totalOrders,
-            'totalReviews' => $reviews->count(),
-            'averageRating' => (float) $reviews->where('status', 1)->avg('rating'),
+            'totalReviews' => $reviews['total'],
+            'averageRating' => $reviews['average'],
         ]);
     }
 

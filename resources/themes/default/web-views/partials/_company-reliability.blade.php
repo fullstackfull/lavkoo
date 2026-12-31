@@ -11,7 +11,7 @@
                             <span class="ml-usp__icon">
                                 @php($__image = imagePathProcessing(imageData: $value['image'] ?? '', path: 'company-reliability'))
                                 @if (($__image['status'] ?? null) === 200)
-                                    <img src="{{ getStorageImages(path: $__image, type: 'source') }}" alt="" width="28" height="28" loading="lazy" decoding="async">
+                                    <img {{ sizedPicture(getStorageImages(path: $__image, type: 'source'), sizes: '28px') }} alt="" width="28" height="28" loading="lazy" decoding="async">
                                 @else
                                     @include('theme-sections.partials.usp-icon', ['icon' => $__signs[$value['item']] ?? 'shipping'])
                                 @endif

@@ -20,7 +20,7 @@
         @include('admin-views.analytics.sections._empty', ['state' => $data['cohorts']['state'] ?? 'no_traffic'])
     @else
         <header class="k-wall__head">
-            <b class="k-wall__answer k-num">{{ $back === null ? '—' : $back . '%' }}</b>
+            <b class="k-wall__answer k-num">{{ $back === null ? '—' : percentInFigures(figure: $back) }}</b>
             <p><strong>{{ $back === null ? translate('it_takes_two_weeks_before_this_can_be_said') : translate('of_new_visitors_came_again_in_the_next_week') }}</strong>{{ translate('each_row_is_the_visitors_who_arrived_for_the_first_time_that_week_the_columns_are_how_many_of_them_came_back_in_the_weeks_after') }}</p>
         </header>
         <div class="k-wall__scroll">
@@ -44,7 +44,7 @@
                             <td>
                                 @if ($week <= $row['old'])
                                     <span @class(['k-wall__stone', 'is-open' => $week === $row['old'], 'is-dense' => ($stone['pct'] ?? 0) / $most > .55]) style="--k-dense: {{ max($week === $row['old'] ? 22 : 0, round(100 * ($stone['pct'] ?? 0) / $most)) }}%; --k-turn: {{ $week }}"
-                                        data-k-tip="{{ translate('visitors') }}: {{ number_format($stone['visitors'] ?? 0) }}" @if ($week === $row['old']) data-k-tip-note="{{ translate('this_week_is_not_over_yet') }}" @endif>{{ ($stone['pct'] ?? 0) . '%' }}</span>
+                                        data-k-tip="{{ translate('visitors') }}: {{ number_format($stone['visitors'] ?? 0) }}" @if ($week === $row['old']) data-k-tip-note="{{ translate('this_week_is_not_over_yet') }}" @endif>{{ percentInFigures(figure: $stone['pct'] ?? 0) }}</span>
                                 @endif
                             </td>
                         @endfor

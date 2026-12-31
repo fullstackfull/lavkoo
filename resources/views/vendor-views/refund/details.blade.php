@@ -31,6 +31,8 @@
         </header>
 
         @include('vendor-views.refund.partials.details._faces')
+        @include('admin-views.refund.partials.details._asked', ['sendTo' => route('vendor.refund.send-another', ['id' => $refund->id])])
+        @include('admin-views.refund.partials.details._second-look', ['answerTo' => route('vendor.refund.second-look')])
         @include('vendor-views.refund.partials.details._reply')
 
         <div class="k-came__below">

@@ -4,12 +4,14 @@ namespace App\Repositories;
 
 use App\Enums\PagedList;
 use App\Services\Analytics\Analytics;
+use App\Services\Orders\NotesOfTheStaff;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Contracts\Repositories\OrderRepositoryInterface;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\OrderExpectedDeliveryHistory;
 use App\Models\Product;
+use App\Services\DeliverySyria\FinishedByTheCourier;
 use App\Services\Fulfillment\FulfillmentHooks;
 use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Marketplace\InventoryService;
@@ -267,6 +269,7 @@ class OrderRepository implements OrderRepositoryInterface
                     $query->where('checked', $filters['checked']);
                 }
             )->when(isset($filters['filter']), fn ($query) => $this->narrowToTheKind(query: $query, filterType: $filters['filter'])
+            )->when(isset($filters['by_phone']), fn ($query) => app(NotesOfTheStaff::class)->narrow(orders: $query, asked: $filters['by_phone'])
             )->when(isset($filters['date_type']) && $filters['date_type'] === 'today', function ($query) {
                     $query->whereDate('created_at', Carbon::today());
                 }
@@ -296,6 +299,7 @@ class OrderRepository implements OrderRepositoryInterface
                         $dq->where('seller_id', $filters['whereHas_deliveryMan']);
                     });
                 }
+            )->when(isset($filters['courier_says']), fn ($query) => FinishedByTheCourier::narrow(orders: $query, report: $filters['courier_says'])
             )->when(isset($filters['has_order_edit_settlement']), function ($query) use ($filters) {
                 $settlements = $filters['has_order_edit_settlement'];
                 $hasDue = in_array('due', $settlements, true);
@@ -402,6 +406,7 @@ class OrderRepository implements OrderRepositoryInterface
                 }
             )->when(isset($filters['storefront_country']), fn ($query) => app(OrderStorefront::class)->narrow(orders: $query, country: $filters['storefront_country'])
             )->when(isset($filters['filter']), fn ($query) => $this->narrowToTheKind(query: $query, filterType: $filters['filter'])
+            )->when(isset($filters['by_phone']), fn ($query) => app(NotesOfTheStaff::class)->narrow(orders: $query, asked: $filters['by_phone'])
             )->when($searchValue, fn ($query) => $this->narrowToTheWords(query: $query, searchValue: $searchValue, servedBySeller: $servedBySeller)
             )->when(!empty($whereIn['payment_status']), function ($query) use ($whereIn) {
                     $query->whereIn('payment_status', $whereIn['payment_status']);
@@ -409,6 +414,7 @@ class OrderRepository implements OrderRepositoryInterface
             )->when(!empty($whereIn['order_type']), function ($query) use ($whereIn) {
                     $query->whereIn('order_type', $whereIn['order_type']);
                 }
+            )->when(isset($filters['courier_says']), fn ($query) => FinishedByTheCourier::narrow(orders: $query, report: $filters['courier_says'])
             )->when(isset($filters['has_order_edit_settlement']), function ($query) use ($filters) {
                 $settlements = $filters['has_order_edit_settlement'];
                 $hasDue = in_array('due', $settlements, true);
@@ -430,31 +436,6 @@ class OrderRepository implements OrderRepositoryInterface
             ->groupBy('order_status')
             ->pluck('total', 'order_status')
             ->toArray();
-    }
-
-    public function getListWhereDate(array $filters = [], ?string $dateType = null, array $filterDate = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
-    {
-        return $this->order->with($relations)
-            ->when($filters['order_status'], function ($query) use ($filters) {
-                $query->where('order_status', $filters['order_status']);
-            })
-            ->when(isset($filters['seller_is']) && $filters['seller_is'] == 'seller', function ($query) use ($filters) {
-                $query->where(['seller_is' => 'seller', 'seller_id' => $filters['seller_id']]);
-            })
-            ->when($dateType == 'today', function ($query) {
-                $query->whereDate('created_at', Carbon::today());
-            })
-            ->when($dateType == 'this_week', function ($query) {
-                $query->whereBetween('created_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()]);
-            })
-            ->when($dateType == 'this_month', function ($query) {
-                $query->whereMonth('created_at', Carbon::now()->month)
-                    ->whereYear('created_at', Carbon::now()->year);
-            })
-            ->when($dateType == 'this_year', function ($query) {
-                $query->whereYear('created_at', Carbon::now()->year);
-            })
-            ->get();
     }
 
     public function getListWhereCount(?string $searchValue = null, array $filters = [], array $relations = []): int
@@ -765,7 +746,7 @@ class OrderRepository implements OrderRepositoryInterface
                         $this->product->where(['id' => $product['id']])->update(['current_stock' => 0]);
                     }
                 }
-                app(InventoryService::class)->recordWhatAStatusMoved(before: $product, orderId: $detail['order_id'], units: $units, status: $status);
+                app(InventoryService::class)->recordWhatAStatusMoved(before: $product, orderId: $detail['order_id'], units: $units, status: $status, variant: $detail['variant']);
             });
         }
 

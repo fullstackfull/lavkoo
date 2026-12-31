@@ -298,6 +298,7 @@ class OrderCreatorsAreAccountedForTest extends TestCase
         $this->assertSame([
             'app/Http/Controllers/RestAPI/v3/seller/POSController.php' => OrderCreatorRegister::RECORDS_ITS_MARKET,
             'app/Services/Pos/TillSaleWriter.php' => OrderCreatorRegister::RECORDS_ITS_MARKET,
+            'app/Services/Refund/ExchangeOfAReturn.php' => OrderCreatorRegister::RECORDS_ITS_MARKET,
             'app/Services/SalesChannels/Dispatch/ChannelOrderMaterializer.php' => OrderCreatorRegister::RECORDS_THE_MARKET_OF_ITS_ACCOUNT,
             'app/Utils/OrderManager.php' => OrderCreatorRegister::RECORDS_ITS_MARKET,
         ], collect(OrderCreatorRegister::CREATORS)->map(fn (array $creator): string => $creator['state'])->sortKeys()->all());

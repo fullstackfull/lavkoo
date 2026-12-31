@@ -14,6 +14,8 @@ use App\Services\BannerPlacementService;
 use App\Services\Theme\StorefrontThemeRenderer;
 use App\Utils\ProductManager;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Pagination\AbstractPaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Modules\Auction\app\Enums\AuctionStatus;
@@ -68,6 +70,12 @@ class HomeController extends Controller
         $newArrivalProducts = ProductManager::getPriorityWiseNewArrivalProductsQuery(query: $this->product->active()->with(['clearanceSale' => function ($query) {
             return $query->active();
         }]), dataLimit: 8);
+
+        // Each of them is shown on a card with its brand: read for all the shelves at once.
+        EloquentCollection::make(collect([
+            $topRatedProducts, $latestProductsList, $bestSellProduct, $clearanceSaleProducts, $featuredProductsList, $newArrivalProducts,
+            $flashDeal['flashDealProducts'], ...$homeCategories->map(static fn ($category) => $category['products']),
+        ])->flatMap(static fn ($shelf) => collect($shelf instanceof AbstractPaginator ? $shelf->items() : $shelf)->values())->filter())->loadMissing('brand');
 
         $dealOfTheDay = DealOfTheDay::with(['product' => function ($query) {
             return $query->active()->with(['clearanceSale' => function ($query) {

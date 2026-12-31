@@ -1,0 +1,14 @@
+{
+    "resources/views/admin-views/creator-advice/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "forms": [
+            "admin.creator-advice.index",
+            "admin.creator-advice.words"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the figures of one chosen person suggest: the first finding on the dark stage with its figures as the largest thing and the way to its form, the others in one open list, each with its figures and one button"
+    }
+}

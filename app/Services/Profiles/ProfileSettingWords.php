@@ -15,7 +15,20 @@ final class ProfileSettingWords
         return match ($group) {
             'system' => translate('profiles_in_this_shop'),
             'door' => translate('people_look_after_their_own_page'),
+            'networks' => translate('social_networks_of_people'),
+            'following' => translate('following_people'),
+            'beside' => translate('a_picture_or_a_film_beside_a_product'),
             'links' => translate('links_and_who_brought_an_order'),
+            'compare' => translate('people_beside_each_other'),
+            'trending' => translate('who_is_asked_for_most'),
+            'letters' => translate('letters_to_whoever_looks_after_a_page'),
+            'filled' => translate('what_a_page_must_have_before_it_is_shown'),
+            'search' => translate('own_words_for_search_engines'),
+            'open_app' => translate('links_that_open_the_app'),
+            'quiet' => translate('pages_nobody_uses'),
+            'steps' => translate('settings_of_a_country_and_of_a_theme'),
+            'carry' => translate('these_settings_as_a_file'),
+            'advice' => translate('advice_from_the_figures'),
             'commission' => translate('what_people_earn'),
             'directory' => translate('the_lists_of_people'),
             'show' => translate('what_is_shown_of_somebody'),
@@ -34,6 +47,7 @@ final class ProfileSettingWords
             'pictures' => translate('pictures'),
             'look' => translate('the_look'),
             'goods' => translate('lists_of_products'),
+            'networks' => translate('accounts_on_social_networks'),
             default => $ability,
         };
     }
@@ -77,10 +91,18 @@ final class ProfileSettingWords
             'system.storefronts' => translate('people_may_have_a_small_shop_of_their_own'),
             'door.on' => translate('they_may_sign_in'),
             'door.applications' => translate('take_people_from_the_applications_to_sell'),
+            'door.apply' => translate('a_form_where_people_ask_for_a_page_of_their_own'),
             'door.words' => translate('they_may_change_their_words'),
             'door.pictures' => translate('they_may_change_their_pictures'),
             'door.look' => translate('they_may_change_the_look'),
             'door.goods' => translate('they_may_choose_their_products'),
+            'door.networks' => translate('they_may_write_their_networks'),
+            'networks.on' => translate('networks_are_shown_on_their_pages'),
+            'networks.approved' => translate('a_network_they_write_waits_for_your_yes'),
+            'networks.which' => translate('networks_that_may_be_shown'),
+            'following.on' => translate('customers_may_follow_people'),
+            'beside.on' => translate('something_may_stand_beside_a_product_of_a_list'),
+            'beside.what' => translate('what_may_stand_beside_a_product'),
             'links.on' => translate('links_count_and_orders_are_credited'),
             'links.coupons' => translate('a_coupon_of_a_person_is_credited_too'),
             'links.seen' => translate('they_see_their_links_and_figures'),
@@ -90,6 +112,30 @@ final class ProfileSettingWords
             'links.several' => translate('when_links_of_several_people_were_opened'),
             'links.share_of_the_first' => translate('share_of_the_first_one_in_percent'),
             'links.least' => translate('they_see_no_figure_smaller_than'),
+            'compare.on' => translate('the_administration_compares_people_with_each_other'),
+            'trending.on' => translate('lists_and_sections_may_stand_by_what_is_asked_for_most'),
+            'trending.by' => translate('what_is_counted'),
+            'trending.days' => translate('in_how_many_days'),
+            'trending.least' => translate('named_only_from_this_number'),
+            'letters.accepted' => translate('when_they_are_let_in'),
+            'letters.stopped' => translate('when_they_are_stopped'),
+            'letters.approved' => translate('when_a_product_a_film_or_another_change_is_approved'),
+            'letters.refused' => translate('when_a_change_is_sent_back_with_the_reason'),
+            'letters.figures' => translate('what_their_links_brought_on_the_first_of_the_month'),
+            'letters.paid' => translate('when_a_payment_to_them_is_recorded'),
+            'filled.which' => translate('a_page_is_shown_only_with'),
+            'search.on' => translate('a_page_may_have_a_title_a_sentence_and_a_picture_for_search_engines'),
+            'links.enter_code' => translate('the_coupon_of_the_person_whose_link_was_opened_is_written_in_the_basket'),
+            'open_app.on' => translate('the_address_of_a_page_opens_the_app_of_the_customers'),
+            'content.whole_groups' => translate('a_whole_category_or_brand_may_be_added_to_a_list'),
+            'quiet.on' => translate('propose_to_hide_pages_nobody_uses'),
+            'quiet.days' => translate('days_without_a_change_an_opened_link_or_an_order'),
+            'quiet.by_itself' => translate('hide_them_by_itself_every_night'),
+            'steps.on' => translate('a_page_for_what_a_country_or_a_theme_says_otherwise'),
+            'carry.on' => translate('they_may_be_taken_out_and_brought_into_another_shop'),
+            'advice.on' => translate('the_shop_reads_the_figures_and_suggests'),
+            'advice.seen' => translate('they_see_suggestions_for_their_own_page'),
+            'advice.worded' => translate('the_writing_assistant_may_sum_them_up_when_asked'),
             'commission.trial' => translate('worked_out_on_trial_since'),
             'commission.real' => translate('for_real_since'),
             'commission.seen' => translate('they_see_what_they_earn'),
@@ -99,11 +145,16 @@ final class ProfileSettingWords
             'commission.notes' => translate('smallest_amount_that_can_be_paid'),
             'directory.order' => translate('order_of_the_list'),
             'directory.per_page' => translate('how_many_on_a_page'),
+            'directory.endless' => translate('the_list_goes_on_by_itself_when_its_end_is_near'),
             'directory.followers' => translate('the_number_of_followers'),
             'show.type' => translate('what_somebody_is_called_under_the_name'),
             'show.headline' => translate('the_short_line'),
             'show.count' => translate('the_number_of_products'),
             'show.about' => translate('the_words_about_them'),
+            'show.networks' => translate('their_accounts_on_networks'),
+            'show.networks_on_card' => translate('networks_on_a_card_too'),
+            'show.alike' => translate('others_like_them_at_the_end_of_the_page'),
+            'show.alike_most' => translate('how_many_others_at_most'),
             'show.share' => translate('the_share_button_and_the_code'),
             'content.products_max' => translate('most_products_on_a_page'),
             'content.chosen_by' => translate('named_on_the_page_of_a_product_they_chose'),
@@ -139,7 +190,17 @@ final class ProfileSettingWords
     /** One answer of a list of what may be chosen. */
     public static function oneOf(string $key, string $value): string
     {
-        return $key === 'limits.cards' ? self::card($value) : self::choice($value);
+        return match ($key) {
+            'limits.cards' => self::card($value),
+            'networks.which' => SocialNetworks::called($value),
+            'filled.which' => self::part($value),
+            'beside.what' => match ($value) {
+                BesideAProduct::PICTURE => translate('a_picture_they_upload'),
+                BesideAProduct::FILM => translate('a_film_they_upload'),
+                default => translate('a_film_from_youtube'),
+            },
+            default => self::choice($value),
+        };
     }
 
     public static function card(string $card): string
@@ -175,11 +236,25 @@ final class ProfileSettingWords
     public static function step(string $step): string
     {
         return match ($step) {
-            'store', 'store_market' => translate('from_the_settings_of_the_shop'),
+            'store' => translate('from_the_settings_of_the_shop'),
+            'store_market' => translate('from_the_settings_of_the_country'),
             'theme' => translate('from_the_theme'),
             'type' => translate('from_the_settings_of_the_type'),
             'profile' => translate('from_this_profile'),
             default => translate('as_it_came'),
+        };
+    }
+
+    /** A part of a page that the shop may ask for before the page is shown. */
+    public static function part(string $part): string
+    {
+        return match ($part) {
+            'avatar' => translate('picture_of_the_card'),
+            'cover' => translate('wide_picture'),
+            'headline' => translate('the_short_line'),
+            'about' => translate('the_words_about_them'),
+            'networks' => translate('accounts_on_social_networks'),
+            default => translate('a_list_with_a_product'),
         };
     }
 
@@ -193,6 +268,10 @@ final class ProfileSettingWords
             'shared' => translate('the_first_and_the_last_share_it'),
             'manual' => translate('as_i_arrange_them'),
             'newest' => translate('newest_first'),
+            ProfileTrends::TRENDING => translate('trending_first'),
+            ProfileTrends::FOLLOWED => translate('the_most_followed_first'),
+            ProfileTrends::BY_ORDERS => translate('orders_that_came_by_them'),
+            ProfileTrends::BY_OPENINGS => translate('visitors_who_opened_their_links'),
             'name' => translate('by_name'),
             'arch' => translate('shape_arch'),
             'round' => translate('shape_round'),

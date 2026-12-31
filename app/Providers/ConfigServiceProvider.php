@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Models\BusinessSetting;
+use App\Services\Settings\SettingsInHand;
 use Exception;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\ServiceProvider;
@@ -27,7 +27,7 @@ class ConfigServiceProvider extends ServiceProvider
     public function boot(): void
     {
         try {
-            $timezone = BusinessSetting::where(['type' => 'timezone'])->first();
+            $timezone = app(SettingsInHand::class)->named(name: 'timezone');
             if ($timezone) {
                 date_default_timezone_set($timezone->value);
                 Config::set(['timezone' => $timezone->value, 'app.timezone' => $timezone->value]);

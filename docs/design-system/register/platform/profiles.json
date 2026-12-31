@@ -11,6 +11,17 @@
         "state": "composed",
         "composed": "the page as it stands beside the page as it would be, with the yes and the way back, out of x-k parts"
     },
+    "resources/views/admin-views/profiles/compared.blade.php": {
+        "name": "Compared",
+        "kind": "page",
+        "forms": [
+            "admin.profiles.compared.export"
+        ],
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "one table of everybody for one time, the orders with a bar as long as they are next to the best, put in order by a press on a head, out of x-k parts"
+    },
     "resources/views/admin-views/profiles/create.blade.php": {
         "name": "Create",
         "kind": "page",
@@ -30,8 +41,8 @@
             "admin.profiles.look",
             "admin.profiles.update"
         ],
-        "fields": 22,
-        "uploads": 1,
+        "fields": 30,
+        "uploads": 3,
         "old look": 0,
         "state": "composed",
         "composed": "One person or shop as it will be seen: words and pictures beside the live card, its goods in lists below"
@@ -66,6 +77,7 @@
         "name": "Members",
         "kind": "page",
         "forms": [
+            "admin.profiles.members.accept",
             "admin.profiles.members.allow",
             "admin.profiles.members.applications",
             "admin.profiles.members.invite"
@@ -74,6 +86,43 @@
         "old look": 0,
         "state": "composed",
         "composed": "who looks after which page, who waits, and the way to invite somebody, out of x-k parts"
+    },
+    "resources/views/admin-views/profiles/quiet.blade.php": {
+        "name": "Quiet",
+        "kind": "page",
+        "forms": [
+            "admin.profiles.quiet.hide"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "one pane of ticked rows, each with the day of its last change, and one act beneath them"
+    },
+    "resources/views/admin-views/profiles/settings-file-shown.blade.php": {
+        "name": "Settings file shown",
+        "kind": "page",
+        "forms": [
+            "admin.profiles.settings-file.agree",
+            "admin.profiles.settings-file.throw-away"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "what a file would change, place by place, before and after on one line, with the switches and the earnings to be ticked apart"
+    },
+    "resources/views/admin-views/profiles/settings-file.blade.php": {
+        "name": "Settings file",
+        "kind": "page",
+        "forms": [
+            "admin.profiles.settings-file.bring-in",
+            "admin.profiles.settings-file.take-back",
+            "admin.profiles.settings-file.take-out"
+        ],
+        "fields": 1,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "out on one side and in on the other, and beneath them every file that was brought in with its way back"
     },
     "resources/views/admin-views/profiles/settings.blade.php": {
         "name": "Settings",
@@ -87,6 +136,18 @@
         "old look": 0,
         "state": "composed",
         "composed": "One question at a time from the shop down to a single page, with where each answer comes from"
+    },
+    "resources/views/admin-views/profiles/steps.blade.php": {
+        "name": "Steps",
+        "kind": "page",
+        "forms": [
+            "admin.profiles.steps.index"
+        ],
+        "tables": 1,
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "two panes of places with what each says otherwise, and beneath them one table that answers which step wins"
     },
     "resources/views/admin-views/profiles/types.blade.php": {
         "name": "Types",

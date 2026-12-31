@@ -15,7 +15,7 @@ class ProductSearchIndex extends Model
 {
     protected $table = 'product_search_index';
 
-    protected $fillable = ['product_id', 'locale', 'name_normalized', 'text_normalized'];
+    protected $fillable = ['product_id', 'locale', 'name_normalized', 'words_normalized', 'text_normalized'];
 
     public function product(): BelongsTo
     {

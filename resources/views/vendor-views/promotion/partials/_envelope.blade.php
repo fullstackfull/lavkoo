@@ -13,7 +13,7 @@
         <p><b class="k-num">{{ $given['off'] }}</b>@if ($terms->reference !== null) <code dir="ltr">{{ $terms->reference }}</code>@endif
             @if ($terms->details['ends'])<span>{{ translate('until') }} {{ dateForItsReaders(date: $terms->details['ends'], format: 'j M Y') }}</span>@endif</p>
         <p class="k-envelope__answer"><strong>{{ translate('offer_' . $offer->state) }}</strong>
-            <span>{{ translate($offer->theShopPaysNow() ? 'your_shop_pays' : 'the_platform_pays_all_of_it') }}@if ($offer->theShopPaysNow()) <b class="k-num">{{ $terms->shopPercent + 0 }}%</b>@endif</span></p>
+            <span>{{ translate($offer->theShopPaysNow() ? 'your_shop_pays' : 'the_platform_pays_all_of_it') }}@if ($offer->theShopPaysNow()) <b class="k-num">{{ percentInFigures(figure: $terms->shopPercent + 0) }}</b>@endif</span></p>
         @if ($offer->decision !== null)
             <small>{{ AgreementWords::ofTheHand(decision: $offer->decision) }}{{ isReadFromTheRight() ? '،' : ',' }} {{ dateForItsReaders(date: $offer->decision->created_at, format: 'j M Y, g:i A') }}</small>
         @endif

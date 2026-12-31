@@ -17,7 +17,7 @@
             <ul>
                 @foreach ($brandsOfTheLetter as $brand)
                     <li data-name="{{ mb_strtolower($brand->name) }}"><a href="{{ $brand->slug ? route('brand-products', ['slug' => $brand->slug]) : route('products', ['brand_id' => $brand->id]) }}">
-                        @if ($s['style'] === 'logos')<img src="{{ getStorageImages(path: $brand->image_full_url, type: 'brand') }}" alt="" width="160" height="80" loading="lazy" decoding="async">@endif
+                        @if ($s['style'] === 'logos')<img {{ sizedPicture(getStorageImages(path: $brand->image_full_url, type: 'brand'), sizes: '160px') }} alt="" width="160" height="80" loading="lazy" decoding="async">@endif
                         <bdi>{{ $brand->name }}</bdi>
                     </a></li>
                 @endforeach

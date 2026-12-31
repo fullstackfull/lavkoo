@@ -11,7 +11,7 @@
     <input name="review_id" value="{{ $__written?->id }}" hidden>
     @if (isset($order_details->product))
         <div class="lk-review__what">
-            <img class="get-view-by-onclick" data-link="{{ route('product', $order_details->product['slug']) }}" src="{{ getStorageImages(path: $order_details->product->thumbnail_full_url, type: 'product') }}" alt="" width="72" height="86" loading="lazy">
+            <img class="get-view-by-onclick" data-link="{{ route('product', $order_details->product['slug']) }}" {{ sizedPicture(getStorageImages(path: $order_details->product->thumbnail_full_url, type: 'product'), sizes: '72px') }} alt="" width="72" height="86" loading="lazy">
             <div>
                 <a dir="auto" href="{{ route('product', [$order_details->product['slug']]) }}">{{ $order_details->product['name'] }}</a>
                 <p>
@@ -21,7 +21,7 @@
                     @if ($order_details->product->discount > 0)
                         <span>{{ translate('discount') }}: <bdi dir="ltr">
                             @if ($order_details->product->discount_type == 'percent')
-                                {{ round($order_details->product->discount) }}%
+                                {{ percentInFigures(figure: round($order_details->product->discount)) }}
                             @elseif ($order_details->product->discount_type =='flat')
                                 {{ webCurrencyConverter(amount: $order_details->product->discount) }}
                             @endif

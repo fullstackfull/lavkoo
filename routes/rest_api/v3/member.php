@@ -18,6 +18,7 @@ Route::prefix('v3/member')->name('api.member.')->middleware(['api_lang', 'member
         Route::post('page/send', 'send')->name('send');
         Route::post('page/take-back', 'takeBack')->name('take-back');
         Route::post('page/throw-away', 'throwAway')->name('throw-away');
+        Route::post('networks', 'saveNetworks')->middleware('member_api:networks')->name('networks.save');
         Route::get('look', 'look')->middleware('member_api:look')->name('look');
         Route::post('look', 'saveLook')->middleware('member_api:look')->name('look.save');
         Route::post('sign-out', 'signOut')->name('sign-out');
@@ -33,6 +34,8 @@ Route::prefix('v3/member')->name('api.member.')->middleware(['api_lang', 'member
     Route::controller(OwnFiguresController::class)->group(function () {
         Route::get('links', 'links')->name('links');
         Route::post('links', 'makeLink')->name('links.make');
+        Route::post('share', 'share')->name('share');
         Route::get('earnings', 'earnings')->name('earnings');
+        Route::get('advice', 'advice')->name('advice');
     });
 });

@@ -6,6 +6,7 @@ use App\Models\ErrorLogs;
 use App\Services\Storefront\StorefrontMarketRows;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Container\Attributes\Singleton;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -21,7 +22,7 @@ use Illuminate\Support\Facades\Schema;
  * redirect field could never fire. This is that path, wired where the handler is actually configured, with the dead class and its trait
  * removed so there is one place and not two.
  *
- * **It ships OFF** (`gcc.not_found.recorded`), because switching it on is a change an operator makes to a live shop and not a change a
+ * **It ships OFF** (`gcc.not_found.recorded`, and the switch on that screen), because switching it on is a change an operator makes to a live shop and not a change a
  * deployment makes for them: it starts one row per address that is asked for and not found -- a scanner sweeping a site writes many -- and
  * it makes the redirect field on that screen real. With it off nothing is written and nothing is redirected, which is where every
  * installation is today.
@@ -36,6 +37,9 @@ use Illuminate\Support\Facades\Schema;
 #[Singleton]
 final class AddressNotFound
 {
+    /** The switch on the screen of the addresses. Until somebody uses it the configuration stands. */
+    public const SETTING = 'addresses_not_found_recorded';
+
     private const TABLE = 'error_logs';
 
     private const A_PERMANENT_REDIRECT = 301;
@@ -49,7 +53,17 @@ final class AddressNotFound
      * `StorefrontPathPrefix::NOT_A_VISITOR_PAGE` already keeps -- would be a different feature from the one this screen offers, and the
      * screen an operator deletes rows from is where that is decided.
      */
-    private const NEVER_RECORDED = ['storage/', 'public/', 'vendor/', 'resources/', 'favicon.ico', 'undefined', 'new-notification'];
+    private const NEVER_RECORDED = ['storage/', 'public/', 'vendor/', 'resources/', 'favicon.ico', 'undefined', 'new-notification', self::OF_THE_PLATFORM_APP];
+
+    /** The programming interface of the platform's own app. While it is switched off it answers as an address that is not there, and reads nothing to say so. */
+    private const OF_THE_PLATFORM_APP = 'api/platform-admin/';
+
+    /**
+     * What a scanner asks every shop on the internet for: the doors of other programs, and the files somebody forgot. Nobody follows a link to them. An
+     * address that only ends in `.php` stays, because that is what the pages of the shop before this one were called.
+     */
+    private const ASKED_BY_A_SCANNER = '~(^|/)(\.(?!well-known/)|wp-|wordpress|xmlrpc\.php|phpmyadmin|pma/|phpunit|phpinfo|eval-stdin|cgi-bin|adminer|actuator|_ignition|telescope/|solr/|owa/|boaform|hnap1|autodiscover|shell|config\.(php|json|ya?ml))'
+        . '|\.(env|sql|bak|old|swp|log|ini|zip|rar|7z|tar|t?gz|aspx?|jsp|cgi)$|\.\./|[<>\x00-\x1f]~i';
 
     private ?bool $tableIsThere = null;
 
@@ -57,9 +71,10 @@ final class AddressNotFound
     {
     }
 
+    /** Asked while an unknown address is being answered, and that answer is given by a shop whose database is not there as well. */
     public function isRecorded(): bool
     {
-        return (bool) config('gcc.not_found.recorded');
+        return (bool) (rescue(static fn (): mixed => getWebConfig(name: self::SETTING), report: false) ?? config('gcc.not_found.recorded'));
     }
 
     /**
@@ -70,12 +85,12 @@ final class AddressNotFound
      */
     public function answer(Request $request, int $statusCode): ?RedirectResponse
     {
-        if (!$this->isRecorded() || !$this->tableIsThere()) {
+        if (!$this->isWorthRecording(path: $request->path()) || !$this->isRecorded() || !$this->tableIsThere()) {
             return null;
         }
 
         $address = $this->record(request: $request, statusCode: $statusCode);
-        $sendThemTo = (string) ($address?->redirect_url ?? '');
+        $sendThemTo = (string) ($address->redirect_url ?? '');
 
         return $sendThemTo === ''
             ? null
@@ -83,7 +98,7 @@ final class AddressNotFound
     }
 
     /**
-     * Records the hit and answers the row it was counted on, or null for an address this platform does not log.
+     * Records the hit and answers the row it was counted on.
      *
      * Three reads of one table, each of which has to know the market, and any one of them left out keeps the fault: the row is LOOKED UP in
      * the market, so `/offers` not found in Kuwait is a row of its own rather than Saudi Arabia's; the hit is counted on THAT ROW BY ITS KEY,
@@ -91,12 +106,8 @@ final class AddressNotFound
      * market, which is what lets the lookup find it again instead of writing a second row on the next hit. While storefronts are off, or
      * before the column exists, all three are the queries this platform has always made.
      */
-    private function record(Request $request, int $statusCode): ?ErrorLogs
+    private function record(Request $request, int $statusCode): ErrorLogs
     {
-        if (!$this->isWorthRecording(path: $request->path())) {
-            return null;
-        }
-
         $market = $this->marketItWasAskedIn(request: $request);
         // A carrier that can be given only an address has its secret in it, and what is written here is read on a page.
         $address = preg_replace('~(/fulfillment-webhooks/[^/?]+/)[^/?]+~', '$1***', $request->fullUrl());
@@ -122,7 +133,22 @@ final class AddressNotFound
             $firstHit[StorefrontMarketRows::COLUMN] = $stamp;
         }
 
+        $this->makeRoomForOne();
+
         return ErrorLogs::create($firstHit);
+    }
+
+    /** An address somebody drew a redirect for is never the one that goes. */
+    private function makeRoomForOne(): void
+    {
+        $tooMany = ErrorLogs::query()->count() + 1 - max(1, (int) config('gcc.not_found.most_kept'));
+
+        if ($tooMany > 0) {
+            ErrorLogs::whereKey(
+                ErrorLogs::query()->where(static fn (Builder $address) => $address->whereNull('redirect_url')->orWhere('redirect_url', ''))
+                    ->oldest('updated_at')->oldest('id')->limit($tooMany)->pluck('id')->all(),
+            )->delete();
+        }
     }
 
     /**
@@ -154,7 +180,7 @@ final class AddressNotFound
             }
         }
 
-        return true;
+        return preg_match(self::ASKED_BY_A_SCANNER, rawurldecode($path)) !== 1;
     }
 
     /** An installation that turns this on before it has migrated must get its ordinary 404 page, not a 500. */

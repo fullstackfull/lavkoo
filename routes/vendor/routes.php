@@ -6,6 +6,11 @@ use App\Enums\ViewPaths\Vendor\POS;
 use App\Enums\ViewPaths\Vendor\POSOrder;
 use App\Enums\ViewPaths\Vendor\Refund;
 use App\Enums\ViewPaths\Vendor\Review;
+use App\Http\Middleware\AskWhetherAShopMayAddProducts;
+use App\Http\Middleware\HoldWhatAShopLooksAt;
+use App\Http\Controllers\Vendor\Marketplace\SellerAgreementController;
+use App\Http\Controllers\Vendor\ExchangeController;
+use App\Http\Controllers\Vendor\SecondLookController;
 use App\Http\Controllers\Vendor\Auth\ForgotPasswordController;
 use App\Http\Controllers\Vendor\Auth\LoginController;
 use App\Http\Controllers\Vendor\Auth\RegisterController;
@@ -21,10 +26,13 @@ use App\Http\Controllers\Vendor\DeliveryMan\EmergencyContactController;
 use App\Http\Controllers\Vendor\NotificationController;
 use App\Http\Controllers\Vendor\Order\OrderEditController;
 use App\Http\Controllers\Vendor\Order\ReturnedGoodsController;
+use App\Http\Controllers\Vendor\LongSheetController;
 use App\Http\Controllers\Vendor\POS\CartController;
 use App\Http\Controllers\Vendor\POS\POSController;
 use App\Http\Controllers\Vendor\POS\POSOrderController;
 use App\Http\Controllers\Vendor\Product\ProductController;
+use App\Http\Controllers\Vendor\ProductQuestionController;
+use App\Http\Controllers\Vendor\Product\ProductSheetController;
 use App\Http\Controllers\Vendor\ProfileController;
 use App\Http\Controllers\Vendor\Promotion\ClearanceSaleController;
 use App\Http\Controllers\Vendor\Promotion\PlatformOfferController;
@@ -86,7 +94,11 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
             });
         });
 
-        Route::group(['middleware' => ['seller', 'seller_staff_access', 'seller_panel_market']], function () {
+        Route::group(['middleware' => ['seller', 'seller_staff_access', 'seller_panel_market', 'seller_agrees']], function () {
+            Route::controller(SellerAgreementController::class)->prefix('agreement')->name('agreement.')->group(function () {
+                Route::get('/', 'show')->name('show');
+                Route::post('/', 'agree')->name('agree');
+            });
             Route::controller(FirebaseController::class)->group(function () {
                 Route::post('system/save-fcm-web-token', 'saveSellerWebToken')->name('system.save-fcm-web-token');
             });
@@ -147,6 +159,8 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                 });
             });
             Route::group(['prefix' => 'refund', 'as' => 'refund.'], function () {
+                Route::post('send-another/{id}', [ExchangeController::class, 'send'])->whereNumber('id')->name('send-another');
+                Route::post('second-look', [SecondLookController::class, 'answer'])->name('second-look');
                 Route::controller(RefundController::class)->group(function () {
                     Route::get('index/{status}', 'index')->name('index');
                     Route::get('details/{id}', 'getDetailsView')->name('details');
@@ -160,8 +174,8 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
             Route::group(['prefix' => 'products', 'as' => 'products.', 'middleware' => 'money.market:seller-product'], function () {
                 Route::controller(ProductController::class)->group(function () {
                     Route::get('list/{type}', 'index')->name('list');
-                    Route::get('add', 'getAddView')->name('add');
-                    Route::post('add', 'add');
+                    Route::get('add', 'getAddView')->name('add')->middleware(AskWhetherAShopMayAddProducts::class);
+                    Route::post('add', 'add')->middleware(AskWhetherAShopMayAddProducts::class);
                     Route::get('get-categories', 'getCategories')->name('get-categories');
                     Route::post('sku-combination', 'getSkuCombinationView')->name('sku-combination');
                     Route::post('digital-variation-combination', 'getDigitalVariationCombinationView')->name('digital-variation-combination');
@@ -178,12 +192,13 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                     Route::get('stock-limit-list', 'getStockLimitListView')->name('stock-limit-list');
                     Route::post('update-quantity', 'updateQuantity')->name('update-quantity');
                     Route::get('update/{id}', 'getUpdateView')->name('update');
-                    Route::post('update/{id}', 'update');
-                    Route::post('update-product-images/{id}', 'updateProductImages')->name('update-product-images');
-                    Route::post('delete-image', 'deleteImage')->name('delete-image');
+                    Route::post('update/{id}', 'update')->middleware(HoldWhatAShopLooksAt::class);
+                    Route::post('update-product-images/{id}', 'updateProductImages')->name('update-product-images')->middleware(HoldWhatAShopLooksAt::class . ':on');
+                    Route::post('delete-image', 'deleteImage')->name('delete-image')->middleware(HoldWhatAShopLooksAt::class . ':on');
+                    Route::post('take-back-the-change/{id}', 'takeBackTheChange')->name('take-back-the-change')->whereNumber('id');
                     Route::get('get-variations', 'getVariations')->name('get-variations');
-                    Route::get('bulk-import', 'getBulkImportView')->name('bulk-import');
-                    Route::post('bulk-import', 'importBulkProduct');
+                    Route::get('bulk-import', 'getBulkImportView')->name('bulk-import')->middleware(AskWhetherAShopMayAddProducts::class);
+                    Route::post('bulk-import', 'importBulkProduct')->middleware(AskWhetherAShopMayAddProducts::class);
                     Route::get('search', 'getSearchedProductsView')->name('search-product');
                     Route::get('product-gallery', 'getProductGalleryView')->name('product-gallery');
                     Route::get('stock-limit-status', 'getStockLimitStatus')->name('stock-limit-status');
@@ -193,6 +208,15 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                     Route::delete('delete-restock/{id}', 'deleteRestock')->name('restock-delete');
 
                     Route::post('load-more-brands', 'loadMoreBrands')->name('load-more-brands');
+                });
+                Route::group(['prefix' => 'sheet', 'as' => 'sheet.'], function () {
+                    Route::controller(ProductSheetController::class)->group(function () {
+                        Route::get('products', 'export')->name('export');
+                        Route::get('{work}', 'show')->name('show');
+                        Route::post('{work}/begin', 'begin')->name('begin');
+                        Route::post('{work}/go-on', 'goOn')->name('go-on');
+                        Route::get('{work}/refused', 'refused')->name('refused');
+                    });
                 });
             });
 
@@ -241,6 +265,10 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                     Route::post(Review::UPDATE_STATUS[URI] . '/{id}/{status}', 'updateStatus')->where('status', '0|1')->name('update-status');
                     Route::get(Review::EXPORT[URI], 'exportList')->name('export');
                     Route::post(Review::REVIEW_REPLY[URI], 'addReviewReply')->name('add-review-reply');
+                });
+                Route::controller(ProductQuestionController::class)->prefix('questions')->name('questions.')->group(function () {
+                    Route::get('/', 'index')->name('index');
+                    Route::post('{id}', 'answer')->whereNumber('id')->name('answer');
                 });
             });
 
@@ -298,6 +326,11 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
 
             Route::group(['prefix' => 'notification', 'as' => 'notification.'], function () {
                 Route::post('index', [NotificationController::class, 'getNotificationModalView'])->name('index');
+            });
+
+            Route::controller(LongSheetController::class)->prefix('long-sheets')->name('long-sheets.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('{id}', 'download')->whereNumber('id')->name('download');
             });
 
             /* DeliveryMan */
@@ -427,6 +460,7 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                         Route::post('/', 'store')->name('store');
                         Route::post('{id}/cancel', 'cancel')->whereNumber('id')->name('cancel');
                     });
+                    Route::get('commission-invoices/{invoice}', [\App\Http\Controllers\Vendor\Marketplace\CommissionInvoiceController::class, 'show'])->whereNumber('invoice')->name('commission-invoice');
                 });
 
                 // Seller KYC (Phase 3, Stage A): the seller submits identity/business documents and

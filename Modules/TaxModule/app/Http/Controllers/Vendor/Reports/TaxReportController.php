@@ -5,6 +5,7 @@ namespace Modules\TaxModule\app\Http\Controllers\Vendor\Reports;
 use App\Contracts\Repositories\ShopRepositoryInterface;
 use App\Models\OrderTransaction;
 use App\Models\Shop;
+use App\Services\Localization\AmountInWords;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -132,7 +133,7 @@ class TaxReportController extends Controller
             'totalOrderAmount' => $totalOrderAmount,
             'orderTransactions' => $orderTransactions,
             'search' => $request->search ?? null,
-            'taxLines' => $this->reportMoney->taxLinesOf(transactions: $orderTransactions),
+            'taxLines' => app(AmountInWords::class)->asAFileKeepsThem(callback: fn (): array => $this->reportMoney->taxLinesOf(transactions: $orderTransactions)),
             'reportMoney' => $this->reportMoney,
         ];
 

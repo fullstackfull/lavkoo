@@ -79,7 +79,7 @@ class AuthenticationSecurityController extends BaseController
 
         $this->policy->save(['recaptcha_minimum_score' => $validated['recaptcha_minimum_score']]);
 
-        cache()->flush();
+        clearWebConfigCacheKeys();
 
         // The keys themselves are never recorded — an audit row is not the place a secret is written
         // down — so the trail says whether it was switched on, and nothing more.

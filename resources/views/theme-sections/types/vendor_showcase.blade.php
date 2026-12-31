@@ -10,10 +10,10 @@
 @endphp
 <div class="ml-shop {{ ($s['cover'] ?? true) ? '' : 'has-no-window' }} ml-reveal">
     @if ($s['cover'] ?? true)
-        <a class="ml-shop__cover" href="{{ $shopUrl }}" tabindex="-1" aria-hidden="true"><img src="{{ getStorageImages(path: $shop->banner_full_url, type: 'shop-banner') }}" alt="" width="1280" height="360" loading="lazy" decoding="async"></a>
+        <a class="ml-shop__cover" href="{{ $shopUrl }}" tabindex="-1" aria-hidden="true"><img {{ sizedPicture(getStorageImages(path: $shop->banner_full_url, type: 'shop-banner'), sizes: 'auto, (max-width: 767.98px) 100vw, 1280px') }} alt="" width="1280" height="360" loading="lazy" decoding="async"></a>
     @endif
     <div class="ml-shop__bar">
-        <a class="ml-shop__logo" href="{{ $shopUrl }}" tabindex="-1" aria-hidden="true"><img src="{{ getStorageImages(path: $shop->image_full_url, type: 'shop') }}" alt="" width="120" height="120" loading="lazy" decoding="async"></a>
+        <a class="ml-shop__logo" href="{{ $shopUrl }}" tabindex="-1" aria-hidden="true"><img {{ sizedPicture(getStorageImages(path: $shop->image_full_url, type: 'shop'), sizes: '120px') }} alt="" width="120" height="120" loading="lazy" decoding="async"></a>
         <div class="ml-shop__id">
             @if (!empty($s['eyebrow']))<span class="ml-eyebrow">{{ $s['eyebrow'] }}</span>@endif
             <h3><bdi>{{ $s['title'] ?: $shop->name }}</bdi></h3>

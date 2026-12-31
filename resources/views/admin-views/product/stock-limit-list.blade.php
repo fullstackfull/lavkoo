@@ -4,6 +4,8 @@
 
 @section('content')
     @php
+        use App\Services\Catalog\ProductShelf;
+
         $type = request()->route('type');
         $asked = array_filter(['searchValue' => requestString('searchValue'), 'level' => $level, 'status' => $status, 'sortOrderQty' => request('sortOrderQty')], static fn ($value) => is_scalar($value) && (string) $value !== '');
         $list = static fn (array $filters): string => route('admin.products.stock-limit-list', ['type' => $type] + $filters);
@@ -49,7 +51,7 @@
                         $viewUrl = route('admin.products.view', ['addedBy' => ($product['added_by'] == 'seller' ? 'vendor' : 'in-house'), 'id' => $product['id']]);
                     @endphp
                     <li @class(['k-low', 'is-gone' => $left === 0, 'is-first' => $hasFirsts && $loop->index < 3])>
-                        <i class="k-low__bottle" data-k-bottle="{{ ['drop', 'square', 'round', 'pump'][$product['id'] % 4] }}" data-k-level="{{ round($left / max(1, (int) $stockLimit) * .5, 2) }}" data-k-state="{{ $left === 0 ? 'gone' : 'low' }}" aria-hidden="true"></i>
+                        <i class="k-low__bottle" data-k-bottle="{{ ['drop', 'square', 'round', 'pump'][$product['id'] % 4] }}" data-k-level="{{ round($left / max(1, ProductShelf::limitOf(product: $product)) * .5, 2) }}" data-k-state="{{ $left === 0 ? 'gone' : 'low' }}" aria-hidden="true"></i>
 
                         <span class="k-ware">
                             <img class="k-ware__niche" src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="46" height="56" loading="lazy">

@@ -51,6 +51,9 @@ class Cart extends Model
     /** @var list<array{discount: float, terms: DiscountTerms|null}> the same saving, set by set, with the terms that say who pays for it */
     public array $savingsOfItsSets = [];
 
+    /** The part of a page a product was taken from is what the shop counts, not part of what the apps read. */
+    protected $hidden = ['came_from'];
+
     protected $casts = [
         'id' => 'integer',
         'customer_id' => 'integer',
@@ -140,13 +143,5 @@ class Cart extends Model
         parent::boot();
 
         static::addGlobalScope(new StorefrontCartScope());
-
-        static::saved(function ($model) {
-            cacheRemoveByType(type: 'carts');
-        });
-
-        static::deleted(function ($model) {
-            cacheRemoveByType(type: 'carts');
-        });
     }
 }

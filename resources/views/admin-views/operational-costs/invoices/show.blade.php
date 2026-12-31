@@ -61,7 +61,7 @@
             <div class="k-weigh__main">
                 @unless ($isPurchase)
                     @include('admin-views.operational-costs.partials._scales', ['currency' => $invoice->currency, 'total' => $invoice->total, 'wait' => $isApproved ? translate('not_reconciled_yet') : translate('approve_the_invoice_first')])
-                    <p class="k-cost-help">{{ $reconciliations->isNotEmpty() ? translate('reconciliation_explained') : ($isApproved ? translate('not_reconciled_yet_help') : translate('approve_the_invoice_first_help')) }} {{ translate('system_default_tolerance') }}: <span class="k-num">{{ $defaultTolerance }}%</span></p>
+                    <p class="k-cost-help">{{ $reconciliations->isNotEmpty() ? translate('reconciliation_explained') : ($isApproved ? translate('not_reconciled_yet_help') : translate('approve_the_invoice_first_help')) }} {{ translate('system_default_tolerance') }}: <span class="k-num">{{ percentInFigures(figure: $defaultTolerance) }}</span></p>
                 @endunless
 
                 <section class="k-beside" aria-label="{{ $isPurchase ? translate('invoice_lines') : translate('reconciliation_billed_against_estimated') }}">

@@ -5031,7 +5031,7 @@ return [
 	"physical" => "শারীরিক",
 	"pick_Exclude_from_product_to_display_product_price_and_tax_amount_separately." => "পণ্যের মূল্য এবং করের পরিমাণ আলাদাভাবে প্রদর্শন করতে পণ্য থেকে বাদ দিন।",
 	"pick_the_date_that_you_want_to_show_for_customers_as_blog_publishing_date" => "ব্লগ প্রকাশের তারিখ হিসাবে আপনি গ্রাহকদের জন্য যে তারিখটি দেখাতে চান সেটি বেছে নিন",
-	"pinterest" => "Pinterest",
+	'pinterest' => 'পিন্টারেস্ট',
 	"place_Holder" => "স্থান ধারক",
 	"place_Order" => "অর্ডার করুন",
 	"placeholder" => "স্থানধারক",

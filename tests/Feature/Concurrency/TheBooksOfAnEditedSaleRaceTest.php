@@ -33,8 +33,8 @@ class TheBooksOfAnEditedSaleRaceTest extends ApiAddressTestCase
 
         $this->buildTheWorldOfASellersSale();
         // products.category_id is a column of the dump; the shelf of this world leaves it out.
-        if (!Schema::hasColumn('products', 'category_id')) {
-            Schema::table('products', static fn (Blueprint $table) => $table->string('category_id')->nullable());
+        foreach (array_diff(['category_id', 'sub_category_id', 'sub_sub_category_id'], Schema::getColumnListing('products')) as $level) {
+            Schema::table('products', static fn (Blueprint $table) => $table->string($level)->nullable());
         }
         (require database_path('migrations/2027_03_02_101500_create_order_item_commission_edits_table.php'))->up();
         $this->order = (int) $this->sellThroughTheCheckout(country: 'KW', productId: self::KUWAITI_PRODUCT, price: 10)->id;

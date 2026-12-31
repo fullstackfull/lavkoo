@@ -24,8 +24,8 @@ use Tests\Support\BuildsStorefrontCatalog;
  * been asked.
  *
  * **The list is taken from the ROUTER and not written here.** Every route whose declared middleware holds `storefront.sellable` must be in
- * the table below, and every entry of the table must be such a route: a thirteenth gated route added next year is a red case here until
- * somebody drives it, and a route that loses the gate is red in `StorefrontSalesRoutesTest`. Writing the twelve by hand would have made
+ * the table below, and every entry of the table must be such a route: another gated route added next year is a red case here until
+ * somebody drives it, and a route that loses the gate is red in `StorefrontSalesRoutesTest`. Writing them by hand would have made
  * this a test of my own typing.
  *
  * **Two surfaces, two shapes, and the exception renders both** (`StorefrontNotSellableException::render`): the app is answered
@@ -71,6 +71,8 @@ class EveryGatedRouteIsRefusedByTheSaleGateTest extends ApiAddressTestCase
     private const HOW_EACH_ONE_IS_ASKED = [
         'GET api/v1/customer/order/place' => ['surface' => 'app'],
         'GET api/v1/customer/order/place-by-wallet' => ['surface' => 'app'],
+        'POST api/v1/customer/order/place' => ['surface' => 'app'],
+        'POST api/v1/customer/order/place-by-wallet' => ['surface' => 'app'],
         'POST api/v1/customer/order/place-by-offline-payment' => ['surface' => 'app'],
         'POST api/v1/customer/order/again' => ['surface' => 'app'],
         'POST api/v1/digital-payment' => ['surface' => 'app'],
@@ -160,17 +162,17 @@ class EveryGatedRouteIsRefusedByTheSaleGateTest extends ApiAddressTestCase
         );
     }
 
-    public function test_there_are_twelve_of_them(): void
+    public function test_there_are_fourteen_of_them(): void
     {
-        $this->assertCount(12, $this->theGatedRoutes(), 'the criterion is about twelve routes; if the number moved, the card has to move with it');
+        $this->assertCount(14, $this->theGatedRoutes(), 'the criterion was written about twelve routes, and the app may post an order as well as ask for one; if the number moved, the card has to move with it');
     }
 
     // ---- and every one of them is refused ---------------------------------------------------------------------
 
     /**
-     * The app's six, each answered `422 storefront_not_sellable` with the message of the storefront that was paused.
+     * The app's eight, each answered `422 storefront_not_sellable` with the message of the storefront that was paused.
      *
-     * One case rather than six, deliberately: the thing being asserted is the same of each route and the list comes from the router, so a
+     * One case rather than eight, deliberately: the thing being asserted is the same of each route and the list comes from the router, so a
      * loop is what keeps a new route from being quietly left out. Each iteration says which route it was on.
      */
     public function test_every_gated_route_of_the_app_is_refused_with_the_message_of_the_storefront_it_is_bound_to(): void
@@ -206,7 +208,7 @@ class EveryGatedRouteIsRefusedByTheSaleGateTest extends ApiAddressTestCase
             $driven++;
         }
 
-        $this->assertSame(6, $driven, 'the app routes of the table were not all driven');
+        $this->assertSame(8, $driven, 'the app routes of the table were not all driven');
     }
 
     /**

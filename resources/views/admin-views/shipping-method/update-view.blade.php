@@ -46,6 +46,7 @@
                     </x-k.field>
                 @endslot
             @endcomponent
+            <x-k.in-other-languages :of="$method" :fields="['title' => translate('Title'), 'duration' => translate('Shipping_Duration')]" :most="100" />
             @include('admin-views.shipping-method.partials._carried-by')
             <x-k.word>{{ translate('a_new_price_counts_from_the_next_order_orders_that_stand_keep_theirs') }}</x-k.word>
             <x-k.save>

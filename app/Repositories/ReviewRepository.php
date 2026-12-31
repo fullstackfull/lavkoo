@@ -113,6 +113,14 @@ class ReviewRepository implements ReviewRepositoryInterface
         return $stars;
     }
 
+    public function getTotalAndAverage(array $filters): array
+    {
+        $given = $this->matching(globalScope: true, searchValue: null, filters: $filters, whereInFilters: [], nullFields: [])
+            ->toBase()->selectRaw('COUNT(*) AS total, AVG(CASE WHEN status = 1 THEN rating END) AS average')->first();
+
+        return ['total' => (int) $given->total, 'average' => (float) $given->average];
+    }
+
     /** The reviews that were asked for, before they are ordered, counted or cut into pages. */
     private function matching(bool $globalScope, ?string $searchValue, array $filters, array $whereInFilters, array $nullFields): Builder
     {

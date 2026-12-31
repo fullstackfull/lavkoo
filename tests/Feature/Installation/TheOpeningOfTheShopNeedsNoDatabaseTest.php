@@ -3,8 +3,10 @@
 namespace Tests\Feature\Installation;
 
 use App\Http\Controllers\InstallController;
+use App\Services\Installation\DataOfANewShop;
 use App\Services\Installation\OpeningWords;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ViewErrorBag;
@@ -18,7 +20,7 @@ class TheOpeningOfTheShopNeedsNoDatabaseTest extends TestCase
     {
         parent::setUp();
 
-        foreach (['step1', 'step2', 'purchase.code', 'install.db', 'import_sql', 'force-import-sql', 'system_settings', 'system.activation-check', 'update-system'] as $name) {
+        foreach (['step1', 'step2', 'step4', 'purchase.code', 'install.db', 'import_sql', 'force-import-sql', 'system_settings', 'system.activation-check', 'update-system'] as $name) {
             Route::has($name) ?: Route::any("/opening/{$name}")->name($name);
         }
         Route::getRoutes()->refreshNameLookups();
@@ -90,6 +92,38 @@ class TheOpeningOfTheShopNeedsNoDatabaseTest extends TestCase
         $this->assertStringContainsString('Delete everything and bring in the data', $html);
         $this->assertStringContainsString(route('force-import-sql'), $html);
         $this->assertStringNotContainsString('"' . route('import_sql') . '"', $html);
+    }
+
+    public function test_a_database_is_never_emptied_for_a_file_that_is_not_there(): void
+    {
+        Artisan::shouldReceive('call')->never();
+        $empty = tempnam(sys_get_temp_dir(), 'shop');
+
+        foreach ([$empty . '-gone', $empty, dirname($empty)] as $path) {
+            $data = new DataOfANewShop(path: $path);
+            $this->assertStringEndsWith('/step4', app(InstallController::class)->forceImportSQL(data: $data)->getTargetUrl());
+            $this->assertStringEndsWith('/step4', app(InstallController::class)->importSQL(data: $data)->getTargetUrl());
+            $this->assertFalse(app(InstallController::class)->step4(data: $data)->getData()['isDataThere']);
+        }
+        unlink($empty);
+
+        session()->flash('error', 'The database is not empty');
+        $html = $this->drawn(view: 'installation.step4', language: 'en', data: ['isDataThere' => false]);
+        $this->assertStringContainsString('nothing in the database was deleted', $html);
+        $this->assertStringNotContainsString(route('force-import-sql'), $html);
+        $this->assertStringNotContainsString(route('import_sql'), $html);
+    }
+
+    public function test_a_database_is_emptied_only_after_the_file_was_read(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'shop');
+        file_put_contents($file, 'select 1;');
+        config(['database.connections.nowhere.database' => ':memory:']);
+        DB::purge('nowhere');
+        Artisan::shouldReceive('call')->once()->with('db:wipe')->andReturn(0);
+
+        $this->assertStringEndsWith('/step5', app(InstallController::class)->forceImportSQL(data: new DataOfANewShop(path: $file))->getTargetUrl());
+        unlink($file);
     }
 
     public function test_a_language_the_shop_does_not_speak_is_answered_in_the_next_one_the_browser_names(): void

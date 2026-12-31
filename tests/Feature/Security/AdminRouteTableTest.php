@@ -28,7 +28,9 @@ class AdminRouteTableTest extends TestCase
 
     private const OWN_PROFILE = 'The profile of the signed-in employee needs no module. Which admin the id in the path names is the question of draft #57, which makes the handlers act on the signed-in employee.';
 
-    private const AUCTION_ADDON = 'No admin page of this repository calls it: it serves the admin pages of the Auction add-on, which are not part of this repository. The header search notes that the auction routes carry no `module:auction`, and `auction` is not a permission the role form offers, so there is no menu entry to take a permission from.';
+    private const OWN_LONG_SHEETS = 'The long lists the signed-in employee asked for themselves: no one permission fits, and a list is only handed over while they may still open the page it was asked on.';
+
+    private const MASTER_ACCOUNT_ONLY = 'Behind EnsureMasterAdmin: a master account alone, which is narrower than any module.';
 
     private const ADDON_SCREENS = 'Draft #63 asks for `themes_and_addons`, the permission of the System Addons entry of the sidebar.';
 
@@ -51,14 +53,14 @@ class AdminRouteTableTest extends TestCase
         'GET admin/profile/update/{id}' => self::OWN_PROFILE,
         'POST admin/profile/update/{id}' => self::OWN_PROFILE,
         'PATCH admin/profile/update/{id}' => self::OWN_PROFILE,
-        'GET admin/auction/product/title-auto-fill' => self::AUCTION_ADDON,
-        'GET admin/auction/product/description-auto-fill' => self::AUCTION_ADDON,
-        'GET admin/auction/product/general-setup-auto-fill' => self::AUCTION_ADDON,
-        'GET admin/auction/product/shipping-policy-auto-fill' => self::AUCTION_ADDON,
-        'GET admin/auction/product/auction-info-auto-fill' => self::AUCTION_ADDON,
-        'GET admin/auction/product/seo-section-auto-fill' => self::AUCTION_ADDON,
-        'POST admin/auction/product/analyze-image-auto-fill' => self::AUCTION_ADDON,
-        'POST admin/auction/product/generate-title-suggestions' => self::AUCTION_ADDON,
+        'GET admin/long-sheets' => self::OWN_LONG_SHEETS,
+        'GET admin/long-sheets/{id}' => self::OWN_LONG_SHEETS,
+        'GET admin/settings/phone-access' => self::MASTER_ACCOUNT_ONLY,
+        'POST admin/settings/phone-access' => self::MASTER_ACCOUNT_ONLY,
+        'POST admin/settings/phone-access/{admin}/withdraw' => self::MASTER_ACCOUNT_ONLY,
+        'POST admin/settings/phone-access/{admin}/sign-out' => self::MASTER_ACCOUNT_ONLY,
+        'POST admin/settings/phone-access/{admin}/second-factor' => self::MASTER_ACCOUNT_ONLY,
+        'POST admin/settings/phone-access/{admin}/second-factor/confirm' => self::MASTER_ACCOUNT_ONLY,
     ];
 
     /** Open on this branch and gated by a draft pull request that has not landed: the entry may go when that one does. */

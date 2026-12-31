@@ -27,8 +27,6 @@ use Carbon\CarbonInterface;
  */
 class ChannelHoldsOnProviderStock implements ReportsChannelHolds
 {
-    private ?bool $moduleIsReady = null;
-
     /** @var array<string, list<int>> */
     private array $locationsByProvider = [];
 
@@ -57,7 +55,7 @@ class ChannelHoldsOnProviderStock implements ReportsChannelHolds
 
     private function ready(): bool
     {
-        return $this->moduleIsReady ??= SalesChannelSchema::ready();
+        return SalesChannelSchema::isInPlace();
     }
 
     /** @return list<int> */

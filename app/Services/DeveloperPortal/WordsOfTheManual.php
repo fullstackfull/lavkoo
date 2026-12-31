@@ -61,6 +61,7 @@ class WordsOfTheManual
             'webhook_secret' => [translate('a_secret_agreed_with_the_shipping_company'), translate('it_is_written_in_the_settings_of_the_shipping_company_and_never_sent_along')],
             'platform_admin_token' => [translate('key_of_the_management_app'), translate('the_management_app_gets_it_when_signing_in_and_no_other_key_opens_these_doors')],
             'admin_session' => [translate('signed_in_to_the_panel'), translate('only_from_inside_the_panel_no_outside_program_gets_in')],
+            'member_token' => [translate('key_of_the_owner_of_a_page'), translate('the_owner_of_a_page_gets_it_when_signing_in_to_the_app_of_the_vendors_and_it_opens_the_own_page_alone')],
             'vendor_session' => [translate('signed_in_to_the_panel_of_vendors'), translate('only_from_inside_the_panel_no_outside_program_gets_in')],
             'customer_session' => [translate('signed_in_to_the_shop'), translate('only_from_the_pages_of_the_shop')],
             default => [Str::headline($mechanism), $note],

@@ -304,6 +304,8 @@ class ThePushPayloadIsPinnedPerKeyAndUserTypeTest extends ApiAddressTestCase
         $this->assertSame('', $payload['refund_id']);
         $this->assertSame('0', $payload['is_read']);
         $this->assertSame('Order 100001 is pending', $payload['body']);
+        $this->assertSame('orders', $this->pushesSent()[0]['message']['android']['notification']['channel_id'], 'the phone of the customer is told what kind of notice it is');
+        $this->assertArrayNotHasKey('android_channel', $payload);
     }
 
     public function test_the_payload_a_seller_receives(): void

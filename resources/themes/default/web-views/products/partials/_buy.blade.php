@@ -37,3 +37,10 @@
 </form>
 
 @include('web-views.products.partials._facts')
+@if (app(\App\Services\Storefront\ComparedProducts::class)->isOn() && empty($smallShop))
+    <form action="{{ route('product-compare.index') }}" method="post" class="lk-buy__beside">
+        @csrf
+        <input type="hidden" name="product_id" value="{{ $product->id }}">
+        <x-lk.button kind="text" icon="layers" type="submit">{{ translate('put_it_beside_another_product') }}</x-lk.button>
+    </form>
+@endif

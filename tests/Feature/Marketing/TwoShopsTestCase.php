@@ -238,6 +238,8 @@ abstract class TwoShopsTestCase extends ApiAddressTestCase
     protected function runTheReminder(int $stage = 1): string
     {
         $this->serveNobody();
+        // A later reminder is due a day after the one before it.
+        DB::table('abandoned_cart_reminders')->where('stage', $stage - 1)->update(['sent_at' => now()->subHours(25)]);
         Artisan::call('cart:remind-abandoned', ['--stage' => $stage]);
 
         return Artisan::output();
@@ -400,6 +402,7 @@ abstract class TwoShopsTestCase extends ApiAddressTestCase
 
         foreach ([
             '2027_02_08_100000_create_abandoned_cart_reminders_table.php',
+            '2027_06_01_100100_say_how_a_cart_reminder_went_and_in_which_money.php',
             '2026_12_31_100000_add_storefront_country_to_subscriptions.php',
             '2027_02_21_164500_create_newsletter_deliveries_table.php',
         ] as $migration) {

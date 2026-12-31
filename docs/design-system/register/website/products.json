@@ -38,9 +38,11 @@
         ],
         "forms": [
             "messages",
+            "product-compare.index",
+            "product-questions.ask",
             "to its own address"
         ],
-        "fields": 9,
+        "fields": 11,
         "old look": 0,
         "state": "composed",
         "composed": "A night stage with the photograph under its lamp and the small ones in niches, and over its edge a sheet with the name, one price, the shades and sizes called in the reader's language (sold-out ones crossed and named) and one main button; a phone sees the price on its first screen. Below stand the description, the reviews with their spread and photos, the seller, and the products that go with it."
@@ -53,7 +55,7 @@
         "forms": [
             "to its own address"
         ],
-        "fields": 9,
+        "fields": 11,
         "old look": 3,
         "state": "composed",
         "composed": "The opened offer as an evening: its name, its own clock and a candle that is as short as the time that is left, and under it the list of its products with filters and order.",
@@ -67,7 +69,7 @@
         "forms": [
             "to its own address"
         ],
-        "fields": 13,
+        "fields": 15,
         "old look": 3,
         "state": "composed",
         "composed": "One list for a department, a brand, a search and a kind of sale: the head tells where one is, with the children of a department as arches; what is chosen stands as chips one takes off; the filters are a quiet column that is a sheet on a phone; the address holds the state, so paging, the way back and a copied link agree.",

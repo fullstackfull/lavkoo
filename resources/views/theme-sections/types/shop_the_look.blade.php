@@ -16,7 +16,7 @@
                 @php $product = $picked->firstWhere('id', (int) $point['settings']['product_id']); @endphp
                 @continue(!$product || empty($point['settings']['point']))
                 <div class="lk-look__plate" id="{{ $sectionKey }}-lamp-{{ $loop->index }}" hidden>
-                    <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}" alt="" width="72" height="90" loading="lazy" decoding="async">
+                    <img {{ sizedPicture(getStorageImages(path: $product->thumbnail_full_url, type: 'product'), sizes: '72px') }} alt="" width="72" height="90" loading="lazy" decoding="async">
                     <a href="{{ route('product', $product->slug) }}"><b>{{ Str::limit($product->name, 70) }}</b><x-lk.price :now="getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'string')" size="small" /></a>
                     <button type="button" aria-label="{{ translate('close') }}"><x-lk.icon name="close" /></button>
                 </div>

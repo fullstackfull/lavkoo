@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\RestAPI\v3\member;
 
+use App\Http\Requests\Member\OwnNetworksRequest;
 use App\Http\Requests\Member\OwnPageLookRequest;
 use App\Http\Requests\Member\OwnPageRequest;
 use App\Services\DeveloperPortal\ApiDoc;
 use App\Services\Profiles\Members\MemberDoor;
 use App\Services\Profiles\Members\MemberPrincipal;
+use App\Services\Profiles\SocialNetworks;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -35,6 +37,19 @@ class OwnPageController extends MemberApiController
     public function savePage(OwnPageRequest $request): JsonResponse
     {
         return $this->kept($request, fn (MemberPrincipal $member) => $this->draft->writePage($member, $request->validated()), translate('kept_and_nobody_sees_it_before_you_send_it'));
+    }
+
+    #[ApiDoc(
+        summary: 'Keeps the accounts on social networks, each as an address or a name there; `networks.waits` of the page says whether the shop approves them first',
+        audience: ApiDoc::VENDOR_APP,
+        stability: ApiDoc::BETA,
+        since: 'v3',
+        group: 'profile',
+    )]
+    public function saveNetworks(OwnNetworksRequest $request, SocialNetworks $networks): JsonResponse
+    {
+        return $this->kept($request, fn (MemberPrincipal $member) => $this->draft->writeNetworks($member, $request->validated('networks')),
+            $networks->waitForTheShop() ? translate('kept_and_nobody_sees_it_before_you_send_it') : translate('your_accounts_are_on_your_page'));
     }
 
     #[ApiDoc(

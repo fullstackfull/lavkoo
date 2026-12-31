@@ -17,16 +17,23 @@ class ProfileDirectory
         private readonly ProfileSystem $system,
         private readonly ProfileAddresses $profileAddresses,
         private readonly ProfileStorefront $storefronts,
+        private readonly ProfileFollowing $following,
+        private readonly ProfileTrends $trends,
     ) {
     }
 
-    /** @return LengthAwarePaginator the cards of one type, a page at a time */
-    public function page(ProfileType $type, ?string $search = null, string $surface = 'web'): LengthAwarePaginator
+    /**
+     * @param int|null $followedBy only those this customer follows
+     * @return LengthAwarePaginator the cards of one type, a page at a time
+     */
+    public function page(ProfileType $type, ?string $search = null, string $surface = 'web', ?int $followedBy = null): LengthAwarePaginator
     {
         $order = $this->settings->get('directory.order', typeId: $type->id);
         $page = $this->shown($surface)->ofTypes([$type->id])
+            ->when($followedBy !== null, fn (Builder $query) => $this->following->onlyOf($query, $followedBy))
             ->when($search !== null && $search !== '', fn (Builder $query) => $this->named($query, $search))
-            ->when($order === 'manual', static fn (Builder $query) => $query->orderByDesc('is_featured')->orderBy('sort'))
+            ->when(in_array($order, ProfileTrends::ORDERS, true), fn (Builder $query) => ProfileTrends::first($query, $this->trends->people($order)))
+            ->when(in_array($order, ['manual', ...ProfileTrends::ORDERS], true), static fn (Builder $query) => $query->orderByDesc('is_featured')->orderBy('sort'))
             ->when($order === 'newest', static fn (Builder $query) => $query->orderByDesc('published_at'))
             ->when($order === 'name', static fn (Builder $query) => $query->orderBy('name'))
             ->orderBy('id')

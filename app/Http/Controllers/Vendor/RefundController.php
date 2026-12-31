@@ -29,6 +29,7 @@ use App\Services\Marketplace\ReturnLogisticsService;
 use App\Services\Panel\OrderOfAList;
 use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Refund\MarkingARefundRequestPaid;
+use App\Services\Refund\PiecesOfALine;
 use App\Services\Refund\RoadOfRefunds;
 use App\Services\RefundStatusService;
 use App\Services\Storefront\LedgerOrigin;
@@ -172,14 +173,14 @@ class RefundController extends BaseController
             return response()->json(['error' => translate('you_already_changed_') . ($request['refund_status'] == 'approved' ? 'approve' : 'reject') . translate('_status_two_times') . '!!']);
         }
         $customer = $this->customerRepo->getFirstWhere(params: ['id' => $refund['customer_id']]);
-        if (!isset($customer)) {
+        if (!isset($customer) && !$refund['is_guest']) {
             return response()->json(['error' => translate('this_account_has_been_deleted') . ',' . translate('you_can_not_modify_the_status') . '!!']);
         }
 
         $orderDetails = $this->orderDetailRepo->getFirstWhere(['id' => $refund['order_details_id']]);
         $orderDetailsRewards = $this->orderDetailsRewardsRepo->getFirstWhere(params: ['order_details_id' => $refund['order_details_id'], 'reward_type' => 'loyalty_point']);
-        $loyaltyPoint = app(TheOrdersLoyaltyReward::class)->pointsOfTheLine($orderDetailsRewards);
-        if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) app(MarketBalanceReader::class)->forTheOrder(kind: MarketBalanceKind::Loyalty, customer: $customer, orderId: $refund['order_id']), wanted: $loyaltyPoint) && ($request['refund_status'] == 'refunded' || $request['refund_status'] == 'approved')) {
+        $loyaltyPoint = app(PiecesOfALine::class)->pointsOf(refund: $refund, pointsOfTheLine: app(TheOrdersLoyaltyReward::class)->pointsOfTheLine($orderDetailsRewards));
+        if ($customer && WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) app(MarketBalanceReader::class)->forTheOrder(kind: MarketBalanceKind::Loyalty, customer: $customer, orderId: $refund['order_id']), wanted: $loyaltyPoint) && ($request['refund_status'] == 'refunded' || $request['refund_status'] == 'approved')) {
             return response()->json(['error' => translate('customer_has_not_sufficient_loyalty_point_to_take_refund_for_this_order') . '.']);
         }
 

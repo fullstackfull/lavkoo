@@ -3,8 +3,9 @@
 namespace App\Services\Commerce;
 
 use App\Models\ExperienceExperiment;
+use App\Services\Settings\TablesOfTheShop;
+use App\Services\Analytics\WayToTheBasket;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * Which variant of which section this viewer sees (Phase 3.5).
@@ -42,6 +43,9 @@ class ExperimentResolver
                         'variant'      => (string) ($variant['key'] ?? 'b'),
                         'settings'     => is_array($variant['settings'] ?? null) ? $variant['settings'] : [],
                     ];
+                } elseif ($subject !== null && $subject !== '' && app(WayToTheBasket::class)->isFollowed()) {
+                    // What came of a version is worth nothing without what came of the section as it was published.
+                    $assignments[$experiment->key] = ['section_uuid' => $experiment->section_uuid, 'variant' => WayToTheBasket::AS_PUBLISHED, 'settings' => []];
                 }
             }
 
@@ -94,7 +98,7 @@ class ExperimentResolver
         }
 
         try {
-            return Schema::hasTable('experience_experiments');
+            return app(TablesOfTheShop::class)->has('experience_experiments');
         } catch (\Throwable) {
             return false;
         }

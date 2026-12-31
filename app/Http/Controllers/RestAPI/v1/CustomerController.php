@@ -29,6 +29,7 @@ use App\Services\Shipping\ShippingEligibility;
 use App\Services\CustomerAccountDeletionGuardService;
 use App\Services\CustomerAccountDeletionService;
 use App\Services\DigitalFileAddressService;
+use App\Services\SupportTicketService;
 use App\Services\Fulfillment\CustomerFulfillmentPresenter;
 use App\Services\Identity\WhatAGuestReadsBack;
 use App\Services\ShippingAddressService;
@@ -36,9 +37,11 @@ use App\Traits\CommonTrait;
 use App\Traits\PdfGenerator;
 use App\Traits\FileManagerTrait;
 use App\Models\User;
+use App\Services\Address\DefaultAddress;
 use App\Services\Identity\ANewPassword;
 use App\Services\Identity\ProofBeforeAWeightyChange;
 use App\Services\Marketing\MarketingConsentChoice;
+use App\Services\Orders\OrderHistory;
 use App\Utils\CustomerManager;
 use App\Utils\Helpers;
 use Illuminate\Database\Eloquent\Builder;
@@ -270,6 +273,13 @@ class CustomerController extends Controller
         return response()->json(['message' => translate('answer_ticket_not_found')], 403);
     }
 
+    public function deleteSupportTicket(int $id, SupportTicketService $tickets): JsonResponse
+    {
+        return $tickets->deleteOf(customerId: (int) auth('api')->id(), ticketId: $id)
+            ? response()->json(['message' => translate('the_ticket_is_deleted')])
+            : response()->json(['message' => translate('ticket_not_found')], 404);
+    }
+
     public function add_to_wishlist(Request $request):JsonResponse
     {
         $validator = Validator::make($request->all(), [
@@ -335,7 +345,7 @@ class CustomerController extends Controller
 
     public function address_list(Request $request): JsonResponse
     {
-        $addresses = $this->ownAddresses(request: $request)->get();
+        $addresses = app(DefaultAddress::class)->first(addresses: $this->ownAddresses(request: $request))->get();
 
         // A2-12: each saved address says whether the storefront this request is served from can deliver to it, and the checkout refuses
         // the ones it cannot by the same rule. Added only while the cross-border engine is ON: with it off the question does not arise,
@@ -499,6 +509,13 @@ class CustomerController extends Controller
         return response()->json(['message' => translate('No such data found!')], 404);
     }
 
+    public function chooseDefaultAddress(Request $request): JsonResponse
+    {
+        return app(DefaultAddress::class)->choose(owned: $this->ownAddresses(request: $request), addressId: $request['address_id'])
+            ? response()->json(['message' => translate('this_address_is_offered_first_from_now_on')])
+            : response()->json(['message' => translate('not_found')], 404);
+    }
+
     /** The saved addresses of whoever is calling: the signed-in customer's, or the guest's own. A guest never reaches a customer's row. */
     private function ownAddresses(Request $request): Builder
     {
@@ -554,6 +571,7 @@ class CustomerController extends Controller
                     });
             })
             ->when($request['storefront'], fn ($query) => $this->orderMarketReading->narrowToPickedMarket($query, $request['storefront']))
+            ->tap(static fn (Builder $query) => app(OrderHistory::class)->narrow(orders: $query, state: null, words: OrderHistory::words(asked: $request['search'])))
             ->orderBy('id', 'desc')
             ->paginate($request['limit'], ['*'], 'page', $request['offset']);
 

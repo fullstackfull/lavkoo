@@ -3,7 +3,9 @@
 namespace App\Utils;
 
 use App\Services\Checkout\WholeCoins;
+use App\Services\Advertising\AdEvents;
 use App\Services\Analytics\Analytics;
+use App\Services\Analytics\WayToTheBasket;
 use App\Services\Checkout\BundleDiscount;
 use App\Services\Identity\GuestIdentifier;
 use App\Services\Shipping\ChosenShippingMethod;
@@ -477,8 +479,6 @@ class CartManager
         session()->forget('order_id');
         session()->forget('cart_group_id');
         session()->forget('order_note');
-
-        cacheRemoveByType(type: 'carts');
     }
 
     /**
@@ -642,6 +642,7 @@ class CartManager
             $cartArray['cart_group_id'] = ($user == 'offline' ? 'guest' : $user['id']) . '-' . Str::random(5) . '-' . time();
         }
 
+        $cartArray += app(WayToTheBasket::class)->ofProduct(request: request(), productId: (int) $product['id'], slug: $product['slug']);
         $cart = Cart::where(['product_id' => $request['id'], 'customer_id' => $customerId, 'is_guest' => $isGuest, 'variant' => $string])->first();
         if ($cart) {
             $cartArray['cart_group_id'] = $cart['cart_group_id'];
@@ -662,7 +663,9 @@ class CartManager
                 quantity: (int) ($cartArray['quantity'] ?? 1),
                 value: (float) ($cartArray['price'] ?? 0) * (int) ($cartArray['quantity'] ?? 1),
                 vendorId: ($cartArray['seller_is'] ?? null) === 'seller' ? (int) $cartArray['seller_id'] : null,
+                from: WayToTheBasket::parts($cartArray[WayToTheBasket::COLUMN] ?? null) ?? [],
             );
+            app(AdEvents::class)->putInTheBasket(row: $cartArray);
         } catch (\Throwable) {
             // Recording an event is never allowed to be the reason an item does not reach a cart.
             // The recorder already swallows its own failures; this covers the container itself,
@@ -832,6 +835,7 @@ class CartManager
             $cartArray['cart_group_id'] = ($user == 'offline' ? 'guest' : $user['id']) . '-' . Str::random(5) . '-' . time();
         }
 
+        $cartArray += app(WayToTheBasket::class)->ofProduct(request: request(), productId: (int) $product['id'], slug: $product['slug']);
         $cart = Cart::where(['product_id' => $request->id, 'customer_id' => $customerId, 'is_guest' => $isGuest, 'variant' => $request['variant_key']])->first();
         if ($cart) {
             Cart::where(['id' => $cart['id']])->update($cartArray);
@@ -851,7 +855,9 @@ class CartManager
                 quantity: (int) ($cartArray['quantity'] ?? 1),
                 value: (float) ($cartArray['price'] ?? 0) * (int) ($cartArray['quantity'] ?? 1),
                 vendorId: ($cartArray['seller_is'] ?? null) === 'seller' ? (int) $cartArray['seller_id'] : null,
+                from: WayToTheBasket::parts($cartArray[WayToTheBasket::COLUMN] ?? null) ?? [],
             );
+            app(AdEvents::class)->putInTheBasket(row: $cartArray);
         } catch (\Throwable) {
             // Recording an event is never allowed to be the reason an item does not reach a cart.
             // The recorder already swallows its own failures; this covers the container itself,
@@ -925,8 +931,6 @@ class CartManager
 
     public static function add_to_cart($request, $from_api = false): array
     {
-        cacheRemoveByType(type: 'carts');
-
         $product = Product::active()->with(['digitalVariation', 'clearanceSale' => function ($query) {
             return $query->active();
         }])->where(['id' => $request['id']])->first();
@@ -955,15 +959,15 @@ class CartManager
         $sellerShippingList = null;
         if ($shippingMethod == 'inhouse_shipping') {
             $shippingType = isset($adminShipping) ? $adminShipping->shipping_type : 'order_wise';
-            $sellerShippingList = $shippingType == 'order_wise' ? ShippingMethod::where(['status' => 1])->where(['creator_type' => 'admin'])->forStorefront()->get() : null;
+            $sellerShippingList = $shippingType == 'order_wise' ? ShippingMethod::where(['status' => 1])->where(['creator_type' => 'admin'])->forStorefront()->with('translations')->get()->map->forItsReader() : null;
         } else {
             if ($product['added_by'] == 'admin') {
                 $shippingType = isset($adminShipping) ? $adminShipping->shipping_type : 'order_wise';
-                $sellerShippingList = $shippingType == 'order_wise' ? ShippingMethod::where(['status' => 1])->where(['creator_type' => 'admin'])->forStorefront()->get() : null;
+                $sellerShippingList = $shippingType == 'order_wise' ? ShippingMethod::where(['status' => 1])->where(['creator_type' => 'admin'])->forStorefront()->with('translations')->get()->map->forItsReader() : null;
             } else {
                 $sellerShipping = ShippingType::where('seller_id', $product['user_id'])->first();
                 $shippingType = isset($sellerShipping) ? $sellerShipping->shipping_type : 'order_wise';
-                $sellerShippingList = ShippingMethod::where(['status' => 1])->where(['creator_id' => $product['user_id'], 'creator_type' => 'seller'])->forStorefront()->get();
+                $sellerShippingList = ShippingMethod::where(['status' => 1])->where(['creator_id' => $product['user_id'], 'creator_type' => 'seller'])->forStorefront()->with('translations')->get()->map->forItsReader();
             }
         }
 
@@ -976,8 +980,6 @@ class CartManager
 
     public static function update_cart_qty($request): array
     {
-        cacheRemoveByType(type: 'carts');
-
         $user = Helpers::getCustomerInformation($request);
         $guest_id = session('guest_id') ?? app(GuestIdentifier::class)->idNamedByTheCaller($request->guest_id);
         $status = 1;

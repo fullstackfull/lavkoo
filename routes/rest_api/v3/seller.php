@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\AskWhetherAShopMayAddProducts;
+use App\Http\Middleware\HoldWhatAShopLooksAt;
 use App\Http\Controllers\RestAPI\v3\seller\auth\ForgotPasswordController;
 use App\Http\Controllers\RestAPI\v3\seller\auth\LoginController as VendorLoginController;
 use App\Http\Controllers\RestAPI\v3\seller\auth\RegisterController;
@@ -18,6 +20,7 @@ use App\Http\Controllers\RestAPI\v3\seller\PlatformOfferController;
 use App\Http\Controllers\RestAPI\v3\seller\POSController;
 use App\Http\Controllers\RestAPI\v3\seller\ProductBarcodeSheetController;
 use App\Http\Controllers\RestAPI\v3\seller\ProductController;
+use App\Http\Controllers\RestAPI\v3\seller\ProductQuestionController;
 use App\Http\Controllers\RestAPI\v3\seller\RefundController;
 use App\Http\Controllers\RestAPI\v3\seller\SellerAnalyticsController;
 use App\Http\Controllers\RestAPI\v3\seller\SellerAutomationController;
@@ -37,6 +40,7 @@ use App\Http\Controllers\RestAPI\v3\seller\SellerActionCenterController;
 use App\Http\Controllers\RestAPI\v3\seller\SellerReportController;
 use App\Http\Controllers\RestAPI\v3\seller\SellerReturnController;
 use App\Http\Controllers\RestAPI\v3\seller\SellerSecurityController;
+use App\Http\Controllers\RestAPI\v3\seller\SellerShippingLabelController;
 use App\Http\Controllers\RestAPI\v3\seller\SellerStatementController;
 use App\Http\Controllers\RestAPI\v3\seller\SellerVerificationController;
 use App\Http\Controllers\RestAPI\v3\seller\shippingController;
@@ -125,6 +129,7 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
                 Route::delete('account-delete', 'account_delete');
                 Route::get('account-delete', 'account_delete');
                 Route::put('seller-update', 'seller_info_update');
+                Route::post('agreement', 'agree');
             });
 
             // The shop's own settings.
@@ -138,6 +143,8 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
                 Route::get('shop-product-reviews', 'shop_product_reviews');
                 Route::get('shop-product-reviews-status', 'shop_product_reviews_status');
                 Route::post('shop-product-reviews-reply', 'shopProductReviewReply');
+                Route::get('product-questions', [ProductQuestionController::class, 'index']);
+                Route::post('product-questions/{id}', [ProductQuestionController::class, 'answer'])->whereNumber('id');
             });
 
             // The books.
@@ -213,11 +220,12 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
                     // The two forms that type a price. It is stored in the money of its product's own market (b:52): the market the
                     // request works in for a new product, the market the product is stored in for one that exists.
                     Route::middleware('money.market:seller-product')->group(function () {
-                        Route::post('add', 'add_new');
-                        Route::put('update/{id}', 'updateProduct');
+                        Route::post('add', 'add_new')->middleware(AskWhetherAShopMayAddProducts::class);
+                        Route::put('update/{id}', 'updateProduct')->middleware(HoldWhatAShopLooksAt::class);
                     });
                     Route::delete('delete/{id}', 'delete');
-                    Route::get('delete-image', 'deleteImage');
+                    Route::get('delete-image', 'deleteImage')->middleware(HoldWhatAShopLooksAt::class . ':on');
+                    Route::post('take-back-the-change/{id}', 'takeBackTheChange')->whereNumber('id');
                     Route::get('delete-preview-file', 'deletePreviewFile');
                     Route::get('restock-request-delete', 'deleteRestockRequest');
                 });
@@ -232,6 +240,9 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
         });
 
         Route::group(['prefix' => 'orders'], function () {
+            // Ahead of the catch-all `/{id}` below, which would otherwise swallow it.
+            Route::get('labels', SellerShippingLabelController::class)->middleware('seller_can:orders.view,orders.manage');
+
             Route::controller(OrderController::class)->group(function () {
                 Route::middleware('seller_can:orders.view,orders.manage')->group(function () {
                     Route::post('list', 'list');
@@ -263,6 +274,9 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
                     Route::post('edit-order-submit', 'submitEditOrder');
                     Route::post('edit-order-validation', 'checkEditOrderValidation');
                     Route::post('assign-order-in-cod', 'assignOrderInCOD');
+                    // The two ways a difference is settled for good, by the service of the panel's own buttons.
+                    Route::post('return-amount-to-customer', 'returnAmountToCustomer');
+                    Route::post('due-amount-mark-as-paid', 'markDueAmountAsPaid');
                 });
             });
         });
@@ -306,6 +320,8 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
                     Route::get('single-item', 'getSingleItem');
                     Route::get('refund-details', 'refund_details');
                     Route::post('refund-status-update', 'refund_status_update');
+                    Route::post('send-another', 'sendAnother');
+                    Route::post('second-look', 'answerSecondLook');
                 });
         
             });

@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Seller;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\SellerApiAuthMiddleware;
 use App\Models\Product;
+use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\SellerPrincipal;
+use Closure;
 use Illuminate\Http\Request;
 
 /**
@@ -31,6 +33,30 @@ abstract class SellerCenterController extends Controller
     protected function sellerId(Request $request): int
     {
         return $this->principal($request)->sellerId();
+    }
+
+    /**
+     * Work done with the markets and the permissions the person signed in holds now, for the services that are shared with the seller's app and read what the app's
+     * own gate binds. Nobody who is not limited to some markets is held to anything.
+     *
+     * @template TResult
+     *
+     * @param  Closure(SellerPrincipal): TResult  $work
+     * @return TResult
+     */
+    protected function held(Request $request, Closure $work, ?string $needs = null): mixed
+    {
+        return app(SellerMarketScope::class)->asHeldBy(principal: $this->principal($request), work: static function (SellerPrincipal $principal) use ($work, $needs): mixed {
+            abort_unless($needs === null || $principal->can($needs), 403);
+
+            return $work($principal);
+        });
+    }
+
+    /** How many rows a page of a list holds, as its foot offers them. */
+    protected function rowsOfAPage(Request $request): int
+    {
+        return max(1, min((int) $request->query('size', 25), 100));
     }
 
     /**

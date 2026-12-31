@@ -18,12 +18,23 @@
         "address": "/account-address",
         "seen by": "a customer",
         "forms": [
+            "address-default",
             "address-store"
         ],
         "fields": 19,
         "old look": 0,
         "state": "composed",
         "composed": "Each address is the label of a parcel with a stamp that tells home from work, and a new one is written on the same form in a window"
+    },
+    "resources/themes/default/web-views/users-profile/account-compare.blade.php": {
+        "name": "Account compare",
+        "kind": "page",
+        "forms": [
+            "product-compare.delete"
+        ],
+        "old look": 0,
+        "state": "composed",
+        "composed": "The products stand beside each other as arches, and the differences are read down each of them."
     },
     "resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php": {
         "name": "Order Details",
@@ -44,8 +55,8 @@
             "review.store",
             "submit-deliveryman-review"
         ],
-        "fields": 11,
-        "uploads": 2,
+        "fields": 17,
+        "uploads": 3,
         "old look": 0,
         "state": "composed",
         "composed": "The courier with name and stars, a message and a rating window, and the rating one has already given; an order on its way says that he is still to be chosen, an old one that none was noted.",
@@ -66,8 +77,8 @@
             "refund-store",
             "review.store"
         ],
-        "fields": 7,
-        "uploads": 2,
+        "fields": 13,
+        "uploads": 3,
         "old look": 0,
         "state": "composed",
         "composed": "What the customer said of each piece, with pictures and the answer of the shop under it; a delivered piece not yet rated stands there with the button that opens its stars.",
@@ -90,8 +101,8 @@
             "refund-store",
             "review.store"
         ],
-        "fields": 8,
-        "uploads": 2,
+        "fields": 14,
+        "uploads": 3,
         "old look": 0,
         "state": "composed",
         "composed": "The shop as somebody one can write to: its photo in an arch, stars and counts, a closed door said in words, and the window for a message.",
@@ -112,8 +123,8 @@
             "refund-store",
             "review.store"
         ],
-        "fields": 7,
-        "uploads": 2,
+        "fields": 13,
+        "uploads": 3,
         "old look": 0,
         "state": "composed",
         "composed": "The whole garden standing upright beside a sheet that names the goods, says where the order is and holds the code for the courier; the parcels and the address stand under it; an order that came back turns away at the door.",
@@ -145,8 +156,8 @@
             "refund-store",
             "review.store"
         ],
-        "fields": 13,
-        "uploads": 2,
+        "fields": 19,
+        "uploads": 3,
         "old look": 0,
         "state": "composed",
         "composed": "The file of one order: the garden road with a lamp and the time at each station, what is still open, the parcels, the pieces with what can be done with each, the sand-coloured label with the address, and the receipt with a torn edge.",
@@ -162,9 +173,10 @@
             "order_successfully"
         ],
         "forms": [
+            "account-oder",
             "customer.customer-order-edit-pay-amount"
         ],
-        "fields": 8,
+        "fields": 9,
         "old look": 0,
         "state": "composed",
         "composed": "The order nearest to the door leads as one night stage with its road through the garden; what is over stands on shelves, month by month, with its goods, state and sum.",
@@ -240,6 +252,11 @@
     "resources/themes/default/web-views/users-profile/refund-details-page.blade.php": {
         "name": "Refund details page",
         "kind": "page",
+        "forms": [
+            "refund-second-look"
+        ],
+        "fields": 1,
+        "uploads": 1,
         "old look": 0,
         "state": "composed",
         "composed": "The way of a returned piece as a small road, why it went back with its photos, and the paper with what comes back; the same part opens in a window of the order.",
@@ -253,8 +270,8 @@
         "forms": [
             "refund-store"
         ],
-        "fields": 1,
-        "uploads": 1,
+        "fields": 7,
+        "uploads": 2,
         "old look": 0,
         "state": "composed",
         "composed": "Giving one piece back: what it is, why and photos on one side, the paper with what comes back on the other.",

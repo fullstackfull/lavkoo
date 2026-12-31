@@ -14,6 +14,7 @@
                     "path": "null",
                     "status": "int"
                 },
+                "link": "null",
                 "notification_count": "int",
                 "notification_seen_by": "null",
                 "sent_by": "string",

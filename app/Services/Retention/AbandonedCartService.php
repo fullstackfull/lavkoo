@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 
 /**
- * Selects the cart groups that are genuinely abandoned and worth an email (Phase 2.4).
+ * Selects the cart groups that are genuinely abandoned and worth a reminder (Phase 2.4).
  *
  * All of the difficulty is here rather than in the sending. Getting the *selection* wrong means
  * emailing somebody who already bought, emailing the same person twice, or emailing a cart whose
@@ -39,7 +39,8 @@ use Illuminate\Support\Facades\URL;
  *     be matched to an order directly. What it does carry is `customer_id` and `created_at`, which
  *     answers the question that actually matters: has this person ordered since they last touched
  *     this cart? If so, do not nag them.
- *  5. **Not already reminded at this stage**, which is what makes the command safe to re-run.
+ *  5. **Not already reminded at this stage**, which is what makes the command safe to re-run. A later stage waits a set number
+ *     of hours after the one before it, and is not sent where that one never was.
  *  6. **Still buyable.** A cart whose products are deactivated or deleted is a dead link; sending
  *     it invites the customer to a 404.
  *  7. **Its storefront may sell.** A reminder invites a purchase, so a cart whose products belong to a
@@ -69,13 +70,20 @@ class AbandonedCartService
     public const SETTING_IDLE_HOURS = 'abandoned_cart_reminder_idle_hours';
     public const SETTING_MAX_AGE_HOURS = 'abandoned_cart_reminder_max_age_hours';
     public const SETTING_MIN_VALUE = 'abandoned_cart_reminder_minimum_cart_value';
+    public const SETTING_HOURS_BETWEEN = 'abandoned_cart_reminder_hours_between';
+    public const SETTING_MOST = 'abandoned_cart_reminder_most';
 
     public const DEFAULT_IDLE_HOURS = 6;
     public const DEFAULT_MAX_AGE_HOURS = 168;   // one week
+    public const DEFAULT_HOURS_BETWEEN = 24;
+
+    /** The days over which the reminders of one person are counted. */
+    public const DAYS_COUNTED = 7;
 
     public function __construct(
         private readonly StorefrontMarketingStop $marketingStop,
         private readonly MarketingConsentGate $consentGate,
+        private readonly CartReminderChannels $channels,
     )
     {
     }
@@ -125,10 +133,22 @@ class AbandonedCartService
         return max(0, (float) ($this->setting(self::SETTING_MIN_VALUE) ?? 0));
     }
 
+    /** The hours a second reminder waits after the first one of the same cart. */
+    public function hoursBetween(): int
+    {
+        return max(1, (int) ($this->setting(self::SETTING_HOURS_BETWEEN) ?: self::DEFAULT_HOURS_BETWEEN));
+    }
+
+    /** The most reminders one person gets in {@see DAYS_COUNTED} days, or 0 while the shop names no number. */
+    public function most(): int
+    {
+        return max(0, (int) ($this->setting(self::SETTING_MOST) ?? 0));
+    }
+
     /**
      * The cart groups eligible for a reminder at the given stage, newest abandonment first.
      *
-     * @return Collection<int, array{cart_group_id: string, customer_id: int|null, is_guest: bool, email: string, storefront: string|null, market: string|null, cart_value: float, item_count: int, last_activity: Carbon}>
+     * @return Collection<int, array{cart_group_id: string, customer_id: int|null, is_guest: bool, email: string, channel: string, storefront: string|null, market: string|null, cart_value: float, item_count: int, last_activity: Carbon}>
      */
     public function findAbandoned(int $stage = 1, ?Carbon $now = null): Collection
     {
@@ -157,6 +177,7 @@ class AbandonedCartService
             ->whereIn('cart_group_id', $rows->pluck('cart_group_id')->unique()->all())
             ->pluck('cart_group_id')
             ->flip();
+        $remindedBefore = $stage > 1 ? $this->remindedBefore(stage: $stage, until: $now->copy()->subHours($this->hoursBetween())) : null;
 
         $minimum = $this->minimumCartValue();
         $includeGuests = $this->includesGuests();
@@ -164,10 +185,11 @@ class AbandonedCartService
 
         // Asked once, not once per cart: with the gate off the closure below never touches consent at all.
         $consentRequired = $this->consentGate->enabled();
+        $open = $this->channels->open();
 
         $candidates = $rows->groupBy('cart_group_id')
-            ->map(function (Collection $lines, string $groupId) use ($alreadySent, $minimum, $includeGuests, $countries, $consentRequired) {
-                if ($alreadySent->has($groupId)) {
+            ->map(function (Collection $lines, string $groupId) use ($alreadySent, $remindedBefore, $minimum, $includeGuests, $countries, $consentRequired, $open) {
+                if ($alreadySent->has($groupId) || $remindedBefore?->has($groupId) === false) {
                     return null;
                 }
 
@@ -178,8 +200,10 @@ class AbandonedCartService
                     return null;
                 }
 
-                $email = $this->recipientFor($first->customer_id, $isGuest);
-                if (!$email) {
+                $customer = $isGuest || !$first->customer_id ? null : User::query()->find($first->customer_id);
+                $email = $this->recipientFor(customerId: $first->customer_id, isGuest: $isGuest, customer: $customer);
+                $reaching = $this->channels->reaching(channels: $open, customer: $customer, email: $email);
+                if ($reaching === []) {
                     return null;
                 }
 
@@ -201,7 +225,10 @@ class AbandonedCartService
                     // because it does not keep a guest's id. Null while the switch is off, where nothing resolves one.
                     $market = $consentRequired ? $this->marketOf(country: $country, customerId: $first->customer_id, isGuest: $isGuest) : null;
 
-                    if ($market !== null && !$this->mayRemind(market: $market, customerId: $first->customer_id, isGuest: $isGuest, email: $email)) {
+                    $channel = $market === null
+                        ? $reaching[0]
+                        : $this->theFirstChannelAgreedTo(channels: $reaching, market: $market, customerId: $first->customer_id, isGuest: $isGuest, email: $email);
+                    if ($channel === null) {
                         continue;
                     }
 
@@ -209,7 +236,8 @@ class AbandonedCartService
                         'cart_group_id' => $groupId,
                         'customer_id' => $isGuest ? null : (int) $first->customer_id,
                         'is_guest' => $isGuest,
-                        'email' => $email,
+                        'email' => (string) $email,
+                        'channel' => $channel,
                         'storefront' => $country === '' ? null : $country,
                         'market' => $market,
                         'cart_value' => round($value, app(StorefrontCurrency::class)->finestDecimals()),
@@ -224,7 +252,40 @@ class AbandonedCartService
             ->sortByDesc('last_activity')
             ->values();
 
-        return $this->withoutStoppedStorefronts($candidates);
+        return $this->withinTheHighestNumber(candidates: $this->withoutStoppedStorefronts($candidates), now: $now);
+    }
+
+    /** @return Collection<string, int> the carts whose reminder before this one left before that hour, by their group */
+    private function remindedBefore(int $stage, Carbon $until): Collection
+    {
+        return AbandonedCartReminder::query()
+            ->where('stage', $stage - 1)
+            ->where('sent_at', '<=', $until)
+            ->pluck('cart_group_id')
+            ->flip();
+    }
+
+    /**
+     * Without the carts of whoever got the highest number of reminders already, or gets it with the carts before theirs.
+     *
+     * @param Collection<int, array{customer_id: int|null, is_guest: bool, email: string}> $candidates
+     * @return Collection<int, array{customer_id: int|null, is_guest: bool, email: string}>
+     */
+    private function withinTheHighestNumber(Collection $candidates, Carbon $now): Collection
+    {
+        $most = $this->most();
+        if ($most === 0 || $candidates->isEmpty()) {
+            return $candidates;
+        }
+        $person = static fn (array|AbandonedCartReminder $reminded): string => $reminded['is_guest'] ? 'address:' . mb_strtolower($reminded['email']) : 'customer:' . $reminded['customer_id'];
+        $got = AbandonedCartReminder::query()->where('sent_at', '>=', $now->copy()->subDays(self::DAYS_COUNTED))->get(['customer_id', 'is_guest', 'email'])->countBy($person)->all();
+
+        return $candidates->filter(static function (array $candidate) use (&$got, $person, $most): bool {
+            $who = $person($candidate);
+            $got[$who] = ($got[$who] ?? 0) + 1;
+
+            return $got[$who] <= $most;
+        })->values();
     }
 
     /**
@@ -273,7 +334,7 @@ class AbandonedCartService
     }
 
     /**
-     * Has this person agreed to a cart reminder by e-mail in that market?
+     * The first of these channels on which this person agreed to a cart reminder in that market, or null.
      *
      * ASKED ABOUT BY BOTH NAMES, and that is the fix for a defect two independent reviews measured: a registered
      * customer who checks out as a guest is a customer subject AND an address subject, so a withdrawal recorded
@@ -284,15 +345,16 @@ class AbandonedCartService
      * typed: that is the only thing that joins the two halves of one person, and without it a withdrawal recorded
      * through an account reminder was invisible to the very next guest cart at the same address.
      */
-    private function mayRemind(string $market, $customerId, bool $isGuest, string $email): bool
+    private function theFirstChannelAgreedTo(array $channels, string $market, $customerId, bool $isGuest, ?string $email): ?string
     {
-        return $this->consentGate->allowsPerson(
-            customerId: $this->accountBehind(customerId: $customerId, isGuest: $isGuest, email: $email),
-            email: $email,
-            market: $market,
-            channel: MarketingConsent::CHANNEL_EMAIL,
-            purpose: MarketingConsent::PURPOSE_ABANDONED_CART,
-        );
+        $account = $this->accountBehind(customerId: $customerId, isGuest: $isGuest, email: (string) $email);
+        foreach ($channels as $channel) {
+            if ($this->consentGate->allowsPerson(customerId: $account, email: $email, market: $market, channel: $channel, purpose: MarketingConsent::PURPOSE_ABANDONED_CART)) {
+                return $channel;
+            }
+        }
+
+        return null;
     }
 
     /** The registered account this cart belongs to, by id for a customer's cart and by address for a guest's. */
@@ -308,18 +370,16 @@ class AbandonedCartService
     }
 
     /**
-     * Where a reminder for this cart should go, or null when there is nobody to write to.
+     * The e-mail address of the owner of this cart, or null when none is known.
      */
-    private function recipientFor($customerId, bool $isGuest): ?string
+    private function recipientFor($customerId, bool $isGuest, ?User $customer): ?string
     {
         if (!$customerId) {
             return null;
         }
 
         if (!$isGuest) {
-            $email = User::where('id', $customerId)->value('email');
-
-            return $this->validEmail($email);
+            return $this->validEmail($customer?->email);
         }
 
         if (!Schema::hasTable('shipping_addresses')) {

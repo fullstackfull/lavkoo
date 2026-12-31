@@ -44,7 +44,7 @@
             @endforeach
         </ul>
         <p class="k-note">
-            {{ translate('left_out_of_all_visits') }}: <bdi class="k-num">{{ $excluded['excluded_share'] }}%</bdi>
+            {{ translate('left_out_of_all_visits') }}: <bdi class="k-num">{{ percentInFigures(figure: $excluded['excluded_share']) }}</bdi>
             @if ($excluded['overlaps'] ?? false)<br><bdi class="k-num">{{ number_format($excluded['excluded_sessions']) }} – {{ number_format($excluded['excluded_sessions_upper']) }}</bdi>: {{ translate('a_range_because_a_visit_can_be_both_a_bot_and_staff') }}@endif
             <br>{{ translate('bots_and_staff_are_recorded_and_flagged_never_deleted_a_filter_nobody_can_measure_is_indistinguishable_from_one_that_has_stopped_working') }}
         </p>
@@ -58,7 +58,7 @@
             <header class="k-pane__head"><h2 class="k-title">{{ translate('the_pipeline_itself') }}</h2></header>
             <ul>
                 <li><x-k.icon name="check-circle" :size="20" /><span>{{ translate('events_written') }}</span><b class="k-num">{{ number_format($pipeline['events_written']) }}</b></li>
-                <li @class(['is-bad' => $lost > 0])><x-k.icon :name="$lost > 0 ? 'alert' : 'check-circle'" :size="20" /><span>{{ translate('dropped_buffer_full') }}</span><b class="k-num">{{ number_format($lost) }}@if ($lost > 0 && $pipeline['drop_share'] !== null) ({{ $pipeline['drop_share'] }}%)@endif</b></li>
+                <li @class(['is-bad' => $lost > 0])><x-k.icon :name="$lost > 0 ? 'alert' : 'check-circle'" :size="20" /><span>{{ translate('dropped_buffer_full') }}</span><b class="k-num">{{ number_format($lost) }}@if ($lost > 0 && $pipeline['drop_share'] !== null) ({{ percentInFigures(figure: $pipeline['drop_share']) }})@endif</b></li>
                 <li @class(['is-bad' => $pipeline['write_failed'] > 0])><x-k.icon :name="$pipeline['write_failed'] > 0 ? 'alert' : 'check-circle'" :size="20" /><span>{{ translate('write_failures') }}</span><b class="k-num">{{ number_format($pipeline['write_failed']) }}</b></li>
             </ul>
             <p class="k-note">{{ translate('these_counters_run_on_and_do_not_follow_the_chosen_days') }}</p>

@@ -20,7 +20,8 @@
  * ## What it reads
  *
  * Every route declaration carrying a `{segment}`, in every route file under `routes/` and every `Modules/* /Routes/`, resolved to the
- * CONTROLLER FILE that handles it -- through `Route::controller(X::class)->group(...)`, through `[X::class, 'method']`, through
+ * CONTROLLER FILE that handles it -- through `Route::controller(X::class)->group(...)`, also where `controller()` comes later in the chain
+ * (`Route::prefix('x')->controller(X::class)->group(...)`), through `[X::class, 'method']`, through
  * `'Controller@method'` and through a single-action `X::class` whose method is `__invoke` -- and then, in that file, every
  *
  *     $request->get|input|query|post('K')     request()->get|input|query|post('K')     request('K')     $request->all()['K']
@@ -236,6 +237,30 @@ function fileOfClass(string $name, string $tree): ?string
     return null;
 }
 
+/** The controller itself or, when two panels share the method, the trait of it that holds the method. */
+function fileThatDeclares(string $method, string $file, string $tree): ?string
+{
+    $text = (string) file_get_contents($tree . '/' . $file);
+
+    if (preg_match('/function\s+' . preg_quote($method, '/') . '\s*\(/', $text) === 1) {
+        return $file;
+    }
+
+    $imports = importsOf($text);
+    preg_match_all('/^\s+use\s+([\w\\\\]+(?:\s*,\s*[\w\\\\]+)*)\s*[;{]/m', $text, $used);
+
+    foreach (array_merge([], ...array_map(static fn (string $names): array => preg_split('/\s*,\s*/', $names), $used[1])) as $trait) {
+        $shared = fileOfClass(name: $imports[$trait] ?? $trait, tree: $tree);
+        $declaring = $shared === null ? null : fileThatDeclares(method: $method, file: $shared, tree: $tree);
+
+        if ($declaring !== null) {
+            return $declaring;
+        }
+    }
+
+    return null;
+}
+
 /**
  * @return array{0: array<string, array<string, true>>, 1: list<string>}
  *     the segments of each (controller file, method), and one row per parameter-carrying route with no controller to read
@@ -251,7 +276,7 @@ function routeSegmentsOf(string $tree): array
         $imports = importsOf($text);
 
         $groups = [];
-        preg_match_all('/Route::controller\(\s*([\w\\\\]+)::class\s*\)/', $text, $declared, PREG_OFFSET_CAPTURE | PREG_SET_ORDER);
+        preg_match_all('/(?:Route::|->)controller\(\s*([\w\\\\]+)::class\s*\)/', $text, $declared, PREG_OFFSET_CAPTURE | PREG_SET_ORDER);
 
         foreach ($declared as $group) {
             $after = substr($text, $group[0][1] + strlen($group[0][0]));
@@ -311,11 +336,9 @@ function routeSegmentsOf(string $tree): array
             }
 
             $file = fileOfClass(name: $imports[ltrim(strrchr('\\' . $class, '\\') ?: '', '\\')] ?? $class, tree: $tree);
-            $declares = $file === null
-                ? false
-                : preg_match('/function\s+' . preg_quote($method, '/') . '\s*\(/', (string) file_get_contents($tree . '/' . $file)) === 1;
+            $file = $file === null ? null : fileThatDeclares(method: $method, file: $file, tree: $tree);
 
-            if (!$declares) {
+            if ($file === null) {
                 $unreadable[] = "unresolved\t" . $relative . "\t" . $verb . ' ' . $handler;
 
                 continue;

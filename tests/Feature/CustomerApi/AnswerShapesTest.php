@@ -108,6 +108,7 @@ class AnswerShapesTest extends ApiAddressTestCase
             $table->timestamps();
         });
         (require database_path('migrations/2026_12_30_100000_add_markets_to_notifications_table.php'))->up();
+        (require database_path('migrations/2027_05_05_100000_let_a_broadcast_lead_to_a_page.php'))->up();
 
         // What the list joins to decide whether this customer has seen a notification.
         Schema::dropIfExists('notification_seens');

@@ -89,7 +89,7 @@
                     <li><a href="{{ route('featured-products') }}">{{ translate('featured_products') }}</a></li>
                     <li><a href="{{ route('best-selling-products') }}">{{ translate('best_selling_product') }}</a></li>
                     <li><a href="{{ route('latest-products') }}">{{ translate('latest_products') }}</a></li>
-                    @if ($web_config['flash_deals'] && count($web_config['flash_deals_products']) > 0)
+                    @if ($web_config['flash_deals'] && $web_config['has_flash_deal_products'])
                         <li><a href="{{ route('flash-deals', ['id' => $web_config['flash_deals']['id']]) }}">{{ translate('flash_deal') }}</a></li>
                     @endif
                 </ul>
@@ -100,7 +100,7 @@
                 <summary>{{ translate('important_links') }}<x-lk.icon name="chevron-down" /></summary>
                 <ul>
                     @foreach ($__pages->where('default_status', 1)->take(6) as $businessPage)
-                        <li><a href="{{ route('business-page.view', ['slug' => $businessPage['slug']]) }}">{{ Str::limit(nameForItsReaders($businessPage['title']), 32, '...') }}</a></li>
+                        <li><a href="{{ route('business-page.view', ['slug' => $businessPage['slug']]) }}">{{ Str::limit(nameForItsReaders($businessPage->said('title')), 32, '...') }}</a></li>
                     @endforeach
                     <li><a href="{{ route('track-order.index') }}">{{ translate('track_order') }}</a></li>
                 </ul>
@@ -157,7 +157,7 @@
             @if (count($__pages->where('default_status', 0)))
                 <ul class="lk-foot__more">
                     @foreach ($__pages->where('default_status', 0)->take(4) as $businessPage)
-                        <li><a href="{{ route('business-page.view', ['slug' => $businessPage['slug']]) }}">{{ Str::limit(nameForItsReaders($businessPage['title']), 24, '...') }}</a></li>
+                        <li><a href="{{ route('business-page.view', ['slug' => $businessPage['slug']]) }}">{{ Str::limit(nameForItsReaders($businessPage->said('title')), 24, '...') }}</a></li>
                     @endforeach
                 </ul>
             @endif

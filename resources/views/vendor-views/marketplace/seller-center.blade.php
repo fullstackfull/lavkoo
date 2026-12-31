@@ -7,7 +7,7 @@
     $p = $overview['performance'];
     $f = $overview['finance'];
     $s = $overview['sla'];
-    $pct = fn ($x) => number_format(((float) $x) * 100, 1) . '%';
+    $pct = fn ($x) => percentInFigures(figure: number_format(((float) $x) * 100, 1));
     $tier = $p['tier'] ?? 'new';
     $isMissingPapers = $v['required_for_payout'] && !in_array($v['status'], ['verified', 'not_required']);
     $owes = collect($account)->contains(fn (array $held): bool => $held['withdrawable'] < 0);

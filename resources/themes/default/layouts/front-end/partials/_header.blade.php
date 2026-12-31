@@ -54,13 +54,15 @@
                     <input class="lk-top__field search-bar-input" type="search" autocomplete="off" data-given-value=""
                            placeholder="{{ $searchExamples[0] ?? translate("search_for_items") . '...' }}"
                            @if ($searchExamples !== []) data-lk-examples="{{ json_encode($searchExamples, JSON_UNESCAPED_UNICODE) }}" @endif
+                           role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lk-found"
                            aria-label="{{ translate('search_for_items') }}" name="name" value="{{ request('name') }}">
                     <input type="hidden" name="global_search_input" value="1">
                     <button class="lk-top__find search_button" aria-label="{{ translate('search') }}" type="submit"><x-lk.icon name="search" /></button>
                     <button class="lk-top__cancel close-search-form-mobile" type="button">{{ translate('cancel') }}</button>
                     <input name="data_from" value="search" hidden>
                     <input name="page" value="1" hidden>
-                    <div class="lk-top__found search-card mobile-search-card"><div class="search-result-box"></div></div>
+                    <div class="lk-top__found search-card mobile-search-card"><div class="search-result-box" id="lk-found"></div></div>
+                    <span class="sr-only" role="status" data-lk-found-said data-words="{{ translate('products_found_for_your_word') }}"></span>
                 </form>
             </div>
 
@@ -145,7 +147,7 @@
                                 <li>
                                     @if ($category->childes->count() > 0)
                                         <details class="lk-nav__inside" name="lk-inside">
-                                            <summary><span class="lk-arch"><img loading="lazy" width="44" height="54" src="{{ getStorageImages(path: $category?->icon_full_url, type: 'category') }}" alt=""></span>{{ $category['name'] }}<x-lk.icon name="chevron-down" size="18" /></summary>
+                                            <summary><span class="lk-arch"><img loading="lazy" width="44" height="54" {{ sizedPicture(getStorageImages(path: $category?->icon_full_url, type: 'category'), sizes: '44px') }} alt=""></span>{{ $category['name'] }}<x-lk.icon name="chevron-down" size="18" /></summary>
                                             <ul>
                                                 <li><a class="is-whole" href="{{ route('category-products', ['slug' => $category->wordInItsAddress()]) }}">{{ translate('view_all') }}</a></li>
                                                 @foreach($category['childes'] as $subCategory)
@@ -162,7 +164,7 @@
                                             </ul>
                                         </details>
                                     @else
-                                        <a href="{{ route('category-products', ['slug' => $category->wordInItsAddress()]) }}"><span class="lk-arch"><img loading="lazy" width="44" height="54" src="{{ getStorageImages(path: $category?->icon_full_url, type: 'category') }}" alt=""></span>{{ $category['name'] }}</a>
+                                        <a href="{{ route('category-products', ['slug' => $category->wordInItsAddress()]) }}"><span class="lk-arch"><img loading="lazy" width="44" height="54" {{ sizedPicture(getStorageImages(path: $category?->icon_full_url, type: 'category'), sizes: '44px') }} alt=""></span>{{ $category['name'] }}</a>
                                     @endif
                                 </li>
                             @endforeach
@@ -211,8 +213,8 @@
                         // inline parenthesized form on line 1, and Blade pairs that opener
                         // with any later block terminator - even inside a comment - and
                         // swallows everything between as raw PHP.)
-                        $hasFeaturedDeals = count(getFeaturedDealsProductList()) > 0;
-                        $hasFlashDeals = $web_config['flash_deals'] && count($web_config['flash_deals_products']) > 0;
+                        $hasFeaturedDeals = hasFeaturedDealProducts();
+                        $hasFlashDeals = $web_config['has_flash_deal_products'];
                         $hasDiscounts = $web_config['discount_product'] > 0;
                         $hasClearanceSale = $web_config['clearance_sale_product_count'] > 0;
                         $offerTypeCount = (int) $hasFeaturedDeals + (int) $hasFlashDeals + (int) $hasDiscounts + (int) $hasClearanceSale;
@@ -320,7 +322,7 @@
                         @foreach ($categories as $key=>$category)
                             <li class="lk-department">
                                 <a class="lk-department__way" href="{{ route('category-products', ['slug' => $category->wordInItsAddress()]) }}">
-                                    <span class="lk-arch"><img loading="lazy" width="160" height="200" src="{{ getStorageImages(path: $category?->icon_full_url, type: 'category') }}" alt=""></span>
+                                    <span class="lk-arch"><img loading="lazy" width="160" height="200" {{ sizedPicture(getStorageImages(path: $category?->icon_full_url, type: 'category'), sizes: '160px') }} alt=""></span>
                                     <span class="lk-department__name">{{ $category->name }}</span>
                                 </a>
                                 @if ($category->childes->count() > 0)

@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Schema;
 use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\BuildsStorefrontCart;
 use Tests\Support\BuildsStorefrontCatalog;
+use Tests\Support\BuildsWhatAHandedOverSaleBooks;
 
 /**
  * A point-of-sale checkout is a checkout: one order names one country and one selling company there too (D1-02). The three tills bypass
@@ -30,6 +31,7 @@ class PosSingleCompanyTest extends ApiAddressTestCase
 {
     use BuildsStorefrontCart;
     use BuildsStorefrontCatalog;
+    use BuildsWhatAHandedOverSaleBooks;
 
     private const SELLER_ID = 5;
 
@@ -40,6 +42,7 @@ class PosSingleCompanyTest extends ApiAddressTestCase
         parent::setUp();
 
         $this->buildStorefrontCartWorld();
+        $this->createWhatAHandedOverSaleBooks();
         $this->seedTwoCountries();
         $this->ownTheProductsBy(self::SELLER_ID);
     }
@@ -109,6 +112,7 @@ class PosSingleCompanyTest extends ApiAddressTestCase
     private function sellAtTheAdminTill(array $lines, float $amount, string $paymentType = 'cash', string $tillCustomer = 'walking-customer-1')
     {
         $this->tillHolds($lines, $tillCustomer);
+        $this->signInAtTheTillOf(tillClass: AdminPOSOrderController::class, sellerId: self::SELLER_ID);
 
         return app(AdminPOSOrderController::class)->placeOrder(Request::create('/admin/pos/order-place', 'POST', [
             'amount' => $amount, 'fulfillment' => 'instant', 'type' => $paymentType, 'paid_amount' => $amount,
@@ -370,6 +374,10 @@ class PosSingleCompanyTest extends ApiAddressTestCase
      *
      * **26/26/26 became 27/27/26 on 2026-12-28:** the event a sale of a panel leaves for the reports names its currency
      * (`Analytics::currency()`), which asks once for the currency's row. The till itself reads what it read.
+     *
+     * **27/27/26 became 28/28/30 on 2026-12-31:** a till that moves stock reads the product it moved once, so that the systems of its seller hear of the
+     * new count (`TellTheSellersSystem`). A sale the seller's app hands over at the counter is closed as it is rung up (`GoodsHandedOver`), which reads
+     * the order, starts the days of its return and writes one line of its history: three statements more, at that till alone.
      */
     public function test_one_saudi_line_costs_each_till_the_queries_it_costs_today(): void
     {
@@ -386,7 +394,7 @@ class PosSingleCompanyTest extends ApiAddressTestCase
         $vendor = $this->countingQueries($queries, fn () => $this->sellAtTheVendorTill([$this->sessionLine(1, 'Paracetamol SA', 100)], 100));
         $sellerApp = $this->countingQueries($queries, fn () => $this->sellAtTheSellerAppTill([$this->payloadLine(1, 100)], 100));
 
-        $this->assertSame([27, 27, 26], [$admin, $vendor, $sellerApp], 'a till reads what this head reads, and the rule adds nothing to it');
+        $this->assertSame([28, 28, 30], [$admin, $vendor, $sellerApp], 'a till reads what this head reads, and the rule adds nothing to it');
     }
 
     // ---- the state the company backfill must pass through ------------------------------------------------

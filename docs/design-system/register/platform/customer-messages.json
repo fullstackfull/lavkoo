@@ -1,0 +1,38 @@
+{
+    "resources/views/admin-views/customer-messages/groups/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "forms": [
+            "admin.customer-messages.groups.store"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The words, the readers and the channels at one side, the lock screen that shows them key by key at the other, and below every message as the bubble it was, with its group, what it reached and where it stands"
+    },
+    "resources/views/admin-views/customer-messages/groups/show.blade.php": {
+        "name": "Show",
+        "kind": "page",
+        "forms": [
+            "admin.customer-messages.groups.delete",
+            "admin.customer-messages.groups.schedule",
+            "admin.customer-messages.groups.stop",
+            "admin.customer-messages.groups.try-out"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A draft is counted, tried on its writer and sent in three steps beside the phone it will arrive on; once sent the same page says how many got it, opened it and ordered, and why the others got none"
+    },
+    "resources/views/admin-views/customer-messages/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "forms": [
+            "admin.customer-messages.update"
+        ],
+        "fields": 11,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every kind of message as a card with its picture, its switch, its highest number and what became of it in 30 days, the letters about an order apart from the offers, and one paper of rules for all"
+    }
+}

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdatePurchaseCodeRequest;
+use App\Services\Installation\DataOfANewShop;
 use App\Traits\EmailTemplateTrait;
 use App\Traits\InstallationTrail;
 use App\Traits\SettingsTrait;
@@ -45,9 +46,9 @@ class InstallController extends Controller
         return view('installation.step3');
     }
 
-    public function step4(): View
+    public function step4(DataOfANewShop $data): View
     {
-        return view('installation.step4');
+        return view('installation.step4', ['isDataThere' => $data->isThere()]);
     }
 
     public function step5(): View
@@ -160,11 +161,14 @@ class InstallController extends Controller
         }
     }
 
-    public function importSQL(): RedirectResponse
+    public function importSQL(DataOfANewShop $data): RedirectResponse
     {
+        if (!$data->isThere()) {
+            return redirect('step4');
+        }
+
         try {
-            $sql_path = base_path('installation/backup/database.sql');
-            DB::unprepared(file_get_contents($sql_path));
+            DB::unprepared($data->read());
             return redirect('step5');
         } catch (\Exception $exception) {
             session()->flash('error', 'Your database is not clean, do you want to clean database then import?');
@@ -172,12 +176,16 @@ class InstallController extends Controller
         }
     }
 
-    public function forceImportSQL(): RedirectResponse
+    public function forceImportSQL(DataOfANewShop $data): RedirectResponse
     {
+        if (!$data->isThere()) {
+            return redirect('step4');
+        }
+
         try {
+            $sql = $data->read();
             Artisan::call('db:wipe');
-            $sql_path = base_path('installation/backup/database.sql');
-            DB::unprepared(file_get_contents($sql_path));
+            DB::unprepared($sql);
             return redirect('step5');
         } catch (\Exception $exception) {
             session()->flash('error', 'Check your database permission!');

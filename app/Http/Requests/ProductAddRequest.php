@@ -5,6 +5,8 @@ namespace App\Http\Requests;
 use App\Services\Catalog\CostOfTheGoods;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Catalog\ProductVariantSku;
+use App\Services\Catalog\WhatACategoryAsksOfAProduct;
+use App\Services\Catalog\ReorderPoint;
 use App\Services\Storefront\ProductCountry;
 use App\Traits\ResponseHandler;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -69,10 +71,9 @@ class ProductAddRequest extends Request
             // `minlength`: the browser's is ignored by a plain POST, and a code outside it can be saved again by no
             // screen -- the panel's edit form refuses one over twenty, seller API v3 refuses both ends.
             'code' => ['required', 'min:6', 'max:20', 'regex:/^[a-zA-Z0-9]+$/', $codeScope->uniqueRuleForCode(country: $country)],
-            // The barcode comes off a box, not from us: optional, and unique inside the country the product is
-            // saved in, so two products of one country can never answer the same scan.
-            'barcode' => ['nullable', 'regex:/^[a-zA-Z0-9\-]+$/', 'max:64', $codeScope->uniqueRuleForBarcode(country: $country)],
+            'barcode' => $codeScope->rulesForBarcode(country: $country, sellerId: $this->is('admin/*') ? null : (int) auth('seller')->id()),
             'minimum_order_qty' => 'required|numeric|min:1',
+            ReorderPoint::COLUMN => ReorderPoint::RULE,
             CostOfTheGoods::FIELD => CostOfTheGoods::RULE,
             'video_url' => 'nullable|url',
             // The names of files that were uploaded earlier (a copy from the product gallery posts them back): each is one plain name.
@@ -144,6 +145,7 @@ class ProductAddRequest extends Request
                 $this->refuseAProductOfNoMarket($validator);
                 $this->validateBrandEntitlement($validator);
                 $this->refuseVariantSkusAlreadyInUse($validator);
+                app(WhatACategoryAsksOfAProduct::class)->refuse(validator: $validator, request: $this);
 
                 $this->refuseADescriptionThatIsOnlyMarkup($validator);
 

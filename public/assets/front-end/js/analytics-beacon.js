@@ -42,7 +42,7 @@
     // disagree about the path. What is left is the filter's pushState navigation, which returns
     // JSON and is correctly not a pageview to the server, and a banner click: the server sees the
     // page the banner led to, and nothing that says a banner led there.
-    var ALLOWED = ['product_list_viewed', 'banner_clicked', 'section_viewed'];
+    var ALLOWED = ['product_list_viewed', 'banner_clicked', 'section_viewed', 'section_clicked'];
 
     function push(name, payload) {
         try {
@@ -68,7 +68,7 @@
             // A banner click is a navigation: the batch timer would still be waiting when the page
             // goes away. pagehide catches most of it, but not a click that opens a new tab, so this
             // one leaves immediately.
-            if (name === 'banner_clicked') {
+            if (name === 'banner_clicked' || name === 'section_clicked') {
                 flush();
                 return;
             }
@@ -213,6 +213,63 @@
         }
     } catch (error) {
         // A page is never broken by its own measurement.
+    }
+
+    // ---- From which part of the page a product was taken ------------------------------------
+    //
+    // Only while the shop follows it (data-follows). A click on something that leads on is told as a click on its section, and the section is kept beside the product in
+    // a cookie, so that the basket and the order can say where the product was found. The product is known by its number or by the last word of its address, and
+    // the part it was taken from last is the one that counts, for a day.
+    var FOLLOWED = 'came_from';
+    var KEPT_AT_MOST = 12;
+
+    function keptWays() {
+        var found = document.cookie.split('; ').filter(function (one) { return one.indexOf(FOLLOWED + '=') === 0; })[0];
+        return found ? decodeURIComponent(found.slice(FOLLOWED.length + 1)).split(',').filter(Boolean) : [];
+    }
+
+    function keepWay(products, way) {
+        var kept = keptWays().filter(function (one) { return products.indexOf(one.split('~')[0]) === -1; });
+        var ways = products.map(function (product) { return product + '~' + way; }).concat(kept).slice(0, KEPT_AT_MOST);
+        document.cookie = FOLLOWED + '=' + encodeURIComponent(ways.join(',')) + '; path=/; max-age=86400; samesite=lax';
+    }
+
+    function productsOf(taken, part) {
+        if (taken.hasAttribute('data-lk-pair-add')) {
+            return Array.prototype.filter.call(part.querySelectorAll('[data-lk-pair-item]'), function (item, place) {
+                return place > 0 && item.querySelector('.lk-pair__tick:checked');
+            }).map(function (item) { return item.getAttribute('data-id'); });
+        }
+
+        var number = taken.getAttribute('data-product-id');
+        var form = number ? null : (taken.closest('.product-cart-option-container') || taken).querySelector('input[name="id"]');
+        if (number || form) return [number || form.value];
+
+        var address = /\/product\/([^\/?#~,]+)/.exec(taken.getAttribute('href') || '');
+        return address ? [address[1]] : [];
+    }
+
+    if (root.hasAttribute('data-follows')) {
+        document.addEventListener('click', function (event) {
+            try {
+                var taken = event.target.closest ? event.target.closest('a[href]:not([href^="#"]), .product-add-to-cart-button, .action-product-quick-view, [data-lk-pair-add]') : null;
+                var part = taken ? taken.closest('[data-analytics-view="section_viewed"]') : null;
+                if (!part) return;
+
+                var section = part.getAttribute('data-analytics-id');
+                var experiment = part.getAttribute('data-analytics-experiment');
+                push('section_clicked', {
+                    entityType: part.getAttribute('data-analytics-type'),
+                    entityId: section,
+                    properties: experiment ? {experiment: experiment} : undefined
+                });
+
+                var products = productsOf(taken, part);
+                if (products.length) keepWay(products, experiment ? section + '|' + experiment : section);
+            } catch (error) {
+                // A click is never blocked by its own measurement.
+            }
+        }, true);
     }
 
     // ---- Core Web Vitals -------------------------------------------------------------------

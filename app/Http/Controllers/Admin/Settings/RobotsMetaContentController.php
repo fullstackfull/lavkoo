@@ -6,6 +6,7 @@ use App\Contracts\Repositories\BusinessPageRepositoryInterface;
 use App\Contracts\Repositories\RobotsMetaContentRepositoryInterface;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\RobotsMetaContentAddRequest;
+use App\Services\Seo\StorefrontPageMeta;
 use App\Services\SEOSettingsService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -94,6 +95,7 @@ class RobotsMetaContentController extends BaseController
         return view('admin-views.seo-settings.robots-meta-content-view', [
             'pageData' => $pageData,
             'pageName' => $pageName,
+            'suggestedTitle' => $pageName === StorefrontPageMeta::FALLBACK_PAGE && blank($pageData?->meta_title) ? $this->SEOSettingsService->suggestedTitleOfTheHome() : null,
         ]);
     }
 

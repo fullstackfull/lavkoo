@@ -13,7 +13,7 @@
     <div class="lk-phone-departments__side" role="tablist" aria-orientation="vertical" aria-label="{{ translate('categories') }}">
         @foreach ($departments as $department)
             <button type="button" role="tab" id="lk-department-{{ $department->id }}" aria-controls="lk-department-{{ $department->id }}-held" aria-selected="{{ $loop->first ? 'true' : 'false' }}" @if (!$loop->first) tabindex="-1" @endif>
-                <img loading="lazy" width="40" height="40" src="{{ getStorageImages(path: $department->icon_full_url, type: 'category') }}" alt="">
+                <img loading="lazy" width="40" height="40" {{ sizedPicture(getStorageImages(path: $department->icon_full_url, type: 'category'), sizes: '40px') }} alt="">
                 <span>{{ $department->name }}</span>
             </button>
         @endforeach
@@ -26,7 +26,7 @@
                     <div class="lk-phone-departments__grid">
                         @foreach ($department->childes as $held)
                             <a href="{{ route('category-products', ['slug' => $held->wordInItsAddress()]) }}">
-                                <img loading="lazy" width="120" height="120" src="{{ getStorageImages(path: $held->icon_full_url, type: 'category') }}" alt="">
+                                <img loading="lazy" width="120" height="120" {{ sizedPicture(getStorageImages(path: $held->icon_full_url, type: 'category'), sizes: '120px') }} alt="">
                                 <span>{{ $held->name }}</span>
                             </a>
                         @endforeach

@@ -3,7 +3,7 @@
 @php
     $wallet = $seller->wallet;
     $says = fn ($amount): string => $walletMoney->addsSeveralCurrencies()
-        ? number_format($walletMoney->figure(amount: $amount ?? 0), $walletMoney->decimals())
+        ? amountInFigures(amount: $walletMoney->figure(amount: $amount ?? 0), decimals: $walletMoney->decimals())
         : $walletMoney->written(amount: $amount ?? 0);
     $road = [
         'here' => max(0, (float) $wallet?->total_earning),

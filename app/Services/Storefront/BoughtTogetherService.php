@@ -4,7 +4,7 @@ namespace App\Services\Storefront;
 
 use App\Models\OrderDetail;
 use App\Models\Product;
-use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -25,6 +25,11 @@ class BoughtTogetherService
 {
     private const CACHE_TTL = 21600; // six hours — co-purchase patterns move slowly.
 
+    /** Bought beside each other once is chance; an order that came to nothing says nothing. */
+    private const FEWEST_JOINT_PURCHASES = 2;
+
+    private const ORDERS_THAT_CAME_TO_NOTHING = ['canceled', 'failed', 'returned'];
+
     public function isEnabled(): bool
     {
         return (bool) getWebConfig(name: 'bought_together_status');
@@ -39,7 +44,7 @@ class BoughtTogetherService
     public function for(Product $product, ?int $limit = null): Collection
     {
         if (!$this->isEnabled()) {
-            return collect();
+            return new Collection();
         }
 
         $limit = $limit ?: $this->limit();
@@ -52,7 +57,7 @@ class BoughtTogetherService
 
         $ids = array_values(array_unique(array_filter($ids, fn ($id) => (int) $id !== (int) $product->id)));
         if ($ids === []) {
-            return collect();
+            return new Collection();
         }
 
         try {
@@ -64,7 +69,7 @@ class BoughtTogetherService
                 ->values();
         } catch (\Throwable $exception) {
             report($exception);
-            return collect();
+            return new Collection();
         }
     }
 
@@ -86,10 +91,11 @@ class BoughtTogetherService
     {
         try {
             return Cache::remember(
-                StorefrontContext::current()->scopedCacheKey('bought_together_' . $product->id . '_' . $limit),
+                StorefrontContext::current()->scopedCacheKey('bought_together_' . $product->id . '_' . $limit . '_kept_orders'),
                 self::CACHE_TTL,
                 function () use ($product, $limit) {
                     $orderIds = OrderDetail::where('product_id', $product->id)
+                        ->whereHas('order', static fn ($order) => $order->whereNotIn('order_status', self::ORDERS_THAT_CAME_TO_NOTHING))
                         ->latest('id')
                         // A product with a long history does not need the whole history to know
                         // what goes with it; the recent orders are also the more relevant ones.
@@ -102,8 +108,9 @@ class BoughtTogetherService
 
                     return OrderDetail::whereIn('order_id', $orderIds)
                         ->where('product_id', '!=', $product->id)
-                        ->selectRaw('product_id, COUNT(*) as together_count')
+                        ->selectRaw('product_id, COUNT(DISTINCT order_id) as together_count')
                         ->groupBy('product_id')
+                        ->having('together_count', '>=', self::FEWEST_JOINT_PURCHASES)
                         ->orderByDesc('together_count')
                         ->take($limit)
                         ->pluck('product_id')

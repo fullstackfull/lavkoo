@@ -20,7 +20,7 @@
         <p>{{ translate('Total_Orders') }}: <b class="k-num">{{ number_format($totalOrders) }}</b></p>
         @foreach ($typeWiseTaxesList as $chargedOn => $taxes)
             <h2>{{ $chargedOn === 'Order Tax' ? translate('order_tax') : translateIfKnown($chargedOn) }}</h2>
-            <dl>@foreach ($taxes as $tax)<div><dt>{{ ucwords($tax['name']) }} ({{ $tax['tax_rate'] }}%)</dt><dd>{{ $reportMoney->printed(figures: $tax['total_amount']) }}</dd></div>@endforeach</dl>
+            <dl>@foreach ($taxes as $tax)<div><dt>{{ ucwords($tax['name']) }} ({{ percentInFigures(figure: $tax['tax_rate']) }})</dt><dd>{{ $reportMoney->printed(figures: $tax['total_amount']) }}</dd></div>@endforeach</dl>
         @endforeach
     </div>
 </section>

@@ -14,10 +14,14 @@ body.lk .lk-voice { padding-block: 26px; + .lk-voice { border-top: 1px solid var
   &__whole { padding-bottom: 28px; font-size: calc(16px * var(--lk-scale, 1)); line-height: 1.9; overflow-wrap: anywhere; white-space: pre-line; }
 }
 
+body.lk .lk-voice__here { display: inline-flex; align-items: center; gap: 5px; color: var(--lk-second-ink); font-size: calc(13.5px * var(--lk-scale, 1)); font-weight: 600; }
+body.lk .lk-voices__sort { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 20px 0 0; font-size: calc(14.5px * var(--lk-scale, 1)); font-weight: 600; .lk-select { width: auto; min-width: 210px; } select { min-height: 44px; padding-block: 8px; padding-inline: 18px 42px; border: 1px solid var(--lk-side-edge); border-radius: 99px; background: var(--lk-pane); color: var(--lk-text); font-size: calc(14px * var(--lk-scale, 1)); font-weight: 600; } }
+
 body.lk .lk-share { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; @include plain-list;
   button { display: grid; justify-items: center; gap: 8px; width: 100%; min-height: 92px; padding: 14px 2px 8px; border: 0; border-radius: 20px; background: none; color: var(--lk-text); font-size: calc(13px * var(--lk-scale, 1)); font-weight: 600; transition: background-color var(--lk-press); &:hover { background: var(--lk-fill); } }
   i { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: var(--lk-fill-strong); font-size: 23px; line-height: 1; }
   &__x::before { content: "X"; font: 600 19px/1 var(--lk-font-en), sans-serif; } }
+body.lk .lk-share__send { display: none; width: 100%; margin-bottom: 14px; .can-send & { display: flex; justify-content: center; } }
 body.lk .lk-share__link { display: flex; align-items: center; gap: 10px; margin: 14px 0 6px; padding: 5px; padding-inline-start: 18px; border-radius: 999px; background: var(--lk-fill); bdi { flex: 1; min-width: 0; overflow: hidden; color: var(--lk-muted-text); font-size: calc(13.5px * var(--lk-scale, 1)); text-overflow: ellipsis; white-space: nowrap; } textarea { position: fixed; opacity: 0; } }
 
 // ---- writing one ----

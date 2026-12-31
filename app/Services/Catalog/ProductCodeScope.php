@@ -2,6 +2,8 @@
 
 namespace App\Services\Catalog;
 
+use App\Models\Product;
+use App\Services\Marketplace\OutsideSellers;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\ProductCountry;
@@ -78,6 +80,12 @@ final class ProductCodeScope
         return $this->isTaken(column: 'barcode', value: $barcode, country: $country, ignoreProductId: $ignoreProductId);
     }
 
+    /** @param int|null $sellerId the shop that would hold it, null for the platform: see {@see self::uniqueRuleForBarcodeInTheShop()} */
+    public function isBarcodeTakenInTheShop(string $barcode, ?string $country, ?int $sellerId): bool
+    {
+        return $this->isTaken(column: 'barcode', value: $barcode, country: $country, ignoreProductId: null, within: $this->ownersOfABarcode($sellerId));
+    }
+
     /** A generated code is free where the product will be created: nowhere else matters once codes are per country. */
     public function generatedCodeIsFree(string $code, ?string $country): bool
     {
@@ -89,9 +97,45 @@ final class ProductCodeScope
         return $this->uniqueRule(column: 'code', country: $country, ignoreProductId: $ignoreProductId);
     }
 
+    /**
+     * What a form asks of a barcode. It comes off a box, not from us: optional, and unique inside the shop in the product's country, so two
+     * products of one till can never answer the same scan.
+     *
+     * @param int|null $sellerId the shop that would hold it, null for the platform
+     * @return list<string|Unique>
+     */
+    public function rulesForBarcode(?string $country, ?int $sellerId, ?int $ignoreProductId = null): array
+    {
+        return ['nullable', 'string', 'regex:/^[a-zA-Z0-9\-]+$/', 'max:64', $this->uniqueRuleForBarcodeInTheShop(country: $country, sellerId: $sellerId, ignoreProductId: $ignoreProductId)];
+    }
+
     public function uniqueRuleForBarcode(?string $country, ?int $ignoreProductId = null): Unique
     {
         return $this->uniqueRule(column: 'barcode', country: $country, ignoreProductId: $ignoreProductId);
+    }
+
+    /**
+     * A barcode names an article, and where other sellers sell each of them may sell that article: it is then held once in a shop, whose till so finds one
+     * product by it. A shop that sells alone holds it once.
+     */
+    public function uniqueRuleForBarcodeInTheShop(?string $country, ?int $sellerId, ?int $ignoreProductId = null): Unique
+    {
+        $rule = $this->uniqueRuleForBarcode(country: $country, ignoreProductId: $ignoreProductId);
+        foreach ($this->ownersOfABarcode($sellerId) as $column => $value) {
+            $rule->where($column, $value);
+        }
+
+        return $rule;
+    }
+
+    /** @return array<string, int|string> among whose products a barcode is looked for */
+    private function ownersOfABarcode(?int $sellerId): array
+    {
+        return match (true) {
+            OutsideSellers::areOff() => [],
+            $sellerId === null => ['added_by' => 'admin'],
+            default => ['added_by' => 'seller', 'user_id' => $sellerId],
+        };
     }
 
     /**
@@ -118,6 +162,13 @@ final class ProductCodeScope
             ->orderBy('id')
             ->limit(self::CANDIDATE_LIMIT)
             ->get();
+    }
+
+    /** @return Collection<int, Product> the other products of its country that carry the barcode of this one, whichever shop sells them */
+    public function othersWithTheBarcodeOf(Product $product, int $most): Collection
+    {
+        return $this->restrictToCountry(query: Product::query(), country: $this->countryOfProduct($product))
+            ->where('barcode', $product->barcode)->whereKeyNot($product->id)->orderBy('id')->limit($most)->get(['id', 'name', 'added_by', 'user_id']);
     }
 
     /** Whether the country a scan names can be used: any configured country, open or not, or none. Without the scope nothing in the request counts. */
@@ -246,9 +297,10 @@ final class ProductCodeScope
         return $query->where(self::TABLE . '.' . StorefrontCatalog::COLUMN, $country);
     }
 
-    private function isTaken(string $column, string $value, ?string $country, ?int $ignoreProductId): bool
+    /** @param array<string, int|string> $within */
+    private function isTaken(string $column, string $value, ?string $country, ?int $ignoreProductId, array $within = []): bool
     {
-        $holders = $this->restrictToCountry(query: DB::table(self::TABLE), country: $country)->where($column, $value);
+        $holders = $this->restrictToCountry(query: DB::table(self::TABLE), country: $country)->where($column, $value)->where($within);
 
         return $holders
             ->when($ignoreProductId !== null, static fn (QueryBuilder $query) => $query->where('id', '!=', $ignoreProductId))

@@ -42,7 +42,7 @@
                 @foreach($products as $product)
                     @php
                         $left = max(0, (int) $product['current_stock']);
-                        [$stands, $filled] = ProductShelf::bottleOf(left: $left, limit: max(1, (int) $stockLimit));
+                        [$stands, $filled] = ProductShelf::bottleOf(left: $left, limit: max(1, ProductShelf::limitOf(product: $product)));
                         $kinds = json_decode($product['variation'] ?? '[]', true) ?: [];
                         $viewUrl = route('vendor.products.view', [$product['id']]);
                         $productName = str_replace("'", '`', $product->nameForItsReader());

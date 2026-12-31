@@ -14,6 +14,7 @@ use App\Services\Theme\ThemeManager;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 /**
  * One market with a little of everything the daily management of the platform admin API works on (F-036, F-037, F-048): a product of the platform's own
@@ -180,7 +181,8 @@ trait BuildsDailyManagementWorld
             str_starts_with($route, 'platform_admin.coupons.') => self::COUPON,
             str_starts_with($route, 'platform_admin.offers.') => self::OFFER,
             str_starts_with($route, 'platform_admin.product_sets.') => self::PRODUCT_SET,
-            str_starts_with($route, 'platform_admin.order_steps.') => self::ORDER,
+            Str::startsWith($route, ['platform_admin.order_steps.', 'platform_admin.order_delivery.', 'platform_admin.order_cancellation.', 'platform_admin.order_rider.', 'platform_admin.offline_payment.']) => self::ORDER,
+            str_starts_with($route, 'platform_admin.customer_answers.') => $this->issue,
             str_starts_with($route, 'platform_admin.theme_section.') => $this->hero->id,
             default => $otherwise,
         };
@@ -241,7 +243,11 @@ trait BuildsDailyManagementWorld
         $this->tableOf('theme_assets', ['theme_id', 'label', 'path', 'disk', 'mime_type', 'size_bytes', 'uploaded_by_type', 'uploaded_by_id']);
         $this->tableOf('order_edit_histories', ['order_id', 'order_due_amount', 'order_return_amount', 'order_due_payment_method', 'order_due_payment_status', 'order_return_payment_status']);
         $this->tableOf('users', ['f_name', 'l_name', 'email', 'phone', 'cm_firebase_token', 'app_language']);
-        $this->tableOf('delivery_men', ['seller_id', 'f_name', 'fcm_token', 'app_language']);
+        $this->tableOf('delivery_men', ['seller_id', 'is_active', 'f_name', 'l_name', 'fcm_token', 'app_language']);
+        $this->widen(table: 'orders', columns: ['seller_id', 'seller_is', 'shipping_responsibility', 'delivery_type', 'payment_note']);
+        $this->widen(table: 'support_tickets', columns: ['attachment']);
+        Schema::hasTable('offline_payments') || $this->tableOf('offline_payments', ['order_id', 'payment_info']);
+        Schema::hasTable('support_ticket_convs') || $this->tableOf('support_ticket_convs', ['support_ticket_id', 'admin_id', 'customer_message', 'admin_message', 'position', 'attachment']);
         $this->tableOf('order_status_histories', ['order_id', 'user_id', 'user_type', 'status', 'cause']);
         $this->tableOf('order_transactions', ['order_id', 'status', 'seller_is', 'seller_id', 'customer_id', 'transaction_id']);
         Schema::dropIfExists('storefront_entity_visibility');

@@ -176,16 +176,16 @@ if (!function_exists('getVendorProductsCount')) {
 if (!function_exists('getAdminProductsCount')) {
     function getAdminProductsCount(string $type): int
     {
-        $products = Cache::remember(CACHE_FOR_IN_HOUSE_ALL_PRODUCT_LIST, CACHE_FOR_7_DAYS, function () {
-            return DB::table('products')->where(['added_by' => 'admin'])->get();
-        });
-        return match ($type) {
-            'all' => $products->count(),
-            'new-product' => $products->where('request_status', 0)->count(),
-            'product-updated-request' => $products->whereNotNull('is_shipping_cost_updated')->where('is_shipping_cost_updated', 0)->count(),
-            'approved' => $products->where('request_status', 1)->count(),
-            'denied' => $products->where('request_status', 2)->where('status', 0)->count(),
-        };
+        $counts = Cache::remember(CACHE_FOR_IN_HOUSE_ALL_PRODUCT_LIST, CACHE_FOR_7_DAYS, static fn (): array => array_map(intval(...), (array) DB::table('products')
+            ->where('added_by', 'admin')
+            ->selectRaw("count(*) as 'all'")
+            ->selectRaw("sum(case when request_status = 0 then 1 else 0 end) as 'new-product'")
+            ->selectRaw("sum(case when is_shipping_cost_updated = 0 then 1 else 0 end) as 'product-updated-request'")
+            ->selectRaw("sum(case when request_status = 1 then 1 else 0 end) as 'approved'")
+            ->selectRaw("sum(case when request_status = 2 and status = 0 then 1 else 0 end) as 'denied'")
+            ->first()));
+
+        return $counts[$type];
     }
 }
 
@@ -223,7 +223,7 @@ if (!function_exists('getProductMaxUnitPriceRange')) {
     function getProductMaxUnitPriceRange($type = null): int
     {
         $maxUnitPrice = Cache::remember(storefrontCacheKey(key: CACHE_FOR_PRODUCTS_MAX_UNIT_PRICE), CACHE_FOR_3_HOURS, function () {
-            return Product::inCurrentStorefront()->get()->max('unit_price');
+            return Product::inCurrentStorefront()->withoutGlobalScope('translate')->max('unit_price');
         });
 
         if ($type == 'web') {
@@ -251,7 +251,7 @@ if (!function_exists('getProductMinUnitPriceRange')) {
     function getProductMinUnitPriceRange($type = null): int
     {
         $minUnitPrice = Cache::remember(storefrontCacheKey(key: CACHE_FOR_PRODUCTS_MIN_UNIT_PRICE), CACHE_FOR_3_HOURS, function () {
-            return Product::inCurrentStorefront()->get()->min('unit_price');
+            return Product::inCurrentStorefront()->withoutGlobalScope('translate')->min('unit_price');
         });
 
         if ($type == 'web') {
@@ -280,6 +280,20 @@ if (!function_exists('getProductMinUnitPriceRange')) {
     }
 }
 
+if (!function_exists('hasFeaturedDealProducts')) {
+    /** For the frame of a page, which leads to the featured deal without showing it. */
+    function hasFeaturedDealProducts(): bool
+    {
+        $cacheKey = storefrontCacheKey(key: 'cache_for_Featured_deals_products_list_' . getDefaultLanguage()) . '_is_there';
+        $cacheKeys = Cache::get(CACHE_FOR_FEATURED_DEAL_PRODUCTS_LIST, []);
+        if (!in_array($cacheKey, $cacheKeys)) {
+            Cache::put(CACHE_FOR_FEATURED_DEAL_PRODUCTS_LIST, [...$cacheKeys, $cacheKey], CACHE_FOR_3_HOURS);
+        }
+
+        return (bool) Cache::remember($cacheKey, CACHE_FOR_3_HOURS, static fn (): int => count(getFeaturedDealsProductList()));
+    }
+}
+
 if (!function_exists('getFeaturedDealsProductList')) {
     function getFeaturedDealsProductList()
     {
@@ -296,7 +310,7 @@ if (!function_exists('getFeaturedDealsProductList')) {
                 ->whereDate('end_date', '>=', date('Y-m-d'))->pluck('id')->first();
             $featuredDealProductIDs = $featuredDealID ? FlashDealProduct::where('flash_deal_id', $featuredDealID)->pluck('product_id')->toArray() : [];
             return ProductManager::getPriorityWiseFeatureDealQuery(
-                query: Product::active()->with(['category', 'clearanceSale' => function ($query) {
+                query: Product::active()->with(['category', 'brand', 'clearanceSale' => function ($query) {
                     return $query->active();
                 }])->whereIn('id', $featuredDealProductIDs),
                 dataLimit: 'all'

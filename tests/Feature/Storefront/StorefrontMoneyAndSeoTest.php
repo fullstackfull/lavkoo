@@ -15,7 +15,6 @@ use App\Services\Storefront\StorefrontUrl;
 use App\Utils\BrandManager;
 use App\Utils\Convert;
 use App\Utils\Helpers;
-use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Blade;
@@ -189,7 +188,7 @@ class StorefrontMoneyAndSeoTest extends TestCase
 
         // No storefront address, no storefront alternates, no robots header, and the one sitemap the panel writes today.
         $this->assertSame('https://lavkoo.test/product/saudi-serum', $snapshot['canonical']);
-        $this->assertSame(['en' => 'https://lavkoo.test/product/saudi-serum?language=en', 'ar' => 'https://lavkoo.test/product/saudi-serum?language=ar'], $snapshot['alternates']);
+        $this->assertSame(['en' => 'https://lavkoo.test/product/saudi-serum', 'ar' => 'https://lavkoo.test/product/saudi-serum?language=ar'], $snapshot['alternates']);
         $this->assertNull($snapshot['robots_header']);
         $this->assertSame([], $snapshot['storefront_sitemaps']);
         $this->assertSame([], $snapshot['api_money']);
@@ -665,11 +664,11 @@ class StorefrontMoneyAndSeoTest extends TestCase
         ));
 
         $this->assertSame([
-            'en-SA' => 'https://lavkoo.test/?language=en',
+            'en-SA' => 'https://lavkoo.test/',
             'ar-SA' => 'https://lavkoo.test/?language=ar',
-            'en-AE' => 'https://lavkoo.test/ae?language=en',
+            'en-AE' => 'https://lavkoo.test/ae',
             'ar-AE' => 'https://lavkoo.test/ae?language=ar',
-            'en-KW' => 'https://lavkoo.test/kw?language=en',
+            'en-KW' => 'https://lavkoo.test/kw',
             'ar-KW' => 'https://lavkoo.test/kw?language=ar',
         ], $alternates);
     }
@@ -691,12 +690,12 @@ class StorefrontMoneyAndSeoTest extends TestCase
         ));
 
         $this->assertEqualsCanonicalizing([
-            'en-SA' => 'https://lavkoo.test/?language=en',
+            'en-SA' => 'https://lavkoo.test/',
             'ar-SA' => 'https://lavkoo.test/?language=ar',
-            'en-KW' => 'https://lavkoo.test/kw?language=en',
+            'en-KW' => 'https://lavkoo.test/kw',
             'ar-KW' => 'https://lavkoo.test/kw?language=ar',
         ], $alternatesIn([...$shops, 'KW']));
-        $this->assertSame('https://lavkoo.test/sa-outlet?language=en', $alternatesIn(['XA', 'KW'])['en-SA'], 'and a page the Saudi shop does not have is the outlet\'s');
+        $this->assertSame('https://lavkoo.test/sa-outlet', $alternatesIn(['XA', 'KW'])['en-SA'], 'and a page the Saudi shop does not have is the outlet\'s');
     }
 
     /** @return array<string, array{0: list<string>}> */
@@ -729,7 +728,7 @@ class StorefrontMoneyAndSeoTest extends TestCase
         ));
 
         $this->assertSame([
-            'en' => 'https://lavkoo.test/kw/product/kuwaiti-serum?language=en',
+            'en' => 'https://lavkoo.test/kw/product/kuwaiti-serum',
             'ar' => 'https://lavkoo.test/kw/product/kuwaiti-serum?language=ar',
         ], $kuwaiti);
 
@@ -741,7 +740,7 @@ class StorefrontMoneyAndSeoTest extends TestCase
         ));
 
         $this->assertSame([
-            'en' => 'https://lavkoo.test/product/saudi-serum?language=en',
+            'en' => 'https://lavkoo.test/product/saudi-serum',
             'ar' => 'https://lavkoo.test/product/saudi-serum?language=ar',
         ], $saudi);
     }
@@ -852,12 +851,12 @@ class StorefrontMoneyAndSeoTest extends TestCase
         $html = $this->inStorefront('KW', fn (): string => $this->renderedSupplement(productId: 2));
 
         $this->assertStringContainsString('<link rel="canonical" href="https://lavkoo.test/kw/product/kuwaiti-serum">', $html);
-        $this->assertStringContainsString('hreflang="en" href="https://lavkoo.test/kw/product/kuwaiti-serum?language=en"', $html);
+        $this->assertStringContainsString('hreflang="en" href="https://lavkoo.test/kw/product/kuwaiti-serum"', $html);
         $this->assertStringContainsString('hreflang="ar" href="https://lavkoo.test/kw/product/kuwaiti-serum?language=ar"', $html);
 
         // Every address the page publishes is its own market's, including the fallback a crawler uses for an unmatched language. No
         // Saudi address appears: the Saudi shop holds no Kuwaiti product and would redirect away from this page.
-        $this->assertStringContainsString('hreflang="x-default" href="https://lavkoo.test/kw/product/kuwaiti-serum?language=en"', $html);
+        $this->assertStringContainsString('hreflang="x-default" href="https://lavkoo.test/kw/product/kuwaiti-serum"', $html);
         $this->assertStringNotContainsString('-SA"', $html);
         $this->assertStringNotContainsString('https://lavkoo.test/product/', $html);
 
@@ -872,7 +871,7 @@ class StorefrontMoneyAndSeoTest extends TestCase
     {
         $this->openSixMarkets();
 
-        $files = app(StorefrontSitemap::class)->files(at: CarbonImmutable::parse('2026-11-21T09:00:00+00:00'), stamp: 'now');
+        $files = app(StorefrontSitemap::class)->files(stamp: 'now');
 
         $this->assertSame(['sitemap-now-ae.xml', 'sitemap-now-kw.xml'], array_keys($files));
 
@@ -882,7 +881,7 @@ class StorefrontMoneyAndSeoTest extends TestCase
         $this->assertStringContainsString('<loc>https://lavkoo.test/kw</loc>', $kuwait);
         // The landing page is carried by every live market, and it has no path of its own, so its language alternate keeps the
         // separator rather than hanging off the host.
-        $this->assertStringContainsString('hreflang="en-SA" href="https://lavkoo.test/?language=en"', $kuwait);
+        $this->assertStringContainsString('hreflang="en-SA" href="https://lavkoo.test/"', $kuwait);
         $this->assertStringNotContainsString('saudi-serum', $kuwait);
         $this->assertStringNotContainsString('<loc>https://lavkoo.test/product/', $kuwait);
 
@@ -890,9 +889,9 @@ class StorefrontMoneyAndSeoTest extends TestCase
         // whole file published `en-SA`, `ar-SA` and an `x-default` at a bare address for every Kuwaiti product before this.
         $this->assertStringContainsString(
             '<loc>https://lavkoo.test/kw/product/kuwaiti-serum</loc>' . "\n"
-            . '    <xhtml:link rel="alternate" hreflang="en" href="https://lavkoo.test/kw/product/kuwaiti-serum?language=en"/>' . "\n"
+            . '    <xhtml:link rel="alternate" hreflang="en" href="https://lavkoo.test/kw/product/kuwaiti-serum"/>' . "\n"
             . '    <xhtml:link rel="alternate" hreflang="ar" href="https://lavkoo.test/kw/product/kuwaiti-serum?language=ar"/>' . "\n"
-            . '    <xhtml:link rel="alternate" hreflang="x-default" href="https://lavkoo.test/kw/product/kuwaiti-serum?language=en"/>',
+            . '    <xhtml:link rel="alternate" hreflang="x-default" href="https://lavkoo.test/kw/product/kuwaiti-serum"/>',
             $kuwait,
         );
         $this->assertStringNotContainsString('href="https://lavkoo.test/product/kuwaiti-serum', $kuwait);
@@ -909,7 +908,7 @@ class StorefrontMoneyAndSeoTest extends TestCase
         config(['gcc.storefronts.landing_country' => 'KW']);
 
         $sitemap = app(StorefrontSitemap::class);
-        $files = $sitemap->files(at: CarbonImmutable::parse('2026-11-21T09:00:00+00:00'), stamp: 'now');
+        $files = $sitemap->files(stamp: 'now');
 
         $this->assertSame(['kuwaiti-serum', 'kuwaiti-balm'], $sitemap->defaultStorefrontSlugs());
         $this->assertSame(['sitemap-now-sa.xml', 'sitemap-now-ae.xml'], array_keys($files));
@@ -928,7 +927,7 @@ class StorefrontMoneyAndSeoTest extends TestCase
         $this->assertFalse($seo->isIndexable(country: 'QA'));
         $this->assertFalse($seo->isIndexable(country: 'OM'));
 
-        $files = app(StorefrontSitemap::class)->files(at: CarbonImmutable::now(), stamp: 'now');
+        $files = app(StorefrontSitemap::class)->files(stamp: 'now');
         $this->assertArrayNotHasKey('sitemap-now-qa.xml', $files);
 
         foreach ($files as $xml) {
@@ -1078,7 +1077,7 @@ class StorefrontMoneyAndSeoTest extends TestCase
         // catalogue holds this product. A market alternate appears where a page really does exist in several markets — a landing
         // page: {@see test_a_landing_pages_hreflang_set_names_every_live_market}.
         $this->assertSame(
-            ['en' => 'https://lavkoo.test/product/saudi-serum?language=en', 'ar' => 'https://lavkoo.test/product/saudi-serum?language=ar'],
+            ['en' => 'https://lavkoo.test/product/saudi-serum', 'ar' => 'https://lavkoo.test/product/saudi-serum?language=ar'],
             $after['alternates'],
         );
     }
@@ -1159,7 +1158,7 @@ class StorefrontMoneyAndSeoTest extends TestCase
                     type: 'discount',
                     result: 'string',
                 ),
-                'storefront_sitemaps' => array_keys(app(StorefrontSitemap::class)->files(at: CarbonImmutable::parse('2026-11-21T09:00:00+00:00'), stamp: 'now')),
+                'storefront_sitemaps' => array_keys(app(StorefrontSitemap::class)->files(stamp: 'now')),
                 'platform_sitemap_slugs' => app(StorefrontSitemap::class)->defaultStorefrontSlugs(),
             ];
         });

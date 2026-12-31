@@ -240,11 +240,18 @@ final class StaffCountryScope
      */
     public function countriesOf(?Admin $admin): ?array
     {
-        return $this->keepWhereTheRoleHolds(
-            admin: $admin,
-            countries: $this->countriesHeldBy(admin: $admin),
-            modules: StaffModuleAccess::modulesOf(request: request()),
-        );
+        return $this->countriesFor(admin: $admin, modules: StaffModuleAccess::modulesOf(request: request()));
+    }
+
+    /**
+     * {@see countriesOf} for the modules that are named, whatever route is open and where none is: a worker, or an address that is asked about.
+     *
+     * @param list<list<string>> $modules
+     * @return list<string>|null null when the employee is not restricted
+     */
+    public function countriesFor(?Admin $admin, array $modules): ?array
+    {
+        return $this->keepWhereTheRoleHolds(admin: $admin, countries: $this->countriesHeldBy(admin: $admin), modules: $modules);
     }
 
     /**

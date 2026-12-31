@@ -76,9 +76,10 @@ class ApplySeoRedirects
                 return $next($request);
             }
 
-            $match = $this->resolver->resolve($path, $rules);
-            if ($match !== null && !$this->leadsBackHere(path: $path, target: (string) $match['to'], rules: $rules)) {
-                $this->recordHit($path, $market);
+            $address = $path . ($request->getQueryString() === null ? '' : '?' . $request->getQueryString());
+            $match = $this->resolver->resolve($address, $rules);
+            if ($match !== null && !$this->leadsBackHere(path: $address, target: (string) $match['to'], rules: $rules)) {
+                $this->recordHit($match['from'], $market);
                 return redirect()->to($match['to'], $match['status']);
             }
         } catch (\Throwable $e) {
@@ -227,7 +228,7 @@ class ApplySeoRedirects
      */
     private function leadsBackHere(string $path, string $target, array $rules): bool
     {
-        $seen = [$this->resolver->normalizePath($path) => true];
+        $seen = [$this->resolver->normalizeAddress($path) => true];
         $next = $target;
 
         for ($hop = 0; $hop < self::MAXIMUM_HOPS; $hop++) {
@@ -235,7 +236,8 @@ class ApplySeoRedirects
                 return false;
             }
 
-            $here = $this->resolver->normalizePath($this->prefix->withoutAnyPrefix($next));
+            [$road, $question] = explode('?', $next, 2) + [1 => ''];
+            $here = $this->resolver->normalizeAddress($this->prefix->withoutAnyPrefix($road) . '?' . $question);
 
             if (isset($seen[$here])) {
                 return true;
@@ -254,6 +256,7 @@ class ApplySeoRedirects
         return true;
     }
 
+    /** @param string $path the source of the rule that was followed, as it is stored */
     protected function recordHit(string $path, ?string $market = null): void
     {
         try {

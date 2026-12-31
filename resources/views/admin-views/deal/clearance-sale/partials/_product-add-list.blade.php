@@ -73,9 +73,9 @@
                     <td class="k-pieces__off">
                         <span>
                             @if($clearanceConfig?->discount_type == 'flat')
-                                <b class="k-num" dir="ltr">{{ $clearanceProduct->discount_amount }}%</b>
+                                <b class="k-num" dir="ltr">{{ percentInFigures(figure: $clearanceProduct->discount_amount) }}</b>
                             @else
-                                <b class="k-num" dir="ltr">{{ $clearanceProduct->discount_type === 'flat' ? productMoney(product: $product, amount: $clearanceProduct->discount_amount) : $clearanceProduct->discount_amount . '%' }}</b>
+                                <b class="k-num" dir="ltr">{{ $clearanceProduct->discount_type === 'flat' ? productMoney(product: $product, amount: $clearanceProduct->discount_amount) : percentInFigures(figure: $clearanceProduct->discount_amount) }}</b>
                             @endif
                             @if(isset($clearanceConfig->discount_type) && $clearanceConfig->discount_type == 'product_wise')
                                 <a href="#discount-update-modal" data-bs-toggle="modal"

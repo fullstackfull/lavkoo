@@ -22,6 +22,7 @@
                 $refund_day_limit = \App\Services\Refund\WhenACustomerMayAskForARefund::daysOf($detail);
                 $current = \Carbon\Carbon::now();
                 $length = $detail?->refund_started_at?->diffInDays($current);
+                $piecesLeft = app(\App\Services\Refund\PiecesOfALine::class)->left($detail);
                 ?>
                 <li class="lk-thing">
                     <x-lk.arch class="lk-thing__photo" :href="route('product',$product['slug'])" :src="getStorageImages(path: $detail?->productAllStatus?->thumbnail_full_url, type: 'product')" :width="168" :height="210" tabindex="-1" aria-hidden="true" />
@@ -60,8 +61,11 @@
                                 @endif
                                 @if($detail->refund_request !=0)
                                     <x-lk.button small class="action-get-refund-details" data-route="{{ route('refund-details', ['id'=>$detail->id]) }}">{{translate('refund_details')}}</x-lk.button>
-                                @elseif($refund_day_limit > 0 && !is_null($length) && $length <= $refund_day_limit && $detail->refund_request == 0)
+                                @endif
+                                @if($refund_day_limit > 0 && !is_null($length) && $length <= $refund_day_limit && $detail->refund_request == 0)
                                     <x-lk.button small icon="undo" data-toggle="modal" data-target="#refundModal{{$detail->id}}">{{ translate('give_it_back') }}</x-lk.button>
+                                @elseif($refund_day_limit > 0 && !is_null($length) && $length <= $refund_day_limit && $piecesLeft > 0)
+                                    <x-lk.button small icon="undo" data-toggle="modal" data-target="#refundModal{{$detail->id}}">{{ translate('give_back_more_of_it') }}</x-lk.button>
                                 @endif
                             @endif
                             @if($product && $order->payment_status == 'paid' && isset($product['digital_product_type']) && $product['digital_product_type'] == 'ready_product')

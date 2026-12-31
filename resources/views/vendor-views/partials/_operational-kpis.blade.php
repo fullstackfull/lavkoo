@@ -46,7 +46,7 @@
                 </b>
                 <span class="k-so-far__note">
                     @if(($revenue['state'] ?? '') === 'comparable' && $revenue['change'] !== null)
-                        <span class="k-change {{ $wayOf($revenue) }}">{{ $revenue['change'] > 0 ? '+' : '' }}{{ $revenue['change'] }}%</span> {{ translate('vs_previous_period') }}
+                        <span class="k-change {{ $wayOf($revenue) }}">{{ $revenue['change'] > 0 ? '+' : '' }}{{ percentInFigures(figure: $revenue['change']) }}</span> {{ translate('vs_previous_period') }}
                     @elseif(($revenue['state'] ?? '') === 'new')
                         {{ translate('first_sales_no_previous_period') }}
                     @else
@@ -62,7 +62,7 @@
             <b class="k-num">{{ (int) ($orders['current'] ?? 0) }}</b>
             <span class="k-so-far__note">
                 @if(($orders['state'] ?? '') === 'comparable' && $orders['change'] !== null)
-                    <span class="k-change {{ $wayOf($orders) }}">{{ $orders['change'] > 0 ? '+' : '' }}{{ $orders['change'] }}%</span> {{ translate('vs_previous_period') }}
+                    <span class="k-change {{ $wayOf($orders) }}">{{ $orders['change'] > 0 ? '+' : '' }}{{ percentInFigures(figure: $orders['change']) }}</span> {{ translate('vs_previous_period') }}
                 @elseif(($orders['state'] ?? '') === 'new')
                     {{ translate('first_orders_no_previous_period') }}
                 @else

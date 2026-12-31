@@ -16,6 +16,7 @@ use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsAddressSchema;
 use Tests\Support\BuildsApiAddressSchema;
+use Tests\Support\BuildsWhatAHandedOverSaleBooks;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\Support\SystemTaxSetupsTable;
 use Tests\TestCase;
@@ -29,6 +30,7 @@ class WalletDebitBoundaryCharacterizationTest extends TestCase
 {
     use BuildsAddressSchema;
     use BuildsApiAddressSchema;
+    use BuildsWhatAHandedOverSaleBooks;
     use RestoresLanguageFiles;
 
     private const API_WALLET = '/api/v1/customer/order/place-by-wallet';
@@ -45,6 +47,7 @@ class WalletDebitBoundaryCharacterizationTest extends TestCase
         $this->buildAddressSchema();
         $this->createApiStoreTables();
         $this->createOrderPipelineTables();
+        $this->createWhatAHandedOverSaleBooks();
         $this->useThrowawayPassportKeys();
 
         Schema::create('wallet_transactions', function (Blueprint $table) {

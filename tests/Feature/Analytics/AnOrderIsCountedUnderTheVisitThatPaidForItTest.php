@@ -4,6 +4,8 @@ namespace Tests\Feature\Analytics;
 
 use App\Models\PaymentRequest;
 use App\Models\User;
+use App\Services\Advertising\AdEvents;
+use App\Services\Advertising\AdvertisedGoods;
 use App\Services\Analytics\Analytics;
 use App\Services\Analytics\EventRecorder;
 use App\Services\Analytics\Support\PrivacyGate;
@@ -11,8 +13,13 @@ use App\Services\Analytics\VisitorContext;
 use App\Services\Payments\FollowsUpPayments;
 use App\Services\Payments\VisitOfAPayment;
 use App\Services\Telemetry\TelemetryRecorder;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\BuildsSixStorefrontCheckoutWorld;
@@ -21,6 +28,7 @@ use Tests\Support\BuildsStorefrontCatalog;
 use Tests\Support\BuildsStorefrontMoneyWorld;
 use Tests\Support\KeepsOrderDebugLogClean;
 use Tests\Support\PaysAtAnHonestGateway;
+use Tests\Support\SetsAnOperatingRule;
 
 /**
  * MKT-08: an order a gateway pays for is written in a request of the gateway's own server, or by the scheduled command, and is still counted once, as the sale
@@ -33,6 +41,7 @@ class AnOrderIsCountedUnderTheVisitThatPaidForItTest extends ApiAddressTestCase
     use BuildsStorefrontCatalog;
     use BuildsStorefrontMoneyWorld;
     use KeepsOrderDebugLogClean;
+    use SetsAnOperatingRule;
     use PaysAtAnHonestGateway {
         BuildsStorefrontMoneyWorld::inStorefront insteadof PaysAtAnHonestGateway;
     }
@@ -138,6 +147,61 @@ class AnOrderIsCountedUnderTheVisitThatPaidForItTest extends ApiAddressTestCase
         $this->assertSame(['1' => 'somebody-else', '2' => self::VISITOR, '3' => 'somebody-else'], DB::table('analytics_events')->orderBy('entity_id')->pluck('visitor_id', 'entity_id')->all());
     }
 
+    /** MKT-15: the house the shop advertises with hears of it once from the server too, of the buyer and not of the bank, with what the order came to. */
+    #[DataProvider('whoeverReportsThePayment')]
+    public function test_the_server_tells_an_advertiser_of_the_sale_under_the_event_the_browser_tells(bool $isReported): void
+    {
+        $this->advertisesWithMeta();
+        Http::fake(['graph.facebook.com/*' => Http::response(['events_received' => 1])]);
+        $this->withUnencryptedCookie('_fbp', 'fb.1.1.77');
+        $this->theVisitorPaysOnTheWebsite();
+
+        $isReported ? $this->theServerOfTheGatewayReports() : $this->theScheduledCommandAsks();
+        $this->artisan('ads:tell-sales')->assertSuccessful();
+        $this->artisan('ads:tell-sales')->assertSuccessful();
+
+        $order = DB::table('orders')->sole();
+        $told = Http::recorded(static fn ($request): bool => str_contains($request->url(), 'graph.facebook.com'));
+        $this->assertCount(1, $told);
+        $event = $told->first()[0]->data()['data'][0];
+        $this->assertSame(["order-{$order->id}", self::BROWSER, 'fb.1.1.77'], [$event['event_id'], $event['user_data']['client_user_agent'], $event['user_data']['fbp']]);
+        $this->assertEquals([125.0, 'SAR', (string) $order->id, [['id' => '1', 'quantity' => 1]]], [
+            $event['custom_data']['value'], $event['custom_data']['currency'], $event['custom_data']['order_id'], $event['custom_data']['contents'],
+        ]);
+        $this->assertSame(['told', null], [DB::table('ad_sales')->sole()->status, DB::table('ad_sales')->sole()->marks]);
+    }
+
+    public function test_no_advertiser_is_told_of_the_sale_of_a_visitor_who_is_not_measured(): void
+    {
+        config(['analytics.privacy.respect_do_not_track' => true]);
+        $this->advertisesWithMeta();
+        $this->theVisitorPaysOnTheWebsite(headers: ['DNT' => '1']);
+
+        $this->theServerOfTheGatewayReports();
+
+        $this->assertSame(1, DB::table('orders')->count());
+        $this->assertSame(0, DB::table('ad_sales')->count());
+    }
+
+    private function advertisesWithMeta(): void
+    {
+        if (!Schema::hasTable('analytic_scripts')) {
+            $this->plainTable(name: 'analytic_scripts', columns: 'id name type script_id script is_active created_at updated_at storefront_country');
+        }
+        (require database_path('migrations/2027_06_01_100400_create_the_sales_told_to_the_advertisers.php'))->up();
+        DB::table('analytic_scripts')->insert(['type' => 'meta_pixel', 'script_id' => 1234567, 'is_active' => 1, 'server_key' => Crypt::encryptString('the-key')]);
+        $this->setSetting(AdEvents::SWITCH, '1');
+        $this->setSetting(AdvertisedGoods::SETTING, json_encode(['categories' => [999], 'products' => []]));
+        foreach (array_diff(['category_id', 'sub_category_id', 'sub_sub_category_id', 'category_ids'], Schema::getColumnListing('products')) as $column) {
+            Schema::table('products', static fn (Blueprint $table) => $table->string($column)->nullable());
+        }
+        if (!Schema::hasTable('categories')) {
+            $this->plainTable(name: 'categories', columns: 'id name slug parent_id position priority home_status');
+        }
+        DB::table('products')->update(['category_id' => 1]);
+        Cache::flush();
+    }
+
     /** They came by a letter of the shop, and pay from the website's payment page. */
     private function theVisitorPaysOnTheWebsite(array $headers = []): void
     {
@@ -189,7 +253,7 @@ class AnOrderIsCountedUnderTheVisitThatPaidForItTest extends ApiAddressTestCase
     /** What lives as long as one request does. */
     private function newRequest(): void
     {
-        foreach ([VisitorContext::class, EventRecorder::class, Analytics::class, PrivacyGate::class, VisitOfAPayment::class] as $ofOneRequest) {
+        foreach ([VisitorContext::class, EventRecorder::class, Analytics::class, PrivacyGate::class, VisitOfAPayment::class, AdEvents::class, AdvertisedGoods::class] as $ofOneRequest) {
             $this->app->forgetInstance($ofOneRequest);
         }
     }

@@ -1321,7 +1321,7 @@ place those figures stand and the one the forms of the panel are read from. The 
 
 Capability `order_steps`. `{"id", "market", "status", "next"}`: where the order stands and the steps ahead of it, out of `pending`, `confirmed`, `processing` and `out_for_delivery`. `next` is empty from the
 last of them on. An order of a market this operator does not see is `404 order_not_found`, like one that is not there. The body of the act is `from`, the status the operator was looking at, and `to`. It is the panel's own action with every guard and every message it sends to the customer. An order that
-somebody moved meanwhile is `409 not_possible` with `order_status_changed_meanwhile` and its `status`. **Delivered, cancelled, returned and failed are not here**: each of them settles money, points or stock.
+somebody moved meanwhile is `409 not_possible` with `order_status_changed_meanwhile` and its `status`. **Delivered, cancelled, returned and failed are not here**: each of them settles money, points or stock. Delivered and cancelled have addresses and capabilities of their own (section 5d).
 
 ### `POST /support-issues/{id}/status`
 
@@ -1510,6 +1510,40 @@ The employee's role at the panel has to hold `theme_publish` in each market of `
 
 Capabilities `theme_versions` and `theme_restoration`, the second with the second factor of the weighty kind. Keeping: `draft_id`, `stamp` and `name`; the draft stays as it is under that name and work goes on in a copy. Bringing back: `draft_id`, the draft in use as it was read, or null. **An earlier version comes back as a new
 draft**, as at the panel, so customers see it once it is published; the draft that stood stays among the versions.
+
+## 5d. Ending an order, its rider, a transfer, and the answer to a customer (level 2)
+
+Built on the owner's order for the package "running the shop from the phone" (SEL-04), each behind a capability of its own. **None is given to anybody as shipped**: all five are in `PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT`, so a grant has one only where somebody
+wrote it into it, and the API itself ships switched off. Every act runs through the panel's own code, needs a second factor proved a short time ago, counts for the hourly limit and leaves its line in the trail with what stood
+before and after. Delivering, cancelling and confirming a transfer are of the weighty kind (section 5c).
+
+The market is the row's own and is never sent. An order or an issue of a market this operator does not see is `404`, like one that is not there. Every read says `is_possible` and, where it is not, `why_not`; the act refuses with
+the same word as `409 not_possible`. A refusal of the panel's own code arrives as `409 not_possible` with the panel's sentence as its reason. **Refunds are not here**, and neither is anything that decides about one.
+
+### `GET /orders/{id}/delivery`, `POST /orders/{id}/delivery`
+
+Capability `order_delivery`. `{"id", "market", "status", "payment_method", "is_paid", "total", "is_possible", "why_not"}`; `total` is written by the shop's own money writer. The body of the act is `from`, the status the operator
+was looking at. An order paid online or by transfer is `money_is_not_confirmed` until the payment gateway or the administration has confirmed the money; cash on delivery is as at the panel. An order that ended is `order_is_over`.
+
+### `GET /orders/{id}/cancellation`, `POST /orders/{id}/cancellation`
+
+Capability `order_cancellation`. The same answer and the same body. A paid order is `money_would_go_back`: cancelling it decides about a refund, which stays on the web.
+
+### `GET /orders/{id}/rider`, `POST /orders/{id}/rider`
+
+Capability `rider_appointment`. `{"id", "market", "status", "rider_id", "is_possible", "why_not", "riders": [{"id", "name"}]}`: the riders are those the panel offers for this order. The body is `rider_id` and `seen`, the rider
+that stood there when it was read, `0` for nobody. `nothing_to_carry` for an order without a parcel, `a_company_carries_it` where a courier company does, `not_a_rider_of_this_order`, and `rider_changed_meanwhile`.
+
+### `GET /orders/{id}/offline-payment`, `POST /orders/{id}/offline-payment`
+
+Capability `offline_payments`. `{"id", "market", "status", "is_paid", "total", "said": [{"name", "value"}], "note", "stamp", "is_possible", "why_not"}`: what the customer wrote about the transfer. The body is `stamp`, which
+stands for exactly what was read. `not_paid_by_transfer`, `already_confirmed`, and `has_a_balance_of_an_edit` for an order whose edit left money open, which is confirmed at the panel.
+
+### `GET /support-issues/{id}/answers`, `POST /support-issues/{id}/answers`
+
+Capability `customer_answers`. `{"id", "market", "subject", "status", "last_id", "longest", "lines": [{"id", "by", "text", "pictures", "at"}]}`, the oldest line first, `by` either `customer` or `desk`. Who the customer is, is not
+said, and pictures are counted and not shown. The body is `text`, as long as `longest`, and `seen`, the `last_id` that was read: something written meanwhile is `409 support_issue_changed`. An answer opens the issue again, and
+the customer reads it where they read those of the panel.
 
 ## 6. How a figure is put in a market, and what the schema cannot say
 

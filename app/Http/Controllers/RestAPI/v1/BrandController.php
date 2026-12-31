@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Brand;
 use App\Models\Product;
 use App\Models\Shop;
+use App\Services\Analytics\CatalogueViews;
 use App\Utils\BrandManager;
 use App\Utils\Helpers;
 use App\Utils\ProductManager;
@@ -49,8 +50,8 @@ class BrandController extends Controller
             ],
             'banner' => $banner ? [
                 'id' => $banner['id'],
-                'title' => $banner['title'],
-                'sub_title' => $banner['sub_title'],
+                'title' => $banner->said('title'),
+                'sub_title' => $banner->said('sub_title'),
                 'url' => $banner['url'],
                 'photo_full_url' => $banner->photo_full_url,
                 'mobile_photo_full_url' => $banner->mobile_photo_full_url,
@@ -139,24 +140,7 @@ class BrandController extends Controller
                 return $query->active();
             }])
             ->when($request->has('search') && !empty($request['search']), function ($query) use ($request) {
-                $searchKey = $request['search'];
-                $productsIDArray = [];
-                $searchProducts = ProductManager::search_products($request, $searchKey);
-                if ($searchProducts['products'] == null || getDefaultLanguage() != 'en') {
-                    $searchProducts = ProductManager::translated_product_search(base64_encode($searchKey));
-                }
-                if ($searchProducts['products']) {
-                    foreach ($searchProducts['products'] as $product) {
-                        $productsIDArray[] = $product->id;
-                    }
-                }
-
-                $searchName = str_ireplace(['\'', '"', ',', ';', '<', '>', '?', '\\'], ' ', preg_replace('/\s\s+/', ' ', $searchKey));
-                return $query->when(!empty($productsIDArray), function ($query) use ($productsIDArray) {
-                    return $query->whereIn('id', $productsIDArray);
-                })->when(empty($productsIDArray), function ($query) use ($productsIDArray) {
-                    return $query->whereIn('id', [0]);
-                })->orderByRaw("CASE WHEN name LIKE ? THEN 1 ELSE 2 END, LOCATE(?, name), name", ["%{$searchName}%", $searchName]);
+                return ProductManager::narrowedToTheFound(query: $query, words: $request['search']);
             })
             ->withCount(['reviews', 'wishList' => function ($query) use ($user) {
                 $query->where('customer_id', $user != 'offline' ? $user->id : '0');
@@ -164,10 +148,14 @@ class BrandController extends Controller
             ->where(['brand_id' => $brand_id]);
 
         if ($dataLimit == 'all') {
-            return response()->json(Helpers::product_data_formatting($products->get(), true), 200);
+            $products = $products->get();
+            app(CatalogueViews::class)->listOpened(page: 1, results: $products->count(), term: (string) $searchKey, brandId: (int) $brand_id);
+
+            return response()->json(Helpers::product_data_formatting($products, true), 200);
         }
 
         $products = $products->paginate(($request['limit'] ?? 20), ['*'], 'page', request()->get('page', ($request['offset'] ?? 1)));
+        app(CatalogueViews::class)->listOpened(page: $products->currentPage(), results: $products->total(), term: (string) $searchKey, brandId: (int) $brand_id);
         $productFinal = Helpers::product_data_formatting($products, true);
 
         return response()->json([

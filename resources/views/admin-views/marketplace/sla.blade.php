@@ -3,7 +3,7 @@
 @section('title', translate('seller_sla'))
 
 @php
-    $pct = fn ($v) => rtrim(rtrim(number_format(((float) $v) * 100, 1), '0'), '.') . '%';
+    $pct = fn ($v) => percentInFigures(figure: rtrim(rtrim(number_format(((float) $v) * 100, 1), '0'), '.'));
     $window = max(1, $thresholds['processing_hours'] * 60);
     $red = min(1, $operations['ops_sla_closing_minutes'] / $window);
     $amber = min(1, $operations['ops_sla_soon_minutes'] / $window);

@@ -14,6 +14,8 @@ use App\Library\Payment as PaymentInfo;
 use App\Library\Receiver;
 use App\Services\Identity\GuestIdentifier;
 use App\Enums\Wallet\MarketBalanceKind;
+use App\Services\Marketplace\Batches\BatchesFollowTheStock;
+use App\Services\Marketplace\Batches\StockCause;
 use App\Services\Wallet\MarketBalanceReader;
 use App\Models\Cart;
 use App\Models\CartShipping;
@@ -257,6 +259,10 @@ trait OrderEditManager
         foreach ($linesNow as $detail) {
             $units = $this->adjustProductStock($detail['product_id'] ?? null, $detail['variant'] ?? null, (int)($detail['qty'] ?? 0), 'decrement');
             $moved[$detail['product_id']] = ($moved[$detail['product_id']] ?? 0) + $units;
+        }
+        foreach (array_filter($moved, static fn (int $units): bool => $units === 0) as $productId => $units) {
+            // One kind of it was changed for another: the product holds what it held, and its batches do not.
+            app(BatchesFollowTheStock::class)->follow(productId: (int) $productId, cause: StockCause::order(orderId: $order->id));
         }
         foreach (array_filter($moved) as $productId => $units) {
             app(InventoryService::class)->recordWhatAnEditMoved(productId: (int) $productId, orderId: $order->id, units: $units);

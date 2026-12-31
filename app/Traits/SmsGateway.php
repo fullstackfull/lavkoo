@@ -3,14 +3,21 @@
 namespace App\Traits;
 
 use App\Models\Setting;
+use CurlHandle;
 use Exception;
 use SimpleXMLElement;
+use Twilio\Http\CurlClient;
 use Twilio\Rest\Client;
 use Illuminate\Support\Facades\Http;
 use GuzzleHttp\Client as HttpClient;
 
 trait  SmsGateway
 {
+    private const SECONDS_TO_REACH = 5;
+
+    /** Somebody waits for the code with the page open. */
+    private const SECONDS_TO_ANSWER = 15;
+
     public static function send($receiver, $otp): string
     {
         $config = self::get_settings('twilio');
@@ -96,7 +103,7 @@ trait  SmsGateway
             $sid = $config['sid'];
             $token = $config['token'];
             try {
-                $twilio = new Client($sid, $token);
+                $twilio = new Client($sid, $token, httpClient: new CurlClient([CURLOPT_CONNECTTIMEOUT => self::SECONDS_TO_REACH, CURLOPT_TIMEOUT => self::SECONDS_TO_ANSWER]));
                 $twilio->messages
                     ->create($receiver, // to
                         array(
@@ -119,7 +126,7 @@ trait  SmsGateway
         if (isset($config) && $config['status'] == 1) {
             $message = str_replace("#OTP#", $otp, $config['otp_template']);
             try {
-                $ch = curl_init();
+                $ch = self::callWithinALimit();
 
                 curl_setopt($ch, CURLOPT_URL, 'https://rest.nexmo.com/sms/json');
                 curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
@@ -149,13 +156,13 @@ trait  SmsGateway
         $response = 'error';
         if (isset($config) && $config['status'] == 1) {
             $api_key = $config['api_key'];
-            $curl = curl_init();
+            $curl = self::callWithinALimit();
             curl_setopt_array($curl, array(
                 CURLOPT_URL => "https://2factor.in/API/V1/" . $api_key . "/SMS/" . $receiver . "/" . $otp . "",
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_ENCODING => "",
                 CURLOPT_MAXREDIRS => 10,
-                CURLOPT_TIMEOUT => 30,
+                CURLOPT_TIMEOUT => self::SECONDS_TO_ANSWER,
                 CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
                 CURLOPT_CUSTOMREQUEST => "GET",
             ));
@@ -178,13 +185,13 @@ trait  SmsGateway
         $response = 'error';
         if (isset($config) && $config['status'] == 1) {
             $receiver = str_replace("+", "", $receiver);
-            $curl = curl_init();
+            $curl = self::callWithinALimit();
             curl_setopt_array($curl, array(
                 CURLOPT_URL => "https://api.msg91.com/api/v5/otp?template_id=" . $config['template_id'] . "&mobile=" . $receiver . "&authkey=" . $config['auth_key'] . "",
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_ENCODING => "",
                 CURLOPT_MAXREDIRS => 10,
-                CURLOPT_TIMEOUT => 30,
+                CURLOPT_TIMEOUT => self::SECONDS_TO_ANSWER,
                 CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
                 CURLOPT_CUSTOMREQUEST => "GET",
                 CURLOPT_POSTFIELDS => "{\"OTP\":\"$otp\"}",
@@ -209,7 +216,7 @@ trait  SmsGateway
         $config = self::get_settings('releans');
         $response = 'error';
         if (isset($config) && $config['status'] == 1) {
-            $curl = curl_init();
+            $curl = self::callWithinALimit();
             $from = $config['from'];
             $to = $receiver;
             $message = str_replace("#OTP#", $otp, $config['otp_template']);
@@ -220,7 +227,7 @@ trait  SmsGateway
                     CURLOPT_RETURNTRANSFER => true,
                     CURLOPT_ENCODING => "",
                     CURLOPT_MAXREDIRS => 10,
-                    CURLOPT_TIMEOUT => 0,
+                    CURLOPT_TIMEOUT => self::SECONDS_TO_ANSWER,
                     CURLOPT_FOLLOWLOCATION => true,
                     CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
                     CURLOPT_CUSTOMREQUEST => "POST",
@@ -251,13 +258,13 @@ trait  SmsGateway
             $client_secret = $config['client_secret'];
             $sender_id = $config['sender_id'];
 
-            $curl = curl_init();
+            $curl = self::callWithinALimit();
             curl_setopt_array($curl, array(
                 CURLOPT_URL => "https://sms.hubtel.com/v1/messages/send?clientsecret=" . $client_secret . "&clientid=" . $client_id . "&from=" . $sender_id . "&to=" . $receiver . "&content=" . $message,
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_ENCODING => "",
                 CURLOPT_MAXREDIRS => 10,
-                CURLOPT_TIMEOUT => 30,
+                CURLOPT_TIMEOUT => self::SECONDS_TO_ANSWER,
                 CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
                 CURLOPT_CUSTOMREQUEST => "GET",
                 CURLOPT_HTTPHEADER => array(
@@ -294,7 +301,7 @@ trait  SmsGateway
                 "phone" => $receiver,
             );
 
-            $cURLConnection = curl_init('http://portal.paradox.co.ke/api/v1/send-sms');
+            $cURLConnection = self::callWithinALimit('http://portal.paradox.co.ke/api/v1/send-sms');
             curl_setopt($cURLConnection, CURLOPT_POSTFIELDS, json_encode($postRequest, true));
             curl_setopt($cURLConnection, CURLOPT_RETURNTRANSFER, true);
             curl_setopt($cURLConnection, CURLOPT_HTTPHEADER, array(
@@ -323,7 +330,7 @@ trait  SmsGateway
 
             $message = str_replace("#OTP#", $otp, self::wordsOfTheCode(config: $config));
 
-            $ch = curl_init();
+            $ch = self::callWithinALimit();
             curl_setopt($ch, CURLOPT_URL, "https://" . $config['space_url'] . "/api/laml/2010-04-01/Accounts/" . $config['project_id'] . "/Messages");
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
             curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
@@ -358,7 +365,7 @@ trait  SmsGateway
         }
         $response = 'error';
         if (isset($config) && $config['status'] == 1) {
-            $curl = curl_init();
+            $curl = self::callWithinALimit();
             $key = $config['api']['key'];
             $message = str_replace("#OTP#", $otp, $config['otp_template']);
             curl_setopt_array($curl, array(
@@ -366,7 +373,7 @@ trait  SmsGateway
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_ENCODING => "",
                 CURLOPT_MAXREDIRS => 10,
-                CURLOPT_TIMEOUT => 30,
+                CURLOPT_TIMEOUT => self::SECONDS_TO_ANSWER,
                 CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
                 CURLOPT_CUSTOMREQUEST => "POST",
                 CURLOPT_POSTFIELDS => "<?xml version='1.0' encoding='UTF-8'?>
@@ -412,7 +419,9 @@ trait  SmsGateway
             'headers' => [
                 'Content-Type' => 'text/xml; charset=UTF8'
             ],
-            'body' => $xml
+            'body' => $xml,
+            'connect_timeout' => self::SECONDS_TO_REACH,
+            'timeout' => self::SECONDS_TO_ANSWER,
         ];
         try {
             $client = app(HttpClient::class);
@@ -455,7 +464,7 @@ trait  SmsGateway
                 "senderid" => $sender_id,
                 "msg" => $message,
             ];
-            $ch = curl_init();
+            $ch = self::callWithinALimit();
             curl_setopt($ch, CURLOPT_URL, $url);
             curl_setopt($ch, CURLOPT_POST, 1);
             curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
@@ -484,7 +493,7 @@ trait  SmsGateway
             $from = $config['from'];
 
             try {
-                $res = Http::get("https://api.smsglobal.com/http-api.php?action=sendsms&user=" . $user . "&password=" . $password . "&from=" . $from . "&to=" . $receiver . "&text=" . $message);
+                $res = Http::connectTimeout(self::SECONDS_TO_REACH)->timeout(self::SECONDS_TO_ANSWER)->get("https://api.smsglobal.com/http-api.php?action=sendsms&user=" . $user . "&password=" . $password . "&from=" . $from . "&to=" . $receiver . "&text=" . $message);
                 // $response = 'success';
                 if ($res->successful()) $response = 'success';
                 else $response = 'error';
@@ -514,7 +523,7 @@ trait  SmsGateway
                     'message' => "$text"
                 );
 
-                $ch = curl_init(); // Initialize cURL
+                $ch = self::callWithinALimit(); // Initialize cURL
                 curl_setopt($ch, CURLOPT_URL, $url);
                 curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($data));
                 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
@@ -544,14 +553,14 @@ trait  SmsGateway
             $sender_id = $config['sender_id'];
             $api_key = $config['api_key'];
 
-            $curl = curl_init();
+            $curl = self::callWithinALimit();
 
             curl_setopt_array($curl, array(
                 CURLOPT_URL => "https://api.sms.to/sms/send",
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_ENCODING => "",
                 CURLOPT_MAXREDIRS => 10,
-                CURLOPT_TIMEOUT => 0,
+                CURLOPT_TIMEOUT => self::SECONDS_TO_ANSWER,
                 CURLOPT_FOLLOWLOCATION => true,
                 CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
                 CURLOPT_CUSTOMREQUEST => "POST",
@@ -585,7 +594,7 @@ trait  SmsGateway
             $message = str_replace("#OTP#", $otp, $config['otp_template']);
             $api_key = $config['api_key'];
 
-            $curl = curl_init();
+            $curl = self::callWithinALimit();
 
             curl_setopt_array($curl, array(
                 CURLOPT_URL => 'https://api.sms.net.bd/sendsms',
@@ -605,6 +614,14 @@ trait  SmsGateway
             }
         }
         return $response;
+    }
+
+    private static function callWithinALimit(?string $address = null): CurlHandle
+    {
+        $call = curl_init($address);
+        curl_setopt_array($call, [CURLOPT_CONNECTTIMEOUT => self::SECONDS_TO_REACH, CURLOPT_TIMEOUT => self::SECONDS_TO_ANSWER]);
+
+        return $call;
     }
 
     /** A text without the sign of the code would leave the customer without a code, so it counts as none. */

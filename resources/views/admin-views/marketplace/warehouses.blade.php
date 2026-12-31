@@ -11,6 +11,8 @@
             </x-slot:actions>
         </x-k.page-header>
 
+        @include('admin-views.marketplace.partials.supply._follows', ['off' => 'a_sale_takes_from_no_warehouse_what_stands_here_is_what_somebody_placed'])
+
         <section class="k-pane k-night k-stage k-street" aria-label="{{ translate('all_warehouses') }}">
             @if ($warehouses->isEmpty())
                 <x-k.empty scene="shelf" :title="translate('no_warehouses_yet')" :text="translate('add_the_first_one_and_say_what_stands_in_it')" />
@@ -67,6 +69,12 @@
             </x-k.field>
             <x-k.field :label="translate('address')" for="warehouse-address" :error="$errors->first('address')">
                 <input type="text" name="address" id="warehouse-address" class="form-control" maxlength="512" value="{{ old('address') }}">
+            </x-k.field>
+            <x-k.field :label="translate('whose_warehouse_it_is')" for="warehouse-seller" :error="$errors->first('seller_id')">
+                <select name="seller_id" id="warehouse-seller" class="form-control">
+                    <option value="">{{ translate('in_house') }}</option>
+                    @foreach ($shops as $sellerId => $shop)<option value="{{ $sellerId }}" @selected((int) old('seller_id') === $sellerId)>{{ $shop }}</option>@endforeach
+                </select>
             </x-k.field>
             <label class="k-yesno" for="warehouse-default"><span><b>{{ translate('default_warehouse') }}</b><small>{{ translate('only_one_warehouse_is_the_default_the_last_one_chosen') }}</small></span><input type="checkbox" name="is_default" value="1" class="k-switch" id="warehouse-default" @checked(old('is_default'))></label>
             <button class="k-btn k-btn--primary">{{ translate('add_warehouse') }}</button>

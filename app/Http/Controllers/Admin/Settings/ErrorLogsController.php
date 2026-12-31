@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Admin\Settings;
 
+use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use App\Repositories\ErrorLogsRepository;
+use App\Services\Seo\AddressNotFound;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -15,7 +17,9 @@ use Illuminate\Pagination\LengthAwarePaginator;
 class ErrorLogsController extends BaseController
 {
     public function __construct(
-        private readonly ErrorLogsRepository $errorLogsRepo,
+        private readonly ErrorLogsRepository                $errorLogsRepo,
+        private readonly BusinessSettingRepositoryInterface $businessSettingRepo,
+        private readonly AddressNotFound                    $addressNotFound,
     )
     {
     }
@@ -23,7 +27,22 @@ class ErrorLogsController extends BaseController
     public function index(?Request $request, ?string $type = null): View|Collection|LengthAwarePaginator|null|callable|RedirectResponse
     {
         $errorLogs = $this->errorLogsRepo->getListWhere(orderBy: ['id' => 'desc'], dataLimit: PagedList::sizeOrTheShopsDefault());
-        return view('admin-views.seo-settings.error-logs', compact('errorLogs'));
+        return view('admin-views.seo-settings.error-logs', [
+            'errorLogs' => $errorLogs,
+            'isRecorded' => $this->addressNotFound->isRecorded(),
+        ]);
+    }
+
+    public function updateRecording(Request $request): RedirectResponse
+    {
+        if (config('app.mode') == 'demo') {
+            ToastMagic::error(translate('you_can_not_update_this_on_demo_mode'));
+            return redirect()->back();
+        }
+        $this->businessSettingRepo->updateOrInsert(type: AddressNotFound::SETTING, value: $request->boolean('is_recorded') ? 1 : 0);
+        ToastMagic::success(translate('updated_successfully'));
+
+        return redirect()->back();
     }
 
     public function update(Request $request): RedirectResponse

@@ -6,7 +6,7 @@
 @endphp
 <article class="bt-item product-cart-option-container">
     <a class="bt-item__thumb lk-arch" href="{{ route('product', $product->slug) }}" tabindex="-1" aria-hidden="true">
-        <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}" alt="{{ $product->name }}" width="180" height="225" loading="lazy">
+        <img {{ sizedPicture(getStorageImages(path: $product->thumbnail_full_url, type: 'product'), sizes: '180px') }} alt="{{ $product->name }}" width="180" height="225" loading="lazy">
     </a>
     @if ($__soldOut)
         <span class="bt-item__gone">{{ translate('out_of_stock') }}</span>

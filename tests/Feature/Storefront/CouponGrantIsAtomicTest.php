@@ -91,6 +91,8 @@ class CouponGrantIsAtomicTest extends ApiAddressTestCase
         $this->giveCoupon(code: 'CAPPED', country: null, attributes: ['discount' => 5, 'total_uses_limit' => 1]);
         $this->recordARedemption(code: 'CAPPED', group: 'another-group', discount: 5);
 
+        // The switch is one of the settings every request holds in hand long before it comes to a coupon.
+        getWebConfig(name: 'company_name');
         DB::enableQueryLog();
         DB::flushQueryLog();
         $refusal = CouponGrant::refusalForTheCart(vendorWiseCartList: $this->oneGroupTaking('CAPPED', 5), customerId: 1);

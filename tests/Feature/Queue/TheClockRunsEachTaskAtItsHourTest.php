@@ -63,6 +63,23 @@ class TheClockRunsEachTaskAtItsHourTest extends TestCase
         'telemetry:rollup --date=yesterday' => '20 0 * * *',
         'telemetry:rollup --prune' => '30 1 * * *',
         'api:snapshot' => '10 4 * * 1',
+        'customer-messages:gather' => '12 * * * *',
+        'customer-messages:send' => '* * * * *',
+        'ads:tell-sales' => '* * * * *',
+        'product-feed:write' => '41 * * * *',
+        'creators:commissions' => '40 2 * * *',
+        'profiles:hide-quiet' => '55 2 * * *',
+        'creators:write-figures' => '20 9 1 * *',
+        'profiles:publish-due' => '*/5 * * * *',
+        'sitemap:write' => '50 4 * * *',
+        'pictures:sizes' => '40 */2 * * *',
+        'payments:follow-up' => '*/10 * * * *',
+        'orders:reconcile --allow-production-read-only --only-new' => '20 4 * * *',
+        'orders:tax-rows-reconcile --only-new' => '35 4 * * *',
+        'gcc:audit:verify' => '20 3 * * *',
+        'gcc:guests:forget' => '35 3 * * *',
+        'cache:forget-expired' => '10 4 * * *',
+        'sheets:write' => '* * * * *',
     ];
 
     public function test_the_tasks_of_every_installation(): void

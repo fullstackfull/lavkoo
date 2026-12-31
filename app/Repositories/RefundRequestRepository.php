@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Contracts\Repositories\RefundRequestRepositoryInterface;
 use App\Models\RefundRequest;
+use App\Services\Refund\SecondLookAtARefusal;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -87,6 +88,9 @@ class RefundRequestRepository implements RefundRequestRepositoryInterface
             $query->whereDate('created_at', '>=', $filters['from_date']);
         })->when(!isset($filters['from_date']) && isset($filters['to_date']), function ($query) use ($filters) {
             $query->whereDate('created_at', '<=', $filters['to_date']);
+        })
+        ->when($filters['second_look'] ?? false, function ($query) {
+            $query->whereIn('id', SecondLookAtARefusal::openRequests());
         })
         ->orderBy(key($orderBy), current($orderBy));
 

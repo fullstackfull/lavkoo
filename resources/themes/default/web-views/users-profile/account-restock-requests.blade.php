@@ -21,7 +21,7 @@
                         $address = $product?->slug ? route('product', $product->slug) : route('products');
                     @endphp
                     <li @class(['lk-queued lk-pane', 'is-back' => $isBack])>
-                        <a class="lk-queued__photo" href="{{ $address }}" tabindex="-1" aria-hidden="true"><img src="{{ getStorageImages(path: $product?->thumbnail_full_url, type: 'product') }}" alt="" width="120" height="120" loading="lazy"></a>
+                        <a class="lk-queued__photo" href="{{ $address }}" tabindex="-1" aria-hidden="true"><img {{ sizedPicture(getStorageImages(path: $product?->thumbnail_full_url, type: 'product'), sizes: '120px') }} alt="" width="120" height="120" loading="lazy"></a>
                         <div class="lk-queued__said">
                             <span class="lk-queued__state"><x-lk.icon :name="$isBack ? 'check-circle' : 'hourglass'" /><span>@if ($isBack){{ translate('it_is_back') }}@else{{ translate('you_have_waited_since') }} <bdi>{{ dateForItsReaders(date: $since, format: 'd F') }}</bdi>@endif</span></span>
                             <h2><a href="{{ $address }}">{{ $product?->name }}</a></h2>

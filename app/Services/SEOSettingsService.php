@@ -2,11 +2,37 @@
 
 namespace App\Services;
 
+use App\Contracts\Repositories\CategoryRepositoryInterface;
 use App\Traits\FileManagerTrait;
 
 class SEOSettingsService
 {
     use FileManagerTrait;
+
+    /** What a search engine shows of a title. */
+    private const LETTERS_OF_A_TITLE = 60;
+
+    public function __construct(
+        private readonly CategoryRepositoryInterface $categoryRepo,
+    ) {
+    }
+
+    /** A title for the home page of a shop that wrote none: its name, and as many of its departments, the first ones first, as a search engine shows. */
+    public function suggestedTitleOfTheHome(): string
+    {
+        $title = (string) getWebConfig(name: 'company_name');
+        $departments = $this->categoryRepo->getListWhere(orderBy: ['priority' => 'asc', 'id' => 'asc'], filters: ['position' => 0], dataLimit: 'all')->pluck('name');
+
+        foreach ($departments as $place => $department) {
+            $longer = $title . ($place === 0 ? ' | ' : ', ') . $department;
+            if (mb_strlen($longer) > self::LETTERS_OF_A_TITLE) {
+                break;
+            }
+            $title = $longer;
+        }
+
+        return $title;
+    }
 
     public function getRobotsMetaContentPages(object|array $businessPages): array
     {

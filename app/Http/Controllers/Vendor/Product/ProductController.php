@@ -31,12 +31,20 @@ use App\Http\Requests\ProductUpdateRequest;
 use App\Repositories\DigitalProductPublishingHouseRepository;
 use App\Repositories\TranslationRepository;
 use App\Models\Product;
+use App\Models\ProductChange;
+use App\Services\Marketplace\ProductReview\ProductChangeReview;
+use App\Services\Marketplace\ProductReview\TheChangeAsItsSellerReadsIt;
+use App\Models\ProductWork;
+use App\Services\Catalog\ProductArchive;
 use App\Services\Marketplace\ProductSuspension;
 use App\Services\Catalog\PriceAsItIsMet;
 use App\Services\Catalog\ProductAtAGlance;
+use App\Services\Catalog\Sheets\SheetOfProducts;
+use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Catalog\ShopWindow;
 use App\Services\Catalog\ThoseWhoWait;
 use App\Services\Catalog\WhyItCameBack;
+use App\Services\Catalogue\ProductFacts;
 use App\Services\DigitalProductFileService;
 use App\Services\Fulfillment\ProviderStockOwnership;
 use App\Services\Catalogue\PostedProductFigures;
@@ -105,6 +113,8 @@ class ProductController extends BaseController
         private readonly ProductService                             $productService,
         private readonly AIUsageManagerService                      $AIUsageManagerService,
         private readonly DigitalProductFileService                  $digitalFiles,
+        private readonly ProductChangeReview                        $changes,
+        private readonly TheChangeAsItsSellerReadsIt                $changeAsRead,
     )
     {
     }
@@ -156,9 +166,10 @@ class ProductController extends BaseController
 
         $window = ShopWindow::of(sellerId: $vendorId);
         $whyItCameBack = WhyItCameBack::of(products: $products->getCollection());
+        $changes = $this->changeAsRead->lastOfEach($products->getCollection()->pluck('id')->all());
 
         return view('vendor-views.product.list', compact('products', 'type', 'searchValue', 'brands',
-            'categories', 'filters', 'productWiseTax', 'sorting', 'window', 'whyItCameBack'));
+            'categories', 'filters', 'productWiseTax', 'sorting', 'window', 'whyItCameBack', 'changes'));
     }
 
     private function orderOfTheGoods(Request $request): OrderOfAList
@@ -200,7 +211,7 @@ class ProductController extends BaseController
         $categories = $this->categoryRepo->getListWhere(filters: ['position' => 0], dataLimit: 'all');
         $subCategory = $this->categoryRepo->getFirstWhere(params: ['id' => $request['sub_category_id']]);
         $subCategoryList = $this->categoryRepo->getListWhere(filters: ['parent_id' => $request['category_id']], dataLimit: 'all');
-        $totalRestockProducts = $this->restockProductRepo->getListWhere(filters: $filters, dataLimit: 'all')->count();
+        $totalRestockProducts = $this->restockProductRepo->getListWhere(filters: $filters, dataLimit: 1)->total();
         return view('vendor-views.product.request-restock-list', compact('restockProducts', 'brands',
             'categories', 'subCategory', 'filters', 'totalRestockProducts', 'subCategoryList'));
     }
@@ -257,6 +268,7 @@ class ProductController extends BaseController
         $savedProduct = $this->productRepo->add(data: $dataArray);
         $this->productRepo->addRelatedTags(request: $request, product: $savedProduct);
         $this->translationRepo->add(request: $request, model: 'App\Models\Product', id: $savedProduct->id);
+        app(ProductFacts::class)->keepWhatWasPosted(request: $request, productId: $savedProduct->id);
         $this->updateProductAuthorAndPublishingHouse(request: $request, product: $savedProduct);
 
         // Digital Product Variation
@@ -288,6 +300,12 @@ class ProductController extends BaseController
             ToastMagic::error(translate('invalid_product'));
             return redirect()->route('vendor.products.list', ['type' => 'all']);
         }
+        // The form shows what the seller asked for last, so that saving it again does not take it back.
+        $change = $this->changeAsRead->lastOf($product->id);
+        $isFilledWithTheChange = $change !== null && ($change->state === ProductChange::WAITING || request()->boolean('again'));
+        if ($isFilledWithTheChange) {
+            $product = $this->changeAsRead->product($product, $change);
+        }
         $productAuthorIds = $this->productService->getProductAuthorsInfo(product: $product)['ids'];
         $productPublishingHouseIds = $this->productService->getProductPublishingHouseInfo(product: $product)['ids'];
 
@@ -310,7 +328,7 @@ class ProductController extends BaseController
         $publishingHouseList = $this->publishingHouseRepo->getListWhere(dataLimit: 'all');
         $taxVatIds = $product?->taxVats?->pluck('tax_id')->toArray() ?? [];
         $aiRemainingCount = $this->AIUsageManagerService->getGenerateRemainingCount();
-        return view('vendor-views.product.edit', compact('product', 'categories', 'aiRemainingCount', 'brands', 'brandSetting', 'digitalProductSetting', 'colors', 'attributes', 'languages', 'defaultLanguage', 'digitalProductFileTypes', 'digitalProductAuthors', 'publishingHouseList', 'productAuthorIds', 'productPublishingHouseIds', 'productWiseTax', 'taxVats', 'taxVatIds'));
+        return view('vendor-views.product.edit', compact('product', 'change', 'isFilledWithTheChange', 'categories', 'aiRemainingCount', 'brands', 'brandSetting', 'digitalProductSetting', 'colors', 'attributes', 'languages', 'defaultLanguage', 'digitalProductFileTypes', 'digitalProductAuthors', 'publishingHouseList', 'productAuthorIds', 'productPublishingHouseIds', 'productWiseTax', 'taxVats', 'taxVatIds'));
     }
 
     public function update(ProductUpdateRequest $request, ProductService $service, string|int $id): JsonResponse|RedirectResponse
@@ -340,6 +358,7 @@ class ProductController extends BaseController
         }
         $this->productRepo->addRelatedTags(request: $request, product: $product);
         $this->translationRepo->update(request: $request, model: 'App\Models\Product', id: $id);
+        app(ProductFacts::class)->keepWhatWasPosted(request: $request, productId: $id);
 
         self::getDigitalProductUpdateProcess($request, $product);
 
@@ -374,6 +393,15 @@ class ProductController extends BaseController
         return redirect()->route('vendor.products.view', ['id' => $product['id']]);
     }
 
+    public function takeBackTheChange(int $id): RedirectResponse
+    {
+        if ($this->changes->withdraw(productId: $id, sellerId: (int) auth('seller')->id())) {
+            ToastMagic::success(translate('the_change_was_taken_back_the_product_stays_as_customers_see_it'));
+        }
+
+        return redirect()->route('vendor.products.view', ['id' => $id]);
+    }
+
     public function updateProductImages(Request $request, ProductService $productService, int|string $id): RedirectResponse
     {
         // Scope to the owning seller: an unscoped lookup let a seller overwrite another vendor's images.
@@ -391,7 +419,7 @@ class ProductController extends BaseController
         if ($request->file('image')) {
             $updateData['thumbnail'] = $this->updateFile(
                 dir: 'product/thumbnail/',
-                oldImage: $product['thumbnail'],
+                oldImage: $this->changes->keepsThePictures() ? null : $product['thumbnail'],
                 format: 'webp',
                 image: $request['image'],
                 fileType: 'image'
@@ -575,6 +603,7 @@ class ProductController extends BaseController
 
         return view('vendor-views.product.view', compact('product', 'reviews', 'productActive', 'productColors', 'isActive', 'shopHas', 'productWiseTax', 'days', 'recently') + [
             'whyItCameBack' => WhyItCameBack::of(products: collect([$product]))[$product->id] ?? null,
+            'change' => $this->changeAsRead->lastOf($product->id),
             'isCountedByAWarehouse' => app(ProviderStockOwnership::class)->controllingProvider(productId: $product->id) !== null,
         ]);
     }
@@ -817,19 +846,22 @@ class ProductController extends BaseController
         return view('vendor-views.product.barcode', compact('product', 'barcodes'));
     }
 
-    public function delete(string|int $id, ProductService $service): RedirectResponse
+    public function delete(string|int $id, ProductService $service, ProductArchive $archive): RedirectResponse
     {
         $product = $this->productRepo->getFirstWhere(params: ['id' => $id, 'user_id' => auth('seller')->id(), 'added_by' => 'seller']);
 
         if ($product) {
+            $isKept = $archive->keepIfSold(product: $product);
             $this->translationRepo->delete(model: 'App\Models\Product', id: $id);
             $this->cartRepo->delete(params: ['product_id' => $id]);
             $this->wishlistRepo->delete(params: ['product_id' => $id]);
             $this->flashDealProductRepo->delete(params: ['product_id' => $id]);
             $this->dealOfTheDayRepo->delete(params: ['product_id' => $id]);
-            $service->deleteImages(product: $product);
+            if (!$isKept) {
+                $service->deleteImages(product: $product);
+            }
             $this->productRepo->delete(params: ['id' => $id]);
-            ToastMagic::success(translate('product_removed_successfully'));
+            ToastMagic::success(translate($isKept ? 'the_product_was_deleted_and_is_kept_because_it_was_sold' : 'product_removed_successfully'));
         } else {
             ToastMagic::error(translate('invalid_product'));
         }
@@ -947,7 +979,7 @@ class ProductController extends BaseController
             ToastMagic::warning(translate('you_can_not_delete_all_images'));
             return back();
         }
-        if (in_array($request['image'], $service->imageNames(product: $product), true)) {
+        if (!$this->changes->keepsThePictures() && in_array($request['image'], $service->imageNames(product: $product), true)) {
             $this->deleteFile(filePath: '/product/' . $request['image']);
         }
         $imageProcessing = $service->deleteImage(request: $request, product: $product);
@@ -991,13 +1023,23 @@ class ProductController extends BaseController
             return back();
         }
         $shopId = $this->shopRepo->getFirstWhere(params: ['seller_id' => auth('seller')->user()->id])['id'] ?? null;
-        $dataArray = $service->getImportBulkProductData(request: $request, addedBy: 'seller', shopId: $shopId);
+        $looked = app(SheetOfProducts::class)->look(
+            file: $request->file('products_file'), mode: $request[SheetOfProducts::DOES], country: app(SellerMarketScope::class)->newProductAttributes()[StorefrontCatalog::COLUMN] ?? null, shopId: $shopId,
+            by: ['seller_id' => auth('seller')->id(), 'by_name' => trim(auth('seller')->user()->f_name . ' ' . auth('seller')->user()->l_name)],
+        );
+        if ($looked instanceof ProductWork) {
+            return redirect()->route('vendor.products.sheet.show', $looked);
+        }
+        $dataArray = $looked === null ? $service->getImportBulkProductData(request: $request, addedBy: 'seller', shopId: $shopId) : ['status' => false] + $looked;
         if (!$dataArray['status']) {
             ToastMagic::error($dataArray['message']);
             return back()->withInput($request->only(SellerMarketScope::REQUEST_FIELD))->with('sheetRefusal', ['said' => $dataArray['message'], 'faults' => array_slice($dataArray['faults'] ?? [], 0, 200)]);
         }
 
-        app(InventoryService::class)->recordWhatAnImportBrought(productIds: $this->productRepo->addArrayAndGetIds(data: $dataArray['products']));
+        $importedProductIds = $this->productRepo->addArrayAndGetIds(data: $dataArray['products']);
+        app(InventoryService::class)->recordWhatAnImportBrought(productIds: $importedProductIds);
+        app(ProductFacts::class)->keepWhatASheetBrought(productIds: $importedProductIds, rows: $dataArray['productsFacts']);
+        $service->finishTheProductsOfASheet(productIds: $importedProductIds, taxes: $dataArray['productsTax']);
         ToastMagic::success($dataArray['message']);
         return back();
     }

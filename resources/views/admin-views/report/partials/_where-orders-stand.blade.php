@@ -15,7 +15,7 @@
             <li class="is-{{ $mark }}" style="--k-share: {{ round($order_count[$name] / $most * 100, 2) }}" data-k-tip="{{ $counts }}">
                 <i class="k-where__share" aria-hidden="true"></i>
                 <b class="k-num" data-k-count="{{ $order_count[$name] }}">{{ number_format($order_count[$name]) }}</b>
-                <span><i class="k-mark k-mark--{{ $mark }}" aria-hidden="true"></i>{{ translate($words) }}<small class="k-num">{{ round($order_count[$name] / $all * 100, 1) }}%</small></span>
+                <span><i class="k-mark k-mark--{{ $mark }}" aria-hidden="true"></i>{{ translate($words) }}<small class="k-num">{{ percentInFigures(figure: round($order_count[$name] / $all * 100, 1)) }}</small></span>
             </li>
         @endforeach
     </ul>

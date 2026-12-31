@@ -1,5 +1,7 @@
 @extends("auction.web-views.user-profile._profile-master")
 
+@inject('amountInWords', 'App\Services\Localization\AmountInWords')
+
 @section('title', translate('Auction Sales Report'))
 
 @section('profile_content')
@@ -202,6 +204,10 @@
     </div>
 @endsection
 
+@php
+    $amountPattern = $amountInWords->besideItsSign(figure: '1', sign: getCurrencySymbol(currencyCode: getCurrencyCode()), isSignFirst: true, gap: '');
+    $amountMarks = [',' => $amountInWords->asItsReadersWrite(written: ','), '.' => $amountInWords->asItsReadersWrite(written: '.')];
+@endphp
 @push('script')
 <script>
     "use strict";
@@ -231,8 +237,11 @@
     if (toDateEl.value)   fromDateEl.max = toDateEl.value;
 
     var amountDecimals = {{ moneyDecimals(type: 'web') }};
+    var amountPattern = @json($amountPattern);
+    var amountMarks = @json($amountMarks);
     var writtenAmount = function (value) {
-        return @json(getCurrencySymbol(currencyCode: getCurrencyCode())) + Number(value).toLocaleString('en-US', { minimumFractionDigits: amountDecimals, maximumFractionDigits: amountDecimals });
+        var figure = Number(value).toLocaleString('en-US', { minimumFractionDigits: amountDecimals, maximumFractionDigits: amountDecimals });
+        return amountPattern.replace('1', function () { return figure.replace(/[,.]/g, function (mark) { return amountMarks[mark]; }); });
     };
 
     var salesTrendEl = document.querySelector("#sales-trend-chart");

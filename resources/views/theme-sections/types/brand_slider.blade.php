@@ -14,7 +14,7 @@
             <div class="ml-marquee__track" style="--lk-many:{{ $brands->count() }}">
                 @foreach ($brands->concat($brands) as $brand)
                     <a href="{{ $brandUrl($brand) }}" class="ml-brand" @if ($loop->index >= $brands->count()) aria-hidden="true" tabindex="-1" @endif>
-                        <img src="{{ getStorageImages(path: $brand->image_full_url, type: 'brand') }}" alt="{{ $brand->name }}" width="160" height="80" loading="lazy" decoding="async">
+                        <img {{ sizedPicture(getStorageImages(path: $brand->image_full_url, type: 'brand'), sizes: '160px') }} alt="{{ $brand->name }}" width="160" height="80" loading="lazy" decoding="async">
                     </a>
                 @endforeach
             </div>
@@ -23,7 +23,7 @@
         <div class="{{ $brandStyle === 'story' ? 'ml-story' : 'ml-brandgrid' }} ml-reveal">
             @foreach ($brands as $brand)
                 <a class="{{ $brandStyle === 'story' ? 'ml-storycard' : 'ml-brandcard' }}" href="{{ $brandUrl($brand) }}">
-                    <span class="ml-brand"><img src="{{ getStorageImages(path: $brand->image_full_url, type: 'brand') }}" alt="" width="160" height="80" loading="lazy" decoding="async"></span>
+                    <span class="ml-brand"><img {{ sizedPicture(getStorageImages(path: $brand->image_full_url, type: 'brand'), sizes: '160px') }} alt="" width="160" height="80" loading="lazy" decoding="async"></span>
                     <b><bdi>{{ $brand->name }}</bdi></b>
                     @if ($brandStyle === 'story')<small>{{ translate('shop_the_brand') }}</small>@endif
                 </a>

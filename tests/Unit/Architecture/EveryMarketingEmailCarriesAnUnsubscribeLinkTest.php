@@ -49,6 +49,10 @@ class EveryMarketingEmailCarriesAnUnsubscribeLinkTest extends TestCase
             self::NECESSARY,
             'Confirms money the customer has just put into their own wallet, through AddFundToWalletEvent.',
         ],
+        'BackInStockMail' => [
+            self::NECESSARY,
+            'Answers a customer who asked to be told once this very product is there again, and is sent once for that asking.',
+        ],
         'CustomerRegistrationMail' => [
             self::NECESSARY,
             'Answers the account the person has just created, with the credentials of the account itself.',
@@ -73,6 +77,10 @@ class EveryMarketingEmailCarriesAnUnsubscribeLinkTest extends TestCase
             self::NECESSARY,
             'Verifies the address the person has just typed, so it is the step that decides whether any later mail may be sent at all.',
         ],
+        'LowShelvesMail' => [
+            self::NECESSARY,
+            'Tells whoever orders the goods of the shop which of its own products are running low. No customer ever gets it.',
+        ],
         'MaintenanceModeStartEmail' => [
             self::NECESSARY,
             'A service notice that the shop is going down, sent because the reader is about to find the site shut rather than to sell them anything.',
@@ -80,6 +88,10 @@ class EveryMarketingEmailCarriesAnUnsubscribeLinkTest extends TestCase
         'NewsletterMail' => [
             self::MARKETING,
             "An issue of a shop's newsletter, sent to its list to bring the reader back to the shop.",
+        ],
+        'OrderNewsMail' => [
+            self::NECESSARY,
+            'Tells the buyer that their own order left, arrived or was cancelled, or that its money was given back.',
         ],
         'OrderPlaced' => [
             self::NECESSARY,
@@ -92,6 +104,14 @@ class EveryMarketingEmailCarriesAnUnsubscribeLinkTest extends TestCase
         'PasswordResetMail' => [
             self::NECESSARY,
             'Carries a password-reset code the customer asked for, and is the other security-critical message.',
+        ],
+        'PriceDropMail' => [
+            self::MARKETING,
+            'Tells somebody who agreed to offers that a product on their wish list costs less, to bring them back to buy it.',
+        ],
+        'ReviewInvitationMail' => [
+            self::MARKETING,
+            'Invites somebody who agreed to offers to write about what they bought. The order is finished and nobody asked for it.',
         ],
         'SendMail' => [
             self::NECESSARY,
@@ -170,12 +190,24 @@ class EveryMarketingEmailCarriesAnUnsubscribeLinkTest extends TestCase
 
             $this->assertStringContainsString(
                 'unsubscribeUrl',
-                (string) file_get_contents($template),
+                $this->templateWithItsPartials($template),
                 $name . ' takes an $unsubscribeUrl and its template ' . $view[1] . ' never renders it, so every message it sends '
                 . 'carries no way out. The reminder renders it inside an @if at column 0, because an indented directive puts its '
                 . 'own whitespace into a footer that is meant to be unchanged with the feature off.',
             );
         }
+    }
+
+    /** The closing words two letters share stand in a partial of their own, so what a template includes is read with it. */
+    private function templateWithItsPartials(string $template): string
+    {
+        $source = (string) file_get_contents($template);
+        preg_match_all("/@include\(\s*'([a-z0-9._-]+)'/i", $source, $included);
+
+        return $source . implode('', array_map(
+            static fn (string $partial): string => (string) file_get_contents(base_path('resources/views/' . str_replace('.', '/', $partial) . '.blade.php')),
+            $included[1],
+        ));
     }
 
     public function test_no_necessary_mailable_carries_an_unsubscribe_url(): void

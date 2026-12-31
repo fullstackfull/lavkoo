@@ -59,6 +59,7 @@
             "admin.commerce.experiments.store",
             "admin.commerce.experiments.update"
         ],
+        "tables": 1,
         "fields": 6,
         "old look": 0,
         "state": "composed",

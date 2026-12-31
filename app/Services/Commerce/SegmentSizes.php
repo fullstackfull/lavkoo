@@ -40,12 +40,10 @@ final class SegmentSizes
      */
     public function of(Collection $segments): array
     {
-        $orders = DB::table('orders')->where('is_guest', 0)->groupBy('customer_id')
-            ->selectRaw('customer_id, COUNT(*) as orders_count, MAX(created_at) as last_order_at, COALESCE(SUM(order_amount), 0) as total_spent');
         $ruled = $segments->filter(static fn (CustomerSegment $segment): bool => $segment->ruleRows() !== []);
         $counts = DB::table('users')->selectRaw('COUNT(users.id) as everybody');
         if ($ruled->isNotEmpty()) {
-            $counts->leftJoinSub($orders, 'bought', 'bought.customer_id', '=', 'users.id');
+            $counts->leftJoinSub(OrdersThatCount::byCustomer(), 'bought', 'bought.customer_id', '=', 'users.id');
         }
         foreach ($ruled as $segment) {
             self::countThoseOf(segment: $segment, counts: $counts);
@@ -56,6 +54,16 @@ final class SegmentSizes
             'all' => (int) $counted->everybody,
             'of' => $segments->mapWithKeys(static fn (CustomerSegment $segment): array => [$segment->id => (int) ($counted->{'in_' . $segment->id} ?? 0)])->all(),
         ];
+    }
+
+    /** The customers of one group at this moment, as a query of `users`. A group without a rule holds nobody. */
+    public function membersOf(CustomerSegment $segment): Builder
+    {
+        $customers = DB::table('users')->leftJoinSub(OrdersThatCount::byCustomer(), 'bought', 'bought.customer_id', '=', 'users.id');
+        $rules = $segment->ruleRows();
+        array_walk($rules, static fn (array $rule) => self::narrow(customers: $customers, rule: $rule));
+
+        return $rules === [] ? $customers->whereRaw('1 = 0') : $customers;
     }
 
     /** The rules of a group are written as the conditions of a query and counted as one more figure of the one that is asked. */

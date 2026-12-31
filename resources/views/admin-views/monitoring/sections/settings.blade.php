@@ -5,6 +5,7 @@
 --}}
 @php
     use App\Models\Currency;
+    use App\Services\Monitoring\Ingest\AppFaultRecorder;
     use App\Services\Monitoring\InWords;
     use App\Services\Monitoring\RulesInWords;
 
@@ -15,7 +16,8 @@
     $paired = $pairs->flatten(1)->pluck('key')->all();
     $kept = collect($groups['retention']['rows'] ?? [])->where('editable', true);
     $power = $rows->whereIn('key', ['energy.estimated_mode', 'energy.price_per_kwh', 'energy.currency', 'energy.estimate_idle_watts', 'energy.estimate_max_watts'])->keyBy('key');
-    $others = $rows->where('editable', true)->whereNotIn('key', [...$paired, ...$kept->pluck('key'), ...$power->keys()]);
+    $appFaults = $rows->firstWhere('key', AppFaultRecorder::SWITCH);
+    $others = $rows->where('editable', true)->whereNotIn('key', [...$paired, ...$kept->pluck('key'), ...$power->keys(), AppFaultRecorder::SWITCH]);
     $unit = fn (?string $unit): ?string => match ($unit) { 'days' => translate('days'), 'hours' => translate('hours'), 'minutes' => translate('minutes'), 'seconds' => translate('seconds'), 'ms' => translate('milliseconds'), 'W' => translate('watts'), default => $unit };
     $counts = fn (?string $unit): ?string => ['days' => 'day', 'hours' => 'hour', 'minutes' => 'minute', 'seconds' => 'second'][$unit] ?? null;
     $plain = fn (mixed $value): string => is_numeric($value) ? (string) (float) $value : (string) $value;
@@ -98,6 +100,18 @@
             @endforeach
         </ol>
     </section>
+
+    @if ($appFaults !== null)
+        <section aria-labelledby="k-rules-app">
+            <h2 class="k-title" id="k-rules-app">{{ translate('the_app_of_the_customers') }}</h2>
+            <div class="k-rules__lines">
+                <x-k.field class="is-whole" :hint="$changed($appFaults) ?? translate('only_the_place_in_the_code_is_sent_never_words_names_or_the_phone_and_only_for_a_customer_who_agreed_to_being_measured')">
+                    <input type="hidden" name="settings[{{ AppFaultRecorder::SWITCH }}]" value="0">
+                    <label class="k-rules__switch"><input type="checkbox" role="switch" class="k-switch" name="settings[{{ AppFaultRecorder::SWITCH }}]" value="1" data-k-name="{{ RulesInWords::of(path: AppFaultRecorder::SWITCH) }}" @checked(filter_var($appFaults['value'], FILTER_VALIDATE_BOOLEAN))><span>{{ RulesInWords::of(path: AppFaultRecorder::SWITCH) }}</span></label>
+                </x-k.field>
+            </div>
+        </section>
+    @endif
 
     @if ($power->isNotEmpty())
         <section aria-labelledby="k-rules-power">

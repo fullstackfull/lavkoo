@@ -4,6 +4,7 @@ namespace App\Services\PlatformAdmin;
 
 use App\Services\Dashboard\DashboardPeriod;
 use App\Services\Dashboard\FiguresInMoney;
+use App\Services\Localization\AmountInWords;
 use Illuminate\Support\Collection;
 
 /**
@@ -137,7 +138,12 @@ final class PlatformFiguresService
         }
 
         return array_replace($block, array_map(
-            static fn (string $written): ?string => $block[$written] === null ? null : number_format($block[$written], $block['decimals']) . ' ' . $block['currency'],
+            static fn (string $written): ?string => $block[$written] === null ? null : app(AmountInWords::class)->besideItsSign(
+                figure: amountInFigures(amount: $block[$written], decimals: $block['decimals']),
+                sign: (string) $block['currency'],
+                isSignFirst: false,
+                gap: ' ',
+            ),
             self::WRITTEN_AMOUNTS,
         ));
     }

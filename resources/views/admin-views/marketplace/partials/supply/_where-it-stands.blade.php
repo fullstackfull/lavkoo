@@ -1,6 +1,6 @@
 {{-- One product and where its units stand: a length for each warehouse, and what stands nowhere yet is only hatched. --}}
 @php
-    $places = $warehouses->map(static fn ($warehouse): array => ['name' => $warehouse->name, 'units' => $breakdown['by_warehouse'][$warehouse->id] ?? 0])->where('units', '>', 0)->values();
+    $places = $warehouses->map(static fn ($warehouse): array => ['name' => $warehouse->name . (isset($shops[$warehouse->seller_id]) ? ' — ' . $shops[$warehouse->seller_id] : ''), 'units' => $breakdown['by_warehouse'][$warehouse->id] ?? 0])->where('units', '>', 0)->values();
     $elsewhere = max(0, $breakdown['allocated'] - $places->sum('units'));
     $all = max(1, $breakdown['allocated'] + $breakdown['unallocated']);
 @endphp
@@ -19,12 +19,13 @@
                 <div class="is-{{ $loop->index % 4 }}"><dt><bdi>{{ $place['name'] }}</bdi></dt><dd class="k-num">{{ number_format($place['units']) }}</dd></div>
             @endforeach
             @if ($elsewhere)<div class="is-elsewhere"><dt>{{ translate('in_warehouses_of_shops') }}</dt><dd class="k-num">{{ number_format($elsewhere) }}</dd></div>@endif
-            <div class="is-nowhere"><dt>{{ translate('stands_in_no_warehouse') }}</dt><dd class="k-num">{{ number_format($breakdown['unallocated']) }}</dd></div>
+            @if ($breakdown['unallocated'])<div class="is-nowhere"><dt>{{ translate('stands_in_no_warehouse') }}</dt><dd class="k-num">{{ number_format($breakdown['unallocated']) }}</dd></div>@endif
             <div class="is-sum"><dt>{{ translate('allocated') }}</dt><dd class="k-num">{{ number_format($breakdown['allocated']) }}</dd></div>
         </dl>
     </div>
     @if ($warehouses->isNotEmpty())
         <div class="k-stands__do">
+            @if ($breakdown['unallocated'])
             <form action="{{ route('admin.marketplace.warehouses.place') }}" method="post">
                 @csrf
                 <h3>{{ translate('put_it_into_a_warehouse') }}</h3>
@@ -39,6 +40,7 @@
                 </x-k.field>
                 <button class="k-btn k-btn--primary">{{ translate('place_stock') }}</button>
             </form>
+            @endif
             <form action="{{ route('admin.marketplace.warehouses.transfer') }}" method="post">
                 @csrf
                 <h3>{{ translate('move_it_to_another') }}</h3>

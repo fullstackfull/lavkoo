@@ -16,12 +16,14 @@ class SitemapHreflangGenerator
 {
     private const XMLNS = 'http://www.sitemaps.org/schemas/sitemap/0.9';
     private const XMLNS_XHTML = 'http://www.w3.org/1999/xhtml';
+    private const XMLNS_IMAGE = 'http://www.google.com/schemas/sitemap-image/1.1';
 
     /**
      * @param array<int, array{
      *     loc:string,
      *     alternates?:array<string,string>,
      *     lastmod?:string|null,
+     *     images?:list<string>,
      *     changefreq?:string|null,
      *     priority?:float|string|null
      * }> $entries
@@ -29,7 +31,7 @@ class SitemapHreflangGenerator
     public function generate(array $entries): string
     {
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
-        $xml .= '<urlset xmlns="' . self::XMLNS . '" xmlns:xhtml="' . self::XMLNS_XHTML . '">' . "\n";
+        $xml .= '<urlset xmlns="' . self::XMLNS . '" xmlns:xhtml="' . self::XMLNS_XHTML . '" xmlns:image="' . self::XMLNS_IMAGE . '">' . "\n";
 
         foreach ($entries as $entry) {
             $loc = $this->url($entry['loc'] ?? '');
@@ -73,6 +75,10 @@ class SitemapHreflangGenerator
             }
             if (isset($entry['priority']) && is_numeric($entry['priority'])) {
                 $xml .= '    <priority>' . number_format((float) $entry['priority'], 1) . "</priority>\n";
+            }
+
+            foreach (array_filter(array_map($this->url(...), $entry['images'] ?? [])) as $picture) {
+                $xml .= '    <image:image><image:loc>' . $this->esc($picture) . "</image:loc></image:image>\n";
             }
 
             $xml .= "  </url>\n";

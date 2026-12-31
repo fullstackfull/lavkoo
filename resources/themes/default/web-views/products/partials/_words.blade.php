@@ -1,15 +1,24 @@
 @use('App\Services\Catalog\FilmOfAProduct')
+@use('App\Services\Catalogue\ProductFacts')
+@use('App\Services\Catalogue\ProductQuestions')
 @use('App\Services\Fulfillment\Support\HtmlSanitizer')
 {{-- What is written about it: by the shop, and by those who have it. --}}
 @php($film = FilmOfAProduct::addressOf($product->video_url))
+@php($facts = app(ProductFacts::class)->of(product: $product))
+@php($questions = app(ProductQuestions::class))
+@php($asked = $questions->areOn() ? array_map($questions->told(...), $questions->shownOf(productId: $product->id, many: 30)->items()) : null)
 <div class="lk-words-of-it">
     <ul class="nav lk-line-of-tabs" role="tablist" data-lk-pill>
         <li role="presentation"><a class="nav-link tab_link active" data-toggle="tab" href="#overview" role="tab" aria-controls="overview">{{ translate('overview') }}</a></li>
         <li role="presentation"><a class="nav-link tab_link" data-toggle="tab" href="#reviews" role="tab" aria-controls="reviews">{{ translate('reviews') }} @if ($overallRating[1] > 0)<bdi>{{ $overallRating[1] }}</bdi>@endif</a></li>
+        @if ($asked !== null)
+            <li role="presentation"><a class="nav-link tab_link" data-toggle="tab" href="#questions" role="tab" aria-controls="questions">{{ translate('questions') }} @if ($asked !== [])<bdi>{{ count($asked) }}</bdi>@endif</a></li>
+        @endif
     </ul>
 
     <div class="tab-content">
         <div class="tab-pane fade show active" id="overview" role="tabpanel">
+            @includeWhen($facts !== [], 'web-views.products.partials._told')
             @if ($film || $product['details'])
                 <div class="lk-telling details-content-wrap">
                     @if ($film)
@@ -21,7 +30,7 @@
                     @endif
                 </div>
                 <button type="button" class="lk-btn is-text see-more-details" hidden aria-expanded="false">{{ translate('see_more') }}</button>
-            @else
+            @elseif ($facts === [])
                 <x-lk.empty scene="shelf" :level="3" :title="translate('product_details_not_found')" />
             @endif
         </div>
@@ -43,6 +52,15 @@
                     </ol>
                 </div>
             @endif
+            @if ($productReviews->total() > 2)
+                <label class="lk-voices__sort"><span>{{ translate('sort_reviews') }}</span>
+                    <x-lk.select><select id="product-review-sort">
+                        @foreach (\App\Services\Reviews\ReviewSort::cases() as $sort)
+                            <option value="{{ $sort->value }}">{{ $sort->name() }}</option>
+                        @endforeach
+                    </select></x-lk.select>
+                </label>
+            @endif
             <div class="lk-voices" id="product-review-list">
                 @include('web-views.partials._product-reviews')
             </div>
@@ -50,6 +68,9 @@
                 <button type="button" class="lk-btn is-line view_more_button" data-all="{{ $productReviews->total() }}">{{ translate('view_more') }}</button>
             @endif
         </div>
+        @if ($asked !== null)
+            <div class="tab-pane fade" id="questions" role="tabpanel">@include('web-views.products.partials._asked')</div>
+        @endif
     </div>
 </div>
 @push('script')
@@ -73,6 +94,9 @@
             });
             fold();
             addEventListener("load", fold);
+            @if ($asked !== null)
+                if (location.hash === "#questions") $('.tab_link[href="#questions"]').tab("show");
+            @endif
             $(document).on("shown.bs.tab", ".tab_link", fold);
         });
     </script>

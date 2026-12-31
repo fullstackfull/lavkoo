@@ -284,7 +284,7 @@ class Order extends Model
     public const DELIVERY_CHARGE_RULES = ['numeric', 'min:0'];
 
     /** What `order_type` holds of an order rung up at a till, whichever of the three tills it was. */
-    private const COUNTER_SALE = 'POS';
+    public const COUNTER_SALE = 'POS';
 
     /**
      * Whether this order was rung up at a till, which changes what two of its columns say. `extra_discount` is what the cashier took off, as

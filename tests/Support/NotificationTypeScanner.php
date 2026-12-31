@@ -16,7 +16,7 @@ use ReflectionClass;
  *
  *  - push: the messages the admin edits (the list in PushNotificationService and the map in PushNotificationTrait), and the `type` literal of a push payload (an array that holds a
  *    title, an assignment to a `type` key, or a TYPE constant) in a file that calls a push sender;
- *  - e-mail: the constants of EmailTemplateKey, the Mailables sent with ->send(new ...), and the views sent with Mail::send('email-templates.*');
+ *  - e-mail: the constants of EmailTemplateKey, the Mailables sent with ->send(new ...) or handed to SendEmailJob, and the views sent with Mail::send('email-templates.*');
  *  - WhatsApp: the events of the template automation.
  */
 final class NotificationTypeScanner
@@ -140,10 +140,10 @@ final class NotificationTypeScanner
         return array_values(array_unique([...$types, ...array_filter($assigned[1]), ...array_filter($assigned[2])]));
     }
 
-    /** @return list<string> the classes of the Mailables sent with ->send(new ...), without the carrier of the templates */
+    /** @return list<string> the classes of the Mailables sent with ->send(new ...) or handed to SendEmailJob, without the carrier of the templates */
     public function mailablesSentIn(string $code): array
     {
-        preg_match_all('/->send\(\s*new\s+\\\\?(?:App\\\\Mail\\\\)?([A-Z]\w*)\s*\(/', $code, $found);
+        preg_match_all('/(?:->send\(|SendEmailJob::dispatch\([^;]*?\bdata:)\s*new\s+\\\\?(?:App\\\\Mail\\\\)?([A-Z]\w*)\s*\(/', $code, $found);
 
         return array_values(array_diff(array_unique($found[1]), [self::MAIL_CARRIER]));
     }

@@ -45,6 +45,7 @@
                 </x-k.field>
             @endslot
         @endcomponent
+        <x-k.in-other-languages :of="null" :fields="['title' => translate('Title'), 'duration' => translate('Shipping_Duration')]" :most="100" />
         @include('admin-views.shipping-method.partials._carried-by', ['method' => null])
     </x-k.part>
     <x-k.save :making="true">

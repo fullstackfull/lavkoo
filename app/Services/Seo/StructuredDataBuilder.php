@@ -107,6 +107,24 @@ class StructuredDataBuilder
         ];
     }
 
+    /** @param list<array{question: string, answer: string}> $answered questions the shop itself answered; a visitor cannot add an answer, which is what tells them from a forum */
+    public function questions(array $answered): array
+    {
+        if ($answered === []) {
+            return [];
+        }
+
+        return [
+            '@context'   => self::CONTEXT,
+            '@type'      => 'FAQPage',
+            'mainEntity' => array_map(static fn (array $one): array => [
+                '@type'          => 'Question',
+                'name'           => $one['question'],
+                'acceptedAnswer' => ['@type' => 'Answer', 'text' => $one['answer']],
+            ], $answered),
+        ];
+    }
+
     /**
      * Product with Offer, and AggregateRating/Review when review data exists.
      * Availability follows schema.org's InStock/OutOfStock vocabulary.
@@ -155,18 +173,7 @@ class StructuredDataBuilder
             $graph['offers'] = $offer;
         }
 
-        // AggregateRating — requires both a rating and a positive count to be valid.
-        $ratingValue = $data['rating'] ?? null;
-        $reviewCount = (int) ($data['review_count'] ?? 0);
-        if (is_numeric($ratingValue) && $reviewCount > 0) {
-            $graph['aggregateRating'] = [
-                '@type'       => 'AggregateRating',
-                'ratingValue' => (string) round((float) $ratingValue, 2),
-                'reviewCount' => $reviewCount,
-                'bestRating'  => '5',
-                'worstRating' => '1',
-            ];
-        }
+        $this->setRating($graph, $data);
 
         $reviews = [];
         foreach ($data['reviews'] ?? [] as $review) {
@@ -218,7 +225,26 @@ class StructuredDataBuilder
             $this->setIfPresent($graph['address'], 'addressLocality', $data['city'] ?? null);
         }
 
+        $this->setRating($graph, $data);
+
         return $graph;
+    }
+
+    /** AggregateRating — requires both a rating and a positive count to be valid. */
+    private function setRating(array &$graph, array $data): void
+    {
+        $ratingValue = $data['rating'] ?? null;
+        $reviewCount = (int) ($data['review_count'] ?? 0);
+
+        if (is_numeric($ratingValue) && $reviewCount > 0) {
+            $graph['aggregateRating'] = [
+                '@type'       => 'AggregateRating',
+                'ratingValue' => (string) round((float) $ratingValue, 2),
+                'reviewCount' => $reviewCount,
+                'bestRating'  => '5',
+                'worstRating' => '1',
+            ];
+        }
     }
 
     private function setIfPresent(array &$target, string $key, mixed $value): void

@@ -5,14 +5,10 @@
 @push('css_or_js')
     @if (\App\Services\Seo\PictureOnASharedLink::isTheUploadedLogo($robotsMetaContentData ?? $web_config['default_meta_content'] ?? null))
         <meta property="og:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
-        <meta property="og:title" content="{{$web_config['company_name']}} "/>
         <meta property="og:url" content="{{url()->current()}}">
-        <meta property="og:description" content="{{ $web_config['meta_description'] }}">
-        <meta property="twitter:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
-        <meta property="twitter:card" content="summary_large_image"/>
-        <meta property="twitter:title" content="{{$web_config['company_name']}}"/>
-        <meta property="twitter:url" content="{{url()->current()}}">
-        <meta property="twitter:description" content="{{ $web_config['meta_description'] }}">
+        <meta name="twitter:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
+        <meta name="twitter:card" content="summary_large_image"/>
+        <meta name="twitter:url" content="{{url()->current()}}">
     @endif
     <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/payment.css') }}">
 @endpush
@@ -36,6 +32,16 @@
 
         @push('beside-the-road')
             @include('web-views.partials._fulfillment-shipments', ['orderId' => $orderDetails['id']])
+            @if (\App\Services\Refund\GuestOrderKey::isOffered($orderDetails) && $user_phone)
+                <form class="lk-pane lk-guest-ask" action="{{ route('guest-order.code') }}" method="post">
+                    @csrf
+                    <input type="hidden" name="order_id" value="{{ $orderDetails['id'] }}">
+                    <input type="hidden" name="phone_number" value="{{ $user_phone }}">
+                    <h2 class="lk-pane__title">{{ translate('call_it_off_or_send_something_back') }}</h2>
+                    <p>{{ translate('we_send_a_code_to_the_phone_and_the_e_mail_of_this_order_first') }}</p>
+                    <button type="submit" class="lk-btn">{{ translate('send_me_the_code') }}</button>
+                </form>
+            @endif
             <section class="lk-pane lk-lookup__again">
                 <h2 class="lk-pane__title">{{ translate('look_for_another_order') }}</h2>
                 @include('web-views.order._ask', ['phone' => $user_phone])

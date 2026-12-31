@@ -186,6 +186,7 @@ final class WholeShop
             'LOCATE' => [static fn (?string $needle, ?string $text): int => ($at = mb_stripos((string) $text, (string) $needle)) === false ? 0 : $at + 1, 2],
             'YEAR' => [static fn (?string $moment): ?int => $moment === null ? null : Carbon::parse($moment)->year, 1],
             'MONTH' => [static fn (?string $moment): ?int => $moment === null ? null : Carbon::parse($moment)->month, 1],
+            'DATE_FORMAT' => [static fn (?string $moment, string $as): ?string => $moment === null ? null : Carbon::parse($moment)->format(strtr($as, ['%Y' => 'Y', '%m' => 'm', '%d' => 'd', '%H' => 'H', '%i' => 'i', '%s' => 's'])), 2],
         ];
 
         foreach ($functions as $name => [$function, $arguments]) {
@@ -276,6 +277,8 @@ final class WholeShop
             'order_id' => $stranger ? self::STRANGERS_ORDER : self::CUSTOMERS_ORDER,
             'order_details_id', 'order_detail_id', 'refund_request_id', 'order_discount_share_id' => $stranger ? 2 : 1,
             'delivery_man_id' => $stranger ? self::OTHER_RIDER_ID : self::RIDER_ID,
+            'settlement_id' => $owner === self::OTHER_SHOP ? 2 : 1,
+            'product_work_id', 'batch_id', 'order_fulfillment_id' => $stranger || $owner === self::OTHER_SHOP ? 2 : 1,
             'admin_id', 'admin_role_id', 'supplier_id', 'warehouse_id' => 1,
             default => null,
         };
@@ -397,6 +400,11 @@ final class WholeShop
         foreach ([[self::IN_HOUSE_PRODUCT, 'admin', 1, self::PLATFORM], [self::PRODUCT, 'seller', self::SHOP_ID, self::SHOP], [self::OTHER_PRODUCT, 'seller', self::OTHER_SHOP_ID, self::OTHER_SHOP]] as [$id, $addedBy, $userId, $owner]) {
             $this->product(id: $id, addedBy: $addedBy, userId: $userId, owner: $owner);
         }
+        $this->row('product_facts', self::PLATFORM, ['id' => 1, 'names' => ['en' => 'Skin type'], 'kind' => 'choices', 'category_ids' => null, 'may_narrow' => 1, 'is_on' => 1, 'place' => 1]);
+        $this->row('product_fact_choices', self::PLATFORM, ['id' => 1, 'product_fact_id' => 1, 'names' => ['en' => 'Dry'], 'place' => 1]);
+        foreach ([[self::PRODUCT, self::SHOP], [self::OTHER_PRODUCT, self::OTHER_SHOP]] as [$product, $owner]) {
+            $this->row('product_fact_values', $owner, ['product_id' => $product, 'product_fact_id' => 1, 'product_fact_choice_id' => 1, 'words' => null]);
+        }
         $this->row('flash_deals', self::PLATFORM, ['id' => 1, 'title' => 'Flash', 'slug' => 'flash', 'deal_type' => 'flash_deal', 'status' => 1, 'featured' => 1, 'product_id' => null]);
         $this->row('flash_deals', self::PLATFORM, ['id' => 2, 'title' => 'Feature', 'slug' => 'feature', 'deal_type' => 'feature_deal', 'status' => 1, 'featured' => 1, 'product_id' => null]);
         foreach ([1, 2] as $deal) {
@@ -420,7 +428,7 @@ final class WholeShop
         $this->row('social_medias', self::PLATFORM, ['name' => 'instagram', 'link' => 'https://example.test/', 'icon' => 'fa', 'status' => 1, 'active_status' => 1]);
         $this->row('help_topics', self::PLATFORM, ['question' => 'Why?', 'answer' => 'Because', 'status' => 1, 'type' => 'default']);
         foreach ([[1, 'admin', null, 0, self::PLATFORM], [2, 'seller', self::SHOP_ID, 0, self::SHOP], [3, 'admin', null, self::STRANGER_ID, self::STRANGER], [4, 'admin', null, self::CUSTOMER_ID, self::CUSTOMER]] as [$id, $addedBy, $seller, $customer, $owner]) {
-            $this->row('coupons', $owner, ['id' => $id, 'added_by' => $addedBy, 'coupon_type' => 'discount_on_purchase', 'coupon_bearer' => $addedBy === 'admin' ? 'inhouse' : 'seller', 'seller_id' => $seller, 'customer_id' => $customer, 'min_purchase' => 1, 'max_discount' => 5, 'discount' => 5, 'discount_type' => 'amount', 'status' => 1, 'limit' => 9, 'eligible_items' => null]);
+            $this->row('coupons', $owner, ['id' => $id, 'added_by' => $addedBy, 'coupon_type' => 'discount_on_purchase', 'coupon_bearer' => $addedBy === 'admin' ? 'inhouse' : 'seller', 'seller_id' => $seller, 'customer_id' => $customer, 'min_purchase' => 1, 'max_discount' => 5, 'discount' => 5, 'discount_type' => 'amount', 'status' => 1, 'limit' => 9, 'eligible_items' => null, 'audience' => null]);
         }
     }
 
@@ -516,10 +524,14 @@ final class WholeShop
         $this->row('profile_addresses', self::SHOP, ['profile_id' => 1, 'slug' => 'a-shop-with-a-profile']);
         $this->row('profile_setting_sheets', self::PLATFORM, ['id' => 1, 'scope' => 'store', 'scope_id' => 0, 'storefront_country' => '', 'live' => ['system.on' => false], 'draft' => null, 'publish_at' => null]);
         $this->row('profile_setting_revisions', self::PLATFORM, ['sheet_id' => 1, 'revision' => 1, 'values' => ['system.on' => false]]);
+        $this->row('profile_setting_files', self::PLATFORM, ['called' => 'settings.json', 'content' => ['holds' => [], 'agreements' => [], 'left_out' => []], 'before' => null, 'after' => null]);
         $this->row('profile_names', self::PLATFORM, ['type_id' => $type, 'storefront_country' => '', 'place' => 'one', 'form' => 'any', 'locale' => 'xx']);
         $this->row('profile_collections', self::SHOP, ['id' => 1, 'profile_id' => 1, 'kind' => 'picks']);
         $this->row('profile_collection_products', self::SHOP, ['collection_id' => 1, 'product_id' => self::PRODUCT]);
-        $this->row('profile_members', self::SHOP, ['seller_id' => self::SHOP_ID, 'profile_id' => 1, 'abilities' => ['words'], 'state' => 'invited']);
+        $this->row('profile_followers', self::CUSTOMER, ['profile_id' => 1, 'user_id' => self::CUSTOMER_ID]);
+        $this->row('profile_members', self::SHOP, ['id' => 1, 'seller_id' => self::SHOP_ID, 'profile_id' => 1, 'abilities' => ['words'], 'state' => 'invited']);
+        $this->row('profile_applications', self::STRANGER, ['type_id' => $type, 'f_name' => 'Asks', 'l_name' => 'Alone', 'email' => 'asks@example.test']);
+        $this->row('profile_letters', self::SHOP, ['member_id' => 1, 'kind' => 'accepted', 'about' => 'once']);
         $this->row('profile_change_requests', self::SHOP, ['profile_id' => 1, 'seller_id' => self::SHOP_ID, 'state' => 'waiting', 'content' => []]);
         $this->row('profile_links', self::SHOP, ['id' => 1, 'profile_id' => 1, 'campaign_id' => 1, 'opens' => 'page', 'opens_id' => 0, 'is_active' => true]);
         $this->row('profile_coupons', self::SHOP, ['profile_id' => 1, 'coupon_id' => 1]);
@@ -533,6 +545,9 @@ final class WholeShop
 
     private function putSomethingInEveryOtherTable(): void
     {
+        foreach ([1, 2] as $work) {
+            $this->row('product_works', self::PLATFORM, ['id' => $work]);
+        }
         foreach (array_keys($this->tables) as $table) {
             if (in_array($table, self::LEFT_EMPTY, true) || DB::table($table)->exists()) {
                 continue;

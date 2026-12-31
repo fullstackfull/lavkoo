@@ -27,7 +27,7 @@
                     <td class="k-table__num">{{ number_format($line->visitors) }}</td>
                     <td class="k-table__num">{{ number_format($line->views) }}</td>
                     <td class="k-table__num" @if (!(int) $line->cart_adds) data-k-nothing @endif>{{ number_format($line->cart_adds) }}</td>
-                    <td class="k-table__num">{{ $line->views > 0 ? round(100 * $line->cart_adds / $line->views, 1) . '%' : '—' }}</td>
+                    <td class="k-table__num">{{ $line->views > 0 ? percentInFigures(figure: round(100 * $line->cart_adds / $line->views, 1)) : '—' }}</td>
                 </tr>
             @endforeach
             </tbody>

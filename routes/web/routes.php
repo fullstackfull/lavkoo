@@ -27,27 +27,35 @@ use App\Http\Controllers\Payment_Methods\RazorPayController;
 use App\Http\Controllers\Payment_Methods\SenangPayController;
 use App\Http\Controllers\Payment_Methods\SslCommerzPaymentController;
 use App\Http\Controllers\Payment_Methods\StripePaymentController;
+use App\Http\Controllers\Web\GuestOrderController;
+use App\Http\Controllers\Web\SecondLookController;
+use App\Http\Controllers\Web\OpenCustomerMessageController;
 use App\Http\Controllers\Web\CustomerDataCopyController;
 use App\Http\Controllers\Web\CartController;
 use App\Http\Controllers\Web\ChattingController;
 use App\Http\Controllers\Web\CouponController;
 use App\Http\Controllers\Web\CurrencyController;
+use App\Http\Controllers\Web\ProfileApplicationController;
 use App\Http\Controllers\Web\ProfileController;
+use App\Http\Controllers\Web\ProfileFollowController;
 use App\Http\Controllers\Web\ProfileStorefrontController;
 use App\Http\Controllers\Web\StorefrontChoiceController;
 use App\Http\Controllers\Web\DigitalProductDownloadController;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\PageController;
 use App\Http\Controllers\Web\PageSourceReportController;
+use App\Http\Controllers\Web\ProductFeedController;
 use App\Http\Controllers\Web\ProductCompareController;
 use App\Http\Controllers\Web\ProductDetailsController;
 use App\Http\Controllers\Web\ProductListController;
+use App\Http\Controllers\Web\ProductQuestionController;
 use App\Http\Controllers\Web\ReviewController;
 use App\Http\Controllers\Web\Shop\ShopFollowerController;
 use App\Http\Controllers\Web\ShopViewController;
 use App\Http\Controllers\Web\UserLoyaltyController;
 use App\Http\Controllers\Web\UserProfileController;
 use App\Http\Controllers\Web\UserWalletController;
+use App\Http\Controllers\Web\SitemapController;
 use App\Http\Controllers\Web\WebController;
 use App\Http\Middleware\VerifyCsrfToken;
 use App\Services\Profiles\ProfileAddresses;
@@ -141,9 +149,18 @@ Route::post(trim((string) config('analytics.beacon.path', 'analytics/collect'), 
     ->middleware('throttle:' . (int) config('analytics.beacon.rate_limit_per_minute', 60) . ',1')
     ->name('analytics.collect');
 
+/* The list of the goods Google Merchant Center and the catalogue of Meta fetch. A machine reads it: it needs no visit, no session and no language. */
+Route::get('product-feed/{name}.xml', ProductFeedController::class)->where('name', '[a-z0-9_-]{2,24}')
+    ->withoutMiddleware(['web', 'storefront', 'storefront.session', 'logUserBrowsingNavigation'])->middleware('throttle:60,1,product-feed')->name('product-feed');
+
 /* What a browser says of a page whose sources are watched (WhereAPageMayLoadFrom). It comes from the browser itself, with no session and no token. */
 Route::post(WhereAPageMayLoadFrom::REPORT_PATH, PageSourceReportController::class)
     ->withoutMiddleware(['web', 'storefront', 'storefront.session', 'logUserBrowsingNavigation'])->middleware('throttle:60,1,page-sources')->name('page-sources.report');
+
+/* The map search engines read, and the one of each other market. No visitor, no session: it is the same file for everybody. */
+Route::get('sitemap{market}.xml', SitemapController::class)
+    ->where('market', '(-[a-z0-9-]+)?')
+    ->withoutMiddleware(['web', 'storefront', 'storefront.session', 'logUserBrowsingNavigation'])->name('sitemap');
 
 /*
 | Campaign short links.
@@ -172,6 +189,8 @@ Route::group(['prefix' => 'address', 'as' => 'address.', 'middleware' => ['throt
 });
 
 Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestCheck']], function () {
+    Route::post('product-questions/{productId}', [ProductQuestionController::class, 'ask'])->whereNumber('productId')->name('product-questions.ask')->middleware(['storefront.available', 'customer', 'throttle:20,60']);
+
     Route::group(['prefix' => 'product-compare', 'as' => 'product-compare.', 'middleware' => ['storefront.available']], function () {
         Route::controller(ProductCompareController::class)->group(function () {
             Route::get(ProductCompare::INDEX[URI], 'index')->name('index')->middleware(['customer', 'theme.has:account_compare_list']);
@@ -238,8 +257,12 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
     /* The public profiles. The words are a closed list; `/vendors` and `/brands` keep the lists they have, and only a single profile is read under them. */
     Route::controller(ProfileController::class)->middleware('storefront.available')->group(function () {
         Route::get('{kind}', 'index')->whereIn('kind', ProfileAddresses::LISTED)->name('profiles');
+        /* Before the pages: `apply` is a word no page may be called by. */
+        Route::get('creators/apply', [ProfileApplicationController::class, 'show'])->name('profile.apply');
+        Route::post('creators/apply', [ProfileApplicationController::class, 'send'])->middleware('throttle:6,1')->name('profile.apply.send');
         Route::get('{kind}/{slug}', 'show')->whereIn('kind', [...ProfileAddresses::LISTED, 'vendors', 'brands'])->where('slug', '[a-z0-9-]+')->name('profile');
     });
+    Route::post('follow-somebody/{profile}', ProfileFollowController::class)->whereNumber('profile')->middleware(['customer', 'throttle:60,1'])->name('profile.follow');
     /* The page of somebody as a small shop of its own, where the shop opened one. */
     Route::controller(ProfileStorefrontController::class)->middleware('storefront.available')->group(function () {
         Route::get('{kind}/{slug}/shop', 'show')->whereIn('kind', [...ProfileAddresses::LISTED, 'vendors', 'brands'])->where('slug', '[a-z0-9-]+')->name('profile.shop');
@@ -318,6 +341,16 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
         });
     });
 
+    Route::controller(GuestOrderController::class)->group(function () {
+        Route::group(['prefix' => 'guest-order', 'as' => 'guest-order.'], function () {
+            Route::post('code', 'sendCode')->name('code')->middleware('throttle:10,1,guest-order-code');
+            Route::get('{id}', 'show')->name('show')->whereNumber('id');
+            Route::post('{id}/open', 'enterCode')->name('open')->whereNumber('id')->middleware('throttle:20,1,guest-order-open');
+            Route::post('{id}/call-off', 'callOff')->name('call-off')->whereNumber('id');
+            Route::post('{id}/send-back', 'sendBack')->name('send-back')->whereNumber('id');
+        });
+    });
+
     Route::controller(UserProfileController::class)->group(function () {
         Route::group(['prefix' => 'track-order', 'as' => 'track-order.'], function () {
             Route::get('', 'track_order')->name('index');
@@ -337,6 +370,7 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
         Route::get('account-address', 'account_address')->name('account-address');
         Route::post('account-address-store', 'address_store')->name('address-store');
         Route::post('account-address-delete', 'address_delete')->name('address-delete');
+        Route::post('account-address-default', 'address_default')->name('address-default');
         ROute::get('account-address-edit/{id}', 'address_edit')->name('address-edit');
         Route::post('account-address-update', 'address_update')->name('address-update');
         Route::get('account-payment', 'account_payment')->name('account-payment')->middleware('theme.has:web-views.users-profile.account-payment');
@@ -353,6 +387,7 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
         Route::get('refund-request/{id}', 'refund_request')->name('refund-request')->middleware('customer');
         Route::get('refund-details/{id}', 'refund_details')->name('refund-details')->middleware('customer');
         Route::post('refund-store', 'store_refund')->name('refund-store')->middleware('customer');
+        Route::post('refund-second-look', [SecondLookController::class, 'ask'])->name('refund-second-look')->middleware('customer');
         Route::get('account-tickets', 'account_tickets')->name('account-tickets');
         Route::post('order-cancel/{id}', 'order_cancel')->name('order-cancel')->middleware('customer');
         Route::post('ticket-submit', 'submitSupportTicket')->name('ticket-submit')->middleware('throttle:10,1,ticket');
@@ -428,6 +463,11 @@ Route::group(['prefix' => 'cart', 'as' => 'cart.', 'namespace' => 'Web'], functi
         ->name('recover')
         ->middleware('signed');
 });
+
+// Where the link of a message to a customer passes by, from a phone or a mail program that is signed in nowhere.
+Route::get('message/{message}', OpenCustomerMessageController::class)
+    ->name('customer-message.open')
+    ->middleware('signed');
 
 // The unsubscribe link inside a marketing e-mail. Outside every auth group on purpose: it is opened from a mail client by
 // somebody who is not signed in. `signed` is what makes the token safe to act on, and the token itself carries no account id

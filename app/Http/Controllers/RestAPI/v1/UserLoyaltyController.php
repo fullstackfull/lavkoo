@@ -5,6 +5,8 @@ namespace App\Http\Controllers\RestAPI\v1;
 use App\Enums\PagedList;
 use App\Enums\Wallet\MarketBalanceKind;
 use App\Http\Controllers\Controller;
+use App\Jobs\SendEmailJob;
+use App\Mail\AddFundToWallet;
 use App\Models\LoyaltyPointTransaction;
 use App\Services\Loyalty\PointsToWalletConversion;
 use App\Services\Storefront\LedgerOrigin;
@@ -13,7 +15,6 @@ use App\Utils\Helpers;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use App\Services\Wallet\MarketBalanceReader;
 
@@ -122,7 +123,7 @@ class UserLoyaltyController extends Controller
         }
 
         try {
-            Mail::to($user['email'])->send(new \App\Mail\AddFundToWallet($walletTransaction));
+            SendEmailJob::dispatch(mailTo: $user['email'], data: new AddFundToWallet($walletTransaction), language: getDefaultLanguage())->afterCommit();
         } catch (\Exception $ex) {
         }
 

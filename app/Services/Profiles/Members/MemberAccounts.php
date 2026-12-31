@@ -13,12 +13,12 @@ use App\Services\Profiles\ProfileWriter;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-/** Who may look after which page. Only the administration lets somebody in; nobody opens an account here by themselves, and nobody is written to. */
+/** Who may look after which page. Only the administration lets somebody in; nobody opens an account here by themselves, and nobody is written to but by {@see MemberLetters}, where the shop has it on. */
 class MemberAccounts
 {
     public const DAYS_OF_AN_INVITATION = 7;
 
-    public function __construct(private readonly ProfileWriter $writer, private readonly ProfileSettings $settings, private readonly AuditLogger $audit)
+    public function __construct(private readonly ProfileWriter $writer, private readonly ProfileSettings $settings, private readonly AuditLogger $audit, private readonly MemberLetters $letters)
     {
     }
 
@@ -51,7 +51,10 @@ class MemberAccounts
             }
             $held->update(['status' => Seller::MEMBER]);
 
-            return $this->join(account: $held, profile: $profile, abilities: $abilities, state: ProfileMember::ACTIVE, by: $by);
+            $member = $this->join(account: $held, profile: $profile, abilities: $abilities, state: ProfileMember::ACTIVE, by: $by);
+            $this->letters->accepted($member);
+
+            return $member;
         });
     }
 
@@ -107,12 +110,14 @@ class MemberAccounts
         $this->change($member, ['state' => ProfileMember::STOPPED, 'invitation' => null, 'invited_until' => null], 'member_stopped');
         // Whoever is let in again later signs in again, on a phone too.
         $member->account?->forceFill(['auth_token' => null])->save();
+        $this->letters->stopped($member);
     }
 
     public function letInAgain(ProfileMember $member): void
     {
         if ($member->state === ProfileMember::STOPPED) {
             $this->change($member, ['state' => $member->joined_at === null ? ProfileMember::INVITED : ProfileMember::ACTIVE], 'member_let_in_again');
+            $this->letters->accepted($member);
         }
     }
 

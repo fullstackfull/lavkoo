@@ -6,22 +6,24 @@ use App\Models\Product;
 use App\Models\Profile\ProfileCollection;
 use App\Models\Profile\PublicProfile;
 use App\Models\Translation;
+use App\Services\Profiles\BesideAProduct;
 use App\Services\Profiles\ProfileForm;
 use App\Services\Profiles\ProfileSettingRegistry;
 use App\Services\Profiles\ProfileSettings;
 use App\Services\Profiles\ProfileSettingWords;
+use App\Services\Profiles\SocialNetworks;
 use Illuminate\Support\Collection;
 
 /** What a request changes on a page, one beside the other: as it stands now and as it would be. What stays the same is left out. */
 class PageChanges
 {
-    public function __construct(private readonly PageAsItWouldBe $page, private readonly ProfileSettings $settings)
+    public function __construct(private readonly PageAsItWouldBe $page, private readonly ProfileSettings $settings, private readonly BesideAProduct $beside)
     {
     }
 
     /**
      * @param array<string, mixed> $content
-     * @return array{words: list<array<string, ?string>>, pictures: list<array<string, ?string>>, look: list<array<string, string>>, goods: list<array<string, mixed>>}
+     * @return array{words: list<array<string, ?string>>, pictures: list<array<string, ?string>>, look: list<array<string, string>>, networks: list<array{name: string, now: ?string, then: ?string}>, goods: list<array<string, mixed>>}
      */
     public function of(PublicProfile $profile, array $content): array
     {
@@ -32,6 +34,7 @@ class PageChanges
             'words' => isset($content['words']) ? self::words($now, $then, ['name' => translate('name'), 'headline' => translate('the_short_line'), 'about' => translate('the_words_about_them')]) : [],
             'pictures' => $this->pictures($now, $then, array_keys($content['pictures'] ?? [])),
             'look' => isset($content['look']) ? $this->look($profile, $this->page->lookOf($profile), $content['look']) : [],
+            'networks' => isset($content['networks']) ? self::networks($now->networks ?? [], $then->networks ?? []) : [],
             'goods' => isset($content['goods']) ? $this->goods($this->page->listsOf($profile, []), $this->page->listsOf($profile, $content)) : [],
         ];
     }
@@ -88,6 +91,18 @@ class PageChanges
     }
 
     /**
+     * @param array<string, string> $now
+     * @param array<string, string> $then
+     * @return list<array{name: string, now: ?string, then: ?string}>
+     */
+    private static function networks(array $now, array $then): array
+    {
+        $changed = array_filter(ProfileSettingRegistry::NETWORKS, static fn (string $network): bool => ($now[$network] ?? null) !== ($then[$network] ?? null));
+
+        return array_values(array_map(static fn (string $network): array => ['name' => SocialNetworks::called($network), 'now' => $now[$network] ?? null, 'then' => $then[$network] ?? null], $changed));
+    }
+
+    /**
      * @param Collection<int, ProfileCollection> $now
      * @param Collection<int, ProfileCollection> $then
      * @return list<array<string, mixed>>
@@ -104,10 +119,12 @@ class PageChanges
                 'state' => $was === null ? 'new' : (self::told($was) === self::told($list) ? 'same' : 'changed'),
                 'is_shown' => $list->is_shown,
                 'words' => self::words($was, $list, ['title' => translate('title_of_the_list'), 'intro' => translate('a_line_under_the_title')]),
-                'products' => $list->products->map(static fn (Product $product): array => [
+                'products' => $list->products->map(fn (Product $product): array => [
                     'product' => $product,
                     'is_new' => !$had->has($product->id),
                     'says' => self::comment($product),
+                    'beside' => $this->beside->of($product),
+                    'beside_changed' => $had->has($product->id) && self::besideOf($had[$product->id]) !== self::besideOf($product),
                     'said' => $had->has($product->id) && self::comment($had[$product->id]) !== self::comment($product) ? self::comment($had[$product->id]) : null,
                 ])->all(),
                 'gone' => $had->diffKeys($list->products->keyBy('id'))->values()->all(),
@@ -124,8 +141,13 @@ class PageChanges
         return json_encode([
             $list->only(['kind', 'is_shown', 'title', 'intro']),
             $list->translations->sortBy(static fn (Translation $line): string => "$line->locale.$line->key")->map->only(['locale', 'key', 'value'])->values(),
-            $list->products->map(static fn (Product $product): array => [$product->id, $product->pivot->says, $product->pivot->step]),
+            $list->products->map(static fn (Product $product): array => [$product->id, $product->pivot->says, $product->pivot->step, self::besideOf($product)]),
         ]);
+    }
+
+    private static function besideOf(Product $product): ?string
+    {
+        return $product->pivot->media;
     }
 
     private static function comment(Product $product): string

@@ -1,5 +1,6 @@
 {{-- One product of the shop's list. Expects `product`, `type`, `productWiseTax` and `whyItCameBack`. --}}
 @php
+    use App\Models\ProductChange;
     use App\Services\Catalog\ProductShelf;
     use App\Services\Catalog\ShopWindow;
 
@@ -27,6 +28,9 @@
                     @if($product->request_status == 0)
                         <em class="k-waits">{{ translate('waits_for_the_platform') }}</em>
                     @endif
+                    @isset($changes[$product['id']])
+                        <em @class(['k-waits' => $changes[$product['id']]->state === ProductChange::WAITING, 'k-refused' => $changes[$product['id']]->state === ProductChange::REFUSED])>{{ $changes[$product['id']]->state === ProductChange::WAITING ? translate('your_change_waits_for_the_platform') : translate('your_change_was_refused') }}</em>
+                    @endisset
                 </span>
                 @isset($whyItCameBack[$product['id']])
                     @include('vendor-views.product.partials._why-it-came-back', ['said' => $whyItCameBack[$product['id']]])
@@ -59,7 +63,7 @@
     @if ($productWiseTax)
         <td class="k-cell--tax">
             @forelse ($product?->taxVats as $taxVat)
-                <span>{{ $taxVat?->tax?->name }} <span class="k-num">{{ $taxVat?->tax?->tax_rate }}%</span></span>
+                <span>{{ $taxVat?->tax?->name }} <span class="k-num">{{ percentInFigures(figure: $taxVat?->tax?->tax_rate) }}</span></span>
             @empty
                 {{ translate('N/A') }}
             @endforelse

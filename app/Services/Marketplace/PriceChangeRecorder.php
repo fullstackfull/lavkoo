@@ -60,6 +60,12 @@ class PriceChangeRecorder
         }
     }
 
+    /** The source a work declared for itself, null while nobody did. */
+    public static function declaredSource(): ?string
+    {
+        return self::$source;
+    }
+
     /** The declared source, or the one the authenticated guard implies. */
     public static function currentSource(): string
     {

@@ -20,7 +20,7 @@
     @else
         <header class="k-floor__head">
             <p>{{ translate('opened_most_often') }}<strong>{{ WordsOfTheVisits::of(dimension: 'path', key: (string) $rooms[0]['key']) }} <small>{{ translate('times') }}: <span class="k-num">{{ number_format($rooms[0]['pageviews']) }}</span></small></strong></p>
-            @if ($doors->isNotEmpty())<p>{{ translate('most_come_in_by') }}<strong>{{ WordsOfTheVisits::of(dimension: 'landing_path', key: (string) $doors->sortDesc()->keys()->first()) }} <small class="k-num">{{ round(100 * $doors->max() / $all, 1) }}%</small></strong></p>@endif
+            @if ($doors->isNotEmpty())<p>{{ translate('most_come_in_by') }}<strong>{{ WordsOfTheVisits::of(dimension: 'landing_path', key: (string) $doors->sortDesc()->keys()->first()) }} <small class="k-num">{{ percentInFigures(figure: round(100 * $doors->max() / $all, 1)) }}</small></strong></p>@endif
         </header>
         <ol class="k-floor__plan">
             @foreach (FloorPlan::of(sizes: $sizes, wide: 2.6) as $index => $place)

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\RestAPI\v3\seller;
 use App\Http\Middleware\SellerApiAuthMiddleware;
 use App\Services\Localization\LanguageOfAFolder;
 use App\Services\Marketplace\AccountInTheGrant;
+use App\Services\Marketplace\SellerAgreement;
 use App\Services\Marketplace\SellerDevices;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\SellerMarketTotals;
@@ -12,8 +13,6 @@ use App\Services\Marketplace\SellerPrincipal;
 use App\Services\Marketplace\SellerRevenueCurrency;
 use App\Services\Money\TheStoresExchangeRate;
 use App\Services\Marketplace\PayoutService;
-use App\Contracts\Repositories\ProductRepositoryInterface;
-use App\Contracts\Repositories\ReviewRepositoryInterface;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\API\v3\SellerUpdateRequest;
 use App\Http\Requests\API\v3\ShopInfoUpdateRequest;
@@ -65,16 +64,23 @@ class SellerController extends Controller
     public function __construct(
         private readonly OrderTransactionRepository $orderTransactionRepo,
         private readonly DashboardService           $dashboardService,
-        private readonly ProductRepositoryInterface $productRepo,
-        private readonly ReviewRepositoryInterface  $reviewRepo,
         private readonly WithdrawRequestService     $withdrawRequestService,
         private readonly SellerMarketScope          $markets,
         private readonly WhatABalanceIsCountedIn    $countedIn,
         private readonly SellerDevices              $devices,
         private readonly AccountInTheGrant          $account,
         private readonly SellerRevenueCurrency      $revenueCurrency,
+        private readonly SellerAgreement            $agreement,
     )
     {
+    }
+
+    /** The owner of the shop agrees to the words they were shown. Refused when these are no longer the words that stand there. */
+    public function agree(Request $request): JsonResponse
+    {
+        return $this->agreement->agree(sellerId: $request->seller['id'], source: 'app', shown: $request->string('version')->toString())
+            ? response()->json(['message' => translate('you_agreed_to_the_words_you_sell_under')])
+            : response()->json(['message' => translate('the_words_changed_again_meanwhile_read_them_once_more')], 409);
     }
 
     public function shop_info(Request $request): JsonResponse
@@ -82,7 +88,7 @@ class SellerController extends Controller
         $seller = $request->seller;
 
         $allProductids = $this->markets->productIdsInTheGrant(sellerId: $seller['id'])
-            ?? $this->productRepo->getListWithScope(filters: ['added_by' => 'seller', 'seller_id' => $seller['id']], dataLimit: 'all')->pluck('id')->toArray();
+            ?? Product::withoutGlobalScope('translate')->where(['added_by' => 'seller', 'user_id' => $seller['id']])->pluck('id')->toArray();
         $shop = Shop::where(['seller_id' => $seller['id']])->first();
         $shop['rating'] = round(Review::whereIn('product_id', $allProductids)->avg('rating'), 3);
         $shop['rating_count'] = Review::whereIn('product_id', $allProductids)->count();
@@ -90,12 +96,7 @@ class SellerController extends Controller
         $shop['stock_limit'] = $seller['stock_limit'];
         $shop['total_products'] = count($allProductids);
         $shop['total_orders'] = $this->markets->narrowOrders(Order::where(['seller_is' => 'seller', 'seller_id' => $seller['id']]))->count();
-        $shop['total_reviews'] = $this->reviewRepo->getListWhereIn(filters: [
-            'seller_is' => 'seller',
-            'seller_id' => $seller['id'],
-        ], whereInFilters: [
-            'product_id' => !empty($allProductids) ? $allProductids : [null],
-        ], dataLimit: 'all')->count();
+        $shop['total_reviews'] = $shop['rating_count'];
 
         return response()->json($shop, 200);
     }
@@ -256,6 +257,13 @@ class SellerController extends Controller
             $data->setRelation('wallet', null);
         }
         $data->wallet?->setAttribute('currencies', $this->countedIn->theWalletOfTheShop(sellerId: $seller['id'])->currencyCodes());
+
+        $mayAgree = !$principal instanceof SellerPrincipal || $principal->isOwner();
+        $version = $mayAgree ? $this->agreement->waitsFor(sellerId: $seller['id']) : null;
+        if ($version !== null) {
+            $page = $this->agreement->page();
+            $data['agreement_waits'] = ['version' => $version, 'title' => nameForItsReaders($page->title), 'words' => $page->description];
+        }
 
         $data['free_delivery_features_status'] = getWebConfig(name: 'free_delivery_status');
         $data['free_delivery_responsibility'] = getWebConfig(name: 'free_delivery_responsibility');

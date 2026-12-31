@@ -25,7 +25,8 @@
             </form>
         @endif
         @if ($door)<a class="k-feature__door" href="{{ $door }}">{{ translate('go_to_its_page') }} <x-k.icon name="arrow-out" :size="15" :directional="true" /></a>
-        @elseif ($feature->page === null)<span class="k-feature__none">{{ translate('your_technician_changes_it_on_the_server') }}</span>@endif
+        @elseif ($feature->page === null && !$feature->here)<span class="k-feature__none">{{ translate('your_technician_changes_it_on_the_server') }}</span>@endif
+        @if ($feature->first && !$state->isOn())<p class="k-feature__beware">{{ translate('before_it_is_switched_on') }}: {{ translate($feature->first) }}</p>@endif
         @if ($feature->beware && $feature->switch->stands()[0])<p class="k-feature__beware">{{ translate('if_you_switch_it_off') }}: {{ translate($feature->beware) }}</p>@endif
     </div>
 </li>

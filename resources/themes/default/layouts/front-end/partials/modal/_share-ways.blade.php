@@ -1,5 +1,6 @@
 {{-- The ways a link is passed on, and the link itself to be taken. --}}
-<x-lk.area name="voices" />
+<x-lk.area name="voices" script />
+<button type="button" class="lk-btn is-main lk-share__send" data-lk-send="{{ $link }}"><x-lk.icon name="external" />{{ translate('choose_who_gets_it') }}</button>
 <ul class="lk-share">
     <li><button type="button" class="share-on-social-media" data-action="{{ $link }}" data-social-media-name="api.whatsapp.com/send?text="><i class="fa fa-whatsapp" aria-hidden="true"></i>{{ translate('WhatsApp') }}</button></li>
     <li><button type="button" class="share-on-social-media" data-action="{{ $link }}" data-social-media-name="facebook.com/sharer/sharer.php?u="><i class="fa fa-facebook" aria-hidden="true"></i>{{ translate('Facebook') }}</button></li>

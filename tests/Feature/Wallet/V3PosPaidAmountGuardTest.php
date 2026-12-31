@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use Tests\Feature\Address\ApiAddressTestCase;
+use Tests\Support\BuildsWhatAHandedOverSaleBooks;
 
 /**
  * The seller app's point of sale taking payment from the customer's wallet, through the real route and its middleware.
@@ -19,6 +20,8 @@ use Tests\Feature\Address\ApiAddressTestCase;
  */
 class V3PosPaidAmountGuardTest extends ApiAddressTestCase
 {
+    use BuildsWhatAHandedOverSaleBooks;
+
     private const SELLER_TOKEN = 'seller-pos-token-0123456789abcdefghijklmnop';
     private const SELLER_ID = 5;
     private const CUSTOMER_ID = 7;
@@ -32,6 +35,7 @@ class V3PosPaidAmountGuardTest extends ApiAddressTestCase
         parent::setUp();
 
         $this->createOrderPipelineTables();
+        $this->createWhatAHandedOverSaleBooks();
         Schema::table('sellers', static function (Blueprint $table): void {
             $table->text('auth_token')->nullable();
         });

@@ -13,7 +13,7 @@
                     <x-k.scene name="van" :height="96" :label="translate('free_delivery')" />
                     <strong class="k-ticket__off is-words">{{ translate('free_delivery') }}</strong>
                 @else
-                    <strong class="k-ticket__off" id="discount">{{ $coupon->discount_type=='amount' ? $printed($coupon->discount) : $coupon->discount.'%' }}</strong>
+                    <strong class="k-ticket__off" id="discount">{{ $coupon->discount_type=='amount' ? $printed($coupon->discount) : percentInFigures(figure: $coupon->discount) }}</strong>
                 @endif
                 <span class="k-ticket__name" id="title" dir="auto">{{ $coupon->title }}</span>
                 <span class="k-ticket__for">{{ translate(str_replace('_',' ',$coupon->coupon_type)) }}</span>

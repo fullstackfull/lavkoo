@@ -4,6 +4,7 @@ namespace App\Services\PlatformAdmin;
 
 use App\Enums\PlatformAdmin\AlertCondition;
 use App\Models\InventoryReservation;
+use App\Services\Catalog\ReorderPoint;
 use App\Services\Dashboard\SalesFigures;
 use App\Services\Fulfillment\ProductSource;
 use App\Services\Marketplace\MarketShopFigures;
@@ -1180,7 +1181,7 @@ final class PlatformMarketFigures
     {
         $platformLimit = max(1, (int) getWebConfig(name: 'stock_limit'));
 
-        return "CASE WHEN sellers.stock_limit >= 1 THEN sellers.stock_limit ELSE {$platformLimit} END";
+        return ReorderPoint::sql(otherwise: "CASE WHEN sellers.stock_limit >= 1 THEN sellers.stock_limit ELSE {$platformLimit} END");
     }
 
     /**

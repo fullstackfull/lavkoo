@@ -22,14 +22,20 @@ final class ProfileSettingRegistry
     /** The letters it may be written in: one house of letters, lighter or stronger. */
     public const LETTERS = ['shop', 'fine', 'strong'];
 
+    /** The social networks an address may lead to; the hosts of each are written in `SocialNetworks`. */
+    public const NETWORKS = ['instagram', 'tiktok', 'snapchat', 'youtube', 'x', 'facebook', 'threads', 'telegram', 'whatsapp', 'pinterest', 'linkedin'];
+
     /** What only a small shop of somebody wears. */
     public const WORN_IN_A_STOREFRONT = ['look.colours', 'look.letters'];
 
     /** What turns the profiles or the way in on and off. Only the master role changes these. */
-    public const SWITCHES = ['system', 'door', 'links', self::COMMISSION];
+    public const SWITCHES = ['system', 'door', 'networks', 'following', 'beside', 'links', 'compare', 'trending', 'carry', 'letters', 'open_app', 'quiet', 'steps', 'advice', self::COMMISSION];
 
     /** What people earn. It is written on a page of its own, by {@see Commission\CommissionStage} alone, and never by a draft, a plan or an earlier state of the settings. */
     public const COMMISSION = 'commission';
+
+    /** What one country may say otherwise: what its customers see. The rest is asked for where no country is known. */
+    private const OF_A_COUNTRY = ['system', 'networks', 'following', 'directory', 'show', 'content', 'storefront', 'look', 'limits'];
 
     private const EVERY_STEP = self::SCOPES;
 
@@ -43,10 +49,24 @@ final class ProfileSettingRegistry
         // The way in for a person who looks after the own page, and the most any of them may change there, whatever is written beside their name.
         'door.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'door'],
         'door.applications' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'door'],
+        'door.apply' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'door'],
         'door.words' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => 'door'],
         'door.pictures' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => 'door'],
         'door.look' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => 'door'],
         'door.goods' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => 'door'],
+        'door.networks' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => 'door'],
+
+        // Their accounts on social networks. What a member writes waits for a yes, unless the shop says it need not.
+        'networks.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'networks'],
+        'networks.approved' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => 'networks'],
+        'networks.which' => ['type' => 'multi_choice', 'default' => self::NETWORKS, 'choices' => self::NETWORKS, 'scopes' => ['store'], 'group' => 'networks'],
+
+        // Customers follow them. It is a list and no permission: following somebody sends nothing.
+        'following.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'following'],
+
+        // A picture or a film beside a product of a list. It waits for a yes with the list it stands in.
+        'beside.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'beside'],
+        'beside.what' => ['type' => 'multi_choice', 'default' => BesideAProduct::KINDS, 'choices' => BesideAProduct::KINDS, 'scopes' => ['store'], 'group' => 'beside'],
 
         // What they share and which orders are credited to them. Nothing of it is a payment.
         'links.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'links'],
@@ -57,7 +77,50 @@ final class ProfileSettingRegistry
         'links.wins' => ['type' => 'choice', 'default' => 'code', 'choices' => ['code', 'link'], 'scopes' => ['store'], 'group' => 'links'],
         'links.several' => ['type' => 'choice', 'default' => 'last', 'choices' => ['last', 'first', 'shared'], 'scopes' => ['store'], 'group' => 'links'],
         'links.share_of_the_first' => ['type' => 'int', 'default' => 50, 'min' => 1, 'max' => 99, 'scopes' => ['store'], 'group' => 'links'],
+        'links.enter_code' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'links'],
         'links.least' => ['type' => 'int', 'default' => 5, 'min' => 5, 'max' => 50, 'scopes' => ['store'], 'group' => 'links'],
+
+        // The people of the shop beside each other, for the administration.
+        'compare.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'compare'],
+
+        // Who and what is asked for most, out of the counted figures alone. Below the number nobody is named.
+        'trending.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'trending'],
+        'trending.by' => ['type' => 'choice', 'default' => ProfileTrends::BY_ORDERS, 'choices' => [ProfileTrends::BY_ORDERS, ProfileTrends::BY_OPENINGS], 'scopes' => ['store'], 'group' => 'trending'],
+        'trending.days' => ['type' => 'int', 'default' => 30, 'min' => 7, 'max' => 90, 'scopes' => ['store'], 'group' => 'trending'],
+        'trending.least' => ['type' => 'int', 'default' => 10, 'min' => 5, 'max' => 10000, 'scopes' => ['store'], 'group' => 'trending'],
+
+        // Letters to whoever looks after a page, about that page alone. Each kind is a switch of its own.
+        'letters.accepted' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'letters'],
+        'letters.stopped' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'letters'],
+        'letters.approved' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'letters'],
+        'letters.refused' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'letters'],
+        'letters.figures' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'letters'],
+        'letters.paid' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'letters'],
+
+        // What a page must have beside a name before customers see it. A page that is shown already is not hidden by it.
+        'filled.which' => ['type' => 'multi_choice', 'default' => [], 'choices' => ProfileFilled::EVERY, 'scopes' => ['store', 'type'], 'group' => 'filled'],
+
+        // The words before the addresses of the pages stand among those that open the app of the customers. For an app that knows them.
+        'open_app.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'open_app'],
+
+        // Pages nothing happened on for so long are proposed to be hidden. By themselves they go only where the shop says that too.
+        'quiet.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'quiet'],
+        'quiet.days' => ['type' => 'int', 'default' => 180, 'min' => 30, 'max' => 730, 'scopes' => ['store'], 'group' => 'quiet'],
+        'quiet.by_itself' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'quiet'],
+
+        // A page may say other words and show another picture to search engines and to whoever is sent its address.
+        'search.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'search'],
+
+        // A page of its own for what one country and one theme say otherwise. What was written there holds until it is taken away.
+        'steps.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'steps'],
+
+        // These settings as a file, out of this shop and into another. It holds no person, and nothing changes before somebody has seen what would.
+        'carry.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'carry'],
+
+        // What the figures suggest. Everything is counted here; only the last lets a provider of texts put it into a few sentences, when somebody asks for them.
+        'advice.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'advice'],
+        'advice.seen' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'advice'],
+        'advice.worded' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'advice'],
 
         // What they earn by it. The first two hold the moment they were turned on, because no order of before is ever figured. The shop itself pays nobody.
         'commission.trial' => ['type' => 'moment', 'default' => null, 'scopes' => ['store'], 'group' => self::COMMISSION],
@@ -68,17 +131,23 @@ final class ProfileSettingRegistry
         'commission.less_invitation' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => self::COMMISSION],
         'commission.notes' => ['type' => 'notes', 'default' => ['IQD' => 250.0, 'SYP' => 100.0], 'scopes' => ['store'], 'group' => self::COMMISSION],
 
-        'directory.order' => ['type' => 'choice', 'default' => 'manual', 'choices' => ['manual', 'newest', 'name'], 'scopes' => ['store', 'type'], 'group' => 'directory'],
+        'directory.order' => ['type' => 'choice', 'default' => 'manual', 'choices' => ['manual', 'newest', 'name', ...ProfileTrends::ORDERS], 'scopes' => ['store', 'type'], 'group' => 'directory'],
         'directory.per_page' => ['type' => 'int', 'default' => 24, 'min' => 6, 'max' => 60, 'scopes' => ['store', 'type'], 'group' => 'directory'],
+        'directory.endless' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store', 'type'], 'group' => 'directory'],
         'directory.followers' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store', 'type', 'profile'], 'group' => 'directory'],
 
         'show.type' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store', 'type', 'profile'], 'group' => 'show'],
         'show.headline' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store', 'type', 'profile'], 'group' => 'show'],
         'show.count' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store', 'type', 'profile'], 'group' => 'show'],
         'show.about' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store', 'type', 'profile'], 'group' => 'show'],
+        'show.networks' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store', 'type', 'profile'], 'group' => 'show'],
+        'show.networks_on_card' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store', 'type', 'profile'], 'group' => 'show'],
+        'show.alike' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store', 'type'], 'group' => 'show'],
+        'show.alike_most' => ['type' => 'int', 'default' => 4, 'min' => 2, 'max' => 12, 'scopes' => ['store', 'type'], 'group' => 'show'],
         'show.share' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store', 'type', 'profile'], 'group' => 'show'],
 
         'content.products_max' => ['type' => 'int', 'default' => 60, 'min' => 1, 'max' => 200, 'scopes' => ['store', 'type', 'profile'], 'group' => 'content'],
+        'content.whole_groups' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'content'],
         'content.chosen_by' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store', 'type', 'profile'], 'group' => 'content'],
 
         // The page of somebody as a small shop of its own. It opens where both this and `system.storefronts` say so.
@@ -116,6 +185,12 @@ final class ProfileSettingRegistry
     public static function at(string $scope): array
     {
         return array_filter(self::KEYS, static fn (array $rule): bool => in_array($scope, $rule['scopes'], true));
+    }
+
+    /** @return array<string, array<string, mixed>> */
+    public static function ofACountry(): array
+    {
+        return array_filter(self::at('store'), static fn (array $rule): bool => in_array($rule['group'], self::OF_A_COUNTRY, true));
     }
 
     /**

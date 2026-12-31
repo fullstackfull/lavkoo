@@ -1,7 +1,7 @@
 {
     "body": {
         "limit": 10,
-        "max_price": 45.75,
+        "max_price": 40.75,
         "min_price": 30,
         "offset": 1,
         "products": [

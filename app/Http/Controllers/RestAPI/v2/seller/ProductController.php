@@ -10,6 +10,9 @@ use App\Models\Product;
 use App\Models\Translation;
 use App\Rules\DisallowedExtension;
 use App\Rules\StoredFileNames;
+use App\Services\Marketplace\ProductReview\WhatIsLookedAt;
+use App\Services\Catalog\ProductArchive;
+use App\Services\Catalog\ReorderPoint;
 use App\Services\Marketplace\ShelfAsTheFormOpened;
 use App\Services\Marketplace\ShelfCountedByHand;
 use App\Services\Marketplace\ProductSuspension;
@@ -32,6 +35,7 @@ use App\Services\Catalogue\ProductMoneyUnit;
 use App\Services\Catalog\TheDiscountAProductFormPosts;
 use App\Services\Catalog\TheLocaleListAProductFormPosts;
 use App\Services\Catalog\ProductVariantSku;
+use App\Services\Catalog\WhatACategoryAsksOfAProduct;
 use App\Services\Catalog\TheVariantsASellerFormPosts;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -67,8 +71,7 @@ class ProductController extends Controller
         }
 
         $stockLimit = $seller['stock_limit'] <= 0 ? getWebConfig(name: 'stock_limit') : $seller['stock_limit'];
-        $products = Product::where(['added_by' => 'seller', 'user_id' => $seller->id, 'product_type'=>'physical', 'request_status'=>1])
-                            ->where('current_stock', '<', $stockLimit)
+        $products = ReorderPoint::lowOnly(products: Product::where(['added_by' => 'seller', 'user_id' => $seller->id, 'product_type'=>'physical', 'request_status'=>1]), belowTheShops: (int) $stockLimit)
                             ->paginate($request['limit'], ['*'], 'page', $request['offset']);
 
         $products->map(function ($data) {
@@ -214,6 +217,7 @@ class ProductController extends Controller
         ]);
 
         app(ProductVariantSku::class)->guard(validator: $validator, request: $request, country: $codeScope->countryOfNewProduct(addedBy: 'seller'));
+        app(WhatACategoryAsksOfAProduct::class)->guard(validator: $validator, request: $request);
 
         $brand_setting = getWebConfig(name: 'product_brand');
         if ($brand_setting && empty($request->brand_id)) {
@@ -357,7 +361,7 @@ class ProductController extends Controller
 
         $product->video_provider = 'youtube';
         $product->video_url = $request->video_link;
-        $product->request_status = getWebConfig(name: 'new_product_approval') == 1 ? 0 : 1;
+        $product->request_status = app(WhatIsLookedAt::class)->firstState([$request->category_id, $request->sub_category_id, $request->sub_sub_category_id], (int) $seller['id']);
         $product->status = 0;
         $product->shipping_cost  = $request->product_type == 'physical' ? $this->amountAsStored(typed: $request->shipping_cost) : 0;
         $product->multiply_qty = ($request->product_type == 'physical') ? ($request->multiplyQTY == 1 ? 1 : 0) : 0;
@@ -477,6 +481,7 @@ class ProductController extends Controller
         ]);
 
         app(ProductVariantSku::class)->guard(validator: $validator, request: $request, country: $codeScope->countryOfProduct($product), ignoreProductId: (int) $product->id);
+        app(WhatACategoryAsksOfAProduct::class)->guard(validator: $validator, request: $request, productId: (int) $product->id);
 
         $brand_setting = getWebConfig(name: 'product_brand');
         if ($brand_setting && empty($request->brand_id)) {
@@ -740,10 +745,12 @@ class ProductController extends Controller
         if (!$product) {
             return $this->recordNotFound(code: 'product', message: 'product_not_found');
         }
-        foreach (json_decode($product['images'], true) as $image) {
-            ImageManager::delete('/product/' . $image);
+        if (!app(ProductArchive::class)->keepIfSold(product: $product)) {
+            foreach (json_decode($product['images'], true) as $image) {
+                ImageManager::delete('/product/' . $image);
+            }
+            ImageManager::delete('/product/thumbnail/' . $product['thumbnail']);
         }
-        ImageManager::delete('/product/thumbnail/' . $product['thumbnail']);
         $product->delete();
         FlashDealProduct::where(['product_id' => $id])->delete();
         DealOfTheDay::where(['product_id' => $id])->delete();

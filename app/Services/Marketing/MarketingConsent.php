@@ -46,6 +46,12 @@ final class MarketingConsent
      */
     public const PURPOSE_REFERRAL = 'referral';
 
+    /** A wished product costs less. */
+    public const PURPOSE_PRICE_DROP = 'price_drop';
+
+    /** Would you say how it was? Nobody asked to be asked. */
+    public const PURPOSE_REVIEW_INVITATION = 'review_invitation';
+
     /**
      * Every marketing purpose there is, in the ONE list a whole channel is answered with.
      *
@@ -60,6 +66,8 @@ final class MarketingConsent
         self::PURPOSE_CART_MARKETING,
         self::PURPOSE_BROADCAST,
         self::PURPOSE_REFERRAL,
+        self::PURPOSE_PRICE_DROP,
+        self::PURPOSE_REVIEW_INVITATION,
     ];
 
     public const POLICY_OPT_IN = 'opt_in';

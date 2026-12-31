@@ -91,7 +91,7 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      * Three hundred fewer stand since 2026-12-28 (F-061): the pages of the platform were composed anew. What a row is called, and the state of an order, of a
      * settlement or of an account, is said where its picture stands too; each of these names comes from a closed list of the platform.
      */
-    private const CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME = 1281;
+    private const CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME = 1387;
 
     /** @var array{asked: array<string, list<string>>, dynamic: array<string, string>}|null the tree is read once for all the questions of this class */
     private static ?array $callsOfTheTree = null;

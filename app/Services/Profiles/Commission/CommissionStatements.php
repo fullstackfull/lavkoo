@@ -9,6 +9,7 @@ use App\Models\Profile\ProfileLedgerEntry;
 use App\Models\Profile\ProfileStatement;
 use App\Models\Profile\PublicProfile;
 use App\Services\AuditLogger;
+use App\Services\Profiles\Members\MemberLetters;
 use App\Services\Profiles\ProfileRefusedException;
 use App\Services\Profiles\ProfileSettings;
 use App\Services\Storefront\StorefrontCurrency;
@@ -28,7 +29,7 @@ class CommissionStatements
 
     public function __construct(
         private readonly CommissionStage $stage, private readonly CommissionLedger $ledger, private readonly SecondPerson $second, private readonly ProfileSettings $settings,
-        private readonly StorefrontCurrency $currencies, private readonly AuditLogger $audit,
+        private readonly StorefrontCurrency $currencies, private readonly AuditLogger $audit, private readonly MemberLetters $letters,
     ) {
     }
 
@@ -141,6 +142,7 @@ class CommissionStatements
             referenceType: 'statement', referenceId: $statement->id, note: $statement->reference, by: $statement->paid_by,
         );
         ProfileCommissionLine::query()->where(['statement_id' => $statement->id, 'status' => ProfileCommissionLine::ON_A_STATEMENT])->update(['status' => ProfileCommissionLine::PAID]);
+        $this->letters->paid($statement);
     }
 
     /**

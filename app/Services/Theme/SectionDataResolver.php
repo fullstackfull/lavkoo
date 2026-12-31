@@ -14,12 +14,15 @@ use App\Models\Product;
 use App\Models\Review;
 use App\Models\SocialMedia;
 use App\Services\Marketplace\OutsideSellers;
+use App\Services\Marketplace\ReviewsOfShops;
 use App\Services\Storefront\OrderStorefront;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontPathPrefix;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 /**
  * Supplies the data a themed home section renders.
@@ -40,6 +43,8 @@ class SectionDataResolver
 
     /** How many products a bundle draws — shared with the app's hint so both show one set. */
     public const BUNDLE_LIMIT = 12;
+
+    private const A_SHELF_STANDS_FOR_SECONDS = 600;
 
     /** Settings of a card that travel with it only where its merchant chose them, so that every other card is sent as it always was. */
     private const ONLY_WHERE_ASKED_FOR = ['first_on_phone', 'second_link', 'second_button_text'];
@@ -227,21 +232,37 @@ class SectionDataResolver
         }
 
         return $this->safely(function () use ($limit, $source) {
+            $read = fn (): array => $this->standOn(source: $source, limit: $limit);
+            $series = Cache::remember(storefrontCacheKey(key: CACHE_OF_THE_SHELVES), self::A_SHELF_STANDS_FOR_SECONDS, static fn (): string => Str::random(8));
+            // An empty shelf is asked again each time: its first product is to stand there at once.
+            $ids = rememberInTheLanguageRead(
+                key: storefrontCacheKey(key: implode('|', [CACHE_OF_THE_SHELVES, $series, $source->kind, $source->id, $limit])),
+                keptFor: self::A_SHELF_STANDS_FOR_SECONDS,
+                read: $read,
+            ) ?: $read();
+
             // The card shows the brand under the image; loading it here keeps a rail of ten
             // products at one query instead of eleven.
-            $query = Product::active()->with(self::whatACardTells());
-
-            $query = match ($source->kind) {
-                'best_selling' => $query->withCount('orderDetails')->orderByDesc('order_details_count')->orderBy('id'),
-                'new_arrival'  => $query->latest('id'),
-                'top_rated'    => $query->withAvg('reviews', 'rating')->orderByDesc('reviews_avg_rating')->orderBy('id'),
-                'category'     => $this->scopedToCategory($query, (int) $source->id)->latest('id'),
-                'brand'        => $query->where('brand_id', (int) $source->id)->latest('id'),
-                default        => $query->where('featured', 1)->latest('id'),
-            };
-
-            return $query->take($limit)->get();
+            return $ids === [] ? collect() : Product::active()->with(self::whatACardTells())->whereIn('id', $ids)->get()
+                ->sortBy(static fn (Product $product): int|false => array_search($product->id, $ids, true))->values();
         });
+    }
+
+    /** @return list<int> the products of a shelf in the order they stand in: found once in some minutes, for it is asked of the whole catalogue */
+    private function standOn(ContentSource $source, int $limit): array
+    {
+        $query = Product::active()->withoutGlobalScope('translate');
+
+        $query = match ($source->kind) {
+            'best_selling' => $query->withCount('orderDetails')->orderByDesc('order_details_count')->orderBy('id'),
+            'new_arrival'  => $query->latest('id'),
+            'top_rated'    => $query->withAvg('reviews', 'rating')->orderByDesc('reviews_avg_rating')->orderBy('id'),
+            'category'     => $this->scopedToCategory($query, (int) $source->id)->latest('id'),
+            'brand'        => $query->where('brand_id', (int) $source->id)->latest('id'),
+            default        => $query->where('featured', 1)->latest('id'),
+        };
+
+        return $query->take($limit)->get()->modelKeys();
     }
 
     /** What the card of a product is asked for. A price of the clearance sale is read only while the sale runs, as the basket reads it, and with one question for the whole shelf. */
@@ -356,11 +377,11 @@ class SectionDataResolver
                     ->orWhereHas('seller', fn ($seller) => $seller->where('status', 'approved')->sellsInCurrentStorefront()))
                 ->when(OutsideSellers::areOff(), fn ($query) => $query->where('author_type', 'admin'))
                 ->when($ids !== [], fn ($query) => $query->whereIn('id', $ids), fn ($query) => $query->orderByDesc($this->averageRatingOfAShop())->orderBy('id'))
-                ->with(['seller' => fn ($query) => $query->withCount('orders')
-                    ->with(['product.reviews' => fn ($reviews) => $reviews->active()])])
+                ->with(['seller' => fn ($query) => $query->withCount('orders')])
                 ->take($ids !== [] ? count($ids) : $this->bounded($limit, 24))
-                ->get()
-                ->map(fn ($shop) => $this->withShopStats($shop));
+                ->get();
+            $reviews = ReviewsOfShops::of(sellerIds: $shops->pluck('seller_id'));
+            $shops = $shops->map(fn ($shop) => $this->withShopStats($shop, $reviews[$shop->seller_id] ?? ReviewsOfShops::NONE));
 
             return $ids !== []
                 ? $shops->sortBy(fn ($shop) => array_search($shop->id, $ids, true))->values()
@@ -413,7 +434,7 @@ class SectionDataResolver
     }
 
     /** Rating, review and product counts for a shop card, from the storefront's own service. */
-    private function withShopStats($shop)
+    private function withShopStats($shop, array $reviews)
     {
         $shop->products_count = $this->shopProducts($shop, 24)->count();
 
@@ -427,7 +448,7 @@ class SectionDataResolver
             return $shop;
         }
 
-        return \App\Services\ShopService::calculateReviews($shop);
+        return \App\Services\ShopService::calculateReviews($shop, $reviews);
     }
 
     /** The switch of the product settings: a shop that turned its brands off shows them in no section either, as its menu and its footer already leave them out. */
@@ -506,7 +527,7 @@ class SectionDataResolver
             // creation order — so a section shows the banners in the arrangement the merchant sees in
             // their built-in slot.
             $placement = app(BannerPlacementService::class);
-            $cards = fn () => $placement->narrowToTheStorefront(banners: $ofTheType()->with(['storage']))
+            $cards = fn () => $placement->narrowToTheStorefront(banners: $ofTheType()->with(['storage', 'translations']))
                 ->orderBy('priority')
                 ->orderBy('id')
                 ->take($this->bounded($limit, 24));
@@ -544,10 +565,10 @@ class SectionDataResolver
             'image_mobile' => $banner->mobile_photo
                 ? getStorageImages(path: $banner->mobile_photo_full_url, type: 'banner')
                 : null,
-            'title'       => $banner->title,
-            'subtitle'    => $banner->sub_title,
+            'title'       => $banner->said('title'),
+            'subtitle'    => $banner->said('sub_title'),
             'link'        => app(StorefrontPathPrefix::class)->linkOnThisPage(link: $banner->url),
-            'button_text' => $banner->button_text,
+            'button_text' => $banner->said('button_text'),
             'background'  => $banner->background_color,
             'badge'       => null,
             // Keys the slide-shaped renderers read; a dashboard banner has no per-slide styling,
@@ -904,10 +925,10 @@ class SectionDataResolver
                         'image_mobile' => $row->mobile_photo
                             ? getStorageImages(path: $row->mobile_photo_full_url, type: 'banner')
                             : null,
-                        'title'       => $row->title,
-                        'subtitle'    => $row->sub_title,
+                        'title'       => $row->said('title'),
+                        'subtitle'    => $row->said('sub_title'),
                         'link'        => app(StorefrontPathPrefix::class)->linkOnThisPage(link: $row->url),
-                        'button_text' => $row->button_text,
+                        'button_text' => $row->said('button_text'),
                     ]
                     : null;
             }
@@ -1002,6 +1023,7 @@ class SectionDataResolver
     {
         return $this->safely(fn () => \App\Models\Coupon::where('status', 1)
             ->forStorefront()
+            ->offeredTo(customerId: auth('customer')->id())
             ->whereDate('start_date', '<=', date('Y-m-d'))
             ->whereDate('expire_date', '>=', date('Y-m-d'))
             ->whereIn('coupon_type', ['discount_on_purchase', 'free_delivery'])

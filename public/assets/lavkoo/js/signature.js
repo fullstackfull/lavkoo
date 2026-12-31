@@ -123,12 +123,15 @@
     const open = (id, by = null) => {
         const panel = document.getElementById(id);
         if (!panel || panel.open) return;
-        if (by && panel.classList.contains("is-near")) {
+        const isNear = by && panel.classList.contains("is-near");
+        if (isNear) {
             const box = by.getBoundingClientRect(), wide = Math.min(parseFloat(getComputedStyle(panel).getPropertyValue("--lk-window")) || 380, innerWidth - 32);
             panel.style.setProperty("--lk-x", Math.max(16, Math.min(innerWidth - wide - 16, box.left + box.width / 2 - wide / 2)) + "px");
-            panel.style.setProperty("--lk-y", box.bottom + 12 + "px");
+            panel.style.setProperty("--lk-y", "16px");
         }
         panel.showModal();
+        // Beside its button, and higher where the room under the button is less than it needs.
+        if (isNear) panel.style.setProperty("--lk-y", Math.max(16, Math.min(by.getBoundingClientRect().bottom + 12, innerHeight - panel.offsetHeight - 20)) + "px");
         panel.dispatchEvent(new CustomEvent("lk:open", { bubbles: true }));
         start(panel);
     };
@@ -241,6 +244,24 @@
     addEventListener("pageshow", ({ persisted }) => { if (persisted) document.querySelectorAll(".is-waiting").forEach((button) => waits(button, false)); });
     window.lk = { start, roll, count, follow, say, tip, waits, done, open, shut: (id) => shut(document.getElementById(id)), can, still };
 
+    /* On a slow connection the pictures further down come as sharp as an ordinary screen draws them; what is there or on its way stays as it is. */
+    if (root.classList.contains("lk-slow") && devicePixelRatio > 1) {
+        document.querySelectorAll("img[loading='lazy'][srcset]").forEach((image) => {
+            if (!image.currentSrc && image.clientWidth) image.sizes = `${Math.ceil(image.clientWidth / devicePixelRatio)}px`;
+        });
+    }
+
+    /* The page says when the connection is lost and when it is back. */
+    const network = document.getElementById("text-validate-translate");
+    let lost = null;
+    addEventListener("offline", () => { lost = lost || say(network?.dataset.networkError || "", { kind: "warning", stay: 86400000 }); });
+    addEventListener("online", () => {
+        if (!lost) return;
+        lost();
+        lost = null;
+        say(network?.dataset.networkBack || "");
+    });
+
     /* ---- header and dock ------------------------------------------------------------------------------------------------------------------------------ */
     let last = scrollY, waiting = false;
     const settle = () => {
@@ -280,23 +301,37 @@
         foot.before(corner);
         corner.classList.add("lk-in-page");
     }
-    /* On a phone the page fills the screen, so once it comes to rest the buttons show only where they lie on nothing that is read or pressed. */
+    /* Once the page comes to rest the buttons show only where they lie on nothing that is read or pressed. On a wide page they climb its edge to the next free
+       place first; where the whole edge is taken they stay beside a price or a button rather than on it. */
     const read = "dd, dt, a, button, input, select, textarea, label, p, li, td, h1, h2, h3, h4, h5, h6, [class*='price']";
-    const covers = (one) => {
+    const costly = "button, input, select, textarea, label, .btn, .ml-btn, .lk-btn, [class*='price']";
+    const covers = (one, lift = 0, what = read) => {
         const box = one.getBoundingClientRect();
         if (!box.width) return false;
         return [.1, .5, .9].some((x) => [.1, .5, .9].some((y) => {
-            const under = document.elementsFromPoint(box.left + box.width * x, box.top + box.height * y).find((each) => !corner.contains(each));
-            return under && under.closest(read);
+            const under = document.elementsFromPoint(box.left + box.width * x, box.top - lift + box.height * y).find((each) => !corner.contains(each));
+            return under && under.closest(what);
         }));
+    };
+    const climb = () => {
+        corner.style.removeProperty("--lk-lift");
+        const seen = [...corner.querySelectorAll("a")].filter((one) => getComputedStyle(one).visibility !== "hidden");
+        const free = (what) => [0, 70, 140, 210, 280, 350].find((lift) => !seen.some((one) => covers(one, lift, what)));
+        const lift = free(read) ?? free(costly) ?? 0;
+        if (lift) corner.style.setProperty("--lk-lift", `${lift}px`);
     };
     let rest = 0;
     const stepAside = () => {
         clearTimeout(rest);
         if (!corner || corner.classList.contains("lk-in-page")) return;
-        if (innerWidth > 767) return corner.classList.remove("lk-aside");
+        if (innerWidth > 767) {
+            corner.classList.remove("lk-aside");
+            rest = setTimeout(climb, 220);
+            return;
+        }
+        corner.style.removeProperty("--lk-lift");
         corner.classList.add("lk-aside");
-        rest = setTimeout(() => corner.classList.toggle("lk-aside", [...corner.querySelectorAll("a")].some(covers)), 220);
+        rest = setTimeout(() => corner.classList.toggle("lk-aside", [...corner.querySelectorAll("a")].some((one) => covers(one))), 220);
     };
     addEventListener("scroll", stepAside, { passive: true });
     addEventListener("resize", stepAside, { passive: true });
@@ -573,7 +608,9 @@
             const body = new URLSearchParams({ id: row.dataset.id, quantity: row.dataset.quantity, _token: document.querySelector('meta[name="_token"]').content, ...more });
             row.querySelectorAll("select").forEach((select) => body.set(select.name, select.value));
             const answer = await fetch(document.getElementById(key).dataset.url, { method: "POST", body, headers: { "X-Requested-With": "XMLHttpRequest", Accept: "application/json" } });
-            return answer.ok ? answer.json() : {};
+            const said = answer.ok ? await answer.json() : {};
+            window.adEvents?.tell?.(said.ad_events);
+            return said;
         };
         /* What is in the basket already stays there as it is: adding it again would set its number back. */
         const put = async (item) => {
@@ -640,6 +677,7 @@
     const slides = (frame) => [...frame.querySelectorAll("img")];
     const fetchUpTo = (frame, last) => slides(frame).slice(0, last + 1).forEach((image) => {
         if (!image.dataset.lkSrc) return;
+        if (image.dataset.lkSrcset) image.srcset = image.dataset.lkSrcset;
         image.src = image.dataset.lkSrc;
         delete image.dataset.lkSrc;
     });
@@ -693,7 +731,9 @@
         if (picture.src === wanted) return;
         const loaded = new Image();
         loaded.onload = () => {
-            if (shade.getAttribute("aria-pressed") === String(chosen)) picture.src = wanted;
+            if (shade.getAttribute("aria-pressed") !== String(chosen)) return;
+            picture.removeAttribute("srcset");
+            picture.src = wanted;
         };
         loaded.src = wanted;
     });

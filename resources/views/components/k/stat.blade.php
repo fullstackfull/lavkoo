@@ -23,7 +23,7 @@
             @if ($direction)
                 <span class="k-stat__delta k-stat__delta--{{ $direction }}">
                     <x-k.icon :name="$deltaIcon" :size="13" />
-                    <span class="k-num">{{ ($delta > 0 ? '+' : '') . $delta }}%</span>
+                    <span class="k-num">{{ percentInFigures(figure: ($delta > 0 ? '+' : '') . $delta) }}</span>
                 </span>
             @endif
             @if ($caption)<span class="k-stat__caption">{{ $caption }}</span>@endif

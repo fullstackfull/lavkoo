@@ -78,21 +78,6 @@ class ProfileProducts
         ])->all();
     }
 
-    /**
-     * How many people follow the shop behind each profile, a person once. Nobody follows a person of this shop yet.
-     *
-     * @param Collection<int, PublicProfile> $profiles
-     * @return array<int, int> id of the profile => number
-     */
-    public function followersOf(Collection $profiles): array
-    {
-        $asked = $profiles->filter(fn (PublicProfile $profile): bool => $profile->shop_id !== null && $this->settings->get('directory.followers', profile: $profile));
-        $counts = $asked->isEmpty() ? collect() : DB::table('shop_followers')->whereIn('shop_id', $asked->pluck('shop_id'))
-            ->select('shop_id')->selectRaw('count(distinct user_id) as people')->groupBy('shop_id')->pluck('people', 'shop_id');
-
-        return $asked->mapWithKeys(static fn (PublicProfile $profile): array => [$profile->id => (int) $counts->get($profile->shop_id, 0)])->all();
-    }
-
     /** @return Collection<int, PublicProfile> who recommends a product, each with what they say (`says`) */
     public function whoChose(Product $product, string $surface = 'web'): Collection
     {

@@ -5,6 +5,6 @@
         <p class="lk-join__known">{{ translate('already_have_store') }} <a href="{{ route('vendor.auth.login') }}">{{ translate('sign_in') }}</a></p>
     </div>
     @if (!empty($vendorRegistrationHeader?->image))
-        <img src="{{ getStorageImages(path: imagePathProcessing(imageData: $vendorRegistrationHeader?->image, path: 'vendor-registration-setting'), type: 'product') }}" width="560" height="380" alt="">
+        <img {{ sizedPicture(getStorageImages(path: imagePathProcessing(imageData: $vendorRegistrationHeader?->image, path: 'vendor-registration-setting'), type: 'product'), sizes: '(max-width: 767.98px) 100vw, 560px') }} width="560" height="380" alt="">
     @endif
 </header>

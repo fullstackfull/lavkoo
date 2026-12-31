@@ -306,7 +306,7 @@
                 "message": {
                     "token": "phone-of-the-owner",
                     "data": {
-                        "title": "Message",
+                        "title": "বার্তা",
                         "body": "bd: You have a message",
                         "image": "",
                         "order_id": "",
@@ -320,7 +320,7 @@
                         "notification_from": "customer"
                     },
                     "notification": {
-                        "title": "Message",
+                        "title": "বার্তা",
                         "body": "bd: You have a message"
                     },
                     "apns": {
@@ -338,6 +338,9 @@
             "select * from \"users\" where \"users\".\"id\" = ? limit 1 [1]",
             "select * from \"sellers\" where \"sellers\".\"id\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [1]",
             "select * from \"shops\" where \"shops\".\"seller_id\" in (1) []",
+            "select * from \"sellers\" where \"sellers\".\"id\" = ? limit 1 [1]",
+            "select * from \"shops\" where \"shops\".\"seller_id\" in (1) []",
+            "select * from \"users\" where \"users\".\"id\" = ? limit 1 [1]",
             "select * from \"notification_messages\" where (\"key\" = ? and \"user_type\" = ?) limit 1 [\"message_from_customer\",\"seller\"]",
             "select * from \"translations\" where \"translations\".\"translationable_id\" in (11) and \"translations\".\"translationable_type\" = ? and \"locale\" = ? [\"App\\\\Models\\\\NotificationMessage\",\"bd\"]",
             "insert into \"chattings\" (\"user_id\", \"message\", \"attachment\", \"sent_by_customer\", \"seen_by_customer\", \"seller_id\", \"admin_id\", \"shop_id\", \"seen_by_seller\", \"notification_receiver\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) [1,\"Is it in stock?\",\"[]\",1,1,1,null,2,0,\"seller\",\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]"
@@ -350,7 +353,7 @@
                 "message": {
                     "token": "phone-of-the-owner",
                     "data": {
-                        "title": "Product request approved message",
+                        "title": "পণ্য অনুমোদিত হয়েছে",
                         "body": "bd: Your product was approved",
                         "image": "",
                         "order_id": "",
@@ -372,7 +375,7 @@
                         "recipient_type": ""
                     },
                     "notification": {
-                        "title": "Product request approved message",
+                        "title": "পণ্য অনুমোদিত হয়েছে",
                         "body": "bd: Your product was approved"
                     },
                     "apns": {
@@ -387,11 +390,15 @@
         ],
         "queries": [
             "select * from \"products\" where (\"id\" = ?) limit 1 [71]",
+            "select * from \"products\" where \"products\".\"id\" = ? limit 1 [71]",
+            "select * from \"translations\" where \"translations\".\"translationable_id\" in (71) and \"translations\".\"translationable_type\" = ? and \"locale\" = ? [\"App\\\\Models\\\\Product\",\"en\"]",
+            "select * from \"reviews\" where \"reviews\".\"product_id\" in (71) and \"delivery_man_id\" is null and \"status\" = ? and \"status\" = ? [1,1]",
             "select * from \"products\" where \"products\".\"id\" = ? limit 1 [\"71\"]",
             "select * from \"translations\" where \"translations\".\"translationable_id\" in (71) and \"translations\".\"translationable_type\" = ? and \"locale\" = ? [\"App\\\\Models\\\\Product\",\"en\"]",
             "select * from \"reviews\" where \"reviews\".\"product_id\" in (71) and \"delivery_man_id\" is null and \"status\" = ? and \"status\" = ? [1,1]",
             "update \"products\" set \"request_status\" = ?, \"updated_at\" = ? where \"id\" = ? [1,\"2026-12-23 09:00:00\",71]",
-            "select * from \"sellers\" where (\"id\" = ?) and \"sellers\".\"deleted_at\" is null limit 1 [1]",
+            "select * from \"products\" where \"products\".\"id\" = ? limit 1 [71]",
+            "select * from \"sellers\" where \"sellers\".\"id\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [1]",
             "select * from \"notification_messages\" where (\"key\" = ? and \"user_type\" = ?) limit 1 [\"product_request_approved_message\",\"seller\"]",
             "select * from \"translations\" where \"translations\".\"translationable_id\" in (12) and \"translations\".\"translationable_type\" = ? and \"locale\" = ? [\"App\\\\Models\\\\NotificationMessage\",\"bd\"]"
         ]
@@ -428,7 +435,7 @@
                 "message": {
                     "token": "phone-of-the-owner",
                     "data": {
-                        "title": "Withdraw request denied",
+                        "title": "প্রত্যাহারের অনুরোধ অনুমোদিত হয়নি",
                         "body": "bd: Your withdrawal was decided",
                         "image": "",
                         "order_id": "",
@@ -450,7 +457,7 @@
                         "recipient_type": ""
                     },
                     "notification": {
-                        "title": "Withdraw request denied",
+                        "title": "প্রত্যাহারের অনুরোধ অনুমোদিত হয়নি",
                         "body": "bd: Your withdrawal was decided"
                     },
                     "apns": {
@@ -507,6 +514,11 @@
                                 "sound": "default"
                             }
                         }
+                    },
+                    "android": {
+                        "notification": {
+                            "channel_id": "offers"
+                        }
                     }
                 }
             },
@@ -535,6 +547,11 @@
                             "aps": {
                                 "sound": "default"
                             }
+                        }
+                    },
+                    "android": {
+                        "notification": {
+                            "channel_id": "offers"
                         }
                     },
                     "condition": "'sixvalley_SA' in topics && !('sixvalley' in topics)"
@@ -806,6 +823,9 @@
             "select * from \"users\" where \"users\".\"id\" = ? limit 1 [3]",
             "select * from \"sellers\" where \"sellers\".\"id\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [1]",
             "select * from \"shops\" where \"shops\".\"seller_id\" in (1) []",
+            "select * from \"sellers\" where \"sellers\".\"id\" = ? limit 1 [1]",
+            "select * from \"shops\" where \"shops\".\"seller_id\" in (1) []",
+            "select * from \"users\" where \"users\".\"id\" = ? limit 1 [3]",
             "select * from \"notification_messages\" where (\"key\" = ? and \"user_type\" = ?) limit 1 [\"message_from_customer\",\"seller\"]",
             "select * from \"translations\" where \"translations\".\"translationable_id\" in (11) and \"translations\".\"translationable_type\" = ? and \"locale\" = ? [\"App\\\\Models\\\\NotificationMessage\",\"en\"]",
             "insert into \"chattings\" (\"user_id\", \"message\", \"attachment\", \"sent_by_customer\", \"seen_by_customer\", \"seller_id\", \"admin_id\", \"shop_id\", \"seen_by_seller\", \"notification_receiver\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) [3,\"Is it in stock?\",\"[]\",1,1,1,null,2,0,\"seller\",\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]"
@@ -913,7 +933,9 @@
             "select * from \"sellers\" where (\"status\" = ?) and \"auth_token\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [\"approved\",\"the-owner-of-shop-one-signed-in-to-the-app\"]",
             "select * from \"sellers\" where (\"id\" = ?) and \"sellers\".\"deleted_at\" is null limit 1 [1]",
             "update \"sellers\" set \"f_name\" = ?, \"l_name\" = ?, \"bank_name\" = ?, \"branch\" = ?, \"account_no\" = ?, \"holder_name\" = ?, \"phone\" = ?, \"password\" = ?, \"image\" = ?, \"updated_at\" = ? where (\"id\" = ?) and \"sellers\".\"deleted_at\" is null [\"Owner\",\"One\",null,null,null,null,\"a-number-ending-01\",\"a-password\",null,\"2026-12-23 09:00:00\",1]",
-            "update \"sellers\" set \"auth_token\" = ?, \"updated_at\" = ? where (\"id\" = ?) and \"sellers\".\"deleted_at\" is null [\"rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\",\"2026-12-23 09:00:00\",1]"
+            "select * from \"sellers\" where \"sellers\".\"id\" = ? and \"sellers\".\"deleted_at\" is null limit 1 [1]",
+            "update \"sellers\" set \"remember_token\" = ?, \"auth_token\" = ? where \"id\" = ? [\"rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\",null,1]",
+            "update \"sellers\" set \"auth_token\" = ? where \"id\" = ? [\"rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\",1]"
         ]
     },
     "the owner signs out": {

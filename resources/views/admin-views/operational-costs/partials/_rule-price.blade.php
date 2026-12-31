@@ -22,7 +22,7 @@
     @case(CalcMethod::Percent)
     @case(CalcMethod::PercentPlusFixed)
         <p class="k-rule-price">
-            <b class="k-num">{{ CostFormat::figure($params['percent'] ?? null) }}%</b>
+            <b class="k-num">{{ percentInFigures(figure: CostFormat::figure($params['percent'] ?? null)) }}</b>
             @if ($method === CalcMethod::PercentPlusFixed)<i aria-hidden="true">+</i><b class="k-num">{{ $money($params['amount'] ?? null) }}</b>@endif
             <span>{{ translate($method->labelKey()) }}</span>
             @isset($params['min'])<small>{{ translate('rule_minimum_charge') }}: <span class="k-num">{{ $money($params['min']) }}</span></small>@endisset
@@ -77,7 +77,7 @@
                         : (isset($tier['to']) ? translate('rule_tier_of_value_from_to') : translate('rule_tier_of_value_from_on'));
                 @endphp
                 <li><span>{{ CostLabels::filled($sentence, $between) }}</span>
-                    <b class="k-num">{{ isset($tier['percent']) ? CostFormat::figure($tier['percent']) . '%' : $money($tier['amount'] ?? null) }}</b>
+                    <b class="k-num">{{ isset($tier['percent']) ? percentInFigures(figure: CostFormat::figure($tier['percent'])) : $money($tier['amount'] ?? null) }}</b>
                     @if ($isCounted)<small>{{ CostLabels::of('tier_mode', $tier['mode'] ?? 'flat') }}</small>@endif</li>
             @endforeach
         </ol>

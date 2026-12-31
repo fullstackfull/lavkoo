@@ -4,6 +4,7 @@ namespace App\Services\Analytics\Support;
 
 use App\Services\Analytics\Analytics;
 use App\Services\Analytics\AnalyticsEvent;
+use App\Services\Analytics\WayToTheBasket;
 use Illuminate\Http\Request;
 
 /**
@@ -25,7 +26,7 @@ use Illuminate\Http\Request;
  */
 class ClientEventIngest
 {
-    public function __construct(private readonly Analytics $analytics)
+    public function __construct(private readonly Analytics $analytics, private readonly WayToTheBasket $way)
     {
     }
 
@@ -33,8 +34,9 @@ class ClientEventIngest
      * Record the acceptable events in a payload. Returns how many were kept.
      *
      * @param  mixed  $events  whatever the client sent under `events`
+     * @param  bool  $isFromAnApp  whose checkout is one page the shop does not see; the website's is seen by the shop itself
      */
-    public function ingest(mixed $events, Request $request): int
+    public function ingest(mixed $events, Request $request, bool $isFromAnApp = false): int
     {
         if (!is_array($events)) {
             return 0;
@@ -48,7 +50,14 @@ class ClientEventIngest
                 continue;
             }
 
-            if (!AnalyticsEvent::isClientAllowed($event['name'])) {
+            if ($isFromAnApp && isset(AnalyticsEvent::CHECKOUT_STEPS[$event['name']])) {
+                $this->analytics->checkoutStep(step: AnalyticsEvent::CHECKOUT_STEPS[$event['name']]);
+                $kept++;
+
+                continue;
+            }
+
+            if (!AnalyticsEvent::isClientAllowed($event['name']) || ($event['name'] === AnalyticsEvent::SECTION_CLICKED && !$this->way->isFollowed())) {
                 continue;
             }
 
@@ -82,11 +91,12 @@ class ClientEventIngest
             'entity_type' => isset($event['entity_type']) && is_string($event['entity_type'])
                 ? mb_substr($event['entity_type'], 0, 24)
                 : null,
-            // An entity id is a database key — digits — with one named exception: campaign
-            // overlay sections report as campaign-{id}, the only non-numeric identity the theme
-            // deliberately emits. Anything else in that column is somebody probing.
+            // An entity id is a database key — digits — with two named exceptions: campaign
+            // overlay sections report as campaign-{id}, and the parts of a page no theme arranges
+            // by their names. Anything else in that column is somebody probing.
             'entity_id' => isset($event['entity_id'])
-                && preg_match('/^(?:\d{1,18}|campaign-\d{1,18})$/', (string) $event['entity_id'])
+                && is_scalar($event['entity_id'])
+                && (preg_match('/^(?:\d{1,18}|campaign-\d{1,18})$/', (string) $event['entity_id']) || isset(WayToTheBasket::PARTS[$event['entity_id']]))
                 ? (string) $event['entity_id']
                 : null,
             'path' => isset($event['path']) && is_string($event['path']) ? mb_substr($event['path'], 0, 300) : null,

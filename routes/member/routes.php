@@ -19,6 +19,7 @@ Route::prefix('my-page')->name('member.')->middleware('maintenance_mode')->group
     Route::controller(OwnPageController::class)->middleware('member')->group(function () {
         Route::get('/', 'page')->name('page');
         Route::post('/', 'savePage')->name('page.save');
+        Route::post('networks', 'saveNetworks')->middleware('member:networks')->name('networks.save');
         Route::get('look', 'look')->middleware('member:look')->name('look');
         Route::post('look', 'saveLook')->middleware('member:look')->name('look.save');
         Route::middleware('member:goods')->group(function () {
@@ -29,6 +30,8 @@ Route::prefix('my-page')->name('member.')->middleware('maintenance_mode')->group
         });
         Route::get('links', 'links')->name('links');
         Route::post('links', 'makeLink')->name('links.make');
+        Route::post('share', 'share')->name('share');
+        Route::get('advice', 'advice')->name('advice');
         Route::get('earnings', 'earnings')->name('earnings');
         Route::get('password', 'password')->name('password');
         Route::post('password', 'changePassword')->middleware('throttle:auth')->name('password.save');

@@ -108,6 +108,11 @@ $(".view_more_button").on("click", function () {
 
 let loadReviewCount = 1;
 
+$("#product-review-sort").on("change", function () {
+    loadReviewCount = 0;
+    loadReviewOnDetailsPage();
+});
+
 function loadReviewOnDetailsPage() {
     $.ajaxSetup({
         headers: {
@@ -120,11 +125,13 @@ function loadReviewOnDetailsPage() {
         data: {
             product_id: $("#products-details-page-data").data("id"),
             offset: loadReviewCount,
+            sort: $("#product-review-sort").val(),
         },
         beforeSend: () => window.lk && window.lk.waits(document.querySelector(".view_more_button")),
         complete: () => window.lk && window.lk.waits(document.querySelector(".view_more_button"), false),
         error: sayItFailed,
         success: function (data) {
+            if (loadReviewCount === 0) $("#product-review-list").empty();
             loadReviewCount++;
             const alreadyThere = $(".show-instant-image").length;
             $("#product-review-list").append(data.productReview);

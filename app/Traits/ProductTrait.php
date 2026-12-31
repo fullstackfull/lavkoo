@@ -5,11 +5,10 @@ namespace App\Traits;
 use App\Models\CategoryShippingCost;
 use App\Models\DigitalProductVariation;
 use App\Models\Product;
-use App\Models\RestockProduct;
-use App\Models\RestockProductCustomer;
 use App\Models\ShippingMethod;
 use App\Models\ShippingType;
 use App\Models\Storage;
+use App\Services\CustomerMessages\StockCameBack;
 use App\Services\ProductService;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
 
@@ -92,49 +91,11 @@ trait ProductTrait
         ];
     }
 
+    /** Whoever waited for this product is told, when what they waited for is there again. */
     public function updateRestockRequestListAndNotify(object|array $product, object|array $updatedProduct): void
     {
-        $productVariation = json_decode($product['variation'], true) ?? [];
-        $productUpdateVariation = json_decode($updatedProduct['variation'], true) ?? [];
-
-        if (count($productUpdateVariation) > 0) {
-            foreach ($productUpdateVariation as $productUpdateVariant) {
-                $restockRequest = RestockProduct::with(['product'])->where(['product_id' => $product['id'], 'variant' => $productUpdateVariant['type']])->first();
-                foreach ($productVariation as $variation) {
-                    if ($restockRequest && $variation['qty'] == 0 && $productUpdateVariant['qty'] > 0) {
-                        RestockProduct::where(['id' => $restockRequest['id']])->delete();
-                        RestockProductCustomer::where(['restock_product_id' => $restockRequest['id']])->delete();
-                        $this->productService->sendRestockProductNotification(restockRequest: $restockRequest, type: 'restocked');
-                    }
-                }
-            }
-        }
-
-        $isVariationChange = false;
-        if (count($productUpdateVariation) > 0 || count($productVariation) > 0) {
-            $originalTypes = array_column($productVariation, 'type') ?? [];
-            $updatedTypes = array_column($productUpdateVariation, 'type') ?? [];
-
-            ksort($originalTypes);
-            ksort($updatedTypes);
-
-            if (empty($originalTypes) || empty($updatedTypes)) {
-                $isVariationChange = true;
-            } else {
-                $isVariationChange = array_diff($originalTypes, $updatedTypes) || array_diff($updatedTypes, $originalTypes);
-            }
-        }
-
-        if (($product['current_stock'] <= 0 && $updatedProduct['current_stock'] > 0 && count($productUpdateVariation) <= 0) || $isVariationChange) {
-            $restockRequestList = RestockProduct::with(['product'])->where(['product_id' => $product['id']])->get();
-            foreach ($restockRequestList as $restockRequest) {
-                RestockProduct::where(['id' => $restockRequest['id']])->delete();
-                RestockProductCustomer::where(['restock_product_id' => $restockRequest['id']])->delete();
-                $this->productService->sendRestockProductNotification(restockRequest: $restockRequest, type: 'update');
-            }
-        }
+        app(StockCameBack::class)->look(productId: (int) $updatedProduct['id']);
     }
-
 
     public function getProductWithAllDetails(int $id): mixed
     {

@@ -4,13 +4,22 @@ namespace App\Providers;
 
 use App\Events\OrderChangedStatus;
 use App\Events\ProductStockMoved;
+use App\Models\Attribute;
+use App\Observers\ProductTrailObserver;
+use App\Services\Catalog\ShelfNews;
+use App\Events\RefundEvent;
+use App\Services\CustomerMessages\OrderLetters;
 use App\Services\Marketplace\TellTheSellersSystem;
 use App\Services\Profiles\Commission\SecondPerson;
+use App\Services\Search\ProductsToIndex;
 use Illuminate\Support\Facades\Event;
 use App\Models\Admin;
 use App\Models\AdminRole;
 use App\Models\ApprovalRequest;
 use App\Models\Banner;
+use App\Models\CommissionRule;
+use App\Models\Brand;
+use App\Models\Category;
 use App\Models\Coupon;
 use App\Models\DealOfTheDay;
 use App\Models\FeatureDeal;
@@ -30,11 +39,13 @@ use App\Models\WithdrawalMethod;
 use App\Observers\AuditTrailObserver;
 use App\Observers\AutomationClaimObserver;
 use App\Observers\MarketShadowWriteObserver;
+use App\Observers\ProductCameBackObserver;
 use App\Observers\ProductPriceObserver;
 use App\Observers\ProductSearchIndexObserver;
 use App\Observers\ProductStockObserver;
 use App\Observers\SellerWebhookEventObserver;
 use App\Observers\StorefrontLegalDocumentObserver;
+use App\Services\CustomerMessages\StockCameBack;
 use Illuminate\Support\ServiceProvider;
 
 class ObserverServiceProvider extends ServiceProvider
@@ -44,7 +55,7 @@ class ObserverServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(ProductsToIndex::class);
     }
 
     /**
@@ -65,9 +76,19 @@ class ObserverServiceProvider extends ServiceProvider
             ProductSearchIndexObserver::class,
             ProductPriceObserver::class,
             ProductStockObserver::class,
+            ProductCameBackObserver::class,
             SellerWebhookEventObserver::class,
             AutomationClaimObserver::class,
         ]);
+
+        // The name of a brand or a category is a word its products are looked for by.
+        foreach ([Brand::class, Category::class] as $named) {
+            $named::updated(static function (Brand|Category $changed): void {
+                if ($changed->wasChanged('name')) {
+                    app(ProductsToIndex::class)->add(type: $changed::class, ids: [$changed->id]);
+                }
+            });
+        }
 
         // A seller's webhooks are raised from the model rather than from the call sites, for the
         // same reason the price history is: an order's status is written from the admin panel, the
@@ -78,6 +99,13 @@ class ObserverServiceProvider extends ServiceProvider
         VendorPayoutRequest::observe(SellerWebhookEventObserver::class);
         Event::listen(OrderChangedStatus::class, [TellTheSellersSystem::class, 'orderChangedStatus']);
         Event::listen(ProductStockMoved::class, [TellTheSellersSystem::class, 'productStockMoved']);
+        Event::listen(ProductStockMoved::class, [ShelfNews::class, 'heard']);
+
+        // The same two doors for what the customer is told: whoever waited for a product, and whoever's order moved.
+        Event::listen(ProductStockMoved::class, [StockCameBack::class, 'productStockMoved']);
+        Order::observe(OrderLetters::class);
+        Event::listen(OrderChangedStatus::class, [OrderLetters::class, 'orderChangedStatus']);
+        Event::listen(RefundEvent::class, [OrderLetters::class, 'refundMoved']);
 
         // The business-page lists of the storefronts are built from their legal texts, so a text saved or deleted through the model clears them.
         StorefrontLegalDocument::observe(StorefrontLegalDocumentObserver::class);
@@ -100,9 +128,11 @@ class ObserverServiceProvider extends ServiceProvider
             Coupon::class, FlashDeal::class, DealOfTheDay::class, FeatureDeal::class,
             Banner::class, MostDemanded::class, StockClearanceSetup::class,
             OfflinePaymentMethod::class, WithdrawalMethod::class, PaymentGatewayAccount::class,
-            AdminRole::class, Admin::class,
+            AdminRole::class, Admin::class, CommissionRule::class,
+            Category::class, Brand::class, Attribute::class,
         ] as $audited) {
             $audited::observe(AuditTrailObserver::class);
         }
+        Product::observe(ProductTrailObserver::class);
     }
 }

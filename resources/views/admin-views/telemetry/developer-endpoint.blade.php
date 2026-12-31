@@ -181,7 +181,7 @@
                             <h3>{{ translate('versions_of_the_app_in_the_hands_of_customers') }}</h3>
                             <ul class="k-bars">
                                 @foreach ($endpoint['callers']['versions'] as $caller)
-                                    <li><span class="k-bars__name"><bdi>{{ $caller['version'] }}</bdi></span><b class="k-bars__value k-num">{{ $caller['share'] }}%</b><span class="k-bars__track"><i style="--k-share: {{ $caller['share'] / 100 }}"></i></span></li>
+                                    <li><span class="k-bars__name"><bdi>{{ $caller['version'] }}</bdi></span><b class="k-bars__value k-num">{{ percentInFigures(figure: $caller['share']) }}</b><span class="k-bars__track"><i style="--k-share: {{ $caller['share'] / 100 }}"></i></span></li>
                                 @endforeach
                             </ul>
                             <p class="k-note">{{ translate('this_is_the_mix_of_the_whole_shop_not_of_this_endpoint_alone') }}</p>

@@ -10,9 +10,10 @@
         ],
         "forms": [
             "admin.seo-settings.error-logs.delete-selected-error-logs",
-            "admin.seo-settings.error-logs.index"
+            "admin.seo-settings.error-logs.index",
+            "admin.seo-settings.error-logs.recording"
         ],
-        "fields": 6,
+        "fields": 7,
         "old look": 0,
         "state": "composed",
         "composed": "addresses visitors asked for in vain, each a road that ends nowhere until it is led to a page; many can be chosen and deleted"

@@ -334,7 +334,7 @@ $mayAdvertise = app(PrivacyGate::class)->allows(request());
             + app(ProfilesInTheApp::class)->toldToTheApps()
             // And which features work here at this moment, as the page of the features in the panel has it, so that an app shows or hides them by one list.
             // The settings above keep their names and their answers. How a protection stands is not among them.
-            + ['features' => app(FeatureStates::class)->toldToTheApps()]);
+            + app(FeatureStates::class)->toldToTheApps());
     }
 
     /** @return array{storefront_pay_later_methods?: \Illuminate\Support\Collection} */
@@ -464,6 +464,6 @@ $mayAdvertise = app(PrivacyGate::class)->allows(request());
         }
 
         // Copies, because the pages came out of the cache the website reads the same rows from.
-        return $businessPages->map(static fn (BusinessPage $page): BusinessPage => (clone $page)->setAttribute('title', nameForItsReaders($page->title)))->values();
+        return $businessPages->map(static fn (BusinessPage $page): BusinessPage => (clone $page)->setAttribute('title', nameForItsReaders($page->said('title')))->unsetRelation('translations'))->values();
     }
 }

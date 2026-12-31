@@ -7,11 +7,26 @@
     <x-k.area name="people" />
     <div class="content container-fluid k-people">
         @if ($step === 'store')
-            <x-k.page-header :title="translate('look_and_settings')" :subtitle="translate('what_holds_for_every_profile_of_the_shop')" />
+            <x-k.page-header :title="translate('look_and_settings')" :subtitle="translate('what_holds_for_every_profile_of_the_shop')">
+                @php $__withFile = $maySwitch && app(\App\Services\Profiles\Carry\BringSettingsIn::class)->isOn(); @endphp
+                @if ($withPlaces || $__withFile)
+                    <x-slot:actions>
+                        @if ($withPlaces)<a class="k-btn k-btn--secondary" href="{{ route('admin.profiles.steps.index') }}"><x-k.icon name="map" :size="16" /> {{ translate('settings_of_a_country_and_of_a_theme') }}</a>@endif
+                        @if ($__withFile)<a class="k-btn k-btn--secondary" href="{{ route('admin.profiles.settings-file.index') }}"><x-k.icon name="file" :size="16" /> {{ translate('these_settings_as_a_file') }}</a>@endif
+                    </x-slot:actions>
+                @endif
+            </x-k.page-header>
             @include('admin-views.profiles._head', ['at' => 'settings'])
         @else
-            <x-k.page-header :title="$called" :subtitle="$step === 'type' ? translate('what_holds_for_everybody_of_this_type') : translate('what_holds_for_this_profile_alone')"
-                             :back="$step === 'type' ? route('admin.profiles.types.index') : route('admin.profiles.edit', $id)" :backLabel="$step === 'type' ? translate('types_and_their_names') : $called" />
+            @php
+                [$__holds, $__back, $__backTo] = match ($step) {
+                    'type' => [translate('what_holds_for_everybody_of_this_type'), route('admin.profiles.types.index'), translate('types_and_their_names')],
+                    'profile' => [translate('what_holds_for_this_profile_alone'), route('admin.profiles.edit', $id), $called],
+                    'country' => [translate('what_customers_of_this_country_see_otherwise'), route('admin.profiles.steps.index'), translate('settings_of_a_country_and_of_a_theme')],
+                    'theme' => [translate('what_is_otherwise_while_customers_see_this_theme'), route('admin.profiles.steps.index'), translate('settings_of_a_country_and_of_a_theme')],
+                };
+            @endphp
+            <x-k.page-header :title="$called" :subtitle="$__holds" :back="$__back" :backLabel="$__backTo" />
         @endif
 
         @php $__address = $step === 'store' ? [] : ['step' => $step, 'id' => $id]; @endphp

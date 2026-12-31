@@ -18,12 +18,16 @@ use App\Services\Analytics\Reporting\VisitsOverTime;
 use App\Services\Analytics\Reporting\WaysThroughTheShop;
 use App\Services\Analytics\Reporting\WhatEachCurrencyTook;
 use App\Services\Analytics\Reporting\WhatEachWayEarned;
+use App\Services\Analytics\Reporting\WhatThePartsSold;
 use App\Services\Analytics\Reporting\WhenTheShopIsBusy;
+use App\Services\Analytics\Reporting\WhoBuysAgain;
 use App\Services\Analytics\Reporting\Window;
+use App\Services\Analytics\WayToTheBasket;
 use App\Services\BannerService;
 use App\Services\OperationalCosts\Reports\CsvExporter;
 use App\Services\Platform\Policy;
 use App\Services\Privacy\FormerlyClosedAccounts;
+use App\Services\Search\WordsOfTheSearch;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -139,6 +143,33 @@ class AnalyticsController extends BaseController
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
+    /** The buyers by the month and by the source of their first purchase, every currency by itself. */
+    public function exportBuyers(WhoBuysAgain $buyers, CsvExporter $exporter): StreamedResponse|RedirectResponse
+    {
+        if (!$this->permissions->can(AnalyticsPermissionService::EXPORT)) {
+            return back();
+        }
+
+        $rows = [];
+
+        foreach ($buyers->inEachCurrency() as $code => $of) {
+            foreach (['months' => 'first_month', 'sources' => 'first_source'] as $kind => $name) {
+                foreach ($of[$kind] as $key => $row) {
+                    $rows[] = [
+                        $code, $name, $key, $row['buyers'], $row['again'], (string) $row['again_pct'], $row['purchases'], $row['days_between'] === null ? null : (string) $row['days_between'],
+                        amountForAFile(amount: $row['spent'], currencyCode: $code), amountForAFile(amount: $row['worth'], currencyCode: $code),
+                    ];
+                }
+            }
+        }
+
+        return response()->streamDownload(static function () use ($exporter, $rows): void {
+            $exporter->write(fopen('php://output', 'wb'), [
+                'currency', 'by', 'first_purchase', 'buyers', 'bought_again', 'bought_again_pct', 'purchases', 'days_between_purchases', 'spent', 'spent_per_buyer',
+            ], $rows);
+        }, 'buyers-' . now()->toDateString() . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
     /**
      * Create a campaign link.
      *
@@ -229,6 +260,20 @@ class AnalyticsController extends BaseController
         return Window::askedBy(request: $request);
     }
 
+    /** @return array<string, mixed> */
+    private function searchData(Window $window): array
+    {
+        $unanswered = $this->reporting->breakdown($window, 'search_no_results', 50);
+
+        return [
+            'terms' => $this->reporting->breakdown($window, 'search_term', 50),
+            'no_results' => $unanswered,
+            'words' => $this->permissions->can(AnalyticsPermissionService::SETTINGS)
+                ? app(WordsOfTheSearch::class)->toShow(unanswered: collect($unanswered['rows'] ?? [])->sortByDesc('events')->pluck('key')->map(strval(...)))
+                : null,
+        ];
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -285,10 +330,7 @@ class AnalyticsController extends BaseController
                 'banners' => $this->withBannerNames($this->reporting->breakdown($window, 'banner', 30)),
                 'sections' => $this->withSectionNames($this->reporting->breakdown($window, 'theme_section', 30)),
             ],
-            'search' => [
-                'terms' => $this->reporting->breakdown($window, 'search_term', 50),
-                'no_results' => $this->reporting->breakdown($window, 'search_no_results', 50),
-            ],
+            'search' => $this->searchData($window),
             'vendors' => [
                 'shops' => $this->things->named($this->reporting->breakdown($window, 'vendor', 40), 'vendor'),
                 // Storefront numbers and operational state on one screen: a shop whose traffic is
@@ -308,6 +350,8 @@ class AnalyticsController extends BaseController
                 'earned' => $this->earnedBy('source', $window),
                 'earned_by_campaign' => $this->earnedBy('campaign', $window),
             ],
+            'buyers' => $this->buyersData($request),
+            'parts' => ['is_followed' => app(WayToTheBasket::class)->isFollowed(), 'parts' => $this->reporting->ready() ? app(WhatThePartsSold::class)->of($window) : []],
             'timing' => [
                 'busy' => $this->reporting->ready() ? app(WhenTheShopIsBusy::class)->of($window) : null,
                 'hours' => $this->reporting->breakdown($window, 'hour', 24),
@@ -395,6 +439,19 @@ class AnalyticsController extends BaseController
         }
 
         return $breakdown;
+    }
+
+    /** @return array{buyers: array<string, array<string, mixed>>, money: string|null, may_export: bool} the currency that was asked for, else the one with the most buyers */
+    private function buyersData(Request $request): array
+    {
+        $buyers = app(WhoBuysAgain::class)->inEachCurrency();
+        $asked = $request->query('money');
+
+        return [
+            'buyers' => $buyers,
+            'money' => is_string($asked) && isset($buyers[$asked]) ? $asked : array_key_first($buyers),
+            'may_export' => $this->permissions->can(AnalyticsPermissionService::EXPORT),
+        ];
     }
 
     /** @return array<string, array<string, array{orders: int, revenue: float}>> what was taken over each of the ways, in each currency by itself */

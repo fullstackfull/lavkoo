@@ -89,7 +89,7 @@
                     <div class="k-weights">
                         <strong dir="auto">{{ $experiment->name }}</strong>
                         <span class="k-weights__bar" aria-hidden="true">@foreach ($experiment->variantRows() as $variant)<i style="--of: {{ (int) ($variant['weight'] ?? 0) }}"></i>@endforeach</span>
-                        <small>@foreach ($experiment->variantRows() as $variant)<bdi dir="ltr">{{ $variant['key'] ?? '?' }} {{ $variant['weight'] ?? 0 }}%</bdi> @endforeach</small>
+                        <small>@foreach ($experiment->variantRows() as $variant)<bdi dir="ltr">{{ $variant['key'] ?? '?' }} {{ percentInFigures(figure: $variant['weight'] ?? 0) }}</bdi> @endforeach</small>
                     </div>
                 @empty
                     <p class="k-dressing__none">{{ translate('no_experiment_is_running') }}</p>

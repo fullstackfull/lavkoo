@@ -5,6 +5,9 @@
     $__head = $head ?? [];
     $__eyebrow = ($s['eyebrow'] ?? '') ?: ($__head['eyebrow'] ?? '');
     $__title = ($s['title'] ?? '') ?: ($__head['title'] ?? '');
+    // The small line over a title that says the same words is not said twice, however their vowel signs and capitals are written.
+    $__plain = static fn (string $words): string => mb_strtolower(trim((string) preg_replace(['~\p{Mn}+~u', '~\s+~u'], ['', ' '], $words)));
+    $__eyebrow = $__title !== '' && $__plain($__eyebrow) === $__plain($__title) ? '' : $__eyebrow;
     $__under = ($s['subtitle'] ?? '') ?: ($__head['subtitle'] ?? '');
     $__row = $__head['row'] ?? ($rowId ?? null);
     $__across = $__row || !empty($__head['way']) || !empty($__head['pause']);

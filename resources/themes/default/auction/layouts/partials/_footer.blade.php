@@ -155,7 +155,7 @@
                                             </a>
                                         </li>
                                     @endif
-                                    @if($web_config['flash_deals'] && count($web_config['flash_deals_products']) > 0)
+                                    @if($web_config['flash_deals'] && $web_config['has_flash_deal_products'])
                                         <li class="widget-list-item text-capitalize mb-1">
                                             <a class="widget-list-link"
                                                href="{{ route('flash-deals',['id' => $web_config['flash_deals']['id']]) }}">

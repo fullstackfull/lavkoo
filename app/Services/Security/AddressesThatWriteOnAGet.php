@@ -99,10 +99,20 @@ final class AddressesThatWriteOnAGet
             'payment/stripe/success',
         ],
         'The app opens the payment page in a browser, with the number of a payment that was already asked for; it starts that payment and pays nothing.' => [
+            'payment/bkash/make-payment',
             'payment/bnpl/pay',
             'payment/fatoorah/pay',
+            'payment/flutterwave-v3/pay',
             'payment/myfatoorah/pay',
             'payment/paymera/pay',
+            'payment/paypal/pay',
+            'payment/paystack/pay',
+            'payment/paytabs/pay',
+            'payment/paytm/pay',
+            'payment/sslcommerz/pay',
+        ],
+        'The payment page that is already open asks for it itself. It starts the payment whose number it is given, keeps the reference of the attempt and pays nothing.' => [
+            'payment/stripe/token',
         ],
         'Google, Facebook and Apple send the customer back here after signing in.' => [
             'customer/auth/login/social/confirmation',
@@ -113,6 +123,7 @@ final class AddressesThatWriteOnAGet
             'digital-product-download/{id}',
             'go/{code}',
             'marketing/unsubscribe/{token}',
+            'message/{message}',
         ],
         'A page that is read. It counts the visit, brings the prices of the visitor\'s own basket up to date, or gives the visitor the code they were missing.' => [
             'app/blog/{slug}',

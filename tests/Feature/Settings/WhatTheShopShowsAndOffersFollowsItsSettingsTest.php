@@ -114,8 +114,10 @@ class WhatTheShopShowsAndOffersFollowsItsSettingsTest extends TestCase
     public function test_what_others_bought_with_it_fills_the_places_left_only_while_the_operator_lets_it(): void
     {
         DB::table('order_details')->delete();
-        foreach ([WholeShop::PRODUCT, WholeShop::OTHER_PRODUCT] as $product) {
-            $this->shop->row('order_details', WholeShop::CUSTOMER, ['order_id' => WholeShop::CUSTOMERS_ORDER, 'product_id' => $product]);
+        foreach (DB::table('orders')->take(2)->pluck('id') as $order) {
+            foreach ([WholeShop::PRODUCT, WholeShop::OTHER_PRODUCT] as $product) {
+                $this->shop->row('order_details', WholeShop::CUSTOMER, ['order_id' => $order, 'product_id' => $product]);
+            }
         }
         foreach ([0, 1] as $fill) {
             $this->operatingRule(key: 'bought_together_auto_fill', value: $fill);

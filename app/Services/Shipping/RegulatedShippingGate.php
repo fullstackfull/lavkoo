@@ -4,6 +4,7 @@ namespace App\Services\Shipping;
 
 use App\Models\Admin;
 use App\Models\ProductDestinationPermission as PermissionRow;
+use App\Services\Marketplace\CategoryGovernanceService;
 use App\Services\Staff\StaffModuleAccess;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -64,7 +65,11 @@ final class RegulatedShippingGate
         $to = self::country($destination);
         $from = self::country($source);
 
-        if ($to === null || $from === null || $from === $to || $this->modeFor($to) !== self::MODE_STRICT) {
+        if ($to === null || $from === null || $from === $to) {
+            return null;
+        }
+
+        if ($this->modeFor($to) !== self::MODE_STRICT && !$this->isOfACategoryThatNeedsAPermit(productId: $productId)) {
             return null;
         }
 
@@ -90,8 +95,12 @@ final class RegulatedShippingGate
         $to = self::country($destination);
         $from = self::country($source);
 
-        if ($to === null || $from === null || $from === $to || $this->modeFor($to) !== self::MODE_STRICT) {
+        if ($to === null || $from === null || $from === $to) {
             return false;
+        }
+
+        if ($this->modeFor($to) !== self::MODE_STRICT) {
+            return $this->isOfACategoryThatNeedsAPermit(productId: $productId);
         }
 
         $product = $productId === null ? null : $this->productOf($productId);
@@ -175,9 +184,19 @@ final class RegulatedShippingGate
         return $this->categoryIdsOf($product) !== [];
     }
 
+    /** Whether the panel says of a category this product stands in that its goods leave the country only with a permit. It counts whatever the mode is. */
+    private function isOfACategoryThatNeedsAPermit(int|string|null $productId): bool
+    {
+        $categories = $productId === null ? [] : app(CategoryGovernanceService::class)->categoriesThatNeedAPermitToLeave();
+        $product = $categories === [] ? null : $this->productOf($productId);
+
+        return $product !== null && array_intersect($this->categoryIdsOf($product), array_map(strval(...), $categories)) !== [];
+    }
+
     private function matchesTheOwnersRules(object $product, string $destination): bool
     {
-        return array_intersect($this->categoryIdsOf($product), $this->rule('category_ids', $destination)) !== []
+        return $this->isOfACategoryThatNeedsAPermit(productId: $product->id)
+            || array_intersect($this->categoryIdsOf($product), $this->rule('category_ids', $destination)) !== []
             || $this->nameMatches((string) ($product->name ?? ''), $this->rule('name_patterns', $destination))
             || in_array((string) ($product->brand_id ?? ''), $this->rule('brand_ids', $destination), true);
     }

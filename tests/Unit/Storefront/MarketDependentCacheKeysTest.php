@@ -139,12 +139,6 @@ class MarketDependentCacheKeysTest extends TestCase
         $this->assertSame([
             'app/Http/Controllers/Admin/Marketplace/CategoryGovernanceController.php',
             'app/Http/Controllers/Admin/Marketplace/ExchangeRateController.php',
-            'app/Http/Controllers/Admin/Marketplace/SellerVerificationController.php',
-            'app/Http/Controllers/Admin/Marketplace/SlaController.php',
-            'app/Http/Controllers/Admin/Settings/AbandonedCartSettingsController.php',
-            'app/Http/Controllers/Admin/Settings/AuthenticationSecurityController.php',
-            'app/Services/Approvals/SecondApproverRelease.php',
-            'app/Services/Platform/Policy.php',
             // Whether the shop sells in several countries or in one: what was kept for one answer is not the answer of the other.
             'app/Services/Storefront/MultiCountryMode.php',
         ], $flushes, 'a place that empties the whole cache was added or moved: it loses every market\'s copy, which is safe but worth knowing');

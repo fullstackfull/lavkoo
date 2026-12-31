@@ -1,0 +1,64 @@
+name: Drift from the core
+
+# Started by hand, for one shop: prints where its repository differs from the core once its own names and its allowed list are taken off. It is there to be
+# read: nothing waits for it, it stops nothing, and it changes neither repository. The names and the allowed list are the shop's and stand in its repository.
+on:
+  workflow_dispatch:
+    inputs:
+      shop:
+        description: The repository of the shop, "owner/name"
+        required: true
+      shop_ref:
+        description: Its branch
+        default: main
+      core:
+        description: The repository it is made of, "owner/name"; this one when empty
+        default: ''
+      at:
+        description: The full revision of the core the shop was last brought to, or a branch
+        default: main
+      names:
+        description: The file with its names, in its repository
+        default: .core/names.tsv
+      allowed:
+        description: The file with what may differ, in its repository
+        default: .core/allowed.txt
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    name: Where a shop differs from the core
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tool
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.core || github.repository }}
+          ref: ${{ inputs.at }}
+          path: core
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.shop }}
+          ref: ${{ inputs.shop_ref }}
+          path: shop
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          coverage: none
+      - name: Where they differ
+        env:
+          NAMES: ${{ inputs.names }}
+          ALLOWED: ${{ inputs.allowed }}
+        run: |
+          set -o pipefail
+          php tool/scripts/ci/drift-from-the-core.php --core=core --shop=shop --names="shop/$NAMES" --allowed="shop/$ALLOWED" | tee "$RUNNER_TEMP/drift.txt"
+          { echo '```'; head -c 900000 "$RUNNER_TEMP/drift.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

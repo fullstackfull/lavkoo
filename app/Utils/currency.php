@@ -3,6 +3,7 @@
 use App\Services\Payments\PaymentSettlementScope;
 use App\Models\Currency;
 use App\Services\Checkout\WholeCoins;
+use App\Services\Localization\AmountInWords;
 use App\Services\Loyalty\WhatAPointIsWorth;
 use App\Services\Storefront\CurrenciesReadForAMarket;
 use App\Services\Storefront\ProductCountry;
@@ -368,8 +369,26 @@ if (!function_exists('moneyDecimalsHeld')) {
     }
 }
 
+if (!function_exists('amountInFigures')) {
+    /** An amount with so many decimals and nothing beside it, as the readers of this page write one: "1,234.50", "1 234,50" in French, "1.234,50" in Italian. */
+    function amountInFigures(string|int|float|null $amount, int $decimals): string
+    {
+        return app(AmountInWords::class)->figure(amount: $amount, decimals: $decimals);
+    }
+}
+
+if (!function_exists('percentInFigures')) {
+    /** A part of a hundred as the readers of this page write one, the decimals it came with and no more: "12.5%", "12,5 %" in French. */
+    function percentInFigures(string|int|float|null $figure): string
+    {
+        return app(AmountInWords::class)->percent(figure: $figure);
+    }
+}
+
 if (!function_exists('setCurrencySymbol')) {
     /**
+     * The one place an amount and the sign of its currency are put together, in the hand of the reader's language ({@see AmountInWords}).
+     *
      * @param string|int|float|null $amount
      * @param string $currencyCode
      * @param string $type
@@ -377,12 +396,14 @@ if (!function_exists('setCurrencySymbol')) {
      */
     function setCurrencySymbol(string|int|float|null $amount = 0, string $currencyCode = USD, string $type = 'default'): string
     {
-        $position = getWebConfig('currency_symbol_position');
         $symbol = getCurrencySymbol(currencyCode: $currencyCode, type: $type);
-        $gap = spaceBesideCurrencySymbol(symbol: $symbol);
-        $written = number_format($amount, moneyDecimals(type: $type));
 
-        return $position === 'left' ? $symbol . $gap . $written : $written . $gap . $symbol;
+        return app(AmountInWords::class)->besideItsSign(
+            figure: amountInFigures(amount: $amount, decimals: moneyDecimals(type: $type)),
+            sign: $symbol,
+            isSignFirst: getWebConfig('currency_symbol_position') === 'left',
+            gap: spaceBesideCurrencySymbol(symbol: $symbol),
+        );
     }
 }
 
@@ -722,18 +743,20 @@ if (!function_exists('amountWithoutCode')) {
      */
     function amountWithoutCode(string|int|float|null $amount, ?string $currencyCode = null): string
     {
-        return number_format(
-            (float) $amount,
-            blank($currencyCode) ? moneyDecimals() : app(StorefrontCurrency::class)->decimalsWrittenIn($currencyCode),
+        return amountInFigures(
+            amount: (float) $amount,
+            decimals: blank($currencyCode) ? moneyDecimals() : app(StorefrontCurrency::class)->decimalsWrittenIn($currencyCode),
         );
     }
 }
 
 if (!function_exists('amountForAFile')) {
-    /** The same amount for a program to read, a file that is opened in a spreadsheet or a line of a log: no separator between the thousands. */
+    /** The same amount for a program to read, a file that is opened in a spreadsheet or a line of a log: no separator between the thousands, in any language. */
     function amountForAFile(string|int|float|null $amount, ?string $currencyCode = null): string
     {
-        return str_replace(',', '', amountWithoutCode(amount: $amount, currencyCode: $currencyCode));
+        return str_replace(',', '', app(AmountInWords::class)->asAFileKeepsThem(
+            callback: static fn (): string => amountWithoutCode(amount: $amount, currencyCode: $currencyCode),
+        ));
     }
 }
 
@@ -752,11 +775,14 @@ if (!function_exists('besideItsCode')) {
     /** The same for an amount that is written already. */
     function besideItsCode(string $written, ?string $currencyCode): string
     {
-        return match (true) {
-            blank($currencyCode) => $written,
-            RequestArea::isWebPanel() && getWebConfig('currency_symbol_position') === 'left' => $currencyCode . "\u{00A0}" . $written,
-            default => $written . ' ' . $currencyCode,
-        };
+        $isCodeFirst = RequestArea::isWebPanel() && getWebConfig('currency_symbol_position') === 'left';
+
+        return app(AmountInWords::class)->besideItsSign(
+            figure: $written,
+            sign: blank($currencyCode) ? '' : $currencyCode,
+            isSignFirst: $isCodeFirst,
+            gap: $isCodeFirst ? "\u{00A0}" : ' ',
+        );
     }
 }
 
@@ -881,13 +907,13 @@ if (!function_exists('getFormatCurrency')) {
         foreach ($suffixes as $suffix => $factor) {
             if ($amount >= $factor) {
                 $div = $amount / $factor;
-                $formattedValue = number_format($div, 1) . $suffix;
+                $formattedValue = app(AmountInWords::class)->asItsReadersWrite(written: number_format($div, 1)) . $suffix;
                 break;
             }
         }
 
         if (!isset($formattedValue)) {
-            $formattedValue = number_format($amount, $decimals ?? moneyDecimals());
+            $formattedValue = amountInFigures(amount: $amount, decimals: $decimals ?? moneyDecimals());
         }
 
         return $formattedValue;
@@ -897,7 +923,7 @@ if (!function_exists('getFormatCurrency')) {
 if (!function_exists('orderMoneyAbbreviated')) {
     /**
      * The same figure as `orderMoney()` where there is room for a few characters, as in the middle of a ring chart: `SR7.2K+` from a thousand
-     * up, with its symbol always in front.
+     * up, with its symbol always in front but for a reader who writes it last.
      *
      * Below a thousand it is written out, with the decimals of the currency it is in: the dinars and the Omani rial have three, and a total
      * cut to two is not the sum of the amounts listed beside it.
@@ -910,7 +936,12 @@ if (!function_exists('orderMoneyAbbreviated')) {
 
         $symbol = orderCurrencySymbol(order: $order);
 
-        return $symbol . spaceBesideCurrencySymbol(symbol: $symbol) . getFormatCurrency(amount: orderAmount(order: $order, amount: $amount), decimals: $decimals);
+        return app(AmountInWords::class)->besideItsSign(
+            figure: getFormatCurrency(amount: orderAmount(order: $order, amount: $amount), decimals: $decimals),
+            sign: $symbol,
+            isSignFirst: true,
+            gap: spaceBesideCurrencySymbol(symbol: $symbol),
+        );
     }
 }
 
@@ -922,13 +953,13 @@ if (!function_exists('getProductPriceByType')) {
                 $clearanceSale = $product['clearanceSale'] ?? $product['clearance_sale'];
                 if ($clearanceSale['discount_type'] == 'percentage') {
                     $amount = round($clearanceSale['discount_amount'], (!empty($decimalPointSettings) ? $decimalPointSettings : 0));
-                    return $result == 'value' ? $amount : $amount . '%';
+                    return $result == 'value' ? $amount : percentInFigures(figure: $amount);
                 } else if ($clearanceSale['discount_type'] == 'flat') {
                     return $result == 'value' ? $clearanceSale['discount_amount'] : webCurrencyConverter(amount: $clearanceSale['discount_amount']);
                 }
             } else if (isset($product['discount_type']) && $product['discount_type'] == 'percent') {
                 $amount = round($product['discount'], (!empty($decimalPointSettings) ? $decimalPointSettings : 0));
-                return $result == 'value' ? $amount : $amount . '%';
+                return $result == 'value' ? $amount : percentInFigures(figure: $amount);
             } else if (isset($product['discount_type']) && $product['discount_type'] == 'flat') {
                 return $result == 'value' ? $product['discount'] : webCurrencyConverter(amount: $product['discount']);
             }

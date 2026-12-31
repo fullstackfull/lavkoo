@@ -4,7 +4,7 @@
     $isLowered = getProductPriceByType(product: $product, type: 'discount', result: 'value') > 0;
 @endphp
 <article class="lk-low-one get-view-by-onclick" data-link="{{ route('product', $product->slug) }}">
-    <span class="lk-arch"><img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}" alt="" width="180" height="225" loading="lazy"></span>
+    <span class="lk-arch"><img {{ sizedPicture(getStorageImages(path: $product->thumbnail_full_url, type: 'product'), sizes: '180px') }} alt="" width="180" height="225" loading="lazy"></span>
     @if ($isLowered)
         <span class="lk-low-one__off"><bdi dir="ltr">-{{ getProductPriceByType(product: $product, type: 'discount', result: 'string') }}</bdi></span>
     @endif

@@ -4,7 +4,7 @@
     $__department = $__brand ? null : ($categoryPageHeader['category'] ?? null);
     $__banner = $__brand ? ($brandPageHeader['banner'] ?? null) : ($categoryPageHeader['banner'] ?? null);
     $__title = $__brand['name'] ?? $__department['name'] ?? $pageTitleContent;
-    $__words = $text ?: ($__banner['sub_title'] ?? '');
+    $__words = $text ?: (string) $__banner?->said('sub_title');
     $__hasPicture = !empty($campaign['image']) || !empty($campaign['image_mobile']);
     $__link = $campaign['link'] ?? null;
     $__tag = $__hasPicture && $__link ? 'a' : 'div';
@@ -37,6 +37,6 @@
     @if ($__hasPicture)
         <{{ $__tag }} class="lk-head__picture" @if ($__tag === 'a') href="{{ $__link }}" @endif>@include('theme-sections.partials.picture', ['card' => $campaign, 'loading' => 'eager'])</{{ $__tag }}>
     @elseif ($__banner)
-        <div class="lk-head__picture"><img loading="eager" fetchpriority="high" src="{{ getStorageImages(path: $__banner->photo_full_url, type: 'banner') }}" alt="{{ $__banner['title'] ?: $__title }}"></div>
+        <div class="lk-head__picture"><img loading="eager" fetchpriority="high" {{ sizedPicture(getStorageImages(path: $__banner->photo_full_url, type: 'banner'), sizes: '(max-width: 767.98px) 100vw, 1200px') }} alt="{{ $__banner['title'] ?: $__title }}"></div>
     @endif
 </header>

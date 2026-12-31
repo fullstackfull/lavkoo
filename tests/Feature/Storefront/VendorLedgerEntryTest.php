@@ -235,21 +235,22 @@ class VendorLedgerEntryTest extends TestCase
     }
 
     /**
-     * The three files that write a seller-ledger row, so that a fourth cannot appear unnoticed.
+     * The four files that write a seller-ledger row, so that a fifth cannot appear unnoticed.
      *
      * A balance is only worth something while every row that carries one was written by something that read the balance before it and took the lock, and since E-17.2 that
      * means wrote it into the right chain. `VendorLedger` is that something. A second class appending its own rows would be invisible to every test in the repository: it
      * would read the last row of the whole seller, add to it and store a running balance belonging to no chain, and nothing would be red. This is the list, by file and by
      * what each one does.
      *
-     * IT IS A PIN, NOT AN ENDORSEMENT. Two of the three are not the ledger's own writer: SettlementEngine stamps `settlement_id` on the rows a settlement claims and
-     * relabels them `paid`, and PayoutService relabels a reserve `paid`. Neither appends a row and neither touches an amount, so neither can put a running balance wrong —
+     * IT IS A PIN, NOT AN ENDORSEMENT. Three of the four are not the ledger's own writer: SettlementEngine stamps `settlement_id` on the rows a settlement claims and
+     * relabels them `paid`, PayoutService relabels a reserve `paid`, and SecondLookAtARefusal lets what a line earned wait again (`available` back to `pending`) while
+     * the platform looks at a refused return once more. None appends a row and none touches an amount, so none can put a running balance wrong —
      * but the ledger's "nothing is ever edited" is their business too, and the class that owns the ledger is not the only one editing it. That is a finding of the reading
      * this test came from, recorded here rather than acted on (an application change the owner has not been asked for).
      *
      * @see LedgerRowsAreNeverEditedTest for the same shape of pin over the customer's wallet and loyalty ledgers
      */
-    public function test_only_three_files_write_a_seller_ledger_row_and_only_the_ledger_appends_one(): void
+    public function test_only_four_files_write_a_seller_ledger_row_and_only_the_ledger_appends_one(): void
     {
         $scanner = new PlatformWriteScanner(['VendorLedgerEntry']);
         $writers = [];
@@ -277,6 +278,7 @@ class VendorLedgerEntryTest extends TestCase
             'app/Services/Marketplace/PayoutService.php',
             'app/Services/Marketplace/SettlementEngine.php',
             'app/Services/Marketplace/VendorLedger.php',
+            'app/Services/Refund/SecondLookAtARefusal.php',
         ], $writers, 'a file writes a seller-ledger row and is not on the list: either it appends through VendorLedger::record(), or say here what it does and why');
     }
 }

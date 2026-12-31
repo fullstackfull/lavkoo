@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsEveryChangeAsOneAction;
 use App\Services\Storefront\StorefrontVisibility;
 use App\Traits\CacheManagerTrait;
 use App\Traits\FoundUnderTheNameItIsReadBy;
@@ -24,7 +25,7 @@ use Modules\Auction\app\Models\AuctionProduct;
  */
 class Brand extends Model
 {
-    use StorageTrait, CacheManagerTrait, FoundUnderTheNameItIsReadBy, HasStorefrontVisibility, LedToByItsWordOrItsNumber;
+    use StorageTrait, CacheManagerTrait, FoundUnderTheNameItIsReadBy, HasStorefrontVisibility, LedToByItsWordOrItsNumber, RecordsEveryChangeAsOneAction;
 
     public const STOREFRONT_ENTITY_TYPE = StorefrontVisibility::BRAND;
 

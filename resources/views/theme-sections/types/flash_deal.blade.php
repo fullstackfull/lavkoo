@@ -24,7 +24,7 @@
         @if ($inNiches->isNotEmpty())
             <div class="ml-flash__niches" aria-hidden="true">
                 @foreach ($inNiches as $product)
-                    <a class="lk-arch" href="{{ route('product', $product->slug) }}" tabindex="-1"><img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}" alt="" width="240" height="300" loading="lazy" decoding="async"></a>
+                    <a class="lk-arch" href="{{ route('product', $product->slug) }}" tabindex="-1"><img {{ sizedPicture(getStorageImages(path: $product->thumbnail_full_url, type: 'product'), sizes: '240px') }} alt="" width="240" height="300" loading="lazy" decoding="async"></a>
                 @endforeach
             </div>
         @endif

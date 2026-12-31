@@ -35,6 +35,9 @@ final class NotificationTypeRegistry
 
     public const CART_MARKETING = 'cart_marketing';
 
+    /** The reminder of a left cart where WhatsApp carries it instead of a letter. */
+    public const ABANDONED_CART_TEMPLATE = 'abandoned_cart';
+
     public const NEWSLETTER = 'NewsletterMail';
 
     /** @var array<string, array<string, string>> channel => type => classification */
@@ -143,6 +146,12 @@ final class NotificationTypeRegistry
             'OrderReceivedNotifySeller' => self::NECESSARY,
             'TestEmailSender' => self::NECESSARY,
             'email-templates.customer-message' => self::NECESSARY,
+            'OrderNewsMail' => self::NECESSARY,
+            'BackInStockMail' => self::NECESSARY,
+            // The shop's own goods that run low, to whoever orders them again
+            'LowShelvesMail' => self::NECESSARY,
+            'PriceDropMail' => self::MARKETING,
+            'ReviewInvitationMail' => self::MARKETING,
             self::ABANDONED_CART_REMINDER => self::MARKETING,
             self::NEWSLETTER => self::MARKETING,
         ],
@@ -151,7 +160,12 @@ final class NotificationTypeRegistry
             'order_created' => self::NECESSARY,
             'order_status_changed' => self::NECESSARY,
             'otp' => self::NECESSARY,
+            'back_in_stock' => self::NECESSARY,
             self::CART_MARKETING => self::MARKETING,
+            self::ABANDONED_CART_TEMPLATE => self::MARKETING,
+            'price_drop' => self::MARKETING,
+            'review_invitation' => self::MARKETING,
+            'campaign' => self::MARKETING,
         ],
     ];
 

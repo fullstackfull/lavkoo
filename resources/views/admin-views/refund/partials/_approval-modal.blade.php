@@ -6,7 +6,7 @@
         <input type="hidden" name="refund_status" value="approved">
         <div class="modal-body k-return__fields">
             <p class="k-return__asked"><b class="k-num">{{ orderMoney(order: $refund, amount: $refund->amount) }}</b></p>
-            <x-k.field :label="translate('Approval_Note')" :for="'k-approved-' . $refund['id']" required>
+            <x-k.field :label="translate('Approval_Note')" :for="'k-approved-' . $refund['id']" :hint="translate('the_customer_reads_this_note')" required>
                 <textarea class="form-control" id="k-approved-{{ $refund['id'] }}" name="approved_note" rows="3" dir="auto" placeholder="{{ translate('please_write_the_approve_reason').'...'}}" required></textarea>
             </x-k.field>
         </div>

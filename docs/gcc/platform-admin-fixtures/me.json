@@ -77,7 +77,12 @@
                 "product_set_switch",
                 "theme_versions",
                 "theme_publication",
-                "theme_restoration"
+                "theme_restoration",
+                "order_delivery",
+                "order_cancellation",
+                "rider_appointment",
+                "offline_payments",
+                "customer_answers"
             ],
             "grant_expires_at": null,
             "mfa": {

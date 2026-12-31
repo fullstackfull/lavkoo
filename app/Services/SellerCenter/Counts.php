@@ -3,7 +3,10 @@
 namespace App\Services\SellerCenter;
 
 use App\Models\SellerInsight;
+use App\Services\Catalog\ReorderPoint;
 use App\Services\Marketplace\InventoryService;
+use App\Services\Marketplace\ReturnsOfAShop;
+use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\SellerPrincipal;
 use App\Services\Platform\Policy;
 use Illuminate\Support\Facades\Cache;
@@ -25,7 +28,7 @@ class Counts
 {
     private const TTL_SECONDS = 60;
 
-    public function __construct(private readonly InventoryService $inventory)
+    public function __construct(private readonly InventoryService $inventory, private readonly ReturnsOfAShop $returns, private readonly SellerMarketScope $markets)
     {
     }
 
@@ -52,7 +55,7 @@ class Counts
             'issues_severity' => $this->highestOpenSeverity($sellerId),
             'actions_mine' => $this->assignedToMe($principal),
             'orders_ready' => $this->orders($sellerId, ['processing']),
-            'returns_open' => $this->returns($sellerId),
+            'returns_open' => $this->returns($principal),
             'products_draft' => $this->products($sellerId, ['request_status' => 0]),
             'products_issues' => $this->productIssues($sellerId),
             'bulk_running' => $this->bulkJobs($sellerId),
@@ -115,18 +118,10 @@ class Counts
             ->count();
     }
 
-    private function returns(int $sellerId): ?int
+    /** The returns that are still on their way, as the list the menu leads to counts them. */
+    private function returns(SellerPrincipal $principal): ?int
     {
-        if (!Schema::hasTable('refund_requests') || !Schema::hasTable('orders')) {
-            return null;
-        }
-
-        return (int) DB::table('refund_requests')
-            ->join('orders', 'orders.id', '=', 'refund_requests.order_id')
-            ->where('orders.seller_is', 'seller')
-            ->where('orders.seller_id', $sellerId)
-            ->where('refund_requests.status', 'pending')
-            ->count();
+        return $this->markets->asHeldBy(principal: $principal, work: fn (): ?int => $this->returns->stillOpen(sellerId: $principal->sellerId()));
     }
 
     private function products(int $sellerId, array $where): ?int
@@ -147,7 +142,7 @@ class Counts
         return $this->products($sellerId, [
             ['product_type', '=', 'physical'],
             ['current_stock', '>', 0],
-            ['current_stock', '<=', max(1, $this->inventory->stockLimitFor($sellerId))],
+            ['current_stock', '<=', DB::raw(ReorderPoint::sql(otherwise: (string) max(1, $this->inventory->stockLimitFor($sellerId))))],
         ]);
     }
 

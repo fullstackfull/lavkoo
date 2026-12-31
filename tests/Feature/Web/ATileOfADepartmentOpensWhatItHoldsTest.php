@@ -133,16 +133,16 @@ class ATileOfADepartmentOpensWhatItHoldsTest extends TestCase
             'a department that holds one that is gone' => ['/category/make-up?sub_sub_category_id=99', '/category/make-up', null],
             'a tile of a brand' => $of('/products?brand_id=6', '/brand/olive'),
             'the list of brands' => $of('/brand/olive', '/brand/olive'),
-            'every product' => ['/products', '/products', null],
+            'every product' => ['/products', '/products', '/products'],
         ];
     }
 
     /** In another language it is another page, and the shop goes on naming the page that is open. */
     public function test_a_page_opened_in_a_language_names_its_address_in_that_language(): void
     {
-        preg_match('/<link rel="canonical" href="([^"]*)"/', $this->page('/products?category_id=10&page=2&language=en'), $said);
+        preg_match('/<link rel="canonical" href="([^"]*)"/', $this->page('/products?category_id=10&page=2&language=sa'), $said);
 
-        $this->assertSame('http://localhost/category/make-up?language=en&page=2', html_entity_decode($said[1] ?? ''));
+        $this->assertSame('http://localhost/category/make-up?language=sa&page=2', html_entity_decode($said[1] ?? ''));
     }
 
     /** @param  list<array{0: string, 1: array<string, mixed>}>  $sections */

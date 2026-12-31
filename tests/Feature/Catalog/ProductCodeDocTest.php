@@ -108,8 +108,9 @@ class ProductCodeDocTest extends TestCase
     }
 
     /**
-     * One migration, and only one, puts the unique index on the codes, and it is the guarded one: it goes through ProductCodeIndex, which
-     * refuses to create an index the live data would reject rather than touch a row to make one fit. A second migration writing its own
+     * One migration puts the unique index on the codes, one lays the index of the barcodes again so that it holds a barcode once in a shop,
+     * and both are guarded: they go through ProductCodeIndex, which refuses to create an index the live data would reject rather than touch a
+     * row to make one fit. Another migration writing its own
      * `$table->unique('code')` would be the naive index this slice exists to avoid — it would read every product with no barcode as the
      * same product.
      */
@@ -124,11 +125,18 @@ class ProductCodeDocTest extends TestCase
             }
         }
 
-        $this->assertSame(['2026_12_12_100000_add_country_unique_codes_to_products.php'], $adders);
+        $this->assertSame([
+            '2026_12_12_100000_add_country_unique_codes_to_products.php',
+            '2027_05_05_110000_let_every_shop_keep_the_barcode_of_an_article.php',
+        ], $adders);
 
         $guarded = (string) file_get_contents(database_path('migrations/2026_12_12_100000_add_country_unique_codes_to_products.php'));
         $this->assertFalse($this->addsAUniqueIndexOnACode($guarded), 'the index must be created through ProductCodeIndex, never written out in the migration');
         $this->assertStringContainsString('ProductCodeIndex::create(kind: $kind)', $guarded);
+
+        $again = (string) file_get_contents(database_path('migrations/2027_05_05_110000_let_every_shop_keep_the_barcode_of_an_article.php'));
+        $this->assertFalse($this->addsAUniqueIndexOnACode($again), 'the index must be created through ProductCodeIndex, never written out in the migration');
+        $this->assertStringContainsString("ProductCodeIndex::create(kind: 'barcode')", $again);
     }
 
     public function test_the_check_sees_every_way_of_writing_such_an_index(): void

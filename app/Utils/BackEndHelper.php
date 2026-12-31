@@ -3,6 +3,7 @@
 namespace App\Utils;
 
 use App\Models\Currency;
+use App\Services\Localization\AmountInWords;
 
 class BackEndHelper
 {
@@ -89,10 +90,12 @@ class BackEndHelper
 
     public static function set_symbol($amount = 0): string
     {
-        $position = getWebConfig(name: 'currency_symbol_position') ?? 'left';
-        $written = number_format($amount, moneyDecimals());
-
-        return $position == 'left' ? currency_symbol() . $written : $written . currency_symbol();
+        return app(AmountInWords::class)->besideItsSign(
+            figure: amountInFigures(amount: $amount, decimals: moneyDecimals()),
+            sign: (string) currency_symbol(),
+            isSignFirst: (getWebConfig(name: 'currency_symbol_position') ?? 'left') == 'left',
+            gap: '',
+        );
     }
 
     public static function currency_code()

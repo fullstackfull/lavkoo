@@ -83,39 +83,26 @@ class CategoryGovernanceService
         return CategoryGovernance::where('requires_moderation', true)->pluck('category_id')->map(intval(...))->all();
     }
 
-    /** Attribute keys a product in this category must fill. Empty when none are configured. */
+    /** @return list<int> the attributes a product of this category must have. A word that was once typed here chose no attribute and asks for nothing. */
     public function requiredAttributes(int|string|null $categoryId): array
     {
         if (!$categoryId || !Schema::hasTable('category_governance')) {
             return [];
         }
 
-        return CategoryGovernance::where('category_id', $categoryId)->value('required_attributes') ?? [];
+        $asked = CategoryGovernance::where('category_id', $categoryId)->value('required_attributes') ?? [];
+
+        return array_values(array_map(intval(...), array_filter($asked, is_int(...))));
     }
 
-    /**
-     * Which required attributes a product is missing — the gate a moderator or a save-time check
-     * uses to say "this category needs a strength and a volume before it can go live."
-     *
-     * @param array<string, mixed> $productAttributes the attribute keys the product actually has
-     * @return array<int, string> the missing keys, empty when the product satisfies the category
-     */
-    public function missingRequiredAttributes(int|string|null $categoryId, array $productAttributes): array
+    /** @return list<int> the categories whose goods leave the country only with a permit */
+    public function categoriesThatNeedAPermitToLeave(): array
     {
-        $required = $this->requiredAttributes($categoryId);
-
-        return array_values(array_filter($required, function ($key) use ($productAttributes) {
-            return !isset($productAttributes[$key]) || $productAttributes[$key] === '' || $productAttributes[$key] === null;
-        }));
-    }
-
-    public function taxClass(int|string|null $categoryId): ?string
-    {
-        if (!$categoryId || !Schema::hasTable('category_governance')) {
-            return null;
+        if (!Schema::hasTable('category_governance')) {
+            return [];
         }
 
-        return CategoryGovernance::where('category_id', $categoryId)->value('tax_class');
+        return CategoryGovernance::where('shipping_restricted', true)->pluck('category_id')->map(intval(...))->all();
     }
 
     private function globalSetting(string $name): mixed

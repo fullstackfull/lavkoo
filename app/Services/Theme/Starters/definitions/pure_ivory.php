@@ -11,7 +11,7 @@ return [
         '@story' => ['height' => 560],
         ['category_grid', ['style' => 'chips', 'limit' => 10, 'alignment' => 'center']],
         ['product_slider', ['title' => ['ar' => 'وصل حديثًا', 'en' => 'New arrivals'], 'source' => 'new_arrival', 'style' => 'spotlight', 'limit' => 5, 'heading_style' => 'editorial']],
-        ['divider', ['style' => 'ornament', 'tone' => 'accent', 'length' => 30]],
+        ['divider', ['style' => 'ornament', 'tone' => 'accent', 'length' => 30, 'alignment' => 'center']],
         ['brand_slider', ['style' => 'marquee', 'limit' => 12]],
         '@trust' => ['style' => 'plain'],
         '@newsletter' => ['style' => 'inline', 'alignment' => 'center'],

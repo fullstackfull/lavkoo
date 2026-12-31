@@ -197,6 +197,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | The customer app
+    |--------------------------------------------------------------------------
+    | Whether the app may say where in its code it broke. The words of an error
+    | and whose phone it was are never sent. Switched on in Monitoring -> Settings.
+    */
+    'apps' => [
+        'fault_traces' => env('MONITORING_APP_FAULTS', false),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Energy
     |--------------------------------------------------------------------------
     | Real power draw needs RAPL/powercap or a BMC. Where that is absent the

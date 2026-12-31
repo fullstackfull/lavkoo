@@ -109,7 +109,7 @@
                 <div data-k-markets class="k-taxes">
                     <select id="tax-ids-for-category" name="tax_ids[]" multiple data-required-msg="{{ translate('Please_add_your_category_tax') }}">
                         @foreach ($taxVats as $taxVat)
-                            <option value="{{ $taxVat->id }}" {{ in_array($taxVat->id, $keptTaxes) ? 'selected' : '' }}>{{ $taxVat->name }} ({{ $taxVat->tax_rate }}%)</option>
+                            <option value="{{ $taxVat->id }}" {{ in_array($taxVat->id, $keptTaxes) ? 'selected' : '' }}>{{ $taxVat->name }} ({{ percentInFigures(figure: $taxVat->tax_rate) }})</option>
                         @endforeach
                     </select>
                 </div>

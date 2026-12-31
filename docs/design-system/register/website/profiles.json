@@ -1,4 +1,15 @@
 {
+    "resources/themes/default/web-views/profiles/apply.blade.php": {
+        "name": "Apply",
+        "kind": "page",
+        "forms": [
+            "profile.apply.send"
+        ],
+        "fields": 7,
+        "old look": 0,
+        "state": "composed",
+        "composed": "one sheet of light under the head of the page: two fields beside each other, the word about oneself across, and what becomes of it said beside the button"
+    },
     "resources/themes/default/web-views/profiles/index.blade.php": {
         "name": "Index",
         "kind": "page",
@@ -14,6 +25,7 @@
         "name": "Show",
         "kind": "page",
         "forms": [
+            "profile.follow",
             "to its own address"
         ],
         "fields": 1,

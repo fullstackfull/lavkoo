@@ -1,9 +1,8 @@
 @use('App\Services\Address\AddressCountry')
 @use('App\Services\Address\AddressSnapshotLines')
 @use('App\Services\Documents\PaperLogo')
-@use('App\Services\SellerCenter\Shell')
 <!DOCTYPE html>
-<html dir="{{ Shell::isRtl() ? 'rtl' : 'ltr' }}">
+<html dir="{{ isReadFromTheRight() ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="UTF-8">
     <title>{{ translate('print_labels') }}</title>
@@ -23,7 +22,7 @@
 @foreach ($orders as $order)
     @php($address = $order->shippingAddressSnapshot() ?? $order->shippingAddress?->toArray() ?? [])
     @php($place = AddressSnapshotLines::location($address))
-    @php($sender = $order->seller?->shop)
+    @php($sender = $order->seller_is === 'admin' ? getInHouseShopConfig() : $order->seller?->shop)
     @php($isCollected = $order->payment_method === 'cash_on_delivery' && $order->payment_status !== 'paid')
     @if (!$loop->first)
         <pagebreak />

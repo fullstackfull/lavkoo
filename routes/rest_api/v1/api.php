@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\RestAPI\v1\GuestOrderController;
+use App\Http\Controllers\RestAPI\v1\SecondLookController;
 use App\Http\Controllers\Address\AddressCatalogController;
 use App\Http\Controllers\RestAPI\v1\AppHealthController;
 use App\Http\Controllers\RestAPI\v1\AttributeController;
@@ -35,6 +37,7 @@ use App\Http\Controllers\RestAPI\v1\NotificationController;
 use App\Http\Controllers\RestAPI\v1\OrderController;
 use App\Http\Controllers\RestAPI\v1\OrderEditController;
 use App\Http\Controllers\RestAPI\v1\ProductController;
+use App\Http\Controllers\RestAPI\v1\ProductQuestionController;
 use App\Http\Controllers\RestAPI\v1\ReviewController;
 use App\Http\Controllers\RestAPI\v1\SellerController;
 use App\Http\Controllers\RestAPI\v1\ShippingMethodController;
@@ -249,6 +252,8 @@ Route::get('/cash', function () {
         Route::controller(ProductController::class)->group(function () {
             Route::get('reviews/{slug}', 'get_product_reviews');
             Route::get('rating/{product_id}', 'get_product_rating');
+            Route::get('questions/{product_id}', [ProductQuestionController::class, 'index'])->whereNumber('product_id');
+            Route::post('questions/{product_id}', [ProductQuestionController::class, 'ask'])->whereNumber('product_id')->middleware(['auth:api', 'throttle:20,60']);
             Route::get('counter/{slug}', 'counter');
             Route::get('shipping-methods', 'get_shipping_methods');
             Route::get('social-share-link/{product_id}', 'socialShareLink');
@@ -268,9 +273,11 @@ Route::get('/cash', function () {
                 Route::get('top-rated', 'getTopRatedProducts');
                 Route::any('search', 'get_searched_products');
                 Route::post('filter', 'getProductsFilter');
+                Route::post('filter-choices', 'getProductsFilterChoices');
                 Route::any('suggestion-product', 'get_suggestion_product');
                 Route::get('details/{slug}', 'getProductDetails');
                 Route::get('related-products/{slug}', 'get_related_products');
+                Route::get('bought-together/{slug}', 'getBoughtTogether');
                 Route::get('best-sellings', 'getBestSellingProducts');
                 Route::get('home-categories', 'get_home_categories');
                 Route::get('discounted-product', 'get_discounted_product');
@@ -335,6 +342,7 @@ Route::get('/cash', function () {
                     Route::get('list', 'address_list');
                     Route::delete('/', 'delete_address');
                     Route::post('update', 'update_address');
+                    Route::post('default', 'chooseDefaultAddress')->middleware('auth:api');
                 });
             });
 
@@ -390,6 +398,7 @@ Route::get('/cash', function () {
                 Route::get('conv/{ticket_id}', 'get_support_ticket_conv');
                 Route::post('reply/{ticket_id}', 'reply_support_ticket');
                 Route::get('close/{id}', 'support_ticket_close');
+                Route::delete('delete/{id}', 'deleteSupportTicket')->whereNumber('id');
             });
         });
 
@@ -424,6 +433,7 @@ Route::get('/cash', function () {
                 Route::get('refund', 'refund_request');
                 Route::post('refund-store', 'store_refund');
                 Route::get('refund-details', 'refund_details');
+                Route::post('refund-second-look', [SecondLookController::class, 'ask']);
                 Route::post('again', 'order_again')->middleware(['storefront', 'storefront.sellable']);
             });
 
@@ -496,6 +506,13 @@ Route::get('/cash', function () {
             Route::get('cancel-order', 'order_cancel')->middleware('auth:api');
             Route::post('track-order', 'track_order')->middleware('throttle:30,1,track-order');
         });
+        Route::controller(GuestOrderController::class)->prefix('guest')->group(function () {
+            Route::post('code', 'sendCode')->middleware('throttle:10,1,guest-order-code');
+            Route::post('open', 'open')->middleware('throttle:20,1,guest-order-open');
+            Route::post('show', 'show');
+            Route::post('call-off', 'callOff');
+            Route::post('send-back', 'sendBack');
+        });
     });
 
     Route::group(['prefix' => 'edit-order', 'middleware' => 'apiGuestCheck'], function () {
@@ -519,6 +536,7 @@ Route::get('/cash', function () {
             Route::get('who-chose/{product}', 'whoChose')->whereNumber('product')->name('api.v1.profiles.who-chose');
             Route::get('{slug}', 'show')->name('api.v1.profiles.show');
             Route::get('{slug}/goods', 'goods')->name('api.v1.profiles.goods');
+            Route::post('{slug}/follow', 'follow')->middleware('auth:api')->name('api.v1.profiles.follow');
         });
     });
 

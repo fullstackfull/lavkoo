@@ -2,6 +2,7 @@
 
 namespace App\Services\Payments;
 
+use App\Services\Advertising\AdEvents;
 use App\Services\Analytics\EventRecorder;
 use Closure;
 use Illuminate\Container\Attributes\Singleton;
@@ -34,12 +35,18 @@ final readonly class VisitOfAPayment
             $visit = null;
         }
 
-        return $visit === null ? [] : [self::KEPT_WITH_A_PAYMENT_AS => $visit];
+        return ($visit === null ? [] : [self::KEPT_WITH_A_PAYMENT_AS => $visit]) + app(AdEvents::class)->toKeepWithAPayment();
     }
 
     public function during(mixed $payment, Closure $callback): mixed
     {
-        $visit = (json_decode((string) ($payment['additional_data'] ?? ''), true) ?: [])[self::KEPT_WITH_A_PAYMENT_AS] ?? null;
+        $kept = json_decode((string) ($payment['additional_data'] ?? ''), true) ?: [];
+
+        return app(AdEvents::class)->duringThePayment(kept: $kept, callback: fn (): mixed => $this->duringTheVisit(visit: $kept[self::KEPT_WITH_A_PAYMENT_AS] ?? null, callback: $callback));
+    }
+
+    private function duringTheVisit(mixed $visit, Closure $callback): mixed
+    {
         if (is_array($visit)) {
             return $this->recorder->duringTheVisit(kept: $visit, callback: $callback);
         }

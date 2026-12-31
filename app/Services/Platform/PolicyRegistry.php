@@ -5,14 +5,33 @@ namespace App\Services\Platform;
 use App\Http\Middleware\RecordWhatIsDownloaded;
 use App\Http\Middleware\SayHowAPageMayBeUsed;
 use App\Services\Address\MapLookup;
+use App\Services\Coupon\CouponsOfCancelledOrders;
+use App\Services\Advertising\AdEvents;
+use App\Services\Advertising\ProductFeed;
+use App\Services\Analytics\WayToTheBasket;
+use App\Services\Coupon\CouponsOfAGroup;
 use App\Services\Coupon\CouponSwitches;
+use App\Services\CustomerMessages\MessageRules;
 use App\Services\Identity\GuestIdentifier;
 use App\Services\Identity\SignInOfAnApp;
+use App\Services\Marketplace\SellerAgreement;
+use App\Services\Marketplace\WhatATierBrings;
 use App\Services\Money\MoneyRules;
 use App\Services\Privacy\ClosedAccounts;
 use App\Services\Privacy\ConsentRules;
 use App\Services\Privacy\FormerlyClosedAccounts;
 use App\Services\Privacy\ForgottenGuests;
+use App\Services\CourierCash\CashOfCouriers;
+use App\Services\Marketplace\BankFileOfSettlements;
+use App\Services\Marketplace\CalendarOfSettlements;
+use App\Services\Marketplace\CommissionInvoices;
+use App\Services\Marketplace\SettlementDays;
+use App\Services\Refund\ExchangeOfAReturn;
+use App\Services\Refund\GuestOrderKey;
+use App\Services\Refund\PiecesOfALine;
+use App\Services\Refund\ReasonsForAReturn;
+use App\Services\Refund\SecondLookAtARefusal;
+use App\Services\Refund\WhenACancellationRefundsTheWallet;
 use App\Services\Security\WhereAPageMayLoadFrom;
 use Modules\AI\app\Services\AIUsageManagerService;
 
@@ -147,6 +166,31 @@ class PolicyRegistry
                     'type' => 'toggle', 'default' => true,
                     'label' => 'goods_of_a_returned_order_wait_until_somebody_looks_at_them',
                     'help' => 'off_puts_every_returned_or_failed_order_straight_back_on_the_shelf',
+                ],
+                'batches_follow_the_sales' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'every_sale_leaves_the_batch_that_expires_first',
+                    'help' => 'the_batches_and_the_warehouses_then_always_hold_what_the_product_holds_until_then_they_are_records_a_sale_does_not_change',
+                ],
+                'the_packing_table_is_used' => [
+                    'type' => 'toggle', 'default' => true,
+                    'label' => 'orders_are_packed_on_the_packing_table',
+                    'help' => 'off_takes_the_table_out_of_the_menu_and_off_the_page_of_an_order',
+                ],
+                'a_parcel_that_left_moves_its_order' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'an_order_goes_out_with_its_last_parcel',
+                    'help' => 'the_order_is_then_out_for_delivery_with_the_company_and_the_tracking_number_of_its_parcels_and_the_customer_is_told',
+                ],
+                'expired_batches_leave_the_shelf' => [
+                    'type' => 'toggle', 'default' => true,
+                    'label' => 'expired_batches_leave_the_stock_by_themselves',
+                    'help' => 'only_while_the_batches_follow_the_sales',
+                ],
+                'the_shortest_expiry_is_shown_to_customers' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'the_page_of_a_product_says_the_shortest_expiry',
+                    'help' => 'only_while_the_batches_follow_the_sales',
                 ],
             ],
         ],
@@ -285,6 +329,63 @@ class PolicyRegistry
                     'type' => 'int', 'default' => 3, 'min' => 1, 'max' => 50,
                     'label' => 'strikes_that_put_a_seller_at_risk',
                 ],
+                'seller_watch_new_products' => [
+                    'type' => 'choice', 'default' => WhatATierBrings::NOTHING, 'options' => WhatATierBrings::NEW_PRODUCTS,
+                    'label' => 'new_products_of_a_seller_on_watch',
+                    'help' => 'what_is_on_sale_stays_on_sale_and_no_shop_is_closed_by_this',
+                ],
+                'seller_at_risk_new_products' => [
+                    'type' => 'choice', 'default' => WhatATierBrings::NOTHING, 'options' => WhatATierBrings::NEW_PRODUCTS,
+                    'label' => 'new_products_of_a_seller_at_risk',
+                    'help' => 'what_is_on_sale_stays_on_sale_and_no_shop_is_closed_by_this',
+                ],
+                'seller_watch_holding_days' => [
+                    'type' => 'int', 'default' => 0, 'min' => 0, 'max' => 180,
+                    'label' => 'days_an_earning_of_a_seller_on_watch_is_held',
+                    'help' => 'zero_holds_it_as_long_as_that_of_every_other_seller',
+                ],
+                'seller_at_risk_holding_days' => [
+                    'type' => 'int', 'default' => 0, 'min' => 0, 'max' => 180,
+                    'label' => 'days_an_earning_of_a_seller_at_risk_is_held',
+                    'help' => 'zero_holds_it_as_long_as_that_of_every_other_seller',
+                ],
+                SellerAgreement::ASKED_AGAIN => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'ask_sellers_to_agree_again_when_the_terms_change',
+                    'help' => 'off_a_seller_agrees_once_when_they_register_on_a_seller_opens_their_panel_after_agreeing_to_the_new_words',
+                ],
+            ],
+        ],
+
+        'order_marks' => [
+            'title' => 'marks_of_an_order',
+            'help' => 'what_the_page_of_an_order_points_out_before_the_parcel_is_sent_a_person_decides_what_follows_and_no_order_is_refused',
+            'icon' => 'shield',
+            'policies' => [
+                'mark_refused_parcels_of_a_phone' => [
+                    'type' => 'int', 'default' => 0, 'min' => 0, 'max' => 50,
+                    'label' => 'parcels_a_phone_did_not_take_before_its_next_order_is_marked',
+                    'help' => 'only_orders_paid_on_delivery_count_zero_switches_the_mark_off',
+                ],
+                'mark_accounts_on_a_phone' => [
+                    'type' => 'int', 'default' => 0, 'min' => 0, 'max' => 50,
+                    'label' => 'accounts_on_one_phone_from_which_an_order_is_marked',
+                    'help' => 'only_orders_paid_on_delivery_count_zero_switches_the_mark_off',
+                ],
+                'mark_first_cash_order_amount' => [
+                    'type' => 'decimal', 'default' => 0.0, 'min' => 0, 'max' => 100000000000,
+                    'label' => 'amount_from_which_a_first_order_paid_on_delivery_is_marked',
+                    'help' => 'zero_switches_the_mark_off',
+                ],
+                'mark_a_seller_who_buys_from_their_shop' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'mark_an_order_whose_buyer_has_the_phone_or_the_email_of_the_shop',
+                ],
+                'marks_look_back_days' => [
+                    'type' => 'int', 'default' => 180, 'min' => 1, 'max' => 730,
+                    'label' => 'days_the_marks_look_back',
+                    'help' => 'what_is_older_is_not_counted_and_the_marks_keep_no_list_of_phones',
+                ],
             ],
         ],
 
@@ -386,6 +487,24 @@ class PolicyRegistry
             ],
         ],
 
+        'advertising' => [
+            'title' => 'advertising',
+            'help' => 'what_the_houses_that_sell_adverts_are_told_and_what_never',
+            'icon' => 'megaphone',
+            'policies' => [
+                AdEvents::SWITCH => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'tell_the_advertisers_what_is_looked_at_and_bought',
+                    'help' => 'only_of_visitors_who_may_be_measured_and_never_of_the_goods_you_keep_out',
+                ],
+                ProductFeed::SWITCH => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'keep_a_list_of_the_goods_for_google_and_meta',
+                    'help' => 'one_address_for_each_country_and_language_written_anew_every_hour',
+                ],
+            ],
+        ],
+
         'analytics' => [
             'title' => 'analytics_and_privacy',
             'help' => 'what_is_measured_about_live_customer_traffic_who_is_excluded_and_how_long_it_is_kept',
@@ -410,6 +529,11 @@ class PolicyRegistry
                 'analytics_require_consent' => [
                     'type' => 'toggle', 'default' => false, 'until' => ConsentRules::RULE,
                     'label' => 'measure_nothing_until_a_visitor_accepts_cookies',
+                ],
+                WayToTheBasket::SWITCH => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'follow_a_product_from_the_part_of_a_page_it_was_taken_from',
+                    'help' => 'the_basket_and_the_order_then_say_which_part_it_was_only_of_visitors_who_may_be_measured',
                 ],
                 'analytics_mask_ip' => [
                     'type' => 'toggle', 'default' => true,
@@ -544,6 +668,44 @@ class PolicyRegistry
                     'type' => 'int', 'default' => 30, 'min' => 1, 'max' => 730,
                     'label' => 'days_a_sellers_reconciliation_looks_back_by_default',
                 ],
+                CashOfCouriers::RULE => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'the_sheets_of_couriers_are_laid_beside_the_cash_they_took',
+                    'help' => 'a_page_beside_the_orders_shows_what_each_courier_paid_and_what_it_still_owes_and_no_money_moves',
+                ],
+                CalendarOfSettlements::RULE => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'settlements_are_drawn_on_set_days',
+                    'help' => 'on_these_days_a_settlement_is_drawn_and_waits_for_your_approval_nobody_is_paid_by_it_off_draws_every_night_as_before',
+                ],
+                CalendarOfSettlements::RHYTHM => [
+                    'type' => 'choice', 'default' => SettlementDays::WEEKLY, 'options' => SettlementDays::RHYTHMS,
+                    'label' => 'how_often_settlements_are_drawn',
+                    'help' => 'a_shop_can_have_days_of_its_own_on_the_page_of_its_ledger',
+                ],
+                CalendarOfSettlements::WEEKDAY => [
+                    'type' => 'choice', 'default' => 'monday', 'options' => CalendarOfSettlements::WEEKDAYS,
+                    'label' => 'day_of_the_week_for_weekly_settlements',
+                ],
+                CalendarOfSettlements::DAY_OF_MONTH => [
+                    'type' => 'int', 'default' => 1, 'min' => 1, 'max' => SettlementDays::LAST_DAY,
+                    'label' => 'day_of_the_month_for_monthly_settlements',
+                ],
+                BankFileOfSettlements::RULE => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'approved_settlements_can_be_taken_out_as_a_bank_file',
+                    'help' => 'the_file_names_the_account_and_the_amount_of_each_shop_and_changes_nothing_here',
+                ],
+                CommissionInvoices::RULE => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'the_platform_invoices_its_commission',
+                    'help' => 'each_approved_settlement_gets_one_invoice_in_the_series_of_your_company_ask_your_accountant_whether_your_country_requires_it',
+                ],
+                CommissionInvoices::TAX => [
+                    'type' => 'decimal', 'default' => 0.0, 'min' => 0, 'max' => 100,
+                    'label' => 'tax_percent_contained_in_the_commission',
+                    'help' => 'the_invoice_shows_this_tax_inside_the_commission_already_charged_and_charges_nothing_more_zero_shows_no_tax',
+                ],
             ],
         ],
 
@@ -596,6 +758,11 @@ class PolicyRegistry
                     'type' => 'toggle', 'default' => false,
                     'label' => 'an_integration_is_switched_on_or_off',
                     'help' => 'payment_gateways_messages_file_storage_and_marketplace_accounts_a_carrier_is_switched_together_with_its_keys',
+                ],
+                'second_approver_for_commission_rates' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'what_the_marketplace_takes_of_a_sale_is_changed',
+                    'help' => 'the_commission_rules_and_the_own_rate_of_a_seller',
                 ],
                 'second_approver_refund_amount_sar' => [
                     'type' => 'decimal', 'currency' => 'SAR', 'default' => 0.0, 'min' => 0, 'max' => 100000000,
@@ -675,6 +842,21 @@ class PolicyRegistry
                     'label' => 'count_the_commission_to_the_smallest_coin',
                     'help' => 'off_the_commission_of_an_order_is_rounded_to_two_decimals_also_where_the_money_has_three',
                 ],
+                MoneyRules::A_WALLET_SALE_IS_OWED_TO_THE_SHOP => [
+                    'type' => 'toggle', 'default' => false, 'default_from' => [MoneyRules::class, 'untilTheOwnerDecides'],
+                    'label' => 'owe_a_shop_what_its_customer_paid_from_the_wallet_at_the_till',
+                    'help' => 'off_the_platform_keeps_that_money_and_records_nothing_owed_to_the_shop',
+                ],
+                MoneyRules::A_CATEGORY_RULE_REACHES_BENEATH => [
+                    'type' => 'toggle', 'default' => false, 'default_from' => [MoneyRules::class, 'untilTheOwnerDecides'],
+                    'label' => 'let_a_commission_rule_of_a_category_hold_for_all_beneath_it',
+                    'help' => 'off_only_a_rule_of_a_main_category_counts_on_the_rule_of_the_nearest_category_is_taken',
+                ],
+                MoneyRules::A_SALE_HANDED_OVER_IS_BOOKED => [
+                    'type' => 'toggle', 'default' => false, 'default_from' => [MoneyRules::class, 'untilTheOwnerDecides'],
+                    'label' => 'book_a_sale_at_the_till_of_the_seller_app_like_every_delivered_order',
+                    'help' => 'off_its_coupon_stands_in_no_list_of_expenses_and_whoever_invited_the_customer_gets_no_reward_for_it',
+                ],
             ],
         ],
 
@@ -688,10 +870,167 @@ class PolicyRegistry
                     'label' => 'a_coupon_may_be_for_chosen_products_categories_or_brands',
                     'help' => 'off_every_coupon_lowers_the_price_of_the_whole_basket_also_one_made_for_chosen_products',
                 ],
+                CouponSwitches::LIMITS => [
+                    'type' => 'toggle', 'default' => false, 'default_from' => [CouponSwitches::class, 'untilTheOwnerDecides'],
+                    'label' => 'a_coupon_may_have_a_total_number_of_uses_and_a_budget',
+                    'help' => 'uses_from_before_it_was_switched_on_count_for_one_customer_and_not_for_the_total_or_the_budget',
+                ],
                 CouponSwitches::OF_CAMPAIGNS => [
                     'type' => 'toggle', 'default' => false, 'default_from' => [CouponSwitches::class, 'untilTheOwnerDecides'],
                     'label' => 'a_campaign_may_have_coupons_of_its_own',
                     'help' => 'off_the_coupons_of_a_campaign_work_at_any_time_like_every_other_so_stop_those_coupons_first',
+                ],
+                CouponsOfAGroup::SWITCH => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'a_coupon_may_be_for_one_group_of_customers',
+                    'help' => 'off_the_form_of_a_coupon_asks_for_no_group_and_a_coupon_that_has_one_stays_its_own',
+                ],
+            ],
+        ],
+
+        'customer_messages' => [
+            'title' => 'messages_to_customers',
+            'help' => 'every_kind_is_off_until_you_switch_it_on_and_offers_only_reach_customers_who_agreed_to_them',
+            'icon' => 'bell',
+            'policies' => [
+                'message_back_in_stock' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'tell_customers_that_a_product_they_waited_for_is_back',
+                ],
+                'message_back_in_stock_most' => [
+                    'type' => 'int', 'default' => 5, 'min' => 1, 'max' => 50,
+                    'label' => 'the_most_of_these_one_customer_gets_in_seven_days',
+                ],
+                'message_price_drop' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'tell_customers_that_a_wished_product_costs_less',
+                ],
+                'message_price_drop_most' => [
+                    'type' => 'int', 'default' => 1, 'min' => 1, 'max' => 50,
+                    'label' => 'the_most_of_these_one_customer_gets_in_seven_days',
+                ],
+                'message_order_shipped' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'send_a_letter_when_an_order_is_on_its_way',
+                ],
+                'message_order_shipped_most' => [
+                    'type' => 'int', 'default' => 20, 'min' => 1, 'max' => 50,
+                    'label' => 'the_most_of_these_one_customer_gets_in_seven_days',
+                ],
+                'message_order_delivered' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'send_a_letter_when_an_order_has_arrived',
+                ],
+                'message_order_delivered_most' => [
+                    'type' => 'int', 'default' => 20, 'min' => 1, 'max' => 50,
+                    'label' => 'the_most_of_these_one_customer_gets_in_seven_days',
+                ],
+                'message_order_cancelled' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'send_a_letter_when_an_order_is_cancelled',
+                ],
+                'message_order_cancelled_most' => [
+                    'type' => 'int', 'default' => 20, 'min' => 1, 'max' => 50,
+                    'label' => 'the_most_of_these_one_customer_gets_in_seven_days',
+                ],
+                'message_order_refunded' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'send_a_letter_when_money_was_given_back',
+                ],
+                'message_order_refunded_most' => [
+                    'type' => 'int', 'default' => 20, 'min' => 1, 'max' => 50,
+                    'label' => 'the_most_of_these_one_customer_gets_in_seven_days',
+                ],
+                'message_review_invitation' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'invite_customers_to_review_what_they_bought',
+                ],
+                'message_review_invitation_most' => [
+                    'type' => 'int', 'default' => 1, 'min' => 1, 'max' => 50,
+                    'label' => 'the_most_of_these_one_customer_gets_in_seven_days',
+                ],
+                'message_to_a_group' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'let_the_administration_write_to_a_group_of_customers',
+                ],
+                'message_to_a_group_most' => [
+                    'type' => 'int', 'default' => 1, 'min' => 1, 'max' => 50,
+                    'label' => 'the_most_of_these_one_customer_gets_in_seven_days',
+                ],
+                MessageRules::PRICE_SHARE => [
+                    'type' => 'int', 'default' => 10, 'min' => 1, 'max' => 90,
+                    'label' => 'by_how_many_percent_of_the_lowest_price_of_the_last_30_days_it_has_to_fall',
+                    'help' => 'the_earlier_price_in_the_message_is_that_lowest_price_and_never_another',
+                ],
+                MessageRules::REVIEW_AFTER_DAYS => [
+                    'type' => 'int', 'default' => 7, 'min' => 1, 'max' => 90,
+                    'label' => 'days_after_the_delivery_the_invitation_to_review_leaves',
+                ],
+                MessageRules::CHANNELS => [
+                    'type' => 'multi_choice', 'default' => ['push_notification', 'email', 'whatsapp'], 'options' => ['push_notification', 'email', 'whatsapp'],
+                    'label' => 'the_channels_a_message_may_take',
+                    'help' => 'one_message_takes_one_channel_the_first_that_reaches_the_customer_letters_about_orders_always_go_by_email',
+                ],
+                MessageRules::MOST_OFFERS => [
+                    'type' => 'int', 'default' => 2, 'min' => 1, 'max' => 50,
+                    'label' => 'the_most_offers_of_all_kinds_together_one_customer_gets_in_seven_days',
+                ],
+                MessageRules::EARLIEST => [
+                    'type' => 'time', 'default' => '09:00',
+                    'label' => 'no_offer_leaves_before',
+                ],
+                MessageRules::LATEST => [
+                    'type' => 'time', 'default' => '21:00',
+                    'label' => 'no_offer_leaves_after',
+                ],
+            ],
+        ],
+
+        'goods_sent_back' => [
+            'title' => 'orders_called_off_and_goods_sent_back',
+            'help' => 'what_happens_to_money_coupons_and_goods_when_an_order_does_not_stay_with_the_customer',
+            'icon' => 'refresh',
+            'policies' => [
+                WhenACancellationRefundsTheWallet::RULE => [
+                    'type' => 'choice', 'default' => WhenACancellationRefundsTheWallet::MANUAL_AS_TODAY,
+                    'default_from' => [WhenACancellationRefundsTheWallet::class, 'untilTheOwnerDecides'],
+                    'options' => WhenACancellationRefundsTheWallet::RULES,
+                    'label' => 'what_happens_to_the_money_of_a_paid_order_that_is_called_off',
+                    'help' => 'in_the_european_union_only_what_the_wallet_paid_goes_there_by_itself_the_rest_waits_for_you_on_a_list',
+                ],
+                CouponsOfCancelledOrders::RULE => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'a_coupon_may_be_used_again_when_its_order_is_called_off',
+                    'help' => 'off_a_coupon_that_works_once_is_lost_with_the_order_it_was_used_on',
+                ],
+                PiecesOfALine::RULE => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'a_customer_may_send_back_some_of_the_pieces_of_a_line',
+                    'help' => 'off_a_line_is_always_sent_back_as_a_whole',
+                ],
+                ReasonsForAReturn::LIST_IS_USED => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'a_customer_chooses_the_reason_from_a_list',
+                    'help' => 'off_a_customer_writes_the_reason_in_their_own_words',
+                ],
+                ReasonsForAReturn::LIST => [
+                    'type' => 'multi_choice', 'default' => ReasonsForAReturn::TO_BEGIN_WITH, 'options' => ReasonsForAReturn::ALL,
+                    'label' => 'the_reasons_on_the_list',
+                ],
+                ExchangeOfAReturn::RULE => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'a_customer_may_ask_for_another_one_in_the_place_of_the_money',
+                    'help' => 'an_accepted_exchange_becomes_a_second_order_that_costs_nothing',
+                ],
+                SecondLookAtARefusal::DAYS => [
+                    'type' => 'int', 'default' => 0, 'min' => 0, 'max' => 90,
+                    'label' => 'days_in_which_a_customer_may_ask_the_platform_to_look_at_a_refused_return_again',
+                    'help' => 'zero_and_the_answer_of_the_shop_is_the_last_one',
+                ],
+                GuestOrderKey::RULE => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'a_guest_may_call_off_an_order_and_send_goods_back',
+                    'help' => 'after_a_code_that_goes_to_the_phone_and_the_e_mail_of_the_order',
                 ],
             ],
         ],

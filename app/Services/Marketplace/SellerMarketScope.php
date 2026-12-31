@@ -12,6 +12,7 @@ use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontResolver;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -301,6 +302,16 @@ final class SellerMarketScope
             ->all();
 
         return $stored === [] ? null : $stored;
+    }
+
+    /**
+     * The shops whose own account is granted a market that is none of these. A shop with no row is not among them.
+     *
+     * @param list<string> $markets
+     */
+    public function shopsGrantedElsewhere(array $markets): QueryBuilder
+    {
+        return DB::table(self::TABLE)->select('seller_id')->where('staff_id', self::OWNER_STAFF_ID)->whereNotIn('country', $markets);
     }
 
     /**
@@ -653,7 +664,7 @@ final class SellerMarketScope
             return false;
         }
 
-        $present = Product::withoutGlobalScope('translate')->whereKey($ids)->pluck('id')->map('intval')->all();
+        $present = Product::withoutGlobalScopes()->whereKey($ids)->pluck('id')->map('intval')->all();
         $granted = $this->narrowQuery(Product::withoutGlobalScope('translate')->whereKey($ids))->pluck('id')->map('intval')->all();
 
         return array_diff($present, $granted) !== [];

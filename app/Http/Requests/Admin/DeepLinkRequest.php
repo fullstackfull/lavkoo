@@ -59,6 +59,8 @@ class DeepLinkRequest extends FormRequest
                 'max:255',
                 'required_with:ios_bundle_id,ios_team_id',
             ],
+
+            'ios_opens_every_page' => 'nullable|boolean',
         ];
     }
 

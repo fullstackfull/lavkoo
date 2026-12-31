@@ -5,6 +5,7 @@ namespace App\Services\SellerCenter\Lists;
 use App\Contracts\Repositories\OrderRepositoryInterface;
 use App\Models\Order;
 use App\Services\Marketplace\OperationsPolicy;
+use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\SlaService;
 use App\Services\SellerCenter\Status;
 use App\Services\SellerCenter\TableFilters;
@@ -49,6 +50,7 @@ class OrderList
         private readonly OrderRepositoryInterface $orders,
         private readonly SlaService $sla,
         private readonly OperationsPolicy $policy,
+        private readonly SellerMarketScope $markets,
     ) {
     }
 
@@ -79,10 +81,32 @@ class OrderList
     public function waitingForACarrier(int $sellerId, Request $request): Collection
     {
         return collect($this->paginate($sellerId, $request)->items())
-            ->filter(static fn (Order $order): bool => in_array($order->order_status, self::VIEWS['ship_today']['statuses'], true)
-                && $order->order_type !== 'POS'
-                && ($order->shippingAddressSnapshot() !== null || $order->shippingAddress !== null))
+            ->filter(self::waitsForACarrier(...))
             ->values();
+    }
+
+    /**
+     * Those of the named orders that wait to be packed and carried to somebody, in the order they were named. It is what a phone asks of the list it shows.
+     *
+     * @param list<int> $orderIds
+     * @return Collection<int, Order>
+     */
+    public function waitingAmong(int $sellerId, array $orderIds): Collection
+    {
+        return $this->markets->narrowOrders(Order::with(['seller.shop', 'orderDetails', 'shippingAddress']))
+            ->where(['seller_is' => 'seller', 'seller_id' => $sellerId])
+            ->whereKey($orderIds)
+            ->get()
+            ->filter(self::waitsForACarrier(...))
+            ->sortBy(static fn (Order $order): int|false => array_search($order->id, $orderIds, true))
+            ->values();
+    }
+
+    private static function waitsForACarrier(Order $order): bool
+    {
+        return in_array($order->order_status, self::VIEWS['ship_today']['statuses'], true)
+            && $order->order_type !== 'POS'
+            && ($order->shippingAddressSnapshot() !== null || $order->shippingAddress !== null);
     }
 
     /** @return Collection<int, Order>|LengthAwarePaginator<int, Order> */

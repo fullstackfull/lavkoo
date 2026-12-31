@@ -99,6 +99,14 @@ final class OrderCreatorRegister
             'decision' => 'A1-13: a marketplace order carries the market, the selling company and the money of its channel account. The '
                 . 'tills half of D1-01 was settled by the owner as I2-09.',
         ],
+        'app/Services/Refund/ExchangeOfAReturn.php' => [
+            'state' => self::RECORDS_ITS_MARKET,
+            'sale_rule' => self::NOT_A_NEW_SALE,
+            'sale_rule_reason' => 'The customer paid for the article they gave back, and the one sent in its place costs nothing and moves '
+                . 'no money. It is what is owed on a sale that was already made, so a stop of its market does not hold it.',
+            'what' => 'The other article of an exchange: an order of its own that costs nothing, written when the returned one is received.',
+            'decision' => 'The owner, 2026-12-31: the other article of an exchange is sent while the sale in its market is stopped.',
+        ],
     ];
 
     /** @return array<string, array<string, string>> */

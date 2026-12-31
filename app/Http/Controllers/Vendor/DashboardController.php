@@ -375,22 +375,9 @@ class DashboardController extends BaseController
      */
     protected function getOrderStatusArray(string $type): array
     {
-        $vendorId = auth('seller')->id();
-        $status = getOrderStatusList();
+        $orders = $this->orderRepo->getStatusCounts(filters: ['seller_is' => 'seller', 'seller_id' => auth('seller')->id(), 'date_type' => $type]);
 
-        $statusWiseOrders = [];
-        foreach ($status as $key) {
-            $count = $this->orderRepo->getListWhereDate(
-                filters: [
-                    'seller_is' => 'seller',
-                    'seller_id' => $vendorId,
-                    'order_status' => $key
-                ],
-                dateType: $type,
-            )->count();
-            $statusWiseOrders[$key] = $count;
-        }
-        return $statusWiseOrders;
+        return array_map(callback: 'intval', array: array_merge(array_fill_keys(getOrderStatusList(), 0), array_intersect_key($orders, array_flip(getOrderStatusList()))));
     }
 
     /**

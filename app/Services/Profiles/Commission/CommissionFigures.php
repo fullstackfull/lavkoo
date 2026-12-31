@@ -6,6 +6,7 @@ use App\Models\Profile\ProfileCommissionLine as Line;
 use App\Models\Profile\ProfileLedgerEntry;
 use App\Models\Profile\ProfileStatement;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -41,6 +42,19 @@ class CommissionFigures
             'expected' => round((float) $lines->get($chain)?->expected, 4), 'ready' => round((float) $lines->get($chain)?->ready, 4),
             'approved' => (float) $owed->get($chain)?->balance_after, 'paid' => round((float) $paid->get($chain)?->paid, 4),
         ])->values();
+    }
+
+    /**
+     * What the orders credited since a day earned each person so far: expected, approved and paid alike, without what was taken back or refused.
+     *
+     * @return Collection<int, array<string, float>> person => currency => amount
+     */
+    public function earnedOfOrdersSince(Carbon $since): Collection
+    {
+        return Line::query()->toBase()->where('is_trial', $this->speaksOfATrial())->whereNotIn('status', [Line::REFUSED, Line::NOTHING])
+            ->whereIn('order_id', DB::table('profile_order_credits')->where('created_at', '>=', $since)->select('order_id'))
+            ->groupBy('profile_id', 'currency')->select('profile_id', 'currency')->selectRaw('sum(amount - amount_reversed) as earned')->get()
+            ->groupBy('profile_id')->map(static fn (Collection $sums): array => $sums->mapWithKeys(static fn (object $sum): array => [$sum->currency => round((float) $sum->earned, 4)])->sortKeys()->all());
     }
 
     /** @return LengthAwarePaginator<int, Line> what a person's figures came from, the newest first, for that person: a product and what is left of it, and no order */

@@ -6,6 +6,13 @@
         "state": "composed",
         "composed": "The bell at rest: what stops and what does not, back to the shop, and where to choose again"
     },
+    "resources/views/web-views/member/advice.blade.php": {
+        "name": "Advice",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The same findings for the own page alone: the first on the dark stage, the others in one open list, each leading to a page of the own room"
+    },
     "resources/views/web-views/member/earnings.blade.php": {
         "name": "Earnings",
         "kind": "page",
@@ -19,7 +26,8 @@
         "forms": [
             "admin.profiles.goods.find"
         ],
-        "fields": 8,
+        "fields": 12,
+        "uploads": 1,
         "old look": 0,
         "state": "composed",
         "composed": "The lists of products as sheets, each found, ordered and commented in place."
@@ -72,9 +80,10 @@
         "name": "Page",
         "kind": "page",
         "forms": [
+            "member.networks.save",
             "member.page.save"
         ],
-        "fields": 4,
+        "fields": 5,
         "uploads": 1,
         "old look": 0,
         "state": "composed",

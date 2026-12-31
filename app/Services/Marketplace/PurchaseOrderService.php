@@ -6,6 +6,7 @@ use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Services\AuditLogger;
 use App\Services\Catalog\CostOfTheGoods;
+use App\Services\Marketplace\Batches\StockCause;
 use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -109,7 +110,7 @@ class PurchaseOrderService
      *
      * @param string|null $variant which variant came, where the product has several
      */
-    public function receiveItem(PurchaseOrderItem $item, int $qty, int|string|null $receivedBy = null, ?string $variant = null): array
+    public function receiveItem(PurchaseOrderItem $item, int $qty, int|string|null $receivedBy = null, ?string $variant = null, array $batch = []): array
     {
         $po = $item->purchaseOrder;
         if (!$po || !$po->canReceive()) {
@@ -123,7 +124,7 @@ class PurchaseOrderService
             return ['ok' => false, 'reason' => 'cannot_receive_more_than_was_ordered'];
         }
 
-        return DB::transaction(function () use ($item, $qty, $receivedBy, $po, $variant) {
+        return DB::transaction(function () use ($item, $qty, $receivedBy, $po, $variant, $batch) {
             // Re-read and LOCK the line inside the transaction, then re-check the outstanding cap. The
             // check above is a fast pre-filter on a stale model; without this locked re-check two
             // concurrent receiveItem calls could both pass it and each increment stock, over-receiving
@@ -141,7 +142,12 @@ class PurchaseOrderService
             if ($item->product_id && Schema::hasTable('products')) {
                 $locked = DB::table('products')->where('id', $item->product_id)->lockForUpdate()->first();
                 if ($locked) {
-                    $shelved = app(InventoryService::class)->shelve(locked: $locked, units: $qty, variant: $variant);
+                    $shelved = app(InventoryService::class)->shelve(
+                        locked: $locked,
+                        units: $qty,
+                        variant: $variant,
+                        cause: StockCause::receipt(batch: $batch, variant: $variant, referenceType: 'purchase_order', referenceId: $po->id),
+                    );
                     if (!$shelved['ok']) {
                         return $shelved;
                     }

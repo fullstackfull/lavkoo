@@ -5,8 +5,11 @@ namespace App\Services\DeepLink;
 use App\Models\Brand;
 use App\Services\Analytics\CampaignService;
 use App\Services\Profiles\Credit\OpenedLink;
+use App\Services\Profiles\ProfileAddresses;
 use App\Services\Profiles\Credit\ProfileLinks;
+use App\Services\Marketing\ForgottenCartLink;
 use App\Services\Storefront\StorefrontPathPrefix;
+use App\Services\Theme\ActionResolver;
 use Illuminate\Support\Str;
 
 /**
@@ -32,6 +35,8 @@ class DeepLinkResolver
         private readonly CampaignService $campaigns,
         private readonly AppLinkService $links,
         private readonly ProfileLinks $linksOfPeople,
+        private readonly ActionResolver $actions,
+        private readonly ForgottenCartLink $forgottenCarts,
     ) {
     }
 
@@ -47,8 +52,9 @@ class DeepLinkResolver
      *     campaign: ?array{code: string, name: string},
      *     storefront: ?string,
      *     reason: ?string,
+     *     action: array<string, mixed>,
      *     creator?: array{name: string, reference: string}
-     * } `creator` only for the link of a person: the app keeps the reference after a yes and sends it with the order, as `X-Creator-Ref`
+     * } `action` is the page itself in the words of the theme, for an app that knows more pages than the targets name; `creator` only for the link of a person: the app keeps the reference after a yes and sends it with the order, as `X-Creator-Ref`
      */
     public function resolve(string $url): array
     {
@@ -87,6 +93,7 @@ class DeepLinkResolver
                 'campaign' => null,
                 'storefront' => $storefront,
                 'reason' => 'this_path_is_not_published_as_an_app_link',
+                'action' => $this->actionOf($url),
             ];
         }
 
@@ -101,7 +108,29 @@ class DeepLinkResolver
             'campaign' => null,
             'storefront' => $storefront,
             'reason' => null,
+            'action' => $this->actionOf($url),
         ];
+    }
+
+    /**
+     * The page behind a link of this shop, as a banner that leads there would say it: a category by its id, a shop by its name in the
+     * address, the filter of a list. A cart its owner was reminded of is theirs in the app already, so it leads to the cart.
+     *
+     * @return array<string, mixed>
+     */
+    private function actionOf(string $url): array
+    {
+        return $this->forgottenCarts->opens($url)
+            ? ['type' => ActionResolver::CART, 'url' => $url]
+            : $this->actions->resolve($this->withinTheShop($url));
+    }
+
+    /** The address without its host, which has been proven to be the shop's, be it written with `www.` or without. */
+    private function withinTheShop(string $url): string
+    {
+        $query = (string) parse_url($url, PHP_URL_QUERY);
+
+        return $this->pathOf($url) . ($query === '' ? '' : '?' . $query);
     }
 
     /**
@@ -128,6 +157,7 @@ class DeepLinkResolver
                 'campaign' => null,
                 'storefront' => null,
                 'reason' => $resolved['reason'] ?? 'unknown_code',
+                'action' => ['type' => ActionResolver::NONE, 'url' => null],
             ];
         }
 
@@ -164,6 +194,7 @@ class DeepLinkResolver
             'campaign' => ['code' => (string) $campaign->code, 'name' => (string) $campaign->name],
             'storefront' => $storefront,
             'reason' => null,
+            'action' => $this->pathOf($destination) === null ? $this->actions->resolve($destination) : $this->actionOf($destination),
         ] + ($this->linksOfPeople->credits($ofSomebody) ? ['creator' => ['name' => $ofSomebody->profile->displayName(), 'reference' => OpenedLink::word($ofSomebody)]] : []);
     }
 
@@ -184,7 +215,8 @@ class DeepLinkResolver
      */
     private function match(string $path): ?array
     {
-        foreach ((array) config('deeplinks.enabled_routes', []) as $route) {
+        $people = array_map(static fn (string $word): array => ['path' => "/$word/*", 'target' => ProfileAddresses::IN_THE_APP], app(ProfileAddresses::class)->thatOpenTheApp());
+        foreach ([...(array) config('deeplinks.enabled_routes', []), ...$people] as $route) {
             $pattern = (string) ($route['path'] ?? '');
 
             if ($pattern === '') {
@@ -296,6 +328,7 @@ class DeepLinkResolver
             'campaign' => null,
             'storefront' => null,
             'reason' => $reason,
+            'action' => ['type' => ActionResolver::NONE, 'url' => null],
         ];
     }
 

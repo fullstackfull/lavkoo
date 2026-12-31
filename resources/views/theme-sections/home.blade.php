@@ -144,6 +144,7 @@
             'vendors' => $vendors->all(),
             'vendorShowcase' => $vendorShowcase,
             'people' => $people === null ? [] : $people['cards']->all(),
+            'lists' => $people === null ? [] : $people['lists']->all(),
             'person' => $person,
             'dealOfTheDay' => $dotd,
             'offerProducts' => $offerProducts->all(),
@@ -180,7 +181,7 @@
             // The picture a page opens with begins at the top of the window, under the glass of the bar.
             $__runsUnderTheBar = $loop->first && ($__opens ?? true) && $type === 'hero_banner' && $rawBlocks !== [] && ($s['frame'] ?? 'theme') !== 'box';
         @endphp
-        <section id="{{ $sectionKey }}" class="tbs tbs-{{ $type }} tbs-align-{{ $align }} tbs-head-{{ $headStyle }}{{ $__runsUnderTheBar ? ' is-opening' : '' }}" style="{{ $wrapStyle }}"
+        <section id="{{ $sectionKey }}" class="tbs tbs-{{ $type }} tbs-align-{{ $align }} tbs-head-{{ $headStyle }}{{ $__runsUnderTheBar ? ' is-opening' : '' }}{{ in_array((int) ($s['columns_mobile'] ?? 0), [0, 2], true) ? ' is-in-pairs' : '' }}" style="{{ $wrapStyle }}"
                  data-tb-section="{{ $__section['id'] ?? '' }}"
                  @if (!empty($s['only_in_an_empty_basket'])) data-only-in-an-empty-basket @endif
                  @foreach (ExperienceStyles::sectionAttributes(settings: $s) as $lookAttribute => $lookValue) {{ $lookAttribute }}="{{ $lookValue }}" @endforeach

@@ -8,6 +8,7 @@ use App\Models\Scopes\StaffCountryProductScope;
 use App\Services\Catalog\ProductAsOthersReadIt;
 use App\Services\Marketplace\ProductSuspension;
 use App\Services\Privacy\ReaderOfTheAnswer;
+use App\Services\Seo\ProductsGoneForGood;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Traits\CacheManagerTrait;
 use App\Traits\FoundUnderTheNameItIsReadBy;
@@ -20,7 +21,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
-use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Modules\TaxModule\app\Models\Taxable;
@@ -135,6 +135,7 @@ class Product extends Model
         'temp_shipping_cost',
         'storefront_country',
         'legal_entity_id',
+        'low_stock_at',
     ];
 
     /**
@@ -167,6 +168,7 @@ class Product extends Model
         'discount' => 'float',
         'current_stock' => 'integer',
         'minimum_order_qty' => 'integer',
+        'low_stock_at' => 'integer',
         'free_shipping' => 'integer',
         'request_status' => 'integer',
         'featured_status' => 'integer',
@@ -551,6 +553,8 @@ class Product extends Model
             cacheRemoveByType(type: 'products');
         });
 
+        static::deleting(static fn (self $product) => app(ProductsGoneForGood::class)->remember(product: $product));
+
         static::deleted(function ($model) {
             cacheRemoveByType(type: 'products');
         });
@@ -560,11 +564,7 @@ class Product extends Model
 
         static::addGlobalScope('translate', function (Builder $builder) {
             $builder->with(['translations' => function ($query) {
-                if (RequestArea::isApi()) {
-                    return $query->where('locale', App::getLocale());
-                } else {
-                    return $query->where('locale', getDefaultLanguage());
-                }
+                return $query->where('locale', RequestArea::languageOfTheReader());
             }, 'reviews' => function ($query) {
                 $query->whereNull('delivery_man_id')->when(!RequestArea::isPanel(), function ($query) {
                     return $query->active();

@@ -11,9 +11,15 @@ use App\Http\Controllers\Admin\Deliveryman\DeliveryManController;
 use App\Http\Controllers\Admin\Deliveryman\DeliverymanWithdrawController;
 use App\Http\Controllers\Admin\ExpenseTransactionReportController;
 use App\Http\Controllers\Admin\InhouseProductSaleController;
+use App\Http\Controllers\Admin\Order\CourierCashController;
 use App\Http\Controllers\Admin\Order\DeliverySyriaDispatchController;
 use App\Http\Controllers\Admin\Order\OrderController;
+use App\Http\Controllers\Admin\Order\ExchangeController;
+use App\Http\Controllers\Admin\Order\MoneyOfCancelledOrderController;
 use App\Http\Controllers\Admin\Order\OrderEditController;
+use App\Http\Controllers\Admin\Order\MarksOfAnOrderController;
+use App\Http\Controllers\Admin\Order\OrderPapersController;
+use App\Http\Controllers\Admin\Order\OrderStaffNoteController;
 use App\Http\Controllers\Admin\Order\PayLaterOrderController;
 use App\Http\Controllers\Admin\Order\PayLaterPromiseController;
 use App\Http\Controllers\Admin\Order\RefundController;
@@ -175,14 +181,40 @@ final class StaffOrderRoutes
             'updateEditOrderProductList' => ['order.input:order_id'],
             'generateEditOrderByProductList' => ['order.input:order_id', 'edit:order_id'],
         ],
+        OrderPapersController::class => [
+            'show' => ['order.inputs:ids'],
+        ],
+        OrderStaffNoteController::class => [
+            'store' => ['order.input:order_id'],
+        ],
         DeliverySyriaDispatchController::class => [
             'dispatchOrder' => ['order.input:order_id'],
             'writeTheNumber' => ['order.input:order_id'],
+        ],
+        MarksOfAnOrderController::class => [
+            'decide' => ['order.route:id'],
         ],
         PayLaterOrderController::class => [
             'capture' => ['order.route:id'],
             'cancel' => ['order.route:id'],
             'refund' => ['order.route:id'],
+        ],
+        MoneyOfCancelledOrderController::class => [
+            'index' => ['list:orders'],
+            'giveBack' => ['order.route:order'],
+        ],
+        // The money of a courier is of every country it delivers in.
+        CourierCashController::class => [
+            'index' => ['unavailable'],
+            'courier' => ['unavailable'],
+            'countFrom' => ['unavailable'],
+            'take' => ['unavailable'],
+            'sheet' => ['unavailable'],
+            'takeBack' => ['unavailable'],
+            'writeByHand' => ['unavailable'],
+        ],
+        ExchangeController::class => [
+            'send' => ['refund.route:id'],
         ],
         RefundController::class => [
             'index' => ['list:refunds'],
@@ -393,6 +425,7 @@ final class StaffOrderRoutes
             'index' => ['unavailable'],
             'live' => ['unavailable'],
             'export' => ['unavailable'],
+            'exportBuyers' => ['unavailable'],
             'campaignQr' => ['unavailable'],
             'storeCampaign' => ['unavailable'],
             'toggleCampaign' => ['unavailable'],

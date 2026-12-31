@@ -3,6 +3,7 @@
 namespace App\View\Composers;
 
 use App\Models\Product;
+use App\Services\Catalogue\ProductQuestions;
 use App\Services\Checkout\WholeCoins;
 use App\Services\Seo\SeoMetaResolver;
 use App\Services\Seo\SeoTagRenderer;
@@ -34,6 +35,7 @@ class ProductSeoSupplementComposer
         private readonly SeoTagRenderer        $tags,
         private readonly StructuredDataBuilder $schema,
         private readonly StorefrontSeo         $storefront,
+        private readonly ProductQuestions      $questions,
     )
     {
     }
@@ -79,7 +81,9 @@ class ProductSeoSupplementComposer
     private function renderSchema(Product $product): string
     {
         try {
-            return $this->tags->renderJsonLd($this->schema->product($this->schemaDataFor($product)));
+            return $this->tags->renderJsonLd($this->schema->product($this->schemaDataFor($product))) . $this->tags->renderJsonLd($this->schema->questions(
+                answered: $this->questions->areOn() ? array_map($this->questions->told(...), $this->questions->shownOf(productId: $product->id, many: 30)->items()) : [],
+            ));
         } catch (\Throwable) {
             return '';
         }
@@ -97,7 +101,8 @@ class ProductSeoSupplementComposer
      */
     private function schemaDataFor(Product $product): array
     {
-        $reviews = $product->relationLoaded('reviews') ? $product->reviews : collect();
+        // The same reviews the page counts its stars from: the approved ones, which the relation answers with on the website.
+        [$rating, $reviewCount] = getOverallRating(reviews: $product->reviews);
         $offer = $this->storefront->offer(amount: $this->priceCharged(product: $product));
 
         return [
@@ -119,8 +124,8 @@ class ProductSeoSupplementComposer
             // A product with no stock field (a digital one) is available; only an explicit zero
             // means out of stock, so physical stock is not inferred where it does not apply.
             'in_stock'     => $product->product_type === 'digital' || (int) ($product->current_stock ?? 0) > 0,
-            'rating'       => $product->reviews_avg_rating ?? null,
-            'review_count' => (int) ($product->reviews_count ?? $reviews->count()),
+            'rating'       => $rating,
+            'review_count' => $reviewCount,
         ];
     }
 

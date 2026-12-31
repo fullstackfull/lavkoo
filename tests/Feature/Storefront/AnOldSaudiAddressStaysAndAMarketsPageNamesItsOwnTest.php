@@ -31,6 +31,7 @@ use Tests\Support\ApprovesStorefrontTax;
 use Tests\Support\BuildsLedgerTables;
 use Tests\Support\BuildsSeoRedirectRules;
 use Tests\Support\BuildsStorefrontLegalDocuments;
+use Tests\Support\GivesTheRootItsFilesBack;
 use Tests\Support\OpensRealWebsitePages;
 use Tests\Support\RemovesFilesItCreated;
 use Tests\TestCase;
@@ -57,6 +58,7 @@ class AnOldSaudiAddressStaysAndAMarketsPageNamesItsOwnTest extends TestCase
     use BuildsStorefrontLegalDocuments;
     use OpensRealWebsitePages;
     use RemovesFilesItCreated;
+    use GivesTheRootItsFilesBack;
 
     private const HOST = 'https://lavkoo.test';
 
@@ -79,6 +81,7 @@ class AnOldSaudiAddressStaysAndAMarketsPageNamesItsOwnTest extends TestCase
         $this->app['url']->forceRootUrl(self::HOST);
         $this->app['url']->forceScheme('https');
 
+        $this->rememberTheFilesOfTheRoot();
         $this->buildTheWebsite();
         $this->buildTheRedirectTable();
         $this->buildStorefrontLegalDocumentsTable();
@@ -92,6 +95,7 @@ class AnOldSaudiAddressStaysAndAMarketsPageNamesItsOwnTest extends TestCase
     protected function tearDown(): void
     {
         $this->removeTheFilesItCreated(folders: [storage_path('app/public/sitemap')]);
+        $this->giveTheRootItsFilesBack();
         $this->dropTheWebsite();
         Schema::dropIfExists('redirects');
         Schema::dropIfExists('storefront_legal_documents');
@@ -147,9 +151,9 @@ class AnOldSaudiAddressStaysAndAMarketsPageNamesItsOwnTest extends TestCase
     public function test_the_alternates_of_a_product_are_its_own_address_in_every_language(): void
     {
         $everyLanguageOf = static fn (string $address): array => [
-            'en' => self::HOST . $address . '?language=en',
+            'en' => self::HOST . $address . '',
             'sa' => self::HOST . $address . '?language=sa',
-            'x-default' => self::HOST . $address . '?language=en',
+            'x-default' => self::HOST . $address . '',
         ];
 
         $this->assertEqualsCanonicalizing($everyLanguageOf('/product/saudi-lamp'), $this->alternatesOf($this->theOpened('/product/saudi-lamp')));
@@ -180,7 +184,7 @@ class AnOldSaudiAddressStaysAndAMarketsPageNamesItsOwnTest extends TestCase
             $this->assertSame([], $this->marketsNamedInTheLinksOf($page), 'and lead into no other');
         }
 
-        $this->get('/product/outlet-lamp')->assertRedirect();
+        $this->get('/product/outlet-lamp')->assertNotFound();
         $this->assertSame([self::HOST . '/contacts'], $this->canonicalsOf($this->theOpened('/sa/contacts')), 'and the Saudi shop is where it was');
     }
 
@@ -254,10 +258,10 @@ class AnOldSaudiAddressStaysAndAMarketsPageNamesItsOwnTest extends TestCase
         preg_match_all('/hreflang="([^"]*)" href="([^"]*)"/', (string) strstr($kuwaiti, '</url>', before_needle: true), $homePages);
         $this->assertEqualsCanonicalizing(
             [
-                'en-SA' => self::HOST . '/?language=en', 'ar-SA' => self::HOST . '/?language=sa',
-                'en-AE' => self::HOST . '/ae?language=en', 'ar-AE' => self::HOST . '/ae?language=sa',
-                'en-KW' => self::HOST . '/kw?language=en', 'ar-KW' => self::HOST . '/kw?language=sa',
-                'x-default' => self::HOST . '/?language=en',
+                'en-SA' => self::HOST . '/', 'ar-SA' => self::HOST . '/?language=sa',
+                'en-AE' => self::HOST . '/ae', 'ar-AE' => self::HOST . '/ae?language=sa',
+                'en-KW' => self::HOST . '/kw', 'ar-KW' => self::HOST . '/kw?language=sa',
+                'x-default' => self::HOST . '/',
             ],
             array_combine($homePages[1], $homePages[2]),
         );

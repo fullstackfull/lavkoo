@@ -13,6 +13,7 @@ use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
 use App\Http\Requests\Admin\PaymentMethodUpdateRequest;
 use App\Services\Payments\GatewayCurrencySupport;
 use App\Services\Payments\GatewayReadiness;
+use App\Services\Payments\GatewaysNobodySetUpYet;
 use App\Services\Payments\TerminalCurrency;
 use App\Services\Payments\WaysToPayInEachMarket;
 use App\Services\SettingService;
@@ -27,6 +28,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use App\Models\MtnCashTerminal;
+use App\Models\Setting;
 use Brian2694\Toastr\Facades\Toastr;
 
 
@@ -67,6 +69,9 @@ class PaymentMethodController extends BaseController
             dataLimit: 'all',
         );
 
+        $neverSetUp = app(GatewaysNobodySetUpYet::class)->beside(stored: $paymentGatewaysList);
+        $paymentGatewaysList = $paymentGatewaysList->concat($neverSetUp);
+
   $paymentGatewaysList->map(function ($gateway) use ($currencies, $paymentGatewaysList) {
 
     $checkedData = self::checkPaymentGatewaySupportedCurrencies(
@@ -96,7 +101,8 @@ class PaymentMethodController extends BaseController
     }
 });
 
-        $paymentGatewaysList = $paymentGatewaysList->sortBy(function ($item) {
+        // One that was never set up is offered only where the shop sells in a money it takes.
+        $paymentGatewaysList = $paymentGatewaysList->filter(static fn (Setting $gateway): bool => $gateway->exists || $gateway['is_enabled_to_use'] === 1)->sortBy(function ($item) {
             return count($item['live_values']);
         })->values()->all();
 
@@ -193,7 +199,7 @@ class PaymentMethodController extends BaseController
         }
         collect(['status'])->each(fn($item, $key) => $request[$item] = $request->has($item) ? (int)$request[$item] : 0);
         $settings = $this->settingRepo->getFirstWhere(params: ['key_name' => $request['gateway'], 'settings_type' => 'payment_config']);
-        $additionalDataImage = $settings['additional_data'] != null ? json_decode($settings['additional_data']) : null;
+        $additionalDataImage = $settings?->additional_data != null ? json_decode($settings->additional_data) : null;
         $request->validate(['gateway_image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif']], [
             'gateway_image.file' => translate('upload_file_must_be_jpeg_jpg_png_gif_webp_format'),
             'gateway_image.mimes' => translate('upload_file_must_be_jpeg_jpg_png_gif_webp_format'),
@@ -207,26 +213,15 @@ class PaymentMethodController extends BaseController
 
         $status = $request['status'] ?? 0;
         if ($request['status'] == 1) {
-            $gateway = $this->settingRepo->getFirstWhere(params: ['key_name' => $request['gateway'], 'settings_type' => 'payment_config']);
-            if ($gateway) {
-                $paymentGatewayPublishedStatus = config('get_payment_publish_status') ?? 0;
-                $paymentGatewaysList = $this->settingRepo->getListWhereIn(
-                    whereInFilters: ['settings_type' => ['payment_config'], 'key_name' => GlobalConstant::DEFAULT_PAYMENT_GATEWAYS],
-                    dataLimit: 'all',
-                );
-                $currencies = $this->currencyRepo->getListWhere(
-                    dataLimit: 'all',
-                );
-                $checkedData = self::checkPaymentGatewaySupportedCurrencies(
-                    $gateway,
-                    $currencies,
-                    $paymentGatewaysList,
-                    supported: $this->currenciesOfTheTerminalBeingSaved(request: $request),
-                );
-                if ($checkedData['is_enabled_to_use'] != 1) {
-                    $status = 0;
-                    ToastMagic::error(translate(GATEWAYS_STATUS_UPDATE_FAIL['message']));
-                }
+            $checkedData = self::checkPaymentGatewaySupportedCurrencies(
+                $settings ?? new Setting(['key_name' => $request['gateway']]),
+                $this->currencyRepo->getListWhere(dataLimit: 'all'),
+                [],
+                supported: $this->currenciesOfTheTerminalBeingSaved(request: $request),
+            );
+            if ($checkedData['is_enabled_to_use'] != 1) {
+                $status = 0;
+                ToastMagic::error(translate(GATEWAYS_STATUS_UPDATE_FAIL['message']));
             }
         }
 
@@ -265,7 +260,7 @@ class PaymentMethodController extends BaseController
     {
         $payment = $this->settingRepo->getFirstWhere(params: ['key_name' => $request->get('key_name')]);
         if ($request['status'] == 1) {
-            foreach ($payment['live_values'] as $key => $value) {
+            foreach ($payment['live_values'] ?? ['gateway' => ''] as $value) {
                 if (empty($value) && $value != 0) {
                     ToastMagic::error(translate('Please_update_the_configuration_first'));
                     return redirect()->route('admin.third-party.payment-method.index');

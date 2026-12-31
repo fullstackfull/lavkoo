@@ -34,7 +34,7 @@ final class PriceAsItIsMet
         return [
             'price' => setCurrencySymbol(amount: $isLowered ? $unitPrice - $taken : $unitPrice, currencyCode: $currencyCode),
             'before' => $isLowered ? setCurrencySymbol(amount: $unitPrice, currencyCode: $currencyCode) : null,
-            'off' => $isLowered ? '−' . ($discountType === 'percent' ? (float) $discount . '%' : setCurrencySymbol(amount: $taken, currencyCode: $currencyCode)) : null,
+            'off' => $isLowered ? '−' . ($discountType === 'percent' ? percentInFigures(figure: (float) $discount) : setCurrencySymbol(amount: $taken, currencyCode: $currencyCode)) : null,
             'sign' => getCurrencySymbol(currencyCode: $currencyCode),
         ];
     }

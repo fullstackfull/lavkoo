@@ -67,7 +67,7 @@ class FeeSimulatorService
             'seller_is' => 'seller',
             'seller_id' => $sellerId,
             'product_id' => $product?->id,
-            'category_id' => $input['category_id'] ?? $product?->category_id,
+            'category_id' => isset($input['category_id']) ? CategoriesUpwards::ofAProductIn(categoryId: $input['category_id']) : CategoriesUpwards::ofAProduct(product: $product),
             'currency' => $currency,
         ];
 
@@ -103,6 +103,7 @@ class FeeSimulatorService
                 'discount_type' => $product->discount_type,
             ],
             'excludes' => self::EXCLUDED,
+            'currency' => $currency,
         ];
     }
 

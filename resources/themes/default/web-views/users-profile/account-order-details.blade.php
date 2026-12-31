@@ -7,7 +7,7 @@
 @endpush
 
 @section('content')
-    <x-lk.area name="orders" />
+    <x-lk.area name="orders" script />
     <div class="container py-2 py-md-4 lk-orders-page">
         <div class="row">
             @include('web-views.partials._profile-aside')

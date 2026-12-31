@@ -1,14 +1,15 @@
 @extends('layouts.front-end.app')
 
-@section('title', $card['name'])
+@section('title', $robotsMetaContentData->meta_title)
 
 @push('css_or_js')
-    @if ($card['cover'] ?? $card['avatar'])<meta property="og:image" content="{{ $card['cover'] ?? $card['avatar'] }}">@endif
+    @if ($sharedPicture)<meta property="og:image" content="{{ $sharedPicture }}">@endif
     {!! $schema !!}
 @endpush
 
 @section('content')
     @php($design = $look['card'])
+    @php($designOfAlike = $lookOfAlike['card'])
     <x-lk.area name="people" />
 @isset($smallShop)
     <x-lk.area name="storefront" script />
@@ -34,9 +35,13 @@
                     @if ($profile->shop)
                         <a class="lk-btn is-main" href="{{ route('vendor-shop', ['slug' => $profile->shop->slug]) }}"><x-lk.icon name="store" />{{ translate('see_the_goods_of_the_shop') }}</a>
                     @endif
+                    @isset($follows)
+                        <form method="POST" action="{{ route('profile.follow', $profile->id) }}">@csrf<button type="submit" name="follow" value="{{ $follows ? 0 : 1 }}" aria-pressed="{{ $follows ? 'true' : 'false' }}" @class(['lk-btn', 'is-main' => !$follows, 'is-quiet' => $follows])><x-lk.icon :name="$follows ? 'check' : 'plus'" />{{ $follows ? translate('they_are_among_whom_i_follow') : translate('follow') }}</button></form>
+                    @endisset
                     @if ($card['video'])<a class="lk-btn is-quiet" href="{{ $card['video'] }}" target="_blank" rel="noopener nofollow"><x-lk.icon name="play" />{{ translate('watch_the_video') }}</a>@endif
-                    @if ($isShared)<button type="button" class="lk-btn is-quiet" data-lk-open="lk-person-share" aria-haspopup="dialog"><x-lk.icon name="external" />{{ translate('share') }}</button>@endif
+                    @if ($shared)<button type="button" class="lk-btn is-quiet" data-lk-open="lk-person-share" aria-haspopup="dialog"><x-lk.icon name="external" />{{ translate('share') }}</button>@endif
                 </div>
+                @include('web-views.profiles._networks')
             </div>
             @include('web-views.profiles._picture', ['class' => 'lk-person__photo', 'width' => 430, 'height' => 500, 'early' => true])
         </header>
@@ -56,7 +61,13 @@
                         <div>
                             @if ($product->pivot->step)<p class="lk-person__step"><bdi>{{ $product->pivot->step }}</bdi></p>@endif
                             @include('web-views.partials._inline-single-product-without-eye', ['product' => $product])
-                            @if ($product->pivot->says)<blockquote class="lk-person__says" dir="auto">{{ $product->pivot->says }}</blockquote>@endif
+                            @php($__beside = $beside->of($product))
+                            @if ($__beside || $product->pivot->says)
+                                <div class="lk-person__word">
+                                    @if ($__beside)@include('web-views.profiles._beside', ['shown' => $__beside, 'product' => $product])@endif
+                                    @if ($product->pivot->says)<blockquote class="lk-person__says" dir="auto">{{ $product->pivot->says }}</blockquote>@endif
+                                </div>
+                            @endif
                         </div>
                     @endforeach
                 </div>
@@ -76,12 +87,20 @@
         @endif
 
 @endif
+        @if ($alike->isNotEmpty() && empty($smallShop))
+            <section class="lk-person__alike" aria-labelledby="lk-person-alike">
+                <h2 id="lk-person-alike">{{ translate('others_like_them') }}</h2>
+                <div class="lk-people__all is-{{ $designOfAlike }}">
+                    @foreach ($alike as $other)@include('web-views.profiles._card', ['card' => $other, 'look' => $lookOfAlike])@endforeach
+                </div>
+            </section>
+        @endif
         @if ($lists->isNotEmpty())<p class="lk-person__sold">{{ translate('each_product_is_sold_and_sent_by_the_shop_named_on_it') }}</p>@endif
     </div>
 
-    @if ($isShared)
+    @if ($shared)
     <x-lk.window id="lk-person-share" kind="near" :title="translate('share')">
-        @include('layouts.front-end.partials.modal._share-ways', ['link' => $addressOfThePage])
+        @include('layouts.front-end.partials.modal._share-ways', ['link' => $shared])
         @if ($qr)<div class="lk-person__qr" role="img" aria-label="{{ translate('a_code_that_opens_this_page') }}">{!! $qr !!}</div>@endif
     </x-lk.window>
     @endif

@@ -112,9 +112,9 @@ class BannerController extends Controller
     {
         return [
             'id' => $banner['id'],
-            'title' => $banner['title'],
-            'sub_title' => $banner['sub_title'],
-            'button_text' => $banner['button_text'],
+            'title' => $banner->said('title'),
+            'sub_title' => $banner->said('sub_title'),
+            'button_text' => $banner->said('button_text'),
             'background_color' => $banner['background_color'],
             'url' => $banner['url'],
             'action' => $this->actions->resolve($banner['url']),
@@ -183,7 +183,7 @@ class BannerController extends Controller
             // a banner pointing at a category is a category here, resolved once, for everyone.
             $banner['action'] = $this->actions->resolve($banner['url']);
 
-            $bannerData[] = $banner;
+            $bannerData[] = $banner->forItsReader();
         }
 
         return response()->json($bannerData, 200);

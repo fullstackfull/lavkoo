@@ -4,6 +4,7 @@ namespace Modules\TaxModule\app\Http\Controllers\Admin\Reports;
 
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Models\OrderTransaction;
+use App\Services\Localization\AmountInWords;
 use Carbon\Carbon;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\Request;
@@ -275,7 +276,9 @@ class AdminTaxReportController extends Controller
             'taxSource' => $baseData['type'],
             'transactions' => $transactions,
             'taxRates' => $taxRates,
-            'taxLines' => $this->reportMoney->taxLinesAtEachRate(transactions: $transactions, column: $baseData['type'], taxRates: $taxRates),
+            'taxLines' => app(AmountInWords::class)->asAFileKeepsThem(
+                callback: fn (): array => $this->reportMoney->taxLinesAtEachRate(transactions: $transactions, column: $baseData['type'], taxRates: $taxRates),
+            ),
             'reportMoney' => $this->reportMoney,
         ];
 

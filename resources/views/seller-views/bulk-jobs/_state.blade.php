@@ -1,0 +1,2 @@
+{{-- What became of a change of many goods. Expects $job. --}}
+<x-k.badge :tone="['completed' => 'success', 'partial' => 'warning', 'failed' => 'danger'][$job->status] ?? 'info'">{{ translate(['completed' => 'all_of_them_were_changed', 'partial' => 'some_of_them_were_refused', 'failed' => 'it_did_not_work', 'queued' => 'it_waits_for_its_turn', 'processing' => 'it_is_being_done'][$job->status] ?? $job->status) }}</x-k.badge>

@@ -42,6 +42,7 @@ final class DoorsOfTheRoles
             'operational_costs' => ['name' => translate('door_operational_costs'), 'what' => translate('door_what_operational_costs'), 'icon' => 'receipt'],
             'themes_and_addons' => ['name' => translate('door_themes_and_addons'), 'what' => translate('door_what_themes_and_addons'), 'icon' => 'palette'],
             'creator_commissions' => ['name' => translate('what_people_earn'), 'what' => translate('door_what_creator_commissions'), 'icon' => 'coins'],
+            'creator_advice' => ['name' => translate('advice_from_the_figures'), 'what' => translate('door_what_creator_advice'), 'icon' => 'bulb'],
             'shop_features' => ['name' => translate('features_of_the_shop'), 'what' => translate('door_what_shop_features'), 'icon' => 'sliders'],
         ];
     }

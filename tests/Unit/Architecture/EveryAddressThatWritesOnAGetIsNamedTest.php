@@ -14,15 +14,18 @@ use Tests\TestCase;
  */
 final class EveryAddressThatWritesOnAGetIsNamedTest extends TestCase
 {
-    /** Named like a change and read to the end: nothing is written. */
+    /** Named like a change, or making a request object of its own to ask a rule with, and read to the end: nothing is written. */
     private const ONLY_NAMED_LIKE_A_CHANGE = [
         'account-address-edit/{id}',
         'admin/delivery-man/ajax-order-status-history/{order}',
+        'admin/long-sheets/{id}',
         'admin/products/stock-limit-status/{type}',
+        'admin/profiles/settings-file/{file}',
         'customer/auth/login/update-info',
         'customer/auth/recover-password',
         'vendor/dashboard/order-status/{type}',
         'vendor/delivery-man/wallet/order-history-status/{order}',
+        'vendor/long-sheets/{id}',
         'vendor/products/stock-limit-status',
     ];
 

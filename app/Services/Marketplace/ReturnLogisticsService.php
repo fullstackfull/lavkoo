@@ -9,6 +9,7 @@ use App\Models\RefundRequest;
 use App\Models\ReturnShipment;
 use App\Models\StockMovement;
 use App\Services\AuditLogger;
+use App\Services\Marketplace\Batches\StockCause;
 use App\Services\Returns\CrossBorderReturn;
 use App\Utils\OrderManager;
 use Illuminate\Support\Facades\DB;
@@ -252,7 +253,7 @@ class ReturnLogisticsService
                         );
                     }
                     DB::table('products')->where('id', $rma->product_id)->update($restock);
-                    ProductStockMoved::tell(productId: $rma->product_id, before: (int) $locked->current_stock, after: $balanceAfter);
+                    ProductStockMoved::tell(productId: $rma->product_id, before: (int) $locked->current_stock, after: $balanceAfter, cause: StockCause::order(orderId: $rma->order_id, variant: $variant));
 
                     ($this->inventory ?? app(InventoryService::class))->record(
                         productId: $rma->product_id,
@@ -447,7 +448,7 @@ class ReturnLogisticsService
                     'order_details_id' => $refund->order_details_id,
                     'product_id' => $refund->product_id ?? $orderDetails->product_id,
                     'seller_id' => $sellerId,
-                    'qty' => max(1, (int) $orderDetails->qty),
+                    'qty' => max(1, (int) ($refund->quantity ?? $orderDetails->qty)),
                     'reason' => $refund->refund_reason,
                     // Whether the goods can be sold again is a decision for whoever opens the box,
                     // not for the moment the refund was approved: they are asked when they receive it.

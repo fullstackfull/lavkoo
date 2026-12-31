@@ -2511,5 +2511,438 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_05_05_100000_keep_the_changes_of_a_product_that_wait": {
+        "creates": [
+            "product_changes"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_05_100000_lead_the_old_address_of_a_category_to_its_page": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "redirects": [
+                "created_by_type",
+                "from_path",
+                "to_path"
+            ]
+        },
+        "changes_structure": false,
+        "may_add_nothing": null
+    },
+    "2027_05_05_100000_let_a_broadcast_lead_to_a_page": {
+        "creates": [],
+        "adds": [
+            "link"
+        ],
+        "relies_on": {
+            "notifications": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_05_100000_let_a_profile_lead_to_its_social_networks": {
+        "creates": [],
+        "adds": [
+            "networks"
+        ],
+        "relies_on": {
+            "public_profiles": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_05_100000_let_a_search_ask_for_more_than_the_name": {
+        "creates": [],
+        "adds": [
+            "words_normalized"
+        ],
+        "relies_on": {
+            "product_search_index": [
+                "name_normalized",
+                "text_normalized"
+            ],
+            "product_tag": [
+                "product_id"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_05_100000_mend_two_openings_of_the_ready_made_themes": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": false,
+        "may_add_nothing": null
+    },
+    "2027_05_05_100000_tell_a_return_by_its_pieces": {
+        "creates": [
+            "refund_objections",
+            "cancellation_returns"
+        ],
+        "adds": [
+            "quantity",
+            "reason_code",
+            "wanted",
+            "wanted_variant",
+            "exchange_order_id",
+            "is_guest",
+            "refund_request_id",
+            "order_id",
+            "against",
+            "message",
+            "images",
+            "shop_answer",
+            "shop_images",
+            "shop_answered_at",
+            "state",
+            "closed_at",
+            "way",
+            "amount",
+            "note",
+            "admin_id"
+        ],
+        "relies_on": {
+            "refund_requests": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_05_100100_keep_what_the_owner_decided_of_cancelled_orders": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": false,
+        "may_add_nothing": null
+    },
+    "2027_05_05_100100_write_down_what_the_wallet_gave_back_before": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "orders": [
+                "order_amount",
+                "order_status"
+            ],
+            "wallet_transactions": [
+                "created_at",
+                "credit",
+                "reference",
+                "transaction_type"
+            ]
+        },
+        "changes_structure": false,
+        "may_add_nothing": null
+    },
+    "2027_05_05_110000_let_customers_follow_somebody_without_a_shop": {
+        "creates": [
+            "profile_followers"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_05_110000_let_every_shop_keep_the_barcode_of_an_article": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": "it replaces the index that held a barcode once in a country, and does nothing where that index was never laid"
+    },
+    "2027_05_05_120000_keep_what_a_seller_agreed_to": {
+        "creates": [
+            "seller_agreement_texts",
+            "seller_agreements"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_05_120000_let_a_picture_or_a_film_stand_beside_a_product": {
+        "creates": [],
+        "adds": [
+            "media_kind",
+            "media",
+            "media_disk"
+        ],
+        "relies_on": {
+            "profile_collection_products": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_05_130000_keep_the_settings_of_the_profiles_a_file_brought": {
+        "creates": [
+            "profile_setting_files"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_05_140000_remember_what_a_creator_was_written": {
+        "creates": [
+            "profile_letters"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_05_150000_let_a_page_of_somebody_say_its_own_words_to_search_engines": {
+        "creates": [],
+        "adds": [
+            "search_title",
+            "search_text",
+            "search_picture",
+            "search_picture_storage_type"
+        ],
+        "relies_on": {
+            "public_profiles": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_05_160000_keep_who_asks_for_a_page_of_their_own": {
+        "creates": [
+            "profile_applications"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_06_100000_keep_the_cash_statements_of_couriers": {
+        "creates": [
+            "courier_cash_statements",
+            "courier_cash_lines"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_06_100000_let_everyday_questions_find_their_rows": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "business_settings": [],
+            "categories": [],
+            "chattings": [],
+            "coupons": [],
+            "digital_product_variations": [],
+            "flash_deal_products": [],
+            "loyalty_point_transactions": [],
+            "payment_requests": [],
+            "product_compares": [],
+            "product_seos": [],
+            "refund_requests": [],
+            "shipping_addresses": [],
+            "stock_clearance_products": [],
+            "users": [],
+            "wallet_transactions": [],
+            "wishlists": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_07_100000_draw_settlements_on_a_calendar_and_invoice_the_commission": {
+        "creates": [
+            "settlement_calendars",
+            "legal_entity_commission_invoices"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_07_100000_let_a_product_tell_its_facts": {
+        "creates": [
+            "product_facts",
+            "product_fact_choices",
+            "product_fact_values"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_08_100000_keep_the_questions_about_a_product": {
+        "creates": [
+            "product_questions"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_08_100100_keep_the_long_sheets_that_are_written_later": {
+        "creates": [
+            "long_sheets"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_10_100000_let_the_staff_write_notes_on_an_order": {
+        "creates": [
+            "order_staff_notes"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_10_100100_create_the_works_on_many_products": {
+        "creates": [
+            "product_works",
+            "product_work_lines"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_11_100100_add_at_how_many_a_product_runs_low": {
+        "creates": [
+            "low_shelves"
+        ],
+        "adds": [
+            "low_stock_at",
+            "product_id",
+            "left",
+            "told_at"
+        ],
+        "relies_on": {
+            "products": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_12_100100_create_the_archive_of_products": {
+        "creates": [
+            "archived_products"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_13_100100_let_the_batches_follow_the_stock": {
+        "creates": [
+            "batch_movements"
+        ],
+        "adds": [
+            "variant",
+            "warehouse_id",
+            "product_id",
+            "batch_id",
+            "units",
+            "cause",
+            "order_id",
+            "created_at"
+        ],
+        "relies_on": {
+            "product_batches": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_14_100100_say_what_lies_in_a_parcel": {
+        "creates": [
+            "order_fulfillment_lines"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_06_01_100000_create_the_messages_to_customers": {
+        "creates": [
+            "customer_messages"
+        ],
+        "adds": [
+            "told_at"
+        ],
+        "relies_on": {
+            "restock_product_customers": [
+                "restock_product_id"
+            ],
+            "restock_products": [
+                "product_id"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_06_01_100100_say_how_a_cart_reminder_went_and_in_which_money": {
+        "creates": [],
+        "adds": [
+            "channel",
+            "currency"
+        ],
+        "relies_on": {
+            "abandoned_cart_reminders": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_06_01_100200_let_a_customer_name_the_address_offered_first": {
+        "creates": [],
+        "adds": [
+            "is_default"
+        ],
+        "relies_on": {
+            "shipping_addresses": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_06_01_100300_create_the_messages_to_a_group": {
+        "creates": [
+            "group_messages"
+        ],
+        "adds": [
+            "audience"
+        ],
+        "relies_on": {
+            "coupons": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_06_01_100400_create_the_sales_told_to_the_advertisers": {
+        "creates": [
+            "ad_sales"
+        ],
+        "adds": [
+            "server_key"
+        ],
+        "relies_on": {
+            "analytic_scripts": [
+                "updated_at"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_06_01_100500_keep_the_part_a_product_was_taken_from": {
+        "creates": [],
+        "adds": [
+            "came_from"
+        ],
+        "relies_on": {
+            "carts": [],
+            "order_details": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

@@ -28,7 +28,9 @@ use App\Models\Tag;
 use App\Services\Settings\SettingsInHand;
 use App\Utils\BrandManager;
 use App\Utils\ProductManager;
-use Illuminate\Support\Arr;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -42,7 +44,7 @@ trait CacheManagerTrait
     public function cacheBannerTable($bannerType = null, $dataLimit = null)
     {
         $banners = Cache::remember(storefrontCacheKey(key: CACHE_BANNER_TABLE), CACHE_FOR_3_HOURS, function () {
-            return Banner::with(['storage'])->where(['published' => 1, 'theme' => theme_root_path()])->orderBy('id', 'desc')->latest('created_at')->get();
+            return Banner::with(['storage', 'translations'])->where(['published' => 1, 'theme' => theme_root_path()])->orderBy('id', 'desc')->latest('created_at')->get();
         });
         if ($bannerType && $dataLimit) {
             return $banners?->where('banner_type', $bannerType)->take($dataLimit);
@@ -96,44 +98,6 @@ trait CacheManagerTrait
         });
     }
 
-    public function cacheProductsReviews()
-    {
-        return Cache::remember(CACHE_FOR_ALL_PRODUCTS_REVIEW_LIST, CACHE_FOR_3_HOURS, function () {
-            return Review::active()->where('status', 1)->whereNull('delivery_man_id')->get();
-        });
-    }
-
-    public function cacheShopTable()
-    {
-        $productReviews = $this->cacheProductsReviews();
-        return Cache::remember(storefrontCacheKey(key: CACHE_SHOP_TABLE), CACHE_FOR_3_HOURS, function () use ($productReviews) {
-            return Shop::active()->sellsInCurrentStorefront()
-                ->withCount(['products' => function ($query) {
-                    $query->active();
-                }])
-                ->with('seller', function ($query) {
-                    $query->with('product', function ($query) {
-                        $query->active()->withoutGlobalScopes();
-                    })->withCount(['orders']);
-                })
-                ->get()
-                ->each(function ($shop) use ($productReviews) {
-                    $shop->orders_count = $shop->seller->orders_count;
-                    $productIds = $shop->seller->product->pluck('id')->toArray();
-                    $productReviews = $productReviews->whereIn('product_id', $productIds);
-                    $productReviews = $productReviews->where('status', 1);
-                    $shop->average_rating = $productReviews->avg('rating');
-                    $shop->review_count = $productReviews->count();
-                    $shop->total_rating = $productReviews->sum('rating');
-
-                    $positiveReviewsCount = $productReviews->where('rating', '>=', 4)->count();
-                    $shop->positive_review = ($shop->review_count !== 0) ? ($positiveReviewsCount * 100) / $shop->review_count : 0;
-                    $shop->is_vacation_mode_now = checkVendorAbility(type: 'vendor', status: 'vacation_status', vendor: $shop);
-                    return $shop;
-                });
-        });
-    }
-
     public function cacheHelpTopicTable()
     {
         return Cache::remember(CACHE_HELP_TOPICS_TABLE, CACHE_FOR_3_HOURS, function () {
@@ -180,20 +144,23 @@ trait CacheManagerTrait
         return rememberInTheLanguageRead(key: storefrontCacheKey(key: CACHE_HOME_CATEGORIES_LIST), keptFor: CACHE_FOR_3_HOURS, read: function () {
             $homeCategories = Category::whereHas('product', function ($query) {
                 return $query->active();
-            })->with(['product' => function ($query) {
-                $products = $query->active()
-                    ->with([
-                        'flashDealProducts' => function ($query) {
-                            return $query->with(['flashDeal']);
-                        },
-                        'clearanceSale' => function ($query) {
-                            return $query->active();
-                        }
-                    ])
-                    ->withCount('reviews');
+            })->where('home_status', true)->get();
 
-                return ProductManager::getPriorityWiseCategoryWiseProductsQuery(query: $products->active(), dataLimit: 'all');
-            }])->where('home_status', true)->get();
+            // The page shows ten of a category: they are found among all of its products and only they are read whole.
+            $firstOfEach = ProductManager::firstOfEachCategory(categoryIds: $homeCategories->pluck('id'), many: 10);
+            $products = Product::active()->whereIn('id', array_merge(...$firstOfEach))
+                ->with([
+                    'flashDealProducts' => function ($query) {
+                        return $query->with(['flashDeal']);
+                    },
+                    'clearanceSale' => function ($query) {
+                        return $query->active();
+                    }
+                ])
+                ->withCount(['orderDetails', 'reviews', 'wishList'])->withAvg('reviews', 'rating')->get()->keyBy('id');
+            $homeCategories->each(fn ($category) => $category->setRelation('product', EloquentCollection::make(
+                array_filter(array_map(fn ($id) => $products->get($id), $firstOfEach[$category['id']] ?? []))
+            )));
 
             $homeCategories->map(function ($data) {
                 $current_date = date('Y-m-d H:i:s');
@@ -214,11 +181,7 @@ trait CacheManagerTrait
                 });
             });
 
-            // Shortened before it is kept: the page shows ten of a category, and a copy of the whole catalogue was read on every visit.
-            return $homeCategories->each(function ($data) {
-                $data['products'] = $data['products']?->take(10);
-                $data->setRelation('product', $data['product']?->take(10));
-            });
+            return $homeCategories;
         });
     }
 
@@ -305,65 +268,70 @@ trait CacheManagerTrait
         return $data ?? $config;
     }
 
+    /**
+     * What the reviews of the goods on sale add up to, counted by the database.
+     *
+     * @param  Builder<Review>  $reviews
+     * @param  string  $of  the column of a product its reviews are added up by
+     * @return Collection<int|string, object>
+     */
+    private function ratingsBy(Builder $reviews, string $addedBy, string $of): Collection
+    {
+        $goods = Product::active()->withoutGlobalScope('translate')->where('added_by', $addedBy)->toBase()->select(['products.id as goods_id', "products.$of as rated"]);
+
+        return $reviews->toBase()->joinSub($goods, 'goods', 'goods.goods_id', '=', 'reviews.product_id')->groupBy('goods.rated')
+            ->selectRaw('goods.rated, count(*) as many, sum(reviews.rating) as stars, sum(case when reviews.rating >= 4 then 1 else 0 end) as positive')->get()->keyBy('rated');
+    }
+
+    private function rateShop(object $shop, ?object $ratings): void
+    {
+        $many = (int) ($ratings->many ?? 0);
+        $shop->review_count = $many;
+        $shop->total_rating = (int) ($ratings->stars ?? 0);
+        $shop->average_rating = $many === 0 ? null : $shop->total_rating / $many;
+        $shop->positive_review = $many === 0 ? 0 : ($ratings->positive * 100) / $many;
+    }
+
     public function cacheHomePageTopVendorsList()
     {
         return rememberInTheLanguageRead(key: storefrontCacheKey(key: CACHE_FOR_HOME_PAGE_TOP_VENDORS_LIST), keptFor: CACHE_FOR_3_HOURS, read: function () {
-            $inHouseProducts = $this->cacheInHouseAllProducts();
-            $productReviews = $this->cacheProductsReviews();
             $topVendorsList = Shop::active()->sellsInCurrentStorefront()
-                ->withCount(['products' => function ($query) {
-                    $query->active();
-                }])
-                ->with(['products' => function ($query) {
-                    $query->active()->with(['seller.shop', 'storage', 'reviews' => function ($query) {
-                        return $query->active();
-                    }]);
-                }])
-                ->with('seller', function ($query) {
-                    $query->with('coupon')->withCount(['orders']);
-                })
-                ->get()
-                ->each(function ($shop) use ($productReviews) {
-                    $productIds = $shop?->products?->pluck('id')->toArray() ?? [];
-                    $productReviews = $productReviews->whereIn('product_id', $productIds);
-                    $productReviews = $productReviews->where('status', 1);
-                    $shop->average_rating = $productReviews->avg('rating');
-                    $shop->review_count = $productReviews->count();
-                    $shop->total_rating = $productReviews->sum('rating');
+                ->withCount(['products' => static fn ($query) => $query->active()])
+                ->with('seller', static fn ($query) => $query->with('coupon')->withCount(['orders']))
+                ->get();
 
-                    $shop->products = Arr::random($shop->products->toArray(), count($shop->products) < 3 ? count($shop->products) : 3);
-                    $shop->orders_count = $shop->seller->orders_count;
-                    $shop->coupon_list = $shop?->seller?->coupon ?? null;
+            $products = Product::active()->withoutGlobalScope('translate')->toBase();
+            $productIds = (clone $products)->where(['added_by' => 'seller', 'status' => 1, 'request_status' => 1])->whereIn('user_id', $topVendorsList->pluck('seller_id'))
+                ->get(['products.id', 'products.user_id'])->groupBy('user_id')->map(static fn ($ofAShop) => $ofAShop->pluck('id'));
+            $inHouseProductIds = (clone $products)->where('added_by', 'admin')->pluck('products.id');
 
-                    $positiveReviewsCount = $productReviews->where('rating', '>=', 4)->count();
-                    $shop->positive_review = ($shop->review_count !== 0) ? ($positiveReviewsCount * 100) / $shop->review_count : 0;
-                    $shop->is_vacation_mode_now = checkVendorAbility(type: 'vendor', status: 'vacation_status', vendor: $shop);
-                    $shop->unsetRelation('products');
-                });
+            $shownIds = $productIds->map(static fn ($ids) => $ids->random(min(3, $ids->count())));
+            $shown = Product::whereIn('id', $shownIds->flatten())->with(['seller.shop', 'storage', 'reviews' => static fn ($query) => $query->active()])->get()->keyBy('id');
+            $ratings = $this->ratingsBy(reviews: Review::active()->whereNull('delivery_man_id'), addedBy: 'seller', of: 'user_id');
+
+            $topVendorsList->each(function ($shop) use ($ratings, $shownIds, $shown) {
+                $this->rateShop(shop: $shop, ratings: $ratings->get($shop->seller_id));
+                $shop->products = $shown->only($shownIds->get($shop->seller_id, collect())->all())->values()->toArray();
+                $shop->orders_count = $shop->seller->orders_count;
+                $shop->coupon_list = $shop?->seller?->coupon ?? null;
+                $shop->is_vacation_mode_now = checkVendorAbility(type: 'vendor', status: 'vacation_status', vendor: $shop);
+            });
 
             $inHouseCoupon = Coupon::where(['added_by' => 'admin', 'coupon_bearer' => 'inhouse', 'status' => 1])
                 ->forStorefront()
+                ->offeredTo(customerId: null)
                 ->whereDate('start_date', '<=', date('Y-m-d'))
                 ->whereDate('expire_date', '>=', date('Y-m-d'))->get();
 
-            $inHouseProductCount = $inHouseProducts->count();
-
-            $inHouseReviewData = Review::active()->whereIn('product_id', $inHouseProducts->pluck('id'));
-            $inHouseReviewDataCount = $inHouseReviewData->count();
-            $inHouseRattingStatusPositive = 0;
-            foreach ($inHouseReviewData->pluck('rating') as $singleRating) {
-                ($singleRating >= 4 ? ($inHouseRattingStatusPositive++) : '');
-            }
-
             $inHouseShop = getInHouseShopConfig();
-            $inHouseShop->products_count = $inHouseProductCount;
+            $this->rateShop(shop: $inHouseShop, ratings: $this->ratingsBy(reviews: Review::active(), addedBy: 'admin', of: 'added_by')->first());
+            // The in-house shop has always told how many rated it here, and not what their stars add up to.
+            $inHouseShop->total_rating = $inHouseShop->review_count;
+            $inHouseShop->products_count = $inHouseProductIds->count();
             $inHouseShop->coupon_list = $inHouseCoupon;
-            $inHouseShop->total_rating = $inHouseReviewDataCount;
-            $inHouseShop->review_count = $inHouseReviewDataCount;
-            $inHouseShop->average_rating = $inHouseReviewData->avg('rating');
-            $inHouseShop->positive_review = $inHouseReviewDataCount != 0 ? ($inHouseRattingStatusPositive * 100) / $inHouseReviewDataCount : 0;
             $inHouseShop->orders_count = Order::where(['seller_is' => 'admin'])->count();
-            $inHouseShop->products = Arr::random($inHouseProducts->toArray(), $inHouseProductCount < 3 ? $inHouseProductCount : 3);
+            $inHouseShop->products = Product::whereIn('id', $inHouseProductIds->random(min(3, $inHouseProductIds->count())))
+                ->with(['reviews', 'rating'])->withCount('reviews')->get()->toArray();
             return $topVendorsList->prepend($inHouseShop);
         });
     }
@@ -371,30 +339,12 @@ trait CacheManagerTrait
     public function cacheHomePageMoreVendorsList()
     {
         return rememberInTheLanguageRead(key: storefrontCacheKey(key: CACHE_FOR_HOME_PAGE_MORE_VENDORS_LIST), keptFor: CACHE_FOR_3_HOURS, read: function () {
-            $productReviews = $this->cacheProductsReviews();
             return Seller::approved()->sellsInCurrentStorefront()
-                ->with(['shop' => function ($query) {
-                    return $query->with(['seller' => function ($query) {
-                        return $query->withCount(['orders']);
-                    }]);
-                }, 'product' => function ($query) {
-                    $query->active();
-                }])
-                ->withCount(['product' => function ($query) {
-                    $query->active();
-                }])
+                ->with(['shop' => static fn ($query) => $query->with(['seller' => static fn ($query) => $query->withCount(['orders'])])])
                 ->inRandomOrder()
                 ->take(8)
-                ->get()
-                ->each(function ($seller) use ($productReviews) {
-                    $productIds = $seller->product?->pluck('id')->toArray() ?? [];
-                    $filteredReviews = $productReviews->whereIn('product_id', $productIds)->where('status', 1);
-                    $seller->average_rating = $filteredReviews->avg('rating');
-                    $seller->review_count   = $filteredReviews->count();
-                    $seller->total_rating   = $filteredReviews->sum('rating');
-                });
+                ->get();
         });
-
     }
 
     public function cacheHomePageJustForYouProductList()
@@ -583,7 +533,7 @@ trait CacheManagerTrait
         $storefrontPages = app(StorefrontLegalPages::class);
 
         return Cache::remember($storefrontPages->listCacheKey(), $storefrontPages->listCacheLifetime(), function () use ($storefrontPages) {
-            return $storefrontPages->listShownInStorefront(BusinessPage::where('status', 1)->with(['banner'])->get());
+            return $storefrontPages->listShownInStorefront(BusinessPage::where('status', 1)->with(['banner', 'translations'])->get());
         });
     }
 

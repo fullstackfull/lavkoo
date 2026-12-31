@@ -39,7 +39,7 @@
         </header>
         <div class="lk-article__picture">
             @if (($blogData['thumbnail_full_url']['status'] ?? 404) == 200)
-                <img src="{{ getStorageImages(path: $blogData['thumbnail_full_url'], type: 'wide-banner') }}" alt="{{ $blogData['title'] ?? null }}" width="1600" height="800" fetchpriority="high">
+                <img {{ sizedPicture(getStorageImages(path: $blogData['thumbnail_full_url'], type: 'wide-banner'), sizes: '(max-width: 767.98px) 100vw, 1600px') }} alt="{{ $blogData['title'] ?? null }}" width="1600" height="800" fetchpriority="high">
             @else
                 <x-lk.drawn wide :seed="(int) $blogData['id']" />
             @endif

@@ -34,6 +34,8 @@ class ASellersPriceIsInItsProductsOwnMoneyTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // The year of the orders of this world: the seller's report is read for "this year".
+        $this->travelTo(now()->setDate(2026, 12, 3));
         $this->teachSqliteTheDateFunctionsOfMysql();
 
         $this->sellOneProductInTwoMarkets();

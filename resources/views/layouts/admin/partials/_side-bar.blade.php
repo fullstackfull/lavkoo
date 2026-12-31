@@ -228,6 +228,18 @@
                                 </span>
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::is('admin/refund-section/refund/cancelled-orders') ? 'active' : '' }}"
+                               href="{{ route('admin.refund-section.refund.cancelled-orders.index') }}"
+                               title="{{ translate('called_off_and_not_paid_back') }}">
+                                <span class="flex-grow-1 text-truncate">
+                                    {{ translate('called_off_and_not_paid_back') }}
+                                </span>
+                                <span class="badge fw-bold badge-danger badge-sm text-bg-danger">
+                                    {{ $sidebarCancelledOrdersOwed ?? 0 }}
+                                </span>
+                            </a>
+                        </li>
                     </ul>
                 </li>
             @endif
@@ -437,6 +449,17 @@
                         </span>
                     </a>
                 </li>
+                @if (Helpers::module_permission_check('creator_advice') && app(\Modules\AI\app\Services\CreatorAdvice\CreatorAdvice::class)->isOn())
+                    <li>
+                        <a class="nav-link {{ Request::is('admin/creator-advice*') ? 'active' : '' }}"
+                           href="{{ route('admin.creator-advice.index') }}" title="{{ translate('advice_from_the_figures') }}">
+                            <i class="fi fi-sr-bulb"></i>
+                            <span class="aside-mini-hidden-element text-truncate flex-grow-1">
+                                {{ translate('advice_from_the_figures') }}
+                            </span>
+                        </a>
+                    </li>
+                @endif
                 @if (Helpers::module_permission_check('creator_commissions') && app(\App\Services\Profiles\Commission\CommissionStage::class)->isOn())
                     <li>
                         <a class="nav-link {{ Request::is('admin/creator-commissions*') ? 'active' : '' }}"

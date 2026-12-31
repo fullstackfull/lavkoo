@@ -4,6 +4,8 @@ namespace App\Observers;
 
 use App\Models\Product;
 use App\Services\Search\ProductSearchIndexer;
+use App\Services\Search\ProductsToIndex;
+use App\Support\AfterTheAnswer;
 
 /**
  * Keeps the product search index in step with the catalogue (Phase 2.1).
@@ -19,7 +21,10 @@ use App\Services\Search\ProductSearchIndexer;
  */
 class ProductSearchIndexObserver
 {
-    public function __construct(private readonly ProductSearchIndexer $indexer)
+    public function __construct(
+        private readonly ProductSearchIndexer $indexer,
+        private readonly ProductsToIndex      $productsToIndex,
+    )
     {
     }
 
@@ -27,6 +32,10 @@ class ProductSearchIndexObserver
     {
         try {
             $this->indexer->index($product);
+            // The form writes the translations and the tags after the product, so it is looked at again once all is written.
+            if (AfterTheAnswer::isWhereSomebodyWaits()) {
+                $this->productsToIndex->add(type: Product::class, ids: [$product->id]);
+            }
         } catch (\Throwable) {
             // the save itself has already succeeded — never undo it over an index write
         }

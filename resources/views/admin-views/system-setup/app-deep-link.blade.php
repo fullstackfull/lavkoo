@@ -51,6 +51,7 @@
                             <x-k.field class="form-group is-whole" :label="translate('its_page_in_the_store')" for="app_store_redirect_url" :hint="translate('for_who_does_not_have_the_app_yet')" required>
                                 <input type="text" class="form-control" dir="ltr" id="app_store_redirect_url" name="app_store_redirect_url" placeholder="https://apps.apple.com/app/id1234567890" value="{{ showDemoModeInputValue(value: $deeplink['app_store_redirect_url'] ?? '') }}" data-required-msg="{{ translate('write_the_address_of_the_app_in_the_store') }}" required>
                             </x-k.field>
+                            <label class="k-yesno is-whole"><span><b>{{ translate('every_page_opens_in_the_iphone_app') }}</b><small>{{ translate('turn_it_on_once_customers_have_the_version_of_the_app_that_knows_these_pages') }}</small></span><input type="checkbox" class="k-switch" name="ios_opens_every_page" value="1" @checked($deeplink['ios_opens_every_page'] ?? false)></label>
                         </div>
                     </x-k.part>
                     <x-k.save>

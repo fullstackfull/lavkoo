@@ -14,7 +14,7 @@
             </div>
 
             <div class="product-details-sticky-bottom">
-                <img class="lk-bar__picture" src="{{ getStorageImages(path: $productDetails->thumbnail_full_url, type: 'product') }}" alt="" width="54" height="54" loading="lazy">
+                <img class="lk-bar__picture" {{ sizedPicture(getStorageImages(path: $productDetails->thumbnail_full_url, type: 'product'), sizes: '54px') }} alt="" width="54" height="54" loading="lazy">
                 <div class="lk-bar__what">
                     <b class="lk-bar__name" dir="auto">{{ $productDetails->name }}</b>
                     @if ($__hasKinds)

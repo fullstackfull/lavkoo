@@ -19,7 +19,7 @@
     <span class="k-endpoint__pulse" data-state="{{ $endpoint['health']['status'] ?? 'no_traffic' }}">
         @if ($endpoint['health']['measured'] ?? false)
             <b class="k-num">{{ number_format($endpoint['health']['hits']) }}</b>
-            <small>@if ($endpoint['health']['error_rate'] > 0){{ translate('errors') }}: <bdi>{{ $endpoint['health']['error_rate'] }}%</bdi>@else<bdi>{{ $endpoint['health']['p95'] !== null ? number_format($endpoint['health']['p95']) . ' ms' : '' }}</bdi>@endif</small>
+            <small>@if ($endpoint['health']['error_rate'] > 0){{ translate('errors') }}: <bdi>{{ percentInFigures(figure: $endpoint['health']['error_rate']) }}</bdi>@else<bdi>{{ $endpoint['health']['p95'] !== null ? number_format($endpoint['health']['p95']) . ' ms' : '' }}</bdi>@endif</small>
         @else
             <small>{{ translate('no_calls') }}</small>
         @endif

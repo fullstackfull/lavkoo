@@ -1,4 +1,14 @@
 {
+    "resources/views/vendor-views/marketplace/agreement.blade.php": {
+        "name": "Agreement",
+        "kind": "page",
+        "forms": [
+            "vendor.agreement.agree"
+        ],
+        "old look": 0,
+        "state": "composed",
+        "composed": "The words a seller agrees to stand on one sheet, with the version and one button beneath them."
+    },
     "resources/views/vendor-views/marketplace/payouts.blade.php": {
         "name": "Payouts",
         "kind": "page",
@@ -8,6 +18,7 @@
             "vendor.business-settings.payouts.cancel",
             "vendor.business-settings.payouts.store"
         ],
+        "tables": 1,
         "fields": 4,
         "old look": 0,
         "state": "composed",

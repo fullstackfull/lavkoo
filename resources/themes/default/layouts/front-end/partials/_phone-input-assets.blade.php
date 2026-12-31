@@ -6,7 +6,13 @@
      DOMContentLoaded, so a page opts in by pushing these assets — there is no init
      code to call, and rendering them from a stack keeps the exact script position
      and execution order the layout had. --}}
-<script>window.lkNeeds('phone');</script>
+<script>
+    // The field leaves room for its flag as wide as it is measured; measured before the sheet came, that is the whole field.
+    window.lkNeeds('phone').then(() => document.querySelectorAll('.iti--show-selected-dial-code').forEach((field) => {
+        const flag = field.querySelector('.iti__selected-flag'), input = field.querySelector('input[type="tel"]');
+        if (flag?.offsetWidth && input) input.style[input.style.paddingRight ? 'paddingRight' : 'paddingLeft'] = `${flag.offsetWidth + 6}px`;
+    }));
+</script>
 <script src="{{ dynamicAsset(path: 'public/assets/backend/libs/intl-tel-input/js/intlTelInput.js') }}"></script>
 <script src="{{ dynamicAsset(path: 'public/assets/backend/libs/intl-tel-input/js/utils.js') }}"></script>
 @include('partials._words-of-borrowed-parts')

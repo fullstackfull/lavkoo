@@ -107,7 +107,7 @@
                         </div>
                         <div class="info-option2">
                             <h4 class="fs-14 m-0 title-clr fw-semibold">
-                                {{ $auctionTaxVats?->tax?->tax_rate }}%
+                                {{ percentInFigures(figure: $auctionTaxVats?->tax?->tax_rate) }}
                             </h4>
                         </div>
                     </div>

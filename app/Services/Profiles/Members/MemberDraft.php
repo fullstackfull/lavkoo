@@ -6,12 +6,17 @@ use App\Http\Controllers\Web\ProfileController;
 use App\Models\Product;
 use App\Models\Profile\ProfileChangeRequest;
 use App\Models\Profile\ProfileMember;
+use App\Models\Profile\PublicProfile;
 use App\Services\AuditLogger;
+use App\Services\Profiles\BesideAProduct;
 use App\Services\Profiles\ProfileAddresses;
+use App\Services\Profiles\ProfileFilled;
 use App\Services\Profiles\ProfileForm;
 use App\Services\Profiles\ProfileRefusedException;
 use App\Services\Profiles\ProfileSettingRegistry;
 use App\Services\Profiles\ProfileSettings;
+use App\Services\Profiles\ProfileWriter;
+use App\Services\Profiles\SocialNetworks;
 use App\Traits\FileManagerTrait;
 use Closure;
 use Illuminate\Http\UploadedFile;
@@ -23,7 +28,7 @@ class MemberDraft
 {
     use FileManagerTrait;
 
-    public function __construct(private readonly PageAsItWouldBe $page, private readonly ProfileSettings $settings, private readonly AuditLogger $audit, private readonly ProfileAddresses $addresses)
+    public function __construct(private readonly PageAsItWouldBe $page, private readonly ProfileSettings $settings, private readonly AuditLogger $audit, private readonly ProfileAddresses $addresses, private readonly SocialNetworks $networks, private readonly ProfileWriter $writer, private readonly BesideAProduct $beside, private readonly ProfileFilled $filled)
     {
     }
 
@@ -104,6 +109,34 @@ class MemberDraft
         });
     }
 
+    /**
+     * The accounts on social networks: with the shop like every other change, or on the page at once where the shop asks for no yes.
+     *
+     * @param array<string, ?string> $written network => address, or the name there
+     * @return bool whether they stand on the page now
+     */
+    public function writeNetworks(MemberPrincipal $member, array $written): bool
+    {
+        $kept = $this->networks->written($written, $this->contentOf($member)['networks'] ?? $member->profile->networks) ?? [];
+        if ($this->networks->waitForTheShop()) {
+            $this->write(member: $member, part: 'networks', value: static fn (): array => $kept);
+
+            return false;
+        }
+        $this->mayWrite($member, 'networks');
+        DB::transaction(function () use ($member, $kept): void {
+            // What was written while a yes was asked for would come back with it.
+            $request = $this->held($member);
+            if (isset($request->content['networks'])) {
+                $rest = Arr::except($request->content, 'networks');
+                $rest === [] ? $request->delete() : $request->fill(['content' => $rest])->save();
+            }
+            $this->writer->change($member->profile, ['networks' => $kept ?: null]);
+        });
+
+        return true;
+    }
+
     /** @param array<array-key, mixed> $sent keys of the look; what the shop does not allow is left out */
     public function writeLook(MemberPrincipal $member, array $sent): void
     {
@@ -125,7 +158,8 @@ class MemberDraft
     {
         $this->writeGoods($member, function (array $lists) use ($sent, $id): array {
             $at = $id === null ? count($lists) : $this->placeOf($id, $lists);
-            $held = array_column($lists[$at]['products'] ?? [], 'id');
+            $stood = array_column($lists[$at]['products'] ?? [], null, 'id');
+            $held = array_keys($stood);
             $asked = array_column($sent['products'] ?? [], 'id');
             // What stands in the list already may stay when it is sold out; what is new has to be on sale.
             $known = [...array_intersect($held, $asked), ...Product::query()->active()->whereKey($asked)->pluck('id')->all()];
@@ -135,8 +169,9 @@ class MemberDraft
                 'is_shown' => (bool) ($sent['is_shown'] ?? false),
                 'words' => array_map(static fn (array $words): array => ProfileForm::texts($words, ['title', 'intro']), array_intersect_key($sent['words'] ?? [], array_flip(ProfileForm::languages()))),
                 'products' => collect($sent['products'] ?? [])->filter(static fn (array $line): bool => in_array((int) $line['id'], $known, true))->unique('id')
-                    ->map(static fn (array $line): array => ['id' => (int) $line['id']] + ProfileForm::texts($line + ['says' => null, 'step' => null], ['says', 'step']))->values()->all(),
+                    ->map(fn (array $line): array => ['id' => (int) $line['id']] + ProfileForm::texts($line + ['says' => null, 'step' => null], ['says', 'step']) + $this->beside->written(line: $line, now: $stood[(int) $line['id']] ?? []))->values()->all(),
             ];
+            $this->beside->letGo($stood);
 
             return $lists;
         });
@@ -145,7 +180,9 @@ class MemberDraft
     public function removeList(MemberPrincipal $member, int $id): void
     {
         $this->writeGoods($member, function (array $lists) use ($id): array {
-            unset($lists[$this->placeOf($id, $lists)]);
+            $at = $this->placeOf($id, $lists);
+            $this->beside->letGo($lists[$at]['products']);
+            unset($lists[$at]);
 
             return array_values($lists);
         });
@@ -153,6 +190,11 @@ class MemberDraft
 
     public function send(MemberPrincipal $member): void
     {
+        // A page that is shown already may go on being changed one part at a time.
+        if ($member->profile->status !== PublicProfile::ACTIVE) {
+            $content = $this->openOf($member)?->content ?? [];
+            $this->filled->mustBeWhole($this->page->of($member->profile, $content), $this->page->listsOf($member->profile, $content));
+        }
         $this->turn(member: $member, from: [ProfileChangeRequest::DRAFT, ProfileChangeRequest::SENT_BACK], to: ['state' => ProfileChangeRequest::WAITING, 'reason' => null, 'sent_at' => now()], act: 'change_sent');
     }
 
@@ -167,6 +209,7 @@ class MemberDraft
             $request = $this->held($member);
             if ($request !== null && $request->state !== ProfileChangeRequest::WAITING) {
                 array_map($this->letGoOf(...), $request->content['pictures'] ?? []);
+                $this->beside->letGo(array_merge(...array_column($request->content['goods'] ?? [], 'products')));
                 $request->delete();
             }
         });
@@ -184,9 +227,7 @@ class MemberDraft
      */
     private function write(MemberPrincipal $member, string $part, Closure $value, array $now = []): void
     {
-        if (!$member->may($part)) {
-            throw new ProfileRefusedException(translate('this_part_of_the_page_is_not_yours_to_change'));
-        }
+        $this->mayWrite($member, $part);
         DB::transaction(function () use ($member, $part, $value, $now): void {
             $request = $this->held($member) ?? new ProfileChangeRequest(['profile_id' => $member->profile->id, 'seller_id' => $member->sellerId]);
             if ($request->state === ProfileChangeRequest::WAITING) {
@@ -194,6 +235,13 @@ class MemberDraft
             }
             $request->fill(['content' => [$part => $value($request->content[$part] ?? $now)] + $request->content])->save();
         });
+    }
+
+    private function mayWrite(MemberPrincipal $member, string $part): void
+    {
+        if (!$member->may($part)) {
+            throw new ProfileRefusedException(translate('this_part_of_the_page_is_not_yours_to_change'));
+        }
     }
 
     /**

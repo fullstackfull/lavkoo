@@ -119,8 +119,12 @@ class NecessaryNotificationsTest extends MarketingConsentTestCase
 
         $this->assertSame(
             [
+                // Not a sender: the page of the cart reminders says that WhatsApp and push wait until customers are asked for their consent.
+                'app/Http/Controllers/Admin/Settings/AbandonedCartSettingsController.php',
                 // A sender that asks it directly, on its screen.
                 'app/Http/Controllers/Admin/CartMarketingController.php',
+                // Not a sender: the page of the messages to customers says whether an offer can leave at all.
+                'app/Http/Controllers/Admin/CustomerMessagesController.php',
                 // Not a sender: the screen where a WhatsApp template is given its fields refuses a marketing one with no place for the
                 // unsubscribe link, while consent is asked for.
                 'app/Http/Controllers/Admin/IntegrationTemplateController.php',
@@ -128,6 +132,16 @@ class NecessaryNotificationsTest extends MarketingConsentTestCase
                 // migration has run nor stops working when an operator switches the feature off. Added in this round
                 // after a review measured a QueryException out of this route on both engines.
                 'app/Http/Controllers/Web/MarketingUnsubscribeController.php',
+                // Not a sender: it counts and reads the customers of a group, and leaves out those who gave no consent.
+                'app/Services/Audience/Audiences.php',
+                // A sender of both sorts, and it asks by the purpose of the message: an offer needs the consent, and a message with no
+                // marketing purpose (news of an order, a product somebody waited for) leaves without the gate being asked.
+                'app/Services/CustomerMessages/CustomerMessenger.php',
+                // An offer to a group is not made while customers are asked for nothing.
+                'app/Services/CustomerMessages/GroupMessages.php',
+                // The invitation to write a review and the news of a lower price are offers: neither is written down before the gate is in use.
+                'app/Services/CustomerMessages/OrdersToReview.php',
+                'app/Services/CustomerMessages/PriceDrops.php',
                 // Not a sender either: the two FORMS' answer, which asks the gate whether the store asks for a
                 // decision at all and whether this customer already holds one. It sends nothing (A2-13).
                 'app/Services/Marketing/MarketingConsentChoice.php',
@@ -141,6 +155,8 @@ class NecessaryNotificationsTest extends MarketingConsentTestCase
                 // recipient to look a decision up for, is made to ask (i:113).
                 'app/Services/Notification/BrowserPushTopics.php',
                 'app/Services/Retention/AbandonedCartService.php',
+                // Not a sender: which of the channels of a cart reminder can be used now.
+                'app/Services/Retention/CartReminderChannels.php',
                 // A SENDER, and the third one: the push that tells a referrer their code was used is marketing to one
                 // known person, so it asks the gate like the other two. It is the only per-customer marketing push
                 // there is -- the admin's topic broadcast has no recipient to look a decision up for (i:181).

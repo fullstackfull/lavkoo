@@ -4,6 +4,9 @@
 
 @section('content')
     @php
+        use App\Models\OrderStaffNote;
+        use App\Services\Documents\PapersOfOrders;
+        use App\Services\Orders\NotesOfTheStaff;
         use App\Services\Storefront\StorefrontChoice;
         use App\Utils\OrderManager;
         use Illuminate\Support\Arr;
@@ -38,6 +41,8 @@
             'order_amount_settlement'  => request('order_amount_settlement'),
             'order_types'              => $orderTypes,
             'storefront'               => $market,
+            'courier_says'             => $courierSays,
+            NotesOfTheStaff::FILTER    => requestString(NotesOfTheStaff::FILTER),
         ], fn ($value) => !in_array($value, [null, '', [], 'all'], true));
 
         $list = fn (array $filters, ?string $part = null): string => route('admin.orders.list', ['status' => $part ?? $status] + $filters + $sorting->inTheAddress());
@@ -66,6 +71,8 @@
             [translate('Unpaid'), ['payment_status' => ['unpaid']]],
             in_array($status, ['all', 'delivered'], true) && !request()->has('delivery_man_id') ? [translate('POS'), ['order_types' => ['pos']]] : null,
         ]);
+        $saidByTheCourier = ['delivered' => translate('the_courier_says_delivered'), 'canceled' => translate('the_courier_says_called_off')];
+        $saidAndWaiting = array_intersect_key($saidByTheCourier, $finishedByTheCourier + ($courierSays ? [$courierSays => 0] : []));
         $isAsked = fn (array $wanted): bool => array_intersect_key($currentFilters, $wanted) == $wanted;
         $openlyAsked = array_merge(...array_column(array_filter($quick, fn (array $one): bool => $isAsked($one[1])), 1));
 
@@ -88,13 +95,16 @@
             'order_current_status' => [translate('Order_Status'), $say($orderStatus, $placeNames)],
             'order_amount_settlement' => [translate('Edit_Order_Amount_Settlement'), $say(request('order_amount_settlement', []), ['return' => translate('Has_Return_Amount'), 'due' => translate('Has_due_Amount')])],
             'customer_id' => [translate('Customer'), is_object($customer) ? nameForItsReaders($customer['f_name'] . ' ' . $customer['l_name']) : $customerId],
+            NotesOfTheStaff::FILTER => [translate('phone'), $say(requestString(NotesOfTheStaff::FILTER), [OrderStaffNote::CONFIRMED => translate('confirmed_by_phone'), NotesOfTheStaff::NOT_CONFIRMED => translate('not_confirmed_yet')])],
             'storefront' => [translate('market'), $market ? StorefrontChoice::nameOf(country: $market) : null],
+            'courier_says' => [translate('waits_for_you'), $saidByTheCourier[$courierSays] ?? null],
             'delivery_man_id' => [translate('delivery_man'), $deliveryMan ? $deliveryMan['f_name'] . ' ' . $deliveryMan['l_name'] : request('delivery_man_id')],
         ]);
         $applied = array_diff_key(array_intersect_key($applied, $currentFilters), $openlyAsked);
 
         // A bulk action may only set statuses that need no per-order input; the
         // endpoint enforces the same list.
+        $calls = app(NotesOfTheStaff::class)->callsOf(orderIds: $orders->pluck('id')->all());
         $nameOnTheLine = fn (?object $line): string => (string) (json_decode((string) $line?->getRawOriginal('product_details'), true)['name'] ?? translate('not_found'));
         $bulkStatuses = [
             'confirmed'        => translate('Confirmed'),
@@ -103,6 +113,8 @@
             'delivered'        => translate('Delivered'),
             'canceled'         => translate('Canceled'),
         ];
+        // Beside what the courier reported there is one thing to say yes to.
+        $bulkStatuses = $courierSays ? array_intersect_key($bulkStatuses, [$courierSays => true]) : $bulkStatuses;
     @endphp
 
     <x-k.area name="orders" />
@@ -133,6 +145,10 @@
                     <a class="k-quick" @if ($isOn) aria-current="true" @endif
                        href="{{ $list($isOn ? $without(...array_keys($wanted)) : $wanted + $without(...array_keys($wanted), ...(isset($wanted['date_type']) ? ['from', 'to'] : []))) }}">{{ $label }}</a>
                 @endforeach
+                @foreach ($saidAndWaiting as $report => $label)
+                    <a class="k-quick" @if ($courierSays === $report) aria-current="true" @endif
+                       href="{{ $courierSays === $report ? $list($without('courier_says')) : $list(['courier_says' => $report] + $without('courier_says', 'order_current_status'), 'all') }}">{{ $label }} <span class="k-count k-num">{{ number_format($finishedByTheCourier[$report] ?? 0) }}</span></a>
+                @endforeach
             </x-slot:quick>
 
             <x-slot:actions>
@@ -160,6 +176,9 @@
                     <x-k.button variant="secondary" size="sm" data-k-bulk-status="{{ $value }}">
                         {{ translate('mark_as') }} {{ $label }}
                     </x-k.button>
+                @endforeach
+                @foreach ([PapersOfOrders::INVOICES => ['receipt', translate('print_invoices')], PapersOfOrders::SLIPS => ['clipboard', translate('packing_slips')], PapersOfOrders::LABELS => ['tag', translate('print_labels')]] as $kind => [$icon, $label])
+                    <x-k.button variant="secondary" size="sm" :icon="$icon" data-k-bulk-print="{{ route('admin.orders.papers', ['kind' => $kind]) }}">{{ $label }}</x-k.button>
                 @endforeach
             </x-slot:bulk>
 
@@ -214,6 +233,10 @@
                                     <span title="{{ translate('you_need_to_return_the_excess_amount_to_the_customer.') }}" class="k-text-subtle">
                                         <x-k.icon name="refresh" :size="14" />
                                     </span>
+                                @endif
+                                @if ($calls->has($order['id']))
+                                    @php $call = $calls[$order['id']] === OrderStaffNote::CONFIRMED ? ['success', translate('confirmed_by_phone')] : ['warning', translate('the_customer_did_not_answer')]; @endphp
+                                    <x-k.badge :tone="$call[0]" :dot="false" title="{{ $call[1] }}"><x-k.icon name="phone" :size="13" :label="$call[1]" /></x-k.badge>
                                 @endif
                                 @if ($status != 'all')<span data-k-state></span>@endif
                             </span>
@@ -445,6 +468,14 @@
                         trigger.disabled = false;
                     });
             };
+
+            view.addEventListener('click', function (event) {
+                var printer = event.target.closest('[data-k-bulk-print]');
+                var chosen = printer ? Kohl.selectedIds(view) : [];
+                if (!chosen.length) return;
+
+                window.open(printer.getAttribute('data-k-bulk-print') + '&' + chosen.map(function (id) { return 'ids[]=' + encodeURIComponent(id); }).join('&'), '_blank');
+            });
 
             view.addEventListener('click', function (event) {
                 var trigger = event.target.closest('[data-k-bulk-status]');

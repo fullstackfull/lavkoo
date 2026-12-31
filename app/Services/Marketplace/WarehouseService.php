@@ -9,6 +9,7 @@ use App\Models\WarehouseStock;
 use App\Services\AuditLogger;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use App\Services\Marketplace\Batches\BatchesFollowTheStock;
 
 /**
  * Warehouse stock allocation and transfers (Phase 3, Stage C).
@@ -21,7 +22,7 @@ use Illuminate\Support\Facades\Schema;
  */
 class WarehouseService
 {
-    public function __construct(private readonly InventoryService $inventory, private readonly ?AuditLogger $audit = null)
+    public function __construct(private readonly InventoryService $inventory, private readonly ?AuditLogger $audit = null, private readonly BatchesFollowTheStock $batches = new BatchesFollowTheStock())
     {
     }
 
@@ -91,6 +92,10 @@ class WarehouseService
             return ['ok' => false, 'reason' => 'quantity_must_be_positive'];
         }
 
+        if ($this->batches->isOn()) {
+            return ['ok' => false, 'reason' => 'every_unit_stands_in_a_warehouse_move_it_to_another'];
+        }
+
         return DB::transaction(function () use ($warehouseId, $productId, $qty) {
             $row = $this->lockRow($warehouseId, $productId);
             if ($qty > $row->quantity) {
@@ -117,6 +122,13 @@ class WarehouseService
         }
 
         return DB::transaction(function () use ($fromWarehouseId, $toWarehouseId, $productId, $qty, $by) {
+            if ($this->batches->isOn()) {
+                $moved = $this->batches->transfer(productId: $productId, fromWarehouseId: (int) $fromWarehouseId, toWarehouseId: (int) $toWarehouseId, units: $qty);
+                $moved['ok'] && $this->tellOfATransfer(fromWarehouseId: $fromWarehouseId, toWarehouseId: $toWarehouseId, productId: $productId, units: $qty, by: $by);
+
+                return $moved;
+            }
+
             // Lock in a stable order (by warehouse id) to avoid a deadlock between two opposite transfers.
             [$firstId, $secondId] = $fromWarehouseId < $toWarehouseId
                 ? [$fromWarehouseId, $toWarehouseId] : [$toWarehouseId, $fromWarehouseId];
@@ -134,20 +146,20 @@ class WarehouseService
             $to->quantity += $qty;
             $to->save();
 
-            $this->audit?->record(
-                action: 'warehouse.transfer',
-                subject: ['type' => 'product', 'id' => $productId],
-                after: ['from' => $fromWarehouseId, 'to' => $toWarehouseId, 'qty' => $qty],
-            );
-            $this->writeDownATransfer(fromWarehouseId: $fromWarehouseId, toWarehouseId: $toWarehouseId, productId: $productId, units: $qty, by: $by);
+            $this->tellOfATransfer(fromWarehouseId: $fromWarehouseId, toWarehouseId: $toWarehouseId, productId: $productId, units: $qty, by: $by);
 
             return ['ok' => true, 'from_quantity' => $from->quantity, 'to_quantity' => $to->quantity];
         });
     }
 
     /** A transfer changes no total, so its line of the ledger moves nothing and says how many units went from where to where. */
-    private function writeDownATransfer(int|string $fromWarehouseId, int|string $toWarehouseId, int|string $productId, int $units, int|string|null $by): void
+    private function tellOfATransfer(int|string $fromWarehouseId, int|string $toWarehouseId, int|string $productId, int $units, int|string|null $by): void
     {
+        $this->audit?->record(
+            action: 'warehouse.transfer',
+            subject: ['type' => 'product', 'id' => $productId],
+            after: ['from' => $fromWarehouseId, 'to' => $toWarehouseId, 'qty' => $units],
+        );
         $product = Product::find($productId);
         $names = Warehouse::whereIn('id', [$fromWarehouseId, $toWarehouseId])->pluck('name', 'id');
 

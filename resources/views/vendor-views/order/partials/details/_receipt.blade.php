@@ -123,7 +123,14 @@
     @elseif(($editReturnAmount ?? 0) > 0)
         <div class="k-order__owed">
             <h3>{{ translate('Need_to_Return') }} <b class="k-num">{{ orderMoney(order: $order, amount: $editReturnAmount) }}</b></h3>
-            <p>{{ translate('The_order_amount_was_reduced_after_editing.') }} {{ translate('Please_contact_the_admin_to_return_the_amount_to_the_customer.') }}</p>
+            <p>{{ translate('The_order_amount_was_reduced_after_editing.') }} {{ translate('return_it_or_ask_the_administration_to_return_it') }}</p>
+            @if ($mayWork)<button type="button" class="k-btn k-btn--primary" data-toggle="modal" data-target="#returnDueAmountModal-{{ $order['id'] }}">{{ translate('record_the_return') }}</button>@endif
+        </div>
+    @elseif ($editDueAmount > 0 && $order['payment_status'] == 'paid' && !\App\Services\Payments\WhoConfirmsAPayment::hasABalanceThatIsNotCash(order: $order))
+        <div class="k-order__owed">
+            <h3>{{ translate('Amount_Due') }} <b class="k-num">{{ orderMoney(order: $order, amount: $editDueAmount) }}</b></h3>
+            <p>{{ translate('the_customer_pays_the_difference_in_cash_record_it_once_you_have_it') }}</p>
+            @if ($mayWork)<button type="button" class="k-btn k-btn--primary" data-toggle="modal" data-target="#markAsPaidModal-{{ $order['id'] }}">{{ translate('i_have_the_cash') }}</button>@endif
         </div>
     @endif
 

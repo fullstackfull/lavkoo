@@ -7,9 +7,9 @@
 @endphp
 <header @class(['lk-nameplate', 'has-photo' => $__banner]) data-lk-scheme="dark">
     @if ($__banner)
-        <span class="lk-nameplate__photo"><img loading="eager" fetchpriority="high" width="1200" height="400" src="{{ getStorageImages(path: $__banner->photo_full_url, type: 'banner') }}" alt=""></span>
+        <span class="lk-nameplate__photo"><img loading="eager" fetchpriority="high" width="1200" height="400" {{ sizedPicture(getStorageImages(path: $__banner->photo_full_url, type: 'banner'), sizes: '(max-width: 767.98px) 100vw, 1200px') }} alt=""></span>
     @endif
-    <span class="lk-nameplate__plate"><img src="{{ getStorageImages(path: $__brand->image_full_url, type: 'brand') }}" alt="" width="220" height="220"></span>
+    <span class="lk-nameplate__plate"><img {{ sizedPicture(getStorageImages(path: $__brand->image_full_url, type: 'brand'), sizes: '220px') }} alt="" width="220" height="220"></span>
     <div class="lk-nameplate__said">
         <x-lk.trail :to="[translate('brands') => route('brands'), $__brand['name'] => null]" />
         <h1 class="lk-dept__name" dir="auto">{{ $__brand['name'] }}</h1>

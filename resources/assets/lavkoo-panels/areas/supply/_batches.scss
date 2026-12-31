@@ -26,3 +26,8 @@
   .k-shelf-of { ul { gap: 22px; &::after { content: none; } } &.is-past { padding: 20px 16px; } }
   .k-vial { flex-basis: 100%; grid-template-columns: 92px minmax(0, 1fr); align-items: end; } .k-vial__glass { margin: 0; } .k-vial__said { padding-inline: 14px 0; }
 }
+
+// ---- the orders that hold units of one batch
+.k-batch-of { margin-bottom: 34px; }
+.k-holders { margin: 14px 0 0; padding: 0; list-style: none; > li { display: grid; grid-template-columns: 90px minmax(0, 1.4fr) 1fr 1fr auto; align-items: center; gap: 6px 20px; padding: 13px 4px; font-size: 15px; color: var(--p-text-2); + li { border-top: 1px solid var(--p-line); } } a { color: var(--p-text); } small { display: block; color: var(--p-muted); } }
+@media (max-width: 767px) { .k-holders > li { grid-template-columns: auto 1fr; } }

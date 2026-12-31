@@ -33,7 +33,7 @@ class OwnGoodsController extends MemberApiController
     )]
     public function find(ProfileGoods $goods): JsonResponse
     {
-        return response()->json(['goods' => $goods->toPickFrom(requestString('q'))]);
+        return response()->json(['goods' => $goods->toPickFrom(words: requestString('q'), category: (int) requestString('category'), brand: (int) requestString('brand'))]);
     }
 
     #[ApiDoc(

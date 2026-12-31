@@ -116,5 +116,6 @@
             @endif
             {!! $requests->links() !!}
         </section>
+        @include('vendor-views.marketplace.partials._commission-invoices')
     </div>
 @endsection

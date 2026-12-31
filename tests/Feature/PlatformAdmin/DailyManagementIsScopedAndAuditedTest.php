@@ -62,6 +62,11 @@ class DailyManagementIsScopedAndAuditedTest extends PlatformAdminTestCase
         'theme_versions.keep' => ['draft_id', 'draft_id'],
         'theme_publication.publish' => ['web', 'web'],
         'theme_versions.restore' => ['draft_id', 'draft_id'],
+        'order_delivery.record' => [['status' => 'pending'], ['status' => 'delivered']],
+        'order_cancellation.record' => [['status' => 'pending'], ['status' => 'canceled']],
+        'order_rider.appoint' => [['rider_id' => null], ['rider_id' => self::RIDER]],
+        'offline_payment.confirm' => [['payment' => 'unpaid'], ['payment' => 'paid']],
+        'customer_answers.write' => [['last_id' => 0], ['last_id' => 1]],
     ];
 
     protected function setUp(): void
@@ -70,6 +75,7 @@ class DailyManagementIsScopedAndAuditedTest extends PlatformAdminTestCase
 
         Storage::fake('public');
         $this->buildDailyManagementWorld();
+        $this->buildWhatSettlingAnOrderNeeds();
     }
 
     /** @return array<string, array{0: string, 1: string}> the act, and the capability it is behind */
@@ -137,7 +143,7 @@ class DailyManagementIsScopedAndAuditedTest extends PlatformAdminTestCase
     {
         [$status, $code] = match (true) {
             str_starts_with($act, 'own_products.') && $act !== 'own_products.draft' => [404, 'product_not_found'],
-            $act === 'order_steps.move' => [404, 'order_not_found'],
+            in_array($act, ['order_steps.move', 'order_delivery.record', 'order_cancellation.record', 'order_rider.appoint', 'offline_payment.confirm'], true) => [404, 'order_not_found'],
             default => [403, 'market_not_allowed'],
         };
 
@@ -280,6 +286,6 @@ class DailyManagementIsScopedAndAuditedTest extends PlatformAdminTestCase
 
     private function subjects(): string
     {
-        return json_encode(array_map(static fn (string $table): array => DB::table($table)->orderBy('id')->get()->all(), [...DailyManagementRoutes::TABLES, 'support_tickets']), JSON_THROW_ON_ERROR);
+        return json_encode(array_map(static fn (string $table): array => DB::table($table)->orderBy('id')->get()->all(), [...DailyManagementRoutes::TABLES, 'support_tickets', 'support_ticket_convs']), JSON_THROW_ON_ERROR);
     }
 }

@@ -5,6 +5,9 @@
 @section('content')
     @php
         use App\Services\Catalog\ProductSheet;
+        use App\Services\Catalogue\ProductFacts;
+
+        $columns = ProductSheet::COLUMNS + app(ProductFacts::class)->columns();
 
         $refusal = session('sheetRefusal');
         $faults = collect($refusal['faults'] ?? []);
@@ -51,6 +54,11 @@
                         <span><b>{{ translate('Without_Any_Data') }}</b> <small>{{ translate('only_the_names_of_the_columns') }}</small></span>
                         <x-k.icon name="download" :size="19" />
                     </a>
+                    <a href="{{ route('vendor.products.sheet.export') }}" class="k-take">
+                        <span class="k-take__sheet is-filled" aria-hidden="true"></span>
+                        <span><b>{{ translate('the_products_i_have') }}</b> <small>{{ translate('change_them_in_the_sheet_and_bring_it_back') }}</small></span>
+                        <x-k.icon name="download" :size="19" />
+                    </a>
                 </div>
             </li>
 
@@ -59,8 +67,8 @@
                 <p>{{ translate('one_line_for_each_product_the_columns_keep_their_names') }}</p>
                 {{-- One line of the sheet, laid out cell after cell, as it reads from its first column to its last. --}}
                 <dl class="k-line" dir="ltr" aria-label="{{ translate('the_columns_of_the_sheet') }}">
-                    @foreach (ProductSheet::COLUMNS as $column => $example)
-                        <div @class(['is-needed' => !in_array($column, ProductSheet::MAY_STAY_EMPTY, true), 'is-wrong' => in_array($column, $faultyColumns, true)])>
+                    @foreach ($columns as $column => $example)
+                        <div @class(['is-needed' => ProductSheet::hasToBeFilled(column: $column), 'is-wrong' => in_array($column, $faultyColumns, true)])>
                             <dt>{{ $column }}</dt>
                             <dd>{{ $example === '' ? '—' : $example }}</dd>
                         </div>
@@ -75,6 +83,7 @@
                       action="{{ route('vendor.products.bulk-import') }}" method="POST"
                       enctype="multipart/form-data" novalidate="novalidate">
                     @csrf
+                    @include('admin-views.product.partials._what-a-sheet-does')
                     @include('vendor-views.partials._market-of-a-new-row')
                     <div class="form-group">
                         <label class="k-doorway input_image" for="inputFile" data-title="{{ translate('drag_&_drop_file_or_browse_file') }}">

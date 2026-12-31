@@ -3,8 +3,14 @@
 namespace Tests\Feature\StaffScope;
 
 use App\Http\Controllers\Admin\Order\DeliverySyriaDispatchController;
+use App\Http\Controllers\Admin\Order\CourierCashController;
+use App\Http\Controllers\Admin\Order\ExchangeController;
+use App\Http\Controllers\Admin\Order\MarksOfAnOrderController;
+use App\Http\Controllers\Admin\Order\MoneyOfCancelledOrderController;
 use App\Http\Controllers\Admin\Order\OrderController;
 use App\Http\Controllers\Admin\Order\OrderEditController;
+use App\Http\Controllers\Admin\Order\OrderPapersController;
+use App\Http\Controllers\Admin\Order\OrderStaffNoteController;
 use App\Http\Controllers\Admin\Order\PayLaterOrderController;
 use App\Http\Controllers\Admin\Order\RefundController;
 use App\Http\Controllers\Admin\POS\CartController;
@@ -253,13 +259,14 @@ class StaffOrderRoutesTest extends TestCase
         sort($controllers);
         $expected = [
             DeliverySyriaDispatchController::class, OrderController::class, OrderEditController::class, PayLaterOrderController::class, RefundController::class,
-            CartController::class, POSController::class, POSOrderController::class,
+            CourierCashController::class, ExchangeController::class, MarksOfAnOrderController::class, MoneyOfCancelledOrderController::class, OrderPapersController::class,
+            OrderStaffNoteController::class, CartController::class, POSController::class, POSOrderController::class,
         ];
         sort($expected);
 
-        $this->assertSame(['cart', 'edit', 'line.input', 'line.route', 'list', 'none', 'order.input', 'order.inputs', 'order.route', 'product.input', 'refund.input', 'refund.route'], $kinds);
+        $this->assertSame(['cart', 'edit', 'line.input', 'line.route', 'list', 'none', 'order.input', 'order.inputs', 'order.route', 'product.input', 'refund.input', 'refund.route', 'unavailable'], $kinds);
         $this->assertSame($expected, $controllers);
-        $this->assertCount(54, $this->coveredRoutes());
+        $this->assertCount(68, $this->coveredRoutes());
     }
 
     // ---- a restricted employee ---------------------------------------------------------------------------------------------------
@@ -361,7 +368,7 @@ class StaffOrderRoutesTest extends TestCase
     public function test_the_routes_that_name_nothing_pass_a_restricted_employee_and_say_what_they_list(): void
     {
         $this->asKuwaitEmployee();
-        $others = array_values(array_filter($this->coveredRoutes(), fn (array $covered): bool => $this->idParts($covered['rule']) === [] && !in_array('cart', $covered['rule'], true)));
+        $others = array_values(array_filter($this->coveredRoutes(), fn (array $covered): bool => $this->idParts($covered['rule']) === [] && array_intersect(['cart', 'unavailable'], $covered['rule']) === []));
 
         $this->assertGreaterThan(15, count($others));
         foreach ($others as $covered) {
@@ -378,12 +385,26 @@ class StaffOrderRoutesTest extends TestCase
         }
     }
 
+    public function test_what_cannot_be_told_apart_by_country_is_refused_to_a_restricted_employee(): void
+    {
+        $this->asKuwaitEmployee();
+        $unavailable = array_values(array_filter($this->coveredRoutes(), static fn (array $covered): bool => $covered['rule'] === ['unavailable']));
+
+        $this->assertNotEmpty($unavailable);
+        foreach ($unavailable as $covered) {
+            $this->assertFalse($this->letsThrough($covered, []), $this->label($covered));
+        }
+    }
+
     public function test_an_action_that_changes_an_order_runs_on_the_real_data_and_one_that_shows_a_list_is_narrowed(): void
     {
         $this->asKuwaitEmployee();
         $this->prepareSessionInScope();
 
         foreach ($this->coveredRoutes() as $covered) {
+            if ($covered['rule'] === ['unavailable']) {
+                continue;
+            }
             $narrowed = null;
             $reached = function () use (&$narrowed): void {
                 $narrowed = app(StaffCountryScope::class)->narrows(subject: StaffCountryScope::SUBJECT_ORDERS) || app(StaffCountryScope::class)->narrows(subject: StaffCountryScope::SUBJECT_REFUNDS);

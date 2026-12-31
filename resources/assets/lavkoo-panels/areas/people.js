@@ -3,7 +3,7 @@
 (() => {
     'use strict';
 
-    const { onStart } = window.lavkooPanels;
+    const { ask, onStart } = window.lavkooPanels;
 
     onStart('[data-k-goods]', (form) => {
         const words = form.querySelector('[data-k-goods-words]'), found = form.querySelector('[data-k-goods-found]');
@@ -13,7 +13,7 @@
         // The server keeps the order in which the fields arrive, so moving a line is enough.
         const tell = () => form.dispatchEvent(new Event('change', { bubbles: true }));
         const shut = () => { found.hidden = true; };
-        const add = (product) => {
+        const put = (product) => {
             if (![...chosen.querySelectorAll('[data-k-goods-id]')].some((field) => Number(field.value) === product.id)) {
                 const line = pattern.content.firstElementChild.cloneNode(true);
                 line.querySelectorAll('[name]').forEach((field) => { field.name = field.name.replace('_at_', next); });
@@ -23,7 +23,12 @@
                 line.querySelector('b').textContent = product.name;
                 chosen.append(line);
                 tell();
+                return 1;
             }
+            return 0;
+        };
+        const add = (product) => {
+            put(product);
             words.value = '';
             shut();
             words.focus();
@@ -48,6 +53,19 @@
             }) : [Object.assign(document.createElement('li'), { textContent: found.dataset.kNone })]));
             found.hidden = false;
         };
+
+        // A whole category or brand: what is in the list already stays where it is, and nothing is kept before the list is saved.
+        const group = form.querySelector('[data-k-goods-group]');
+        group?.querySelector('button').addEventListener('click', async (event) => {
+            const [category, brand] = [...group.querySelectorAll('select')].map((field) => field.value), said = group.querySelector('output');
+            if (category === '' && brand === '') return;
+            event.target.disabled = true;
+            const answer = await fetch(`${form.dataset.kGoods}?category=${category}&brand=${brand}`, { headers: { Accept: 'application/json' } }).then((got) => (got.ok ? got.json() : null)).catch(() => null);
+            event.target.disabled = false;
+            if (answer === null) return;
+            const free = Math.max(0, Number(group.dataset.kMost) - chosen.children.length), fresh = answer.goods.filter((product) => !chosen.querySelector(`[data-k-goods-id][value="${product.id}"]`));
+            said.textContent = `${group.dataset.kAdded}: ${fresh.slice(0, free).reduce((many, product) => many + put(product), 0)}`;
+        });
 
         words.addEventListener('input', () => { clearTimeout(waits); waits = setTimeout(offer, 220); });
         words.addEventListener('keydown', (event) => {
@@ -90,8 +108,27 @@
 
     onStart('[data-k-goes]', (field) => field.addEventListener('change', () => field.form.requestSubmit()));
 
-    onStart('[data-k-copy]', (button) => button.addEventListener('click', async () => {
-        await navigator.clipboard?.writeText(button.dataset.kCopy);
-        window.toastMagic?.success(button.dataset.kCopied);
-    }));
+    // A page is sent to somebody by the sheet of the phone, and copied where there is none. Its address is asked for first where a link of the person may still have to be made.
+    const copied = async (address, said) => {
+        await navigator.clipboard?.writeText(address);
+        window.toastMagic?.success(said);
+    };
+    onStart('[data-k-share]', (link) => {
+        if (link.hasAttribute('data-k-beside-copy')) link.hidden = !navigator.share;
+        link.addEventListener('click', async (event) => {
+            event.preventDefault();
+            const { kShare: choice, kShareAt: at, kCopied: said } = link.dataset;
+            if (choice) {
+                const body = new FormData();
+                body.set('opens', choice);
+                link.href = await ask(at, { body }).then((answer) => answer.address, () => link.href);
+            }
+            const isGone = !navigator.share || await navigator.share({ title: document.title, url: link.href }).then(() => false, (why) => why.name !== 'AbortError');
+            if (isGone) copied(link.href, said);
+        });
+    });
+
+    onStart('[data-k-send-on-change]', (box) => box.addEventListener('change', () => box.form.requestSubmit()));
+
+    onStart('[data-k-copy]', (button) => button.addEventListener('click', () => copied(button.dataset.kCopy, button.dataset.kCopied)));
 })();

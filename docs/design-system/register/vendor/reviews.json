@@ -16,5 +16,17 @@
         "old look": 0,
         "state": "composed",
         "composed": "The visitors' book of the shop: its green cover says how the stars spread and turns the pages to them, a ribbon hangs out of it with what waits for an answer, and beside it lie the words of the customers, each with the answer of the shop or the place to write it"
+    },
+    "resources/views/vendor-views/reviews/questions.blade.php": {
+        "name": "Questions",
+        "kind": "page",
+        "forms": [
+            "admin.reviews.questions.hide",
+            "to its own address"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A talk per question beside the picture of its product, with the field for the answer open where one waits."
     }
 }

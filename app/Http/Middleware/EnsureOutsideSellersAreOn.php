@@ -3,13 +3,17 @@
 namespace App\Http\Middleware;
 
 use App\Services\Marketplace\OutsideSellers;
+use App\Services\Marketplace\WorkLeftOfASeller;
 use App\Services\Profiles\Members\MemberDoor;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/** The doors of the sellers, on the website and in their app: while the shop sells alone they say so, and let nobody through. */
+/**
+ * The doors of the sellers, on the website and in their app: while the shop sells alone they say so, and let nobody through but, where the owner allows it, a
+ * seller who still has work to finish, to that work.
+ */
 class EnsureOutsideSellersAreOn
 {
     public const REASON = 'outside-sellers-off';
@@ -17,13 +21,13 @@ class EnsureOutsideSellersAreOn
     /** For addresses that read who is asking themselves: whoever shows no credential is refused there, and nothing is looked up for them here. */
     public const WHO_SIGNED_IN = 'who_signed_in';
 
-    public function __construct(private readonly MemberDoor $members)
+    public function __construct(private readonly MemberDoor $members, private readonly WorkLeftOfASeller $workLeft)
     {
     }
 
     public function handle(Request $request, Closure $next, ?string $of = null): Response
     {
-        if (($of === self::WHO_SIGNED_IN && !$request->headers->has('authorization')) || !OutsideSellers::areOff() || $this->isAMemberAtTheDoorOfTheApp($request)) {
+        if (($of === self::WHO_SIGNED_IN && !$request->headers->has('authorization')) || !OutsideSellers::areOff() || $this->isAMemberAtTheDoorOfTheApp($request) || $this->workLeft->opensTo($request)) {
             return $next($request);
         }
 

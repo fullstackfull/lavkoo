@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Schema;
  * discount it may give away, so a code that leaks costs whatever the campaign's traffic decides. And the per-customer limit is counted over
  * EVERY order of the customer, in every market.
  *
- *  - `gcc.coupons.limits.enabled` OFF, as it ships: nothing here is read at all. No cap, no budget, no ledger, and the limit is counted
+ *  - OFF, as it ships, in the panel and in `gcc.coupons.limits.enabled` ({@see CouponSwitches}): nothing here is read at all. No cap, no budget, no ledger, and the limit is counted
  *    exactly as `OrderManager::countCouponUses` has always counted it.
  *  - ON, the limit and the first-order rule are counted in ONE STORE (GCC-17: each store has its own amounts, limits and redemption). A
  *    customer may so use a welcome coupon once in each store, which is what a rule of each store's own means.
@@ -29,6 +29,8 @@ use Illuminate\Support\Facades\Schema;
  */
 final class CouponAllowance
 {
+    public const SETTING = 'gcc.coupons.limits.enabled';
+
     /** The coupon has been redeemed as many times as it was allowed to be. */
     public const CAP_REACHED = 'this_coupon_has_been_fully_redeemed';
 
@@ -40,7 +42,7 @@ final class CouponAllowance
 
     public static function isOn(): bool
     {
-        return (bool) config('gcc.coupons.limits.enabled');
+        return CouponSwitches::isOn(CouponSwitches::LIMITS);
     }
 
     /**

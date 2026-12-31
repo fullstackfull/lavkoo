@@ -46,7 +46,7 @@
         @elseif ($tax['type'] === StorefrontTaxWriter::PRODUCT_WISE)
             {{ translate('each_product_carries_its_own_rates') }}
         @else
-            @foreach ($tax['rates'] as $rate)<span><b class="k-num" dir="ltr">{{ $rate['rate'] }}%</b><bdi>{{ $rate['name'] }}</bdi></span>@endforeach
+            @foreach ($tax['rates'] as $rate)<span><b class="k-num" dir="ltr">{{ percentInFigures(figure: $rate['rate']) }}</b><bdi>{{ $rate['name'] }}</bdi></span>@endforeach
             <small>{{ $tax['included'] ? translate('included_in_the_prices') : translate('added_to_the_prices') }}</small>
         @endif
     </p>

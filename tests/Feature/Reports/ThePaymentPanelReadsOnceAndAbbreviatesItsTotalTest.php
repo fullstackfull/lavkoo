@@ -209,8 +209,8 @@ class ThePaymentPanelReadsOnceAndAbbreviatesItsTotalTest extends TestCase
             'its code is recorded with an accent, which makes it another code' => [
                 'code' => 'SÁR', 'soldOn' => $early, 'perCurrency' => 'SR500.00 SAR SR7.00 SAR',
             ],
-            'its currency is recorded as nothing but a space' => ['code' => ' ', 'soldOn' => $early, 'perCurrency' => 'SR500.00 SAR SR7.00 SAR'],
-            'its currency is recorded as nothing but a tab' => ['code' => "\t", 'soldOn' => $early, 'perCurrency' => 'SR500.00 SAR SR7.00 SAR'],
+            'its currency is recorded as nothing but a space' => ['code' => ' ', 'soldOn' => $early, 'perCurrency' => 'SR507.00'],
+            'its currency is recorded as nothing but a tab' => ['code' => "\t", 'soldOn' => $early, 'perCurrency' => 'SR507.00'],
             'its currency is first sold in more than three years into the period' => [
                 'code' => 'KWD', 'soldOn' => '2026-10-01 09:00:00', 'perCurrency' => 'KD7.000 KWD SR500.00 SAR',
             ],

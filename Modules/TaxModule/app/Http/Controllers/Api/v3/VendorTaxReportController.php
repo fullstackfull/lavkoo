@@ -7,6 +7,7 @@ use App\Contracts\Repositories\ShopRepositoryInterface;
 use App\Models\Order;
 use App\Models\OrderTransaction;
 use App\Models\Shop;
+use App\Services\Localization\AmountInWords;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\SellerMarketTotals;
 use App\Utils\RequestText;
@@ -276,7 +277,7 @@ class VendorTaxReportController extends Controller
             'totalOrderAmount' => $totalOrderAmount,
             'orderTransactions' => $orderTransactions,
             'search' => $request->search ?? null,
-            'taxLines' => $this->reportMoney->taxLinesOf(transactions: $orderTransactions),
+            'taxLines' => app(AmountInWords::class)->asAFileKeepsThem(callback: fn (): array => $this->reportMoney->taxLinesOf(transactions: $orderTransactions)),
             'reportMoney' => $this->reportMoney,
         ]);
     }

@@ -91,6 +91,8 @@ class ResolveStorefrontMiddlewareTest extends TestCase
         $this->assertNotEmpty(array_filter($resolving, $isTheShippingStep));
         $recordsAMarketsConsent = static fn (string $uri): bool => $uri === 'api/v1/newsletter';
         $this->assertNotEmpty(array_filter($resolving, $recordsAMarketsConsent), 'the consent of the newsletter is written for the market it was given in');
+        $showsThePeopleOfTheShop = static fn (string $uri): bool => $uri === 'api/v1/profiles' || str_starts_with($uri, 'api/v1/profiles/');
+        $this->assertNotEmpty(array_filter($resolving, $showsThePeopleOfTheShop), 'the page of a person of the shop lists goods of this market at its prices');
         $this->assertNotContains('api/v1/storefronts', $resolving);
         $this->assertNotContains('api/v1/config', $resolving);
         foreach ($resolving as $uri) {
@@ -98,9 +100,9 @@ class ResolveStorefrontMiddlewareTest extends TestCase
             $isStorefrontFacing = str_starts_with($uri, 'api/v1/products') || str_starts_with($uri, 'api/v1/theme') || str_starts_with($uri, 'api/v1/cart');
             $this->assertTrue(
                 !$isApi || $isStorefrontFacing || $answersCustomerMoney($uri) || $listsTheMarketsBroadcasts($uri) || $isTheShippingStep($uri)
-                    || $recordsAMarketsConsent($uri) || in_array($uri, $startingASale, true),
+                    || $recordsAMarketsConsent($uri) || $showsThePeopleOfTheShop($uri) || in_array($uri, $startingASale, true),
                 "API route [{$uri}] must not resolve a storefront unless it starts a new sale, answers the customer's own money, lists this market's"
-                . ' broadcasts, records a consent given in it or is the shipping step.',
+                . ' broadcasts, records a consent given in it, shows the people of the shop with their goods or is the shipping step.',
             );
         }
     }

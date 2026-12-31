@@ -7,18 +7,22 @@ use App\Services\Checkout\WaysToPay;
 use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Identity\GuestIdentifier;
 use App\Enums\Wallet\MarketBalanceKind;
+use App\Services\Refund\FilingAReturn;
+use App\Services\Refund\GuestOrderKey;
+use App\Services\Refund\PiecesOfALine;
 use App\Services\Refund\RefundClaims;
+use App\Services\Refund\ReturnNotTaken;
+use App\Services\Refund\ReturnsOfACustomer;
+use App\Services\Refund\WhatAReturnMaySay;
 use App\Services\Refund\WhenACustomerMayAskForARefund;
 use App\Services\Wallet\MarketBalanceReader;
 use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Services\Identity\RegisteredCustomer;
-use App\Services\Loyalty\TheOrdersLoyaltyReward;
 use App\Services\Loyalty\WhenARefundWouldTakePointsBelowZero;
 use App\Services\Marketing\MarketingConsentChoice;
 use App\Services\Payments\CheckoutCurrency;
 use App\Enums\Address\AddressChannel;
 use App\Events\DigitalProductOtpVerificationEvent;
-use App\Events\RefundEvent;
 use App\Http\Controllers\Controller;
 use App\Services\Address\OrderAddressService;
 use App\Services\Address\StorefrontAddressService;
@@ -36,7 +40,6 @@ use App\Models\Currency;
 use App\Models\DigitalProductOtpVerification;
 use App\Models\Order;
 use App\Models\OrderDetail;
-use App\Models\OrderDetailsRewards;
 use App\Models\RefundRequest;
 use App\Models\Setting;
 use App\Models\ShippingAddress;
@@ -49,10 +52,8 @@ use App\Models\User;
 use App\Utils\CartManager;
 use App\Utils\CustomerManager;
 use App\Utils\Helpers;
-use App\Utils\ImageManager;
 use App\Services\Checkout\OrderRefused;
 use App\Services\Identity\WhatAGuestReadsBack;
-use App\Services\Storefront\RefundOrderMoney;
 use App\Services\Shipping\ShippingEligibility;
 use App\Utils\OrderManager;
 use App\Utils\PlainFileName;
@@ -701,10 +702,8 @@ class OrderController extends Controller
             $data['referral_discount'] = $refundInfo['referral_discount'];
 
             $expired = false;
-            $already_requested = false;
-            if ($order_details->refund_request != 0) {
-                $already_requested = true;
-            }
+            $form = app(WhatAReturnMaySay::class)->of($order_details);
+            $already_requested = $form['pieces_left'] < 1;
             // The return window is per-category now (spec item 10). CategoryGovernanceService resolves
             // the category's window, falling back to the global refund_day_limit when the category
             // sets none — so this is identical to the old behaviour for every ungoverned category,
@@ -714,13 +713,13 @@ class OrderController extends Controller
                     ->isWithinReturnWindow($refundCategoryId, $order_details?->refund_started_at)) {
                 $expired = true;
             }
-            return response()->json(['already_requested' => $already_requested, 'expired' => $expired, 'refund' => $data], 200);
+            return response()->json(['already_requested' => $already_requested, 'expired' => $expired, 'refund' => $data] + $form, 200);
         } else {
             return response()->json(['message' => translate('You_can_request_for_refund_after_order_delivered')], 200);
         }
     }
 
-    public function store_refund(RefundStoreRequest $request): JsonResponse
+    public function store_refund(RefundStoreRequest $request, FilingAReturn $filing): JsonResponse
     {
         $orderDetails = OrderDetail::find($request->order_details_id);
         $user = $request->user();
@@ -730,69 +729,14 @@ class OrderController extends Controller
             return response()->json(['errors' => [['code' => 'order-details', 'message' => translate('not_found')]]], 404);
         }
 
-        // Points against points: a line also records the coupon it earned, and that is an amount of money.
-        $orderDetailsReward = OrderDetailsRewards::where('order_details_id', $request->order_details_id)
-            ->where('reward_type', 'loyalty_point')
-            ->first();
-
-        $pointsOfTheLine = app(TheOrdersLoyaltyReward::class)->pointsOfTheLine($orderDetailsReward);
-        if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) app(MarketBalanceReader::class)->forTheOrder(kind: MarketBalanceKind::Loyalty, customer: $user, orderId: $orderDetails->order_id), wanted: $pointsOfTheLine)) {
-            return response()->json(
-                translate('you have not sufficient loyalty point to refund this order!!'),
-                200
-            );
+        try {
+            $filing->file(line: $orderDetails, customer: $user, asked: $request->validated(), images: $request->file('images') ?? []);
+        } catch (ReturnNotTaken $refusal) {
+            // The apps in use tell the customer that a request was taken wherever the status is 200.
+            return $refusal->isAboutPoints
+                ? response()->json(translate('you have not sufficient loyalty point to refund this order!!'), 200)
+                : response()->json($refusal->getMessage(), 302);
         }
-
-        if ($orderDetails->refund_request != 0) {
-            return response()->json(
-                translate('already_applied_for_refund_request!!'),
-                302
-            );
-        }
-
-        $refund_request = new RefundRequest();
-        $refund_request->order_details_id = $request->order_details_id;
-        $refund_request->customer_id = $user->id;
-        $refund_request->status = 'pending';
-        $refund_request->amount = OrderManager::getRefundDetailsForSingleOrderDetails(orderDetailsId: $orderDetails->id)['total_refundable_amount'];
-        $refund_request->product_id = $orderDetails->product_id;
-        $refund_request->order_id = $orderDetails->order_id;
-        $refund_request->refund_reason = $request->refund_reason;
-        // Answered as the refusal above: the apps in use tell the customer that a request was taken wherever the status is 200.
-        $order = Order::find($orderDetails->order_id);
-        if ($refusal = WhenACustomerMayAskForARefund::whyNot(order: $order, line: $orderDetails)) {
-            return response()->json($refusal, 302);
-        }
-
-        foreach (app(RefundOrderMoney::class)->of(order: $order, table: 'refund_requests') as $column => $value) {
-            $refund_request->{$column} = $value;
-        }
-
-        if ($request->hasFile('images')) {
-            $images = [];
-
-            foreach ($request->file('images') as $img) {
-                $images[] = [
-                    'image_name' => ImageManager::upload('refund/', 'webp', $img),
-                    'storage' => getWebConfig(name: 'storage_connection_type') ?? 'public',
-                ];
-            }
-            $refund_request->images = $images;
-        }
-
-        $isFiled = DB::transaction(fn (): bool => app(RefundClaims::class)->claimLineForARequest($orderDetails->id) && $refund_request->save());
-        if (!$isFiled) {
-            return response()->json(translate('already_applied_for_refund_request!!'), 302);
-        }
-        $orderDetails->refresh();
-        $order = Order::find($orderDetails->order_id);
-
-        event(new RefundEvent(
-            status: 'refund_request',
-            order: $order,
-            refund: $refund_request,
-            orderDetails: $orderDetails
-        ));
 
         return response()->json(
             translate('refunded_request_updated_successfully!!'),
@@ -826,6 +770,8 @@ class OrderController extends Controller
         $data['coupon_discount'] = $refundInfo['coupon_discount'];
         $data['refund_amount'] = $refundInfo['total_refundable_amount'];
         $data['refund_request'] = $refund;
+        $data['requests'] = app(ReturnsOfACustomer::class)->of(line: $orderDetails, requests: $refund);
+        $data['may_ask_for_more'] = $refund->isNotEmpty() && app(PiecesOfALine::class)->left($orderDetails) > 0 && WhenACustomerMayAskForARefund::whyNot(order: $order, line: $orderDetails) === null;
         $data['order_place_date'] = $order->created_at;
         $data['referral_discount'] = $order?->refer_and_earn_discount ?? 0;
 
@@ -1143,11 +1089,12 @@ class OrderController extends Controller
         $orderData = OrderManager::generateOrderAgain($request);
         $addToCartCount = $orderData['add_to_cart_count'];
 
-        if ($orderData['order_product_count'] == $addToCartCount) {
-            return response()->json(['message' => translate('answer_added_to_cart_successfully')], 200);
-        } elseif ($addToCartCount > 0) {
-            $message = $orderData['failedAddToCartCount'] == 0 ? translate('added_to_cart_successfully!') : translate('Some_items_were_not_added_to_your_cart_because_they_are_currently_unavailable_for_purchase.!');
-            return response()->json(['message' => $message], 200);
+        if ($addToCartCount > 0) {
+            $message = $orderData['failedAddToCartCount'] === 0
+                ? translate('answer_added_to_cart_successfully')
+                : translate('Some_items_were_not_added_to_your_cart_because_they_are_currently_unavailable_for_purchase.!');
+
+            return response()->json(['message' => implode(' ', [$message, ...$orderData['fewerThanWanted']])], 200);
         }
 
         return response()->json(['message' => translate('answer_all_items_were_not_added_to_cart_as_they_are_currently_unavailable_for_purchase')], 403);
@@ -1206,7 +1153,9 @@ class OrderController extends Controller
                 ->where(['order_id' => $orderExist['id']])
                 ->get();
 
-            $details->map(function ($query) {
+            $aGuestMayAsk = GuestOrderKey::isOffered($orderExist);
+            $details->map(function ($query) use ($aGuestMayAsk) {
+                $query['a_guest_may_ask'] = $aGuestMayAsk;
                 $query['variation'] = is_array($query['variation']) ? $query['variation'] : json_decode($query['variation'], true);
                 $product = is_array($query['product_details']) ? $query['product_details'] : json_decode($query['product_details'], true);
                 if ($product['product_type'] == 'digital' && $product['digital_product_type'] == 'ready_product' && $product['digital_file_ready']) {

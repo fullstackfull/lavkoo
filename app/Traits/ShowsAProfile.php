@@ -4,21 +4,25 @@ namespace App\Traits;
 
 use App\Http\Controllers\Web\ProfileController;
 use App\Models\Profile\ProfileCollection;
+use App\Models\Profile\ProfileLink;
 use App\Models\Profile\PublicProfile;
 use App\Models\RobotsMetaContent;
 use App\Services\Analytics\Support\QrCode;
+use App\Services\Profiles\Credit\ProfileLinks;
+use App\Services\Profiles\AlikeProfiles;
+use App\Services\Profiles\BesideAProduct;
 use App\Services\Profiles\Members\MemberApproval;
 use App\Services\Profiles\Members\PageAsItWouldBe;
 use App\Services\Profiles\ProfileAddresses;
 use App\Services\Profiles\ProfileCard;
 use App\Services\Profiles\ProfileDirectory;
+use App\Services\Profiles\ProfileFollowing;
 use App\Services\Profiles\ProfileNames;
 use App\Services\Profiles\ProfileProducts;
 use App\Services\Profiles\ProfileSettings;
 use App\Services\Profiles\ProfileSheets;
 use App\Services\Profiles\ProfileSystem;
 use App\Services\Seo\SeoTagRenderer;
-use App\Services\Seo\StructuredDataBuilder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -54,29 +58,55 @@ trait ShowsAProfile
 
     /**
      * @param Collection<int, ProfileCollection>|null $written lists nobody else sees yet
+     * @param string $opens what is sent when somebody shares it
      * @return array<string, mixed> what the page of a profile is drawn from
      */
-    private function pageOf(PublicProfile $profile, ?Collection $written = null): array
+    private function pageOf(PublicProfile $profile, ?Collection $written = null, string $opens = ProfileLink::PAGE): array
     {
-        [$products, $cards, $names, $settings] = [app(ProfileProducts::class), app(ProfileCard::class), app(ProfileNames::class), app(ProfileSettings::class)];
+        [$products, $cards, $names, $settings, $following] = [app(ProfileProducts::class), app(ProfileCard::class), app(ProfileNames::class), app(ProfileSettings::class), app(ProfileFollowing::class)];
         $lists = $products->collectionsOf($profile, $written);
-        $card = $cards->of(profile: $profile, goods: $lists->flatMap->products->unique('id')->count(), followers: $products->followersOf(collect([$profile]))[$profile->id] ?? 0);
+        $card = $cards->of(profile: $profile, goods: $lists->flatMap->products->unique('id')->count(), followers: $following->shownOf(collect([$profile]))[$profile->id] ?? 0);
         $about = $settings->get('show.about', profile: $profile) ? $profile->said('about') : null;
         $address = url(app(ProfileAddresses::class)->path($profile));
+        $shared = $settings->get('show.share', profile: $profile) ? app(ProfileLinks::class)->toShare($profile, $opens) : null;
         $listed = ['title' => $names->of($profile->type, 'list_title'), 'url' => url($profile->type->prefix)];
 
         return [
             'profile' => $profile,
             'card' => $card,
+            'follows' => $following->isOn() ? $following->follows($profile, auth('customer')->id()) : null,
             'about' => $about,
             'look' => $cards->look(type: $profile->type, profile: $profile),
-            'isShared' => $settings->get('show.share', profile: $profile),
             'lists' => $lists,
+            'beside' => app(BesideAProduct::class),
+            'alike' => app(AlikeProfiles::class)->of($profile),
+            'lookOfAlike' => $cards->look(type: $profile->type),
             'listed' => $listed,
             'addressOfThePage' => $address,
-            'qr' => app(QrCode::class)->svg(text: $address),
+            'shared' => $shared,
+            'qr' => $shared === null ? null : app(QrCode::class)->svg(text: $shared),
             'schema' => $this->schemaOf(card: $card, address: $address, listed: $listed),
-            'robotsMetaContentData' => $this->saidToSearchEngines(title: $card['name'], description: $card['headline'] ?? mb_substr((string) $about, 0, 160) ?: $card['type_name']),
+            ...$this->saidOfThePage($profile, $card, $about),
+        ];
+    }
+
+    /**
+     * The words and the picture a page has for search engines and for whoever is sent its address: its own, or those of the page.
+     *
+     * @param array<string, mixed> $card
+     * @return array{sharedPicture: ?string, robotsMetaContentData: RobotsMetaContent}
+     */
+    private function saidOfThePage(PublicProfile $profile, array $card, ?string $about): array
+    {
+        $hasOwn = app(ProfileSettings::class)->get('search.on');
+        $picture = $hasOwn ? $profile->search_picture_full_url : null;
+
+        return [
+            'sharedPicture' => is_array($picture) && ($picture['status'] ?? 404) === 200 ? $picture['path'] : ($card['cover'] ?? $card['avatar']),
+            'robotsMetaContentData' => $this->saidToSearchEngines(
+                title: ($hasOwn ? $profile->said('search_title') : null) ?? $card['name'],
+                description: ($hasOwn ? $profile->said('search_text') : null) ?? ($card['headline'] ?? mb_substr((string) $about, 0, 160) ?: $card['type_name']),
+            ),
         ];
     }
 
@@ -92,10 +122,9 @@ trait ShowsAProfile
     private function schemaOf(array $card, string $address, array $listed): string
     {
         $tags = app(SeoTagRenderer::class);
-        $who = array_filter(['@type' => $card['is_person'] ? 'Person' : 'Organization', 'name' => $card['name'], 'description' => $card['headline'], 'image' => $card['avatar'], 'url' => $address]);
+        $who = array_filter(['@type' => $card['is_person'] ? 'Person' : 'Organization', 'name' => $card['name'], 'description' => $card['headline'], 'image' => $card['avatar'], 'url' => $address, 'sameAs' => array_values($card['networks'])]);
 
-        return $tags->renderJsonLd(['@context' => 'https://schema.org', '@type' => 'ProfilePage', 'url' => $address, 'mainEntity' => $who])
-            . $tags->renderJsonLd(app(StructuredDataBuilder::class)->breadcrumbs([['name' => $listed['title'], 'url' => $listed['url']], ['name' => $card['name'], 'url' => $address]]));
+        return $tags->renderJsonLd(['@context' => 'https://schema.org', '@type' => 'ProfilePage', 'url' => $address, 'mainEntity' => $who]);
     }
 
     /** @return bool whether a draft is looked at */

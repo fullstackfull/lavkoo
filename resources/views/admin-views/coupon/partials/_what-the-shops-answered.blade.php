@@ -11,7 +11,7 @@
                     @if ($decision->decision === 'ended')
                         {{ translate('it_ended_its_agreement_beforehand') }}
                     @else
-                        {{ translate('it_agreed_beforehand_to_pay_up_to') }} <b class="k-num">{{ $decision->shop_percent + 0 }}%</b> {{ RuleWords::within(translate('of_the_discount')) }}
+                        {{ translate('it_agreed_beforehand_to_pay_up_to') }} <b class="k-num">{{ percentInFigures(figure: $decision->shop_percent + 0) }}</b> {{ RuleWords::within(translate('of_the_discount')) }}
                     @endif
                 @else
                     @if ($decision->decision === 'accepted')
@@ -21,7 +21,7 @@
                     @else
                         {{ translate('it_no_longer_pays') }}
                     @endif
-                    <b class="k-num">{{ $decision->shop_percent + 0 }}%</b> {{ RuleWords::within(translate('of_the_discount')) }}: <bdi>{{ AgreementWords::ofTheOffer(offer: $decision) }}</bdi>
+                    <b class="k-num">{{ percentInFigures(figure: $decision->shop_percent + 0) }}</b> {{ RuleWords::within(translate('of_the_discount')) }}: <bdi>{{ AgreementWords::ofTheOffer(offer: $decision) }}</bdi>
                     @if ($decision->reference)<code dir="ltr">{{ $decision->reference }}</code>@endif
                 @endif
                 <small>{{ AgreementWords::ofTheHand(decision: $decision) }}</small>

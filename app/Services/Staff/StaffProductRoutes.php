@@ -2,9 +2,13 @@
 
 namespace App\Services\Staff;
 
+use App\Http\Controllers\Admin\Marketplace\ProductChangeController;
 use App\Http\Controllers\Admin\Marketplace\ProductModerationController;
+use App\Http\Controllers\Admin\Product\ProductArchiveController;
 use App\Http\Controllers\Admin\Shipping\ProductDestinationPermissionController;
 use App\Http\Controllers\Admin\Product\ProductController;
+use App\Http\Controllers\Admin\Product\ProductSheetController;
+use App\Http\Controllers\Admin\Product\ProductsInBulkController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -79,11 +83,33 @@ final class StaffProductRoutes
             'getProductPickerOptions' => 'list',
             'getProductPickerLabels' => 'list',
         ],
+        ProductsInBulkController::class => [
+            'create' => 'list',
+            'preview' => 'list',
+            'store' => 'list',
+            // The controller itself shows an employee of some countries nobody's work but their own.
+            'show' => 'none',
+            'goOn' => 'none',
+            'takeBack' => 'none',
+        ],
+        ProductSheetController::class => [
+            'export' => 'list',
+            'show' => 'none',
+            'begin' => 'none',
+            'goOn' => 'none',
+            'refused' => 'none',
+        ],
         ProductModerationController::class => [
             'index' => 'none',
             'history' => 'route:productId',
             'moderate' => 'input:product_id',
             'bulk' => 'inputs:product_ids',
+        ],
+        ProductChangeController::class => [
+            'index' => 'list',
+            'show' => 'route:product',
+            'accept' => 'route:product',
+            'refuse' => 'route:product',
         ],
         ProductDestinationPermissionController::class => [
             // Which countries a product may be shipped to, and on whose authority (H1-03, H1-04). An employee restricted to some
@@ -91,6 +117,11 @@ final class StaffProductRoutes
             // both actions, so both are judged by it. The screen with no product chosen names none, which is the empty form.
             'index' => 'input:product_id?',
             'record' => 'input:product_id',
+        ],
+        ProductArchiveController::class => [
+            // Its list and the one it brings back are asked for within the employee's countries by the controller itself: the products are no rows any more.
+            'index' => 'list',
+            'restore' => 'none',
         ],
     ];
 

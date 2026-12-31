@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\RestAPI\v1;
 
+use App\Enums\PagedList;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Shop;
+use App\Services\Analytics\CatalogueViews;
 use App\Services\CategoryPageService;
 use App\Utils\CategoryManager;
 use App\Utils\Helpers;
@@ -63,6 +65,12 @@ class CategoryController extends Controller
     {
         $dataLimit = $request['limit'] ?? 'all';
         $products = CategoryManager::products($id, $request, $dataLimit);
+        app(CatalogueViews::class)->listOpened(
+            page: PagedList::pageCountedFromOne($request['offset']),
+            results: $dataLimit == 'all' ? count($products) : $products->total(),
+            term: (string) $request['search'],
+            categoryId: (int) $id,
+        );
         $productFinal = Helpers::product_data_formatting($products, true);
 
         if ($dataLimit == 'all') {
@@ -104,9 +112,9 @@ class CategoryController extends Controller
             ],
             'banner' => $banner ? [
                 'id' => $banner['id'],
-                'title' => $banner['title'],
-                'sub_title' => $banner['sub_title'],
-                'button_text' => $banner['button_text'],
+                'title' => $banner->said('title'),
+                'sub_title' => $banner->said('sub_title'),
+                'button_text' => $banner->said('button_text'),
                 'background_color' => $banner['background_color'],
                 'url' => $banner['url'],
                 'resource_type' => $banner['resource_type'],

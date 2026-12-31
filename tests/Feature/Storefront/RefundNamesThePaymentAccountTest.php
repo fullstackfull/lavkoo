@@ -57,11 +57,14 @@ class RefundNamesThePaymentAccountTest extends ApiAddressTestCase
      *
      * Since 2026-12-26 the line is claimed before the request is written, so that two requests for it cannot both be made: `work` was 20.
      *
+     * Since 2026-12-30 a request for a refund is told to the reports by its own row, which reads the order once more for its currency: `work` was 23.
+     * With that one read taken out the digest is 2dac1ddf again.
+     *
      * @var array{work: int, digest: string, writes: list<string>, insert: string}
      */
     private const BASE_ON_SQLITE = [
-        'work' => 23,
-        'digest' => '2dac1ddf8205a784a95ed832f1ee0e1448c0c60fcc1d2926e723f4a79ac01a6c',
+        'work' => 24,
+        'digest' => '3dde970ab357a0639d13e60de3492c091c679899cb03ef9543a4b223369c8545',
         'writes' => [
             'update order_details set refund_request = ?, updated_at = ? where id = ? and refund_request = ?',
             'insert into refund_requests (order_details_id, customer_id, status, amount, product_id, order_id, refund_reason, storefront_country, currency_code, currency_rate, updated_at, created_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
@@ -71,8 +74,8 @@ class RefundNamesThePaymentAccountTest extends ApiAddressTestCase
 
     /** @var array{work: int, digest: string, writes: list<string>, insert: string} */
     private const BASE_ON_MYSQL = [
-        'work' => 23,
-        'digest' => '2dac1ddf8205a784a95ed832f1ee0e1448c0c60fcc1d2926e723f4a79ac01a6c',
+        'work' => 24,
+        'digest' => '3dde970ab357a0639d13e60de3492c091c679899cb03ef9543a4b223369c8545',
         'writes' => [
             'update order_details set refund_request = ?, updated_at = ? where id = ? and refund_request = ?',
             'insert into refund_requests (order_details_id, customer_id, status, amount, product_id, order_id, refund_reason, storefront_country, currency_code, currency_rate, updated_at, created_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',

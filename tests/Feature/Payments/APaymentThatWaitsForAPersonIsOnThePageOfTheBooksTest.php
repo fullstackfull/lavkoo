@@ -225,6 +225,25 @@ class APaymentThatWaitsForAPersonIsOnThePageOfTheBooksTest extends ApiAddressTes
         }
     }
 
+    /** The books are of every country at once: whether they agree is said to everybody, and whose figure is wrong and by how much only to who sees every country. */
+    public function test_an_employee_of_some_countries_is_not_told_which_figure_of_the_books_differs(): void
+    {
+        $this->partialMock(ReconciliationService::class, static fn ($books) => $books->shouldReceive('run')->andReturn([
+            ['key' => 'settlement_integrity', 'label' => 'Settlements', 'checked' => 1, 'discrepancies' => [['ref' => 'settlement SET-WRONG (gross)', 'expected' => 10, 'actual' => 7, 'delta' => -3]]],
+        ]));
+        $this->runStaffScopeMigration();
+        $this->switchStaffScopesOn();
+        $this->forgetTheCustomer();
+        $this->signInAsStaff(self::HOLDS_THE_MARKETPLACE);
+        $this->assertStringContainsString('SET-WRONG', $this->thePage());
+
+        $this->giveCountries(self::HOLDS_THE_MARKETPLACE, ['SA']);
+        $this->signInAsStaff(self::HOLDS_THE_MARKETPLACE);
+        $page = $this->thePage();
+        $this->assertStringContainsString('k-pair is-two', $page);
+        $this->assertStringNotContainsString('SET-WRONG', $page);
+    }
+
     public function test_a_statement_is_compared_with_the_payments_of_its_own_period_and_nothing_is_written(): void
     {
         foreach ([['T-same', 50, 1], ['T-other-amount', 70, 1], ['T-not-in-it', 20, 1], ['T-long-ago', 90, 60]] as [$reference, $amount, $daysAgo]) {

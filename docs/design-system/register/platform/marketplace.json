@@ -27,6 +27,16 @@
         "state": "composed",
         "composed": "The trail told as a story: a day, and in it who did what to which thing in one sentence; what one hand did several times is told once, and which field became what unfolds under it. The kind of person is chosen by one press."
     },
+    "resources/views/admin-views/marketplace/batch-orders.blade.php": {
+        "name": "Batch orders",
+        "kind": "page",
+        "forms": [
+            "admin.marketplace.batches.call-back"
+        ],
+        "old look": 0,
+        "state": "composed",
+        "composed": "One batch: what is left of it and the orders that hold its units, with the press that calls it back."
+    },
     "resources/views/admin-views/marketplace/batches.blade.php": {
         "name": "Batches and expiry",
         "kind": "page",
@@ -40,7 +50,7 @@
             "admin.marketplace.batches.write-off",
             "to its own address"
         ],
-        "fields": 7,
+        "fields": 8,
         "old look": 0,
         "state": "composed",
         "composed": "Bottles on shelves by the day they expire: what is past its day stands first with the key to take it out of the stock, then what comes soon and what has time; what has no day and what is used up share the last row; each bottle is as full as its batch still is."
@@ -81,7 +91,10 @@
         "address": "/admin/marketplace/commission-rules",
         "seen by": "the head office",
         "windows": [
-            "new-rule"
+            "'rule-delete-' . $rule->id",
+            "'rule-switch-' . $rule->id",
+            "new-rule",
+            "rule-new"
         ],
         "forms": [
             "admin.marketplace.commission-rules.destroy",
@@ -89,7 +102,7 @@
             "admin.marketplace.commission-rules.toggle",
             "to its own address"
         ],
-        "fields": 16,
+        "fields": 13,
         "old look": 0,
         "state": "composed",
         "composed": "A ladder of sentences, the rule that is asked first on the top rung; a sale tried beside it is worked out by the server and lights the rung that took it. A new rule is written in a drawer, which opens again with what was written when something in it was wrong."
@@ -180,6 +193,24 @@
         "state": "composed",
         "composed": "A queue of transfer slips, who waits longest first, each torn at a stub that carries what can be done with it now; what is over lies beneath as plain lines."
     },
+    "resources/views/admin-views/marketplace/product-changes/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "A queue of what waits, each change with its pictures before and after"
+    },
+    "resources/views/admin-views/marketplace/product-changes/show.blade.php": {
+        "name": "Show",
+        "kind": "page",
+        "forms": [
+            "admin.marketplace.product-changes.accept"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The approved product and the wanted one stand side by side, part by part"
+    },
     "resources/views/admin-views/marketplace/product-moderation.blade.php": {
         "name": "Product moderation",
         "kind": "page",
@@ -217,7 +248,7 @@
             "admin.marketplace.purchase-orders.place",
             "admin.marketplace.purchase-orders.receive"
         ],
-        "fields": 2,
+        "fields": 5,
         "old look": 0,
         "state": "composed",
         "composed": "The paper travels its road, written, ordered, some of it, all of it, with the one next step beside it; each line is counted against what came and can be taken in there."
@@ -391,11 +422,12 @@
             "payment-terms-drawer"
         ],
         "forms": [
+            "admin.marketplace.settlements.bank-file",
             "admin.marketplace.settlements.calculate",
             "admin.marketplace.settlements.terms",
             "admin.marketplace.settlements.toggle-maker-checker"
         ],
-        "tables": 1,
+        "tables": 2,
         "fields": 8,
         "old look": 0,
         "state": "composed",
@@ -406,6 +438,10 @@
         "kind": "page",
         "address": "/admin/marketplace/ledger/1",
         "seen by": "the head office",
+        "forms": [
+            "admin.marketplace.settlements.days"
+        ],
+        "fields": 3,
         "old look": 0,
         "state": "composed",
         "composed": "An open book: what came in on one page, what went out on the other, the balance down the fold; above it the four places the money lies in, per currency, as the filter."
@@ -418,7 +454,8 @@
         "forms": [
             "admin.marketplace.settlements.approve",
             "admin.marketplace.settlements.cancel",
-            "admin.marketplace.settlements.mark-paid"
+            "admin.marketplace.settlements.mark-paid",
+            "admin.marketplace.settlements.write-invoice"
         ],
         "tables": 1,
         "fields": 1,
@@ -494,7 +531,7 @@
             "admin.marketplace.warehouses.transfer",
             "to its own address"
         ],
-        "fields": 10,
+        "fields": 11,
         "old look": 0,
         "state": "composed",
         "composed": "A street of buildings at night, each with the boxes that stand in it, the lamp over the first one and its shutters down where it is closed; one product, found by its name, is followed through all of them and put or moved from there."

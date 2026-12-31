@@ -60,7 +60,10 @@ class RefundRequest extends Model
         'rejected_note'=>'string',
         'payment_info'=>'string',
         'change_by'=>'string',
-        'images' => 'array'
+        'images' => 'array',
+        'quantity' => 'integer',
+        'exchange_order_id' => 'integer',
+        'is_guest' => 'boolean',
     ];
 
     protected static function booted(): void

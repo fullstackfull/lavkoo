@@ -1,11 +1,14 @@
 {{-- One experiment: its versions beside each other, how the visitors are shared between them, and what the numbers allow to be said. Pass $experiment, $onStage. --}}
 @php
+    use App\Services\Analytics\Reporting\WhatThePartsSold;
     use App\Services\Commerce\ExperimentVersions;
     use App\Services\Commerce\RuleWords;
 
     $section = $sections[$experiment->section_uuid] ?? null;
     $shown = $versions->of(experiment: $experiment, section: $section);
-    $seen = array_sum(array_column($shown, 'visitors'));
+    $came = $results[$experiment->id] ?? null;
+    $seen = $came === null ? array_sum(array_column($shown, 'visitors')) : array_sum(array_column($came, 'seen'));
+    $better = $came === null ? null : WhatThePartsSold::better(figures: $came);
 @endphp
 <article class="k-pane k-trial {{ $onStage ? 'k-night k-stage' : '' }} is-{{ $experiment->status }}" id="experiment-{{ $experiment->id }}">
     <header class="k-trial__head">
@@ -61,16 +64,36 @@
     </div>
 
     @if (count($shown) > 1)
-        <div class="k-trial__shares" role="img" aria-label="{{ implode(', ', array_map(static fn (array $version): string => $version['letter'] . ': ' . $version['share'] . '%', $shown)) }}">
+        <div class="k-trial__shares" role="img" aria-label="{{ implode(', ', array_map(static fn (array $version): string => $version['letter'] . ': ' . percentInFigures(figure: $version['share']), $shown)) }}">
             @foreach ($shown as $version)
-                @if ($version['share'] > 0)<span style="--k-share:{{ $version['share'] }}"><b>{{ $version['letter'] }}</b> <bdi class="k-num">{{ $version['share'] }}%</bdi> @if ($version['visitors'])<small>{{ translate('seen_by') }} {{ countOf(of: 'customer', count: $version['visitors']) }}</small>@endif</span>@endif
+                @if ($version['share'] > 0)<span style="--k-share:{{ $version['share'] }}"><b>{{ $version['letter'] }}</b> <bdi class="k-num">{{ percentInFigures(figure: $version['share']) }}</bdi> @if ($came === null && $version['visitors'])<small>{{ translate('seen_by') }} {{ countOf(of: 'customer', count: $version['visitors']) }}</small>@endif</span>@endif
             @endforeach
         </div>
+        @if ($came !== null && $seen > 0)
+            <div class="k-trial__came">
+                <table>
+                    <thead><tr><th scope="col">{{ translate('version') }}</th>@foreach (['visitors_who_saw_it', 'clicked_in_it', 'put_something_in_the_basket', 'orders', 'sold'] as $heading)<th scope="col">{{ translate($heading) }}</th>@endforeach</tr></thead>
+                    <tbody>
+                    @foreach (array_values($came) as $row)
+                        <tr @class(['is-better' => $better !== null && $better === array_keys($came)[$loop->index]])>
+                            <th scope="row"><b class="k-version__letter">{{ $shown[$loop->index]['letter'] ?? '' }}</b></th>
+                            @foreach (['seen', 'clicked', 'added', 'orders'] as $figure)<td>{{ number_format($row[$figure]) }}</td>@endforeach
+                            <td>@forelse ($row['taken'] as $code => $sum)<bdi dir="ltr">{{ amountWithCode(amount: $sum, currencyCode: $code) }}</bdi>@empty —@endforelse</td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
         <p class="k-trial__verdict">
             @if ($experiment->status === 'draft')
                 {{ translate('everyone_sees_version_a_until_you_start_it') }}
             @elseif ($seen === 0)
                 {{ translate('no_visitor_has_been_counted_in_the_last_30_days') }}
+            @elseif ($better !== null)
+                <strong>{{ translate('bought_from_more_often_than_version_a') }}: {{ strtoupper($better) }}.</strong> {{ translate('the_difference_is_larger_than_chance_usually_makes_it') }}
+            @elseif ($came !== null)
+                {{ translate('no_version_is_ahead_yet_by_more_than_chance_makes_it_let_it_run_on') }}
             @else
                 {{ translate('no_version_can_be_called_better_only_the_visitors_of_the_new_versions_are_counted_not_what_they_bought') }}
             @endif

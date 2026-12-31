@@ -12,6 +12,9 @@ use Throwable;
  */
 final class FeatureStates
 {
+    /** Raised only when a key that is told already comes to mean something else. A new key needs no new version. */
+    public const VERSION = 1;
+
     public const COULD_NOT_BE_READ = 'its_state_could_not_be_read';
 
     public const WORKS_THROUGH_ANOTHER = 'it_works_only_with_the_other_feature_which_is_off';
@@ -41,12 +44,25 @@ final class FeatureStates
         return $all;
     }
 
-    /** What the apps of the customers are told beside the settings they already read. @return array<string, bool> */
+    /**
+     * What the apps are told beside the settings they already read. `features` is the list of the customers' app; `capabilities` holds the same list and that of
+     * the sellers' app with the version of their meaning, so an app that does not know a version goes on with the settings it knows.
+     *
+     * @return array{features: array<string, bool>, capabilities: array{version: int, customers: array<string, bool>, sellers: array<string, bool>}}
+     */
     public function toldToTheApps(): array
+    {
+        $customers = $this->toldTo(Feature::APP);
+
+        return ['features' => $customers, 'capabilities' => ['version' => self::VERSION, 'customers' => $customers, 'sellers' => $this->toldTo(Feature::SELLERS)]];
+    }
+
+    /** @return array<string, bool> */
+    private function toldTo(string $app): array
     {
         return array_map(
             fn (Feature $feature): bool => $this->of($feature)->isOn(),
-            array_filter(FeatureRegistry::all(), static fn (Feature $feature): bool => $feature->told),
+            array_filter(FeatureRegistry::all(), static fn (Feature $feature): bool => $feature->isToldTo($app)),
         );
     }
 

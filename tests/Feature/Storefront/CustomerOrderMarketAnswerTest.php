@@ -99,6 +99,8 @@ class CustomerOrderMarketAnswerTest extends ApiAddressTestCase
         // placing an order, paying for it and editing it: an id, a message, a method list or a link to a gateway
         'GET|HEAD api/v1/customer/order/place',
         'GET|HEAD api/v1/customer/order/place-by-wallet',
+        'POST api/v1/customer/order/place',
+        'POST api/v1/customer/order/place-by-wallet',
         'POST api/v1/customer/order/place-by-offline-payment',
         'GET|HEAD api/v1/customer/order/offline-payment-method-list',
         'POST api/v1/customer/order/again',
@@ -116,6 +118,13 @@ class CustomerOrderMarketAnswerTest extends ApiAddressTestCase
         'GET|HEAD api/v1/customer/order/refund',
         'GET|HEAD api/v1/customer/order/refund-details',
         'POST api/v1/customer/order/refund-store',
+        'POST api/v1/customer/order/refund-second-look',
+        // the order of somebody without an account: a code, the key it opens, what may still be done with each line, and a message
+        'POST api/v1/order/guest/call-off',
+        'POST api/v1/order/guest/code',
+        'POST api/v1/order/guest/open',
+        'POST api/v1/order/guest/send-back',
+        'POST api/v1/order/guest/show',
         // a review or a digital file of one line of an order
         'GET|HEAD api/v1/customer/order/deliveryman-review',
         'POST api/v1/customer/order/deliveryman-review/update',

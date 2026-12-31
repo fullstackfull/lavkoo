@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AbandonedCartReminder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 /**
  * The link inside the abandoned-cart email (Phase 2.4).
@@ -24,7 +25,7 @@ use Illuminate\Http\Request;
  */
 class AbandonedCartRecoveryController extends Controller
 {
-    public function recover(Request $request, int $reminder): RedirectResponse
+    public function recover(Request $request, int $reminder): RedirectResponse|Response
     {
         $record = AbandonedCartReminder::find($reminder);
 
@@ -39,6 +40,11 @@ class AbandonedCartRecoveryController extends Controller
         // overwriting the timestamp would misreport when the message actually worked.
         if (!$record->clicked_at) {
             $record->forceFill(['clicked_at' => now()])->save();
+        }
+
+        // The app opens the basket itself and only says that it did.
+        if ($request->expectsJson()) {
+            return response()->noContent();
         }
 
         if ($record->is_guest && $record->customer_id === null) {

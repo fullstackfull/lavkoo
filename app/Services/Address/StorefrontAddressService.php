@@ -33,6 +33,7 @@ class StorefrontAddressService
         private readonly ShippingAddressService $addresses,
         private readonly OrderAddressService $orderAddresses,
         private readonly CheckoutAddressGuard $guard,
+        private readonly DefaultAddress $default,
     ) {
     }
 
@@ -139,13 +140,13 @@ class StorefrontAddressService
     /** @return Collection<int, ShippingAddress> the saved addresses the checkout offers: the signed-in customer's own. A guest has none, and never sees anyone else's. */
     public function checkoutAddresses(): Collection
     {
-        return auth('customer')->check() ? $this->customerAddresses()->get() : new Collection();
+        return auth('customer')->check() ? $this->default->first(addresses: $this->customerAddresses())->get() : new Collection();
     }
 
-    /** @return Collection<int, ShippingAddress> the signed-in customer's address book, newest first */
+    /** @return Collection<int, ShippingAddress> the signed-in customer's address book: the one they chose, then newest first */
     public function addressBook(): Collection
     {
-        return $this->customerAddresses()->latest()->get();
+        return $this->default->first(addresses: $this->customerAddresses())->latest()->get();
     }
 
     public function findInAddressBook(mixed $addressId): ?ShippingAddress
@@ -185,6 +186,11 @@ class StorefrontAddressService
             attributes: $attributes,
             structuredFor: fn (ShippingAddress $current): array => $this->structured(input: $input + Arr::only($attributes, ['city']), existing: $current),
         );
+    }
+
+    public function offerFirst(mixed $addressId): bool
+    {
+        return $this->default->choose(owned: $this->customerAddresses(), addressId: $addressId);
     }
 
     public function removeFromAddressBook(mixed $addressId): bool

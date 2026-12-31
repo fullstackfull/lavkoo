@@ -31,8 +31,8 @@
                     <span class="k-stair__said">
                         <b class="k-num">{{ number_format($step['sessions']) }}</b>
                         <strong>{{ translate($step['label']) }}</strong>
-                        <small>{{ translate('of_all_visits') }}: <bdi class="k-num">{{ $step['share_of_all'] }}%</bdi></small>
-                        @if ($step['step_conversion'] !== null)<small>{{ translate('of_the_previous_step') }}: <bdi class="k-num">{{ $step['step_conversion'] }}%</bdi></small>@endif
+                        <small>{{ translate('of_all_visits') }}: <bdi class="k-num">{{ percentInFigures(figure: $step['share_of_all']) }}</bdi></small>
+                        @if ($step['step_conversion'] !== null)<small>{{ translate('of_the_previous_step') }}: <bdi class="k-num">{{ percentInFigures(figure: $step['step_conversion']) }}</bdi></small>@endif
                     </span>
                 </li>
             @endforeach

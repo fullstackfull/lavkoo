@@ -9,14 +9,20 @@ use App\Services\Platform\PolicyRegistry;
 use App\Services\Platform\Policy;
 use App\Models\Admin;
 use App\Models\BusinessSetting;
+use App\Models\SettlementCalendar;
 use App\Models\VendorLedgerEntry;
 use App\Models\VendorSettlement;
+use App\Services\Marketplace\BankFileOfSettlements;
+use App\Services\Marketplace\CalendarOfSettlements;
+use App\Services\Marketplace\CommissionInvoices;
 use App\Services\Marketplace\SellerLedgerStatementService;
 use App\Services\Marketplace\SettlementCurrency;
+use App\Services\Marketplace\SettlementDays;
 use App\Services\Marketplace\SettlementEngine;
 use App\Services\Marketplace\ShopsByName;
 use App\Services\Marketplace\VendorLedger;
 use App\Services\Storefront\StorefrontCurrency;
+use Carbon\CarbonImmutable;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -44,6 +50,9 @@ class SettlementController extends BaseController
         private readonly SettlementCurrency $currency,
         private readonly SecondApproverSettings $guardedSettings,
         private readonly SellerLedgerStatementService $statements,
+        private readonly CalendarOfSettlements $calendar,
+        private readonly BankFileOfSettlements $bankFile,
+        private readonly CommissionInvoices $invoices,
     ) {
         // Slice 5 of the staff country scopes (GCC-14c): a settlement is a seller's money across every market -- the vendor ledger is
         // keyed by seller, currency and legal entity and not by market -- and the two platform controls on this page, the separation of
@@ -73,6 +82,7 @@ class SettlementController extends BaseController
             'stretch' => ['from' => $asked->clone()->min('period_start'), 'to' => $asked->clone()->max('period_end')],
             'counts' => $this->statusCounts(),
             'waiting' => $this->waitingToSettle(),
+            'bankFile' => $this->bankFile->ready(),
             'settlementCurrency' => $this->currency,
             'makerChecker' => (bool) getWebConfig(name: 'settlement_maker_checker'),
             // The marketplace's payment terms, on the page that owns settlement. They sat as a
@@ -138,7 +148,12 @@ class SettlementController extends BaseController
             return redirect()->route('admin.marketplace.settlements.index');
         }
 
+        $invoice = $this->invoices->of($settlement);
+
         return view('admin-views.marketplace.settlements.show', [
+            'invoicesCommission' => $this->invoices->isOn() && $settlement->status !== VendorSettlement::STATUS_CANCELLED,
+            'commissionInvoice' => $invoice,
+            'whyNoInvoice' => $invoice === null && $this->invoices->isOn() ? $this->invoices->whyNone($settlement) : null,
             'settlement' => $settlement,
             'entries' => $settlement->entries()->orderBy('id')->get(),
             'shop' => ShopsByName::of(sellerIds: [$settlement->seller_id])[$settlement->seller_id] ?? null,
@@ -177,6 +192,7 @@ class SettlementController extends BaseController
             return back();
         }
 
+        $this->invoices->afterApproval($settlement);
         ToastMagic::success(translate('settlement_approved'));
 
         return back();
@@ -245,9 +261,18 @@ class SettlementController extends BaseController
             'kinds' => VendorLedgerEntry::query()->forSeller($sellerId)->distinct()->orderBy('entry_type')->pluck('entry_type'),
             'account' => $this->ledger->account($sellerId),
             'entries' => $entries,
+            'days' => $this->calendar->isOn() ? $this->daysOf($sellerId) : null,
             'currencies' => $this->statements->currenciesOf($entries->getCollection()),
             'ownBalances' => $this->statements->balancesOfTheirOwnCurrency($entries->getCollection()),
         ]);
+    }
+
+    /** @return array{own: ?SettlementCalendar, platform: SettlementDays, next: ?CarbonImmutable} */
+    private function daysOf(int $sellerId): array
+    {
+        $own = $this->calendar->ofShop($sellerId);
+
+        return ['own' => $own, 'platform' => $this->calendar->daysOfThePlatform(), 'next' => $this->calendar->daysOf($own)->nextAfter(CarbonImmutable::now())];
     }
 
     /** @return array<string, int> */

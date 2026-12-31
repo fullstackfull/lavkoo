@@ -14,7 +14,7 @@
     @else
         <b class="k-num">@if ($approximate && $metric['value'] !== null)&ge;@endif{{ match (true) {
             $metric['value'] === null => '—',
-            ($suffix ?? '') === '%' => $metric['value'] . '%',
+            ($suffix ?? '') === '%' => percentInFigures(figure: $metric['value']),
             ($format ?? '') === 'money' => amountWithCode(amount: $metric['value'], currencyCode: $metric['currency_code'] ?? null),
             ($format ?? '') === 'duration' => gmdate((float) $metric['value'] >= 3600 ? 'H:i:s' : 'i:s', (int) $metric['value']),
             ($format ?? '') === 'decimal' => number_format((float) $metric['value'], 2),
@@ -25,6 +25,6 @@
         </small>
     @endif
     @if ($approximate)
-        <small>{{ translate('app_visits_could_only_be_identified_by_network_so_devices_sharing_one_count_once') }}: {{ number_format($approximate['sessions']) }} ({{ $approximate['share_pct'] }}%)</small>
+        <small>{{ translate('app_visits_could_only_be_identified_by_network_so_devices_sharing_one_count_once') }}: {{ number_format($approximate['sessions']) }} ({{ percentInFigures(figure: $approximate['share_pct']) }})</small>
     @endif
 </div>

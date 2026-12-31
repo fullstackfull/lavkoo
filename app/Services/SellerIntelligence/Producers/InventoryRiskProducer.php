@@ -3,6 +3,7 @@
 namespace App\Services\SellerIntelligence\Producers;
 
 use App\Models\Product;
+use App\Services\Catalog\ReorderPoint;
 use App\Services\Marketplace\InventoryService;
 use App\Services\SellerIntelligence\InsightDraft;
 use App\Services\SellerIntelligence\InsightMoney;
@@ -50,7 +51,7 @@ class InventoryRiskProducer implements InsightProducer
 
         $products = Product::query()
             ->where(['added_by' => 'seller', 'user_id' => $sellerId, 'product_type' => 'physical'])
-            ->where('current_stock', '<=', max($stockLimit, 0))
+            ->whereRaw('current_stock <= ' . ReorderPoint::sql(otherwise: '?'), [max($stockLimit, 0)])
             ->get(['id', 'name', 'current_stock', 'unit_price', 'storefront_country']);
 
         foreach ($products as $product) {

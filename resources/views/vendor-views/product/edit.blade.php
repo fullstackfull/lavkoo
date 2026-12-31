@@ -26,10 +26,14 @@
         @if ($said)
             @include('vendor-views.product.partials._why-it-came-back', ['said' => $said])
         @endif
+        @if ($change && !$isCopied)
+            @include('vendor-views.product.partials._change-that-waits', ['change' => $change, 'isOnTheForm' => $isFilledWithTheChange])
+        @endif
         <form class="product-form form-advance-validation form-advance-file-validation" action="{{request('product-gallery')==1?route('vendor.products.add') : route('vendor.products.update',$product->id)}}" method="post"
               enctype="multipart/form-data" id="product_form" novalidate="novalidate">
             @csrf
             <input type="hidden" name="opened_shelf" value="{{ \App\Services\Marketplace\ShelfAsTheFormOpened::of(product: $product) }}">
+            @if ($isFilledWithTheChange && !$isCopied)<input type="hidden" name="waiting_change" value="{{ $change->id }}">@endif
             @includeWhen(request('product-gallery') == 1, 'vendor-views.partials._market-of-a-new-row')
             @include('vendor-views.product.making._facts')
             @include('vendor-views.product.making._bench')
