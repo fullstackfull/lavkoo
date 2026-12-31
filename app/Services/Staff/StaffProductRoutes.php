@@ -5,6 +5,7 @@ namespace App\Services\Staff;
 use App\Http\Controllers\Admin\Marketplace\ProductModerationController;
 use App\Http\Controllers\Admin\Shipping\ProductDestinationPermissionController;
 use App\Http\Controllers\Admin\Product\ProductController;
+use App\Http\Controllers\Admin\Product\ProductSheetController;
 use App\Http\Controllers\Admin\Product\ProductsInBulkController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -88,6 +89,13 @@ final class StaffProductRoutes
             'show' => 'none',
             'goOn' => 'none',
             'takeBack' => 'none',
+        ],
+        ProductSheetController::class => [
+            'export' => 'list',
+            'show' => 'none',
+            'begin' => 'none',
+            'goOn' => 'none',
+            'refused' => 'none',
         ],
         ProductModerationController::class => [
             'index' => 'none',

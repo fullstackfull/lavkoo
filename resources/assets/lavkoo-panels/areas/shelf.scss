@@ -315,4 +315,7 @@ li:last-child > .k-kinds__rail { margin-inline-end: -16px; border-start-end-radi
 .k-in-bulk { .k-table__under { display: block; } tr.is-refused td { color: var(--p-muted); } }
 .k-in-bulk__why { display: block; margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--p-bad); }
 .k-in-bulk__list { margin-top: 26px; }
-.k-in-bulk__road { display: grid; gap: 10px; margin-bottom: 18px; p { margin: 0; } }
+.k-in-bulk__road.k-in-bulk__road { display: grid; gap: 10px; padding: 18px 22px; margin-bottom: 18px; p { margin: 0; } }
+.k-sheet-does { display: grid; gap: 10px; margin-block-end: 14px; p { margin: 0; } .k-segments { justify-self: start; max-width: 100%; } }
+.k-sheet-begin { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-block: 18px; p { margin: 0; } }
+.k-sheet-cells { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; > div { display: flex; align-items: baseline; gap: 8px; min-width: 0; } dt { font-size: 13px; font-weight: 500; color: var(--p-muted); } dd { margin: 0; min-width: 0; overflow-wrap: anywhere; } s { color: var(--p-muted); } }

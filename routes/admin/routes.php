@@ -46,6 +46,7 @@ use App\Http\Controllers\Admin\Product\ReviewController;
 use App\Http\Controllers\Admin\Settings\AddonController;
 use App\Http\Controllers\Admin\Settings\PagesController;
 use App\Http\Controllers\Admin\Product\ProductController;
+use App\Http\Controllers\Admin\Product\ProductSheetController;
 use App\Http\Controllers\Admin\Product\ProductsInBulkController;
 use App\Http\Controllers\Admin\ThirdParty\MailController;
 use App\Http\Controllers\Admin\Product\CategoryController;
@@ -520,6 +521,14 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::get('export-restock', 'exportRestockList')->name('restock-export');
             Route::delete('restock-delete/{id}', 'deleteRestock')->name('restock-delete');
         });
+    });
+
+    Route::group(['prefix' => 'products/sheet', 'as' => 'products.sheet.', 'middleware' => ['module:catalog', 'money.market'], 'controller' => ProductSheetController::class], function () {
+        Route::get('products', 'export')->name('export');
+        Route::get('{work}', 'show')->name('show');
+        Route::post('{work}/begin', 'begin')->name('begin');
+        Route::post('{work}/go-on', 'goOn')->name('go-on');
+        Route::get('{work}/refused', 'refused')->name('refused');
     });
 
     Route::group(['prefix' => 'products/in-bulk', 'as' => 'products.in-bulk.', 'middleware' => ['module:catalog', 'money.market'], 'controller' => ProductsInBulkController::class], function () {

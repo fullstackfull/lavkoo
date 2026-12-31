@@ -31,9 +31,12 @@ use App\Http\Requests\ProductUpdateRequest;
 use App\Repositories\DigitalProductPublishingHouseRepository;
 use App\Repositories\TranslationRepository;
 use App\Models\Product;
+use App\Models\ProductWork;
 use App\Services\Marketplace\ProductSuspension;
 use App\Services\Catalog\PriceAsItIsMet;
 use App\Services\Catalog\ProductAtAGlance;
+use App\Services\Catalog\Sheets\SheetOfProducts;
+use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Catalog\ShopWindow;
 use App\Services\Catalog\ThoseWhoWait;
 use App\Services\Catalog\WhyItCameBack;
@@ -991,13 +994,22 @@ class ProductController extends BaseController
             return back();
         }
         $shopId = $this->shopRepo->getFirstWhere(params: ['seller_id' => auth('seller')->user()->id])['id'] ?? null;
-        $dataArray = $service->getImportBulkProductData(request: $request, addedBy: 'seller', shopId: $shopId);
+        $looked = app(SheetOfProducts::class)->look(
+            file: $request->file('products_file'), mode: $request[SheetOfProducts::DOES], country: app(SellerMarketScope::class)->newProductAttributes()[StorefrontCatalog::COLUMN] ?? null, shopId: $shopId,
+            by: ['seller_id' => auth('seller')->id(), 'by_name' => trim(auth('seller')->user()->f_name . ' ' . auth('seller')->user()->l_name)],
+        );
+        if ($looked instanceof ProductWork) {
+            return redirect()->route('vendor.products.sheet.show', $looked);
+        }
+        $dataArray = $looked === null ? $service->getImportBulkProductData(request: $request, addedBy: 'seller', shopId: $shopId) : ['status' => false] + $looked;
         if (!$dataArray['status']) {
             ToastMagic::error($dataArray['message']);
             return back()->withInput($request->only(SellerMarketScope::REQUEST_FIELD))->with('sheetRefusal', ['said' => $dataArray['message'], 'faults' => array_slice($dataArray['faults'] ?? [], 0, 200)]);
         }
 
-        app(InventoryService::class)->recordWhatAnImportBrought(productIds: $this->productRepo->addArrayAndGetIds(data: $dataArray['products']));
+        $importedProductIds = $this->productRepo->addArrayAndGetIds(data: $dataArray['products']);
+        app(InventoryService::class)->recordWhatAnImportBrought(productIds: $importedProductIds);
+        $service->finishTheProductsOfASheet(productIds: $importedProductIds, taxes: $dataArray['productsTax']);
         ToastMagic::success($dataArray['message']);
         return back();
     }

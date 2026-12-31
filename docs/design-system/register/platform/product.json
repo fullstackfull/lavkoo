@@ -39,7 +39,7 @@
             "admin.products.bulk-import"
         ],
         "tables": 1,
-        "fields": 1,
+        "fields": 2,
         "uploads": 1,
         "old look": 0,
         "state": "composed",
@@ -164,6 +164,17 @@
         "old look": 0,
         "state": "composed",
         "composed": "People who wait before an empty niche: how many, since when, for which kind, and the way to fill the shelf."
+    },
+    "resources/views/admin-views/product/sheet.blade.php": {
+        "name": "Sheet",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What a sheet that was brought would do: four figures, one button that does it, and each line with what was struck out and what comes; the refused lines first, with their column and why."
     },
     "resources/views/admin-views/product/stock-limit-list.blade.php": {
         "name": "Stock limit products",

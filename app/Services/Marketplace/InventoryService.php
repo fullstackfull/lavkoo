@@ -316,9 +316,9 @@ class InventoryService
     }
 
     /** A stock somebody typed: the one a product is listed with, or a count over the one that stood. */
-    public function recordWhatAPersonCounted(Product $product, string $type, int $change, ?string $reason): void
+    public function recordWhatAPersonCounted(Product $product, string $type, int $change, ?string $reason, ?array $by = null): void
     {
-        [$person, $id] = $this->whoIsAtWork();
+        [$person, $id] = $by ?? $this->whoIsAtWork();
 
         $this->record(
             productId: $product->id,
@@ -336,12 +336,15 @@ class InventoryService
         }
     }
 
-    /** @param list<int> $productIds the products of one sheet, which are written to the table without their model */
-    public function recordWhatAnImportBrought(array $productIds): void
+    /**
+     * @param list<int> $productIds the products of one sheet, which are written to the table without their model
+     * @param array{0: string, 1: int|null}|null $by who brought it, where the request does not say it
+     */
+    public function recordWhatAnImportBrought(array $productIds, ?array $by = null): void
     {
         foreach (Product::whereIn('id', $productIds)->where('product_type', 'physical')->where('current_stock', '>', 0)->get() as $product) {
             ProductStockMoved::tell(productId: $product->id, before: 0, after: (int) $product->current_stock);
-            $this->recordWhatAPersonCounted(product: $product, type: StockMovement::TYPE_RECEIPT, change: (int) $product->current_stock, reason: null);
+            $this->recordWhatAPersonCounted(product: $product, type: StockMovement::TYPE_RECEIPT, change: (int) $product->current_stock, reason: null, by: $by);
         }
     }
 

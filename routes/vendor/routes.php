@@ -25,6 +25,7 @@ use App\Http\Controllers\Vendor\POS\CartController;
 use App\Http\Controllers\Vendor\POS\POSController;
 use App\Http\Controllers\Vendor\POS\POSOrderController;
 use App\Http\Controllers\Vendor\Product\ProductController;
+use App\Http\Controllers\Vendor\Product\ProductSheetController;
 use App\Http\Controllers\Vendor\ProfileController;
 use App\Http\Controllers\Vendor\Promotion\ClearanceSaleController;
 use App\Http\Controllers\Vendor\Promotion\PlatformOfferController;
@@ -193,6 +194,13 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                     Route::delete('delete-restock/{id}', 'deleteRestock')->name('restock-delete');
 
                     Route::post('load-more-brands', 'loadMoreBrands')->name('load-more-brands');
+                });
+                Route::group(['prefix' => 'sheet', 'as' => 'sheet.', 'controller' => ProductSheetController::class], function () {
+                    Route::get('products', 'export')->name('export');
+                    Route::get('{work}', 'show')->name('show');
+                    Route::post('{work}/begin', 'begin')->name('begin');
+                    Route::post('{work}/go-on', 'goOn')->name('go-on');
+                    Route::get('{work}/refused', 'refused')->name('refused');
                 });
             });
 

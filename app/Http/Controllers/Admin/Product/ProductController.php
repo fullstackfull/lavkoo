@@ -43,6 +43,7 @@ use App\Services\Catalog\LeastMargin;
 use App\Services\Catalog\PriceAsItIsMet;
 use App\Services\Catalog\ProductAtAGlance;
 use App\Services\Catalog\ProductsAsked;
+use App\Services\Catalog\Sheets\SheetOfProducts;
 use App\Services\Catalog\ProductShelf;
 use App\Services\DigitalProductFileService;
 use App\Services\Fulfillment\ProductFormProviderSelection;
@@ -72,6 +73,7 @@ use App\Utils\ProductManager;
 use App\Utils\DateRangeFilter;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use App\Models\Product;
+use App\Models\ProductWork;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -79,8 +81,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Maatwebsite\Excel\Facades\Excel;
-use Modules\TaxModule\app\Models\SystemTaxSetup;
-use Modules\TaxModule\app\Models\Taxable;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -1078,43 +1078,24 @@ class ProductController extends BaseController
             'products_file' => 'required'
         ]);
         $shopId = getInHouseShopConfig('id') ?? null;
-        $dataArray = $service->getImportBulkProductData(request: $request, addedBy: 'admin', shopId: $shopId);
+        $country = app(BulkImportCountry::class);
+        $looked = $country->refusal(chosen: $request[BulkImportCountry::FIELD]) !== null ? null : app(SheetOfProducts::class)->look(
+            file: $request->file('products_file'), mode: $request[SheetOfProducts::DOES], country: $country->forRows(chosen: $request[BulkImportCountry::FIELD]), shopId: $shopId,
+            by: ['admin_id' => auth('admin')->id(), 'by_name' => auth('admin')->user()?->name],
+        );
+        if ($looked instanceof ProductWork) {
+            return redirect()->route('admin.products.sheet.show', $looked);
+        }
+        $dataArray = $looked === null ? $service->getImportBulkProductData(request: $request, addedBy: 'admin', shopId: $shopId) : ['status' => false] + $looked;
         if (!$dataArray['status']) {
             ToastMagic::error($dataArray['message']);
             return back()->withInput($request->only(BulkImportCountry::FIELD))->with('sheetRefusal', ['said' => $dataArray['message'], 'faults' => array_slice($dataArray['faults'] ?? [], 0, 200)]);
         }
         $importedProductIds = $this->productRepo->addArrayAndGetIds(data: $dataArray['products']);
         app(InventoryService::class)->recordWhatAnImportBrought(productIds: $importedProductIds);
-        $productTaxIds = array_combine($importedProductIds, $dataArray['productsTax']);
-        $SystemTaxVat = SystemTaxSetup::where('is_active', 1)->where('is_default', 1)->first();
-
-        $allTaxIds = collect($dataArray['productsTax'])->flatten()->map(function ($ids) {
-            return explode(',', $ids);
-        })->flatten()->unique();
-        $validTaxIds = \Modules\TaxModule\app\Models\Tax::whereIn('id', $allTaxIds)->pluck('id')->toArray();
-        $rowsToInsert = [];
-        foreach ($productTaxIds as $productId => $productTaxList) {
-            $taxIds = explode(',', $productTaxList);
-            foreach ($taxIds as $taxId) {
-                if (in_array($taxId, $validTaxIds)) {
-                    $rowsToInsert[] = [
-                        'taxable_type' => 'App\Models\Product',
-                        'taxable_id' => $productId,
-                        'system_tax_setup_id' => $SystemTaxVat->id,
-                        'tax_id' => $taxId,
-                        'tax_for' => 'tax_for_orders',
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ];
-                }
-            }
-        }
-        if (!empty($rowsToInsert)) {
-            Taxable::insert($rowsToInsert);
-        }
+        $service->finishTheProductsOfASheet(productIds: $importedProductIds, taxes: $dataArray['productsTax']);
         ToastMagic::success($dataArray['message']);
         return back();
-
     }
 
     public function updatedProductList(Request $request, ?string $type = null): View

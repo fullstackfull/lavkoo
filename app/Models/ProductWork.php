@@ -12,6 +12,9 @@ class ProductWork extends Model
     public const STOCK = 'stock';
     public const SHEET = 'sheet';
 
+    /** A sheet that was read and shows what it would do; nothing is done before a person says so. */
+    public const SEEN = 'seen';
+
     public const WAITING = 'waiting';
     public const WORKING = 'working';
     public const FINISHED = 'finished';

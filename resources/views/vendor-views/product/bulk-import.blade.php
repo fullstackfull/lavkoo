@@ -51,6 +51,11 @@
                         <span><b>{{ translate('Without_Any_Data') }}</b> <small>{{ translate('only_the_names_of_the_columns') }}</small></span>
                         <x-k.icon name="download" :size="19" />
                     </a>
+                    <a href="{{ route('vendor.products.sheet.export') }}" class="k-take">
+                        <span class="k-take__sheet is-filled" aria-hidden="true"></span>
+                        <span><b>{{ translate('the_products_i_have') }}</b> <small>{{ translate('change_them_in_the_sheet_and_bring_it_back') }}</small></span>
+                        <x-k.icon name="download" :size="19" />
+                    </a>
                 </div>
             </li>
 
@@ -75,6 +80,7 @@
                       action="{{ route('vendor.products.bulk-import') }}" method="POST"
                       enctype="multipart/form-data" novalidate="novalidate">
                     @csrf
+                    @include('admin-views.product.partials._what-a-sheet-does')
                     @include('vendor-views.partials._market-of-a-new-row')
                     <div class="form-group">
                         <label class="k-doorway input_image" for="inputFile" data-title="{{ translate('drag_&_drop_file_or_browse_file') }}">

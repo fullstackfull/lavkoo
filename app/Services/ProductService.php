@@ -5,18 +5,25 @@ namespace App\Services;
 
 use App\Events\RestockProductNotificationEvent;
 use App\Models\Color;
+use App\Models\Product;
 use App\Services\Catalog\BulkImportCountry;
 use App\Services\Catalog\ProductSheet;
 use App\Services\Catalogue\PostedProductFigures;
+use App\Services\Marketplace\CategoryGovernanceService;
 use App\Services\Marketplace\SellerMarketScope;
+use App\Services\Search\ProductSearchIndexer;
 use App\Services\Seo\RulesForSearchEngines;
 use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\LegalEntityRegistry;
 use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontCatalog;
+use App\Support\AfterTheAnswer;
 use App\Traits\FileManagerTrait;
 use App\Utils\PlainFileName;
 use Illuminate\Support\Str;
+use Modules\TaxModule\app\Models\SystemTaxSetup;
+use Modules\TaxModule\app\Models\Tax;
+use Modules\TaxModule\app\Models\Taxable;
 use Rap2hpoutre\FastExcel\FastExcel;
 use App\Services\Catalog\ProductCodeScope;
 class ProductService
@@ -686,7 +693,7 @@ class ProductService
             // `requires_moderation` field actually gate a product. Only ever adds a review step (never
             // removes one); with no governance configured requiresModeration() returns false, so the
             // behaviour is unchanged.
-            'request_status' => $addedBy == 'admin' ? 1 : ((getWebConfig(name: 'new_product_approval') == 1 || app(\App\Services\Marketplace\CategoryGovernanceService::class)->requiresModeration($request['category_id'])) ? 0 : 1),
+            'request_status' => $addedBy == 'admin' ? 1 : ((getWebConfig(name: 'new_product_approval') == 1 || app(CategoryGovernanceService::class)->requiresModeration($request['category_id'])) ? 0 : 1),
             'shipping_cost' => $request['product_type'] == 'physical' ? $this->amountAsStored(typed: $request['shipping_cost']) : 0,
             'multiply_qty' => ($request['product_type'] == 'physical') ? ($request['multiply_qty'] == 'on' ? 1 : 0) : 0, //to be changed in form multiply_qty
             'color_image' => json_encode($processedImages['colored_image_names']),
@@ -915,55 +922,12 @@ class ProductService
         $products = [];
         $productsTax = [];
         foreach ($collections as $collection) {
-            $thumbnail = self::importedFileName(cell: $collection['thumbnail']);
-
-            $productCode = self::getUniqueProductSKUCode(country: $importCountry);
-
+            $code = self::getUniqueProductSKUCode(country: $importCountry);
             $productsTax[] = $collection['tax_ids'];
-
-            $products[] = [
-                'name' => $collection['name'],
-                'shop_id' => $shopId,
-                'slug' => Str::slug($collection['name'], '-') . '-' . Str::random(6),
-                'category_ids' => json_encode([['id' => (string)$collection['category_id'], 'position' => 1], ['id' => (string)$collection['sub_category_id'], 'position' => 2], ['id' => (string)$collection['sub_sub_category_id'], 'position' => 3]]),
-                'category_id' => $collection['category_id'],
-                // `$skip` above lets these three cells be empty, and they are integer columns: a server with
-                // STRICT_TRANS_TABLES refuses the empty string with error 1366 and the whole import is a 500 (measured:
-                // tests/Feature/StaffScope/StaffBulkImportTest under DB_STRICT_TESTS=1 on MariaDB 10.11.14). The cast
-                // writes what a lenient server already stores for an empty cell -- 0 -- and nothing else changes. Whether an
-                // absent sub-category should be stored as NULL instead, as the form path stores it, is a data question
-                // written up in docs/gcc/audits/2026-11-30-strict-sql-staff-scope/README.md and not decided here.
-                'sub_category_id' => (int) $collection['sub_category_id'],
-                'sub_sub_category_id' => (int) $collection['sub_sub_category_id'],
-                'brand_id' => (int) $collection['brand_id'],
-                'unit' => $collection['unit'],
-                'minimum_order_qty' => $collection['minimum_order_qty'],
-                'refundable' => $collection['refundable'],
-                'unit_price' => $this->amountAsStored(typed: $collection['unit_price'], country: $importCountry),
-                'purchase_price' => 0,
-                'discount' => $collection['discount_type'] == 'flat'
-                    ? $this->amountAsStored(typed: $collection['discount'], country: $importCountry)
-                    : $collection['discount'],
-                'discount_type' => $collection['discount_type'],
-                'shipping_cost' => 0,
-                'current_stock' => $collection['current_stock'],
-                'details' => $collection['details'],
-                'video_provider' => 'youtube',
-                'video_url' => $collection['youtube_video_url'],
-                'images' => json_encode(['def.png']),
-                'thumbnail' => $thumbnail,
-                'status' => $addedBy == 'admin' && $collection['status'] == 1 ? 1 : 0,
-                'request_status' => $addedBy == 'admin' ? 1 : (getWebConfig(name: 'new_product_approval') == 1 ? 0 : 1),
-                'colors' => json_encode([]),
-                'attributes' => json_encode([]),
-                'choice_options' => json_encode([]),
-                'variation' => json_encode([]),
-                'featured_status' => 0,
-                'added_by' => $addedBy,
-                'user_id' => $addedBy == 'admin' ? auth('admin')->id() : auth('seller')->id(),
-                'code' => $productCode,
-                'created_at' => now(),
-            ];
+            $products[] = $this->newRowOfASheet(
+                cells: $collection, addedBy: $addedBy, ownerId: $addedBy == 'admin' ? auth('admin')->id() : auth('seller')->id(), shopId: $shopId,
+                country: $importCountry, code: $code,
+            );
         }
 
         return [
@@ -972,6 +936,86 @@ class ProductService
             'products' => $importCountry === null ? $products : array_map(static fn (array $row): array => $row + [StorefrontCatalog::COLUMN => $importCountry], $products),
             'productsTax' => $productsTax,
         ];
+    }
+
+    /**
+     * A line of a sheet as the row of a new product. A cell that may stay empty may also be missing.
+     *
+     * @param array<string, mixed> $cells
+     * @return array<string, mixed>
+     */
+    public function newRowOfASheet(array $cells, string $addedBy, int|string|null $ownerId, int|string|null $shopId, ?string $country, string $code): array
+    {
+        $isApproved = $addedBy == 'admin' || (getWebConfig(name: 'new_product_approval') != 1 && !app(CategoryGovernanceService::class)->requiresModeration($cells['category_id']));
+        // An empty cell of an integer column is 0: a strict server refuses the empty string.
+        $levels = [$cells['category_id'], $cells['sub_category_id'] ?? '', $cells['sub_sub_category_id'] ?? ''];
+
+        return [
+            'name' => $cells['name'],
+            'shop_id' => $shopId,
+            'slug' => Str::slug($cells['name'], '-') . '-' . Str::random(6),
+            'category_ids' => json_encode(array_map(static fn (mixed $id, int $level): array => ['id' => (string) $id, 'position' => $level + 1], $levels, array_keys($levels))),
+            'category_id' => $levels[0],
+            'sub_category_id' => (int) $levels[1],
+            'sub_sub_category_id' => (int) $levels[2],
+            'brand_id' => (int) ($cells['brand_id'] ?? 0),
+            'unit' => $cells['unit'],
+            'minimum_order_qty' => $cells['minimum_order_qty'],
+            'refundable' => $cells['refundable'] ?? 0,
+            'unit_price' => $this->amountAsStored(typed: $cells['unit_price'], country: $country),
+            'purchase_price' => 0,
+            'discount' => $cells['discount_type'] == 'flat' ? $this->amountAsStored(typed: $cells['discount'] ?? 0, country: $country) : ($cells['discount'] ?? 0),
+            'discount_type' => $cells['discount_type'],
+            'shipping_cost' => 0,
+            'current_stock' => $cells['current_stock'] ?? 0,
+            'details' => $cells['details'] ?? '',
+            'video_provider' => 'youtube',
+            'video_url' => $cells['youtube_video_url'] ?? '',
+            'images' => json_encode(['def.png']),
+            'thumbnail' => self::importedFileName(cell: $cells['thumbnail'] ?? ''),
+            'status' => $addedBy == 'admin' && $cells['status'] == 1 ? 1 : 0,
+            'request_status' => $isApproved ? 1 : 0,
+            'colors' => json_encode([]),
+            'attributes' => json_encode([]),
+            'choice_options' => json_encode([]),
+            'variation' => json_encode([]),
+            'featured_status' => 0,
+            'added_by' => $addedBy,
+            'user_id' => $ownerId,
+            'code' => $code,
+            'created_at' => now(),
+        ];
+    }
+
+    /**
+     * What the rows of a sheet need besides themselves: the taxes each names, and a place in the index of the search, which a row written to the table does not get.
+     *
+     * @param list<int> $productIds
+     * @param list<mixed> $taxes the numbers of the taxes of each, in the same order
+     */
+    public function finishTheProductsOfASheet(array $productIds, array $taxes): void
+    {
+        $setup = SystemTaxSetup::where('is_active', 1)->where('is_default', 1)->first();
+        $named = array_map(static fn (mixed $ids): array => array_filter(array_map(trim(...), explode(',', (string) $ids))), array_combine($productIds, $taxes));
+        $known = $setup === null ? [] : Tax::whereIn('id', array_unique(array_merge([], ...array_values($named))))->pluck('id')->all();
+        $rows = [];
+        foreach ($named as $productId => $taxIds) {
+            foreach (array_intersect($taxIds, $known) as $taxId) {
+                $rows[] = [
+                    'taxable_type' => Product::class, 'taxable_id' => $productId, 'system_tax_setup_id' => $setup->id, 'tax_id' => $taxId, 'tax_for' => 'tax_for_orders',
+                    'created_at' => now(), 'updated_at' => now(),
+                ];
+            }
+        }
+        foreach (array_chunk($rows, 500) as $chunk) {
+            Taxable::insert($chunk);
+        }
+
+        AfterTheAnswer::run(static function () use ($productIds): void {
+            foreach (Product::withoutGlobalScopes()->whereIn('id', $productIds)->lazy(200) as $product) {
+                app(ProductSearchIndexer::class)->index(product: $product);
+            }
+        });
     }
 
     public function getAddProductDigitalVariationData(object $request, object|array $product): array

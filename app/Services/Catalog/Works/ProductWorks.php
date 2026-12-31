@@ -9,6 +9,7 @@ use App\Models\ProductWorkLine;
 use App\Services\AuditLogger;
 use App\Services\Marketplace\PriceChangeRecorder;
 use App\Support\WorkForTheClock;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -27,6 +28,7 @@ final class ProductWorks
     private const KINDS = [
         ProductWork::PRICE => WorkOnPrices::class,
         ProductWork::STOCK => WorkOnStock::class,
+        ProductWork::SHEET => WorkOnASheet::class,
     ];
 
     public function __construct(private readonly AuditLogger $audit)
@@ -43,10 +45,10 @@ final class ProductWorks
      * @param iterable<array<string, mixed>> $lines
      * @param array{admin_id?: ?int, seller_id?: ?int, by_name?: ?string} $by
      */
-    public function start(string $kind, array $settings, iterable $lines, array $by): ProductWork
+    public function start(string $kind, array $settings, iterable $lines, array $by, string $state = ProductWork::WAITING): ProductWork
     {
-        $work = DB::transaction(static function () use ($kind, $settings, $lines, $by): ProductWork {
-            $work = ProductWork::create(['kind' => $kind, 'settings' => $settings] + $by);
+        $work = DB::transaction(static function () use ($kind, $settings, $lines, $by, $state): ProductWork {
+            $work = ProductWork::create(['kind' => $kind, 'settings' => $settings, 'state' => $state] + $by);
             $total = 0;
             foreach (collect($lines)->chunk(500) as $chunk) {
                 DB::table('product_work_lines')->insert($chunk->map(static fn (array $line): array => [
@@ -55,22 +57,34 @@ final class ProductWorks
                     'line' => $line['line'] ?? null,
                     'name' => isset($line['name']) ? mb_substr((string) $line['name'], 0, 191) : null,
                     'asked' => isset($line['asked']) ? json_encode($line['asked']) : null,
-                    'change' => null,
+                    'change' => isset($line['change']) ? json_encode($line['change']) : null,
                     'reason' => $line['reason'] ?? null,
                     'state' => isset($line['reason']) ? ProductWorkLine::REFUSED : ProductWorkLine::WAITING,
                     'created_at' => now(), 'updated_at' => now(),
                 ])->values()->all());
                 $total += $chunk->count();
             }
-            $work->forceFill(['total' => $total])->save();
+            $work->forceFill(['total' => $total, 'refused' => $work->lines()->where('state', ProductWorkLine::REFUSED)->count()])->save();
 
             return $work;
         });
 
-        $this->audit->record(action: 'product.many_changed', subject: $work, context: ['kind' => $kind, 'products' => $work->total] + $settings);
-        $this->giveToAWorker(work: $work);
+        if ($state === ProductWork::WAITING) {
+            $this->isBegun(work: $work);
+        }
 
         return $work;
+    }
+
+    /** What was only looked at is done now. */
+    public function begin(ProductWork $work): bool
+    {
+        $isBegun = ProductWork::whereKey($work->id)->where('state', ProductWork::SEEN)->update(['state' => ProductWork::WAITING, 'updated_at' => now()]) === 1;
+        if ($isBegun) {
+            $this->isBegun(work: $work->refresh());
+        }
+
+        return $isBegun;
     }
 
     public function takeBack(ProductWork $work): bool
@@ -193,6 +207,12 @@ final class ProductWorks
         if (!$isLeft) {
             cacheRemoveByType(type: 'products');
         }
+    }
+
+    private function isBegun(ProductWork $work): void
+    {
+        $this->audit->record(action: 'product.many_changed', subject: $work, context: ['kind' => $work->kind, 'products' => $work->total] + Arr::except($work->settings, ['columns', 'shop_id']));
+        $this->giveToAWorker(work: $work);
     }
 
     private function giveToAWorker(ProductWork $work): void
