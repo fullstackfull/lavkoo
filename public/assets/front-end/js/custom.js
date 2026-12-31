@@ -865,9 +865,9 @@ function order_again(orderId) {
     function sayWhatIsOpen(input, card) {
         let rows = card.find(".search-result-product");
         let isOpen = rows.length > 0 && card.css("display") !== "none";
-        let lit = rows.filter(".is-active");
+        let lit = rows.filter(".is-active").parent();
 
-        rows.attr("aria-selected", "false");
+        rows.parent().attr("aria-selected", "false");
         lit.attr("aria-selected", "true");
         input.attr("aria-expanded", isOpen ? "true" : "false");
         if (isOpen && lit.length) {

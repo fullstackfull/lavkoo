@@ -11,8 +11,8 @@
     <ul class="lk-found" role="listbox" aria-label="{{ translate('products') }}">
         @foreach ($products as $product)
             @php($__now = getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'value'))
-            <li role="presentation">
-                <a class="search-result-product" href="{{ route('product', $product['slug']) }}" data-product-name="{{ $product['name'] }}" role="option" aria-selected="false" id="lk-found-{{ $loop->index }}">
+            <li role="option" aria-selected="false" id="lk-found-{{ $loop->index }}">
+                <a class="search-result-product" href="{{ route('product', $product['slug']) }}" data-product-name="{{ $product['name'] }}">
                     <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}" alt="" width="52" height="60" decoding="async">
                     <span class="lk-found__said"><b dir="auto">{{ $product['name'] }}</b>@if ($product->brand?->name)<small dir="auto">{{ $product->brand->name }}</small>@endif</span>
                     <x-lk.price size="small" :now="getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'string')" :before="$__now < $product['unit_price'] ? webCurrencyConverter(amount: $product['unit_price']) : null" />

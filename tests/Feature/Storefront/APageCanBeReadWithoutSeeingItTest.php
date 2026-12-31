@@ -61,7 +61,7 @@ class APageCanBeReadWithoutSeeingItTest extends TestCase
     {
         $found = $this->read((string) $this->getJson('/searched-products?name=Lamp')->assertOk()->json('result'));
 
-        $choices = $found->query('//ul[@role="listbox" and @aria-label!=""]/li[@role="presentation"]/a[@role="option" and @aria-selected="false"]');
+        $choices = $found->query('//ul[@role="listbox" and @aria-label!=""]/li[@role="option" and @aria-selected="false" and a[@href]]');
         $this->assertGreaterThan(1, $choices->length);
         $ids = array_map(static fn ($choice): string => $choice->getAttribute('id'), iterator_to_array($choices));
         $this->assertSame($ids, array_unique(array_filter($ids)));
