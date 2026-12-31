@@ -9,7 +9,7 @@
 @if ($__pair !== [])
     @include('web-views.products.partials._pair', ['pair' => $__pair])
 @elseif ($__companions->isNotEmpty())
-    <section class="bt-panel" aria-labelledby="bought-together-title">
+    <section class="bt-panel" @include('system-partials._counted-part', ['part' => 'bought-together']) aria-labelledby="bought-together-title">
         <h2 class="lk-said-over" id="bought-together-title">{{ translate('frequently_bought_together') }}</h2>
         <div class="bt-panel__rail" tabindex="0" role="group" aria-labelledby="bought-together-title">
             <div class="bt-panel__own" aria-hidden="true"><span class="lk-arch"><img {{ sizedPicture(getStorageImages(path: $product->thumbnail_full_url, type: 'product'), sizes: '180px') }} alt="" width="180" height="225" loading="lazy"></span><small>{{ translate('this_product') }}</small></div>

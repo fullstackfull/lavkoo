@@ -16,7 +16,7 @@
                 @endif
             </p>
             <dl>
-                <div><dt>{{ translate('visitors') }}</dt><dd class="k-num" data-k-metric="visitors">@if ($totals['visitors']['approximate'] ?? null)&ge;@endif{{ number_format($totals['visitors']['value']) }}</dd></div>
+                <div><dt>{{ translate('visitors') }}</dt><dd class="k-num" data-k-metric="visitors">@if ($totals['visitors']['approximate'] ?? null)&ge;@endif{{ $totals['visitors']['value'] === null ? '—' : number_format($totals['visitors']['value']) }}</dd></div>
                 <div><dt>{{ translate('pageviews') }}</dt><dd class="k-num" data-k-metric="pageviews">{{ number_format($totals['pageviews']['value']) }}</dd></div>
                 <div class="is-lit"><dt>{{ translate('orders') }}</dt><dd class="k-num" data-k-metric="orders">{{ number_format($totals['orders']['value']) }}</dd></div>
             </dl>

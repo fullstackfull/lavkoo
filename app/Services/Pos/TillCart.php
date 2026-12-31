@@ -12,6 +12,7 @@ use App\Enums\SessionKey;
 use App\Services\CartService;
 use App\Services\Commerce\CampaignCoupons;
 use App\Services\Coupon\CouponAllowance;
+use App\Services\Coupon\CouponsOfAGroup;
 use App\Services\POSService;
 use App\Services\ProductService;
 use App\Services\Storefront\StorefrontCatalog;
@@ -403,7 +404,8 @@ final class TillCart
         }
 
         $isTheTillsCoupon = TillCouponScope::isFor(panel: $panel, coupon: $coupon)
-            && ($coupon['customer_id'] == '0' || $coupon['customer_id'] == $userId);
+            && ($coupon['customer_id'] == '0' || $coupon['customer_id'] == $userId)
+            && CouponsOfAGroup::mayBeUsedBy(coupon: $coupon, customerId: $userId);
 
         if ($isTheTillsCoupon) {
             $totalProductPrice = 0;

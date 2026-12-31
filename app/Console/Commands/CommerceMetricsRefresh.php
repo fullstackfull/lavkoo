@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Product;
 use App\Models\ProductMetric;
+use App\Services\Commerce\OrdersThatCount;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -14,8 +15,8 @@ use Illuminate\Support\Facades\Schema;
  * Runs on the scheduler so a Home request never aggregates order_details or analytics_daily
  * itself. Every number is a reading of data the platform already records:
  *
- *   sales_30d      order_details rows in 30 days — the same signal the existing best-selling
- *                  rail counts, windowed
+ *   sales_30d      order_details rows in 30 days whose order was not cancelled, did not fail
+ *                  and did not come back
  *   views_30d /
  *   carted_30d     analytics_daily product rollups (pageviews / cart_adds)
  *   rating         reviews average (active reviews)
@@ -42,9 +43,9 @@ class CommerceMetricsRefresh extends Command
         }
 
         $since = now()->subDays(self::WINDOW_DAYS);
-        $sales = $this->grouped('order_details', 'product_id', 'created_at', $since);
+        $sales = $this->sales($since);
         $ratings = $this->ratings();
-        $wishes = $this->grouped('wishlists', 'product_id');
+        $wishes = $this->wishes();
         [$views, $carts] = $this->analytics($since);
 
         $written = 0;
@@ -82,18 +83,36 @@ class CommerceMetricsRefresh extends Command
     }
 
     /** @return array<int, int> product_id => count */
-    private function grouped(string $table, string $key, ?string $timeColumn = null, mixed $since = null): array
+    private function sales(mixed $since): array
     {
-        if (!Schema::hasTable($table)) {
+        if (!Schema::hasTable('order_details') || !Schema::hasTable('orders')) {
             return [];
         }
 
         try {
-            return DB::table($table)
-                ->select($key, DB::raw('COUNT(*) as total'))
-                ->when($timeColumn !== null, fn ($query) => $query->where($timeColumn, '>=', $since))
-                ->groupBy($key)
-                ->pluck('total', $key)
+            return OrdersThatCount::kept(orders: DB::table('order_details')->join('orders', 'orders.id', '=', 'order_details.order_id'))
+                ->where('order_details.created_at', '>=', $since)
+                ->groupBy('order_details.product_id')
+                ->selectRaw('order_details.product_id, COUNT(*) as total')
+                ->pluck('total', 'product_id')
+                ->all();
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    /** @return array<int, int> product_id => count */
+    private function wishes(): array
+    {
+        if (!Schema::hasTable('wishlists')) {
+            return [];
+        }
+
+        try {
+            return DB::table('wishlists')
+                ->groupBy('product_id')
+                ->selectRaw('product_id, COUNT(*) as total')
+                ->pluck('total', 'product_id')
                 ->all();
         } catch (\Throwable) {
             return [];

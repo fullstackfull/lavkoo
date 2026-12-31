@@ -1,5 +1,9 @@
 {{-- What those who have it say. The page of a shop lists its reviews with this too, and a long list brings more of it. --}}
 <x-lk.area name="voices" />
+@inject('boughtHere', 'App\Services\Reviews\BoughtHere')
+@php
+    $fromHere = $boughtHere->among(reviews: $productReviews);
+@endphp
 @foreach ($productReviews as $productReview)
     @php
         $comment = trim((string) $productReview?->comment);
@@ -12,7 +16,9 @@
     <article class="lk-voice">
         <header>
             <img src="{{ $writer ? getStorageImages(path: $writer->image_full_url, type: 'avatar') : theme_asset(path: 'public/assets/front-end/img/image-place-holder.png') }}" alt="" width="48" height="48" loading="lazy">
-            <p><b dir="auto">{{ $writer ? $writer->f_name . ' ' . $writer->l_name : translate('a_customer') }}</b> <time datetime="{{ $productReview->updated_at?->toDateString() }}">{{ dateForItsReaders(date: $productReview->updated_at, format: 'd M Y') }}</time></p>
+            <p><b dir="auto">{{ $writer ? $writer->f_name . ' ' . $writer->l_name : translate('a_customer') }}</b> <time datetime="{{ $productReview->updated_at?->toDateString() }}">{{ dateForItsReaders(date: $productReview->updated_at, format: 'd M Y') }}</time>
+                @isset($fromHere[$productReview->id])<span class="lk-voice__here"><x-lk.icon name="check" :size="15" /> {{ translate('bought_here') }}</span>@endisset
+            </p>
             @if ($productReview->rating > 0)
                 <x-lk.stars :value="$productReview->rating ?? 0" />
             @endif

@@ -14,6 +14,7 @@ use App\Services\Analytics\Reporting\WaysThroughTheShop;
 use App\Services\Analytics\Reporting\WhatEachCurrencyTook;
 use App\Services\Analytics\Reporting\WhatEachWayEarned;
 use App\Services\Analytics\Reporting\WhenTheShopIsBusy;
+use App\Services\Analytics\Reporting\WhoBuysAgain;
 use App\Services\Analytics\Reporting\Window;
 use App\Services\Analytics\Reporting\WordsOfTheVisits;
 use Illuminate\Http\Request;
@@ -108,6 +109,46 @@ class WhatThePagesOfTheVisitsTellTest extends TestCase
         ])->render();
         $this->assertStringContainsString(translate('not_measured'), $page);
         $this->assertStringContainsString('70', $page);
+    }
+
+    /** Worked out by hand: three people bought six times for 400 riyals, 10 and 20 days apart the one, 5 days apart the other, and the third never again. */
+    public function test_who_buys_again_is_counted_from_the_orders(): void
+    {
+        DB::table('orders')->delete();
+        $this->bought(id: 1, customer: 1, at: '2026-10-01', amount: 100, basket: 'one-basket');
+        $this->bought(id: 2, customer: 1, at: '2026-10-01', amount: 50, basket: 'one-basket');
+        $this->bought(id: 3, customer: 1, at: '2026-10-11', amount: 60);
+        $this->bought(id: 4, customer: 1, at: '2026-10-31', amount: 40);
+        $this->bought(id: 5, customer: 2, at: '2026-10-05', amount: 100);
+        $this->bought(id: 6, customer: 2, at: '2026-10-08', amount: 900, status: 'canceled');
+        $this->bought(id: 7, customer: 3, at: '2026-11-01', amount: 30);
+        $this->bought(id: 8, customer: 3, at: '2026-11-06', amount: 20, currency: null);
+        $this->bought(id: 9, customer: 3, at: '2026-11-08', amount: 12.345, currency: 'KWD');
+        $this->bought(id: 10, customer: 5, at: '2026-11-02', amount: 75, isAGuest: true);
+        $this->aVisit(at: '2026-10-01 10:00:00', session: ['source' => 'google']);
+        DB::table('analytics_events')->insert(['session_id' => DB::table('analytics_sessions')->max('id'), 'visitor_id' => 'visitor-1', 'is_bot' => 0, 'is_internal' => 0, 'name' => AnalyticsEvent::ORDER_PLACED, 'entity_type' => 'order', 'entity_id' => '2', 'value' => 50, 'currency' => 'SAR', 'occurred_at' => '2026-10-01 10:00:00']);
+
+        $buyers = app(WhoBuysAgain::class)->inEachCurrency();
+
+        $this->assertSame(['SAR', 'KWD'], array_keys($buyers));
+        $riyals = $buyers['SAR'];
+        $this->assertSame(['buyers' => 3, 'again' => 2, 'again_pct' => 66.7, 'purchases' => 6, 'days_between' => 11.7, 'spent' => 400.0, 'worth' => 133.33], $riyals['total']);
+        $this->assertSame(['2026-11', '2026-10'], array_keys($riyals['months']));
+        $this->assertSame(['buyers' => 2, 'again' => 1, 'again_pct' => 50.0, 'purchases' => 4, 'days_between' => 15.0, 'spent' => 350.0, 'worth' => 175.0], $riyals['months']['2026-10']);
+        $this->assertSame([1, 5.0, 50.0], [$riyals['months']['2026-11']['again'], $riyals['months']['2026-11']['days_between'], $riyals['months']['2026-11']['worth']]);
+        $this->assertSame(250.0, $riyals['sources']['google']['worth'], 'The source of either parcel is the source of the basket.');
+        $this->assertSame(2, $riyals['sources'][WhatEachWayEarned::NOT_MEASURED]['buyers']);
+        $this->assertSame(1, $riyals['without_an_account']);
+        $this->assertSame([12.345, null], [$buyers['KWD']['total']['worth'], $buyers['KWD']['total']['days_between']]);
+
+        $this->mock(AnalyticsPermissionService::class)->shouldReceive('can')->andReturn(true);
+        $file = app()->call([app(AnalyticsController::class), 'exportBuyers']);
+        ob_start();
+        $file->sendContent();
+        $lines = explode("\r\n", (string) ob_get_clean());
+        $this->assertContains('SAR,first_month,2026-10,2,1,50,4,15,350.00,175.00', $lines);
+        $this->assertContains('SAR,first_source,google,1,1,100,3,15,250.00,250.00', $lines);
+        $this->assertContains('KWD,first_month,2026-11,1,0,0,1,,12.345,12.345', $lines);
     }
 
     /** Days rolled up before the currencies were kept apart hold only their total, which was the store's own money. */
@@ -287,6 +328,14 @@ class WhatThePagesOfTheVisitsTellTest extends TestCase
      * @param array{0: float|int, 1: string|null}|null $sold
      * @param list<string> $pages
      */
+    private function bought(int $id, int $customer, string $at, float $amount, ?string $currency = 'SAR', string $status = 'delivered', ?string $basket = null, bool $isAGuest = false): void
+    {
+        $this->insertSellerMarketOrder(id: $id, sellerId: 1, country: null, currency: $currency);
+        DB::table('orders')->where('id', $id)->update([
+            'customer_id' => $customer, 'is_guest' => (int) $isAGuest, 'order_status' => $status, 'order_amount' => $amount, 'order_group_id' => $basket ?? 'def-order-group', 'created_at' => $at . ' 10:00:00',
+        ]);
+    }
+
     private function aVisit(string $at, array $session = [], ?array $sold = null, array $pages = []): void
     {
         $sequence = DB::table('analytics_sessions')->count() + 1;

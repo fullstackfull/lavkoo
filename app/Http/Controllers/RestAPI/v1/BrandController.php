@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Brand;
 use App\Models\Product;
 use App\Models\Shop;
+use App\Services\Analytics\CatalogueViews;
 use App\Utils\BrandManager;
 use App\Utils\Helpers;
 use App\Utils\ProductManager;
@@ -147,10 +148,14 @@ class BrandController extends Controller
             ->where(['brand_id' => $brand_id]);
 
         if ($dataLimit == 'all') {
-            return response()->json(Helpers::product_data_formatting($products->get(), true), 200);
+            $products = $products->get();
+            app(CatalogueViews::class)->listOpened(page: 1, results: $products->count(), term: (string) $searchKey, brandId: (int) $brand_id);
+
+            return response()->json(Helpers::product_data_formatting($products, true), 200);
         }
 
         $products = $products->paginate(($request['limit'] ?? 20), ['*'], 'page', request()->get('page', ($request['offset'] ?? 1)));
+        app(CatalogueViews::class)->listOpened(page: $products->currentPage(), results: $products->total(), term: (string) $searchKey, brandId: (int) $brand_id);
         $productFinal = Helpers::product_data_formatting($products, true);
 
         return response()->json([

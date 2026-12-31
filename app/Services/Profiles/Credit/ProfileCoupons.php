@@ -55,7 +55,7 @@ class ProfileCoupons
     {
         $profile = $this->links->areOn() && $this->settings->get('links.enter_code') ? $this->opened->of($request)['link']->profile ?? null : null;
         $today = now()->toDateString();
-        $coupon = $profile === null ? null : Coupon::query()->whereIn('id', $profile->coupons()->reorder()->select('coupon_id'))->where('status', 1)->whereIn('customer_id', [0, $customerId])
+        $coupon = $profile === null ? null : Coupon::query()->whereIn('id', $profile->coupons()->reorder()->select('coupon_id'))->offeredTo(customerId: $customerId)->where('status', 1)->whereIn('customer_id', [0, $customerId])
             ->whereDate('start_date', '<=', $today)->whereDate('expire_date', '>=', $today)->latest('id')->first();
 
         return $coupon === null ? null : ['code' => (string) $coupon->code, 'name' => $profile->displayName()];
@@ -63,6 +63,6 @@ class ProfileCoupons
 
     private function ofTheShop(): Builder
     {
-        return Coupon::query()->where(['added_by' => 'admin', 'status' => 1])->whereNotIn('id', ProfileCoupon::query()->select('coupon_id'));
+        return Coupon::query()->offeredTo(customerId: null)->where(['added_by' => 'admin', 'status' => 1])->whereNotIn('id', ProfileCoupon::query()->select('coupon_id'));
     }
 }

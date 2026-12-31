@@ -34,10 +34,10 @@ final class PersonalColumns
             'product_moderation_events.reason_codes', 'refund_requests.reason_code', 'product_provider_changes.context', 'product_provider_changes.reason', 'provider_city_sync_runs.reason', 'provider_fulfillment_events.outcome_note',
             'provider_fulfillments.cancel_blocked_reason', 'provider_fulfillments.hold_reason', 'provider_fulfillments.last_error_message', 'sales_channel_accounts.connection_message',
             'sales_channel_events.outcome_note', 'seller_automation_actions.after', 'seller_automation_actions.before', 'seller_automation_actions.reason', 'seller_automation_runs.message',
-            'seller_insights.resolution_message',
+            'seller_insights.resolution_message', 'customer_messages.reason',
         ],
         'a digest or a lease, from which nobody can be read and which opens nothing' => [
-            'amazon_feed_submissions.claim_token', 'channel_order_dispatches.claim_token', 'channel_shipment_sends.claim_token', 'external_order_mappings.payload_hash',
+            'amazon_feed_submissions.claim_token', 'channel_order_dispatches.claim_token', 'customer_messages.recipient', 'channel_shipment_sends.claim_token', 'external_order_mappings.payload_hash',
             'myfatoorah_payment_attempts.hook_lease_token', 'myfatoorah_webhook_events.payload_digest', 'notification_send_attempts.recipient_digest', 'provider_catalog_items.payload_hash',
             'provider_fulfillments.claim_token', 'sales_channel_product_mappings.payload_hash', 'sales_channel_sync_states.lease_token',
         ],

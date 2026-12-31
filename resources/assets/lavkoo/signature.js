@@ -608,7 +608,9 @@
             const body = new URLSearchParams({ id: row.dataset.id, quantity: row.dataset.quantity, _token: document.querySelector('meta[name="_token"]').content, ...more });
             row.querySelectorAll("select").forEach((select) => body.set(select.name, select.value));
             const answer = await fetch(document.getElementById(key).dataset.url, { method: "POST", body, headers: { "X-Requested-With": "XMLHttpRequest", Accept: "application/json" } });
-            return answer.ok ? answer.json() : {};
+            const said = answer.ok ? await answer.json() : {};
+            window.adEvents?.tell?.(said.ad_events);
+            return said;
         };
         /* What is in the basket already stays there as it is: adding it again would set its number back. */
         const put = async (item) => {

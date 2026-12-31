@@ -384,7 +384,7 @@
      server-side page load cannot see: the filter's pushState navigations, and interactions that never navigate. --}}
 @if (config('analytics.enabled', true) && config('analytics.beacon.enabled', true))
     <template data-consent-tags>
-        <div id="analytics-beacon" data-endpoint="{{ route('analytics.collect') }}" hidden></div>
+        <div id="analytics-beacon" data-endpoint="{{ route('analytics.collect') }}" @if (app(\App\Services\Analytics\WayToTheBasket::class)->isFollowed()) data-follows @endif hidden></div>
         <script src="{{ dynamicAsset(path: 'public/assets/front-end/js/analytics-beacon.js') }}"></script>
     </template>
 @endif

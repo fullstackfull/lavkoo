@@ -45,6 +45,21 @@
                     @endif
                 </x-lk.page-head>
 
+                @if ($isNarrowed || $orders->total() > 1)
+                    <form action="{{ route('account-oder') }}" method="get" class="lk-orders__find" role="search">
+                        @foreach (array_filter(['order_by' => $currentOrder, 'storefront' => $pickedMarket, 'state' => $pickedState]) as $name => $value)
+                            <input type="hidden" name="{{ $name }}" value="{{ $value }}">
+                        @endforeach
+                        <label class="lk-orders__words"><x-lk.icon name="search" /><span class="sr-only">{{ translate('search_your_orders') }}</span>
+                            <input type="search" name="search" value="{{ $soughtWords }}" maxlength="80" placeholder="{{ translate('order_number_or_product') }}"></label>
+                        <nav aria-label="{{ translate('order_status') }}">
+                            @foreach ([null => 'all', 'ongoing' => 'on_their_way', 'delivered' => 'delivered', 'canceled' => 'canceled'] as $state => $word)
+                                <x-lk.chip :href="route('account-oder', array_filter(['order_by' => $currentOrder, 'storefront' => $pickedMarket, 'state' => $state, 'search' => $soughtWords]))" :on="($pickedState ?? '') === $state">{{ translate($word) }}</x-lk.chip>
+                            @endforeach
+                        </nav>
+                    </form>
+                @endif
+
                 @if($orders->count()>0)
                     @if ($orderOnItsWay)
                         @include('web-views.users-profile.orders._lead', ['order' => $orderOnItsWay])
@@ -60,6 +75,10 @@
                         </section>
                     @endforeach
                     <x-lk.pager :pages="$orders" />
+                @elseif ($isNarrowed)
+                    <x-lk.empty scene="shelf" :title="translate('none_of_your_orders_fits_that')">
+                        <x-lk.button kind="line" :href="route('account-oder')">{{ translate('show_all_orders') }}</x-lk.button>
+                    </x-lk.empty>
                 @else
                     <x-lk.empty scene="shelf" :title="translate('You_have_not_any_order_yet')" :text="translate('what_you_buy_stands_here_with_its_way_to_you')">
                         <x-lk.button kind="main" :href="route('home')">{{ translate('continue_shopping') }}</x-lk.button>

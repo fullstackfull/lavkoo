@@ -2,6 +2,7 @@
 
 namespace App\Services\Notification;
 
+use App\Services\CustomerMessages\MessageKind;
 use App\Services\Marketing\MarketingUnsubscribeLink;
 use Locale;
 
@@ -28,6 +29,11 @@ final class TemplateWords
             'vendor.f_name' => translate('first_name_of_the_vendor'),
             'vendor.l_name' => translate('last_name_of_the_vendor'),
             'vendor.phone' => translate('phone_of_the_vendor'),
+            'product.name' => translate('name_of_the_product'),
+            'product.price' => translate('price_of_the_product_now'),
+            'message.title' => translate('title_of_the_message'),
+            'message.text' => translate('text_of_the_message'),
+            'message.link' => translate('link_the_message_opens'),
             MarketingUnsubscribeLink::TEMPLATE_FIELD => translate('link_to_stop_these_messages'),
             null, '' => translate('nothing_is_chosen_for_it'),
             default => $field,
@@ -40,6 +46,11 @@ final class TemplateWords
             'order_created' => translate('when_a_customer_places_an_order'),
             'order_status_changed' => translate('when_the_state_of_an_order_changes'),
             'cart_marketing' => translate('when_you_send_it_from_the_page_of_cart_marketing'),
+            'abandoned_cart' => translate('when_a_cart_was_left_and_the_reminder_goes_by_whatsapp'),
+            'back_in_stock' => MessageKind::BackInStock->name(),
+            'price_drop' => MessageKind::PriceDrop->name(),
+            'review_invitation' => MessageKind::ReviewInvitation->name(),
+            'campaign' => MessageKind::Campaign->name(),
             null, '' => translate('nothing_starts_it_yet'),
             default => $event,
         };

@@ -11,6 +11,7 @@ use App\Services\Refund\TheCashiersDiscountOfALine;
 use App\Services\Platform\Policy;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Identity\GuestIdentifier;
+use App\Services\Advertising\AdEvents;
 use App\Services\Analytics\Analytics;
 use App\Events\OrderEditDuePaymentEvent;
 use App\Models\OrderDetailsRewards;
@@ -105,6 +106,7 @@ use App\Services\Profiles\Commission\CommissionLines;
 use App\Services\Profiles\Credit\OrderCredit;
 use App\Services\Tax\IncludedTax;
 use App\Events\ProductStockMoved;
+use App\Services\Analytics\WayToTheBasket;
 use App\Services\Checkout\UnitsHeldWhilePaying;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
@@ -457,6 +459,7 @@ class OrderManager
 
         $firstCoupon = Coupon::where(['code' => $couponCode])
             ->forStorefront()
+            ->offeredTo(customerId: $user['id'] ?? null)
             ->where('status', 1)
             ->whereDate('start_date', '<=', date('Y-m-d'))
             ->whereDate('expire_date', '>=', date('Y-m-d'))->first();
@@ -725,6 +728,7 @@ class OrderManager
 
         $firstCoupon = Coupon::where(['code' => $couponCode])
             ->forStorefront()
+            ->offeredTo(customerId: $user['id'] ?? null)
             ->where('status', 1)
             ->whereDate('start_date', '<=', date('Y-m-d'))
             ->whereDate('expire_date', '>=', date('Y-m-d'))->first();
@@ -1610,6 +1614,10 @@ class OrderManager
                 $orderDetails['included_tax'] = collect($vendorCart['applied_tax_cart_list'])->where('cart_id', $cartSingleItem['id'])->sum('included_tax_amount');
             }
 
+            if (($cartSingleItem[WayToTheBasket::COLUMN] ?? null) !== null && Schema::hasColumn('order_details', WayToTheBasket::COLUMN)) {
+                $orderDetails[WayToTheBasket::COLUMN] = $cartSingleItem[WayToTheBasket::COLUMN];
+            }
+
             $finalAmount = $cartSingleItem['price'] * $cartSingleItem['quantity'] - $orderDetails['discount'];
             $totalPrice += $finalAmount;
 
@@ -2323,6 +2331,8 @@ class OrderManager
                         currency: data_get($order, 'currency_code'),
                     );
 
+                    app(AdEvents::class)->orderPlaced(orderId: (int) $ordersData['id'], market: data_get($order, 'storefront_country'));
+
                     // A paid-on-placement order is a completed payment. Counting only gateway
                     // callbacks would leave every cash-on-delivery and wallet order out of payment
                     // analytics — which, in this shop, is most of them.
@@ -2771,17 +2781,23 @@ class OrderManager
         $addToCartCount = 0;
         $failedAddToCartCount = 0;
         $errorMessages = [];
-
+        $fewerThanWanted = [];
 
         foreach ($orderProducts as $key => $orderProduct) {
             $productDetails = json_decode($orderProduct->product_details, true);
             $product = Product::active()->where(['id' => $orderProduct->product_id])->with(['digitalVariation'])->first();
             if (!$product) {
+                $failedAddToCartCount++;
                 $errorMessages[] = ($productDetails['name'] ?? '') . translate(' currently_not_available');
             }
             if ($product) {
                 $productValid = true;
-                if (($product['product_type'] == 'physical') && (($product['current_stock'] < $orderProduct['qty']) || ($product['minimum_order_qty'] > $product['current_stock']))) {
+                $quantityToAdd = max((int) $orderProduct->qty, (int) $product['minimum_order_qty']);
+                if ($product['product_type'] == 'physical') {
+                    $shelves = array_filter([['qty' => $product['current_stock']], collect(json_decode($product->variation, true))->firstWhere('type', $orderProduct->variant)]);
+                    $quantityToAdd = min($quantityToAdd, ...array_map(static fn (array $shelf): int => (int) $shelf['qty'], $shelves));
+                }
+                if ($quantityToAdd < max(1, (int) $product['minimum_order_qty'])) {
                     $productValid = false;
                     $errorMessages[] = ($product['name'] ?? '') . translate(' cannot be ordered because the available stock is insufficient or does not meet the minimum order quantity requirement.');
                 }
@@ -2792,7 +2808,7 @@ class OrderManager
                         $variation = is_array($orderProduct?->variation) ? $orderProduct?->variation : json_decode($orderProduct?->variation ?? '', true);
 
                         if (isset($variation['color']) && $variation['color']) {
-                            $color = Color::where('name', $variation['color'])->first()->code;
+                            $color = Color::where('name', $variation['color'])->first()?->code;
                             $i = 1;
                             foreach ($variation as $variationKey => $var) {
                                 if ($variationKey != 'color') {
@@ -2837,10 +2853,6 @@ class OrderManager
                         for ($i = 0; $i < $count; $i++) {
                             if (json_decode($product->variation)[$i]->type == $orderProduct->variant) {
                                 $price = json_decode($product->variation)[$i]->price;
-                                if (json_decode($product->variation)[$i]->qty < $orderProduct->qty) {
-                                    $productValid = false;
-                                    $errorMessages[] = $product['name'] . translate(' variation does not have enough stock to fulfill the requested quantity.');
-                                }
                             }
                         }
                     } else {
@@ -2871,8 +2883,6 @@ class OrderManager
                         // as added while the customer's cart gained nothing.
                         $cartExist = Cart::ownedBy(shopperId: $user['id'], byAGuest: false)
                             ->where(['variations' => $orderProduct->variation, 'product_id' => $orderProduct->product_id])->first();
-                        $orderProductQuantity = $orderProduct->qty < $product['minimum_order_qty'] ? $product['minimum_order_qty'] : $orderProduct->qty;
-
                         if (!$cartExist) {
                             $cart = new Cart();
                             $cart['cart_group_id'] = $cartGroupId;
@@ -2883,7 +2893,7 @@ class OrderManager
                             $cart['variations'] = !is_null($color) || !empty($choices) ? (is_array($orderProduct?->variation) ? json_encode($orderProduct?->variation) : $orderProduct?->variation) : json_encode([]);
                             $cart['variant'] = $orderProduct->variant;
                             $cart['customer_id'] = $user->id ?? 0;
-                            $cart['quantity'] = $orderProductQuantity;
+                            $cart['quantity'] = $quantityToAdd;
                             $cart['price'] = $price;
                             $cart['tax'] = $tax;
                             $cart['tax_model'] = $product->tax_model;
@@ -2894,7 +2904,7 @@ class OrderManager
                             $cart['thumbnail'] = $product->thumbnail;
                             $cart['seller_id'] = ($product->added_by == 'admin') ? 1 : $product->user_id;
                             $cart['seller_is'] = $product->added_by;
-                            $cart['shipping_cost'] = $product->product_type == 'physical' ? CartManager::get_shipping_cost_for_product_category_wise($product, $orderProductQuantity) : 0;
+                            $cart['shipping_cost'] = $product->product_type == 'physical' ? CartManager::get_shipping_cost_for_product_category_wise($product, $quantityToAdd) : 0;
                             if ($product->added_by == 'seller') {
                                 $cart['shop_info'] = Shop::where(['seller_id' => $product->user_id])->first()->name;
                             } else {
@@ -2919,11 +2929,14 @@ class OrderManager
                             $cart['shipping_type'] = $shippingType;
                             $cart->save();
                         } else {
-                            $cart['is_checked'] = 1;
-                            $cartExist->quantity = $orderProductQuantity;
+                            $cartExist->is_checked = 1;
+                            $cartExist->quantity = $quantityToAdd;
                             $cartExist->save();
                         }
                         $addToCartCount++;
+                        if ($quantityToAdd < $orderProduct->qty) {
+                            $fewerThanWanted[] = strtr(translate('only_:count_of_:product_were_left_and_they_are_in_your_basket'), [':count' => (string) $quantityToAdd, ':product' => $product['name'] ?? '']);
+                        }
                     } else {
                         $failedAddToCartCount++;
                     }
@@ -2937,7 +2950,8 @@ class OrderManager
             'order_product_count' => $orderProductCount,
             'add_to_cart_count' => $addToCartCount,
             'failedAddToCartCount' => $failedAddToCartCount,
-            'errorMessages' => $errorMessages
+            'errorMessages' => $errorMessages,
+            'fewerThanWanted' => $fewerThanWanted,
         ];
     }
 

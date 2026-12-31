@@ -26,6 +26,8 @@ class NewsletterMail extends Mailable
         public string $unsubscribeUrl,
         /** The country of the shop this issue speaks for, or null while there is one shop. */
         public ?string $storefront = null,
+        /** The page its button leads to, or null for the front page of the shop. */
+        public ?string $link = null,
     ) {
     }
 
@@ -37,7 +39,7 @@ class NewsletterMail extends Mailable
             ->view('email-templates.newsletter', [
                 'companyName' => $shopName ?? getWebConfig(name: 'company_name'),
                 'paragraphs' => preg_split('/\R{2,}/u', trim($this->text)) ?: [],
-                'shopUrl' => $this->shopUrl(),
+                'shopUrl' => $this->link ?? $this->shopUrl(),
                 'unsubscribeUrl' => $this->unsubscribeUrl,
             ]);
     }

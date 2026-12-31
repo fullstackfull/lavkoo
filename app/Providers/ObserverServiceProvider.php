@@ -7,6 +7,8 @@ use App\Events\ProductStockMoved;
 use App\Models\Attribute;
 use App\Observers\ProductTrailObserver;
 use App\Services\Catalog\ShelfNews;
+use App\Events\RefundEvent;
+use App\Services\CustomerMessages\OrderLetters;
 use App\Services\Marketplace\TellTheSellersSystem;
 use App\Services\Profiles\Commission\SecondPerson;
 use App\Services\Search\ProductsToIndex;
@@ -37,11 +39,13 @@ use App\Models\WithdrawalMethod;
 use App\Observers\AuditTrailObserver;
 use App\Observers\AutomationClaimObserver;
 use App\Observers\MarketShadowWriteObserver;
+use App\Observers\ProductCameBackObserver;
 use App\Observers\ProductPriceObserver;
 use App\Observers\ProductSearchIndexObserver;
 use App\Observers\ProductStockObserver;
 use App\Observers\SellerWebhookEventObserver;
 use App\Observers\StorefrontLegalDocumentObserver;
+use App\Services\CustomerMessages\StockCameBack;
 use Illuminate\Support\ServiceProvider;
 
 class ObserverServiceProvider extends ServiceProvider
@@ -72,6 +76,7 @@ class ObserverServiceProvider extends ServiceProvider
             ProductSearchIndexObserver::class,
             ProductPriceObserver::class,
             ProductStockObserver::class,
+            ProductCameBackObserver::class,
             SellerWebhookEventObserver::class,
             AutomationClaimObserver::class,
         ]);
@@ -95,6 +100,12 @@ class ObserverServiceProvider extends ServiceProvider
         Event::listen(OrderChangedStatus::class, [TellTheSellersSystem::class, 'orderChangedStatus']);
         Event::listen(ProductStockMoved::class, [TellTheSellersSystem::class, 'productStockMoved']);
         Event::listen(ProductStockMoved::class, [ShelfNews::class, 'heard']);
+
+        // The same two doors for what the customer is told: whoever waited for a product, and whoever's order moved.
+        Event::listen(ProductStockMoved::class, [StockCameBack::class, 'productStockMoved']);
+        Order::observe(OrderLetters::class);
+        Event::listen(OrderChangedStatus::class, [OrderLetters::class, 'orderChangedStatus']);
+        Event::listen(RefundEvent::class, [OrderLetters::class, 'refundMoved']);
 
         // The business-page lists of the storefronts are built from their legal texts, so a text saved or deleted through the model clears them.
         StorefrontLegalDocument::observe(StorefrontLegalDocumentObserver::class);

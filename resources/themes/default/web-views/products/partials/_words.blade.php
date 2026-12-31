@@ -52,6 +52,15 @@
                     </ol>
                 </div>
             @endif
+            @if ($productReviews->total() > 2)
+                <label class="lk-voices__sort"><span>{{ translate('sort_reviews') }}</span>
+                    <x-lk.select><select id="product-review-sort">
+                        @foreach (\App\Services\Reviews\ReviewSort::cases() as $sort)
+                            <option value="{{ $sort->value }}">{{ $sort->name() }}</option>
+                        @endforeach
+                    </select></x-lk.select>
+                </label>
+            @endif
             <div class="lk-voices" id="product-review-list">
                 @include('web-views.partials._product-reviews')
             </div>

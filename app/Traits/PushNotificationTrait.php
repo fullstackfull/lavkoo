@@ -510,8 +510,11 @@ trait PushNotificationTrait
             'recipient_type' => (string)($data['recipient_type'] ?? ''),
         ];
 
-        if (isset($data['storefront']) && (string) $data['storefront'] !== '') {
-            $deviceData['storefront'] = (string) $data['storefront'];
+        // Said only where there is something to say: an app that never heard of a key is sent the message it always was.
+        foreach (['storefront', 'product_id', 'slug', 'status', 'opens', 'link'] as $key) {
+            if (isset($data[$key]) && (string) $data[$key] !== '') {
+                $deviceData[$key] = (string) $data[$key];
+            }
         }
 
         return $deviceData + $this->theMoneyTheAmountInThisPayloadIsWrittenIn(deviceData: $deviceData);

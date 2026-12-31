@@ -2863,5 +2863,82 @@
         "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_06_01_100000_create_the_messages_to_customers": {
+        "creates": [
+            "customer_messages"
+        ],
+        "adds": [
+            "told_at"
+        ],
+        "relies_on": {
+            "restock_product_customers": [],
+            "restock_products": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_06_01_100100_say_how_a_cart_reminder_went_and_in_which_money": {
+        "creates": [],
+        "adds": [
+            "channel",
+            "currency"
+        ],
+        "relies_on": {
+            "abandoned_cart_reminders": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_06_01_100200_let_a_customer_name_the_address_offered_first": {
+        "creates": [],
+        "adds": [
+            "is_default"
+        ],
+        "relies_on": {
+            "shipping_addresses": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_06_01_100300_create_the_messages_to_a_group": {
+        "creates": [
+            "group_messages"
+        ],
+        "adds": [
+            "audience"
+        ],
+        "relies_on": {
+            "coupons": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_06_01_100400_create_the_sales_told_to_the_advertisers": {
+        "creates": [
+            "ad_sales"
+        ],
+        "adds": [
+            "server_key"
+        ],
+        "relies_on": {
+            "analytic_scripts": [
+                "updated_at"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_06_01_100500_keep_the_part_a_product_was_taken_from": {
+        "creates": [],
+        "adds": [
+            "came_from"
+        ],
+        "relies_on": {
+            "carts": [],
+            "order_details": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

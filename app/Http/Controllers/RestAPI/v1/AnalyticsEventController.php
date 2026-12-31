@@ -35,7 +35,8 @@ class AnalyticsEventController extends Controller
         summary: 'Report what only the app can see — a banner tapped, a list navigated',
         description: 'Send {"events":[{"name":"banner_clicked","entity_type":"banner","entity_id":"12"}]}. '
             . 'Only allow-listed event names are accepted (' . AnalyticsEvent::BANNER_CLICKED . ', '
-            . AnalyticsEvent::PRODUCT_LIST_VIEWED . '); anything else is dropped silently. Nothing '
+            . AnalyticsEvent::PRODUCT_LIST_VIEWED . ', and the steps of the checkout, ' . AnalyticsEvent::CHECKOUT_STARTED . ' to '
+            . AnalyticsEvent::CHECKOUT_PAYMENT . '); anything else is dropped silently. Nothing '
             . 'money-related is ever accepted from a client. Always answers 204 — analytics never '
             . 'fails the caller. The surface is taken from the X-Platform and X-App-Version headers, '
             . 'not from the body.',
@@ -52,7 +53,7 @@ class AnalyticsEventController extends Controller
             return $silence;
         }
 
-        $ingest->ingest($request->input('events'), $request);
+        $ingest->ingest(events: $request->input('events'), request: $request, isFromAnApp: true);
         $analytics->flush($request);
 
         return $silence;

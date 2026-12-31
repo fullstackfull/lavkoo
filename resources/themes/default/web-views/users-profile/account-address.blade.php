@@ -45,6 +45,14 @@
                         </address>
                         <div class="lk-label__do">
                             <x-lk.button kind="quiet" small icon="edit" :href="route('address-edit', $shippingAddress->id)">{{ translate('edit') }}</x-lk.button>
+                            @if ($shippingAddress->is_default)
+                                <span class="lk-label__first"><x-lk.icon name="check" />{{ translate('offered_first') }}</span>
+                            @elseif ($shippingAddresses->count() > 1)
+                                <form action="{{ route('address-default') }}" method="post">@csrf
+                                    <input type="hidden" name="id" value="{{ $shippingAddress->id }}">
+                                    <x-lk.button kind="quiet" small type="submit">{{ translate('offer_this_first') }}</x-lk.button>
+                                </form>
+                            @endif
                             <x-lk.button kind="text" small class="remove-address-by-modal" :data-link="route('address-delete', ['id' => $shippingAddress->id])">{{ translate('delete') }}</x-lk.button>
                         </div>
                     </li>

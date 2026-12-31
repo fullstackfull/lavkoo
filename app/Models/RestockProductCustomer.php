@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Traits\HidesCustomerBalances;
+use App\Models\Scopes\StillWaiting;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,7 +19,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $variant
  * @property Carbon $created_at
  * @property Carbon $updated_at
+ * @property Carbon|null $told_at
  */
+#[ScopedBy(StillWaiting::class)]
 class RestockProductCustomer extends Model
 {
     use HidesCustomerBalances;
@@ -40,6 +44,7 @@ class RestockProductCustomer extends Model
         'variant' => 'string',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
+        'told_at' => 'datetime',
     ];
 
     public function customer(): BelongsTo

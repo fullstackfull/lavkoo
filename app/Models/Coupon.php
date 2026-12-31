@@ -6,6 +6,7 @@ use App\Models\Concerns\KeepsFieldsForItsOwner;
 use App\Models\Concerns\RecordsEveryChangeAsOneAction;
 use App\Models\Scopes\StaffCountryCouponScope;
 use App\Services\Commerce\CampaignCoupons;
+use App\Services\Coupon\CouponsOfAGroup;
 use App\Services\Privacy\ReaderOfTheAnswer;
 use App\Services\Storefront\CouponCountry;
 use App\Services\Storefront\StorefrontVisibility;
@@ -92,13 +93,14 @@ class Coupon extends Model
         'discount_type',
         'limit',
         'storefront_country',
+        'audience',
     ];
 
     /** A new coupon is on: no form of one asks, and a draft is switched off by whoever makes it. */
     protected $attributes = ['status' => 1];
 
-    /** The country is the shop's own business: a coupon is serialised for the apps and the seller API exactly as it was. */
-    protected $hidden = ['storefront_country'];
+    /** The country and the group are the shop's own business: a coupon is serialised for the apps and the seller API exactly as it was. */
+    protected $hidden = ['storefront_country', 'audience'];
 
     protected $casts = [
         'id' => 'integer',
@@ -152,6 +154,12 @@ class Coupon extends Model
     public function scopeForStorefront(Builder $query, ?string $country = null): Builder
     {
         return CampaignCoupons::narrow(coupons: CouponCountry::narrow(query: $query, country: $country), store: $country);
+    }
+
+    /** Those for everybody and those of a group this customer stands in; for nobody in particular, null, those for everybody alone. */
+    public function scopeOfferedTo(Builder $query, ?int $customerId): Builder
+    {
+        return CouponsOfAGroup::narrow(coupons: $query, customerId: $customerId);
     }
 
     public function order(): HasMany

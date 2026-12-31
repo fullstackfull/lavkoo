@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Enums\PagedList;
-use App\Services\Analytics\Analytics;
+use App\Services\Analytics\CatalogueViews;
 use App\Http\Controllers\Controller;
 use App\Models\Author;
 use App\Models\Brand;
@@ -90,10 +90,7 @@ class ShopViewController extends Controller
 
         // Analytics. A shop page view belongs to the vendor whose shop it is, which is what lets a
         // vendor be shown their own traffic without ever being shown anybody else's.
-        app(Analytics::class)->shopViewed(
-            shopId: (int) $shop['id'],
-            vendorId: $shop['author_type'] === 'admin' ? null : (int) $shop['seller_id'],
-        );
+        app(CatalogueViews::class)->shopOpened(shop: $shop);
 
         $productAddedBy = $shop['author_type'] == 'admin' ? 'admin' : 'seller';
         $productUserID = $shop['seller_id'] == 0 ? 0 : $shop['seller_id'];

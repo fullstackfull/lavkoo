@@ -29,6 +29,7 @@ use App\Http\Controllers\Payment_Methods\SslCommerzPaymentController;
 use App\Http\Controllers\Payment_Methods\StripePaymentController;
 use App\Http\Controllers\Web\GuestOrderController;
 use App\Http\Controllers\Web\SecondLookController;
+use App\Http\Controllers\Web\OpenCustomerMessageController;
 use App\Http\Controllers\Web\CustomerDataCopyController;
 use App\Http\Controllers\Web\CartController;
 use App\Http\Controllers\Web\ChattingController;
@@ -43,6 +44,7 @@ use App\Http\Controllers\Web\DigitalProductDownloadController;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\PageController;
 use App\Http\Controllers\Web\PageSourceReportController;
+use App\Http\Controllers\Web\ProductFeedController;
 use App\Http\Controllers\Web\ProductCompareController;
 use App\Http\Controllers\Web\ProductDetailsController;
 use App\Http\Controllers\Web\ProductListController;
@@ -146,6 +148,10 @@ Route::post(trim((string) config('analytics.beacon.path', 'analytics/collect'), 
     \App\Http\Controllers\Web\AnalyticsCollectController::class)
     ->middleware('throttle:' . (int) config('analytics.beacon.rate_limit_per_minute', 60) . ',1')
     ->name('analytics.collect');
+
+/* The list of the goods Google Merchant Center and the catalogue of Meta fetch. A machine reads it: it needs no visit, no session and no language. */
+Route::get('product-feed/{name}.xml', ProductFeedController::class)->where('name', '[a-z0-9_-]{2,24}')
+    ->withoutMiddleware(['web', 'storefront', 'storefront.session', 'logUserBrowsingNavigation'])->middleware('throttle:60,1,product-feed')->name('product-feed');
 
 /* What a browser says of a page whose sources are watched (WhereAPageMayLoadFrom). It comes from the browser itself, with no session and no token. */
 Route::post(WhereAPageMayLoadFrom::REPORT_PATH, PageSourceReportController::class)
@@ -364,6 +370,7 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
         Route::get('account-address', 'account_address')->name('account-address');
         Route::post('account-address-store', 'address_store')->name('address-store');
         Route::post('account-address-delete', 'address_delete')->name('address-delete');
+        Route::post('account-address-default', 'address_default')->name('address-default');
         ROute::get('account-address-edit/{id}', 'address_edit')->name('address-edit');
         Route::post('account-address-update', 'address_update')->name('address-update');
         Route::get('account-payment', 'account_payment')->name('account-payment')->middleware('theme.has:web-views.users-profile.account-payment');
@@ -456,6 +463,11 @@ Route::group(['prefix' => 'cart', 'as' => 'cart.', 'namespace' => 'Web'], functi
         ->name('recover')
         ->middleware('signed');
 });
+
+// Where the link of a message to a customer passes by, from a phone or a mail program that is signed in nowhere.
+Route::get('message/{message}', OpenCustomerMessageController::class)
+    ->name('customer-message.open')
+    ->middleware('signed');
 
 // The unsubscribe link inside a marketing e-mail. Outside every auth group on purpose: it is opened from a mail client by
 // somebody who is not signed in. `signed` is what makes the token safe to act on, and the token itself carries no account id

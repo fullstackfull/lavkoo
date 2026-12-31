@@ -6,7 +6,12 @@ use App\Http\Middleware\RecordWhatIsDownloaded;
 use App\Http\Middleware\SayHowAPageMayBeUsed;
 use App\Services\Address\MapLookup;
 use App\Services\Coupon\CouponsOfCancelledOrders;
+use App\Services\Advertising\AdEvents;
+use App\Services\Advertising\ProductFeed;
+use App\Services\Analytics\WayToTheBasket;
+use App\Services\Coupon\CouponsOfAGroup;
 use App\Services\Coupon\CouponSwitches;
+use App\Services\CustomerMessages\MessageRules;
 use App\Services\Identity\GuestIdentifier;
 use App\Services\Identity\SignInOfAnApp;
 use App\Services\Marketplace\SellerAgreement;
@@ -482,6 +487,24 @@ class PolicyRegistry
             ],
         ],
 
+        'advertising' => [
+            'title' => 'advertising',
+            'help' => 'what_the_houses_that_sell_adverts_are_told_and_what_never',
+            'icon' => 'megaphone',
+            'policies' => [
+                AdEvents::SWITCH => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'tell_the_advertisers_what_is_looked_at_and_bought',
+                    'help' => 'only_of_visitors_who_may_be_measured_and_never_of_the_goods_you_keep_out',
+                ],
+                ProductFeed::SWITCH => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'keep_a_list_of_the_goods_for_google_and_meta',
+                    'help' => 'one_address_for_each_country_and_language_written_anew_every_hour',
+                ],
+            ],
+        ],
+
         'analytics' => [
             'title' => 'analytics_and_privacy',
             'help' => 'what_is_measured_about_live_customer_traffic_who_is_excluded_and_how_long_it_is_kept',
@@ -506,6 +529,11 @@ class PolicyRegistry
                 'analytics_require_consent' => [
                     'type' => 'toggle', 'default' => false, 'until' => ConsentRules::RULE,
                     'label' => 'measure_nothing_until_a_visitor_accepts_cookies',
+                ],
+                WayToTheBasket::SWITCH => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'follow_a_product_from_the_part_of_a_page_it_was_taken_from',
+                    'help' => 'the_basket_and_the_order_then_say_which_part_it_was_only_of_visitors_who_may_be_measured',
                 ],
                 'analytics_mask_ip' => [
                     'type' => 'toggle', 'default' => true,
@@ -851,6 +879,109 @@ class PolicyRegistry
                     'type' => 'toggle', 'default' => false, 'default_from' => [CouponSwitches::class, 'untilTheOwnerDecides'],
                     'label' => 'a_campaign_may_have_coupons_of_its_own',
                     'help' => 'off_the_coupons_of_a_campaign_work_at_any_time_like_every_other_so_stop_those_coupons_first',
+                ],
+                CouponsOfAGroup::SWITCH => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'a_coupon_may_be_for_one_group_of_customers',
+                    'help' => 'off_the_form_of_a_coupon_asks_for_no_group_and_a_coupon_that_has_one_stays_its_own',
+                ],
+            ],
+        ],
+
+        'customer_messages' => [
+            'title' => 'messages_to_customers',
+            'help' => 'every_kind_is_off_until_you_switch_it_on_and_offers_only_reach_customers_who_agreed_to_them',
+            'icon' => 'bell',
+            'policies' => [
+                'message_back_in_stock' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'tell_customers_that_a_product_they_waited_for_is_back',
+                ],
+                'message_back_in_stock_most' => [
+                    'type' => 'int', 'default' => 5, 'min' => 1, 'max' => 50,
+                    'label' => 'the_most_of_these_one_customer_gets_in_seven_days',
+                ],
+                'message_price_drop' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'tell_customers_that_a_wished_product_costs_less',
+                ],
+                'message_price_drop_most' => [
+                    'type' => 'int', 'default' => 1, 'min' => 1, 'max' => 50,
+                    'label' => 'the_most_of_these_one_customer_gets_in_seven_days',
+                ],
+                'message_order_shipped' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'send_a_letter_when_an_order_is_on_its_way',
+                ],
+                'message_order_shipped_most' => [
+                    'type' => 'int', 'default' => 20, 'min' => 1, 'max' => 50,
+                    'label' => 'the_most_of_these_one_customer_gets_in_seven_days',
+                ],
+                'message_order_delivered' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'send_a_letter_when_an_order_has_arrived',
+                ],
+                'message_order_delivered_most' => [
+                    'type' => 'int', 'default' => 20, 'min' => 1, 'max' => 50,
+                    'label' => 'the_most_of_these_one_customer_gets_in_seven_days',
+                ],
+                'message_order_cancelled' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'send_a_letter_when_an_order_is_cancelled',
+                ],
+                'message_order_cancelled_most' => [
+                    'type' => 'int', 'default' => 20, 'min' => 1, 'max' => 50,
+                    'label' => 'the_most_of_these_one_customer_gets_in_seven_days',
+                ],
+                'message_order_refunded' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'send_a_letter_when_money_was_given_back',
+                ],
+                'message_order_refunded_most' => [
+                    'type' => 'int', 'default' => 20, 'min' => 1, 'max' => 50,
+                    'label' => 'the_most_of_these_one_customer_gets_in_seven_days',
+                ],
+                'message_review_invitation' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'invite_customers_to_review_what_they_bought',
+                ],
+                'message_review_invitation_most' => [
+                    'type' => 'int', 'default' => 1, 'min' => 1, 'max' => 50,
+                    'label' => 'the_most_of_these_one_customer_gets_in_seven_days',
+                ],
+                'message_to_a_group' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'let_the_administration_write_to_a_group_of_customers',
+                ],
+                'message_to_a_group_most' => [
+                    'type' => 'int', 'default' => 1, 'min' => 1, 'max' => 50,
+                    'label' => 'the_most_of_these_one_customer_gets_in_seven_days',
+                ],
+                MessageRules::PRICE_SHARE => [
+                    'type' => 'int', 'default' => 10, 'min' => 1, 'max' => 90,
+                    'label' => 'by_how_many_percent_of_the_lowest_price_of_the_last_30_days_it_has_to_fall',
+                    'help' => 'the_earlier_price_in_the_message_is_that_lowest_price_and_never_another',
+                ],
+                MessageRules::REVIEW_AFTER_DAYS => [
+                    'type' => 'int', 'default' => 7, 'min' => 1, 'max' => 90,
+                    'label' => 'days_after_the_delivery_the_invitation_to_review_leaves',
+                ],
+                MessageRules::CHANNELS => [
+                    'type' => 'multi_choice', 'default' => ['push_notification', 'email', 'whatsapp'], 'options' => ['push_notification', 'email', 'whatsapp'],
+                    'label' => 'the_channels_a_message_may_take',
+                    'help' => 'one_message_takes_one_channel_the_first_that_reaches_the_customer_letters_about_orders_always_go_by_email',
+                ],
+                MessageRules::MOST_OFFERS => [
+                    'type' => 'int', 'default' => 2, 'min' => 1, 'max' => 50,
+                    'label' => 'the_most_offers_of_all_kinds_together_one_customer_gets_in_seven_days',
+                ],
+                MessageRules::EARLIEST => [
+                    'type' => 'time', 'default' => '09:00',
+                    'label' => 'no_offer_leaves_before',
+                ],
+                MessageRules::LATEST => [
+                    'type' => 'time', 'default' => '21:00',
+                    'label' => 'no_offer_leaves_after',
                 ],
             ],
         ],

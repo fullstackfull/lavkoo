@@ -9,6 +9,7 @@ use App\Contracts\Repositories\PublishingHouseRepositoryInterface;
 use App\Contracts\Repositories\RestockProductCustomerRepositoryInterface;
 use App\Contracts\Repositories\RestockProductRepositoryInterface;
 use App\Http\Controllers\Controller;
+use App\Services\Analytics\CatalogueViews;
 use App\Services\DeveloperPortal\ApiDoc;
 use App\Services\Theme\ContentSource;
 use App\Services\Theme\SectionDataResolver;
@@ -34,6 +35,8 @@ use App\Services\Catalogue\ProductFilterChoices;
 use App\Services\Catalogue\ProductFilters;
 use App\Services\ProductService;
 use App\Services\Retention\ReviewEligibilityService;
+use App\Services\Reviews\BoughtHere;
+use App\Services\Reviews\ReviewSort;
 use App\Services\Storefront\StorefrontContext;
 use App\Traits\CacheManagerTrait;
 use App\Traits\FileManagerTrait;
@@ -118,6 +121,12 @@ class ProductController extends Controller
 
         $products = ProductManager::search_products($request, $request['name'], 'all', $request['limit'], $request['offset']);
 
+        app(CatalogueViews::class)->listOpened(
+            page: PagedList::pageCountedFromOne($request['offset']),
+            results: (int) ($products['total_size'] ?? count($products['products'] ?? [])),
+            term: (string) $request['name'],
+        );
+
         $products['products'] = Helpers::product_data_formatting($products['products'], true);
         return response()->json($products, 200);
     }
@@ -138,6 +147,14 @@ class ProductController extends Controller
         } else {
             $products = ProductManager::getPriorityWiseSearchedProductQuery(query: $products, found: $found, dataLimit: PagedList::sizeOrTheShopsDefault($request['limit']), offset: PagedList::pageCountedFromOne($request['offset']));
         }
+
+        app(CatalogueViews::class)->listOpened(
+            page: PagedList::pageCountedFromOne($request['offset']),
+            results: $products->total(),
+            term: (string) base64_decode((string) $request['search']),
+            categoryId: $this->onlyOneOf($request['category']),
+            brandId: $this->onlyOneOf($request['brand']),
+        );
 
         return response()->json([
             'total_size' => $products->total(),
@@ -165,6 +182,14 @@ class ProductController extends Controller
             about: ['app', $request->only(['search', 'category', 'brand', 'offer_type', 'product_type', 'publishing_houses', 'product_authors'])],
             products: fn () => $this->productsOfTheAppsList(request: $request, found: $found),
         ));
+    }
+
+    /** The number a list is narrowed to, null where it is narrowed to none or to several. The app sends a list, or the text of one. */
+    private function onlyOneOf(mixed $asked): ?int
+    {
+        $numbers = is_array($asked) ? $asked : json_decode((string) $asked, true);
+
+        return is_array($numbers) && count($numbers) === 1 ? (int) reset($numbers) : null;
     }
 
     /** @param array<int, int>|null $found the products the words of the list find, null where it has none */
@@ -272,6 +297,7 @@ class ProductController extends Controller
             ->where(['slug' => $slug])->first();
 
         if (isset($product)) {
+            app(CatalogueViews::class)->productOpened(product: $product);
             $restockRequestedIds = $this->restockProductRepo->getListWhere(filters: ['product_id' => $product['id']], dataLimit: 'all')?->pluck('id')->toArray() ?? [];
 
             $product = Helpers::product_data_formatting($product, false);
@@ -383,9 +409,12 @@ class ProductController extends Controller
         }
 
         $averageRating = count($product->rating) > 0 ? number_format($product->rating[0]->average, 2, '.', ' ') : 0;
-        $reviews = Review::with(['customer:id,f_name,l_name,image', 'reply'])->where(['product_id' => $product['id']])
+        $reviews = ReviewSort::asked(sort: $request['sort'])
+            ->applyTo(reviews: Review::with(['customer:id,f_name,l_name,image', 'reply'])->where(['product_id' => $product['id']]))
             ->latest('updated_at')
             ->paginate(($request['limit'] ?? 10), ['*'], 'page', ($request['offset'] ?? 1));
+        $boughtHere = app(BoughtHere::class)->among(reviews: $reviews->items());
+        $reviews->each(static fn (Review $review) => $review->setAttribute('bought_here', isset($boughtHere[$review->id])));
 
         $ratingGroupCount = Review::where(['product_id' => $product['id']])
             ->select('rating', DB::raw('count(*) as total'))

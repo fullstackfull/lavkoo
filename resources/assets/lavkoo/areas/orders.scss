@@ -21,7 +21,9 @@ body.lk .lk-order { &__number { margin: 0; font-size: calc(17px * var(--lk-scale
 
 // ---- the list ------------------------------------------------------------------------------------------------------------------------------------------------
 body.lk .user-profile-container:has(.lk-orders) { background: none; @media (max-width: 767.98px) { > .row { margin-inline: -15px; } .lk-orders { padding-inline: 15px; } } }
-body.lk .lk-orders { &__pick { width: auto; select { min-height: 44px; padding-block: 8px; padding-inline: 18px 42px; border: 1px solid var(--lk-side-edge); border-radius: 99px; background: var(--lk-pane); color: var(--lk-text); font-size: calc(14px * var(--lk-scale, 1)); font-weight: 600; } } .lk-pager { margin-top: 32px; } }
+body.lk .lk-orders { &__pick { width: auto; select { min-height: 44px; padding-block: 8px; padding-inline: 18px 42px; border: 1px solid var(--lk-side-edge); border-radius: 99px; background: var(--lk-pane); color: var(--lk-text); font-size: calc(14px * var(--lk-scale, 1)); font-weight: 600; } } .lk-pager { margin-top: 32px; }
+  &__find { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 4px 0 26px; nav { display: flex; flex-wrap: wrap; gap: 8px; } }
+  &__words { position: relative; flex: 1 1 260px; max-width: 420px; margin: 0; > .lk-icon { position: absolute; inset-block: 0; inset-inline-start: 16px; margin-block: auto; color: var(--lk-second-ink); pointer-events: none; } input { width: 100%; min-height: 46px; padding-block: 8px; padding-inline: 46px 18px; border: 1px solid var(--lk-side-edge); border-radius: 99px; background: var(--lk-pane); color: var(--lk-text); font-size: calc(15px * var(--lk-scale, 1)); } } }
 body.lk .lk-lead { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 0 28px; padding: 0;
   &__said { display: grid; justify-items: start; align-self: start; padding: clamp(24px, 3.2vw, 38px); padding-inline-end: 0; padding-block-end: 0; .lk-goods { --goods: 62px; margin-top: 20px; } }
   &__where { margin: 0 0 10px; color: var(--lk-sand-bright); font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.25rem); font-weight: 800; line-height: 1.3; text-wrap: balance; }
