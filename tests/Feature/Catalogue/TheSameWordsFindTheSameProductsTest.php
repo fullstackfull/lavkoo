@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Search;
+namespace Tests\Feature\Catalogue;
 
 use App\Models\Brand;
 use App\Models\Product;

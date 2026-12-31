@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Search;
+namespace Tests\Feature\Catalogue;
 
 use App\Services\Analytics\AnalyticsPermissionService;
 use App\Services\Search\EqualWords;
