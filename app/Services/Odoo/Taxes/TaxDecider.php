@@ -95,12 +95,12 @@ class TaxDecider
         $registrations = [];
 
         foreach ($this->book->kindsAskedOf(rules: $rules, question: $question) as $kind) {
-            $platform = $kind === TaxKind::Consumption && $question->direction === TaxDirection::Sale ? $this->ofThePlatform($question) : null;
+            $choice = $this->book->choose(rules: $rules, kind: $kind, question: $question);
+            $platform = $kind === TaxKind::Consumption && $question->direction === TaxDirection::Sale ? $this->ofThePlatform(question: $question, rule: $choice->rule) : null;
             if ($platform !== null) {
                 $settled[$kind->value] = $platform;
                 continue;
             }
-            $choice = $this->book->choose(rules: $rules, kind: $kind, question: $question);
             $registration = $this->book->registrationOn(legalEntityId: $question->legalEntityId, country: $question->country, kind: $kind, day: $question->taxDate);
             $registrations[$kind->value] = $registration;
             $answer = $this->ofTheRegistration(kind: $kind, question: $question, rule: $choice->rule, registration: $registration, gap: $choice->gap);
@@ -134,10 +134,11 @@ class TaxDecider
     }
 
     /** Whoever sold on a marketplace may owe no tax at all, or all of it; only an answer with the amount settles which. */
-    private function ofThePlatform(TaxQuestion $question): ?TaxAnswer
+    private function ofThePlatform(TaxQuestion $question, ?OdooTaxRule $rule): ?TaxAnswer
     {
         $isOwnShop = $question->channel === '';
-        if ($question->collectedBy === TaxQuestion::BY_THE_COMPANY || ($isOwnShop && $question->collectedBy === null)) {
+        $ruleSettlesIt = $question->collectedBy === TaxQuestion::UNSETTLED && isset($rule?->conditions['role']);
+        if ($ruleSettlesIt || $question->collectedBy === TaxQuestion::BY_THE_COMPANY || ($isOwnShop && $question->collectedBy === null)) {
             return null;
         }
         if ($question->collectedBy !== TaxQuestion::BY_THE_PLATFORM) {

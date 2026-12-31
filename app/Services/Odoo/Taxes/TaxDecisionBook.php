@@ -62,6 +62,17 @@ class TaxDecisionBook
         return OdooTaxDecision::query()->standing()->ofDocument($legalEntityId, $type, $id)->orderBy('id')->get();
     }
 
+    /** Lines an edit took out of a document stop counting and stay readable. @param list<string> $exceptLines */
+    public function setLinesAside(int $legalEntityId, string $type, string $id, array $exceptLines): void
+    {
+        OdooTaxDecision::query()
+            ->standing()
+            ->ofDocument($legalEntityId, $type, $id)
+            ->whereNull('corrects_id')
+            ->whereNotIn('ref_line', $exceptLines)
+            ->update(['replaced_at' => now()]);
+    }
+
     /** @return array<string, int|string> */
     public function key(?int $legalEntityId, LocalRef $of): array
     {

@@ -7,6 +7,7 @@ use App\Enums\Odoo\TaxTreatment;
 use App\Models\OdooTaxDecision;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\OperationalCosts\Support\Money;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -58,7 +59,7 @@ class TaxCorrector
     {
         $gap = $original->treatment->isDecided() ? null : TaxGap::OriginalNotDecided;
         $before = OdooTaxDecision::query()
-            ->where('corrects_id', $original->id)
+            ->whereIn('corrects_id', $this->everyVersionOf($original))
             ->where('treatment', '!=', TaxTreatment::NotDecided->value)
             ->get();
         $givenBack = Money::sum($before->pluck('priced'))->plus($amount);
@@ -96,6 +97,16 @@ class TaxCorrector
             'corrects_id' => $original->id,
             'decided_at' => $gap === null ? now() : null,
         ];
+    }
+
+    /** What was given back before an order was edited still counts after it. */
+    private function everyVersionOf(OdooTaxDecision $original): Builder
+    {
+        return OdooTaxDecision::query()
+            ->ofDocument($original->legal_entity_id, $original->ref_type, $original->ref_id)
+            ->where('ref_line', $original->ref_line)
+            ->where('tax_kind', $original->tax_kind->value)
+            ->select('id');
     }
 
     /** @param Collection<int, OdooTaxDecision> $before */

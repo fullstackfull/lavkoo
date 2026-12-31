@@ -21,6 +21,12 @@ trait BuildsTaxFiles
     protected function buildTaxFiles(): void
     {
         $this->buildLegalEntityWorld();
+        $this->buildTaxTables();
+    }
+
+    /** Only the tables of the taxes, for a test that brings the rest of its world with it. */
+    protected function buildTaxTables(): void
+    {
         $this->buildAuditLogTable();
         foreach (['odoo_tax_decisions', 'odoo_tax_sending_settings', 'odoo_tax_ties', 'odoo_tax_goods_classes', 'odoo_tax_rules', 'odoo_tax_registrations'] as $table) {
             Schema::dropIfExists($table);

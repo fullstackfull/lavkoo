@@ -18,6 +18,9 @@ final readonly class TaxQuestion
     public const BY_THE_COMPANY = 'company';
     public const BY_THE_PLATFORM = 'platform';
 
+    /** Goods of a seller of ours: whether the seller or the company owes the tax is for a rule that names the role, and nobody else, to say. */
+    public const UNSETTLED = 'unsettled';
+
     /** What the conditions of a rule may ask about. */
     public const FACTS = ['subject', 'channel', 'from', 'to', 'goods_class', 'customer_kind', 'party_registered', 'contract', 'importer', 'role'];
 
