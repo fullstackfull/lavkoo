@@ -257,6 +257,8 @@ class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
 
     public function test_each_of_them_applies_rolls_back_to_what_stood_before_it_and_applies_again(): void
     {
+        // A migration may write the moment it runs, and it is applied twice here: a second that passes in between is no difference.
+        $this->freezeSecond();
         $this->buildTheInstallationsTables();
         $everything = $this->tablesOfThisDatabase();
         $atTheStart = $this->stateOf($everything);
