@@ -20,11 +20,12 @@
             level = wanted > -1 && wanted < levels.indexOf(level) ? levels[wanted] : level;
         } catch (unavailable) {}
         root.dataset.lkMode = root.dataset.kTheme = mode === 'system' ? (likes('(prefers-color-scheme: dark)') ? 'dark' : 'light') : (mode === 'dark' ? 'dark' : 'light');
+        var net = navigator.connection || {}, slow = net.saveData || /2g|3g/.test(net.effectiveType || '');
+        var weak = net.saveData || (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
+        if (weak || likes('(prefers-reduced-transparency: reduce)')) root.classList.add('lk-lite');
+        if (slow) root.classList.add('lk-slow');
+        if ((weak || slow) && levels.indexOf(level) > 1) level = levels[levels.indexOf(level) - 1];
         root.dataset.lkMotion = likes('(prefers-reduced-motion: reduce)') ? 'off' : level;
-        var net = navigator.connection || {};
-        if (likes('(prefers-reduced-transparency: reduce)') || net.saveData || (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)) {
-            root.classList.add('lk-lite');
-        }
         root.classList.add('lk-js');
         window.addEventListener('pagereveal', function (event) { window.lkReveal && window.lkReveal(event); });
         window.lkReveal = function (event) {

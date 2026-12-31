@@ -33,6 +33,15 @@
         jQuery.fn[plugin] = standIn;
     });
 
+    /* The question window is fetched with the first question; without it the browser asks itself. */
+    if (!window.Swal) {
+        const standIn = window.Swal = { fire: (...given) => needs("question").then(() => {
+            if (window.Swal !== standIn) return window.Swal.fire(...given);
+            const { title = "", text = "", showCancelButton = false } = given[0] || {}, words = [title, text].filter(Boolean).join("\n");
+            return showCancelButton ? { value: confirm(words) } : void alert(words);
+        }) };
+    }
+
     /* The older pages name icons of four large sheets. Most of those icons are drawn by the look itself; a sheet is fetched for one that nobody has drawn. */
     const icons = { "icons-regular": "[class*='fi-rr-'], [class*='fi-br-']", "icons-solid": "[class*='fi-sr-']", "icons-panel": "[class*='tio-']", "icons-awesome": ".fa, [class^='fa-'], [class*=' fa-']" };
     const drawn = (icon) => !["none", "normal", ""].includes(getComputedStyle(icon, "::before").content) || !["none", "normal", ""].includes(getComputedStyle(icon, "::after").content);

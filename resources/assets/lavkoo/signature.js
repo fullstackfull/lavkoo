@@ -241,6 +241,24 @@
     addEventListener("pageshow", ({ persisted }) => { if (persisted) document.querySelectorAll(".is-waiting").forEach((button) => waits(button, false)); });
     window.lk = { start, roll, count, follow, say, tip, waits, done, open, shut: (id) => shut(document.getElementById(id)), can, still };
 
+    /* On a slow connection the pictures further down come as sharp as an ordinary screen draws them; what is there or on its way stays as it is. */
+    if (root.classList.contains("lk-slow") && devicePixelRatio > 1) {
+        document.querySelectorAll("img[loading='lazy'][srcset]").forEach((image) => {
+            if (!image.currentSrc && image.clientWidth) image.sizes = `${Math.ceil(image.clientWidth / devicePixelRatio)}px`;
+        });
+    }
+
+    /* The page says when the connection is lost and when it is back. */
+    const network = document.getElementById("text-validate-translate");
+    let lost = null;
+    addEventListener("offline", () => { lost = lost || say(network?.dataset.networkError || "", { kind: "warning", stay: 86400000 }); });
+    addEventListener("online", () => {
+        if (!lost) return;
+        lost();
+        lost = null;
+        say(network?.dataset.networkBack || "");
+    });
+
     /* ---- header and dock ------------------------------------------------------------------------------------------------------------------------------ */
     let last = scrollY, waiting = false;
     const settle = () => {
