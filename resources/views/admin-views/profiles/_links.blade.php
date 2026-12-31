@@ -7,6 +7,7 @@
     $__names = $__links->namesOf($links);
     $__say = static fn (int|string|null $figure): string => match (true) {
         $figure === null => '',
+        $figure === 'kept' => translate('kept_back'),
         $figure === 'few' => translate('fewer_than') . ' ' . $figures['least'],
         default => number_format($figure),
     };

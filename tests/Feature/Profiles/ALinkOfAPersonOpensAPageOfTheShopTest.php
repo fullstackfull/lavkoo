@@ -181,7 +181,7 @@ class ALinkOfAPersonOpensAPageOfTheShopTest extends ProfilesOfTheWholeShopTestCa
         DB::table('profile_order_credits')->whereIn('order_id', [900001, 900002])->update(['link_id' => $other->id]);
 
         $shown = app(CreditFigures::class)->shownTo($this->page, 30);
-        $this->assertSame([8, 'few', 'few'], [$shown['orders'], $shown['links'][$this->link->id]['orders'], $shown['links'][$other->id]['orders']]);
+        $this->assertSame([8, 'kept', 'few'], [$shown['orders'], $shown['links'][$this->link->id]['orders'], $shown['links'][$other->id]['orders']]);
     }
 
     public function test_a_member_makes_a_link_for_the_own_page_only(): void

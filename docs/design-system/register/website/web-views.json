@@ -28,6 +28,17 @@
         "state": "composed",
         "composed": "The link of an invitation in the frame of every door: the person chooses a password; a link that is over says so."
     },
+    "resources/views/web-views/member/links.blade.php": {
+        "name": "Links",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "my links and figures in the panel of a person"
+    },
     "resources/views/web-views/member/login.blade.php": {
         "name": "Login",
         "kind": "answer",

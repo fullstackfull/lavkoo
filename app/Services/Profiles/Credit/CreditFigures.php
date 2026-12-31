@@ -62,7 +62,7 @@ class CreditFigures
     }
 
     /**
-     * The same for the person: only what they may read, and nothing that so few people did that somebody could be told by it. `few` stands for such a figure.
+     * The same for the person: only what they may read, and nothing that so few people did that somebody could be told by it. `few` stands for such a figure and `kept` for one that would tell it.
      *
      * @return array<string, mixed>
      */
@@ -87,7 +87,7 @@ class CreditFigures
     }
 
     /**
-     * The parts of one figure. A single small part could be told by taking the others from the whole, so then the next smallest is hidden with it.
+     * The parts of one figure. A single small part could be told by taking the others from the whole, so then the next smallest is `kept` back with it.
      *
      * @param array<int|string, int> $parts
      * @return array<int|string, int|string>
@@ -100,7 +100,7 @@ class CreditFigures
             unset($shown[array_key_first($shown)]);
         }
 
-        return array_map(static fn (int|string $key): int|string => $shown[$key] ?? 'few', array_combine(array_keys($parts), array_keys($parts)));
+        return array_map(static fn (int|string $key): int|string => $shown[$key] ?? ($parts[$key] < $least ? 'few' : 'kept'), array_combine(array_keys($parts), array_keys($parts)));
     }
 
     public function least(): int

@@ -89,3 +89,4 @@
 @media (max-width: 991px) { .k-people__halves { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 767px) { .k-brought { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-block: 20px; } }
 @media (max-width: 599px) { .k-people__shared > li { gap: 8px; > .k-btn[data-k-copy] { width: 44px; padding: 0; justify-content: center; > span { display: none; } } } .k-people__shared summary { gap: 6px 12px; } .k-people__shared dl { gap: 14px; } }
+@media (max-width: 599px) { .k-people__orders { thead { position: absolute; clip-path: inset(50%); } tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; padding-block: 12px; border-top: 1px solid var(--p-line); > td { padding: 0; border: 0; &:nth-child(1) { font-weight: 700; } &:nth-child(2) { order: 3; color: var(--p-muted); } &:nth-child(3) { order: 4; grid-column: 1 / -1; color: var(--p-muted); } &:nth-child(4) { order: 1; } &:nth-child(5) { order: 3; } } } } }

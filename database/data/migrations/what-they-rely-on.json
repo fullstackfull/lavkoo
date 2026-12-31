@@ -2481,5 +2481,16 @@
         "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_05_03_100000_give_people_links_and_the_credit_for_an_order": {
+        "creates": [
+            "profile_links",
+            "profile_coupons",
+            "profile_order_credits"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

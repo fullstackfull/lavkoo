@@ -61,7 +61,7 @@
                 <x-k.empty icon="cart" :title="translate('no_order_in_this_time')" :text="translate('an_order_stands_here_when_its_customer_opened_a_link_or_entered_a_coupon_of_this_person')" />
             @else
                 <div class="table-responsive">
-                    <table class="k-table">
+                    <table class="k-table k-people__orders">
                         <thead><tr><th>{{ translate('order') }}</th><th>{{ translate('date') }}</th><th>{{ translate('came_by') }}</th><th>{{ translate('Status') }}</th><th class="text-end">{{ translate('paid_for_the_products') }}</th></tr></thead>
                         <tbody>
                             @foreach ($orders as $order)

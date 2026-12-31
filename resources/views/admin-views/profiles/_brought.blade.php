@@ -5,6 +5,7 @@
 
     $__say = static fn (int|string|null $figure): string => match (true) {
         $figure === null => translate('nobody_counts_them'),
+        $figure === 'kept' => translate('kept_back'),
         $figure === 'few' => translate('fewer_than') . ' ' . $figures['least'],
         default => number_format($figure),
     };

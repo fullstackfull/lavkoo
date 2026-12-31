@@ -47,6 +47,20 @@
         "state": "composed",
         "composed": "Everybody as a wall of cards, with who waits to be published in front"
     },
+    "resources/views/admin-views/profiles/links.blade.php": {
+        "name": "Links",
+        "kind": "page",
+        "forms": [
+            "admin.profiles.links.give-coupon",
+            "admin.profiles.links.take-coupon",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "the links, coupons and credited orders of one person"
+    },
     "resources/views/admin-views/profiles/members.blade.php": {
         "name": "Members",
         "kind": "page",

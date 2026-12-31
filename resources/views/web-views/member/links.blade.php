@@ -18,7 +18,7 @@
                     <li>
                         <div class="k-people__code">
                             <span><b><bdi dir="ltr">{{ $given->coupon->code }}</bdi></b><small>{{ translate('valid_until') }} <bdi>{{ dateForItsReaders($given->coupon->expire_date, 'j F Y') }}</bdi></small></span>
-                            <dl><div><dt>{{ translate('orders') }}</dt><dd>{{ $__used === 'few' ? translate('fewer_than') . ' ' . $figures['least'] : number_format($__used) }}</dd></div></dl>
+                            <dl><div><dt>{{ translate('orders') }}</dt><dd>{{ match (true) { $__used === 'kept' => translate('kept_back'), $__used === 'few' => translate('fewer_than') . ' ' . $figures['least'], default => number_format($__used) } }}</dd></div></dl>
                         </div>
                         <button type="button" class="k-btn k-btn--secondary" data-k-copy="{{ $given->coupon->code }}" data-k-copied="{{ translate('copied_successfully') }}" aria-label="{{ translate('copy') }}: {{ $given->coupon->code }}"><x-k.icon name="copy" :size="16" /> <span>{{ translate('copy') }}</span></button>
                     </li>
