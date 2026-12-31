@@ -208,7 +208,7 @@ class WebsiteDirectionTest extends ApiAddressTestCase
 
     /** What the tab of the browser names each refusal, by its status. */
     private const TITLE_OF_A_REFUSAL = [
-        401 => 'Unauthorized', 402 => 'Payment_Required', 403 => 'Forbidden', 404 => 'page_Not_found', 405 => 'Method_Not_Allowed', 419 => 'Page_Expired',
+        401 => 'Unauthorized', 402 => 'Payment_Required', 403 => 'Forbidden', 404 => 'page_Not_found', 405 => 'Method_Not_Allowed', 410 => 'this_product_is_no_longer_sold', 419 => 'Page_Expired',
         429 => 'Too_Many_Requests', 500 => 'We_are_sorry_server_is_not_responding', 503 => 'site_under_maintenance',
     ];
 
