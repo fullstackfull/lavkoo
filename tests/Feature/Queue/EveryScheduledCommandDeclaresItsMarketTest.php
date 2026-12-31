@@ -263,6 +263,78 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
             'market' => self::EVERY_MARKET_AT_ONCE,
             'reason' => 'It tells the platform owner\'s operators of the alerts of every market in one pass, from `PlatformAlertService::forMarkets()` over the whole list of markets. Each alert names the one market it is about and is sent to the topic of that market and no other, and who is on a topic is decided by the grant: a run bound to one market would leave the operators of the other five untold.',
         ],
+        'customer-messages:gather' => [
+            'market' => self::THE_RECORD_IT_SWEEPS,
+            'reason' => 'Writes down what customers are to be told: a product is back, a price went down, an order may be reviewed. Each message is written with the market of the product or the order it is about, so one pass gathers for every market.',
+            'evidence' => ['app/Services/CustomerMessages/StockCameBack.php', 'MarketOfTheMessage::ofProduct'],
+        ],
+        'customer-messages:send' => [
+            'market' => self::THE_RECORD_IT_SWEEPS,
+            'reason' => 'Sends the messages that wait. Each one names its market, and the shop it is written in, the account it leaves from, the consent it needs and the stop of its market are all asked for with that one.',
+            'evidence' => ['app/Services/CustomerMessages/CustomerMessenger.php', 'country: $market'],
+        ],
+        'ads:tell-sales' => [
+            'market' => self::THE_RECORD_IT_SWEEPS,
+            'reason' => 'Tells the houses that sell advertising of a sale one of their visitors made. The row of a sale names the market it was made in, and only the keys of that market are used for it.',
+            'evidence' => ['app/Services/Advertising/AdSales.php', 'inUse(market: $waiting->market)'],
+        ],
+        'product-feed:write' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Writes the lists of goods that search engines and advertisers fetch, one file for each country and language that may be shown to them. Each file is written inside its own market, with the prices of that market.',
+        ],
+        'creators:commissions' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Holds every line of a commission against its order once a night. It goes over the orders of every market, and each line keeps the country and the currency of the order it came from.',
+        ],
+        'profiles:hide-quiet' => [
+            'market' => self::NO_MARKET_OF_ITS_OWN,
+            'reason' => 'Hides the pages of people on which nothing happened for longer than the days the shop set. Such a page stands in every market and is hidden in all of them, so there is no market to narrow it by.',
+        ],
+        'creators:write-figures' => [
+            'market' => self::NO_MARKET_OF_ITS_OWN,
+            'reason' => 'Writes to each person who looks after a page what the page brought in the month. The letter is about a page that stands in every market, and goes to its one reader in their own language.',
+        ],
+        'profiles:publish-due' => [
+            'market' => self::THE_RECORD_IT_SWEEPS,
+            'reason' => 'Publishes the sheets of settings whose hour has come. A sheet is of the whole shop, of one page or of one country, and it says which on its own row, so only what was planned is published.',
+            'evidence' => ['app/Services/Profiles/ProfileSheets.php', 'storefront_country'],
+        ],
+        'sitemap:write' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Writes one sitemap over the pages of every market a search engine may be shown, as the page of the administration does when somebody asks for it. One market alone would leave the others out.',
+        ],
+        'pictures:sizes' => [
+            'market' => self::NO_MARKET_OF_ITS_OWN,
+            'reason' => 'Makes the smaller copies of pictures that were uploaded before there were any. A picture is one file on the disk, and the same file is shown in every market that sells the product.',
+        ],
+        'payments:follow-up' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Asks the gateways about payments whose customer never came back, by how long each of them waits and by nothing else. A payment is settled where its own return would have settled it, in the market it was started in.',
+        ],
+        'orders:reconcile' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Compares what every order costs with its lines, its payment, its delivery and its refunds, and changes nothing. It reads the orders of all markets in one pass and counts what it finds by market and by currency.',
+        ],
+        'orders:tax-rows-reconcile' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Compares the tax written on every order with the rows it was added up from, and changes nothing. It reads the orders of all markets in one pass, each in the money it was sold in.',
+        ],
+        'gcc:audit:verify' => [
+            'market' => self::NO_MARKET_OF_ITS_OWN,
+            'reason' => 'Looks whether a line of the log of the panels was changed past the application. All lines stand in one chain, each sealed over the one before it, so a look at one market alone would find a broken chain.',
+        ],
+        'gcc:guests:forget' => [
+            'market' => self::NO_MARKET_OF_ITS_OWN,
+            'reason' => 'Takes away the network address of visitors without an account once the days the owner named are over. A visitor is written down once and names no market, and the days are the same for all of them.',
+        ],
+        'cache:forget-expired' => [
+            'market' => self::NO_MARKET_OF_ITS_OWN,
+            'reason' => 'Deletes the files of the cache whose time is over. It reads nothing but the hour a file ends at, and what the file holds, of whichever market, is not looked at.',
+        ],
+        'sheets:write' => [
+            'market' => self::NO_MARKET_OF_ITS_OWN,
+            'reason' => 'Writes the long lists of the panels that no worker took. Each list asks its page again as the person who wanted it, and that request finds its own market and rights; the sweep reads only the number of the list.',
+        ],
     ];
 
     /**
@@ -552,6 +624,16 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
                 . 'gcc.sales_channels.dispatch.an_order_placed_after_the_stop says held_for_a_person: one placed before the stop is '
                 . 'dispatched while its market is paused, and in the default reading so is every other.',
         ],
+        'customer-messages:send' => [
+            'through' => [
+                'app/Services/CustomerMessages/CustomerMessenger.php',
+                'app/Services/Storefront/StorefrontMarketingStop.php',
+                'app/Services/Storefront/StorefrontSellingGate.php',
+            ],
+            'driven_by' => \Tests\Feature\Storefront\StorefrontMarketingStopTest::class,
+            'drives' => self::DRIVES_THE_MECHANISM,
+            'reason' => 'It sends what customers are to be told, and CustomerMessenger::mayWrite asks the stop of the message\'s own market before an offer leaves. News of an order is no offer and leaves while its market is paused, because the order it is about was already placed.',
+        ],
         'odoo:drain' => [
             'through' => [
                 'app/Services/SalesChannels/Support/ChannelAccountMarketStop.php',
@@ -573,6 +655,24 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
             'reason' => 'It reads back from Odoo to reconcile what was sent, through the same OdooClient and the same ChannelHttp. It writes '
                 . 'nothing there, and the per-market stop is asked only of a write that changes what is offered for sale, so a paused '
                 . 'market is reconciled like any other (H2-12, I2-09).',
+        ],
+        'product-feed:write' => [
+            'through' => [
+                'app/Services/Seo/StorefrontSeo.php',
+                'app/Services/Storefront/StorefrontSellingGate.php',
+            ],
+            'driven_by' => \Tests\Feature\Storefront\StorefrontLifecycleTest::class,
+            'drives' => self::DRIVES_THE_MECHANISM,
+            'reason' => 'It writes the goods of every market a search engine may be shown, and StorefrontSeo::isIndexable asks whether that market may sell. A paused market is left out of the run, as it is left out of the pages that name the other languages and countries of an address.',
+        ],
+        'sitemap:write' => [
+            'through' => [
+                'app/Services/Seo/StorefrontSeo.php',
+                'app/Services/Storefront/StorefrontSellingGate.php',
+            ],
+            'driven_by' => \Tests\Feature\Storefront\StorefrontLifecycleTest::class,
+            'drives' => self::DRIVES_THE_MECHANISM,
+            'reason' => 'It writes the addresses of every market a search engine may be shown, and StorefrontSeo::isIndexable asks whether that market may sell. A paused market is in no file while it is paused and comes back with the night after it sells again.',
         ],
     ];
 
@@ -632,8 +732,8 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
      * `AbandonedCartService`, and `MarketingStopAbandonedCartTest` had been driving it in all three pause modes since I1-07.2. So the
      * census asserted a gap that the suite beside it disproved, and the assertion passed because it looked in the wrong file.
      *
-     * The measured answer is SIX of the forty-one (the last two are `payments:reconcile-bnpl`, D2-09, and `gcc:platform-admin:alerts:push`, L-16),
-     * through two gates. The register is enforced in both directions: a command that
+     * The measured answer is NINE of the fifty-nine, through two gates. It was six of forty-two until 2026-12-31, when the seventeen commands written since were read:
+     * the messages to customers, the list of goods for the advertisers and the sitemap ask as well. The register is enforced in both directions: a command that
      * starts consulting the pause fails this test until it is entered, and an entry naming a command that does not fails until it goes.
      */
     public function test_which_scheduled_commands_consult_the_market_pause_is_measured_through_what_they_call(): void
@@ -655,13 +755,13 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
         );
     }
 
-    /** The other thirty-six run whether their market is paused or not, which is the half the tracker rows that cite this census are about. */
+    /** The other fifty run whether their market is paused or not, which is the half the tracker rows that cite this census are about. */
     public function test_the_other_scheduled_commands_run_whether_their_market_is_paused_or_not(): void
     {
         $doNot = array_values(array_diff($this->scheduledCommands(), array_keys(self::WHICH_COMMANDS_CONSULT_THE_PAUSE)));
 
-        $this->assertCount(6, self::WHICH_COMMANDS_CONSULT_THE_PAUSE, 'the count the tracker rows quote');
-        $this->assertCount(36, $doNot, 'the schedule has changed size: this count is what the tracker rows quote');
+        $this->assertCount(9, self::WHICH_COMMANDS_CONSULT_THE_PAUSE, 'the count the tracker rows quote');
+        $this->assertCount(50, $doNot, 'the schedule has changed size: this count is what the tracker rows quote');
 
         foreach ($doNot as $command) {
             $this->assertSame(
@@ -673,7 +773,7 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
     }
 
     /**
-     * WHAT THIS SCAN DOES NOT SAY, stated here rather than left for a reader to assume: that the thirty-six CANNOT reach the pause.
+     * WHAT THIS SCAN DOES NOT SAY, stated here rather than left for a reader to assume: that the fifty CANNOT reach the pause.
      *
      * The closure follows what a class NAMES. A marketplace connector is chosen per channel at runtime, so `channels:sync`,
      * `channels:publish` and the rest reach `ChannelHttp` -- and therefore the same per-market stop -- through a client this scan cannot
@@ -807,7 +907,13 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
         }
         sort($askers);
 
-        $this->assertSame(['Http/Middleware/ModulePermissionMiddleware.php', 'Services/Theme/ThemePermissionService.php'], $askers);
+        $this->assertSame([
+            'Http/Controllers/Admin/LongSheetController.php',
+            'Http/Middleware/ModulePermissionMiddleware.php',
+            // A long list is written behind the panel. It asks for which countries the page of its address answers the employee who wanted it, and no market whether it is paused.
+            'Services/Documents/LongSheets.php',
+            'Services/Theme/ThemePermissionService.php',
+        ], $askers);
         $this->assertSame([], StaffModuleAccess::modulesOf(request: request()), 'a command serves no route of the panel');
         $this->assertMatchesRegularExpression(
             '/if \(StaffModuleAccess::modulesOf\(request: \$request\) === \[\]\) \{\s+return [^;]+;\s+\}\s+\$named = StaffMarketScreens::/',

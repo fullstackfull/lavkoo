@@ -283,6 +283,74 @@ class EveryScheduledTaskDeclaresItsMarketTest extends TestCase
             'market' => self::EVERY_MARKET_AT_ONCE,
             'reason' => 'Publishes the theme versions whose scheduled moment has come, validating each the way a manual publish is validated. It asks StorefrontThemeResolver::keepsThemesByStorefront, which is the per-storefront theme feature and ships dormant, so today every theme is the platform\'s one theme and every due version is published. The question re-opens the day that switch goes on, which is why the entry reads the resolver rather than assuming a single theme.',
         ],
+        'customer-messages:gather' => [
+            'market' => self::THE_RECORDS_IT_SWEEPS,
+            'reason' => 'Writes down what customers are to be told: a product is back, a price went down, an order may be reviewed. Each message is written with the market of the product or the order it is about, so one pass gathers for every market.',
+        ],
+        'customer-messages:send' => [
+            'market' => self::THE_RECORDS_IT_SWEEPS,
+            'reason' => 'Sends the messages that wait. Each one names its market, and the shop it is written in, the account it leaves from, the consent it needs and the stop of its market are all asked for with that one.',
+        ],
+        'ads:tell-sales' => [
+            'market' => self::THE_RECORDS_IT_SWEEPS,
+            'reason' => 'Tells the houses that sell advertising of a sale one of their visitors made. The row of a sale names the market it was made in, and only the keys of that market are used for it.',
+        ],
+        'product-feed:write' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Writes the lists of goods that search engines and advertisers fetch, one file for each country and language that may be shown to them. Each file is written inside its own market, with the prices of that market.',
+        ],
+        'creators:commissions' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Holds every line of a commission against its order once a night. It goes over the orders of every market, and each line keeps the country and the currency of the order it came from.',
+        ],
+        'profiles:hide-quiet' => [
+            'market' => self::THE_DATA_HAS_NO_MARKET,
+            'reason' => 'Hides the pages of people on which nothing happened for longer than the days the shop set. Such a page stands in every market and is hidden in all of them, so there is no market to narrow it by.',
+        ],
+        'creators:write-figures' => [
+            'market' => self::THE_DATA_HAS_NO_MARKET,
+            'reason' => 'Writes to each person who looks after a page what the page brought in the month. The letter is about a page that stands in every market, and goes to its one reader in their own language.',
+        ],
+        'profiles:publish-due' => [
+            'market' => self::THE_RECORDS_IT_SWEEPS,
+            'reason' => 'Publishes the sheets of settings whose hour has come. A sheet is of the whole shop, of one page or of one country, and it says which on its own row, so only what was planned is published.',
+        ],
+        'sitemap:write' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Writes one sitemap over the pages of every market a search engine may be shown, as the page of the administration does when somebody asks for it. One market alone would leave the others out.',
+        ],
+        'pictures:sizes' => [
+            'market' => self::THE_DATA_HAS_NO_MARKET,
+            'reason' => 'Makes the smaller copies of pictures that were uploaded before there were any. A picture is one file on the disk, and the same file is shown in every market that sells the product.',
+        ],
+        'payments:follow-up' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Asks the gateways about payments whose customer never came back, by how long each of them waits and by nothing else. A payment is settled where its own return would have settled it, in the market it was started in.',
+        ],
+        'orders:reconcile --allow-production-read-only --only-new' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Compares what every order costs with its lines, its payment, its delivery and its refunds, and changes nothing. It reads the orders of all markets in one pass and counts what it finds by market and by currency.',
+        ],
+        'orders:tax-rows-reconcile --only-new' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Compares the tax written on every order with the rows it was added up from, and changes nothing. It reads the orders of all markets in one pass, each in the money it was sold in.',
+        ],
+        'gcc:audit:verify' => [
+            'market' => self::THE_DATA_HAS_NO_MARKET,
+            'reason' => 'Looks whether a line of the log of the panels was changed past the application. All lines stand in one chain, each sealed over the one before it, so a look at one market alone would find a broken chain.',
+        ],
+        'gcc:guests:forget' => [
+            'market' => self::THE_DATA_HAS_NO_MARKET,
+            'reason' => 'Takes away the network address of visitors without an account once the days the owner named are over. A visitor is written down once and names no market, and the days are the same for all of them.',
+        ],
+        'cache:forget-expired' => [
+            'market' => self::THE_DATA_HAS_NO_MARKET,
+            'reason' => 'Deletes the files of the cache whose time is over. It reads nothing but the hour a file ends at, and what the file holds, of whichever market, is not looked at.',
+        ],
+        'sheets:write' => [
+            'market' => self::THE_DATA_HAS_NO_MARKET,
+            'reason' => 'Writes the long lists of the panels that no worker took. Each list asks its page again as the person who wanted it, and that request finds its own market and rights; the sweep reads only the number of the list.',
+        ],
     ];
 
     /** The categories whose entries must name, in the source of the thing that does it, the mechanism that reads a record's market. */
@@ -295,6 +363,10 @@ class EveryScheduledTaskDeclaresItsMarketTest extends TestCase
         'commerce:campaigns-tick' => [\App\Services\Commerce\CampaignResolver::class, 'cacheKeysForEveryStorefront'],
         'theme:publish-due' => [\App\Console\Commands\ThemePublishDue::class, 'keepsThemesByStorefront'],
         'search:reindex-products' => [\App\Services\Search\ProductSearchService::class, 'StorefrontCatalog::restrictProductIds'],
+        'customer-messages:gather' => ['app/Services/CustomerMessages/StockCameBack.php', 'MarketOfTheMessage::ofProduct'],
+        'customer-messages:send' => ['app/Services/CustomerMessages/CustomerMessenger.php', 'country: $market'],
+        'ads:tell-sales' => ['app/Services/Advertising/AdSales.php', 'inUse(market: $waiting->market)'],
+        'profiles:publish-due' => ['app/Services/Profiles/ProfileSheets.php', 'storefront_country'],
     ];
 
     /** The jobs `fulfillment:recover` queues, each of which the queue list has to declare as taking its market from its own record. */
@@ -335,15 +407,17 @@ class EveryScheduledTaskDeclaresItsMarketTest extends TestCase
      *
      * 46 and 52 since the health checks run again: the line stood commented out while seven panels of monitoring told their reader that it runs every five
      * minutes.
+     *
+     * 63 and 69 since 2026-12-31: seventeen tasks that were written in the weeks before and entered here together, none of them behind a switch.
      */
-    public function test_the_schedule_is_46_entries_as_shipped_and_52_with_its_six_conditional_entries_on(): void
+    public function test_the_schedule_is_63_entries_as_shipped_and_69_with_its_six_conditional_entries_on(): void
     {
-        $this->assertCount(46, $this->scheduledTaskNames(), 'the entries a default install registers');
+        $this->assertCount(63, $this->scheduledTaskNames(), 'the entries a default install registers');
 
         $this->switchOnTheConditionalEntries();
         $withSwitchesOn = $this->scheduledTaskNames();
 
-        $this->assertCount(52, $withSwitchesOn, 'the whole set');
+        $this->assertCount(69, $withSwitchesOn, 'the whole set');
         $this->assertSame(
             self::CONDITIONAL_ENTRIES,
             array_values(array_diff($withSwitchesOn, $this->scheduledTaskNamesWithTheSwitchesAsShipped())),
