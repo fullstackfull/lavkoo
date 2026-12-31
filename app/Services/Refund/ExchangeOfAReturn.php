@@ -57,7 +57,6 @@ final class ExchangeOfAReturn
         private readonly InventoryService $inventory,
         private readonly OrderItemOwnershipSnapshotter $ownership,
         private readonly AuditLogger $audit,
-        private readonly OrderStorefrontSnapshot $market,
     ) {
     }
 
@@ -127,7 +126,7 @@ final class ExchangeOfAReturn
             $this->inventory->takeForSale(productId: $line->product_id, quantity: $quantity, variant: $held->wanted_variant, referenceType: 'order', referenceId: $orderId);
             DB::table('orders')->insert($this->theOrder(id: $orderId, first: (array) $first, comesFrom: (int) $held->order_id));
             $this->writeTheLine(orderId: $orderId, line: (array) $line, variant: $held->wanted_variant, quantity: $quantity);
-            $this->market->record(orderId: $orderId);
+            app(OrderStorefrontSnapshot::class)->record(orderId: $orderId);
             OrderManager::add_order_status_history($orderId, $first->customer_id, 'confirmed', $by->value);
 
             DB::table('refund_requests')->where('id', $held->id)->update([
