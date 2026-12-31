@@ -17,7 +17,7 @@ trait BuildsTranslations
             $table->unsignedBigInteger('translationable_id');
             $table->string('locale');
             $table->string('key')->nullable();
-            $table->text('value');
+            $table->longText('value');
         });
     }
 }

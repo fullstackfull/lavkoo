@@ -33,6 +33,9 @@ class UploadedPictures
 
     private const DISK = 'public';
 
+    /** With 5 GB free a disk is not nearly full, however large it is. */
+    private const ROOM_THAT_IS_ENOUGH = 5 * 1024 ** 3;
+
     /** @return array{width: int, height: int, srcset: string}|null null for a picture that has no copies */
     public static function of(?string $address): ?array
     {
@@ -117,7 +120,7 @@ class UploadedPictures
         $root = Storage::disk(self::DISK)->path('');
         $free = @disk_free_space($root);
 
-        return $free === false || $free > 0.1 * (float) @disk_total_space($root);
+        return $free === false || $free > min(0.1 * (float) @disk_total_space($root), self::ROOM_THAT_IS_ENOUGH);
     }
 
     private static function copy(string $path, int $width): string

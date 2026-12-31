@@ -14423,4 +14423,5 @@ return [
 	'in_the_other_languages' => 'অন্য ভাষাগুলোতে',
 	'what_is_written_on_the_picture' => 'ছবির উপর যা লেখা থাকে',
 	'a_second_line' => 'দ্বিতীয় লাইন',
+	'the_text_in' => 'যে ভাষায় লেখা',
 ];

@@ -73,10 +73,10 @@
         <x-k.field :label="translate('a_second_line')" for="banner-sub-title">
             <input type="text" name="sub_title" id="banner-sub-title" class="form-control" dir="auto" maxlength="191" value="{{ old('sub_title', $banner['sub_title'] ?? '') }}">
         </x-k.field>
-        <x-k.field :label="translate('button_text')" for="banner-button-text">
+        <x-k.field :label="translate('Button_Text')" for="banner-button-text">
             <input type="text" name="button_text" id="banner-button-text" class="form-control" dir="auto" maxlength="191" value="{{ old('button_text', $banner['button_text'] ?? '') }}">
         </x-k.field>
-        <x-k.in-other-languages :of="$banner" :fields="['title' => translate('title'), 'sub_title' => translate('a_second_line'), 'button_text' => translate('button_text')]" />
+        <x-k.in-other-languages :of="$banner" :fields="['title' => translate('title'), 'sub_title' => translate('a_second_line'), 'button_text' => translate('Button_Text')]" />
     </div>
 </x-k.part>
 

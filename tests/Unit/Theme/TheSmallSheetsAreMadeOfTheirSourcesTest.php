@@ -25,7 +25,6 @@ class TheSmallSheetsAreMadeOfTheirSourcesTest extends TestCase
         'js/sweet_alert.min.js' => ['public/assets/front-end/js/sweet_alert.js'],
         'js/account-order-details.min.js' => ['public/assets/front-end/js/account-order-details.js'],
         'js/toastr.min.js' => ['public/assets/back-end/js/toastr.js'],
-        'plugin/swiper/swiper-bundle.min.js' => ['resources/assets/front-end/plugin/swiper/swiper-bundle.min.js'],
     ];
 
     public static function copies(): iterable

@@ -21600,4 +21600,5 @@ return [
 	'in_the_other_languages' => 'En los demás idiomas',
 	'what_is_written_on_the_picture' => 'Lo que se lee sobre la imagen',
 	'a_second_line' => 'Una segunda línea',
+	'the_text_in' => 'Texto en',
 ];

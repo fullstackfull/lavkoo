@@ -14274,4 +14274,5 @@ return [
 	'in_the_other_languages' => 'दूसरी भाषाओं में',
 	'what_is_written_on_the_picture' => 'तस्वीर पर क्या लिखा है',
 	'a_second_line' => 'दूसरी पंक्ति',
+	'the_text_in' => 'पाठ की भाषा',
 ];

@@ -3052,7 +3052,7 @@ $(document).ready(function () {
     function initSliderWithZoom() {
         const shown = document.querySelector(".lk-product [data-lk-show]");
         if (shown) {
-            window.lkNeeds("swiper").then(() => showPhotographs(".lk-product .quickviewSlider2", ".lk-product .quickviewSliderThumb2", ".lk-product .swiper-quickview-button-next", ".lk-product .swiper-quickview-button-prev"));
+            (shown.classList.contains("has-many") ? window.lkNeeds("swiper") : Promise.resolve()).then(() => showPhotographs(".lk-product .quickviewSlider2", ".lk-product .quickviewSliderThumb2", ".lk-product .swiper-quickview-button-next", ".lk-product .swiper-quickview-button-prev"));
             return;
         }
 
@@ -3095,8 +3095,8 @@ $(document).ready(function () {
  */
 function showPhotographs(main, thumbs, next, previous) {
     const frame = document.querySelector(main);
-    if (!frame || typeof Swiper === "undefined") return;
-    const show = frame.closest("[data-lk-show]"), small = [...document.querySelectorAll(`${thumbs} [data-lk-photo]`)];
+    if (!frame) return;
+    const show = frame.closest("[data-lk-show]"), many = show.classList.contains("has-many"), small = [...document.querySelectorAll(`${thumbs} [data-lk-photo]`)];
     const tell = (at) => {
         const now = show.querySelector("[data-lk-photo-now]");
         if (now) now.textContent = at + 1;
@@ -3107,7 +3107,9 @@ function showPhotographs(main, thumbs, next, previous) {
             line.scrollBy({ top: own.top + own.height / 2 - all.top - all.height / 2, left: own.left + own.width / 2 - all.left - all.width / 2, behavior: window.lk?.still() ? "auto" : "smooth" });
         }
     };
-    const pictures = new Swiper(main, {
+    if (many && typeof Swiper === "undefined") return;
+    // One photograph alone needs no slider.
+    const pictures = many ? new Swiper(main, {
         initialSlide: Number(show.dataset.opening) || 0,
         slidesPerView: 1,
         spaceBetween: 24,
@@ -3115,7 +3117,7 @@ function showPhotographs(main, thumbs, next, previous) {
         navigation: { nextEl: next, prevEl: previous },
         a11y: { prevSlideMessage: $(previous).attr("aria-label"), nextSlideMessage: $(next).attr("aria-label") },
         on: { slideChange: (moved) => tell(moved.activeIndex) },
-    });
+    }) : { activeIndex: 0, slideTo: () => {} };
     tell(pictures.activeIndex);
     small.forEach((one, place) => one.addEventListener("click", () => pictures.slideTo(place)));
     if (matchMedia("(hover: hover) and (pointer: fine)").matches) $(frame).find(".easyzoom").easyZoom();

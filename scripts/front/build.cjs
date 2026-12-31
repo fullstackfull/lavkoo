@@ -17,7 +17,6 @@ const scripts = {
     [`${front}/js/sweet_alert.js`]: `${front}/js/sweet_alert.min.js`,
     [`${front}/js/account-order-details.js`]: `${front}/js/account-order-details.min.js`,
     "public/assets/back-end/js/toastr.js": `${front}/js/toastr.min.js`,
-    "resources/assets/front-end/plugin/swiper/swiper-bundle.min.js": `${front}/plugin/swiper/swiper-bundle.min.js`,
 };
 
 const spoken = ["resources/themes", "resources/views", "app", "Modules", "config", "database/data", "resources/lang/en", "resources/assets/lavkoo", `${front}/js`, `${front}/auction`, `${front}/vendor`, `${front}/plugin`,
