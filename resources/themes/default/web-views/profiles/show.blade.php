@@ -10,8 +10,16 @@
 @section('content')
     @php($design = $look['card'])
     <x-lk.area name="people" />
+@isset($smallShop)
+    <x-lk.area name="storefront" script />
+@endisset
     <div class="container lk-people">
+@empty($smallShop)
         <x-lk.trail :to="$listed ? [$listed['title'] => $listed['url'], $card['name'] => null] : [$card['name'] => null]" />
+@else
+        @include('web-views.profiles._storefront-search', ['at' => 'page'])
+@endempty
+@if (($smallShop['search'] ?? '') === '')
 
         <header class="lk-person is-{{ $design }}" data-pc-shape="{{ $look['shape'] }}" data-pc-ground="{{ $look['ground'] }}" data-pc-align="{{ $look['align'] }}"@if ($look['scale'] != 1) style="--pc-scale:{{ $look['scale'] }}"@endif>
             <div class="lk-person__said">
@@ -20,6 +28,9 @@
                 @if ($card['headline'])<p class="lk-person__line"><bdi>{{ $card['headline'] }}</bdi></p>@endif
                 @if ($card['followers'])<p class="lk-person__facts">{{ translate('followers') }}: {{ number_format($card['followers']) }}</p>@endif
                 <div class="lk-person__do">
+@isset($ownShop)
+                    <a class="lk-btn is-main" href="{{ $ownShop }}"><x-lk.icon name="store" />{{ translate('visit_their_small_shop') }}</a>
+@endisset
                     @if ($profile->shop)
                         <a class="lk-btn is-main" href="{{ route('vendor-shop', ['slug' => $profile->shop->slug]) }}"><x-lk.icon name="store" />{{ translate('see_the_goods_of_the_shop') }}</a>
                     @endif
@@ -30,7 +41,7 @@
             @include('web-views.profiles._picture', ['class' => 'lk-person__photo', 'width' => 430, 'height' => 500, 'early' => true])
         </header>
 
-        @if (count($lists) > 1)
+        @if (count($lists) > 1 && empty($smallShop))
             <nav class="lk-person__jump" aria-label="{{ translate('what_is_on_this_page') }}">
                 @foreach ($lists as $list)<a class="lk-chip" href="#list-{{ $list->id }}"><bdi>{{ $list->heading() }}</bdi></a>@endforeach
             </nav>
@@ -52,6 +63,11 @@
             </section>
         @endforeach
 
+@endif
+@isset($goods)
+        @include('web-views.profiles._storefront-goods')
+@endisset
+@if (($smallShop['search'] ?? '') === '')
         @if ($about)
             <section class="lk-person__about" aria-labelledby="lk-person-about">
                 <h2 id="lk-person-about">{{ translate('a_word_about_them') }}</h2>
@@ -59,6 +75,7 @@
             </section>
         @endif
 
+@endif
         @if ($lists->isNotEmpty())<p class="lk-person__sold">{{ translate('each_product_is_sold_and_sent_by_the_shop_named_on_it') }}</p>@endif
     </div>
 

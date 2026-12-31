@@ -16,6 +16,15 @@ final class ProfileSettingRegistry
         'product_showcase', 'video_profile', 'horizontal_compact', 'editorial', 'expandable', 'featured_campaign',
     ];
 
+    /** The colours a small shop of somebody may wear; the first is the look of the shop itself. What is made of each is written in `StorefrontLook`. */
+    public const COLOURS = ['shop', 'rose', 'plum', 'sea', 'clay', 'olive', 'night'];
+
+    /** The letters it may be written in: one house of letters, lighter or stronger. */
+    public const LETTERS = ['shop', 'fine', 'strong'];
+
+    /** What only a small shop of somebody wears. */
+    public const WORN_IN_A_STOREFRONT = ['look.colours', 'look.letters'];
+
     /** What turns the profiles or the way in on and off. Only the master role changes these. */
     public const SWITCHES = ['system', 'door'];
 
@@ -26,6 +35,7 @@ final class ProfileSettingRegistry
         'system.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'system'],
         'system.web' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'system'],
         'system.app' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'system'],
+        'system.storefronts' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'system'],
 
         // The way in for a person who looks after the own page, and the most any of them may change there, whatever is written beside their name.
         'door.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'door'],
@@ -48,14 +58,22 @@ final class ProfileSettingRegistry
         'content.products_max' => ['type' => 'int', 'default' => 60, 'min' => 1, 'max' => 200, 'scopes' => ['store', 'type', 'profile'], 'group' => 'content'],
         'content.chosen_by' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store', 'type', 'profile'], 'group' => 'content'],
 
+        // The page of somebody as a small shop of its own. It opens where both this and `system.storefronts` say so.
+        'storefront.open' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store', 'type', 'profile'], 'group' => 'storefront'],
+        'storefront.way_back' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store', 'type', 'profile'], 'group' => 'storefront'],
+
         'look.card' => ['type' => 'choice', 'default' => 'influencer_portrait', 'choices' => self::CARDS, 'scopes' => self::EVERY_STEP, 'group' => 'look'],
         'look.shape' => ['type' => 'choice', 'default' => 'arch', 'choices' => ['arch', 'round', 'soft', 'square', 'cut'], 'scopes' => self::EVERY_STEP, 'group' => 'look'],
         'look.ground' => ['type' => 'choice', 'default' => 'none', 'choices' => ['none', 'surface', 'tint', 'lamp', 'evening', 'gradient'], 'scopes' => self::EVERY_STEP, 'group' => 'look'],
         'look.align' => ['type' => 'choice', 'default' => 'start', 'choices' => ['start', 'centre'], 'scopes' => self::EVERY_STEP, 'group' => 'look'],
         'look.name_size' => ['type' => 'int', 'default' => 100, 'min' => 85, 'max' => 125, 'scopes' => self::EVERY_STEP, 'group' => 'look'],
+        'look.colours' => ['type' => 'choice', 'default' => 'shop', 'choices' => self::COLOURS, 'scopes' => self::EVERY_STEP, 'group' => 'look'],
+        'look.letters' => ['type' => 'choice', 'default' => 'shop', 'choices' => self::LETTERS, 'scopes' => self::EVERY_STEP, 'group' => 'look'],
 
         // What the shop allows the steps below it. Read last, so nothing written further down passes it.
         'limits.cards' => ['type' => 'multi_choice', 'default' => self::CARDS, 'choices' => self::CARDS, 'scopes' => ['store'], 'group' => 'limits'],
+        'limits.colours' => ['type' => 'multi_choice', 'default' => self::COLOURS, 'choices' => self::COLOURS, 'scopes' => ['store'], 'group' => 'limits'],
+        'limits.letters' => ['type' => 'multi_choice', 'default' => self::LETTERS, 'choices' => self::LETTERS, 'scopes' => ['store'], 'group' => 'limits'],
         'limits.products_max' => ['type' => 'int', 'default' => 200, 'min' => 1, 'max' => 200, 'scopes' => ['store'], 'group' => 'limits'],
     ];
 

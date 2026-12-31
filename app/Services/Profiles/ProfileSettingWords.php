@@ -16,6 +16,7 @@ final class ProfileSettingWords
             'directory' => translate('the_lists_of_people'),
             'show' => translate('what_is_shown_of_somebody'),
             'content' => translate('products_they_recommend'),
+            'storefront' => translate('a_small_shop_of_their_own'),
             'look' => translate('how_a_card_looks'),
             'limits' => translate('what_the_shop_allows'),
         };
@@ -48,6 +49,7 @@ final class ProfileSettingWords
             'system.on' => translate('the_profiles_are_on'),
             'system.web' => translate('shown_on_the_website'),
             'system.app' => translate('shown_in_the_app'),
+            'system.storefronts' => translate('people_may_have_a_small_shop_of_their_own'),
             'door.on' => translate('they_may_sign_in'),
             'door.applications' => translate('take_people_from_the_applications_to_sell'),
             'door.words' => translate('they_may_change_their_words'),
@@ -64,12 +66,18 @@ final class ProfileSettingWords
             'show.share' => translate('the_share_button_and_the_code'),
             'content.products_max' => translate('most_products_on_a_page'),
             'content.chosen_by' => translate('named_on_the_page_of_a_product_they_chose'),
+            'storefront.open' => translate('the_small_shop_is_open'),
+            'storefront.way_back' => translate('a_way_back_to_it_stands_in_the_basket_and_at_the_checkout'),
             'look.card' => translate('design_of_the_card'),
             'look.shape' => translate('shape_of_the_picture'),
             'look.ground' => translate('ground_of_the_card'),
             'look.align' => translate('side_of_the_words'),
             'look.name_size' => translate('size_of_the_name_in_percent'),
+            'look.colours' => translate('colours_of_the_small_shop'),
+            'look.letters' => translate('letters_of_the_small_shop'),
             'limits.cards' => translate('designs_that_may_be_chosen'),
+            'limits.colours' => translate('colours_that_may_be_chosen'),
+            'limits.letters' => translate('letters_that_may_be_chosen'),
             'limits.products_max' => translate('no_page_shows_more_products_than'),
         };
     }
@@ -78,11 +86,17 @@ final class ProfileSettingWords
     {
         return match (true) {
             is_bool($value) => $value ? translate('Yes') : translate('No'),
-            is_array($value) => sideBySide(array_map(self::card(...), $value)),
+            is_array($value) => sideBySide(array_map(static fn (string $one): string => self::oneOf($key, $one), $value)),
             $key === 'look.card' => self::card($value),
             is_int($value) => (string) $value,
             default => self::choice($value),
         };
+    }
+
+    /** One answer of a list of what may be chosen. */
+    public static function oneOf(string $key, string $value): string
+    {
+        return $key === 'limits.cards' ? self::card($value) : self::choice($value);
     }
 
     public static function card(string $card): string
@@ -145,6 +159,15 @@ final class ProfileSettingWords
             'gradient' => translate('ground_gradient'),
             'start' => translate('words_at_the_start'),
             'centre' => translate('words_in_the_middle'),
+            'shop' => translate('as_the_shop_has_it'),
+            'rose' => translate('colour_rose'),
+            'plum' => translate('colour_plum'),
+            'sea' => translate('colour_sea'),
+            'clay' => translate('colour_clay'),
+            'olive' => translate('colour_olive'),
+            'night' => translate('colour_night_blue'),
+            'fine' => translate('letters_fine'),
+            'strong' => translate('letters_strong'),
         };
     }
 }

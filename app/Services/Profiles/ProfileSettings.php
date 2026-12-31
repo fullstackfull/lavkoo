@@ -90,11 +90,20 @@ class ProfileSettings
         ]);
     }
 
+    /** @return list<string> the answers a choice may be given here: those the shop allows, and its own look always */
+    public function choicesOf(string $key): array
+    {
+        $limit = ['look.card' => 'limits.cards', 'look.colours' => 'limits.colours', 'look.letters' => 'limits.letters'][$key] ?? null;
+        $choices = ProfileSettingRegistry::of($key)['choices'];
+
+        return $limit === null ? $choices : array_values(array_filter($choices, fn (string $choice): bool => $choice === 'shop' || in_array($choice, $this->limit($limit), true)));
+    }
+
     private function withinTheLimits(string $key, mixed $value): mixed
     {
         return match ($key) {
             'content.products_max' => min($value, $this->limit('limits.products_max')),
-            'look.card' => in_array($value, $cards = $this->limit('limits.cards'), true) ? $value : $cards[0],
+            'look.card', 'look.colours', 'look.letters' => in_array($value, $choices = $this->choicesOf($key), true) ? $value : $choices[0],
             default => $value,
         };
     }

@@ -11,7 +11,8 @@
     $__first = $aboveTheFold ?? false;
     $__further = $__card->furtherPictures(product: $product);
     $__liked = in_array($product->id, $wishlisted ?? [], true);
-    $__address = route('product', $product->slug);
+    // In the small shop of somebody a product has its page in there.
+    $__address = $product->address_inside ?? route('product', $product->slug);
 
     $__unitPrice = (float) $product->unit_price;
     $__price = getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'value');

@@ -72,6 +72,9 @@
 
     {{-- A theme on the signature engine: its tokens, its style sheet and the visitor's own light or dark, over everything above. --}}
     @php($__experience = $__themeSettings['experience'] ?? null)
+@if ($__experience && isset($smallShop))
+@php($__experience = app(\App\Services\Profiles\StorefrontLook::class)->worn(experience: $__experience, of: $smallShop['profile']))
+@endif
     @if($__experience)
         @include('partials.experience.head', ['experience' => $__experience])
     @endif
@@ -99,8 +102,11 @@
 @include('layouts.front-end.partials._quick-view-modal')
 @include('layouts.front-end.partials.modal._buy-now')
 
-@include('layouts.front-end.partials._header')
+@include(isset($smallShop) ? 'web-views.profiles._storefront-head' : 'layouts.front-end.partials._header')
 @include('layouts.front-end.partials._alert-message')
+@if ($__cameFrom = isset($smallShop) ? null : app(\App\Services\Profiles\StorefrontVisit::class)->seenOn(request()))
+@include('web-views.profiles._way-back', ['from' => $__cameFrom])
+@endif
 
 @if(isset($isMobile) && $isMobile)
     <div id="app-banner" class="lk-app-banner">
@@ -187,6 +193,7 @@
 <span id="storage-flash-deals" data-value="{{ $web_config['flash_deals']['start_date'] ?? '' }}"></span>
 <span id="exceeds10MBSizeLimit" data-text="{{ translate('File_exceeds_10MB_size_limit') }}"></span>
 <span id="imageUploadMaxSize" data-max-size="{{ getFileUploadMaxSize() }}"></span>
+@includeWhen(isset($smallShop), 'web-views.profiles._storefront-basket')
 @include('layouts.front-end.partials._footer')
 @include('layouts.front-end.partials.modal._dynamic-modals')
 
@@ -379,7 +386,7 @@
 @endif
 
 @if($__experience)
-    @include('partials.experience.mobile-nav')
+    @includeUnless(isset($smallShop), 'partials.experience.mobile-nav')
     <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/signature.js') }}" defer></script>
 @endif
 

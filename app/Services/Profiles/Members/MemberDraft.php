@@ -74,11 +74,17 @@ class MemberDraft
     /** @param array<array-key, mixed> $sent keys of the look; what the shop does not allow is left out */
     public function writeLook(MemberPrincipal $member, array $sent): void
     {
-        $this->write(member: $member, part: 'look', value: function () use ($sent): array {
+        $this->write(member: $member, part: 'look', value: function (array $kept) use ($sent): array {
             $look = array_filter(ProfileSettingRegistry::clean(values: $sent, scope: 'profile'), static fn (string $key): bool => str_starts_with($key, 'look.'), ARRAY_FILTER_USE_KEY);
+            foreach (['look.card', ...ProfileSettingRegistry::WORN_IN_A_STOREFRONT] as $key) {
+                if (isset($look[$key]) && !in_array($look[$key], $this->settings->choicesOf($key), true)) {
+                    unset($look[$key]);
+                }
+            }
 
-            return in_array($look['look.card'] ?? null, [null, ...$this->settings->get('limits.cards')], true) ? $look : array_diff_key($look, ['look.card' => 1]);
-        });
+            // What a small shop wears is asked for only while there are small shops, and stays as it was when it was not asked for.
+            return $look + array_intersect_key(array_diff_key($kept, $sent), array_flip(ProfileSettingRegistry::WORN_IN_A_STOREFRONT));
+        }, now: $this->page->lookOf($member->profile));
     }
 
     /** @param array<string, mixed> $sent one list, a new one where $id is null */

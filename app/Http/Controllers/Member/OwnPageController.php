@@ -57,9 +57,10 @@ class OwnPageController extends Controller
     public function look(Request $request, ProfileSettings $settings): View
     {
         $member = MemberPrincipal::of($request);
+        $unworn = $settings->get('system.storefronts') ? [] : ProfileSettingRegistry::WORN_IN_A_STOREFRONT;
 
         return $this->show($request, 'look', [
-            'keys' => array_filter(ProfileSettingRegistry::at('profile'), static fn (array $rule): bool => $rule['group'] === 'look'),
+            'keys' => array_filter(ProfileSettingRegistry::at('profile'), static fn (array $rule, string $key): bool => $rule['group'] === 'look' && !in_array($key, $unworn, true), ARRAY_FILTER_USE_BOTH),
             'values' => $this->content($member)['look'] ?? $this->would->lookOf($member->profile),
             'above' => static fn (string $key): array => $settings->explain(key: $key, typeId: $member->profile->type_id),
             'allowed' => $settings->get('limits.cards'),
