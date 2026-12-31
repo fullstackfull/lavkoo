@@ -19,7 +19,7 @@
                 @php($__shown = $__holds($category, 0))
                 <li @class(['is-open' => $__shown])>
                     <a href="{{ $__to($category, 0) }}" data-lk-keeps @if ($__open[0] === (int) $category['id']) aria-current="true" @endif>
-                        <img loading="lazy" width="32" height="40" src="{{ getStorageImages(path: $category->icon_full_url, type: 'category') }}" alt=""><span dir="auto">{{ $category['name'] }}</span>
+                        <img loading="lazy" width="32" height="40" {{ sizedPicture(getStorageImages(path: $category->icon_full_url, type: 'category'), sizes: '32px') }} alt=""><span dir="auto">{{ $category['name'] }}</span>
                     </a>
                     @if ($category->childes->isNotEmpty())
                         <button type="button" data-lk-unfold aria-expanded="{{ $__shown ? 'true' : 'false' }}" aria-controls="collapse-{{ $category['id'] }}" aria-label="{{ translate('sub_categories') }}: {{ $category['name'] }}"><x-lk.icon name="chevron-down" /></button>

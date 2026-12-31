@@ -2,6 +2,7 @@
 
 namespace App\Services\Theme\Studio;
 
+use App\Services\Media\UploadedPictures;
 use GdImage;
 use Illuminate\Contracts\Filesystem\Filesystem;
 
@@ -22,11 +23,11 @@ final class PictureSizes
     /** What a pixel takes while a picture and a copy of it are held in memory. */
     private const BYTES_PER_PIXEL = 9;
 
-    /** @return array{width: int, height: int, srcset: string}|null null for an address this class did not name */
+    /** @return array{width: int, height: int, srcset: string}|null null for an address that tells no size and has no copies */
     public static function of(?string $address): ?array
     {
         if (preg_match(self::NAME, (string) $address, $said) !== 1) {
-            return null;
+            return UploadedPictures::of($address);
         }
 
         $copies = array_map(static fn (int $width): string => "{$said[1]}.w{$width}.webp {$width}w", self::widthsBelow((int) $said[2]));
@@ -67,6 +68,19 @@ final class PictureSizes
         }
 
         return $path;
+    }
+
+    /**
+     * The picture in each of these widths, by width. Nothing for one that cannot be opened here.
+     *
+     * @param  array<int, int>  $widths
+     * @return array<int, string>
+     */
+    public function narrower(string $bytes, string $extension, array $widths): array
+    {
+        $picture = $this->open(bytes: $bytes, extension: $extension === 'jpeg' ? 'jpg' : $extension);
+
+        return $picture === null ? [] : array_map(fn (int $width): string => $this->webp(imagescale($picture, $width, -1, IMG_BICUBIC)), array_combine($widths, $widths));
     }
 
     /**

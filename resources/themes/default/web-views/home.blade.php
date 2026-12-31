@@ -169,7 +169,7 @@
                     @include('theme-sections.partials.heading', ['s' => [], 'head' => ['title' => translate('brands'), 'way' => route('brands'), 'said' => translate('all_brands')]])
                     <div class="ml-rail" id="ml-home-brands">
                         @foreach ($brands->take(15)->filter(fn ($brand): bool => !empty($brand['slug'])) as $brand)
-                            <a href="{{ route('brand-products', ['slug' => $brand['slug']]) }}" class="ml-brand"><img src="{{ getStorageImages(path: $brand->image_full_url, type: 'brand') }}" alt="{{ $brand->image_alt_text ?: $brand->name }}" width="160" height="80" loading="lazy" decoding="async"></a>
+                            <a href="{{ route('brand-products', ['slug' => $brand['slug']]) }}" class="ml-brand"><img {{ sizedPicture(getStorageImages(path: $brand->image_full_url, type: 'brand'), sizes: '160px') }} alt="{{ $brand->image_alt_text ?: $brand->name }}" width="160" height="80" loading="lazy" decoding="async"></a>
                         @endforeach
                     </div>
                 </div>

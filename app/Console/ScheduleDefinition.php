@@ -86,6 +86,8 @@ class ScheduleDefinition
 
         // The map search engines read. It walks every page of the shop, which takes minutes, so it does not hold up the minute it starts in.
         $schedule->command('sitemap:write')->dailyAt('04:50')->withoutOverlapping(60)->runInBackground();
+        // The smaller copies of pictures uploaded before there were any, or by an import. A part each time, so a large shop is done within days and never held up.
+        $schedule->command('pictures:sizes')->everyTwoHours(40)->withoutOverlapping(60)->runInBackground();
 
         // Reconcile the storefront search index against the catalogue in case a bulk import bypassed the
         // model observer that keeps it fresh in realtime.

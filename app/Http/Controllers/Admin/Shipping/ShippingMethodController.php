@@ -12,11 +12,13 @@ use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeShippingToStaffCountries;
 use App\Http\Requests\Admin\ShippingMethodRequest;
+use App\Models\ShippingMethod;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use App\Services\CategoryShippingCostService;
 use App\Services\DeliverySyria\MethodOfTheCourier;
+use App\Services\Language\WordsInOtherLanguages;
 use App\Services\Markets\NewMarketShipping;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Storefront\StorefrontShippingMethods;
@@ -40,6 +42,7 @@ class ShippingMethodController extends BaseController
      * @param BusinessSettingRepositoryInterface $businessSettingRepo
      * @param NewMarketShipping $newMarkets
      * @param MethodOfTheCourier $courier
+     * @param WordsInOtherLanguages $words
      */
     public function __construct(
         private readonly ShippingMethodRepositoryInterface       $shippingMethodRepo,
@@ -52,6 +55,7 @@ class ShippingMethodController extends BaseController
         private readonly BusinessSettingRepositoryInterface      $businessSettingRepo,
         private readonly NewMarketShipping                       $newMarkets,
         private readonly MethodOfTheCourier                      $courier,
+        private readonly WordsInOtherLanguages                   $words,
     )
     {
         // A shipping method belongs to a market, so editing, switching off or deleting one is an act in that market: an employee restricted
@@ -123,8 +127,9 @@ class ShippingMethodController extends BaseController
             return redirect()->route('admin.business-settings.shipping-method.index');
         }
 
-        $this->shippingMethodRepo->add($this->courier->columnsOf(chosen: $request->carriedBy())
+        $method = $this->shippingMethodRepo->add($this->courier->columnsOf(chosen: $request->carriedBy())
             + $this->shippingMethodService->addShippingMethodData(request: $request, addedBy: 'admin', market: $market));
+        $this->words->keep(model: $method, fields: ShippingMethod::WORDS, request: $request);
 
         updateSetupGuideCacheKey(key: 'shipping_method', panel: 'admin');
         ToastMagic::success(translate('successfully_added'));
@@ -190,6 +195,7 @@ class ShippingMethodController extends BaseController
             pricedIn: $method?->{StorefrontShippingMethods::COLUMN},
         );
         $this->shippingMethodRepo->update(id: $id, data: $this->courier->columnsOf(chosen: $request->carriedBy(), method: $method) + $data);
+        $this->words->keep(model: $method, fields: ShippingMethod::WORDS, request: $request);
         $this->categoryShippingRepo->updateWhere(params: ['shipping_method_id' => $id], data: ['shipping_cost' => $data['cost']]);
         updateSetupGuideCacheKey(key: 'shipping_method', panel: 'admin');
         ToastMagic::success(translate('successfully_updated'));

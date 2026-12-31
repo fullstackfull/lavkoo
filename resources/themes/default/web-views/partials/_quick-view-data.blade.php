@@ -41,5 +41,5 @@
         showPhotographs("#quick-view .quickviewSlider2", "#quick-view .quickviewSliderThumb2", "#quick-view .swiper-quickview-button-next", "#quick-view .swiper-quickview-button-prev");
     }
 
-    window.lkNeeds('swiper').then(initSliderWithZoom);
+    (document.querySelector('#quick-view .lk-show.has-many') ? window.lkNeeds('swiper') : Promise.resolve()).then(initSliderWithZoom);
 </script>

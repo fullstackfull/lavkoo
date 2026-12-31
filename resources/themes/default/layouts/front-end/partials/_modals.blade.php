@@ -5,7 +5,7 @@
             <div class="modal-content">
                 <button type="button" class="lk-window__shut" data-dismiss="modal" aria-label="{{ translate('Close') }}"><x-lk.icon name="close" /></button>
                 <div class="lk-popup__picture get-view-by-onclick" data-link="{{ $__market->linkOnThisPage(link: $web_config['popup_banner']['url']) }}">
-                    <img alt="" src="{{ getStorageImages(path: $web_config['popup_banner']['photo_full_url'], type: 'banner') }}">
+                    <img alt="" {{ sizedPicture(getStorageImages(path: $web_config['popup_banner']['photo_full_url'], type: 'banner'), sizes: '(max-width: 767.98px) 100vw, 1200px') }}>
                 </div>
             </div>
         </div>

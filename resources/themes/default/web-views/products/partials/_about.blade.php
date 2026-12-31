@@ -7,7 +7,7 @@
 <header class="lk-item__about">
     @if ($brand)
         <a class="lk-item__brand" href="{{ $brandPage }}">
-            @if ($isPage && $brand->image)<img src="{{ getStorageImages(path: $brand->image_full_url, type: 'brand') }}" alt="" width="34" height="34">@endif
+            @if ($isPage && $brand->image)<img {{ sizedPicture(getStorageImages(path: $brand->image_full_url, type: 'brand'), sizes: '34px') }} alt="" width="34" height="34">@endif
             <bdi>{{ $brand->name }}</bdi>
         </a>
     @endif

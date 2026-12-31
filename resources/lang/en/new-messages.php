@@ -25573,4 +25573,8 @@ return [
 	'phone_key_theme_versions' => 'Read the versions of a design',
 	'phone_key_theme_publication' => 'Publish a design to customers',
 	'phone_key_theme_restoration' => 'Bring an earlier design back',
+	'the_connection_is_back' => 'The connection is back',
+	'in_the_other_languages' => 'In the other languages',
+	'what_is_written_on_the_picture' => 'What is written on the picture',
+	'a_second_line' => 'A second line',
 ];

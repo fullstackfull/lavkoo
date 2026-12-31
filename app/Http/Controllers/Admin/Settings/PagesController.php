@@ -12,6 +12,7 @@ use App\Models\BusinessPage;
 use App\Services\BusinessPageService;
 use App\Services\Fulfillment\Support\ArabicText;
 use App\Services\Seo\SlugRedirectSuggester;
+use App\Services\Language\WordsInOtherLanguages;
 use App\Traits\UpdateClass;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -32,6 +33,7 @@ class PagesController extends BaseController
         private readonly AttachmentRepositoryInterface      $attachmentRepo,
         private readonly BusinessPageService                $businessPageService,
         private readonly SlugRedirectSuggester              $slugRedirects,
+        private readonly WordsInOtherLanguages              $words,
     )
     {
     }
@@ -77,6 +79,7 @@ class PagesController extends BaseController
     {
         $data = $this->businessPageService->getPageAddData(request: $request);
         $businessPage = $this->businessPageRepo->add(data: $data);
+        $this->words->keep(model: $businessPage, fields: BusinessPage::WORDS, request: $request);
 
         if ($request->hasFile('banner')) {
             $attachmentData = $this->businessPageService->getPageAttachmentAddData(request: $request, page: $businessPage);
@@ -103,6 +106,7 @@ class PagesController extends BaseController
         $data = $this->businessPageService->getPageUpdateData(request: $request);
         $this->businessPageRepo->updateWhere(params: ['id' => $request['id']], data: $data);
         $this->slugRedirects->suggest(entityType: 'page', oldSlug: $oldSlug, newSlug: $data['slug']);
+        $this->words->keep(model: $this->businessPageRepo->getFirstWhere(params: ['id' => $request['id']]), fields: BusinessPage::WORDS, request: $request);
 
         if ($request->hasFile('banner')) {
             $oldImage = $this->attachmentRepo->getFirstWhere(params: [

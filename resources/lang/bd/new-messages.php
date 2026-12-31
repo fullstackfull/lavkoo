@@ -14893,4 +14893,9 @@ return [
 	'phone_key_theme_versions' => 'নকশার সংস্করণ দেখা',
 	'phone_key_theme_publication' => 'গ্রাহকদের জন্য নকশা প্রকাশ',
 	'phone_key_theme_restoration' => 'আগের নকশা ফিরিয়ে আনা',
+	'the_connection_is_back' => 'ইন্টারনেট সংযোগ ফিরে এসেছে',
+	'in_the_other_languages' => 'অন্য ভাষাগুলোতে',
+	'what_is_written_on_the_picture' => 'ছবির উপর যা লেখা থাকে',
+	'a_second_line' => 'দ্বিতীয় লাইন',
+	'the_text_in' => 'যে ভাষায় লেখা',
 ];

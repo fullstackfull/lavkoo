@@ -12,10 +12,12 @@ use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopePromotionsToStaffCountries;
 use App\Http\Requests\Admin\BannerAddRequest;
 use App\Http\Requests\Admin\BannerUpdateRequest;
+use App\Models\Banner;
 use App\Services\Banner\BannersByTheirPlace;
 use App\Services\Banner\WhatABannerOpens;
 use App\Services\BannerService;
 use App\Services\CategoryService;
+use App\Services\Language\WordsInOtherLanguages;
 use App\Services\Storefront\BannerMarkets;
 use App\Services\Staff\PickerChoices;
 use App\Traits\FileManagerTrait;
@@ -41,6 +43,7 @@ class BannerController extends BaseController
         private readonly BrandRepositoryInterface    $brandRepo,
         private readonly ProductRepositoryInterface  $productRepo,
         private readonly BannerService               $bannerService,
+        private readonly WordsInOtherLanguages       $words,
         private readonly CategoryService             $categoryService,
         private readonly BannerMarkets               $markets,
         private readonly BannersByTheirPlace         $bannersByTheirPlace,
@@ -249,6 +252,7 @@ class BannerController extends BaseController
 
         $data = $this->bannerService->getProcessedData(request: $request, bannerUrl: $banner['banner_url']);
         $savedBanner = $this->bannerRepo->add(data: $data);
+        $this->words->keep(model: $savedBanner, fields: Banner::WORDS, request: $request);
         $this->markets->apply($savedBanner, $this->markets->accepted($request->input(BannerMarkets::FIELD)));
         ToastMagic::success(translate('banner_added_successfully'));
         return redirect()->route('admin.banner.list');
@@ -350,6 +354,7 @@ class BannerController extends BaseController
             mobileImage: $banner['mobile_photo'],
         );
         $this->bannerRepo->update(id: $banner['id'], data: $data);
+        $this->words->keep(model: $banner, fields: Banner::WORDS, request: $request);
 
         if ($markets !== null) {
             $this->markets->runIn(promotion: $banner, markets: $markets);

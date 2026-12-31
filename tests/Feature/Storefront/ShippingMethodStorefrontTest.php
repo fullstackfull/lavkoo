@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 use Tests\Support\BuildsStorefrontMoneyWorld;
+use Tests\Support\BuildsTranslations;
 use Tests\TestCase;
 
 /**
@@ -25,7 +26,7 @@ use Tests\TestCase;
  */
 class ShippingMethodStorefrontTest extends TestCase
 {
-    use BuildsStorefrontMoneyWorld;
+    use BuildsStorefrontMoneyWorld, BuildsTranslations;
 
     private const SAUDI = 'SA';
 
@@ -36,6 +37,14 @@ class ShippingMethodStorefrontTest extends TestCase
         parent::setUp();
 
         $this->buildShippingMethods();
+        $this->buildTranslationsTable();
+        Schema::dropIfExists('business_settings');
+        Schema::create('business_settings', static function (Blueprint $table): void {
+            $table->id();
+            $table->string('type');
+            $table->longText('value');
+            $table->timestamps();
+        });
         app(StorefrontShippingMethods::class)->forget();
     }
 
@@ -43,6 +52,8 @@ class ShippingMethodStorefrontTest extends TestCase
     {
         $this->dropStorefrontMoneyWorld();
         Schema::dropIfExists('shipping_methods');
+        Schema::dropIfExists('translations');
+        Schema::dropIfExists('business_settings');
         parent::tearDown();
     }
 

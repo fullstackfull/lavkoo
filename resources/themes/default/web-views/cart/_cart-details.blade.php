@@ -49,7 +49,7 @@
                         @if ($shop)
                             <label class="lk-tick"><input type="checkbox" class="shop-head-check" autocomplete="off" aria-label="{{ translate('select_all') }}: {{ $shop->name }}"><span class="lk-tick__mark" aria-hidden="true"><x-lk.icon name="check" /></span></label>
                             <a class="lk-basket__name" href="{{ route('vendor-shop', ['slug' => $shop->slug]) }}">
-                                <img src="{{ getStorageImages(path: $shop->image_full_url, type: 'shop') }}" alt="" width="40" height="40" loading="lazy" decoding="async"><b>{{ $shop->name }}</b><x-lk.icon name="arrow-end" size="16" :directional="true" />
+                                <img {{ sizedPicture(getStorageImages(path: $shop->image_full_url, type: 'shop'), sizes: '40px') }} alt="" width="40" height="40" loading="lazy" decoding="async"><b>{{ $shop->name }}</b><x-lk.icon name="arrow-end" size="16" :directional="true" />
                             </a>
                         @else
                             <span class="lk-basket__name is-gone"><x-lk.icon name="store" /><b>{{ translate('vendor_not_available') }}</b></span>

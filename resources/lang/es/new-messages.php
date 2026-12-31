@@ -22070,4 +22070,9 @@ return [
 	'phone_key_theme_versions' => 'Leer las versiones de un diseño',
 	'phone_key_theme_publication' => 'Publicar un diseño para los clientes',
 	'phone_key_theme_restoration' => 'Recuperar un diseño anterior',
+	'the_connection_is_back' => 'La conexión ha vuelto',
+	'in_the_other_languages' => 'En los demás idiomas',
+	'what_is_written_on_the_picture' => 'Lo que se lee sobre la imagen',
+	'a_second_line' => 'Una segunda línea',
+	'the_text_in' => 'Texto en',
 ];

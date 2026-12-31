@@ -14,7 +14,7 @@
   .ml-hero__slide:not(.is-drawn) { --lk-ink: var(--lk-said); .ml-hero__cap .ml-btn { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--lk-said) 46%, transparent); }
     .ml-hero__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to left, color-mix(in srgb, var(--lk-evening-ink) calc(var(--lk-over) * 1.6), transparent), color-mix(in srgb, var(--lk-evening-ink) calc(var(--lk-over) * .5), transparent) 70%); }
     &.is-left .ml-hero__media::after { transform: scaleX(-1); } &.is-center .ml-hero__media::after { background: color-mix(in srgb, var(--lk-evening-ink) calc(var(--lk-over) * 1.2), transparent); }
-    @media (max-width: 767.98px) { position: relative; justify-content: flex-end; min-height: calc(var(--lk-photo) * 1.25 + var(--lk-under)); padding-bottom: 18px; .ml-hero__media.ml-hero__media { position: absolute; inset: 0; height: auto; margin: 0; -webkit-mask: none; &::after { background: linear-gradient(to top, color-mix(in srgb, var(--lk-evening-ink) calc(var(--lk-over) * 2.2), transparent), color-mix(in srgb, var(--lk-evening-ink) calc(var(--lk-over) * .4), transparent) 80%); } } .ml-hero__cap.ml-hero__cap { margin-top: 40svh; } } }
+    @media (max-width: 767.98px) { position: relative; justify-content: flex-end; min-height: min(calc(var(--lk-photo) * 1.25 + var(--lk-under)), calc(100svh - 92px - var(--lk-bars, 86px))); padding-bottom: 18px; .ml-hero__media.ml-hero__media { position: absolute; inset: 0; height: auto; margin: 0; -webkit-mask: none; &::after { background: linear-gradient(to top, color-mix(in srgb, var(--lk-evening-ink) calc(var(--lk-over) * 2.2), transparent), color-mix(in srgb, var(--lk-evening-ink) calc(var(--lk-over) * .4), transparent) 80%); } } .ml-hero__cap.ml-hero__cap { margin-top: 26svh; } } }
 }
 
 body.lk .ml-hero {
@@ -102,7 +102,8 @@ body.lk .tbs.is-opening { padding-top: 0 !important; .ml-hero { --lk-under: calc
     .is-center { background: var(--lk-surface-alt); align-items: end; .ml-hero__media { bottom: 50%; } }
   }
 }
-// All picture. The words are written on it in the colour the merchant chose, over as much shade as he asked for.
+// All picture. The words are written on it in the colour the merchant chose, over as much shade as he asked for. On a phone it ends above the bar under the thumb,
+// under a strip of two lines (92px) too, so the way in is seen without scrolling.
 @include hero(immersive) { @include on-the-picture; }
 @include hero(fullscreen) { --lk-tall: calc(100svh - var(--lk-top)); .ml-hero__slide { align-items: end; padding-block-end: 96px; } @include on-the-picture; }
 // Words in the middle, the photograph rising out of the ground beneath them.

@@ -349,7 +349,7 @@ class StorefrontThemeBannerCardsTest extends TestCase
 
     // ---- what the narrowing costs, and what it does when it cannot be read -----------------------------------------------------------------
 
-    /** @return list<string> the text of every statement the callback ran, without the quotes each engine puts around a name and without the questions it asks the schema */
+    /** @return list<string> the text of every statement the callback ran, without the quotes each engine puts around a name and without the questions it asks the schema and the settings, which are kept */
     private function statementsOf(callable $callback): array
     {
         $connection = DB::connection();
@@ -360,7 +360,7 @@ class StorefrontThemeBannerCardsTest extends TestCase
 
         $statements = array_map(static fn (string $statement): string => str_replace(['"', '`'], '', $statement), array_column($connection->getQueryLog(), 'query'));
 
-        return array_values(array_filter($statements, static fn (string $statement): bool => preg_match('/pragma|information_schema|sqlite_master/', $statement) !== 1));
+        return array_values(array_filter($statements, static fn (string $statement): bool => preg_match('/pragma|information_schema|sqlite_master|from business_settings/', $statement) !== 1));
     }
 
     /**
@@ -384,7 +384,7 @@ class StorefrontThemeBannerCardsTest extends TestCase
             $this->readsOfTheBanners($statements),
             'the switched-off storefront reads its banners once, as it did before any of this was written',
         );
-        $this->assertCount(2, $statements, "the banner read and the one that loads their images, and nothing else:\n" . implode("\n", $statements));
+        $this->assertCount(3, $statements, "the banner read, the one that loads their images and the one that loads their words, and nothing else:\n" . implode("\n", $statements));
     }
 
     public function test_the_storefront_narrows_the_banners_in_the_read_that_fetches_them_and_not_by_reading_every_banner_of_the_shop(): void
@@ -396,7 +396,7 @@ class StorefrontThemeBannerCardsTest extends TestCase
 
         $this->assertCount(1, $this->readsOfTheBanners($statements), "the banners are read once, not once to narrow them and once to fetch them:\n" . implode("\n", $statements));
         $this->assertStringContainsString('from products', $this->readsOfTheBanners($statements)[0], 'the storefront narrows the read itself, so the limit counts the banners it may show');
-        $this->assertCount(2, $statements, "the banner read and the one that loads their images, and nothing else:\n" . implode("\n", $statements));
+        $this->assertCount(3, $statements, "the banner read, the one that loads their images and the one that loads their words, and nothing else:\n" . implode("\n", $statements));
     }
 
     public function test_a_section_draws_nothing_rather_than_another_countrys_banner_when_the_read_that_narrows_it_cannot_be_answered(): void

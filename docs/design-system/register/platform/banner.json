@@ -7,7 +7,7 @@
         "forms": [
             "admin.banner.update"
         ],
-        "fields": 13,
+        "fields": 16,
         "uploads": 2,
         "old look": 0,
         "state": "composed",
@@ -42,7 +42,7 @@
             "admin.banner.store",
             "to its own address"
         ],
-        "fields": 15,
+        "fields": 18,
         "uploads": 2,
         "old look": 0,
         "state": "composed",

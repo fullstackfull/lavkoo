@@ -14,7 +14,9 @@ use App\Http\Controllers\BaseController;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use App\Http\Requests\Vendor\ShippingMethodRequest;
+use App\Models\ShippingMethod as WayOfSending;
 use App\Services\CategoryShippingCostService;
+use App\Services\Language\WordsInOtherLanguages;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\ShippingMethodService;
 use App\Services\Storefront\StorefrontShippingMethods;
@@ -45,6 +47,7 @@ class ShippingMethodController extends BaseController
         private readonly ShippingTypeRepositoryInterface         $shippingTypeRepo,
         private readonly SellerMarketScope                       $sellerMarketScope,
         private readonly StorefrontShippingMethods               $storefrontShippingMethods,
+        private readonly WordsInOtherLanguages                   $words,
     )
     {
     }
@@ -106,7 +109,8 @@ class ShippingMethodController extends BaseController
             return redirect()->back()->withInput();
         }
         $market = $recordsItsMarket ? $this->sellerMarketScope->marketOfANewRow() : null;
-        $this->shippingMethodRepo->add($this->shippingMethodService->addShippingMethodData(request: $request, addedBy: 'seller', market: $market));
+        $method = $this->shippingMethodRepo->add($this->shippingMethodService->addShippingMethodData(request: $request, addedBy: 'seller', market: $market));
+        $this->words->keep(model: $method, fields: WayOfSending::WORDS, request: $request);
         ToastMagic::success(translate('Order_wise_shipping_method_added_successfully'));
         return redirect()->back();
     }
@@ -153,6 +157,7 @@ class ShippingMethodController extends BaseController
             return redirect()->route(ShippingMethod::INDEX[ROUTE]);
         }
         $this->shippingMethodRepo->update(id: $id, data: $this->shippingMethodService->addShippingMethodData(request: $request, addedBy: 'seller'));
+        $this->words->keep(model: $this->shippingMethodRepo->getFirstWhere(params: ['id' => $id]), fields: WayOfSending::WORDS, request: $request);
         $this->categoryShippingRepo->updateWhere(params: ['shipping_method_id' => $id], data: ['shipping_cost' => currencyConverter($request['cost'])]);
         ToastMagic::success(translate('Shipping_method_status_updated_successfully'));
         return redirect()->route(ShippingMethod::INDEX[ROUTE]);

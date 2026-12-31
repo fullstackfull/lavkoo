@@ -19,7 +19,7 @@
                     <div class="swiper-slide" data-color="{{ $photograph['shade'] }}">
                         <div class="easyzoom easyzoom--overlay">
                             <a href="{{ $photograph['path'] }}" aria-label="{{ translate($isPage ? 'enlarge_the_photo' : 'photo') }} {{ $loop->iteration }}">
-                                <img src="{{ $photograph['path'] }}" alt="{{ $product->name }}" width="800" height="800" @if ($loop->first) fetchpriority="high" @else loading="lazy" @endif>
+                                <img {{ sizedPicture($photograph['path'], sizes: '(max-width: 767.98px) 90vw, 600px') }} alt="{{ $product->name }}" width="800" height="800" @if ($loop->first) fetchpriority="high" @else loading="lazy" @endif>
                             </a>
                         </div>
                     </div>
@@ -41,7 +41,7 @@
             <div class="swiper-wrapper">
                 @foreach ($photographs as $photograph)
                     <div class="swiper-slide">
-                        <button type="button" data-lk-photo="{{ $loop->index }}" aria-label="{{ translate('photo') }} {{ $loop->iteration }}"><img src="{{ $photograph['path'] }}" alt="" width="84" height="100" loading="lazy"></button>
+                        <button type="button" data-lk-photo="{{ $loop->index }}" aria-label="{{ translate('photo') }} {{ $loop->iteration }}"><img {{ sizedPicture($photograph['path'], sizes: '84px') }} alt="" width="84" height="100" loading="lazy"></button>
                     </div>
                 @endforeach
             </div>

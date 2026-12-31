@@ -19,22 +19,21 @@
     @php([$ownTabIcon, $ownHomeScreenIcon] = [getStorageImages(path: null, type: 'own-icon'), getStorageImages(path: null, type: 'own-app-icon')])
     <link rel="apple-touch-icon" href="{{ $web_config['fav_icon']['path'] ?? $ownHomeScreenIcon ?? '' }}">
     <link rel="icon" href="{{ $web_config['fav_icon']['path'] ?? $ownTabIcon ?? '' }}">
-    <link rel="stylesheet" media="screen" href="{{ theme_asset(path: 'public/assets/front-end/css/theme.css') }}">
+    <link rel="stylesheet" media="screen" href="{{ theme_asset(path: 'public/assets/front-end/css/first-base.min.css') }}">
+    <x-lk.later-sheet path="public/assets/front-end/css/rest-base.min.css" media="screen" />
     <noscript id="on-demand">
         <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/font-awesome.min.css') }}">
         <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/back-end/vendor/icon-set/style.css') }}">
     </noscript>
     <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/back-end/css/toastr.css') }}"/>
-    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/master.css') }}"/>
     <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/roboto-font.css')  }}">
 
     @stack('css_or_js')
 
     @include(VIEW_FILE_NAMES['robots_meta_content_partials'], ['pictureOfTheShop' => \App\Services\Seo\PictureOnASharedLink::firstOf()])
 
-    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/home.css') }}"/>
-    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/responsive1.css') }}"/>
-    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/style.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/first-look.min.css') }}">
+    <x-lk.later-sheet path="public/assets/front-end/css/rest-look.min.css" />
 
     <style>
         :root {
@@ -62,7 +61,8 @@
         }
     </style>
 
-    <link rel="stylesheet" href="{{theme_asset(path: 'public/assets/front-end/css/custom.css')}}">
+    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/first-custom.min.css') }}">
+    <x-lk.later-sheet path="public/assets/front-end/css/rest-custom.min.css" />
 
     @php($settings = app(StorefrontThemeRenderer::class)->publishedGlobalSettings(app(ThemeManager::class)))
     @if($look = $settings['experience'] ?? null)
@@ -140,11 +140,10 @@
 <script src="{{ theme_asset(path: 'public/assets/front-end/vendor/jquery/dist/jquery-2.2.4.min.js') }}"></script>
 <script src="{{ theme_asset(path: 'public/assets/front-end/vendor/bootstrap/dist/js/bootstrap.bundle.min.js') }}"></script>
 <x-lk.on-demand />
-<script src="{{ theme_asset(path: "public/assets/back-end/js/toastr.js" )}}"></script>
-<script src="{{ theme_asset(path: 'public/assets/front-end/js/theme.js') }}"></script>
-<script src="{{ theme_asset(path: 'public/assets/front-end/js/sweet_alert.js') }}"></script>
+<script src="{{ theme_asset(path: 'public/assets/front-end/js/toastr.min.js')}}"></script>
+<script src="{{ theme_asset(path: 'public/assets/front-end/js/theme.min.js') }}"></script>
 <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/change-by-post.js') }}"></script>
-<script src="{{ theme_asset(path: 'public/assets/front-end/js/custom.js') }}"></script>
+<script src="{{ theme_asset(path: 'public/assets/front-end/js/custom.min.js') }}"></script>
 
 {!! Toastr::message() !!}
 

@@ -18,6 +18,7 @@
             <input class="form-control k-folio-sheet__title" id="title-of-the-page" name="title" dir="auto" autocomplete="off" placeholder="{{ translate('type_page_title') }}"
                    value="{{ old('title', $businessPage['title'] ?? '') }}" data-required-msg="{{ translate('page_title_is_required') }}" required data-k-page-title>
         </x-k.field>
+        <x-k.in-other-languages :of="$businessPage" :fields="['title' => translate('Page_Title')]" />
         <x-k.field :label="translate('text_of_the_page')" required :error="$errors->first('description')">
             <div id="description-page-editor" class="quill-editor">{!! old('description', $businessPage['description'] ?? '') !!}</div>
             <textarea name="description" id="description-page" hidden data-required-msg="{{ translate('page_description_is_required') }}" required>{!! old('description', $businessPage['description'] ?? '') !!}</textarea>

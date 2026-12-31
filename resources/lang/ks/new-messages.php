@@ -22011,4 +22011,8 @@ return [
 	'phone_key_theme_versions' => 'قراءة نسخ التصميم',
 	'phone_key_theme_publication' => 'نشر التصميم للعملاء',
 	'phone_key_theme_restoration' => 'إعادة تصميم سابق',
+	'the_connection_is_back' => 'عاد الاتصال بالإنترنت',
+	'in_the_other_languages' => 'بلغات المتجر الأخرى',
+	'what_is_written_on_the_picture' => 'ما يُكتب على الصورة',
+	'a_second_line' => 'سطر ثانٍ',
 ];

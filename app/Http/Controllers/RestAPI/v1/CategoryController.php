@@ -104,9 +104,9 @@ class CategoryController extends Controller
             ],
             'banner' => $banner ? [
                 'id' => $banner['id'],
-                'title' => $banner['title'],
-                'sub_title' => $banner['sub_title'],
-                'button_text' => $banner['button_text'],
+                'title' => $banner->said('title'),
+                'sub_title' => $banner->said('sub_title'),
+                'button_text' => $banner->said('button_text'),
                 'background_color' => $banner['background_color'],
                 'url' => $banner['url'],
                 'resource_type' => $banner['resource_type'],

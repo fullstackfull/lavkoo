@@ -4,7 +4,7 @@
 
     <ul class="lk-pair__pictures" aria-hidden="true">
         @foreach ($pair as $item)
-            <li><span class="lk-arch"><img src="{{ getStorageImages(path: $item['product']->thumbnail_full_url, type: 'product') }}" alt="" loading="lazy" width="180" height="225"></span></li>
+            <li><span class="lk-arch"><img {{ sizedPicture(getStorageImages(path: $item['product']->thumbnail_full_url, type: 'product'), sizes: '180px') }} alt="" loading="lazy" width="180" height="225"></span></li>
         @endforeach
     </ul>
 

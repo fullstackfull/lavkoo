@@ -124,6 +124,7 @@ Components stand in `resources/views/components/k`. They are **frames**: the raw
 | `.k-day` round `<span>`, `.k-day__said`, an icon and `<input type="date">` or `datetime-local` | a day, or a day with its hour, written in the language of the reader; the raw date field lies under it, so a press opens the calendar (`forms.js`) |
 | any other `<input type="date">` or `datetime-local` of a form | gets its day in words over it by itself (`forms.js`, `.k-dayface`) and follows a script that sets `.value`; `data-k-day="…"` says what an empty field means where "choose the day" is too little |
 | `<x-k.languages>` | the languages a text is asked for in, one tab each, with a bead that fills |
+| `<x-k.in-other-languages :of :fields>` | what a row says in the languages beside the first one, kept by `App\Services\Language\WordsInOtherLanguages`; a shop of one language is asked nothing |
 | `<x-k.drop shape="2/1" :src>` | the place a picture is laid down in; the raw file field in the slot; `<x-media-guide for="…">` under it |
 | `<x-k.room most="100">` | how much of a text is used |
 | `<x-k.save>` | the bar at the foot of the form: names what was changed; `:making="true"` names what is missing |
@@ -316,5 +317,8 @@ In `resources/views/components/lk`, dressed by `resources/assets/lavkoo/_lk.scss
 
 - An area sheet stays under 40 KB; a test holds it. Live glass is for the header, the bar at the foot and an open menu.
 - What only some pages need is not sent to all: `lkNeeds("swiper")` (`on-demand.js`, its files in `<x-lk.on-demand>`) fetches it once and answers a promise. `owlCarousel` and `easyZoom` fetch themselves when they are called on something. An icon sheet comes only for an icon the look has not drawn, so draw it (`_icons.scss`, `$shell` in `_base.scss`) or use `<x-lk.icon>`.
+- The older sheets (`public/assets/front-end/css`: theme, master, home, responsive1, style, custom) and scripts are sent as small copies, never themselves: `scripts/build-front.sh` writes them, run it after every change to one. A page waits for the `first-…` part, the rules that pages were seen to wear (`scripts/front/measure-first.js`); the `rest-…` part follows without holding the page (`<x-lk.later-sheet>`). `scripts/front/compare.js` asks every element of every page what it wears with the large sheets and with the small ones, and prints what differs.
+- A picture somebody uploaded is written with `sizedPicture($address, sizes: '…')`: the copies of 160, 480, 960 and 1600 are made in the background (`pictures:sizes`), and the original stands in for one that is missing.
+- `html.lk-lite` (a weak device, less transparency) turns the glass off, `html.lk-slow` (saving data, 2G or 3G) leaves the glass and takes smaller pictures; both move one step less.
 - `width` and `height` on every picture, one early picture on the first screen, everything below it lazy.
 - What a guest's browser fetches, sheets and scripts together (gzip): home 542 KB before the frame was drawn anew, 291 KB after; list 541 and 291; product 541 and 357, of which the gallery is 60. Measure before adding to it.

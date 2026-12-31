@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\RecordsEveryChangeAsOneAction;
+use App\Models\Profile\SaysInLanguages;
 use App\Models\Scopes\StaffCountryPromotionScope;
 use App\Services\Storefront\StorefrontVisibility;
 use App\Traits\HasStorefrontVisibility;
@@ -38,8 +39,11 @@ class Banner extends Model
 {
     use StorageTrait, HasStorefrontVisibility;
     use RecordsEveryChangeAsOneAction;
+    use SaysInLanguages;
 
     public const STOREFRONT_ENTITY_TYPE = StorefrontVisibility::BANNER;
+
+    public const WORDS = ['title', 'sub_title', 'button_text'];
 
     protected $casts = [
         'id' => 'integer',

@@ -14744,4 +14744,9 @@ return [
 	'phone_key_theme_versions' => 'डिज़ाइन के संस्करण देखना',
 	'phone_key_theme_publication' => 'ग्राहकों के लिए डिज़ाइन प्रकाशित करना',
 	'phone_key_theme_restoration' => 'पुराना डिज़ाइन वापस लाना',
+	'the_connection_is_back' => 'इंटरनेट कनेक्शन वापस आ गया है',
+	'in_the_other_languages' => 'दूसरी भाषाओं में',
+	'what_is_written_on_the_picture' => 'तस्वीर पर क्या लिखा है',
+	'a_second_line' => 'दूसरी पंक्ति',
+	'the_text_in' => 'पाठ की भाषा',
 ];

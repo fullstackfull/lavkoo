@@ -6,7 +6,7 @@
 @endphp
 <div class="lk-one {{ $s['media_side'] === 'end' ? 'is-reversed' : '' }} ml-reveal">
     <a class="lk-one__media" href="{{ route('product', $product->slug) }}" tabindex="-1" aria-hidden="true">
-        <span class="lk-arch"><img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}" alt="" width="640" height="720" loading="lazy" decoding="async"></span>
+        <span class="lk-arch"><img {{ sizedPicture(getStorageImages(path: $product->thumbnail_full_url, type: 'product'), sizes: 'auto, (max-width: 767.98px) 100vw, 640px') }} alt="" width="640" height="720" loading="lazy" decoding="async"></span>
     </a>
     <div class="lk-one__words product-cart-option-container">
         @if (!empty($s['eyebrow']))<span class="ml-eyebrow">{{ $s['eyebrow'] }}</span>@endif

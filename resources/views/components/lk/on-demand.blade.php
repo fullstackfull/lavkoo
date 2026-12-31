@@ -3,6 +3,7 @@
         data-things="{{ json_encode([
             'owl' => [theme_asset(path: 'public/assets/front-end/css/owl.carousel.min.css'), theme_asset(path: 'public/assets/front-end/js/owl.carousel.min.js')],
             'swiper' => [dynamicAsset(path: 'public/assets/front-end/plugin/swiper/swiper-bundle.min.css'), theme_asset(path: 'public/assets/front-end/plugin/swiper/swiper-bundle.min.js')],
+            'question' => [theme_asset(path: 'public/assets/front-end/js/sweet_alert.min.js')],
             'easyzoom' => [theme_asset(path: 'public/assets/front-end/plugin/easyzoom/easyzoom.min.js')],
             'lightbox' => [theme_asset(path: 'public/css/lightbox.css'), theme_asset(path: 'public/js/lightbox.min.js')],
             'forms' => [dynamicAsset(path: 'public/assets/backend/file-validation/polyfills.js'), dynamicAsset(path: 'public/assets/backend/file-validation/just-validate.min.js'), dynamicAsset(path: 'public/assets/backend/file-validation/form-advance-validation.js')],

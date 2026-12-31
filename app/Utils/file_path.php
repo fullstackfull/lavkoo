@@ -4,7 +4,9 @@ use App\Enums\GlobalConstant;
 use App\Rules\DisallowedExtension;
 use App\Services\Media\MediaSpecification;
 use App\Services\Media\MediaSpecifications;
+use App\Services\Theme\Studio\PictureSizes;
 use App\Utils\FileManagerLogic;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 
 
@@ -12,6 +14,16 @@ if (!function_exists('productImagePath')) {
     function productImagePath(string $type): string
     {
         return asset(GlobalConstant::FILE_PATH['product'][$type]);
+    }
+}
+
+if (!function_exists('sizedPicture')) {
+    /** The `src` of a picture and, where it has smaller copies, the `srcset` a screen chooses from. `$sizes` is the width it is drawn in. */
+    function sizedPicture(?string $address, string $sizes): HtmlString
+    {
+        $choice = PictureSizes::of($address)['srcset'] ?? '';
+
+        return new HtmlString('src="' . e($address) . '"' . ($choice === '' ? '' : ' srcset="' . e($choice) . '" sizes="' . e($sizes) . '"'));
     }
 }
 

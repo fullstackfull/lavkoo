@@ -45,7 +45,7 @@
                     @else
                         <div class="ml-hero__media lk-hero-niche" aria-hidden="true">
                             @if ($product)
-                                <span class="lk-arch"><img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}" alt="" width="400" height="500" @if (!$early) loading="lazy" @endif decoding="async"></span>
+                                <span class="lk-arch"><img {{ sizedPicture(getStorageImages(path: $product->thumbnail_full_url, type: 'product'), sizes: '(max-width: 767.98px) 46vw, 400px') }} alt="" width="400" height="500" @if (!$early) loading="lazy" @endif decoding="async"></span>
                             @else
                                 <x-lk.scene name="gift" height="300" :early="$early" />
                             @endif
@@ -68,7 +68,7 @@
                             @endif
                             @if ($product)
                                 <a href="{{ route('product', $product->slug) }}" class="lk-hero-product">
-                                    <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}" alt="" width="64" height="64" @if (!$early) loading="lazy" @endif decoding="async">
+                                    <img {{ sizedPicture(getStorageImages(path: $product->thumbnail_full_url, type: 'product'), sizes: '64px') }} alt="" width="64" height="64" @if (!$early) loading="lazy" @endif decoding="async">
                                     <span class="lk-hero-product__name">{{ $product->name }}</span>
                                     <x-lk.price :now="getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'string')" :before="$now < $before ? webCurrencyConverter(amount: $before) : null" />
                                 </a>

@@ -9,7 +9,7 @@
 <div class="lk-story is-{{ $s['style'] }} {{ $s['media_side'] === 'end' ? 'is-reversed' : '' }} {{ $stepsAside ? 'is-aside' : '' }} ml-reveal" @if ($stepsAside) style="{{ $tones->style(address: $s['image'], edge: PictureTones::edgeUnder(place: $place, section: $s)) }}" @endif>
     <div class="lk-story__media">@include('theme-sections.partials.picture', ['card' => $s, 'section' => $s])</div>
     @if ($s['logo'] && $brand)
-        <x-lk.plate class="lk-story__logo"><img src="{{ getStorageImages(path: $brand->image_full_url, type: 'brand') }}" alt="{{ $brand->name }}" width="120" height="80" loading="lazy" decoding="async"></x-lk.plate>
+        <x-lk.plate class="lk-story__logo"><img {{ sizedPicture(getStorageImages(path: $brand->image_full_url, type: 'brand'), sizes: '120px') }} alt="{{ $brand->name }}" width="120" height="80" loading="lazy" decoding="async"></x-lk.plate>
     @endif
     <div class="lk-story__words">
         @if (!empty($s['eyebrow']))<span class="ml-eyebrow">{{ $s['eyebrow'] }}</span>@endif

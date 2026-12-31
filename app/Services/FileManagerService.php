@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Services\FileManager\ArchiveReport;
+use App\Services\Media\UploadedPictures;
 use App\Utils\PlainFileName;
 use App\Utils\StoredFileExtension;
 use Carbon\Carbon;
@@ -298,7 +299,7 @@ class FileManagerService
 
     public static function getFoldersWithInfo(string|null $targetFolder, string|null $storage = 'public'): array
     {
-        $currentFolder = Storage::disk($storage)->Directories($targetFolder);
+        $currentFolder = array_diff(Storage::disk($storage)->Directories($targetFolder), [UploadedPictures::FOLDER]);
 
         $folders = [];
         foreach ($currentFolder as $folder) {
@@ -450,7 +451,7 @@ class FileManagerService
     {
         $cacheKey = $storage == 's3' ? 'cache_for_recent_file_list_s3' : 'cache_for_recent_file_list_public';
         return Cache::remember($cacheKey, CACHE_FOR_3_HOURS, function () use ($storage) {
-            $recentFilesPath = Storage::disk($storage)->allFiles('/');
+            $recentFilesPath = array_filter(Storage::disk($storage)->allFiles('/'), static fn (string $file): bool => !str_starts_with($file, UploadedPictures::FOLDER . '/'));
             usort($recentFilesPath, function ($a, $b) use ($storage) {
                 $timeA = Storage::disk($storage)->lastModified($a);
                 $timeB = Storage::disk($storage)->lastModified($b);

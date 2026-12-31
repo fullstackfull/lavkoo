@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Banner;
 use App\Traits\ManagesOptionalImage;
 
 class BannerService
@@ -81,13 +82,10 @@ class BannerService
             'resource_type' => $request['resource_type'],
             'resource_id' => $request[$request->resource_type . '_id'],
             'theme' => theme_root_path(),
-            'title' => $request['title'],
-            'sub_title' => $request['sub_title'],
-            'button_text' => $request['button_text'],
-            'background_color' => $request['background_color'],
             'url' => $bannerUrl,
             'photo' => $imageName,
-        ];
+            // A form that does not ask for them leaves the words of a banner as they are.
+        ] + $request->only([...Banner::WORDS, 'background_color']);
     }
 
     public function getBannerTypes(): array

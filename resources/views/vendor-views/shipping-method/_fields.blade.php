@@ -11,3 +11,4 @@
         <span>{{ getCurrencySymbol(currencyCode: getCurrencyCode(type: 'default')) }}</span>
     </span>
 </x-k.field>
+<x-k.in-other-languages :of="$method ?? null" :fields="['title' => translate('the_name_the_customer_reads'), 'duration' => translate('how_long_it_takes')]" :most="100" />

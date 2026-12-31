@@ -5,6 +5,7 @@
      needs a choice (colour, size, any variation) opens the quick view instead of guessing a variant.
 
      $product, $addToCart, $wishlisted; a list adds $inList (its own words for the page and its class), $quickView, $aboveTheFold and $nameThePicture. --}}
+@use('App\Services\Theme\Studio\PictureSizes')
 @inject('__card', 'App\Services\Theme\ProductCard')
 @php
     $__inList = $inList ?? false;
@@ -25,6 +26,8 @@
     // A list that did not ask for the brands of its products does not ask for them one by one.
     $__brand = !$__inList || $product->relationLoaded('brand') ? $product->brand?->name : null;
     $__soldOut = $__card::isSoldOut(product: $product);
+    $__photograph = getStorageImages(path: $product->thumbnail_full_url, type: 'product');
+    $__drawn = '(max-width: 767.98px) 46vw, 300px';
 @endphp
 <article class="ml-card product-cart-option-container{{ $__inList ? ' product-single-hover' : '' }}">
     <div class="ml-card__media">
@@ -48,13 +51,13 @@
 
         @if ($__first)
             @push('first_pictures')
-                <link rel="preload" as="image" fetchpriority="high" href="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}">
+                <link rel="preload" as="image" fetchpriority="high" href="{{ $__photograph }}" @if ($__choice = PictureSizes::of($__photograph)['srcset'] ?? '') imagesrcset="{{ $__choice }}" imagesizes="{{ $__drawn }}" @endif>
             @endpush
         @endif
         <a href="{{ $__address }}" class="ml-card__thumb{{ $__further ? ' lk-pictures' : '' }}" tabindex="-1" aria-hidden="true">
-            <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}" alt="{{ $product->name }}" width="300" height="300"
+            <img {{ sizedPicture($__photograph, sizes: $__drawn) }} alt="{{ $product->name }}" width="300" height="300"
                  @if ($__first) fetchpriority="high" @else loading="lazy" @endif decoding="async">
-            @include('theme-sections.partials.more-pictures', ['further' => $__further])
+            @include('theme-sections.partials.more-pictures', ['further' => $__further, 'drawn' => $__drawn])
         </a>
         @if ($__further)<span class="lk-pictures__line" style="--lk-of:{{ count($__further) + 1 }}" aria-hidden="true"></span>@endif
         @include('theme-sections.partials.shades', ['product' => $product])

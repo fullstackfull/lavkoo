@@ -20,7 +20,8 @@
     <link rel="apple-touch-icon" href="{{ $web_config['fav_icon']['path'] ?? $ownHomeScreenIcon ?? '' }}">
     <link rel="icon" href="{{ $web_config['fav_icon']['path'] ?? $ownTabIcon ?? '' }}">
 
-    <link rel="stylesheet" media="screen" href="{{ theme_asset(path: 'public/assets/front-end/css/theme.css') }}">
+    <link rel="stylesheet" media="screen" href="{{ theme_asset(path: 'public/assets/front-end/css/first-base.min.css') }}">
+    <x-lk.later-sheet path="public/assets/front-end/css/rest-base.min.css" media="screen" />
     {{-- Sliders, zoom, gallery and the four icon sheets are fetched by on-demand.js for the pages that turn out to need them, and put where this stands.
          A browser that runs no script gets the icons with the page. --}}
     <noscript id="on-demand">
@@ -30,15 +31,13 @@
         <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/back-end/vendor/icon-set/style.css') }}">
     </noscript>
     <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/back-end/css/toastr.css') }}" media="print" onload="this.media='all'">
-    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/master.css') }}"/>
 
     @stack('css_or_js')
 
     @include(VIEW_FILE_NAMES['robots_meta_content_partials'], ['pictureOfTheShop' => \App\Services\Seo\PictureOnASharedLink::firstOf()])
 
-    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/home.css') }}"/>
-    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/responsive1.css') }}"/>
-    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/style.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/first-look.min.css') }}">
+    <x-lk.later-sheet path="public/assets/front-end/css/rest-look.min.css" />
 
     <style>
         :root {
@@ -64,7 +63,8 @@
         @include('partials.theme-global-tokens', ['themeSettings' => $__themeSettings])
     @endif
 
-    <link rel="stylesheet" href="{{theme_asset(path: 'public/assets/front-end/css/custom.css')}}">
+    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/first-custom.min.css') }}">
+    <x-lk.later-sheet path="public/assets/front-end/css/rest-custom.min.css" />
 
     {{-- Kohl Store: token + base layer, loaded last so it can take over section by
          section. It styles nothing that does not opt in with a .k- class. --}}
@@ -224,6 +224,7 @@
       data-something-went-wrong="{{ translate('something_went_wrong') }}"
       data-server-error="{{ translate('the_server_could_not_finish_this_please_try_again') }}"
       data-network-error="{{ translate('no_connection_check_your_internet') }}"
+      data-network-back="{{ translate('the_connection_is_back') }}"
       data-passwords-do-not-match="{{ translate('passwords_do_not_match') }}"
       data-valid-email="{{ translate('please_enter_a_valid_email') }}"
       data-password-validation="{{ translate('password_must_be_8+_chars_with_upper,_lower,_number_&_symbol') }}"
@@ -239,13 +240,12 @@
 <script src="{{ theme_asset(path: 'public/assets/front-end/vendor/jquery/dist/jquery-2.2.4.min.js') }}"></script>
 <script src="{{ theme_asset(path: 'public/assets/front-end/vendor/bootstrap/dist/js/bootstrap.bundle.min.js') }}"></script>
 <x-lk.on-demand />
-<script src="{{ theme_asset(path: "public/assets/back-end/js/toastr.js" )}}"></script>
-<script src="{{ theme_asset(path: 'public/assets/front-end/js/theme.js') }}"></script>
-<script src="{{ theme_asset(path: 'public/assets/front-end/js/sweet_alert.js') }}"></script>
+<script src="{{ theme_asset(path: 'public/assets/front-end/js/toastr.min.js')}}"></script>
+<script src="{{ theme_asset(path: 'public/assets/front-end/js/theme.min.js') }}"></script>
 <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/change-by-post.js') }}"></script>
-<script src="{{ theme_asset(path: 'public/assets/front-end/js/custom.js') }}"></script>
+<script src="{{ theme_asset(path: 'public/assets/front-end/js/custom.min.js') }}"></script>
 <script src="{{ theme_asset(path: 'public/assets/front-end/js/seller-filter.js') }}"></script>
-<script src="{{ theme_asset(path: 'public/assets/front-end/js/account-order-details.js') }}"></script>
+<script src="{{ theme_asset(path: 'public/assets/front-end/js/account-order-details.min.js') }}"></script>
 {{-- Phone-input assets are pushed by the pages that actually render a phone field;
      see partials/_phone-input-assets. --}}
 @stack('phone_input_assets')

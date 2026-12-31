@@ -126,7 +126,7 @@ $goOn = match (true) {
             <ul class="lk-sums__promises">
                 @foreach ($company_reliability as $key => $value)
                     @if ($value['status'] == 1 && !empty($value['title']))
-                        <li><img alt="" width="26" height="26" loading="lazy" decoding="async" src="{{ getStorageImages(path: imagePathProcessing(imageData: $value['image'], path: 'company-reliability'), type: 'source', source: theme_asset(path: 'public/assets/front-end/img') . '/' . $value['item'] . '.png') }}">{{ translate($value['title']) }}</li>
+                        <li><img alt="" width="26" height="26" loading="lazy" decoding="async" {{ sizedPicture(getStorageImages(path: imagePathProcessing(imageData: $value['image'], path: 'company-reliability'), type: 'source', source: theme_asset(path: 'public/assets/front-end/img') . '/' . $value['item'] . '.png'), sizes: '26px') }}>{{ translate($value['title']) }}</li>
                     @endif
                 @endforeach
             </ul>

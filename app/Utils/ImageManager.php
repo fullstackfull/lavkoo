@@ -3,6 +3,7 @@
 namespace App\Utils;
 
 use App\Services\DigitalProductFileService;
+use App\Services\Media\UploadedPictures;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -37,13 +38,14 @@ class ImageManager
                     throw ValidationException::withMessages(['image' => translate('the_file_is_not_a_supported_image')]);
                 }
                 try {
-                    $imageWebp = Image::make($image)->encode($format, 85);
+                    $imageWebp = UploadedPictures::withinReason(Image::make($image))->encode($format, 85);
                 } catch (NotReadableException) {
                     throw ValidationException::withMessages(['image' => translate('the_file_is_not_a_supported_image')]);
                 }
                 $imageName = Carbon::now()->toDateString() . "-" . uniqid() . "." . $format;
                 Storage::disk($storage)->put($dir . $imageName, $imageWebp);
                 $imageWebp->destroy();
+                UploadedPictures::makeAfterThePage(path: $dir . $imageName);
             }
         } else {
             $imageName = 'def.webp';
@@ -78,6 +80,7 @@ class ImageManager
     {
         if (PlainFileName::staysInside(path: (string) $full_path) && self::checkFileExists(filePath: $full_path)['status'] && !SharedProductFile::isShared(path: (string) $full_path)) {
             Storage::disk(self::checkFileExists(filePath: $full_path)['disk'])->delete($full_path);
+            UploadedPictures::forget(path: (string) $full_path);
             app(DigitalProductFileService::class)->deletePrivateCopy(path: (string) $full_path);
         }
         return [

@@ -11,7 +11,7 @@
     const photographs = () => [...main.querySelectorAll(".swiper-slide img")];
     const fill = () => wrapper.replaceChildren(...photographs().map((image) => {
         const slide = Object.assign(document.createElement("div"), { className: "swiper-slide" }), frame = Object.assign(document.createElement("div"), { className: "swiper-zoom-container" });
-        frame.append(Object.assign(new Image(), { src: image.currentSrc || image.src, alt: image.alt }));
+        frame.append(Object.assign(new Image(), { src: image.src, alt: image.alt }));
         slide.append(frame);
         return slide;
     }));
