@@ -8,7 +8,7 @@
         <x-k.page-header :title="translate('addresses_not_found')" :subtitle="translate('people_asked_for_them_and_no_page_stood_there_lead_them_to_the_page_that_took_its_place')" />
         @include('admin-views.seo-settings._inline-menu')
 
-        <form action="{{ route('admin.seo-settings.error-logs.recording') }}" method="post" class="k-pane mb-3">
+        <form action="{{ route('admin.seo-settings.error-logs.recording') }}" method="post" class="k-pane p-4 mb-3">
             @csrf
             <label class="d-flex align-items-center justify-content-between gap-3 mb-0" for="is-recorded">
                 <span class="d-grid gap-1"><b>{{ translate('write_down_addresses_that_lead_nowhere') }}</b><small>{{ translate('the_last_thousand_are_kept_and_what_only_scanners_ask_for_is_left_out') }}</small></span>

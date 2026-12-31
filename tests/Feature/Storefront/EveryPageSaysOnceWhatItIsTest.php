@@ -81,6 +81,13 @@ class EveryPageSaysOnceWhatItIsTest extends TestCase
         $this->assertSame([rtrim($bare, '/')], array_map(static fn (string $address): string => rtrim($address, '/'), $this->canonicalsOf($this->get($page . '?language=en'))), 'the first language is read at the bare address');
     }
 
+    public function test_a_post_sends_a_reader_of_any_other_language_to_its_bare_address(): void
+    {
+        $bare = self::HOST . '/blog/a-post';
+
+        $this->assertSame($bare, $this->alternatesOf($this->get('/blog/a-post')->assertOk())['x-default'] ?? null);
+    }
+
     public function test_no_two_pages_share_a_title_or_a_sentence(): void
     {
         $said = [];
