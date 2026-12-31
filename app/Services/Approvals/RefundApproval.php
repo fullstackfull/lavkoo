@@ -137,6 +137,27 @@ final class RefundApproval
     }
 
     /**
+     * The money of an order that is cancelled already, which a person gives back from the list of those ({@see \App\Services\Refund\MoneyOwedAfterACancellation}).
+     *
+     * @param array<string, mixed>|ArrayAccess<string, mixed> $order
+     */
+    public function whyTheMoneyOfACancelledOrderWaits(Request $request, array|ArrayAccess $order, string $way, float $stored): ?string
+    {
+        if ($stored <= 0.0 || !$this->approver->mayAskFor(action: GuardedAction::Refund)) {
+            return null;
+        }
+
+        return $this->whyAnOrdersMoneyWaits(
+            door: self::CANCELLATION,
+            order: $order,
+            stored: $stored,
+            content: ['way' => $way],
+            reason: $this->reasonIn(request: $request) ?: SecondApprover::reasonIn($request['note']),
+            subject: ['type' => Order::class, 'id' => (int) $order['id']],
+        );
+    }
+
+    /**
      * Whether cancelling THIS order asks for a reason, which is also what its own screen is drawn by: the cancellation pays the customer back.
      * An order that is cancelled already pays nothing back a second time, so it is asked nothing.
      *

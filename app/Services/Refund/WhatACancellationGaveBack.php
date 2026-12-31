@@ -5,6 +5,7 @@ namespace App\Services\Refund;
 use App\Services\Customer\WalletPosting;
 use ArrayAccess;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * What cancelling an order has already paid back into its customer's wallet, read from the ledger (e:331).
@@ -18,6 +19,8 @@ use Illuminate\Support\Facades\DB;
  */
 final class WhatACancellationGaveBack
 {
+    private const TABLE = 'cancellation_returns';
+
     /**
      * The sum in the stored unit, or null when no cancellation of this order has paid anything. A caller that is about to pay on the answer
      * must hold the order's row already: as {@see CancellationRefund} does by moving the status, or through {@see forTheOrderHeld()}.
@@ -26,8 +29,10 @@ final class WhatACancellationGaveBack
      */
     public function forOrder(array|ArrayAccess $order): ?float
     {
+        $byHand = self::byHand($order['id']);
+
         if (!WhenACancellationRefundsTheWallet::hasAWalletToPay($order)) {
-            return null;
+            return $byHand;
         }
 
         $credits = DB::table('wallet_transactions')
@@ -36,7 +41,19 @@ final class WhatACancellationGaveBack
             ->whereIn('reference', WhenACancellationRefundsTheWallet::referencesOf($order['id']))
             ->pluck('credit');
 
-        return $credits->isEmpty() ? null : (float) $credits->sum();
+        return $credits->isEmpty() ? $byHand : (float) $credits->sum() + (float) $byHand;
+    }
+
+    /** What a person gave back outside of the wallet and wrote down, or null where nobody did. */
+    private static function byHand(int|string $orderId): ?float
+    {
+        if (!Schema::hasTable(self::TABLE)) {
+            return null;
+        }
+
+        $amount = DB::table(self::TABLE)->where('order_id', $orderId)->whereIn('way', MoneyOwedAfterACancellation::GIVEN_BY_HAND)->value('amount');
+
+        return $amount === null ? null : (float) $amount;
     }
 
     /**

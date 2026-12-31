@@ -89,6 +89,7 @@ use App\Services\Coupon\CouponEligibleItems;
 use App\Services\Coupon\CouponDiscount;
 use App\Services\Coupon\CouponGrant;
 use App\Services\Coupon\CouponRedemption;
+use App\Services\Coupon\CouponsOfCancelledOrders;
 use App\Services\Checkout\OneOrderPerCheckoutSubmit;
 use App\Services\Orders\BundleDiscountOfALine;
 use App\Services\Privacy\ReaderOfTheAnswer;
@@ -380,7 +381,7 @@ class OrderManager
             return $recorded;
         }
 
-        return Order::ownedByCustomer(customerId: $customerId)
+        return CouponsOfCancelledOrders::leaveOut(Order::ownedByCustomer(customerId: $customerId))
             ->where('coupon_code', $couponCode)
             ->select('order_group_id')
             ->groupBy('order_group_id')
@@ -404,7 +405,7 @@ class OrderManager
             ])->all();
         }
 
-        return Order::ownedByCustomer(customerId: $customerId)
+        return CouponsOfCancelledOrders::leaveOut(Order::ownedByCustomer(customerId: $customerId))
             ->whereIn('coupon_code', $codes->all())
             ->select('coupon_code', 'order_group_id')
             ->groupBy('coupon_code', 'order_group_id')
@@ -430,7 +431,7 @@ class OrderManager
      */
     public static function customerHasOrderedBefore(int|string $customerId): bool
     {
-        $orders = Order::ownedByCustomer(customerId: $customerId);
+        $orders = CouponsOfCancelledOrders::leaveOut(Order::ownedByCustomer(customerId: $customerId));
         $market = CouponAllowance::marketOfTheCount();
 
         if ($market !== null) {

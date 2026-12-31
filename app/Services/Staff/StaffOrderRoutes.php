@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\ExpenseTransactionReportController;
 use App\Http\Controllers\Admin\InhouseProductSaleController;
 use App\Http\Controllers\Admin\Order\DeliverySyriaDispatchController;
 use App\Http\Controllers\Admin\Order\OrderController;
+use App\Http\Controllers\Admin\Order\MoneyOfCancelledOrderController;
 use App\Http\Controllers\Admin\Order\OrderEditController;
 use App\Http\Controllers\Admin\Order\PayLaterOrderController;
 use App\Http\Controllers\Admin\Order\PayLaterPromiseController;
@@ -183,6 +184,10 @@ final class StaffOrderRoutes
             'capture' => ['order.route:id'],
             'cancel' => ['order.route:id'],
             'refund' => ['order.route:id'],
+        ],
+        MoneyOfCancelledOrderController::class => [
+            'index' => ['list:orders'],
+            'giveBack' => ['order.route:order'],
         ],
         RefundController::class => [
             'index' => ['list:refunds'],

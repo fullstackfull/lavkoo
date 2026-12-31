@@ -200,6 +200,18 @@ trait  AdminMenuWithRoutesTrait
                 "page_title_value" => 'refunds_that_were_refused',
             ],
             [
+                "page_title" => 'called_off_and_not_paid_back',
+                "uri" => 'admin/refund-section/refund/cancelled-orders',
+                "key" => 'ZGJzZWFyY2hhZG1pbi9yZWZ1bmQtc2VjdGlvbi9yZWZ1bmQvY2FuY2VsbGVkLW9yZGVycw==',
+                "uri_count" => '4',
+                "method" => 'GET',
+                "keywords" => 'refund, cancelled orders, money, wallet',
+                "type" => 'menu',
+                "module" => 'orders',
+                "priority" => '1',
+                "page_title_value" => 'called_off_and_not_paid_back',
+            ],
+            [
                 "page_title" => 'Category',
                 "uri" => 'admin/category/view',
                 "key" => 'ZGJzZWFyY2hhZG1pbi9jYXRlZ29yeS92aWV3',

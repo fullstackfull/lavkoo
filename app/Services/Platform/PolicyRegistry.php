@@ -5,6 +5,7 @@ namespace App\Services\Platform;
 use App\Http\Middleware\RecordWhatIsDownloaded;
 use App\Http\Middleware\SayHowAPageMayBeUsed;
 use App\Services\Address\MapLookup;
+use App\Services\Coupon\CouponsOfCancelledOrders;
 use App\Services\Coupon\CouponSwitches;
 use App\Services\Identity\GuestIdentifier;
 use App\Services\Identity\SignInOfAnApp;
@@ -13,6 +14,7 @@ use App\Services\Privacy\ClosedAccounts;
 use App\Services\Privacy\ConsentRules;
 use App\Services\Privacy\FormerlyClosedAccounts;
 use App\Services\Privacy\ForgottenGuests;
+use App\Services\Refund\WhenACancellationRefundsTheWallet;
 use App\Services\Security\WhereAPageMayLoadFrom;
 use Modules\AI\app\Services\AIUsageManagerService;
 
@@ -692,6 +694,26 @@ class PolicyRegistry
                     'type' => 'toggle', 'default' => false, 'default_from' => [CouponSwitches::class, 'untilTheOwnerDecides'],
                     'label' => 'a_campaign_may_have_coupons_of_its_own',
                     'help' => 'off_the_coupons_of_a_campaign_work_at_any_time_like_every_other_so_stop_those_coupons_first',
+                ],
+            ],
+        ],
+
+        'goods_sent_back' => [
+            'title' => 'orders_called_off_and_goods_sent_back',
+            'help' => 'what_happens_to_money_coupons_and_goods_when_an_order_does_not_stay_with_the_customer',
+            'icon' => 'refresh',
+            'policies' => [
+                WhenACancellationRefundsTheWallet::RULE => [
+                    'type' => 'choice', 'default' => WhenACancellationRefundsTheWallet::MANUAL_AS_TODAY,
+                    'default_from' => [WhenACancellationRefundsTheWallet::class, 'untilTheOwnerDecides'],
+                    'options' => WhenACancellationRefundsTheWallet::RULES,
+                    'label' => 'what_happens_to_the_money_of_a_paid_order_that_is_called_off',
+                    'help' => 'in_the_european_union_only_what_the_wallet_paid_goes_there_by_itself_the_rest_waits_for_you_on_a_list',
+                ],
+                CouponsOfCancelledOrders::RULE => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'a_coupon_may_be_used_again_when_its_order_is_called_off',
+                    'help' => 'off_a_coupon_that_works_once_is_lost_with_the_order_it_was_used_on',
                 ],
             ],
         ],

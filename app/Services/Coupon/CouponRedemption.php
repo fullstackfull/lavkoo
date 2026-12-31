@@ -127,7 +127,9 @@ final class CouponRedemption
 
         $recorded = DB::table(self::TABLE)->where('customer_id', $customerId)->where('coupon_code', $couponCode);
 
-        $ordered = Order::withoutGlobalScopes()->ownedByCustomer(customerId: $customerId)->where('coupon_code', $couponCode);
+        $recorded->whereNotIn('order_group_id', self::cancelledCheckoutsOf($couponCode));
+
+        $ordered = CouponsOfCancelledOrders::leaveOut(Order::withoutGlobalScopes()->ownedByCustomer(customerId: $customerId)->where('coupon_code', $couponCode));
 
         if ($market !== null) {
             $recorded->where(static fn (Builder $inner): Builder => $market === StorefrontResolver::fromConfig()->defaultCountry()
@@ -149,7 +151,7 @@ final class CouponRedemption
             return 0;
         }
 
-        $uses = DB::table(self::TABLE)->where('coupon_id', $couponId);
+        $uses = DB::table(self::TABLE)->where('coupon_id', $couponId)->whereNotIn('order_group_id', self::cancelledCheckoutsOf(self::codeOf($couponId)));
 
         return (int) ($locked ? $uses->lockForUpdate()->count() : $uses->count());
     }
@@ -177,7 +179,7 @@ final class CouponRedemption
             return '0';
         }
 
-        $rows = DB::table(self::TABLE)->where('coupon_id', $couponId);
+        $rows = DB::table(self::TABLE)->where('coupon_id', $couponId)->whereNotIn('order_group_id', self::cancelledCheckoutsOf(self::codeOf($couponId)));
         $spent = $locked ? $rows->lockForUpdate()->sum('discount') : $rows->sum('discount');
 
         return is_string($spent) ? $spent : (string) (float) $spent;
@@ -187,6 +189,18 @@ final class CouponRedemption
     public static function forget(): void
     {
         self::$tableReady = null;
+    }
+
+    /** @return list<string> */
+    private static function cancelledCheckoutsOf(?string $couponCode): array
+    {
+        return CouponsOfCancelledOrders::checkoutsOf(couponCode: $couponCode, checkoutOf: self::checkoutOf(...));
+    }
+
+    /** Asked only while a cancelled order gives its coupon back, so that a count costs what it did where it does not. */
+    private static function codeOf(int|string $couponId): ?string
+    {
+        return CouponsOfCancelledOrders::comeBack() ? DB::table('coupons')->where('id', $couponId)->value('code') : null;
     }
 
     /** The checkout an order belongs to: its group's, and for a till sale, which joins none and keeps the column's default, its own. */

@@ -32,6 +32,7 @@ use App\Http\Controllers\Admin\POS\CartController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DashboardFiguresController;
 use App\Http\Controllers\Admin\Auth\LoginController;
+use App\Http\Controllers\Admin\Order\MoneyOfCancelledOrderController;
 use App\Http\Controllers\Admin\Order\OrderController;
 use App\Http\Controllers\Admin\OrderReportController;
 use App\Http\Controllers\Admin\Order\RefundController;
@@ -2161,6 +2162,10 @@ Route::post(
 
     Route::group(['prefix' => 'refund-section', 'as' => 'refund-section.', 'middleware' => ['module:orders']], function () {
         Route::group(['prefix' => 'refund', 'as' => 'refund.'], function () {
+            Route::controller(MoneyOfCancelledOrderController::class)->prefix('cancelled-orders')->name('cancelled-orders.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::post('{order}', 'giveBack')->whereNumber('order')->name('give-back')->middleware('admin_step_up');
+            });
             Route::controller(RefundController::class)->group(function () {
                 Route::get('list/{status}', 'index')->name('list');
                 Route::get('export/{status}', 'exportList')->name('export');

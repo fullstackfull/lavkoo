@@ -228,6 +228,18 @@
                                 </span>
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::is('admin/refund-section/refund/cancelled-orders') ? 'active' : '' }}"
+                               href="{{ route('admin.refund-section.refund.cancelled-orders.index') }}"
+                               title="{{ translate('called_off_and_not_paid_back') }}">
+                                <span class="flex-grow-1 text-truncate">
+                                    {{ translate('called_off_and_not_paid_back') }}
+                                </span>
+                                <span class="badge fw-bold badge-danger badge-sm text-bg-danger">
+                                    {{ $sidebarCancelledOrdersOwed ?? 0 }}
+                                </span>
+                            </a>
+                        </li>
                     </ul>
                 </li>
             @endif

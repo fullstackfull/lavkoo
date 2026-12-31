@@ -1,4 +1,18 @@
 {
+    "resources/views/admin-views/refund/cancelled-orders.blade.php": {
+        "name": "Cancelled orders",
+        "kind": "page",
+        "windows": [
+            "'cancelled-order-' . $order->id"
+        ],
+        "forms": [
+            "admin.refund-section.refund.cancelled-orders.give-back"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A list of what is owed: each order stands with its amount large at the start, whose it is and why it waits beside it, how it was paid, and a fold that takes the word of whoever gave the money back."
+    },
     "resources/views/admin-views/refund/details.blade.php": {
         "name": "Refund details",
         "kind": "page",

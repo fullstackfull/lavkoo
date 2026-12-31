@@ -98,9 +98,7 @@ final class WhatAnOrderGaveBack
         $ways = $refunds->isEmpty() ? collect() : DB::table('refund_transactions')
             ->whereIn('refund_id', $refunds->keys()->all())
             ->pluck('payment_method', 'refund_id');
-        $onCancellation = $customerId === null
-            ? null
-            : (new WhatACancellationGaveBack())->forOrder(['id' => $orderId, 'customer_id' => $customerId]);
+        $onCancellation = (new WhatACancellationGaveBack())->forOrder(['id' => $orderId, 'customer_id' => $customerId, 'is_guest' => $customerId === null]);
 
         return [
             ...$returns->map(static fn (object $edit): array => self::time(

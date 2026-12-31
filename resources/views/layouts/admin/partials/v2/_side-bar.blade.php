@@ -304,6 +304,11 @@
                         <span class="v2-nav-child-label">{{ translate('rejected') }}</span>
                         <span class="v2-nav-child-count" data-tone="danger">{{ $sidebarRefundCounts['rejected'] ?? 0 }}</span>
                     </a>
+                    <a class="v2-nav-child {{ Request::is('admin/refund-section/refund/cancelled-orders') ? 'v2-is-on' : '' }}" href="{{ route('admin.refund-section.refund.cancelled-orders.index') }}">
+                        <span class="v2-nav-child-dot" data-tone="danger"></span>
+                        <span class="v2-nav-child-label">{{ translate('called_off_and_not_paid_back') }}</span>
+                        <span class="v2-nav-child-count" data-tone="danger">{{ $sidebarCancelledOrdersOwed ?? 0 }}</span>
+                    </a>
                 </div>
                 @if (app(\App\Services\Payments\Bnpl\BnplMode::class)->isOn())
                     <a class="v2-nav-item {{ Request::is('admin/orders/pay-later-promises') ? 'v2-is-active' : '' }}" data-item="pay-later-promises" href="{{ route('admin.orders.pay-later-promises.index') }}">
