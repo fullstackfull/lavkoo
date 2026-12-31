@@ -29,7 +29,7 @@ class ProfileApplicationController extends Controller
     public function send(ProfileApplicationRequest $request): RedirectResponse
     {
         // A field no person sees: a machine that fills it is thanked and nothing is kept.
-        $request->filled('website') || $this->applications->take($request->validated());
+        $request->filled('website') || $this->applications->keep($request->validated());
 
         return redirect()->route('profile.apply')->with('asked_for_a_page', true);
     }

@@ -46,7 +46,7 @@ class PageApplications
      *
      * @param array<string, mixed> $sent
      */
-    public function take(array $sent): void
+    public function keep(array $sent): void
     {
         $email = mb_strtolower($sent['email']);
         if (ProfileApplication::query()->count() < self::MOST_WAITING || ProfileApplication::query()->where('email', $email)->exists()) {
