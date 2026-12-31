@@ -342,6 +342,16 @@ class CustomerTablesAreNotRewrittenTest extends TestCase
         'database/migrations/2027_03_27_100000_let_two_empty_fields_be_empty_again.php' => ['orders', 'withdraw_requests'],
         // An index on the owner of each row. None of the three is a customer table.
         'database/migrations/2027_03_29_100000_find_the_wallet_and_the_books_of_one_owner.php' => ['seller_wallets', 'deliveryman_wallets', 'order_transactions'],
+        // Four amounts of an order to a supplier, widened from 24,2 to 25,3 so that a dinar keeps its third decimal. Neither is a customer table.
+        'database/migrations/2027_04_03_100000_carry_three_decimals_on_purchase_orders.php' => ['purchase_orders', 'purchase_order_items'],
+        // An index on the address of a shop and on who follows it; the shops that shared an address are given one of their own. Neither is a customer table.
+        'database/migrations/2027_05_01_100000_give_every_shop_an_address_of_its_own.php' => ['shops', 'shop_followers'],
+        // An index on what each table is asked by, and nothing else. Two are customer tables, `users` by its telephone number and `shipping_addresses` by its customer.
+        'database/migrations/2027_05_06_100000_let_everyday_questions_find_their_rows.php' => [
+            'users', 'coupons', 'wishlists', 'categories', 'stock_clearance_products', 'flash_deal_products', 'wallet_transactions', 'loyalty_point_transactions',
+            'refund_requests', 'shipping_addresses', 'chattings', 'payment_requests', 'business_settings', 'product_seos', 'digital_product_variations',
+            'product_compares', 'sellers', 'delivery_men',
+        ],
     ];
 
     /**
@@ -401,6 +411,18 @@ class CustomerTablesAreNotRewrittenTest extends TestCase
         'database/migrations/2027_03_25_100000_let_four_amounts_reach_a_million.php (orders, order_details)',
         // orders.billing_address_data, allowed to be empty again as it was made: argued in RETYPES_A_CUSTOMER_COLUMN below.
         'database/migrations/2027_03_27_100000_let_two_empty_fields_be_empty_again.php (orders)',
+        // guest_users.read_back: what a guest known by its number alone has just written, so that it can be read back. Nullable and empty for every guest that exists.
+        'database/migrations/2027_03_31_100000_add_read_back_to_guest_users_table.php (guest_users)',
+        // Three indexes on carts, by the customer, the group and the product. No column is added and no row is written.
+        'database/migrations/2027_04_01_100000_find_the_basket_of_one_customer.php (carts)',
+        // Reads the amount and the state of an order that was cancelled, to write a row of cancellation_returns. No order is written.
+        'database/migrations/2027_05_05_100100_write_down_what_the_wallet_gave_back_before.php (orders)',
+        // An index on users.phone and one on shipping_addresses.customer_id. No column is added and no row is written.
+        'database/migrations/2027_05_06_100000_let_everyday_questions_find_their_rows.php (users, shipping_addresses)',
+        // shipping_addresses: which address of a customer is offered first. False for every address that exists, which is read as no choice made.
+        'database/migrations/2027_06_01_100200_let_a_customer_name_the_address_offered_first.php (shipping_addresses)',
+        // carts.came_from and order_details.came_from: the part of a page a product was taken from. Nullable and empty for every line that exists.
+        'database/migrations/2027_06_01_100500_keep_the_part_a_product_was_taken_from.php (carts, order_details)',
     ];
 
     /**
@@ -605,12 +627,12 @@ class CustomerTablesAreNotRewrittenTest extends TestCase
     {
         foreach (self::NAMES_ITS_TABLES_IN_A_CONSTANT as $migration => $tables) {
             $source = (string) file_get_contents(base_path($migration));
-            preg_match_all('/const\s+[A-Z][A-Z0-9_]*\s*=\s*(?:\[([^\]]*)\]|(\x27[a-z0-9_]+\x27))\s*;/', $source, $constants, PREG_SET_ORDER);
+            preg_match_all('/const\s+[A-Z][A-Z0-9_]*\s*=\s*(?:\[((?:[^\[\]]|\[(?1)\])*)\]|(\x27[a-z0-9_]+\x27))\s*;/', $source, $constants, PREG_SET_ORDER);
 
             $named = [];
             foreach ($constants as $constant) {
                 preg_match_all('/\x27([a-z0-9_]+)\x27/', $constant[1] . ' ' . ($constant[2] ?? ''), $names);
-                $named = [...$named, ...$names[1]];
+                $named = array_values(array_unique([...$named, ...$names[1]]));
             }
 
             // A constant that holds a column name rather than a table name is in there too, so what is asserted is that every TABLE written
@@ -854,7 +876,10 @@ class CustomerTablesAreNotRewrittenTest extends TestCase
             'a module registers its own migrations with the migrator, so `php artisan migrate` runs them: the same wallet-zeroing migration moved into one of those directories was read by nothing',
         );
         $this->assertSame(
-            ['Modules/AI/database/migrations/2026_08_25_000001_add_model_and_temperature_to_ai_settings_table.php'],
+            [
+                'Modules/AI/database/migrations/2026_08_25_000001_add_model_and_temperature_to_ai_settings_table.php',
+                'Modules/AI/database/migrations/2027_04_01_100000_count_the_answers_by_account_and_month.php',
+            ],
             array_values(array_filter(array_keys($this->migrationsOfTheChain()), static fn (string $path): bool => !str_starts_with($path, 'database/migrations/'))),
             'the migrations of the modules that this chain adds, each read with the rest; a new one is written here too',
         );
