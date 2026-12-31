@@ -182,6 +182,8 @@ class ASmallShopOfSomebodySellsThroughTheShopTest extends ProfilesOfTheWholeShop
 
         $this->letTheOrderGoOn();
         $this->get('/checkout-details')->assertOk()->assertSee('lk-way-back')->assertSee('Your order is with');
+        $address = DB::table('shipping_addresses')->where('customer_id', WholeShop::CUSTOMER_ID)->value('id');
+        $this->withSession(['address_id' => $address, 'billing_address_id' => $address])->get('/checkout-payment')->assertOk()->assertSee('lk-way-back')->assertSee('Your order is with');
 
         $this->withoutMiddleware(VerifyCsrfToken::class)->post('/leave-the-small-shop')->assertRedirect();
         $this->get('/shop-cart')->assertOk()->assertDontSee('lk-way-back');
