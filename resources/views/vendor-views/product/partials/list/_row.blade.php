@@ -59,7 +59,7 @@
     @if ($productWiseTax)
         <td class="k-cell--tax">
             @forelse ($product?->taxVats as $taxVat)
-                <span>{{ $taxVat?->tax?->name }} <span class="k-num">{{ $taxVat?->tax?->tax_rate }}%</span></span>
+                <span>{{ $taxVat?->tax?->name }} <span class="k-num">{{ percentInFigures(figure: $taxVat?->tax?->tax_rate) }}</span></span>
             @empty
                 {{ translate('N/A') }}
             @endforelse

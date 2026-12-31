@@ -20,7 +20,7 @@
         @endif
         @if ($productWiseTax)
             @foreach ($product?->taxVats as $key => $taxVat)
-                <div><dt>{{ $taxVat->tax->name }}</dt><dd class="k-num">{{ $taxVat->tax->tax_rate }}%</dd></div>
+                <div><dt>{{ $taxVat->tax->name }}</dt><dd class="k-num">{{ percentInFigures(figure: $taxVat->tax->tax_rate) }}</dd></div>
             @endforeach
         @endif
         <div><dt>{{ translate('product_SKU') }}</dt><dd class="k-num">{{ $product->code }}</dd></div>

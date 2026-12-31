@@ -150,7 +150,7 @@ class CartController extends Controller
 
         return [
             'price' => webCurrencyConverter($unit_price * $requestQuantity - WholeCoins::of(amount: $discount * $requestQuantity)),
-            'discount' => $discountType == 'flat' ? webCurrencyConverter($discount) : getProductPriceByType(product: $product, type: 'discount', result: 'value') . '%',
+            'discount' => $discountType == 'flat' ? webCurrencyConverter($discount) : percentInFigures(figure: getProductPriceByType(product: $product, type: 'discount', result: 'value')),
             'discount_type' => $discountType,
             'discount_amount' => $discount,
             'quantity' => $product['product_type'] == 'physical' ? $quantity : 100,

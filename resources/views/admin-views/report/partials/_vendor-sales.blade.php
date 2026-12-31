@@ -19,7 +19,7 @@
         @foreach($orders as $order)
             @php
                 $long = round($order->total_order_amount / max(0.01, $mostOf[MoneyOnThePage::keyOf($order)] ?? 0.01) * 100, 1);
-                $wentBack = $order->total_refund_amount !== null && $order->total_order_amount > 0 ? number_format(($order->total_refund_amount / $order->total_order_amount) * 100, 2) . '%' : '0%';
+                $wentBack = $order->total_refund_amount !== null && $order->total_order_amount > 0 ? percentInFigures(figure: number_format(($order->total_refund_amount / $order->total_order_amount) * 100, 2)) : percentInFigures(figure: 0);
             @endphp
             <tr style="--k-share: {{ $long }}">
                 <td class="k-cell--place">

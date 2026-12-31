@@ -6,9 +6,9 @@
             @if ($rule->rate_type === 'fixed')
                 <b class="k-num">{{ amountWithoutCode(amount: $rule->fixed_amount) }}</b> <span>{{ translate('on_every_sale') }}</span>
             @elseif ($rule->rate_type === 'percentage_plus_fixed')
-                <b class="k-num">{{ $rule->percentage }}% + {{ amountWithoutCode(amount: $rule->fixed_amount) }}</b> <span>{{ translate('of_every_sale') }}</span>
+                <b class="k-num">{{ percentInFigures(figure: $rule->percentage) }} + {{ amountWithoutCode(amount: $rule->fixed_amount) }}</b> <span>{{ translate('of_every_sale') }}</span>
             @else
-                <b class="k-num">{{ $rule->percentage }}%</b> <span>{{ translate('of_every_sale') }}</span>
+                <b class="k-num">{{ percentInFigures(figure: $rule->percentage) }}</b> <span>{{ translate('of_every_sale') }}</span>
             @endif
             @if ($rule->scope_type === 'global')
                 <span>{{ translate('in_every_shop') }}</span>

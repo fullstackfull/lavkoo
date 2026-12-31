@@ -36,9 +36,9 @@
                     </a>
                     <div class="k-ware__ticket">
                         <b class="k-ware__off k-num" dir="ltr">@if($clearanceConfig?->discount_type == 'flat')
-                                {{ $clearanceProduct->discount_amount }}%
+                                {{ percentInFigures(figure: $clearanceProduct->discount_amount) }}
                             @else
-                                {{ $clearanceProduct->discount_type === 'flat' ? productMoney(product: $product, amount: $clearanceProduct->discount_amount) : $clearanceProduct->discount_amount . '%' }}
+                                {{ $clearanceProduct->discount_type === 'flat' ? productMoney(product: $product, amount: $clearanceProduct->discount_amount) : percentInFigures(figure: $clearanceProduct->discount_amount) }}
                             @endif</b>
                         @if ($costs < 0)
                             <strong class="k-num">{{ productMoney(product: $product, amount: $product?->unit_price) }}</strong>

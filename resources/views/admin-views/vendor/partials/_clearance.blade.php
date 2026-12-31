@@ -20,7 +20,7 @@
             @else{{ translate('all_day_long') }}@endif
         </dd></div>
         <div><dt>{{ translate('discount') }}</dt> <dd>
-            @if($clearanceConfig?->discount_type == 'flat'){{ translate('the_same_for_every_product') }}: <b class="k-num">{{ $clearanceConfig?->discount_amount }}%</b>
+            @if($clearanceConfig?->discount_type == 'flat'){{ translate('the_same_for_every_product') }}: <b class="k-num">{{ percentInFigures(figure: $clearanceConfig?->discount_amount) }}</b>
             @else{{ translate('each_product_has_its_own') }}@endif
         </dd></div>
     </dl>

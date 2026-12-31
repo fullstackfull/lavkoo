@@ -21,7 +21,7 @@
                                 @if ($isDelivery)
                                     {{ translate('free_delivery') }}
                                 @else
-                                    {{ strtr(translate('so_much_off'), [':part' => $isShare ? (float) $coupon->discount . '%' : webCurrencyConverter(amount: $coupon->discount)]) }}
+                                    {{ strtr(translate('so_much_off'), [':part' => $isShare ? percentInFigures(figure: (float) $coupon->discount) : webCurrencyConverter(amount: $coupon->discount)]) }}
                                 @endif
                             </h2>
                             <p>

@@ -41,7 +41,7 @@
                                         <div><dt>{{ translate('taken_of') }}</dt><dd class="k-num">{{ amountWithCode(amount: $line->base_amount, currencyCode: $line->currency) }}</dd></div>
                                         <div><dt>{{ translate('earned') }}</dt><dd class="k-num">{{ amountWithCode(amount: $line->amount, currencyCode: $line->currency) }}</dd></div>
                                         @if ($line->amount_reversed > 0)<div><dt>{{ translate('taken_back') }}</dt><dd class="k-num">{{ amountWithCode(amount: $line->amount_reversed, currencyCode: $line->currency) }}</dd></div>@endif
-                                        @if ($line->share_percent < 100)<div><dt>{{ translate('their_share_of_the_order') }}</dt><dd class="k-num">{{ $line->share_percent }}%</dd></div>@endif
+                                        @if ($line->share_percent < 100)<div><dt>{{ translate('their_share_of_the_order') }}</dt><dd class="k-num">{{ percentInFigures(figure: $line->share_percent) }}</dd></div>@endif
                                         @if ($line->available_at)<div><dt>{{ translate('can_be_approved_from') }}</dt><dd>{{ dateForItsReaders($line->available_at, 'j F Y') }}</dd></div>@endif
                                         @if ($__why = CommissionWords::why($line))<div><dt>{{ translate('why') }}</dt><dd>{{ $__why }}</dd></div>@endif
                                     </x-k.facts>

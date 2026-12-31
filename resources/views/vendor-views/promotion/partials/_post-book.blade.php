@@ -20,7 +20,7 @@
                     </p>
                     <small>{{ AgreementWords::ofTheHand(decision: $decision) }}</small>
                 </div>
-                <span class="k-post-book__share"><b class="k-num">{{ $decision->shop_percent + 0 }}%</b> {{ RuleWords::within(translate(($decision->terms['details']['coupon_type'] ?? null) === 'free_delivery' ? 'of_the_delivery_fee' : 'of_the_discount')) }}</span>
+                <span class="k-post-book__share"><b class="k-num">{{ percentInFigures(figure: $decision->shop_percent + 0) }}</b> {{ RuleWords::within(translate(($decision->terms['details']['coupon_type'] ?? null) === 'free_delivery' ? 'of_the_delivery_fee' : 'of_the_discount')) }}</span>
             </li>
         @endforeach
     </ol>

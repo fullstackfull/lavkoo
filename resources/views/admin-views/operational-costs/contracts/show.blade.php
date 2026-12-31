@@ -157,7 +157,7 @@
                     @endif
                     <p class="k-cost-help">{{ translate('expected_services_explained') }}</p>
                     <p class="k-expected__tolerance"><span>{{ translate('reconciliation_tolerance_percent') }}</span>
-                        <b class="k-num">{{ isset($contract->settings['tolerance_percent']) ? $contract->settings['tolerance_percent'] . '%' : config('operational_costs.reconciliation.tolerance_percent') . '%' }}</b>
+                        <b class="k-num">{{ isset($contract->settings['tolerance_percent']) ? percentInFigures(figure: $contract->settings['tolerance_percent']) : percentInFigures(figure: config('operational_costs.reconciliation.tolerance_percent')) }}</b>
                         @unless (isset($contract->settings['tolerance_percent']))<small>{{ translate('system_default') }}</small>@endunless</p>
                 </x-k.pane>
 

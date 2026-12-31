@@ -61,9 +61,9 @@
     </div>
 
     @if (count($shown) > 1)
-        <div class="k-trial__shares" role="img" aria-label="{{ implode(', ', array_map(static fn (array $version): string => $version['letter'] . ': ' . $version['share'] . '%', $shown)) }}">
+        <div class="k-trial__shares" role="img" aria-label="{{ implode(', ', array_map(static fn (array $version): string => $version['letter'] . ': ' . percentInFigures(figure: $version['share']), $shown)) }}">
             @foreach ($shown as $version)
-                @if ($version['share'] > 0)<span style="--k-share:{{ $version['share'] }}"><b>{{ $version['letter'] }}</b> <bdi class="k-num">{{ $version['share'] }}%</bdi> @if ($version['visitors'])<small>{{ translate('seen_by') }} {{ countOf(of: 'customer', count: $version['visitors']) }}</small>@endif</span>@endif
+                @if ($version['share'] > 0)<span style="--k-share:{{ $version['share'] }}"><b>{{ $version['letter'] }}</b> <bdi class="k-num">{{ percentInFigures(figure: $version['share']) }}</bdi> @if ($version['visitors'])<small>{{ translate('seen_by') }} {{ countOf(of: 'customer', count: $version['visitors']) }}</small>@endif</span>@endif
             @endforeach
         </div>
         <p class="k-trial__verdict">

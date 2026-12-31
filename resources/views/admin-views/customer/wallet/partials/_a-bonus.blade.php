@@ -8,7 +8,7 @@
     $strong = static fn (string $figure): string => '<b class="k-num"><bdi>' . e($figure) . '</bdi></b>';
     $sentence = strtr(e(translate('whoever_adds_this_or_more_gets_this_on_top')), [
         ':amount' => $strong($printed($item->min_add_money_amount)),
-        ':bonus' => $strong($item->bonus_type === 'percentage' ? (float) $item->bonus_amount . '%' : $printed($item->bonus_amount)),
+        ':bonus' => $strong($item->bonus_type === 'percentage' ? percentInFigures(figure: (float) $item->bonus_amount) : $printed($item->bonus_amount)),
     ]);
     $atTheMost = strtr(e(translate('and_this_at_the_most')), [':cap' => $strong($printed($item->max_bonus_amount))]);
 @endphp

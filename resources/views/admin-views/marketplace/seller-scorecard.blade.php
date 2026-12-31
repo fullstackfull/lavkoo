@@ -3,7 +3,7 @@
 @section('title', translate('seller_scorecard'))
 
 @php
-    $pct = fn ($v) => number_format(((float) $v) * 100, 1) . '%';
+    $pct = fn ($v) => percentInFigures(figure: number_format(((float) $v) * 100, 1));
 @endphp
 
 @section('content')

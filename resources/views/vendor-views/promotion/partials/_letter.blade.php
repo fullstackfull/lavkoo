@@ -34,7 +34,7 @@
             </div>
             <div>
                 <dt>{{ translate('what_your_shop_is_asked_to_pay') }}</dt>
-                <dd><strong class="k-num">{{ $terms->shopPercent + 0 }}%</strong> {{ RuleWords::within(translate($costs['of'] === LetterToAShop::DELIVERY ? 'of_the_delivery_fee' : 'of_the_discount')) }}
+                <dd><strong class="k-num">{{ percentInFigures(figure: $terms->shopPercent + 0) }}</strong> {{ RuleWords::within(translate($costs['of'] === LetterToAShop::DELIVERY ? 'of_the_delivery_fee' : 'of_the_discount')) }}
                     @if ($costs['most'] !== null)<small>{{ translate('the_most_it_costs_you_in_one_order') }}: <span class="k-num">{{ $costs['most'] }}</span></small>@endif
                 </dd>
             </div>

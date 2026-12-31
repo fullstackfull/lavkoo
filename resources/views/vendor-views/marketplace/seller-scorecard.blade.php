@@ -3,7 +3,7 @@
 @section('title', translate('performance'))
 
 @php
-    $pct = fn ($v) => number_format(((float) $v) * 100, 1) . '%';
+    $pct = fn ($v) => percentInFigures(figure: number_format(((float) $v) * 100, 1));
     [$scene, $verdict, $why] = match ($marks['tier']) {
         'good' => ['star', translate('your_shop_is_doing_well'), translate('every_mark_stands_in_its_good_zone')],
         'watch' => ['hourglass', translate('your_shop_is_being_watched'), translate('some_marks_left_their_good_zone_bring_them_back')],

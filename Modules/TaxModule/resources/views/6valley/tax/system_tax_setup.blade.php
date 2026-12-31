@@ -101,7 +101,7 @@
                                                 <option data-k-rate="{{ $taxVat->tax_rate }}"
                                                     {{ in_array($taxVat->id, $systemTaxVat?->tax_ids ?? []) ? 'selected' : '' }}
                                                     value="{{ $taxVat->id }}"> {{ $taxVat->name }}
-                                                    ({{ $taxVat->tax_rate }}%)
+                                                    ({{ percentInFigures(figure: $taxVat->tax_rate) }})
                                                 </option>
                                             @endforeach
                                         </select>
@@ -145,7 +145,7 @@
                                                 @foreach ($taxVats as $taxVat)
                                                     <option data-k-rate="{{ $taxVat->tax_rate }}" {{ in_array($taxVat->id, $additionalData?->tax_ids ?? []) ? 'selected' : '' }}
                                                         value="{{ $taxVat->id }}">
-                                                        {{ $taxVat->name }} ({{ $taxVat->tax_rate }}%)
+                                                        {{ $taxVat->name }} ({{ percentInFigures(figure: $taxVat->tax_rate) }})
                                                     </option>
                                                 @endforeach
                                             </select>

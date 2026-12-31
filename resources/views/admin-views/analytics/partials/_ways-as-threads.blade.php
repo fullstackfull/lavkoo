@@ -17,7 +17,7 @@
         <ol>
             @foreach ($ways as $way)
                 <li style="--k-thick: {{ round(2 + 12 * $way['visits'] / $most, 1) }}px">
-                    <p><b class="k-num">{{ $way['share'] }}%</b><small>{{ translate('visits') }}: <span class="k-num">{{ number_format($way['visits']) }}</span></small></p>
+                    <p><b class="k-num">{{ percentInFigures(figure: $way['share']) }}</b><small>{{ translate('visits') }}: <span class="k-num">{{ number_format($way['visits']) }}</span></small></p>
                     <ol @class(['k-threads__way', 'is-ordered' => last($way['steps']) === 'ordered'])>
                         @foreach ($way['steps'] as $step)
                             <li><span class="k-threads__knot"><x-k.icon :name="WordsOfTheVisits::PAGE_ICONS[$step]" :size="18" /></span><span>{{ WordsOfTheVisits::ofKindOfPage($step) }}</span></li>

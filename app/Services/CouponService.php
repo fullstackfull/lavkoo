@@ -64,7 +64,7 @@ class CouponService
         return match ($coupon['coupon_bearer']) {
             DiscountTerms::BEARER_OF[DiscountTerms::PLATFORM] => translate('admin'),
             DiscountTerms::BEARER_OF[DiscountTerms::SHOP] => translate('vendor'),
-            DiscountTerms::BEARER_OF[DiscountTerms::SHARED] => translate('vendor') . " {$shopPercent}% + " . translate('admin') . ' ' . round(100 - $shopPercent, 2) . '%',
+            DiscountTerms::BEARER_OF[DiscountTerms::SHARED] => translate('vendor') . ' ' . percentInFigures(figure: $shopPercent) . ' + ' . translate('admin') . ' ' . percentInFigures(figure: round(100 - $shopPercent, 2)),
             default => '',
         };
     }

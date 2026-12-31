@@ -19,6 +19,7 @@ use App\Models\Order;
 use App\Models\Seller;
 use App\Models\Setting;
 use App\Services\Documents\Paper;
+use App\Services\Localization\AmountInWords;
 use App\Traits\CommonTrait;
 use App\Models\User;
 use App\Services\Catalog\ProductAsOthersReadIt;
@@ -605,9 +606,12 @@ class Helpers
 
     public static function set_symbol($amount): string
     {
-        $written = number_format($amount, moneyDecimals(type: 'web'));
-
-        return getWebConfig(name: 'currency_symbol_position') == 'left' ? currency_symbol() . $written : $written . currency_symbol();
+        return app(AmountInWords::class)->besideItsSign(
+            figure: amountInFigures(amount: $amount, decimals: moneyDecimals(type: 'web')),
+            sign: (string) currency_symbol(),
+            isSignFirst: getWebConfig(name: 'currency_symbol_position') == 'left',
+            gap: '',
+        );
     }
 
     /**

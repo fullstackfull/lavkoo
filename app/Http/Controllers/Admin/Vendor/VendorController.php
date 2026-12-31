@@ -14,6 +14,7 @@ use App\Models\Order;
 use App\Models\VendorLedgerEntry;
 use App\Services\AuditLogger;
 use App\Services\DeliveryCountryCodeService;
+use App\Services\Localization\AmountInWords;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\PayoutService;
 use App\Services\Marketplace\VendorLedger;
@@ -811,7 +812,7 @@ class VendorController extends BaseController
             $query->shop_phone = $query->seller?->shop?->contact ?? '';
             $query->shop_address = $query->seller?->shop?->address ?? '';
             $query->shop_email = isset($query->seller) ? $query->seller->email : '';
-            $query->withdrawal_amount = $requestMoney[$query->id]->written(amount: $query->amount);
+            $query->withdrawal_amount = app(AmountInWords::class)->asAFileKeepsThem(callback: static fn (): string => $requestMoney[$query->id]->written(amount: $query->amount));
             $query->status = $query->approved == 0 ? 'Pending' : ($query->approved == 1 ? 'Approved' : 'Denied');
             $query->note = $query->transaction_note;
             $query->withdraw_method_name = isset($query->withdraw_method) ? $query->withdraw_method->method_name : '';

@@ -6,6 +6,7 @@ use App\Contracts\Repositories\ShopRepositoryInterface;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Models\Order;
 use App\Models\OrderTransaction;
+use App\Services\Localization\AmountInWords;
 use App\Services\Staff\StaffCountryScope;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -277,7 +278,7 @@ class VendorTaxReportController extends Controller
             'totalOrderAmount' => $totalOrderAmount,
             'orderTransactions' => $orderTransactions,
             'search' => $request->search ?? null,
-            'taxLines' => $this->reportMoney->taxLinesOf(transactions: $orderTransactions),
+            'taxLines' => app(AmountInWords::class)->asAFileKeepsThem(callback: fn (): array => $this->reportMoney->taxLinesOf(transactions: $orderTransactions)),
             'reportMoney' => $this->reportMoney,
         ];
 

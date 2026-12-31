@@ -67,7 +67,7 @@
                             @foreach($selectedTax['tax_rate'] as $taxVat)
                                 <option value="{{ $taxVat->id }}" {{ in_array($taxVat->id, request('tax_rate', [])) ? 'selected' : '' }}>
                                     {{ $taxVat->name }}
-                                    ({{ $taxVat->tax_rate }}%)
+                                    ({{ percentInFigures(figure: $taxVat->tax_rate) }})
                                 </option>
                             @endforeach
                         </select>
@@ -82,7 +82,7 @@
                             @foreach($selectedTax['tax_rate'] as $taxVat)
                                 <option value="{{ $taxVat->id }}" {{ in_array($taxVat->id, request('tax_on_order_commission', [])) ? 'selected' : '' }}>
                                     {{ $taxVat->name }}
-                                    ({{ $taxVat->tax_rate }}%)
+                                    ({{ percentInFigures(figure: $taxVat->tax_rate) }})
                                 </option>
                             @endforeach
                         </select>
@@ -96,7 +96,7 @@
                             @foreach($selectedTax['tax_rate'] as $taxVat)
                                 <option value="{{ $taxVat->id }}" {{ in_array($taxVat->id, request('tax_on_delivery_charge_commission', [])) ? 'selected' : '' }}>
                                     {{ $taxVat->name }}
-                                    ({{ $taxVat->tax_rate }}%)
+                                    ({{ percentInFigures(figure: $taxVat->tax_rate) }})
                                 </option>
                             @endforeach
                         </select>
@@ -119,10 +119,10 @@
                         @foreach ($receipt['lines'] as $line)
                             <p><a target="_blank" data-k-tip="{{ translate('the_orders_behind_it') }}"
                                   href="{{ route('admin.report.getTaxDetails', ['source' => $line['type'], 'totalTaxAmount'=> $reportList[$loop->index]['amount'][0]['amount'] ?? 0, request()->getQueryString()]) }}">{{ translate($line['type']) }}</a><b class="k-num">{{ $line['income'] }}</b></p>
-                            <p class="is-of"><span>{{ translate('its_tax') }} ({{ $line['rate'] }}%)</span><b class="k-num">{{ $line['tax'] }}</b></p>
+                            <p class="is-of"><span>{{ translate('its_tax') }} ({{ percentInFigures(figure: $line['rate']) }})</span><b class="k-num">{{ $line['tax'] }}</b></p>
                             <ul @if (count($line['taxes']) < 2) hidden @endif>
                                 @foreach ($line['taxes'] as $taxItem)
-                                    <li><span dir="auto">{{ $taxItem['name'] }} ({{ $taxItem['rate'] }}%)</span><b class="k-num">{{ $taxItem['amount'] }}</b></li>
+                                    <li><span dir="auto">{{ $taxItem['name'] }} ({{ percentInFigures(figure: $taxItem['rate']) }})</span><b class="k-num">{{ $taxItem['amount'] }}</b></li>
                                 @endforeach
                             </ul>
                         @endforeach

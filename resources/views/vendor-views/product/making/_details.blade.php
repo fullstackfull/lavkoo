@@ -36,7 +36,7 @@
                     <select class="custom-select multiple-select2 multiple-select-tax-input" name="tax_ids[]" id="tax-ids" multiple="multiple" data-placeholder="{{ translate('Type_&_Select_Vat/Tax_Rate') }}">
                         <option value="all">{{ translate('All') }}</option>
                         @foreach ($taxVats as $taxVat)
-                            <option value="{{ $taxVat->id }}" @selected(in_array($taxVat->id, $taxVatIds ?? []))>{{ $taxVat->name }} ({{ $taxVat->tax_rate }}%)</option>
+                            <option value="{{ $taxVat->id }}" @selected(in_array($taxVat->id, $taxVatIds ?? []))>{{ $taxVat->name }} ({{ percentInFigures(figure: $taxVat->tax_rate) }})</option>
                         @endforeach
                     </select>
                 </x-k.field>

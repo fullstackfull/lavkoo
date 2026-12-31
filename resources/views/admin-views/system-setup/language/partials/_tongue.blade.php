@@ -26,7 +26,7 @@
             <code>{{ $language['code'] }}</code>
             <span>{{ ($language['direction'] ?? 'ltr') === 'rtl' ? translate('Right_to_Left') : translate('Left_to_Right') }}</span>
         </p>
-        <p class="k-tongue__share"><b class="k-num">{{ number_format($far['share'], $far['share'] < 100 ? 1 : 0) }}%</b>
+        <p class="k-tongue__share"><b class="k-num">{{ percentInFigures(figure: number_format($far['share'], $far['share'] < 100 ? 1 : 0)) }}</b>
             @if ($far['english'] + $far['unmet'] > 0)
                 @if ($far['english'] > 0)<span>{{ translate('still_in_english') }}: <span class="k-num">{{ number_format($far['english']) }}</span></span>@endif
                 @if ($far['unmet'] > 0)<small>{{ translate('they_join_when_their_page_is_opened') }}: <span class="k-num">{{ number_format($far['unmet']) }}</span></small>@endif

@@ -45,7 +45,7 @@
             @endif
         </p>
         @if ($productWiseTax)
-            <p>@forelse ($product?->taxVats as $taxVat)<span>{{ $taxVat?->tax?->name }} <i class="k-num">{{ $taxVat?->tax?->tax_rate }}%</i></span>@empty<span>{{ translate('Vat/Tax') }}: {{ translate('N/A') }}</span>@endforelse</p>
+            <p>@forelse ($product?->taxVats as $taxVat)<span>{{ $taxVat?->tax?->name }} <i class="k-num">{{ percentInFigures(figure: $taxVat?->tax?->tax_rate) }}</i></span>@empty<span>{{ translate('Vat/Tax') }}: {{ translate('N/A') }}</span>@endforelse</p>
         @endif
         @if($product->request_status == 0)
             <x-k.badge tone="warning">{{translate('pending')}}</x-k.badge>

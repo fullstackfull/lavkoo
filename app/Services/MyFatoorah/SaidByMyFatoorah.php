@@ -2,6 +2,8 @@
 
 namespace App\Services\MyFatoorah;
 
+use App\Services\Localization\AmountInWords;
+
 /**
  * What stands in the log of MyFatoorah, in the language of whoever reads it now.
  *
@@ -100,7 +102,7 @@ final class SaidByMyFatoorah
             preg_match('/^This invoice was for /', $said) => translate('the_order_costs_something_else_now'),
             preg_match('/^Paid in [A-Z]{3} but the order is in /', $said) => translate('it_was_paid_in_another_currency_than_the_order'),
             preg_match('/^Paid [\d.,]+ but the order total is /', $said) => translate('another_amount_was_paid_than_the_order_costs'),
-            preg_match('/^Only ([\d.,]+) ([A-Z]{3}) is left to refund/', $said, $found) => translate('what_can_still_go_back') . ': ' . besideItsCode(written: $found[1], currencyCode: $found[2]),
+            preg_match('/^Only ([\d.,]+) ([A-Z]{3}) is left to refund/', $said, $found) => translate('what_can_still_go_back') . ': ' . besideItsCode(written: app(AmountInWords::class)->asItsReadersWrite($found[1]), currencyCode: $found[2]),
             default => null,
         };
     }

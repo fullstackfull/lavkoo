@@ -12,7 +12,7 @@
     ])->map(static function (array $line) use ($totals): array {
         [$now, $was] = [(float) $totals[$line['of']]['value'], (float) $totals[$line['of']]['previous']];
         $written = match ($line['as'] ?? '') {
-            '%' => $now . '%',
+            '%' => percentInFigures(figure: $now),
             'decimal' => round($now, 1),
             'duration' => gmdate($now >= 3600 ? 'H:i:s' : 'i:s', (int) $now),
             default => number_format($now),
@@ -36,7 +36,7 @@
                 <b class="k-num">{{ $line['now'] }}</b>
                 @if ($isCompared)
                 <span class="k-changes__way" aria-hidden="true"><i></i></span>
-                <span class="k-changes__by">@if ($moved === null)<span aria-label="{{ translate('no_baseline') }}">—</span>@else<bdi class="k-num">{{ ($moved > 0 ? '+' : '') . $moved }}%</bdi>@endif</span>
+                <span class="k-changes__by">@if ($moved === null)<span aria-label="{{ translate('no_baseline') }}">—</span>@else<bdi class="k-num">{{ percentInFigures(figure: ($moved > 0 ? '+' : '') . $moved) }}</bdi>@endif</span>
                 @endif
             </li>
         @endforeach

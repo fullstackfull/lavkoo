@@ -21,7 +21,7 @@
         <dl>
             <div><dt>{{ translate('product_Type') }}</dt><dd>{{ $product['product_type'] === 'digital' ? translate('digital') : translate('physical') }}@if ($source === ProductSource::UNKNOWN) <x-k.badge tone="danger">{{ ProductSource::label($source) }}</x-k.badge>@elseif ($source) / {{ ProductSource::label($source) }}@endif</dd></div>
             <div><dt>{{ translate('stock') }}</dt><dd>@if ($product['product_type'] === 'physical')<span class="k-num">{{ number_format((int) $product->current_stock) }}</span>@else{{ translate('sent_as_a_file') }}@endif</dd></div>
-            @if ($productWiseTax && count($product->taxVats))<div><dt>{{ translate('Vat/Tax') }}</dt><dd>@foreach ($product->taxVats as $taxVat)<span>{{ $taxVat?->tax?->name }} <span class="k-num">{{ $taxVat?->tax?->tax_rate }}%</span></span> @endforeach</dd></div>@endif
+            @if ($productWiseTax && count($product->taxVats))<div><dt>{{ translate('Vat/Tax') }}</dt><dd>@foreach ($product->taxVats as $taxVat)<span>{{ $taxVat?->tax?->name }} <span class="k-num">{{ percentInFigures(figure: $taxVat?->tax?->tax_rate) }}</span></span> @endforeach</dd></div>@endif
             <div><dt>{{ $isRefused ? translate('asked_on') : translate('waiting_since') }}</dt><dd>@if ($isRefused)<time datetime="{{ $product['created_at']?->toIso8601String() }}">{{ dateForItsReaders($product['created_at'], 'j F Y') }}</time>@else{{ $waits }}@endif</dd></div>
         </dl>
         @if ($isRefused)<blockquote><b>{{ translate('Denied_Note') }}</b> <bdi>{{ filled($product['denied_note']) ? $product['denied_note'] : translate('no_reason_was_written') }}</bdi></blockquote>@endif

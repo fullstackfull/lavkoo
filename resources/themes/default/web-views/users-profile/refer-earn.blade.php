@@ -6,7 +6,7 @@
     @php
         $shopName = getWebConfig(name: 'company_name');
         $code = $customer_detail->referral_code;
-        $friendsPart = $forTheFriend ? ($forTheFriend['isShare'] ? $forTheFriend['figure'] . '%' : webCurrencyConverter(amount: $forTheFriend['figure'])) : null;
+        $friendsPart = $forTheFriend ? ($forTheFriend['isShare'] ? percentInFigures(figure: $forTheFriend['figure']) : webCurrencyConverter(amount: $forTheFriend['figure'])) : null;
         // Tagged, so a referral that works can be seen working. Untagged, every visit a customer's own link brought in was recorded as (direct) and the referral
         // programme looked like it produced nothing at all.
         $link = app(\App\Services\Analytics\Support\ShareLink::class)->forReferral(route('home') . '?referral_code=' . $code);

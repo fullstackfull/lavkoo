@@ -13,7 +13,7 @@
     @if ($rivers['springs'])
         <header class="k-rivers__head">
             <p>{{ translate('most_come_from') }}<strong>{{ $nameOf($rivers['springs'][0]['key']) }}</strong></p>
-            @if ($bestSeller)<p>{{ translate('buys_most_often') }}<strong>{{ $nameOf((string) $bestSeller['key']) }} <small class="k-num">{{ $oftenBought($bestSeller) }}%</small></strong></p>@endif
+            @if ($bestSeller)<p>{{ translate('buys_most_often') }}<strong>{{ $nameOf((string) $bestSeller['key']) }} <small class="k-num">{{ percentInFigures(figure: $oftenBought($bestSeller)) }}</small></strong></p>@endif
         </header>
         <div class="k-rivers__field" data-k-rivers>
             <ol class="k-rivers__springs">
@@ -28,7 +28,7 @@
             </svg>
             <ul class="k-rivers__mouths">
                 @foreach ($rivers['mouths'] as $mouth => $end)
-                    <li class="is-{{ $mouth }}" style="--k-at: {{ $end['at'] }}"><b class="k-num">{{ round(100 * $end['visits'] / $visits, 1) }}%</b><span>{{ $ends[$mouth] }}</span><small class="k-num">{{ number_format($end['visits']) }}</small></li>
+                    <li class="is-{{ $mouth }}" style="--k-at: {{ $end['at'] }}"><b class="k-num">{{ percentInFigures(figure: round(100 * $end['visits'] / $visits, 1)) }}</b><span>{{ $ends[$mouth] }}</span><small class="k-num">{{ number_format($end['visits']) }}</small></li>
                 @endforeach
             </ul>
         </div>

@@ -205,7 +205,7 @@
                                 $unsoldTaxRates = collect($auctionProduct->taxVats ?? [])
                                     ->pluck('tax_rate')
                                     ->filter()
-                                    ->map(fn($r) => rtrim(rtrim(number_format((float)$r, 2, '.', ''), '0'), '.') . '%')
+                                    ->map(fn($r) => percentInFigures(figure: rtrim(rtrim(number_format((float)$r, 2, '.', ''), '0'), '.')))
                                     ->values();
 
                                 $unsoldTaxRateText = $unsoldTaxRates->isNotEmpty()

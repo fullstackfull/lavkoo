@@ -51,7 +51,7 @@ final class MoneyOfABalance
     public function written(string|int|float|null $amount): string
     {
         return $this->inForce(fn (): string => $this->addsSeveralCurrencies()
-            ? number_format(usdToDefaultCurrency(amount: $amount), defaultCurrencyDecimalPoints()) . ' (' . translate('several_currencies_added_together') . ')'
+            ? amountInFigures(amount: usdToDefaultCurrency(amount: $amount), decimals: defaultCurrencyDecimalPoints()) . ' (' . translate('several_currencies_added_together') . ')'
             : setCurrencySymbol(amount: usdToDefaultCurrency(amount: $amount), currencyCode: getCurrencyCode(type: 'default')));
     }
 

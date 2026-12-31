@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\OperationalCosts;
 
+use App\Services\Localization\AmountInWords;
 use App\Services\OperationalCosts\Support\Money;
 use App\Services\Storefront\StorefrontCurrency;
 
@@ -20,10 +21,10 @@ final class CostFormat
         }
         $text = Money::of($amount)->toScale(blank($currency) ? moneyDecimals() : app(StorefrontCurrency::class)->decimalsWrittenIn($currency));
 
-        return besideItsCode(written: self::grouped($text), currencyCode: $currency);
+        return besideItsCode(written: app(AmountInWords::class)->asItsReadersWrite(self::grouped($text)), currencyCode: $currency);
     }
 
-    /** 1234567.50 is read as 1,234,567.50. The files that are downloaded keep the plain figure: they do not come from here. */
+    /** 1234567.50 is read as 1,234,567.50, or as the readers of French and Italian write it. The files that are downloaded keep the plain figure: they do not come from here. */
     private static function grouped(string $text): string
     {
         return (string) preg_replace('/(?<!\.)\B(?=(?:\d{3})+(?:\.|$))/', ',', $text);
@@ -37,7 +38,7 @@ final class CostFormat
 
     public static function percent(Money|string|null $percent): string
     {
-        return $percent === null || $percent === '' ? self::DASH : Money::of($percent)->toDisplay() . '%';
+        return $percent === null || $percent === '' ? self::DASH : percentInFigures(figure: Money::of($percent)->toDisplay());
     }
 
     /** What is left of a sale, named: the sign stays after its figure inside an Arabic sentence. */

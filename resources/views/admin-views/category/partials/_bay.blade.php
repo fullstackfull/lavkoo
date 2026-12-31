@@ -17,7 +17,7 @@
         @if ($categoryWiseTax)
             <p class="k-bay__tax">
                 @forelse ($category->taxVats as $item)
-                    <span><bdi>{{ $item?->tax?->name }}</bdi> <b class="k-num">{{ $item?->tax?->tax_rate ?? 0 }}%</b></span>
+                    <span><bdi>{{ $item?->tax?->name }}</bdi> <b class="k-num">{{ percentInFigures(figure: $item?->tax?->tax_rate ?? 0) }}</b></span>
                 @empty
                     <span>{{ translate('no_tax_is_set') }}</span>
                 @endforelse

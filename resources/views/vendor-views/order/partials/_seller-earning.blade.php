@@ -25,7 +25,7 @@
                     <td>{{ translate('Marketplace_commission') }}
                         {{-- The rule that charged, not just the amount it took. --}}
                         @foreach($sellerEarning['commission_rules'] as $rule)
-                            @if($rule['label'])<small>{{ $rule['label'] }} @if(!is_null($rule['percentage']))<bdi class="k-num" dir="ltr">{{ rtrim(rtrim(number_format($rule['percentage'], 2), '0'), '.') }}%</bdi>@endif</small>@endif
+                            @if($rule['label'])<small>{{ $rule['label'] }} @if(!is_null($rule['percentage']))<bdi class="k-num" dir="ltr">{{ percentInFigures(figure: rtrim(rtrim(number_format($rule['percentage'], 2), '0'), '.')) }}</bdi>@endif</small>@endif
                         @endforeach
                     </td>
                     <td><bdi dir="ltr">- {{ orderMoney(order: $order, amount: $sellerEarning['commission_amount']) }}</bdi></td>

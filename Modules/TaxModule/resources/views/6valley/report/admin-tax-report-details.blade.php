@@ -37,7 +37,7 @@
                     @else
                         <th class="k-table__num">{{ translate('Delivery_Charge') }}</th>
                     @endif
-                    <th class="k-table__num">{{ translate('Total_Tax') }} (<span class="k-num">{{ $taxRates->sum('tax_rate') }}%</span>)</th>
+                    <th class="k-table__num">{{ translate('Total_Tax') }} (<span class="k-num">{{ percentInFigures(figure: $taxRates->sum('tax_rate')) }}</span>)</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -68,7 +68,7 @@
                             </b>
                             <ul @if (count($taxRates) < 2) hidden @endif>
                                 @foreach($taxRates as $taxRate)
-                                    <li><span dir="auto">{{ $taxRate['name'] }} ({{ $taxRate['tax_rate'] }}%)</span> <span>{{ $taxLines[$transaction['id']][$taxRate['id']] }}</span></li>
+                                    <li><span dir="auto">{{ $taxRate['name'] }} ({{ percentInFigures(figure: $taxRate['tax_rate']) }})</span> <span>{{ $taxLines[$transaction['id']][$taxRate['id']] }}</span></li>
                                 @endforeach
                             </ul>
                         </td>

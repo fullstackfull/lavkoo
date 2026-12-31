@@ -2837,7 +2837,7 @@ class ProductManager
             'first_variant_in_cart' => $firstVariantInCart,
             'quantity' => $initialProductQuantity,
             'price' => $price,
-            'discount' => $discountType == 'flat' ? webCurrencyConverter($discount) : getProductPriceByType(product: $product, type: 'discount', result: 'value') . '%',
+            'discount' => $discountType == 'flat' ? webCurrencyConverter($discount) : percentInFigures(figure: getProductPriceByType(product: $product, type: 'discount', result: 'value')),
             'discount_type' => $discountType,
             'total_quantity_price' => $price * $initialProductQuantity,
             'variant' => $firstVariant,

@@ -17,7 +17,7 @@
             @endphp
             <li @class(['k-pane k-tills__till', 'k-night k-stage' => $loop->first])>
                 <span class="k-tills__of">@if ($market)<x-k.flag :market="$market" :size="26" />{{ StorefrontChoice::nameOf(country: $market) }}@else<x-k.icon name="coins" :size="22" />{{ $code }}@endif
-                    @if ($change !== null)<bdi @class(['k-tills__moved k-num', 'is-more' => $change > 0, 'is-less' => $change < 0]) tabindex="0" data-k-tip="{{ translate('the_period_before') }}: {{ amountWithCode(amount: $till['before'], currencyCode: $code) }}">{{ ($change > 0 ? '+' : '') . $change }}%</bdi>@endif
+                    @if ($change !== null)<bdi @class(['k-tills__moved k-num', 'is-more' => $change > 0, 'is-less' => $change < 0]) tabindex="0" data-k-tip="{{ translate('the_period_before') }}: {{ amountWithCode(amount: $till['before'], currencyCode: $code) }}">{{ percentInFigures(figure: ($change > 0 ? '+' : '') . $change) }}</bdi>@endif
                 </span>
                 <strong dir="ltr">{{ amountWithCode(amount: $till['revenue'], currencyCode: $code) }}</strong>
                 <span class="k-tills__more">

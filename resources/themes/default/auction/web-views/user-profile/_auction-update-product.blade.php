@@ -557,7 +557,7 @@ $existingImages = collect($product->images_full_url ?? [])->filter(fn($image) =>
                                                                 <select class="form-select w-100 select2" multiple name="tax_ids[]" id="tax_ids" data-placeholder="{{ translate('type_&_select_vat_rate') }}">
                                                                     @foreach($taxVats as $taxVat)
                                                                         <option value="{{ $taxVat->id }}" {{ in_array($taxVat->id, $taxVatIds ?? [], true) ? 'selected' : '' }}>
-                                                                            {{ $taxVat->name }} ({{ $taxVat->tax_rate }}%)
+                                                                            {{ $taxVat->name }} ({{ percentInFigures(figure: $taxVat->tax_rate) }})
                                                                         </option>
                                                                     @endforeach
                                                                 </select>

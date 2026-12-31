@@ -82,7 +82,7 @@
                     <span>{{ translate('what_came_back') }}</span>
                     @forelse (array_slice($took, 0, 3) as $written)<strong dir="ltr">{{ $written }}</strong>@empty<strong class="is-none">{{ translate('nothing_came_back_yet') }}</strong>@endforelse
                     @if (count($took) > 3)<button type="button" class="k-lines-of__other" data-k-tip="{{ translate('what_came_back') }}" data-k-tip-note="{{ implode("\n", $took) }}">{{ translate('and_others') }}: {{ count($took) - 3 }}</button>@endif
-                    @if ($item['conversion_rate'] !== null)<small>{{ translate('conversion') }}: <bdi class="k-num">{{ $item['conversion_rate'] }}%</bdi></small>@endif
+                    @if ($item['conversion_rate'] !== null)<small>{{ translate('conversion') }}: <bdi class="k-num">{{ percentInFigures(figure: $item['conversion_rate']) }}</bdi></small>@endif
                     @if ($item['app_clicks'] !== null)<small>{{ translate('opened_in_the_app') }}: <span class="k-num">{{ number_format($item['app_clicks']) }}</span></small>@endif
                 </div>
                 <form class="k-came__do" method="POST" action="{{ route('admin.analytics.campaign.toggle', ['id' => $campaign->id]) }}">

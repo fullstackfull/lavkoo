@@ -20,7 +20,7 @@
                         <span class="k-window__card">
                             <b class="k-num">{{ number_format($good['pageviews']) }}</b>
                             <strong><bdi>{{ $good['name'] }}</bdi></strong>
-                            <small>{{ translate('into_the_cart') }}: <span class="k-num">{{ number_format($good['cart_adds']) }}</span>@if ($taken) (<span class="k-num">{{ $taken }}%</span>)@endif</small>
+                            <small>{{ translate('into_the_cart') }}: <span class="k-num">{{ number_format($good['cart_adds']) }}</span>@if ($taken) (<span class="k-num">{{ percentInFigures(figure: $taken) }}</span>)@endif</small>
                         </span>
                     </a>
                 </li>
