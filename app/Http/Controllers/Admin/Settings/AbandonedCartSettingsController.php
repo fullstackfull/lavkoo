@@ -66,7 +66,7 @@ class AbandonedCartSettingsController extends BaseController
         }
 
         // getWebConfig() caches, so the page would otherwise show the previous values back.
-        cache()->flush();
+        clearWebConfigCacheKeys();
 
         ToastMagic::success(translate('settings_updated_successfully'));
 

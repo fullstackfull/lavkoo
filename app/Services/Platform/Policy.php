@@ -169,7 +169,7 @@ class Policy
         }
 
         if ($changes !== []) {
-            cache()->flush();
+            clearWebConfigCacheKeys();
             $this->resolved = [];
             $this->audit?->record(
                 action: 'platform.policy_updated',

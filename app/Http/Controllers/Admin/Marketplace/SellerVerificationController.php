@@ -111,7 +111,7 @@ class SellerVerificationController extends BaseController
         BusinessSetting::updateOrCreate(['type' => 'require_kyc_for_payout'], ['value' => (bool) ($validated['require_kyc_for_payout'] ?? false) ? '1' : '0']);
         BusinessSetting::updateOrCreate(['type' => 'kyc_required_documents'], ['value' => implode(',', $documents)]);
 
-        cache()->flush();
+        clearWebConfigCacheKeys();
         ToastMagic::success(translate('kyc_settings_updated'));
 
         return back();

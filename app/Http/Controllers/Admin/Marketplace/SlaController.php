@@ -80,7 +80,7 @@ class SlaController extends BaseController
         foreach (array_diff_key($validated, $this->policy->rules(self::POLICY_GROUP)) as $type => $value) {
             BusinessSetting::updateOrCreate(['type' => $type], ['value' => (string) $value]);
         }
-        cache()->flush();
+        clearWebConfigCacheKeys();
         ToastMagic::success(translate('sla_policy_updated'));
 
         return back();

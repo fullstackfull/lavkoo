@@ -59,7 +59,7 @@ final class SecondApproverRelease
         });
 
         // Once more after the commit: a page read between the write and the commit would have kept the setting as it was.
-        cache()->flush();
+        clearWebConfigCacheKeys();
     }
 
     private function whoAsked(string $askedBy): Admin
