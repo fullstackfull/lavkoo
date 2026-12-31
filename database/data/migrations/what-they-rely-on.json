@@ -2391,8 +2391,14 @@
         "creates": [],
         "adds": [],
         "relies_on": {
-            "purchase_order_items": [],
-            "purchase_orders": []
+            "purchase_order_items": [
+                "line_total",
+                "unit_cost"
+            ],
+            "purchase_orders": [
+                "subtotal",
+                "total"
+            ]
         },
         "changes_structure": false,
         "may_add_nothing": null
@@ -2410,7 +2416,14 @@
         "creates": [],
         "adds": [],
         "relies_on": {
-            "shops": []
+            "shop_followers": [
+                "shop_id",
+                "user_id"
+            ],
+            "shops": [
+                "name",
+                "slug"
+            ]
         },
         "changes_structure": true,
         "may_add_nothing": null

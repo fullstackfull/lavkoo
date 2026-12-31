@@ -27,7 +27,7 @@ return new class extends Migration
     {
         foreach (self::AMOUNTS as $table => $columns) {
             foreach (Schema::hasTable($table) ? $columns : [] as $column) {
-                if (DB::table($table)->whereRaw("{$column} <> ROUND({$column}, 2)")->exists()) {
+                if (Schema::hasColumn($table, $column) && DB::table($table)->whereRaw("{$column} <> ROUND({$column}, 2)")->exists()) {
                     throw new RuntimeException('An order to a supplier holds a third decimal. Rolling this migration back would lose it.');
                 }
             }
