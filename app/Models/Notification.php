@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\DB;
  * @property string $description
  * @property int $notification_count
  * @property string $image
+ * @property string|null $link
  * @property int $status
  * @property Carbon $created_at
  * @property Carbon $updated_at
@@ -29,6 +30,7 @@ class Notification extends Model
         'sent_to',
         // The markets one broadcast is for (I1-04). Empty means every market, which is every row an installation already has.
         'storefront_countries',
+        'link',
         'title',
         'description',
         'notification_count',

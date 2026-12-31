@@ -25221,4 +25221,12 @@ return [
 	'customers_do_not_see_this_yet' => 'Customers do not see this yet',
 	'key_of_the_owner_of_a_page' => 'Key of the owner of a page',
 	'the_owner_of_a_page_gets_it_when_signing_in_to_the_app_of_the_vendors_and_it_opens_the_own_page_alone' => 'The owner of a page gets it when signing in to the app of the vendors, and it opens the own page alone',
+	'what_does_it_open' => 'What does it open?',
+	'a_tap_opens_this_page_in_the_app_and_in_a_browser' => 'A tap opens this page, in the app and in a browser',
+	'the_list_of_notices' => 'The list of notices',
+	'the_words_that_are_searched_for' => 'The words that are searched for',
+	'choose_the_page_the_message_opens' => 'Choose the page the message opens',
+	'every_page_opens_in_the_iphone_app' => 'Every page of the shop opens in the iPhone app',
+	'turn_it_on_once_customers_have_the_version_of_the_app_that_knows_these_pages' => 'Turn it on once customers have the version of the app that knows these pages; an older one opens its first page instead.',
+	'the_ticket_is_deleted' => 'The ticket is deleted',
 ];

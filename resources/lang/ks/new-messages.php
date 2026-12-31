@@ -21658,4 +21658,12 @@ return [
 	'customers_do_not_see_this_yet' => 'لا يراه العملاء بعد',
 	'key_of_the_owner_of_a_page' => 'مفتاح صاحب الصفحة',
 	'the_owner_of_a_page_gets_it_when_signing_in_to_the_app_of_the_vendors_and_it_opens_the_own_page_alone' => 'يحصل عليه صاحب الصفحة عند تسجيل الدخول في تطبيق البائعين، ولا يفتح إلا صفحته',
+	'what_does_it_open' => 'ماذا يفتح؟',
+	'a_tap_opens_this_page_in_the_app_and_in_a_browser' => 'اللمسة تفتح هذه الصفحة، في التطبيق وفي المتصفح',
+	'the_list_of_notices' => 'قائمة الإشعارات',
+	'the_words_that_are_searched_for' => 'الكلمات التي يُبحث عنها',
+	'choose_the_page_the_message_opens' => 'اختر الصفحة التي تفتحها الرسالة',
+	'every_page_opens_in_the_iphone_app' => 'كل صفحات المتجر تفتح في تطبيق الآيفون',
+	'turn_it_on_once_customers_have_the_version_of_the_app_that_knows_these_pages' => 'فعّله بعد أن يصل إلى العملاء إصدار التطبيق الذي يعرف هذه الصفحات؛ الإصدار الأقدم يفتح صفحته الأولى بدلًا منها.',
+	'the_ticket_is_deleted' => 'حُذفت التذكرة',
 ];

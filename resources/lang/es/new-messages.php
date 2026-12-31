@@ -21701,4 +21701,12 @@ return [
 	'customers_do_not_see_this_yet' => 'Los clientes todavía no ven esto',
 	'key_of_the_owner_of_a_page' => 'Clave del dueño de una página',
 	'the_owner_of_a_page_gets_it_when_signing_in_to_the_app_of_the_vendors_and_it_opens_the_own_page_alone' => 'El dueño de una página la recibe al iniciar sesión en la aplicación de los vendedores, y solo abre su propia página',
+	'what_does_it_open' => '¿Qué abre?',
+	'a_tap_opens_this_page_in_the_app_and_in_a_browser' => 'Un toque abre esta página, en la app y en el navegador',
+	'the_list_of_notices' => 'La lista de avisos',
+	'the_words_that_are_searched_for' => 'Las palabras que se buscan',
+	'choose_the_page_the_message_opens' => 'Elige la página que abre el mensaje',
+	'every_page_opens_in_the_iphone_app' => 'Todas las páginas de la tienda se abren en la app del iPhone',
+	'turn_it_on_once_customers_have_the_version_of_the_app_that_knows_these_pages' => 'Actívalo cuando los clientes tengan la versión de la app que conoce estas páginas; una anterior abre su primera página.',
+	'the_ticket_is_deleted' => 'El ticket se ha eliminado',
 ];

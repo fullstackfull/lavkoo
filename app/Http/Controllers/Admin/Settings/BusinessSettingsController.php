@@ -335,7 +335,7 @@ class BusinessSettingsController extends BaseController
         // drift apart the moment the published list changes in code, which is exactly what
         // happened when campaign short links became app links, so the screen shows both.
         $linkPaths = [
-            'ios' => $appLinks->paths(AppLinkService::PLATFORM_IOS),
+            'ios' => $appLinks->paths(AppLinkService::PLATFORM_IOS, settings: $deeplink),
             'android' => $appLinks->paths(AppLinkService::PLATFORM_ANDROID),
         ];
         $published = $writer->published();
@@ -365,6 +365,7 @@ class BusinessSettingsController extends BaseController
                     'android_sha256_fingerprint' => $request['android_sha256_fingerprint'],
                     'playstore_redirect_url' => $request['playstore_redirect_url'],
                     'app_store_redirect_url' => $request['app_store_redirect_url'],
+                    'ios_opens_every_page' => $request->boolean('ios_opens_every_page'),
                 ])
             );
 

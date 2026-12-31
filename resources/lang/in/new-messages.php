@@ -14375,4 +14375,12 @@ return [
 	'customers_do_not_see_this_yet' => 'ग्राहक अभी इसे नहीं देखते',
 	'key_of_the_owner_of_a_page' => 'पेज के मालिक की कुंजी',
 	'the_owner_of_a_page_gets_it_when_signing_in_to_the_app_of_the_vendors_and_it_opens_the_own_page_alone' => 'विक्रेताओं के ऐप में साइन इन करने पर पेज के मालिक को यह मिलती है, और यह केवल अपना पेज खोलती है',
+	'what_does_it_open' => 'यह क्या खोलता है?',
+	'a_tap_opens_this_page_in_the_app_and_in_a_browser' => 'एक टैप से यह पेज खुलता है, ऐप में और ब्राउज़र में',
+	'the_list_of_notices' => 'सूचनाओं की सूची',
+	'the_words_that_are_searched_for' => 'जो शब्द खोजे जाते हैं',
+	'choose_the_page_the_message_opens' => 'वह पेज चुनें जिसे संदेश खोलता है',
+	'every_page_opens_in_the_iphone_app' => 'दुकान का हर पेज iPhone ऐप में खुलता है',
+	'turn_it_on_once_customers_have_the_version_of_the_app_that_knows_these_pages' => 'इसे तब चालू करें जब ग्राहकों के पास इन पेजों को जानने वाला ऐप संस्करण हो; पुराना संस्करण इसकी जगह अपना पहला पेज खोलता है।',
+	'the_ticket_is_deleted' => 'टिकट हटा दिया गया है',
 ];

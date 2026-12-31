@@ -14524,4 +14524,12 @@ return [
 	'customers_do_not_see_this_yet' => 'গ্রাহকরা এখনও এটি দেখেন না',
 	'key_of_the_owner_of_a_page' => 'একটি পৃষ্ঠার মালিকের কী',
 	'the_owner_of_a_page_gets_it_when_signing_in_to_the_app_of_the_vendors_and_it_opens_the_own_page_alone' => 'বিক্রেতাদের অ্যাপে সাইন ইন করলে পৃষ্ঠার মালিক এটি পান, এবং এটি শুধু নিজের পৃষ্ঠাই খোলে',
+	'what_does_it_open' => 'এটি কী খোলে?',
+	'a_tap_opens_this_page_in_the_app_and_in_a_browser' => 'একটি ট্যাপ এই পেজটি খোলে, অ্যাপে এবং ব্রাউজারে',
+	'the_list_of_notices' => 'বিজ্ঞপ্তির তালিকা',
+	'the_words_that_are_searched_for' => 'যে শব্দগুলো খোঁজা হয়',
+	'choose_the_page_the_message_opens' => 'বার্তাটি যে পেজ খুলবে তা বেছে নিন',
+	'every_page_opens_in_the_iphone_app' => 'দোকানের সব পেজ আইফোন অ্যাপে খোলে',
+	'turn_it_on_once_customers_have_the_version_of_the_app_that_knows_these_pages' => 'গ্রাহকদের কাছে এই পেজগুলো চেনে এমন অ্যাপ সংস্করণ পৌঁছালে এটি চালু করুন; পুরোনো সংস্করণ তার বদলে প্রথম পেজ খোলে।',
+	'the_ticket_is_deleted' => 'টিকিটটি মুছে ফেলা হয়েছে',
 ];

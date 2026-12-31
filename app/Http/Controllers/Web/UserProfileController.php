@@ -25,6 +25,7 @@ use App\Services\Address\AddressSchema;
 use App\Services\Address\StorefrontAddressService;
 use App\Services\CustomerAccountDeletionGuardService;
 use App\Services\CustomerAccountDeletionService;
+use App\Services\SupportTicketService;
 use App\Services\Fulfillment\Support\SaudiPhone;
 use App\Services\OrderStatusHistoryService;
 use App\Services\Referral\WhatAnInvitationPromises;
@@ -93,6 +94,7 @@ class UserProfileController extends Controller
         private readonly CustomerAccountDeletionGuardService       $accountDeletionGuard,
         private readonly CustomerAccountDeletionService            $customerAccountDeletionService,
         private readonly OrderMarketReading                        $orderMarketReading,
+        private readonly SupportTicketService                      $supportTickets,
     )
     {
         // The address book is the signed-in customer's: nobody else can add, open, change or remove an address.
@@ -693,38 +695,11 @@ class UserProfileController extends Controller
     {
 
         if (auth('customer')->check()) {
-            // Ownership: without the customer_id scope any logged-in customer could delete another
-            // customer's ticket (and its conversations + attachment files) by id.
-            $support = SupportTicket::where('id', $request->id)->where('customer_id', auth('customer')->id())->first();
-            if (!$support) {
+            if (!$this->supportTickets->deleteOf(customerId: (int) auth('customer')->id(), ticketId: (int) $request->id)) {
                 Toastr::warning(translate('Invalid_ticket'));
                 return back();
             }
 
-            if ($support->attachment && !is_array($support->attachment) && count(json_decode($support->attachment)) > 0) {
-                foreach (json_decode($support->attachment, true) as $image) {
-                    ImageManager::delete('/support-ticket/' . $image);
-                }
-            } else if ($support->attachment && is_array($support->attachment) && count($support->attachment) > 0) {
-                foreach ($support->attachment as $image) {
-                    ImageManager::delete('/support-ticket/' . $image['file_name']);
-                }
-            }
-
-            foreach ($support->conversations as $conversation) {
-                if ($conversation->attachment && !is_array($support->attachment) && count(json_decode($conversation->attachment)) > 0) {
-                    foreach (json_decode($conversation->attachment, true) as $image) {
-                        ImageManager::delete('/support-ticket/' . $image);
-                    }
-                } else if ($conversation->attachment && is_array($conversation->attachment) && count($conversation->attachment) > 0) {
-                    foreach ($conversation->attachment as $image) {
-                        ImageManager::delete('/support-ticket/' . $image['file_name']);
-                    }
-                }
-            }
-            $support->conversations()->delete();
-
-            $support->delete();
             return redirect()->back();
         } else {
             return redirect()->back();

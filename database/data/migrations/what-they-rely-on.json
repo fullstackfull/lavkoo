@@ -2511,5 +2511,16 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_05_05_100000_let_a_broadcast_lead_to_a_page": {
+        "creates": [],
+        "adds": [
+            "link"
+        ],
+        "relies_on": {
+            "notifications": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

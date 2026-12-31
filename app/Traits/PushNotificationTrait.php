@@ -9,6 +9,7 @@ use App\Services\Notification\NotificationAttemptLog;
 use App\Services\Notification\NotificationProfiles;
 use App\Services\Notification\MarketNotificationText;
 use App\Services\Notification\MessageIdentity;
+use App\Services\Notification\PartForAndroid;
 use App\Services\Notification\PartForBrowsers;
 use App\Services\Notification\SellerPhone;
 use App\Services\Notification\SellerPhones;
@@ -66,6 +67,7 @@ trait PushNotificationTrait
                         'image' => '',
                         'type' => 'order',
                         'message_key' => $key,
+                        PartForAndroid::NAMED_BY => PartForAndroid::ORDERS,
                     ] + OrderNotificationContext::marketOf(order: $order);
                     $this->sendPushNotificationToDevice($fcmToken, $postData);
                 }
@@ -87,6 +89,7 @@ trait PushNotificationTrait
                         'image' => '',
                         'type' => 'referral_code_used',
                         'message_key' => $key,
+                        PartForAndroid::NAMED_BY => PartForAndroid::OFFERS,
                     ];
                     $this->sendPushNotificationToDevice($fcmToken, $postData);
                 }
@@ -236,6 +239,7 @@ trait PushNotificationTrait
                         'notification_key' => $key,
                         'notification_from' => $messageFromType,
                         'page' => $type === 'seller' ? route('vendor.messages.index', $messageFromType === 'delivery_man' ? 'delivery-man' : 'customer') : null,
+                        PartForAndroid::NAMED_BY => $type === 'customer' ? PartForAndroid::CHAT : null,
                     ];
                     $this->sendChattingPushNotificationToDevice($fcm_token, $data);
                 }
@@ -272,6 +276,7 @@ trait PushNotificationTrait
                 'image' => '',
                 'type' => 'block',
                 'message_key' => $key,
+                PartForAndroid::NAMED_BY => $type === 'customer' ? PartForAndroid::ORDERS : null,
             ];
             $this->sendPushNotificationToDevice($fcmToken, $data);
         }
@@ -574,7 +579,7 @@ trait PushNotificationTrait
                         ]
                     ]
                 ]
-            ] + app(PartForBrowsers::class)->opening(page: $data['page'] ?? null)
+            ] + PartForAndroid::inTheChannel(channel: $data[PartForAndroid::NAMED_BY] ?? null) + app(PartForBrowsers::class)->opening(page: $data['page'] ?? null)
         ];
     }
 
@@ -617,7 +622,7 @@ trait PushNotificationTrait
                         ]
                     ]
                 ]
-            ] + app(PartForBrowsers::class)->opening(page: $data['page'] ?? null)
+            ] + PartForAndroid::inTheChannel(channel: $data[PartForAndroid::NAMED_BY] ?? null) + app(PartForBrowsers::class)->opening(page: $data['page'] ?? null)
         ];
         return $this->sendNotificationToHttp($postData);
     }
@@ -649,7 +654,7 @@ trait PushNotificationTrait
                     'auction_product_name' => (string)($data['auction_product_name'] ?? ''),
                     'auction_product_thumbnail_full_url' => (string)($data['auction_product_thumbnail_full_url'] ?? ''),
                     'is_read'          => '0',
-                ],
+                ] + (empty($data['link']) ? [] : ['link' => (string)$data['link']]),
                 'notification' => [
                     'title' => (string)($data['title'] ?? ''),
                     'body' => (string)($data['description'] ?? ''),
@@ -661,7 +666,9 @@ trait PushNotificationTrait
                         ]
                     ]
                 ]
-            ] + app(PartForBrowsers::class)->openingTheShopOf(audience: $condition ?? $topic)
+            ] + PartForAndroid::inTheChannel(channel: PartForAndroid::OFFERS)
+                + app(PartForBrowsers::class)->opening(page: $data['link'] ?? null)
+                + app(PartForBrowsers::class)->openingTheShopOf(audience: $condition ?? $topic)
         ];
 
         // One message has one address: the push service refuses a message that names both.
