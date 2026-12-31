@@ -65,6 +65,6 @@ final readonly class WholesaleRepository implements WholesaleRepositoryInterface
             ->when($sellerId !== null, static fn (Builder $lines) => $lines->where(['o.seller_is' => 'seller', 'o.seller_id' => $sellerId]))
             ->groupBy('w.group_id', 'o.currency_code', 'o.currency_rate')
             ->selectRaw("w.group_id, MAX(w.group_name) as group_name, o.currency_code, o.currency_rate, COUNT(DISTINCT w.order_id) as orders, SUM($part) as units,"
-                . " SUM((d.price - d.discount / d.qty) * $part) as paid, SUM(w.public_price * $part) as at_public_prices");
+                . " SUM((d.price - 1.0 * d.discount / d.qty) * $part) as paid, SUM(w.public_price * $part) as at_public_prices");
     }
 }

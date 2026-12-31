@@ -151,6 +151,14 @@ class TheGroupsAreKeptInThePanelTest extends TestCase
         $this->asAdmin()->get(route('admin.wholesale.report'))->assertOk()->assertSee('339')->assertSee('151');
     }
 
+    public function test_the_report_loses_no_part_of_a_piece_that_is_no_whole_amount(): void
+    {
+        // 30 x 16.7 = 501 off, so 30 x 83.3 = 2499.
+        $this->sold(units: 30, unitPrice: 100, off: 16.7, publicPrice: 98);
+
+        $this->assertEqualsWithDelta(2499, app(WholesaleReport::class)->of(window: ReportWindow::make(type: 'this_year'))[0]['paid'], 0.001);
+    }
+
     public function test_while_it_is_off_no_door_of_a_customer_or_a_seller_is_there(): void
     {
         $this->switch(settings: [WholesaleSettings::STATUS => false]);

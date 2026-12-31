@@ -1,8 +1,9 @@
 // The prices of the groups: a flight of steps that goes down the more pieces somebody takes.
 @import "../mixins";
 
-.k-trade { > * + * { margin-top: var(--p-gap); } bdi { unicode-bidi: isolate; } }
-.k-trade .k-quick { white-space: nowrap; }
+.k-trade.k-trade { > * + * { margin-top: var(--p-gap); } bdi { unicode-bidi: isolate; } }
+.k-trade .k-quick { gap: 6px; white-space: nowrap; }
+.k-trade__prices, .k-trade__people, .k-trade__asked > .k-pane { padding: 24px 28px; > .k-pane__head { margin-bottom: 18px; } }
 
 // ---- what the groups bought this month
 .k-trade__month { position: relative; display: grid; gap: 14px; padding: 28px 32px; h2 { margin: 0; font-size: 15px; font-weight: 500; color: var(--p-text-2); } .k-round { position: absolute; inset-block-start: 22px; inset-inline-end: 24px; } }
@@ -48,4 +49,4 @@
   .k-trade__groups > li > a { grid-template-columns: auto minmax(0, 1fr) auto; .k-facts { grid-column: 1 / -1; grid-row: 2; } }
   .k-trade__goods > li { grid-template-columns: 56px minmax(0, 1fr); > .k-stairs { grid-column: 1 / -1; } }
 }
-@media (max-width: 599px) { .k-trade__month, .k-trade__sold { padding: 22px 18px; } .k-trade__add { padding: 14px; > .k-btn { flex: 1 1 100%; justify-content: center; } } .k-stairs > li { flex: 1 1 30%; } .k-trade__sheet > form, .k-trade__sheet > a, .k-trade__sheet input[type="file"] { width: 100%; max-width: none; } }
+@media (max-width: 599px) { .k-trade__month, .k-trade__sold, .k-trade__prices, .k-trade__people, .k-trade__asked > .k-pane { padding: 22px 18px; } .k-trade__add { padding: 14px; > .k-btn { flex: 1 1 100%; justify-content: center; } } .k-stairs > li { flex: 1 1 30%; } .k-trade__sheet > form, .k-trade__sheet > a, .k-trade__sheet input[type="file"] { width: 100%; max-width: none; } }
