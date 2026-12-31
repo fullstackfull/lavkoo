@@ -29,4 +29,6 @@ final class HoldReason
     public const ACKNOWLEDGEMENT_REQUIRED = 'hold_acknowledgement_required';
     public const ALREADY_WITH_PROVIDER = 'hold_already_with_provider';
     public const MANUAL = 'hold_manual';
+    /** The agreement with this supplier says that Odoo asks them for the goods: a parcel sent from here as well would be a second request. */
+    public const ODOO_SENDS_THE_REQUEST = 'hold_odoo_sends_the_request';
 }

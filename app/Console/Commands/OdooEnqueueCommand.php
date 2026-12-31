@@ -11,6 +11,7 @@ use App\Services\Accounting\Odoo\OdooEntryAttribution;
 use App\Services\Accounting\Odoo\OdooOutbox;
 use App\Services\Accounting\Odoo\OdooPostingKey;
 use App\Services\Accounting\Odoo\OdooSchema;
+use App\Services\DirectSupply\CostOfADirectLine;
 use Illuminate\Console\Command;
 
 /**
@@ -131,7 +132,8 @@ class OdooEnqueueCommand extends Command
             ->map(static fn (OdooPosting $row): string => $row->source_id . '@' . $row->source_version)
             ->all();
 
-        $settled = OperationalCostEntry::query()->whereIn('state', $states)->orderBy('id')->get();
+        // The bill of a supplier who sent the goods is the document of the books, and is told as a bill: its costs are not told a second time as entries of their own.
+        $settled = OperationalCostEntry::query()->whereIn('state', $states)->where('source', '!=', CostOfADirectLine::SOURCE)->orderBy('id')->get();
         $waiting = $settled->reject(static fn (OperationalCostEntry $entry): bool => in_array(
             $entry->id . '@' . OdooPostingKey::forCostEntry($entry)->sourceVersion,
             $queued,

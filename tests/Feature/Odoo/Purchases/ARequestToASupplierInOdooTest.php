@@ -1,0 +1,159 @@
+<?php
+
+namespace Tests\Feature\Odoo\Purchases;
+
+use App\Enums\DirectSupply\GoodsSource;
+use App\Enums\Odoo\InboundResult;
+use App\Models\DirectOrder;
+use App\Models\ExternalOrderMapping;
+use App\Models\Supplier;
+use App\Services\DirectSupply\DirectOrders;
+use App\Services\DirectSupply\SourcesOfLines;
+use App\Services\DirectSupply\Support\ShopNews;
+use App\Services\Odoo\Data\RemoteRef;
+use App\Services\Odoo\Purchases\DirectShipmentsInOdoo;
+use App\Services\Odoo\Purchases\RequestsInOdoo;
+use Illuminate\Support\Facades\DB;
+
+/** The request the rule of Odoo made is found and tied; only where the owner set that the shop makes it is one made, once; and what Odoo says moves no stock here. */
+class ARequestToASupplierInOdooTest extends PurchasesInOdooTestCase
+{
+    /** @return array{0: ExternalOrderMapping, 1: DirectOrder, 2: DirectOrder, 3: Supplier, 4: Supplier} a sale from our shelf (50) and two suppliers (51, 52), whose sale stands in Odoo */
+    private function mixedSale(string $sentBy = 'shop'): array
+    {
+        [$one, $two] = [$this->supplier('One'), $this->supplier('Two')];
+        $this->agreement($one, ['request_sent_by' => $sentBy]);
+        $this->agreement($two);
+        $mapping = $this->channelSale('100');
+        $this->addLine($mapping, 51, '80');
+        $this->addLine($mapping, 52, '20', quantity: 2);
+        $sale = $this->sale($mapping);
+        $this->tied('channel_order', $mapping->id, 'sale.order', ['partner_shipping_id' => [900, 'The door of the customer'], 'company_id' => 7]);
+        foreach ($sale->lines as $index => $line) {
+            $this->tied('product', $line->productId, 'product.product');
+            $this->tied('channel_order', $mapping->id, 'sale.order.line', line: (string) $line->targetId);
+            app(SourcesOfLines::class)->say($sale, $line, $index === 0 ? GoodsSource::OwnWarehouse : GoodsSource::SupplierDirect, [null, $one->id, $two->id][$index], adminId: 1);
+        }
+        $this->tied('supplier', $one->id, 'res.partner');
+        $this->tied('supplier', $two->id, 'res.partner');
+        $orders = app(DirectOrders::class)->prepare($sale, adminId: 1, unitCosts: ['channel_order_line:' . $sale->lines[1]->targetId => '40', 'channel_order_line:' . $sale->lines[2]->targetId => '6']);
+
+        return [$mapping, $orders->firstWhere('supplier_id', $one->id), $orders->firstWhere('supplier_id', $two->id), $one, $two];
+    }
+
+    /** What the rule of Odoo writes for a line of the sale. */
+    private function madeByTheRule(DirectOrder $order, ?int $into = null): int
+    {
+        $line = $order->lines->sole();
+        $document = $into ?? $this->odoo->put('purchase.order', ['partner_id' => $this->remoteOf('supplier', $order->supplier_id, 'res.partner'), 'company_id' => 7, 'state' => 'draft', 'origin' => 'S00042']);
+        $this->odoo->put('purchase.order.line', [
+            'order_id' => $document, 'company_id' => 7, 'product_id' => $this->remoteOf('product', $line->product_id, 'product.product'), 'product_qty' => $line->quantity, 'display_type' => false,
+            'sale_line_id' => $this->remoteOf('channel_order', $order->sale_id, 'sale.order.line', (string) $line->line_id),
+        ]);
+
+        return $document;
+    }
+
+    public function test_the_order_the_rule_made_is_tied_and_the_other_one_is_made_once_with_nothing_of_our_own_line(): void
+    {
+        [, $first, $second] = $this->mixedSale();
+        $made = $this->madeByTheRule($first);
+        foreach (range(1, 10) as $time) {
+            $this->tell($first, ShopNews::REQUEST_READY);
+        }
+        $this->assertSame([], $this->odoo->sent, 'The rule had asked this supplier: nothing is written beside it.');
+        $this->assertSame([$made], array_keys($this->odoo->records['purchase.order']));
+
+        $this->assertHeldBack('waits_for_the_rule_of_odoo', fn () => $this->tell($second, ShopNews::REQUEST_READY));
+        $this->odoo->settings['purchase_order_made_by'] = 'shop';
+        foreach (range(1, 10) as $time) {
+            $this->tell($second, ShopNews::REQUEST_READY);
+        }
+        $this->assertSame(['dropship.ask_supplier'], $this->odoo->sent);
+        $written = collect($this->odoo->records['purchase.order'])->last();
+        $this->assertSame([self::DROPSHIP, 900, 7, '12'], [$written['picking_type_id'], $written['dest_address_id'], $written['company_id'], $written['amount_untaxed']]);
+        $this->assertCount(1, $written['order_line'], 'Only the line of this supplier, none of our own shelf and none of the other supplier.');
+        $this->assertSame(['2.000000', '6.000000'], [$written['order_line'][0][2]['product_qty'], $written['order_line'][0][2]['price_unit']]);
+        $this->assertSame([2, 2], [count($this->odoo->records['purchase.order']), DirectOrder::query()->count()]);
+        $this->assertSame(0, DB::table('stock_movements')->count() + DB::table('purchase_orders')->count());
+    }
+
+    public function test_nothing_is_written_while_something_is_unknown(): void
+    {
+        [, $first] = $this->mixedSale();
+        $this->assertHeldBack('purchase_order_made_by_not_set', fn () => $this->tell($first, ShopNews::REQUEST_READY), unset: 'purchase_order_made_by');
+        $this->odoo->settings['purchase_order_made_by'] = 'shop';
+        $this->odoo->records['stock.picking.type'][self::DROPSHIP]['code'] = 'incoming';
+        $this->assertHeldBack('operation_is_not_dropship', fn () => $this->tell($first, ShopNews::REQUEST_READY));
+        $this->odoo->records['stock.picking.type'][self::DROPSHIP]['code'] = 'dropship';
+        DB::table('direct_order_lines')->update(['unit_cost' => null]);
+        $this->assertHeldBack('supplier_cost_unknown', fn () => $this->tell($first, ShopNews::REQUEST_READY));
+        $this->assertSame([], $this->odoo->sent);
+    }
+
+    public function test_a_lost_answer_is_found_again_and_not_asked_a_second_time(): void
+    {
+        [, $first] = $this->mixedSale();
+        $this->odoo->settings['purchase_order_made_by'] = 'shop';
+        $this->odoo->losesTheNextAnswer = true;
+        $this->tell($first, ShopNews::REQUEST_READY);
+        $this->tell($first, ShopNews::REQUEST_READY);
+
+        $this->assertSame(['dropship.ask_supplier'], $this->odoo->sent);
+        $this->assertCount(1, $this->odoo->records['purchase.order']);
+    }
+
+    public function test_an_order_two_sales_share_is_neither_confirmed_nor_cancelled_from_here(): void
+    {
+        [, $first, , $one] = $this->mixedSale();
+        $document = $this->madeByTheRule($first);
+        $this->odoo->put('purchase.order.line', ['order_id' => $document, 'company_id' => 7, 'display_type' => false, 'sale_line_id' => 5555]);
+        $this->odoo->settings += ['confirm_requests' => true, 'approved' => ['dropship.confirm_request', 'dropship.cancel_request']];
+        $this->assertHeldBack('request_holds_another_sale', fn () => $this->tell($first, ShopNews::REQUEST_READY));
+
+        app(DirectOrders::class)->callOff($first, [], 'Not wanted any more', supplierAgreed: true, adminId: 1);
+        $this->assertHeldBack('a_person_changes_it_there', fn () => $this->tell($first->fresh(), ShopNews::REQUEST_CALLED_OFF));
+        $this->assertSame('draft', $this->odoo->records['purchase.order'][$document]['state']);
+        $this->assertNotNull($one);
+    }
+
+    public function test_what_odoo_asked_and_sent_is_taken_in_without_touching_stock(): void
+    {
+        [$mapping, $first] = $this->mixedSale(sentBy: 'odoo');
+        $document = $this->madeByTheRule($first);
+        $this->tell($first, ShopNews::REQUEST_READY);
+        $line = array_key_last($this->odoo->records['purchase.order.line']);
+        $hears = app(RequestsInOdoo::class);
+        $record = fn () => $this->odoo->one($this->scope(), new RemoteRef('purchase.order.line', $line), []);
+        $this->assertSame(InboundResult::Unchanged, $hears->take($this->scope(), $record()), 'A draft over there asked nobody.');
+        $this->odoo->records['purchase.order'][$document]['state'] = 'purchase';
+        $this->assertSame(InboundResult::Updated, $hears->preview($this->scope(), $record()));
+        $this->assertSame('waits_for_odoo', $first->fresh()->state, 'A preview changes nothing.');
+        $this->assertSame([InboundResult::Updated, InboundResult::Unchanged], [$hears->take($this->scope(), $record()), $hears->take($this->scope(), $record())]);
+        $this->assertSame('sent', $first->fresh()->state);
+
+        $move = $this->odoo->put('stock.move', ['purchase_line_id' => [$line, 'P1'], 'state' => 'done', 'quantity' => '1.0', 'date' => '2026-11-07 10:00:00', 'origin_returned_move_id' => false, 'company_id' => 7]);
+        $shipments = app(DirectShipmentsInOdoo::class);
+        $moved = $this->odoo->one($this->scope(), new RemoteRef('stock.move', $move), []);
+        $this->assertSame([InboundResult::Created, InboundResult::Unchanged], [$shipments->take($this->scope(), $moved), $shipments->take($this->scope(), $moved)]);
+        $this->assertSame(['shipped', 1], [$first->fresh()->state, DB::table('direct_deliveries')->count()]);
+        $this->assertSame(0, DB::table('stock_movements')->count() + DB::table('inventory_cost_layers')->count());
+        $this->assertSame('delivered', $mapping->fresh()->status, 'The sale is as it was.');
+
+        $this->odoo->records['purchase.order'][$document]['state'] = 'cancel';
+        $this->assertSame(InboundResult::Conflict, $hears->take($this->scope(), $record()), 'A cancellation there is shown to a person and cancels nothing here.');
+        $this->assertSame('shipped', $first->fresh()->state);
+        $this->assertSame(InboundResult::OutOfScope, $hears->take($this->scope(companyId: 8), $record()));
+    }
+
+    public function test_what_the_shop_only_mediates_is_never_a_purchase_in_odoo(): void
+    {
+        $supplier = $this->supplier();
+        $this->agreement($supplier, ['role' => 'mediates', 'commission_percent' => 10]);
+        $order = $this->requested($this->channelSale('100'), $supplier, unitCost: null);
+        $this->odoo->settings['purchase_order_made_by'] = 'shop';
+        $this->tell($order, ShopNews::REQUEST_READY);
+
+        $this->assertSame([], $this->odoo->sent);
+    }
+}

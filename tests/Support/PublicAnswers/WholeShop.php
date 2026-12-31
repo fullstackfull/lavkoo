@@ -63,6 +63,21 @@ final class WholeShop
     private const WORDS_WITH_A_MEANING = [
         'order_fulfillments.status' => 'delivered', 'provider_fulfillments.status' => 'delivered', 'provider_fulfillments.provider' => 'delivery_syria',
         'sellers.app_language' => 'en', 'payment_follow_ups.payment_id' => 'a-payment-that-waits-for-a-person',
+        // What a supplier sends: each row belongs to the first of the rows it needs.
+        'supply_agreements.account_id' => 1, 'supply_agreements.legal_entity_id' => 1,
+        'supply_sources.line_id' => 1, 'supply_sources.sale_id' => 1,
+        'direct_orders.sale_id' => 1,
+        'direct_order_lines.direct_order_id' => 1, 'direct_order_lines.supply_source_id' => 1, 'direct_order_lines.line_id' => 1,
+        'direct_deliveries.direct_order_line_id' => 1,
+        'supplier_bills.invoice_id' => 1,
+        'supplier_bill_shares.invoice_id' => 1, 'supplier_bill_shares.invoice_item_id' => 1, 'supplier_bill_shares.direct_order_line_id' => 1,
+        'supplier_money_uses.supplier_money_id' => 1, 'supplier_money_uses.invoice_id' => 1,
+        'direct_orders.storefront_country' => 'SA',
+        'direct_supply_closed_books.closed_until' => '2026-01-31',
+        'supply_agreements.storefront_country' => 'SA',
+        'supplier_claims.direct_order_line_id' => 1,
+        'direct_collections.direct_order_id' => 1,
+        'direct_supply_closed_books.legal_entity_id' => 1,
     ];
 
     private const MOMENTS_TO_COME = '/(end|expire|expires|until|valid_to|release|due)/';
