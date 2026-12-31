@@ -29,7 +29,7 @@ class StorefrontSalesRoutesTest extends TestCase
     /** The only routes that browse a storefront, and so the only ones a maintenance of it refuses (I2-14). */
     private const BROWSE_URIS = ['api/v1/cart/add', 'api/v1/products/latest', 'api/v1/products/details/{slug}', 'api/v1/theme/sections', 'api/v1/theme/home', 'api/v1/theme/version'];
 
-    private const BROWSE_PREFIXES = ['api/v1/cart', 'api/v1/products', 'api/v1/theme', ...self::BROWSING_PAGES, 'cart', 'ajax-filter-products'];
+    private const BROWSE_PREFIXES = ['api/v1/cart', 'api/v1/products', 'api/v1/theme', 'api/v1/profiles', ...self::BROWSING_PAGES, 'cart', 'ajax-filter-products', ...self::PEOPLE_OF_THE_SHOP, 'product-questions'];
 
     /** The pages of the website that show the shop or its basket. The rest serve what a customer already has, or say how to reach the shop. */
     private const BROWSING_PAGES = [
@@ -38,16 +38,20 @@ class StorefrontSalesRoutesTest extends TestCase
         'most-favorite-products', 'discounted-products', 'clearance-sale-products', 'shop-cart', 'checkout-details', 'checkout-payment',
     ];
 
+    /** The pages of the people of the shop, their lists and their small shops, by the addresses the route table spells them with, and what is asked on them. */
+    private const PEOPLE_OF_THE_SHOP = ['{kind}', 'creators/apply', 'leave-the-small-shop'];
+
     /** The other pages a visitor can open, each with what it serves while its storefront is stopped. */
     private const PAGES_THAT_STAY_OPEN = [
         'orders, refunds and the account' => ['order-placed', 'order-placed-success', 'track-order', 'user-profile', 'my-account', 'user-account', 'account-address-add', 'account-address', 'account-address-delete',
             'account-address-edit', 'account-payment', 'account-oder', 'account-order-details', 'account-order-details-vendor-info', 'account-order-details-delivery-man-info',
             'account-order-details-reviews', 'generate-invoice', 'account-wishlist', 'refund-request', 'refund-details', 'order-cancel', 'account-delete', 'refer-earn', 'user-coupons',
             'user-restock-requests', 'user-restock-request-delete', 'wallet-account', 'wallet', 'loyalty', 'ajax-loyalty-currency-amount', 'digital-product-download', 'digital-product-download-file',
-            'digital-product-download-pos', 'wishlists', 'delete-wishlist-all', 'customer', 'authentication-failed'],
+            'digital-product-download-pos', 'wishlists', 'delete-wishlist-all', 'customer', 'authentication-failed', 'guest-order', 'account-data-copy'],
         'a payment under way' => ['pay-offline-method-list', 'web-payment', 'payment', 'payment-success', 'payment-fail'],
         'help and the texts of the shop' => ['support-ticket', 'account-tickets', 'chat', 'message', 'contacts', 'helpTopic', 'business-page', 'maintenance-mode'],
         'links, pictures and answers that are no page' => ['image-proxy', 'go', 'address', 'ajax-shop-vacation-check', 'coupon', 'marketing', 'cart/recover/{reminder}'],
+        'files a machine fetches, which are written without a market that is stopped' => ['product-feed', 'sitemap{market}.xml'],
     ];
 
     private const NEW_SALE_ACTIONS = [
