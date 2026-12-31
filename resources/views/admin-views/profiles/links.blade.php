@@ -8,7 +8,7 @@
     <div class="content container-fluid k-people">
         <x-k.page-header :title="$card['name'] ?: $profile->slug" :subtitle="translate('what_they_share_and_which_orders_came_by_it')" :back="route('admin.profiles.edit', $profile)" :backLabel="translate('open_the_page')">
             <x-slot:actions>
-                <a class="k-btn k-btn--secondary" href="{{ route('admin.profiles.links.export', ['profile' => $profile, 'days' => $days]) }}"><x-k.icon name="download" :size="16" /> {{ translate('these_orders_as_a_file') }}</a>
+                <form method="post" action="{{ route('admin.profiles.links.export', ['profile' => $profile, 'days' => $days]) }}" class="m-0">@csrf<button class="k-btn k-btn--secondary"><x-k.icon name="download" :size="16" /> {{ translate('these_orders_as_a_file') }}</button></form>
             </x-slot:actions>
         </x-k.page-header>
 

@@ -9,4 +9,8 @@ Branch `claude/creators-links`, on top of A0-A6. Ships off: `links.on` in the se
 | 3. The administration's page of a person (links, coupons, orders) and the export | done: `ProfileLinkController`, `admin-views/profiles/links` |
 | 4. "My links and figures" in the panel of the person | done: `/my-page/links` |
 | 5. Words in all languages | done |
-| 6. Registers, MariaDB, pictures | next |
+| 6. Registers, MariaDB, pictures | done: both classes pass on SQLite and MariaDB |
+
+Asked of whoever keeps `docs/gcc/table-ownership.json`: `profile_links` and `profile_coupons` (derived, `profile_id` -> `public_profiles`), `profile_order_credits` (derived, `order_id` -> `orders`).
+
+Not built on purpose: commission, ledger and payout (A8); the button "share" on a public page still copies the plain address. The app has to keep `creator.reference` of `deep-link/resolve` after a yes and send it as `X-Creator-Ref` with the order and the payment.

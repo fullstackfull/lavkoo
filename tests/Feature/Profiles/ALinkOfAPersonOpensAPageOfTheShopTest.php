@@ -213,7 +213,7 @@ class ALinkOfAPersonOpensAPageOfTheShopTest extends ProfilesOfTheWholeShopTestCa
         $this->asTheOwner()->post(route('admin.profiles.links.turn', [$this->page, $this->link->id]), ['is_active' => 0])->assertRedirect();
         $this->assertFalse($this->link->fresh()->is_active);
 
-        $file = $this->asTheOwner()->get(route('admin.profiles.links.export', $this->page))->assertOk()->streamedContent();
+        $file = $this->asTheOwner()->post(route('admin.profiles.links.export', $this->page))->assertOk()->streamedContent();
         $this->assertStringContainsString('900001', $file);
         $this->assertStringNotContainsString((string) DB::table('users')->where('id', WholeShop::CUSTOMER_ID)->value('email'), $file);
         $this->assertSame(4, count(array_filter(explode("\n", trim($file)))));

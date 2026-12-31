@@ -51,6 +51,7 @@
         "name": "Links",
         "kind": "page",
         "forms": [
+            "admin.profiles.links.export",
             "admin.profiles.links.give-coupon",
             "admin.profiles.links.take-coupon",
             "to its own address"

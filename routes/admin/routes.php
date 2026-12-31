@@ -1150,7 +1150,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
         Route::controller(ProfileLinkController::class)->prefix('{profile}')->whereNumber('profile')->name('links.')->group(function () {
             Route::get('links', 'show')->name('show');
             Route::post('links', 'make')->name('make');
-            Route::get('links/orders', 'export')->name('export');
+            Route::post('links/orders', 'export')->name('export');
             Route::post('links/{link}', 'turn')->whereNumber('link')->name('turn');
             Route::post('coupons', 'giveCoupon')->name('give-coupon');
             Route::post('coupons/{given}/take', 'takeCoupon')->whereNumber('given')->name('take-coupon');
