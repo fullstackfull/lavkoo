@@ -20,13 +20,16 @@ body.lk .lk-own-find { position: relative; flex: 1 1 auto; max-width: 460px; mar
 body.lk .lk-own-found { margin: 0; font-size: clamp(1.5rem, 1.1rem + 1.5vw, 2.2rem); line-height: 1.35; overflow-wrap: anywhere; }
 
 // ---- a product inside it ------------------------------------------------------------------------------------------------------------------------------------------------
-body.lk .lk-own-back { margin: 0; background: none; > a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: inherit; font-size: calc(15px * var(--lk-scale, 1)); font-weight: 600; } }
+body.lk .lk-own-back { display: block; margin: 0; background: none; > a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: inherit; font-size: calc(15px * var(--lk-scale, 1)); font-weight: 600; } }
 body.lk .lk-own-says { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 14px; margin: 0 0 clamp(22px, 3vw, 36px); figcaption { font-weight: 700; } blockquote { margin: 2px 0 0; padding: 0; border: 0; color: var(--lk-second-ink); font-size: calc(16px * var(--lk-scale, 1)); line-height: 1.8; overflow-wrap: anywhere; } }
 
 // ---- the basket at the foot ---------------------------------------------------------------------------------------------------------------------------------------------
-body.lk .lk-own-basket { @include glass-part(buy_bar); position: sticky; z-index: 1019; bottom: 14px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; width: min(560px, calc(100% - 28px)); margin: 0 auto 24px; padding: 10px; padding-inline-start: 14px; color: var(--lk-text); &[hidden] { display: none; }
+.lk-own-basket { @include glass-part(buy_bar); }
+body.lk .lk-own-basket { position: sticky; z-index: 1019; bottom: 14px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; width: min(560px, calc(100% - 28px)); margin: 0 auto 24px; padding: 10px; padding-inline-start: 14px; color: var(--lk-text); &[hidden] { display: none; }
   p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; margin: 0; line-height: 1.5; } b { font-size: calc(15.5px * var(--lk-scale, 1)); } small { flex: 1 0 100%; color: var(--lk-second-ink); font-size: calc(13.5px * var(--lk-scale, 1)); } &__sum { font-weight: 700; } &__sign { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--lk-fill-strong); } }
-body.lk[data-lk-glass] .lk-own-basket { background-color: color-mix(in srgb, var(--lk-surface) 88%, transparent); }
+body.lk[data-lk-glass] .lk-own-basket { background-color: color-mix(in srgb, var(--lk-surface) 96%, transparent); }
+// Beside the card where the product is bought, never over its button.
+@media (min-width: 992px) { body.lk .lk-own-basket.is-beside-the-buying { width: min(440px, 40vw); margin-inline: max(16px, (100vw - 1280px) / 2) auto; } }
 body.lk:has(.product-details-sticky-section.active) .lk-own-basket, body.lk:is(.modal-open, .k-cart-open) .lk-own-basket { visibility: hidden; }
 
 // ---- the way back over the basket and the checkout ----------------------------------------------------------------------------------------------------------------------

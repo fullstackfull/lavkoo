@@ -8,6 +8,8 @@ Branch `claude/creators-storefront`, on top of A0-A5. Ships off: `system.storefr
 | 2. `/{type}/{slug}/shop`, search `?q=`, `/{type}/{slug}/shop/{product}` | done: `ProfileStorefrontController`, `App\Services\Profiles\ProfileStorefront`; the page of a product is the page of the shop (`ProductDetailsController`) with another head |
 | 3. The look, for this page alone | done: `StorefrontLook` changes the look of the shop while the page is drawn and keeps it nowhere; contrast is checked, and a look that fails is not worn |
 | 4. The line over the basket and the checkout | done: `StorefrontVisit`, in the session of the visitor, three hours |
-| 5. Pictures, registers, MariaDB | next |
+| 5. Registers, inventory, MariaDB | done: the class passes on SQLite and on MariaDB |
 
 Proven by `tests/Feature/Profiles/ASmallShopOfSomebodySellsThroughTheShopTest.php`.
+
+Not built on purpose: colours typed by hand (only ready pairs are offered), an own domain, credit and commission (A7), the app.

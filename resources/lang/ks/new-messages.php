@@ -21057,7 +21057,7 @@ return [
 	'in_your_basket' => 'في السلة',
 	'to_the_basket' => 'إلى السلة',
 	'your_order_is_with_the_shop' => 'طلبك مع :shop',
-	'somebody_chooses_products_and_does_not_sell_them' => 'المنتجات من اختيار :name فقط، والبيع والتوصيل من المتجر.',
+	'the_seller_is_the_shop_and_not_somebody' => 'البائع هو المتجر، وليس :name.',
 	'the_way_back' => 'طريق العودة',
 	'back_to_the_shop_of' => 'العودة إلى متجر',
 	'the_shop_of_somebody' => 'متجر :name',

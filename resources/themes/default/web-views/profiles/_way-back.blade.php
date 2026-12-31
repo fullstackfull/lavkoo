@@ -6,11 +6,7 @@
         @include('web-views.profiles._picture', ['class' => 'lk-way-back__face', 'width' => 46, 'height' => 46, 'early' => true])
         <p>
             <a href="{{ $from['url'] }}">{{ translate('back_to_the_shop_of') }} <bdi>{{ $card['name'] }}</bdi></a>
-            <small>
-                {{ strtr(translate('your_order_is_with_the_shop'), [':shop' => $web_config['company_name']]) }}.
-                @if ($card['is_person']) {{ strtr(translate('somebody_chooses_products_and_does_not_sell_them'), [':name' => $card['name']]) }} @endif
-                @if (getWebConfig(name: 'business_mode') === 'multi') {{ translate('each_product_is_sold_and_sent_by_the_shop_named_on_it') }} @endif
-            </small>
+            <small>{{ strtr(translate('your_order_is_with_the_shop'), [':shop' => $web_config['company_name']]) }}. @if ($card['is_person']) {{ strtr(translate('the_seller_is_the_shop_and_not_somebody'), [':name' => $card['name']]) }} @endif</small>
         </p>
         <form method="POST" action="{{ $from['leave'] }}">
             @csrf

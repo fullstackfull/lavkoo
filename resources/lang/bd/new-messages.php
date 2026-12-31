@@ -13920,7 +13920,7 @@ return [
 	'in_your_basket' => 'আপনার ঝুড়িতে',
 	'to_the_basket' => 'ঝুড়িতে যান',
 	'your_order_is_with_the_shop' => 'আপনার অর্ডার :shop এর সঙ্গে',
-	'somebody_chooses_products_and_does_not_sell_them' => ':name পণ্য বেছে দেন, বিক্রি করেন না।',
+	'the_seller_is_the_shop_and_not_somebody' => 'বিক্রেতা দোকান, :name নন।',
 	'the_way_back' => 'ফেরার পথ',
 	'back_to_the_shop_of' => 'ফিরে যান দোকানে:',
 	'the_shop_of_somebody' => ':name এর দোকান',

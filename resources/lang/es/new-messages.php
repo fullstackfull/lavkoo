@@ -21097,7 +21097,7 @@ return [
 	'in_your_basket' => 'En tu cesta',
 	'to_the_basket' => 'Ir a la cesta',
 	'your_order_is_with_the_shop' => 'Tu pedido es con :shop',
-	'somebody_chooses_products_and_does_not_sell_them' => ':name elige productos y no los vende.',
+	'the_seller_is_the_shop_and_not_somebody' => 'El vendedor es la tienda, no :name.',
 	'the_way_back' => 'El camino de vuelta',
 	'back_to_the_shop_of' => 'Volver a la tienda de',
 	'the_shop_of_somebody' => 'La tienda de :name',

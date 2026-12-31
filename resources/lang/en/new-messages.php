@@ -24620,7 +24620,7 @@ return [
 	'in_your_basket' => 'In your basket',
 	'to_the_basket' => 'Go to the basket',
 	'your_order_is_with_the_shop' => 'Your order is with :shop',
-	'somebody_chooses_products_and_does_not_sell_them' => ':name chooses products and does not sell them.',
+	'the_seller_is_the_shop_and_not_somebody' => 'The seller is the shop, not :name.',
 	'the_way_back' => 'The way back',
 	'back_to_the_shop_of' => 'Back to the shop of',
 	'the_shop_of_somebody' => 'The shop of :name',
