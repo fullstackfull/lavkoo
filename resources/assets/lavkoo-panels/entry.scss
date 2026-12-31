@@ -30,6 +30,7 @@ body.k-entry { margin: 0; min-height: 100vh; background: var(--p-canvas); color:
 .k-entry h1 { margin: 0 0 6px; color: var(--p-text); font-family: inherit; font-size: 30px; font-weight: 700; line-height: 1.25; letter-spacing: -.02em; }
 [dir="rtl"].k-entry h1, [dir="rtl"] .k-entry h1 { letter-spacing: 0; }
 .k-entry__lead { margin: 0; color: var(--p-muted); line-height: 1.6; }
+.k-entry__lead + .k-entry__button { margin-top: 28px; }
 .k-entry form { margin-top: 28px; }
 .k-entry__foot { margin: 32px 0 0; color: var(--p-muted); font-size: 13px; }
 

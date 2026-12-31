@@ -44,7 +44,7 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
         // hundred `vendor.` names the classic panel already owns.
         'prefix' => 'vendor',
         'as' => 'seller.',
-        'middleware' => ['outside_sellers', 'seller', 'seller_staff_access', 'seller_center'],
+        'middleware' => ['seller', 'seller_staff_access', 'seller_center'],
     ], function () {
 
         // ── shell preferences ────────────────────────────────────────────
