@@ -233,3 +233,7 @@ body.v2-active :is(.form-check-input, .k-tick):not(.switcher_input):disabled { o
 .k-engines { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; > legend { float: inline-start; width: 100%; margin: 0; font-size: 14px; font-weight: 700; color: var(--p-text); } }
 .k-engines__more { > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 14px; font-weight: 700; color: var(--p-link); cursor: pointer; list-style: none; &::-webkit-details-marker { display: none; } > svg { transition: rotate var(--p-base) var(--p-ease); } } &[open] > summary > svg { rotate: 180deg; } }
 .k-engines__most { display: flex; align-items: center; gap: 12px; > input.form-control { width: 104px; } > select.form-select { width: 134px; } }
+
+// one of several answers, touched instead of ticked
+.k-chipchoice { position: relative; margin: 0; cursor: pointer; > span { display: block; padding: 9px 16px; border-radius: 99px; background: var(--p-fill); font-size: 14px; font-weight: 600; color: var(--p-text); transition: background-color var(--p-base), color var(--p-base); } &:hover > span { background: var(--p-fill-2); } input:checked + span { background: var(--p-lamp); color: var(--p-lamp-ink); } input:focus-visible + span { outline: 2px solid var(--p-sand); outline-offset: 2px; } }
+@media (prefers-reduced-motion: reduce) { .k-chipchoice > span { transition: none; } }

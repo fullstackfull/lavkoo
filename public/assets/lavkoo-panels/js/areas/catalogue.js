@@ -196,7 +196,28 @@
         }));
     };
 
+    // A field of the products: a list is only written for one that is picked from a list, and what is written stands on the picture beside it.
+    const fact = (form) => {
+        const kind = form.elements.kind, picks = form.querySelector('[data-k-picks]'), look = document.querySelector('[data-k-fact-look]');
+        const follow = () => form.querySelectorAll('[data-k-fact-choices]').forEach((part) => { part.hidden = kind.value !== 'choices'; });
+        kind?.addEventListener('change', follow);
+        kind && follow();
+        if (!picks) return;
+        const draw = () => {
+            const names = [...picks.querySelectorAll('[data-k-pick-read]')].map((field) => field.value.trim()).filter(Boolean).slice(0, 9);
+            look?.replaceChildren(...(names.length ? names.map((name) => Object.assign(document.createElement('bdi'), { textContent: name })) : [0, 1, 2].map(() => document.createElement('i'))));
+        };
+        picks.addEventListener('input', draw);
+        form.querySelector('[data-k-pick-more]').addEventListener('click', () => {
+            const one = form.querySelector('template').content.firstElementChild.cloneNode(true), key = `new-${Date.now()}`;
+            one.querySelectorAll('input').forEach((field) => { field.name = field.name.replace('__key__', key); });
+            picks.append(one);
+            one.querySelector('input').focus();
+        });
+    };
+
     onStart('.k-brand-about', about);
+    onStart('[data-k-fact]', fact);
     onStart('[data-k-trait-form]', trait);
     onStart('[data-k-sends]', (box) => box.addEventListener('change', () => box.form.requestSubmit()));
     onStart('[data-k-asks-first]', asksFirst);

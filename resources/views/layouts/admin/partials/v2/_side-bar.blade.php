@@ -171,6 +171,12 @@
                     <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('product_Attribute_Setup') }}</span></span>
                     <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="attributes" aria-label="{{ translate('pin') }}"></button></div>
                 </a>
+                @if (app(\App\Services\Catalogue\ProductFacts::class)->areOn())
+                    <a class="v2-nav-item {{ Request::is('admin/product-facts*') ? 'v2-is-active' : '' }}" data-item="product-facts" href="{{ route('admin.product-facts.index') }}">
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('what_products_tell') }}</span></span>
+                        <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="product-facts" aria-label="{{ translate('pin') }}"></button></div>
+                    </a>
+                @endif
                 <a class="v2-nav-item {{ Request::is('admin/products/product-gallery') ? 'v2-is-active' : '' }}" data-item="product-gallery" href="{{ route('admin.products.product-gallery') }}">
                     <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Product_Gallery') }}</span></span>
                     <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="product-gallery" aria-label="{{ translate('pin') }}"></button></div>
@@ -534,7 +540,13 @@
                         <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('customer_List') }}</span></span>
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="customers" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
-                    <a class="v2-nav-item {{ Request::is('admin/reviews*') ? 'v2-is-active' : '' }}" data-item="reviews" href="{{ route('admin.reviews.list') }}">
+                    @if (app(\App\Services\Catalogue\ProductQuestions::class)->areOn())
+                        <a class="v2-nav-item {{ Request::is('admin/reviews/questions*') ? 'v2-is-active' : '' }}" data-item="product-questions" href="{{ route('admin.reviews.questions.index') }}">
+                            <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('questions_about_the_products') }}</span></span>
+                            <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="product-questions" aria-label="{{ translate('pin') }}"></button></div>
+                        </a>
+                    @endif
+                    <a class="v2-nav-item {{ Request::is('admin/reviews*') && !Request::is('admin/reviews/questions*') ? 'v2-is-active' : '' }}" data-item="reviews" href="{{ route('admin.reviews.list') }}">
                         <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('customer_Reviews') }}</span></span>
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="reviews" aria-label="{{ translate('pin') }}"></button></div>
                     </a>

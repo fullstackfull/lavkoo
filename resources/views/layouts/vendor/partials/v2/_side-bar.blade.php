@@ -276,6 +276,12 @@
                     <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-reviews" aria-label="{{ translate('pin') }}"></button></div>
                 </a>
             @endif
+            @if (app(\App\Services\Catalogue\ProductQuestions::class)->areOn() && $doors->open(route('vendor.reviews.questions.index')))
+                <a class="v2-nav-item {{ Request::is('vendor/reviews/questions*') ? 'v2-is-active' : '' }}" data-item="v-questions" href="{{ route('vendor.reviews.questions.index') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('questions_about_the_products') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-questions" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
         </div>
     </div>
 

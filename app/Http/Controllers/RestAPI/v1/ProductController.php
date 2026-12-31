@@ -29,6 +29,7 @@ use App\Models\Wishlist;
 use App\Services\Catalogue\BooksInAList;
 use App\Services\Catalogue\PriceAfterDiscount;
 use App\Services\Catalogue\PriceFilter;
+use App\Services\Catalogue\ProductFacts;
 use App\Services\Catalogue\ProductFilterChoices;
 use App\Services\Catalogue\ProductFilters;
 use App\Services\ProductService;
@@ -282,6 +283,9 @@ class ProductController extends Controller
             }
 
             $product['reviews_count'] = $product->reviews->count();
+            if (app(ProductFacts::class)->areOn()) {
+                $product['facts'] = app(ProductFacts::class)->of(product: $product);
+            }
             $product['digital_product_authors_names'] = $this->productService->getProductAuthorsInfo(product: $product)['names'];
             $product['digital_product_publishing_house_names'] = $this->productService->getProductPublishingHouseInfo(product: $product)['names'];
 

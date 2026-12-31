@@ -8,7 +8,9 @@ use App\Enums\GlobalConstant;
 use App\Enums\SessionKey;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Web\ProductCompareRequest;
+use App\Models\Product;
 use App\Services\ProductCompareService;
+use App\Services\Storefront\ComparedProducts;
 use App\Utils\CustomerManager;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -16,6 +18,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Symfony\Component\HttpFoundation\Response;
 
 class ProductCompareController extends BaseController
 {
@@ -28,6 +31,7 @@ class ProductCompareController extends BaseController
         private readonly ProductCompareRepositoryInterface $productCompareRepo,
         private readonly ProductCompareService $productCompareService,
         private readonly AttributeRepositoryInterface $attributeRepo,
+        private readonly ComparedProducts $compared,
     )
     {
 
@@ -40,7 +44,9 @@ class ProductCompareController extends BaseController
      */
     public function index(?Request $request, ?string $type = null): View|Collection|LengthAwarePaginator|null|callable|RedirectResponse
     {
-       return $this->getProductCompareListView();
+        abort_unless($this->compared->isOn(), Response::HTTP_NOT_FOUND);
+
+        return $this->getProductCompareListView();
     }
 
     /**
@@ -52,13 +58,14 @@ class ProductCompareController extends BaseController
         $compareLists = $this->productCompareRepo->getListWhere(
             orderBy: ['id' => 'desc'],
             filters: ['user_id' => $customerId, 'whereHas' => 'product'],
-            relations: ['product', 'product.digitalVariation'],
+            relations: ['product.brand', 'product.seller.shop', 'product.digitalVariation', 'product.clearanceSale' => fn ($query) => $query->active()],
             dataLimit: 'all'
         );
         $attributes = [];
+        $lines = $this->compared->lines(products: $compareLists->pluck('product'));
         CustomerManager::onlyUpdateCustomerCompareAndWishListSession(userId: auth('customer')->id());
 
-        return view(VIEW_FILE_NAMES['account_compare_list'], compact('compareLists','attributes'));
+        return view(VIEW_FILE_NAMES['account_compare_list'], compact('compareLists', 'attributes', 'lines'));
     }
 
     /**
@@ -129,9 +136,10 @@ class ProductCompareController extends BaseController
                 return redirect()->route('customer.auth.login');
             }
 
+            abort_if($this->compared->isOn() && Product::inCurrentStorefront()->active()->whereKey($request['product_id'])->doesntExist(), Response::HTTP_NOT_FOUND);
             $compareList = $this->productCompareRepo->getFirstWhere(params: ['user_id' => $customerId, 'product_id' => $request['product_id']]);
             if ($compareList) {
-                return redirect()->back();
+                return $this->toTheCompared();
             } else {
                 $compareLists = $this->productCompareRepo->getListWhere(
                     orderBy: ['id' => 'asc'],
@@ -154,8 +162,14 @@ class ProductCompareController extends BaseController
                 session()->forget(SessionKey::PRODUCT_COMPARE_LIST);
                 session()->put(SessionKey::PRODUCT_COMPARE_LIST, $compareProductIds);
             }
-            return redirect()->back();
+            return $this->toTheCompared();
         }
+    }
+
+    /** Where the products stand beside each other, in a shop that shows them so. */
+    private function toTheCompared(): RedirectResponse
+    {
+        return $this->compared->isOn() ? redirect()->route('product-compare.index') : redirect()->back();
     }
 
     /**

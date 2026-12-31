@@ -125,7 +125,11 @@
     "resources/views/admin-views/analytics/sections/search.blade.php": {
         "name": "Search",
         "kind": "answer",
+        "forms": [
+            "admin.analytics.search-words"
+        ],
         "tables": 1,
+        "fields": 3,
         "old look": 0,
         "state": "composed",
         "composed": "The words people typed, as large as they were typed often, in rose where nothing was found"

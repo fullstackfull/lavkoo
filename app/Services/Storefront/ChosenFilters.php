@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Color;
 use App\Models\PublishingHouse;
 use App\Services\Catalogue\PriceFilter;
+use App\Services\Catalogue\ProductFacts;
 use App\Services\Catalogue\ProductFilters;
 use App\Services\Catalogue\RatingFilter;
 use Illuminate\Http\Request;
@@ -69,6 +70,10 @@ class ChosenFilters
         $options = array_values(array_filter((array) ($asked['attribute_options'] ?? []), 'is_string'));
         foreach ($options as $option) {
             $add(says: explode(':', $option, 2)[1] ?? null, without: ['attribute_options' => array_values(array_diff($options, [$option]))] + $asked);
+        }
+        $numbers = array_values(array_filter((array) ($asked['fact_choices'] ?? []), 'is_numeric'));
+        foreach (app(ProductFacts::class)->namesOf(choices: $numbers) as $id => $name) {
+            $add(says: $name, without: ['fact_choices' => array_values(array_diff($numbers, [$id]))] + $asked);
         }
         $add(says: $this->priceSaid(asked: $asked), without: $this->without(asked: $asked, names: ['min_price', 'max_price']));
 

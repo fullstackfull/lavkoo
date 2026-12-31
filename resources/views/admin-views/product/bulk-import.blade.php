@@ -6,6 +6,10 @@
     <x-k.area name="shelf" script />
     @php
         use App\Services\Catalog\ProductSheet;
+        use App\Services\Catalogue\ProductFacts;
+        use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+
+        $columns = ProductSheet::COLUMNS + app(ProductFacts::class)->columns();
 
         $refusal = session('sheetRefusal');
         $faults = collect($refusal['faults'] ?? []);
@@ -65,20 +69,20 @@
                 <div class="k-grid" dir="ltr" tabindex="0" role="region" aria-label="{{ translate('the_columns_of_the_sheet') }}">
                     <table>
                         <thead>
-                            <tr aria-hidden="true"><td></td>@foreach (ProductSheet::COLUMNS as $example)<td>{{ chr(65 + $loop->index) }}</td>@endforeach</tr>
+                            <tr aria-hidden="true"><td></td>@foreach ($columns as $example)<td>{{ Coordinate::stringFromColumnIndex($loop->iteration) }}</td>@endforeach</tr>
                             <tr>
                                 <td aria-hidden="true">1</td>
-                                @foreach (ProductSheet::COLUMNS as $column => $example)
-                                    <th scope="col" @class(['is-needed' => !in_array($column, ProductSheet::MAY_STAY_EMPTY, true), 'is-wrong' => in_array($column, $faultyColumns, true)])>{{ $column }}</th>
+                                @foreach ($columns as $column => $example)
+                                    <th scope="col" @class(['is-needed' => ProductSheet::hasToBeFilled(column: $column), 'is-wrong' => in_array($column, $faultyColumns, true)])>{{ $column }}</th>
                                 @endforeach
                             </tr>
                         </thead>
                         <tbody>
                             <tr>
                                 <td aria-hidden="true">2</td>
-                                @foreach (ProductSheet::COLUMNS as $example)<td>{{ $example }}</td>@endforeach
+                                @foreach ($columns as $example)<td>{{ $example }}</td>@endforeach
                             </tr>
-                            <tr aria-hidden="true"><td>3</td>@foreach (ProductSheet::COLUMNS as $example)<td></td>@endforeach</tr>
+                            <tr aria-hidden="true"><td>3</td>@foreach ($columns as $example)<td></td>@endforeach</tr>
                         </tbody>
                     </table>
                 </div>

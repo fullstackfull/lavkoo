@@ -44,6 +44,8 @@ use App\Http\Controllers\Admin\Product\ReviewController;
 use App\Http\Controllers\Admin\Settings\AddonController;
 use App\Http\Controllers\Admin\Settings\PagesController;
 use App\Http\Controllers\Admin\Product\ProductController;
+use App\Http\Controllers\Admin\Product\ProductFactController;
+use App\Http\Controllers\Admin\Product\ProductQuestionController;
 use App\Http\Controllers\Admin\ThirdParty\MailController;
 use App\Http\Controllers\Admin\Product\CategoryController;
 use App\Http\Controllers\Admin\Promotion\BannerController;
@@ -614,6 +616,16 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
         });
     });
 
+    // What a product tells of itself: ingredients, how to use, skin type
+    Route::controller(ProductFactController::class)->prefix('product-facts')->name('product-facts.')->middleware('module:catalog')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('new', 'create')->name('create');
+        Route::post('new', 'store')->name('store');
+        Route::get('{fact}', 'edit')->name('edit');
+        Route::post('{fact}', 'update')->name('update');
+        Route::post('{fact}/delete', 'delete')->name('delete');
+    });
+
     // Brand
     Route::group(['prefix' => 'brand', 'as' => 'brand.', 'middleware' => ['module:catalog']], function () {
         Route::controller(BrandController::class)->group(function () {
@@ -1125,6 +1137,11 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::any('search-product', 'search')->name('search-product');
             Route::post('add-review-reply', 'addReviewReply')->name('add-review-reply');
             Route::any('search-vendor', 'searchVendor')->name('search-vendor');
+        });
+        Route::controller(ProductQuestionController::class)->prefix('questions')->name('questions.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('{question}/show', 'show')->whereNumber('question')->name('show');
+            Route::post('{question}/hide', 'hide')->whereNumber('question')->name('hide');
         });
     });
 

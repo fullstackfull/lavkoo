@@ -7,6 +7,7 @@ use App\Events\RestockProductNotificationEvent;
 use App\Models\Color;
 use App\Services\Catalog\BulkImportCountry;
 use App\Services\Catalog\ProductSheet;
+use App\Services\Catalogue\ProductFacts;
 use App\Services\Catalogue\PostedProductFigures;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Seo\RulesForSearchEngines;
@@ -901,8 +902,9 @@ class ProductService
             ];
         }
 
+        $facts = app(ProductFacts::class);
         // The whole sheet is read before anything of it is taken, so that everything that is wrong with it is said at once and not one cell for each upload.
-        $faults = ProductSheet::faults(rows: $collections);
+        $faults = ProductSheet::faults(rows: $collections, more: array_keys($facts->columns()));
         if ($faults !== []) {
             return [
                 'status' => false,
@@ -914,7 +916,9 @@ class ProductService
 
         $products = [];
         $productsTax = [];
+        $productsFacts = [];
         foreach ($collections as $collection) {
+            $productsFacts[] = $facts->readFromASheet(row: $collection);
             $thumbnail = self::importedFileName(cell: $collection['thumbnail']);
 
             $productCode = self::getUniqueProductSKUCode(country: $importCountry);
@@ -971,6 +975,7 @@ class ProductService
             'message' => translate('products_imported_successfully') . ': ' . count($products),
             'products' => $importCountry === null ? $products : array_map(static fn (array $row): array => $row + [StorefrontCatalog::COLUMN => $importCountry], $products),
             'productsTax' => $productsTax,
+            'productsFacts' => $productsFacts,
         ];
     }
 

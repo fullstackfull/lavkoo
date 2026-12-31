@@ -17,5 +17,17 @@
         "old look": 0,
         "state": "composed",
         "composed": "What people say of the goods: the spread of the stars as five bars that filter, a speech card that opens what still waits for an answer, then the words themselves largest with product, photographs, answer in place and the switch that hides them; the filter is a drawer in which a shop stands with its stars"
+    },
+    "resources/views/admin-views/reviews/questions.blade.php": {
+        "name": "Questions",
+        "kind": "page",
+        "forms": [
+            "admin.reviews.questions.hide",
+            "to its own address"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A talk per question beside the picture of its product, the answer beneath, and approving or hiding it on the spot."
     }
 }

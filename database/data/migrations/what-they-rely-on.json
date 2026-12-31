@@ -2547,5 +2547,25 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_05_07_100000_let_a_product_tell_its_facts": {
+        "creates": [
+            "product_facts",
+            "product_fact_choices",
+            "product_fact_values"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_08_100000_keep_the_questions_about_a_product": {
+        "creates": [
+            "product_questions"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

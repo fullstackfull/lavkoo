@@ -31,10 +31,10 @@ final class ProductFilterChoices
 
     public function none(): array
     {
-        return ['in_stock' => false, 'on_offer' => false, 'min_rating' => [], 'colors' => [], 'attributes' => []];
+        return ['in_stock' => false, 'on_offer' => false, 'min_rating' => [], 'colors' => [], 'attributes' => [], 'facts' => []];
     }
 
-    /** @return array{}|array{in_stock: bool, on_offer: bool, min_rating: list<int>, colors: list<array{code: string, name: string}>, attributes: list<array{id: int, name: string, options: list<string>}>} */
+    /** @return array{}|array{in_stock: bool, on_offer: bool, min_rating: list<int>, colors: list<array{code: string, name: string}>, attributes: list<array{id: int, name: string, options: list<string>}>, facts: list<array{id: int, name: string, choices: list<array{id: int, name: string}>}>} */
     public function ofTheListAt(Request $request, int|string|null $sellerId = null, ?string $addedBy = null, ?string $type = null): array
     {
         if (!$this->areOffered()) {
@@ -46,7 +46,7 @@ final class ProductFilterChoices
 
         return $this->kept(
             about: [$isAbout, $sellerId, $addedBy, $type],
-            products: fn (): Builder => ProductManager::productsOfTheList(request: Request::create($request->url(), 'GET', $isAbout), productUserID: $sellerId, productAddedBy: $addedBy, type: $type),
+            products: fn (): Builder => ProductManager::productsOfTheList(request: $request->duplicate(query: $isAbout, request: []), productUserID: $sellerId, productAddedBy: $addedBy, type: $type),
         );
     }
 
@@ -74,6 +74,7 @@ final class ProductFilterChoices
             'min_rating' => $stars,
             'colors' => $this->colors(written: $written),
             'attributes' => $this->attributes(written: $written),
+            'facts' => app(ProductFacts::class)->choicesIn(products: $products),
         ];
     }
 

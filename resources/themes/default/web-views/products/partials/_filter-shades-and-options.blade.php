@@ -1,4 +1,4 @@
-{{-- The shades and the shop's own attributes some product of the list comes in. Expects $filterChoices. --}}
+{{-- The shades, the shop's own attributes and what the products tell of themselves: what some product of the list comes in. Expects $filterChoices. --}}
 @php
     $__filters = app(\App\Services\Storefront\ChosenFilters::class);
     $__asked = \App\Services\Catalogue\ProductFilters::asked(request: request());
@@ -13,4 +13,7 @@
 @endif
 @foreach ($filterChoices['attributes'] as $__attribute)
     @include('web-views.products.partials._filter-names', ['title' => $__attribute['name'], 'key' => 'attribute_options', 'search' => null, 'rows' => array_map(fn ($option) => $__row(key: 'attribute_options', chosen: array_values($__chosenOptions), id: $__attribute['id'] . ':' . $option, name: $option), $__attribute['options'])])
+@endforeach
+@foreach ($filterChoices['facts'] ?? [] as $__fact)
+    @include('web-views.products.partials._filter-names', ['title' => $__fact['name'], 'key' => 'fact_choices', 'search' => null, 'rows' => array_map(fn ($choice) => $__row(key: 'fact_choices', chosen: array_values(array_filter((array) request('fact_choices', []), 'is_string')), id: (string) $choice['id'], name: $choice['name']), $__fact['choices'])])
 @endforeach

@@ -3,6 +3,7 @@
 namespace App\Services\Catalogue;
 
 use App\Models\Product;
+use App\Models\ProductFactValue;
 use App\Models\StockClearanceProduct;
 use ArrayAccess;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,12 +17,12 @@ use Illuminate\Database\Eloquent\Builder;
 final class ProductFilters
 {
     /** What the address of a list calls them. */
-    public const NAMES = ['in_stock', 'on_offer', 'min_rating', 'color_ids', 'attribute_options'];
+    public const NAMES = ['in_stock', 'on_offer', 'min_rating', 'color_ids', 'attribute_options', 'fact_choices'];
     private const MOST_VALUES = 60;
 
     /**
      * @param ArrayAccess<string, mixed> $request
-     * @return array{in_stock: bool, on_offer: bool, min_rating: int|null, color_ids: list<string>, attribute_options: array<int, list<string>>}
+     * @return array{in_stock: bool, on_offer: bool, min_rating: int|null, color_ids: list<string>, attribute_options: array<int, list<string>>, fact_choices: list<list<int>>}
      */
     public static function asked(ArrayAccess $request): array
     {
@@ -39,6 +40,7 @@ final class ProductFilters
             'min_rating' => RatingFilter::starsAskedFor($request['min_rating'] ?? null),
             'color_ids' => array_values(array_filter(self::many(value: $request['color_ids'] ?? null), static fn (string $code): bool => preg_match('/^#?[0-9a-z]{3,30}$/i', $code) === 1)),
             'attribute_options' => $options,
+            'fact_choices' => app(ProductFacts::class)->chosen(choices: self::many(value: $request['fact_choices'] ?? null)),
         ];
     }
 
@@ -58,6 +60,11 @@ final class ProductFilters
             ->when($asked['attribute_options'] !== [], static function (Builder $query) use ($asked) {
                 foreach ($asked['attribute_options'] as $attribute => $options) {
                     $query->whereIntegerInRaw('products.id', self::withAnOption(attribute: $attribute, options: $options));
+                }
+            })
+            ->when($asked['fact_choices'] !== [], static function (Builder $query) use ($asked) {
+                foreach ($asked['fact_choices'] as $choices) {
+                    $query->whereIn('products.id', ProductFactValue::query()->whereIn('product_fact_choice_id', $choices)->select('product_id'));
                 }
             });
     }

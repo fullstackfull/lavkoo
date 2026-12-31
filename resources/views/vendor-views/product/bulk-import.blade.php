@@ -5,6 +5,9 @@
 @section('content')
     @php
         use App\Services\Catalog\ProductSheet;
+        use App\Services\Catalogue\ProductFacts;
+
+        $columns = ProductSheet::COLUMNS + app(ProductFacts::class)->columns();
 
         $refusal = session('sheetRefusal');
         $faults = collect($refusal['faults'] ?? []);
@@ -59,8 +62,8 @@
                 <p>{{ translate('one_line_for_each_product_the_columns_keep_their_names') }}</p>
                 {{-- One line of the sheet, laid out cell after cell, as it reads from its first column to its last. --}}
                 <dl class="k-line" dir="ltr" aria-label="{{ translate('the_columns_of_the_sheet') }}">
-                    @foreach (ProductSheet::COLUMNS as $column => $example)
-                        <div @class(['is-needed' => !in_array($column, ProductSheet::MAY_STAY_EMPTY, true), 'is-wrong' => in_array($column, $faultyColumns, true)])>
+                    @foreach ($columns as $column => $example)
+                        <div @class(['is-needed' => ProductSheet::hasToBeFilled(column: $column), 'is-wrong' => in_array($column, $faultyColumns, true)])>
                             <dt>{{ $column }}</dt>
                             <dd>{{ $example === '' ? '—' : $example }}</dd>
                         </div>

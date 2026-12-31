@@ -25,6 +25,16 @@
         "state": "composed",
         "composed": "Each address is the label of a parcel with a stamp that tells home from work, and a new one is written on the same form in a window"
     },
+    "resources/themes/default/web-views/users-profile/account-compare.blade.php": {
+        "name": "Account compare",
+        "kind": "page",
+        "forms": [
+            "product-compare.delete"
+        ],
+        "old look": 0,
+        "state": "composed",
+        "composed": "The products stand beside each other as arches, and the differences are read down each of them."
+    },
     "resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php": {
         "name": "Order Details",
         "kind": "page",

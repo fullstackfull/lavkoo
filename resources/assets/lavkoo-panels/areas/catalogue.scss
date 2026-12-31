@@ -182,6 +182,7 @@ body.v2-active .k-garden :is(.k-bay, .k-branch, .k-twig, .k-bough, .k-leaf, .k-i
 // those nobody wrote values for yet need no room for strips, and stand two and two
 .k-traits > .k-traits__bare-name { margin: 18px 0 8px; padding-top: 20px; border-top: 1px solid var(--p-line-strong); font-size: 15px; font-weight: 600; color: var(--p-text-2); b { color: var(--p-text); } }
 .k-traits > .k-traits__bare { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 0 40px; .k-trait.k-trait { grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 14px; min-height: 76px; padding-block: 10px; } h2 { font-size: 17px; } }
+.k-picks { display: grid; gap: 10px; }
 .k-strips { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 8px; min-width: 0; }
 // a strip: straight at the end that is held, cut to a point at the end that is dipped
 .k-strip:not(.k-strip--more) { --k-dipped: 270deg; @include paper; }

@@ -25,6 +25,7 @@ use App\Http\Controllers\Vendor\POS\CartController;
 use App\Http\Controllers\Vendor\POS\POSController;
 use App\Http\Controllers\Vendor\POS\POSOrderController;
 use App\Http\Controllers\Vendor\Product\ProductController;
+use App\Http\Controllers\Vendor\ProductQuestionController;
 use App\Http\Controllers\Vendor\ProfileController;
 use App\Http\Controllers\Vendor\Promotion\ClearanceSaleController;
 use App\Http\Controllers\Vendor\Promotion\PlatformOfferController;
@@ -241,6 +242,10 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                     Route::post(Review::UPDATE_STATUS[URI] . '/{id}/{status}', 'updateStatus')->where('status', '0|1')->name('update-status');
                     Route::get(Review::EXPORT[URI], 'exportList')->name('export');
                     Route::post(Review::REVIEW_REPLY[URI], 'addReviewReply')->name('add-review-reply');
+                });
+                Route::controller(ProductQuestionController::class)->prefix('questions')->name('questions.')->group(function () {
+                    Route::get('/', 'index')->name('index');
+                    Route::post('{id}', 'answer')->whereNumber('id')->name('answer');
                 });
             });
 
