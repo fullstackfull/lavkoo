@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Models\Profile\ProfileCollection;
 use App\Models\Profile\PublicProfile;
 use App\Services\AuditLogger;
+use App\Services\Catalog\ProductCodeScope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
@@ -16,7 +17,7 @@ class ProfileGoods
 {
     public const MOST_IN_A_LIST = 200;
 
-    public function __construct(private readonly AuditLogger $audit)
+    public function __construct(private readonly AuditLogger $audit, private readonly ProductCodeScope $codes)
     {
     }
 
@@ -63,6 +64,12 @@ class ProfileGoods
         return Product::query()->active()->where(static fn (Builder $either) => $either->where('name', 'like', $like)->orWhere('code', 'like', $like)
             ->orWhereHas('translations', static fn (Builder $said) => $said->where('key', 'name')->where('value', 'like', $like)))
             ->orderByDesc('id')->limit(12)->get();
+    }
+
+    /** What the list to pick from calls a product: its name, and its country where two countries can sell one code. */
+    public function labelOf(Product $product): string
+    {
+        return $product->nameForItsReader() . $this->codes->countryTag(product: $product);
     }
 
     private static function word(?string $word): ?string

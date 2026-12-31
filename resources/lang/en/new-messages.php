@@ -24483,4 +24483,6 @@ return [
 	'the_last_piece_is_kept_for_the_customer_who_is_paying_for_it' => 'While a customer pays online, their pieces are kept for them, so nobody else can buy the last one. Write 0 to keep nothing.',
 	'keep_it_for_them_for' => 'Keep them for',
 	'what_is_left_of_it' => 'After cancelled and returned orders',
+	'identity_rail' => 'People and shops',
+	'identity_feature' => 'One person or shop',
 ];

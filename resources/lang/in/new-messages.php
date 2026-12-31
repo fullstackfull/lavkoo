@@ -13633,4 +13633,6 @@ return [
 	'the_last_piece_is_kept_for_the_customer_who_is_paying_for_it' => 'जब ग्राहक ऑनलाइन भुगतान करता है, उसके पीस उसके लिए रखे जाते हैं, ताकि आख़िरी पीस कोई और न ख़रीद सके। कुछ न रखने के लिए 0 लिखें।',
 	'keep_it_for_them_for' => 'इतने समय तक रखें',
 	'what_is_left_of_it' => 'रद्द और लौटाए गए ऑर्डर घटाकर',
+	'identity_rail' => 'लोग और दुकानें',
+	'identity_feature' => 'एक व्यक्ति या दुकान',
 ];

@@ -31362,4 +31362,6 @@ return [
 	'the_last_piece_is_kept_for_the_customer_who_is_paying_for_it' => 'عندما يدفع الزبون إلكترونيًا تُحجز له القطع، فلا يشتري غيره آخر قطعة. اكتب 0 لإيقاف الحجز.',
 	'keep_it_for_them_for' => 'مدة الحجز',
 	'what_is_left_of_it' => 'بعد خصم الطلبات الملغاة والمرتجعة',
+	'identity_rail' => 'المشاهير والمتاجر',
+	'identity_feature' => 'مشهور أو متجر واحد',
 ];

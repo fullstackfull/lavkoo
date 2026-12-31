@@ -20959,4 +20959,6 @@ return [
 	'the_last_piece_is_kept_for_the_customer_who_is_paying_for_it' => 'Mientras un cliente paga en línea, sus piezas se le guardan y nadie más puede comprar la última. Escriba 0 para no guardar nada.',
 	'keep_it_for_them_for' => 'Guardarlas durante',
 	'what_is_left_of_it' => 'Tras pedidos cancelados y devueltos',
+	'identity_rail' => 'Personas y tiendas',
+	'identity_feature' => 'Una persona o tienda',
 ];

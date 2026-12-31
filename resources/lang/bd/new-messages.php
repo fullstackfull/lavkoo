@@ -13782,4 +13782,6 @@ return [
 	'the_last_piece_is_kept_for_the_customer_who_is_paying_for_it' => 'গ্রাহক অনলাইনে টাকা দেওয়ার সময় তার পণ্যগুলো তার জন্য রাখা থাকে, যাতে শেষটি অন্য কেউ কিনতে না পারে। কিছু না রাখতে 0 লিখুন।',
 	'keep_it_for_them_for' => 'যতক্ষণ রাখা হবে',
 	'what_is_left_of_it' => 'বাতিল ও ফেরত অর্ডার বাদ দিয়ে',
+	'identity_rail' => 'ব্যক্তি ও দোকান',
+	'identity_feature' => 'একজন ব্যক্তি বা দোকান',
 ];

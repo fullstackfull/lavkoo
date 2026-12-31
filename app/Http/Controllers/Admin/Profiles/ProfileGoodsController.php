@@ -41,9 +41,9 @@ class ProfileGoodsController extends Controller
     {
         $words = mb_substr(trim(requestString('q')), 0, 80);
 
-        return response()->json(['goods' => $words === '' ? [] : $this->goods->find($words)->map(static fn (Product $product): array => [
+        return response()->json(['goods' => $words === '' ? [] : $this->goods->find($words)->map(fn (Product $product): array => [
             'id' => $product->id,
-            'name' => $product->nameForItsReader(),
+            'name' => $this->goods->labelOf(product: $product),
             'picture' => getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product'),
         ])->all()]);
     }
