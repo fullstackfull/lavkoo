@@ -62,9 +62,11 @@ class AdviceController extends Controller
         if ($findings !== []) {
             try {
                 session()->flash('advice_in_words', ['profile' => $profile->id, 'text' => $this->words->of($findings, LanguageOfAFolder::of(str_replace('_', '-', app()->getLocale())))]);
+            } catch (ApiException $refusal) {
+                ToastMagic::error($refusal->getMessage());
             } catch (Throwable $failure) {
-                $failure instanceof ApiException || report($failure);
-                ToastMagic::error($failure instanceof ApiException ? $failure->getMessage() : translate('something_went_wrong'));
+                report($failure);
+                ToastMagic::error(translate('something_went_wrong'));
             }
         }
 

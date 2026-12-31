@@ -25193,4 +25193,6 @@ return [
 	'share_my_page' => 'Share my page',
 	'choose_who_gets_it' => 'Choose who gets it',
 	'customers_do_not_see_this_yet' => 'Customers do not see this yet',
+	'key_of_the_owner_of_a_page' => 'Key of the owner of a page',
+	'the_owner_of_a_page_gets_it_when_signing_in_to_the_app_of_the_vendors_and_it_opens_the_own_page_alone' => 'The owner of a page gets it when signing in to the app of the vendors, and it opens the own page alone',
 ];

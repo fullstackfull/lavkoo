@@ -1366,7 +1366,7 @@ return [
 	'name_in_this_list' => 'Name in this list',
 	'only_you_see_it' => 'Only you see it',
 	'step' => 'Step',
-	'picture' => 'Picture',
+	'picture' => 'ছবি',
 	'column' => 'Column',
 	'look_option_primary' => 'Filled',
 	'look_option_quiet' => 'Quiet',
@@ -14496,4 +14496,6 @@ return [
 	'share_my_page' => 'আমার পাতা শেয়ার করুন',
 	'choose_who_gets_it' => 'কে পাবেন তা বেছে নিন',
 	'customers_do_not_see_this_yet' => 'গ্রাহকরা এখনও এটি দেখেন না',
+	'key_of_the_owner_of_a_page' => 'একটি পৃষ্ঠার মালিকের কী',
+	'the_owner_of_a_page_gets_it_when_signing_in_to_the_app_of_the_vendors_and_it_opens_the_own_page_alone' => 'বিক্রেতাদের অ্যাপে সাইন ইন করলে পৃষ্ঠার মালিক এটি পান, এবং এটি শুধু নিজের পৃষ্ঠাই খোলে',
 ];

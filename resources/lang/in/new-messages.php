@@ -1205,7 +1205,7 @@ return [
 	'name_in_this_list' => 'Name in this list',
 	'only_you_see_it' => 'Only you see it',
 	'step' => 'Step',
-	'picture' => 'Picture',
+	'picture' => 'चित्र',
 	'column' => 'Column',
 	'look_option_primary' => 'Filled',
 	'look_option_quiet' => 'Quiet',
@@ -14347,4 +14347,6 @@ return [
 	'share_my_page' => 'मेरा पेज साझा करें',
 	'choose_who_gets_it' => 'चुनें कि यह किसे मिले',
 	'customers_do_not_see_this_yet' => 'ग्राहक अभी इसे नहीं देखते',
+	'key_of_the_owner_of_a_page' => 'पेज के मालिक की कुंजी',
+	'the_owner_of_a_page_gets_it_when_signing_in_to_the_app_of_the_vendors_and_it_opens_the_own_page_alone' => 'विक्रेताओं के ऐप में साइन इन करने पर पेज के मालिक को यह मिलती है, और यह केवल अपना पेज खोलती है',
 ];

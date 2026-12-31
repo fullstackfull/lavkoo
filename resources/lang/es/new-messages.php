@@ -21673,4 +21673,6 @@ return [
 	'share_my_page' => 'Compartir mi página',
 	'choose_who_gets_it' => 'Elige quién lo recibe',
 	'customers_do_not_see_this_yet' => 'Los clientes todavía no ven esto',
+	'key_of_the_owner_of_a_page' => 'Clave del dueño de una página',
+	'the_owner_of_a_page_gets_it_when_signing_in_to_the_app_of_the_vendors_and_it_opens_the_own_page_alone' => 'El dueño de una página la recibe al iniciar sesión en la aplicación de los vendedores, y solo abre su propia página',
 ];

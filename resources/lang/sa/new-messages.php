@@ -22665,4 +22665,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'share_my_page' => 'شارك صفحتي',
 	'choose_who_gets_it' => 'اختر لمن ترسله',
 	'customers_do_not_see_this_yet' => 'لا يراه العملاء بعد',
+	'key_of_the_owner_of_a_page' => 'مفتاح صاحب الصفحة',
+	'the_owner_of_a_page_gets_it_when_signing_in_to_the_app_of_the_vendors_and_it_opens_the_own_page_alone' => 'يحصل عليه صاحب الصفحة عند تسجيل الدخول في تطبيق البائعين، ولا يفتح إلا صفحته',
 ];
