@@ -26498,4 +26498,6 @@ return [
 	'only_visitors_who_may_be_measured_are_counted' => 'Only visitors who may be measured are counted.',
 	'each_visitor_is_counted_once_and_an_order_that_was_cancelled_or_came_back_is_left_out' => 'Each visitor is counted once. An order that was cancelled or came back is left out.',
 	'a_product_belongs_to_the_part_it_was_taken_from_last_within_a_day' => 'A product belongs to the part it was taken from last, within a day.',
+	'your_wholesale_price' => 'Your wholesale price',
+	'the_smallest_order_at_your_wholesale_prices_is_:amount' => 'The smallest order at your wholesale prices is :amount',
 ];

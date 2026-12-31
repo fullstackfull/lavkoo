@@ -4,6 +4,8 @@ namespace App\Services\Checkout;
 
 use App\Models\Cart;
 use App\Services\DiscountShares\DiscountTerms;
+use App\Services\Wholesale\WholesalePrices;
+use App\Utils\CartManager;
 use Illuminate\Support\Collection;
 
 /**
@@ -11,11 +13,12 @@ use Illuminate\Support\Collection;
  *
  * The saving is spread over the lines and added to the discount each line already carries, because that is the one figure the basket, the
  * coupon, the tax, the free delivery, the payment, the order and the refund all start from. A set is counted once for every time the ticked lines
- * hold all of it, a unit belongs to one set only, and the set that takes most off is counted first.
+ * hold all of it, a unit belongs to one set only, and the set that takes most off is counted first. A line at the price of a wholesale group
+ * fills a set and is not lowered by it.
  */
 final class BundleDiscount
 {
-    public function __construct(private readonly BundleOffers $offers)
+    public function __construct(private readonly BundleOffers $offers, private readonly WholesalePrices $wholesale)
     {
     }
 
@@ -105,7 +108,7 @@ final class BundleDiscount
                     $taken = min($unitsLeft[$line->id], $unitsToTake);
                     $unitsLeft[$line->id] -= $taken;
                     $unitsToTake -= $taken;
-                    $saved = BundleOffers::isGivenOnProductsOf(seller: $line->seller_is, terms: $terms)
+                    $saved = BundleOffers::isGivenOnProductsOf(seller: $line->seller_is, terms: $terms) && $this->wholesale->ofALine(line: $line) === null
                         ? WholeCoins::of(amount: $taken * $this->priceOfAUnit($line) * $offer['percent'] / 100)
                         : 0.0;
                     if ($saved > 0) {
@@ -136,8 +139,6 @@ final class BundleDiscount
     /** The price of the line after the product's own discount, which is the price the set is shown at before its own. */
     private function priceOfAUnit(Cart $line): float
     {
-        return max(0.0, (float) $line->price - (float) getProductPriceByType(
-            product: $line->product, type: 'discounted_amount', result: 'value', price: $line->price,
-        ));
+        return max(0.0, (float) $line->price - CartManager::discountOfTheProduct(line: $line));
     }
 }

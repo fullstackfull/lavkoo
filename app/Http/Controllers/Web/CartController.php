@@ -107,20 +107,20 @@ class CartController extends Controller
             // times per matching iteration.
             foreach (json_decode($product->variation) ?? [] as $productVariation) {
                 if ($productVariation->type == $string) {
-                    $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $productVariation->price);
+                    $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $productVariation->price, variant: $string, quantity: (int) $requestQuantity);
                     $unit_price = $productVariation->price;
                     $quantity = $productVariation->qty;
                 }
             }
         } else {
-            $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $product->unit_price);
+            $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $product->unit_price, quantity: (int) $requestQuantity);
             $unit_price = $product->unit_price;
             $quantity = $product->current_stock;
         }
 
         $digitalVariation = DigitalProductVariation::where(['product_id' => $product['id'], 'variant_key' => $request['variant_key']])->first();
         if ($product['product_type'] == 'digital' && $digitalVariation) {
-            $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $digitalVariation['price']);
+            $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $digitalVariation['price'], variant: $request['variant_key'], quantity: (int) $requestQuantity);
             $unit_price = $digitalVariation['price'];
             $quantity = $digitalVariation['price'];
 
@@ -147,7 +147,7 @@ class CartController extends Controller
                 ])->count() > 0);
         }
 
-        $discountType = getProductPriceByType(product: $product, type: 'discount_type', result: 'string');
+        $discountType = getProductPriceByType(product: $product, type: 'discount_type', result: 'string', price: $unit_price, variant: $string, quantity: (int) $requestQuantity);
 
         return [
             'price' => webCurrencyConverter($unit_price * $requestQuantity - WholeCoins::of(amount: $discount * $requestQuantity)),

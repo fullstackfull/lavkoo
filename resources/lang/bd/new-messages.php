@@ -15839,4 +15839,6 @@ return [
 	'a_product_belongs_to_the_part_it_was_taken_from_last_within_a_day' => 'পণ্যটি এক দিনের মধ্যে শেষ যে অংশ থেকে নেওয়া হয়েছে তার।',
 	'ready' => 'প্রস্তুত',
 	'lines' => 'লাইন',
+	'your_wholesale_price' => 'আপনার পাইকারি দাম',
+	'the_smallest_order_at_your_wholesale_prices_is_:amount' => 'আপনার পাইকারি দামে সবচেয়ে ছোট অর্ডার :amount',
 ];

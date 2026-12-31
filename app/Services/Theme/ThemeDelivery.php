@@ -17,6 +17,7 @@ use App\Services\Theme\Components\ContainerAreas;
 use App\Services\Theme\Components\SettingVersions;
 use App\Services\Theme\Experience\ExperienceContract;
 use App\Services\VendorSummaryService;
+use App\Services\Wholesale\WholesaleBuyer;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
@@ -150,7 +151,7 @@ class ThemeDelivery
                         . $this->profilesStamp() . $this->campaignKeyPart($page) . $this->experimentKeyPart($assignments),
                 ),
                 self::CACHE_TTL,
-                fn () => $this->build($page, $viewer, null, $assignments),
+                fn () => app(WholesaleBuyer::class)->asNobody(work: fn (): array => $this->build($page, $viewer, null, $assignments)),
             );
         } catch (\Throwable) {
             return $this->emptyPayload($page);

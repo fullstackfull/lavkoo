@@ -266,7 +266,7 @@ class RouteServiceProvider extends ServiceProvider
     }
     protected function mapBetaWebRoutes(): void
     {
-        Route::middleware(['web', 'storefront', 'storefront.session', 'logUserBrowsingNavigation'])
+        Route::middleware(['web', 'storefront', 'storefront.session', 'logUserBrowsingNavigation', 'customer.prices'])
             ->namespace($this->namespace)
             ->group(base_path('routes/web/routes.php'));
     }

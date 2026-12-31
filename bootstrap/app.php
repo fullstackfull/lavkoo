@@ -191,6 +191,7 @@ return Application::configure(basePath: dirname(__DIR__))
             // Adopted only by the new-sale routes the storefront legal gate covers (GCC-11). Elsewhere the Saudi storefront is untouched.
             'storefront' => \App\Http\Middleware\ResolveStorefront::class,
             'storefront.vary' => \App\Http\Middleware\VaryByStorefront::class,
+            'customer.prices' => \App\Http\Middleware\SellAtTheCustomersPrices::class,
             // Files the visitor's coupon, currency, address and cart-checkout session keys under the market they were chosen in (A1-12).
             // Only the website carries a session, so only the web group adopts it; it writes nothing while storefronts are off.
             'storefront.session' => \App\Http\Middleware\FileSessionPerStorefront::class,

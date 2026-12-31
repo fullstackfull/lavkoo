@@ -23017,4 +23017,6 @@ return [
 	'version' => 'Versión',
 	'ready' => 'Listo',
 	'lines' => 'Líneas',
+	'your_wholesale_price' => 'Tu precio al por mayor',
+	'the_smallest_order_at_your_wholesale_prices_is_:amount' => 'El pedido mínimo con tus precios al por mayor es de :amount',
 ];

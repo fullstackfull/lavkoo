@@ -15690,4 +15690,6 @@ return [
 	'a_product_belongs_to_the_part_it_was_taken_from_last_within_a_day' => 'उत्पाद उस हिस्से का माना जाता है जहाँ से एक दिन के भीतर अंतिम बार लिया गया।',
 	'ready' => 'तैयार',
 	'lines' => 'पंक्तियाँ',
+	'your_wholesale_price' => 'आपका थोक दाम',
+	'the_smallest_order_at_your_wholesale_prices_is_:amount' => 'आपके थोक दामों पर सबसे छोटा ऑर्डर :amount है',
 ];

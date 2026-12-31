@@ -279,7 +279,7 @@ final class WholeShop
             'delivery_man_id' => $stranger ? self::OTHER_RIDER_ID : self::RIDER_ID,
             'settlement_id' => $owner === self::OTHER_SHOP ? 2 : 1,
             'product_work_id', 'batch_id', 'order_fulfillment_id' => $stranger || $owner === self::OTHER_SHOP ? 2 : 1,
-            'admin_id', 'admin_role_id', 'supplier_id', 'warehouse_id' => 1,
+            'admin_id', 'admin_role_id', 'supplier_id', 'warehouse_id', 'group_id' => 1,
             default => null,
         };
     }

@@ -59,7 +59,7 @@ use App\Http\Controllers\Customer\PaymentController;
 |
  */
 
-Route::group(['prefix' => 'v1', 'middleware' => ['api_lang', 'storefront.vary']], function () {
+Route::group(['prefix' => 'v1', 'middleware' => ['api_lang', 'storefront.vary', 'customer.prices:app']], function () {
 
 
 
