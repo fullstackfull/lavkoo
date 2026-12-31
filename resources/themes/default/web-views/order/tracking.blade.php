@@ -36,6 +36,16 @@
 
         @push('beside-the-road')
             @include('web-views.partials._fulfillment-shipments', ['orderId' => $orderDetails['id']])
+            @if (\App\Services\Refund\GuestOrderKey::isOffered($orderDetails) && $user_phone)
+                <form class="lk-pane lk-guest-ask" action="{{ route('guest-order.code') }}" method="post">
+                    @csrf
+                    <input type="hidden" name="order_id" value="{{ $orderDetails['id'] }}">
+                    <input type="hidden" name="phone_number" value="{{ $user_phone }}">
+                    <h2 class="lk-pane__title">{{ translate('call_it_off_or_send_something_back') }}</h2>
+                    <p>{{ translate('we_send_a_code_to_the_phone_and_the_e_mail_of_this_order_first') }}</p>
+                    <button type="submit" class="lk-btn">{{ translate('send_me_the_code') }}</button>
+                </form>
+            @endif
             <section class="lk-pane lk-lookup__again">
                 <h2 class="lk-pane__title">{{ translate('look_for_another_order') }}</h2>
                 @include('web-views.order._ask', ['phone' => $user_phone])

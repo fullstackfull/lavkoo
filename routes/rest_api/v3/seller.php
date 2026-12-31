@@ -306,6 +306,8 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
                     Route::get('single-item', 'getSingleItem');
                     Route::get('refund-details', 'refund_details');
                     Route::post('refund-status-update', 'refund_status_update');
+                    Route::post('send-another', 'sendAnother');
+                    Route::post('second-look', 'answerSecondLook');
                 });
         
             });

@@ -32,7 +32,9 @@ use App\Services\Marketplace\RefundReversalService;
 use App\Services\Marketplace\ReturnLogisticsService;
 use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Refund\MarkingARefundRequestPaid;
+use App\Services\Refund\PiecesOfALine;
 use App\Services\Refund\RefundAtAGlance;
+use App\Services\Refund\SecondLookAtARefusal;
 use App\Services\DiscountShares\DiscountSharesOfARefund;
 use App\Services\Refund\TheCommissionOfARefund;
 use App\Services\Refund\ThePaymentsCannotGiveThisBack;
@@ -96,7 +98,8 @@ class RefundController extends BaseController
             filters: [
                 'status'    => $status,
                 'from_date' => $fromDate,
-                'to_date'   => $toDate
+                'to_date'   => $toDate,
+                'second_look' => $request?->boolean('second_look') && SecondLookAtARefusal::isOffered(),
             ],
             whereHas: 'order',
             whereHasFilters: ['seller_is' => $request['type']],
@@ -167,14 +170,18 @@ class RefundController extends BaseController
 
         $user = $this->customerRepo->getFirstWhere(params: ['id' => $refund['customer_id']]);
 
-        if (!isset($user)) {
+        if (!isset($user) && !$refund['is_guest']) {
             return response()->json(['error' => translate('this_account_has_been_deleted_you_can_not_modify_the_status') . '.']);
         }
 
         $orderDetailsRewards = $this->orderDetailsRewardsRepo->getFirstWhere(params: ['order_details_id' => $refund['order_details_id'], 'reward_type' => 'loyalty_point']);
-        $loyaltyPoint = app(TheOrdersLoyaltyReward::class)->pointsOfTheLine($orderDetailsRewards);
-        if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) app(MarketBalanceReader::class)->forTheOrder(kind: MarketBalanceKind::Loyalty, customer: $user, orderId: $refund['order_id']), wanted: $loyaltyPoint) && ($request['refund_status'] == 'refunded' || $request['refund_status'] == 'approved')) {
+        $loyaltyPoint = app(PiecesOfALine::class)->pointsOf(refund: $refund, pointsOfTheLine: app(TheOrdersLoyaltyReward::class)->pointsOfTheLine($orderDetailsRewards));
+        if ($user && WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) app(MarketBalanceReader::class)->forTheOrder(kind: MarketBalanceKind::Loyalty, customer: $user, orderId: $refund['order_id']), wanted: $loyaltyPoint) && ($request['refund_status'] == 'refunded' || $request['refund_status'] == 'approved')) {
             return response()->json(['error' => translate('customer_has_not_sufficient_loyalty_point_to_take_refund_for_this_order') . '.']);
+        }
+
+        if ($refund['is_guest'] && $request['payment_method'] === 'customer_wallet') {
+            return response()->json(['error' => translate('a_guest_has_no_wallet_so_choose_another_way_to_give_the_money_back')]);
         }
 
         $order = $this->orderRepo->getFirstWhere(params: ['id' => $refund['order_id']]);
@@ -260,6 +267,10 @@ class RefundController extends BaseController
                 sellerId: $order['seller_id'],
                 byType: 'admin',
             );
+        }
+
+        if ($request['refund_status'] !== 'pending') {
+            app(SecondLookAtARefusal::class)->close($refund['id']);
         }
 
         event(new RefundEvent(status: $request['refund_status'], order: $order, refund: $refund, orderDetails: $orderDetails));

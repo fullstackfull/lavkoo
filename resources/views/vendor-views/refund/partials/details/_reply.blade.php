@@ -12,7 +12,7 @@
     $said = [
         'approved' => ['check', $isOurs ? translate('you_accepted_this_return') : translate('the_platform_accepted_this_return')],
         'rejected' => ['close', $isOurs ? translate('you_refused_this_return') : translate('the_platform_refused_this_return')],
-        'refunded' => ['undo', translate('this_money_went_back_to_the_customer')],
+        'refunded' => ['undo', $refund->exchange_order_id ? translate('another_one_was_sent_and_no_money_went_back') : translate('this_money_went_back_to_the_customer')],
     ][$refund['status']] ?? null;
     $isAccepted = $refund['status'] == 'approved';
     $isRefused = $refund['status'] == 'rejected';
@@ -34,7 +34,7 @@
                 {{ translate('was_taken_from_your_earnings') }}
             @endif
         </p>
-        @if ($sum !== orderMoney(order: $refund, amount: $refundAmount))<p class="k-reply__differs"><x-k.icon name="info" :size="17" /> {{ translate('the_request_was_recorded_with_this_sum_and_the_receipt_comes_to_another') }}</p>@endif
+        @if ($refund->quantity && $refund->quantity < $refund->orderDetails->qty)<p class="k-reply__differs"><x-k.icon name="info" :size="17" /> {{ translate('this_is_for_some_of_the_pieces_and_the_receipt_below_is_of_the_whole_line') }}</p>@elseif ($sum !== orderMoney(order: $refund, amount: $refundAmount) && !$refund->exchange_order_id)<p class="k-reply__differs"><x-k.icon name="info" :size="17" /> {{ translate('the_request_was_recorded_with_this_sum_and_the_receipt_comes_to_another') }}</p>@endif
     </div>
     <div class="k-reply__answer">
         @if ($said)
@@ -66,7 +66,7 @@
                 <p class="k-reply__closed">{{ translate('both_answers_of_this_kind_are_used') }}</p>
             @endif
         @else
-            <p class="k-reply__closed">{{ translate('the_platform_has_decided_this_return') }}</p>
+            <p class="k-reply__closed">{{ $refund['status'] === 'pending' ? translate('the_platform_looks_at_this_return_and_decides_it') : translate('the_platform_has_decided_this_return') }}</p>
         @endif
     </div>
 </section>

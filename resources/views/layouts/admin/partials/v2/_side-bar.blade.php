@@ -310,6 +310,12 @@
                         <span class="v2-nav-child-count" data-tone="danger">{{ $sidebarCancelledOrdersOwed ?? 0 }}</span>
                     </a>
                 </div>
+                @if (app(\App\Services\CourierCash\CashOfCouriers::class)->isOn())
+                    <a class="v2-nav-item {{ Request::is('admin/orders/courier-cash*') ? 'v2-is-active' : '' }}" data-item="courier-cash" href="{{ route('admin.orders.courier-cash.index') }}">
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('cash_that_couriers_owe') }}</span></span>
+                        <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="courier-cash" aria-label="{{ translate('pin') }}"></button></div>
+                    </a>
+                @endif
                 @if (app(\App\Services\Payments\Bnpl\BnplMode::class)->isOn())
                     <a class="v2-nav-item {{ Request::is('admin/orders/pay-later-promises') ? 'v2-is-active' : '' }}" data-item="pay-later-promises" href="{{ route('admin.orders.pay-later-promises.index') }}">
                         <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('pay_later_payments_that_need_a_person') }}</span></span>

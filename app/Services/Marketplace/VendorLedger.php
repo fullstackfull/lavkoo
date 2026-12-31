@@ -5,6 +5,7 @@ namespace App\Services\Marketplace;
 use App\Models\OrderItemCommission;
 use App\Models\OrderItemCommissionEdit;
 use App\Models\VendorLedgerEntry;
+use App\Services\Refund\SecondLookAtARefusal;
 use App\Services\Storefront\LegalEntityRegistry;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Database\Eloquent\Builder;
@@ -459,6 +460,9 @@ class VendorLedger
             });
         }
         $this->holdTheEntriesOfAnEditWithTheirSale($query);
+        if ($waiting = SecondLookAtARefusal::linesThatWait()) {
+            $query->where(static fn (Builder $entries): Builder => $entries->whereNull('reference_type')->orWhere('reference_type', '!=', 'order_details')->orWhereNotIn('reference_id', $waiting));
+        }
 
         return $query->update(['status' => VendorLedgerEntry::STATUS_AVAILABLE, 'updated_at' => now()]);
     }

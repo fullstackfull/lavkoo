@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdvancedSearchController;
 use App\Http\Controllers\Admin\BusinessSettings\WebsiteSetupController;
 use App\Http\Controllers\Admin\ExpenseTransactionReportController;
+use App\Http\Controllers\Admin\Order\CourierCashController;
 use App\Http\Controllers\Admin\Order\OrderEditController;
 use App\Http\Controllers\Admin\Order\PayLaterOrderController;
 use App\Http\Controllers\Admin\Order\PayLaterPromiseController;
@@ -32,6 +33,7 @@ use App\Http\Controllers\Admin\POS\CartController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DashboardFiguresController;
 use App\Http\Controllers\Admin\Auth\LoginController;
+use App\Http\Controllers\Admin\Order\ExchangeController;
 use App\Http\Controllers\Admin\Order\MoneyOfCancelledOrderController;
 use App\Http\Controllers\Admin\Order\OrderController;
 use App\Http\Controllers\Admin\OrderReportController;
@@ -542,6 +544,16 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
         Route::controller(\App\Http\Controllers\Admin\Order\DeliverySyriaDispatchController::class)->group(function () {
             Route::post('delivery-syria/dispatch', 'dispatchOrder')->name('delivery-syria.dispatch');
             Route::post('delivery-syria/number', 'writeTheNumber')->name('delivery-syria.number');
+        });
+        // What couriers of other companies took at the doors, beside the sheets they send of it. A 404 while its rule is off.
+        Route::controller(CourierCashController::class)->prefix('courier-cash')->name('courier-cash.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('count-from', 'countFrom')->name('count-from');
+            Route::get('courier', 'courier')->name('courier');
+            Route::post('sheets', 'take')->middleware('throttle:20,1')->name('take');
+            Route::get('sheets/{statement}', 'sheet')->whereNumber('statement')->name('sheet');
+            Route::post('sheets/{statement}/take-back', 'takeBack')->whereNumber('statement')->name('take-back');
+            Route::post('by-hand', 'writeByHand')->name('by-hand');
         });
         // The money a buy-now-pay-later provider has promised for one order. No order has these while gcc.payments.bnpl.mode is off.
         Route::controller(PayLaterOrderController::class)->prefix('pay-later/{id}')->name('pay-later.')->whereNumber('id')->middleware('admin_step_up')->group(function () {
@@ -2164,8 +2176,9 @@ Route::post(
         Route::group(['prefix' => 'refund', 'as' => 'refund.'], function () {
             Route::controller(MoneyOfCancelledOrderController::class)->prefix('cancelled-orders')->name('cancelled-orders.')->group(function () {
                 Route::get('/', 'index')->name('index');
-                Route::post('{order}', 'giveBack')->whereNumber('order')->name('give-back')->middleware('admin_step_up');
+                Route::post('{order}/give-back', 'giveBack')->whereNumber('order')->name('give-back')->middleware('admin_step_up');
             });
+            Route::post('send-another/{id}', [ExchangeController::class, 'send'])->whereNumber('id')->name('send-another');
             Route::controller(RefundController::class)->group(function () {
                 Route::get('list/{status}', 'index')->name('list');
                 Route::get('export/{status}', 'exportList')->name('export');

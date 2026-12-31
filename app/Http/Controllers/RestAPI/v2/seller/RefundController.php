@@ -20,6 +20,7 @@ use App\Services\Loyalty\WhenARefundWouldTakePointsBelowZero;
 use App\Services\Marketplace\ReturnLogisticsService;
 use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Refund\MarkingARefundRequestPaid;
+use App\Services\Refund\PiecesOfALine;
 use App\Services\Storefront\LedgerOrigin;
 use App\Traits\SellerOwnedRecords;
 use App\Utils\Helpers;
@@ -144,10 +145,10 @@ class RefundController extends Controller
         // figure judged here stops being the figure that was credited. Same read as the v3 route, through the one service.
         $reward = app(TheOrdersLoyaltyReward::class);
         $rewardRow = $reward->rowForOrderLine($refund->order_details_id);
-        $loyalty_point = $reward->pointsOfTheLine($rewardRow);
+        $loyalty_point = app(PiecesOfALine::class)->pointsOf(refund: $refund, pointsOfTheLine: $reward->pointsOfTheLine($rewardRow));
 
         // `refunded` as well as `approved`, as both panels have always asked: `refunded` is the word that moves the points.
-        if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) app(MarketBalanceReader::class)->forTheOrder(kind: MarketBalanceKind::Loyalty, customer: $user, orderId: $refund->order_id), wanted: $loyalty_point)
+        if ($user && WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) app(MarketBalanceReader::class)->forTheOrder(kind: MarketBalanceKind::Loyalty, customer: $user, orderId: $refund->order_id), wanted: $loyalty_point)
             && in_array($request->refund_status, ['approved', 'refunded'], true))
         {
             return response()->json(['message' => translate('customer_has_not_sufficient_loyalty_point_to_take_refund_for_this_order')],302);

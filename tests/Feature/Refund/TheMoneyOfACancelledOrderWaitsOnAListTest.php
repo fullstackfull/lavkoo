@@ -75,7 +75,7 @@ class TheMoneyOfACancelledOrderWaitsOnAListTest extends ApiAddressTestCase
     {
         $this->leaveTheCheckoutBehind();
 
-        return $this->actingAs(Admin::findOrFail(1), 'admin')->post(self::LIST . '/' . $order, ['way' => $way, 'note' => $note]);
+        return $this->actingAs(Admin::findOrFail(1), 'admin')->post(self::LIST . '/' . $order . '/give-back', ['way' => $way, 'note' => $note]);
     }
 
     public function test_the_wallet_gets_the_whole_amount_and_the_list_stays_empty(): void

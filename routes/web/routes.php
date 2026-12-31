@@ -27,6 +27,8 @@ use App\Http\Controllers\Payment_Methods\RazorPayController;
 use App\Http\Controllers\Payment_Methods\SenangPayController;
 use App\Http\Controllers\Payment_Methods\SslCommerzPaymentController;
 use App\Http\Controllers\Payment_Methods\StripePaymentController;
+use App\Http\Controllers\Web\GuestOrderController;
+use App\Http\Controllers\Web\SecondLookController;
 use App\Http\Controllers\Web\CustomerDataCopyController;
 use App\Http\Controllers\Web\CartController;
 use App\Http\Controllers\Web\ChattingController;
@@ -319,6 +321,13 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
     });
 
     Route::controller(UserProfileController::class)->group(function () {
+        Route::group(['prefix' => 'guest-order', 'as' => 'guest-order.', 'controller' => GuestOrderController::class], function () {
+            Route::post('code', 'sendCode')->name('code')->middleware('throttle:10,1,guest-order-code');
+            Route::get('{id}', 'show')->name('show')->whereNumber('id');
+            Route::post('{id}/open', 'enterCode')->name('open')->whereNumber('id')->middleware('throttle:20,1,guest-order-open');
+            Route::post('{id}/call-off', 'callOff')->name('call-off')->whereNumber('id');
+            Route::post('{id}/send-back', 'sendBack')->name('send-back')->whereNumber('id');
+        });
         Route::group(['prefix' => 'track-order', 'as' => 'track-order.'], function () {
             Route::get('', 'track_order')->name('index');
             Route::get('result-view', 'track_order_result')->name('result-view')->middleware('throttle:30,1,track-order');
@@ -353,6 +362,7 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
         Route::get('refund-request/{id}', 'refund_request')->name('refund-request')->middleware('customer');
         Route::get('refund-details/{id}', 'refund_details')->name('refund-details')->middleware('customer');
         Route::post('refund-store', 'store_refund')->name('refund-store')->middleware('customer');
+        Route::post('refund-second-look', [SecondLookController::class, 'ask'])->name('refund-second-look')->middleware('customer');
         Route::get('account-tickets', 'account_tickets')->name('account-tickets');
         Route::post('order-cancel/{id}', 'order_cancel')->name('order-cancel')->middleware('customer');
         Route::post('ticket-submit', 'submitSupportTicket')->name('ticket-submit')->middleware('throttle:10,1,ticket');

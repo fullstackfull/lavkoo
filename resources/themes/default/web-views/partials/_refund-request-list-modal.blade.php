@@ -14,6 +14,7 @@
                         $refund_day_limit = \App\Services\Refund\WhenACustomerMayAskForARefund::daysOf($detail);
                         $current = \Carbon\Carbon::now();
                         $length = $detail?->refund_started_at?->diffInDays($current);
+                        $piecesLeft = app(\App\Services\Refund\PiecesOfALine::class)->left($detail);
                         ?>
                         <li>
                             <x-lk.arch class="lk-piece__photo" :src="getStorageImages(path: $detail?->productAllStatus?->thumbnail_full_url, type: 'product')" :width="144" :height="180" />
@@ -27,6 +28,8 @@
                             @endif
                             @if($refund_day_limit > 0 && !is_null($length) && $length <= $refund_day_limit && $detail->refund_request == 0)
                                 <x-lk.button kind="main" small data-dismiss="modal" data-toggle="modal" data-target="#refundModal{{$detail->id}}">{{ translate('give_it_back') }}</x-lk.button>
+                            @elseif($refund_day_limit > 0 && !is_null($length) && $length <= $refund_day_limit && $piecesLeft > 0)
+                                <x-lk.button kind="main" small data-dismiss="modal" data-toggle="modal" data-target="#refundModal{{$detail->id}}">{{ translate('give_back_more_of_it') }}</x-lk.button>
                             @endif
                         </li>
                     @endif

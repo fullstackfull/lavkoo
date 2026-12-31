@@ -4,6 +4,7 @@
 
 @php
     use App\Services\Refund\RoadOfRefunds;
+    use App\Services\Refund\SecondLookAtARefusal;
 
     $list = static fn (array $asked, ?string $part = null): string => route('admin.refund-section.refund.list', ['status' => $part ?? $status] + $asked);
     $asked = array_filter([
@@ -21,6 +22,8 @@
     ];
     $counts = app(RoadOfRefunds::class)->counts();
     $steps = $exits = [];
+    $looks = SecondLookAtARefusal::isOffered() ? SecondLookAtARefusal::waiting() : 0;
+    $looksOnly = request()->boolean('second_look');
     $day = static fn (?string $date): string => $date && strtotime($date) ? dateForItsReaders($date, 'j F Y') : '…';
     $applied = array_filter([
         'searchValue' => isset($asked['searchValue']) ? [translate('search'), $asked['searchValue'], ['searchValue']] : null,
@@ -48,6 +51,13 @@
         </x-k.page-header>
 
         <x-k.journey class="k-returns__way" from="door" :at="$status" :steps="$steps" :exits="$exits" aria-label="{{ translate('where_the_return_stands') }}" />
+
+        @if ($looks)
+            <p class="k-returns__looks">
+                <x-k.icon name="info" :size="18" /> {{ translate('customers_who_ask_for_a_second_look') }}: <b class="k-num">{{ $looks }}</b>
+                <a class="k-btn k-btn--secondary k-btn--sm" href="{{ $looksOnly ? $list($without('second_look')) : route('admin.refund-section.refund.list', ['status' => 'pending', 'second_look' => 1]) }}">{{ $looksOnly ? translate('show_all') : translate('show_them') }}</a>
+            </p>
+        @endif
 
         <x-k.data-view class="k-returns__view" searchName="searchValue" :searchValue="requestString('searchValue')"
                        :searchPlaceholder="translate('search_by_request_order_or_customer')">
@@ -90,7 +100,7 @@
                                 @else
                                     <bdi dir="auto" data-k-tip="{{ translate('Product_has_been_deleted') }}">{{ $written['name'] ?? translate('product_name_not_found') }}</bdi>
                                 @endif
-                                <span class="k-num" dir="ltr">× {{ $refund?->orderDetails?->qty ?? 1 }}</span>
+                                <span class="k-num" dir="ltr">× {{ $refund?->quantity ?? $refund?->orderDetails?->qty ?? 1 }}</span>
                             </p>
                         </div>
 

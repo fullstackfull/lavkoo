@@ -82,6 +82,8 @@
     @php($product = $detail?->productAllStatus ?? json_decode($detail->product_details, true))
     @if($product)
         @include('layouts.front-end.partials.modal._review',['id'=>$detail->id,'order_details'=>$detail])
-        @include('layouts.front-end.partials.modal._refund',['id'=>$detail->id, 'order_details'=>$detail,'order'=>$order,'product'=>$product])
+        @if (app(\App\Services\Refund\PiecesOfALine::class)->left($detail) > 0)
+            @include('layouts.front-end.partials.modal._refund',['id'=>$detail->id, 'order_details'=>$detail,'order'=>$order,'product'=>$product])
+        @endif
     @endif
 @endforeach

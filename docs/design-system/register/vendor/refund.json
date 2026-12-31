@@ -9,9 +9,11 @@
             "$window ?? 'rejectModal-' . $refund['id']"
         ],
         "forms": [
+            "to its own address",
             "vendor.refund.update-status"
         ],
-        "fields": 2,
+        "fields": 3,
+        "uploads": 1,
         "old look": 0,
         "state": "composed",
         "composed": "One return as a comparison: what left the shop and what the customer shows of it stand side by side with their words between them, and on the card below lies what it costs the shop and its answer, then how the sum was made up and what happened"

@@ -2551,5 +2551,22 @@
         "relies_on": {},
         "changes_structure": false,
         "may_add_nothing": null
+    },
+    "2027_05_05_100100_write_down_what_the_wallet_gave_back_before": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": false,
+        "may_add_nothing": null
+    },
+    "2027_05_06_100000_keep_the_cash_statements_of_couriers": {
+        "creates": [
+            "courier_cash_statements",
+            "courier_cash_lines"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

@@ -56,7 +56,7 @@
             @endforeach
             <div class="is-total">
                 <dt>{{ translate('refundable_amount') }}</dt>
-                <dd class="k-num">{{ orderMoney(order: $refund, amount: $summary['total_refundable_amount']) }}</dd>
+                <dd class="k-num">{{ orderMoney(order: $refund, amount: $refund->quantity ? $refund->amount : $summary['total_refundable_amount']) }}</dd>
             </div>
         </dl>
     </section>

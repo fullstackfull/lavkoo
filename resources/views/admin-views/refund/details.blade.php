@@ -36,6 +36,8 @@
         <div class="k-return__case">
             <div class="k-return__wide">
                 @include('admin-views.refund.partials.details._table')
+                @include('admin-views.refund.partials.details._asked', ['sendTo' => route('admin.refund-section.refund.send-another', ['id' => $refund->id])])
+                @include('admin-views.refund.partials.details._second-look', ['answerTo' => null])
                 <div class="k-return__below">
                     @include('admin-views.refund.partials.details._story')
                     @include('admin-views.refund.partials.details._people')

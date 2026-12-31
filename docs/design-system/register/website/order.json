@@ -10,6 +10,21 @@
         "state": "composed",
         "composed": "A night shelf that opens with the number and the e-mail and lays the bought files out; what is not paid, not there yet or cannot be opened says so beside its piece, with the way to the support."
     },
+    "resources/themes/default/web-views/order/guest-order.blade.php": {
+        "name": "Guest order",
+        "kind": "page",
+        "forms": [
+            "guest-order.call-off",
+            "guest-order.open",
+            "guest-order.send-back",
+            "refund-second-look"
+        ],
+        "fields": 9,
+        "uploads": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "a guest and their order after the code: the code, calling it off, sending a line back and following it"
+    },
     "resources/themes/default/web-views/order/invoice.blade.php": {
         "name": "Order: invoice",
         "kind": "paper",
@@ -39,6 +54,7 @@
         ],
         "forms": [
             "customer.customer-order-edit-pay-amount",
+            "guest-order.code",
             "track-order.result"
         ],
         "fields": 8,

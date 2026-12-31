@@ -1,7 +1,7 @@
 {{-- The sum, how it is made up, and the three answers. Expects $refund, $order, $refundDetailsSummery and $falls (App\Services\Refund\RoadOfRefunds::falls()). --}}
 @php
     $head = match ($refund['status']) {
-        'refunded' => translate('this_money_went_back_to_the_customer'),
+        'refunded' => $refund->exchange_order_id ? translate('another_one_was_sent_and_no_money_went_back') : translate('this_money_went_back_to_the_customer'),
         'rejected' => translate('this_money_stayed_with_the_shop'),
         default => translate('goes_back_to_the_customer'),
     };
@@ -19,6 +19,8 @@
     $refundable = orderMoney(order: $refund, amount: $refundDetailsSummery['total_refundable_amount']);
     $goesBack = orderMoney(order: $refund, amount: $refund->amount);
     $sums[] = ['total_refundable_amount', translate('refundable_amount'), $refundable];
+    $isAPart = $refund->quantity && $refund->quantity < $refund->orderDetails->qty;
+    $isExchanged = (bool) $refund->exchange_order_id;
     $isEmpty = static fn (string $name): bool => $falls[$name]['from'] === $falls[$name]['to'];
     $note = $refund['status'] === 'rejected' ? $refund['rejected_note'] : $refund['approved_note'];
 @endphp
@@ -26,7 +28,7 @@
     <header>
         <h2 id="k-return-sum">{{ $head }}</h2>
         <p class="k-return__sum k-num" style="--k-long:{{ mb_strlen($goesBack) }}">{{ $goesBack }}</p>
-        @if ($goesBack !== $refundable)<p class="k-return__differs"><x-k.icon name="info" :size="17" /> {{ translate('the_request_was_recorded_with_this_sum_and_the_receipt_comes_to_another') }}</p>@endif
+        @if ($isAPart)<p class="k-return__differs"><x-k.icon name="info" :size="17" /> {{ translate('this_is_for_some_of_the_pieces_and_the_receipt_below_is_of_the_whole_line') }}</p>@elseif ($goesBack !== $refundable && !$isExchanged)<p class="k-return__differs"><x-k.icon name="info" :size="17" /> {{ translate('the_request_was_recorded_with_this_sum_and_the_receipt_comes_to_another') }}</p>@endif
         <p class="k-return__paid">{{ translate('payment_method') }}: <b>{{ translateIfKnown(str_replace('_',' ',$order->payment_method)) }}</b></p>
     </header>
 

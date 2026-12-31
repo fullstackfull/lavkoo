@@ -6,6 +6,8 @@ use App\Enums\ViewPaths\Vendor\POS;
 use App\Enums\ViewPaths\Vendor\POSOrder;
 use App\Enums\ViewPaths\Vendor\Refund;
 use App\Enums\ViewPaths\Vendor\Review;
+use App\Http\Controllers\Vendor\ExchangeController;
+use App\Http\Controllers\Vendor\SecondLookController;
 use App\Http\Controllers\Vendor\Auth\ForgotPasswordController;
 use App\Http\Controllers\Vendor\Auth\LoginController;
 use App\Http\Controllers\Vendor\Auth\RegisterController;
@@ -147,6 +149,8 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                 });
             });
             Route::group(['prefix' => 'refund', 'as' => 'refund.'], function () {
+                Route::post('send-another/{id}', [ExchangeController::class, 'send'])->whereNumber('id')->name('send-another');
+                Route::post('second-look', [SecondLookController::class, 'answer'])->name('second-look');
                 Route::controller(RefundController::class)->group(function () {
                     Route::get('index/{status}', 'index')->name('index');
                     Route::get('details/{id}', 'getDetailsView')->name('details');

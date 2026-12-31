@@ -1,0 +1,38 @@
+{
+    "resources/views/admin-views/courier-cash/courier.blade.php": {
+        "name": "Courier",
+        "kind": "page",
+        "windows": [
+            "k-cash-hand-{{ $order->id }}"
+        ],
+        "forms": [
+            "admin.orders.courier-cash.by-hand",
+            "admin.orders.courier-cash.take"
+        ],
+        "tables": 1,
+        "fields": 7,
+        "uploads": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/courier-cash/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "forms": [
+            "admin.orders.courier-cash.count-from"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/courier-cash/sheet.blade.php": {
+        "name": "Sheet",
+        "kind": "page",
+        "forms": [
+            "admin.orders.courier-cash.take-back"
+        ],
+        "tables": 1,
+        "old look": 0,
+        "state": "waits"
+    }
+}

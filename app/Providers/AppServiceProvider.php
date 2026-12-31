@@ -474,7 +474,7 @@ class AppServiceProvider extends ServiceProvider
             $sidebarRefundCounts = RefundRequest::selectRaw('status, COUNT(*) as total')
                 ->groupBy('status')
                 ->pluck('total', 'status');
-            $sidebarCancelledOrdersOwed = app(MoneyOwedAfterACancellation::class)->count();
+            $sidebarCancelledOrdersOwed = ($sidebarOrderCounts['canceled'] ?? 0) > 0 ? app(MoneyOwedAfterACancellation::class)->count() : 0;
             // A message to the shop belongs to no country, so the number goes when the role of any country of the employee takes the permission away.
             $sidebarUnseenMessages = app(StaffModuleAccess::class)->noCountryTakesAway(admin: auth('admin')->user(), permissions: ['people'])
                 ? Contact::where('seen', 0)->count()
