@@ -76,6 +76,9 @@ class OrderDetail extends Model
         'updated_at'
     ];
 
+    /** The part of a page a product was taken from is what the shop counts, not part of what the apps read. */
+    protected $hidden = ['came_from'];
+
     protected $casts = [
         'product_id' => 'integer',
         'order_id' => 'integer',
