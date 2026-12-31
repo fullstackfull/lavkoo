@@ -12,4 +12,6 @@ Branch `claude/creators-storefront`, on top of A0-A5. Ships off: `system.storefr
 
 Proven by `tests/Feature/Profiles/ASmallShopOfSomebodySellsThroughTheShopTest.php`.
 
-Not built on purpose: colours typed by hand (only ready pairs are offered), an own domain, credit and commission (A7), the app.
+Not built on purpose: colours typed by hand (only ready pairs are offered), an own domain, credit and commission (A7).
+
+The app opens it as well (customer app, branch `claude/creators-storefront`): `storefront` in `GET api/v1/profiles/{slug}` is there only while the small shop is open, and `GET api/v1/profiles/{slug}/goods?q=` looks among its goods. Proven in tests on both sides, not yet on a phone against a running server.
