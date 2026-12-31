@@ -3,6 +3,7 @@
 namespace App\Console;
 
 use App\Services\Backup\BackupPlan;
+use App\Services\Documents\LongSheets;
 use App\Services\OperationalCosts\Support\OperationalCostsSwitch;
 use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\ChecksOfTheMoney;
@@ -91,7 +92,8 @@ class ScheduleDefinition
         /*
         | Provider fulfillment (M5AZN / Torod Point).
         |
-        | All of these do nothing unless FULFILLMENT_INTEGRATIONS_ENABLED is on. The recovery sweep is the
+        | All of these do nothing unless FULFILLMENT_INTEGRATIONS_ENABLED is on, and what asks the provider is
+        | started only then: a command that does nothing still starts PHP. The recovery sweep is the
         | safety net under every event-driven path (checkout hook, status hook, webhooks, queue jobs): it
         | finds work by state, so a missed hook costs a minute, not correctness. With the `sync` queue
         | driver it also does the dispatching itself, so the scheduler alone is enough to be correct.
@@ -100,10 +102,10 @@ class ScheduleDefinition
         // survive for the default 24 hours and silence the sweep. Each expiry is a few times the run's real length.
         $schedule->command('fulfillment:recover')->everyMinute()->withoutOverlapping(10);
         // The net under a webhook that never arrived: ask the provider about shipments we have not heard of.
-        $schedule->command('fulfillment:poll')->everyFifteenMinutes()->withoutOverlapping(30)->runInBackground();
+        $schedule->command('fulfillment:poll')->everyFifteenMinutes()->withoutOverlapping(30)->runInBackground()->when((bool) config('fulfillment.enabled'));
         // Wakes every five minutes; each provider's own interval setting (default 30) decides whether it is due.
-        $schedule->command('fulfillment:sync --only=products,inventory --due')->everyFiveMinutes()->withoutOverlapping(60)->runInBackground();
-        $schedule->command('fulfillment:sync --only=cities')->weekly()->sundays()->at('03:30')->withoutOverlapping(60);
+        $schedule->command('fulfillment:sync --only=products,inventory --due')->everyFiveMinutes()->withoutOverlapping(60)->runInBackground()->when((bool) config('fulfillment.enabled'));
+        $schedule->command('fulfillment:sync --only=cities')->weekly()->sundays()->at('03:30')->withoutOverlapping(60)->when((bool) config('fulfillment.enabled'));
         $schedule->command('fulfillment:prune')->dailyAt('03:50');
 
         /*
@@ -115,15 +117,15 @@ class ScheduleDefinition
         | no cost entry, no FIFO consumption and no storage charge. channels:prune is channel housekeeping: it posts nothing, calls nothing outside the server, and stays scheduled
         | whatever the cost switches say.
         */
-        $schedule->command('channels:sync --due')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground();
-        $schedule->command('channels:publish --only=stock,price,shipments')->everyFifteenMinutes()->withoutOverlapping(30)->runInBackground();
+        $schedule->command('channels:sync --due')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground()->when((bool) config('sales_channels.enabled'));
+        $schedule->command('channels:publish --only=stock,price,shipments')->everyFifteenMinutes()->withoutOverlapping(30)->runInBackground()->when((bool) config('sales_channels.enabled'));
         // Two minutes after each order import: divide the pools whose orders changed and send what lowers a quantity (never a raise).
-        $schedule->command('channels:publish --only=allocate')->cron('2-59/5 * * * *')->withoutOverlapping(30)->runInBackground();
+        $schedule->command('channels:publish --only=allocate')->cron('2-59/5 * * * *')->withoutOverlapping(30)->runInBackground()->when((bool) config('sales_channels.enabled'));
         // The outbox, every minute: what changed since the last pass is divided again and what lowers a quantity is sent. A queue worker does this within seconds of the change;
         // this is the net beneath it, and the whole of it on a host with no worker running. It is the same work as the line above, so neither can double-send: the publisher
         // compares every quantity with what it last wrote.
-        $schedule->command('channels:stock-events')->everyMinute()->withoutOverlapping(10)->runInBackground();
-        $schedule->command('channels:publish --only=settle')->everyTenMinutes()->withoutOverlapping(30);
+        $schedule->command('channels:stock-events')->everyMinute()->withoutOverlapping(10)->runInBackground()->when((bool) config('sales_channels.enabled'));
+        $schedule->command('channels:publish --only=settle')->everyTenMinutes()->withoutOverlapping(30)->when((bool) config('sales_channels.enabled'));
         if (OperationalCostsSwitch::scheduled()) {
             $schedule->command('costs:refresh --days=3')->hourlyAt(37)->withoutOverlapping(60);
             $schedule->command('costs:accrue-storage')->dailyAt('01:20')->withoutOverlapping(60);
@@ -141,14 +143,14 @@ class ScheduleDefinition
         | connection's own write permission and recorded approval, which the run asks for itself -- so none of this being scheduled
         | can by itself put a line in anybody's books.
         */
-        $schedule->command('odoo:enqueue')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground();
-        $schedule->command('odoo:drain')->everyTenMinutes()->withoutOverlapping(30);
-        $schedule->command('odoo:reconcile')->dailyAt('05:25')->withoutOverlapping(60)->runInBackground();
+        $schedule->command('odoo:enqueue')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground()->when((bool) config('odoo.enabled'));
+        $schedule->command('odoo:drain')->everyTenMinutes()->withoutOverlapping(30)->when((bool) config('odoo.enabled'));
+        $schedule->command('odoo:reconcile')->dailyAt('05:25')->withoutOverlapping(60)->runInBackground()->when((bool) config('odoo.enabled'));
         $schedule->command('channels:prune')->dailyAt('03:55');
-        $schedule->command('channels:dispatch')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground();
+        $schedule->command('channels:dispatch')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground()->when(config('sales_channels.managed_dispatch_enabled') && config('sales_channels.buyer_data_transfer_enabled'));
         $schedule->command('channels:dispatch-sync')->everyFiveMinutes()->withoutOverlapping(30);
         $schedule->command('channels:purge-buyer-data')->hourlyAt(23)->withoutOverlapping(30);
-        $schedule->command('channels:find-shipments')->everyTenMinutes()->withoutOverlapping(30)->runInBackground();
+        $schedule->command('channels:find-shipments')->everyTenMinutes()->withoutOverlapping(30)->runInBackground()->when((bool) config('sales_channels.shipment_discovery.enabled'));
         // Amazon's reports, and the two cadences are what Amazon's own limits allow rather than a preference. `--discover` asks
         // getReports what Amazon holds: it is the ONLY way a settlement report is reached (Amazon schedules those and refuses to
         // let them be requested) and the only way a request whose reply was lost finds its report instead of making a second
@@ -159,7 +161,7 @@ class ScheduleDefinition
         // What a person decided: the customer returns they answered and the packages they asked to be cut. Both tables are
         // written by a screen and carried by this run, so without it an approved return is never refunded. Every five minutes
         // because a refused return is somebody waiting, and both pipelines refuse to send twice whatever the pacing.
-        $schedule->command('channels:decisions')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground();
+        $schedule->command('channels:decisions')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground()->when((bool) config('sales_channels.enabled'));
 
         // Heartbeat: record the last scheduler run in the DB (not cache, which optimize:clear wipes) so
         // the admin dashboard can warn when the server cron `schedule:run` has stopped firing — the
@@ -297,6 +299,12 @@ class ScheduleDefinition
 
         // The network address of a visitor without an account goes after the days the owner names; a visitor with nothing goes only once the owner named days for that.
         $schedule->command('gcc:guests:forget')->dailyAt('03:35')->withoutOverlapping(60);
+
+        // A cache kept in files keeps an expired answer until somebody asks for it again, and what a visitor of last week was shown nobody does.
+        $schedule->command('cache:forget-expired')->dailyAt('04:10')->withoutOverlapping();
+
+        // The long lists of the panels no worker wrote, and the files whose days are over. Started while the shop has them written behind it.
+        $schedule->command('sheets:write')->everyMinute()->withoutOverlapping(60)->runInBackground()->when(static fn (): bool => app(LongSheets::class)->areWrittenLater());
 
         // The shop's own copy, registered once the owner named a folder for it. It asks every hour whether the hour of the plan went by,
         // so a server that was asleep then, or a copy that failed, is caught up with.

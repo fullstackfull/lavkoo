@@ -21,6 +21,7 @@ use App\Http\Controllers\Vendor\DeliveryMan\EmergencyContactController;
 use App\Http\Controllers\Vendor\NotificationController;
 use App\Http\Controllers\Vendor\Order\OrderEditController;
 use App\Http\Controllers\Vendor\Order\ReturnedGoodsController;
+use App\Http\Controllers\Vendor\LongSheetController;
 use App\Http\Controllers\Vendor\POS\CartController;
 use App\Http\Controllers\Vendor\POS\POSController;
 use App\Http\Controllers\Vendor\POS\POSOrderController;
@@ -303,6 +304,11 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
 
             Route::group(['prefix' => 'notification', 'as' => 'notification.'], function () {
                 Route::post('index', [NotificationController::class, 'getNotificationModalView'])->name('index');
+            });
+
+            Route::controller(LongSheetController::class)->prefix('long-sheets')->name('long-sheets.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('{id}', 'download')->whereNumber('id')->name('download');
             });
 
             /* DeliveryMan */

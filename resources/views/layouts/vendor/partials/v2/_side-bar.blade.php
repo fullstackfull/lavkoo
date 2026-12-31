@@ -400,6 +400,12 @@
                     <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-product-report" aria-label="{{ translate('pin') }}"></button></div>
                 </a>
             @endif
+            @if (app(\App\Services\Documents\LongSheets::class)->areWrittenLater())
+                <a class="v2-nav-item {{ Request::is('vendor/long-sheets') ? 'v2-is-active' : '' }}" data-item="v-long-sheets" href="{{ route('vendor.long-sheets.index') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('lists_to_fetch') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-long-sheets" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
             @if ($doors->open(route('vendor.report.order-report')))
                 <a class="v2-nav-item {{ Request::is('vendor/report/order-report') ? 'v2-is-active' : '' }}" data-item="v-order-report" href="{{ route('vendor.report.order-report') }}">
                     <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('order_Report') }}</span></span>

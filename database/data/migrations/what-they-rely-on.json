@@ -2567,5 +2567,14 @@
         "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_05_08_100100_keep_the_long_sheets_that_are_written_later": {
+        "creates": [
+            "long_sheets"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

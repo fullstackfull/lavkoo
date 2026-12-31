@@ -1,0 +1,9 @@
+{
+    "resources/views/vendor-views/long-sheets/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The long lists a person asked for as rows: what it is and how many lines, where it stands, and its file to fetch; an empty page says when a list comes here."
+    }
+}

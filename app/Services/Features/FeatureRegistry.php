@@ -10,6 +10,7 @@ use App\Services\Analytics\Support\AnalyticsPolicy;
 use App\Services\Catalogue\ProductFacts;
 use App\Services\Catalogue\ProductFilterChoices;
 use App\Services\Catalogue\ProductQuestions;
+use App\Services\Documents\LongSheets;
 use App\Services\Commerce\CampaignCoupons;
 use App\Services\Coupon\CouponRedemption;
 use App\Services\Coupon\CouponSwitches;
@@ -251,6 +252,9 @@ final class FeatureRegistry
                 : FeatureSwitch::saidOnTheServer(app(AnalyticsPolicy::class)->enabled()), variable: 'ANALYTICS_ENABLED'), needs: [
                 Need::database('analytics_events'),
             ], page: ['admin.settings.policies.group', ['group' => 'analytics']]),
+            new Feature(key: 'long_sheets', group: 'papers', reach: [Feature::PANEL, Feature::SELLERS], switch: FeatureSwitch::setting(LongSheets::SETTING), needs: [
+                Need::database('long_sheets'),
+            ], page: ['admin.long-sheets.index'], here: true),
         ];
     }
 

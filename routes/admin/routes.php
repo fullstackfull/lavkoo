@@ -43,6 +43,7 @@ use App\Http\Controllers\Admin\EmailTemplatesController;
 use App\Http\Controllers\Admin\Product\ReviewController;
 use App\Http\Controllers\Admin\Settings\AddonController;
 use App\Http\Controllers\Admin\Settings\PagesController;
+use App\Http\Controllers\Admin\LongSheetController;
 use App\Http\Controllers\Admin\Product\ProductController;
 use App\Http\Controllers\Admin\Product\ProductFactController;
 use App\Http\Controllers\Admin\Product\ProductQuestionController;
@@ -732,6 +733,12 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
                 Route::get('export', 'exportList')->name('export');
             });
         });
+    });
+
+    // The long lists a person of the team asked for, each one's own: no module is asked, for a list of any of them may be among these
+    Route::controller(LongSheetController::class)->prefix('long-sheets')->name('long-sheets.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('{id}', 'download')->whereNumber('id')->name('download');
     });
 
     Route::group(['prefix' => 'report', 'as' => 'report.', 'middleware' => ['module:reports']], function () {

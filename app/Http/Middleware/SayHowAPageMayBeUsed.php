@@ -58,7 +58,7 @@ class SayHowAPageMayBeUsed
         }
         $this->sources->sayOn(response: $response, request: $request, isAPanel: $isAPanel);
         $this->keepToHttps(response: $response, request: $request);
-        header_remove('X-Powered-By');
+        headers_sent() || header_remove('X-Powered-By');
 
         return $response;
     }

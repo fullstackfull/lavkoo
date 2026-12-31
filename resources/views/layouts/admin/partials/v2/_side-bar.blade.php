@@ -761,6 +761,12 @@
                     <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('product_Report') }}</span></span>
                     <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="product-report" aria-label="{{ translate('pin') }}"></button></div>
                 </a>
+                @if (app(\App\Services\Documents\LongSheets::class)->areWrittenLater())
+                    <a class="v2-nav-item {{ Request::is('admin/long-sheets') ? 'v2-is-active' : '' }}" data-item="long-sheets" href="{{ route('admin.long-sheets.index') }}">
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('lists_to_fetch') }}</span></span>
+                        <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="long-sheets" aria-label="{{ translate('pin') }}"></button></div>
+                    </a>
+                @endif
                 <a class="v2-nav-item {{ Request::is('admin/report/order') ? 'v2-is-active' : '' }}" data-item="order-report" href="{{ route('admin.report.order') }}">
                     <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('order_Report') }}</span></span>
                     <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="order-report" aria-label="{{ translate('pin') }}"></button></div>

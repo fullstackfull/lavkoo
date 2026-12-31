@@ -10,9 +10,9 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 875 | 806 | 67 | 2 | 461 | 999 | 184 | 3682 | 175 |
-| [The platform panel](#the-platform-panel) | 503 | 478 | 24 | 1 | 305 | 745 | 113 | 2627 | 122 |
-| [The vendor panel](#the-vendor-panel) | 107 | 100 | 6 | 1 | 71 | 126 | 20 | 493 | 22 |
+| **All** | 877 | 808 | 67 | 2 | 461 | 999 | 184 | 3682 | 175 |
+| [The platform panel](#the-platform-panel) | 504 | 479 | 24 | 1 | 305 | 745 | 113 | 2627 | 122 |
+| [The vendor panel](#the-vendor-panel) | 108 | 101 | 6 | 1 | 71 | 126 | 20 | 493 | 22 |
 | [The website](#the-website) | 215 | 178 | 37 | 0 | 85 | 128 | 13 | 562 | 31 |
 | [Letters and sheets](#letters-and-sheets) | 50 | 50 | 0 | 0 | 0 | 0 | 38 | 0 | 0 |
 
@@ -50,6 +50,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [installation](platform/installation.json) | 9 | 9 | 0 | 0 | 0 | 5 | 0 | 22 | 0 |
 | [integrations](platform/integrations.json) | 5 | 5 | 0 | 0 | 1 | 7 | 0 | 29 | 0 |
 | [kohl](platform/kohl.json) | 2 | 2 | 0 | 0 | 2 | 2 | 2 | 37 | 4 |
+| [long-sheets](platform/long-sheets.json) | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [marketplace](platform/marketplace.json) | 32 | 32 | 0 | 0 | 16 | 83 | 7 | 159 | 1 |
 | [monitoring](platform/monitoring.json) | 35 | 35 | 0 | 0 | 7 | 19 | 1 | 64 | 0 |
 | [notification](platform/notification.json) | 2 | 2 | 0 | 0 | 0 | 3 | 0 | 6 | 2 |
@@ -96,6 +97,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [delivery-man](vendor/delivery-man.json) | 13 | 13 | 0 | 0 | 2 | 13 | 0 | 38 | 2 |
 | [doors](vendor/doors.json) | 6 | 5 | 0 | 1 | 0 | 5 | 0 | 10 | 0 |
 | [frame](vendor/frame.json) | 8 | 2 | 6 | 0 | 2 | 1 | 0 | 1 | 0 |
+| [long-sheets](vendor/long-sheets.json) | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [marketplace](vendor/marketplace.json) | 5 | 5 | 0 | 0 | 1 | 7 | 0 | 16 | 1 |
 | [order](vendor/order.json) | 5 | 5 | 0 | 0 | 16 | 11 | 4 | 44 | 1 |
 | [partials](vendor/partials.json) | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |

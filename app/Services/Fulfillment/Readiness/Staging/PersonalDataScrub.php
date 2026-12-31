@@ -132,6 +132,7 @@ final class PersonalDataScrub
             new ScrubTable('seller_webhook_deliveries', ['payload' => $emptied, 'response_body' => $text('')]),
             new ScrubTable('approval_requests', ['payload' => $emptied, 'request_note' => $text(''), 'decision_note' => $text('')]),
             new ScrubTable('approval_decisions', ['actor_name' => $text(''), 'note' => $text('')]),
+            new ScrubTable('long_sheets', ['address' => $text(''), 'address_hash' => $text(''), 'asked_with' => $emptied]),
             new ScrubTable('audit_logs', ['actor_name' => $text(''), 'before' => $emptied, 'after' => $emptied, 'context' => $emptied, 'ip_address' => $text(''), 'user_agent' => $text('')]),
         ];
     }

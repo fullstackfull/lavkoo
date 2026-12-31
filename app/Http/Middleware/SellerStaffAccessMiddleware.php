@@ -95,7 +95,9 @@ class SellerStaffAccessMiddleware
 
         return match ($area) {
             // Navigation, self-service and read-only cockpit — any active staff member.
-            'auth', 'staff-auth', 'dashboard', 'notification', 'messages', 'v2', 'seller-center'
+            'auth', 'staff-auth', 'dashboard', 'notification', 'messages', 'v2', 'seller-center',
+            // The long lists this very person asked for; each is asked for its own right again before it is handed out.
+            'long-sheets'
                 => self::ALLOW,
 
             // The signed-in seller's web push token. A staff member signs in as the owner, so their browser's token would replace the

@@ -2,6 +2,8 @@
 
 namespace App\Exports;
 
+use App\Exceptions\SheetIsWrittenLater;
+use App\Services\Documents\LongSheets;
 use App\Services\Documents\SheetDress;
 use App\Services\Documents\SheetPicture;
 use Maatwebsite\Excel\Concerns\Exportable;
@@ -26,6 +28,8 @@ abstract class HouseSheet extends DefaultValueBinder implements FromView, WithCu
     /** @param bool $isCsv such a file keeps what a cell shows and not what stands behind it */
     public function __construct(protected readonly mixed $data, protected readonly bool $isCsv = false)
     {
+        $lines = max([0, ...array_map(count(...), array_filter([$data, ...array_values(is_array($data) ? $data : [])], is_countable(...)))]);
+        throw_if(app(LongSheets::class)->leavesForLater(request: request(), lines: $lines), new SheetIsWrittenLater(lines: $lines));
     }
 
     public function bindValue(Cell $cell, mixed $value): bool
