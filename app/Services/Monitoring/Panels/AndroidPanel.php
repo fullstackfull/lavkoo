@@ -141,15 +141,7 @@ class AndroidPanel extends MobileAppPanel
                         . ' neither: the first request an app makes arrives long after its screen is up, so no arrival time'
                         . ' here is a start-up time.',
                 ),
-                'crash_diagnostics' => Metric::notConfigured(
-                    source: 'monitoring_error_groups, monitoring_errors',
-                    remedy: 'Both tables already carry platform, app_version, release, fingerprint and stack_trace and nothing'
-                        . ' in this build writes either. A crash-report endpoint — or a third-party crash SDK bridged into'
-                        . ' them — would group app crashes the same way server exceptions are grouped.',
-                    note: 'Crashes are counted, never described. The app-health ingest deliberately accepts three integers and'
-                        . ' stores no stack trace, device model or user id, so this page can say that a release is crashing'
-                        . ' and can never say why.',
-                ),
+                'crash_diagnostics' => $this->crashDiagnostics(),
                 'client_error_rate_by_version' => Metric::notConfigured(
                     source: 'monitoring_series (requests.by_app_version.errors)',
                     remedy: 'Add a `requests.by_app_version.client_errors` counter beside the 5xx one in ' . self::RECORDER

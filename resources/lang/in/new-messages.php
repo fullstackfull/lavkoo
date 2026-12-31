@@ -14270,4 +14270,7 @@ return [
 	'features_connections' => 'जुड़ाव',
 	'features_safety' => 'सुरक्षा',
 	'your_sign_in_is_over_sign_in_again' => 'आपका साइन-इन समाप्त हो गया है। फिर से साइन इन करें।',
+	'rule_apps_fault_traces' => 'ऐप को बताने दें कि उसके कोड में खराबी कहाँ आई',
+	'the_app_of_the_customers' => 'ग्राहकों का ऐप',
+	'only_the_place_in_the_code_is_sent_never_words_names_or_the_phone_and_only_for_a_customer_who_agreed_to_being_measured' => 'केवल कोड की जगह भेजी जाती है, शब्द, नाम या फ़ोन की पहचान कभी नहीं, और केवल उस ग्राहक के लिए जिसने मापन की सहमति दी है',
 ];

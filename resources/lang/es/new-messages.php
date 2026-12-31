@@ -21596,4 +21596,7 @@ return [
 	'features_connections' => 'Conexiones',
 	'features_safety' => 'Seguridad',
 	'your_sign_in_is_over_sign_in_again' => 'Tu sesión ha terminado. Inicia sesión de nuevo.',
+	'rule_apps_fault_traces' => 'Permitir que la aplicación diga en qué parte de su código falló',
+	'the_app_of_the_customers' => 'La aplicación de los clientes',
+	'only_the_place_in_the_code_is_sent_never_words_names_or_the_phone_and_only_for_a_customer_who_agreed_to_being_measured' => 'Solo se envía el lugar del código, nunca palabras, nombres ni qué teléfono era, y solo de un cliente que aceptó la medición',
 ];

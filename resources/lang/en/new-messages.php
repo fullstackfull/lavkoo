@@ -25116,4 +25116,7 @@ return [
 	'features_connections' => 'Connections',
 	'features_safety' => 'Safety',
 	'your_sign_in_is_over_sign_in_again' => 'Your sign-in is over. Sign in again.',
+	'rule_apps_fault_traces' => 'Let the app say where in its code it broke',
+	'the_app_of_the_customers' => 'The app of the customers',
+	'only_the_place_in_the_code_is_sent_never_words_names_or_the_phone_and_only_for_a_customer_who_agreed_to_being_measured' => 'Only the place in the code is sent, never words, names or which phone it was, and only for a customer who agreed to being measured',
 ];

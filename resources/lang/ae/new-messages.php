@@ -31994,4 +31994,7 @@ return [
 	'features_connections' => 'الربط مع الشركات',
 	'features_safety' => 'الأمان',
 	'your_sign_in_is_over_sign_in_again' => 'انتهى تسجيل دخولك. سجّل الدخول من جديد.',
+	'rule_apps_fault_traces' => 'اسمح للتطبيق أن يذكر الموضع الذي تعطل فيه من برمجته',
+	'the_app_of_the_customers' => 'تطبيق الزبائن',
+	'only_the_place_in_the_code_is_sent_never_words_names_or_the_phone_and_only_for_a_customer_who_agreed_to_being_measured' => 'يُرسل موضع العطل في البرمجة فقط، ولا تُرسل كلمات ولا أسماء ولا هوية الهاتف، ولا يُرسل شيء إلا عن زبون وافق على القياس',
 ];

@@ -14419,4 +14419,7 @@ return [
 	'features_connections' => 'সংযোগ',
 	'features_safety' => 'নিরাপত্তা',
 	'your_sign_in_is_over_sign_in_again' => 'আপনার সাইন-ইনের মেয়াদ শেষ। আবার সাইন ইন করুন।',
+	'rule_apps_fault_traces' => 'অ্যাপটি তার কোডের কোথায় ভেঙেছে তা জানাতে দিন',
+	'the_app_of_the_customers' => 'গ্রাহকদের অ্যাপ',
+	'only_the_place_in_the_code_is_sent_never_words_names_or_the_phone_and_only_for_a_customer_who_agreed_to_being_measured' => 'শুধু কোডের জায়গাটি পাঠানো হয়, কখনও কথা, নাম বা কোন ফোন তা নয়, এবং কেবল সেই গ্রাহকের জন্য যিনি পরিমাপে সম্মত হয়েছেন',
 ];

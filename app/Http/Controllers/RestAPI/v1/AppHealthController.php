@@ -4,6 +4,7 @@ namespace App\Http\Controllers\RestAPI\v1;
 
 use App\Http\Controllers\Controller;
 use App\Services\DeveloperPortal\ApiDoc;
+use App\Services\Monitoring\Ingest\AppFaultRecorder;
 use App\Services\Monitoring\Ingest\AppHealthRecorder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -26,12 +27,16 @@ use Illuminate\Http\Request;
  * could carry a customer's data into a monitoring table. The endpoint answers 204 to everything,
  * so a prober learns nothing from it, and the panels label the figure self-reported rather than
  * presenting it as measured.
+ *
+ * `faults` is read only while the owner wants it (Monitoring -> Settings), and the answer says so in a header the app looks for. It holds places in the
+ * app's code and no words: {@see AppFaultRecorder}.
  */
 class AppHealthController extends Controller
 {
     #[ApiDoc(
         summary: 'Report app sessions, crashes and ANRs so crash-free rate can be shown',
-        description: 'Counters only — no stack traces, device identifiers or user ids are accepted or stored. '
+        description: 'Counters, and no device identifiers or user ids. While the answer carries X-App-Faults: wanted, `faults` may name where the app\'s own code broke: '
+            . '[{"error":"StateError","times":1,"trace":["Cart.add (package:app/cart.dart:12:3)"]}]; anything that is not a place in the code is dropped. '
             . 'Send one call per app launch batch: {"platform":"android","app_version":"4.2.1","sessions":1,"crashes":0}. '
             . 'Always answers 204; monitoring never fails the caller.',
         audience: ApiDoc::CUSTOMER_APP,
@@ -39,7 +44,7 @@ class AppHealthController extends Controller
         stability: ApiDoc::STABLE,
         since: 'v1',
     )]
-    public function __invoke(Request $request, AppHealthRecorder $recorder): JsonResponse
+    public function __invoke(Request $request, AppHealthRecorder $recorder, AppFaultRecorder $faults): JsonResponse
     {
         // 204 for everything, including a payload this rejects entirely: an app cannot act on the
         // difference, and an error status would only teach a prober what the endpoint accepts.
@@ -53,17 +58,20 @@ class AppHealthController extends Controller
         // would make `(string) $array` raise the warning this application turns into a throw — a 500
         // from the one endpoint whose whole contract is that it always answers 204 and can never
         // fail the app reporting to it. A field that is not a string is a field that was not sent.
+        $platform = $this->text($request->input('platform')) ?? (string) $request->headers->get('X-Platform', '');
+        $version = $this->text($request->input('app_version')) ?? $request->headers->get('X-App-Version');
         $recorder->record(
-            platform: $this->text($request->input('platform')) ?? (string) $request->headers->get('X-Platform', ''),
-            version: $this->text($request->input('app_version')) ?? $request->headers->get('X-App-Version'),
+            platform: $platform,
+            version: $version,
             counters: [
                 'sessions' => $request->input('sessions'),
                 'crashes' => $request->input('crashes'),
                 'anrs' => $request->input('anrs'),
             ],
         );
+        $faults->record(platform: $platform, version: $version, faults: $request->input('faults'));
 
-        return $silence;
+        return $faults->isWanted() ? $silence->header(AppFaultRecorder::HEADER, 'wanted') : $silence;
     }
 
     /** A value the recorder can use, or null when the caller sent something that is not one. */

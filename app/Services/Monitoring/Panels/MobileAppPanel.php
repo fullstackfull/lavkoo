@@ -2,6 +2,7 @@
 
 namespace App\Services\Monitoring\Panels;
 
+use App\Services\Monitoring\Ingest\AppFaultRecorder;
 use App\Services\Monitoring\Ingest\AppHealthRecorder;
 use App\Services\Monitoring\Metric;
 use App\Services\Monitoring\Support\Clock;
@@ -707,5 +708,27 @@ abstract class MobileAppPanel implements Panel
             'measured_by' => self::MIDDLEWARE,
             'reported_to' => self::HEALTH_INGEST,
         ];
+    }
+
+    /** The kinds of fault this app told of and nobody has solved: each is a line of the errors page. */
+    protected function crashDiagnostics(): Metric
+    {
+        $source = 'monitoring_error_groups, monitoring_errors';
+        if (!app(AppFaultRecorder::class)->isWanted()) {
+            return Metric::notConfigured(
+                source: $source,
+                remedy: 'Switch it on in Monitoring → Settings → The app of the customers.',
+                note: 'Crashes are counted, never described, until then.',
+            );
+        }
+
+        return Metric::probe($source, fn (): Metric => Metric::of(
+            value: $this->reader->connection()->table('monitoring_errors')
+                ->join('monitoring_error_groups', 'monitoring_error_groups.id', '=', 'monitoring_errors.group_id')
+                ->where('monitoring_errors.platform', $this->platform())->where('monitoring_errors.channel', AppFaultRecorder::CHANNEL)
+                ->where('monitoring_error_groups.status', 'open')->distinct()->count('monitoring_errors.group_id'),
+            source: $source,
+            note: 'Kinds of fault not solved yet. Each stands on the errors page with its way through the code.',
+        ));
     }
 }
