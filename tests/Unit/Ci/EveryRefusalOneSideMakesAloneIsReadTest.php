@@ -132,6 +132,20 @@ class EveryRefusalOneSideMakesAloneIsReadTest extends TestCase
      * @var array<string, string>
      */
     private const WORDINGS = [
+        "Order/OrderController.php::orderReturnAmountToCustomer\tleft only: Return_amount_must_be_equal_to_return_amount" =>
+            'The vendor\'s half says the same key one layer down: `Vendor/Order/OrderController::orderReturnAmountToCustomer` hands the return to `App\Services\Orders\SettlingAnEditedOrder::giveBack`, which the seller app asks too, and shows the sentence of its refusal. The amount is compared there and claimed there, as in the admin\'s twin.',
+        "Order/OrderController.php::orderReturnAmountToCustomer\tleft only: this_order_was_paid_later_so_the_difference_goes_back_with_the_refund_form_of_its_page_and_is_then_recorded_as_returned_manually" =>
+            'The same: `SettlingAnEditedOrder::giveBack` refuses a return to the wallet for an order that was paid later, with this key.',
+        "Order/OrderController.php::orderReturnAmountToCustomer\tleft only: Amount_returned_currently_not_possible_to_wallet" =>
+            'The same: `SettlingAnEditedOrder::giveBack` refuses a return to the wallet for a guest, for an order without a customer and while the wallet is off, with this key.',
+        "Order/OrderController.php::orderDueAmountMarkAsPaid\tleft only: Order_already_paid" =>
+            'The same one action on: `App\Services\Orders\SettlingAnEditedOrder::receive` refuses an order that is paid and owes nothing with this key, and the vendor\'s controller shows its sentence. It also refuses what only the administration confirms, which the admin\'s twin is there to confirm.',
+        "Order/OrderController.php::updateStatus\tleft only: Please confirm the offline payment information before changing the order status." =>
+            'Both sides refuse an order whose offline payment is not confirmed, by the same condition. The admin is told to confirm it. A seller cannot, so `Vendor/Order/OrderController::updateStatus` answers `App\Services\Payments\WhoConfirmsAPayment::waitForTheAdministration()`.',
+        "Order/OrderController.php::updateStatus\tleft only: Please confirm the due payment has been paid before changing the order status." =>
+            'The same pair of sentences in `Vendor/Order/OrderController::updateStatus` and its admin twin, for the balance of an edit that is not paid in cash, again by the same condition on both sides.',
+        "Order/OrderController.php::updatePaymentStatus\tleft only: Please confirm the offline payment information before editing this order." =>
+            'The same pair on the payment switch, `updatePaymentStatus` of both `OrderController`s: the admin is told to confirm the offline payment, the seller to wait for the administration.',
         "Promotion/CouponController.php::getAddListView\tleft only: All_Customer" =>
             'The line of the picker that stands for everybody, written by the admin\'s controller because `App\Services\Staff\PickerChoices` offers it beside the names; the vendor\'s screen writes the same words in its view.',
         "Promotion/CouponController.php::getUpdateView\tleft only: All_Customer" =>

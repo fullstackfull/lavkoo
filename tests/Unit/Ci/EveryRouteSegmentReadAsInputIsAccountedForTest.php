@@ -290,6 +290,36 @@ class EveryRouteSegmentReadAsInputIsAccountedForTest extends TestCase
         );
     }
 
+    public function test_a_group_that_names_its_controller_later_in_the_chain_is_read(): void
+    {
+        $this->write('routes/web.php', <<<'PHP'
+        <?php
+
+        use App\Http\Controllers\LetterController;
+
+        Route::prefix('letters')->as('letters.')->middleware('module:marketing')->controller(LetterController::class)->group(function () {
+            Route::get('/{kind}/letter', 'letter')->name('letter');
+        });
+        PHP);
+
+        $this->write('app/Http/Controllers/LetterController.php', <<<'PHP'
+        <?php
+
+        class LetterController
+        {
+            public function letter(Request $request)
+            {
+                return $request->input('kind');
+            }
+        }
+        PHP);
+
+        $this->assertSame(
+            ["read\tapp/Http/Controllers/LetterController.php\tletter\tkind\t\$request->input('kind')"],
+            $this->askTheCensus(tree: $this->sandbox),
+        );
+    }
+
     public function test_a_controller_the_census_cannot_name_is_reported_as_a_blind_spot(): void
     {
         $this->write('routes/web.php', <<<'PHP'

@@ -34,6 +34,10 @@ class EveryUnboundedWordIsAccountedForTest extends TestCase
      * @var array<string, array<string, string>> path => field => why the open side is right
      */
     private const ACCOUNTED_FOR = [
+        'app/Http/Requests/Admin/PaymentMethodUpdateRequest.php' => [
+            'profile_id' => 'the number PayTabs gives a merchant, sent to PayTabs with every payment. It has nothing to do with the public '
+                . 'pages of the shop, whose own profile_id is the bounded twin',
+        ],
         'app/Services/SellerAutomation/SellerAutomationRuleService.php' => [
             'action' => 'the registry is the bound, three lines later: $this->registry->action($base[\'action\']) and a ValidationException '
                 . 'when it answers null. The actions are a plugin registry, so `in:` could not name them without a second copy',

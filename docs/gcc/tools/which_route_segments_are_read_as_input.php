@@ -20,7 +20,8 @@
  * ## What it reads
  *
  * Every route declaration carrying a `{segment}`, in every route file under `routes/` and every `Modules/* /Routes/`, resolved to the
- * CONTROLLER FILE that handles it -- through `Route::controller(X::class)->group(...)`, through `[X::class, 'method']`, through
+ * CONTROLLER FILE that handles it -- through `Route::controller(X::class)->group(...)`, also where `controller()` comes later in the chain
+ * (`Route::prefix('x')->controller(X::class)->group(...)`), through `[X::class, 'method']`, through
  * `'Controller@method'` and through a single-action `X::class` whose method is `__invoke` -- and then, in that file, every
  *
  *     $request->get|input|query|post('K')     request()->get|input|query|post('K')     request('K')     $request->all()['K']
@@ -275,7 +276,7 @@ function routeSegmentsOf(string $tree): array
         $imports = importsOf($text);
 
         $groups = [];
-        preg_match_all('/Route::controller\(\s*([\w\\\\]+)::class\s*\)/', $text, $declared, PREG_OFFSET_CAPTURE | PREG_SET_ORDER);
+        preg_match_all('/(?:Route::|->)controller\(\s*([\w\\\\]+)::class\s*\)/', $text, $declared, PREG_OFFSET_CAPTURE | PREG_SET_ORDER);
 
         foreach ($declared as $group) {
             $after = substr($text, $group[0][1] + strlen($group[0][0]));
