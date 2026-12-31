@@ -320,7 +320,8 @@ th.k-statements__time:has(.k-statements__axis) { padding-block-end: 6px; }
 .k-newrule__part { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 0; border: 0; legend { float: none; margin: 0 0 8px; font-size: 15px; font-weight: 700; color: var(--p-text); } }
 .k-newrule__two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .k-newrule .k-yesno { margin: 0; }
-.k-newrule__part:has(option[value="global"]:checked) .k-newrule__which, .k-newrule__part:has(option[value="fixed"]:checked) .k-newrule__percent, .k-newrule__part:has(option[value="percentage"]:checked) .k-newrule__fixed { display: none; }
+@each $scope in (category, vendor, product) { .k-newrule__part:not(:has(option[value="#{$scope}"]:checked)) .k-newrule__which.is-#{$scope} { display: none; } }
+.k-newrule__part:has(option[value="fixed"]:checked) .k-newrule__percent, .k-newrule__part:has(option[value="percentage"]:checked) .k-newrule__fixed { display: none; }
 @media (max-width: 1099px) { .k-rulebook { grid-template-columns: minmax(0, 1fr); } .k-tried { position: static; order: 2; } }
 @media (max-width: 767px) { .k-rung.is-taken::after { inset-inline: -4px; } .k-rung { grid-template-columns: 50px minmax(0, 1fr); align-items: start; gap: 6px 14px; &:first-child::before { top: 37px; } &:last-child::before { bottom: auto; height: 37px; } } .k-ladder.is-resting .k-rung { &:first-child::before { top: 29px; } &:last-child::before { height: 29px; } } .k-rung__place { width: 50px; height: 34px; font-size: 14px; } .k-rung::before { inset-inline-start: 20px; } .k-rung__tools { grid-column: 2; } .k-rung__rate > b { font-size: 23px; } }
 

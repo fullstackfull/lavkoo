@@ -6,7 +6,6 @@ use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\OrderItemCommission;
 use App\Models\OrderItemCommissionEdit;
-use App\Models\Product;
 use App\Models\VendorLedgerEntry;
 use App\Services\DiscountShares\OrderDiscountShares;
 use App\Utils\OrderManager;
@@ -219,8 +218,6 @@ final class TheLedgerFollowsAnEdit
     /** The category the line was sold under, from its own copy of the product; the product itself only where that copy does not say. */
     private function categoryOf(OrderDetail $line): int|string|null
     {
-        $copy = is_string($line->product_details) ? json_decode($line->product_details, true) : (array) $line->product_details;
-
-        return $copy['category_id'] ?? Product::withoutGlobalScopes()->whereKey($line->product_id)->value('category_id');
+        return CategoriesUpwards::deepestOfALine(copy: is_object($line->product_details) ? (array) $line->product_details : $line->product_details, productId: $line->product_id);
     }
 }

@@ -56,6 +56,7 @@ use App\Services\DiscountShares\OrderDiscountShares;
 use App\Services\Fulfillment\FulfillmentHooks;
 use App\Services\Fulfillment\OrderItemOwnershipSnapshotter;
 use App\Services\Loyalty\PointsRecordedOnTheLines;
+use App\Services\Marketplace\CategoriesUpwards;
 use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\LinesOfOneOrder;
 use App\Services\Marketplace\PlatformWalletChain;
@@ -1369,8 +1370,8 @@ class OrderManager
             $sellerIs = $cartItem['seller_is'] ?? 'admin';
             $sellerId = $cartItem['seller_id'] ?? null;
 
-            // `products.category_id` is the leaf category; category rules are matched against it.
-            $categoryId = $product['category_id'] ?? null;
+            // A rule of any category the product stands in may be the one that is taken, so the line names the deepest.
+            $categoryId = CategoriesUpwards::deepestOf(product: $product);
 
             // What money this line's three rows are in (D1-06). Read ONCE and handed to the snapshot and to both ledger entries below, so the
             // commission charged on a line and the earning it is charged against cannot carry two different currencies -- the reason the company

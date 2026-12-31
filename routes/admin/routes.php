@@ -1023,6 +1023,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
         Route::group(['prefix' => 'commission-rules', 'as' => 'commission-rules.'], function () {
             Route::controller(\App\Http\Controllers\Admin\Marketplace\CommissionRuleController::class)->group(function () {
                 Route::get('/', 'index')->name('index');
+                Route::get('find', 'find')->name('find');
                 Route::post('/', 'store')->name('store');
                 Route::post('{id}/toggle', 'toggle')->whereNumber('id')->name('toggle');
                 Route::put('{id}', 'update')->whereNumber('id')->name('update');

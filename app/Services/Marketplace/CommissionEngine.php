@@ -21,6 +21,9 @@ use Illuminate\Support\Facades\Schema;
  * choice is never arbitrary. A rule may carry an explicit priority to float a campaign above a
  * product override, which is why the number is stored rather than derived at read time.
  *
+ * A category rule holds for everything beneath its category. Of several with one priority the
+ * nearest category to the product has the say, whichever was written first.
+ *
  * ## Compatibility
  *
  * With **no rules configured at all**, this falls back to exactly what the platform does today —
@@ -56,6 +59,7 @@ class CommissionEngine
 
     /**
      * @param array{product_id?: int|null, category_id?: int|null, seller_id?: int|null, seller_is?: string, currency?: string|null} $line
+     *        `category_id` is the deepest category the product stands in; those above it are found from there
      *        `currency` is the money the line is sold in, which says how many decimals its figures are kept with (SellerMoney)
      * @param float $commissionableAmount line total after product discount, before commission
      * @param LinesOfOneOrder|null $order the lines of the same order that were calculated before this one, or null for a line that stands by itself
@@ -129,37 +133,29 @@ class CommissionEngine
             return null;
         }
 
-        $candidates = [
-            [self::SCOPE_PRODUCT, $line['product_id'] ?? null],
-            [self::SCOPE_VENDOR, $line['seller_id'] ?? null],
-            [self::SCOPE_CATEGORY, $line['category_id'] ?? null],
-            [self::SCOPE_GLOBAL, null],
-        ];
+        $hasACategoryRule = !empty($line['category_id']) && CommissionRule::query()->active()->where('scope_type', self::SCOPE_CATEGORY)->exists();
+        $categories = $hasACategoryRule ? CategoriesUpwards::from(categoryId: $line['category_id']) : [];
 
-        $matches = collect();
-        foreach ($candidates as [$scopeType, $scopeId]) {
-            if ($scopeType !== self::SCOPE_GLOBAL && !$scopeId) {
-                continue;
-            }
+        // Ordered by the priority rather than by the scope: that is what lets an explicit priority
+        // override the scope order — a campaign rule can outrank a product one.
+        $matches = CommissionRule::query()
+            ->active()
+            ->where(fn ($q) => $q
+                ->where(fn ($q) => $q->where('scope_type', self::SCOPE_GLOBAL)->whereNull('scope_id'))
+                ->when(!empty($line['product_id']), fn ($q) => $q->orWhere(fn ($q) => $q->where('scope_type', self::SCOPE_PRODUCT)->where('scope_id', $line['product_id'])))
+                ->when(!empty($line['seller_id']), fn ($q) => $q->orWhere(fn ($q) => $q->where('scope_type', self::SCOPE_VENDOR)->where('scope_id', $line['seller_id'])))
+                ->when($categories !== [], fn ($q) => $q->orWhere(fn ($q) => $q->where('scope_type', self::SCOPE_CATEGORY)->whereIn('scope_id', $categories))))
+            ->orderByDesc('priority')
+            ->orderByDesc('id')
+            ->get();
 
-            $rule = CommissionRule::query()
-                ->active()
-                ->where('scope_type', $scopeType)
-                ->when($scopeType === self::SCOPE_GLOBAL, fn ($q) => $q->whereNull('scope_id'))
-                ->when($scopeType !== self::SCOPE_GLOBAL, fn ($q) => $q->where('scope_id', $scopeId))
-                ->orderByDesc('priority')
-                ->orderByDesc('id')
-                ->first();
-
-            if ($rule) {
-                $matches->push($rule);
-            }
+        $first = $matches->first();
+        if ($first?->scope_type !== self::SCOPE_CATEGORY) {
+            return $first;
         }
 
-        // Sorting the matches rather than returning the first candidate is what lets an explicit
-        // priority override the scope order — a campaign rule can outrank a product one.
-        return $matches
-            ->sortByDesc(fn (CommissionRule $rule) => [(int) $rule->priority, (int) $rule->id])
+        return $matches->where('scope_type', self::SCOPE_CATEGORY)->where('priority', $first->priority)
+            ->sortBy(fn (CommissionRule $rule) => array_search((int) $rule->scope_id, $categories, true))
             ->first();
     }
 

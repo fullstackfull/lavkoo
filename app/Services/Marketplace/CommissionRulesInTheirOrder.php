@@ -24,7 +24,7 @@ final class CommissionRulesInTheirOrder
             && ($rule->starts_at === null || $now->greaterThanOrEqualTo($rule->starts_at))
             && ($rule->ends_at === null || $now->lessThanOrEqualTo($rule->ends_at));
 
-        return ['running' => $rules->filter($runs)->values(), 'resting' => $rules->reject($runs)->values(), 'names' => self::namesFor(rules: $rules)];
+        return ['running' => self::nearestCategoryFirst(rules: $rules->filter($runs)), 'resting' => $rules->reject($runs)->values(), 'names' => self::namesFor(rules: $rules)];
     }
 
     /**
@@ -35,14 +35,33 @@ final class CommissionRulesInTheirOrder
      */
     public static function lineOf(array $asked): array
     {
-        $product = $asked['product_id'] === null ? null : Product::query()->find($asked['product_id'], ['id', 'user_id', 'added_by', 'category_id']);
+        $product = $asked['product_id'] === null ? null : Product::query()->find($asked['product_id'], ['id', 'user_id', 'added_by', 'category_id', 'sub_category_id', 'sub_sub_category_id']);
         $isOfAShop = $product?->added_by === 'seller';
 
         return array_filter([
             'product_id' => $asked['product_id'],
             'seller_id' => $asked['seller_id'] ?? ($isOfAShop ? (int) $product->user_id : null),
-            'category_id' => $asked['category_id'] ?? ((int) $product?->category_id ?: null),
+            'category_id' => $asked['category_id'] ?? CategoriesUpwards::deepestOf(product: $product),
         ]) + ['seller_is' => 'seller'];
+    }
+
+    /**
+     * Of the category rules with one priority the nearest category has the say, so its rule stands above that of the category it lies in.
+     *
+     * @param Collection<int, CommissionRule> $rules
+     * @return Collection<int, CommissionRule>
+     */
+    private static function nearestCategoryFirst(Collection $rules): Collection
+    {
+        $placed = [];
+        foreach ($rules as $rule) {
+            $above = $rule->scope_type === CommissionEngine::SCOPE_CATEGORY ? array_slice(CategoriesUpwards::from(categoryId: $rule->scope_id), 1) : [];
+            $at = $above === [] ? false : collect($placed)->search(static fn (CommissionRule $other): bool => $other->scope_type === CommissionEngine::SCOPE_CATEGORY
+                && $other->priority === $rule->priority && in_array((int) $other->scope_id, $above, true));
+            array_splice($placed, $at === false ? count($placed) : $at, 0, [$rule]);
+        }
+
+        return collect($placed);
     }
 
     /** @return array<int, string> what each rule that names one thing is about, by the number of the rule */

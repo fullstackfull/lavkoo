@@ -7,8 +7,11 @@ use App\Http\Middleware\ScopeMarketplaceToStaffCountries;
 use App\Models\CommissionRule;
 use App\Services\Marketplace\CommissionEngine;
 use App\Services\Marketplace\CommissionRulesInTheirOrder;
+use App\Services\Marketplace\WhatARuleIsFor;
+use Closure;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -58,7 +61,16 @@ class CommissionRuleController extends BaseController
             'scopeTypes' => [CommissionEngine::SCOPE_GLOBAL, CommissionEngine::SCOPE_CATEGORY, CommissionEngine::SCOPE_VENDOR, CommissionEngine::SCOPE_PRODUCT],
             'rateTypes' => [CommissionEngine::RATE_PERCENTAGE, CommissionEngine::RATE_FIXED, CommissionEngine::RATE_PERCENTAGE_PLUS_FIXED],
             'preview' => $preview,
+            'known' => fn (string $scope, mixed $id): ?array => is_scalar($id) ? WhatARuleIsFor::one(scope: $scope, id: $id) : null,
         ]);
+    }
+
+    public function find(Request $request): JsonResponse
+    {
+        $words = $request->query('q');
+        $scope = $request->query('of');
+
+        return response()->json(['goods' => is_string($words) && is_string($scope) ? WhatARuleIsFor::meantBy(scope: $scope, words: mb_substr($words, 0, 100)) : []]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -96,10 +108,21 @@ class CommissionRuleController extends BaseController
 
     private function validated(Request $request): array
     {
+        // The form has a field for each thing a rule can be about, and only the one of the chosen kind counts.
+        $chosen = $request->input('scope.' . (is_string($request->input('scope_type')) ? $request->input('scope_type') : ''));
+        if ($chosen !== null) {
+            $request->merge(['scope_id' => $chosen]);
+        }
+
         $v = $request->validate([
             'label' => 'nullable|string|max:191',
             'scope_type' => 'required|in:global,category,vendor,product',
-            'scope_id' => 'nullable|integer|min:1|required_unless:scope_type,global',
+            'scope_id' => ['nullable', 'integer', 'min:1', 'required_unless:scope_type,global', function (string $field, mixed $id, Closure $fail) use ($request): void {
+                $scope = $request->input('scope_type');
+                if (in_array($scope, [CommissionEngine::SCOPE_PRODUCT, CommissionEngine::SCOPE_VENDOR, CommissionEngine::SCOPE_CATEGORY], true) && !WhatARuleIsFor::exists(scope: $scope, id: $id)) {
+                    $fail(translate('choose_what_the_rule_is_for_from_the_list'));
+                }
+            }],
             'rate_type' => 'required|in:percentage,fixed,percentage_plus_fixed',
             'percentage' => 'nullable|numeric|min:0|max:100',
             'fixed_amount' => 'nullable|numeric|min:0',

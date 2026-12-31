@@ -3,6 +3,7 @@
 @section('title', translate('commission_rules'))
 
 @section('content')
+    <x-k.area name="supply" script />
     <x-k.area name="trade" script />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('commission_rules')" :subtitle="translate('the_first_rule_from_the_top_that_fits_is_taken')">
@@ -38,9 +39,9 @@
                     <x-k.field :label="translate('commissionable_amount')" for="preview-amount">
                         <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="preview_amount" id="preview-amount" value="{{ $preview['input']['preview_amount'] ?? '' }}" class="form-control" min="0" required>
                     </x-k.field>
-                    <x-k.field :label="translate('product_id')" for="preview-product"><input type="number" name="preview_product_id" id="preview-product" value="{{ $preview['input']['preview_product_id'] ?? '' }}" class="form-control" min="1"></x-k.field>
-                    <x-k.field :label="translate('seller_id')" for="preview-seller"><input type="number" name="preview_seller_id" id="preview-seller" value="{{ $preview['input']['preview_seller_id'] ?? '' }}" class="form-control" min="1"></x-k.field>
-                    <x-k.field :label="translate('category_id')" for="preview-category"><input type="number" name="preview_category_id" id="preview-category" value="{{ $preview['input']['preview_category_id'] ?? '' }}" class="form-control" min="1"></x-k.field>
+                    @foreach (['product' => 'preview_product_id', 'vendor' => 'preview_seller_id', 'category' => 'preview_category_id'] as $scope => $field)
+                        @include('admin-views.marketplace.partials._what-a-rule-is-for', ['id' => 'preview-' . $scope, 'name' => $field, 'label' => translate($scope), 'value' => $preview['input'][$field] ?? ''])
+                    @endforeach
                     <button class="k-btn k-btn--secondary">{{ translate('work_it_out') }}</button>
                 </form>
                 @if ($preview)
@@ -76,7 +77,12 @@
                         <option value="{{ $scope }}" @selected(old('scope_type') === $scope)>{{ translate($scope) }}</option>
                     @endforeach
                 </select>
-                <x-k.field class="k-newrule__which" :label="translate('its_number')" for="rule-scope-id"><input type="number" name="scope_id" id="rule-scope-id" class="form-control" min="1" value="{{ old('scope_id') }}"></x-k.field>
+                @foreach (['category', 'vendor', 'product'] as $scope)
+                    <div class="k-newrule__which is-{{ $scope }}">
+                        @include('admin-views.marketplace.partials._what-a-rule-is-for', ['id' => 'rule-' . $scope, 'name' => 'scope[' . $scope . ']', 'label' => translate('which_one'), 'value' => old('scope.' . $scope)])
+                    </div>
+                @endforeach
+                @error('scope_id')<p class="k-field__error" role="alert">{{ $message }}</p>@enderror
             </fieldset>
             <fieldset class="k-newrule__part">
                 <legend id="rate-name">{{ translate('how_much_it_takes') }}</legend>
