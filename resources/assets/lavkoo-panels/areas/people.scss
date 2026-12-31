@@ -90,3 +90,51 @@
 @media (max-width: 767px) { .k-brought { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-block: 20px; } }
 @media (max-width: 599px) { .k-people__shared > li { gap: 8px; > .k-btn[data-k-copy] { width: 44px; padding: 0; justify-content: center; > span { display: none; } } } .k-people__shared summary { gap: 6px 12px; } .k-people__shared dl { gap: 14px; } }
 @media (max-width: 599px) { .k-people__orders { thead { position: absolute; clip-path: inset(50%); } tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; align-items: center; padding-block: 12px; border-top: 1px solid var(--p-line); > td { padding: 0 !important; border: 0; height: auto; &:nth-child(1) { font-weight: 700; } &:nth-child(2) { order: 3; color: var(--p-muted); } &:nth-child(3) { order: 4; grid-column: 1 / -1; color: var(--p-muted); } &:nth-child(4) { order: 1; } &:nth-child(5) { order: 3; } } } } }
+
+// ---- what they earn: how far the shop has gone, and what is expected, owed and paid, each apart
+.k-far { display: grid; gap: 18px; padding: 26px clamp(18px, 3vw, 38px) 26px; form { margin: 0; } .k-trial { justify-self: start; } .k-brought__since { margin: 0; } }
+.k-far__said { max-width: 62ch; h2 { margin: 0 0 6px; font-size: clamp(26px, 3.4vw, 36px); font-weight: 500; line-height: 1.4; color: var(--p-sand); } p { margin: 0; line-height: 1.8; color: var(--p-text-2); } small { display: block; margin-top: 6px; color: var(--p-muted); } }
+.k-far__do { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.k-earned__currencies { display: grid; gap: 4px; }
+.k-earned { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 34px; margin: 0; padding-block: 16px; border-top: 1px solid var(--p-line); dt { font-size: 14.5px; font-weight: 500; color: var(--p-text-2); } dd { margin: 0; font-size: clamp(27px, 3.2vw, 38px); font-weight: 250; line-height: 1.5; color: var(--p-text); overflow-wrap: anywhere; } .is-owed dd { color: var(--p-sand); } }
+.k-earned__none { margin: 0; padding-top: 16px; border-top: 1px solid var(--p-line); font-size: 17px; color: var(--p-text-2); }
+.k-earned__ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; > form { margin: 0; margin-inline-start: auto; select { min-width: 190px; } } }
+.k-trial { display: inline-flex; align-items: center; gap: 8px; width: max-content; max-width: 100%; min-height: 34px; padding: 5px 15px; border: 1.5px dashed var(--p-warn-mark); border-radius: 17px; font-size: 14px; font-weight: 700; color: var(--p-text); > svg { flex: none; color: var(--p-warn-mark); } }
+.k-asked, .k-due, .k-lines, .k-agreed, .k-lines__story { margin: 0; padding: 0; list-style: none; }
+.k-asked > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin: 0; padding-block: 14px; border-top: 1px solid var(--p-line); small { display: block; font-size: 13.5px; color: var(--p-muted); } }
+.k-asked__do { display: flex; flex-wrap: wrap; gap: 8px; form { margin: 0; } }
+.k-asked__own { margin: 0; font-size: 13.5px; color: var(--p-muted); }
+.k-asked__one { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; > p { margin: 0; } }
+.k-notes { display: grid; gap: 8px; > span { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
+
+// ---- the agreements: what somebody earns is the largest word of each
+.k-agreed { display: grid; gap: 12px; > li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 4fr); align-items: center; gap: 12px 30px; margin: 0; padding: 20px 24px; &.is-waiting { outline: 1.5px dashed var(--p-warn-mark); outline-offset: -1.5px; } &.is-over { opacity: .72; } dl { display: grid; gap: 6px; margin: 0; > div { display: flex; flex-wrap: wrap; gap: 2px 10px; } dt { min-width: 74px; font-weight: 500; color: var(--p-muted); } dd { margin: 0; font-weight: 600; } } } }
+.k-agreed__part { display: block; font-size: clamp(23px, 2.6vw, 32px); font-weight: 400; line-height: 1.4; overflow-wrap: anywhere; }
+.k-agreed__what > span, .k-agreed__stands small { display: block; font-size: 13.5px; line-height: 1.7; color: var(--p-muted); }
+.k-agreed__stands { display: grid; justify-items: start; gap: 8px; }
+.k-agreed__before { grid-column: 1 / -1; padding-top: 10px; border-top: 1px solid var(--p-line); > summary { font-size: 14px; font-weight: 600; } ul { margin: 8px 0 0; padding: 0; list-style: none; li { display: flex; flex-wrap: wrap; gap: 4px 14px; padding-block: 5px; } small { color: var(--p-muted); } } }
+
+// ---- lines and statements
+.k-lines > li { display: flex; align-items: flex-start; gap: 12px; margin: 0; border-top: 1px solid var(--p-line); > details { flex: 1; min-width: 0; } &.is-lost .k-lines__left { color: var(--p-muted); } }
+.k-lines__pick { flex: none; display: grid; place-items: center; width: 24px; height: 68px; }
+.k-lines summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(130px, auto) minmax(120px, auto); align-items: center; gap: 4px 20px; min-height: 68px; padding-block: 8px; }
+.k-lines__what { min-width: 0; b { display: block; overflow-wrap: anywhere; } small { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13.5px; color: var(--p-muted); } }
+.k-lines__left { font-size: 18px; text-align: end; [dir="rtl"] & { text-align: left; } }
+.k-lines__open { display: grid; gap: 14px; padding: 4px 0 20px; }
+.k-lines__story > li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; margin: 0; padding-block: 7px; border-top: 1px solid var(--p-line); small { color: var(--p-muted); } > b { margin-inline-start: auto; font-weight: 500; } }
+.k-lines__do { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; > input { flex: 1 1 200px; } }
+.k-due > li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px 22px; min-height: 66px; margin: 0; padding-block: 10px; border-top: 1px solid var(--p-line); form { margin: 0; } small { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13.5px; color: var(--p-muted); } a:not(.k-btn) { color: var(--p-text); text-decoration: underline; } &.is-lost .k-due__sum { color: var(--p-muted); } }
+.k-due__sum { font-size: 20px; font-weight: 400; }
+.k-topay { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 10px 48px; padding: 28px clamp(18px, 3vw, 38px) 26px; }
+.k-topay__sum { display: grid; align-content: center; justify-items: start; gap: 4px; > span { font-size: 15px; color: var(--p-text-2); } > b { font-size: clamp(38px, 6vw, 72px); font-weight: 250; line-height: 1.15; letter-spacing: -.02em; color: var(--p-sand); overflow-wrap: anywhere; } > small { font-size: 15px; font-weight: 600; color: var(--p-text); } }
+.k-topay__way { grid-column: 1 / -1; padding-top: 18px; border-top: 1px solid var(--p-line); }
+.k-topay__write { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin: 0; > label { display: grid; gap: 6px; flex: 1 1 200px; margin: 0; font-weight: 600; } }
+.k-topay__cancel { margin: 16px 0 0; }
+@media (max-width: 899px) { .k-agreed > li { grid-template-columns: minmax(0, 1fr); padding: 18px; } .k-topay { grid-template-columns: minmax(0, 1fr); gap: 18px; } }
+@media (max-width: 599px) {
+  .k-far__do > form, .k-far__do .k-btn, .k-asked__do, .k-asked__do > form, .k-asked__do .k-btn { flex: 1 1 auto; }
+  .k-earned__ask > form { flex: 1 0 100%; margin: 6px 0 0; }
+  .k-lines summary { grid-template-columns: minmax(0, 1fr) auto; > .k-lines__what { grid-column: 1 / -1; } }
+  .k-due > li { grid-template-columns: minmax(0, 1fr) auto; > :nth-child(3) { grid-column: 1 / -1; justify-self: start; } }
+  .k-people__sums { thead { position: absolute; clip-path: inset(50%); } tbody tr { display: grid; padding-block: 12px; border-top: 1px solid var(--p-line); > td { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; height: auto; padding: 3px 0 !important; border: 0; font-weight: 600; &[data-k-called]::before { content: attr(data-k-called); font-weight: 500; color: var(--p-muted); } } } }
+}

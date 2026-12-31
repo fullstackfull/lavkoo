@@ -90,11 +90,12 @@ abstract class CommissionTestCase extends ProfilesOfTheWholeShopTestCase
      */
     protected function sold(array $lines, float $coupon = 0, ?array $credits = null, array $more = [], string $currency = 'SAR', bool $write = true): array
     {
-        $order = (int) DB::table('orders')->max('id') + 1;
+        $order = max(100500, (int) DB::table('orders')->max('id')) + 1;
         $this->shop->row('orders', WholeShop::CUSTOMER, $more + [
             'id' => $order, 'customer_id' => WholeShop::CUSTOMER_ID, 'is_guest' => 0, 'order_status' => 'pending', 'payment_status' => 'unpaid', 'discount_amount' => $coupon, 'coupon_code' => $coupon > 0 ? 'NOOR' : null,
             'discount_type' => $coupon > 0 ? 'coupon_discount' : null, 'refer_and_earn_discount' => 0, 'shipping_cost' => 5, 'extra_discount' => 0, 'extra_discount_type' => null, 'seller_is' => 'admin', 'seller_id' => 1, 'order_type' => 'default_type',
-            'currency_code' => $currency, 'storefront_country' => 'SA', 'legal_entity_id' => null, 'entity_snapshot' => null, 'created_at' => now(), 'updated_at' => now(),
+            'currency_code' => $currency, 'storefront_country' => 'SA', 'legal_entity_id' => null, 'entity_snapshot' => null,
+            'shipping_address_data' => ['contact_person_name' => 'Whoever Bought It', 'phone' => '+966509998877', 'address' => 'The Street Behind The Palms 7'], 'created_at' => now(), 'updated_at' => now(),
         ]);
         $ids = array_map(fn (array $line): int => $this->line($order, ...$line), $lines);
         foreach ($credits ?? [$this->noor->id => 100] as $profile => $part) {

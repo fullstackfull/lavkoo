@@ -9,6 +9,10 @@ use App\Http\Requests\Member\OwnPageRequest;
 use App\Http\Requests\Vendor\VendorPasswordRequest;
 use App\Models\Product;
 use App\Models\Profile\ProfileChangeRequest;
+use App\Models\Profile\ProfileCommissionLine;
+use App\Models\Profile\ProfileStatement;
+use App\Services\Profiles\Commission\CommissionFigures;
+use App\Services\Profiles\Commission\CommissionStage;
 use App\Services\Profiles\Credit\CreditFigures;
 use App\Services\Profiles\Credit\ProfileLinks;
 use App\Services\Profiles\Members\MemberAccounts;
@@ -35,6 +39,8 @@ use Illuminate\Support\Facades\Hash;
 /** What a member does with the own page. Every act is on the page of whoever is signed in, and none of them reaches customers before the shop approves it. */
 class OwnPageController extends Controller
 {
+    private const LINES_ON_A_PAGE = 25;
+
     public function __construct(private readonly MemberDraft $draft, private readonly PageAsItWouldBe $would)
     {
     }
@@ -120,6 +126,20 @@ class OwnPageController extends Controller
         ]);
     }
 
+    /** What this person earns: expected, approved and paid, each apart. No customer and no number of an order stands on it. */
+    public function earnings(Request $request, CommissionStage $stage, CommissionFigures $figures): View
+    {
+        abort_unless($stage->isSeen(), 404);
+        $profile = MemberPrincipal::of($request)->profile;
+
+        return $this->show($request, 'earnings', [
+            'isTrial' => $figures->speaksOfATrial(),
+            'sums' => CommissionFigures::byCurrency($figures->each($profile->id)),
+            'lines' => ProfileCommissionLine::query()->with('product')->where(['profile_id' => $profile->id, 'is_trial' => $figures->speaksOfATrial()])->where('status', '!=', ProfileCommissionLine::NOTHING)->latest('id')->paginate(self::LINES_ON_A_PAGE),
+            'statements' => ProfileStatement::query()->where(['profile_id' => $profile->id, 'status' => ProfileStatement::PAID])->latest('paid_on')->get(),
+        ]);
+    }
+
     public function makeLink(Request $request, ProfileLinks $links): RedirectResponse
     {
         abort_unless($links->areMadeByThem(), 404);
@@ -192,7 +212,7 @@ class OwnPageController extends Controller
             'profile' => $page,
             'card' => app(ProfileCard::class)->of(profile: $page),
             'last' => $last,
-            'isLocked' => !in_array($view, ['password', 'links'], true) && $last?->state === ProfileChangeRequest::WAITING,
+            'isLocked' => !in_array($view, ['password', 'links', 'earnings'], true) && $last?->state === ProfileChangeRequest::WAITING,
             'at' => $view,
             'parts' => array_values(array_intersect(MemberPrincipal::ABILITIES, array_keys($content))),
             'languages' => ProfileForm::languages(),

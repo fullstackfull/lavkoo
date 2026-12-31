@@ -45,9 +45,11 @@ class SecondPerson
     /**
      * @return Collection<int, ApprovalRequest> what waits, by the number of what it is about
      */
-    public function waiting(string $workflow): Collection
+    public function waiting(?string $workflow = null): Collection
     {
-        return ApprovalRequest::query()->where('workflow', $workflow)->waiting()->oldest('id')->get()->keyBy(static fn (ApprovalRequest $request): int => (int) ($request->subject_id ?? $request->id));
+        $requests = ApprovalRequest::query()->when($workflow === null, static fn ($all) => $all->where('permission', self::MODULE), static fn ($some) => $some->where('workflow', $workflow))->waiting()->oldest('id')->get();
+
+        return $workflow === null ? $requests : $requests->keyBy(static fn (ApprovalRequest $request): int => (int) ($request->subject_id ?? $request->id));
     }
 
     /** @throws ProfileRefusedException */
