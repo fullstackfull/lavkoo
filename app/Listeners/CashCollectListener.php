@@ -3,27 +3,23 @@
 namespace App\Listeners;
 
 use App\Events\CashCollectEvent;
+use App\Listeners\Concerns\QueuedPushDelivery;
+use App\Listeners\Concerns\RunsInTheDispatchingStorefront;
+use App\Services\Notification\MessageLanguage;
 use App\Traits\PushNotificationTrait;
+use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 
-
-class CashCollectListener
+/** Queued: a phone that cannot be reached holds nobody who pressed the button. */
+class CashCollectListener implements ShouldQueueAfterCommit
 {
-    use PushNotificationTrait;
-
-    /**
-     * Create the event listener.
-     */
-    public function __construct()
-    {
-        //
-    }
+    use PushNotificationTrait, QueuedPushDelivery, RunsInTheDispatchingStorefront;
 
     /**
      * Handle the event.
      */
     public function handle(CashCollectEvent $event): void
     {
-        $this->sendNotification($event);
+        app(MessageLanguage::class)->write(language: $event->lang, callback: fn () => $this->sendNotification($event));
     }
 
     public function sendNotification($event): void
