@@ -61,7 +61,7 @@ class APriceFilterIsANumberOrNothingTest extends TestCase
         'app/Http/Controllers/Web/ProductListController.php' => 2,
         'app/Http/Controllers/Web/ShopViewController.php' => 1,
         'app/Http/Controllers/Web/WebController.php' => 2,
-        'app/Utils/ProductManager.php' => 4,
+        'app/Utils/ProductManager.php' => 2,
     ];
 
     protected function setUp(): void
