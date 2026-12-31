@@ -9,6 +9,7 @@ use App\Models\Profile\PublicProfile;
 use App\Models\RobotsMetaContent;
 use App\Services\Analytics\Support\QrCode;
 use App\Services\Profiles\Credit\ProfileLinks;
+use App\Services\Profiles\BesideAProduct;
 use App\Services\Profiles\Members\MemberApproval;
 use App\Services\Profiles\Members\PageAsItWouldBe;
 use App\Services\Profiles\ProfileAddresses;
@@ -77,6 +78,7 @@ trait ShowsAProfile
             'about' => $about,
             'look' => $cards->look(type: $profile->type, profile: $profile),
             'lists' => $lists,
+            'beside' => app(BesideAProduct::class),
             'listed' => $listed,
             'addressOfThePage' => $address,
             'shared' => $shared,

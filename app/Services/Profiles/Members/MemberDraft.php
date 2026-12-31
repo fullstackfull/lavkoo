@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\Profile\ProfileChangeRequest;
 use App\Models\Profile\ProfileMember;
 use App\Services\AuditLogger;
+use App\Services\Profiles\BesideAProduct;
 use App\Services\Profiles\ProfileAddresses;
 use App\Services\Profiles\ProfileForm;
 use App\Services\Profiles\ProfileRefusedException;
@@ -25,7 +26,7 @@ class MemberDraft
 {
     use FileManagerTrait;
 
-    public function __construct(private readonly PageAsItWouldBe $page, private readonly ProfileSettings $settings, private readonly AuditLogger $audit, private readonly ProfileAddresses $addresses, private readonly SocialNetworks $networks, private readonly ProfileWriter $writer)
+    public function __construct(private readonly PageAsItWouldBe $page, private readonly ProfileSettings $settings, private readonly AuditLogger $audit, private readonly ProfileAddresses $addresses, private readonly SocialNetworks $networks, private readonly ProfileWriter $writer, private readonly BesideAProduct $beside)
     {
     }
 
@@ -155,7 +156,8 @@ class MemberDraft
     {
         $this->writeGoods($member, function (array $lists) use ($sent, $id): array {
             $at = $id === null ? count($lists) : $this->placeOf($id, $lists);
-            $held = array_column($lists[$at]['products'] ?? [], 'id');
+            $stood = array_column($lists[$at]['products'] ?? [], null, 'id');
+            $held = array_keys($stood);
             $asked = array_column($sent['products'] ?? [], 'id');
             // What stands in the list already may stay when it is sold out; what is new has to be on sale.
             $known = [...array_intersect($held, $asked), ...Product::query()->active()->whereKey($asked)->pluck('id')->all()];
@@ -165,8 +167,9 @@ class MemberDraft
                 'is_shown' => (bool) ($sent['is_shown'] ?? false),
                 'words' => array_map(static fn (array $words): array => ProfileForm::texts($words, ['title', 'intro']), array_intersect_key($sent['words'] ?? [], array_flip(ProfileForm::languages()))),
                 'products' => collect($sent['products'] ?? [])->filter(static fn (array $line): bool => in_array((int) $line['id'], $known, true))->unique('id')
-                    ->map(static fn (array $line): array => ['id' => (int) $line['id']] + ProfileForm::texts($line + ['says' => null, 'step' => null], ['says', 'step']))->values()->all(),
+                    ->map(fn (array $line): array => ['id' => (int) $line['id']] + ProfileForm::texts($line + ['says' => null, 'step' => null], ['says', 'step']) + $this->beside->written(line: $line, now: $stood[(int) $line['id']] ?? []))->values()->all(),
             ];
+            $this->beside->letGo($stood);
 
             return $lists;
         });
@@ -175,7 +178,9 @@ class MemberDraft
     public function removeList(MemberPrincipal $member, int $id): void
     {
         $this->writeGoods($member, function (array $lists) use ($id): array {
-            unset($lists[$this->placeOf($id, $lists)]);
+            $at = $this->placeOf($id, $lists);
+            $this->beside->letGo($lists[$at]['products']);
+            unset($lists[$at]);
 
             return array_values($lists);
         });
@@ -197,6 +202,7 @@ class MemberDraft
             $request = $this->held($member);
             if ($request !== null && $request->state !== ProfileChangeRequest::WAITING) {
                 array_map($this->letGoOf(...), $request->content['pictures'] ?? []);
+                $this->beside->letGo(array_merge(...array_column($request->content['goods'] ?? [], 'products')));
                 $request->delete();
             }
         });

@@ -2531,5 +2531,18 @@
         "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_05_05_120000_let_a_picture_or_a_film_stand_beside_a_product": {
+        "creates": [],
+        "adds": [
+            "media_kind",
+            "media",
+            "media_disk"
+        ],
+        "relies_on": {
+            "profile_collection_products": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

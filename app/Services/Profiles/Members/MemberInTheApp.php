@@ -11,6 +11,7 @@ use App\Models\Profile\ProfileLink;
 use App\Models\Profile\ProfileStatement;
 use App\Models\Profile\PublicProfile;
 use App\Services\Localization\LanguageOfAFolder;
+use App\Services\Profiles\BesideAProduct;
 use App\Services\Profiles\Commission\CommissionFigures;
 use App\Services\Profiles\Commission\CommissionStage;
 use App\Services\Profiles\Commission\CommissionWords;
@@ -43,6 +44,7 @@ class MemberInTheApp
         private readonly CommissionFigures $commission,
         private readonly OwnAdvice $advice,
         private readonly SocialNetworks $networks,
+        private readonly BesideAProduct $beside,
     ) {
     }
 
@@ -140,15 +142,16 @@ class MemberInTheApp
         return [
             'kinds' => [['value' => 'picks', 'name' => translate('profile_list_picks')], ['value' => 'routine', 'name' => translate('profile_list_routine')], ['value' => 'set', 'name' => translate('profile_list_set')]],
             'most_in_a_list' => ProfileGoods::MOST_IN_A_LIST,
-            'lists' => $this->would->listsOf($member->profile, $this->draft->contentOf($member))->map(static fn (ProfileCollection $list): array => [
+            'beside' => ['may_be' => $this->beside->allowed(), 'largest' => pictureGuide('beside_product')->largest],
+            'lists' => $this->would->listsOf($member->profile, $this->draft->contentOf($member))->map(fn (ProfileCollection $list): array => [
                 'id' => $list->id,
                 'share' => $toShare(ProfileLink::LIST, $list->id),
                 'kind' => $list->kind,
                 'heading' => $list->heading(),
                 'is_shown' => $list->is_shown,
                 'words' => self::said($list, ['title', 'intro']),
-                'products' => $list->products->map(static fn (Product $product): array => [
-                    'id' => $product->id, 'name' => $product->nameForItsReader(), 'picture' => self::pictureOf($product), 'says' => $product->pivot->says, 'step' => $product->pivot->step,
+                'products' => $list->products->map(fn (Product $product): array => [
+                    'id' => $product->id, 'name' => $product->nameForItsReader(), 'picture' => self::pictureOf($product), 'says' => $product->pivot->says, 'step' => $product->pivot->step, 'beside' => $this->beside->of($product),
                     'share' => $toShare(ProfileLink::PRODUCT, $product->id),
                 ])->all(),
             ])->all(),

@@ -20,7 +20,7 @@ class ProfileGoods
 
     private const MOST_TO_BEGIN_WITH = 12;
 
-    public function __construct(private readonly AuditLogger $audit, private readonly ProductCodeScope $codes)
+    public function __construct(private readonly AuditLogger $audit, private readonly ProductCodeScope $codes, private readonly BesideAProduct $beside)
     {
     }
 
@@ -31,7 +31,8 @@ class ProfileGoods
         $words = array_map(static fn (array $one): array => ProfileForm::texts($one, ['title', 'intro']), $sent['words'] ?? []);
 
         return DB::transaction(function () use ($profile, $sent, $list, $languages, $words): ProfileCollection {
-            $before = $list?->products()->pluck('products.id')->all();
+            $stood = self::beside($list);
+            $before = $stood === null ? null : array_keys($stood);
             $list ??= new ProfileCollection(['profile_id' => $profile->id, 'sort' => $profile->collections()->max('sort') + 1]);
             $list->fill(['kind' => $sent['kind'], 'is_shown' => (bool) ($sent['is_shown'] ?? false)] + (isset($sent['sort']) ? ['sort' => (int) $sent['sort']] : []) + ($words[$languages[0]] ?? []))->save();
             $list->writeTranslations(Arr::only($words, array_slice($languages, 1)));
@@ -40,10 +41,12 @@ class ProfileGoods
             $known = Product::query()->whereIn('id', array_column($sent['products'] ?? [], 'id'))->pluck('id')->flip();
             foreach (array_values($sent['products'] ?? []) as $place => $line) {
                 if ($known->has((int) $line['id'])) {
-                    $lines[(int) $line['id']] = ['sort' => $place, 'says' => self::word($line['says'] ?? null), 'step' => self::word($line['step'] ?? null)];
+                    $lines[(int) $line['id']] = ['sort' => $place, 'says' => self::word($line['says'] ?? null), 'step' => self::word($line['step'] ?? null)]
+                        + (array_key_exists('media', $line) ? Arr::only($line, BesideAProduct::COLUMNS) : $this->beside->written(line: $line, now: $stood[(int) $line['id']] ?? []));
                 }
             }
             $list->products()->sync($lines);
+            $this->beside->letGo($stood ?? []);
             $this->audit->recordOrFail(action: 'profile.goods_written', subject: $profile, before: ['list' => $list->id, 'products' => $before], after: ['list' => $list->id, 'products' => array_keys($lines)]);
 
             return $list;
@@ -53,6 +56,7 @@ class ProfileGoods
     public function remove(ProfileCollection $list): void
     {
         DB::transaction(function () use ($list): void {
+            $this->beside->letGo(self::beside($list));
             $this->audit->recordOrFail(action: 'profile.goods_removed', subject: $list->profile, before: ['list' => $list->id, 'title' => $list->title, 'products' => $list->products()->pluck('products.id')->all()], after: []);
             $list->translations()->delete();
             $list->delete();
@@ -98,6 +102,12 @@ class ProfileGoods
     public function labelOf(Product $product): string
     {
         return $product->nameForItsReader() . $this->codes->countryTag(product: $product);
+    }
+
+    /** @return array<int, array<string, ?string>>|null product => what stands beside it in this list, null for a list that is not kept yet */
+    private static function beside(?ProfileCollection $list): ?array
+    {
+        return $list?->products()->get()->mapWithKeys(static fn (Product $product): array => [$product->id => $product->pivot->only(BesideAProduct::COLUMNS)])->all();
     }
 
     private static function word(?string $word): ?string

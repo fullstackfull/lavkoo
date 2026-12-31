@@ -68,8 +68,8 @@
                             @foreach ($list['products'] as $line)
                                 <li>
                                     <img src="{{ getStorageImages(path: $line['product']->thumbnail_full_url, type: 'backend-product') }}" alt="" width="52" height="52" loading="lazy">
-                                    <div><b dir="auto">{{ $line['product']->nameForItsReader() }}</b>@if ($line['said'])<small dir="auto"><s>{{ $line['said'] }}</s></small>@endif @if ($line['says'])<small dir="auto">{{ $line['says'] }}</small>@endif</div>
-                                    @if ($line['is_new'])<span class="k-badge k-badge--success">{{ translate('new') }}</span>@endif
+                                    <div><b dir="auto">{{ $line['product']->nameForItsReader() }}</b>@if ($line['said'])<small dir="auto"><s>{{ $line['said'] }}</s></small>@endif @if ($line['says'])<small dir="auto">{{ $line['says'] }}</small>@endif @if ($line['beside'])@include('admin-views.profiles._beside-shown', ['shown' => $line['beside']])@endif</div>
+                                    @if ($line['is_new'])<span class="k-badge k-badge--success">{{ translate('new') }}</span>@elseif ($line['beside_changed'])<span class="k-badge">{{ $line['beside'] ? translate('another_picture_or_film') : translate('without_its_picture_or_film') }}</span>@endif
                                 </li>
                             @endforeach
                             @foreach ($list['gone'] as $product)

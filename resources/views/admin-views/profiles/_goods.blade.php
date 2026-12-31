@@ -3,9 +3,10 @@
     $__of = 'list-' . ($list?->id ?? 'new');
     $__goods = $list?->products ?? $begun ?? collect();
     $__kind = $list?->kind ?? ($__goods->isEmpty() ? null : requestString('kind'));
-    $__line = fn (int|string $at, ?\App\Models\Product $product = null): array => ['at' => $at, 'product' => $product];
+    $__beside = app(\App\Services\Profiles\BesideAProduct::class);
+    $__line = fn (int|string $at, ?\App\Models\Product $product = null): array => ['at' => $at, 'product' => $product, 'shown' => $product === null ? null : $__beside->of($product), 'mayBe' => $__beside->allowed(), 'of' => $__of];
 @endphp
-<form method="post" action="{{ $action }}" class="k-pane k-sheet" id="{{ $__of }}" data-k-goods="{{ $find ?? route('admin.profiles.goods.find') }}">
+<form method="post" action="{{ $action }}" enctype="multipart/form-data" class="k-pane k-sheet" id="{{ $__of }}" data-k-goods="{{ $find ?? route('admin.profiles.goods.find') }}">
     @csrf
     <x-k.line :label="translate('kind_of_the_list')" :for="$__of . '-kind'" kind="middle">
         <select class="form-select" id="{{ $__of }}-kind" name="kind">

@@ -67,7 +67,7 @@ Short names used below: `Profiles` = `app/Services/Profiles`, tests without a fo
 | Addresses by kind, earlier ones lead on | Built | `Profiles/ProfileAddresses` | `an_address_that_was_left_leads_on_and_is_given_to_nobody_else` |
 | Following | Built | `Profiles/ProfileFollowing`, `following.on`, off as shipped: a page that points at a shop has the followers of the shop (`shop_followers`), a person without one has their own (`profile_followers`). The list of a kind shows on request only those the customer follows. Nobody is written to | `ACustomerFollowsSomebodyTest` |
 | Links to social networks | Built | `Profiles/SocialNetworks`: eleven networks, an address is made again of the network's own host, the member writes them and the shop may ask for its yes (`networks.on`, off as shipped; `networks.approved`, `networks.which`) | `APersonIsFoundOnSocialNetworksTest` |
-| Films beside products, reviews of a person, similar people, tabs of one's own | Not built | | |
+| Reviews of a person, similar people, tabs of one's own | Not built | | |
 
 ## 8. Products of a creator
 
@@ -76,7 +76,8 @@ Short names used below: `Profiles` = `app/Services/Profiles`, tests without a fo
 | Products of the shop itself in lists, in an order, with a sentence | Built | `profile_collection_products` holds the number of the product and nothing of its price or stock | scenarios 5 and 7, `the_goods_stand_in_the_order_they_are_sent_and_only_goods_that_exist` |
 | "Chosen by" on the page of a product | Built | `content.chosen_by`, `profiles/_chosen-by.blade.php` | `a_product_says_who_chose_it_when_the_shop_wants_it_said` |
 | Nothing is said that nobody approved | Built | `Profiles/Members/MemberApproval` | `customers_see_a_change_only_after_the_shop_approved_it` |
-| A film or picture at a product, adding a whole category or brand, a set with one price | Not built | a set is a list; a price for a set stays with the offers of the shop | |
+| A film or picture at a product | Built | `Profiles/BesideAProduct`, `beside.on`, off as shipped, and `beside.what`: a picture or a film (mp4, webm) under the limits every upload of the shop has, or the address of a film on YouTube. One for each line, sent in with the list it stands in, so it always waits for the same yes. A film is fetched when it comes into view | `AFilmStandsBesideAProductTest` |
+| Adding a whole category or brand, a set with one price | Not built | a set is a list; a price for a set stays with the offers of the shop | |
 
 ## 9. Links, credit and commission
 
@@ -95,7 +96,7 @@ Short names used below: `Profiles` = `app/Services/Profiles`, tests without a fo
 | Words, pictures, accounts on networks, look, lists, links, figures, earnings, by what was allowed | Built | `/my-page`; seller app `features/member` | `AMemberLooksAfterTheOwnPageTest`, `ALookAfterMemberInTheAppTest`; seller app `what_a_member_sees_and_does_test` |
 | Sending the page, a list or a product to somebody | Built | `member.share`, `api/v3/member/share`; seller app: the share sheet | `a_person_sends_the_own_pages_and_a_link_is_made_only_where_the_shop_lets_them` |
 | No customer, no order, no stock | Built | | `the_token_of_a_member_opens_no_other_address_of_the_apps`, `the_person_reads_only_true_figures_that_are_large_enough_and_no_customer` |
-| Films sent up by a member, campaigns, growth of the audience | Not built | | |
+| Campaigns, growth of the audience | Not built | | |
 
 ## 11. The administration
 

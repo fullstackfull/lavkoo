@@ -5,7 +5,10 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/** Which customer follows a person who has no shop. Whoever follows a shop stays in `shop_followers`, also where the shop has a page of its own. */
+/**
+ * Which customer follows a person who has no shop. `shop_followers` cannot hold it, because each of its rows names a shop and these people have none.
+ * Whoever follows a shop stays there, also where the shop has a page of its own.
+ */
 return new class extends Migration {
     public function up(): void
     {

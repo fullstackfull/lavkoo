@@ -30,8 +30,8 @@
             "admin.profiles.look",
             "admin.profiles.update"
         ],
-        "fields": 23,
-        "uploads": 1,
+        "fields": 25,
+        "uploads": 2,
         "old look": 0,
         "state": "composed",
         "composed": "One person or shop as it will be seen: words and pictures beside the live card, its goods in lists below"

@@ -26,7 +26,8 @@
         "forms": [
             "admin.profiles.goods.find"
         ],
-        "fields": 8,
+        "fields": 10,
+        "uploads": 1,
         "old look": 0,
         "state": "composed",
         "composed": "The lists of products as sheets, each found, ordered and commented in place."

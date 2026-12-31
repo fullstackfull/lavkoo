@@ -29,7 +29,7 @@ final class ProfileSettingRegistry
     public const WORN_IN_A_STOREFRONT = ['look.colours', 'look.letters'];
 
     /** What turns the profiles or the way in on and off. Only the master role changes these. */
-    public const SWITCHES = ['system', 'door', 'networks', 'following', 'links', 'advice', self::COMMISSION];
+    public const SWITCHES = ['system', 'door', 'networks', 'following', 'beside', 'links', 'advice', self::COMMISSION];
 
     /** What people earn. It is written on a page of its own, by {@see Commission\CommissionStage} alone, and never by a draft, a plan or an earlier state of the settings. */
     public const COMMISSION = 'commission';
@@ -59,6 +59,10 @@ final class ProfileSettingRegistry
 
         // Customers follow them. It is a list and no permission: following somebody sends nothing.
         'following.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'following'],
+
+        // A picture or a film beside a product of a list. It waits for a yes with the list it stands in.
+        'beside.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'beside'],
+        'beside.what' => ['type' => 'multi_choice', 'default' => BesideAProduct::KINDS, 'choices' => BesideAProduct::KINDS, 'scopes' => ['store'], 'group' => 'beside'],
 
         // What they share and which orders are credited to them. Nothing of it is a payment.
         'links.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'links'],

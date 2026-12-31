@@ -17,6 +17,7 @@ final class ProfileSettingWords
             'door' => translate('people_look_after_their_own_page'),
             'networks' => translate('social_networks_of_people'),
             'following' => translate('following_people'),
+            'beside' => translate('a_picture_or_a_film_beside_a_product'),
             'links' => translate('links_and_who_brought_an_order'),
             'advice' => translate('advice_from_the_figures'),
             'commission' => translate('what_people_earn'),
@@ -90,6 +91,8 @@ final class ProfileSettingWords
             'networks.approved' => translate('a_network_they_write_waits_for_your_yes'),
             'networks.which' => translate('networks_that_may_be_shown'),
             'following.on' => translate('customers_may_follow_people'),
+            'beside.on' => translate('something_may_stand_beside_a_product_of_a_list'),
+            'beside.what' => translate('what_may_stand_beside_a_product'),
             'links.on' => translate('links_count_and_orders_are_credited'),
             'links.coupons' => translate('a_coupon_of_a_person_is_credited_too'),
             'links.seen' => translate('they_see_their_links_and_figures'),
@@ -156,6 +159,11 @@ final class ProfileSettingWords
         return match ($key) {
             'limits.cards' => self::card($value),
             'networks.which' => SocialNetworks::called($value),
+            'beside.what' => match ($value) {
+                BesideAProduct::PICTURE => translate('a_picture_they_upload'),
+                BesideAProduct::FILM => translate('a_film_they_upload'),
+                default => translate('a_film_from_youtube'),
+            },
             default => self::choice($value),
         };
     }

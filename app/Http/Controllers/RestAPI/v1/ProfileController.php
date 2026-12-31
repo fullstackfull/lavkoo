@@ -8,6 +8,7 @@ use App\Models\Profile\ProfileCollection;
 use App\Models\Profile\ProfileType;
 use App\Models\Profile\PublicProfile;
 use App\Services\DeveloperPortal\ApiDoc;
+use App\Services\Profiles\BesideAProduct;
 use App\Services\Profiles\ProfileAddresses;
 use App\Services\Profiles\ProfileCard;
 use App\Services\Profiles\ProfileDirectory;
@@ -31,6 +32,7 @@ class ProfileController extends Controller
         private readonly ProfilesInTheApp $told,
         private readonly ProfileProducts $products,
         private readonly ProfileFollowing $following,
+        private readonly BesideAProduct $beside,
     ) {
     }
 
@@ -84,12 +86,13 @@ class ProfileController extends Controller
             'follows' => $this->following->isOn() ? $this->following->follows($profile, auth('api')->id()) : null,
             'shop_slug' => $this->told->shopOf($profile),
             'storefront' => $this->told->smallShop($profile),
-            'lists' => $lists->map(static fn (ProfileCollection $list): array => array_filter([
+            'lists' => $lists->map(fn (ProfileCollection $list): array => array_filter([
                 'title' => $list->heading(),
                 'intro' => $list->said('intro'),
-                'products' => $list->products->filter(static fn (Product $product): bool => isset($goods[$product->id]))->map(static fn (Product $product): array => array_filter([
+                'products' => $list->products->filter(static fn (Product $product): bool => isset($goods[$product->id]))->map(fn (Product $product): array => array_filter([
                     'step' => $product->pivot->step,
                     'says' => $product->pivot->says,
+                    'beside' => $this->beside->of($product),
                     'product' => $goods[$product->id],
                 ]))->values()->all(),
             ]))->all(),

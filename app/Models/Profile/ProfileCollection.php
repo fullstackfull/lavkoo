@@ -3,6 +3,7 @@
 namespace App\Models\Profile;
 
 use App\Models\Product;
+use App\Services\Profiles\BesideAProduct;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -26,7 +27,7 @@ class ProfileCollection extends Model
     public function products(): BelongsToMany
     {
         return $this->belongsToMany(Product::class, 'profile_collection_products', 'collection_id', 'product_id')
-            ->withPivot(['says', 'step', 'sort'])->withTimestamps()->orderByPivot('sort')->orderByPivot('id');
+            ->withPivot(['says', 'step', 'sort', ...BesideAProduct::COLUMNS])->withTimestamps()->orderByPivot('sort')->orderByPivot('id');
     }
 
     public function heading(): string

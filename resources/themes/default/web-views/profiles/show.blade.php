@@ -60,7 +60,13 @@
                         <div>
                             @if ($product->pivot->step)<p class="lk-person__step"><bdi>{{ $product->pivot->step }}</bdi></p>@endif
                             @include('web-views.partials._inline-single-product-without-eye', ['product' => $product])
-                            @if ($product->pivot->says)<blockquote class="lk-person__says" dir="auto">{{ $product->pivot->says }}</blockquote>@endif
+                            @php($__beside = $beside->of($product))
+                            @if ($__beside || $product->pivot->says)
+                                <div class="lk-person__word">
+                                    @if ($__beside)@include('web-views.profiles._beside', ['shown' => $__beside, 'product' => $product])@endif
+                                    @if ($product->pivot->says)<blockquote class="lk-person__says" dir="auto">{{ $product->pivot->says }}</blockquote>@endif
+                                </div>
+                            @endif
                         </div>
                     @endforeach
                 </div>

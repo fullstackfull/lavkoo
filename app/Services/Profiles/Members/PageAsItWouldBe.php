@@ -7,6 +7,7 @@ use App\Models\Profile\ProfileChangeRequest;
 use App\Models\Profile\ProfileCollection;
 use App\Models\Profile\ProfileSettingSheet;
 use App\Models\Profile\PublicProfile;
+use App\Services\Profiles\BesideAProduct;
 use App\Services\Profiles\ProfileForm;
 use App\Services\Profiles\ProfileProducts;
 use App\Services\Profiles\ProfileSheets;
@@ -51,7 +52,7 @@ class PageAsItWouldBe
             ->setRelation('translations', new Rows())
             ->sayInstead($row['words'], ProfileForm::languages()[0])
             ->setRelation('products', (new Rows($row['products']))->filter(static fn (array $line): bool => $goods->has($line['id']))
-                ->map(static fn (array $line): Product => (clone $goods[$line['id']])->setRelation('pivot', (new Pivot())->forceFill(Arr::only($line, ['says', 'step']))))->values()))->toBase();
+                ->map(static fn (array $line): Product => (clone $goods[$line['id']])->setRelation('pivot', (new Pivot())->forceFill(Arr::only($line, ['says', 'step', ...BesideAProduct::COLUMNS]))))->values()))->toBase();
     }
 
     /** @return list<array<string, mixed>> the lists as they stand on the page, in the words of a change request */
@@ -65,7 +66,7 @@ class PageAsItWouldBe
             'is_shown' => $list->is_shown,
             'words' => [$languages[0] => $list->only(['title', 'intro'])]
                 + $list->translations->whereIn('locale', $languages)->groupBy('locale')->map(static fn (Collection $lines): array => $lines->pluck('value', 'key')->only(['title', 'intro'])->all())->all(),
-            'products' => $list->products->map(static fn (Product $product): array => ['id' => $product->id, 'says' => $product->pivot->says, 'step' => $product->pivot->step])->all(),
+            'products' => $list->products->map(static fn (Product $product): array => ['id' => $product->id, 'says' => $product->pivot->says, 'step' => $product->pivot->step] + $product->pivot->only(BesideAProduct::COLUMNS))->all(),
         ])->all();
     }
 
