@@ -87,7 +87,7 @@ final class PartsOfAProduct
     public function asRead(string $part, array $state): array
     {
         $texts = [];
-        foreach (array_unique([...(array) getWebConfig(name: 'pnc_language'), 'en', ...array_keys($state['texts'])]) as $language) {
+        foreach (array_unique([...webConfigList(name: 'pnc_language'), 'en', ...array_keys($state['texts'])]) as $language) {
             $texts[$language] = trim((string) ($state['texts'][$language] ?? $state['columns'][$part === self::NAME ? 'name' : 'details'] ?? ''));
         }
         ksort($texts);
