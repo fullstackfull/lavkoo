@@ -25190,4 +25190,7 @@ return [
 	'advice_opened_on_one_day' => 'Most openings came on one day',
 	'advice_opened_on_one_day_why' => 'Often this is one good post. Look whether orders came with it.',
 	'advice_on_one_day' => 'On one day',
+	'share_my_page' => 'Share my page',
+	'choose_who_gets_it' => 'Choose who gets it',
+	'customers_do_not_see_this_yet' => 'Customers do not see this yet',
 ];

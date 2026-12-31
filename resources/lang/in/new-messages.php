@@ -14344,4 +14344,7 @@ return [
 	'advice_opened_on_one_day' => 'ज़्यादातर बार एक ही दिन खोला गया',
 	'advice_opened_on_one_day_why' => 'अक्सर यह एक अच्छी पोस्ट होती है। देखें कि साथ में ऑर्डर आए या नहीं।',
 	'advice_on_one_day' => 'एक ही दिन में',
+	'share_my_page' => 'मेरा पेज साझा करें',
+	'choose_who_gets_it' => 'चुनें कि यह किसे मिले',
+	'customers_do_not_see_this_yet' => 'ग्राहक अभी इसे नहीं देखते',
 ];

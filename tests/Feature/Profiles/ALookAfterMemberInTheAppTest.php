@@ -180,7 +180,7 @@ class ALookAfterMemberInTheAppTest extends CommissionTestCase
         $token = $this->token();
         $page = $this->asks($token, 'get', 'page')->assertOk();
         $this->assertSame(['Noor', null, true], [$page->json('page.name'), $page->json('changes.state'), $page->json('page.is_shown')]);
-        $this->assertSame(['words' => true, 'pictures' => true, 'look' => true, 'goods' => true, 'links' => false, 'new_links' => false, 'earnings' => false], $page->json('parts'));
+        $this->assertSame(['words' => true, 'pictures' => true, 'look' => true, 'goods' => true, 'links' => false, 'new_links' => false, 'earnings' => false, 'advice' => false], $page->json('parts'));
 
         $first = ProfileForm::languages()[0];
         $kept = $this->asks($token, 'post', 'page', ['words' => [$first => ['name' => 'Noor S', 'headline' => 'Amber <b>and</b> oud']], 'avatar' => UploadedFile::fake()->image('me.png', 600, 750), 'status' => 'active', 'slug' => 'taken'])->assertOk();

@@ -14493,4 +14493,7 @@ return [
 	'advice_opened_on_one_day' => 'বেশির ভাগ খোলা একদিনেই হয়েছে',
 	'advice_opened_on_one_day_why' => 'প্রায়ই এটি একটি ভালো পোস্টের ফল। দেখুন সঙ্গে অর্ডার এসেছে কি না।',
 	'advice_on_one_day' => 'একদিনে',
+	'share_my_page' => 'আমার পাতা শেয়ার করুন',
+	'choose_who_gets_it' => 'কে পাবেন তা বেছে নিন',
+	'customers_do_not_see_this_yet' => 'গ্রাহকরা এখনও এটি দেখেন না',
 ];

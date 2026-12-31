@@ -21670,4 +21670,7 @@ return [
 	'advice_opened_on_one_day' => 'La mayoría de las aperturas llegó en un solo día',
 	'advice_opened_on_one_day_why' => 'A menudo es una buena publicación. Mira si llegaron pedidos con ella.',
 	'advice_on_one_day' => 'En un solo día',
+	'share_my_page' => 'Compartir mi página',
+	'choose_who_gets_it' => 'Elige quién lo recibe',
+	'customers_do_not_see_this_yet' => 'Los clientes todavía no ven esto',
 ];
