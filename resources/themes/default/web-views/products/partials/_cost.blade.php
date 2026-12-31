@@ -6,6 +6,7 @@
 </x-lk.price>
 @php($__wholesale = app(\App\Services\Wholesale\WholesalePrices::class)->stepsToShow(product: $product))
 @if ($__wholesale)
+    <x-lk.area name="wholesale" here />
     <div class="lk-by-many" role="group" aria-label="{{ translate('your_wholesale_price') }}">
         <b><x-lk.icon name="layers" size="18" />{{ translate('your_wholesale_price') }}</b>
         @foreach ($__wholesale as $__kind)
