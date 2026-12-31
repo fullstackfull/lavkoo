@@ -10,6 +10,7 @@
             <x-slot:actions>@include('admin-views.marketplace.partials._shop', ['id' => $sellerId])</x-slot:actions>
         </x-k.page-header>
         @include('admin-views.marketplace.settlements.partials._account')
+        @includeWhen($days !== null, 'admin-views.marketplace.settlements.partials._days')
         @include('admin-views.marketplace.settlements.partials._book')
     </div>
 @endsection

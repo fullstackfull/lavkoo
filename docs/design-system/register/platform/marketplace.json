@@ -395,7 +395,7 @@
             "admin.marketplace.settlements.terms",
             "admin.marketplace.settlements.toggle-maker-checker"
         ],
-        "tables": 1,
+        "tables": 2,
         "fields": 8,
         "old look": 0,
         "state": "composed",
@@ -406,6 +406,10 @@
         "kind": "page",
         "address": "/admin/marketplace/ledger/1",
         "seen by": "the head office",
+        "forms": [
+            "admin.marketplace.settlements.days"
+        ],
+        "fields": 3,
         "old look": 0,
         "state": "composed",
         "composed": "An open book: what came in on one page, what went out on the other, the balance down the fold; above it the four places the money lies in, per currency, as the filter."
@@ -418,7 +422,8 @@
         "forms": [
             "admin.marketplace.settlements.approve",
             "admin.marketplace.settlements.cancel",
-            "admin.marketplace.settlements.mark-paid"
+            "admin.marketplace.settlements.mark-paid",
+            "admin.marketplace.settlements.write-invoice"
         ],
         "tables": 1,
         "fields": 1,

@@ -2,6 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Marketplace\ABalanceCannotBeLeftUnknown;
+use App\Services\Marketplace\CalendarOfSettlements;
 use App\Services\Marketplace\SettlementCurrency;
 use App\Services\Marketplace\SettlementEngine;
 use App\Services\Marketplace\VendorLedger;
@@ -22,6 +24,9 @@ use Illuminate\Console\Command;
  *    for each currency a vendor has money waiting in, and both reports name the currency of every
  *    line instead of adding two.
  *
+ *  - While the marketplace draws on set days (`CalendarOfSettlements`), the nightly run with `--release`
+ *    draws for the shops whose day it is. Without `--release`, or for one `--seller`, it draws at once.
+ *
  * Schedule daily/weekly to match the marketplace's settlement period.
  */
 class RunVendorSettlements extends Command
@@ -33,7 +38,7 @@ class RunVendorSettlements extends Command
 
     protected $description = 'Calculate vendor settlements from the ledger (never pays; a human approves)';
 
-    public function handle(SettlementEngine $engine, VendorLedger $ledger, SettlementCurrency $currency): int
+    public function handle(SettlementEngine $engine, VendorLedger $ledger, SettlementCurrency $currency, CalendarOfSettlements $calendar): int
     {
         $dryRun = (bool) $this->option('dry-run');
 
@@ -74,6 +79,13 @@ class RunVendorSettlements extends Command
             return self::SUCCESS;
         }
 
+        if ($this->option('release') && !$this->option('seller') && $calendar->isOn()) {
+            $told = $calendar->drawWhatIsDue();
+            $this->info(sprintf('%d settlement(s) calculated for the shops whose day it is. None is paid — each needs approval.', count($told['drawn'])));
+
+            return $this->reportTheSellersThatWereLeft(left: $told['refused']);
+        }
+
         $settlements = $this->option('seller')
             ? $engine->calculateEachCurrency(sellerId: $this->option('seller'))
             : $engine->calculateForAll();
@@ -98,7 +110,7 @@ class RunVendorSettlements extends Command
 
         $this->info(sprintf('%d settlement(s) calculated. None is paid — each needs approval.', count($settlements)));
 
-        return $this->reportTheSellersThatWereLeft(engine: $engine);
+        return $this->reportTheSellersThatWereLeft(left: $engine->sellersWhoseBalanceCannotBeLeftUnknown());
     }
 
     /**
@@ -106,11 +118,11 @@ class RunVendorSettlements extends Command
      * opening and no closing balance, and this installation's `vendor_settlements` will not hold one that is unknown. Nothing
      * of theirs was claimed and the sellers before and after them were settled. The run ends in failure all the same, so that
      * a night which did not finish its work is not reported as one that did.
+     *
+     * @param list<ABalanceCannotBeLeftUnknown> $left
      */
-    private function reportTheSellersThatWereLeft(SettlementEngine $engine): int
+    private function reportTheSellersThatWereLeft(array $left): int
     {
-        $left = $engine->sellersWhoseBalanceCannotBeLeftUnknown();
-
         if (!$left) {
             return self::SUCCESS;
         }

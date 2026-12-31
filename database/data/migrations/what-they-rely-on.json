@@ -2568,5 +2568,15 @@
         "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_05_07_100000_draw_settlements_on_a_calendar_and_invoice_the_commission": {
+        "creates": [
+            "settlement_calendars",
+            "legal_entity_commission_invoices"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

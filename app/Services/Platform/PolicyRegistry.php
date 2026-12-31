@@ -15,6 +15,10 @@ use App\Services\Privacy\ConsentRules;
 use App\Services\Privacy\FormerlyClosedAccounts;
 use App\Services\Privacy\ForgottenGuests;
 use App\Services\CourierCash\CashOfCouriers;
+use App\Services\Marketplace\BankFileOfSettlements;
+use App\Services\Marketplace\CalendarOfSettlements;
+use App\Services\Marketplace\CommissionInvoices;
+use App\Services\Marketplace\SettlementDays;
 use App\Services\Refund\ExchangeOfAReturn;
 use App\Services\Refund\GuestOrderKey;
 use App\Services\Refund\PiecesOfALine;
@@ -556,6 +560,39 @@ class PolicyRegistry
                     'type' => 'toggle', 'default' => false,
                     'label' => 'the_sheets_of_couriers_are_laid_beside_the_cash_they_took',
                     'help' => 'a_page_beside_the_orders_shows_what_each_courier_paid_and_what_it_still_owes_and_no_money_moves',
+                ],
+                CalendarOfSettlements::RULE => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'settlements_are_drawn_on_set_days',
+                    'help' => 'on_these_days_a_settlement_is_drawn_and_waits_for_your_approval_nobody_is_paid_by_it_off_draws_every_night_as_before',
+                ],
+                CalendarOfSettlements::RHYTHM => [
+                    'type' => 'choice', 'default' => SettlementDays::WEEKLY, 'options' => SettlementDays::RHYTHMS,
+                    'label' => 'how_often_settlements_are_drawn',
+                    'help' => 'a_shop_can_have_days_of_its_own_on_the_page_of_its_ledger',
+                ],
+                CalendarOfSettlements::WEEKDAY => [
+                    'type' => 'choice', 'default' => 'monday', 'options' => CalendarOfSettlements::WEEKDAYS,
+                    'label' => 'day_of_the_week_for_weekly_settlements',
+                ],
+                CalendarOfSettlements::DAY_OF_MONTH => [
+                    'type' => 'int', 'default' => 1, 'min' => 1, 'max' => SettlementDays::LAST_DAY,
+                    'label' => 'day_of_the_month_for_monthly_settlements',
+                ],
+                BankFileOfSettlements::RULE => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'approved_settlements_can_be_taken_out_as_a_bank_file',
+                    'help' => 'the_file_names_the_account_and_the_amount_of_each_shop_and_changes_nothing_here',
+                ],
+                CommissionInvoices::RULE => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'the_platform_invoices_its_commission',
+                    'help' => 'each_approved_settlement_gets_one_invoice_in_the_series_of_your_company_ask_your_accountant_whether_your_country_requires_it',
+                ],
+                CommissionInvoices::TAX => [
+                    'type' => 'decimal', 'default' => 0.0, 'min' => 0, 'max' => 100,
+                    'label' => 'tax_percent_contained_in_the_commission',
+                    'help' => 'the_invoice_shows_this_tax_inside_the_commission_already_charged_and_charges_nothing_more_zero_shows_no_tax',
                 ],
             ],
         ],

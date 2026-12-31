@@ -8,6 +8,7 @@
             "vendor.business-settings.payouts.cancel",
             "vendor.business-settings.payouts.store"
         ],
+        "tables": 1,
         "fields": 4,
         "old look": 0,
         "state": "composed",

@@ -818,6 +818,12 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             });
             Route::get('ledger/{sellerId}', 'ledger')->whereNumber('sellerId')->name('ledger');
         });
+        Route::controller(\App\Http\Controllers\Admin\Marketplace\SettlementPapersController::class)->prefix('settlements')->name('settlements.')->group(function () {
+            Route::get('bank-file', 'bankFile')->name('bank-file');
+            Route::post('days/{sellerId}', 'chooseDays')->whereNumber('sellerId')->name('days');
+            Route::post('{id}/commission-invoice', 'writeInvoice')->whereNumber('id')->name('write-invoice');
+            Route::get('commission-invoices/{invoice}', 'printInvoice')->whereNumber('invoice')->name('commission-invoice');
+        });
 
         // Admin lifecycle for seller-initiated ledger payouts: review/approve, mark paid, or reject
         // (releasing the reservation). The seller side shipped without this, leaving requested payouts

@@ -431,6 +431,7 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                         Route::post('/', 'store')->name('store');
                         Route::post('{id}/cancel', 'cancel')->whereNumber('id')->name('cancel');
                     });
+                    Route::get('commission-invoices/{invoice}', [\App\Http\Controllers\Vendor\Marketplace\CommissionInvoiceController::class, 'show'])->whereNumber('invoice')->name('commission-invoice');
                 });
 
                 // Seller KYC (Phase 3, Stage A): the seller submits identity/business documents and
