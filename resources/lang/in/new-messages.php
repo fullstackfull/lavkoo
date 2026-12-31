@@ -313,7 +313,7 @@ return [
 	'stop_offers_and_news_by_email' => 'ईमेल से ऑफ़र और समाचार बंद करें',
 	'this_store_will_no_longer_send_you_offers_and_news_this_way' => 'यह दुकान अब आपको इस तरह ऑफ़र और समाचार नहीं भेजेगी',
 	'you_receive_this_newsletter_because_you_signed_up_for_it' => 'यह न्यूज़लेटर आपको इसलिए मिला है क्योंकि आपने हमारी दुकान पर इसकी सदस्यता ली थी',
-	'this_whatsapp_template_has_no_unsubscribe_link' => 'This WhatsApp template has no unsubscribe link, and marketing is not sent without one. Choose a template that has it, or map one of the template variables to Marketing Unsubscribe Link (marketing.unsubscribe_url)',
+	'this_whatsapp_template_has_no_unsubscribe_link' => 'इस WhatsApp टेम्पलेट में सदस्यता समाप्त करने का लिंक नहीं है, और उसके बिना मार्केटिंग संदेश नहीं भेजे जाते। ऐसा टेम्पलेट चुनें जिसमें यह लिंक हो, या टेम्पलेट के किसी वेरिएबल को Marketing Unsubscribe Link (marketing.unsubscribe_url) से जोड़ें',
 	'buy_now_pay_later' => 'अभी खरीदें, बाद में भुगतान करें',
 	'promised_by_the_provider' => 'प्रदाता द्वारा वादा किया गया',
 	'partly_captured' => 'आंशिक रूप से वसूला गया',
@@ -15685,4 +15685,6 @@ return [
 	'only_visitors_who_may_be_measured_are_counted' => 'केवल वे आगंतुक गिने जाते हैं जिन्हें मापा जा सकता है।',
 	'each_visitor_is_counted_once_and_an_order_that_was_cancelled_or_came_back_is_left_out' => 'हर आगंतुक एक बार गिना जाता है। रद्द या लौटा हुआ ऑर्डर नहीं गिना जाता।',
 	'a_product_belongs_to_the_part_it_was_taken_from_last_within_a_day' => 'उत्पाद उस हिस्से का माना जाता है जहाँ से एक दिन के भीतर अंतिम बार लिया गया।',
+	'ready' => 'तैयार',
+	'lines' => 'पंक्तियाँ',
 ];
