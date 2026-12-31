@@ -6,7 +6,6 @@ use App\Models\Order;
 use App\Services\SellerCenter\ShippingLabels;
 use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Support\Collection;
-use Mpdf\Mpdf;
 use Mpdf\Output\Destination;
 use setasign\Fpdi\PdfParser\StreamReader;
 
@@ -49,7 +48,7 @@ final class PapersOfOrders
      */
     private function invoices(Collection $orders): string
     {
-        $pile = new Mpdf(['mode' => 'utf-8', 'format' => 'A4']);
+        $pile = Paper::sheet(settings: ['format' => 'A4']);
         foreach ($orders as $order) {
             $pages = $pile->setSourceFile(StreamReader::createByString($this->invoice(order: $order)));
             for ($page = 1; $page <= $pages; $page++) {

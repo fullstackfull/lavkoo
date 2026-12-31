@@ -88,7 +88,7 @@ class AttributeRepository implements AttributeRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return (bool) $this->attribute->find($id)?->update($data);
+        return $this->attribute->find($id)?->update($data) ?? false;
     }
 
     public function delete(array $params): bool
