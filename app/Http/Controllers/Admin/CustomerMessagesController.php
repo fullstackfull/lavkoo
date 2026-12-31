@@ -26,7 +26,7 @@ class CustomerMessagesController extends Controller
     public function index(MessageFigures $figures, MarketingConsentGate $consent): View
     {
         return view('admin-views.customer-messages.index', [
-            'kinds' => MessageKind::sentByThemselves(),
+            'kinds' => MessageKind::cases(),
             'rules' => $this->policy->shownIn(MessageRules::GROUP),
             'values' => $this->policy->all(MessageRules::GROUP),
             'figures' => $figures->byKind(),
@@ -52,8 +52,6 @@ class CustomerMessagesController extends Controller
 
     public function letter(MessageKind $kind, MessagePreview $preview): Mailable
     {
-        abort_if($kind === MessageKind::Campaign, 404);
-
         return $preview->of(kind: $kind);
     }
 }

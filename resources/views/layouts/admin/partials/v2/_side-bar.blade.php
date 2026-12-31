@@ -466,7 +466,11 @@
                         <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('send_notification') }}</span></span>
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="send-notification" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
-                    <a class="v2-nav-item {{ Request::is('admin/customer-messages*') ? 'v2-is-active' : '' }}" data-item="customer-messages" href="{{ route('admin.customer-messages.index') }}">
+                    <a class="v2-nav-item {{ Request::is('admin/customer-messages/groups*') ? 'v2-is-active' : '' }}" data-item="group-messages" href="{{ route('admin.customer-messages.groups.index') }}">
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('groups_and_newsletter') }}</span></span>
+                        <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="group-messages" aria-label="{{ translate('pin') }}"></button></div>
+                    </a>
+                    <a class="v2-nav-item {{ Request::is('admin/customer-messages') ? 'v2-is-active' : '' }}" data-item="customer-messages" href="{{ route('admin.customer-messages.index') }}">
                         <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('messages_to_customers') }}</span></span>
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="customer-messages" aria-label="{{ translate('pin') }}"></button></div>
                     </a>

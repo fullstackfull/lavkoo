@@ -6,6 +6,7 @@ use App\Models\CustomerMessage;
 use App\Models\Order;
 use App\Models\User;
 use App\Services\Marketing\MarketingConsent;
+use App\Services\Notification\NewsletterMarkets;
 
 /** Where a person can be reached now, read when a message leaves. */
 final readonly class MessageRecipient
@@ -34,6 +35,12 @@ final readonly class MessageRecipient
                 pushToken: trim((string) $customer->cm_firebase_token) ?: null,
                 appLanguage: $customer->app_language ?: null,
             );
+        }
+
+        if (isset($message->facts['subscription'])) {
+            $email = self::address(app(NewsletterMarkets::class)->addressOfTheRow(rowId: (int) $message->facts['subscription']));
+
+            return $email === null ? null : new self(customerId: null, name: null, email: $email, phone: null, pushToken: null, appLanguage: null);
         }
 
         $order = $message->order_id ? Order::query()->find($message->order_id) : null;

@@ -1136,7 +1136,7 @@ class UserProfileController extends Controller
 
     public function user_coupons(Request $request): View
     {
-        $coupons = Coupon::active()->forStorefront()->with('seller')
+        $coupons = Coupon::active()->forStorefront()->offeredTo(customerId: auth('customer')->id())->with('seller')
             ->whereIn('customer_id', [auth('customer')->id(), '0'])
             ->whereDate('start_date', '<=', date('Y-m-d'))
             ->whereDate('expire_date', '>=', date('Y-m-d'))

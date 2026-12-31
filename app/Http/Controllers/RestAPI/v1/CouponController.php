@@ -26,6 +26,7 @@ class CouponController extends Controller
 
         $coupons = Coupon::with('seller.shop')
             ->forStorefront()
+            ->offeredTo(customerId: $request->user()?->id)
             // This list counts nothing. It used to declare `withCount(['order' => ...])` here, and the `select()` below -- which comes
             // after it -- replaced the column list and dropped the subquery, so `order_count` never reached the answer; measured on the
             // answer's own keys by StorefrontCouponCustomerViewTest. Adding it back is adding a key to a published answer, so it is a
@@ -56,6 +57,7 @@ class CouponController extends Controller
 
         $coupons = Coupon::active()
             ->forStorefront()
+            ->offeredTo(customerId: $request->user()?->id)
             ->with('seller.shop')
             ->select('coupons.*', DB::raw('DATE(expire_date) as plain_expire_date'))
             ->whereIn('customer_id', [$customerId, '0'])
@@ -123,6 +125,7 @@ class CouponController extends Controller
         $sellerIds = ['0'];
         $coupons = Coupon::with('seller.shop')
             ->forStorefront()
+            ->offeredTo(customerId: $request->user()?->id)
             ->where(['status' => 1])
             ->whereDate('start_date', '<=', date('Y-m-d'))
             ->whereDate('expire_date', '>=', date('Y-m-d'))

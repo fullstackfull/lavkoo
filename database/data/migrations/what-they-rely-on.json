@@ -2548,5 +2548,18 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_06_01_100300_create_the_messages_to_a_group": {
+        "creates": [
+            "group_messages"
+        ],
+        "adds": [
+            "audience"
+        ],
+        "relies_on": {
+            "coupons": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

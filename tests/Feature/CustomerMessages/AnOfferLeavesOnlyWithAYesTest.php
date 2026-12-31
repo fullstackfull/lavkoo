@@ -161,7 +161,7 @@ class AnOfferLeavesOnlyWithAYesTest extends CustomerMessagesTestCase
     public function test_the_page_keeps_the_switch_the_highest_number_and_the_channels(): void
     {
         $rules = app(Policy::class)->all(MessageRules::GROUP);
-        $this->assertSame([], array_filter(MessageKind::sentByThemselves(), static fn (MessageKind $kind): bool => (bool) $rules[MessageRules::switchOf($kind)]), 'every kind is off until somebody switches it on');
+        $this->assertSame([], array_filter(MessageKind::cases(), static fn (MessageKind $kind): bool => (bool) $rules[MessageRules::switchOf($kind)]), 'every kind is off until somebody switches it on');
 
         $this->withoutMiddleware()->post(route('admin.customer-messages.update'), [
             MessageRules::switchOf(MessageKind::PriceDrop) => '1', MessageRules::mostOf(MessageKind::PriceDrop) => '3', MessageRules::CHANNELS => ['email'],

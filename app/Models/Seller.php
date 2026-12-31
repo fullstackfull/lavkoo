@@ -178,6 +178,7 @@ class Seller extends Authenticatable
     {
         return $this->hasMany(Coupon::class, 'seller_id')
             ->forStorefront()
+            ->offeredTo(customerId: null)
             ->whereIn('coupon_bearer', ['seller', 'shared'])
             ->where('status', 1)
             ->whereDate('start_date', '<=', date('Y-m-d'))

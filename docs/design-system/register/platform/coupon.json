@@ -13,7 +13,7 @@
             "admin.coupon.status"
         ],
         "tables": 1,
-        "fields": 19,
+        "fields": 20,
         "old look": 0,
         "state": "composed",
         "composed": "A wallet over the list: how many coupons run, begin later and are over, each figure a filter, with the three tickets that end first in its pocket. A new coupon unfolds at the head of the list as four questions with the ticket growing beside them; the list shows each coupon as a torn stub with its days on a line."
@@ -42,7 +42,7 @@
         "forms": [
             "admin.coupon.update"
         ],
-        "fields": 16,
+        "fields": 17,
         "old look": 0,
         "state": "composed",
         "composed": "The four questions of a coupon beside the ticket itself, which follows every key; the bar at the foot names what was changed."

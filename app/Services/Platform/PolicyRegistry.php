@@ -5,6 +5,7 @@ namespace App\Services\Platform;
 use App\Http\Middleware\RecordWhatIsDownloaded;
 use App\Http\Middleware\SayHowAPageMayBeUsed;
 use App\Services\Address\MapLookup;
+use App\Services\Coupon\CouponsOfAGroup;
 use App\Services\Coupon\CouponSwitches;
 use App\Services\CustomerMessages\MessageRules;
 use App\Services\Identity\GuestIdentifier;
@@ -694,6 +695,11 @@ class PolicyRegistry
                     'label' => 'a_campaign_may_have_coupons_of_its_own',
                     'help' => 'off_the_coupons_of_a_campaign_work_at_any_time_like_every_other_so_stop_those_coupons_first',
                 ],
+                CouponsOfAGroup::SWITCH => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'a_coupon_may_be_for_one_group_of_customers',
+                    'help' => 'off_the_form_of_a_coupon_asks_for_no_group_and_a_coupon_that_has_one_stays_its_own',
+                ],
             ],
         ],
 
@@ -755,6 +761,14 @@ class PolicyRegistry
                     'label' => 'invite_customers_to_review_what_they_bought',
                 ],
                 'message_review_invitation_most' => [
+                    'type' => 'int', 'default' => 1, 'min' => 1, 'max' => 50,
+                    'label' => 'the_most_of_these_one_customer_gets_in_seven_days',
+                ],
+                'message_to_a_group' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'let_the_administration_write_to_a_group_of_customers',
+                ],
+                'message_to_a_group_most' => [
                     'type' => 'int', 'default' => 1, 'min' => 1, 'max' => 50,
                     'label' => 'the_most_of_these_one_customer_gets_in_seven_days',
                 ],

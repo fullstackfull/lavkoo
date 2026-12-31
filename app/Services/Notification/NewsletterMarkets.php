@@ -180,6 +180,27 @@ final class NewsletterMarkets
     }
 
     /**
+     * The rows of this shop's list after the one a run stopped at, for a writer that names a reader by the row and keeps no address.
+     *
+     * @return Collection<int, string> the address by the id of its row
+     */
+    public function rowsAfter(string $market, int $rowId): Collection
+    {
+        return $this->onlyTheseMarkets(Subscription::query(), [$market])
+            ->toBase()
+            ->where('id', '>', $rowId)
+            ->orderBy('id')
+            ->pluck('email', 'id')
+            ->map(static fn (?string $email): string => trim((string) $email));
+    }
+
+    /** The address of one row, or null once it has left the list. */
+    public function addressOfTheRow(int $rowId): ?string
+    {
+        return Subscription::query()->whereKey($rowId)->value('email');
+    }
+
+    /**
      * How many addresses each market of this operator holds, whatever market the request was narrowed to, so that the chooser can say it.
      *
      * @return array<string, int>

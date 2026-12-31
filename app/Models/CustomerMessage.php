@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Services\CustomerMessages\MessageKind;
+use App\Services\Marketing\MarketingConsent;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -51,6 +52,12 @@ class CustomerMessage extends Model
         'sent_at' => 'datetime',
         'opened_at' => 'datetime',
     ];
+
+    /** What its reader has to have agreed to first, or null for what they asked for or are owed. The list of the newsletter is asked about the newsletter. */
+    public function purpose(): ?string
+    {
+        return isset($this->facts['subscription']) ? MarketingConsent::PURPOSE_NEWSLETTER : $this->kind->purpose();
+    }
 
     public function customer(): BelongsTo
     {

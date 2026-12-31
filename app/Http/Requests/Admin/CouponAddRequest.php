@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\Coupon;
+use App\Services\Coupon\CouponsOfAGroup;
 use App\Services\CouponService;
 use App\Services\Storefront\CouponCountry;
 use Illuminate\Foundation\Http\FormRequest;
@@ -32,6 +33,7 @@ class CouponAddRequest extends FormRequest
             'title' => 'required',
             'code' => 'required|unique:coupons',
             ...CouponService::whoPaysRules(),
+            ...CouponsOfAGroup::rules(),
             'seller_id' => 'required_if:coupon_type,discount_on_purchase,free_delivery',
             'customer_id' => 'required_if:coupon_type,discount_on_purchase,free_delivery',
             'limit' => ['required_if:coupon_type,discount_on_purchase,free_delivery', ...Coupon::USES_PER_CUSTOMER_RULES],

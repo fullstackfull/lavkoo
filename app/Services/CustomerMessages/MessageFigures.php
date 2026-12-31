@@ -40,6 +40,7 @@ final class MessageFigures
             'had_enough' => translate('the_customer_had_the_highest_number_already'),
             'no_longer_true' => translate('it_was_no_longer_true_when_it_should_leave'),
             'switched_off' => translate('it_was_switched_off_in_the_meantime'),
+            'stopped' => translate('it_was_stopped_before_it_left'),
             'nobody_there' => translate('the_account_is_closed_or_has_no_address'),
             default => translate('the_channel_did_not_take_it'),
         };

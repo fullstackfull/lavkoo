@@ -5,6 +5,7 @@ namespace App\Services\Pos;
 use App\Models\Coupon;
 use App\Services\Commerce\CampaignCoupons;
 use App\Services\Coupon\CouponDiscount;
+use App\Services\Coupon\CouponsOfAGroup;
 use App\Services\Storefront\CouponCountry;
 use App\Utils\OrderManager;
 use Carbon\Carbon;
@@ -148,7 +149,7 @@ final readonly class SellerAppTillCoupon
             soldIn: $soldIn ?? CouponCountry::storeOf(couponId: $coupon->id),
         );
 
-        return $coupon->limit > $uses ? $coupon : null;
+        return $coupon->limit > $uses && CouponsOfAGroup::mayBeUsedBy(coupon: $coupon, customerId: $customerId) ? $coupon : null;
     }
 
     /** @return Builder<Coupon> the coupons of this code whose cost the shop bears, which is every coupon a seller-app counter may look at */

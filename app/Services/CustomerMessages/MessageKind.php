@@ -19,14 +19,8 @@ enum MessageKind: string
     case OrderCancelled = 'order_cancelled';
     case OrderRefunded = 'order_refunded';
     case ReviewInvitation = 'review_invitation';
-    /** One the administration wrote to a group of customers. It is on because somebody pressed send, and counts against the highest number of all. */
+    /** One the administration wrote to a group of customers. */
     case Campaign = 'campaign';
-
-    /** @return list<self> the kinds the shop sends by itself, each behind its switch */
-    public static function sentByThemselves(): array
-    {
-        return array_values(array_filter(self::cases(), static fn (self $kind): bool => $kind !== self::Campaign));
-    }
 
     /** The letters about an order, by the state of the order each one tells. */
     public static function ofTheOrderIn(string $status): ?self

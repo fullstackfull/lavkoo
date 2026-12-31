@@ -3,6 +3,7 @@
 namespace App\Services\CustomerMessages;
 
 use App\Mail\BackInStockMail;
+use App\Mail\NewsletterMail;
 use App\Mail\OrderNewsMail;
 use App\Mail\PriceDropMail;
 use App\Mail\ReviewInvitationMail;
@@ -43,6 +44,7 @@ final class MessagePreview
                 link: url('/'),
                 letter: ['names' => [$name]],
             ), unsubscribeUrl: url('/')),
+            MessageKind::Campaign => new NewsletterMail(title: translate('the_heading_you_write'), text: translate('the_words_you_write'), unsubscribeUrl: url('/')),
             default => new OrderNewsMail(draft: new MessageDraft(
                 title: OrderNews::titleOf(kind: $kind),
                 text: OrderNews::textOf(kind: $kind, order: self::AN_ORDER, amount: webCurrencyConverter(amount: $price)),

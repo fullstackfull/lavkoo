@@ -18,6 +18,7 @@
         "address": "/account-address",
         "seen by": "a customer",
         "forms": [
+            "address-default",
             "address-store"
         ],
         "fields": 19,
@@ -162,9 +163,10 @@
             "order_successfully"
         ],
         "forms": [
+            "account-oder",
             "customer.customer-order-edit-pay-amount"
         ],
-        "fields": 8,
+        "fields": 9,
         "old look": 0,
         "state": "composed",
         "composed": "The order nearest to the door leads as one night stage with its road through the garden; what is over stands on shelves, month by month, with its goods, state and sum.",

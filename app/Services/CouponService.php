@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Coupon;
 use App\Services\Coupon\CouponFigures;
+use App\Services\Coupon\CouponsOfAGroup;
 use App\Services\DiscountShares\DiscountAgreements;
 use App\Services\DiscountShares\DiscountTerms;
 use App\Services\Marketplace\CustomersASellerMayServe;
@@ -159,7 +160,7 @@ class CouponService
             ];
         }
 
-        return $data + CouponCountry::attributesOfNewCoupon(requestedCountry: $request['storefront_country']);
+        return $data + CouponCountry::attributesOfNewCoupon(requestedCountry: $request['storefront_country']) + CouponsOfAGroup::attributesFrom(request: $request);
     }
 
     /**
@@ -221,7 +222,7 @@ class CouponService
             $data['limit'] = 0;
         }
 
-        return $data;
+        return $data + CouponsOfAGroup::attributesFrom(request: $request);
     }
 
     /**

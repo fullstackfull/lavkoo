@@ -453,6 +453,7 @@ class OrderManager
 
         $firstCoupon = Coupon::where(['code' => $couponCode])
             ->forStorefront()
+            ->offeredTo(customerId: $user['id'] ?? null)
             ->where('status', 1)
             ->whereDate('start_date', '<=', date('Y-m-d'))
             ->whereDate('expire_date', '>=', date('Y-m-d'))->first();
@@ -721,6 +722,7 @@ class OrderManager
 
         $firstCoupon = Coupon::where(['code' => $couponCode])
             ->forStorefront()
+            ->offeredTo(customerId: $user['id'] ?? null)
             ->where('status', 1)
             ->whereDate('start_date', '<=', date('Y-m-d'))
             ->whereDate('expire_date', '>=', date('Y-m-d'))->first();

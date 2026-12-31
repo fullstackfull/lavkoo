@@ -28,7 +28,9 @@
             </select>
         </div>
     </div>
-    <div class="k-part__fields">@include('admin-views.coupon.partials._storefront-country', $coupon ? ['coupon' => $coupon] : [])</div>
+    <div class="k-part__fields">@include('admin-views.coupon.partials._storefront-country', $coupon ? ['coupon' => $coupon] : [])
+        @include('admin-views.coupon.partials._group', $coupon ? ['coupon' => $coupon] : [])
+    </div>
 </x-k.part>
 
 <x-k.part :title="translate('the_amounts_of_the_coupon')">

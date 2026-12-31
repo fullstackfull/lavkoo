@@ -7,6 +7,7 @@ use App\Services\CustomerMessages\Kinds\BackInStock;
 use App\Services\CustomerMessages\Kinds\OrderNews;
 use App\Services\CustomerMessages\Kinds\PriceDrop;
 use App\Services\CustomerMessages\Kinds\ReviewInvitation;
+use App\Services\CustomerMessages\Kinds\WordsToAGroup;
 use App\Services\Marketing\MarketingConsent;
 use App\Services\Marketing\MarketingConsentGate;
 use App\Services\Marketing\MarketingMarket;
@@ -99,6 +100,17 @@ final class CustomerMessenger
         }
     }
 
+    /** One message to whoever is trying it out, with no line in the outbox: nothing is counted and nobody's consent is asked, so the caller names who that may be. */
+    public function sample(CustomerMessage $message, MessageRecipient $recipient, string $channel): bool
+    {
+        return $recipient->isReachedBy(channel: $channel) && $this->inTheShopOfTheReader(
+            message: $message,
+            recipient: $recipient,
+            channel: $channel,
+            callback: fn (): bool => $this->sendOver(message: $message, recipient: $recipient, channel: $channel) === true,
+        );
+    }
+
     private function waitsFor(CustomerMessage $message): ?Carbon
     {
         return $message->kind->isMarketing() ? $this->rules->offersWaitUntil(now: now()) : null;
@@ -162,12 +174,13 @@ final class CustomerMessenger
     /** An offer needs the person's own yes, and a rule that asks for it: where nobody is asked yet, no offer of this kind leaves at all. */
     private function mayWrite(CustomerMessage $message, MessageRecipient $recipient, string $channel): bool
     {
-        $purpose = $message->kind->purpose();
+        $purpose = $message->purpose();
         $market = $this->marketOf(message: $message);
 
         return $purpose === null || (
             $this->consent->enabled()
-            && $this->consent->allowsPerson(customerId: $recipient->customerId, email: $recipient->email, market: $market, channel: $channel, purpose: $purpose)
+            && ($this->consent->allowsPerson(customerId: $recipient->customerId, email: $recipient->email, market: $market, channel: $channel, purpose: $purpose)
+                || ($purpose === MarketingConsent::PURPOSE_NEWSLETTER && $this->consent->takesTheListForAYes(customerId: $recipient->customerId, email: (string) $recipient->email, market: $market)))
             && !$this->stop->skips(channel: $channel, type: $message->kind->typeOn(channel: $channel), country: $market)
         );
     }
@@ -180,7 +193,7 @@ final class CustomerMessenger
         if ($draft === null) {
             return null;
         }
-        $opened = $this->through(message: $message, draft: $draft);
+        $opened = $message->exists ? $this->through(message: $message, draft: $draft) : $draft;
 
         return match ($channel) {
             MarketingConsent::CHANNEL_PUSH => $this->push(message: $message, recipient: $recipient, draft: $opened),
@@ -263,7 +276,7 @@ final class CustomerMessenger
 
     private function wayOut(CustomerMessage $message, MessageRecipient $recipient, string $channel): ?string
     {
-        $purpose = $message->kind->purpose();
+        $purpose = $message->purpose();
         if ($purpose === null) {
             return null;
         }
@@ -307,6 +320,7 @@ final class CustomerMessenger
             MessageKind::BackInStock => BackInStock::class,
             MessageKind::PriceDrop => PriceDrop::class,
             MessageKind::ReviewInvitation => ReviewInvitation::class,
+            MessageKind::Campaign => WordsToAGroup::class,
             default => OrderNews::class,
         });
     }

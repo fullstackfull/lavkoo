@@ -1002,6 +1002,7 @@ class SectionDataResolver
     {
         return $this->safely(fn () => \App\Models\Coupon::where('status', 1)
             ->forStorefront()
+            ->offeredTo(customerId: auth('customer')->id())
             ->whereDate('start_date', '<=', date('Y-m-d'))
             ->whereDate('expire_date', '>=', date('Y-m-d'))
             ->whereIn('coupon_type', ['discount_on_purchase', 'free_delivery'])

@@ -29,6 +29,7 @@ final class MessageRules
         'order_cancelled' => ['switch' => 'message_order_cancelled', 'most' => 'message_order_cancelled_most'],
         'order_refunded' => ['switch' => 'message_order_refunded', 'most' => 'message_order_refunded_most'],
         'review_invitation' => ['switch' => 'message_review_invitation', 'most' => 'message_review_invitation_most'],
+        'campaign' => ['switch' => 'message_to_a_group', 'most' => 'message_to_a_group_most'],
     ];
 
     public function __construct(private readonly Policy $policy)
@@ -47,13 +48,13 @@ final class MessageRules
 
     public function isOn(MessageKind $kind): bool
     {
-        return $kind === MessageKind::Campaign || (bool) $this->policy->get(self::switchOf($kind));
+        return (bool) $this->policy->get(self::switchOf($kind));
     }
 
     /** The most messages of this kind one customer gets in {@see DAYS_COUNTED} days. */
     public function most(MessageKind $kind): int
     {
-        return $kind === MessageKind::Campaign ? $this->mostOffers() : $this->policy->int(self::mostOf($kind));
+        return $this->policy->int(self::mostOf($kind));
     }
 
     /** The most a customer gets of everything that is an offer, together. */

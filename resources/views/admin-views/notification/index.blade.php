@@ -19,7 +19,9 @@
     @endphp
     <x-k.area name="messages" script />
     <div class="content container-fluid k-messages">
-        <x-k.page-header :title="translate('send_notification')" :subtitle="translate('one_message_to_every_customer_with_the_app')" />
+        <x-k.page-header :title="translate('send_notification')" :subtitle="translate('one_message_to_every_customer_with_the_app')">
+            <x-slot:actions><x-k.button :href="route('admin.customer-messages.groups.index')" icon="customers">{{ translate('write_to_a_group_instead') }}</x-k.button></x-slot:actions>
+        </x-k.page-header>
 
         <x-k.bench>
             <form action="{{route('admin.notification.index')}}" data-k-needs method="post" enctype="multipart/form-data"
