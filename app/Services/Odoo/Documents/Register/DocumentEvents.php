@@ -98,6 +98,7 @@ final class DocumentEvents implements DeclaresFinancialEvents, StatesFactsOfEven
             'admin_wallet_histories' => 'Nothing writes or reads it.',
             'seller_wallet_histories' => 'Nothing writes or reads it.',
             'approval_requests' => 'What a second person is asked about. The money moves where the approved change writes it.',
+            'odoo_documents' => 'Where a document stands in Odoo. The money stands in the order, the refund or the ledger the document was made of.',
             'legal_entities' => 'The company itself: its numbers are names, not amounts.',
         ];
     }

@@ -292,6 +292,7 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `inventory_pools` | A rule. What it came to stands where it was applied. |
 | `inventory_source_policies` | A rule. What it came to stands where it was applied. |
 | `legal_entities` | The company itself: its numbers are names, not amounts. |
+| `odoo_documents` | Where a document stands in Odoo. The money stands in the order, the refund or the ledger the document was made of. |
 | `odoo_reconciliations` | A comparison of records that have events of their own. |
 | `operational_cost_reconciliations` | A comparison of records that have events of their own. |
 | `payment_routing_rules` | Limits by which a way of paying is offered. |

@@ -1,0 +1,198 @@
+<?php
+
+namespace App\Services\Odoo\Documents\Invoicing;
+
+use App\Enums\Odoo\DocumentKind;
+use App\Enums\Odoo\DocumentState;
+use App\Enums\Odoo\InvoiceIssuer;
+use App\Enums\Odoo\OdooDomain;
+use App\Services\Odoo\Contracts\LinkBook;
+use App\Services\Odoo\Contracts\PolicyBook;
+use App\Services\Odoo\Contracts\TellsOdoo;
+use App\Services\Odoo\Data\LocalRef;
+use App\Services\Odoo\Data\OdooScope;
+use App\Services\Odoo\Data\RemoteRecord;
+use App\Services\Odoo\Data\ShopEvent;
+use App\Services\Odoo\Documents\Data\LineTax;
+use App\Services\Odoo\Documents\Data\PaidLine;
+use App\Services\Odoo\Documents\Data\PaidOrder;
+use App\Services\Odoo\Documents\DayOfAMarket;
+use App\Services\Odoo\Documents\DocumentStep;
+use App\Services\Odoo\Documents\DocumentSwitches;
+use App\Services\Odoo\Documents\DocumentWaits;
+use App\Services\Odoo\Documents\OdooAnswer;
+use App\Services\Odoo\Documents\State\DocumentBook;
+use App\Services\OperationalCosts\Support\Money;
+use App\Services\Storefront\InvoiceNumberAllocator;
+use Illuminate\Support\Facades\DB;
+
+/** One invoice for one sale. What Odoo made of the sales order is tied; only where there is none is one made, as a draft, and posted by a step of its own. */
+class TellsInvoices implements TellsOdoo
+{
+    /** Asked again when the money comes in and when the goods are handed over: the first of the two makes the invoice, the second finds it. */
+    public const HEARS = ['order.paid', 'order.delivered', 'order.edited', 'invoice.asked_again'];
+
+    public const SOLD_BY_THE_COMPANY = 'principal';
+
+    public function __construct(
+        private readonly PaidOrderReader $orders,
+        private readonly MoveLines $lines,
+        private readonly InvoiceSteps $steps,
+        private readonly CustomerThere $customers,
+        private readonly DocumentSwitches $switches,
+        private readonly DocumentBook $book,
+        private readonly LinkBook $links,
+        private readonly PolicyBook $policies,
+        private readonly InvoiceNumberAllocator $numbers,
+    ) {
+    }
+
+    public function domain(): OdooDomain
+    {
+        return OdooDomain::Invoicing;
+    }
+
+    public function hears(): array
+    {
+        return self::HEARS;
+    }
+
+    public function steps(OdooScope $scope, ShopEvent $event): iterable
+    {
+        if (!$this->switches->isOn(ability: DocumentSwitches::DRAFT_INVOICE, scope: $scope)) {
+            return;
+        }
+
+        $of = new LocalRef(type: 'order', id: $event->of->id);
+        try {
+            $order = $this->orders->read(orderId: (int) $of->id);
+            if ($order === null || !$this->isOurs(scope: $scope, order: $order)) {
+                return;
+            }
+            $there = $this->standing(scope: $scope, of: $of, order: $order);
+            if ($there === null) {
+                yield $this->draftOf(scope: $scope, of: $of, order: $order);
+                $there = $this->standing(scope: $scope, of: $of, order: $order);
+            }
+        } catch (DocumentWaits $because) {
+            $this->book->waits(scope: $scope, kind: DocumentKind::Invoice, of: $of, because: $because, orderId: (int) $of->id);
+
+            return;
+        }
+
+        if ($there === null) {
+            return;
+        }
+        $document = $this->book->saw(scope: $scope, kind: DocumentKind::Invoice, of: $of, there: $there, told: $order->total, orderId: $order->id);
+        if ($document->state !== DocumentState::Draft || !$this->switches->isOn(ability: DocumentSwitches::POST_INVOICE, scope: $scope)) {
+            return;
+        }
+
+        yield $this->steps->post(name: 'invoicing.post_invoice', domain: OdooDomain::Invoicing, scope: $scope, of: $of, draft: $there);
+
+        $posted = $this->steps->read(scope: $scope, document: $there->ref);
+        if ($posted !== null) {
+            $this->book->saw(scope: $scope, kind: DocumentKind::Invoice, of: $of, there: $posted, told: $order->total, orderId: $order->id);
+        }
+    }
+
+    /** Whether an invoice of this order is made from here at all. A sale of a marketplace belongs to the channels and a ticket to its session. */
+    private function isOurs(OdooScope $scope, PaidOrder $order): bool
+    {
+        if (!$order->isASale || $order->isFromAMarketplace || ($order->isATillSale && $this->switches->isOn(ability: DocumentSwitches::TILL_SESSIONS, scope: $scope))) {
+            return false;
+        }
+        if ($scope->legalEntityId !== null && $order->legalEntityId !== $scope->legalEntityId) {
+            throw new DocumentWaits(reason: DocumentWaits::COMPANY_IS_ANOTHER);
+        }
+        $startsOn = $this->policies->startsOn($scope, OdooDomain::Invoicing);
+        if ($startsOn === null || substr($order->placedAt, 0, 10) < $startsOn) {
+            return false;
+        }
+        if ($order->isOfASeller && $this->policies->setting($scope, OdooDomain::Invoicing, 'seller_sales') !== self::SOLD_BY_THE_COMPANY) {
+            throw new DocumentWaits(reason: DocumentWaits::SELLER_POLICY_NOT_SET);
+        }
+
+        return $this->issuer(scope: $scope)->makesOneInOdoo();
+    }
+
+    private function issuer(OdooScope $scope): InvoiceIssuer
+    {
+        return InvoiceIssuer::tryFrom((string) $this->policies->setting($scope, OdooDomain::Invoicing, 'issuer')) ?? throw new DocumentWaits(reason: DocumentWaits::NO_ISSUER);
+    }
+
+    /** The invoice that stands there already: the tied one, or the one Odoo made of the sales order, which is tied now. */
+    private function standing(OdooScope $scope, LocalRef $of, PaidOrder $order): ?RemoteRecord
+    {
+        $tied = $this->links->remoteOf($scope, $of, InvoiceSteps::MODEL);
+        if ($tied !== null) {
+            return $this->steps->read(scope: $scope, document: $tied);
+        }
+        $sale = $this->links->remoteOf($scope, $of, 'sale.order');
+        if ($sale === null) {
+            return null;
+        }
+
+        $found = $this->steps->search(scope: $scope, where: [
+            ['move_type', '=', 'out_invoice'], ['state', '!=', 'cancel'], ['company_id', '=', $scope->companyId], ['invoice_line_ids.sale_line_ids.order_id', '=', $sale->id],
+        ]);
+        if (count($found) > 1) {
+            throw new DocumentWaits(reason: DocumentWaits::MORE_THAN_ONE_THERE, about: implode(',', array_map(static fn (RemoteRecord $one): int => $one->ref->id, $found)));
+        }
+        if ($found === []) {
+            return null;
+        }
+        $isTheSame = OdooAnswer::money(record: $found[0], field: 'amount_total')?->equals($order->total) === true
+            && OdooAnswer::id(record: $found[0], field: 'currency_id') === $this->steps->currency(scope: $scope, code: $order->currency);
+        if (!$isTheSame) {
+            throw new DocumentWaits(reason: DocumentWaits::DIFFERS_THERE, about: (string) $found[0]->ref->id);
+        }
+        $this->links->tie($scope, $of, $found[0]->ref, ['amount_total' => $order->total->toStorage()]);
+
+        return $found[0];
+    }
+
+    private function draftOf(OdooScope $scope, LocalRef $of, PaidOrder $order): DocumentStep
+    {
+        $taxes = $this->lines->taxesOf(scope: $scope, order: $order);
+        $number = $this->issuer(scope: $scope) === InvoiceIssuer::Shop ? $this->numbers->of((object) ['id' => $order->id]) : null;
+
+        return $this->steps->draft(
+            name: 'invoicing.create_invoice',
+            domain: OdooDomain::Invoicing,
+            scope: $scope,
+            of: $of,
+            type: 'out_invoice',
+            total: $order->total,
+            currencyId: $this->steps->currency(scope: $scope, code: $order->currency),
+            values: [
+                'partner_id' => $this->customers->of(scope: $scope, customerId: $order->customerId),
+                'journal_id' => $this->steps->journal(scope: $scope, domain: OdooDomain::Invoicing, setting: 'sale_journal'),
+                'invoice_date' => $this->dayOf(order: $order),
+                'invoice_origin' => (string) $order->id,
+                'invoice_line_ids' => $this->lines->of(scope: $scope, order: $order, amounts: array_map(
+                    static fn (PaidLine $line): array => self::whole(line: $line, tax: $taxes[$line->line]),
+                    $order->lines,
+                ), areTiedToTheSale: true),
+            ] + ($number === null ? [] : ['payment_reference' => $number]),
+        );
+    }
+
+    /** @return array{line: PaidLine, quantity: int, net: Money, tax: Money, of: LineTax} */
+    private static function whole(PaidLine $line, LineTax $tax): array
+    {
+        return ['line' => $line, 'quantity' => $line->quantity, 'net' => Money::of($tax->net), 'tax' => Money::of($tax->tax), 'of' => $tax];
+    }
+
+    /** The day of the shop's own number where it gave one, else the first of the two that made it a sale: its money or its goods. */
+    private function dayOf(PaidOrder $order): string
+    {
+        $moments = array_filter([
+            DB::table('order_payment_shares')->where('order_id', $order->id)->min('created_at'),
+            DB::table('order_status_histories')->where('order_id', $order->id)->where('status', 'delivered')->min('created_at'),
+        ]);
+        $issued = $this->numbers->issuedAt((object) ['id' => $order->id]);
+
+        return DayOfAMarket::of(moment: $issued?->toDateTimeString() ?? ($moments === [] ? $order->placedAt : min($moments)), country: $order->country);
+    }
+}

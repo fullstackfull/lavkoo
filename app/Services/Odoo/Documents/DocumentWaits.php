@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Services\Odoo\Documents;
+
+use RuntimeException;
+
+/** A document that cannot be told yet, with a stable reason. It is no failure: nothing was sent, and it is told once the reason is settled. */
+final class DocumentWaits extends RuntimeException
+{
+    public const NO_JOURNAL = 'no_journal';
+    public const NO_ISSUER = 'no_issuer';
+    public const CURRENCY_NOT_THERE = 'currency_not_there';
+    public const CURRENCY_NOT_FROZEN = 'currency_not_frozen';
+    public const CUSTOMER_NOT_TIED = 'customer_not_tied';
+    public const PRODUCT_NOT_TIED = 'product_not_tied';
+    public const SHIPPING_PRODUCT_NOT_SET = 'shipping_product_not_set';
+    public const TAX_NOT_DECIDED = 'tax_not_decided';
+    public const TAX_IS_NOT_WHAT_WAS_CHARGED = 'tax_is_not_what_was_charged';
+    public const DOES_NOT_ADD_UP = 'does_not_add_up';
+    public const SELLER_POLICY_NOT_SET = 'seller_policy_not_set';
+    public const MORE_THAN_ONE_THERE = 'more_than_one_there';
+    public const DIFFERS_THERE = 'differs_there';
+    public const BEFORE_THE_START = 'before_the_start';
+    public const COMPANY_IS_ANOTHER = 'company_is_another';
+
+    public function __construct(public readonly string $reason, public readonly string $about = '')
+    {
+        parent::__construct($about === '' ? $reason : "{$reason}:{$about}");
+    }
+}
