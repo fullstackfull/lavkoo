@@ -26,20 +26,14 @@
         @if ($isTaken)
             <p class="k-rung__taken"><x-k.icon name="check" :size="16" />{{ translate('this_rule_took_it') }}</p>
         @endif
+        @if ($isProved)
+            <details class="mt-2">
+                <summary class="k-btn k-btn--secondary k-btn--sm">{{ translate('edit') }}</summary>
+                @include('admin-views.marketplace.partials._what-is-done-with-a-rule')
+            </details>
+        @endif
     </div>
-    @if ($isProved)<details><summary class="k-btn k-btn--secondary k-btn--sm">{{ translate('edit') }}</summary>@endif
-    <div class="k-rung__tools">
-        <form action="{{ route('admin.marketplace.commission-rules.toggle', $rule->id) }}" method="post">
-            @csrf
-            <input type="hidden" name="is_active" value="{{ $rule->is_active ? 0 : 1 }}">
-            <x-k.step-up :id="'rule-switch-' . $rule->id" action="commission_rate" />
-            <button class="k-btn k-btn--secondary k-btn--sm">{{ $rule->is_active ? translate('disable') : translate('enable') }}</button>
-        </form>
-        <form action="{{ route('admin.marketplace.commission-rules.destroy', $rule->id) }}" method="post">
-            @csrf @method('DELETE')
-            <x-k.step-up :id="'rule-delete-' . $rule->id" action="commission_rate" />
-            <button class="k-btn k-btn--ghost k-btn--sm" data-k-sure="{{ translate('press_again_to_delete') }}" aria-label="{{ translate('delete') }}"><x-k.icon name="trash" :size="16" /></button>
-        </form>
-    </div>
-    @if ($isProved)</details>@endif
+    @if (!$isProved)
+        @include('admin-views.marketplace.partials._what-is-done-with-a-rule')
+    @endif
 </li>
