@@ -175,6 +175,20 @@ class ThePanelsOfTheCardsTest extends TestCase
         $this->assertSame(ProductCardRequest::WAITING, $asked->fresh()->status);
     }
 
+    public function test_an_employee_of_a_seller_who_may_only_look_asks_and_leaves_nothing(): void
+    {
+        $this->allThree();
+        $offer = ProductCardOffer::query()->where('product_id', self::OURS)->sole()->id;
+        $role = DB::table('seller_roles')->insertGetId(['seller_id' => WholeShop::SHOP_ID, 'name' => 'Looks', 'permissions' => json_encode(['products.view']), 'status' => 'active']);
+        $employee = DB::table('seller_staff')->insertGetId(['seller_id' => WholeShop::SHOP_ID, 'seller_role_id' => $role, 'name' => 'Looks', 'email' => 'looks@example.test', 'password' => 'none', 'status' => 'active']);
+
+        $this->asSeller()->withSession(['seller_staff_id' => $employee])->get(self::VENDOR)->assertOk()
+            ->assertDontSee("/offers/$offer/leave", false);
+        $this->withSession(['seller_staff_id' => $employee])->post(self::VENDOR . "/offers/$offer/leave");
+
+        $this->assertSame(1, ProductCardOffer::query()->whereKey($offer)->count());
+    }
+
     public function test_the_app_of_a_seller_reads_the_place_and_why_and_no_figure_of_another(): void
     {
         $this->allThree();

@@ -3,6 +3,7 @@
 namespace Tests\Feature\Catalogue;
 
 use App\Services\ProductCards\ProductCards;
+use App\Services\Storefront\HomeCountry;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
 use Tests\Support\PublicAnswers\WholeShop;
@@ -121,6 +122,20 @@ class AListShowsACardOnceTest extends TestCase
         $answer = $this->answerOfTheApp(path: $list);
         $this->assertSame([self::THEIRS], collect($answer->json('products'))->pluck('id')->all());
         $this->assertNull($answer->json('products.0.card'), 'one offer is no choice');
+    }
+
+    public function test_an_offer_is_shown_only_where_its_product_is_sold(): void
+    {
+        $this->allThree();
+        config(['gcc.storefronts.enabled' => true]);
+        $elsewhere = collect(config('gcc.storefronts.countries'))->keys()->first(static fn (string $country): bool => $country !== HomeCountry::code());
+        DB::table('products')->where('id', self::THEIRS)->update(['storefront_country' => $elsewhere]);
+
+        $answer = $this->answerOfTheApp(path: self::LISTS[0]);
+
+        $this->assertCount(1, $answer->json('products'));
+        $this->assertSame(2, $answer->json('products.0.card.sellers'));
+        $this->assertNotSame(self::THEIRS, $answer->json('products.0.id'));
     }
 
     public function test_an_offer_that_cannot_be_bought_stands_behind_the_ones_that_can(): void
