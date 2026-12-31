@@ -40,6 +40,7 @@ use App\Services\Catalog\ProductAtAGlance;
 use App\Services\Catalog\ShopWindow;
 use App\Services\Catalog\ThoseWhoWait;
 use App\Services\Catalog\WhyItCameBack;
+use App\Services\Catalogue\ProductFacts;
 use App\Services\DigitalProductFileService;
 use App\Services\Fulfillment\ProviderStockOwnership;
 use App\Services\Catalogue\PostedProductFigures;
@@ -206,7 +207,7 @@ class ProductController extends BaseController
         $categories = $this->categoryRepo->getListWhere(filters: ['position' => 0], dataLimit: 'all');
         $subCategory = $this->categoryRepo->getFirstWhere(params: ['id' => $request['sub_category_id']]);
         $subCategoryList = $this->categoryRepo->getListWhere(filters: ['parent_id' => $request['category_id']], dataLimit: 'all');
-        $totalRestockProducts = $this->restockProductRepo->getListWhere(filters: $filters, dataLimit: 'all')->count();
+        $totalRestockProducts = $this->restockProductRepo->getListWhere(filters: $filters, dataLimit: 1)->total();
         return view('vendor-views.product.request-restock-list', compact('restockProducts', 'brands',
             'categories', 'subCategory', 'filters', 'totalRestockProducts', 'subCategoryList'));
     }
@@ -263,6 +264,7 @@ class ProductController extends BaseController
         $savedProduct = $this->productRepo->add(data: $dataArray);
         $this->productRepo->addRelatedTags(request: $request, product: $savedProduct);
         $this->translationRepo->add(request: $request, model: 'App\Models\Product', id: $savedProduct->id);
+        app(ProductFacts::class)->keepWhatWasPosted(request: $request, productId: $savedProduct->id);
         $this->updateProductAuthorAndPublishingHouse(request: $request, product: $savedProduct);
 
         // Digital Product Variation
@@ -352,6 +354,7 @@ class ProductController extends BaseController
         }
         $this->productRepo->addRelatedTags(request: $request, product: $product);
         $this->translationRepo->update(request: $request, model: 'App\Models\Product', id: $id);
+        app(ProductFacts::class)->keepWhatWasPosted(request: $request, productId: $id);
 
         self::getDigitalProductUpdateProcess($request, $product);
 
@@ -1019,7 +1022,9 @@ class ProductController extends BaseController
             return back()->withInput($request->only(SellerMarketScope::REQUEST_FIELD))->with('sheetRefusal', ['said' => $dataArray['message'], 'faults' => array_slice($dataArray['faults'] ?? [], 0, 200)]);
         }
 
-        app(InventoryService::class)->recordWhatAnImportBrought(productIds: $this->productRepo->addArrayAndGetIds(data: $dataArray['products']));
+        $importedProductIds = $this->productRepo->addArrayAndGetIds(data: $dataArray['products']);
+        app(InventoryService::class)->recordWhatAnImportBrought(productIds: $importedProductIds);
+        app(ProductFacts::class)->keepWhatASheetBrought(productIds: $importedProductIds, rows: $dataArray['productsFacts']);
         ToastMagic::success($dataArray['message']);
         return back();
     }

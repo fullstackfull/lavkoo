@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\LazyCollection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionProperty;
 use Tests\Support\BootsTheStorefront;
@@ -101,7 +102,7 @@ class StorefrontCacheFillTest extends TestCase
     #[DataProvider('addresses')]
     public function test_the_storefront_caches_are_filled_for_a_request_the_models_do_not_take_for_a_panel_only(string $url, array $server): void
     {
-        $this->bootForAWebRequestAt($url, $server);
+        $this->aPageIsDrawnAt($url, $server);
 
         $this->assertSame([], $this->errorsLoggedByTheBoot, 'the boot failed on the tables of this test, so a skipped storefront branch could not be told from a failed one');
         $this->assertSame(!RequestArea::isPanel(), $this->storefrontBranchHasRun(), "{$url}: the boot and the models must take the request for the same thing");
@@ -110,7 +111,7 @@ class StorefrontCacheFillTest extends TestCase
     #[DataProvider('addresses')]
     public function test_no_cache_the_shoppers_read_holds_a_review_that_is_not_approved(string $url, array $server): void
     {
-        $this->bootForAWebRequestAt($url, $server);
+        $this->aPageIsDrawnAt($url, $server);
 
         $this->assertSame([], $this->errorsLoggedByTheBoot);
         $this->assertSame([], $this->reviewsInTheCategoryTreeThatAreNotApproved(), "{$url}: the cached category tree carries a review nobody approved");
@@ -119,10 +120,22 @@ class StorefrontCacheFillTest extends TestCase
     #[DataProvider('addresses')]
     public function test_no_entry_of_the_shared_cache_holds_the_text_of_a_review_that_is_not_approved(string $url, array $server): void
     {
-        $this->bootForAWebRequestAt($url, $server);
+        $this->aPageIsDrawnAt($url, $server);
 
         $this->assertSame([], $this->errorsLoggedByTheBoot);
         $this->assertSame([], $this->cacheKeysHoldingTheUnapprovedReview(), "{$url}: a cache every shopper reads holds the text of a review nobody approved");
+    }
+
+    /** An answer to an app tells its views of the shop only once one is drawn, and a list of the frame is read by the page that shows it: here all are. */
+    private function aPageIsDrawnAt(string $url, array $server): void
+    {
+        $this->bootForAWebRequestAt($url, $server);
+        View::make('errors.404');
+        foreach (View::shared('web_config', []) as $shown) {
+            if ($shown instanceof LazyCollection) {
+                $shown->all();
+            }
+        }
     }
 
     private function storefrontBranchHasRun(): bool

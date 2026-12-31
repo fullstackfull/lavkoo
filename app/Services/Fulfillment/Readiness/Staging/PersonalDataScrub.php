@@ -94,6 +94,7 @@ final class PersonalDataScrub
             new ScrubTable('support_ticket_convs', ['customer_message' => $text(''), 'admin_message' => $text(''), 'attachment' => $emptyList]),
             new ScrubTable('reviews', ['comment' => $text(''), 'attachment' => $emptyList]),
             new ScrubTable('review_replies', ['reply_text' => $text('')]),
+            new ScrubTable('product_questions', ['question' => $text(''), 'answer' => $text('')]),
             // What a person wrote about themselves and what they were told about it; and no link into a page works in a copy.
             new ScrubTable('profile_change_requests', ['content' => $emptyList, 'reason' => $nothing]),
             new ScrubTable('profile_applications', ['f_name' => $text('Person'), 'l_name' => $text('Asking'), 'email' => $email('asking'), 'networks' => $nothing, 'says' => $nothing]),
@@ -138,6 +139,7 @@ final class PersonalDataScrub
             new ScrubTable('seller_webhook_deliveries', ['payload' => $emptied, 'response_body' => $text('')]),
             new ScrubTable('approval_requests', ['payload' => $emptied, 'request_note' => $text(''), 'decision_note' => $text('')]),
             new ScrubTable('approval_decisions', ['actor_name' => $text(''), 'note' => $text('')]),
+            new ScrubTable('long_sheets', ['address' => $text(''), 'address_hash' => $text(''), 'asked_with' => $emptied]),
             new ScrubTable('audit_logs', ['actor_name' => $text(''), 'before' => $emptied, 'after' => $emptied, 'context' => $emptied, 'ip_address' => $text(''), 'user_agent' => $text('')]),
         ];
     }

@@ -23,10 +23,10 @@ namespace App\Services\Search;
  * Normalisation folds each group to one representative. It is applied to BOTH the stored value and
  * the query, so the comparison is symmetric: neither side has to be spelled "correctly".
  *
- * Deliberately not a stemmer. Arabic stemming (stripping ال, plural forms, verb patterns) changes
- * meaning often enough to lose results, and the failure mode is silent. Character folding is
- * conservative and reversible in intent: it never merges two words a reader would consider
- * different.
+ * Deliberately not a stemmer. Arabic stemming (plural forms, verb patterns) changes meaning often
+ * enough to lose results, and the failure mode is silent. Character folding is conservative and
+ * reversible in intent: it never merges two words a reader would consider different. The one thing
+ * taken off is the article, and only beside the word as it was written: see bare().
  *
  * Latin text passes through lowercased and otherwise untouched but for œ and æ, so a mixed catalogue — this one is
  * "MEDEE RETINOL 30 ml" alongside "ميدي ريتينول ٣٠ مل" — works from one code path.
@@ -105,6 +105,21 @@ class ArabicTextNormalizer
             explode(' ', $normalized),
             static fn (string $term): bool => $term !== ''
         )));
+    }
+
+    /** The word without the Arabic article and what is written together with it: "للبشره" and "البشره" are both "بشره". */
+    public function bare(string $word): string
+    {
+        return preg_replace('/^(?:[وفبك]?ال|لل)(?=\p{Arabic}{3})/u', '', $word) ?? $word;
+    }
+
+    /** A normalised text followed by those of its words that are written with an article, without it: either way of asking finds it. */
+    public function withBareWords(string $normalized): string
+    {
+        $words = explode(' ', $normalized);
+        $bare = array_diff(array_unique(array_map($this->bare(...), $words)), $words);
+
+        return trim($normalized . ' ' . implode(' ', $bare));
     }
 
     /** Whether the text contains Arabic script — used to decide which fields are worth searching. */

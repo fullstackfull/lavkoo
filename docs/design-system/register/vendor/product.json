@@ -11,7 +11,7 @@
             "vendor.products.add"
         ],
         "tables": 1,
-        "fields": 52,
+        "fields": 54,
         "uploads": 5,
         "old look": 0,
         "state": "composed",
@@ -65,7 +65,7 @@
             "vendor.products.take-back-the-change"
         ],
         "tables": 1,
-        "fields": 52,
+        "fields": 54,
         "uploads": 5,
         "old look": 0,
         "state": "composed",

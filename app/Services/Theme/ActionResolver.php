@@ -125,7 +125,8 @@ class ActionResolver
             $head === 'flash-deals' && $tail !== null
                 => ['type' => self::CAMPAIGN, 'id' => (int) $tail, 'campaign' => 'flash_deal', 'url' => $link],
 
-            $head === 'searched-products'
+            // The page of the results, and the address links were composed with before it: that one is the website's list under the search box.
+            $head === 'searched-products' || ($head === 'products' && ($query['data_from'] ?? '') === 'search' && ($query['name'] ?? $query['search'] ?? '') !== '')
                 => ['type' => self::SEARCH, 'query' => (string) ($query['name'] ?? $query['search'] ?? ''), 'url' => $link],
 
             // A composed page. The prefix is what keeps it out of the product and category

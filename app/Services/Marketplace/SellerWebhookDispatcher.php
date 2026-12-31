@@ -132,7 +132,7 @@ class SellerWebhookDispatcher
                     'status' => SellerWebhookDelivery::STATUS_PENDING,
                 ]);
 
-                DeliverSellerWebhook::dispatch($delivery->id);
+                DeliverSellerWebhook::dispatch($delivery->id)->afterCommit();
             }
 
             return $webhooks->count();

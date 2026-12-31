@@ -208,3 +208,7 @@ body.v2-active .k-land-of-it > input[class] { padding-inline-start: 56px; }
 @media (hover: none), (max-width: 767px) { .k-making .spartan_item_wrapper .drop-label > h6 { font-size: 0 !important; > .text-info { font-size: 13px; } } }
 @media (max-width: 767px) { .k-lands { --k-choice: 140px; } }
 .k-stage__brand[hidden] { display: none; }
+
+// what the product tells: answers to touch, and a text beside its translations
+.k-factpicks { display: flex; flex-wrap: wrap; gap: 8px; }
+.k-factwords { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; }

@@ -3,6 +3,7 @@
 namespace App\View\Composers;
 
 use App\Models\Product;
+use App\Services\Catalogue\ProductQuestions;
 use App\Services\Checkout\WholeCoins;
 use App\Services\Seo\SeoMetaResolver;
 use App\Services\Seo\SeoTagRenderer;
@@ -34,6 +35,7 @@ class ProductSeoSupplementComposer
         private readonly SeoTagRenderer        $tags,
         private readonly StructuredDataBuilder $schema,
         private readonly StorefrontSeo         $storefront,
+        private readonly ProductQuestions      $questions,
     )
     {
     }
@@ -79,7 +81,9 @@ class ProductSeoSupplementComposer
     private function renderSchema(Product $product): string
     {
         try {
-            return $this->tags->renderJsonLd($this->schema->product($this->schemaDataFor($product)));
+            return $this->tags->renderJsonLd($this->schema->product($this->schemaDataFor($product))) . $this->tags->renderJsonLd($this->schema->questions(
+                answered: $this->questions->areOn() ? array_map($this->questions->told(...), $this->questions->shownOf(productId: $product->id, many: 30)->items()) : [],
+            ));
         } catch (\Throwable) {
             return '';
         }

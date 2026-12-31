@@ -219,6 +219,17 @@
     });
 
     // ---- the colours: each chosen one with its name, the rest in a box that opens. The list of the form keeps the answer.
+    onStart('[data-k-facts-of-it]', (part) => {
+        const department = document.getElementById('category_id');
+        const follow = () => {
+            const lines = [...part.querySelectorAll('[data-k-told-in]')];
+            lines.forEach((line) => { const only = JSON.parse(line.dataset.kToldIn); line.hidden = only.length > 0 && !only.includes(Number(department.value)); });
+            part.hidden = lines.every((line) => line.hidden);
+        };
+        $(department).on('change', follow);
+        follow();
+    });
+
     onStart('[data-k-swatches]', (host) => {
         const select = host.querySelector('select');
         select.classList.add('k-is-spoken-for');

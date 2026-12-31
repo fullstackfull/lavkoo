@@ -43,6 +43,7 @@ use App\Services\Catalog\LeastMargin;
 use App\Services\Catalog\PriceAsItIsMet;
 use App\Services\Catalog\ProductAtAGlance;
 use App\Services\Catalog\ProductShelf;
+use App\Services\Catalogue\ProductFacts;
 use App\Services\DigitalProductFileService;
 use App\Services\Fulfillment\ProductFormProviderSelection;
 use App\Services\Fulfillment\ProviderStockOwnership;
@@ -249,6 +250,7 @@ class ProductController extends BaseController
         $savedProduct = $this->productRepo->add(data: $dataArray);
         $this->productRepo->addRelatedTags(request: $request, product: $savedProduct);
         $this->translationRepo->add(request: $request, model: 'App\Models\Product', id: $savedProduct->id);
+        app(ProductFacts::class)->keepWhatWasPosted(request: $request, productId: $savedProduct->id);
         $this->updateProductAuthorAndPublishingHouse(request: $request, product: $savedProduct);
 
         $digitalFileArray = $service->getAddProductDigitalVariationData(request: $request, product: $savedProduct);
@@ -447,6 +449,7 @@ class ProductController extends BaseController
         }
         $this->productRepo->addRelatedTags(request: $request, product: $product);
         $this->translationRepo->update(request: $request, model: 'App\Models\Product', id: $id);
+        app(ProductFacts::class)->keepWhatWasPosted(request: $request, productId: $id);
 
         self::getDigitalProductUpdateProcess($request, $product);
 
@@ -1096,6 +1099,7 @@ class ProductController extends BaseController
         }
         $importedProductIds = $this->productRepo->addArrayAndGetIds(data: $dataArray['products']);
         app(InventoryService::class)->recordWhatAnImportBrought(productIds: $importedProductIds);
+        app(ProductFacts::class)->keepWhatASheetBrought(productIds: $importedProductIds, rows: $dataArray['productsFacts']);
         $productTaxIds = array_combine($importedProductIds, $dataArray['productsTax']);
         $SystemTaxVat = SystemTaxSetup::where('is_active', 1)->where('is_default', 1)->first();
 

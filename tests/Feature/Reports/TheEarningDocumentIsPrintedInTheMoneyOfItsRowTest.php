@@ -102,6 +102,28 @@ class TheEarningDocumentIsPrintedInTheMoneyOfItsRowTest extends ApiAddressTestCa
         );
     }
 
+    /** @return iterable<string, array{0: string, 1: int}> how the store holds its money, and the lines the two sales then are */
+    public static function howAnUnrecordedSaleIsPrinted(): iterable
+    {
+        yield 'as the recorded one is, in a store of one currency' => ['single_currency', 1];
+        yield 'at a rate of today, in a store that converts' => ['multi_currency', 2];
+    }
+
+    #[DataProvider('howAnUnrecordedSaleIsPrinted')]
+    public function test_a_sale_that_records_no_currency_stands_with_the_shops_own_where_both_are_one_money(string $model, int $lines): void
+    {
+        $this->setSetting('currency_model', $model);
+        $this->thePlatformSells(orderId: 101, amount: 90, commission: 4, money: self::NOTHING_RECORDED);
+        $this->thePlatformSells(orderId: 102, amount: 10, commission: 1, money: self::RIYALS);
+
+        $shown = $this->linesOfTheScreen();
+
+        $this->assertCount($lines, $shown);
+        if ($lines === 1) {
+            $this->assertSame(["100.00\u{00A0}SAR", "5.00\u{00A0}SAR"], array_slice($this->documentOf($shown[0]), 0, 2));
+        }
+    }
+
     public function test_a_currency_that_is_no_code_and_a_rate_that_is_no_number_are_refused(): void
     {
         $this->openThePanel(of: 'admin');

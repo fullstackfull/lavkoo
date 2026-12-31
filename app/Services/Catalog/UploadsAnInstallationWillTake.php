@@ -35,7 +35,7 @@ use Illuminate\Http\UploadedFile;
  * and the seller app says only that the type is unsupported, or, on a demo installation, that a ZIP cannot be uploaded there.
  * Which sentence a seller should read is the owner's wording decision, not this change's. What this change does fix is where the
  * demo half of it is read from: the extension list itself grows by `config('app.mode')`, while the six ladders asked
- * `env('APP_MODE', 'dev')`, so on a demo installation with its config cached -- where `env()` answers null -- the ZIP was refused
+ * the environment for APP_MODE, so on a demo installation with its config cached -- where `env()` answers null -- the ZIP was refused
  * and the seller was told instead that the type was unsupported. The sentence now comes from the source the refusal comes from.
  *
  * The size is compared in kilobytes because that is the unit `getFileUploadMaxSize(unit: 'kb')` answers in, and the extension is

@@ -11,7 +11,6 @@ use App\Models\Shop;
 use App\Models\Admin;
 use App\Models\BusinessSetting;
 use App\Models\Category;
-use App\Models\Color;
 use App\Models\Coupon;
 use App\Models\Currency;
 use App\Models\NotificationMessage;
@@ -22,6 +21,7 @@ use App\Services\Documents\Paper;
 use App\Services\Localization\AmountInWords;
 use App\Traits\CommonTrait;
 use App\Models\User;
+use App\Services\Catalog\NamesOfTheColours;
 use App\Services\Catalog\ProductAsOthersReadIt;
 use App\Services\Identity\SignInOfAnApp;
 use App\Services\Money\MoneyRules;
@@ -109,7 +109,7 @@ class Helpers
         // so ONE product with no colours took the whole listing endpoint down with a 500. A product
         // without colours has no colours, not no listing.
         $colors = is_array($data['colors']) ? $data['colors'] : (json_decode($data['colors'] ?? '') ?: []);
-        $query_data = Color::whereIn('code', $colors)->pluck('name', 'code')->toArray();
+        $query_data = app(NamesOfTheColours::class)->of(codes: $colors ?? []);
         $color_process = [];
         foreach ($query_data as $key => $color) {
             $color_process[] = array(
@@ -174,7 +174,7 @@ class Helpers
         if (isset($data['colors'])) {
             $colors = is_array($data['colors']) ? $data['colors'] : json_decode($data['colors']);
         }
-        $queryData = Color::whereIn('code', $colors)->pluck('name', 'code')->toArray();
+        $queryData = app(NamesOfTheColours::class)->of(codes: $colors ?? []);
         $colorProcess = [];
         foreach ($queryData as $key => $color) {
             $colorProcess[] = [

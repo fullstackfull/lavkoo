@@ -6,6 +6,7 @@ use App\Models\ExperiencePage;
 use App\Models\Theme;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
+use App\Services\Settings\TablesOfTheShop;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Theme\StorefrontThemeRenderer;
@@ -136,6 +137,7 @@ trait BuildsThemeWorld
     protected function forgetWhatTheThemeResolverLearnt(): void
     {
         $this->app->forgetInstance(StorefrontThemeResolver::class);
+        $this->app->make(TablesOfTheShop::class)->forget();
     }
 
     protected function switchStorefrontThemesOn(): void

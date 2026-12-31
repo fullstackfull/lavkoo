@@ -1,0 +1,16 @@
+@import "../mixins";
+// What a product tells in fields of its own and what was asked about it: both stand below the first screen, so the page does not wait for this sheet.
+
+// what it tells in fields of its own: the name at the start, the words beside it
+body.lk .lk-told { display: grid; gap: 0; max-width: 70ch; margin: 0 0 28px; > div { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr); gap: 6px 24px; padding: 16px 0; border-block-end: 1px solid var(--lk-border); } dt { font-weight: 700; } dd { margin: 0; line-height: 1.85; white-space: pre-line; overflow-wrap: anywhere; } }
+body.lk .lk-told__choices { display: flex; flex-wrap: wrap; gap: 8px; white-space: normal; > span { padding: 4px 16px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--lk-border); font-size: 15px; font-weight: 600; } }
+@media (max-width: 575px) { body.lk .lk-told > div { grid-template-columns: minmax(0, 1fr); } }
+
+// ---- what was asked about it ----------------------------------------------------------------------------------------------------------------------------
+body.lk .lk-asked { display: grid; gap: 0; max-width: 70ch; justify-items: start;
+  &__one { width: 100%; padding: 18px 0; border-block-end: 1px solid var(--lk-border); > summary { display: flex; align-items: flex-start; gap: 12px; min-height: 28px; cursor: pointer; list-style: none; &::-webkit-details-marker { display: none; }
+      &::after { content: ""; flex: none; width: 9px; height: 9px; margin: 8px 4px 0; margin-inline-start: auto; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; } } &[open] > summary::after { transform: rotate(225deg); }
+    h3 { margin: 0; font-size: calc(17px * var(--lk-scale, 1)); font-weight: 700; line-height: 1.6; } p { margin: 10px 0 8px; line-height: 1.85; white-space: pre-line; overflow-wrap: anywhere; } small { color: var(--lk-muted-text); font-size: calc(14px * var(--lk-scale, 1)); } }
+  &__ask { display: grid; justify-items: start; gap: 14px; width: 100%; margin-top: 24px; .lk-field { width: 100%; } } > .lk-btn { margin-top: 24px; }
+  &__beware { margin: 22px 0 0; color: var(--lk-muted-text); font-size: calc(14px * var(--lk-scale, 1)); line-height: 1.7; } }
+@media (prefers-reduced-motion: reduce) { body.lk .lk-asked__one > summary::after { transition: none; } }

@@ -31,17 +31,23 @@ class ProductSheet
     /** The line of a sheet its first product stands in: the names of the columns stand above it. */
     private const FIRST_LINE = 2;
 
+    public static function hasToBeFilled(string $column): bool
+    {
+        return array_key_exists($column, self::COLUMNS) && !in_array($column, self::MAY_STAY_EMPTY, true);
+    }
+
     /**
      * @param  iterable<int, array<string, mixed>>  $rows  the products of the sheet, each by the names of the columns
+     * @param  list<string>  $more  further columns the shop has a place for; they may be missing and may stay empty
      * @return list<array{line: int, column: string, isKnown: bool, product: string}> every cell that has to be filled and is empty, and every column the sheet has no place for or lacks, in reading order
      */
-    public static function faults(iterable $rows): array
+    public static function faults(iterable $rows, array $more = []): array
     {
         $faults = [];
         $line = self::FIRST_LINE;
         foreach ($rows as $row) {
             foreach ($row as $column => $cell) {
-                if ($column === '') {
+                if ($column === '' || in_array($column, $more, true)) {
                     continue;
                 }
                 $isKnown = array_key_exists($column, self::COLUMNS);

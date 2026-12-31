@@ -147,16 +147,7 @@ class IosPanel extends MobileAppPanel
                         . ' neither: the first request an app makes arrives long after its screen is up, so no arrival time'
                         . ' here is a start-up time.',
                 ),
-                'crash_diagnostics' => Metric::notConfigured(
-                    source: 'monitoring_error_groups, monitoring_errors',
-                    remedy: 'Both tables already carry platform, app_version, release, fingerprint and stack_trace and nothing'
-                        . ' in this build writes either. A crash-report endpoint — fed by MetricKit crash diagnostics, which'
-                        . ' arrive on the device already symbolicated — would group app crashes the same way server'
-                        . ' exceptions are grouped.',
-                    note: 'Crashes are counted, never described. The app-health ingest deliberately accepts three integers and'
-                        . ' stores no stack trace, device model or user id, so this page can say that a release is crashing'
-                        . ' and can never say why.',
-                ),
+                'crash_diagnostics' => $this->crashDiagnostics(),
                 'app_hangs' => Metric::notConfigured(
                     source: 'monitoring_series (app.health.anrs)',
                     remedy: 'Report hangs into the counter that already exists — POST {"platform":"ios","app_version":"…","anrs":N}'

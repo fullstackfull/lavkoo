@@ -41,3 +41,30 @@
     @include('admin-views.analytics.sections._breakdown', ['breakdown' => $data['terms'], 'title' => translate('what_customers_searched_for'), 'label' => translate('term'), 'dimension' => 'search_term', 'counts' => 'events', 'counted' => translate('searches'), 'showVisitors' => true, 'showEngagement' => false, 'showOrders' => false, 'showRevenue' => false])
 </div>
 @endif
+@if ($data['words'] ?? null)
+<form action="{{ route('admin.analytics.search-words') }}" method="post" class="k-pane k-sheet">
+    @csrf
+    @if ($data['words']['unanswered'] !== [])
+        <fieldset>
+            <legend>{{ translate('what_did_they_mean') }}</legend>
+            @foreach ($data['words']['unanswered'] as $place => $word)
+                <x-k.line :label="$word" :for="'same-' . $place" kind="middle">
+                    <input type="hidden" name="same[{{ $place }}][word]" value="{{ $word }}">
+                    <input type="text" class="k-input" id="same-{{ $place }}" name="same[{{ $place }}][as]" value="{{ old("same.$place.as") }}" maxlength="191" placeholder="{{ translate('the_word_this_shop_uses_for_it') }}">
+                </x-k.line>
+            @endforeach
+        </fieldset>
+    @endif
+    <fieldset>
+        <legend>{{ translate('how_the_search_understands_words') }}</legend>
+        <x-k.field :label="translate('words_that_mean_the_same')" name="equal_words" :hint="translate('one_line_for_each_group_with_an_equals_sign_between_the_words')" :error="$errors->first('equal_words') ?: null">
+            <textarea class="k-input" id="equal_words" name="equal_words" rows="4" dir="auto" maxlength="30000">{{ old('equal_words', $data['words']['equal_words']) }}</textarea>
+        </x-k.field>
+        <x-k.line :label="translate('forgive_one_wrong_letter')" for="forgives_a_letter" kind="switch" :hint="translate('only_where_the_word_as_it_was_typed_finds_nothing')">
+            <input type="hidden" name="forgives_a_letter" value="0">
+            <label class="switcher"><input type="checkbox" class="switcher_input" id="forgives_a_letter" name="forgives_a_letter" value="1" @checked(old('forgives_a_letter', $data['words']['forgives_a_letter']))><span class="switcher_control"></span></label>
+        </x-k.line>
+    </fieldset>
+    <x-k.save><button class="k-btn k-btn--primary">{{ translate('save') }}</button></x-k.save>
+</form>
+@endif

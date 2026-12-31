@@ -26,10 +26,12 @@ use App\Http\Controllers\Vendor\DeliveryMan\EmergencyContactController;
 use App\Http\Controllers\Vendor\NotificationController;
 use App\Http\Controllers\Vendor\Order\OrderEditController;
 use App\Http\Controllers\Vendor\Order\ReturnedGoodsController;
+use App\Http\Controllers\Vendor\LongSheetController;
 use App\Http\Controllers\Vendor\POS\CartController;
 use App\Http\Controllers\Vendor\POS\POSController;
 use App\Http\Controllers\Vendor\POS\POSOrderController;
 use App\Http\Controllers\Vendor\Product\ProductController;
+use App\Http\Controllers\Vendor\ProductQuestionController;
 use App\Http\Controllers\Vendor\ProfileController;
 use App\Http\Controllers\Vendor\Promotion\ClearanceSaleController;
 use App\Http\Controllers\Vendor\Promotion\PlatformOfferController;
@@ -254,6 +256,10 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                     Route::get(Review::EXPORT[URI], 'exportList')->name('export');
                     Route::post(Review::REVIEW_REPLY[URI], 'addReviewReply')->name('add-review-reply');
                 });
+                Route::controller(ProductQuestionController::class)->prefix('questions')->name('questions.')->group(function () {
+                    Route::get('/', 'index')->name('index');
+                    Route::post('{id}', 'answer')->whereNumber('id')->name('answer');
+                });
             });
 
             // A seller's coupon is typed, read and re-typed in the money of the market they work in, and offered by that market's
@@ -310,6 +316,11 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
 
             Route::group(['prefix' => 'notification', 'as' => 'notification.'], function () {
                 Route::post('index', [NotificationController::class, 'getNotificationModalView'])->name('index');
+            });
+
+            Route::controller(LongSheetController::class)->prefix('long-sheets')->name('long-sheets.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('{id}', 'download')->whereNumber('id')->name('download');
             });
 
             /* DeliveryMan */

@@ -58,20 +58,16 @@ class InhouseShopController extends BaseController
         $freeDeliveryStatus = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'free_delivery_status']);
         $freeDeliveryOverAmount = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'free_delivery_over_amount']);
         $shop = getInHouseShopConfig();
-        $allProductids = $this->productRepo->getListWithScope(filters: ['added_by' => 'in_house'], dataLimit: 'all')->pluck('id')->toArray();
+        $totalProducts = $this->productRepo->getListWithScope(filters: ['added_by' => 'in_house'], dataLimit: 1)->total();
 
         $filters = [
             'order_status' => 'all',
             'filter' => 'admin',
             'seller_id' => 'all',
         ];
-        $totalOrders = $this->orderRepo->getListWhere(filters: $filters, dataLimit: 'all')->count();
+        $totalOrders = $this->orderRepo->getListWhere(filters: $filters, dataLimit: 1)->total();
 
-        $totalReviews = $this->reviewRepo->getListWhereIn(filters: [
-            'seller_is' => 'admin',
-        ], whereInFilters: [
-            'product_id' => !empty($allProductids) ? $allProductids : [null],
-        ], dataLimit: 'all')->count();
+        $totalReviews = $this->reviewRepo->getTotalAndAverage(filters: ['product_user_id' => '0'])['total'];
 
         $data = [
             'temporaryClose' => $temporaryClose,
@@ -81,7 +77,7 @@ class InhouseShopController extends BaseController
             'minimumOrderAmount' => $minimumOrderAmount,
             'freeDeliveryStatus' => $freeDeliveryStatus,
             'freeDeliveryOverAmount' => $freeDeliveryOverAmount,
-            'totalProducts' => count($allProductids),
+            'totalProducts' => $totalProducts,
             'totalOrders' => $totalOrders,
             'totalReviews' => $totalReviews,
             'shop' => $shop,

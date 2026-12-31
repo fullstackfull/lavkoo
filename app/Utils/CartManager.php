@@ -477,8 +477,6 @@ class CartManager
         session()->forget('order_id');
         session()->forget('cart_group_id');
         session()->forget('order_note');
-
-        cacheRemoveByType(type: 'carts');
     }
 
     /**
@@ -925,8 +923,6 @@ class CartManager
 
     public static function add_to_cart($request, $from_api = false): array
     {
-        cacheRemoveByType(type: 'carts');
-
         $product = Product::active()->with(['digitalVariation', 'clearanceSale' => function ($query) {
             return $query->active();
         }])->where(['id' => $request['id']])->first();
@@ -976,8 +972,6 @@ class CartManager
 
     public static function update_cart_qty($request): array
     {
-        cacheRemoveByType(type: 'carts');
-
         $user = Helpers::getCustomerInformation($request);
         $guest_id = session('guest_id') ?? app(GuestIdentifier::class)->idNamedByTheCaller($request->guest_id);
         $status = 1;

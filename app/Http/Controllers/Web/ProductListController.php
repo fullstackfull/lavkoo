@@ -11,6 +11,8 @@ use App\Models\FlashDealProduct;
 use App\Models\PublishingHouse;
 use App\Models\StockClearanceSetup;
 use App\Services\Catalogue\PriceFilter;
+use App\Services\Catalogue\ProductFilterChoices;
+use App\Services\Catalogue\ProductFilters;
 use App\Traits\LeavesAMissingPage;
 use App\Utils\BrandManager;
 use App\Utils\CategoryManager;
@@ -269,8 +271,7 @@ class ProductListController extends Controller
         $activeBrands = BrandManager::getActiveBrandWithCountingAndPriorityWiseSorting();
 
         $data = self::getProductListRequestData(request: $request);
-        $productListData = ProductManager::getProductListData(request: $request);
-        $products = $productListData->paginate(20)->appends($data);
+        $products = ProductManager::getProductListPage(request: $request, perPage: 20)->appends($data);
 
         // Analytics. Every product list in the storefront — search, category, brand, offers, the
         // ajax filter refresh — comes through here, which is also the only place the RESULT COUNT
@@ -299,6 +300,7 @@ class ProductListController extends Controller
         return view(VIEW_FILE_NAMES['products_view_page'], [
             'pageTitleContent' => $pageTitle ?? translate('products'),
             'products' => $products,
+            'filterChoices' => app(ProductFilterChoices::class)->ofTheListAt(request: $request),
             'data' => $data,
             'activeBrands' => $activeBrands,
             'categories' => $categories,
@@ -393,7 +395,7 @@ class ProductListController extends Controller
             'search_category_value' => $request['search_category_value'],
             'product_name' => $request['product_name'],
             'page' => $request['page'] ?? 1,
-        ] + array_filter($request->only(keys: ['brand_ids', 'category_ids', 'sub_category_ids', 'sub_sub_category_ids', 'author_ids', 'publishing_house_ids', 'ratings']));
+        ] + array_filter($request->only(keys: ['brand_ids', 'category_ids', 'sub_category_ids', 'sub_sub_category_ids', 'author_ids', 'publishing_house_ids', 'ratings', ...ProductFilters::NAMES]));
     }
 
     public function getFlashDealsView(Request $request, $id): View|RedirectResponse|JsonResponse
@@ -418,9 +420,7 @@ class ProductListController extends Controller
         $categories = CategoryManager::getCategoriesWithCountingAndPriorityWiseSorting(dataForm: 'flash-deals');
         $activeBrands = BrandManager::getActiveBrandWithCountingAndPriorityWiseSorting();
 
-        $productListData = ProductManager::getProductListData(request: $request, type: 'flash-deals');
-        $ratings = self::getProductsRatingOneToFiveAsArray(productQuery: $productListData);
-        $products = $productListData->paginate(20)->appends($data);
+        $products = ProductManager::getProductListPage(request: $request, perPage: 20, type: 'flash-deals')->appends($data);
         $getProductIds = $products->pluck('id')->toArray();
 
         $allProductsColorList = ProductManager::getProductsColorsArray();
@@ -437,14 +437,12 @@ class ProductListController extends Controller
             ], 200);
         }
 
-        $selectedRatings = $request['rating'] ?? [];
         return view(VIEW_FILE_NAMES['flash_deals'], [
             'pageTitleContent' => translate('Flash_Deal_Products'),
             'products' => $products,
             'paginate_count' => $paginateCount,
             'data' => $data,
-            'ratings' => $ratings,
-            'selectedRatings' => $selectedRatings,
+            'filterChoices' => app(ProductFilterChoices::class)->ofTheListAt(request: $request, type: 'flash-deals'),
             'product_ids' => $getProductIds,
             'activeBrands' => $activeBrands,
             'productCategories' => $categories,

@@ -143,6 +143,6 @@ class ALanguageChangeKeepsTheCacheOfTheShopTest extends TestCase
     {
         $source = (string) file_get_contents(app_path('Utils/ProductManager.php'));
 
-        $this->assertStringContainsString('$flashDeal = rememberInTheLanguageRead(key: $cacheKey,', $source);
+        $this->assertStringContainsString('return rememberInTheLanguageRead(key: $cacheKey, keptFor: CACHE_FOR_3_HOURS, read: function () use ($id)', $source);
     }
 }

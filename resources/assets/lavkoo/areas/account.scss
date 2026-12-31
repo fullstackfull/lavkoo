@@ -128,3 +128,10 @@ body.lk .lk-steps3 { counter-reset: step; display: grid; grid-auto-flow: column;
 
 // A button that is only an icon is a circle
 body.lk .lk-order__invoice { flex: none; aspect-ratio: 1; min-width: 44px; padding: 0 !important; display: inline-grid; place-items: center; border-radius: 50% !important; }
+
+// ---- products beside each other: a card each, and under them what they say, line by line -------------------------------------------------------------------
+body.lk .lk-beside { overflow-x: auto; padding-block-end: 8px; --one: minmax(148px, 1fr);
+  &__goods { display: grid; grid-template-columns: repeat(var(--many), var(--one)); gap: 18px; > div { display: grid; grid-template-rows: 1fr auto; justify-items: center; gap: 6px; min-width: 0; > :first-child { width: 100%; } } }
+  dl { margin: 18px 0 0; > div { display: grid; grid-template-columns: repeat(var(--many), var(--one)); gap: 4px 18px; padding: 16px 0; border-block-start: 1px solid var(--lk-border); } }
+  dt { grid-column: 1 / -1; color: var(--lk-muted-text); font-size: calc(14px * var(--lk-scale, 1)); font-weight: 600; } dd { margin: 0; line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; } }
+@media (max-width: 767.98px) { body.lk .lk-beside { --one: minmax(136px, 1fr); &__goods, dl > div { column-gap: 12px; } } }

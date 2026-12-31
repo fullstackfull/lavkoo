@@ -37,6 +37,7 @@ use App\Http\Controllers\RestAPI\v1\NotificationController;
 use App\Http\Controllers\RestAPI\v1\OrderController;
 use App\Http\Controllers\RestAPI\v1\OrderEditController;
 use App\Http\Controllers\RestAPI\v1\ProductController;
+use App\Http\Controllers\RestAPI\v1\ProductQuestionController;
 use App\Http\Controllers\RestAPI\v1\ReviewController;
 use App\Http\Controllers\RestAPI\v1\SellerController;
 use App\Http\Controllers\RestAPI\v1\ShippingMethodController;
@@ -251,6 +252,8 @@ Route::get('/cash', function () {
         Route::controller(ProductController::class)->group(function () {
             Route::get('reviews/{slug}', 'get_product_reviews');
             Route::get('rating/{product_id}', 'get_product_rating');
+            Route::get('questions/{product_id}', [ProductQuestionController::class, 'index'])->whereNumber('product_id');
+            Route::post('questions/{product_id}', [ProductQuestionController::class, 'ask'])->whereNumber('product_id')->middleware(['auth:api', 'throttle:20,60']);
             Route::get('counter/{slug}', 'counter');
             Route::get('shipping-methods', 'get_shipping_methods');
             Route::get('social-share-link/{product_id}', 'socialShareLink');
@@ -270,9 +273,11 @@ Route::get('/cash', function () {
                 Route::get('top-rated', 'getTopRatedProducts');
                 Route::any('search', 'get_searched_products');
                 Route::post('filter', 'getProductsFilter');
+                Route::post('filter-choices', 'getProductsFilterChoices');
                 Route::any('suggestion-product', 'get_suggestion_product');
                 Route::get('details/{slug}', 'getProductDetails');
                 Route::get('related-products/{slug}', 'get_related_products');
+                Route::get('bought-together/{slug}', 'getBoughtTogether');
                 Route::get('best-sellings', 'getBestSellingProducts');
                 Route::get('home-categories', 'get_home_categories');
                 Route::get('discounted-product', 'get_discounted_product');

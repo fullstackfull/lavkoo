@@ -399,6 +399,11 @@ final class WholeShop
         foreach ([[self::IN_HOUSE_PRODUCT, 'admin', 1, self::PLATFORM], [self::PRODUCT, 'seller', self::SHOP_ID, self::SHOP], [self::OTHER_PRODUCT, 'seller', self::OTHER_SHOP_ID, self::OTHER_SHOP]] as [$id, $addedBy, $userId, $owner]) {
             $this->product(id: $id, addedBy: $addedBy, userId: $userId, owner: $owner);
         }
+        $this->row('product_facts', self::PLATFORM, ['id' => 1, 'names' => ['en' => 'Skin type'], 'kind' => 'choices', 'category_ids' => null, 'may_narrow' => 1, 'is_on' => 1, 'place' => 1]);
+        $this->row('product_fact_choices', self::PLATFORM, ['id' => 1, 'product_fact_id' => 1, 'names' => ['en' => 'Dry'], 'place' => 1]);
+        foreach ([[self::PRODUCT, self::SHOP], [self::OTHER_PRODUCT, self::OTHER_SHOP]] as [$product, $owner]) {
+            $this->row('product_fact_values', $owner, ['product_id' => $product, 'product_fact_id' => 1, 'product_fact_choice_id' => 1, 'words' => null]);
+        }
         $this->row('flash_deals', self::PLATFORM, ['id' => 1, 'title' => 'Flash', 'slug' => 'flash', 'deal_type' => 'flash_deal', 'status' => 1, 'featured' => 1, 'product_id' => null]);
         $this->row('flash_deals', self::PLATFORM, ['id' => 2, 'title' => 'Feature', 'slug' => 'feature', 'deal_type' => 'feature_deal', 'status' => 1, 'featured' => 1, 'product_id' => null]);
         foreach ([1, 2] as $deal) {

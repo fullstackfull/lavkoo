@@ -34,6 +34,11 @@ return [
     'env' => env('APP_ENV', 'production'),
     'mode' => env('APP_MODE', 'live'),
 
+    // The most one page may take while the long lists are written behind the shop; exports and imports are not held to it.
+    'memory_of_a_page' => env('MEMORY_OF_A_PAGE', '256M'),
+
+    'force_https' => env('FORCE_HTTPS', false),
+
     /*
     |--------------------------------------------------------------------------
     | Application Debug Mode

@@ -3,8 +3,8 @@
 namespace App\Services\Commerce;
 
 use App\Models\ExperienceExperiment;
+use App\Services\Settings\TablesOfTheShop;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * Which variant of which section this viewer sees (Phase 3.5).
@@ -94,7 +94,7 @@ class ExperimentResolver
         }
 
         try {
-            return Schema::hasTable('experience_experiments');
+            return app(TablesOfTheShop::class)->has('experience_experiments');
         } catch (\Throwable) {
             return false;
         }

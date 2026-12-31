@@ -257,6 +257,7 @@
 {"id":"RT-eb6b4960a3","kind":"route","surface":"website","name":"product-compare.delete","key":"POST product-compare/delete","source":"Web\\ProductCompareController@delete","market":"each","role":"customer or guest"},
 {"id":"RT-0740b523fd","kind":"route","surface":"website","name":"product-compare.delete-all","key":"POST product-compare/delete-all","source":"Web\\ProductCompareController@deleteAllCompareProduct","market":"each","role":"customer or guest"},
 {"id":"RT-8f81d98cba","kind":"route","surface":"website","name":"product-compare.","key":"POST product-compare/index","source":"Web\\ProductCompareController@add","market":"each","role":"customer or guest"},
+{"id":"RT-e5d8edf906","kind":"route","surface":"website","name":"product-questions.ask","key":"POST product-questions/{productId}","source":"Web\\ProductQuestionController@ask","market":"each","role":"customer","needs":"a record for {productId}"},
 {"id":"RT-94b1bd8f90","kind":"route","surface":"website","name":"product_view_style","key":"POST products-view-style","source":"Web\\WebController@product_view_style","market":"each","role":"customer or guest"},
 {"id":"RT-aef3daa227","kind":"route","surface":"website","name":"refund-store","key":"POST refund-store","source":"Web\\UserProfileController@store_refund","market":"each","role":"customer"},
 {"id":"RT-f98bd20846","kind":"route","surface":"website","name":"review.store","key":"POST review","source":"Web\\ReviewController@add","market":"each","role":"customer"},

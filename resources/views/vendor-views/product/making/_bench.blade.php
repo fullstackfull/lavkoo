@@ -24,6 +24,7 @@
             @include('vendor-views.product.making._pictures')
             @include('vendor-views.product.making._sizes-and-colours')
             @include('vendor-views.product.making._the-file')
+            @include('partials._facts-of-a-product')
             @include('vendor-views.product.making._details')
             @include('vendor-views.product.making._search-engines')
             @include('vendor-views.product.making._after-saving')

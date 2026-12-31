@@ -213,8 +213,8 @@
                         // inline parenthesized form on line 1, and Blade pairs that opener
                         // with any later block terminator - even inside a comment - and
                         // swallows everything between as raw PHP.)
-                        $hasFeaturedDeals = count(getFeaturedDealsProductList()) > 0;
-                        $hasFlashDeals = $web_config['flash_deals'] && count($web_config['flash_deals_products']) > 0;
+                        $hasFeaturedDeals = hasFeaturedDealProducts();
+                        $hasFlashDeals = $web_config['has_flash_deal_products'];
                         $hasDiscounts = $web_config['discount_product'] > 0;
                         $hasClearanceSale = $web_config['clearance_sale_product_count'] > 0;
                         $offerTypeCount = (int) $hasFeaturedDeals + (int) $hasFlashDeals + (int) $hasDiscounts + (int) $hasClearanceSale;

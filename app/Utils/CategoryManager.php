@@ -56,24 +56,7 @@ class CategoryManager
             // leading-wildcard `like` over a text column never is.
             ->tap(fn ($query) => ProductManager::whereInCategory($query, $category_id))
             ->when($request->has('search') && !empty($request['search']), function ($query) use ($request) {
-                $searchKey = $request['search'];
-                $productsIDArray = [];
-                $searchProducts = ProductManager::search_products($request, $searchKey);
-                if ($searchProducts['products'] == null || getDefaultLanguage() != 'en') {
-                    $searchProducts = ProductManager::translated_product_search(base64_encode($searchKey));
-                }
-                if ($searchProducts['products']) {
-                    foreach ($searchProducts['products'] as $product) {
-                        $productsIDArray[] = $product->id;
-                    }
-                }
-
-                $searchName = str_ireplace(['\'', '"', ',', ';', '<', '>', '?', '\\'], ' ', preg_replace('/\s\s+/', ' ', $searchKey));
-                return $query->when(!empty($productsIDArray), function ($query) use ($productsIDArray) {
-                    return $query->whereIn('id', $productsIDArray);
-                })->when(empty($productsIDArray), function ($query) use ($productsIDArray) {
-                    return $query->whereIn('id', [0]);
-                })->orderByRaw("CASE WHEN name LIKE ? THEN 1 ELSE 2 END, LOCATE(?, name), name", ["%{$searchName}%", $searchName]);
+                return ProductManager::narrowedToTheFound(query: $query, words: $request['search']);
             })
             ->when(in_array($request['product_type'] ?? '', ['physical', 'digital']), function ($query) use ($request) {
                 return $query->where('product_type', $request['product_type']);

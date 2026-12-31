@@ -140,13 +140,5 @@ class Cart extends Model
         parent::boot();
 
         static::addGlobalScope(new StorefrontCartScope());
-
-        static::saved(function ($model) {
-            cacheRemoveByType(type: 'carts');
-        });
-
-        static::deleted(function ($model) {
-            cacheRemoveByType(type: 'carts');
-        });
     }
 }

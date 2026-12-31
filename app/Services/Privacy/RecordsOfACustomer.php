@@ -59,6 +59,8 @@ final class RecordsOfACustomer
 
             'reviews' => ['becomes' => self::LOSES_THE_NAME, 'by' => 'customer_id', 'why' => 'the rating of a product is made of it; the pictures of the customer go', 'pictures' => ['attachment' => 'review'],
                 'blank' => ['attachment' => '[]'], 'copied' => ['product_id', 'order_id', 'rating', 'comment', 'attachment', 'created_at']],
+            'product_questions' => ['becomes' => self::LOSES_THE_NAME, 'by' => 'customer_id', 'why' => 'the answer goes on helping others; the page of a product never said who asked', 'blank' => ['customer_id' => null],
+                'copied' => ['product_id', 'question', 'answer', 'created_at']],
             'analytics_visitors' => ['becomes' => self::LOSES_THE_NAME, 'by' => 'user_id', 'where' => self::SIGNED_IN, 'why' => 'counted, no longer whose', 'blank' => ['user_type' => null, 'user_id' => null, 'identified_at' => null]],
             'analytics_sessions' => ['becomes' => self::LOSES_THE_NAME, 'by' => 'user_id', 'where' => self::SIGNED_IN, 'why' => 'counted, no longer whose', 'blank' => ['user_type' => null, 'user_id' => null, 'ip_hash' => null],
                 'copied' => ['started_at', 'last_activity_at', 'channel', 'device', 'os', 'browser', 'country', 'source', 'medium', 'campaign', 'landing_path', 'exit_path', 'pageviews']],

@@ -24,6 +24,7 @@ use App\Services\BannerService;
 use App\Services\OperationalCosts\Reports\CsvExporter;
 use App\Services\Platform\Policy;
 use App\Services\Privacy\FormerlyClosedAccounts;
+use App\Services\Search\WordsOfTheSearch;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -229,6 +230,20 @@ class AnalyticsController extends BaseController
         return Window::askedBy(request: $request);
     }
 
+    /** @return array<string, mixed> */
+    private function searchData(Window $window): array
+    {
+        $unanswered = $this->reporting->breakdown($window, 'search_no_results', 50);
+
+        return [
+            'terms' => $this->reporting->breakdown($window, 'search_term', 50),
+            'no_results' => $unanswered,
+            'words' => $this->permissions->can(AnalyticsPermissionService::SETTINGS)
+                ? app(WordsOfTheSearch::class)->toShow(unanswered: collect($unanswered['rows'] ?? [])->sortByDesc('events')->pluck('key')->map(strval(...)))
+                : null,
+        ];
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -285,10 +300,7 @@ class AnalyticsController extends BaseController
                 'banners' => $this->withBannerNames($this->reporting->breakdown($window, 'banner', 30)),
                 'sections' => $this->withSectionNames($this->reporting->breakdown($window, 'theme_section', 30)),
             ],
-            'search' => [
-                'terms' => $this->reporting->breakdown($window, 'search_term', 50),
-                'no_results' => $this->reporting->breakdown($window, 'search_no_results', 50),
-            ],
+            'search' => $this->searchData($window),
             'vendors' => [
                 'shops' => $this->things->named($this->reporting->breakdown($window, 'vendor', 40), 'vendor'),
                 // Storefront numbers and operational state on one screen: a shop whose traffic is

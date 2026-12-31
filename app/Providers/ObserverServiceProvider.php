@@ -6,12 +6,15 @@ use App\Events\OrderChangedStatus;
 use App\Events\ProductStockMoved;
 use App\Services\Marketplace\TellTheSellersSystem;
 use App\Services\Profiles\Commission\SecondPerson;
+use App\Services\Search\ProductsToIndex;
 use Illuminate\Support\Facades\Event;
 use App\Models\Admin;
 use App\Models\AdminRole;
 use App\Models\ApprovalRequest;
 use App\Models\Banner;
 use App\Models\CommissionRule;
+use App\Models\Brand;
+use App\Models\Category;
 use App\Models\Coupon;
 use App\Models\DealOfTheDay;
 use App\Models\FeatureDeal;
@@ -45,7 +48,7 @@ class ObserverServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(ProductsToIndex::class);
     }
 
     /**
@@ -69,6 +72,15 @@ class ObserverServiceProvider extends ServiceProvider
             SellerWebhookEventObserver::class,
             AutomationClaimObserver::class,
         ]);
+
+        // The name of a brand or a category is a word its products are looked for by.
+        foreach ([Brand::class, Category::class] as $named) {
+            $named::updated(static function (Brand|Category $changed): void {
+                if ($changed->wasChanged('name')) {
+                    app(ProductsToIndex::class)->add(type: $changed::class, ids: [$changed->id]);
+                }
+            });
+        }
 
         // A seller's webhooks are raised from the model rather than from the call sites, for the
         // same reason the price history is: an order's status is written from the admin panel, the

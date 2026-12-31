@@ -55,7 +55,10 @@ use App\Http\Controllers\Admin\EmailTemplatesController;
 use App\Http\Controllers\Admin\Product\ReviewController;
 use App\Http\Controllers\Admin\Settings\AddonController;
 use App\Http\Controllers\Admin\Settings\PagesController;
+use App\Http\Controllers\Admin\LongSheetController;
 use App\Http\Controllers\Admin\Product\ProductController;
+use App\Http\Controllers\Admin\Product\ProductFactController;
+use App\Http\Controllers\Admin\Product\ProductQuestionController;
 use App\Http\Controllers\Admin\ThirdParty\MailController;
 use App\Http\Controllers\Admin\Product\CategoryController;
 use App\Http\Controllers\Admin\Promotion\BannerController;
@@ -406,6 +409,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             // live link out of service. Neither belongs behind a URL a browser can prefetch.
             Route::post('campaign', 'storeCampaign')->name('campaign.store');
             Route::post('campaign/{id}/toggle', 'toggleCampaign')->name('campaign.toggle')->whereNumber('id');
+            Route::post('search-words', [\App\Http\Controllers\Admin\Telemetry\SearchWordsController::class, 'update'])->name('search-words');
             Route::get('{section}', 'index')->name('section');
         });
 
@@ -650,6 +654,16 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
         });
     });
 
+    // What a product tells of itself: ingredients, how to use, skin type
+    Route::controller(ProductFactController::class)->prefix('product-facts')->name('product-facts.')->middleware('module:catalog')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('new', 'create')->name('create');
+        Route::post('new', 'store')->name('store');
+        Route::get('{fact}', 'edit')->name('edit');
+        Route::post('{fact}', 'update')->name('update');
+        Route::post('{fact}/delete', 'delete')->name('delete');
+    });
+
     // Brand
     Route::group(['prefix' => 'brand', 'as' => 'brand.', 'middleware' => ['module:catalog']], function () {
         Route::controller(BrandController::class)->group(function () {
@@ -756,6 +770,12 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
                 Route::get('export', 'exportList')->name('export');
             });
         });
+    });
+
+    // The long lists a person of the team asked for, each one's own: no module is asked, for a list of any of them may be among these
+    Route::controller(LongSheetController::class)->prefix('long-sheets')->name('long-sheets.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('{id}', 'download')->whereNumber('id')->name('download');
     });
 
     Route::group(['prefix' => 'report', 'as' => 'report.', 'middleware' => ['module:reports']], function () {
@@ -1180,6 +1200,11 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::any('search-product', 'search')->name('search-product');
             Route::post('add-review-reply', 'addReviewReply')->name('add-review-reply');
             Route::any('search-vendor', 'searchVendor')->name('search-vendor');
+        });
+        Route::controller(ProductQuestionController::class)->prefix('questions')->name('questions.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('{question}/show', 'show')->whereNumber('question')->name('show');
+            Route::post('{question}/hide', 'hide')->whereNumber('question')->name('hide');
         });
     });
 

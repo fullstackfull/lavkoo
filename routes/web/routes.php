@@ -46,6 +46,7 @@ use App\Http\Controllers\Web\PageSourceReportController;
 use App\Http\Controllers\Web\ProductCompareController;
 use App\Http\Controllers\Web\ProductDetailsController;
 use App\Http\Controllers\Web\ProductListController;
+use App\Http\Controllers\Web\ProductQuestionController;
 use App\Http\Controllers\Web\ReviewController;
 use App\Http\Controllers\Web\Shop\ShopFollowerController;
 use App\Http\Controllers\Web\ShopViewController;
@@ -182,6 +183,8 @@ Route::group(['prefix' => 'address', 'as' => 'address.', 'middleware' => ['throt
 });
 
 Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestCheck']], function () {
+    Route::post('product-questions/{productId}', [ProductQuestionController::class, 'ask'])->whereNumber('productId')->name('product-questions.ask')->middleware(['storefront.available', 'customer', 'throttle:20,60']);
+
     Route::group(['prefix' => 'product-compare', 'as' => 'product-compare.', 'middleware' => ['storefront.available']], function () {
         Route::controller(ProductCompareController::class)->group(function () {
             Route::get(ProductCompare::INDEX[URI], 'index')->name('index')->middleware(['customer', 'theme.has:account_compare_list']);

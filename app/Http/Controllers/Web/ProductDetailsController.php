@@ -12,6 +12,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ProductSeo;
 use App\Repositories\DealOfTheDayRepository;
 use App\Repositories\WishlistRepository;
+use App\Services\Catalogue\SimilarProducts;
 use App\Services\ProductService;
 use App\Services\Seo\ProductsGoneForGood;
 use App\Traits\LeavesAMissingPage;
@@ -26,6 +27,8 @@ class ProductDetailsController extends Controller
     use LeavesAMissingPage;
 
     use ProductTrait;
+
+    private const SIMILAR_PRODUCTS = 12;
 
     public function __construct(
         private readonly ProductRepositoryInterface        $productRepo,
@@ -114,14 +117,9 @@ class ProductDetailsController extends Controller
             $productsOfTheShop = $beside['products'];
             $countOrder = $this->orderDetailRepo->getListWhereCount(filters: ['product_id' => $product['id']]);
             $countWishlist = $this->wishlistRepo->getListWhereCount(filters: ['product_id' => $product['id']]);
-            $relatedProducts = $this->productRepo->getWebListWithScope(
-                scope: 'active',
-                filters: ['category_id' => $product['category_id']],
-                whereNotIn: ['id' => [$product['id']]],
-                relations: ['reviews' => 'reviews', 'brand' => 'brand', 'clearanceSale' => 'clearanceSale'],
-                dataLimit: 12,
-                offset: 1
-            );
+            $relatedProducts = SimilarProducts::of(product: $product)
+                ->with(['reviews' => static fn ($query) => $query->active(), 'brand', 'clearanceSale' => static fn ($query) => $query->active()])
+                ->limit(self::SIMILAR_PRODUCTS)->get();
             $dealOfTheDay = $this->dealOfTheDayRepo->getFirstWhere(['product_id' => $product['id'], 'status' => 1]);
             $currentDate = date('Y-m-d');
 

@@ -7,6 +7,10 @@ use App\Models\Setting;
 use App\Models\ZenderSetting;
 use App\Services\Accounting\Odoo\OdooConnections;
 use App\Services\Analytics\Support\AnalyticsPolicy;
+use App\Services\Catalogue\ProductFacts;
+use App\Services\Catalogue\ProductFilterChoices;
+use App\Services\Catalogue\ProductQuestions;
+use App\Services\Documents\LongSheets;
 use App\Services\Commerce\CampaignCoupons;
 use App\Services\Coupon\CouponRedemption;
 use App\Services\Coupon\CouponSwitches;
@@ -25,6 +29,7 @@ use App\Services\Profiles\Commission\CommissionStage;
 use App\Services\Profiles\ProfileSettings;
 use App\Services\Refund\CreditNotes;
 use App\Services\Settings\StoredCredentials;
+use App\Services\Storefront\ComparedProducts;
 use App\Services\Storefront\MultiCountryMode;
 use Illuminate\Support\Facades\DB;
 use Modules\AI\app\Models\AISetting;
@@ -145,6 +150,14 @@ final class FeatureRegistry
             new Feature(key: 'brands', group: 'goods', reach: [...$everybody, Feature::SELLERS], switch: FeatureSwitch::setting('product_brand'), page: self::PRODUCT_SETTINGS, beware: 'products_that_have_a_brand_disappear_from_the_shop_while_it_is_off', told: true),
             new Feature(key: 'digital_products', group: 'goods', reach: [...$everybody, Feature::SELLERS], switch: FeatureSwitch::setting('digital_product'), page: self::PRODUCT_SETTINGS, told: true),
             new Feature(key: 'bought_together', group: 'goods', reach: $everybody, switch: FeatureSwitch::setting('bought_together_status'), page: self::PRODUCT_SETTINGS, told: true),
+            new Feature(key: 'more_filters', group: 'goods', reach: $everybody, switch: FeatureSwitch::setting(ProductFilterChoices::SETTING), here: true, told: true),
+            new Feature(key: 'product_facts', group: 'goods', reach: [...$everybody, Feature::SELLERS], switch: FeatureSwitch::setting(ProductFacts::SETTING), needs: [
+                Need::database('product_facts', 'product_fact_choices', 'product_fact_values'),
+            ], page: ['admin.product-facts.index'], here: true, told: true),
+            new Feature(key: 'product_questions', group: 'goods', reach: [...$everybody, Feature::SELLERS], switch: FeatureSwitch::setting(ProductQuestions::SETTING), needs: [
+                Need::database('product_questions'),
+            ], page: ['admin.reviews.questions.index'], here: true, told: true),
+            new Feature(key: 'product_compare', group: 'goods', reach: [Feature::WEB], switch: FeatureSwitch::setting(ComparedProducts::SETTING), here: true),
             new Feature(key: 'people_looking_now', group: 'goods', reach: [Feature::WEB], switch: FeatureSwitch::setting('product_live_viewers_status'), page: self::PRODUCT_SETTINGS, after: 'visits_are_counted'),
             new Feature(key: 'blog', group: 'goods', reach: $everybody, switch: FeatureSwitch::setting('blog_feature_active_status'), needs: [Need::addon('Blog')], page: ['admin.blog.view'], here: true, told: true),
             new Feature(key: 'auctions', group: 'goods', reach: [...$everybody, Feature::SELLERS], switch: FeatureSwitch::setting('auction_feature_status'), needs: [Need::addon('Auction')], page: ['admin.system-setup.addon.index'], told: true),
@@ -258,6 +271,9 @@ final class FeatureRegistry
                 : FeatureSwitch::saidOnTheServer(app(AnalyticsPolicy::class)->enabled()), variable: 'ANALYTICS_ENABLED'), needs: [
                 Need::database('analytics_events'),
             ], page: ['admin.settings.policies.group', ['group' => 'analytics']]),
+            new Feature(key: 'long_sheets', group: 'papers', reach: [Feature::PANEL, Feature::SELLERS], switch: FeatureSwitch::setting(LongSheets::SETTING), needs: [
+                Need::database('long_sheets'),
+            ], page: ['admin.long-sheets.index'], here: true),
         ];
     }
 

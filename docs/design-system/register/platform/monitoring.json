@@ -252,7 +252,7 @@
         "forms": [
             "admin.monitoring.actions.settings"
         ],
-        "fields": 6,
+        "fields": 7,
         "old look": 0,
         "state": "composed",
         "composed": "A ruler for every measurement with the marks it warns from and calls danger, which move as one writes; how long everything is remembered as bars, and the electricity; what the server decides is folded"

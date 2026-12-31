@@ -51,6 +51,7 @@ final class ReadingNames
             'admin' => translate('channel_admin'),
             'vendor' => translate('channel_vendor'),
             'api' => translate('channel_api'),
+            'customer_app' => translate('customer_app'),
             null, '' => translate('sent_by_nobody_known'),
             default => $channel,
         };

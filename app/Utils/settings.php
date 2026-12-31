@@ -680,7 +680,6 @@ if (!function_exists('cacheRemoveByType')) {
             cacheForgetInEveryStorefront(key: CACHE_FOR_ALL_PRODUCTS_COLOR_LIST);
             cacheForgetInEveryStorefront(key: CACHE_FOR_PRODUCTS_MAX_UNIT_PRICE);
             cacheForgetInEveryStorefront(key: CACHE_FOR_PRODUCTS_MIN_UNIT_PRICE);
-            Cache::forget(CACHE_FOR_ALL_PRODUCTS_REVIEW_LIST);
             cacheForgetInEveryStorefront(key: CACHE_FOR_RANDOM_SINGLE_PRODUCT);
             cacheForgetInEveryStorefront(key: CACHE_FOR_HOME_PAGE_JUST_FOR_YOU_PRODUCT_LIST);
             cacheForgetInEveryStorefront(key: CACHE_FOR_HOME_PAGE_LATEST_PRODUCT_LIST);
@@ -697,6 +696,9 @@ if (!function_exists('cacheRemoveByType')) {
             Cache::forget(CACHE_CONTAINER_FOR_LANGUAGE_WISE_CACHE_KEYS);
 
             cacheGroupRemoveByType(key: CACHE_FOR_FEATURED_DEAL_PRODUCTS_LIST);
+
+            // The shelves of the home are kept by their own settings: a new word in the name of each leaves them all behind.
+            cacheForgetInEveryStorefront(key: CACHE_OF_THE_SHELVES);
 
             Cache::forget(CACHE_FOR_VENDOR_WISE_PRODUCTS_COUNT);
 
@@ -724,11 +726,6 @@ if (!function_exists('cacheRemoveByType')) {
         } else if ($type == 'in_house_shop') {
             Cache::forget(IN_HOUSE_SHOP_TEMPORARY_CLOSE_STATUS);
             Cache::forget(CACHE_IN_HOUSE_SHOP_TABLE);
-        }
-
-
-        if ($type == 'products' || $type == 'carts') {
-            cacheGroupRemoveByType(key: CACHE_CART_LIST_ALL_USER_CACHE_KEYS);
         }
 
         if ($type == 'auction_products') {

@@ -5,6 +5,7 @@ namespace App\Services\Monitoring\Operations;
 use App\Services\AuditLogger;
 use App\Services\Monitoring\Checks\SyntheticCheck;
 use App\Services\Monitoring\EventLog;
+use App\Services\Monitoring\Ingest\AppFaultRecorder;
 use App\Services\Monitoring\Support\MonitoringSettings;
 
 /**
@@ -248,7 +249,8 @@ class MonitoringConfiguration
     /** Only what the running code reads back — the same rule SettingsPanel reports by. */
     public static function isWritable(string $key): bool
     {
-        return str_starts_with($key, 'thresholds.')
+        return $key === AppFaultRecorder::SWITCH
+            || str_starts_with($key, 'thresholds.')
             || str_starts_with($key, 'energy.')
             || str_starts_with($key, 'retention.');
     }
@@ -290,6 +292,10 @@ class MonitoringConfiguration
     /** @return array{min: float, max: float} */
     public static function boundsFor(string $key): array
     {
+        if ($key === AppFaultRecorder::SWITCH) {
+            return ['min' => 0, 'max' => 1];
+        }
+
         foreach (self::BOUNDS as $suffix => $bounds) {
             if (str_ends_with($key, $suffix)) {
                 return $bounds;

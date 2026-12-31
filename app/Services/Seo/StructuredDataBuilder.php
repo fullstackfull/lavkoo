@@ -107,6 +107,24 @@ class StructuredDataBuilder
         ];
     }
 
+    /** @param list<array{question: string, answer: string}> $answered questions the shop itself answered; a visitor cannot add an answer, which is what tells them from a forum */
+    public function questions(array $answered): array
+    {
+        if ($answered === []) {
+            return [];
+        }
+
+        return [
+            '@context'   => self::CONTEXT,
+            '@type'      => 'FAQPage',
+            'mainEntity' => array_map(static fn (array $one): array => [
+                '@type'          => 'Question',
+                'name'           => $one['question'],
+                'acceptedAnswer' => ['@type' => 'Answer', 'text' => $one['answer']],
+            ], $answered),
+        ];
+    }
+
     /**
      * Product with Offer, and AggregateRating/Review when review data exists.
      * Availability follows schema.org's InStock/OutOfStock vocabulary.

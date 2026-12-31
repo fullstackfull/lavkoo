@@ -3,9 +3,9 @@
 namespace App\Services\Commerce;
 
 use App\Models\ExperienceCampaign;
+use App\Services\Settings\TablesOfTheShop;
 use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * Which overrides dress a page right now, and where they land (Phase 3.3).
@@ -215,7 +215,7 @@ class CampaignResolver
         }
 
         try {
-            return Schema::hasTable('experience_campaigns');
+            return app(TablesOfTheShop::class)->has('experience_campaigns');
         } catch (\Throwable) {
             return false;
         }
