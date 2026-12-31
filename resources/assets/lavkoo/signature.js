@@ -123,12 +123,15 @@
     const open = (id, by = null) => {
         const panel = document.getElementById(id);
         if (!panel || panel.open) return;
-        if (by && panel.classList.contains("is-near")) {
+        const isNear = by && panel.classList.contains("is-near");
+        if (isNear) {
             const box = by.getBoundingClientRect(), wide = Math.min(parseFloat(getComputedStyle(panel).getPropertyValue("--lk-window")) || 380, innerWidth - 32);
             panel.style.setProperty("--lk-x", Math.max(16, Math.min(innerWidth - wide - 16, box.left + box.width / 2 - wide / 2)) + "px");
-            panel.style.setProperty("--lk-y", box.bottom + 12 + "px");
+            panel.style.setProperty("--lk-y", "16px");
         }
         panel.showModal();
+        // Beside its button, and higher where the room under the button is less than it needs.
+        if (isNear) panel.style.setProperty("--lk-y", Math.max(16, Math.min(by.getBoundingClientRect().bottom + 12, innerHeight - panel.offsetHeight - 20)) + "px");
         panel.dispatchEvent(new CustomEvent("lk:open", { bubbles: true }));
         start(panel);
     };
