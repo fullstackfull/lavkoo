@@ -19,6 +19,7 @@ Route::prefix('my-page')->name('member.')->middleware('maintenance_mode')->group
     Route::controller(OwnPageController::class)->middleware('member')->group(function () {
         Route::get('/', 'page')->name('page');
         Route::post('/', 'savePage')->name('page.save');
+        Route::post('networks', 'saveNetworks')->middleware('member:networks')->name('networks.save');
         Route::get('look', 'look')->middleware('member:look')->name('look');
         Route::post('look', 'saveLook')->middleware('member:look')->name('look.save');
         Route::middleware('member:goods')->group(function () {

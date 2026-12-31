@@ -91,7 +91,8 @@ class MemberDoor
      */
     public function abilitiesOf(ProfileMember $member): array
     {
-        return array_values(array_filter(MemberPrincipal::ABILITIES, fn (string $ability): bool => in_array($ability, $member->abilities, true) && $this->settings->get('door.' . $ability)));
+        return array_values(array_filter(MemberPrincipal::ABILITIES, fn (string $ability): bool => in_array($ability, $member->abilities, true) && $this->settings->get('door.' . $ability)
+            && ($ability !== 'networks' || $this->settings->get('networks.on'))));
     }
 
     private function principalOf(Seller $account): ?MemberPrincipal

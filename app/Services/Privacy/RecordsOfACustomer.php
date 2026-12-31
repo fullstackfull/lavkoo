@@ -46,6 +46,7 @@ final class RecordsOfACustomer
             'product_compares' => ['becomes' => self::GOES, 'by' => 'user_id', 'why' => 'a comparison', 'copied' => ['product_id', 'created_at']],
             'restock_product_customers' => ['becomes' => self::GOES, 'by' => 'customer_id', 'why' => 'nobody is left to be told', 'copied' => ['restock_product_id', 'variant', 'created_at']],
             'shop_followers' => ['becomes' => self::GOES, 'by' => 'user_id', 'why' => 'a taste', 'copied' => ['shop_id', 'created_at']],
+            'profile_followers' => ['becomes' => self::GOES, 'by' => 'user_id', 'why' => 'a taste', 'copied' => ['profile_id', 'created_at']],
             'recent_searches' => ['becomes' => self::GOES, 'by' => 'user_id', 'where' => self::SIGNED_IN, 'why' => 'what somebody looked for', 'copied' => ['keyword', 'title', 'created_at']],
             'notification_seens' => ['becomes' => self::GOES, 'by' => 'user_id', 'why' => 'what was read'],
             'abandoned_cart_reminders' => ['becomes' => self::GOES, 'by' => 'customer_id', 'where' => self::REGISTERED, 'why' => 'a letter that was sent to an address',

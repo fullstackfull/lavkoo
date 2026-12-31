@@ -5031,7 +5031,7 @@ return [
 	"physical" => "शारीरिक",
 	"pick_Exclude_from_product_to_display_product_price_and_tax_amount_separately." => "उत्पाद की कीमत और कर राशि को अलग से प्रदर्शित करने के लिए उत्पाद से बाहर निकालें चुनें।",
 	"pick_the_date_that_you_want_to_show_for_customers_as_blog_publishing_date" => "वह दिनांक चुनें जिसे आप ग्राहकों को ब्लॉग प्रकाशन दिनांक के रूप में दिखाना चाहते हैं",
-	"pinterest" => "pinterest",
+	'pinterest' => 'पिंटरेस्ट',
 	"place_Holder" => "स्थान धारक",
 	"place_Order" => "ऑर्डर दें",
 	"placeholder" => "प्लेसहोल्डर",

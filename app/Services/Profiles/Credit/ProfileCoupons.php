@@ -7,7 +7,9 @@ use App\Models\Profile\ProfileCoupon;
 use App\Models\Profile\PublicProfile;
 use App\Services\AuditLogger;
 use App\Services\Profiles\ProfileRefusedException;
+use App\Services\Profiles\ProfileSettings;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -16,7 +18,7 @@ class ProfileCoupons
 {
     private const MOST_TO_CHOOSE_FROM = 200;
 
-    public function __construct(private readonly AuditLogger $audit)
+    public function __construct(private readonly AuditLogger $audit, private readonly ProfileSettings $settings, private readonly ProfileLinks $links, private readonly OpenedLink $opened)
     {
     }
 
@@ -42,6 +44,21 @@ class ProfileCoupons
             $this->audit->recordOrFail(action: 'profile.coupon_taken', subject: $profile, before: ['coupon' => $given->coupon?->code ?? $given->coupon_id], after: []);
             $given->delete();
         });
+    }
+
+    /**
+     * The coupon of whoever's link this visitor opened last, to stand in the field of the basket. The customer applies it, and every rule of the coupon is asked then.
+     *
+     * @return array{code: string, name: string}|null
+     */
+    public function ofTheOpenedLink(Request $request, int $customerId): ?array
+    {
+        $profile = $this->links->areOn() && $this->settings->get('links.enter_code') ? $this->opened->of($request)['link']->profile ?? null : null;
+        $today = now()->toDateString();
+        $coupon = $profile === null ? null : Coupon::query()->whereIn('id', $profile->coupons()->reorder()->select('coupon_id'))->where('status', 1)->whereIn('customer_id', [0, $customerId])
+            ->whereDate('start_date', '<=', $today)->whereDate('expire_date', '>=', $today)->latest('id')->first();
+
+        return $coupon === null ? null : ['code' => (string) $coupon->code, 'name' => $profile->displayName()];
     }
 
     private function ofTheShop(): Builder

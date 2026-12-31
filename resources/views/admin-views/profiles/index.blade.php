@@ -13,6 +13,7 @@
                         <button class="k-btn k-btn--secondary"><x-k.icon name="building" :size="16" /> {{ translate('a_profile_for_every_shop') }} <span class="k-num">({{ $shopsWithout }})</span></button>
                     </form>
                 @endif
+                @if (app(\App\Services\Profiles\QuietProfiles::class)->isOn())<a class="k-btn k-btn--secondary" href="{{ route('admin.profiles.quiet.index') }}"><x-k.icon name="clock" :size="16" /> {{ translate('pages_nobody_uses') }}</a>@endif
                 <x-k.button variant="primary" icon="plus" :href="route('admin.profiles.create')">{{ translate('new_profile') }}</x-k.button>
             </x-slot:actions>
         </x-k.page-header>

@@ -43,6 +43,21 @@
             </x-k.pane>
         @endif
 
+        @if ($changes['networks'])
+            <x-k.pane class="k-people__room" :title="ProfileSettingWords::ability('networks')">
+                <div class="k-people__two">
+                    @foreach ($changes['networks'] as $account)
+                        <div>
+                            <h3>{{ $account['name'] }}</h3>
+                            @foreach (['now' => translate('on_the_page_now'), 'then' => translate('after_your_yes')] as $when => $label)
+                                <div @class(['is-then' => $when === 'then'])><small>{{ $label }}</small><p>@if ($account[$when])<a href="{{ $account[$when] }}" target="_blank" rel="noopener noreferrer nofollow"><bdi dir="ltr">{{ $account[$when] }}</bdi></a>@else–@endif</p></div>
+                            @endforeach
+                        </div>
+                    @endforeach
+                </div>
+            </x-k.pane>
+        @endif
+
         @if ($changes['goods'])
             <x-k.pane class="k-people__room" :title="ProfileSettingWords::ability('goods')">
                 @foreach ($changes['goods'] as $list)
@@ -53,8 +68,8 @@
                             @foreach ($list['products'] as $line)
                                 <li>
                                     <img src="{{ getStorageImages(path: $line['product']->thumbnail_full_url, type: 'backend-product') }}" alt="" width="52" height="52" loading="lazy">
-                                    <div><b dir="auto">{{ $line['product']->nameForItsReader() }}</b>@if ($line['said'])<small dir="auto"><s>{{ $line['said'] }}</s></small>@endif @if ($line['says'])<small dir="auto">{{ $line['says'] }}</small>@endif</div>
-                                    @if ($line['is_new'])<span class="k-badge k-badge--success">{{ translate('new') }}</span>@endif
+                                    <div><b dir="auto">{{ $line['product']->nameForItsReader() }}</b>@if ($line['said'])<small dir="auto"><s>{{ $line['said'] }}</s></small>@endif @if ($line['says'])<small dir="auto">{{ $line['says'] }}</small>@endif @if ($line['beside'])@include('admin-views.profiles._beside-shown', ['shown' => $line['beside']])@endif</div>
+                                    @if ($line['is_new'])<span class="k-badge k-badge--success">{{ translate('new') }}</span>@elseif ($line['beside_changed'])<span class="k-badge">{{ $line['beside'] ? translate('another_picture_or_film') : translate('without_its_picture_or_film') }}</span>@endif
                                 </li>
                             @endforeach
                             @foreach ($list['gone'] as $product)

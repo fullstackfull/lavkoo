@@ -198,7 +198,7 @@ final class FeatureRegistry
     /** @return list<Feature> */
     private static function people(): array
     {
-        $asks = static fn (string $setting): FeatureSwitch => FeatureSwitch::asked(static fn (): array => app(ProfileSettings::class)->get($setting)
+        $asks = static fn (string ...$settings): FeatureSwitch => FeatureSwitch::asked(static fn (): array => array_filter(array_map(app(ProfileSettings::class)->get(...), $settings)) !== []
             ? [true, FeatureSwitch::ON_IN_THE_PANEL]
             : [false, FeatureSwitch::OFF_IN_THE_PANEL]);
 
@@ -206,7 +206,19 @@ final class FeatureRegistry
             new Feature(key: 'profiles', group: 'people', reach: [Feature::WEB, Feature::APP], switch: $asks('system.on'), needs: [Need::database('public_profiles', 'profile_setting_sheets')], page: self::PROFILE_SETTINGS),
             new Feature(key: 'profile_shops', group: 'people', reach: [Feature::WEB, Feature::APP], switch: $asks('system.storefronts'), page: self::PROFILE_SETTINGS, after: 'profiles'),
             new Feature(key: 'profile_door', group: 'people', reach: [Feature::WEB], switch: $asks('door.on'), page: self::PROFILE_SETTINGS, after: 'profiles'),
+            new Feature(key: 'profile_networks', group: 'people', reach: [Feature::WEB, Feature::APP, Feature::SELLERS], switch: $asks('networks.on'), needs: [Need::database('public_profiles.networks')], page: self::PROFILE_SETTINGS, after: 'profiles'),
+            new Feature(key: 'profile_following', group: 'people', reach: [Feature::WEB, Feature::APP], switch: $asks('following.on'), needs: [Need::database('profile_followers')], page: self::PROFILE_SETTINGS, after: 'profiles'),
+            new Feature(key: 'profile_beside', group: 'people', reach: [Feature::WEB, Feature::APP, Feature::SELLERS], switch: $asks('beside.on'), needs: [Need::database('profile_collection_products.media')], page: self::PROFILE_SETTINGS, after: 'profiles'),
             new Feature(key: 'profile_links', group: 'people', reach: [Feature::WEB, Feature::APP], switch: $asks('links.on'), page: self::PROFILE_SETTINGS, after: 'profiles'),
+            new Feature(key: 'profile_compare', group: 'people', reach: [Feature::PANEL], switch: $asks('compare.on'), page: self::PROFILE_SETTINGS, after: 'profile_links'),
+            new Feature(key: 'profile_trending', group: 'people', reach: [Feature::WEB, Feature::APP], switch: $asks('trending.on'), page: self::PROFILE_SETTINGS, after: 'profile_links'),
+            new Feature(key: 'profile_letters', group: 'people', reach: [Feature::SELLERS], switch: $asks('letters.accepted', 'letters.stopped', 'letters.approved', 'letters.refused', 'letters.figures', 'letters.paid'), needs: [Need::database('profile_letters')], page: self::PROFILE_SETTINGS, after: 'profiles'),
+            new Feature(key: 'profile_search', group: 'people', reach: [Feature::WEB, Feature::PANEL], switch: $asks('search.on'), page: self::PROFILE_SETTINGS, after: 'profiles'),
+            new Feature(key: 'profile_apply', group: 'people', reach: [Feature::WEB, Feature::PANEL], switch: $asks('door.apply', 'door.on'), page: self::PROFILE_SETTINGS, after: 'profiles'),
+            new Feature(key: 'profile_open_app', group: 'people', reach: [Feature::APP, Feature::PANEL], switch: $asks('open_app.on'), page: self::PROFILE_SETTINGS, after: 'profiles'),
+            new Feature(key: 'profile_quiet', group: 'people', reach: [Feature::PANEL], switch: $asks('quiet.on'), page: self::PROFILE_SETTINGS, after: 'profiles'),
+            new Feature(key: 'profile_steps', group: 'people', reach: [Feature::WEB, Feature::APP, Feature::PANEL], switch: $asks('steps.on'), page: self::PROFILE_SETTINGS, after: 'profiles'),
+            new Feature(key: 'profile_settings_file', group: 'people', reach: [Feature::PANEL], switch: $asks('carry.on'), needs: [Need::database('profile_setting_files')], page: self::PROFILE_SETTINGS, after: 'profiles'),
             new Feature(key: 'profile_advice', group: 'people', reach: [Feature::WEB, Feature::SELLERS, Feature::PANEL], switch: $asks('advice.on'), page: self::PROFILE_SETTINGS, after: 'profiles'),
             new Feature(key: 'profile_commission', group: 'people', reach: [Feature::PANEL], switch: FeatureSwitch::asked(static fn (): array => match (app(CommissionStage::class)->now()) {
                 CommissionStage::OFF => [false, FeatureSwitch::NEVER_SWITCHED_ON],

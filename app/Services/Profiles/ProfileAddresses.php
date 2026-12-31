@@ -3,6 +3,7 @@
 namespace App\Services\Profiles;
 
 use App\Models\Profile\ProfileAddress;
+use App\Models\Profile\ProfileType;
 use App\Models\Profile\PublicProfile;
 use Illuminate\Support\Str;
 
@@ -14,6 +15,18 @@ class ProfileAddresses
 
     /** Pages that stand beside the profiles under the same word. */
     private const RESERVED = ['create', 'edit', 'new', 'list', 'search', 'apply', 'login', 'admin', 'api', 'preview', 'all'];
+
+    /** What a link to a page is called when an app asks where it leads. An app that does not know the word opens the page in the browser. */
+    public const IN_THE_APP = 'identity';
+
+    /** @return list<string> the words whose pages open the app, none while the shop does not want it or shows nobody there */
+    public function thatOpenTheApp(): array
+    {
+        $settings = app(ProfileSettings::class);
+
+        return $settings->get('open_app.on') && $settings->get('system.on') && $settings->get('system.app')
+            ? ProfileType::query()->where('is_active', true)->whereIn('prefix', self::LISTED)->orderBy('id')->distinct()->pluck('prefix')->all() : [];
+    }
 
     public function path(PublicProfile $profile): string
     {

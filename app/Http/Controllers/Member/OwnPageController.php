@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Member;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Profiles\ProfileGoodsRequest;
 use App\Http\Requests\Member\OwnLinkRequest;
+use App\Http\Requests\Member\OwnNetworksRequest;
 use App\Http\Requests\Member\OwnPageRequest;
 use App\Http\Requests\Vendor\VendorPasswordRequest;
 use App\Models\Profile\ProfileChangeRequest;
@@ -50,6 +51,19 @@ class OwnPageController extends Controller
         return $this->kept(fn () => $this->draft->writePage(MemberPrincipal::of($request), $request->validated()));
     }
 
+    public function saveNetworks(OwnNetworksRequest $request): RedirectResponse
+    {
+        try {
+            $isShown = $this->draft->writeNetworks(MemberPrincipal::of($request), $request->validated('networks'));
+        } catch (ProfileRefusedException $refused) {
+            ToastMagic::error($refused->getMessage());
+
+            return back()->withInput();
+        }
+
+        return $this->done($isShown ? translate('your_accounts_are_on_your_page') : translate('kept_and_nobody_sees_it_before_you_send_it'));
+    }
+
     public function look(Request $request, ProfileSettings $settings): View
     {
         $member = MemberPrincipal::of($request);
@@ -78,7 +92,7 @@ class OwnPageController extends Controller
 
     public function findGoods(ProfileGoods $goods): JsonResponse
     {
-        return response()->json(['goods' => $goods->toPickFrom(requestString('q'))]);
+        return response()->json(['goods' => $goods->toPickFrom(words: requestString('q'), category: (int) requestString('category'), brand: (int) requestString('brand'))]);
     }
 
     public function saveList(ProfileGoodsRequest $request, ?string $list = null): RedirectResponse

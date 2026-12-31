@@ -517,10 +517,14 @@ final class WholeShop
         $this->row('profile_addresses', self::SHOP, ['profile_id' => 1, 'slug' => 'a-shop-with-a-profile']);
         $this->row('profile_setting_sheets', self::PLATFORM, ['id' => 1, 'scope' => 'store', 'scope_id' => 0, 'storefront_country' => '', 'live' => ['system.on' => false], 'draft' => null, 'publish_at' => null]);
         $this->row('profile_setting_revisions', self::PLATFORM, ['sheet_id' => 1, 'revision' => 1, 'values' => ['system.on' => false]]);
+        $this->row('profile_setting_files', self::PLATFORM, ['called' => 'settings.json', 'content' => ['holds' => [], 'agreements' => [], 'left_out' => []], 'before' => null, 'after' => null]);
         $this->row('profile_names', self::PLATFORM, ['type_id' => $type, 'storefront_country' => '', 'place' => 'one', 'form' => 'any', 'locale' => 'xx']);
         $this->row('profile_collections', self::SHOP, ['id' => 1, 'profile_id' => 1, 'kind' => 'picks']);
         $this->row('profile_collection_products', self::SHOP, ['collection_id' => 1, 'product_id' => self::PRODUCT]);
-        $this->row('profile_members', self::SHOP, ['seller_id' => self::SHOP_ID, 'profile_id' => 1, 'abilities' => ['words'], 'state' => 'invited']);
+        $this->row('profile_followers', self::CUSTOMER, ['profile_id' => 1, 'user_id' => self::CUSTOMER_ID]);
+        $this->row('profile_members', self::SHOP, ['id' => 1, 'seller_id' => self::SHOP_ID, 'profile_id' => 1, 'abilities' => ['words'], 'state' => 'invited']);
+        $this->row('profile_applications', self::STRANGER, ['type_id' => $type, 'f_name' => 'Asks', 'l_name' => 'Alone', 'email' => 'asks@example.test']);
+        $this->row('profile_letters', self::SHOP, ['member_id' => 1, 'kind' => 'accepted', 'about' => 'once']);
         $this->row('profile_change_requests', self::SHOP, ['profile_id' => 1, 'seller_id' => self::SHOP_ID, 'state' => 'waiting', 'content' => []]);
         $this->row('profile_links', self::SHOP, ['id' => 1, 'profile_id' => 1, 'campaign_id' => 1, 'opens' => 'page', 'opens_id' => 0, 'is_active' => true]);
         $this->row('profile_coupons', self::SHOP, ['profile_id' => 1, 'coupon_id' => 1]);

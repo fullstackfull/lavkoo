@@ -78,6 +78,8 @@ return [
     'vendor_cover' => ['for' => 'cover_across_the_top_of_a_shop', 'size' => [1600, 600], 'least' => [1200, 450], 'largest' => 'picture', 'aim' => 300, 'formats' => $photo, 'safe' => [70, 66]],
     'person' => ['for' => 'photo_of_a_person_in_a_small_circle', 'size' => [800, 800], 'least' => [200, 200], 'largest' => 'picture', 'aim' => 100, 'formats' => $photo, 'safe' => [70, 70]],
     'profile_portrait' => ['for' => 'picture_of_the_card', 'size' => [1080, 1350], 'least' => [600, 750], 'largest' => 'picture', 'aim' => 200, 'formats' => $photo, 'safe' => [70, 70]],
+    'beside_product' => ['for' => 'picture_or_film_beside_a_product_of_a_list', 'size' => [1080, 1350], 'least' => [600, 750], 'largest' => 'picture', 'aim' => 300, 'formats' => [...$photo, 'mp4', 'webm'], 'safe' => [80, 80]],
+    'profile_shared' => ['for' => 'picture_shown_when_the_page_is_shared', 'size' => [1200, 630], 'least' => [600, 315], 'largest' => 'picture', 'aim' => 200, 'formats' => $photo, 'safe' => [80, 80]],
     'profile_cover' => ['for' => 'wide_picture', 'size' => [1920, 1080], 'least' => [960, 540], 'largest' => 'picture', 'aim' => 300, 'formats' => $photo, 'safe' => [70, 70]],
 
     // The brand of the platform
@@ -126,6 +128,7 @@ return [
     'products_sheet' => ['kind' => 'file', 'for' => 'sheet_of_products_to_bring_in', 'largest' => 'file', 'formats' => ['xlsx', 'xls']],
     'gateway_statement' => ['kind' => 'file', 'for' => 'statement_a_payment_gateway_gives_of_what_it_took', 'largest' => 5120, 'formats' => ['csv']],
     'theme_file' => ['kind' => 'file', 'for' => 'design_saved_from_another_store', 'largest' => 2048, 'formats' => ['json']],
+    'profile_settings_file' => ['kind' => 'file', 'for' => 'settings_of_the_profiles_saved_from_another_store', 'largest' => 512, 'formats' => ['json']],
     'sitemap_file' => ['kind' => 'file', 'for' => 'map_of_the_website_for_search_engines', 'largest' => 'file', 'formats' => ['xml']],
     'archive' => ['kind' => 'file', 'for' => 'folder_of_files_in_one_archive', 'largest' => 'file', 'formats' => ['zip']],
     'software_archive' => ['kind' => 'file', 'for' => 'archive_of_a_new_version_or_an_addon', 'largest' => 'server', 'formats' => ['zip']],

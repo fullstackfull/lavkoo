@@ -17,6 +17,8 @@ class ProfileCard
         private readonly ProfileAddresses $addresses,
         private readonly ProfileSettings $settings,
         private readonly ProfileProducts $products,
+        private readonly SocialNetworks $networks,
+        private readonly ProfileFollowing $following,
     ) {
     }
 
@@ -28,7 +30,7 @@ class ProfileCard
     {
         $faces = in_array($look, self::WITH_PRODUCTS, true) ? $this->products->facesOf($profiles) : [];
         $goods = $this->products->countsOf($profiles);
-        $followers = $this->products->followersOf($profiles);
+        $followers = $this->following->shownOf($profiles);
 
         return $profiles->map(fn (PublicProfile $profile): array => $this->of(profile: $profile, goods: $goods[$profile->id] ?? 0, followers: $followers[$profile->id] ?? 0, faces: $faces[$profile->id] ?? []));
     }
@@ -59,6 +61,8 @@ class ProfileCard
             'cover' => $this->picture($profile->cover_full_url) ?? $this->picture($profile->shop?->banner_full_url),
             'goods' => $goods > 0 && $isShown('show.count') ? $goods : null,
             'followers' => $followers > 0 && $isShown('directory.followers') ? $followers : null,
+            'networks' => $networks = $this->networks->shownOf($profile),
+            'networks_on_card' => $networks !== [] && $isShown('show.networks_on_card'),
             'url' => url($this->addresses->path($profile)),
         ];
     }

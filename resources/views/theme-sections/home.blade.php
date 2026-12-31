@@ -144,6 +144,7 @@
             'vendors' => $vendors->all(),
             'vendorShowcase' => $vendorShowcase,
             'people' => $people === null ? [] : $people['cards']->all(),
+            'lists' => $people === null ? [] : $people['lists']->all(),
             'person' => $person,
             'dealOfTheDay' => $dotd,
             'offerProducts' => $offerProducts->all(),

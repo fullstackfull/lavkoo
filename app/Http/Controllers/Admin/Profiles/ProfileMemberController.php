@@ -12,6 +12,7 @@ use App\Models\Seller;
 use App\Services\Profiles\Members\MemberAccounts;
 use App\Services\Profiles\Members\MemberApproval;
 use App\Services\Profiles\Members\MemberDoor;
+use App\Services\Profiles\Members\PageApplications;
 use App\Services\Profiles\Members\PageAsItWouldBe;
 use App\Services\Profiles\Members\PageChanges;
 use App\Services\Profiles\ProfileAddresses;
@@ -33,7 +34,7 @@ class ProfileMemberController extends Controller
     {
     }
 
-    public function index(MemberDoor $door, ProfileSettings $settings): View
+    public function index(MemberDoor $door, ProfileSettings $settings, PageApplications $applications): View
     {
         $isTaking = $settings->get('door.applications');
 
@@ -43,6 +44,7 @@ class ProfileMemberController extends Controller
             'pages' => PublicProfile::query()->with('translations')->whereNull('shop_id')->whereNull('seller_id')->orderBy('name')->get(),
             'applicants' => $isTaking ? Seller::query()->with('shop')->where('status', 'pending')->latest('id')->limit(100)->get() : collect(),
             'isTaking' => $isTaking,
+            'asking' => $applications->areTaken() ? $applications->waiting() : null,
             'isOpen' => $door->isOpen(),
         ]);
     }
@@ -65,6 +67,16 @@ class ProfileMemberController extends Controller
             abilities: $request->validated('abilities', []),
             by: auth('admin')->id(),
         ), translate('this_person_may_sign_in_now'));
+    }
+
+    public function accept(int $asking, PageApplications $applications): RedirectResponse
+    {
+        return $this->withTheLink(fn (): string => $applications->accept(id: $asking, by: auth('admin')->id()));
+    }
+
+    public function refuse(int $asking, PageApplications $applications): RedirectResponse
+    {
+        return $this->done(fn () => $applications->refuse($asking), translate('what_this_person_wrote_is_gone'));
     }
 
     public function newLink(ProfileMember $member): RedirectResponse

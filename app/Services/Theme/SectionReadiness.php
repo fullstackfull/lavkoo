@@ -3,6 +3,7 @@
 namespace App\Services\Theme;
 
 use App\Services\Profiles\ProfileSections;
+use App\Services\Profiles\ProfileTrends;
 use App\Services\Theme\Components\ComponentLibrary;
 use App\Services\Theme\Components\ContainerAreas;
 use Illuminate\Support\Carbon;
@@ -53,7 +54,7 @@ class SectionReadiness
             'category_showcase' => !empty($resolved['showcase']),
             'vendor_slider' => !empty($resolved['vendors']),
             'vendor_showcase' => !empty($resolved['vendorShowcase']),
-            'identity_rail' => !empty($resolved['people']),
+            'identity_rail' => !empty($resolved['people']) || !empty($resolved['lists']),
             'identity_feature' => !empty($resolved['person']),
             'deal_of_the_day' => !empty($resolved['dealOfTheDay']),
             'featured_deal', 'clearance_sale' => !empty($resolved['offerProducts']),
@@ -189,9 +190,11 @@ class SectionReadiness
                     ? $this->ready()
                     : $this->missing(self::NO_CONTENT, 'the_chosen_vendor_has_no_published_products_yet')),
 
-            'identity_rail' => app(ProfileSections::class)->rail($settings)['cards']->isNotEmpty()
+            'identity_rail' => app(ProfileSections::class)->hasSomebody($settings)
                 ? $this->ready()
-                : $this->missing(self::NO_CONTENT, 'no_profile_is_published_yet_or_the_profiles_are_turned_off'),
+                : $this->missing(self::NO_CONTENT, in_array($settings['order'] ?? null, ProfileTrends::ORDERS, true)
+                    ? 'nobody_reaches_the_number_yet_or_this_order_is_turned_off_in_the_settings_of_the_people'
+                    : 'no_profile_is_published_yet_or_the_profiles_are_turned_off'),
 
             'identity_feature' => empty($settings['profile_id'])
                 ? $this->missing(self::NEEDS_CHOICE, 'choose_whom_to_show_for_this_section_to_have_something_to_show')

@@ -2,6 +2,7 @@
 
 namespace App\Services\DeepLink;
 
+use App\Services\Profiles\ProfileAddresses;
 use App\Services\Storefront\StorefrontPathPrefix;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Http\Request;
@@ -119,6 +120,7 @@ class AppLinkService
             static fn ($path) => trim((string) $path),
             [...(array) config($key, []), ...($platform === self::PLATFORM_IOS && $this->iphonesOpenEveryPage($settings) ? (array) config('deeplinks.ios_paths_of_later_apps', []) : [])]
         )));
+        array_push($paths, ...array_map(static fn (string $word): string => "/$word/*", app(ProfileAddresses::class)->thatOpenTheApp()));
 
         // The campaign prefix is configurable, and the shipped list names the default. A deployment
         // that changed ANALYTICS_CAMPAIGN_PATH would otherwise publish /go/* — a path it does not

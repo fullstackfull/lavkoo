@@ -7,6 +7,7 @@ use App\Models\Profile\ProfileChangeRequest;
 use App\Models\Profile\ProfileCollection;
 use App\Models\Profile\ProfileSettingSheet;
 use App\Models\Profile\PublicProfile;
+use App\Services\Profiles\BesideAProduct;
 use App\Services\Profiles\ProfileForm;
 use App\Services\Profiles\ProfileProducts;
 use App\Services\Profiles\ProfileSheets;
@@ -29,6 +30,9 @@ class PageAsItWouldBe
         foreach ($content['pictures'] ?? [] as $place => $picture) {
             $page->forceFill([$place => $picture['name'] ?? null] + ($picture ? [$place . '_storage_type' => $picture['disk']] : []));
         }
+        if (isset($content['networks'])) {
+            $page->forceFill(['networks' => $content['networks']]);
+        }
 
         return $page;
     }
@@ -48,7 +52,7 @@ class PageAsItWouldBe
             ->setRelation('translations', new Rows())
             ->sayInstead($row['words'], ProfileForm::languages()[0])
             ->setRelation('products', (new Rows($row['products']))->filter(static fn (array $line): bool => $goods->has($line['id']))
-                ->map(static fn (array $line): Product => (clone $goods[$line['id']])->setRelation('pivot', (new Pivot())->forceFill(Arr::only($line, ['says', 'step']))))->values()))->toBase();
+                ->map(static fn (array $line): Product => (clone $goods[$line['id']])->setRelation('pivot', (new Pivot())->forceFill(Arr::only($line, ['says', 'step', ...BesideAProduct::COLUMNS]))))->values()))->toBase();
     }
 
     /** @return list<array<string, mixed>> the lists as they stand on the page, in the words of a change request */
@@ -62,7 +66,7 @@ class PageAsItWouldBe
             'is_shown' => $list->is_shown,
             'words' => [$languages[0] => $list->only(['title', 'intro'])]
                 + $list->translations->whereIn('locale', $languages)->groupBy('locale')->map(static fn (Collection $lines): array => $lines->pluck('value', 'key')->only(['title', 'intro'])->all())->all(),
-            'products' => $list->products->map(static fn (Product $product): array => ['id' => $product->id, 'says' => $product->pivot->says, 'step' => $product->pivot->step])->all(),
+            'products' => $list->products->map(static fn (Product $product): array => ['id' => $product->id, 'says' => $product->pivot->says, 'step' => $product->pivot->step] + $product->pivot->only(BesideAProduct::COLUMNS))->all(),
         ])->all();
     }
 
@@ -90,7 +94,7 @@ class PageAsItWouldBe
         $profile = $request->profile()->with('translations')->firstOrFail();
 
         return hash('sha256', json_encode([
-            $request->id, $request->state, $request->content, $profile->only(['name', 'headline', 'about', ...ProfileForm::PICTURES]),
+            $request->id, $request->state, $request->content, $profile->only(['name', 'headline', 'about', 'networks', ...ProfileForm::PICTURES]),
             $profile->translations->map->only(['locale', 'key', 'value'])->all(), $this->goodsOf($profile), $this->lookOf($profile),
         ]));
     }

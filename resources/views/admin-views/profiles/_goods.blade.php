@@ -3,9 +3,10 @@
     $__of = 'list-' . ($list?->id ?? 'new');
     $__goods = $list?->products ?? $begun ?? collect();
     $__kind = $list?->kind ?? ($__goods->isEmpty() ? null : requestString('kind'));
-    $__line = fn (int|string $at, ?\App\Models\Product $product = null): array => ['at' => $at, 'product' => $product];
+    $__beside = app(\App\Services\Profiles\BesideAProduct::class);
+    $__line = fn (int|string $at, ?\App\Models\Product $product = null): array => ['at' => $at, 'product' => $product, 'shown' => $product === null ? null : $__beside->of($product), 'mayBe' => $__beside->allowed(), 'of' => $__of];
 @endphp
-<form method="post" action="{{ $action }}" class="k-pane k-sheet" id="{{ $__of }}" data-k-goods="{{ $find ?? route('admin.profiles.goods.find') }}">
+<form method="post" action="{{ $action }}" enctype="multipart/form-data" class="k-pane k-sheet" id="{{ $__of }}" data-k-goods="{{ $find ?? route('admin.profiles.goods.find') }}">
     @csrf
     <x-k.line :label="translate('kind_of_the_list')" :for="$__of . '-kind'" kind="middle">
         <select class="form-select" id="{{ $__of }}-kind" name="kind">
@@ -33,6 +34,7 @@
         <label class="k-search"><x-k.icon name="search" :size="16" /><input class="k-input" type="search" data-k-goods-words autocomplete="off" placeholder="{{ translate('search_a_product_by_name_or_code') }}" aria-label="{{ translate('search_a_product_by_name_or_code') }}"></label>
         <ul data-k-goods-found data-k-none="{{ translate('nothing_by_this_name') }}" hidden></ul>
     </div>
+    @includeWhen(app(\App\Services\Profiles\ProfileGoods::class)->mayTakeAGroup(), 'admin-views.profiles._whole-group')
     <ol class="k-people__goods" data-k-goods-chosen>
         @foreach ($__goods as $product)
             @include('admin-views.profiles._goods-line', $__line($loop->index, $product))

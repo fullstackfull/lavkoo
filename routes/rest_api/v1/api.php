@@ -520,6 +520,7 @@ Route::get('/cash', function () {
             Route::get('who-chose/{product}', 'whoChose')->whereNumber('product')->name('api.v1.profiles.who-chose');
             Route::get('{slug}', 'show')->name('api.v1.profiles.show');
             Route::get('{slug}/goods', 'goods')->name('api.v1.profiles.goods');
+            Route::post('{slug}/follow', 'follow')->middleware('auth:api')->name('api.v1.profiles.follow');
         });
     });
 

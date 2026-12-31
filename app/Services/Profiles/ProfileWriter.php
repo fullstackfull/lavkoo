@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 class ProfileWriter
 {
     /** What a person may write about a profile; the rest is decided by an act of its own. */
-    private const TEXTS = ['name', 'headline', 'about', 'gender', 'avatar', 'avatar_storage_type', 'cover', 'cover_storage_type', 'video_url', 'on_web', 'on_app', 'is_featured', 'sort', 'visible_from', 'visible_until', 'brand_id'];
+    private const TEXTS = ['name', 'headline', 'about', 'gender', 'avatar', 'avatar_storage_type', 'cover', 'cover_storage_type', 'video_url', 'networks', 'search_title', 'search_text', 'search_picture', 'search_picture_storage_type', 'on_web', 'on_app', 'is_featured', 'sort', 'visible_from', 'visible_until', 'brand_id'];
 
     public function __construct(private readonly ProfileAddresses $addresses, private readonly AuditLogger $audit)
     {

@@ -13,7 +13,7 @@
         // The server keeps the order in which the fields arrive, so moving a line is enough.
         const tell = () => form.dispatchEvent(new Event('change', { bubbles: true }));
         const shut = () => { found.hidden = true; };
-        const add = (product) => {
+        const put = (product) => {
             if (![...chosen.querySelectorAll('[data-k-goods-id]')].some((field) => Number(field.value) === product.id)) {
                 const line = pattern.content.firstElementChild.cloneNode(true);
                 line.querySelectorAll('[name]').forEach((field) => { field.name = field.name.replace('_at_', next); });
@@ -23,7 +23,12 @@
                 line.querySelector('b').textContent = product.name;
                 chosen.append(line);
                 tell();
+                return 1;
             }
+            return 0;
+        };
+        const add = (product) => {
+            put(product);
             words.value = '';
             shut();
             words.focus();
@@ -48,6 +53,19 @@
             }) : [Object.assign(document.createElement('li'), { textContent: found.dataset.kNone })]));
             found.hidden = false;
         };
+
+        // A whole category or brand: what is in the list already stays where it is, and nothing is kept before the list is saved.
+        const group = form.querySelector('[data-k-goods-group]');
+        group?.querySelector('button').addEventListener('click', async (event) => {
+            const [category, brand] = [...group.querySelectorAll('select')].map((field) => field.value), said = group.querySelector('output');
+            if (category === '' && brand === '') return;
+            event.target.disabled = true;
+            const answer = await fetch(`${form.dataset.kGoods}?category=${category}&brand=${brand}`, { headers: { Accept: 'application/json' } }).then((got) => (got.ok ? got.json() : null)).catch(() => null);
+            event.target.disabled = false;
+            if (answer === null) return;
+            const free = Math.max(0, Number(group.dataset.kMost) - chosen.children.length), fresh = answer.goods.filter((product) => !chosen.querySelector(`[data-k-goods-id][value="${product.id}"]`));
+            said.textContent = `${group.dataset.kAdded}: ${fresh.slice(0, free).reduce((many, product) => many + put(product), 0)}`;
+        });
 
         words.addEventListener('input', () => { clearTimeout(waits); waits = setTimeout(offer, 220); });
         words.addEventListener('keydown', (event) => {

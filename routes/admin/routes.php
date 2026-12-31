@@ -16,10 +16,14 @@ use App\Http\Controllers\Admin\Profiles\CommissionController;
 use App\Http\Controllers\Admin\Profiles\CommissionLineController;
 use App\Http\Controllers\Admin\Profiles\CommissionRuleController;
 use App\Http\Controllers\Admin\Profiles\CommissionStatementController;
+use App\Http\Controllers\Admin\Profiles\ProfileCompareController;
 use App\Http\Controllers\Admin\Profiles\ProfileGoodsController;
 use App\Http\Controllers\Admin\Profiles\ProfileLinkController;
 use App\Http\Controllers\Admin\Profiles\ProfileMemberController;
+use App\Http\Controllers\Admin\Profiles\ProfileSettingFileController;
 use App\Http\Controllers\Admin\Profiles\ProfileSettingsController;
+use App\Http\Controllers\Admin\Profiles\ProfileStepsController;
+use App\Http\Controllers\Admin\Profiles\QuietProfilesController;
 use App\Http\Controllers\Admin\Profiles\ProfileTypeController;
 use App\Http\Controllers\Admin\Promotion\ClearanceSaleController;
 use App\Http\Controllers\Admin\Promotion\ClearanceSalePrioritySetupController;
@@ -1165,9 +1169,23 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
     Route::prefix('profiles')->name('profiles.')->middleware('module:marketing')->group(function () {
         Route::controller(ProfileSettingsController::class)->prefix('settings')->name('settings.')->group(function () {
             Route::post('go-back/{revision}', 'goBack')->whereNumber('revision')->name('go-back');
-            Route::get('{step?}/{id?}', 'show')->whereIn('step', ['type', 'profile'])->whereNumber('id')->name('show');
-            Route::post('save/{step?}/{id?}', 'save')->whereIn('step', ['type', 'profile'])->whereNumber('id')->name('save');
-            Route::post('drop-draft/{step?}/{id?}', 'dropDraft')->whereIn('step', ['type', 'profile'])->whereNumber('id')->name('drop-draft');
+            Route::get('{step?}/{id?}', 'show')->whereIn('step', ['country', 'theme', 'type', 'profile'])->whereAlphaNumeric('id')->name('show');
+            Route::post('save/{step?}/{id?}', 'save')->whereIn('step', ['country', 'theme', 'type', 'profile'])->whereAlphaNumeric('id')->name('save');
+            Route::post('drop-draft/{step?}/{id?}', 'dropDraft')->whereIn('step', ['country', 'theme', 'type', 'profile'])->whereAlphaNumeric('id')->name('drop-draft');
+        });
+        Route::controller(QuietProfilesController::class)->prefix('quiet')->name('quiet.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'hide')->name('hide');
+        });
+        Route::get('steps', [ProfileStepsController::class, 'index'])->name('steps.index');
+        Route::controller(ProfileSettingFileController::class)->prefix('settings-file')->name('settings-file.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('take-out', 'takeOut')->name('take-out');
+            Route::post('bring-in', 'bringIn')->name('bring-in');
+            Route::get('{file}', 'show')->whereNumber('file')->name('show');
+            Route::post('{file}/agree', 'agree')->whereNumber('file')->name('agree');
+            Route::post('{file}/throw-away', 'throwAway')->whereNumber('file')->name('throw-away');
+            Route::post('{file}/take-back', 'takeBack')->whereNumber('file')->name('take-back');
         });
         Route::controller(ProfileTypeController::class)->prefix('types')->name('types.')->group(function () {
             Route::get('/', 'index')->name('index');
@@ -1177,6 +1195,8 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::get('/', 'index')->name('index');
             Route::post('invite', 'invite')->name('invite');
             Route::post('applications', 'takeFromTheApplications')->name('applications');
+            Route::post('asking/{asking}/accept', 'accept')->whereNumber('asking')->name('accept');
+            Route::post('asking/{asking}/refuse', 'refuse')->whereNumber('asking')->name('refuse');
             Route::post('{member}/allow', 'allow')->whereNumber('member')->name('allow');
             Route::post('{member}/link', 'newLink')->whereNumber('member')->name('link');
             Route::post('{member}/stop', 'stop')->whereNumber('member')->name('stop');
@@ -1185,6 +1205,10 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::post('changes/{change}/approve', 'approve')->whereNumber('change')->name('approve');
             Route::post('changes/{change}/send-back', 'sendBack')->whereNumber('change')->name('send-back');
             Route::post('changes/{change}/look', 'look')->whereNumber('change')->name('look');
+        });
+        Route::controller(ProfileCompareController::class)->prefix('compared')->name('compared.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('export', 'export')->name('export');
         });
         Route::controller(ProfileGoodsController::class)->name('goods.')->group(function () {
             Route::get('find-goods', 'find')->name('find');

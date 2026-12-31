@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Profile\ProfileType;
 use App\Services\Profiles\ProfileCard;
 use App\Services\Profiles\ProfileDirectory;
+use App\Services\Profiles\ProfileFollowing;
 use App\Services\Profiles\ProfileNames;
+use App\Services\Profiles\ProfileSettings;
 use App\Services\Profiles\ProfileStorefront;
 use App\Services\Profiles\ProfileSystem;
 use App\Traits\ShowsAProfile;
@@ -25,19 +27,25 @@ class ProfileController extends Controller
     /** Asked with this, an address is read with the settings of a draft (`ProfileSheets::previewToken()`). */
     public const PREVIEW = 'profile_preview';
 
-    public function index(Request $request, string $kind, ProfileSystem $system, ProfileDirectory $directory, ProfileCard $cards, ProfileNames $names): Response
+    public function index(Request $request, string $kind, ProfileSystem $system, ProfileDirectory $directory, ProfileCard $cards, ProfileNames $names, ProfileFollowing $following): Response
     {
         $isPreview = $this->open(request: $request, system: $system);
         $type = ProfileType::query()->active()->where('prefix', $kind)->firstOrFail();
         $search = is_string($request->query('q')) ? mb_substr(trim($request->query('q')), 0, 60) : '';
 
+        $customer = $following->isOn() ? auth('customer')->id() : null;
+        $followed = $customer !== null && $request->boolean('followed');
+
         return $this->answer(isPreview: $isPreview, view: 'web-views.profiles.index', data: [
             'title' => $title = $names->of($type, 'list_title'),
             'text' => $text = $names->of($type, 'list_text'),
             'robotsMetaContentData' => $this->saidToSearchEngines(title: $title, description: $text),
-            'cards' => $directory->page($type, $search)->withQueryString(),
+            'cards' => $directory->page(type: $type, search: $search, followedBy: $followed ? $customer : null)->withQueryString(),
             'look' => $cards->look(type: $type),
             'search' => $search,
+            'mayAskForFollowed' => $customer !== null,
+            'followed' => $followed,
+            'isEndless' => app(ProfileSettings::class)->get('directory.endless', typeId: $type->id),
         ]);
     }
 
