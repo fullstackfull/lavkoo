@@ -44,7 +44,7 @@ class BrandManager
         if ($brandProductSortBy && ($brandProductSortBy['custom_sorting_status'] == 1)) {
             if ($brandProductSortBy['sort_by'] == 'most_order') {
                 return $query->with(['brandProducts' => function ($query) {
-                    return $query->active()->withCount('orderDetails');
+                    return $query->active()->withoutGlobalScope('translate')->select(['id', 'brand_id'])->withCount('orderDetails');
                 }])->get()->map(function ($brand) {
                     $brand['order_count'] = $brand?->brandProducts?->sum('order_details_count') ?? 0;
                     return $brand;

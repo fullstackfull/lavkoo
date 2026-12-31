@@ -7,6 +7,7 @@ use App\Models\Setting;
 use App\Models\ZenderSetting;
 use App\Services\Accounting\Odoo\OdooConnections;
 use App\Services\Analytics\Support\AnalyticsPolicy;
+use App\Services\Catalogue\ProductFilterChoices;
 use App\Services\Commerce\CampaignCoupons;
 use App\Services\Coupon\CouponRedemption;
 use App\Services\Coupon\CouponSwitches;
@@ -142,6 +143,7 @@ final class FeatureRegistry
             new Feature(key: 'brands', group: 'goods', reach: [...$everybody, Feature::SELLERS], switch: FeatureSwitch::setting('product_brand'), page: self::PRODUCT_SETTINGS, beware: 'products_that_have_a_brand_disappear_from_the_shop_while_it_is_off', told: true),
             new Feature(key: 'digital_products', group: 'goods', reach: [...$everybody, Feature::SELLERS], switch: FeatureSwitch::setting('digital_product'), page: self::PRODUCT_SETTINGS, told: true),
             new Feature(key: 'bought_together', group: 'goods', reach: $everybody, switch: FeatureSwitch::setting('bought_together_status'), page: self::PRODUCT_SETTINGS, told: true),
+            new Feature(key: 'more_filters', group: 'goods', reach: $everybody, switch: FeatureSwitch::setting(ProductFilterChoices::SETTING), here: true, told: true),
             new Feature(key: 'people_looking_now', group: 'goods', reach: [Feature::WEB], switch: FeatureSwitch::setting('product_live_viewers_status'), page: self::PRODUCT_SETTINGS, after: 'visits_are_counted'),
             new Feature(key: 'blog', group: 'goods', reach: $everybody, switch: FeatureSwitch::setting('blog_feature_active_status'), needs: [Need::addon('Blog')], page: ['admin.blog.view'], here: true, told: true),
             new Feature(key: 'auctions', group: 'goods', reach: [...$everybody, Feature::SELLERS], switch: FeatureSwitch::setting('auction_feature_status'), needs: [Need::addon('Auction')], page: ['admin.system-setup.addon.index'], told: true),

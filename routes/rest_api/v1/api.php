@@ -268,6 +268,7 @@ Route::get('/cash', function () {
                 Route::get('top-rated', 'getTopRatedProducts');
                 Route::any('search', 'get_searched_products');
                 Route::post('filter', 'getProductsFilter');
+                Route::post('filter-choices', 'getProductsFilterChoices');
                 Route::any('suggestion-product', 'get_suggestion_product');
                 Route::get('details/{slug}', 'getProductDetails');
                 Route::get('related-products/{slug}', 'get_related_products');

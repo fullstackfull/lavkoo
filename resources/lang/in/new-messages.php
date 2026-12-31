@@ -14281,4 +14281,11 @@ return [
 	'forgive_one_wrong_letter' => 'एक गलत अक्षर को माफ़ करना',
 	'only_where_the_word_as_it_was_typed_finds_nothing' => 'केवल तब जब लिखा गया शब्द कुछ न ढूँढे',
 	'the_search_goes_by_these_words_now' => 'खोज अब इन शब्दों के अनुसार चलती है',
+	'only_what_is_in_stock' => 'स्टॉक में',
+	'only_what_is_on_offer' => 'छूट पर',
+	'from_:stars_stars' => ':stars सितारों से',
+	'shade' => 'शेड',
+	'search_by_shade' => 'शेड खोजें',
+	'feature_more_filters' => 'अधिक फ़िल्टर',
+	'feature_what_more_filters' => 'उत्पादों की सूची को स्टॉक, छूट, रेटिंग, शेड और आपकी अपनी विशेषताओं से छाँटा जा सकता है। जिस फ़िल्टर से कोई उत्पाद मेल नहीं खाता वह नहीं दिखता।',
 ];

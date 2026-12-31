@@ -5,8 +5,11 @@ namespace App\Services\Storefront;
 use App\Models\Author;
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\Color;
 use App\Models\PublishingHouse;
 use App\Services\Catalogue\PriceFilter;
+use App\Services\Catalogue\ProductFilters;
+use App\Services\Catalogue\RatingFilter;
 use Illuminate\Http\Request;
 
 /**
@@ -17,7 +20,7 @@ use Illuminate\Http\Request;
 class ChosenFilters
 {
     /** What narrows a list. How it is ordered and which page of it is open are not among them. */
-    public const NAMES = ['product_name', 'min_price', 'max_price', 'product_type', 'brand_id', 'brand_ids', 'category_id', 'sub_category_id', 'sub_sub_category_id', 'category_ids', 'author_id', 'publishing_house_id', 'search_category_value'];
+    public const NAMES = ['product_name', 'min_price', 'max_price', 'product_type', 'brand_id', 'brand_ids', 'category_id', 'sub_category_id', 'sub_sub_category_id', 'category_ids', 'author_id', 'publishing_house_id', 'search_category_value', ...ProductFilters::NAMES];
 
     /** @return list<array{says: string, without: string}> */
     public function of(Request $request): array
@@ -52,6 +55,20 @@ class ChosenFilters
         }
         if (in_array($asked['product_type'] ?? null, ['physical', 'digital'], true)) {
             $add(says: translate($asked['product_type']), without: $this->without(asked: $asked, names: ['product_type']));
+        }
+        foreach (['in_stock' => 'only_what_is_in_stock', 'on_offer' => 'only_what_is_on_offer'] as $name => $says) {
+            $add(says: $request->boolean($name) && isset($asked[$name]) ? translate($says) : null, without: $this->without(asked: $asked, names: [$name]));
+        }
+        $stars = RatingFilter::starsAskedFor($asked['min_rating'] ?? null);
+        $add(says: $stars === null ? null : strtr(translate('from_:stars_stars'), [':stars' => $stars]), without: $this->without(asked: $asked, names: ['min_rating']));
+        $codes = array_values(array_filter((array) ($asked['color_ids'] ?? []), 'is_string'));
+        $names = $codes === [] ? [] : Color::whereIn('code', $codes)->pluck('name', 'code');
+        foreach ($codes as $code) {
+            $add(says: $names[$code] ?? null, without: ['color_ids' => array_values(array_diff($codes, [$code]))] + $asked);
+        }
+        $options = array_values(array_filter((array) ($asked['attribute_options'] ?? []), 'is_string'));
+        foreach ($options as $option) {
+            $add(says: explode(':', $option, 2)[1] ?? null, without: ['attribute_options' => array_values(array_diff($options, [$option]))] + $asked);
         }
         $add(says: $this->priceSaid(asked: $asked), without: $this->without(asked: $asked, names: ['min_price', 'max_price']));
 

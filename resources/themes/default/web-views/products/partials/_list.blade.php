@@ -1,4 +1,4 @@
-{{-- A list of products with its tools above it and what narrows it beside it. Expects $products, $productCategories, $productBrands, $publishingHouses, $authors, $data and $dataFrom; for one shop also $shopSlug.
+{{-- A list of products with its tools above it and what narrows it beside it. Expects $products, $productCategories, $productBrands, $publishingHouses, $authors, $data and $dataFrom; for one shop also $shopSlug; and $filterChoices, what App\Services\Catalogue\ProductFilterChoices found in it, where the shop offers more to narrow by.
      The address says everything that is chosen: areas/browse.js changes the address and reads the page from it. --}}
 <div class="lk-list" data-lk-list data-lk-list-failed="{{ translate('something_went_wrong') }}">
     <aside class="lk-list__side" id="SearchParameters">
@@ -9,9 +9,11 @@
             </div>
             <div class="lk-window__body lk-narrow">
                 @include('web-views.products.partials._filter-product-type')
+                @includeWhen(!empty($filterChoices), 'web-views.products.partials._filter-what-stands-here')
                 @include('web-views.products.partials._filter-product-categories')
                 @include('web-views.products.partials._filter-product-price')
                 @include('web-views.products.partials._filter-product-brands')
+                @includeWhen(!empty($filterChoices), 'web-views.products.partials._filter-shades-and-options')
                 @include('web-views.products.partials._filter-publishing-houses', ['productPublishingHouses' => $publishingHouses])
                 @include('web-views.products.partials._filter-product-authors', ['productAuthors' => $authors])
             </div>

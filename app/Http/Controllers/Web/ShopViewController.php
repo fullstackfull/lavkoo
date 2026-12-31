@@ -17,6 +17,7 @@ use App\Models\Shop;
 use App\Models\StockClearanceProduct;
 use App\Models\StockClearanceSetup;
 use App\Services\Catalogue\PriceFilter;
+use App\Services\Catalogue\ProductFilterChoices;
 use App\Services\Marketplace\OutsideSellers;
 use App\Traits\LeavesAMissingPage;
 use App\Utils\CartManager;
@@ -99,13 +100,12 @@ class ShopViewController extends Controller
         $productUserID = $shop['seller_id'] == 0 ? 0 : $shop['seller_id'];
         $shopId = $shop['author_type'] == 'admin' ? 0 : $shop['id'];
         $shopAllProducts = ProductManager::getAllProductsData($request, $productUserID, $productAddedBy);
-        $productListData = ProductManager::getProductListData($request, $productUserID, $productAddedBy);
         $categories = self::getShopCategoriesList(products: $shopAllProducts, shop: $shop);
         $brands = self::getShopBrandsList(request: $request, products: $shopAllProducts, sellerType: $productAddedBy, sellerId: $productUserID);
         $shopPublishingHouses = ProductManager::getPublishingHouseList(productIds: $shopAllProducts->pluck('id')->toArray(), vendorId: $productUserID);
         $digitalProductAuthors = ProductManager::getProductAuthorList(productIds: $shopAllProducts->pluck('id')->toArray(), vendorId: $productUserID);
         $shopInfoArray = self::getShopInfoArray(shop: $shop, shopProducts: $shopAllProducts, sellerType: $productAddedBy, sellerId: $productUserID);
-        $products = $productListData->paginate(20)->appends($request->all());
+        $products = ProductManager::getProductListPage(request: $request, perPage: 20, productUserID: $productUserID, productAddedBy: $productAddedBy)->appends($request->all());
         $stockClearanceProducts = StockClearanceProduct::active()->where(['shop_id'=> $shopId])->count();
         $stockClearanceSetup = StockClearanceSetup::where(['shop_id'=> $shopId])->first()?->is_active ?? 0;
 
@@ -127,6 +127,7 @@ class ShopViewController extends Controller
             'digitalProductAuthors' => $digitalProductAuthors,
             'stockClearanceProducts' => $stockClearanceProducts,
             'stockClearanceSetup' => $stockClearanceSetup,
+            'filterChoices' => app(ProductFilterChoices::class)->ofTheListAt(request: $request, sellerId: $productUserID, addedBy: $productAddedBy),
             'data' => $data,
         ]);
     }
@@ -174,7 +175,7 @@ class ShopViewController extends Controller
                 return $query->active()->where('added_by', $productAuthor)
                     ->when($shop['author_type'] != 'admin', function ($query) use ($shop) {
                         return $query->where('user_id', $shop['seller_id']);
-                    })->withCount(['orderDetails']);
+                    })->withoutGlobalScope('translate')->select(['id', 'category_id'])->withCount(['orderDetails']);
             }])
             ->with(['childes.childes' => function ($query) use ($productAuthor, $shop) {
                 return $query->withCount(['product' => function ($query) use ($productAuthor, $shop) {
@@ -213,7 +214,7 @@ class ShopViewController extends Controller
             })
                 ->when($sellerId && $sellerType == 'seller', function ($query) use ($sellerId, $sellerType) {
                     return $query->where(['added_by' => $sellerType, 'user_id' => $sellerId]);
-                })->withCount(['orderDetails']);
+                })->withoutGlobalScope('translate')->select(['id', 'brand_id'])->withCount(['orderDetails']);
         }])
             ->withCount(['brandProducts' => function ($query) use ($sellerType, $sellerId, $request) {
                     return $query->active()->when($sellerType == 'admin', function ($query) use ($sellerType) {

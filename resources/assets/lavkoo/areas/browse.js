@@ -46,7 +46,7 @@
     const list = document.querySelector("[data-lk-list]"), form = list && list.closest("form");
     if (!form) return;
     const goods = list.querySelector("#ajax-products-view"), bones = list.querySelector("[data-lk-list-bones]"), sheet = list.querySelector("#lk-filter");
-    const KEPT = ["brand_ids[]", "min_price", "max_price", "product_type", "sort_by"];
+    const KEPT = ["brand_ids[]", "min_price", "max_price", "product_type", "sort_by", "in_stock", "on_offer", "min_rating"];
     const wide = matchMedia("(min-width: 992px)");
     let asked = null;
 
@@ -69,7 +69,8 @@
     const read = () => {
         const at = address(), said = (name, otherwise) => at.searchParams.get(name) || otherwise;
         each(".product-list-filter-input", (field) => {
-            const value = said(field.name, { product_type: "all", sort_by: "latest", data_from: "default" }[field.name]);
+            const value = said(field.name, { product_type: "all", sort_by: "latest", data_from: "default", min_rating: "all" }[field.name]);
+            if (field.type === "checkbox") { field.checked = value === field.value; return; }
             if (field.type !== "radio") { field.value = value; return; }
             field.checked = field.value === value;
             const own = field.closest(".lk-list-which__one");
@@ -139,7 +140,7 @@
 
     form.addEventListener("change", ({ target }) => {
         if (target === price.low || target === price.high) return askPrice();
-        if (target.matches(".product-list-filter-input")) choose((to) => put(to, target.name, ["all", "default"].includes(target.value) ? "" : target.value));
+        if (target.matches(".product-list-filter-input")) choose((to) => put(to, target.name, ["all", "default"].includes(target.value) || (target.type === "checkbox" && !target.checked) ? "" : target.value));
     });
     const askPrice = () => choose((to) => {
         put(to, "min_price", Number(price.from.value) > 0 ? price.from.value : "");

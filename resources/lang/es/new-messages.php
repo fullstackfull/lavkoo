@@ -21607,4 +21607,11 @@ return [
 	'forgive_one_wrong_letter' => 'Perdonar una letra equivocada',
 	'only_where_the_word_as_it_was_typed_finds_nothing' => 'Solo cuando la palabra tal como se escribió no encuentra nada',
 	'the_search_goes_by_these_words_now' => 'El buscador ya usa estas palabras',
+	'only_what_is_in_stock' => 'En existencias',
+	'only_what_is_on_offer' => 'En oferta',
+	'from_:stars_stars' => 'Desde :stars estrellas',
+	'shade' => 'Tono',
+	'search_by_shade' => 'Buscar un tono',
+	'feature_more_filters' => 'Más filtros',
+	'feature_what_more_filters' => 'Una lista de productos se puede filtrar por existencias, oferta, valoración, tono y tus propios atributos. Un filtro que ningún producto cumple no se muestra.',
 ];

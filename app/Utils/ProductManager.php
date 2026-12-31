@@ -12,15 +12,16 @@ use App\Models\DigitalProductVariation;
 use App\Models\RestockProduct;
 use App\Models\Seller;
 use App\Models\Shop;
+use App\Services\Catalogue\BooksInAList;
 use App\Services\Catalogue\PriceAfterDiscount;
 use App\Services\Catalogue\PriceFilter;
+use App\Services\Catalogue\ProductFilters;
 use App\Services\Catalogue\RatingFilter;
+use Closure;
 use Exception;
 use Illuminate\Support\Facades\Request as FacadesRequest;
 use App\Models\Author;
 use App\Models\Category;
-use App\Models\DigitalProductAuthor;
-use App\Models\DigitalProductPublishingHouse;
 use App\Models\FlashDeal;
 use App\Models\CategoryShippingCost;
 use App\Models\FlashDealProduct;
@@ -31,11 +32,13 @@ use App\Models\Review;
 use App\Models\ShippingMethod;
 use App\Models\ShippingType;
 use App\Models\StockClearanceProduct;
+use App\Models\Translation;
 use App\Models\Wishlist;
 use App\Services\Identity\GuestIdentifier;
 use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Collection;
@@ -45,6 +48,8 @@ use App\Services\Search\ProductSearchService;
 
 class ProductManager
 {
+    private const WHAT_AN_ORDER_GOES_BY = ['products.id', 'products.name', 'products.added_by', 'products.user_id', 'products.product_type', 'products.current_stock', 'products.unit_price', 'products.discount', 'products.discount_type'];
+
     public static function get_product($id)
     {
         return Product::active()
@@ -606,44 +611,6 @@ class ProductManager
         $publishingHouses = $request->filled('publishing_houses') ? (json_decode($request->publishing_houses, true) ?? []) : [];
         $productAuthors = $request->filled('product_authors') ? (json_decode($request->product_authors, true) ?? []) : [];
 
-        $publishingHouseList = PublishingHouse::with(['publishingHouseProducts'])
-            ->whereHas('publishingHouseProducts.product', function ($query) {
-                return $query->active();
-            })
-            ->withCount(['publishingHouseProducts' => function ($query) {
-                return $query->whereHas('product', function ($query) {
-                    return $query->active();
-                });
-            }])->get();
-
-        $productIdsForPublisher = [];
-
-        foreach ($publishingHouseList as $publishingHouseGroup) {
-            if ($publishingHouseGroup?->publishingHouseProducts) {
-                foreach ($publishingHouseGroup->publishingHouseProducts as $publishingHouse) {
-                    $productIdsForPublisher[] = $publishingHouse->product_id;
-                }
-            }
-        }
-        $productIdsForUnknownPublisher = Product::active()->where(['product_type' => 'digital'])->whereNotIn('id', $productIdsForPublisher)->pluck('id')->toArray();
-
-        $authorList = Author::withCount(['digitalProductAuthor' => function ($query) {
-            return $query->whereHas('product', function ($query) {
-                return $query->active();
-            });
-        }])->get();
-
-        $productIdsForAuthor = [];
-        foreach ($authorList as $authorGroup) {
-            if (!empty($authorGroup->digitalProductAuthor)) {
-                foreach ($authorGroup->digitalProductAuthor as $authorItem) {
-                    $productIdsForAuthor[] = $authorItem->product_id;
-                }
-            }
-        }
-
-        $productIdsForUnknownAuthor = Product::active()->where(['product_type' => 'digital'])->whereNotIn('id', $productIdsForAuthor)->pluck('id')->toArray();
-
         $categoryList = Category::where(['position' => 0])->whereIn('id', $categories)->pluck('id')->toArray();
         $subCategoryIds = Category::where(['position' => 1])->whereIn('id', $categories)->pluck('id')->toArray();
         $subSubCategoryIds = Category::where(['position' => 2])->whereIn('id', $categories)->pluck('id')->toArray();
@@ -683,48 +650,8 @@ class ProductManager
                         return $query->whereIn('sub_sub_category_id', $subSubCategoryIds);
                     });
             })
-            ->when($request->has('publishing_houses') && $publishingHouses, function ($query) use ($request, $publishingHouses, $productIdsForPublisher) {
-                $publishingHouseList = PublishingHouse::whereIn('id', $publishingHouses)->with(['publishingHouseProducts'])->withCount(['publishingHouseProducts' => function ($query) {
-                    return $query->whereHas('product', function ($query) {
-                        return $query->active();
-                    });
-                }])->get();
-
-                $publishingHouseProductIds = [];
-                foreach ($publishingHouseList as $publishingHouseGroup) {
-                    if ($publishingHouseGroup?->publishingHouseProducts) {
-                        foreach ($publishingHouseGroup->publishingHouseProducts as $publishingHouse) {
-                            $publishingHouseProductIds[] = $publishingHouse->product_id;
-                        }
-                    }
-                }
-                if (in_array(0, $publishingHouses)) {
-                    $publishingHouseProductIds = array_merge($publishingHouseProductIds, $productIdsForPublisher);
-                }
-
-                return $query->where(['product_type' => 'digital'])->whereIn('id', $publishingHouseProductIds);
-            })
-            ->when($request->has('product_authors') && $productAuthors, function ($query) use ($request, $productAuthors, $productIdsForUnknownAuthor) {
-                $authorList = Author::whereIn('id', $productAuthors)->withCount(['digitalProductAuthor' => function ($query) {
-                    return $query->whereHas('product', function ($query) {
-                        return $query->active();
-                    });
-                }])->get();
-
-                $authorProductIds = [];
-                foreach ($authorList as $authorGroup) {
-                    if ($authorGroup?->digitalProductAuthor) {
-                        foreach ($authorGroup->digitalProductAuthor as $authorItem) {
-                            $authorProductIds[] = $authorItem->product_id;
-                        }
-                    }
-                }
-
-                if (in_array(0, $productAuthors)) {
-                    $authorProductIds = array_merge($authorProductIds, $productIdsForUnknownAuthor);
-                }
-                return $query->where(['product_type' => 'digital'])->whereIn('id', $authorProductIds);
-            })
+            ->when($request->has('publishing_houses') && $publishingHouses, fn ($query) => BooksInAList::publishedBy(products: $query, houses: (array) $publishingHouses))
+            ->when($request->has('product_authors') && $productAuthors, fn ($query) => BooksInAList::writtenBy(products: $query, authors: (array) $productAuthors))
             ->when($request['offer_type'] == 'clearance_sale', function ($query) {
                 $stockClearanceProductIds = StockClearanceProduct::active()->pluck('product_id')->toArray();
                 return $query->whereIn('id', $stockClearanceProductIds);
@@ -732,6 +659,8 @@ class ProductManager
             ->when($request->has('product_id') && $request['product_id'], function ($query) use ($request) {
                 return $query->whereNotIn('id', [$request['product_id']]);
             });
+
+        $products = ProductFilters::narrow(products: $products, request: $request);
 
         if (request('offer_type') == 'clearance_sale') {
             $products = ProductManager::getPriorityWiseClearanceSaleProductsQuery(query: $products, dataLimit: $request['limit'], offset: $request['offset']);
@@ -983,7 +912,7 @@ class ProductManager
             }
 
             if ($featuredProductSortBy['temporary_close_sorting'] == 'desc') {
-                $query = $query->sortBy('is_shop_temporary_close');
+                $query = $query->sortBy(self::isOfAClosedShop());
             }
 
             if ($dataLimit != 'all') {
@@ -1069,7 +998,7 @@ class ProductManager
             }
 
             if ($topRatedProductSortBy['temporary_close_sorting'] == 'desc') {
-                $query = $query->sortBy('is_shop_temporary_close');
+                $query = $query->sortBy(self::isOfAClosedShop());
             }
 
             if ($dataLimit != 'all') {
@@ -1136,7 +1065,7 @@ class ProductManager
             }
 
             if ($bestSellingProductSortBy['temporary_close_sorting'] == 'desc') {
-                $query = $query->sortBy('is_shop_temporary_close');
+                $query = $query->sortBy(self::isOfAClosedShop());
             }
 
             if ($dataLimit != 'all') {
@@ -1214,7 +1143,7 @@ class ProductManager
             }
 
             if ($newArrivalProductSortBy['temporary_close_sorting'] == 'desc') {
-                $query = $query->sortBy('is_shop_temporary_close');
+                $query = $query->sortBy(self::isOfAClosedShop());
             }
 
             if ($dataLimit != 'all') {
@@ -1296,7 +1225,7 @@ class ProductManager
             }
 
             if ($categoryWiseProductSortBy['temporary_close_sorting'] == 'desc') {
-                $query = $query->sortBy('is_shop_temporary_close');
+                $query = $query->sortBy(self::isOfAClosedShop());
             }
 
             if ($dataLimit != 'all') {
@@ -1365,9 +1294,9 @@ class ProductManager
             } elseif ($featureDealSortBy['sort_by'] == 'rating') {
                 $query = $query->sortByDesc('reviews_avg_rating')->sortByDesc('reviews_avg_rating');
             } elseif ($featureDealSortBy['sort_by'] == 'a_to_z') {
-                $query = $query->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE);
+                $query = $query->sortBy(self::byTheirNames(products: $query), SORT_NATURAL | SORT_FLAG_CASE);
             } elseif ($featureDealSortBy['sort_by'] == 'z_to_a') {
-                $query = $query->sortByDesc('name', SORT_NATURAL | SORT_FLAG_CASE);
+                $query = $query->sortByDesc(self::byTheirNames(products: $query), SORT_NATURAL | SORT_FLAG_CASE);
             }
 
             if ($featureDealSortBy['out_of_stock_product'] == 'desc') {
@@ -1381,7 +1310,7 @@ class ProductManager
             }
 
             if (isset($featureDealSortBy['temporary_close_sorting']) && $featureDealSortBy['temporary_close_sorting'] == 'desc') {
-                $query = $query->sortBy('is_shop_temporary_close');
+                $query = $query->sortBy(self::isOfAClosedShop());
             }
 
             if ($dataLimit != 'all') {
@@ -1451,7 +1380,7 @@ class ProductManager
             $products = $hasAnOrder ? $products : $products->sortBy(static fn ($product): int => $places[$product->id] ?? PHP_INT_MAX);
             $products = $soldOutLast ? self::mergeStockAndOutOfStockProduct(query: $products) : $products;
 
-            return $closedLast ? $products->sortBy('is_shop_temporary_close') : $products;
+            return $closedLast ? $products->sortBy(self::isOfAClosedShop()) : $products;
         };
         $whole = static fn ($query) => $query->withCount(['orderDetails', 'reviews', 'wishList'])->withAvg('reviews', 'rating')->get();
 
@@ -1460,7 +1389,7 @@ class ProductManager
         }
 
         // The page is cut from all that was found, and only its own products are read whole.
-        $all = $inOrder((clone $query)->withoutEagerLoads()->select(['products.id', 'product_type', 'current_stock', 'added_by', 'user_id'])->get());
+        $all = $inOrder((clone $query)->withoutGlobalScope('translate')->withoutEagerLoads()->select(['products.id', 'product_type', 'current_stock', 'added_by', 'user_id'])->get());
         $page = PagedList::pageCountedFromOne($offset ?? Paginator::resolveCurrentPage('page'));
         $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
         $ids = $all->forPage($page, $dataLimit)->pluck('id')->all();
@@ -1543,9 +1472,9 @@ class ProductManager
             } elseif ($flashDealSortBy['sort_by'] == 'rating') {
                 $query = $query->sortByDesc('reviews_avg_rating');
             } elseif ($flashDealSortBy['sort_by'] == 'a_to_z') {
-                $query = $query->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE);
+                $query = $query->sortBy(self::byTheirNames(products: $query), SORT_NATURAL | SORT_FLAG_CASE);
             } elseif ($flashDealSortBy['sort_by'] == 'z_to_a') {
-                $query = $query->sortByDesc('name', SORT_NATURAL | SORT_FLAG_CASE);
+                $query = $query->sortByDesc(self::byTheirNames(products: $query), SORT_NATURAL | SORT_FLAG_CASE);
             }
 
             if ($flashDealSortBy['out_of_stock_product'] == 'desc') {
@@ -1553,7 +1482,7 @@ class ProductManager
             }
 
             if (isset($flashDealSortBy['temporary_close_sorting']) && $flashDealSortBy['temporary_close_sorting'] == 'desc') {
-                $query = $query->sortBy('is_shop_temporary_close');
+                $query = $query->sortBy(self::isOfAClosedShop());
             }
             return $query;
         }
@@ -1690,9 +1619,9 @@ class ProductManager
             } elseif ($vendorProductListSortBy['sort_by'] == 'rating') {
                 $query = $query->sortByDesc('reviews_avg_rating');
             } elseif ($vendorProductListSortBy['sort_by'] == 'a_to_z') {
-                $query = $query->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE);
+                $query = $query->sortBy(self::byTheirNames(products: $query), SORT_NATURAL | SORT_FLAG_CASE);
             } elseif ($vendorProductListSortBy['sort_by'] == 'z_to_a') {
-                $query = $query->sortByDesc('name', SORT_NATURAL | SORT_FLAG_CASE);
+                $query = $query->sortByDesc(self::byTheirNames(products: $query), SORT_NATURAL | SORT_FLAG_CASE);
             }
 
             if ($vendorProductListSortBy['out_of_stock_product'] == 'desc') {
@@ -1738,6 +1667,31 @@ class ProductManager
                 });
             });
         });
+    }
+
+    /** A list read by few columns has not read the names a customer sees; one that goes by them reads them all at once. */
+    private static function byTheirNames(Collection $products): Closure|string
+    {
+        if ($products->isEmpty() || $products->first()->relationLoaded('translations')) {
+            return 'name';
+        }
+        $names = Translation::where(['translationable_type' => Product::class, 'locale' => RequestArea::languageOfTheReader(), 'key' => 'name'])
+            ->whereIntegerInRaw('translationable_id', $products->pluck('id'))->toBase()->pluck('value', 'translationable_id');
+
+        return static fn (Product $product): ?string => $names[$product->id] ?? $product->getRawOriginal('name');
+    }
+
+    /** @return Closure(Product): int whether the shop of a product is closed for now, asked once for a whole list */
+    private static function isOfAClosedShop(): Closure
+    {
+        $ownShop = (int) (Cache::get(IN_HOUSE_SHOP_TEMPORARY_CLOSE_STATUS) ?? 0);
+        $closed = array_flip(Shop::where('temporary_close', 1)->pluck('seller_id')->all());
+
+        return static fn ($product): int => match ($product->added_by) {
+            'admin' => $ownShop,
+            'seller' => (int) isset($closed[$product->user_id]),
+            default => 0,
+        };
     }
 
     public static function mergeStockAndOutOfStockProduct($query): mixed
@@ -1937,74 +1891,44 @@ class ProductManager
 
     public static function getProductListData($request, $productUserID = null, $productAddedBy = null, $type = null): mixed
     {
-        if ($request->has('category_ids')) {
-            $filteredData = array_filter($request['category_ids'], function ($value) {
-                return !is_null($value) && $value != 'all';
-            });
+        $found = self::foundForTheList(request: $request);
+        $products = self::productsOfTheList(request: $request, productUserID: $productUserID, productAddedBy: $productAddedBy, type: $type, found: $found);
 
-            $request->merge(['category_ids' => $filteredData]);
-        }
+        return self::inTheOrderAskedFor(products: self::asItsCardReadsThem(products: $products), request: $request, productUserID: $productUserID, productAddedBy: $productAddedBy, found: $found);
+    }
 
-        $publishingHouseList = PublishingHouse::with(['publishingHouseProducts'])
-            ->whereHas('publishingHouseProducts.product', function ($query) {
-                return $query->active();
-            })
-            ->withCount(['publishingHouseProducts' => function ($query) {
-                return $query->whereHas('product', function ($query) {
-                    return $query->active();
-                });
-            }])->get();
+    /** One page of the same list: all of it is put in its order by the few columns an order goes by, and only the products of the page are read whole. */
+    public static function getProductListPage($request, int|string|null $perPage = null, $productUserID = null, $productAddedBy = null, $type = null): LengthAwarePaginator
+    {
+        $found = self::foundForTheList(request: $request);
+        $products = self::productsOfTheList(request: $request, productUserID: $productUserID, productAddedBy: $productAddedBy, type: $type, found: $found);
+        $goesByPrice = in_array($request->get('sort_by'), ['low-high', 'high-low'], true) || $request['offer_type'] == 'clearance_sale';
+        $goesByStars = in_array($request->get('sort_by'), ['rating-low-high', 'rating-high-low'], true) || $request['rating'] != null;
 
-        $productIdsForPublisher = [];
-        foreach ($publishingHouseList as $publishingHouseGroup) {
-            if (!empty($publishingHouseGroup->publishingHouseProducts)) {
-                foreach ($publishingHouseGroup->publishingHouseProducts as $publishingHouse) {
-                    $productIdsForPublisher[] = $publishingHouse->product_id;
-                }
-            }
-        }
+        $all = self::inTheOrderAskedFor(
+            products: $products->withoutGlobalScope('translate')->select(self::WHAT_AN_ORDER_GOES_BY)
+                ->when($goesByPrice, fn ($query) => $query->with(['clearanceSale' => fn ($query) => $query->active()->with(['setup'])]))
+                ->when($goesByStars, fn ($query) => $query->withCount(['reviews' => fn ($query) => $query->active()])->withAvg('reviews', 'rating')),
+            request: $request, productUserID: $productUserID, productAddedBy: $productAddedBy, found: $found,
+        );
+        $page = LengthAwarePaginator::resolveCurrentPage();
+        $perPage = PagedList::sizeOrTheShopsDefault(asked: $perPage);
+        $places = array_flip($all->forPage($page, $perPage)->pluck('id')->all());
+        $shown = self::asItsCardReadsThem(products: Product::active()->whereIn('products.id', array_keys($places)))
+            ->withCount(['orderDetails', 'wishList'])->get()->sortBy(fn ($product): int => $places[$product->id])->values();
 
+        return new LengthAwarePaginator(items: $shown, total: $all->count(), perPage: $perPage, currentPage: $page, options: ['path' => LengthAwarePaginator::resolveCurrentPath()]);
+    }
 
-        $productIdsForUnknownPublisher = Product::active()->where(['product_type' => 'digital'])->whereNotIn('id', $productIdsForPublisher)->pluck('id')->toArray();
-
-        $authorList = Author::withCount(['digitalProductAuthor' => function ($query) {
-            return $query->whereHas('product', function ($query) {
-                return $query->active();
-            });
-        }])->get();
-
-
-        $productIdsForAuthor = [];
-        foreach ($authorList as $authorGroup) {
-            if (!empty($authorGroup->digitalProductAuthor)) {
-                foreach ($authorGroup->digitalProductAuthor as $authorItem) {
-                    $productIdsForAuthor[] = $authorItem->product_id;
-                }
-            }
-        }
-
-        $productIdsForUnknownAuthor = Product::active()->where(['product_type' => 'digital'])->whereNotIn('id', $productIdsForAuthor)->pluck('id')->toArray();
-
-        $productSortBy = $request->get('sort_by');
-
+    /** The products a list is about before a customer narrowed it, which is what its filters are offered from. */
+    public static function productsOfTheList($request, $productUserID = null, $productAddedBy = null, $type = null, ?array $found = null): Builder
+    {
+        $found ??= self::foundForTheList(request: $request);
         if (FacadesRequest::is('flash-deals/*') && $request->has('flash_deals_id') && $request['flash_deals_id']) {
             $type = 'flash-deals';
         }
 
-        if ($request->has('search_category_value') && !$request->has('category_ids')) {
-            unset($request['search_category_value']);
-        }
-
-        $searchKey = self::wordsTheListIsSearchedFor(request: $request);
-        $found = self::normalizedSearchProductIds(searchKey: $searchKey);
-
-        $productListData = Product::active()
-            ->with(['category', 'reviews' => function ($query) {
-                $query->active();
-            }, 'rating', 'seller.shop', 'clearanceSale' => function ($query) {
-                return $query->active()->with(['setup']);
-            }])
-            ->withAvg('reviews', 'rating')
+        $products = Product::active()
             ->when($productAddedBy == 'admin', function ($query) use ($productAddedBy) {
                 return $query->where(['added_by' => $productAddedBy]);
             })
@@ -2013,12 +1937,6 @@ class ProductManager
             })
             ->when(in_array($request['product_type'], ['physical', 'digital']), function ($query) use ($request) {
                 return $query->where(['product_type' => $request['product_type']]);
-            })
-            ->withCount(['reviews' => function ($query) {
-                $query->active();
-            }])
-            ->withSum('orderDetails', 'qty', function ($query) {
-                $query->where('delivery_status', 'delivered');
             })
             ->when($type == 'flash-deals' && $request->has('flash_deals_id') && !empty($request['flash_deals_id']), function ($query) use ($request) {
                 $flashDealProducts = FlashDealProduct::where(['flash_deal_id' => $request['flash_deals_id']])?->pluck('product_id')?->toArray() ?? [];
@@ -2052,168 +1970,60 @@ class ProductManager
                         productUserID: $productUserID,
                     );
                 })
-            ->when($request->has('publishing_house_id') && $request['publishing_house_id'] != '' && $request['publishing_house_id'] != 0, function ($query) use ($request) {
-                $digitalPublishingHouseIds = DigitalProductPublishingHouse::whereHas('product', function ($query) {
-                    return $query->active();
-                })->where(['publishing_house_id' => $request['publishing_house_id']])->pluck('product_id')->toArray();
-                return $query->whereIn('id', $digitalPublishingHouseIds ?? []);
-            })
-            ->when($request->has('publishing_house_id') && $request['publishing_house_id'] != '' && $request['publishing_house_id'] == 0, function ($query) use ($request) {
-                $publishingHouseList = PublishingHouse::with(['publishingHouseProducts'])
-                    ->whereHas('publishingHouseProducts.product', function ($query) {
-                        return $query->active();
-                    })
-                    ->withCount(['publishingHouseProducts' => function ($query) {
-                        return $query->whereHas('product', function ($query) {
-                            return $query->active();
-                        });
-                    }])->get();
-
-                $productIds = [];
-                foreach ($publishingHouseList as $publishingHouseGroup) {
-                    if (!empty($publishingHouseGroup->publishingHouseProducts)) {
-                        foreach ($publishingHouseGroup->publishingHouseProducts as $publishingHouse) {
-                            $productIds[] = $publishingHouse->product_id;
-                        }
-                    }
-                }
-                return $query->where(['product_type' => 'digital'])->whereNotIn('id', $productIds);
-            })
-            ->when($request->has('publishing_house_ids') && !empty($request['publishing_house_ids']), function ($query) use ($request, $productIdsForUnknownPublisher) {
-                $publishingHouseList = PublishingHouse::whereIn('id', $request['publishing_house_ids'])->with(['publishingHouseProducts'])->withCount(['publishingHouseProducts' => function ($query) {
-                    return $query->whereHas('product', function ($query) {
-                        return $query->active();
-                    });
-                }])->get();
-
-                $publishingHouseProductIds = [];
-                foreach ($publishingHouseList as $publishingHouseGroup) {
-                    if (!empty($publishingHouseGroup->publishingHouseProducts)) {
-                        foreach ($publishingHouseGroup->publishingHouseProducts as $publishingHouse) {
-                            $publishingHouseProductIds[] = $publishingHouse->product_id;
-                        }
-                    }
-                }
-
-                if (in_array(0, $request['publishing_house_ids'])) {
-                    $publishingHouseProductIds = array_merge($publishingHouseProductIds, $productIdsForUnknownPublisher);
-                }
-
-                return $query->where(['product_type' => 'digital'])->whereIn('id', $publishingHouseProductIds);
-            })
-            ->when($request->has('author_id') && $request['author_id'] != '' && $request['author_id'] != 0, function ($query) use ($request) {
-                $digitalAuthorIds = DigitalProductAuthor::where(['author_id' => $request['author_id']])->pluck('product_id')->toArray();
-                return $query->whereIn('id', $digitalAuthorIds);
-            })
-            ->when($request->has('author_id') && $request['author_id'] != '' && $request['author_id'] == 0, function ($query) use ($request) {
-                $authorList = Author::withCount(['digitalProductAuthor' => function ($query) {
-                    return $query->whereHas('product', function ($query) {
-                        return $query->active();
-                    });
-                }])->get();
-
-                $productIds = [];
-                foreach ($authorList as $authorGroup) {
-                    if (!empty($authorGroup->digitalProductAuthor)) {
-                        foreach ($authorGroup->digitalProductAuthor as $authorItem) {
-                            $productIds[] = $authorItem->product_id;
-                        }
-                    }
-                }
-                return $query->where(['product_type' => 'digital'])->whereNotIn('id', $productIds);
-            })
-            ->when($request->has('author_ids') && !empty($request['author_ids']) && is_array($request['author_ids']), function ($query) use ($request, $productIdsForUnknownAuthor) {
-
-                $authorList = Author::whereIn('id', $request['author_ids'])->withCount(['digitalProductAuthor' => function ($query) {
-                    return $query->whereHas('product', function ($query) {
-                        return $query->active();
-                    });
-                }])->get();
-
-                $authorProductIds = [];
-                foreach ($authorList as $authorGroup) {
-                    if (!empty($authorGroup->digitalProductAuthor)) {
-                        foreach ($authorGroup->digitalProductAuthor as $authorItem) {
-                            $authorProductIds[] = $authorItem->product_id;
-                        }
-                    }
-                }
-
-                if (in_array(0, $request['author_ids'])) {
-                    $authorProductIds = array_merge($authorProductIds, $productIdsForUnknownAuthor);
-                }
-                return $query->where(['product_type' => 'digital'])->whereIn('id', $authorProductIds);
-            })
-            ->when($request['offer_type'] == 'discounted', function ($query) {
-                $stockClearanceProductIds = StockClearanceProduct::active()->pluck('product_id')->toArray();
-                return $query->where(function ($subQuery) use ($stockClearanceProductIds) {
-                    return $subQuery->where(function ($query) {
-                        return $query->where('discount', '!=', 0);
-                    })->orWhere(function ($query) use ($stockClearanceProductIds) {
-                        return $query->whereIn('id', $stockClearanceProductIds);
-                    });
-                });
-            })
-            ->when($request['data_from'] == 'most-favorite', function ($query) {
-                $wishListItems = Wishlist::with('product')
-                    ->select('product_id', DB::raw('COUNT(product_id) as count'))
-                    ->groupBy('product_id')
-                    ->orderBy("count", 'desc')
-                    ->get();
-                $getWishListedProductIds = [];
-                foreach ($wishListItems as $detail) {
-                    $getWishListedProductIds[] = $detail['product_id'];
-                }
-                return $query->whereIn('id', $getWishListedProductIds);
-            })
+            ->when($request->has('publishing_house_id') && $request['publishing_house_id'] != '', fn ($query) => BooksInAList::publishedBy(products: $query, houses: [$request['publishing_house_id']]))
+            ->when($request->has('publishing_house_ids') && !empty($request['publishing_house_ids']), fn ($query) => BooksInAList::publishedBy(products: $query, houses: (array) $request['publishing_house_ids']))
+            ->when($request->has('author_id') && $request['author_id'] != '', fn ($query) => BooksInAList::writtenBy(products: $query, authors: [$request['author_id']]))
+            ->when($request->has('author_ids') && !empty($request['author_ids']) && is_array($request['author_ids']), fn ($query) => BooksInAList::writtenBy(products: $query, authors: $request['author_ids']))
+            ->when($request['offer_type'] == 'discounted', ProductFilters::onOffer(...))
+            ->when($request['data_from'] == 'most-favorite', fn ($query) => $query->whereIn('id', Wishlist::query()->whereNotNull('product_id')->select('product_id')))
             ->when(($request['data_from'] == 'latest' || $request['data_from'] == ''), function ($query) {
                 return $query->orderBy('id', 'desc');
             })
-            ->when($request->has('color_ids') && !empty($request['color_ids']) && is_array($request['color_ids']), function ($query) use ($request) {
-                return $query->where(function ($query) use ($request) {
-                    foreach ($request['color_ids'] as $color) {
-                        $query->orWhere('colors', 'like', '%' . $color . '%');
-                    }
-                });
-            })
-            ->when($request['data_from'] == 'top-rated', function ($query) use ($request) {
-                $reviews = Review::select('product_id', DB::raw('AVG(rating) as count'))->groupBy('product_id')->get();
-                $getReviewProductIds = [];
-                foreach ($reviews as $review) {
-                    $getReviewProductIds[] = $review['product_id'];
-                }
-                return $query->whereIn('id', $getReviewProductIds);
-            })
-            ->when($request['data_from'] == 'best-selling', function ($query) use ($request) {
-                $orderDetails = OrderDetail::with('product')
-                    ->select('product_id', DB::raw('COUNT(product_id) as count'))
-                    ->groupBy('product_id')
-                    ->get();
-                $getOrderedProductIds = [];
-                foreach ($orderDetails as $detail) {
-                    $getOrderedProductIds[] = $detail['product_id'];
-                }
-                return $query->whereIn('id', $getOrderedProductIds);
-            })
+            ->when($request['data_from'] == 'top-rated', fn ($query) => $query->whereIn('id', Review::query()->whereNotNull('product_id')->select('product_id')))
+            ->when($request['data_from'] == 'best-selling', fn ($query) => $query->whereIn('id', OrderDetail::query()->whereNotNull('product_id')->select('product_id')))
             ->when($request['offer_type'] == 'featured_deal', function ($query) use ($request) {
                 $featuredDealID = FlashDeal::where(['deal_type' => 'feature_deal', 'status' => 1])->whereDate('start_date', '<=', date('Y-m-d'))
                     ->whereDate('end_date', '>=', date('Y-m-d'))->pluck('id')->first();
                 $featuredDealProductIDs = $featuredDealID ? FlashDealProduct::where('flash_deal_id', $featuredDealID)->pluck('product_id')->toArray() : [];
                 return $query->whereIn('id', $featuredDealProductIDs);
             })
-            ->when($searchKey !== null, fn ($query) => $query->whereIntegerInRaw('id', $found))
-            ->when((PriceFilter::askedFor($request['min_price'] ?? null) ?? 0) > 0, function ($query) use ($request) {
-                $minPrice = Convert::usdPaymentModule(PriceFilter::askedFor($request['min_price'] ?? null), session('currency_code'));
-                return $query->where('unit_price', '>=', $minPrice);
-            })
-            ->when(PriceFilter::askedFor($request['max_price'] ?? null) !== null, function ($query) use ($request) {
-                $maxPrice = Convert::usdPaymentModule(PriceFilter::askedFor($request['max_price'] ?? null), session('currency_code'));
-                return $query->where('unit_price', '<=', $maxPrice);
-            })
+            ->when($found !== null, fn ($query) => $query->whereIntegerInRaw('id', $found))
             ->when(RatingFilter::starsAskedFor($request['ratings'] ?? null) !== null, function ($query) use ($request) {
                 $stars = RatingFilter::starsAskedFor($request['ratings']);
                 return $query->whereIn('products.id', RatingFilter::productsRated(stars: $stars));
             });
+
+        $products = ProductFilters::narrow(products: $products, request: $request);
+        $minPrice = PriceFilter::askedFor($request['min_price'] ?? null);
+        $maxPrice = PriceFilter::askedFor($request['max_price'] ?? null);
+
+        return PriceAfterDiscount::between(
+            products: $products,
+            from: ($minPrice ?? 0) > 0 ? Convert::usdPaymentModule($minPrice, session('currency_code')) : null,
+            to: $maxPrice === null ? null : Convert::usdPaymentModule($maxPrice, session('currency_code')),
+        );
+    }
+
+    /** What the card of a product reads of it. */
+    private static function asItsCardReadsThem(Builder $products): Builder
+    {
+        return $products
+            ->with(['category', 'reviews' => function ($query) {
+                $query->active();
+            }, 'rating', 'seller.shop', 'clearanceSale' => function ($query) {
+                return $query->active()->with(['setup']);
+            }])
+            ->withAvg('reviews', 'rating')
+            ->withCount(['reviews' => function ($query) {
+                $query->active();
+            }])
+            ->withSum('orderDetails', 'qty');
+    }
+
+    private static function inTheOrderAskedFor(Builder $products, $request, $productUserID, $productAddedBy, ?array $found): Collection
+    {
+        $productSortBy = $request->get('sort_by');
+        $productListData = $products;
         if ($request['data_from'] == 'category') {
             $productListData = ProductManager::getPriorityWiseCategoryWiseProductsQuery(query: $productListData, dataLimit: 'all');
         } elseif ($request['data_from'] == 'top-rated') {
@@ -2225,7 +2035,7 @@ class ProductManager
         } elseif ($request['offer_type'] == 'featured_deal') {
             $productListData = ProductManager::getPriorityWiseFeatureDealQuery(query: $productListData, dataLimit: 'all');
         } elseif ($request['data_from'] == 'search') {
-            $productListData = ProductManager::getPriorityWiseSearchedProductQuery(query: $productListData, found: $found);
+            $productListData = ProductManager::getPriorityWiseSearchedProductQuery(query: $productListData, found: $found ?? []);
         } elseif ($request['offer_type'] == 'clearance_sale') {
             $productListData = ProductManager::getPriorityWiseClearanceSaleProductsQuery(query: $productListData, dataLimit: 'all');
         } elseif ($productUserID && $productAddedBy) {
@@ -2233,7 +2043,7 @@ class ProductManager
         } else {
             $productListData = $productListData->get();
         }
-        if ($searchKey !== null && $request['data_from'] != 'search' && !$productSortBy) {
+        if ($found !== null && $request['data_from'] != 'search' && !$productSortBy) {
             $places = array_flip($found);
             $productListData = $productListData->sortBy(fn ($product): int => $places[$product->id] ?? PHP_INT_MAX);
         }
@@ -2250,9 +2060,9 @@ class ProductManager
             } elseif ($productSortBy == 'high-low') {
                 $productListData = $productListData->sortByDesc(PriceAfterDiscount::of(...));
             } elseif ($productSortBy == 'a-z') {
-                $productListData = $productListData->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE);
+                $productListData = $productListData->sortBy(self::byTheirNames(products: $productListData), SORT_NATURAL | SORT_FLAG_CASE);
             } elseif ($productSortBy == 'z-a') {
-                $productListData = $productListData->sortByDesc('name', SORT_NATURAL | SORT_FLAG_CASE);
+                $productListData = $productListData->sortByDesc(self::byTheirNames(products: $productListData), SORT_NATURAL | SORT_FLAG_CASE);
             } elseif ($productSortBy == 'rating-low-high') {
                 $productListData = $productListData->sortBy('reviews_count')->sortBy('reviews_avg_rating');
             } elseif ($productSortBy == 'rating-high-low') {
@@ -2262,7 +2072,7 @@ class ProductManager
 
         if ($request['rating'] != null) {
             $productListData = $productListData->map(function ($product) use ($request) {
-                $product->rating = floor($product?->reviews?->avg('rating') ?? 0);
+                $product->rating = floor($product->reviews_avg_rating ?? 0);
                 return $product;
             });
 
@@ -2272,6 +2082,20 @@ class ProductManager
         }
 
         return $productListData;
+    }
+
+    /** @return array<int, int>|null the numbers of the products the words of the list find, the nearest first; null where it asks for no words */
+    private static function foundForTheList($request): ?array
+    {
+        if ($request->has('category_ids')) {
+            $request->merge(['category_ids' => array_filter((array) $request['category_ids'], fn ($value) => !is_null($value) && $value != 'all')]);
+        }
+        if ($request->has('search_category_value') && !$request->has('category_ids')) {
+            unset($request['search_category_value']);
+        }
+        $searchKey = self::wordsTheListIsSearchedFor(request: $request);
+
+        return $searchKey === null ? null : self::normalizedSearchProductIds(searchKey: $searchKey);
     }
 
     /** A list is searched where it says so, where a name stands in its address, or where nothing but words does. */
@@ -2287,9 +2111,10 @@ class ProductManager
         return is_string($words) ? $words : null;
     }
 
+    /** Every product of a shop by the few columns its departments, its brands and its figures are gathered from. */
     public static function getAllProductsData($request, $productUserID = null, $productAddedBy = null): mixed
     {
-        return Product::active()->with('rating')->withCount('reviews')
+        return Product::active()->withoutGlobalScope('translate')->select(['products.id', 'category_ids', 'brand_id'])
             ->when($productAddedBy == 'admin', function ($query) use ($productAddedBy) {
                 return $query->where(['added_by' => $productAddedBy]);
             })
@@ -2341,9 +2166,9 @@ class ProductManager
             } elseif ($stockClearanceProductSortBy['sort_by'] == 'rating') {
                 $query = $query->sortByDesc('reviews_avg_rating');
             } elseif ($stockClearanceProductSortBy['sort_by'] == 'a_to_z') {
-                $query = $query->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE);
+                $query = $query->sortBy(self::byTheirNames(products: $query), SORT_NATURAL | SORT_FLAG_CASE);
             } elseif ($stockClearanceProductSortBy['sort_by'] == 'z_to_a') {
-                $query = $query->sortByDesc('name', SORT_NATURAL | SORT_FLAG_CASE);
+                $query = $query->sortByDesc(self::byTheirNames(products: $query), SORT_NATURAL | SORT_FLAG_CASE);
             }
 
             if ($stockClearanceProductSortBy['sort_by'] == 'clearance_expiration_date') {
@@ -2363,7 +2188,7 @@ class ProductManager
             }
 
             if ($stockClearanceProductSortBy['temporary_close_sorting'] == 'desc') {
-                $query = $query->sortBy('is_shop_temporary_close');
+                $query = $query->sortBy(self::isOfAClosedShop());
             }
 
             if ($dataLimit != 'all') {

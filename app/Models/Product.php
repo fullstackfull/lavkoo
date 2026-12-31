@@ -20,7 +20,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
-use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Modules\TaxModule\app\Models\Taxable;
@@ -560,11 +559,7 @@ class Product extends Model
 
         static::addGlobalScope('translate', function (Builder $builder) {
             $builder->with(['translations' => function ($query) {
-                if (RequestArea::isApi()) {
-                    return $query->where('locale', App::getLocale());
-                } else {
-                    return $query->where('locale', getDefaultLanguage());
-                }
+                return $query->where('locale', RequestArea::languageOfTheReader());
             }, 'reviews' => function ($query) {
                 $query->whereNull('delivery_man_id')->when(!RequestArea::isPanel(), function ($query) {
                     return $query->active();

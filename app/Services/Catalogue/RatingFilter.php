@@ -56,10 +56,16 @@ final class RatingFilter
      */
     public static function productsRated(int $stars): Builder
     {
+        return self::productsRatedAtLeast(stars: $stars)->havingRaw('avg(rating) < ?', [$stars + 1]);
+    }
+
+    /** @return Builder<Review> */
+    public static function productsRatedAtLeast(int $stars): Builder
+    {
         return Review::query()
             ->select('product_id')
             ->whereNull('delivery_man_id')
             ->groupBy('product_id')
-            ->havingRaw('avg(rating) >= ? and avg(rating) < ?', [$stars, $stars + 1]);
+            ->havingRaw('avg(rating) >= ?', [$stars]);
     }
 }

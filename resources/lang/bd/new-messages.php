@@ -14430,4 +14430,11 @@ return [
 	'forgive_one_wrong_letter' => 'একটি ভুল অক্ষর মেনে নেওয়া',
 	'only_where_the_word_as_it_was_typed_finds_nothing' => 'শুধু যখন লেখা শব্দটি কিছুই খুঁজে পায় না',
 	'the_search_goes_by_these_words_now' => 'অনুসন্ধান এখন এই শব্দগুলো অনুযায়ী চলে',
+	'only_what_is_in_stock' => 'স্টকে আছে',
+	'only_what_is_on_offer' => 'ছাড়ে আছে',
+	'from_:stars_stars' => ':stars তারা থেকে',
+	'shade' => 'শেড',
+	'search_by_shade' => 'শেড খুঁজুন',
+	'feature_more_filters' => 'আরও ফিল্টার',
+	'feature_what_more_filters' => 'পণ্যের তালিকা স্টক, ছাড়, রেটিং, শেড ও আপনার নিজস্ব বৈশিষ্ট্য দিয়ে ছাঁকা যায়। যে ফিল্টারে কোনো পণ্য মেলে না তা দেখানো হয় না।',
 ];

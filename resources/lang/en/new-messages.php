@@ -25127,4 +25127,11 @@ return [
 	'forgive_one_wrong_letter' => 'Forgive one wrong letter',
 	'only_where_the_word_as_it_was_typed_finds_nothing' => 'Only where the word as it was typed finds nothing',
 	'the_search_goes_by_these_words_now' => 'The search goes by these words now',
+	'only_what_is_in_stock' => 'In stock',
+	'only_what_is_on_offer' => 'On offer',
+	'from_:stars_stars' => 'From :stars stars',
+	'shade' => 'Shade',
+	'search_by_shade' => 'Search by shade',
+	'feature_more_filters' => 'More filters',
+	'feature_what_more_filters' => 'A list of products can be narrowed by what is in stock, what is on offer, the rating, the shade and your own attributes. A filter no product answers to is not shown.',
 ];

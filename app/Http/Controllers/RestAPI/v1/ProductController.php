@@ -14,22 +14,22 @@ use App\Services\Theme\ContentSource;
 use App\Services\Theme\SectionDataResolver;
 use App\Services\Theme\SectionRegistry;
 use App\Http\Requests\API\v1\DeliveryManReviewSubmitRequest;
-use App\Models\Author;
 use App\Models\Category;
-use App\Models\DigitalProductAuthor;
-use App\Models\DigitalProductPublishingHouse;
 use App\Models\MostDemanded;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\Product;
-use App\Models\PublishingHouse;
 use App\Models\Review;
 use App\Models\ShippingMethod;
 use App\Models\Shop;
 use App\Models\StockClearanceProduct;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Models\Wishlist;
+use App\Services\Catalogue\BooksInAList;
 use App\Services\Catalogue\PriceAfterDiscount;
+use App\Services\Catalogue\PriceFilter;
+use App\Services\Catalogue\ProductFilterChoices;
+use App\Services\Catalogue\ProductFilters;
 use App\Services\ProductService;
 use App\Services\Retention\ReviewEligibilityService;
 use App\Services\Storefront\StorefrontContext;
@@ -40,6 +40,7 @@ use App\Utils\Helpers;
 use App\Utils\ImageManager;
 use App\Utils\ProductManager;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -121,56 +122,56 @@ class ProductController extends Controller
 
     public function getProductsFilter(Request $request): JsonResponse
     {
+        $isSearched = $request->has('search') && !empty($request['search']);
+        $found = $isSearched ? ProductManager::normalizedSearchProductIds(searchKey: base64_decode($request['search'])) : [];
+        $products = PriceAfterDiscount::between(
+            products: ProductFilters::narrow(products: $this->productsOfTheAppsList(request: $request, found: $isSearched ? $found : null), request: $request),
+            from: PriceFilter::askedFor($request['price_min'] ?: null),
+            to: PriceFilter::askedFor($request['price_max'] ?: null),
+        );
+        $prices = PriceAfterDiscount::endsOf(products: $products);
+
+        if (request('offer_type') == 'clearance_sale') {
+            $products = ProductManager::getPriorityWiseClearanceSaleProductsQuery(query: $products, dataLimit: PagedList::sizeOrTheShopsDefault($request['limit']), offset: PagedList::pageCountedFromOne($request['offset']));
+        } else {
+            $products = ProductManager::getPriorityWiseSearchedProductQuery(query: $products, found: $found, dataLimit: PagedList::sizeOrTheShopsDefault($request['limit']), offset: PagedList::pageCountedFromOne($request['offset']));
+        }
+
+        return response()->json([
+            'total_size' => $products->total(),
+            'limit' => $request['limit'],
+            'offset' => $request['offset'],
+            'min_price' => $prices['lowest'],
+            'max_price' => $prices['highest'],
+            'products' => count($products) > 0 ? Helpers::product_data_formatting($products->items(), true) : [],
+        ]
+            // The bounds above are read from this storefront's own catalogue, so they are in this storefront's money; this says which,
+            // and with how many decimals. Absent unless a storefront trades in its own currency (GCC-05).
+            + app(StorefrontCurrency::class)->apiMoney());
+    }
+
+    /** What the list of the app can be narrowed by, for the same words, departments and brands the list itself is asked with. */
+    public function getProductsFilterChoices(Request $request, ProductFilterChoices $choices): JsonResponse
+    {
+        if (!$choices->areOffered()) {
+            return response()->json($choices->none());
+        }
+        $isSearched = $request->has('search') && !empty($request['search']);
+        $found = $isSearched ? ProductManager::normalizedSearchProductIds(searchKey: base64_decode($request['search'])) : null;
+
+        return response()->json($choices->kept(
+            about: ['app', $request->only(['search', 'category', 'brand', 'offer_type', 'product_type', 'publishing_houses', 'product_authors'])],
+            products: fn () => $this->productsOfTheAppsList(request: $request, found: $found),
+        ));
+    }
+
+    /** @param array<int, int>|null $found the products the words of the list find, null where it has none */
+    private function productsOfTheAppsList(Request $request, ?array $found): Builder
+    {
         $categories = isset($request?->category) && is_array($request?->category) ? $request?->category : json_decode($request?->category ?? '', true);
         $brand = isset($request?->brand) && is_array($request?->brand) ? $request?->brand : json_decode($request?->brand);
         $publishingHouses = $request->has('publishing_houses') ? json_decode($request['publishing_houses']) : [];
         $productAuthors = $request->has('product_authors') ? json_decode($request['product_authors']) : [];
-
-        $publishingHouseList = PublishingHouse::with(['publishingHouseProducts'])
-            ->whereHas('publishingHouseProducts.product', function ($query) {
-                return $query->active();
-            })
-            ->withCount(['publishingHouseProducts' => function ($query) {
-                return $query->whereHas('product', function ($query) {
-                    return $query->active();
-                });
-            }])->get();
-
-        $productIdsForPublisher = [];
-        foreach ($publishingHouseList as $publishingHouseGroup) {
-            if (!empty($publishingHouseGroup?->publishingHouseProducts)) {
-                foreach ($publishingHouseGroup->publishingHouseProducts as $publishingHouse) {
-                    $productIdsForPublisher[] = $publishingHouse->product_id;
-                }
-            }
-        }
-
-        $productIdsForUnknownPublisher = Product::active()->with(['clearanceSale' => function ($query) {
-            return $query->active();
-        }])->where(['product_type' => 'digital'])->whereNotIn('id', $productIdsForPublisher)->pluck('id')->toArray();
-
-        $authorList = Author::withCount(['digitalProductAuthor' => function ($query) {
-            return $query->whereHas('product', function ($query) {
-                return $query->active();
-            });
-        }])->get();
-
-        $productIdsForAuthor = [];
-
-        foreach ($authorList as $authorGroup) {
-            if (!empty($authorGroup?->digitalProductAuthor)) {
-                foreach ($authorGroup->digitalProductAuthor as $authorItem) {
-                    $productIdsForAuthor[] = $authorItem->product_id;
-                }
-            }
-        }
-
-        $productIdsForUnknownAuthor = Product::active()->with(['clearanceSale' => function ($query) {
-            return $query->active();
-        }])->where(['product_type' => 'digital'])->whereNotIn('id', $productIdsForAuthor)->pluck('id')->toArray();
-
-        $isSearched = $request->has('search') && !empty($request['search']);
-        $found = $isSearched ? ProductManager::normalizedSearchProductIds(searchKey: base64_decode($request['search'])) : [];
 
         $getCategories = $categories ? Category::where(['position' => 0])->whereIn('id', $categories)->get() : collect([]);
         $getSubCategories = $categories ? Category::where(['position' => 1])->whereIn('id', $categories)->get() : collect([]);
@@ -184,11 +185,10 @@ class ProductController extends Controller
         $filteredSubCategoryIds = $filteredSubCategories->pluck('id')->toArray();
         $filteredSubSubCategoryIds = $getSubSubCategories->pluck('id')->toArray();
 
-        // Products search
-        $products = Product::active()->with(['rating', 'tags', 'clearanceSale' => function ($query) {
+        return Product::active()->with(['rating', 'tags', 'clearanceSale' => function ($query) {
             return $query->active();
         }])
-            ->when($isSearched, fn ($query) => $query->whereIntegerInRaw('id', $found))
+            ->when($found !== null, fn ($query) => $query->whereIntegerInRaw('id', $found))
             ->withCount(['reviews' => function ($query) {
                 $query->active()->whereNull('delivery_man_id');
             }])
@@ -206,48 +206,8 @@ class ProductController extends Controller
                         return $query->whereIn('sub_sub_category_id', $filteredSubSubCategoryIds);
                     });
             })
-            ->when($request->has('publishing_houses') && $publishingHouses, function ($query) use ($request, $publishingHouses, $productIdsForUnknownPublisher) {
-                $publishingHouseList = PublishingHouse::whereIn('id', $publishingHouses)->with(['publishingHouseProducts'])->withCount(['publishingHouseProducts' => function ($query) {
-                    return $query->whereHas('product', function ($query) {
-                        return $query->active();
-                    });
-                }])->get();
-
-                $publishingHouseProductIds = [];
-                foreach ($publishingHouseList as $publishingHouseGroup) {
-                    if (!empty($publishingHouseGroup?->publishingHouseProducts)) {
-                        foreach ($publishingHouseGroup->publishingHouseProducts as $publishingHouse) {
-                            $publishingHouseProductIds[] = $publishingHouse->product_id;
-                        }
-                    }
-                }
-
-                if (in_array(0, $publishingHouses)) {
-                    $publishingHouseProductIds = array_merge($publishingHouseProductIds, $productIdsForUnknownPublisher);
-                }
-
-                return $query->where(['product_type' => 'digital'])->whereIn('id', $publishingHouseProductIds);
-            })
-            ->when($request->has('product_authors') && $productAuthors, function ($query) use ($request, $productAuthors, $productIdsForUnknownAuthor) {
-                $authorList = Author::whereIn('id', $productAuthors)->withCount(['digitalProductAuthor' => function ($query) {
-                    return $query->whereHas('product', function ($query) {
-                        return $query->active();
-                    });
-                }])->get();
-
-                $authorProductIds = [];
-                foreach ($authorList as $authorGroup) {
-                    if (!empty($authorGroup?->digitalProductAuthor)) {
-                        foreach ($authorGroup->digitalProductAuthor as $authorItem) {
-                            $authorProductIds[] = $authorItem->product_id;
-                        }
-                    }
-                }
-                if (in_array(0, $productAuthors)) {
-                    $authorProductIds = array_merge($authorProductIds, $productIdsForUnknownAuthor);
-                }
-                return $query->where(['product_type' => 'digital'])->whereIn('id', $authorProductIds);
-            })
+            ->when($request->has('publishing_houses') && $publishingHouses, fn ($query) => BooksInAList::publishedBy(products: $query, houses: (array) $publishingHouses))
+            ->when($request->has('product_authors') && $productAuthors, fn ($query) => BooksInAList::writtenBy(products: $query, authors: (array) $productAuthors))
             ->when($request->has('sort_by') && !empty($request->sort_by), function ($query) use ($request) {
                     return $query->when($request['sort_by'] == 'low-high', function ($query) {
                         return PriceAfterDiscount::sort(products: $query, direction: 'asc');
@@ -268,28 +228,7 @@ class ProductController extends Controller
             ->when($request['offer_type'] == 'clearance_sale', function ($query) {
                 $stockClearanceProductIds = StockClearanceProduct::active()->pluck('product_id')->toArray();
                 return $query->whereIn('id', $stockClearanceProductIds);
-            })
-            ->when(!empty($request['price_min']), fn ($query) => $query->where('unit_price', '>=', $request['price_min']))
-            ->when(!empty($request['price_max']), fn ($query) => $query->where('unit_price', '<=', $request['price_max']));
-        $prices = (clone $products)->withoutEagerLoads()->reorder()->select(DB::raw('MIN(unit_price) as lowest, MAX(unit_price) as highest'))->toBase()->first();
-
-        if (request('offer_type') == 'clearance_sale') {
-            $products = ProductManager::getPriorityWiseClearanceSaleProductsQuery(query: $products, dataLimit: PagedList::sizeOrTheShopsDefault($request['limit']), offset: PagedList::pageCountedFromOne($request['offset']));
-        } else {
-            $products = ProductManager::getPriorityWiseSearchedProductQuery(query: $products, found: $found, dataLimit: PagedList::sizeOrTheShopsDefault($request['limit']), offset: PagedList::pageCountedFromOne($request['offset']));
-        }
-
-        return response()->json([
-            'total_size' => $products->total(),
-            'limit' => $request['limit'],
-            'offset' => $request['offset'],
-            'min_price' => $prices?->lowest,
-            'max_price' => $prices?->highest,
-            'products' => count($products) > 0 ? Helpers::product_data_formatting($products->items(), true) : [],
-        ]
-            // The bounds above are read from this storefront's own catalogue, so they are in this storefront's money; this says which,
-            // and with how many decimals. Absent unless a storefront trades in its own currency (GCC-05).
-            + app(StorefrontCurrency::class)->apiMoney());
+            });
     }
 
     public function get_suggestion_product(Request $request): JsonResponse

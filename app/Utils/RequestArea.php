@@ -2,6 +2,8 @@
 
 namespace App\Utils;
 
+use Illuminate\Support\Facades\App;
+
 /**
  * Which kind of request is running, decided on the segments of its path and nowhere else.
  *
@@ -46,5 +48,11 @@ class RequestArea
     public static function isApi(): bool
     {
         return request()->segment(1) === 'api';
+    }
+
+    /** The app reads in its own language, a page of the website in the one it stands in. */
+    public static function languageOfTheReader(): string
+    {
+        return self::isApi() ? App::getLocale() : getDefaultLanguage();
     }
 }
