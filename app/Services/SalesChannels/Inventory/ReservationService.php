@@ -5,6 +5,7 @@ namespace App\Services\SalesChannels\Inventory;
 use App\Models\InventoryReservation;
 use Carbon\CarbonInterface;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Collection;
 
 /**
  * Promises units of a location's stock to open orders so that the quantity published to the channels does not sell the same unit twice.
@@ -152,6 +153,14 @@ class ReservationService
             ->where(fn ($query) => $query->where('state', InventoryReservation::RESERVED)->orWhere(fn ($committed) => $this->notYetInTheFigure($committed->where('state', InventoryReservation::COMMITTED), $snapshotAt, $untilApplied)))
             ->when($forWriting, static fn ($query) => $query->sharedLock())->get(['variant_key', 'quantity'])->groupBy('variant_key')
             ->map(static fn ($promises): int => (int) $promises->sum('quantity'))->all();
+    }
+
+    /** The same units once more, for every product of the shelf. @return Collection<int, object{product_id: int, variant_key: string, units: int}> */
+    public function heldOnAll(int $locationId, ?CarbonInterface $snapshotAt, bool $untilApplied): Collection
+    {
+        return InventoryReservation::where('location_id', $locationId)
+            ->where(fn ($query) => $query->where('state', InventoryReservation::RESERVED)->orWhere(fn ($committed) => $this->notYetInTheFigure($committed->where('state', InventoryReservation::COMMITTED), $snapshotAt, $untilApplied)))
+            ->groupBy('product_id', 'variant_key')->selectRaw('product_id, variant_key, SUM(quantity) as units')->toBase()->get();
     }
 
     /** @param \Illuminate\Database\Eloquent\Builder<InventoryReservation> $committed */

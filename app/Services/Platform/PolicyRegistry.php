@@ -192,6 +192,38 @@ class PolicyRegistry
                     'label' => 'the_page_of_a_product_says_the_shortest_expiry',
                     'help' => 'only_while_the_batches_follow_the_sales',
                 ],
+                'the_shop_suggests_what_to_order' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'the_shop_says_what_to_order_from_your_suppliers',
+                    'help' => 'it_only_writes_drafts_you_ask_for_and_never_sends_an_order_by_itself',
+                ],
+                'sellers_see_what_to_order' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'sellers_see_what_to_order_for_their_own_goods',
+                    'help' => 'only_while_the_shop_says_what_to_order',
+                ],
+                'buying_cover_days' => [
+                    'type' => 'int', 'default' => 30, 'min' => 1, 'max' => 365,
+                    'label' => 'days_an_order_to_a_supplier_should_last',
+                ],
+                'buying_delivery_days' => [
+                    'type' => 'int', 'default' => 7, 'min' => 0, 'max' => 365,
+                    'label' => 'days_a_supplier_takes_to_deliver',
+                    'help' => 'for_a_supplier_whose_own_days_you_have_not_written_down',
+                ],
+                'buying_reserve_days' => [
+                    'type' => 'int', 'default' => 7, 'min' => 0, 'max' => 365,
+                    'label' => 'days_of_sales_kept_in_reserve',
+                ],
+                'buying_least_sold' => [
+                    'type' => 'int', 'default' => 5, 'min' => 1, 'max' => 10000,
+                    'label' => 'pieces_that_must_be_sold_before_a_number_is_suggested',
+                ],
+                'buying_least_days' => [
+                    'type' => 'int', 'default' => 14, 'min' => 1, 'max' => 90,
+                    'label' => 'days_a_product_must_be_in_stock_before_a_number_is_suggested',
+                    'help' => 'a_new_product_says_too_little_to_go_on_until_then',
+                ],
             ],
         ],
 

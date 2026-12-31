@@ -51,6 +51,9 @@ class ScheduleDefinition
         // nothing while the shop has it off.
         $schedule->command('creators:commissions')->dailyAt('02:40')->withoutOverlapping();
 
+        // How fast the goods sell, for the orders the shop suggests. It reads nothing while the suggestions are off.
+        $schedule->command('buying:count-paces')->dailyAt('00:50')->withoutOverlapping(120)->runInBackground();
+
         // Hides the pages of people nothing happened on for a long time, only where the shop has both switches for it on.
         $schedule->command('profiles:hide-quiet')->dailyAt('02:55')->withoutOverlapping();
 
