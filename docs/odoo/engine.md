@@ -4,7 +4,7 @@ Part ENGINE of [PROGRAM.md](PROGRAM.md). Code `app/Services/Odoo/Engine`, tests 
 
 ## Where it stands
 
-Done, passed on MariaDB 10.11 and SQLite against `tests/Support/Odoo/OdooInMemory.php` over JSON-2 and XML-RPC, **not verified on a real Odoo**, not switched on anywhere:
+Done, passed on MariaDB 10.11 and SQLite against `tests/Support/Odoo/OdooInMemory.php` over JSON-2 and XML-RPC, and the two doors and a walk **verified on a test Odoo 19.0 and 18.0** (`AgainstARealOdooTest`, with `ODOO_LAB_WHERE`). Not switched on in production:
 
 - who this shop is, which Odoo database an account really leads to, scopes, policies with a field and a write of their own, stops, links, references;
 - the reading door, the writing door, the outbox and its worker, the walks through what changed and their worker, the preview, conflicts, approvals, the decision of a person on a write nobody knows the end of.
