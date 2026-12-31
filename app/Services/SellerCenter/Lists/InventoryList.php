@@ -5,6 +5,7 @@ namespace App\Services\SellerCenter\Lists;
 use App\Models\OrderDetail;
 use App\Models\Product;
 use App\Models\StockMovement;
+use App\Services\Catalog\ReorderPoint;
 use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\StockPolicy;
 use App\Services\SellerCenter\Status;
@@ -62,7 +63,7 @@ class InventoryList
 
         match ($view) {
             'out_of_stock' => $query->where('current_stock', '<=', 0),
-            'low_stock' => $query->where('current_stock', '>', 0)->where('current_stock', '<=', max(1, $threshold)),
+            'low_stock' => $query->where('current_stock', '>', 0)->whereRaw('current_stock <= ' . ReorderPoint::sql(otherwise: '?'), [max(1, $threshold)]),
             'reserved' => $query->whereIn('id', array_keys($this->reservedFor($sellerId))),
             default => null,
         };
@@ -95,7 +96,7 @@ class InventoryList
             'skus' => (clone $products)->count(),
             'units_on_hand' => (int) (clone $products)->sum('current_stock'),
             'running_low' => (clone $products)->where('current_stock', '>', 0)
-                ->where('current_stock', '<=', max(1, $threshold))->count(),
+                ->whereRaw('current_stock <= ' . ReorderPoint::sql(otherwise: '?'), [max(1, $threshold)])->count(),
             'out_of_stock' => (clone $products)->where('current_stock', '<=', 0)->count(),
             'reserved' => $this->reservedTotal($sellerId),
         ];

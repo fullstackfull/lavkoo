@@ -3,6 +3,7 @@
 namespace App\Services\SellerCenter;
 
 use App\Models\SellerInsight;
+use App\Services\Catalog\ReorderPoint;
 use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\SellerPrincipal;
 use App\Services\Platform\Policy;
@@ -147,7 +148,7 @@ class Counts
         return $this->products($sellerId, [
             ['product_type', '=', 'physical'],
             ['current_stock', '>', 0],
-            ['current_stock', '<=', max(1, $this->inventory->stockLimitFor($sellerId))],
+            ['current_stock', '<=', DB::raw(ReorderPoint::sql(otherwise: (string) max(1, $this->inventory->stockLimitFor($sellerId))))],
         ]);
     }
 

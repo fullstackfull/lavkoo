@@ -135,6 +135,7 @@ class Product extends Model
         'temp_shipping_cost',
         'storefront_country',
         'legal_entity_id',
+        'low_stock_at',
     ];
 
     /**
@@ -167,6 +168,7 @@ class Product extends Model
         'discount' => 'float',
         'current_stock' => 'integer',
         'minimum_order_qty' => 'integer',
+        'low_stock_at' => 'integer',
         'free_shipping' => 'integer',
         'request_status' => 'integer',
         'featured_status' => 'integer',

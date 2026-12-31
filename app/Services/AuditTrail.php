@@ -4,8 +4,11 @@ namespace App\Services;
 
 use App\Models\Admin;
 use App\Models\AdminRole;
+use App\Models\Attribute;
 use App\Models\Banner;
+use App\Models\Brand;
 use App\Models\BusinessSetting;
+use App\Models\Category;
 use App\Models\Coupon;
 use App\Models\DealOfTheDay;
 use App\Models\FeatureDeal;
@@ -108,6 +111,10 @@ final class AuditTrail
         AdminRole::class => ['module' => 'access', 'subject' => 'role'],
         Admin::class     => ['module' => 'access', 'subject' => 'employee'],
 
+        Category::class  => ['module' => 'catalog', 'subject' => 'category'],
+        Brand::class     => ['module' => 'catalog', 'subject' => 'brand'],
+        Attribute::class => ['module' => 'catalog', 'subject' => 'attribute'],
+
         BusinessSetting::class => ['module' => 'settings', 'subject' => 'business'],
         Setting::class        => ['module' => 'settings', 'subject' => 'integration'],
     ];
@@ -123,6 +130,9 @@ final class AuditTrail
         BusinessSetting::class       => ['type'],
         Setting::class               => ['key_name'],
         PaymentGatewayAccount::class => ['storefront_country', 'gateway', 'environment'],
+        Category::class              => ['name'],
+        Brand::class                 => ['name'],
+        Attribute::class             => ['name'],
     ];
 
     /** The action name for an event on this model, or null if the model is not audited. */

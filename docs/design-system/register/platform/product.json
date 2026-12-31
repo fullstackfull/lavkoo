@@ -11,11 +11,21 @@
             "admin.products.store"
         ],
         "tables": 1,
-        "fields": 57,
+        "fields": 58,
         "uploads": 5,
         "old look": 0,
         "state": "composed",
         "composed": "A bench: the product grows on a lit stage as the customer will meet it, in the list, on a phone or a computer, with its price written by the shop, its stock in a bottle or its file as a sheet of paper, while the chapters of the form fill their beads"
+    },
+    "resources/views/admin-views/product/archive.blade.php": {
+        "name": "Archive",
+        "kind": "page",
+        "forms": [
+            "admin.products.archive.restore"
+        ],
+        "old look": 0,
+        "state": "composed",
+        "composed": "The deleted products that were sold, each with its picture, who deleted it and one press that brings it back."
     },
     "resources/views/admin-views/product/barcode.blade.php": {
         "name": "Barcode",
@@ -206,7 +216,7 @@
             "admin.products.add"
         ],
         "tables": 1,
-        "fields": 57,
+        "fields": 58,
         "uploads": 5,
         "old look": 0,
         "state": "composed",

@@ -125,17 +125,17 @@ class CategoryRepository implements CategoryRepositoryInterface
                     if ($child->childes) {
                         foreach ($child->childes as $item) {
                             $this->translation->where('translationable_type', 'App\Models\Category')->where('translationable_id', $item['id'])->delete();
-                            $this->category->where('id', $item['id'])->delete();
+                            $item->delete();
                         }
                     }
                     $this->translation->where('translationable_type', 'App\Models\Category')->where('translationable_id', $child['id'])->delete();
-                    $this->category->where('id', $child['id'])->delete();
+                    $child->delete();
                 }
             }
         }
 
         $this->translation->where('translationable_type', 'App\Models\Category')->where('translationable_id', $params['id'])->delete();
-        $this->category->where('id', $params['id'])->delete();
+        $categories->each->delete();
         return true;
     }
 

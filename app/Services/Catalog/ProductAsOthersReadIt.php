@@ -21,6 +21,7 @@ class ProductAsOthersReadIt
         'denied_note' => null,
         'fulfillment_provider' => null,
         'temp_shipping_cost' => null,
+        ReorderPoint::COLUMN => null,
     ];
 
     /** What storageLink() answers for a file that has no address. */

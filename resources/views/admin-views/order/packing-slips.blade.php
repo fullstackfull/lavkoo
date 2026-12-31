@@ -63,6 +63,7 @@
             </tr>
         </thead>
         <tbody>
+        @php($batches = \App\Services\Marketplace\Batches\OrdersOfABatch::inAnOrder(orderId: $order->id))
         @foreach ($order->details as $line)
             @php($sold = $line->productAllStatus ?? json_decode($line->product_details))
             <tr>
@@ -70,6 +71,10 @@
                 <td>
                     <b>{{ $sold?->name }}</b>
                     @if ($line->variant)<div>{{ $line->variant }}</div>@endif
+                    @foreach ($batches[$line->product_id] ?? [] as $part)
+                        @continue(!in_array($part['variant'], ['', (string) $line->variant], true))
+                        <div>{{ translate('batch') }}: {{ $part['number'] ?? '—' }}@if ($part['expiry']) · {{ $part['expiry'] }}@endif · {{ $part['units'] }}</div>
+                    @endforeach
                     @if ($sold?->code ?? null)<div class="quiet"><bdo dir="ltr">{{ $sold->code }}</bdo></div>@endif
                 </td>
                 <td class="middle many">{{ $line->qty }}</td>

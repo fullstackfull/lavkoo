@@ -11,6 +11,7 @@ use App\Models\Product;
 use App\Models\Tag;
 use App\Models\Translation;
 use App\Models\Wishlist;
+use App\Services\Catalog\ReorderPoint;
 use App\Traits\CacheManagerTrait;
 use App\Traits\ProductTrait;
 use Illuminate\Database\Eloquent\Builder;
@@ -659,7 +660,7 @@ class ProductRepository implements ProductRepositoryInterface
     public function delete(array $params): bool
     {
         cacheRemoveByType(type: 'products');
-        return $this->product->where($params)->delete();
+        return $this->product->where($params)->get()->each->delete()->isNotEmpty();
     }
 
     public function getStockLimitListWhere(array $orderBy = [], ?string $searchValue = null, array $filters = [], array $withCount = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
@@ -698,7 +699,7 @@ class ProductRepository implements ProductRepositoryInterface
                 return $query->where('current_stock', 0);
             })
             ->when($stockLimit > 0, function ($query) use ($stockLimit) {
-                return $query->where('current_stock', '<', $stockLimit);
+                return ReorderPoint::lowOnly(products: $query, belowTheShops: (int) $stockLimit);
             })
             ->when(isset($filters['level']), static fn ($query) => $query->where('current_stock', $filters['level'] === 'gone' ? '<=' : '>', 0))
             ->when(!empty($orderBy), function ($query) use ($orderBy) {

@@ -78,6 +78,14 @@
         "state": "composed",
         "composed": "The house of every letter a template of the panel writes: the lamp-lit stage with the object of the occasion, the merchant's own words on ivory, one gold button, the torn receipt and the night foot; every rule inline so that no mail program undresses it"
     },
+    "resources/views/email-templates/low-shelves.blade.php": {
+        "name": "Low shelves",
+        "kind": "letter",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The letter of what ran low: each product with how many are left, the way to the list and to the batches that expire soon."
+    },
     "resources/views/email-templates/mail-tester.blade.php": {
         "name": "Mail tester",
         "kind": "letter",

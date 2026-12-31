@@ -276,6 +276,7 @@ final class WholeShop
             'order_id' => $stranger ? self::STRANGERS_ORDER : self::CUSTOMERS_ORDER,
             'order_details_id', 'order_detail_id', 'refund_request_id', 'order_discount_share_id' => $stranger ? 2 : 1,
             'delivery_man_id' => $stranger ? self::OTHER_RIDER_ID : self::RIDER_ID,
+            'product_work_id', 'batch_id', 'order_fulfillment_id' => $stranger || $owner === self::OTHER_SHOP ? 2 : 1,
             'admin_id', 'admin_role_id', 'supplier_id', 'warehouse_id' => 1,
             default => null,
         };
@@ -533,6 +534,9 @@ final class WholeShop
 
     private function putSomethingInEveryOtherTable(): void
     {
+        foreach ([1, 2] as $work) {
+            $this->row('product_works', self::PLATFORM, ['id' => $work]);
+        }
         foreach (array_keys($this->tables) as $table) {
             if (in_array($table, self::LEFT_EMPTY, true) || DB::table($table)->exists()) {
                 continue;

@@ -76,6 +76,7 @@
                             :href="route('admin.products.export-excel', ['type' => request('type')] + $currentFilters + $sorting->inTheAddress())">
                     {{ translate('export') }}
                 </x-k.button>
+                <x-k.button variant="ghost" icon="trash" :href="route('admin.products.archive.index')">{{ translate('deleted_products') }}</x-k.button>
                 @if ($isInHouse)
                     <x-k.button variant="secondary" icon="tag" :href="route('admin.products.in-bulk.create', $changeable)">{{ translate('change_many_at_once') }}</x-k.button>
                     <x-k.button variant="primary" icon="plus" :href="route('admin.products.add')">

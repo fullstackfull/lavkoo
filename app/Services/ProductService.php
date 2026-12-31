@@ -8,6 +8,7 @@ use App\Models\Color;
 use App\Models\Product;
 use App\Services\Catalog\BulkImportCountry;
 use App\Services\Catalog\ProductSheet;
+use App\Services\Catalog\ReorderPoint;
 use App\Services\Catalogue\PostedProductFigures;
 use App\Services\Marketplace\CategoryGovernanceService;
 use App\Services\Marketplace\SellerMarketScope;
@@ -644,7 +645,7 @@ class ProductService
         // company. Nothing while legal entities are off, before the products migration has run, or while the country has no registered company.
         $entityAttributes = app(LegalEntityRegistry::class)->newProductAttributes(country: $countryAttributes[StorefrontCatalog::COLUMN] ?? null);
 
-        return $countryAttributes + $entityAttributes + [
+        return $countryAttributes + $entityAttributes + ReorderPoint::attributes(form: $request) + [
             'added_by' => $addedBy,
             'user_id' => $addedBy == 'admin' ? auth('admin')->id() : auth('seller')->id(),
             'shop_id' => $shopId,
@@ -826,7 +827,7 @@ class ProductService
             $dataArray['bought_together_ids'] = $this->getBoughtTogetherIds(request: $request);
         }
 
-        return $dataArray;
+        return $dataArray + ReorderPoint::attributes(form: $request);
     }
 
     /**

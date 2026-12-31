@@ -10,6 +10,8 @@ use App\Models\Product;
 use App\Models\Translation;
 use App\Rules\DisallowedExtension;
 use App\Rules\StoredFileNames;
+use App\Services\Catalog\ProductArchive;
+use App\Services\Catalog\ReorderPoint;
 use App\Services\Marketplace\ShelfAsTheFormOpened;
 use App\Services\Marketplace\ShelfCountedByHand;
 use App\Services\Marketplace\ProductSuspension;
@@ -67,8 +69,7 @@ class ProductController extends Controller
         }
 
         $stockLimit = $seller['stock_limit'] <= 0 ? getWebConfig(name: 'stock_limit') : $seller['stock_limit'];
-        $products = Product::where(['added_by' => 'seller', 'user_id' => $seller->id, 'product_type'=>'physical', 'request_status'=>1])
-                            ->where('current_stock', '<', $stockLimit)
+        $products = ReorderPoint::lowOnly(products: Product::where(['added_by' => 'seller', 'user_id' => $seller->id, 'product_type'=>'physical', 'request_status'=>1]), belowTheShops: (int) $stockLimit)
                             ->paginate($request['limit'], ['*'], 'page', $request['offset']);
 
         $products->map(function ($data) {
@@ -740,10 +741,12 @@ class ProductController extends Controller
         if (!$product) {
             return $this->recordNotFound(code: 'product', message: 'product_not_found');
         }
-        foreach (json_decode($product['images'], true) as $image) {
-            ImageManager::delete('/product/' . $image);
+        if (!app(ProductArchive::class)->keepIfSold(product: $product)) {
+            foreach (json_decode($product['images'], true) as $image) {
+                ImageManager::delete('/product/' . $image);
+            }
+            ImageManager::delete('/product/thumbnail/' . $product['thumbnail']);
         }
-        ImageManager::delete('/product/thumbnail/' . $product['thumbnail']);
         $product->delete();
         FlashDealProduct::where(['product_id' => $id])->delete();
         DealOfTheDay::where(['product_id' => $id])->delete();

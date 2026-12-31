@@ -35,6 +35,8 @@ use App\Http\Requests\ProductAddRequest;
 use App\Http\Requests\ProductEditImageRequest;
 use App\Http\Requests\ProductUpdateRequest;
 use App\Repositories\DigitalProductPublishingHouseRepository;
+use App\Services\Catalog\HistoryOfAProduct;
+use App\Services\Catalog\ProductArchive;
 use App\Services\Marketplace\ProductModerationService;
 use App\Services\Marketplace\ProductSuspension;
 use App\Services\Catalog\BulkImportCountry;
@@ -619,7 +621,7 @@ class ProductController extends BaseController
         $reviews = $this->reviewRepo->getListWhere(filters: ['product_id' => ['product_id' => $id], 'whereNull' => ['column' => 'delivery_man_id']], relations: ['customer', 'reply'], dataLimit: PagedList::sizeOrTheShopsDefault());
         ['days' => $days, 'recently' => $recently] = app(ProductAtAGlance::class)->of(product: $product);
 
-        return view('admin-views.product.view', compact('product', 'reviews', 'productActive', 'productColors', 'addedBy', 'isActive', 'shopHas', 'productWiseTax', 'days', 'recently'));
+        return view('admin-views.product.view', compact('product', 'reviews', 'productActive', 'productColors', 'addedBy', 'isActive', 'shopHas', 'productWiseTax', 'days', 'recently') + ['history' => HistoryOfAProduct::of(product: $product)]);
     }
 
     /** The product as it is read beside its list. */
@@ -952,24 +954,27 @@ class ProductController extends BaseController
         return view('admin-views.product.stock-limit-list', compact('products', 'searchValue', 'status', 'sortOrderQty', 'stockLimit', 'level', 'counts'));
     }
 
-    public function delete(string|int $id, ProductService $service): RedirectResponse
+    public function delete(string|int $id, ProductService $service, ProductArchive $archive): RedirectResponse
     {
         $product = $this->productRepo->getFirstWhere(params: ['id' => $id]);
         $addedBy = $product['added_by'];
 
         if ($product) {
+            $isKept = $archive->keepIfSold(product: $product);
             $this->translationRepo->delete(model: 'App\Models\Product', id: $id);
             $this->cartRepo->delete(params: ['product_id' => $id]);
             $this->wishlistRepo->delete(params: ['product_id' => $id]);
             $this->flashDealProductRepo->delete(params: ['product_id' => $id]);
             $this->dealOfTheDayRepo->delete(params: ['product_id' => $id]);
-            $service->deleteImages(product: $product);
+            if (!$isKept) {
+                $service->deleteImages(product: $product);
+            }
             $this->productRepo->delete(params: ['id' => $id]);
             $bannerIds = $this->bannerRepo->getListWhere(filters: ['resource_type' => 'product', 'resource_id' => $product['id']])->pluck('id');
             $bannerIds->map(function ($bannerId) {
                 $this->bannerRepo->update(id: $bannerId, data: ['published' => 0, 'resource_id' => null]);
             });
-            ToastMagic::success(translate('product_removed_successfully'));
+            ToastMagic::success(translate($isKept ? 'the_product_was_deleted_and_is_kept_because_it_was_sold' : 'product_removed_successfully'));
         } else {
             ToastMagic::error(translate('invalid_product'));
         }

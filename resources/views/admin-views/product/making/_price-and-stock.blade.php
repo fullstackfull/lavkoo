@@ -3,6 +3,7 @@
     use App\Services\Catalog\CostOfTheGoods;
     use App\Services\Catalog\LeastMargin;
     use App\Services\Catalog\ProductFormPrefill;
+    use App\Services\Catalog\ProductShelf;
 
     $product ??= null;
     // The gallery's "use this product info" submits this form as a new product, for which a country is chosen, so a figure filled in from the source would cross a border: see
@@ -90,6 +91,9 @@
                        :help="translate('set_the_minimum_order_quantity_that_customers_must_choose._Otherwise,_the_checkout_process_would_not_start')">
                 <input type="number" min="1" step="1" value="{{ $product->minimum_order_qty ?? 1 }}" placeholder="1" name="minimum_order_qty" id="minimum_order_qty" inputmode="numeric"
                        data-required-msg="{{ translate('minimum_order_quantity_is_required') }}" class="form-control only-number-input" required>
+            </x-k.field>
+            <x-k.field class="show-for-physical-product" :label="translate('tell_me_when_there_are_left')" for="low_stock_at" :hint="translate('empty_means_the_number_of_the_shop')">
+                <input type="number" min="0" step="1" value="{{ old('low_stock_at', $product?->low_stock_at) }}" placeholder="{{ ProductShelf::limitOf(product: null) }}" name="low_stock_at" id="low_stock_at" inputmode="numeric" class="form-control only-number-input">
             </x-k.field>
         </div>
 

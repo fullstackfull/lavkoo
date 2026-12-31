@@ -11,6 +11,7 @@ use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Enums\GlobalConstant;
 use App\Http\Requests\Admin\DeepLinkRequest;
 use App\Http\Requests\Admin\ProductSettingsUpdateRequest;
+use App\Services\Catalog\LowShelves;
 use App\Services\DeepLink\AppLinkService;
 use App\Services\DeepLink\AssociationFileWriter;
 use App\Services\SettingService;
@@ -451,6 +452,11 @@ class BusinessSettingsController extends BaseController
         }
         if ($request->filled(LeastMargin::SETTING)) {
             $this->businessSettingRepo->updateOrInsert(type: LeastMargin::SETTING, value: (float) $request->input(LeastMargin::SETTING));
+        }
+        foreach ([LowShelves::SETTING, LowShelves::ADDRESS] as $setting) {
+            if ($request->has($setting)) {
+                $this->businessSettingRepo->updateOrInsert(type: $setting, value: (string) $request->input($setting));
+            }
         }
         $this->businessSettingRepo->updateOrInsert(type: 'product_brand', value: $request->get('product_brand', 0));
         $this->businessSettingRepo->updateOrInsert(type: 'digital_product', value: $request->get('digital_product', 0));

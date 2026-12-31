@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\ProductBatch;
 use App\Models\StockMovement;
 use App\Models\Warehouse;
+use App\Services\Catalog\ReorderPoint;
 use App\Services\DeveloperPortal\ApiDoc;
 use App\Services\Marketplace\BatchService;
 use App\Services\Marketplace\InventoryService;
@@ -85,7 +86,7 @@ class SellerInventoryController extends Controller
             'products' => (clone $products)->count(),
             'out_of_stock' => (clone $products)->where('current_stock', '<=', 0)->count(),
             'running_low' => (clone $products)->where('current_stock', '>', 0)
-                ->where('current_stock', '<=', $threshold)->count(),
+                ->whereRaw('current_stock <= ' . ReorderPoint::sql(otherwise: '?'), [$threshold])->count(),
             'units_on_hand' => (int) (clone $products)->sum('current_stock'),
             'movements_recorded' => Schema::hasTable('stock_movements')
                 ? $this->markets->narrowByProduct(query: StockMovement::ofSeller($sellerId), sellerId: $sellerId)->count()
@@ -134,7 +135,7 @@ class SellerInventoryController extends Controller
             $counts[$market] = [
                 'products' => (clone $inMarket)->count(),
                 'out_of_stock' => (clone $inMarket)->where('current_stock', '<=', 0)->count(),
-                'running_low' => (clone $inMarket)->where('current_stock', '>', 0)->where('current_stock', '<=', $threshold)->count(),
+                'running_low' => (clone $inMarket)->where('current_stock', '>', 0)->whereRaw('current_stock <= ' . ReorderPoint::sql(otherwise: '?'), [$threshold])->count(),
                 'units_on_hand' => (int) (clone $inMarket)->sum('current_stock'),
             ];
 

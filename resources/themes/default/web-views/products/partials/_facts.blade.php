@@ -5,11 +5,15 @@
     $online = getWebConfig(name: 'digital_payment')['status'] ?? 0;
     $payment = $onDelivery ? ($online ? 'pay_online_or_on_delivery' : 'cash_on_delivery') : ($online ? 'digital_payment' : null);
     $daysToReturn = $product['product_type'] == 'physical' && $product->refundable ? app(\App\Services\Marketplace\CategoryGovernanceService::class)->returnWindowDays(categoryId: $product->category_id) : 0;
+    $shortestExpiry = app(\App\Services\Marketplace\Batches\BatchesFollowTheStock::class)->shortestExpiryToShow(productId: $product->id);
 @endphp
 <ul class="lk-facts">
     <li @class(['is-there' => $isThere, 'is-gone' => !$isThere])><x-lk.icon :name="$isThere ? 'check-circle' : 'clock'" />{{ translate($isThere ? 'available_now' : 'out_of_stock') }}</li>
     @if ($product->minimum_order_qty > 1)
         <li><x-lk.icon name="layers" /><span>{{ translate('minimum_order_quantity') }}: <bdi>{{ $product->minimum_order_qty }}</bdi></span></li>
+    @endif
+    @if ($shortestExpiry)
+        <li><x-lk.icon name="hourglass" /><span>{{ translate('nearest_expiry') }}: <bdi>{{ dateForItsReaders($shortestExpiry, 'j M Y') }}</bdi></span></li>
     @endif
     @if ($payment)
         <li><x-lk.icon :name="$onDelivery ? 'cash' : 'card'" />{{ translate($payment) }}</li>

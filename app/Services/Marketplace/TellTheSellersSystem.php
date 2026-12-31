@@ -6,6 +6,7 @@ use App\Events\OrderChangedStatus;
 use App\Events\ProductStockMoved;
 use App\Models\Order;
 use App\Models\Product;
+use App\Services\Catalog\ReorderPoint;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\Storefront\StorefrontCatalog;
 use Throwable;
@@ -54,7 +55,7 @@ final class TellTheSellersSystem
     public function shelfWentDown(Product $product, int $before, int $after): void
     {
         // From the same place the low-stock detector reads it.
-        $threshold = $this->inventory->stockLimitFor($product->user_id);
+        $threshold = ReorderPoint::of(product: $product, otherwise: $this->inventory->stockLimitFor($product->user_id));
 
         if ($threshold > 0 && $before > $threshold && $after <= $threshold) {
             $this->dispatcher->dispatch($product->user_id, 'product.stock_low', [

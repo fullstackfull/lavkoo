@@ -10,11 +10,11 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 876 | 807 | 67 | 2 | 461 | 994 | 195 | 3662 | 175 |
-| [The platform panel](#the-platform-panel) | 505 | 480 | 24 | 1 | 305 | 744 | 123 | 2618 | 122 |
-| [The vendor panel](#the-vendor-panel) | 107 | 100 | 6 | 1 | 71 | 125 | 21 | 489 | 22 |
+| **All** | 879 | 810 | 67 | 2 | 461 | 996 | 196 | 3673 | 175 |
+| [The platform panel](#the-platform-panel) | 507 | 482 | 24 | 1 | 305 | 746 | 123 | 2627 | 122 |
+| [The vendor panel](#the-vendor-panel) | 107 | 100 | 6 | 1 | 71 | 125 | 21 | 491 | 22 |
 | [The website](#the-website) | 214 | 177 | 37 | 0 | 85 | 125 | 13 | 555 | 31 |
-| [Letters and sheets](#letters-and-sheets) | 50 | 50 | 0 | 0 | 0 | 0 | 38 | 0 | 0 |
+| [Letters and sheets](#letters-and-sheets) | 51 | 51 | 0 | 0 | 0 | 0 | 39 | 0 | 0 |
 
 ## The platform panel
 
@@ -30,7 +30,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [banner](platform/banner.json) | 4 | 4 | 0 | 0 | 0 | 4 | 0 | 29 | 4 |
 | [blog](platform/blog.json) | 7 | 6 | 1 | 0 | 12 | 22 | 0 | 100 | 17 |
 | [brand](platform/brand.json) | 3 | 3 | 0 | 0 | 2 | 5 | 0 | 15 | 8 |
-| [business-settings](platform/business-settings.json) | 46 | 42 | 4 | 0 | 9 | 42 | 29 | 295 | 13 |
+| [business-settings](platform/business-settings.json) | 46 | 42 | 4 | 0 | 9 | 42 | 29 | 297 | 13 |
 | [category](platform/category.json) | 4 | 4 | 0 | 0 | 4 | 6 | 0 | 49 | 16 |
 | [chatting](platform/chatting.json) | 1 | 1 | 0 | 0 | 0 | 1 | 0 | 1 | 0 |
 | [commerce](platform/commerce.json) | 5 | 5 | 0 | 0 | 4 | 13 | 0 | 36 | 0 |
@@ -50,7 +50,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [installation](platform/installation.json) | 9 | 9 | 0 | 0 | 0 | 5 | 0 | 22 | 0 |
 | [integrations](platform/integrations.json) | 5 | 5 | 0 | 0 | 1 | 7 | 0 | 29 | 0 |
 | [kohl](platform/kohl.json) | 2 | 2 | 0 | 0 | 2 | 2 | 2 | 37 | 4 |
-| [marketplace](platform/marketplace.json) | 32 | 32 | 0 | 0 | 16 | 83 | 7 | 159 | 1 |
+| [marketplace](platform/marketplace.json) | 33 | 33 | 0 | 0 | 16 | 84 | 7 | 164 | 1 |
 | [monitoring](platform/monitoring.json) | 35 | 35 | 0 | 0 | 7 | 19 | 1 | 63 | 0 |
 | [notification](platform/notification.json) | 2 | 2 | 0 | 0 | 0 | 3 | 0 | 6 | 2 |
 | [notification-accounts](platform/notification-accounts.json) | 1 | 1 | 0 | 0 | 1 | 2 | 0 | 9 | 0 |
@@ -59,7 +59,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [pages-and-media](platform/pages-and-media.json) | 8 | 7 | 1 | 0 | 7 | 18 | 0 | 26 | 4 |
 | [partials](platform/partials.json) | 3 | 2 | 1 | 0 | 0 | 0 | 0 | 2 | 0 |
 | [pos](platform/pos.json) | 5 | 5 | 0 | 0 | 14 | 9 | 1 | 61 | 1 |
-| [product](platform/product.json) | 18 | 18 | 0 | 0 | 14 | 25 | 9 | 193 | 14 |
+| [product](platform/product.json) | 19 | 19 | 0 | 0 | 14 | 26 | 9 | 195 | 14 |
 | [profile](platform/profile.json) | 1 | 1 | 0 | 0 | 2 | 1 | 0 | 5 | 1 |
 | [profiles](platform/profiles.json) | 8 | 8 | 0 | 0 | 0 | 19 | 1 | 46 | 1 |
 | [push-notification](platform/push-notification.json) | 2 | 2 | 0 | 0 | 2 | 2 | 0 | 5 | 0 |
@@ -99,7 +99,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [order](vendor/order.json) | 5 | 5 | 0 | 0 | 16 | 11 | 4 | 44 | 1 |
 | [partials](vendor/partials.json) | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | [pos](vendor/pos.json) | 5 | 5 | 0 | 0 | 13 | 7 | 1 | 54 | 1 |
-| [product](vendor/product.json) | 13 | 13 | 0 | 0 | 12 | 21 | 5 | 147 | 12 |
+| [product](vendor/product.json) | 13 | 13 | 0 | 0 | 12 | 21 | 5 | 149 | 12 |
 | [profile](vendor/profile.json) | 3 | 3 | 0 | 0 | 0 | 2 | 0 | 11 | 1 |
 | [promotion](vendor/promotion.json) | 2 | 2 | 0 | 0 | 3 | 11 | 0 | 22 | 1 |
 | [refund](vendor/refund.json) | 2 | 2 | 0 | 0 | 5 | 3 | 0 | 6 | 0 |
@@ -139,5 +139,5 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| [letters](papers/letters.json) | 18 | 18 | 0 | 0 | 0 | 0 | 6 | 0 | 0 |
+| [letters](papers/letters.json) | 19 | 19 | 0 | 0 | 0 | 0 | 7 | 0 | 0 |
 | [sheets](papers/sheets.json) | 32 | 32 | 0 | 0 | 0 | 0 | 32 | 0 | 0 |

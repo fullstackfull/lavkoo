@@ -148,6 +148,21 @@ class PolicyRegistry
                     'label' => 'goods_of_a_returned_order_wait_until_somebody_looks_at_them',
                     'help' => 'off_puts_every_returned_or_failed_order_straight_back_on_the_shelf',
                 ],
+                'batches_follow_the_sales' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'every_sale_leaves_the_batch_that_expires_first',
+                    'help' => 'the_batches_and_the_warehouses_then_always_hold_what_the_product_holds_until_then_they_are_records_a_sale_does_not_change',
+                ],
+                'expired_batches_leave_the_shelf' => [
+                    'type' => 'toggle', 'default' => true,
+                    'label' => 'expired_batches_leave_the_stock_by_themselves',
+                    'help' => 'only_while_the_batches_follow_the_sales',
+                ],
+                'the_shortest_expiry_is_shown_to_customers' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'the_page_of_a_product_says_the_shortest_expiry',
+                    'help' => 'only_while_the_batches_follow_the_sales',
+                ],
             ],
         ],
 

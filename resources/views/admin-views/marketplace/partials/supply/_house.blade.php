@@ -28,6 +28,7 @@
         <span>{{ translate('products') }}: <b class="k-num">{{ number_format($house['kinds']) }}</b></span>
     </p>
     <p class="k-house__more">
+        @if ($warehouse->seller_id)<bdi>{{ $shops[$warehouse->seller_id] ?? translate('vendor') }}</bdi>@endif
         @if ($warehouse->is_default)<span class="k-house__default">{{ translate('default_warehouse') }}</span>@endif
         @unless ($isOpen)<span>{{ translate('closed_for_now') }}</span>@endunless
         @if ($warehouse->code)<span class="k-num">{{ $warehouse->code }}</span>@endif

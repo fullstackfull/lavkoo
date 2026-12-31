@@ -34,6 +34,8 @@ use App\Models\Tag;
 use App\Models\Translation;
 use App\Rules\StoredFileNames;
 use App\Repositories\DigitalProductPublishingHouseRepository;
+use App\Services\Catalog\ProductArchive;
+use App\Services\Catalog\ReorderPoint;
 use App\Services\Marketplace\ProductSuspension;
 use App\Services\Catalogue\PriceFilter;
 use App\Services\Catalogue\PostedProductFigures;
@@ -513,7 +515,7 @@ class ProductController extends Controller
                 return $query->where('current_stock', 0);
             })
             ->when($stockLimit > 0, function ($query) use ($stockLimit) {
-                return $query->where('current_stock', '<', $stockLimit);
+                return ReorderPoint::lowOnly(products: $query, belowTheShops: (int) $stockLimit);
             })
             ->paginate(PagedList::sizeOrTheShopsDefault($request['limit']), ['*'], 'page', PagedList::pageCountedFromOne($request['offset']));
 
@@ -647,6 +649,7 @@ class ProductController extends Controller
             'shipping_cost' => 'required_if:product_type,==,physical|gt:-1',
             'code' => ['required', 'min:6', 'max:20', 'regex:/^[a-zA-Z0-9]+$/', $codeScope->uniqueRuleForCode(country: $codeScope->countryOfNewProduct(addedBy: 'seller'))],
             'minimum_order_qty' => 'required|numeric|min:1',
+            ReorderPoint::COLUMN => ReorderPoint::RULE,
         ] + PostedProductFigures::rules(fields: array_keys($request->all())), [
             'name.required' => translate('Product name is required!'),
             'unit.required_if' => translate('Unit is required!'),
@@ -712,7 +715,7 @@ class ProductController extends Controller
         $storage = config('filesystems.disks.default') ?? 'public';
         // The market the seller works in, not the table default (K-04). Empty for a seller with no market grant, so the insert is
         // the one it always was. The market was checked against the grant before the controller ran, so this cannot name another.
-        $productArray = $this->sellerMarkets->newProductAttributes() + [
+        $productArray = $this->sellerMarkets->newProductAttributes() + ReorderPoint::attributes(form: $request) + [
             'user_id' => $seller->id,
             'shop_id' => Shop::where('seller_id', $seller->id)->first()->id ?? null,
             'added_by' => "seller",
@@ -1030,6 +1033,7 @@ class ProductController extends Controller
             'discount' => 'required|gt:-1',
             'shipping_cost' => 'required_if:product_type,==,physical|gt:-1',
             'minimum_order_qty' => 'required|numeric|min:1',
+            ReorderPoint::COLUMN => ReorderPoint::RULE,
             'code' => ['required', 'min:6', 'max:20', 'regex:/^[a-zA-Z0-9]+$/', $codeScope->uniqueRuleForCode(country: $codeScope->countryOfProduct($product), ignoreProductId: $product->id)],
             'images' => [new StoredFileNames()],
             'thumbnail' => [new StoredFileNames()],
@@ -1116,7 +1120,7 @@ class ProductController extends Controller
             ];
         }
 
-        $productArray = [
+        $productArray = ReorderPoint::attributes(form: $request) + [
             'user_id' => $seller->id,
             'added_by' => 'seller',
             'name' => $requestName[array_search(Helpers::default_lang(), $requestLanguage)]
@@ -1482,12 +1486,14 @@ class ProductController extends Controller
         if ($product === null) {
             return $this->productNotFound();
         }
-        foreach (json_decode($product['images'], true) as $image) {
-            $imageName = is_string($image) ? $image : $image['image_name'];
-            $this->deleteFile('/product/' . $imageName);
+        if (!app(ProductArchive::class)->keepIfSold(product: $product)) {
+            foreach (json_decode($product['images'], true) as $image) {
+                $imageName = is_string($image) ? $image : $image['image_name'];
+                $this->deleteFile('/product/' . $imageName);
+            }
+            $this->deleteFile('/product/thumbnail/' . $product['thumbnail']);
+            $this->productService->deletePreviewFile(product: $product);
         }
-        $this->deleteFile('/product/thumbnail/' . $product['thumbnail']);
-        $this->productService->deletePreviewFile(product: $product);
         $product->delete();
         FlashDealProduct::where(['product_id' => $id])->delete();
         DealOfTheDay::where(['product_id' => $id])->delete();
@@ -1793,8 +1799,7 @@ class ProductController extends Controller
         $stockLimit = ($seller['stock_limit'] ?? 0) <= 0 ? getWebConfig(name: 'stock_limit') : $seller['stock_limit'];
         // The same bound the stock-out list carries. This screen answers the WHOLE ROW when exactly one product is below the
         // limit, so with no bound a single low product in an ungranted market was handed over in full (K-09).
-        $products = $this->sellerMarkets->narrowToTheWorkingMarket(Product::where($filters))
-            ->where('current_stock', '<', $stockLimit)
+        $products = ReorderPoint::lowOnly(products: $this->sellerMarkets->narrowToTheWorkingMarket(Product::where($filters)), belowTheShops: (int) $stockLimit)
             ->get();
         if ($products->count() == 1) {
             return response()->json(['status' => 'one_product', 'product_count' => 1, 'product' => $products->first()], 200);

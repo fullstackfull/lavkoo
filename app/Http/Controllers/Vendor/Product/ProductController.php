@@ -32,6 +32,7 @@ use App\Repositories\DigitalProductPublishingHouseRepository;
 use App\Repositories\TranslationRepository;
 use App\Models\Product;
 use App\Models\ProductWork;
+use App\Services\Catalog\ProductArchive;
 use App\Services\Marketplace\ProductSuspension;
 use App\Services\Catalog\PriceAsItIsMet;
 use App\Services\Catalog\ProductAtAGlance;
@@ -820,19 +821,22 @@ class ProductController extends BaseController
         return view('vendor-views.product.barcode', compact('product', 'barcodes'));
     }
 
-    public function delete(string|int $id, ProductService $service): RedirectResponse
+    public function delete(string|int $id, ProductService $service, ProductArchive $archive): RedirectResponse
     {
         $product = $this->productRepo->getFirstWhere(params: ['id' => $id, 'user_id' => auth('seller')->id(), 'added_by' => 'seller']);
 
         if ($product) {
+            $isKept = $archive->keepIfSold(product: $product);
             $this->translationRepo->delete(model: 'App\Models\Product', id: $id);
             $this->cartRepo->delete(params: ['product_id' => $id]);
             $this->wishlistRepo->delete(params: ['product_id' => $id]);
             $this->flashDealProductRepo->delete(params: ['product_id' => $id]);
             $this->dealOfTheDayRepo->delete(params: ['product_id' => $id]);
-            $service->deleteImages(product: $product);
+            if (!$isKept) {
+                $service->deleteImages(product: $product);
+            }
             $this->productRepo->delete(params: ['id' => $id]);
-            ToastMagic::success(translate('product_removed_successfully'));
+            ToastMagic::success(translate($isKept ? 'the_product_was_deleted_and_is_kept_because_it_was_sold' : 'product_removed_successfully'));
         } else {
             ToastMagic::error(translate('invalid_product'));
         }

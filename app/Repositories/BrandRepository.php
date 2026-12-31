@@ -116,7 +116,7 @@ class BrandRepository implements BrandRepositoryInterface
 
     public function delete(array $params): bool
     {
-        $this->brand->where($params)->delete();
+        $this->brand->where($params)->get()->each->delete();
         return true;
     }
 

@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\Order\OrderPapersController;
 use App\Http\Controllers\Admin\Order\OrderStaffNoteController;
 use App\Http\Controllers\Admin\Order\PayLaterOrderController;
 use App\Http\Controllers\Admin\Order\PayLaterPromiseController;
+use App\Http\Controllers\Admin\Product\ProductArchiveController;
 use App\Http\Controllers\Admin\Profiles\ProfileController as PublicProfileController;
 use App\Http\Controllers\Admin\Profiles\CommissionController;
 use App\Http\Controllers\Admin\Profiles\CommissionLineController;
@@ -531,6 +532,10 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
         Route::get('{work}/refused', 'refused')->name('refused');
     });
 
+    Route::group(['prefix' => 'products/deleted', 'as' => 'products.archive.', 'middleware' => ['module:catalog', 'money.market'], 'controller' => ProductArchiveController::class], function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('{archived}/restore', 'restore')->name('restore');
+    });
     Route::group(['prefix' => 'products/in-bulk', 'as' => 'products.in-bulk.', 'middleware' => ['module:catalog', 'money.market'], 'controller' => ProductsInBulkController::class], function () {
         Route::get('/', 'create')->name('create');
         Route::post('/', 'store')->name('store');
@@ -994,7 +999,9 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::controller(\App\Http\Controllers\Admin\Marketplace\BatchController::class)->group(function () {
                 Route::get('/', 'index')->name('index');
                 Route::post('/', 'store')->name('store');
+                Route::get('{id}', 'show')->whereNumber('id')->name('show');
                 Route::post('{id}/write-off', 'writeOff')->whereNumber('id')->name('write-off');
+                Route::post('{id}/call-back', 'callBack')->whereNumber('id')->name('call-back');
             });
         });
 

@@ -768,7 +768,7 @@ class OrderRepository implements OrderRepositoryInterface
                         $this->product->where(['id' => $product['id']])->update(['current_stock' => 0]);
                     }
                 }
-                app(InventoryService::class)->recordWhatAStatusMoved(before: $product, orderId: $detail['order_id'], units: $units, status: $status);
+                app(InventoryService::class)->recordWhatAStatusMoved(before: $product, orderId: $detail['order_id'], units: $units, status: $status, variant: $detail['variant']);
             });
         }
 

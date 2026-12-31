@@ -3,6 +3,7 @@
 namespace App\Services\Staff;
 
 use App\Http\Controllers\Admin\Marketplace\ProductModerationController;
+use App\Http\Controllers\Admin\Product\ProductArchiveController;
 use App\Http\Controllers\Admin\Shipping\ProductDestinationPermissionController;
 use App\Http\Controllers\Admin\Product\ProductController;
 use App\Http\Controllers\Admin\Product\ProductSheetController;
@@ -109,6 +110,11 @@ final class StaffProductRoutes
             // both actions, so both are judged by it. The screen with no product chosen names none, which is the empty form.
             'index' => 'input:product_id?',
             'record' => 'input:product_id',
+        ],
+        ProductArchiveController::class => [
+            // Its list and the one it brings back are asked for within the employee's countries by the controller itself: the products are no rows any more.
+            'index' => 'list',
+            'restore' => 'none',
         ],
     ];
 
