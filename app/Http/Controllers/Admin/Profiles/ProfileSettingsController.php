@@ -44,7 +44,7 @@ class ProfileSettingsController extends Controller
                 $of instanceof PublicProfile => $of->said('name') ?? (string) $of->shop?->name,
                 default => null,
             },
-            'groups' => collect(ProfileSettingRegistry::at($step))->groupBy('group', preserveKeys: true),
+            'groups' => collect(array_diff_key(ProfileSettingRegistry::at($step), ProfileSettingRegistry::ofTheCommission()))->groupBy('group', preserveKeys: true),
             'above' => fn (string $key): array => $this->above(key: $key, step: $step, type: $type),
             'allowed' => $this->settings->get('limits.cards'),
             'maySwitch' => $this->mayTurnSwitches(),

@@ -524,6 +524,11 @@ final class WholeShop
         $this->row('profile_links', self::SHOP, ['id' => 1, 'profile_id' => 1, 'campaign_id' => 1, 'opens' => 'page', 'opens_id' => 0, 'is_active' => true]);
         $this->row('profile_coupons', self::SHOP, ['profile_id' => 1, 'coupon_id' => 1]);
         $this->row('profile_order_credits', self::CUSTOMER, ['order_id' => self::CUSTOMERS_ORDER, 'profile_id' => 1, 'basis' => 'link', 'link_id' => 1, 'coupon_id' => null, 'days' => 30]);
+        $this->row('profile_commission_rules', self::PLATFORM, ['id' => 1, 'root_id' => 1, 'scope' => 'shop', 'scope_id' => 0, 'profile_id' => null, 'storefront_country' => '', 'kind' => 'percent', 'base' => 'paid_goods', 'steps' => null, 'approved_at' => null, 'refused_at' => null]);
+        $this->row('profile_commission_lines', self::SHOP, ['id' => 1, 'order_id' => self::CUSTOMERS_ORDER, 'order_details_id' => 1, 'profile_id' => 1, 'product_id' => self::PRODUCT, 'rule_id' => 1, 'parts' => null, 'terms' => [], 'is_trial' => true, 'status' => 'waiting', 'held_for' => null, 'notice' => null, 'statement_id' => null, 'legal_entity_id' => 0]);
+        $this->row('profile_commission_movements', self::SHOP, ['line_id' => 1, 'kind' => 'written', 'reference_type' => 'order', 'reference_id' => self::CUSTOMERS_ORDER]);
+        $this->row('profile_ledger_entries', self::SHOP, ['id' => 1, 'profile_id' => 1, 'legal_entity_id' => 0, 'type' => 'commission', 'reference_type' => 'movement', 'reference_id' => 1]);
+        $this->row('profile_statements', self::SHOP, ['profile_id' => 1, 'legal_entity_id' => 0, 'after_entry_id' => 0, 'until_entry_id' => 1, 'status' => 'draft', 'open_key' => null]);
     }
 
     private function putSomethingInEveryOtherTable(): void

@@ -26,7 +26,10 @@ final class ProfileSettingRegistry
     public const WORN_IN_A_STOREFRONT = ['look.colours', 'look.letters'];
 
     /** What turns the profiles or the way in on and off. Only the master role changes these. */
-    public const SWITCHES = ['system', 'door', 'links'];
+    public const SWITCHES = ['system', 'door', 'links', self::COMMISSION];
+
+    /** What people earn. It is written on a page of its own, by {@see Commission\CommissionStage} alone, and never by a draft, a plan or an earlier state of the settings. */
+    public const COMMISSION = 'commission';
 
     private const EVERY_STEP = self::SCOPES;
 
@@ -52,8 +55,18 @@ final class ProfileSettingRegistry
         'links.made' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'links'],
         'links.days' => ['type' => 'int', 'default' => 30, 'min' => 1, 'max' => 90, 'scopes' => ['store'], 'group' => 'links'],
         'links.wins' => ['type' => 'choice', 'default' => 'code', 'choices' => ['code', 'link'], 'scopes' => ['store'], 'group' => 'links'],
-        'links.several' => ['type' => 'choice', 'default' => 'last', 'choices' => ['last', 'first'], 'scopes' => ['store'], 'group' => 'links'],
+        'links.several' => ['type' => 'choice', 'default' => 'last', 'choices' => ['last', 'first', 'shared'], 'scopes' => ['store'], 'group' => 'links'],
+        'links.share_of_the_first' => ['type' => 'int', 'default' => 50, 'min' => 1, 'max' => 99, 'scopes' => ['store'], 'group' => 'links'],
         'links.least' => ['type' => 'int', 'default' => 5, 'min' => 5, 'max' => 50, 'scopes' => ['store'], 'group' => 'links'],
+
+        // What they earn by it. The first two hold the moment they were turned on, because no order of before is ever figured. The shop itself pays nobody.
+        'commission.trial' => ['type' => 'moment', 'default' => null, 'scopes' => ['store'], 'group' => self::COMMISSION],
+        'commission.real' => ['type' => 'moment', 'default' => null, 'scopes' => ['store'], 'group' => self::COMMISSION],
+        'commission.seen' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => self::COMMISSION],
+        'commission.hold' => ['type' => 'int', 'default' => 14, 'min' => 0, 'max' => 120, 'scopes' => ['store'], 'group' => self::COMMISSION],
+        'commission.own_goods' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => self::COMMISSION],
+        'commission.less_invitation' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => self::COMMISSION],
+        'commission.notes' => ['type' => 'notes', 'default' => ['IQD' => 250.0, 'SYP' => 100.0], 'scopes' => ['store'], 'group' => self::COMMISSION],
 
         'directory.order' => ['type' => 'choice', 'default' => 'manual', 'choices' => ['manual', 'newest', 'name'], 'scopes' => ['store', 'type'], 'group' => 'directory'],
         'directory.per_page' => ['type' => 'int', 'default' => 24, 'min' => 6, 'max' => 60, 'scopes' => ['store', 'type'], 'group' => 'directory'],
@@ -116,7 +129,30 @@ final class ProfileSettingRegistry
     {
         $switches = array_filter(self::KEYS, static fn (array $rule): bool => in_array($rule['group'], self::SWITCHES, true));
 
-        return array_diff_key($values, $switches) + array_intersect_key($live, $switches);
+        return self::withThese(values: $values, live: $live, keys: $switches);
+    }
+
+    /**
+     * The values as they may be put in force by the settings of the profiles: what people earn stays as it stands now.
+     *
+     * @param array<array-key, mixed> $values
+     * @param array<string, mixed> $live
+     * @return array<array-key, mixed>
+     */
+    public static function withTheCommissionOf(array $values, array $live): array
+    {
+        return self::withThese(values: $values, live: $live, keys: self::ofTheCommission());
+    }
+
+    /** @return array<string, array<string, mixed>> */
+    public static function ofTheCommission(): array
+    {
+        return array_filter(self::KEYS, static fn (array $rule): bool => $rule['group'] === self::COMMISSION);
+    }
+
+    private static function withThese(array $values, array $live, array $keys): array
+    {
+        return array_diff_key($values, $keys) + array_intersect_key($live, $keys);
     }
 
     /**
@@ -149,6 +185,22 @@ final class ProfileSettingRegistry
             'int' => is_numeric($value) ? max($rule['min'], min($rule['max'], (int) $value)) : null,
             'choice' => in_array($value, $rule['choices'], true) ? $value : null,
             'multi_choice' => is_array($value) ? (array_values(array_intersect($rule['choices'], array_filter($value, is_string(...)))) ?: null) : null,
+            'moment' => is_string($value) && strtotime($value) !== false ? $value : null,
+            'notes' => is_array($value) ? self::notes($value) : null,
         };
+    }
+
+    /**
+     * The smallest note or coin of each currency that somebody can be paid with.
+     *
+     * @param array<array-key, mixed> $notes
+     * @return array<string, float>
+     */
+    private static function notes(array $notes): array
+    {
+        $notes = array_filter($notes, static fn (mixed $note, int|string $code): bool => preg_match('/^[A-Z]{3}$/D', (string) $code) === 1 && is_numeric($note) && $note > 0, ARRAY_FILTER_USE_BOTH);
+        ksort($notes);
+
+        return array_map(floatval(...), $notes);
     }
 }

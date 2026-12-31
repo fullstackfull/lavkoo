@@ -31,7 +31,7 @@ final class ApprovalAccess
     /** The modules an action that waits can belong to, and so the modules whose holders may have something to decide. */
     public const MODULES_OF_THE_INBOX = [
         'marketplace', 'people', 'orders', '3rd_party_setup', 'system_settings', 'business_settings', 'sales_channels', 'operational_costs',
-        'storefront_lifecycle', 'storefront_default',
+        'storefront_lifecycle', 'storefront_default', 'creator_commissions',
     ];
 
     /** A request that names no module is a shop's payout, which the marketplace module has always decided. */
