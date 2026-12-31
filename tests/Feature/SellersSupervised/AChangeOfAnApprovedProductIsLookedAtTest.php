@@ -124,6 +124,21 @@ class AChangeOfAnApprovedProductIsLookedAtTest extends SupervisedSellersTestCase
         $this->assertSame('Another thing', $this->change()->after['name']['columns']['name']);
     }
 
+    public function test_the_form_of_the_app_opens_with_what_its_seller_asked_for_when_it_says_so(): void
+    {
+        $this->lookAt(...PartsOfAProduct::ALL);
+        $this->save('v3', self::ELSE)->assertOk();
+        $app = $this->withToken(WholeShop::SHOP_TOKEN);
+        $edit = '/api/v3/seller/products/edit/' . WholeShop::PRODUCT;
+        $pictures = '/api/v3/seller/products/get-product-images/' . WholeShop::PRODUCT;
+
+        $app->getJson($edit)->assertOk()->assertJsonPath('name', 'Lamp');
+        $app->getJson($edit . '?as=asked')->assertOk()->assertJsonPath('name', 'Another thing')->assertJsonPath('waiting_change.state', 'waiting');
+        $this->assertStringNotContainsString('new.webp', $app->getJson($pictures)->assertOk()->getContent());
+        $this->assertStringContainsString('new.webp', $app->getJson($pictures . '?as=asked')->assertOk()->getContent());
+        $this->assertSame('Lamp', $this->onSale()['name'], 'nothing is saved by reading it');
+    }
+
     #[DataProvider('everyDoor')]
     public function test_a_form_that_shows_the_change_goes_on_from_it(string $door): void
     {

@@ -25,6 +25,7 @@ use App\Models\FlashDealProduct;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\Product;
+use App\Models\ProductChange;
 use App\Models\ProductSeo;
 use App\Models\PublishingHouse;
 use App\Models\Review;
@@ -495,6 +496,7 @@ class ProductController extends Controller
         $product = $this->productOfThisShop($request, Product::query(), $id);
         $productImage = [];
         if (isset($product)) {
+            $product = $this->asItsFormWantsIt($request, $product);
             $productImage = [
                 'images' => json_decode($product->images),
                 'color_image' => json_decode($product->color_image),
@@ -996,6 +998,7 @@ class ProductController extends Controller
             return $this->productNotFound();
         }
 
+        $product = $this->asItsFormWantsIt($request, $product);
         $stored = $this->theNameAndTheDetailsAsStored(product: $product);
         $this->withTheirChanges(collect([$product]));
         ShelfAsTheFormOpened::remember(product: $product, sellerId: $request->seller->id);
@@ -1740,6 +1743,14 @@ class ProductController extends Controller
         return $this->changes->withdraw(productId: $id, sellerId: (int) $request->seller->id)
             ? response()->json(['message' => translate('the_change_was_taken_back_the_product_stays_as_customers_see_it')])
             : $this->recordNotFound(code: 'product', message: 'product_not_found');
+    }
+
+    /** A form goes on from what its seller wrote last. An app that knows of a waiting change asks for the product `as=asked`; every other gets it as it is on sale. */
+    private function asItsFormWantsIt(Request $request, Product $product): Product
+    {
+        $change = $request->input('as') === 'asked' ? $this->changeAsRead->lastOf($product->id) : null;
+
+        return $change?->state === ProductChange::WAITING ? $this->changeAsRead->product(product: $product, change: $change) : $product;
     }
 
     /** Tells of each product what its seller asked to change and what was answered; null where nothing is open. */
