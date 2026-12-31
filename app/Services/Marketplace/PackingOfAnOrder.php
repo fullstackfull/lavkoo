@@ -7,6 +7,7 @@ use App\Models\OrderDetail;
 use App\Models\OrderFulfillment;
 use App\Services\Platform\Policy;
 use App\Services\Staff\StaffModuleAccess;
+use App\Services\Storefront\StorefrontCountry;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 
@@ -29,7 +30,7 @@ final class PackingOfAnOrder
     public function of(Order $order): ?array
     {
         if ($order->order_type === 'POS' || !$this->policy->get(self::TABLE_IS_USED) || !Schema::hasTable('order_fulfillments') || !PartsOfAnOrder::areWritten()
-            || !$this->access->inCountry(admin: auth('admin')->user(), country: $order->storefront_country, permissions: ['marketplace'])) {
+            || !$this->access->inCountry(admin: auth('admin')->user(), country: $order->storefront_country === null ? null : StorefrontCountry::of($order->storefront_country), permissions: ['marketplace'])) {
             return null;
         }
 

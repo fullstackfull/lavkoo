@@ -321,9 +321,9 @@ li:last-child > .k-kinds__rail { margin-inline-end: -16px; border-start-end-radi
 .k-sheet-cells { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; > div { display: flex; align-items: baseline; gap: 8px; min-width: 0; } dt { font-size: 13px; font-weight: 500; color: var(--p-muted); } dd { margin: 0; min-width: 0; overflow-wrap: anywhere; } s { color: var(--p-muted); } }
 
 // ---- what became of one product: its price, its stock and the rest of it side by side
-.k-past { margin-top: 44px; }
-.k-past__two { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 26px 30px; margin-top: 14px; h3 { margin: 0 0 6px; font-size: 14px; font-weight: 700; color: var(--p-text-2); } }
-.k-past ol { margin: 0; padding: 0; list-style: none; > li { padding: 10px 0; font-size: 15px; color: var(--p-text); + li { border-top: 1px solid var(--p-line); } } del { font-size: 13px; color: var(--p-muted); } em { font-style: normal; font-size: 13px; color: var(--p-text-2); } small { display: block; margin-top: 2px; font-size: 13px; color: var(--p-muted); } .is-more { color: var(--p-ok); } .is-less { color: var(--p-danger); } }
+.k-lived { margin-top: 44px; }
+.k-lived__two { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 26px 30px; margin-top: 14px; h3 { margin: 0 0 6px; font-size: 14px; font-weight: 700; color: var(--p-text-2); } }
+.k-lived ol { margin: 0; padding: 0; list-style: none; > li { padding: 10px 0; font-size: 15px; color: var(--p-text); + li { border-top: 1px solid var(--p-line); } } del { font-size: 13px; color: var(--p-muted); } em { font-style: normal; font-size: 13px; color: var(--p-text-2); } small { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 2px; font-size: 13px; color: var(--p-muted); } .is-more { color: var(--p-ok); } .is-less { color: var(--p-danger); } }
 
 // ---- products that were deleted after they had been sold
 .k-kept { margin: 0; padding: 0; list-style: none; > li { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto auto; align-items: center; gap: 18px; padding: 14px 4px; + li { border-top: 1px solid var(--p-line); } } img { width: 56px; height: 66px; border-radius: 12px; object-fit: cover; background: var(--p-fill); } strong { display: block; font-size: 16px; font-weight: 600; } p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--p-muted); } div > span { font-size: 13px; color: var(--p-text-2); } }

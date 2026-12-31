@@ -20,7 +20,7 @@ return new class extends Migration {
             if (!Schema::hasColumn('product_batches', 'warehouse_id')) {
                 Schema::table('product_batches', static fn (Blueprint $table) => $table->unsignedBigInteger('warehouse_id')->nullable()->index('pb_warehouse_idx'));
             }
-            if (Schema::hasTable('products')) {
+            if (Schema::hasColumn('product_batches', 'seller_id') && Schema::hasColumns('products', ['added_by', 'user_id'])) {
                 DB::table('product_batches')->whereNull('seller_id')
                     ->whereIn('product_id', DB::table('products')->where('added_by', 'seller')->select('id'))
                     ->update(['seller_id' => DB::raw('(SELECT user_id FROM products WHERE products.id = product_batches.product_id)')]);

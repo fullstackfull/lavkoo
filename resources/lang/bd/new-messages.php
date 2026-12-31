@@ -14589,4 +14589,5 @@ return [
 	'the_order_is_then_out_for_delivery_with_the_company_and_the_tracking_number_of_its_parcels_and_the_customer_is_told' => 'তখন অর্ডারটি কোম্পানি ও ট্র্যাকিং নম্বরসহ ডেলিভারির জন্য বের হয় এবং গ্রাহককে জানানো হয়। শুধু অর্ডার সামলানো ভূমিকা এটি করতে পারে।',
 	'what_lies_in_it' => 'ভেতরে কী আছে',
 	'the_packing_table' => 'প্যাকিং টেবিল',
+	'could_not_be_updated' => 'হালনাগাদ করা যায়নি',
 ];

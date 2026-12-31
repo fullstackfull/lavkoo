@@ -47,7 +47,7 @@
         <tr>
             <td>
                 <div class="quiet">{{ translate('to') }}</div>
-                <div class="strong">{{ $address['contact_person_name'] ?? trim($order->customer?->f_name . ' ' . $order->customer?->l_name) }}</div>
+                <div class="strong">{{ $address['contact_person_name'] ?? nameForItsReaders(trim($order->customer?->f_name . ' ' . $order->customer?->l_name)) }}</div>
                 <div>{{ $address['address'] ?? '' }}</div>
                 <div class="quiet">{{ collect(AddressSnapshotLines::location($address))->map(static fn (array $line): string => translate($line['label']) . ': ' . $line['value'])->push(AddressCountry::readable(country: $address['country'] ?? null))->filter()->implode(' / ') }}</div>
                 <div><bdo dir="ltr">{{ $address['phone'] ?? '' }}</bdo></div>
@@ -73,7 +73,7 @@
                     @if ($line->variant)<div>{{ $line->variant }}</div>@endif
                     @foreach ($batches[$line->product_id] ?? [] as $part)
                         @continue(!in_array($part['variant'], ['', (string) $line->variant], true))
-                        <div>{{ translate('batch') }}: {{ $part['number'] ?? '—' }}@if ($part['expiry']) · {{ $part['expiry'] }}@endif · {{ $part['units'] }}</div>
+                        <div>{{ translate('batch') }}: {{ sideBySide([$part['number'] ?? '—', $part['expiry'], '× ' . $part['units']]) }}</div>
                     @endforeach
                     @if ($sold?->code ?? null)<div class="quiet"><bdo dir="ltr">{{ $sold->code }}</bdo></div>@endif
                 </td>

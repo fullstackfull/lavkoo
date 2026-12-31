@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsEveryChangeAsOneAction;
 use App\Services\Storefront\StorefrontVisibility;
 use App\Traits\HasStorefrontVisibility;
 use App\Utils\RequestArea;
@@ -22,7 +23,7 @@ use Illuminate\Support\Facades\App;
  */
 class Attribute extends Model
 {
-    use HasStorefrontVisibility;
+    use HasStorefrontVisibility, RecordsEveryChangeAsOneAction;
 
     public const STOREFRONT_ENTITY_TYPE = StorefrontVisibility::ATTRIBUTE;
 

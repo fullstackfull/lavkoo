@@ -90,7 +90,7 @@ final class HistoryOfAProduct
             return translateIfKnown('trail_' . str($line->action)->afterLast('_'));
         }
 
-        return implode(' · ', array_map(TheTrailAsAStory::nameOf(...), array_slice(array_keys($after), 0, 4))) . (count($after) > 4 ? ' …' : '');
+        return sideBySide(array_map(TheTrailAsAStory::nameOf(...), array_slice(array_keys($after), 0, 4))) . (count($after) > 4 ? ' …' : '');
     }
 
     private static function when(mixed $date): string

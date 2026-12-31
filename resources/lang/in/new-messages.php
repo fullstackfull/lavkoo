@@ -14440,4 +14440,5 @@ return [
 	'the_order_is_then_out_for_delivery_with_the_company_and_the_tracking_number_of_its_parcels_and_the_customer_is_told' => 'तब ऑर्डर कंपनी और ट्रैकिंग नंबर के साथ डिलीवरी पर निकलता है और ग्राहक को बताया जाता है। यह केवल ऑर्डर संभालने वाली भूमिका कर सकती है।',
 	'what_lies_in_it' => 'इसमें क्या है',
 	'the_packing_table' => 'पैकिंग टेबल',
+	'could_not_be_updated' => 'अपडेट नहीं हो सका',
 ];

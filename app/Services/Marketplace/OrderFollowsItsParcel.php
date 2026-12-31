@@ -10,6 +10,7 @@ use App\Services\DeliveryManWalletService;
 use App\Services\OrderStatusHistoryService;
 use App\Services\Platform\Policy;
 use App\Services\Staff\StaffModuleAccess;
+use App\Services\Storefront\StorefrontCountry;
 use Illuminate\Http\Request;
 
 /**
@@ -44,7 +45,7 @@ final class OrderFollowsItsParcel
         if ($order === null) {
             return translate('Order_not_found');
         }
-        if (!$this->access->inCountry(admin: auth('admin')->user(), country: $order->storefront_country, permissions: ['orders'])) {
+        if (!$this->access->inCountry(admin: auth('admin')->user(), country: $order->storefront_country === null ? null : StorefrontCountry::of($order->storefront_country), permissions: ['orders'])) {
             return translate('your_role_does_not_move_orders');
         }
 

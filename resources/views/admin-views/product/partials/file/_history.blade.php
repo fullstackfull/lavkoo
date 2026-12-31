@@ -1,14 +1,14 @@
 {{-- What became of its price and of its stock, the newest first, and who did it. Expects $history: App\Services\Catalog\HistoryOfAProduct::of(). --}}
-<section class="k-past" aria-label="{{ translate('what_changed') }}">
+<section class="k-lived" aria-label="{{ translate('what_changed') }}">
     <h2 class="k-title">{{ translate('what_changed') }}</h2>
-    <div class="k-past__two">
+    <div class="k-lived__two">
         <div>
             <h3>{{ translate('price') }}</h3>
             <ol>
                 @forelse ($history['prices'] as $change)
                     <li>
                         <span class="k-num">@if ($change['before'] !== null)<del>{{ $change['before'] }}</del> @endif<b>{{ $change['after'] }}</b>@if ($change['discount']) <em>{{ translate('discount') }} {{ $change['discount'] }}</em>@endif</span>
-                        <small>{{ $change['when'] }} · <bdi>{{ $change['who'] }}</bdi></small>
+                        <small><span>{{ $change['when'] }}</span> <bdi>{{ $change['who'] }}</bdi></small>
                     </li>
                 @empty
                     <li class="k-note">{{ translate('nothing_changed_yet') }}</li>
@@ -22,7 +22,7 @@
                     @forelse ($history['stock'] as $movement)
                         <li>
                             <span class="k-num"><b @class(['is-more' => $movement['units'] > 0, 'is-less' => $movement['units'] < 0]) dir="ltr">{{ sprintf('%+d', $movement['units']) }}</b> <em>{{ translate('left_in_stock') }}: {{ $movement['left'] }}</em></span>
-                            <small>{{ $movement['what'] }} · {{ $movement['when'] }}@if ($movement['who']) · <bdi>{{ $movement['who'] }}</bdi>@endif</small>
+                            <small><span>{{ $movement['what'] }}</span> <span>{{ $movement['when'] }}</span>@if ($movement['who']) <bdi>{{ $movement['who'] }}</bdi>@endif</small>
                         </li>
                     @empty
                         <li class="k-note">{{ translate('nothing_changed_yet') }}</li>
@@ -37,7 +37,7 @@
                 @forelse ($history['rest'] as $line)
                     <li>
                         <span>{{ $line['what'] }}</span>
-                        <small>{{ $line['when'] }} · <bdi>{{ $line['who'] }}</bdi></small>
+                        <small><span>{{ $line['when'] }}</span> <bdi>{{ $line['who'] }}</bdi></small>
                     </li>
                 @empty
                     <li class="k-note">{{ translate('nothing_changed_yet') }}</li>

@@ -21766,4 +21766,5 @@ return [
 	'the_order_is_then_out_for_delivery_with_the_company_and_the_tracking_number_of_its_parcels_and_the_customer_is_told' => 'El pedido pasa entonces a estar en reparto con la empresa y el número de seguimiento de sus paquetes, y se avisa al cliente. Solo puede hacerlo una función que gestione pedidos.',
 	'what_lies_in_it' => 'Qué contiene',
 	'the_packing_table' => 'La mesa de empaquetado',
+	'could_not_be_updated' => 'No se pudo actualizar',
 ];

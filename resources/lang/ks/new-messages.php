@@ -21704,4 +21704,8 @@ return [
 	'the_order_is_then_out_for_delivery_with_the_company_and_the_tracking_number_of_its_parcels_and_the_customer_is_told' => 'يصبح الطلب عندها خارجًا للتوصيل مع اسم الشركة ورقم التتبع، ويُبلَّغ العميل. لا يقوم بذلك إلا من تشمل صلاحيته الطلبات.',
 	'what_lies_in_it' => 'محتويات الطرد',
 	'the_packing_table' => 'طاولة التغليف',
+	'bulk_reason_adjustment_would_make_stock_negative' => 'ستصبح الكمية أقل من صفر',
+	'bulk_reason_products_unavailable' => 'المنتجات غير متاحة الآن',
+	'bulk_reason_adjustment_cannot_be_zero' => 'لا يمكن أن يكون تغيير الكمية صفرًا',
+	'bulk_reason_stock_adjustment_refused' => 'رُفض تغيير الكمية',
 ];

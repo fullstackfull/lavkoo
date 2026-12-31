@@ -33,7 +33,7 @@
         @else
             <ul class="k-holders">
                 @foreach ($orders as ['order' => $order, 'units' => $units])
-                    @php $buyer = $order->customer ? trim($order->customer->f_name . ' ' . $order->customer->l_name) : ($order->shipping_address_data->contact_person_name ?? null); @endphp
+                    @php $buyer = $order->customer ? nameForItsReaders(trim($order->customer->f_name . ' ' . $order->customer->l_name)) : ($order->shipping_address_data->contact_person_name ?? null); @endphp
                     <li>
                         <a href="{{ route($order->order_type === 'POS' ? 'admin.pos.orders.details' : 'admin.orders.details', [$order->id]) }}"><b class="k-num">{{ $order->id }}</b></a>
                         <span><bdi>{{ $buyer ?: translate('guest_customer') }}</bdi>@if ($order->customer?->phone ?? $order->shipping_address_data->phone ?? null)<small class="k-num" dir="ltr">{{ $order->customer?->phone ?? $order->shipping_address_data->phone }}</small>@endif</span>
