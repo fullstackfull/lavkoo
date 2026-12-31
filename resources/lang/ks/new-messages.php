@@ -21557,7 +21557,7 @@ return [
 	'look_for_another_one_or_choose_from_the_ones_like_it' => 'ابحث عن غيره، أو اختر مما يشبهه.',
 	'the_product_was_deleted_and_its_page_says_so' => 'حُذف المنتج، وصفحته تقول ذلك',
 	'a_title_you_could_use_for_the_home_page' => 'عنوان يمكنك استخدامه للصفحة الرئيسية',
-	'drawn_here_by_hand' => 'رُسمت هنا يدوياً',
+	'drawn_here_by_hand' => 'رُسمت هنا يدويًا',
 	'drawn_by_the_shop_itself' => 'رسمها المتجر من تلقاء نفسه',
 	'a_map_of_your_own_which_stays_until_you_draw_one' => 'خريطة رفعتها أنت، وتبقى حتى ترسم خريطة من هنا',
 	'the_map_robots_read_was_written' => 'كُتبت الخريطة التي تقرأها محركات البحث',

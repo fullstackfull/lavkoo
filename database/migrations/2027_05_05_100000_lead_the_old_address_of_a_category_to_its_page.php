@@ -20,32 +20,46 @@ return new class extends Migration {
 
     public function up(): void
     {
-        $this->rewrite(from: self::OLD_FORM, to: self::NEW_FORM);
+        foreach ($this->rulesReadingAnew(from: self::OLD_FORM, to: self::NEW_FORM) as $rule => $addresses) {
+            DB::table('redirects')->where('id', $rule)->update($addresses);
+        }
+
+        Cache::forget(Redirect::ACTIVE_CACHE_KEY);
     }
 
     public function down(): void
     {
-        $this->rewrite(from: self::NEW_FORM, to: self::OLD_FORM);
+        foreach ($this->rulesReadingAnew(from: self::NEW_FORM, to: self::OLD_FORM) as $rule => $addresses) {
+            DB::table('redirects')->where('id', $rule)->update($addresses);
+        }
+
+        Cache::forget(Redirect::ACTIVE_CACHE_KEY);
     }
 
-    private function rewrite(string $from, string $to): void
+    /** @return array<int, array{from_path: string, to_path: string}> the rules the system made in one form, by their number, with both addresses in the other */
+    private function rulesReadingAnew(string $from, string $to): array
     {
         if (!Schema::hasTable('redirects')) {
-            return;
+            return [];
         }
 
         $byMarket = Schema::hasColumn('redirects', 'storefront_country');
         $rules = DB::table('redirects')->where('created_by_type', 'system')->where('from_path', 'like', $from . '%')->where('to_path', 'like', $from . '%')->orderBy('id')->get();
+        $anew = [];
+        $given = [];
 
         foreach ($rules as $rule) {
             $source = $to . substr($rule->from_path, strlen($from));
-            $taken = DB::table('redirects')->where('from_path', $source)->when($byMarket, fn ($rows) => $rows->where('storefront_country', $rule->storefront_country))->exists();
+            $place = ($rule->storefront_country ?? '') . $source;
+            $isTaken = isset($given[$place])
+                || DB::table('redirects')->where('from_path', $source)->when($byMarket, static fn ($rows) => $rows->where('storefront_country', $rule->storefront_country))->exists();
 
-            if (!$taken) {
-                DB::table('redirects')->where('id', $rule->id)->update(['from_path' => $source, 'to_path' => $to . substr($rule->to_path, strlen($from))]);
+            if (!$isTaken) {
+                $given[$place] = true;
+                $anew[$rule->id] = ['from_path' => $source, 'to_path' => $to . substr($rule->to_path, strlen($from))];
             }
         }
 
-        Cache::forget(Redirect::ACTIVE_CACHE_KEY);
+        return $anew;
     }
 };

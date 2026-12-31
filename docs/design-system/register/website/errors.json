@@ -46,7 +46,8 @@
         ],
         "fields": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The empty lens of the not-found page in words of its own: the product is no longer sold, the search at once, and four products of the shelf it stood on."
     },
     "resources/views/errors/419.blade.php": {
         "name": "Page Expired",

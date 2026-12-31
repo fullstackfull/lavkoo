@@ -68,9 +68,10 @@ final class AddressNotFound
     {
     }
 
+    /** Asked while an unknown address is being answered, and that answer is given by a shop whose database is not there as well. */
     public function isRecorded(): bool
     {
-        return (bool) (getWebConfig(name: self::SETTING) ?? config('gcc.not_found.recorded'));
+        return (bool) (rescue(static fn (): mixed => getWebConfig(name: self::SETTING), report: false) ?? config('gcc.not_found.recorded'));
     }
 
     /**
