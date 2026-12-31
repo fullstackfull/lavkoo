@@ -47,7 +47,7 @@ final class AskerOfAWork
         return match (true) {
             $work->admin_id === null => null,
             $asker === null, $asker->id !== self::FIRST_ADMINISTRATOR && (int) $asker->status !== 1 => self::HAS_NO_ACCOUNT,
-            !$this->access->ownRoleAllows(admin: $asker, permissions: [self::MODULE]) => self::MAY_NOT,
+            !$this->access->somewhere(admin: $asker, permissions: [self::MODULE]) => self::MAY_NOT,
             default => null,
         };
     }
