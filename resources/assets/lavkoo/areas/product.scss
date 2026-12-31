@@ -84,7 +84,7 @@ body.lk .lk-buy:has(.product-restock-request-section:not([hidden])) .lk-buy__man
 body.lk .lk-item__buy .lk-take__refused, body.lk .lk-quick .lk-take__refused { margin-top: 14px; }
 body.lk .lk-take__refused { padding: 12px 18px; border-radius: 18px; background: var(--lk-back-fill); color: var(--lk-error); font-weight: 600; line-height: 1.6; }
 body.lk .lk-buy .lk-notice { margin-top: 14px; }
-body.lk .lk-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 2px 20px; @include plain-list; padding-top: 18px; border-top: 1px solid var(--lk-hair); color: var(--lk-second-ink); font-size: calc(14.5px * var(--lk-scale, 1)); li { display: flex; align-items: center; gap: 10px; min-height: 36px; line-height: 1.5; } .lk-icon { width: 21px; height: 21px; } .is-there .lk-icon { color: var(--lk-success); } .is-gone { color: var(--lk-error); font-weight: 600; } }
+body.lk .lk-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 2px 20px; @include plain-list; padding-top: 18px; border-top: 1px solid var(--lk-hair); color: var(--lk-second-ink); font-size: calc(14.5px * var(--lk-scale, 1)); li:not([hidden]) { display: flex; align-items: center; gap: 10px; min-height: 36px; line-height: 1.5; } .lk-icon { width: 21px; height: 21px; } .is-there .lk-icon { color: var(--lk-success); } .is-gone { color: var(--lk-error); font-weight: 600; } }
 
 // ---- what is read ----------------------------------------------------------------------------------------------------------------------------------------------------------
 body.lk .lk-item__read { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(40px, 5vw, 64px); align-content: start; min-width: 0; @include narrow { padding-top: 40px; } }

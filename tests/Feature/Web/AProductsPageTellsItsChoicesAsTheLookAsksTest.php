@@ -84,6 +84,18 @@ class AProductsPageTellsItsChoicesAsTheLookAsksTest extends TestCase
         $this->assertNotSame(...array_column(array_slice($told['variants'], 0, 2), 'price'));
     }
 
+    public function test_the_page_says_of_the_first_choice_whether_it_is_there_and_not_of_the_others(): void
+    {
+        $variations = json_decode((string) DB::table('products')->where('id', 7)->value('variation'), true);
+        foreach ([0 => 'gone', 5 => 'there'] as $left => $said) {
+            $variations[0]['qty'] = $left;
+            DB::table('products')->where('id', 7)->update(['variation' => json_encode($variations), 'current_stock' => 50]);
+            preg_match_all('~data-lk-stands="(\w+)"\s*>~', $this->pageOf(7), $shown);
+
+            $this->assertSame([$said], $shown[1], "with {$left} left of the first choice");
+        }
+    }
+
     public function test_the_heart_is_lit_for_who_kept_the_product_and_for_nobody_else(): void
     {
         $this->wear([]);

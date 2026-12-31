@@ -1,13 +1,14 @@
 {{-- What one asks before buying, and only what the shop knows of it today. --}}
 @php
-    $isThere = $product['product_type'] !== 'physical' || $product->current_stock > 0;
     $onDelivery = $product['product_type'] == 'physical' && (getWebConfig(name: 'cash_on_delivery')['status'] ?? 0);
     $online = getWebConfig(name: 'digital_payment')['status'] ?? 0;
     $payment = $onDelivery ? ($online ? 'pay_online_or_on_delivery' : 'cash_on_delivery') : ($online ? 'digital_payment' : null);
     $daysToReturn = $product['product_type'] == 'physical' && $product->refundable ? app(\App\Services\Marketplace\CategoryGovernanceService::class)->returnWindowDays(categoryId: $product->category_id) : 0;
 @endphp
 <ul class="lk-facts">
-    <li @class(['is-there' => $isThere, 'is-gone' => !$isThere])><x-lk.icon :name="$isThere ? 'check-circle' : 'clock'" />{{ translate($isThere ? 'available_now' : 'out_of_stock') }}</li>
+    {{-- Of the size and the colour that are chosen: the page changes it with them. --}}
+    <li class="is-there" data-lk-stands="there" @if ($firstVariationQuantity <= 0) hidden @endif><x-lk.icon name="check-circle" />{{ translate('available_now') }}</li>
+    <li class="is-gone" data-lk-stands="gone" @if ($firstVariationQuantity > 0) hidden @endif><x-lk.icon name="clock" />{{ translate('out_of_stock') }}</li>
     @if ($product->minimum_order_qty > 1)
         <li><x-lk.icon name="layers" /><span>{{ translate('minimum_order_quantity') }}: <bdi>{{ $product->minimum_order_qty }}</bdi></span></li>
     @endif
