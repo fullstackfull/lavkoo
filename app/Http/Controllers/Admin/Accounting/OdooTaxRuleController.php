@@ -16,6 +16,7 @@ use App\Services\Odoo\Contracts\Scopes;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Taxes\TaxCompanies;
 use App\Services\Odoo\Taxes\TaxFile;
+use App\Services\Odoo\Taxes\TaxWords;
 use App\Services\Odoo\Taxes\Ties\OdooTaxBook;
 use App\Services\Staff\StaffCompanyScope;
 use Illuminate\Http\RedirectResponse;
@@ -126,7 +127,7 @@ class OdooTaxRuleController extends Controller
 
     private function told(bool $isDone, string $whyNot): RedirectResponse
     {
-        $isDone ? SafeToast::success(translate('tax_saved')) : SafeToast::warning(translate($whyNot));
+        $isDone ? SafeToast::success(translate('tax_saved')) : SafeToast::warning(TaxWords::say($whyNot));
 
         return back();
     }

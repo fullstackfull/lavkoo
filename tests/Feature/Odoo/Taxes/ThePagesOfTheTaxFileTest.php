@@ -2,15 +2,26 @@
 
 namespace Tests\Feature\Odoo\Taxes;
 
+use App\Enums\Odoo\TaxDirection;
+use App\Enums\Odoo\TaxGap;
+use App\Enums\Odoo\TaxKind;
+use App\Enums\Odoo\TaxMethod;
+use App\Enums\Odoo\TaxRegistrationState;
+use App\Enums\Odoo\TaxRounding;
+use App\Enums\Odoo\TaxRuleState;
+use App\Enums\Odoo\TaxTreatment;
 use App\Http\Middleware\ModulePermissionMiddleware;
 use App\Models\Admin;
 use App\Models\OdooTaxDecision;
 use App\Models\OdooTaxRegistration;
 use App\Models\OdooTaxRule;
+use App\Services\Odoo\Taxes\Data\TaxQuestion;
+use App\Services\Odoo\Taxes\SendingRehearsal;
 use App\Services\Odoo\Taxes\TaxDesk;
 use App\Services\Odoo\Taxes\TaxPolicies;
 use App\Services\Odoo\Taxes\TaxProposals;
 use App\Services\Odoo\Taxes\TaxSwitches;
+use App\Services\Odoo\Taxes\TaxWords;
 use Illuminate\Support\Facades\Schema;
 use Tests\Feature\SalesChannels\AdminPagesTestCase;
 use Tests\Support\BuildsTaxFiles;
@@ -153,6 +164,31 @@ class ThePagesOfTheTaxFileTest extends AdminPagesTestCase
         $this->taxesAreOn(self::COMPANY, TaxSwitches::REHEARSE);
         $this->post(route('admin.accounting.odoo.taxes.sending.rehearse', $of));
         $this->get(route('admin.accounting.odoo.taxes.index'))->assertOk()->assertSee(translate('tax_sending_no_registration'))->assertDontSee(translate('tax_sending_no_sender'));
+    }
+
+    public function test_everything_a_row_can_hold_has_a_word(): void
+    {
+        $topics = collect(app(TaxProposals::class)->countries())->flatMap(static fn (string $country): array => app(TaxProposals::class)->leadsOf($country));
+        $words = [
+            'tax_kind_' => array_column(TaxKind::cases(), 'value'), 'tax_direction_' => array_column(TaxDirection::cases(), 'value'),
+            'tax_treatment_' => array_column(TaxTreatment::cases(), 'value'), 'tax_state_' => array_column(TaxRuleState::cases(), 'value'),
+            'tax_method_' => array_column(TaxMethod::cases(), 'value'), 'tax_rounding_' => array_column(TaxRounding::cases(), 'value'),
+            'tax_registration_' => array_column(TaxRegistrationState::cases(), 'value'), 'tax_gap_' => array_column(TaxGap::cases(), 'value'),
+            'tax_fact_' => TaxQuestion::FACTS, 'tax_switch_' => TaxSwitches::ALL, 'tax_day_' => TaxPolicies::DAYS, 'tax_side_' => TaxPolicies::SIDES,
+            'tax_collector_' => TaxPolicies::COLLECTORS, 'tax_topic_' => $topics->pluck('topic')->unique()->all(), 'tax_reading_' => $topics->pluck('reading')->unique()->all(),
+            'tax_differs_' => ['company', 'active', 'use', 'method', 'rate', 'next_base', 'gone'], 'tax_sending_by_' => SendingRehearsal::SENDERS,
+        ];
+        foreach ($words as $start => $values) {
+            foreach ($values as $value) {
+                $this->assertNotSame($start . $value, TaxWords::say($start . $value));
+            }
+        }
+        foreach (['tax_kind', 'tax_direction', 'tax_treatment', 'tax_state', 'tax_method', 'tax_rounding'] as $name) {
+            $this->assertNotSame($name, TaxWords::say($name));
+        }
+        foreach (TaxSwitches::ALL as $ability) {
+            $this->assertNotSame("tax_switch_{$ability}_help", TaxWords::say("tax_switch_{$ability}_help"));
+        }
     }
 
     /** @return array<string, mixed> */

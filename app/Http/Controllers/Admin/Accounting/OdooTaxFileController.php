@@ -32,6 +32,9 @@ class OdooTaxFileController extends Controller
     /** The most waiting reasons and classes a page lists. */
     private const SHOWN = 100;
 
+    /** The most rules drawn on their years; the list under them has all. */
+    private const DRAWN = 12;
+
     public function __construct(
         private readonly TaxCompanies $companies,
         private readonly TaxFile $file,
@@ -47,6 +50,8 @@ class OdooTaxFileController extends Controller
             return view('admin-views.accounting.odoo.taxes.nothing-yet', ['isReady' => TaxFile::isReady()]);
         }
 
+        $rules = OdooTaxRule::query()->where('legal_entity_id', $entity->id)->orderBy('tax_kind')->orderBy('code')->orderByDesc('version')->get();
+
         return view('admin-views.accounting.odoo.taxes.file', [
             'companies' => $this->companies->all(),
             'entity' => $entity,
@@ -54,7 +59,9 @@ class OdooTaxFileController extends Controller
             'answers' => $this->policies->of($entity->id),
             'channels' => $this->marketplaces(),
             'registrations' => OdooTaxRegistration::query()->where('legal_entity_id', $entity->id)->orderByDesc('begins_on')->get(),
-            'rules' => OdooTaxRule::query()->where('legal_entity_id', $entity->id)->orderBy('tax_kind')->orderBy('code')->orderByDesc('version')->get(),
+            'rules' => $rules,
+            'drawn' => $rules->sortBy(static fn (OdooTaxRule $rule): int => $rule->decides() ? 0 : 1)->take(self::DRAWN),
+            'firstYear' => now()->year - 1,
             'classes' => OdooTaxGoodsClass::query()->where('legal_entity_id', $entity->id)->orderByDesc('id')->limit(self::SHOWN)->get(),
             'watch' => $watch->of($entity->id),
             'waiting' => OdooTaxDecision::query()->standing()->where('legal_entity_id', $entity->id)->where('treatment', TaxTreatment::NotDecided->value)

@@ -191,7 +191,7 @@
   },
   {
    "country": "SA",
-   "topic": "e_invoicing",
+   "topic": "sending_documents",
    "rule": "Phase 1: electronic issue and storage through a compliant system.",
    "begins": "2021-12-04",
    "ends": null,
@@ -202,7 +202,7 @@
   },
   {
    "country": "SA",
-   "topic": "e_invoicing",
+   "topic": "sending_documents",
    "rule": "Phase 2: integration with Fatoora in waves, format XML or PDF/A-3 with embedded XML, at least 6 months' notice; tax invoices are cleared by the platform.",
    "begins": "2023-01-01",
    "ends": null,
@@ -213,7 +213,7 @@
   },
   {
    "country": "SA",
-   "topic": "e_invoicing",
+   "topic": "sending_documents",
    "rule": "Wave 24: VAT revenue above SAR 375,000 in 2022, 2023 or 2024 integrates by 30 June 2026.",
    "begins": "2026-06-30",
    "ends": null,
@@ -224,7 +224,7 @@
   },
   {
    "country": "SA",
-   "topic": "e_invoicing",
+   "topic": "sending_documents",
    "rule": "Wave 25: VAT revenue above SAR 187,500 in 2022, 2023, 2024 or 2025 integrates by 1 February 2027.",
    "begins": "2027-02-01",
    "ends": null,
@@ -455,7 +455,7 @@
   },
   {
    "country": "AE",
-   "topic": "e_invoicing",
+   "topic": "sending_documents",
    "rule": "Persons with revenue of AED 50 million or more must implement e-invoicing by 1 January 2027 (service provider deadline moved from 31 July to 30 October 2026).",
    "begins": "2027-01-01",
    "ends": null,
@@ -466,7 +466,7 @@
   },
   {
    "country": "AE",
-   "topic": "e_invoicing",
+   "topic": "sending_documents",
    "rule": "Persons under AED 50 million: provider by 31 March 2027, live by 1 July 2027; government entities live by 1 October 2027.",
    "begins": "2027-07-01",
    "ends": null,
@@ -477,7 +477,7 @@
   },
   {
    "country": "AE",
-   "topic": "e_invoicing",
+   "topic": "sending_documents",
    "rule": "Exchange runs through accredited service providers over Peppol AS4; exclusions were amended by Decisions 197/2026 and 269/2026 (10 December 2026).",
    "begins": null,
    "ends": null,
@@ -708,7 +708,7 @@
   },
   {
    "country": "BH",
-   "topic": "e_invoicing",
+   "topic": "sending_documents",
    "rule": "No mandate found in force.",
    "begins": null,
    "ends": null,
@@ -928,7 +928,7 @@
   },
   {
    "country": "OM",
-   "topic": "e_invoicing",
+   "topic": "sending_documents",
    "rule": "Mandatory from 1 April 2027 for supplies above OMR 5,000,000 and from 1 October 2027 for the rest.",
    "begins": "2027-04-01",
    "ends": null,
@@ -1302,7 +1302,7 @@
   },
   {
    "country": "SY",
-   "topic": "e_invoicing",
+   "topic": "sending_documents",
    "rule": "Designated taxpayers must link invoicing to the Tax Authority; approved software prints a QR code and registers each invoice centrally.",
    "begins": null,
    "ends": null,
@@ -1841,7 +1841,7 @@
   },
   {
    "country": "IT",
-   "topic": "e_invoicing",
+   "topic": "sending_documents",
    "rule": "Invoices between persons resident or established in Italy must be electronic, through SdI.",
    "begins": "2019-01-01",
    "ends": null,
@@ -1852,7 +1852,7 @@
   },
   {
    "country": "IT",
-   "topic": "e_invoicing",
+   "topic": "sending_documents",
    "rule": "An immediate invoice goes to SdI within 12 days of the supply; a deferred one by the 15th of the next month.",
    "begins": "2019 (Circular 14/E)",
    "ends": null,
@@ -1863,7 +1863,7 @@
   },
   {
    "country": "IT",
-   "topic": "e_invoicing",
+   "topic": "sending_documents",
    "rule": "Online sales of goods count as mail order: no receipt and no electronic till transmission; invoice only if the customer asks; daily takings go in the art. 24 register.",
    "begins": "2019 (ruling 198/2019)",
    "ends": null,
@@ -2083,7 +2083,7 @@
   },
   {
    "country": "EU",
-   "topic": "e_invoicing",
+   "topic": "sending_documents",
    "rule": "Cross-border B2B digital reporting based on e-invoices; older national systems may continue until 2035-01-01.",
    "begins": "2030-07-01",
    "ends": null,

@@ -89,14 +89,16 @@
         ],
         "tables": 1,
         "fields": 18,
-        "old look": 0,
-        "state": "waits"
+        "old look": 1,
+        "state": "composed",
+        "composed": "A company's rules on the three years around today, solid while they decide, hatched while approved and off, dotted while proposed; what waits for a person, the open list of the rules, and one sheet of what the company answers"
     },
     "resources/views/admin-views/accounting/odoo/taxes/nothing-yet.blade.php": {
         "name": "Nothing yet",
         "kind": "page",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Rings apart with what is missing before a tax file can begin"
     },
     "resources/views/admin-views/accounting/odoo/taxes/report.blade.php": {
         "name": "Report",
@@ -107,7 +109,8 @@
         "tables": 1,
         "fields": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The tax taken on sales above the tax paid and to be taken back, each as long as its share, for every currency; what is not decided stands before the sums"
     },
     "resources/views/admin-views/accounting/odoo/taxes/rule.blade.php": {
         "name": "Rule",
@@ -127,7 +130,8 @@
         "tables": 1,
         "fields": 27,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The rate of one rule large, its four steps from written to deciding with what is still missing before a person approves it, then the sheet of the rule with its tax in Odoo beside it"
     },
     "resources/views/admin-views/accounting/odoo/taxes/sources.blade.php": {
         "name": "Sources",
@@ -136,8 +140,8 @@
             "admin.accounting.odoo.taxes.adopt",
             "admin.accounting.odoo.taxes.sources.bring-in"
         ],
-        "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One bar of how surely the sources were read, the proposed rules by their rate, and under each question what was found with its doubt"
     }
 }

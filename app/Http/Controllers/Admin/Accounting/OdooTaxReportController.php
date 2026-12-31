@@ -31,12 +31,15 @@ class OdooTaxReportController extends Controller
         }
         [$from, $until] = $this->period($request, $entity);
 
+        $report = $this->report->of(legalEntityId: $entity->id, from: $from, until: $until);
+
         return view('admin-views.accounting.odoo.taxes.report', [
             'companies' => $this->companies->all(),
             'entity' => $entity,
             'from' => $from,
             'until' => $until,
-            'report' => $this->report->of(legalEntityId: $entity->id, from: $from, until: $until),
+            'report' => $report,
+            'scales' => OdooTaxFigures::scales($report['rows']),
             'registrations' => OdooTaxRegistration::query()->where('legal_entity_id', $entity->id)->get()->keyBy('id'),
         ]);
     }

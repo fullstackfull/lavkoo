@@ -27,13 +27,16 @@ class OdooTaxSourcesController extends Controller
             return view('admin-views.accounting.odoo.taxes.nothing-yet', ['isReady' => TaxFile::isReady()]);
         }
 
+        $leads = collect($this->proposals->leadsOf($entity->country));
+
         return view('admin-views.accounting.odoo.taxes.sources', [
             'companies' => $this->companies->all(),
             'entity' => $entity,
             'proposals' => OdooTaxRule::query()->withoutGlobalScope(StaffCountryCompanyRowScope::class)
                 ->where('legal_entity_id', OdooTaxRule::REGISTER)->where('country', $entity->country)->orderBy('id')->get(),
             'taken' => OdooTaxRule::query()->where('legal_entity_id', $entity->id)->pluck('code')->flip(),
-            'leads' => collect($this->proposals->leadsOf($entity->country))->groupBy('topic'),
+            'leads' => $leads->groupBy('topic'),
+            'readings' => $leads->countBy('reading'),
         ]);
     }
 
