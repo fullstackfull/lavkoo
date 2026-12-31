@@ -861,6 +861,28 @@ function order_again(orderId) {
         return input.closest(".search_form").find(".search-card");
     }
 
+    // What a screen reader is told: whether suggestions stand open, how many there are, and which one the arrows lit.
+    function sayWhatIsOpen(input, card) {
+        let rows = card.find(".search-result-product");
+        let isOpen = rows.length > 0 && card.css("display") !== "none";
+        let lit = rows.filter(".is-active");
+
+        rows.attr("aria-selected", "false");
+        lit.attr("aria-selected", "true");
+        input.attr("aria-expanded", isOpen ? "true" : "false");
+        if (isOpen && lit.length) {
+            input.attr("aria-activedescendant", lit.attr("id"));
+        } else {
+            input.removeAttr("aria-activedescendant");
+        }
+    }
+
+    function sayWhatWasFound(input, box) {
+        let said = input.closest(".search_form").find("[data-lk-found-said]");
+        let count = box.find(".search-result-product").length;
+        said.text(count > 0 ? said.data("words") + ": " + count : box.find(".lk-found__none b").text());
+    }
+
     function runProductSearch(input) {
         let name = input.val();
         input.data("given-value", name);
@@ -875,6 +897,8 @@ function order_again(orderId) {
         // input clears the box instead of asking.
         if (!name.trim().length) {
             box.empty();
+            sayWhatIsOpen(input, card);
+            sayWhatWasFound(input, box);
             return;
         }
 
@@ -890,6 +914,8 @@ function order_again(orderId) {
             },
             success: function (data) {
                 box.empty().html(data.result);
+                sayWhatIsOpen(input, card);
+                sayWhatWasFound(input, box);
             },
             complete: function () {
                 card.removeClass("search-card--busy");
@@ -925,6 +951,8 @@ function order_again(orderId) {
             event.preventDefault();
             input.val(input.data("given-value"));
             card.hide();
+            rows.removeClass("is-active");
+            sayWhatIsOpen(input, card);
             return;
         }
         if (event.key === "Enter" && rows.filter(".is-active").length && card.is(":visible")) {
@@ -944,6 +972,7 @@ function order_again(orderId) {
         rows.removeClass("is-active");
         let row = rows.eq(next).addClass("is-active");
         input.val(row.data("product-name"));
+        sayWhatIsOpen(input, card);
         row[0].scrollIntoView({ block: "nearest" });
     });
 })();

@@ -21615,4 +21615,5 @@ return [
 	'the_last_thousand_are_kept_and_what_only_scanners_ask_for_is_left_out' => 'Se guardan las últimas mil y se omite lo que solo piden los escáneres',
 	'no_address_is_written_down' => 'No se anota ninguna dirección',
 	'switch_it_on_to_see_which_links_lead_nowhere' => 'Actívalo para ver qué enlaces no llevan a ninguna parte',
+	'products_found_for_your_word' => 'Productos encontrados',
 ];

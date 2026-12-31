@@ -37,6 +37,8 @@
             <meta name="twitter:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
             <meta name="twitter:card" content="summary_large_image"/>
         @endif
+    @elseif($__says('twitter:card'))
+        <meta name="twitter:card" content="summary_large_image">
     @endif
 
     @if($isKeptOut)

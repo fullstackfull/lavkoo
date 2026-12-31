@@ -25135,4 +25135,5 @@ return [
 	'the_last_thousand_are_kept_and_what_only_scanners_ask_for_is_left_out' => 'The last thousand are kept, and what only scanners ask for is left out',
 	'no_address_is_written_down' => 'No address is written down',
 	'switch_it_on_to_see_which_links_lead_nowhere' => 'Switch it on to see which links lead nowhere',
+	'products_found_for_your_word' => 'Products found',
 ];

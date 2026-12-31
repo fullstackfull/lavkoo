@@ -54,13 +54,15 @@
                     <input class="lk-top__field search-bar-input" type="search" autocomplete="off" data-given-value=""
                            placeholder="{{ $searchExamples[0] ?? translate("search_for_items") . '...' }}"
                            @if ($searchExamples !== []) data-lk-examples="{{ json_encode($searchExamples, JSON_UNESCAPED_UNICODE) }}" @endif
+                           role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lk-found"
                            aria-label="{{ translate('search_for_items') }}" name="name" value="{{ request('name') }}">
                     <input type="hidden" name="global_search_input" value="1">
                     <button class="lk-top__find search_button" aria-label="{{ translate('search') }}" type="submit"><x-lk.icon name="search" /></button>
                     <button class="lk-top__cancel close-search-form-mobile" type="button">{{ translate('cancel') }}</button>
                     <input name="data_from" value="search" hidden>
                     <input name="page" value="1" hidden>
-                    <div class="lk-top__found search-card mobile-search-card"><div class="search-result-box"></div></div>
+                    <div class="lk-top__found search-card mobile-search-card"><div class="search-result-box" id="lk-found"></div></div>
+                    <span class="sr-only" role="status" data-lk-found-said data-words="{{ translate('products_found_for_your_word') }}"></span>
                 </form>
             </div>
 

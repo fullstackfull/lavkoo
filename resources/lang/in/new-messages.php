@@ -14289,4 +14289,5 @@ return [
 	'the_last_thousand_are_kept_and_what_only_scanners_ask_for_is_left_out' => 'आखिरी एक हज़ार रखे जाते हैं, और जो केवल स्कैनर माँगते हैं उसे छोड़ दिया जाता है',
 	'no_address_is_written_down' => 'कोई पता दर्ज नहीं किया जा रहा',
 	'switch_it_on_to_see_which_links_lead_nowhere' => 'कौन से लिंक कहीं नहीं जाते यह देखने के लिए इसे चालू करें',
+	'products_found_for_your_word' => 'मिले उत्पाद',
 ];

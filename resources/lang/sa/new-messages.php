@@ -22607,4 +22607,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'the_last_thousand_are_kept_and_what_only_scanners_ask_for_is_left_out' => 'يُحتفظ بآخر ألف عنوان، ويُستبعد ما تطلبه برامج الفحص الآلي وحدها',
 	'no_address_is_written_down' => 'لا يُسجَّل أي عنوان',
 	'switch_it_on_to_see_which_links_lead_nowhere' => 'فعّل التسجيل لترى الروابط التي لا تؤدي إلى أي صفحة',
+	'products_found_for_your_word' => 'المنتجات التي وُجدت',
 ];
