@@ -99,7 +99,7 @@ class ACustomerFindsAndRepeatsAnOrderTest extends ApiAddressTestCase
             $table->unsignedBigInteger('customer_id');
             $table->unsignedBigInteger('order_id')->nullable();
             $table->unsignedBigInteger('delivery_man_id')->nullable();
-            $table->string('attachment')->nullable();
+            $table->json('attachment')->nullable();
             $table->integer('rating');
             $table->boolean('status')->default(true);
             $table->timestamps();

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\PagedList;
 use App\Exceptions\WhatsAppNotSentException;
 use App\Http\Controllers\Controller;
 use App\Models\Cart;
@@ -29,8 +30,6 @@ use Illuminate\Http\RedirectResponse;
 
 class CartMarketingController extends Controller
 {
-    private const ON_A_PAGE = 25;
-
     /** @var array<string, list<string>> the countries the goods of a cart group are sold in, asked for once in a request */
     private array $countriesOfGroups = [];
 
@@ -151,7 +150,7 @@ class CartMarketingController extends Controller
             ])
             ->sortByDesc('last_activity')
             ->values();
-        $perPage = (int) (getWebConfig(name: 'pagination_limit') ?: self::ON_A_PAGE);
+        $perPage = PagedList::sizeOrTheShopsDefault();
         $current = LengthAwarePaginator::resolveCurrentPage();
 
         return new LengthAwarePaginator(

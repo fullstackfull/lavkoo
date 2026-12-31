@@ -393,6 +393,7 @@ final class StaffOrderRoutes
             'index' => ['unavailable'],
             'live' => ['unavailable'],
             'export' => ['unavailable'],
+            'exportBuyers' => ['unavailable'],
             'campaignQr' => ['unavailable'],
             'storeCampaign' => ['unavailable'],
             'toggleCampaign' => ['unavailable'],

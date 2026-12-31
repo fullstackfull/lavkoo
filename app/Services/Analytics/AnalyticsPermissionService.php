@@ -127,7 +127,7 @@ class AnalyticsPermissionService
             // is unchanged -- what changes is that it is now a decision on the record. A section added
             // to `AnalyticsNavigation` without a line here is refused, not shown; see UNCLASSIFIED.
             'overview', 'live', 'acquisition', 'audience', 'retention', 'behaviour', 'catalogue',
-            'search', 'vendors', 'funnel', 'revenue', 'timing', 'events', 'quality' => self::VIEW,
+            'search', 'vendors', 'funnel', 'revenue', 'buyers', 'timing', 'events', 'quality' => self::VIEW,
             default => self::UNCLASSIFIED,
         };
     }

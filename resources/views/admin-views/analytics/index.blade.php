@@ -14,7 +14,7 @@
 
         <x-k.page-header :title="$question" :subtitle="translate($meta['hint'])">
             <x-slot:actions>
-                @unless (in_array($section, ['live', 'settings', 'retention'], true))
+                @unless (in_array($section, ['live', 'settings', 'retention', 'buyers'], true))
                 <div class="k-visits__when">
                     <div class="k-segments" data-k-segments role="group" aria-label="{{ translate('period') }}">
                         @foreach ($ranges as $key => $days)
@@ -36,7 +36,7 @@
         </x-k.way>
 
         @includeWhen($health['state'] !== 'healthy', 'admin-views.analytics.partials._not-collecting')
-        @includeWhen(!in_array($section, ['live', 'settings', 'retention'], true), 'admin-views.analytics.partials._of-when')
+        @includeWhen(!in_array($section, ['live', 'settings', 'retention', 'buyers'], true), 'admin-views.analytics.partials._of-when')
 
         <div class="k-visits__body">
             @includeFirst(

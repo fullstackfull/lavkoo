@@ -19,6 +19,7 @@ use App\Services\Analytics\Reporting\WaysThroughTheShop;
 use App\Services\Analytics\Reporting\WhatEachCurrencyTook;
 use App\Services\Analytics\Reporting\WhatEachWayEarned;
 use App\Services\Analytics\Reporting\WhenTheShopIsBusy;
+use App\Services\Analytics\Reporting\WhoBuysAgain;
 use App\Services\Analytics\Reporting\Window;
 use App\Services\BannerService;
 use App\Services\OperationalCosts\Reports\CsvExporter;
@@ -137,6 +138,33 @@ class AnalyticsController extends BaseController
 
             fclose($handle);
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /** The buyers by the month and by the source of their first purchase, every currency by itself. */
+    public function exportBuyers(WhoBuysAgain $buyers, CsvExporter $exporter): StreamedResponse|RedirectResponse
+    {
+        if (!$this->permissions->can(AnalyticsPermissionService::EXPORT)) {
+            return back();
+        }
+
+        $rows = [];
+
+        foreach ($buyers->inEachCurrency() as $code => $of) {
+            foreach (['months' => 'first_month', 'sources' => 'first_source'] as $kind => $name) {
+                foreach ($of[$kind] as $key => $row) {
+                    $rows[] = [
+                        $code, $name, $key, $row['buyers'], $row['again'], (string) $row['again_pct'], $row['purchases'], $row['days_between'] === null ? null : (string) $row['days_between'],
+                        amountForAFile(amount: $row['spent'], currencyCode: $code), amountForAFile(amount: $row['worth'], currencyCode: $code),
+                    ];
+                }
+            }
+        }
+
+        return response()->streamDownload(static function () use ($exporter, $rows): void {
+            $exporter->write(fopen('php://output', 'wb'), [
+                'currency', 'by', 'first_purchase', 'buyers', 'bought_again', 'bought_again_pct', 'purchases', 'days_between_purchases', 'spent', 'spent_per_buyer',
+            ], $rows);
+        }, 'buyers-' . now()->toDateString() . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     /**
@@ -308,6 +336,7 @@ class AnalyticsController extends BaseController
                 'earned' => $this->earnedBy('source', $window),
                 'earned_by_campaign' => $this->earnedBy('campaign', $window),
             ],
+            'buyers' => $this->buyersData($request),
             'timing' => [
                 'busy' => $this->reporting->ready() ? app(WhenTheShopIsBusy::class)->of($window) : null,
                 'hours' => $this->reporting->breakdown($window, 'hour', 24),
@@ -395,6 +424,19 @@ class AnalyticsController extends BaseController
         }
 
         return $breakdown;
+    }
+
+    /** @return array{buyers: array<string, array<string, mixed>>, money: string|null, may_export: bool} the currency that was asked for, else the one with the most buyers */
+    private function buyersData(Request $request): array
+    {
+        $buyers = app(WhoBuysAgain::class)->inEachCurrency();
+        $asked = $request->query('money');
+
+        return [
+            'buyers' => $buyers,
+            'money' => is_string($asked) && isset($buyers[$asked]) ? $asked : array_key_first($buyers),
+            'may_export' => $this->permissions->can(AnalyticsPermissionService::EXPORT),
+        ];
     }
 
     /** @return array<string, array<string, array{orders: int, revenue: float}>> what was taken over each of the ways, in each currency by itself */
