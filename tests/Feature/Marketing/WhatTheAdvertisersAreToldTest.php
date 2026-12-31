@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Advertising;
+namespace Tests\Feature\Marketing;
 
 use App\Providers\AppServiceProvider;
 use App\Services\Advertising\AdEvents;

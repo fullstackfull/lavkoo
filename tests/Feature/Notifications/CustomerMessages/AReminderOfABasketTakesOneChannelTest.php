@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\CustomerMessages;
+namespace Tests\Feature\Notifications\CustomerMessages;
 
 use App\Models\AbandonedCartReminder;
 use App\Models\NotificationTemplateMapping;

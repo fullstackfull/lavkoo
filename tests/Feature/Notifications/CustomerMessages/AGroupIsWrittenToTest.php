@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\CustomerMessages;
+namespace Tests\Feature\Notifications\CustomerMessages;
 
 use App\Models\Admin;
 use App\Models\CustomerMessage;

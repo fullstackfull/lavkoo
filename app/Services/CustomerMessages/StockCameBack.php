@@ -2,6 +2,7 @@
 
 namespace App\Services\CustomerMessages;
 
+use App\Events\ProductStockMoved;
 use App\Models\CustomerMessage;
 use App\Models\Product;
 use App\Models\RestockProduct;
@@ -42,6 +43,19 @@ final class StockCameBack
                 $this->answer(request: $request->setRelation('product', $product), isOffered: $isOffered);
             }
         }
+    }
+
+    public function productStockMoved(ProductStockMoved $moved): void
+    {
+        if ($moved->after > max(0, $moved->before)) {
+            $this->lookQuietly(productId: $moved->productId);
+        }
+    }
+
+    /** Whoever fills a shelf is not held up by a notice that could not be written: the sweep of the hour finds it. */
+    public function lookQuietly(int $productId): void
+    {
+        rescue(fn () => $this->look(productId: $productId));
     }
 
     public function sweep(): void

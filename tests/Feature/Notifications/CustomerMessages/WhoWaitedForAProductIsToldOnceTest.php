@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\CustomerMessages;
+namespace Tests\Feature\Notifications\CustomerMessages;
 
 use App\Events\ProductStockMoved;
 use App\Models\Product;
