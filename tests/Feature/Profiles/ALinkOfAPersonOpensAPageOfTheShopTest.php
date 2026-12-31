@@ -149,6 +149,20 @@ class ALinkOfAPersonOpensAPageOfTheShopTest extends ProfilesOfTheWholeShopTestCa
         $this->assertSame(1, $this->clicks());
     }
 
+    public function test_an_app_keeps_the_person_the_shop_counts_where_two_links_were_opened(): void
+    {
+        $other = $this->published('influencer', ['slug' => 'lina', 'name' => 'Lina']);
+        $first = OpenedLink::word($this->link);
+        $link = app(ProfileLinks::class)->make($other, 'page-0');
+        $headers = ['User-Agent' => 'Dart/3.4 (dart:io)', 'X-Platform' => 'android', 'X-Privacy-Consent' => PrivacyGate::ACCEPTED, OpenedLink::HEADER => $first];
+
+        foreach (['first' => $this->link->id, 'last' => $link->id] as $several => $counted) {
+            $this->turnOn(['links.several' => $several] + self::ON);
+            $kept = $this->fresh()->getJson('/api/v1/deep-link/resolve?url=' . urlencode(url('/go/' . $link->code)), $headers)->assertOk()->json('creator.reference');
+            $this->assertStringStartsWith($counted . '.', $kept, $several);
+        }
+    }
+
     public function test_the_person_reads_only_true_figures_that_are_large_enough_and_no_customer(): void
     {
         $this->joined();

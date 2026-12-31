@@ -89,6 +89,10 @@ class DeepLinkController extends Controller
             $this->recordAppClick($request, (string) $resolved['campaign']['code']);
         }
 
+        if (isset($resolved['creator'])) {
+            $resolved['creator']['reference'] = $this->opened->wordToKeep($request, $this->people->find((string) $resolved['campaign']['code']));
+        }
+
         return response()->json($resolved);
     }
 

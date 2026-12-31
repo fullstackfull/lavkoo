@@ -57,10 +57,21 @@ class OpenedLink
 
     public function remember(Request $request, ProfileLink $link): void
     {
-        $isAnothers = ($kept = $this->of($request)) !== null && $kept['link']->profile_id !== $link->profile_id;
-        if (!$isAnothers || $this->settings->get('links.several') === 'last') {
+        if (!$this->isKeptFor($request, $link)) {
             cookie()->queue(cookie(self::COOKIE, self::word($link), $this->settings->get('links.days') * 24 * 60));
         }
+    }
+
+    /** What an app has to keep after it opened this link: where the first person counts, the word it came with. */
+    public function wordToKeep(Request $request, ProfileLink $link): string
+    {
+        return $this->isKeptFor($request, $link) ? (string) $request->headers->get(self::HEADER, self::word($link)) : self::word($link);
+    }
+
+    /** Whether the visitor opened a link of another person before, and that one counts here. */
+    private function isKeptFor(Request $request, ProfileLink $link): bool
+    {
+        return $this->settings->get('links.several') !== 'last' && ($kept = $this->of($request)) !== null && $kept['link']->profile_id !== $link->profile_id;
     }
 
     public static function word(ProfileLink $link): string
