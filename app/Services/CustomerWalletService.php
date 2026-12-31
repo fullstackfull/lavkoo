@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Services\Notification\PartForAndroid;
 use App\Traits\PushNotificationTrait;
 
 class CustomerWalletService
@@ -19,7 +20,8 @@ class CustomerWalletService
                     'title' => setCurrencySymbol(amount: currencyConverter(amount: $request['amount']), currencyCode: getCurrencyCode(type: 'default')) . ' ' . translate('_fund_added'),
                     'description' => $value,
                     'image' => '',
-                    'type' => 'wallet'
+                    'type' => 'wallet',
+                    PartForAndroid::NAMED_BY => PartForAndroid::ORDERS,
                 ];
                 $this->sendPushNotificationToDevice($customerFCMToken, $data);
             }

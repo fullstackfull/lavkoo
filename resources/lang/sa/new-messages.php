@@ -22588,4 +22588,12 @@ ____________________________________________________on_search_engines_and_see_th
 	'features_connections' => 'الربط مع الشركات',
 	'features_safety' => 'الأمان',
 	'your_sign_in_is_over_sign_in_again' => 'انتهى تسجيل دخولك. سجّل الدخول من جديد.',
+	'what_does_it_open' => 'ماذا يفتح؟',
+	'a_tap_opens_this_page_in_the_app_and_in_a_browser' => 'اللمسة تفتح هذه الصفحة، في التطبيق وفي المتصفح',
+	'the_list_of_notices' => 'قائمة الإشعارات',
+	'the_words_that_are_searched_for' => 'الكلمات التي يُبحث عنها',
+	'choose_the_page_the_message_opens' => 'اختر الصفحة التي تفتحها الرسالة',
+	'every_page_opens_in_the_iphone_app' => 'كل صفحات المتجر تفتح في تطبيق الآيفون',
+	'turn_it_on_once_customers_have_the_version_of_the_app_that_knows_these_pages' => 'فعّله بعد أن يصل إلى العملاء إصدار التطبيق الذي يعرف هذه الصفحات؛ الإصدار الأقدم يفتح صفحته الأولى بدلًا منها.',
+	'the_ticket_is_deleted' => 'حُذفت التذكرة',
 ];

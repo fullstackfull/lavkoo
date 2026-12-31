@@ -8,5 +8,11 @@
     "attribution": [],
     "campaign": null,
     "storefront": "JO",
-    "reason": null
+    "reason": null,
+    "action": {
+        "type": "collection",
+        "collection": "all",
+        "url": "/jo/products",
+        "storefront": "JO"
+    }
 }

@@ -25116,4 +25116,12 @@ return [
 	'features_connections' => 'Connections',
 	'features_safety' => 'Safety',
 	'your_sign_in_is_over_sign_in_again' => 'Your sign-in is over. Sign in again.',
+	'what_does_it_open' => 'What does it open?',
+	'a_tap_opens_this_page_in_the_app_and_in_a_browser' => 'A tap opens this page, in the app and in a browser',
+	'the_list_of_notices' => 'The list of notices',
+	'the_words_that_are_searched_for' => 'The words that are searched for',
+	'choose_the_page_the_message_opens' => 'Choose the page the message opens',
+	'every_page_opens_in_the_iphone_app' => 'Every page of the shop opens in the iPhone app',
+	'turn_it_on_once_customers_have_the_version_of_the_app_that_knows_these_pages' => 'Turn it on once customers have the version of the app that knows these pages; an older one opens its first page instead.',
+	'the_ticket_is_deleted' => 'The ticket is deleted',
 ];

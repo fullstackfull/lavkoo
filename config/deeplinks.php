@@ -35,6 +35,9 @@ return [
     | "result", which is what the order-placed email's Track Order button actually did. Left
     | unpublished, such a link resolves to `web` and the customer sees the real tracking page.
     |
+    | The app has more pages than these: a category, a shop, a composed page, an offer, the cart. An app that knows them reads them from the
+    | `action` of the answer, in the words of the theme; an earlier app reads `target` alone and opens the browser, as it always did.
+    |
     */
     'enabled_routes' => [
         ['path' => '/', 'target' => 'home'],
@@ -62,6 +65,24 @@ return [
         '/product/*',
         '/brand/*',
         '/products',
+        '/vendor-shop/*',
+        '/category/*',
+        '/categories',
+        '/brands',
+        '/vendors',
+        '/flash-deals/*',
+        '/featured-deal-products',
+        '/clearance-sale-products',
+        '/featured-products',
+        '/latest-products',
+        '/best-selling-products',
+        '/top-rated-products',
+        '/discounted-products',
+        '/searched-products',
+        '/shop-cart',
+        '/cart/recover/*',
+        '/p/*',
+        '/business-page/*',
     ],
 
     'ios_paths' => [
@@ -69,6 +90,31 @@ return [
         '/product/*',
         '/brand/*',
         '/products',
+    ],
+
+    /*
+    | The pages an iPhone opens in the app as well, once the shop says on the screen of these links that the version which knows them is in
+    | the store.
+    */
+    'ios_paths_of_later_apps' => [
+        '/vendor-shop/*',
+        '/category/*',
+        '/categories',
+        '/brands',
+        '/vendors',
+        '/flash-deals/*',
+        '/featured-deal-products',
+        '/clearance-sale-products',
+        '/featured-products',
+        '/latest-products',
+        '/best-selling-products',
+        '/top-rated-products',
+        '/discounted-products',
+        '/searched-products',
+        '/shop-cart',
+        '/cart/recover/*',
+        '/p/*',
+        '/business-page/*',
     ],
 
 ];

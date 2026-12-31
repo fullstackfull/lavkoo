@@ -9,6 +9,7 @@ use App\Services\Marketing\MarketingConsentChoice;
 use App\Services\Marketing\MarketingConsentGate;
 use App\Services\Marketing\MarketingMarket;
 use App\Services\Notification\NotificationTypeRegistry;
+use App\Services\Notification\PartForAndroid;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontMarketingStop;
@@ -92,6 +93,7 @@ class SendReferralRegistrationNotificationListener
             'expected_delivery_date' => '',
             'image' => '',
             'type' => self::TYPE,
+            PartForAndroid::NAMED_BY => PartForAndroid::OFFERS,
         ];
 
         $this->sendPushNotificationToDevice(fcmToken: $fcmToken, data: $postData);

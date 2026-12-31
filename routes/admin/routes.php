@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ScopePromotionsToStaffCountries;
 use App\Http\Controllers\Admin\AdvancedSearchController;
 use App\Http\Controllers\Admin\BusinessSettings\WebsiteSetupController;
 use App\Http\Controllers\Admin\ExpenseTransactionReportController;
@@ -1303,6 +1304,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::post('delete', 'delete')->name('delete');
             Route::post('update-status', 'updateStatus')->name('update-status');
             Route::post('resend-notification', 'resendNotification')->name('resend-notification');
+            Route::get('pages', 'pages')->name('pages')->middleware(ScopePromotionsToStaffCountries::class);
         });
     });
 

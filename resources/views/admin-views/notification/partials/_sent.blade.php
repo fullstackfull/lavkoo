@@ -19,6 +19,10 @@
         @if (count($marketChoices ?? []) > 0)
             <div class="is-wide"><dt>{{ translate('markets') }}</dt><dd>{{ $broadcastMarkets->named(markets: $broadcastMarkets->of($notification['storefront_countries'] ?? null)) }}</dd></div>
         @endif
+        @if (!empty($notification['link']))
+            @php $leadsTo = $leads->chosenIn(link: $notification['link']); @endphp
+            <div class="is-wide"><dt>{{ translate('it_opens') }}</dt><dd><a href="{{ $notification['link'] }}" target="_blank" rel="noopener" dir="auto">{{ $leadsTo['label'] ?? translate($leadsTo['kind'] === 'collection' ? $leadsTo['reference'] : $leads->nameOf(kind: $leadsTo['kind'])) }}</a></dd></div>
+        @endif
         <div><dt>{{ translate('times_sent') }}</dt><dd class="k-num" id="count-{{ $notification->id }}">{{ $notification['notification_count'] }}</dd></div>
         <div><dt>{{ translate('opened_in_the_app') }}</dt><dd class="k-num">{{ $readers[$notification->id] ?? 0 }}</dd></div>
     </dl>
