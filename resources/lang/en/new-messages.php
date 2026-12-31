@@ -16488,6 +16488,8 @@ return [
 	'show_or_hide_the_password' => 'Show or hide the password',
 	'the_database_is_connected_one_press_fills_it' => 'The database is connected. One press fills it with the tables and the first settings; that takes a minute or two.',
 	'the_database_is_not_empty_delete_everything' => 'The database is not empty. Should everything in it be deleted and the data brought in anew? What is deleted does not come back.',
+	'the_file_with_the_data_of_a_new_shop_is_missing' => 'The file with the data of a new shop is not on the server, and nothing in the database was deleted. Put it at installation/backup/database.sql, then go on.',
+	'look_for_the_file_again' => 'Look for the file again',
 	'delete_everything_and_bring_in_the_data' => 'Delete everything and bring in the data',
 	'the_shelves_are_being_filled_leave_this_page_open' => 'The shelves are being filled. Leave this page open.',
 	'with_this_email_and_password_you_enter_the_panel' => 'With this email and password you enter the panel.',

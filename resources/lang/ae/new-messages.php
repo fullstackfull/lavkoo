@@ -23368,6 +23368,8 @@ return [
 	'show_or_hide_the_password' => 'إظهار كلمة المرور أو إخفاؤها',
 	'the_database_is_connected_one_press_fills_it' => 'قاعدة البيانات متصلة. ضغطة واحدة تملؤها بالجداول والإعدادات الأولى، ويستغرق ذلك دقيقة أو دقيقتين.',
 	'the_database_is_not_empty_delete_everything' => 'قاعدة البيانات ليست فارغة. هل تريد حذف كل ما فيها وإدخال البيانات من جديد؟ لا يمكن استرجاع ما يُحذف.',
+	'the_file_with_the_data_of_a_new_shop_is_missing' => 'ملف بيانات المتجر الجديد غير موجود على الخادم، ولم يُحذف شيء من قاعدة البيانات. ضع الملف في مكانه installation/backup/database.sql ثم تابع.',
+	'look_for_the_file_again' => 'ابحث عن الملف مرة أخرى',
 	'delete_everything_and_bring_in_the_data' => 'احذف كل شيء وأدخل البيانات',
 	'the_shelves_are_being_filled_leave_this_page_open' => 'نرتّب الرفوف الآن. اترك هذه الصفحة مفتوحة.',
 	'with_this_email_and_password_you_enter_the_panel' => 'بهذا البريد وكلمة المرور تدخل إلى لوحة التحكم.',

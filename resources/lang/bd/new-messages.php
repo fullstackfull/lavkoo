@@ -5711,6 +5711,8 @@ return [
 	'show_or_hide_the_password' => 'পাসওয়ার্ড দেখান বা লুকান',
 	'the_database_is_connected_one_press_fills_it' => 'ডাটাবেস যুক্ত হয়েছে। এক চাপে সারণি ও প্রথম সেটিংস ভরবে; এক-দুই মিনিট লাগবে।',
 	'the_database_is_not_empty_delete_everything' => 'ডাটাবেস খালি নয়। সব মুছে নতুন করে তথ্য আনব? যা মোছা হয় তা ফেরে না।',
+	'the_file_with_the_data_of_a_new_shop_is_missing' => 'নতুন দোকানের তথ্যের ফাইলটি সার্ভারে নেই, আর ডাটাবেস থেকে কিছুই মোছা হয়নি। ফাইলটি installation/backup/database.sql-এ রেখে এগিয়ে যান।',
+	'look_for_the_file_again' => 'ফাইলটি আবার খুঁজুন',
 	'delete_everything_and_bring_in_the_data' => 'সব মুছে তথ্য আনুন',
 	'the_shelves_are_being_filled_leave_this_page_open' => 'তাক সাজানো হচ্ছে। পাতাটি খোলা রাখুন।',
 	'with_this_email_and_password_you_enter_the_panel' => 'এই ইমেইল ও পাসওয়ার্ড দিয়ে প্যানেলে ঢুকবেন।',

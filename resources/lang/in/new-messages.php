@@ -5562,6 +5562,8 @@ return [
 	'show_or_hide_the_password' => 'पासवर्ड दिखाएँ या छिपाएँ',
 	'the_database_is_connected_one_press_fills_it' => 'डेटाबेस जुड़ गया है। एक बार दबाने से तालिकाएँ और पहली सेटिंग भर जाएँगी; एक-दो मिनट लगते हैं।',
 	'the_database_is_not_empty_delete_everything' => 'डेटाबेस खाली नहीं है। सब कुछ हटाकर डेटा फिर से लाएँ? हटाया हुआ वापस नहीं आता।',
+	'the_file_with_the_data_of_a_new_shop_is_missing' => 'नई दुकान के डेटा की फ़ाइल सर्वर पर नहीं है, और डेटाबेस से कुछ भी नहीं हटाया गया है। उसे installation/backup/database.sql पर रखें, फिर आगे बढ़ें।',
+	'look_for_the_file_again' => 'फ़ाइल फिर से खोजें',
 	'delete_everything_and_bring_in_the_data' => 'सब हटाकर डेटा लाएँ',
 	'the_shelves_are_being_filled_leave_this_page_open' => 'अलमारियाँ भरी जा रही हैं। यह पेज खुला रखें।',
 	'with_this_email_and_password_you_enter_the_panel' => 'इस ईमेल और पासवर्ड से आप पैनल में जाते हैं।',

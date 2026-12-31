@@ -6,7 +6,10 @@
 @section('content')
     <h1>{{ $say('bring_in_the_data') }}</h1>
 
-    @if (session()->has('error'))
+    @if (!($isDataThere ?? true))
+        <p class="k-opening__said is-bad" role="alert">{{ $say('the_file_with_the_data_of_a_new_shop_is_missing') }}</p>
+        <a href="{{ route('step4') }}" class="k-entry__button">{{ $say('look_for_the_file_again') }}</a>
+    @elseif (session()->has('error'))
         <p class="k-opening__said is-bad" role="alert">{{ $say('the_database_is_not_empty_delete_everything') }}</p>
         <a href="{{ route('force-import-sql') }}" class="k-entry__button k-opening__danger action-installation-show-loader">{{ $say('delete_everything_and_bring_in_the_data') }}</a>
     @else

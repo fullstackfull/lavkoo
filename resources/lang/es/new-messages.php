@@ -12877,6 +12877,8 @@ return [
 	'show_or_hide_the_password' => 'Mostrar u ocultar la contraseña',
 	'the_database_is_connected_one_press_fills_it' => 'La base de datos está conectada. Una pulsación la llena con las tablas y los primeros ajustes; tarda uno o dos minutos.',
 	'the_database_is_not_empty_delete_everything' => 'La base de datos no está vacía. ¿Borrar todo lo que contiene y traer los datos de nuevo? Lo borrado no vuelve.',
+	'the_file_with_the_data_of_a_new_shop_is_missing' => 'El archivo con los datos de una tienda nueva no está en el servidor y no se ha borrado nada de la base de datos. Colócalo en installation/backup/database.sql y continúa.',
+	'look_for_the_file_again' => 'Buscar el archivo de nuevo',
 	'delete_everything_and_bring_in_the_data' => 'Borrar todo y traer los datos',
 	'the_shelves_are_being_filled_leave_this_page_open' => 'Se están llenando los estantes. Deja esta página abierta.',
 	'with_this_email_and_password_you_enter_the_panel' => 'Con este correo y contraseña entras en el panel.',
