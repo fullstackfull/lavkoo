@@ -15,6 +15,7 @@ use App\Services\Advertising\AdvertisedGoods;
 use App\Services\Advertising\ProductFeed;
 use App\Services\Notification\OperatorMarkets;
 use App\Services\Platform\Policy;
+use App\Services\Staff\StaffCountryScope;
 use App\Services\Storefront\MarketOfASettingsRow;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\RedirectResponse;
@@ -27,13 +28,14 @@ class AdvertisingController extends Controller
 {
     private const KEYS_OF = 'analytic_scripts';
 
-    public function __construct(private readonly AdvertisedGoods $goods, private readonly OperatorMarkets $operator)
+    public function __construct(private readonly AdvertisedGoods $goods, private readonly OperatorMarkets $operator, private readonly StaffCountryScope $countries)
     {
     }
 
     public function index(Request $request, MarketOfASettingsRow $markets, AdKeys $keys, AdSales $sales, ProductFeed $feed, Policy $policy): View
     {
         $market = $markets->shownBy(request: $request, table: self::KEYS_OF);
+        $this->countries->readAsTheEmployee(request: $request, admin: auth('admin')->user(), subjects: []);
         $categories = Category::query()->orderBy('priority')->orderBy('name')->get(['id', 'name', 'parent_id', 'position']);
 
         return view('admin-views.advertising.index', [
