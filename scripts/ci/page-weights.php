@@ -25,6 +25,14 @@ $root = rtrim((string) ($options['root'] ?? dirname(__DIR__, 2)), '/');
 $file = (string) ($options['budgets'] ?? __DIR__ . '/page-budgets.json');
 $budgets = json_decode((string) @file_get_contents($file), true);
 
+/* A ready-made theme may name the shop it belongs to with a class of the application. The tool runs before anything is installed, so it finds that file itself. */
+spl_autoload_register(static function (string $class) use ($root): void {
+    $path = "{$root}/app/" . str_replace('\\', '/', substr($class, strlen('App\\'))) . '.php';
+    if (str_starts_with($class, 'App\\') && is_file($path)) {
+        require $path;
+    }
+});
+
 if (!is_array($budgets) || !is_array($budgets['pages'] ?? null) || $budgets['pages'] === []) {
     fwrite(STDERR, "page-weights: the list of limits cannot be read, so nothing was checked.\n");
     exit(2);
