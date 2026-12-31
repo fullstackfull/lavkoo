@@ -77,6 +77,10 @@ class EveryQueuedClassDeclaresItsMarketTest extends QueuedMarketTestCase
             'market' => self::THE_RECORD_IT_NAMES,
             'reason' => 'Splits one order into shipments. The order records the market it was sold in; the status change that queued it may have come from any panel.',
         ],
+        \App\Jobs\GoOnWithAProductWork::class => [
+            'market' => self::THE_DISPATCHING_REQUEST,
+            'reason' => 'Goes on with one work on many products, begun by one person on a page of a panel in the market they were working in. The next of its kind is queued from here and carries the same market on.',
+        ],
         \App\Jobs\RebuildProductSearchIndex::class => [
             'market' => self::NO_MARKET_OF_ITS_OWN,
             'reason' => 'Rebuilds the index of every product of every country, from the monitoring screen or the weekly schedule. Binding the dispatcher\'s market would narrow the rebuild and leave the index half built; its control is the permission on that screen.',
@@ -93,13 +97,41 @@ class EveryQueuedClassDeclaresItsMarketTest extends QueuedMarketTestCase
             'market' => self::THE_DISPATCHING_REQUEST,
             'reason' => 'A mailable renders in the worker, so its amounts and links are the market\'s. It carries no record to read a market off. Nothing in this repository dispatches it.',
         ],
+        \App\Jobs\SendPushToDevices::class => [
+            'market' => self::THE_DISPATCHING_REQUEST,
+            'reason' => 'One notice of the administration to phones that were chosen already, its words already written. It carries no record to read a market off, only the market of the request that sent it.',
+        ],
+        \App\Jobs\TellTheFormerAddress::class => [
+            'market' => self::NO_MARKET_OF_ITS_OWN,
+            'reason' => 'Tells an address that an account is no longer reached by it. The words are chosen before it is queued, and an account is one in every market (GCC-13), so there is none to bind.',
+        ],
+        \App\Jobs\WriteACopyOfACustomersData::class => [
+            'market' => self::NO_MARKET_OF_ITS_OWN,
+            'reason' => 'Writes down everything the shop holds about one customer, who is one person in every market. Binding the market they asked in would leave the others out of their own copy.',
+        ],
+        \App\Jobs\WriteALongSheet::class => [
+            'market' => self::NO_MARKET_OF_ITS_OWN,
+            'reason' => 'Asks a page of a panel again as the person who wanted the list, and that request finds its own market and rights. The job itself reads nothing but the number of the sheet.',
+        ],
         \App\Jobs\WritePlatformSitemap::class => [
             'market' => self::NO_MARKET_OF_ITS_OWN,
             'reason' => 'Writes one sitemap over the pages of every market, asked for by an employee who may act for all of them. Binding the dispatcher\'s market would leave the others out of it.',
         ],
+        \App\Jobs\WriteToACreator::class => [
+            'market' => self::NO_MARKET_OF_ITS_OWN,
+            'reason' => 'A letter to somebody who looks after a page of the shop, and such a page stands in every market. Its words and amounts are chosen before it is queued.',
+        ],
         \App\Listeners\AddFundToWalletListener::class => [
             'market' => self::THE_DISPATCHING_REQUEST,
             'reason' => 'Tells one customer their wallet was topped up, in the market the top-up happened in.',
+        ],
+        \App\Listeners\CashCollectListener::class => [
+            'market' => self::THE_DISPATCHING_REQUEST,
+            'reason' => 'Tells one rider that the cash they held was handed over. The event names the amount and its currency; the market is the one of the panel or app where it was written down.',
+        ],
+        \App\Listeners\ChattingListener::class => [
+            'market' => self::THE_DISPATCHING_REQUEST,
+            'reason' => 'Tells one person that a message waits for them, in the market it was written in.',
         ],
         \App\Listeners\CustomerRegistrationListener::class => [
             'market' => self::THE_DISPATCHING_REQUEST,
@@ -153,6 +185,10 @@ class EveryQueuedClassDeclaresItsMarketTest extends QueuedMarketTestCase
             'market' => self::THE_DISPATCHING_REQUEST,
             'reason' => 'Sends the reset link for the account somebody asked about, from the storefront they asked on.',
         ],
+        \App\Listeners\ProductRequestStatusUpdateListener::class => [
+            'market' => self::THE_DISPATCHING_REQUEST,
+            'reason' => 'Tells one seller what the administration decided about a product they asked for. The event carries the phone and the language, and no record.',
+        ],
         \App\Listeners\RefundListener::class => [
             'market' => self::THE_ORDER_IT_IS_ABOUT,
             'reason' => 'Tells a customer about a refund of one order, in that order\'s money. A refund stays open after a market has stopped selling, so it must not read the market of the request.',
@@ -168,6 +204,10 @@ class EveryQueuedClassDeclaresItsMarketTest extends QueuedMarketTestCase
         \App\Listeners\VendorRegistrationListener::class => [
             'market' => self::THE_DISPATCHING_REQUEST,
             'reason' => 'Welcomes the seller account created on that request, in the market the administrator created it in.',
+        ],
+        \App\Listeners\WithdrawStatusUpdateListener::class => [
+            'market' => self::THE_DISPATCHING_REQUEST,
+            'reason' => 'Tells one seller or rider what was decided about the money they asked to be paid. The event carries the phone, the language and the decision, and no record.',
         ],
     ];
 
@@ -188,6 +228,10 @@ class EveryQueuedClassDeclaresItsMarketTest extends QueuedMarketTestCase
      *
      *  - it reads 29 of 29 since the sitemap is written on the queue (`WritePlatformSitemap`): it walks every page of the shop.
      *
+     *  - it reads 39 of 39 since 2026-12-31. Four listeners that sent a push inside the request wait on the queue now (a message in a chat,
+     *    cash handed over, a withdrawal decided, a product request answered), and six jobs are new: a work on many products, the notice
+     *    to many phones, the letter to a former address, the copy of a customer's data, a long sheet and the letter to a creator.
+     *
      * The 27 is kept in this docblock rather than in an assertion because that is the figure the three criteria quote, and a reader
      * comparing the register with the code needs to know which number went where.
      */
@@ -196,10 +240,10 @@ class EveryQueuedClassDeclaresItsMarketTest extends QueuedMarketTestCase
         $named = $this->everyClassThatNamesTheQueue();
         $run = $this->everyClassTheQueueRuns();
 
-        $this->assertCount(29, $named, 'the census was 27 files naming ShouldQueue, plus OrderStatusListener, which named it nowhere, plus the sitemap');
-        $this->assertCount(11, array_filter($named, static fn (string $class): bool => str_starts_with($class, 'App\\Jobs\\')));
-        $this->assertCount(18, array_filter($named, static fn (string $class): bool => str_starts_with($class, 'App\\Listeners\\')));
-        $this->assertCount(29, $run, 'a file that names the queue contract and does not implement it is not queued at all');
+        $this->assertCount(39, $named, 'the census was 27 files naming ShouldQueue, plus OrderStatusListener, which named it nowhere, plus the sitemap, plus four listeners and six jobs');
+        $this->assertCount(17, array_filter($named, static fn (string $class): bool => str_starts_with($class, 'App\\Jobs\\')));
+        $this->assertCount(22, array_filter($named, static fn (string $class): bool => str_starts_with($class, 'App\\Listeners\\')));
+        $this->assertCount(39, $run, 'a file that names the queue contract and does not implement it is not queued at all');
     }
 
     /**
