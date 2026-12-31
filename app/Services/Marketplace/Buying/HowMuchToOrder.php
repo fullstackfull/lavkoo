@@ -37,7 +37,7 @@ final readonly class HowMuchToOrder
 
         $lately = $this->rule->saysEnough(sold: $kind->sold30, days: $kind->days30);
         $why = [
-            ['it_sells_:rate_a_day_counted_over_:days_it_was_in_stock', [':rate' => round($perDay, 2), ':days' => $lately ? $kind->days30 : $kind->days90]],
+            ['it_sells_:rate_a_day_counted_over_:days_it_was_in_stock', [':rate' => $perDay, ':days' => $lately ? $kind->days30 : $kind->days90]],
             ['what_is_left_lasts_:days_and_a_delivery_takes_:delivery', [':days' => $daysLeft, ':delivery' => $delivery]],
         ];
         if ($expiring > 0) {

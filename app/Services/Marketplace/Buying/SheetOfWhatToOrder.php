@@ -47,6 +47,6 @@ final readonly class SheetOfWhatToOrder
 
     public static function aDay(int $sold, int $days): float
     {
-        return $days === 0 ? 0.0 : round($sold / $days, 2);
+        return $days === 0 ? 0.0 : Advice::pace(perDay: $sold / $days);
     }
 }

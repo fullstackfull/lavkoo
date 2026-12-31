@@ -27,10 +27,16 @@ final readonly class Advice
     public function inWords(): array
     {
         return array_map(static fn (array $sentence): string => strtr(self::sentence(key: $sentence[0]), collect($sentence[1])->map(static fn (int|float $figure, string $of): string => match ($of) {
-            ':rate' => (string) round($figure, 2),
+            ':rate' => (string) self::pace(perDay: $figure),
             ':days', ':delivery', ':cover', ':reserve' => countOf(of: 'day', count: (int) $figure),
             default => countOf(of: 'piece', count: (int) $figure),
         })->all()), $this->why);
+    }
+
+    /** Pieces a day as a person reads them. */
+    public static function pace(float $perDay): float
+    {
+        return round($perDay, 2);
     }
 
     /** Each key is spelled out, so the count of the words finds the text of every sentence. */
