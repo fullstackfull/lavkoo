@@ -29,9 +29,9 @@ final readonly class WhatToOrder
      *
      * @return Collection<int, array{kind: Kind, advice: Advice}>
      */
-    public function lines(?int $sellerId = null, ?string $country = null, ?int $warehouseId = null): Collection
+    public function lines(?int $sellerId = null, ?string $country = null, ?int $warehouseId = null, string $search = ''): Collection
     {
-        return $this->kinds(sellerId: $sellerId, country: $country, warehouseId: $warehouseId)
+        return $this->kinds(sellerId: $sellerId, country: $country, warehouseId: $warehouseId, search: $search)
             ->map(fn (Kind $kind): array => ['kind' => $kind, 'advice' => $this->howMuch->of(kind: $kind)])
             ->filter(static fn (array $line): bool => $line['advice']->says !== Advice::ENOUGH)
             ->sortBy([
@@ -47,9 +47,9 @@ final readonly class WhatToOrder
      * @param list<int>|null $onlyThese
      * @return Collection<int, Kind>
      */
-    public function kinds(?int $sellerId = null, ?string $country = null, ?int $warehouseId = null, ?array $onlyThese = null): Collection
+    public function kinds(?int $sellerId = null, ?string $country = null, ?int $warehouseId = null, ?array $onlyThese = null, string $search = ''): Collection
     {
-        $goods = $this->buying->goodsWorthALook(sellerId: $sellerId, country: $country, warehouseId: $warehouseId, onlyThese: $onlyThese);
+        $goods = $this->buying->goodsWorthALook(sellerId: $sellerId, country: $country, warehouseId: $warehouseId, onlyThese: $onlyThese, search: $search);
         if ($goods->isEmpty()) {
             return collect();
         }

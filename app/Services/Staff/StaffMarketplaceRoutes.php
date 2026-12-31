@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\Marketplace\ReturnLogisticsController;
 use App\Http\Controllers\Admin\Marketplace\SellerScorecardController;
 use App\Http\Controllers\Admin\Marketplace\SettlementController;
 use App\Http\Controllers\Admin\Marketplace\SettlementPapersController;
+use App\Http\Controllers\Admin\Marketplace\SuggestedOrderController;
 use App\Http\Controllers\Admin\Marketplace\WarehouseController;
 use App\Http\Controllers\Admin\Product\ProductQuestionController;
 use App\Http\Controllers\Admin\Product\ReviewController;
@@ -165,6 +166,12 @@ final class StaffMarketplaceRoutes
             'place' => ['purchase_order.route:id'],
             'receive' => ['purchase_order.route:id'],
             'cancel' => ['purchase_order.route:id'],
+        ],
+        SuggestedOrderController::class => [
+            'index' => ['list'],
+            'export' => ['list'],
+            'draft' => ['product.items:lines'],
+            'saveTerms' => ['product.input:product_id'],
         ],
         // The reviews of the catalogue. A review is about one product, so the market of that product is the market of the review: the list,
         // its export and the per-shop averages of the vendor picker are narrowed through it (`StaffCountryProductRowScope` on `Review`), and

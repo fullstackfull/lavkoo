@@ -37,18 +37,18 @@ final readonly class HowMuchToOrder
 
         $lately = $this->rule->saysEnough(sold: $kind->sold30, days: $kind->days30);
         $why = [
-            ['it_sells_:pieces_a_day_counted_over_:days_days_it_was_in_stock', [':pieces' => round($perDay, 2), ':days' => $lately ? $kind->days30 : $kind->days90]],
-            ['what_is_left_lasts_:days_days_and_a_delivery_takes_:delivery', [':days' => $daysLeft, ':delivery' => $delivery]],
+            ['it_sells_:rate_a_day_counted_over_:days_it_was_in_stock', [':rate' => round($perDay, 2), ':days' => $lately ? $kind->days30 : $kind->days90]],
+            ['what_is_left_lasts_:days_and_a_delivery_takes_:delivery', [':days' => $daysLeft, ':delivery' => $delivery]],
         ];
         if ($expiring > 0) {
-            $why[] = [':pieces_pieces_expire_before_they_are_sold_and_are_not_counted', [':pieces' => $expiring]];
+            $why[] = [':pieces_expire_before_they_are_sold_and_are_not_counted', [':pieces' => $expiring]];
         }
         if (($kind->lowAt ?? 0) > $perDay * ($delivery + $reserve)) {
             $why[] = ['it_is_down_to_:pieces_the_figure_written_on_the_product', [':pieces' => $kind->lowAt]];
         }
         $wanted = (int) ceil($orderAt + $perDay * $this->rule->coverDays() - self::HAIR);
         $why[] = [
-            'for_:cover_days_with_:reserve_in_reserve_you_need_:wanted_and_have_:have',
+            'for_:cover_with_:reserve_in_reserve_you_need_:wanted_and_have_:have',
             [':cover' => $this->rule->coverDays() + $delivery, ':reserve' => $reserve, ':wanted' => $wanted, ':have' => $have],
         ];
 
@@ -67,7 +67,7 @@ final readonly class HowMuchToOrder
             number: 0,
             perDay: null,
             daysLeft: null,
-            why: [['only_:pieces_sold_in_:days_days_in_stock_so_no_number_is_suggested', [':pieces' => $kind->sold90, ':days' => $kind->days90]]],
+            why: [['only_:pieces_sold_in_:days_in_stock_so_no_number_is_suggested', [':pieces' => $kind->sold90, ':days' => $kind->days90]]],
         );
     }
 

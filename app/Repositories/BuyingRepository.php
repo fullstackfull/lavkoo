@@ -39,8 +39,9 @@ class BuyingRepository implements BuyingRepositoryInterface
             ->toBase();
     }
 
-    public function goodsWorthALook(?int $sellerId, ?string $country = null, ?int $warehouseId = null, ?array $onlyThese = null): Collection
+    public function goodsWorthALook(?int $sellerId, ?string $country = null, ?int $warehouseId = null, ?array $onlyThese = null, string $search = ''): Collection
     {
+        $like = '%' . addcslashes($search, '%_\\') . '%';
         $hasItsOwnFigure = ReorderPoint::isReady();
 
         return $this->goodsOf(sellerId: $sellerId)
@@ -51,6 +52,10 @@ class BuyingRepository implements BuyingRepositoryInterface
             ->when($warehouseId !== null, static fn (Query $goods) => $goods->whereExists(static fn (Query $shelf) => $shelf->selectRaw('1')->from('warehouse_stock')
                 ->whereColumn('warehouse_stock.product_id', 'products.id')->where('warehouse_stock.warehouse_id', $warehouseId)->where('warehouse_stock.quantity', '>', 0)))
             ->when($onlyThese !== null, static fn (Query $goods) => $goods->whereIn('products.id', $onlyThese))
+            ->when($search !== '', static fn (Query $goods) => $goods->where(static fn (Query $named) => $named
+                ->where('products.name', 'like', $like)->orWhere('products.code', 'like', $like)
+                ->orWhereExists(static fn (Query $name) => $name->selectRaw('1')->from('translations')->whereColumn('translations.translationable_id', 'products.id')
+                    ->where('translations.translationable_type', Product::class)->where('translations.key', 'name')->where('translations.value', 'like', $like))))
             ->orderBy('products.id')
             ->get([
                 'products.id', 'products.code', 'products.current_stock', 'products.variation',

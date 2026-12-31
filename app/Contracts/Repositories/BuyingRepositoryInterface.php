@@ -18,7 +18,7 @@ interface BuyingRepositoryInterface
     public function goodsOf(?int $sellerId): Builder;
 
     /** Those of them that sold lately or stand at the figure written on them, with what a list says of each. @return Collection<int, object> */
-    public function goodsWorthALook(?int $sellerId, ?string $country = null, ?int $warehouseId = null, ?array $onlyThese = null): Collection;
+    public function goodsWorthALook(?int $sellerId, ?string $country = null, ?int $warehouseId = null, ?array $onlyThese = null, string $search = ''): Collection;
 
     /** What was really sold, and not given back or exchanged since. @return Collection<int, object{product_id: int, variant: string, sold_30: int, sold_90: int, last_sold: string}> in the order of the products */
     public function soldBetween(Carbon $from, Carbon $latestFrom, Carbon $until): Collection;

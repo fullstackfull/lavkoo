@@ -1039,6 +1039,13 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             });
         });
         Route::group(['prefix' => 'purchase-orders', 'as' => 'purchase-orders.'], function () {
+            // What runs out and how much of it to order; answers 404 while the shop does not suggest orders.
+            Route::controller(\App\Http\Controllers\Admin\Marketplace\SuggestedOrderController::class)->prefix('suggested')->group(function () {
+                Route::get('/', 'index')->name('suggested');
+                Route::get('export', 'export')->name('suggested.export');
+                Route::post('/', 'draft')->name('suggested.draft');
+                Route::post('terms', 'saveTerms')->name('suggested.terms');
+            });
             Route::controller(\App\Http\Controllers\Admin\Marketplace\PurchaseOrderController::class)->group(function () {
                 Route::get('/', 'index')->name('index');
                 Route::get('create', 'create')->name('create');

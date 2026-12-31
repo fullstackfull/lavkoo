@@ -165,6 +165,54 @@
         tell();
     });
 
+    // What is ticked is counted, with the orders it will make. A cost is written in the money of its supplier and goes when that changes.
+    onStart('[data-k-basket]', (form) => {
+        const money = JSON.parse(form.dataset.money), lines = [...form.querySelectorAll('[data-k-need]')], all = form.querySelector('[data-k-take-all]');
+        const tick = (line) => line.querySelector('.k-need__tick'), from = (line) => line.querySelector('[data-k-from]');
+        const tell = () => {
+            const taken = lines.filter((line) => tick(line).checked);
+            form.querySelector('[data-k-taken]').textContent = taken.length;
+            form.querySelector('[data-k-drafts]').textContent = new Set(taken.map((line) => from(line).value).filter(Boolean)).size;
+            lines.forEach((line) => { from(line).required = tick(line).checked; });
+            all.checked = taken.length === lines.length;
+            all.indeterminate = taken.length > 0 && !all.checked;
+        };
+        all.addEventListener('change', () => { lines.forEach((line) => { tick(line).checked = all.checked; }); tell(); });
+        form.addEventListener('change', (event) => {
+            const line = event.target.closest('[data-k-need]');
+            if (line && event.target === from(line)) {
+                const kept = line.querySelector('[data-k-money]'), theirs = money[from(line).value] ?? '';
+                if (kept.value !== theirs) line.querySelector('[data-k-cost]').value = '';
+                kept.value = theirs;
+                line.querySelector('[data-k-money-said]').textContent = theirs || '—';
+            }
+            if (line) tell();
+        });
+        tell();
+    });
+
+    // One drawer for the terms of every product: it takes the product of the button that opened it, and follows the supplier.
+    onStart('[data-k-terms-drawer]', (drawer) => {
+        const form = drawer.querySelector('form'), field = (name) => form.elements[name];
+        let known = {};
+        const follow = () => {
+            const said = known[field('supplier_id').value] ?? {};
+            field('smallest_order').value = said.smallest_order ?? '';
+            field('carton_of').value = said.carton_of ?? '';
+            field('is_usual').checked = Boolean(said.is_usual);
+        };
+        document.querySelectorAll('[data-k-terms]').forEach((button) => button.addEventListener('click', () => {
+            const said = JSON.parse(button.dataset.kTerms);
+            if (drawer.hasAttribute('data-k-sent-back') && !button.isTrusted) return;
+            known = said.of;
+            field('product_id').value = said.product;
+            drawer.querySelector('[data-k-terms-name]').textContent = said.name;
+            field('supplier_id').value = said.supplier ?? '';
+            follow();
+        }));
+        field('supplier_id').addEventListener('change', follow);
+    });
+
     // Words a field takes are pressed instead of typed: each press writes its word into the list of the field, or takes it out.
     onStart('[data-k-writes]', (words) => {
         const field = document.getElementById(words.dataset.kWrites);

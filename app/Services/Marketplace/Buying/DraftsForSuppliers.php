@@ -26,7 +26,7 @@ final readonly class DraftsForSuppliers
     }
 
     /**
-     * @param list<array{product_id: int, variant: string, quantity: int, cost: ?float, supplier_id: int, held: int}> $lines `held` is what was on its way or drafted when the list was opened
+     * @param list<array{product_id: int, variant: string, quantity: int, cost: ?float, money: ?string, supplier_id: int, held: int}> $lines a cost counts only in the `money` of its supplier; `held` is what was on its way or drafted when the list was opened
      * @return array{orders: Collection<int, PurchaseOrder>, left_out: int}
      */
     public function write(array $lines, int|string|null $by): array
@@ -57,7 +57,7 @@ final readonly class DraftsForSuppliers
                 'variant' => $line['variant'],
                 'sku' => $held[$line['product_id'] . '|' . $line['variant']]->sku,
                 'qty_ordered' => $line['quantity'],
-                'unit_cost' => $line['cost'] ?? 0,
+                'unit_cost' => ($line['money'] ?? null) === $money[$supplierId] ? $line['cost'] ?? 0 : 0,
             ])->values()->all(),
             createdBy: $by,
         ))->values();

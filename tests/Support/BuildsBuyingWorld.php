@@ -25,6 +25,9 @@ trait BuildsBuyingWorld
     {
         $this->travelTo(Carbon::parse('2027-07-01 09:00:00'));
         $this->openTheWholeShop();
+        if (in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {      // a shop's own server may insist on it
+            DB::statement("SET SESSION sql_mode = CONCAT(@@sql_mode, ',ONLY_FULL_GROUP_BY')");
+        }
         foreach (['products', 'orders', 'order_details', 'refund_requests', 'suppliers', 'purchase_orders', 'purchase_order_items', 'purchase_terms', 'sales_paces', 'empty_shelves', 'product_batches', 'inventory_reservations', 'stock_movements', 'warehouse_stock', 'warehouses'] as $table) {
             DB::table($table)->delete();
         }
@@ -38,6 +41,9 @@ trait BuildsBuyingWorld
             'buying_cover_days' => 30, 'buying_delivery_days' => 7, 'buying_reserve_days' => 7, 'buying_least_sold' => 5, 'buying_least_days' => 14,
         ]);
         $this->app->forgetInstance(Policy::class);
+        foreach (app('router')->getRoutes() as $route) {      // a route keeps the controller of the request before, and that one the policy it was given
+            $route->flushController();
+        }
     }
 
     /** @param array<string, int> $kinds how many are left of each kind, or none for a product that comes in one */

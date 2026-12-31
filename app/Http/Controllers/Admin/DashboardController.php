@@ -14,6 +14,8 @@ use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Services\Dashboard\TheFirstOfTheirKind;
 use App\Services\DashboardService;
+use App\Services\Marketplace\Buying\BuyingDesk;
+use App\Services\Marketplace\Buying\BuyingRule;
 use App\Services\Money\WhatABalanceIsCountedIn;
 use App\Services\Reports\ReportWindow;
 use App\Services\Storefront\ProductCountry;
@@ -222,7 +224,14 @@ class DashboardController extends BaseController
             // Whatever the period, an order that waits is waiting now, and the list it opens shows all of them.
             'waiting'          => $period === null ? $statusCounts : $this->orderRepo->getOrderStatusCounts(startDate: null, endDate: null),
             'waiting_since'    => $this->orderRepo->getOldestMomentIn(status: 'pending'),
+            ...$this->whatIsToBeOrdered(),
         ];
+    }
+
+    /** @return array<string, int> how many goods to order from the suppliers, only while the shop suggests orders and to whom may open that list */
+    private function whatIsToBeOrdered(): array
+    {
+        return app(BuyingRule::class)->isOn() && Helpers::module_permission_check('marketplace') ? ['to_order' => app(BuyingDesk::class)->howMany()] : [];
     }
 
     public function getCommonQueryOrderStatus($query)

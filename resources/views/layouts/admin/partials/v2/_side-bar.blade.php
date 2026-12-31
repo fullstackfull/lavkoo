@@ -943,8 +943,14 @@
                             <span class="v2-nav-child-dot" data-tone="primary"></span>
                             <span class="v2-nav-child-label">{{ translate('suppliers') }}</span>
                         </a>
+                        @if (Route::has('admin.marketplace.purchase-orders.suggested') && app(\App\Services\Marketplace\Buying\BuyingRule::class)->isOn())
+                            <a class="v2-nav-child {{ Request::is('admin/marketplace/purchase-orders/suggested*') ? 'v2-is-on' : '' }}" href="{{ route('admin.marketplace.purchase-orders.suggested') }}">
+                                <span class="v2-nav-child-dot" data-tone="primary"></span>
+                                <span class="v2-nav-child-label">{{ translate('what_to_order') }}</span>
+                            </a>
+                        @endif
                         @if (Route::has('admin.marketplace.purchase-orders.index'))
-                            <a class="v2-nav-child {{ Request::is('admin/marketplace/purchase-orders*') ? 'v2-is-on' : '' }}" href="{{ route('admin.marketplace.purchase-orders.index') }}">
+                            <a class="v2-nav-child {{ Request::is('admin/marketplace/purchase-orders*') && !Request::is('admin/marketplace/purchase-orders/suggested*') ? 'v2-is-on' : '' }}" href="{{ route('admin.marketplace.purchase-orders.index') }}">
                                 <span class="v2-nav-child-dot" data-tone="primary"></span>
                                 <span class="v2-nav-child-label">{{ translate('purchase_orders') }}</span>
                             </a>
