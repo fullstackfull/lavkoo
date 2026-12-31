@@ -36,6 +36,10 @@ class ProductCodeLookupGuardTest extends TestCase
             'count' => 2, 'sites' => ['C5', 'C6'], 'routed' => false,
             'reason' => 'The reviews filter and the promotion pickers search products by code through ProductRepository::getListWhere: a promotion has no country to narrow to, so their rows and chips name the country instead (see LABELLED_BY).',
         ],
+        'app/Http/Controllers/Admin/Product/ProductArchiveController.php' => [
+            'count' => 1, 'sites' => [], 'routed' => false,
+            'reason' => 'Not a product: the `code` a deleted product had, in the search of the archive, which holds only the countries of the employee; a product is brought back by the id of its row.',
+        ],
         'app/Http/Controllers/Admin/SalesChannels/Support/ProductDirectory.php' => [
             'count' => 2, 'sites' => ['D7'], 'routed' => true,
             'reason' => 'The listing-link picker offers every country; ProductCodeScope::tagPickerRows adds the country label to each row (the link is saved by the picked id).',
@@ -52,6 +56,10 @@ class ProductCodeLookupGuardTest extends TestCase
             'count' => 2, 'sites' => ['A11'], 'routed' => true,
             'reason' => 'The variant SKU gate and the till lookup: both narrow to the product\'s country through ProductCodeScope::restrictToCountry, and both confirm the SKU by decoding the stored list.',
         ],
+        'app/Services/Catalog/Sheets/ReadingOfASheet.php' => [
+            'count' => 3, 'sites' => ['A9', 'A11'], 'routed' => true,
+            'reason' => 'The lines of a sheet find their product by code, by barcode or by the code of a kind; every query goes through ProductCodeScope::restrictToCountry with the one country the sheet is for.',
+        ],
         'app/Services/Fulfillment/Readiness/Compatibility/InventorySection.php' => [
             'count' => 2, 'sites' => [], 'routed' => false,
             'reason' => 'Not a product lookup by a code: a read-only diagnostic that asks whether a sampled row has a variation list at all, and never resolves a product from a SKU.',
@@ -63,6 +71,10 @@ class ProductCodeLookupGuardTest extends TestCase
         'app/Services/PlatformAdmin/Management/PlatformOwnProducts.php' => [
             'count' => 1, 'sites' => ['C5'], 'routed' => true,
             'reason' => 'The search of the management app\'s product list, which reads one market\'s own products only (inMarket), so a code can name no other country\'s product.',
+        ],
+        'app/Services/Profiles/ProfileGoods.php' => [
+            'count' => 1, 'sites' => ['C5'], 'routed' => true,
+            'reason' => 'The picker of the goods somebody recommends offers every country; ProductCodeScope::countryTag names the country in each row, and the list is saved by the picked ids.',
         ],
         'app/Services/TestWorld/WorldReconciliation.php' => [
             'count' => 1, 'sites' => [], 'routed' => false,
