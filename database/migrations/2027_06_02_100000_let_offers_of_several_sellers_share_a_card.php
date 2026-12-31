@@ -40,7 +40,7 @@ return new class extends Migration
                 $table->unsignedInteger('place')->default(0);
                 $table->decimal('price', 24, 8)->default(0);
                 $table->decimal('delivery', 24, 8)->default(0);
-                $table->decimal('rating', 4, 2)->default(0);
+                $table->double('rating')->default(0);
                 $table->unsignedBigInteger('joined_by')->nullable();
                 $table->timestamps();
 

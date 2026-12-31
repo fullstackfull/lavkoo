@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\ProductCards;
+namespace Tests\Feature\Catalogue;
 
 use App\Models\Product;
 use App\Models\ProductCardOffer;

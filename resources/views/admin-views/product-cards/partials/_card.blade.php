@@ -25,11 +25,11 @@
                         @if ($row->barcode && $offer->product && $offer->product->barcode !== $row->barcode)<x-k.badge tone="warning">{{ translate('another_barcode') }}</x-k.badge>@endif
                     </span>
                 </div>
-                <dl>
-                    <div><dt>{{ translate('price') }}</dt><dd class="k-num">{{ $panel->money(amount: $offer->price, country: $row->storefront_country) }}</dd></div>
-                    <div><dt>{{ translate('delivery') }}</dt><dd class="k-num">{{ $panel->money(amount: $offer->delivery, country: $row->storefront_country) }}</dd></div>
-                    <div><dt>{{ translate('rating') }}</dt><dd class="k-num">{{ $offer->rating > 0 ? number_format($offer->rating, 1) : '–' }}</dd></div>
-                </dl>
+                <x-k.facts class="k-num" :items="[
+                    [translate('price'), $panel->money(amount: $offer->price, country: $row->storefront_country)],
+                    [translate('delivery'), $panel->money(amount: $offer->delivery, country: $row->storefront_country)],
+                    [translate('rating'), $offer->rating > 0 ? round($offer->rating, 1) : '–'],
+                ]" />
                 <x-k.button size="sm" variant="ghost" data-bs-toggle="modal" data-bs-target="#separate-{{ $offer->id }}">{{ translate('take_it_off') }}</x-k.button>
                 @include('admin-views.product-cards.partials._reason', ['id' => 'separate-' . $offer->id, 'action' => route('admin.product-cards.separate', ['offer' => $offer->id]), 'title' => translate('take_it_off_the_card'), 'of' => $seller, 'lead' => translate('the_product_its_orders_and_its_reviews_stay_as_they_are'), 'do' => translate('take_it_off')])
             </li>
