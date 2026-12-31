@@ -89,6 +89,7 @@
 {"id":"RT-1eef4de3fb","kind":"route","surface":"website","name":"most-favorite-products","key":"GET most-favorite-products","source":"Web\\ProductListController@getMostFavoriteProductsView","market":"each","role":"customer or guest"},
 {"id":"RT-e766c9c2fc","kind":"route","surface":"website","name":"my-account","key":"GET my-account","source":"Web\\UserProfileController@accountHall","market":"each","role":"customer"},
 {"id":"RT-ed7772237c","kind":"route","surface":"website","name":"member.page","key":"GET my-page","source":"Member\\OwnPageController@page","market":"each","role":"anyone"},
+{"id":"RT-f93735ad15","kind":"route","surface":"website","name":"member.earnings","key":"GET my-page/earnings","source":"Member\\OwnPageController@earnings","market":"each","role":"anyone"},
 {"id":"RT-479beff0c7","kind":"route","surface":"website","name":"member.goods","key":"GET my-page/goods","source":"Member\\OwnPageController@goods","market":"each","role":"anyone"},
 {"id":"RT-07cbde0fa0","kind":"route","surface":"website","name":"member.goods.find","key":"GET my-page/goods/find","source":"Member\\OwnPageController@findGoods","market":"each","role":"anyone"},
 {"id":"RT-a90d043b05","kind":"route","surface":"website","name":"member.invited","key":"GET my-page/invited/{word}","source":"Member\\DoorController@invited","market":"each","role":"anyone","needs":"a record for {word}"},

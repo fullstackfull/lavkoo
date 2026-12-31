@@ -2492,5 +2492,24 @@
         "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_05_04_100000_give_people_a_commission_and_books_of_their_own": {
+        "creates": [
+            "profile_commission_rules",
+            "profile_commission_lines",
+            "profile_commission_movements",
+            "profile_ledger_entries",
+            "profile_statements"
+        ],
+        "adds": [
+            "share_percent"
+        ],
+        "relies_on": {
+            "profile_order_credits": [
+                "id"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

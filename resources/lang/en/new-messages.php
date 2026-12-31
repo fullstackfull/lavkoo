@@ -24905,4 +24905,6 @@ return [
 	'you_agreed_and_it_counts_now' => 'You approved it. It counts from now.',
 	'you_asked_for_this_so_somebody_else_answers' => 'You asked for this, so somebody else has to approve it.',
 	'you_refused_and_nothing_changes' => 'You refused it. Nothing changes.',
+	'agreement_is_in_force' => 'In force',
+	'how_much_they_earn' => 'How much they earn',
 ];

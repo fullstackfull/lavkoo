@@ -14209,4 +14209,6 @@ return [
 	'expected' => 'প্রত্যাশিত',
 	'one_product' => 'একটি পণ্য',
 	'since' => 'যেদিন থেকে',
+	'agreement_is_in_force' => 'কার্যকর',
+	'how_much_they_earn' => 'তাঁরা কত আয় করেন',
 ];

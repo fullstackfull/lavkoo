@@ -58,7 +58,7 @@
         <x-k.pane class="k-people__room" :title="translate('what_stands_on_it')" :note="(string) $entries->total()">
             <div class="table-responsive">
                 <table class="k-table k-people__orders k-people__entries">
-                    <thead><tr><th>{{ translate('what_it_is') }}</th><th>{{ translate('date') }}</th><th>{{ translate('order') }}</th><th>{{ translate('note') }}</th><th class="text-end">{{ translate('amount') }}</th></tr></thead>
+                    <thead><tr><th>{{ translate('type') }}</th><th>{{ translate('date') }}</th><th>{{ translate('order') }}</th><th>{{ translate('note') }}</th><th class="text-end">{{ translate('amount') }}</th></tr></thead>
                     <tbody>@foreach ($entries as $entry)<tr>
                         <td>{{ CommissionWords::entry($entry->type) }}</td><td>{{ dateForItsReaders($entry->created_at, 'j F Y') }}</td>
                         <td>@isset($orders[$entry->id])<a href="{{ route('admin.orders.details', $orders[$entry->id]) }}"><bdi>{{ $orders[$entry->id] }}</bdi></a>@endisset</td><td dir="auto">{{ $entry->note }}</td><td class="text-end"><span class="k-num">{{ $__money($entry->change()) }}</span></td>

@@ -20,7 +20,7 @@
                 @endforeach
             </x-k.part>
         @endunless
-        <x-k.part :title="translate('how_much')" :lead="$change ? translate('the_old_agreement_holds_until_a_second_person_approves_this_one') : null">
+        <x-k.part :title="translate('how_much_they_earn')" :lead="$change ? translate('the_old_agreement_holds_until_a_second_person_approves_this_one') : null">
             <x-k.line :label="translate('they_earn')" for="kind" kind="middle"><select class="form-select" id="kind" name="kind" data-k-asks="kind">@foreach (Agreement::KINDS as $kind)<option value="{{ $kind }}" @selected($__was('kind', Agreement::PERCENT) === $kind)>{{ CommissionWords::kind($kind) }}</option>@endforeach</select></x-k.line>
             <div data-k-for="kind" data-k-of="percent mixed"><x-k.line :label="translate('part_in_percent')" for="percent" kind="middle"><input class="form-control" type="number" step="0.0001" min="0" max="100" id="percent" name="percent" value="{{ $__was('percent') ?: '' }}"></x-k.line></div>
             <div data-k-for="kind" data-k-of="{{ $__amounts }}"><x-k.line :label="translate('amount')" for="fixed_amount" kind="middle"><input class="form-control" type="number" step="0.0001" min="0" id="fixed_amount" name="fixed_amount" value="{{ $__was('fixed_amount') ?: '' }}"></x-k.line></div>

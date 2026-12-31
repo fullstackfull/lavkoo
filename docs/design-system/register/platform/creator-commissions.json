@@ -1,0 +1,70 @@
+{
+    "resources/views/admin-views/creator-commissions/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "forms": [
+            "admin.creator-commissions.agree",
+            "admin.creator-commissions.answer",
+            "admin.creator-commissions.turn"
+        ],
+        "tables": 1,
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "How far the shop has gone (off, trial, real) with what is expected, owed and paid on the dark stage; then what waits for a second person, each person, the nightly check and what holds for all"
+    },
+    "resources/views/admin-views/creator-commissions/lines.blade.php": {
+        "name": "Lines",
+        "kind": "page",
+        "forms": [
+            "admin.creator-commissions.lines.approve",
+            "admin.creator-commissions.lines.export",
+            "admin.creator-commissions.lines.one",
+            "to its own address"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One line for each product of an order and person, chosen by state, opening on its arithmetic and its story"
+    },
+    "resources/views/admin-views/creator-commissions/rules.blade.php": {
+        "name": "Rules",
+        "kind": "page",
+        "forms": [
+            "admin.creator-commissions.answer",
+            "admin.creator-commissions.rules.change"
+        ],
+        "fields": 18,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One agreement in each row with what is earned as its largest word, who and for what beside it, its state and its answer at the end, earlier versions folded"
+    },
+    "resources/views/admin-views/creator-commissions/statement.blade.php": {
+        "name": "Statement",
+        "kind": "page",
+        "forms": [
+            "admin.creator-commissions.answer",
+            "admin.creator-commissions.statements.cancel",
+            "admin.creator-commissions.statements.export",
+            "admin.creator-commissions.statements.paid"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The amount to pay as the largest figure on the dark stage beside how it comes together, the four steps under it, then the next step alone and what stands on it"
+    },
+    "resources/views/admin-views/creator-commissions/statements.blade.php": {
+        "name": "Statements",
+        "kind": "page",
+        "forms": [
+            "admin.creator-commissions.answer",
+            "admin.creator-commissions.statements.draw",
+            "admin.creator-commissions.statements.enter"
+        ],
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What can be paid to each person now with the one step that belongs to it, then every statement written"
+    }
+}

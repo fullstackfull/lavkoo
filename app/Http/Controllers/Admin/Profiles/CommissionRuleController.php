@@ -11,6 +11,7 @@ use App\Models\Profile\ProfileCommissionRule;
 use App\Models\Profile\ProfileType;
 use App\Models\Profile\PublicProfile;
 use App\Services\Profiles\Commission\CommissionRules;
+use App\Services\Profiles\Commission\CommissionStage;
 use App\Services\Profiles\Commission\CommissionWords;
 use App\Services\Profiles\Commission\SecondPerson;
 use App\Services\Profiles\ProfileNames;
@@ -48,6 +49,7 @@ class CommissionRuleController extends CommissionPages
             'brands' => Brand::query()->orderBy('name')->pluck('name', 'id')->all(),
             'categories' => Category::query()->orderBy('position')->orderBy('name')->pluck('name', 'id')->all(),
             'currencies' => Currency::query()->where('status', 1)->orderBy('code')->pluck('code')->all(),
+            'isTrial' => !app(CommissionStage::class)->isReal(),
             'countries' => StorefrontResolver::fromConfig()->isEnabled() ? StorefrontCountry::served() : [],
         ]);
     }

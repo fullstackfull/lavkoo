@@ -31783,4 +31783,6 @@ return [
 	'you_agreed_and_it_counts_now' => 'وافقت عليه، وهو سارٍ من الآن.',
 	'you_asked_for_this_so_somebody_else_answers' => 'أنت من طلب هذا، لذلك يوافق عليه شخص آخر.',
 	'you_refused_and_nothing_changes' => 'رفضته، ولم يتغير شيء.',
+	'agreement_is_in_force' => 'ساري',
+	'how_much_they_earn' => 'كم الربح',
 ];

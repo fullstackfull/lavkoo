@@ -21386,4 +21386,6 @@ return [
 	'expected' => 'Previsto',
 	'one_product' => 'Un producto',
 	'since' => 'Desde',
+	'agreement_is_in_force' => 'En vigor',
+	'how_much_they_earn' => 'Cuánto ganan',
 ];

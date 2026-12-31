@@ -14060,4 +14060,6 @@ return [
 	'expected' => 'अनुमानित',
 	'one_product' => 'एक उत्पाद',
 	'since' => 'कब से',
+	'agreement_is_in_force' => 'लागू',
+	'how_much_they_earn' => 'वे कितना कमाते हैं',
 ];
