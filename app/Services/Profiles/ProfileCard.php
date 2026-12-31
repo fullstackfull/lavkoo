@@ -18,6 +18,7 @@ class ProfileCard
         private readonly ProfileSettings $settings,
         private readonly ProfileProducts $products,
         private readonly SocialNetworks $networks,
+        private readonly ProfileFollowing $following,
     ) {
     }
 
@@ -29,7 +30,7 @@ class ProfileCard
     {
         $faces = in_array($look, self::WITH_PRODUCTS, true) ? $this->products->facesOf($profiles) : [];
         $goods = $this->products->countsOf($profiles);
-        $followers = $this->products->followersOf($profiles);
+        $followers = $this->following->shownOf($profiles);
 
         return $profiles->map(fn (PublicProfile $profile): array => $this->of(profile: $profile, goods: $goods[$profile->id] ?? 0, followers: $followers[$profile->id] ?? 0, faces: $faces[$profile->id] ?? []));
     }

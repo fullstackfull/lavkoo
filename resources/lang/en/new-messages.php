@@ -25246,4 +25246,11 @@ return [
 	'feature_profile_networks' => 'Links to their accounts on social networks',
 	'feature_what_profile_networks' => 'They stand on their pages and cards, and only an address of the network itself is taken.',
 	'network_whatsapp' => 'WhatsApp',
+	'following_people' => 'Following people',
+	'customers_may_follow_people' => 'Customers may follow them',
+	'whom_i_follow' => 'Whom I follow',
+	'you_follow_nobody_here_yet' => 'You follow nobody here yet',
+	'feature_profile_following' => 'Following people',
+	'feature_what_profile_following' => 'A customer follows whom they like. Following somebody sends no notice to anybody.',
+	'they_are_among_whom_i_follow' => 'Following',
 ];

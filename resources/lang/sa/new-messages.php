@@ -22718,4 +22718,11 @@ ____________________________________________________on_search_engines_and_see_th
 	'feature_profile_networks' => 'روابط حساباتهم على شبكات التواصل',
 	'feature_what_profile_networks' => 'تظهر على صفحاتهم وبطاقاتهم، ولا يُقبل إلا رابط الشبكة نفسها.',
 	'network_whatsapp' => 'واتساب',
+	'following_people' => 'متابعة الأشخاص',
+	'customers_may_follow_people' => 'يستطيع العملاء متابعتهم',
+	'whom_i_follow' => 'من أتابعهم',
+	'you_follow_nobody_here_yet' => 'لا تتابع أحدًا هنا بعد',
+	'feature_profile_following' => 'متابعة الأشخاص',
+	'feature_what_profile_following' => 'يتابع العميل من يعجبه، ولا تُرسل المتابعة أي إشعار لأحد.',
+	'they_are_among_whom_i_follow' => 'ضمن متابعاتي',
 ];

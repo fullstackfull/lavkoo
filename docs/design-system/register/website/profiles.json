@@ -14,6 +14,7 @@
         "name": "Show",
         "kind": "page",
         "forms": [
+            "profile.follow",
             "to its own address"
         ],
         "fields": 1,

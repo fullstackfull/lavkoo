@@ -34,6 +34,9 @@
                     @if ($profile->shop)
                         <a class="lk-btn is-main" href="{{ route('vendor-shop', ['slug' => $profile->shop->slug]) }}"><x-lk.icon name="store" />{{ translate('see_the_goods_of_the_shop') }}</a>
                     @endif
+                    @isset($follows)
+                        <form method="POST" action="{{ route('profile.follow', $profile->id) }}">@csrf<button type="submit" name="follow" value="{{ $follows ? 0 : 1 }}" aria-pressed="{{ $follows ? 'true' : 'false' }}" @class(['lk-btn', 'is-main' => !$follows, 'is-quiet' => $follows])><x-lk.icon :name="$follows ? 'check' : 'plus'" />{{ $follows ? translate('they_are_among_whom_i_follow') : translate('follow') }}</button></form>
+                    @endisset
                     @if ($card['video'])<a class="lk-btn is-quiet" href="{{ $card['video'] }}" target="_blank" rel="noopener nofollow"><x-lk.icon name="play" />{{ translate('watch_the_video') }}</a>@endif
                     @if ($shared)<button type="button" class="lk-btn is-quiet" data-lk-open="lk-person-share" aria-haspopup="dialog"><x-lk.icon name="external" />{{ translate('share') }}</button>@endif
                 </div>

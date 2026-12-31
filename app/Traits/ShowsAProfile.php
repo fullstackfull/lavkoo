@@ -14,6 +14,7 @@ use App\Services\Profiles\Members\PageAsItWouldBe;
 use App\Services\Profiles\ProfileAddresses;
 use App\Services\Profiles\ProfileCard;
 use App\Services\Profiles\ProfileDirectory;
+use App\Services\Profiles\ProfileFollowing;
 use App\Services\Profiles\ProfileNames;
 use App\Services\Profiles\ProfileProducts;
 use App\Services\Profiles\ProfileSettings;
@@ -61,9 +62,9 @@ trait ShowsAProfile
      */
     private function pageOf(PublicProfile $profile, ?Collection $written = null, string $opens = ProfileLink::PAGE): array
     {
-        [$products, $cards, $names, $settings] = [app(ProfileProducts::class), app(ProfileCard::class), app(ProfileNames::class), app(ProfileSettings::class)];
+        [$products, $cards, $names, $settings, $following] = [app(ProfileProducts::class), app(ProfileCard::class), app(ProfileNames::class), app(ProfileSettings::class), app(ProfileFollowing::class)];
         $lists = $products->collectionsOf($profile, $written);
-        $card = $cards->of(profile: $profile, goods: $lists->flatMap->products->unique('id')->count(), followers: $products->followersOf(collect([$profile]))[$profile->id] ?? 0);
+        $card = $cards->of(profile: $profile, goods: $lists->flatMap->products->unique('id')->count(), followers: $following->shownOf(collect([$profile]))[$profile->id] ?? 0);
         $about = $settings->get('show.about', profile: $profile) ? $profile->said('about') : null;
         $address = url(app(ProfileAddresses::class)->path($profile));
         $shared = $settings->get('show.share', profile: $profile) ? app(ProfileLinks::class)->toShare($profile, $opens) : null;
@@ -72,6 +73,7 @@ trait ShowsAProfile
         return [
             'profile' => $profile,
             'card' => $card,
+            'follows' => $following->isOn() ? $following->follows($profile, auth('customer')->id()) : null,
             'about' => $about,
             'look' => $cards->look(type: $profile->type, profile: $profile),
             'lists' => $lists,

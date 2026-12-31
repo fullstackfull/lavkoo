@@ -14400,4 +14400,11 @@ return [
 	'feature_profile_networks' => 'सोशल नेटवर्क पर उनके खातों के लिंक',
 	'feature_what_profile_networks' => 'ये उनके पेज और कार्ड पर दिखते हैं, और केवल उसी नेटवर्क का पता स्वीकार होता है।',
 	'network_whatsapp' => 'व्हाट्सऐप',
+	'following_people' => 'लोगों को फ़ॉलो करना',
+	'customers_may_follow_people' => 'ग्राहक उन्हें फ़ॉलो कर सकते हैं',
+	'whom_i_follow' => 'जिन्हें मैं फ़ॉलो करता हूँ',
+	'you_follow_nobody_here_yet' => 'आप यहाँ अभी किसी को फ़ॉलो नहीं करते',
+	'feature_profile_following' => 'लोगों को फ़ॉलो करना',
+	'feature_what_profile_following' => 'ग्राहक अपनी पसंद के व्यक्ति को फ़ॉलो करता है। इससे किसी को कोई सूचना नहीं जाती।',
+	'they_are_among_whom_i_follow' => 'फ़ॉलो कर रहे हैं',
 ];

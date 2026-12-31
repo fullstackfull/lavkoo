@@ -14,9 +14,16 @@
             </form>
         </x-lk.page-head>
 
+        @if ($mayAskForFollowed)
+            <nav class="lk-people__whom lk-chips" aria-label="{{ translate('whom_to_show') }}">
+                <a class="lk-chip" href="{{ url()->current() }}" @if (!$followed) aria-current="true" @endif>{{ translate('everybody') }}</a>
+                <a class="lk-chip" href="{{ url()->current() }}?followed=1" @if ($followed) aria-current="true" @endif>{{ translate('whom_i_follow') }}</a>
+            </nav>
+        @endif
+
         @if ($cards->isEmpty())
-            <x-lk.empty :title="$search === '' ? translate('nobody_is_here_yet') : translate('nobody_of_this_name')">
-                <a class="lk-btn is-main" href="{{ $search === '' ? route('home') : url()->current() }}">{{ $search === '' ? translate('continue_shopping') : translate('see_all') }}</a>
+            <x-lk.empty :title="$followed && $search === '' ? translate('you_follow_nobody_here_yet') : ($search === '' ? translate('nobody_is_here_yet') : translate('nobody_of_this_name'))">
+                <a class="lk-btn is-main" href="{{ $search === '' && !$followed ? route('home') : url()->current() }}">{{ $search === '' && !$followed ? translate('continue_shopping') : translate('see_all') }}</a>
             </x-lk.empty>
         @else
             <div class="lk-people__all is-{{ $design }}">

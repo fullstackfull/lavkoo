@@ -21723,4 +21723,11 @@ return [
 	'feature_profile_networks' => 'Enlaces a sus cuentas en redes sociales',
 	'feature_what_profile_networks' => 'Aparecen en sus páginas y tarjetas, y solo se acepta una dirección de la propia red.',
 	'network_whatsapp' => 'WhatsApp',
+	'following_people' => 'Seguir a personas',
+	'customers_may_follow_people' => 'Los clientes pueden seguirlos',
+	'whom_i_follow' => 'A quienes sigo',
+	'you_follow_nobody_here_yet' => 'Aún no sigues a nadie aquí',
+	'feature_profile_following' => 'Seguir a personas',
+	'feature_what_profile_following' => 'El cliente sigue a quien le gusta. Seguir a alguien no envía ningún aviso a nadie.',
+	'they_are_among_whom_i_follow' => 'Siguiendo',
 ];

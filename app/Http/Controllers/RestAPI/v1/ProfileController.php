@@ -11,6 +11,7 @@ use App\Services\DeveloperPortal\ApiDoc;
 use App\Services\Profiles\ProfileAddresses;
 use App\Services\Profiles\ProfileCard;
 use App\Services\Profiles\ProfileDirectory;
+use App\Services\Profiles\ProfileFollowing;
 use App\Services\Profiles\ProfileNames;
 use App\Services\Profiles\ProfileProducts;
 use App\Services\Profiles\ProfilesInTheApp;
@@ -29,6 +30,7 @@ class ProfileController extends Controller
         private readonly ProfileCard $cards,
         private readonly ProfilesInTheApp $told,
         private readonly ProfileProducts $products,
+        private readonly ProfileFollowing $following,
     ) {
     }
 
@@ -49,7 +51,8 @@ class ProfileController extends Controller
         }
 
         $type = ProfileType::query()->active()->where('prefix', $kind)->whereIn('prefix', ProfileAddresses::LISTED)->firstOrFail();
-        $page = $this->directory->page($type, $search, 'app');
+        $customer = $this->following->isOn() ? auth('api')->id() : null;
+        $page = $this->directory->page(type: $type, search: $search, surface: 'app', followedBy: $request->boolean('followed') ? $customer ?? 0 : null);
 
         return response()->json([
             ...$this->told->kind($type),
@@ -72,12 +75,13 @@ class ProfileController extends Controller
     {
         $profile = $this->whoIs($slug, $addresses);
         $lists = $this->products->collectionsOf($profile);
-        $card = $this->cards->of(profile: $profile, goods: $lists->flatMap->products->unique('id')->count(), followers: $this->products->followersOf(collect([$profile]))[$profile->id] ?? 0);
+        $card = $this->cards->of(profile: $profile, goods: $lists->flatMap->products->unique('id')->count(), followers: $this->following->shownOf(collect([$profile]))[$profile->id] ?? 0);
         $goods = $this->asTheAppReadsThem($request, $lists->flatMap->products->pluck('id')->unique()->values()->all());
 
         return response()->json(array_filter([
             ...$this->told->card(card: $card, look: $this->cards->look(type: $profile->type, profile: $profile)),
             'share_url' => $this->told->shareAddress($profile),
+            'follows' => $this->following->isOn() ? $this->following->follows($profile, auth('api')->id()) : null,
             'shop_slug' => $this->told->shopOf($profile),
             'storefront' => $this->told->smallShop($profile),
             'lists' => $lists->map(static fn (ProfileCollection $list): array => array_filter([
@@ -89,6 +93,25 @@ class ProfileController extends Controller
                     'product' => $goods[$product->id],
                 ]))->values()->all(),
             ]))->all(),
+        ], static fn (mixed $said): bool => $said !== null));
+    }
+
+    #[ApiDoc(
+        summary: 'The signed-in customer follows somebody (`follow` 1) or does so no longer (`follow` 0). 404 while the shop lets nobody be followed',
+        audience: ApiDoc::CUSTOMER_APP,
+        visibility: ApiDoc::PARTNER_VISIBLE,
+        stability: ApiDoc::BETA,
+        since: 'v1',
+    )]
+    public function follow(Request $request, string $slug, ProfileAddresses $addresses): JsonResponse
+    {
+        $profile = $this->whoIs($slug, $addresses);
+        abort_unless($this->following->isOn(), 404);
+        $this->following->set(profile: $profile, customerId: (int) $request->user()->id, follows: $request->boolean('follow'));
+
+        return response()->json(array_filter([
+            'follows' => $this->following->follows($profile, (int) $request->user()->id),
+            'followers' => ($this->following->shownOf(collect([$profile]))[$profile->id] ?? 0) ?: null,
         ], static fn (mixed $said): bool => $said !== null));
     }
 

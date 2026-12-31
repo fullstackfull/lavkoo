@@ -14549,4 +14549,11 @@ return [
 	'feature_profile_networks' => 'সামাজিক মাধ্যমে তাঁদের অ্যাকাউন্টের লিংক',
 	'feature_what_profile_networks' => 'এগুলো তাঁদের পাতা ও কার্ডে দেখা যায়, আর শুধু সেই মাধ্যমের নিজস্ব ঠিকানাই নেওয়া হয়।',
 	'network_whatsapp' => 'হোয়াটসঅ্যাপ',
+	'following_people' => 'মানুষকে অনুসরণ',
+	'customers_may_follow_people' => 'গ্রাহকেরা তাঁদের অনুসরণ করতে পারেন',
+	'whom_i_follow' => 'আমি যাঁদের অনুসরণ করি',
+	'you_follow_nobody_here_yet' => 'এখানে আপনি এখনও কাউকে অনুসরণ করেন না',
+	'feature_profile_following' => 'মানুষকে অনুসরণ',
+	'feature_what_profile_following' => 'গ্রাহক পছন্দের মানুষকে অনুসরণ করেন। এতে কারও কাছে কোনো বার্তা যায় না।',
+	'they_are_among_whom_i_follow' => 'অনুসরণ করছেন',
 ];

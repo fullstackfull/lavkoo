@@ -33,7 +33,7 @@ Short names used below: `Profiles` = `app/Services/Profiles`, tests without a fo
 | One and many, for a woman and a man, title and text of a list, per language, without code | Built | `Profiles/ProfileNames`, `admin/profiles/types` | `the_shops_own_word_is_read_first_and_its_absence_gives_the_shipped_one` |
 | Titles of sections | Built | the theme editor, for each section | `ThePeopleOfTheShopStandElsewhereTooTest` |
 | Buttons, empty pages, messages | Part | the translations of the shop, not by kind | |
-| E-mails and notifications | Not built | nothing is sent to creators or to followers | |
+| E-mails and notifications | Not built | nothing is sent to creators; nothing is sent to followers, who gave no consent to it | |
 | Addresses of the pages | Part | seven words are shipped, one for each kind; the word is not typed by hand | `an_earlier_address_and_another_word_lead_to_the_page` |
 | The seller on orders and invoices stays the seller | Built | nothing of an order reads a profile | scenario 5, scenario 6 |
 
@@ -44,7 +44,7 @@ Short names used below: `Profiles` = `app/Services/Profiles`, tests without a fo
 | Twelve designs | Built | `resources/themes/default/web-views/profiles/_card.blade.php`; customer app `features/identities/widgets/identity_card.dart` | `every_design_is_drawn_as_itself`; customer app `the_people_and_shops_test` |
 | Shape, ground, side, size of the name, colours, letters, what is shown | Built | groups `look` and `show` | scenario 4, `what_the_shop_does_not_want_shown_is_not_shown` |
 | Corners, shadows, distances, order inside a card, other answers for a phone | Not built | they belong to the design; the number of columns of a section is set for each size of screen | |
-| True number of followers | Part | only of a profile that points at a shop, off as shipped | |
+| True number of followers | Built | customers counted once, nothing where there is none; `directory.followers`, off as shipped | `the_number_is_the_customers_who_follow_and_nothing_where_there_is_none` |
 | Links to social networks on a card | Built | up to three on a card, `networks.on` and `show.networks_on_card` | `the_page_the_card_and_the_app_lead_there_and_say_nothing_of_the_shop` |
 | Ratings and a code on a card | Not built | | |
 | A look at it before it is published | Part | `admin/profiles/{profile}/look` opens the page as it would be, in a tab of its own; there is no frame that shows several screens beside each other | `TheOwnerKeepsTheProfilesInThePanelTest` |
@@ -65,7 +65,7 @@ Short names used below: `Profiles` = `app/Services/Profiles`, tests without a fo
 | Share button with the person's own link, QR code | Built | `Credit/ProfileLinks::pageToShare`: `/go/CODE` while links are on and the person has one, else the address of the page. Website: the share window of the device, and copying where there is none. Customer app: the share sheet | `APageIsSentWithTheLinkOfItsPersonTest`; customer app `a page is sent with the link of its person` |
 | Chosen products, lists, routines, sets | Built | `Profiles/ProfileGoods`, `ProfileProducts` | `ThePagesOfTheProfilesTest` |
 | Addresses by kind, earlier ones lead on | Built | `Profiles/ProfileAddresses` | `an_address_that_was_left_leads_on_and_is_given_to_nobody_else` |
-| Following | Part | shops are followed as before; a person without a shop cannot be followed | |
+| Following | Built | `Profiles/ProfileFollowing`, `following.on`, off as shipped: a page that points at a shop has the followers of the shop (`shop_followers`), a person without one has their own (`profile_followers`). The list of a kind shows on request only those the customer follows. Nobody is written to | `ACustomerFollowsSomebodyTest` |
 | Links to social networks | Built | `Profiles/SocialNetworks`: eleven networks, an address is made again of the network's own host, the member writes them and the shop may ask for its yes (`networks.on`, off as shipped; `networks.approved`, `networks.which`) | `APersonIsFoundOnSocialNetworksTest` |
 | Films beside products, reviews of a person, similar people, tabs of one's own | Not built | | |
 
