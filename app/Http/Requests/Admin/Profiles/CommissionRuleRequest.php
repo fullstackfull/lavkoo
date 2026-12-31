@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin\Profiles;
 
 use App\Models\Profile\ProfileCollection;
 use App\Models\Profile\ProfileCommissionRule as Agreement;
+use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -39,7 +40,7 @@ class CommissionRuleRequest extends FormRequest
             'steps' => ['array', 'max:6'],
             'steps.*.from' => ['nullable', 'numeric', 'min:0', 'max:' . self::MOST],
             'steps.*.percent' => ['nullable', 'numeric', 'gt:0', 'max:100'],
-            'storefront_country' => ['nullable', 'string', 'max:8'],
+            'storefront_country' => ['nullable', 'string', Rule::in(StorefrontResolver::fromConfig()->countriesOffered())],
             'starts_at' => ['nullable', 'date'],
             'ends_at' => ['nullable', 'date', ...($this->filled('starts_at') ? ['after:starts_at'] : ['after:now'])],
             'note' => ['nullable', 'string', 'max:300'],

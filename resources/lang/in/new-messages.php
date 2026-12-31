@@ -13933,7 +13933,6 @@ return [
 	'from_which_sales_in_a_month_which_part' => 'महीने की बिक्री और वहाँ से प्रतिशत',
 	'goods_came_back_since_so_it_says_more_than_is_owed_cancel_it_and_draw_another' => 'इसके बाद सामान लौटा, इसलिए इसमें देय से अधिक लिखा है। इसे रद्द कर दूसरा बनाएँ।',
 	'hold_it' => 'रोकें',
-	'holds' => 'मान्य',
 	'how_far_the_shop_has_gone' => 'यह कहाँ तक है',
 	'how_it_was_paid' => 'भुगतान कैसे हुआ',
 	'i_agree' => 'मंज़ूर',
@@ -13995,7 +13994,6 @@ return [
 	'somebody_pays_outside_the_shop' => 'कोई दुकान के बाहर भुगतान करता है',
 	'somebody_wrote_that_it_was_paid' => 'दर्ज भुगतान',
 	'something_extra' => 'अतिरिक्त राशि',
-	'statement' => 'विवरण',
 	'statement_of_a_person' => 'कमाई का विवरण',
 	'statements' => 'विवरण',
 	'taken_back' => 'वापस लिया गया',
@@ -14062,4 +14060,5 @@ return [
 	'since' => 'कब से',
 	'agreement_is_in_force' => 'लागू',
 	'how_much_they_earn' => 'वे कितना कमाते हैं',
+	'days_it_is_in_force' => 'लागू रहने के दिन',
 ];

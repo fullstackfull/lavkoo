@@ -22315,7 +22315,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'somebody_pays_outside_the_shop' => 'يُدفع خارج المتجر',
 	'somebody_wrote_that_it_was_paid' => 'الدفع المسجل',
 	'something_extra' => 'مكافأة',
-	'statement' => 'كشف',
 	'statement_of_a_person' => 'كشف أرباح',
 	'statements' => 'الكشوف',
 	'taken_back' => 'مخصوم',
@@ -22379,4 +22378,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'you_refused_and_nothing_changes' => 'رفضته، ولم يتغير شيء.',
 	'agreement_is_in_force' => 'ساري',
 	'how_much_they_earn' => 'كم الربح',
+	'days_it_is_in_force' => 'مدة السريان',
 ];

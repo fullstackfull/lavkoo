@@ -24782,7 +24782,6 @@ return [
 	'from_which_sales_in_a_month_which_part' => 'Sales in a month, and the percentage from there',
 	'goods_came_back_since_so_it_says_more_than_is_owed_cancel_it_and_draw_another' => 'Goods came back since, so this statement says more than is owed. Cancel it and make another.',
 	'hold_it' => 'Hold',
-	'holds' => 'Valid',
 	'how_far_the_shop_has_gone' => 'Where this stands',
 	'how_it_was_paid' => 'How it was paid',
 	'i_agree' => 'Approve',
@@ -24907,4 +24906,5 @@ return [
 	'you_refused_and_nothing_changes' => 'You refused it. Nothing changes.',
 	'agreement_is_in_force' => 'In force',
 	'how_much_they_earn' => 'How much they earn',
+	'days_it_is_in_force' => 'Days it is in force',
 ];

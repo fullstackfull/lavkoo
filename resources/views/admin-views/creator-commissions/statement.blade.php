@@ -12,7 +12,7 @@
 @section('content')
     <x-k.area name="people" script />
     <div class="content container-fluid k-people">
-        <x-k.page-header :title="$person" :subtitle="translate('statement') . ' ' . $statement->reference" :back="route('admin.creator-commissions.statements.index')" :backLabel="translate('statements')">
+        <x-k.page-header :title="$person" :subtitle="translate('statement_of_a_person') . ' ' . $statement->reference" :back="route('admin.creator-commissions.statements.index')" :backLabel="translate('statements')">
             <x-slot:actions><form method="post" action="{{ route('admin.creator-commissions.statements.export', $statement) }}" class="m-0">@csrf<button class="k-btn k-btn--secondary"><x-k.icon name="download" :size="16" /> {{ translate('this_statement_as_a_file') }}</button></form></x-slot:actions>
         </x-k.page-header>
         @if ($errors->any())<div class="k-word k-word--danger" role="alert"><x-k.icon name="alert" :size="17" /><p>{{ $errors->first() }}</p></div>@endif

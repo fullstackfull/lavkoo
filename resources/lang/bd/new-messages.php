@@ -14082,7 +14082,6 @@ return [
 	'from_which_sales_in_a_month_which_part' => 'মাসের বিক্রি এবং সেখান থেকে শতাংশ',
 	'goods_came_back_since_so_it_says_more_than_is_owed_cancel_it_and_draw_another' => 'এরপর পণ্য ফেরত এসেছে, তাই এতে পাওনার চেয়ে বেশি লেখা। এটি বাতিল করে নতুন বানান।',
 	'hold_it' => 'আটকে রাখুন',
-	'holds' => 'কার্যকর',
 	'how_far_the_shop_has_gone' => 'এটি কোন পর্যায়ে',
 	'how_it_was_paid' => 'কীভাবে দেওয়া হয়েছে',
 	'i_agree' => 'অনুমোদন',
@@ -14144,7 +14143,6 @@ return [
 	'somebody_pays_outside_the_shop' => 'কেউ দোকানের বাইরে টাকা দেন',
 	'somebody_wrote_that_it_was_paid' => 'লেখা পরিশোধ',
 	'something_extra' => 'বাড়তি টাকা',
-	'statement' => 'বিবরণী',
 	'statement_of_a_person' => 'আয়ের বিবরণী',
 	'statements' => 'বিবরণী',
 	'taken_back' => 'ফেরত নেওয়া',
@@ -14211,4 +14209,5 @@ return [
 	'since' => 'যেদিন থেকে',
 	'agreement_is_in_force' => 'কার্যকর',
 	'how_much_they_earn' => 'তাঁরা কত আয় করেন',
+	'days_it_is_in_force' => 'কার্যকর থাকার দিন',
 ];

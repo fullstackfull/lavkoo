@@ -31660,7 +31660,6 @@ return [
 	'from_which_sales_in_a_month_which_part' => 'مبيعات الشهر، والنسبة ابتداءً منها',
 	'goods_came_back_since_so_it_says_more_than_is_owed_cancel_it_and_draw_another' => 'رجعت بضاعة بعد إعداد الكشف، فصار مبلغه أكبر من المستحق. ألغِه وأعدّ كشفًا آخر.',
 	'hold_it' => 'إيقاف مؤقت',
-	'holds' => 'يسري',
 	'how_far_the_shop_has_gone' => 'أين وصلنا',
 	'how_it_was_paid' => 'كيف دُفع',
 	'i_agree' => 'موافقة',
@@ -31785,4 +31784,5 @@ return [
 	'you_refused_and_nothing_changes' => 'رفضته، ولم يتغير شيء.',
 	'agreement_is_in_force' => 'ساري',
 	'how_much_they_earn' => 'كم الربح',
+	'days_it_is_in_force' => 'مدة السريان',
 ];

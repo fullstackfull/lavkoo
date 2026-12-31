@@ -45,7 +45,7 @@
                                         @if ($line->available_at)<div><dt>{{ translate('can_be_approved_from') }}</dt><dd>{{ dateForItsReaders($line->available_at, 'j F Y') }}</dd></div>@endif
                                         @if ($__why = CommissionWords::why($line))<div><dt>{{ translate('why') }}</dt><dd>{{ $__why }}</dd></div>@endif
                                     </x-k.facts>
-                                    <ol class="k-lines__story">@foreach ($line->movements as $movement)<li><span>{{ translate('commission_' . $movement->kind) }}@if ($movement->reason) <bdi>{{ $movement->reason }}</bdi>@endif</span><small>{{ dateForItsReaders($movement->created_at, 'j F Y g:i A') }}</small>@if ($movement->amount_change != 0)<b class="k-num">{{ amountWithCode(amount: $movement->amount_change, currencyCode: $line->currency) }}</b>@endif</li>@endforeach</ol>
+                                    <ol class="k-lines__story">@foreach ($line->movements as $movement)<li><span>{{ CommissionWords::movement($movement->kind) }}@if ($movement->reason) <bdi>{{ $movement->reason }}</bdi>@endif</span><small>{{ dateForItsReaders($movement->created_at, 'j F Y g:i A') }}</small>@if ($movement->amount_change != 0)<b class="k-num">{{ amountWithCode(amount: $movement->amount_change, currencyCode: $line->currency) }}</b>@endif</li>@endforeach</ol>
                                     @if (in_array($line->status, ProfileCommissionLine::EXPECTED, true))
                                         <form method="post" action="{{ route('admin.creator-commissions.lines.one', $line->id) }}" class="k-lines__do">
                                             @csrf

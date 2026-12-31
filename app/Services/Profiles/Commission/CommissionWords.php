@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\Profile\ProfileCollection;
 use App\Models\Profile\ProfileCommissionLine as Line;
+use App\Models\Profile\ProfileCommissionMovement as Movement;
 use App\Models\Profile\ProfileCommissionRule as Rule;
 use App\Models\Profile\ProfileLedgerEntry as Entry;
 use App\Models\Profile\ProfileStatement as Statement;
@@ -122,6 +123,33 @@ class CommissionWords
             Entry::BONUS => translate('something_extra'),
             Entry::CORRECTION => translate('a_correction'),
             Entry::PAID => translate('paid_outside_the_shop'),
+        };
+    }
+
+    /** What a second person is asked for. */
+    public static function asked(string $workflow): string
+    {
+        return match ($workflow) {
+            CommissionRules::WORKFLOW => translate('creator_rule'),
+            CommissionStatements::WORKFLOW => translate('creator_statement'),
+            CommissionStatements::WORKFLOW_PAID => translate('creator_statement_paid'),
+            CommissionStatements::WORKFLOW_ENTRY => translate('creator_entry'),
+        };
+    }
+
+    /** What has happened to a line. */
+    public static function movement(string $kind): string
+    {
+        return match ($kind) {
+            Movement::WRITTEN => translate('commission_written'),
+            Movement::REFUND => translate('commission_refund'),
+            Movement::EDIT => translate('commission_edit'),
+            Movement::CANCEL => translate('commission_cancel'),
+            Movement::REOPEN => translate('commission_reopen'),
+            Movement::APPROVE => translate('commission_approve'),
+            Movement::REFUSE => translate('commission_refuse'),
+            Movement::HOLD => translate('commission_hold'),
+            Movement::RELEASE => translate('commission_release'),
         };
     }
 

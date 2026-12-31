@@ -44,10 +44,8 @@ class CommissionLineController extends CommissionPages
     public function decide(Request $request): RedirectResponse
     {
         $sent = $request->validate(['lines' => ['required', 'array', 'max:200'], 'lines.*' => ['integer']]);
-        $approved = 0;
-
-        return $this->done(function () use ($sent, &$approved): void {
-            $approved = $this->lines->approve(array_map(intval(...), $sent['lines']), $this->me());
+        return $this->done(function () use ($sent): void {
+            $this->lines->approve(array_map(intval(...), $sent['lines']), $this->me());
         }, translate('what_was_ready_is_approved'));
     }
 

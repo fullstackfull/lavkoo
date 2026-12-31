@@ -42,7 +42,7 @@
                     @foreach ($asked as $one)
                         <li>
                             <div>
-                                <b>{{ translate($one->workflow) }}</b>
+                                <b>{{ CommissionWords::asked($one->workflow) }}</b>
                                 <small>@if ($one->amount !== null)<bdi class="k-num">{{ amountWithCode(amount: $one->amount, currencyCode: $one->currency) }}</bdi> @endif<span dir="auto">{{ $one->request_note }}</span></small>
                             </div>
                             @if ($one->workflow === 'creator_rule')<a class="k-btn k-btn--secondary" href="{{ route('admin.creator-commissions.rules.index') }}">{{ translate('read_it') }}</a>
@@ -66,8 +66,8 @@
                                 @foreach ($each as $row)
                                     <tr>
                                         <td><a href="{{ route('admin.creator-commissions.lines.index', ['person' => $row['profile_id']]) }}"><bdi>{{ $people[$row['profile_id']] ?? $row['profile_id'] }}</bdi></a></td>
-                                        @foreach ($__isTrial ? ['expected' => 'expected', 'ready' => 'of_it_ready'] : ['expected' => 'expected', 'ready' => 'of_it_ready', 'approved' => 'approved_and_not_paid', 'paid' => 'line_is_paid'] as $what => $called)
-                                            <td class="text-end" data-k-called="{{ translate($called) }}"><span class="k-num">{{ amountWithCode(amount: $row[$what], currencyCode: $row['currency']) }}</span></td>
+                                        @foreach (['expected' => translate('expected'), 'ready' => translate('of_it_ready')] + ($__isTrial ? [] : ['approved' => translate('approved_and_not_paid'), 'paid' => translate('line_is_paid')]) as $what => $called)
+                                            <td class="text-end" data-k-called="{{ $called }}"><span class="k-num">{{ amountWithCode(amount: $row[$what], currencyCode: $row['currency']) }}</span></td>
                                         @endforeach
                                     </tr>
                                 @endforeach

@@ -21259,7 +21259,6 @@ return [
 	'from_which_sales_in_a_month_which_part' => 'Ventas del mes y el porcentaje desde ahí',
 	'goods_came_back_since_so_it_says_more_than_is_owed_cancel_it_and_draw_another' => 'Hubo devoluciones después, así que indica más de lo debido. Cancélalo y haz otro.',
 	'hold_it' => 'Retener',
-	'holds' => 'Vigencia',
 	'how_far_the_shop_has_gone' => 'En qué punto está',
 	'how_it_was_paid' => 'Cómo se pagó',
 	'i_agree' => 'Aprobar',
@@ -21321,7 +21320,6 @@ return [
 	'somebody_pays_outside_the_shop' => 'Alguien paga fuera de la tienda',
 	'somebody_wrote_that_it_was_paid' => 'Pago anotado',
 	'something_extra' => 'Un extra',
-	'statement' => 'Extracto',
 	'statement_of_a_person' => 'Extracto de ganancias',
 	'statements' => 'Extractos',
 	'taken_back' => 'Descontado',
@@ -21388,4 +21386,5 @@ return [
 	'since' => 'Desde',
 	'agreement_is_in_force' => 'En vigor',
 	'how_much_they_earn' => 'Cuánto ganan',
+	'days_it_is_in_force' => 'Días en vigor',
 ];

@@ -15,7 +15,6 @@ use App\Services\Profiles\Commission\CommissionStage;
 use App\Services\Profiles\Commission\CommissionWords;
 use App\Services\Profiles\Commission\SecondPerson;
 use App\Services\Profiles\ProfileNames;
-use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -50,7 +49,7 @@ class CommissionRuleController extends CommissionPages
             'categories' => Category::query()->orderBy('position')->orderBy('name')->pluck('name', 'id')->all(),
             'currencies' => Currency::query()->where('status', 1)->orderBy('code')->pluck('code')->all(),
             'isTrial' => !app(CommissionStage::class)->isReal(),
-            'countries' => StorefrontResolver::fromConfig()->isEnabled() ? StorefrontCountry::served() : [],
+            'countries' => StorefrontResolver::fromConfig()->isEnabled() ? StorefrontResolver::fromConfig()->countriesOffered() : [],
         ]);
     }
 
