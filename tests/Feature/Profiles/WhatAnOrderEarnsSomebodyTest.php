@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Profiles;
 
+use App\Utils\OrderManager;
 use App\Models\Profile\ProfileCommissionLine;
 use App\Models\Profile\ProfileCommissionMovement;
 use App\Models\Profile\ProfileLedgerEntry;
@@ -14,6 +15,22 @@ use Illuminate\Support\Facades\DB;
 /** The example of the study with each of its cases, and the currencies that are written with other decimals. */
 class WhatAnOrderEarnsSomebodyTest extends CommissionTestCase
 {
+    public function test_a_line_that_comes_back_in_parts_earns_by_what_stays_and_not_by_what_was_left(): void
+    {
+        $this->real();
+        [$order, $a] = $this->theExample();
+        [$whole] = $this->left($order);
+        $money = (float) OrderManager::getRefundDetailsForSingleOrderDetails(orderDetailsId: $a)['total_refundable_amount'];
+
+        $this->refunded($order, $a, $money / 2);
+        $this->assertEqualsWithDelta($whole / 2, $this->left($order)[0], 0.001);
+        $this->refunded($order, $a, $money / 4);
+        $this->assertEqualsWithDelta($whole / 4, $this->left($order)[0], 0.02);
+        $this->refunded($order, $a, $money / 4);
+        $this->assertEqualsWithDelta(0, $this->left($order)[0], 0.001);
+        $this->assertTheBooksAddUp();
+    }
+
     public function test_the_example_comes_to_eight_and_ten_and_five_and_forty(): void
     {
         $this->real();

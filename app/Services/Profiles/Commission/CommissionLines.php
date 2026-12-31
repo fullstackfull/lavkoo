@@ -237,10 +237,18 @@ class CommissionLines
         }
         // The money that goes back holds the tax, and so does the whole it is measured against: their part of each other is the part of the goods that came back.
         $whole = DB::table('order_details')->where('id', $refund->order_details_id)->exists()
-            ? (float) OrderManager::getRefundDetailsForSingleOrderDetails(orderDetailsId: $refund->order_details_id)['total_refundable_amount'] : 0.0;
+            ? (float) OrderManager::getRefundDetailsForSingleOrderDetails(orderDetailsId: $refund->order_details_id)['total_refundable_amount'] - $this->givenBackBefore($refund, $lines) : 0.0;
         $part = $whole > 0 && (float) $refund->amount > 0 ? min(1.0, (float) $refund->amount / $whole) : 1.0;
 
         return $lines->filter(fn (Line $line): bool => $this->take($line, $part, Movement::REFUND, 'refund', $refund->id))->count();
+    }
+
+    /** The money of the returns of the same goods that are on the lines already: the next one is a part of what those left. */
+    private function givenBackBefore(object $refund, Collection $lines): float
+    {
+        $onTheLines = Movement::query()->whereIn('line_id', $lines->modelKeys())->where(['kind' => Movement::REFUND, 'reference_type' => 'refund'])->where('reference_id', '!=', (string) $refund->id)->pluck('reference_id');
+
+        return (float) DB::table('refund_requests')->whereIn('id', $onTheLines)->sum('amount');
     }
 
     /** Takes a part of what is left. The last one takes the rest, and where nothing is left nothing more is taken. */
