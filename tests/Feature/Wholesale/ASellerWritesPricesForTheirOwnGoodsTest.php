@@ -101,6 +101,26 @@ class ASellerWritesPricesForTheirOwnGoodsTest extends TestCase
         $this->assertSame($there->id, (int) DB::table('wholesale_members')->value('group_id'), 'nobody is taken out of a group of another country');
     }
 
+    public function test_an_employee_of_one_country_neither_finds_nor_prices_the_goods_of_another(): void
+    {
+        config(['gcc.storefronts.enabled' => true, 'gcc.staff.country_scopes' => true]);
+        $countries = array_keys(config('gcc.storefronts.countries'));
+        $group = WholesaleGroup::query()->create(['name' => 'Northern salons', 'is_active' => true, 'storefront_country' => $countries[0]]);
+        $id = $this->employeeOf(country: $countries[0]);
+        $sees = fn (string $country): array => [
+            DB::table('products')->where('id', WholeShop::IN_HOUSE_PRODUCT)->update(['storefront_country' => $country]),
+            array_column($this->asAdmin($id)->get(route('admin.wholesale.prices.find', ['q' => 'Lamp']))->assertOk()->json('goods'), 'id'),
+        ][1];
+
+        $this->assertSame([WholeShop::IN_HOUSE_PRODUCT], $sees($countries[0]));
+        $this->assertSame([], $sees($countries[1]));
+        $this->asAdmin($id)->post(route('admin.wholesale.prices.store', $group->id), ['product_id' => WholeShop::IN_HOUSE_PRODUCT, 'from_quantity' => 1, 'price' => 50]);
+        $this->assertSame(0, WholesalePrice::query()->count());
+
+        $this->price(price: 60, group: $group);
+        $this->asAdmin($id)->get(route('admin.wholesale.groups.show', $group->id))->assertOk()->assertDontSee('Lamp ' . WholeShop::IN_HOUSE_PRODUCT);
+    }
+
     private function of(string $token): self
     {
         return $this->withToken($token);
