@@ -448,7 +448,7 @@ class InventoryService
         int|string|null $createdBy = null,
         ?string $createdByType = null,
     ): ?StockMovement {
-        if (!Schema::hasTable('stock_movements')) {
+        if (!self::movementsAreKept()) {
             return null;
         }
 
@@ -469,6 +469,12 @@ class InventoryService
         } catch (\Throwable) {
             return null;    // a missing history line must not break the stock change it describes
         }
+    }
+
+    /** Asked with every move of a shelf, so the database is asked once. */
+    private static function movementsAreKept(): bool
+    {
+        return once(static fn (): bool => Schema::hasTable('stock_movements'));
     }
 
     /**

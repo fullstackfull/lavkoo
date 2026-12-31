@@ -7,14 +7,16 @@ use App\Http\Requests\Admin\Profiles\ProfileGoodsRequest;
 use App\Models\Profile\ProfileCollection;
 use App\Models\Profile\PublicProfile;
 use App\Services\Profiles\ProfileGoods;
+use App\Services\Staff\StaffCountryScope;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 /** The lists of goods a profile recommends. */
 class ProfileGoodsController extends Controller
 {
-    public function __construct(private readonly ProfileGoods $goods)
+    public function __construct(private readonly ProfileGoods $goods, private readonly StaffCountryScope $countries)
     {
     }
 
@@ -36,8 +38,10 @@ class ProfileGoodsController extends Controller
         return back();
     }
 
-    public function find(): JsonResponse
+    public function find(Request $request): JsonResponse
     {
+        $this->countries->readAsTheEmployee(request: $request, admin: auth('admin')->user(), subjects: []);
+
         return response()->json(['goods' => $this->goods->toPickFrom(words: requestString('q'), category: (int) requestString('category'), brand: (int) requestString('brand'))]);
     }
 

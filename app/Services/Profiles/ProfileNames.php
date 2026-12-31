@@ -30,7 +30,7 @@ class ProfileNames
         $locale ??= getDefaultLanguage();
         $form = $place === 'one' && in_array($gender, ['f', 'm'], true) ? $gender : 'any';
 
-        foreach (array_unique([(string) StorefrontCatalog::storefront(), '']) as $country) {
+        foreach (array_unique([(string) StorefrontCatalog::country(), '']) as $country) {
             foreach (array_unique([$form, 'any']) as $asked) {
                 $word = $this->words()[self::address($type->id, $country, $place, $asked, $locale)] ?? null;
                 if ($word !== null) {

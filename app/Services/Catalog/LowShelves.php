@@ -60,10 +60,16 @@ final class LowShelves
         return null;
     }
 
+    /** Asked after every move of a shelf, so the database is asked once. */
+    private static function areKept(): bool
+    {
+        return once(static fn (): bool => Schema::hasTable('low_shelves'));
+    }
+
     /** Keeps the product while it is low and forgets it once there is enough again. */
     public function look(Product $product): void
     {
-        if ($product->added_by !== 'admin' || !Schema::hasTable('low_shelves')) {
+        if ($product->added_by !== 'admin' || !self::areKept()) {
             return;
         }
 
@@ -81,7 +87,7 @@ final class LowShelves
     {
         $letters = self::letters();
         $address = $letters === self::NONE ? null : self::address();
-        if ($address === null || !Schema::hasTable('low_shelves')) {
+        if ($address === null || !self::areKept()) {
             return;
         }
 

@@ -14,6 +14,7 @@ use App\Services\Profiles\ProfileNames;
 use App\Services\Profiles\ProfileRefusedException;
 use App\Services\Profiles\ProfilesFromShops;
 use App\Services\Profiles\ProfileSystem;
+use App\Services\Staff\StaffCountryScope;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -25,7 +26,7 @@ class ProfileController extends Controller
 {
     private const ON_A_PAGE = 20;
 
-    public function __construct(private readonly ProfileForm $form)
+    public function __construct(private readonly ProfileForm $form, private readonly StaffCountryScope $countries)
     {
     }
 
@@ -71,15 +72,18 @@ class ProfileController extends Controller
         return redirect()->route('admin.profiles.edit', $profile);
     }
 
-    public function edit(PublicProfile $profile, ProfileCard $cards, ProfileGoods $goods): View
+    public function edit(Request $request, PublicProfile $profile, ProfileCard $cards, ProfileGoods $goods): View
     {
-        return view('admin-views.profiles.edit', [
+        $page = [
             'profile' => $profile->load(['type', 'shop', 'translations', 'otherTypes', 'collections.translations', 'collections.products']),
             'card' => $cards->of(profile: $profile),
             'types' => $this->types(),
             'languages' => ProfileForm::languages(),
-            'begun' => $goods->toBeginWith(requestString('add')),
-        ]);
+        ];
+        // The lists above are the page's and stand whole; a new one is begun with goods of the reader's countries only.
+        $this->countries->readAsTheEmployee(request: $request, admin: auth('admin')->user(), subjects: []);
+
+        return view('admin-views.profiles.edit', $page + ['begun' => $goods->toBeginWith(requestString('add'))]);
     }
 
     public function update(ProfileRequest $request, PublicProfile $profile): RedirectResponse

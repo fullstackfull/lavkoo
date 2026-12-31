@@ -11,6 +11,7 @@ use App\Services\CustomerMessages\MessageRules;
 use App\Services\Marketing\MarketingConsentGate;
 use App\Services\Notification\OperatorMarkets;
 use App\Services\Platform\Policy;
+use App\Services\Staff\StaffCountryScope;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,7 +21,7 @@ use Illuminate\View\View;
 /** Which messages the shop sends to single customers by itself: a switch and a highest number for each, and what became of them. */
 class CustomerMessagesController extends Controller
 {
-    public function __construct(private readonly Policy $policy, private readonly OperatorMarkets $operator)
+    public function __construct(private readonly Policy $policy, private readonly OperatorMarkets $operator, private readonly StaffCountryScope $countries)
     {
     }
 
@@ -54,8 +55,10 @@ class CustomerMessagesController extends Controller
         return back();
     }
 
-    public function letter(MessageKind $kind, MessagePreview $preview): Mailable
+    public function letter(Request $request, MessageKind $kind, MessagePreview $preview): Mailable
     {
+        $this->countries->readAsTheEmployee(request: $request, admin: auth('admin')->user(), subjects: []);
+
         return $preview->of(kind: $kind);
     }
 }

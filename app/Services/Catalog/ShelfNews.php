@@ -3,7 +3,6 @@
 namespace App\Services\Catalog;
 
 use App\Events\ProductStockMoved;
-use App\Models\Product;
 use Throwable;
 
 /** The house hears of a shelf of its own that runs low, whoever moved it. The customers who wait for it are {@see \App\Services\CustomerMessages\StockCameBack}'s. */
@@ -16,7 +15,7 @@ final class ShelfNews
     public function heard(ProductStockMoved $moved): void
     {
         try {
-            $product = Product::withoutGlobalScopes()->find($moved->productId);
+            $product = $moved->product();
             if ($product === null || $product->product_type !== 'physical') {
                 return;
             }

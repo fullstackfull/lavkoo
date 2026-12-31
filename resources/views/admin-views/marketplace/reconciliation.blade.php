@@ -28,7 +28,7 @@
                         <small>{{ translate('looked_at') }} <span class="k-num">{{ $pair['checked'] }}</span></small>
                     </div>
                     <h3><span>{{ translateIfKnown($pair['sides'][1]) }}</span></h3>
-                    @foreach ($pair['differences'] as $find)
+                    @foreach ($seesEveryCountry ? $pair['differences'] : [] as $find)
                         @php
                             $written = fn ($figure): string => $find['currency'] ? amountWithCode($figure, $find['currency']) : (string) $figure;
                         @endphp

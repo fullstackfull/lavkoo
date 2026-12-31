@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Once;
 use Illuminate\Support\Sleep;
 use Tests\Support\BuildsRemoteOrders;
 use Tests\Support\BuildsSalesChannelSchema;
@@ -199,6 +200,8 @@ class SharedProviderStockTest extends TestCase
     {
         $this->channelOrder(2);
         Schema::drop('inventory_pools');
+        // A process asks once whether the tables are there, and an installation without them starts without them.
+        Once::flush();
 
         $this->assertSame(0, app(ChannelHoldsOnProviderStock::class)->unitsHeld(ProviderCode::TorodPoint, self::PRODUCT, '', now()));
     }

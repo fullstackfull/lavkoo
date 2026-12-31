@@ -192,8 +192,8 @@ class StockEventOutbox
     public function on(): bool
     {
         return (bool) config('sales_channels.stock.outbox.enabled', true)
-            && SalesChannelSchema::ready()
-            && Schema::hasTable('channel_stock_events');
+            && SalesChannelSchema::isInPlace()
+            && once(static fn (): bool => Schema::hasTable('channel_stock_events'));
     }
 
     private static function runId(): string

@@ -7,6 +7,7 @@ use App\Services\Platform\Policy;
 use App\Services\Privacy\ConsentRules;
 use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\OrderStorefrontSnapshot;
+use App\Services\Storefront\StorefrontCountry;
 use ArrayAccess;
 
 /**
@@ -78,7 +79,7 @@ final class WhenACancellationRefundsTheWallet
     /** @param array<string, mixed>|ArrayAccess<string, mixed> $order */
     public static function goesBackAsItWasPaid(array|ArrayAccess $order): bool
     {
-        return in_array(strtoupper((string) (($order[OrderStorefrontSnapshot::COLUMN] ?? null) ?: HomeCountry::code())), ConsentRules::ALWAYS_ASKED, true);
+        return ConsentRules::isFixedIn(StorefrontCountry::of((string) (($order[OrderStorefrontSnapshot::COLUMN] ?? null) ?: HomeCountry::code())));
     }
 
     /**

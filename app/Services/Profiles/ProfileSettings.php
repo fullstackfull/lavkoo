@@ -5,6 +5,7 @@ namespace App\Services\Profiles;
 use App\Models\Profile\ProfileSettingSheet;
 use App\Models\Profile\PublicProfile;
 use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Storefront\StorefrontCountry;
 use App\Services\Theme\StorefrontThemeResolver;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Cache;
@@ -109,7 +110,7 @@ class ProfileSettings
     {
         return array_filter([
             'store' => self::address('store'),
-            'store_market' => $country === '' ? null : self::address('store', country: $country),
+            'store_market' => $country === '' ? null : self::address('store', country: StorefrontCountry::of($country)),
             'theme' => $themeId === null ? null : self::address('theme', $themeId),
             'type' => $typeId === null ? null : self::address('type', $typeId),
             'profile' => $profile?->id === null ? null : self::address('profile', $profile->id),

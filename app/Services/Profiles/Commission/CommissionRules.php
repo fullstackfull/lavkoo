@@ -7,6 +7,7 @@ use App\Models\Profile\ProfileCommissionRule;
 use App\Models\Profile\PublicProfile;
 use App\Services\Profiles\ProfileRefusedException;
 use App\Services\Profiles\ProfileSettings;
+use App\Services\Storefront\StorefrontCountry;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -45,9 +46,12 @@ class CommissionRules
      * @param Collection<int, ProfileCommissionRule> $inForce {@see inForceAt()}
      * @param object{product_id: int, brand_id: int, categories: list<int>} $line
      * @param list<int> $lists the lists of this person that hold the product
+     * @param string|null $storefront the shop the line was sold in; an agreement names the country it stands in
      */
-    public function of(Collection $inForce, PublicProfile $profile, object $line, array $lists, ?string $country): ?ProfileCommissionRule
+    public function of(Collection $inForce, PublicProfile $profile, object $line, array $lists, ?string $storefront): ?ProfileCommissionRule
     {
+        $country = $storefront === null ? null : StorefrontCountry::of($storefront);
+
         return $inForce
             ->filter(static fn (ProfileCommissionRule $rule): bool => in_array($rule->profile_id, [null, $profile->id], true) && in_array($rule->storefront_country, ['', $country], true) && match ($rule->scope) {
                 'product' => $rule->scope_id === $line->product_id,

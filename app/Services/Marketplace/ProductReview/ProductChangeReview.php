@@ -185,7 +185,7 @@ class ProductChangeReview
     {
         $held->fill(['state' => $state, 'decided_at' => now(), 'decided_by' => auth('admin')->id()])->save();
         $product = Product::withoutGlobalScopes()->findOrFail($held->product_id);
-        $this->audit->recordOrFail(action: $action, subject: $product, before: $before, after: $after);
+        $this->audit->recordOrFail(action: $action, subject: $product, before: $before, after: $after, country: $product->storefront_country ?? null);
 
         return $product;
     }
