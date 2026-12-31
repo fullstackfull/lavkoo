@@ -43,7 +43,7 @@ trait SavesProductsAsASeller
 
         return match ($door) {
             'panel' => $this->asSeller()->post("/vendor/products/update/$id", $language + $common),
-            'v3' => $this->withToken(WholeShop::SHOP_TOKEN)->putJson("/api/v3/seller/products/update/$id", array_map(json_encode(...), $language + $lists + ['images' => $pictures]) + $common + ['thumbnail' => 'card.webp']),
+            'v3' => $this->withToken(WholeShop::SHOP_TOKEN)->putJson("/api/v3/seller/products/update/$id", array_map(json_encode(...), $language + array_diff_key($lists, $common) + ['images' => $pictures]) + $common + ['thumbnail' => 'card.webp']),
             'v2' => $this->withToken(WholeShop::SHOP_TOKEN)->putJson("/api/v2/seller/products/update/$id", $language + $common + $lists + ['images' => array_column($pictures, 'image_name'), 'thumbnail' => 'card.webp', 'purchase_price' => 5]),
         };
     }
@@ -59,7 +59,7 @@ trait SavesProductsAsASeller
 
         $answer = match ($door) {
             'panel' => $this->asSeller()->post('/vendor/products/add', $language + $common + ['existing_thumbnail' => 'new.webp', 'existing_images' => ['new.webp']]),
-            'v3' => $this->withToken(WholeShop::SHOP_TOKEN)->postJson('/api/v3/seller/products/add', array_map(json_encode(...), $language + $lists + ['images' => $pictures]) + $common + ['thumbnail' => 'new.webp']),
+            'v3' => $this->withToken(WholeShop::SHOP_TOKEN)->postJson('/api/v3/seller/products/add', array_map(json_encode(...), $language + array_diff_key($lists, $common) + ['images' => $pictures]) + $common + ['thumbnail' => 'new.webp']),
             'v2' => $this->withToken(WholeShop::SHOP_TOKEN)->postJson('/api/v2/seller/products/add', $language + $common + $lists + ['images' => ['new.webp'], 'thumbnail' => 'new.webp', 'purchase_price' => 5]),
             'the sheet' => $this->asSeller()->post('/vendor/products/bulk-import', ['products_file' => $this->sheetOf($common)]),
         };

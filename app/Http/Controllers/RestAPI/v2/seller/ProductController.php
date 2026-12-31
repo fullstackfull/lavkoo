@@ -33,6 +33,7 @@ use App\Services\Catalogue\ProductMoneyUnit;
 use App\Services\Catalog\TheDiscountAProductFormPosts;
 use App\Services\Catalog\TheLocaleListAProductFormPosts;
 use App\Services\Catalog\ProductVariantSku;
+use App\Services\Catalog\WhatACategoryAsksOfAProduct;
 use App\Services\Catalog\TheVariantsASellerFormPosts;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -215,6 +216,7 @@ class ProductController extends Controller
         ]);
 
         app(ProductVariantSku::class)->guard(validator: $validator, request: $request, country: $codeScope->countryOfNewProduct(addedBy: 'seller'));
+        app(WhatACategoryAsksOfAProduct::class)->guard(validator: $validator, request: $request);
 
         $brand_setting = getWebConfig(name: 'product_brand');
         if ($brand_setting && empty($request->brand_id)) {
@@ -478,6 +480,7 @@ class ProductController extends Controller
         ]);
 
         app(ProductVariantSku::class)->guard(validator: $validator, request: $request, country: $codeScope->countryOfProduct($product), ignoreProductId: (int) $product->id);
+        app(WhatACategoryAsksOfAProduct::class)->guard(validator: $validator, request: $request, productId: (int) $product->id);
 
         $brand_setting = getWebConfig(name: 'product_brand');
         if ($brand_setting && empty($request->brand_id)) {

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Marketplace;
 
+use App\Exceptions\AProductLacksWhatItsCategoryAsksForException;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeProductsToStaffCountries;
 use App\Models\ProductModerationEvent;
@@ -58,12 +59,18 @@ class ProductModerationController extends BaseController
             'note' => 'nullable|string|max:2000',
         ]);
 
-        $event = match ($validated['action']) {
-            'approved' => $this->moderation->approve($validated['product_id'], $validated['note'] ?? null),
-            'rejected' => $this->moderation->reject($validated['product_id'], $validated['reason_codes'] ?? [], $validated['note'] ?? null),
-            'needs_changes' => $this->moderation->needsChanges($validated['product_id'], $validated['reason_codes'] ?? [], $validated['note'] ?? null),
-            'suspended' => $this->moderation->suspend($validated['product_id'], $validated['reason_codes'] ?? [], $validated['note'] ?? null),
-        };
+        try {
+            $event = match ($validated['action']) {
+                'approved' => $this->moderation->approve($validated['product_id'], $validated['note'] ?? null),
+                'rejected' => $this->moderation->reject($validated['product_id'], $validated['reason_codes'] ?? [], $validated['note'] ?? null),
+                'needs_changes' => $this->moderation->needsChanges($validated['product_id'], $validated['reason_codes'] ?? [], $validated['note'] ?? null),
+                'suspended' => $this->moderation->suspend($validated['product_id'], $validated['reason_codes'] ?? [], $validated['note'] ?? null),
+            };
+        } catch (AProductLacksWhatItsCategoryAsksForException $lacks) {
+            ToastMagic::error($lacks->getMessage());
+
+            return back();
+        }
 
         if (!$event) {
             ToastMagic::error(translate('product_not_found'));

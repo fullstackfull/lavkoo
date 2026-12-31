@@ -17,6 +17,7 @@ use App\Http\Requests\Concerns\RefusesWhatBothProductFormsRefuse;
 use App\Services\Catalog\CostOfTheGoods;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Catalog\ProductVariantSku;
+use App\Services\Catalog\WhatACategoryAsksOfAProduct;
 use App\Services\Catalogue\PostedProductFigures;
 use App\Services\Marketplace\ShelfCountedByHand;
 
@@ -140,6 +141,7 @@ class ProductUpdateRequest extends FormRequest
             function (Validator $validator) {
                 $this->validateBrandEntitlement($validator);
                 $this->refuseVariantSkusAlreadyInUse($validator);
+                app(WhatACategoryAsksOfAProduct::class)->refuse(validator: $validator, request: $this, productId: (int) $this->route('id'));
 
                 $this->refuseADescriptionThatIsOnlyMarkup($validator);
 

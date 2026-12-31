@@ -1,10 +1,10 @@
 {{-- One category on its branch, the rules it has of its own as leaves, and the form that changes them. $gov: its rules, or nothing. --}}
 @php
+    $asked = $attributes->whereIn('id', array_filter($gov?->required_attributes ?? [], is_int(...)));
     $leaves = array_filter([
         $gov?->requires_moderation ? translate('every_product_is_looked_at_before_it_is_sold') : null,
-        $gov?->tax_class ? translate('tax_class') . ': ' . $gov->tax_class : null,
-        $gov?->required_attributes ? translate('a_product_must_say') . ': ' . sideBySide($gov->required_attributes) : null,
-        $gov?->shipping_restricted ? translate('shipping_restricted') . ($gov->restriction_note ? ': ' . $gov->restriction_note : '') : null,
+        $asked->isNotEmpty() ? translate('a_product_must_say') . ': ' . sideBySide($asked->pluck('name')->all()) : null,
+        $gov?->shipping_restricted ? translate('they_leave_the_country_only_with_a_permit') . ($gov->restriction_note ? ': ' . $gov->restriction_note : '') : null,
     ]);
     $hasItsOwn = $leaves || $gov?->return_window_days !== null;
 @endphp
@@ -37,14 +37,17 @@
             <x-k.field :label="translate('return_window_days')" :for="'rw-' . $category->id">
                 <input type="number" min="0" max="3650" class="form-control" id="rw-{{ $category->id }}" name="return_window_days" value="{{ $gov?->return_window_days }}" placeholder="{{ translate('inherit') }} ({{ $globalReturnDays }})">
             </x-k.field>
-            <x-k.field :label="translate('tax_class')" :for="'tc-' . $category->id">
-                <input type="text" class="form-control" id="tc-{{ $category->id }}" name="tax_class" maxlength="60" value="{{ $gov?->tax_class }}" placeholder="{{ translate('standard') }}">
-            </x-k.field>
-            <x-k.field class="is-wide" :label="translate('required_attributes_comma_separated')" :for="'ra-' . $category->id">
-                <input type="text" class="form-control" id="ra-{{ $category->id }}" name="required_attributes" maxlength="2000" value="{{ collect($gov?->required_attributes ?? [])->implode(', ') }}" placeholder="strength, volume, brand">
-            </x-k.field>
+            @if ($attributes->isNotEmpty())
+                <fieldset class="k-asks is-wide">
+                    <legend>{{ translate('a_product_must_say') }}</legend>
+                    <p>{{ translate('a_new_product_without_these_is_not_saved_and_not_approved') }}</p>
+                    @foreach ($attributes as $attribute)
+                        <label><input type="checkbox" class="visually-hidden" name="required_attributes[]" value="{{ $attribute->id }}" @checked($asked->contains('id', $attribute->id))><span><bdi>{{ $attribute->name }}</bdi></span></label>
+                    @endforeach
+                </fieldset>
+            @endif
             <label class="k-yesno is-wide"><b>{{ translate('always_moderate_products_here') }}</b><input type="checkbox" class="k-switch" name="requires_moderation" value="1" {{ $gov?->requires_moderation ? 'checked' : '' }}></label>
-            <label class="k-yesno is-wide"><b>{{ translate('shipping_restricted') }}</b><input type="checkbox" class="k-switch" name="shipping_restricted" value="1" {{ $gov?->shipping_restricted ? 'checked' : '' }}></label>
+            <label class="k-yesno is-wide"><span><b>{{ translate('they_leave_the_country_only_with_a_permit') }}</b><small>{{ translate('the_permit_is_written_down_with_the_countries_a_product_may_be_sent_to') }}</small></span><input type="checkbox" class="k-switch" name="shipping_restricted" value="1" {{ $gov?->shipping_restricted ? 'checked' : '' }}></label>
             <x-k.field class="is-wide" :label="translate('shipping_restriction_note')" :for="'rn-' . $category->id">
                 <input type="text" class="form-control" id="rn-{{ $category->id }}" name="restriction_note" maxlength="512" value="{{ $gov?->restriction_note }}">
             </x-k.field>

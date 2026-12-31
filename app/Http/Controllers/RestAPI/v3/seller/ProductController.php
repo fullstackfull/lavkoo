@@ -78,6 +78,7 @@ use App\Services\Catalog\TheVariantsASellerFormPosts;
 use App\Services\Catalog\TheDiscountAProductFormPosts;
 use App\Services\Catalog\TheLocaleListAProductFormPosts;
 use App\Services\Catalog\ProductVariantSku;
+use App\Services\Catalog\WhatACategoryAsksOfAProduct;
 use App\Services\Catalog\UploadsAnInstallationWillTake;
 
 class ProductController extends Controller
@@ -675,6 +676,7 @@ class ProductController extends Controller
         ]);
 
         app(ProductVariantSku::class)->guard(validator: $validator, request: $request, country: $codeScope->countryOfNewProduct(addedBy: 'seller'));
+        app(WhatACategoryAsksOfAProduct::class)->guard(validator: $validator, request: $request);
 
         $validator->after($this->brandClaimGuard($request, $seller));
         $validator->after($this->marketGuard());
@@ -1061,6 +1063,7 @@ class ProductController extends Controller
         ]);
 
         app(ProductVariantSku::class)->guard(validator: $validator, request: $request, country: $codeScope->countryOfProduct($product), ignoreProductId: (int) $product->id);
+        app(WhatACategoryAsksOfAProduct::class)->guard(validator: $validator, request: $request, productId: (int) $product->id);
 
         $validator->after($this->brandClaimGuard($request, $seller));
         $validator->after(static function (ValidatorInstance $validator) use ($product, $request): void {

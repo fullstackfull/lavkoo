@@ -25,6 +25,7 @@ use App\Contracts\Repositories\TranslationRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Contracts\Repositories\WishlistRepositoryInterface;
 use App\Enums\PagedList;
+use App\Exceptions\AProductLacksWhatItsCategoryAsksForException;
 use App\Exports\ProductListExport;
 use App\Exports\RestockProductListExport;
 use App\Http\Controllers\BaseController;
@@ -1200,8 +1201,12 @@ class ProductController extends BaseController
         $product = $this->productRepo->getFirstWhereWithoutGlobalScope(params: ['id' => $request['id']]);
         $isWaiting = (int) $product['request_status'] === 0;
         // An approval ends a suspension and is written down, like the one of the moderation. A shop without its table approves as before.
-        if (!$isWaiting || app(ProductModerationService::class)->approve(productId: $product['id']) === null) {
-            $this->productRepo->update(id: $request['id'], data: ['request_status' => (int) $isWaiting]);
+        try {
+            if (!$isWaiting || app(ProductModerationService::class)->approve(productId: $product['id']) === null) {
+                $this->productRepo->update(id: $request['id'], data: ['request_status' => (int) $isWaiting]);
+            }
+        } catch (AProductLacksWhatItsCategoryAsksForException $lacks) {
+            return response()->json(['message' => $lacks->getMessage(), 'refused' => true], 422);
         }
         $this->sellerOfAProduct->tell(product: $product, key: TheSellerOfAProduct::APPROVED);
         return response()->json(['message' => translate('product_request_approved') . '.']);

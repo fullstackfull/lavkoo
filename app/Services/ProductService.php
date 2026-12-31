@@ -6,6 +6,7 @@ namespace App\Services;
 use App\Events\RestockProductNotificationEvent;
 use App\Models\Color;
 use App\Services\Marketplace\ProductReview\ProductChangeReview;
+use App\Services\Catalog\WhatACategoryAsksOfAProduct;
 use App\Services\Marketplace\ProductReview\WhatIsLookedAt;
 use App\Services\Catalog\BulkImportCountry;
 use App\Services\Catalog\ProductSheet;
@@ -851,6 +852,14 @@ class ProductService
         return $code;
     }
 
+    /** A sheet names no attributes, so a product whose category asks for some waits until it has them. */
+    private function firstStateOfALine(array $line): int
+    {
+        return app(WhatACategoryAsksOfAProduct::class)->missingOf(categoryId: $line['category_id'], attributes: []) !== []
+            ? 0
+            : app(WhatIsLookedAt::class)->firstState([$line['category_id'], $line['sub_category_id'], $line['sub_sub_category_id']]);
+    }
+
     /**
      * A typed amount as its row stores it: in the money of the market the row is in, which is the one in force on the forms and the one named
      * here for a sheet, whose rows all land in one country whichever screen sent it.
@@ -952,7 +961,7 @@ class ProductService
                 'images' => json_encode(['def.png']),
                 'thumbnail' => $thumbnail,
                 'status' => $addedBy == 'admin' && $collection['status'] == 1 ? 1 : 0,
-                'request_status' => $addedBy == 'admin' ? 1 : app(WhatIsLookedAt::class)->firstState([$collection['category_id'], $collection['sub_category_id'], $collection['sub_sub_category_id']]),
+                'request_status' => $addedBy == 'admin' ? 1 : $this->firstStateOfALine(line: $collection),
                 'colors' => json_encode([]),
                 'attributes' => json_encode([]),
                 'choice_options' => json_encode([]),

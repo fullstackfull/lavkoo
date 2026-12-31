@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Services\Catalog\CostOfTheGoods;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Catalog\ProductVariantSku;
+use App\Services\Catalog\WhatACategoryAsksOfAProduct;
 use App\Services\Storefront\ProductCountry;
 use App\Traits\ResponseHandler;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -144,6 +145,7 @@ class ProductAddRequest extends Request
                 $this->refuseAProductOfNoMarket($validator);
                 $this->validateBrandEntitlement($validator);
                 $this->refuseVariantSkusAlreadyInUse($validator);
+                app(WhatACategoryAsksOfAProduct::class)->refuse(validator: $validator, request: $this);
 
                 $this->refuseADescriptionThatIsOnlyMarkup($validator);
 
