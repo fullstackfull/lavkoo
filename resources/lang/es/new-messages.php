@@ -21599,4 +21599,12 @@ return [
 	'rule_apps_fault_traces' => 'Permitir que la aplicación diga en qué parte de su código falló',
 	'the_app_of_the_customers' => 'La aplicación de los clientes',
 	'only_the_place_in_the_code_is_sent_never_words_names_or_the_phone_and_only_for_a_customer_who_agreed_to_being_measured' => 'Solo se envía el lugar del código, nunca palabras, nombres ni qué teléfono era, y solo de un cliente que aceptó la medición',
+	'how_the_search_understands_words' => 'Cómo entiende el buscador las palabras',
+	'what_did_they_mean' => '¿Qué querían decir?',
+	'the_word_this_shop_uses_for_it' => 'La palabra que usa esta tienda',
+	'words_that_mean_the_same' => 'Palabras que significan lo mismo',
+	'one_line_for_each_group_with_an_equals_sign_between_the_words' => 'Una línea por grupo, con = entre las palabras',
+	'forgive_one_wrong_letter' => 'Perdonar una letra equivocada',
+	'only_where_the_word_as_it_was_typed_finds_nothing' => 'Solo cuando la palabra tal como se escribió no encuentra nada',
+	'the_search_goes_by_these_words_now' => 'El buscador ya usa estas palabras',
 ];

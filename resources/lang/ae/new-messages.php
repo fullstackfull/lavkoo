@@ -31997,4 +31997,12 @@ return [
 	'rule_apps_fault_traces' => 'اسمح للتطبيق أن يذكر الموضع الذي تعطل فيه من برمجته',
 	'the_app_of_the_customers' => 'تطبيق الزبائن',
 	'only_the_place_in_the_code_is_sent_never_words_names_or_the_phone_and_only_for_a_customer_who_agreed_to_being_measured' => 'يُرسل موضع العطل في البرمجة فقط، ولا تُرسل كلمات ولا أسماء ولا هوية الهاتف، ولا يُرسل شيء إلا عن زبون وافق على القياس',
+	'how_the_search_understands_words' => 'كيف يفهم البحث الكلمات',
+	'what_did_they_mean' => 'ماذا كانوا يقصدون؟',
+	'the_word_this_shop_uses_for_it' => 'الكلمة التي يستعملها هذا المتجر لها',
+	'words_that_mean_the_same' => 'كلمات لها المعنى نفسه',
+	'one_line_for_each_group_with_an_equals_sign_between_the_words' => 'سطر لكل مجموعة، وبين الكلمات علامة =',
+	'forgive_one_wrong_letter' => 'التسامح مع حرف واحد خاطئ',
+	'only_where_the_word_as_it_was_typed_finds_nothing' => 'فقط حين لا تجد الكلمة كما كُتبت شيئاً',
+	'the_search_goes_by_these_words_now' => 'صار البحث يعمل بهذه الكلمات',
 ];

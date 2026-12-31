@@ -14273,4 +14273,12 @@ return [
 	'rule_apps_fault_traces' => 'ऐप को बताने दें कि उसके कोड में खराबी कहाँ आई',
 	'the_app_of_the_customers' => 'ग्राहकों का ऐप',
 	'only_the_place_in_the_code_is_sent_never_words_names_or_the_phone_and_only_for_a_customer_who_agreed_to_being_measured' => 'केवल कोड की जगह भेजी जाती है, शब्द, नाम या फ़ोन की पहचान कभी नहीं, और केवल उस ग्राहक के लिए जिसने मापन की सहमति दी है',
+	'how_the_search_understands_words' => 'खोज शब्दों को कैसे समझती है',
+	'what_did_they_mean' => 'उनका क्या मतलब था?',
+	'the_word_this_shop_uses_for_it' => 'इसके लिए यह दुकान जो शब्द इस्तेमाल करती है',
+	'words_that_mean_the_same' => 'एक ही अर्थ वाले शब्द',
+	'one_line_for_each_group_with_an_equals_sign_between_the_words' => 'हर समूह के लिए एक पंक्ति, शब्दों के बीच =',
+	'forgive_one_wrong_letter' => 'एक गलत अक्षर को माफ़ करना',
+	'only_where_the_word_as_it_was_typed_finds_nothing' => 'केवल तब जब लिखा गया शब्द कुछ न ढूँढे',
+	'the_search_goes_by_these_words_now' => 'खोज अब इन शब्दों के अनुसार चलती है',
 ];

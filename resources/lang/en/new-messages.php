@@ -25119,4 +25119,12 @@ return [
 	'rule_apps_fault_traces' => 'Let the app say where in its code it broke',
 	'the_app_of_the_customers' => 'The app of the customers',
 	'only_the_place_in_the_code_is_sent_never_words_names_or_the_phone_and_only_for_a_customer_who_agreed_to_being_measured' => 'Only the place in the code is sent, never words, names or which phone it was, and only for a customer who agreed to being measured',
+	'how_the_search_understands_words' => 'How the search understands words',
+	'what_did_they_mean' => 'What did they mean?',
+	'the_word_this_shop_uses_for_it' => 'The word this shop uses for it',
+	'words_that_mean_the_same' => 'Words that mean the same',
+	'one_line_for_each_group_with_an_equals_sign_between_the_words' => 'One line for each group, with = between the words',
+	'forgive_one_wrong_letter' => 'Forgive one wrong letter',
+	'only_where_the_word_as_it_was_typed_finds_nothing' => 'Only where the word as it was typed finds nothing',
+	'the_search_goes_by_these_words_now' => 'The search goes by these words now',
 ];

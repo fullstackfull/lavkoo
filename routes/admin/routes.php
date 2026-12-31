@@ -380,6 +380,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             // live link out of service. Neither belongs behind a URL a browser can prefetch.
             Route::post('campaign', 'storeCampaign')->name('campaign.store');
             Route::post('campaign/{id}/toggle', 'toggleCampaign')->name('campaign.toggle')->whereNumber('id');
+            Route::post('search-words', [\App\Http\Controllers\Admin\Telemetry\SearchWordsController::class, 'update'])->name('search-words');
             Route::get('{section}', 'index')->name('section');
         });
 

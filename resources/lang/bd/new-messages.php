@@ -14422,4 +14422,12 @@ return [
 	'rule_apps_fault_traces' => 'অ্যাপটি তার কোডের কোথায় ভেঙেছে তা জানাতে দিন',
 	'the_app_of_the_customers' => 'গ্রাহকদের অ্যাপ',
 	'only_the_place_in_the_code_is_sent_never_words_names_or_the_phone_and_only_for_a_customer_who_agreed_to_being_measured' => 'শুধু কোডের জায়গাটি পাঠানো হয়, কখনও কথা, নাম বা কোন ফোন তা নয়, এবং কেবল সেই গ্রাহকের জন্য যিনি পরিমাপে সম্মত হয়েছেন',
+	'how_the_search_understands_words' => 'অনুসন্ধান কীভাবে শব্দ বোঝে',
+	'what_did_they_mean' => 'তারা কী বোঝাতে চেয়েছিল?',
+	'the_word_this_shop_uses_for_it' => 'এই দোকান এর জন্য যে শব্দ ব্যবহার করে',
+	'words_that_mean_the_same' => 'একই অর্থের শব্দ',
+	'one_line_for_each_group_with_an_equals_sign_between_the_words' => 'প্রতিটি দলের জন্য এক লাইন, শব্দগুলোর মাঝে =',
+	'forgive_one_wrong_letter' => 'একটি ভুল অক্ষর মেনে নেওয়া',
+	'only_where_the_word_as_it_was_typed_finds_nothing' => 'শুধু যখন লেখা শব্দটি কিছুই খুঁজে পায় না',
+	'the_search_goes_by_these_words_now' => 'অনুসন্ধান এখন এই শব্দগুলো অনুযায়ী চলে',
 ];
