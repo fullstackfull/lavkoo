@@ -95,7 +95,7 @@ final class CartReminderChannels
                 'type' => 'notification',
                 'opens' => 'cart',
                 'page' => $link,
-                'link' => $link,
+                'told_when_opened' => $link,
                 'storefront' => (string) $storefront,
             ],
         ));

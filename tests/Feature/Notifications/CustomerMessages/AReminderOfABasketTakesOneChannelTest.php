@@ -36,7 +36,7 @@ class AReminderOfABasketTakesOneChannelTest extends CustomerMessagesTestCase
         $this->assertSame([[], []], [$this->pushesTo($silent), $this->emailsTo($silent)]);
         $this->assertSame(2, AbandonedCartReminder::query()->count());
 
-        $this->getJson($said['link'])->assertNoContent();
+        $this->getJson($said['told_when_opened'])->assertNoContent();
         $this->assertNotNull(AbandonedCartReminder::query()->where('customer_id', $agreed->id)->sole()->clicked_at);
     }
 

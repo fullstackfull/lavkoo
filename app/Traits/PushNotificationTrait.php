@@ -511,7 +511,7 @@ trait PushNotificationTrait
         ];
 
         // Said only where there is something to say: an app that never heard of a key is sent the message it always was.
-        foreach (['storefront', 'product_id', 'slug', 'status', 'opens', 'link'] as $key) {
+        foreach (['storefront', 'product_id', 'slug', 'status', 'opens', 'told_when_opened'] as $key) {
             if (isset($data[$key]) && (string) $data[$key] !== '') {
                 $deviceData[$key] = (string) $data[$key];
             }

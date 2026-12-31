@@ -2872,8 +2872,12 @@
             "told_at"
         ],
         "relies_on": {
-            "restock_product_customers": [],
-            "restock_products": []
+            "restock_product_customers": [
+                "restock_product_id"
+            ],
+            "restock_products": [
+                "product_id"
+            ]
         },
         "changes_structure": true,
         "may_add_nothing": null

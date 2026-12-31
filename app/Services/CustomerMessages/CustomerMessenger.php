@@ -213,7 +213,7 @@ final class CustomerMessenger
             'image' => $draft->image,
             'type' => 'notification',
             'page' => $draft->link,
-            'link' => $draft->link,
+            'told_when_opened' => $draft->link,
             'storefront' => $isInAShop ? (string) $message->market : '',
         ]);
     }

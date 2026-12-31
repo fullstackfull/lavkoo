@@ -1314,7 +1314,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::post('changes/{change}/send-back', 'sendBack')->whereNumber('change')->name('send-back');
             Route::post('changes/{change}/look', 'look')->whereNumber('change')->name('look');
         });
-        Route::controller(ProfileCompareController::class)->prefix('compared')->name('compared.')->group(function () {
+        Route::controller(ProfileCompareController::class)->prefix('comparison')->name('compared.')->group(function () {
             Route::get('/', 'index')->name('index');
             Route::post('export', 'export')->name('export');
         });
