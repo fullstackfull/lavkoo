@@ -176,8 +176,8 @@ class CiStrictModeCoverageIsDeclaredTest extends TestCase
             'must_not_say' => "->groupBy('legal_entity_id', DB::raw(\$currency))",
         ],
         'app/Services/ProductService.php' => [
-            'must_say' => "'sub_category_id' => (int) \$collection['sub_category_id'],",
-            'must_not_say' => "'sub_category_id' => \$collection['sub_category_id'],",
+            'must_say' => "'sub_category_id' => (int) \$levels[1],",
+            'must_not_say' => "'sub_category_id' => \$levels[1],",
         ],
     ];
 
