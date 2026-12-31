@@ -5,7 +5,7 @@
         @foreach ($products as $product)
             <li class="ml-reveal">
                 <a class="ml-plist__row" href="{{ route('product', $product->slug) }}">
-                    <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}" alt="" width="84" height="96" loading="lazy" decoding="async">
+                    <img {{ sizedPicture(getStorageImages(path: $product->thumbnail_full_url, type: 'product'), sizes: '84px') }} alt="" width="84" height="96" loading="lazy" decoding="async">
                     <span class="ml-plist__body">
                         <b>{{ $product->name }}</b>
                         @if (getOverallRating($product->reviews)[0] > 0)

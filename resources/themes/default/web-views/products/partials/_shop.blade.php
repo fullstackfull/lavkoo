@@ -7,7 +7,7 @@
                 @if ($value['status'] == 1 && !empty($value['title']))
                     <li>
                         @if (!empty($value['image']))
-                            <img src="{{ getStorageImages(path: imagePathProcessing(imageData: $value['image'], path: 'company-reliability'), type: 'source', source: 'public/assets/front-end/img' . '/' . $value['item'] . '.png') }}" alt="" width="30" height="30" loading="lazy">
+                            <img {{ sizedPicture(getStorageImages(path: imagePathProcessing(imageData: $value['image'], path: 'company-reliability'), type: 'source', source: 'public/assets/front-end/img' . '/' . $value['item'] . '.png'), sizes: '30px') }} alt="" width="30" height="30" loading="lazy">
                         @else
                             <x-lk.icon :name="['delivery_info' => 'truck', 'safe_payment' => 'lock', 'return_policy' => 'undo', 'authentic_product' => 'shield-check'][$value['item']] ?? 'check-circle'" size="28" />
                         @endif
@@ -23,7 +23,7 @@
             @if (isset($product->seller->shop))
                 <div class="lk-from">
                     <a class="lk-from__shop" href="{{ route('vendor-shop', ['slug' => $product?->seller?->shop->slug]) }}">
-                        <img src="{{ getStorageImages(path: $product?->seller?->shop->image_full_url, type: 'shop') }}" alt="" width="64" height="64" loading="lazy">
+                        <img {{ sizedPicture(getStorageImages(path: $product?->seller?->shop->image_full_url, type: 'shop'), sizes: '64px') }} alt="" width="64" height="64" loading="lazy">
                         <span>
                             <small>{{ translate('sold_by') }}</small>
                             <b dir="auto">{{ $product->seller->shop->name }}</b>
@@ -42,7 +42,7 @@
         @else
             <div class="lk-from">
                 <a class="lk-from__shop get-view-by-onclick" data-link="{{ route('vendor-shop', ['slug' => getInHouseShopConfig(key: 'slug')]) }}" href="{{ route('vendor-shop', ['slug' => getInHouseShopConfig(key: 'slug')]) }}">
-                    <img src="{{ getStorageImages(path: getInHouseShopConfig(key: 'image_full_url'), type: 'shop') }}" alt="" width="64" height="64" loading="lazy">
+                    <img {{ sizedPicture(getStorageImages(path: getInHouseShopConfig(key: 'image_full_url'), type: 'shop'), sizes: '64px') }} alt="" width="64" height="64" loading="lazy">
                     <span>
                         <small>{{ translate('sold_by') }}</small>
                         <b dir="auto">{{ getInHouseShopConfig(key: 'name') }}</b>

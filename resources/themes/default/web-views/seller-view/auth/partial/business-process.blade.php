@@ -11,7 +11,7 @@
                         <li>
                             <span class="lk-start__picture">
                                 @if (!empty($step?->image))
-                                    <img src="{{ getStorageImages(path: imagePathProcessing(imageData: $step->image, path: 'vendor-registration-setting'), type: 'product') }}" width="120" height="120" alt="" loading="lazy">
+                                    <img {{ sizedPicture(getStorageImages(path: imagePathProcessing(imageData: $step->image, path: 'vendor-registration-setting'), type: 'product'), sizes: '120px') }} width="120" height="120" alt="" loading="lazy">
                                 @else
                                     <x-lk.scene :name="$scene" :height="120" />
                                 @endif

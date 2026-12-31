@@ -11,7 +11,7 @@
             <h1>{{ nameForItsReaders($businessPage?->title) }}</h1>
             <div class="lk-told__picture">
                 @if (($businessPage?->banner_full_url['status'] ?? 404) == 200)
-                    <img src="{{ getStorageImages(path: $businessPage?->banner_full_url, type: 'business-page') }}" alt="" width="1240" height="420" fetchpriority="high">
+                    <img {{ sizedPicture(getStorageImages(path: $businessPage?->banner_full_url, type: 'business-page'), sizes: '(max-width: 767.98px) 100vw, 1240px') }} alt="" width="1240" height="420" fetchpriority="high">
                 @else
                     <x-lk.drawn wide :seed="(int) $businessPage?->id" />
                 @endif

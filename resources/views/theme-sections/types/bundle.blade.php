@@ -9,7 +9,7 @@
                 <input type="hidden" name="quantity" value="{{ max(1, (int) $product->minimum_order_qty) }}">
             </form>
             <a class="ml-bundle__item" href="{{ route('product', $product->slug) }}">
-                <span class="lk-arch"><img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}" alt="" width="240" height="300" loading="lazy" decoding="async"></span>
+                <span class="lk-arch"><img {{ sizedPicture(getStorageImages(path: $product->thumbnail_full_url, type: 'product'), sizes: '240px') }} alt="" width="240" height="300" loading="lazy" decoding="async"></span>
                 <span class="ml-bundle__name">{{ $product->name }}</span>
             </a>
             @if (!$loop->last)<span class="ml-bundle__plus" aria-hidden="true"><x-lk.icon name="plus" /></span>@endif

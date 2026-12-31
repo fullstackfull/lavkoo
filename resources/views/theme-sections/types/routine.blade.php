@@ -14,7 +14,7 @@
                     @include('theme-sections.partials.product-card', ['product' => $product, 'addToCart' => true, 'wishlisted' => $__wishlisted])
                 @else
                     <a class="lk-step__product" href="{{ route('product', $product->slug) }}">
-                        <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}" alt="" loading="lazy" width="56" height="56">
+                        <img {{ sizedPicture(getStorageImages(path: $product->thumbnail_full_url, type: 'product'), sizes: '56px') }} alt="" loading="lazy" width="56" height="56">
                         <span>{{ Str::limit($product->name, 60) }}</span><x-lk.icon name="chevron-end" directional />
                     </a>
                 @endif

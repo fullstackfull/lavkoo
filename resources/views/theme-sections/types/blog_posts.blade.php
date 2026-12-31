@@ -7,7 +7,7 @@
             $postUrl = \Illuminate\Support\Facades\Route::has('frontend.blog.details') && $post->slug ? route('frontend.blog.details', ['slug' => $post->slug]) : url('/');
         @endphp
         <a class="ml-post ml-reveal {{ $postStyle === 'featured' && $loop->first ? 'is-lead' : '' }}" data-delay="{{ $loop->index % 6 }}" href="{{ $postUrl }}">
-            <span class="ml-post__thumb">@if (($post->thumbnail_full_url['status'] ?? null) == 200)<img src="{{ $post->thumbnail_full_url['path'] }}" alt="" width="800" height="500" loading="lazy" decoding="async">@endif</span>
+            <span class="ml-post__thumb">@if (($post->thumbnail_full_url['status'] ?? null) == 200)<img {{ sizedPicture($post->thumbnail_full_url['path'], sizes: 'auto, (max-width: 767.98px) 100vw, 800px') }} alt="" width="800" height="500" loading="lazy" decoding="async">@endif</span>
             <span class="ml-post__body">
                 <b>{{ Str::limit($post->title, 90) }}</b>
                 @if ($post->publish_date)<small>{{ dateForItsReaders($post->publish_date, 'd M Y') }}</small>@endif

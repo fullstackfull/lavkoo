@@ -6,7 +6,7 @@
     @if ($as === 'rank')<b class="lk-tale__place" aria-hidden="true">{{ $place }}</b>@endif
     <div class="lk-tale__picture">
         @if (($blogItem?->thumbnail_full_url['status'] ?? 404) == 200)
-            <img src="{{ getStorageImages(path: $blogItem?->thumbnail_full_url, type: 'wide-banner') }}" alt="" width="800" height="500" @if ($as === 'lead') fetchpriority="high" @else loading="lazy" @endif decoding="async">
+            <img {{ sizedPicture(getStorageImages(path: $blogItem?->thumbnail_full_url, type: 'wide-banner'), sizes: '(max-width: 767.98px) 100vw, 800px') }} alt="" width="800" height="500" @if ($as === 'lead') fetchpriority="high" @else loading="lazy" @endif decoding="async">
         @else
             <x-lk.drawn :seed="(int) $blogItem?->id" />
         @endif

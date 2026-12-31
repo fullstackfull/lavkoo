@@ -84,6 +84,9 @@ class ScheduleDefinition
         // prevent. Where a worker does exist this sweep finds nothing.
         $schedule->command('seller:run-stuck-bulk-jobs')->everyMinute()->withoutOverlapping();
 
+        // The smaller copies of pictures uploaded before there were any, or by an import. A part each time, so a large shop is done within days and never held up.
+        $schedule->command('pictures:sizes')->everyTwoHours(40)->withoutOverlapping(60)->runInBackground();
+
         // Reconcile the storefront search index against the catalogue in case a bulk import bypassed the
         // model observer that keeps it fresh in realtime.
         $schedule->command('search:reindex-products')->weekly()->sundays()->at('04:00')->withoutOverlapping();

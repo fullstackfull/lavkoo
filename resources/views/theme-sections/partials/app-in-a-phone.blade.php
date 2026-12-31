@@ -20,7 +20,7 @@
         </div>
         <div class="ml-phone__sold">
             @foreach ($__sold as $product)
-                <span><img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}" alt="" width="130" height="130" loading="lazy"><small>{{ Str::limit($product->name, 26) }}</small><x-lk.price :now="getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'string')" size="small" /></span>
+                <span><img {{ sizedPicture(getStorageImages(path: $product->thumbnail_full_url, type: 'product'), sizes: '130px') }} alt="" width="130" height="130" loading="lazy"><small>{{ Str::limit($product->name, 26) }}</small><x-lk.price :now="getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'string')" size="small" /></span>
             @endforeach
         </div>
         <div class="ml-phone__foot">@foreach (['home', 'grid', 'search', 'heart', 'cart'] as $place)<i><x-lk.icon :name="$place" size="16" /></i>@endforeach</div>

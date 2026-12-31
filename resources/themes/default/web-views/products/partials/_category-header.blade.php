@@ -15,7 +15,7 @@
     @endphp
     <header @class(['lk-dept', 'has-photo' => $__banner])>
         @if ($__banner)
-            <span class="lk-dept__photo"><img loading="eager" fetchpriority="high" width="1200" height="400" src="{{ getStorageImages(path: $__banner->photo_full_url, type: 'banner') }}" alt=""></span>
+            <span class="lk-dept__photo"><img loading="eager" fetchpriority="high" width="1200" height="400" {{ sizedPicture(getStorageImages(path: $__banner->photo_full_url, type: 'banner'), sizes: '(max-width: 767.98px) 100vw, 1200px') }} alt=""></span>
         @endif
         <div class="lk-dept__said">
             <x-lk.trail :to="$__way + [$__department['name'] => null]" />

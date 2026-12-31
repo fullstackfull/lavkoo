@@ -10,11 +10,11 @@
     <span class="lk-front__name" dir="auto">{{ $vendorItem['name'] }}</span>
     <span class="lk-front__awning" aria-hidden="true"></span>
     <span class="lk-front__window">
-        @if ($__hasPhoto)<img src="{{ getStorageImages(path: $vendorItem->banner_full_url, type: 'shop-banner') }}" alt="" width="600" height="375" loading="lazy" decoding="async">
+        @if ($__hasPhoto)<img {{ sizedPicture(getStorageImages(path: $vendorItem->banner_full_url, type: 'shop-banner'), sizes: 'auto, (max-width: 767.98px) 100vw, 600px') }} alt="" width="600" height="375" loading="lazy" decoding="async">
         @else<span class="lk-front__bare"><x-lk.scene name="shelf" :height="150" /></span>@endif
         @if ($__shut)<span class="lk-front__shut">{{ $__shut }}</span>@endif
     </span>
-    <span class="lk-front__sign"><img src="{{ getStorageImages(path: $vendorItem->image_full_url, type: 'shop') }}" alt="" width="80" height="80" loading="lazy" decoding="async"></span>
+    <span class="lk-front__sign"><img {{ sizedPicture(getStorageImages(path: $vendorItem->image_full_url, type: 'shop'), sizes: '80px') }} alt="" width="80" height="80" loading="lazy" decoding="async"></span>
     <span class="lk-front__step">
         @if ($vendorItem['review_count'] > 0)<x-lk.stars :value="number_format($vendorItem['average_rating'],1)" :count="$vendorItem['review_count']" />@else<span>{{ translate('new_shop_without_reviews_yet') }}</span>@endif
         <span>{{ translate('products') }}: <bdi>{{ $vendorItem['products_count'] }}</bdi></span>

@@ -37,6 +37,6 @@
     @if ($__hasPicture)
         <{{ $__tag }} class="lk-head__picture" @if ($__tag === 'a') href="{{ $__link }}" @endif>@include('theme-sections.partials.picture', ['card' => $campaign, 'loading' => 'eager'])</{{ $__tag }}>
     @elseif ($__banner)
-        <div class="lk-head__picture"><img loading="eager" fetchpriority="high" src="{{ getStorageImages(path: $__banner->photo_full_url, type: 'banner') }}" alt="{{ $__banner['title'] ?: $__title }}"></div>
+        <div class="lk-head__picture"><img loading="eager" fetchpriority="high" {{ sizedPicture(getStorageImages(path: $__banner->photo_full_url, type: 'banner'), sizes: '(max-width: 767.98px) 100vw, 1200px') }} alt="{{ $__banner['title'] ?: $__title }}"></div>
     @endif
 </header>

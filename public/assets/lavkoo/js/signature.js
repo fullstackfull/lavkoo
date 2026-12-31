@@ -654,6 +654,7 @@
     const slides = (frame) => [...frame.querySelectorAll("img")];
     const fetchUpTo = (frame, last) => slides(frame).slice(0, last + 1).forEach((image) => {
         if (!image.dataset.lkSrc) return;
+        if (image.dataset.lkSrcset) image.srcset = image.dataset.lkSrcset;
         image.src = image.dataset.lkSrc;
         delete image.dataset.lkSrc;
     });
@@ -707,7 +708,9 @@
         if (picture.src === wanted) return;
         const loaded = new Image();
         loaded.onload = () => {
-            if (shade.getAttribute("aria-pressed") === String(chosen)) picture.src = wanted;
+            if (shade.getAttribute("aria-pressed") !== String(chosen)) return;
+            picture.removeAttribute("srcset");
+            picture.src = wanted;
         };
         loaded.src = wanted;
     });
