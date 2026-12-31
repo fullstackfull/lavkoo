@@ -35,7 +35,7 @@ class WholesaleController extends Controller
     {
         $said = $request->validate(WholesaleDoor::rules());
         try {
-            $this->door->ask(customer: auth('customer')->user(), said: $said);
+            $this->door->ask(customerId: (int) auth('customer')->id(), said: $said);
             Toastr::success(translate('your_request_was_sent_read_the_answer_here'));
         } catch (WholesaleRefusedException $refused) {
             Toastr::error($refused->getMessage());

@@ -36,7 +36,7 @@ class WholesaleController extends Controller
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], Response::HTTP_FORBIDDEN);
         }
         try {
-            $this->door->ask(customer: $request->user(), said: $validator->validated());
+            $this->door->ask(customerId: (int) $request->user()->id, said: $validator->validated());
         } catch (WholesaleRefusedException $refused) {
             return response()->json(['message' => $refused->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);
         }

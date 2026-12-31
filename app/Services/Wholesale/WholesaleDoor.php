@@ -71,19 +71,19 @@ final readonly class WholesaleDoor
     }
 
     /** @param array{business_name: string, business_number: string, note?: ?string} $said */
-    public function ask(User $customer, array $said): WholesaleRequest
+    public function ask(int $customerId, array $said): WholesaleRequest
     {
         if (!$this->settings->areOn()) {
             throw WholesaleRefusedException::because('wholesale_prices_are_not_offered_now');
         }
-        if ($this->wholesale->groupOf(customerId: $customer->id) !== null) {
+        if ($this->wholesale->groupOf(customerId: $customerId) !== null) {
             throw WholesaleRefusedException::because('you_buy_at_wholesale_prices_already');
         }
 
         try {
             return WholesaleRequest::query()->create([
-                'user_id' => $customer->id,
-                'waiting_for' => $customer->id,
+                'user_id' => $customerId,
+                'waiting_for' => $customerId,
                 'storefront_country' => $this->markets->stampFor(table: 'wholesale_requests'),
                 'business_name' => trim($said['business_name']),
                 'business_number' => trim($said['business_number']),

@@ -2,7 +2,6 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\User;
 use App\Services\Wholesale\WholesaleBuyer;
 use App\Services\Wholesale\WholesaleInAnAnswer;
 use App\Services\Wholesale\WholesaleSettings;
@@ -39,7 +38,8 @@ final readonly class SellAtTheCustomersPrices
         $this->buyer->isWhoeverIsSignedIn(whoIsSignedIn: static function () use ($request, $isTheApp): ?int {
             $customer = $isTheApp ? auth('api')->user() : Helpers::getCustomerInformation($request);
 
-            return $customer instanceof User ? (int) $customer->id : null;
+            // Whoever is signed in is an object of the model the guard is set up with, and a word when nobody is.
+            return is_object($customer) ? (int) $customer->id : null;
         });
         $answer = $next($request);
 
