@@ -62,6 +62,7 @@ class VendorShopOwnershipTest extends TestCase
 
         $this->rememberLanguageFiles();
         $this->buildCoreSchema();
+        Schema::table('reviews', static fn (Blueprint $table) => $table->integer('rating')->default(5));
         $this->buildVendorShopTables();
         $this->seedSellersAndShops();
 

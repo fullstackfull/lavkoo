@@ -220,7 +220,6 @@ trait BuildsFulfillmentSchema
             $t->unsignedBigInteger('product_id')->nullable();
             $t->unsignedBigInteger('delivery_man_id')->nullable();
             $t->unsignedBigInteger('customer_id')->nullable();
-            $t->integer('rating')->default(0);
             $t->boolean('status')->default(true);
             $t->timestamps();
         });
