@@ -4,7 +4,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** The sales the server tells to the houses the shop advertises with, and the key each of them gave for it. */
+/**
+ * The sales the server tells to the houses the shop advertises with, and the key each of them gave for it. No table fits: `orders` is kept for years while the marks of a
+ * browser have to be gone as soon as the sale is told, and `analytics_events` is thinned out by its age and knows nothing of who was told and how often it was tried.
+ */
 return new class extends Migration
 {
     public function up(): void

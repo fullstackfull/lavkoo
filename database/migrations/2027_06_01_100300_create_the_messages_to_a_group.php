@@ -4,7 +4,8 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** What the administration writes to a group of customers, and the group a coupon is for. What each person got is a row of `customer_messages`. */
+/** What the administration writes to a group of customers, and the group a coupon is for. What each person got is a row of `customer_messages`, which has no place for a text
+ * that waits for its hour, nor for how many were chosen and why some got nothing; `notifications` holds a push of the old kind and no group, channel or hour. */
 return new class extends Migration
 {
     public function up(): void

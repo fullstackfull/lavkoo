@@ -60,7 +60,7 @@ class AProductIsFollowedFromItsPartTest extends TestCase
 
         $this->assertSame('12|hero:b', DB::table('carts')->value('came_from'));
         $added = DB::table('analytics_events')->where('name', AnalyticsEvent::CART_ADDED)->first();
-        $this->assertSame(['section' => '12', 'experiment' => 'hero:b'], json_decode($added->properties, true));
+        $this->assertEquals(['section' => '12', 'experiment' => 'hero:b'], json_decode($added->properties, true), 'MySQL keeps the keys of a JSON column in its own order');
 
         $line = (array) DB::table('carts')->first();
         DB::table('orders')->insert([...(array) DB::table('orders')->first(), 'id' => 900]);
