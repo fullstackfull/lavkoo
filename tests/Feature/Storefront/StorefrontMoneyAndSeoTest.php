@@ -15,7 +15,6 @@ use App\Services\Storefront\StorefrontUrl;
 use App\Utils\BrandManager;
 use App\Utils\Convert;
 use App\Utils\Helpers;
-use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Blade;
@@ -872,7 +871,7 @@ class StorefrontMoneyAndSeoTest extends TestCase
     {
         $this->openSixMarkets();
 
-        $files = app(StorefrontSitemap::class)->files(at: CarbonImmutable::parse('2026-11-21T09:00:00+00:00'), stamp: 'now');
+        $files = app(StorefrontSitemap::class)->files(stamp: 'now');
 
         $this->assertSame(['sitemap-now-ae.xml', 'sitemap-now-kw.xml'], array_keys($files));
 
@@ -909,7 +908,7 @@ class StorefrontMoneyAndSeoTest extends TestCase
         config(['gcc.storefronts.landing_country' => 'KW']);
 
         $sitemap = app(StorefrontSitemap::class);
-        $files = $sitemap->files(at: CarbonImmutable::parse('2026-11-21T09:00:00+00:00'), stamp: 'now');
+        $files = $sitemap->files(stamp: 'now');
 
         $this->assertSame(['kuwaiti-serum', 'kuwaiti-balm'], $sitemap->defaultStorefrontSlugs());
         $this->assertSame(['sitemap-now-sa.xml', 'sitemap-now-ae.xml'], array_keys($files));
@@ -928,7 +927,7 @@ class StorefrontMoneyAndSeoTest extends TestCase
         $this->assertFalse($seo->isIndexable(country: 'QA'));
         $this->assertFalse($seo->isIndexable(country: 'OM'));
 
-        $files = app(StorefrontSitemap::class)->files(at: CarbonImmutable::now(), stamp: 'now');
+        $files = app(StorefrontSitemap::class)->files(stamp: 'now');
         $this->assertArrayNotHasKey('sitemap-now-qa.xml', $files);
 
         foreach ($files as $xml) {
@@ -1159,7 +1158,7 @@ class StorefrontMoneyAndSeoTest extends TestCase
                     type: 'discount',
                     result: 'string',
                 ),
-                'storefront_sitemaps' => array_keys(app(StorefrontSitemap::class)->files(at: CarbonImmutable::parse('2026-11-21T09:00:00+00:00'), stamp: 'now')),
+                'storefront_sitemaps' => array_keys(app(StorefrontSitemap::class)->files(stamp: 'now')),
                 'platform_sitemap_slugs' => app(StorefrontSitemap::class)->defaultStorefrontSlugs(),
             ];
         });

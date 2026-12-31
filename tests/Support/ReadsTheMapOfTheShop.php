@@ -12,6 +12,16 @@ trait ReadsTheMapOfTheShop
     /** The map the panel writes, without the walk through the pages of the shop. */
     private function mapOfTheShop(): string
     {
+        $this->nobodyWalks();
+        $file = storage_path('app/public/sitemap/' . app(PlatformSitemap::class)->write(isPublished: false));
+        $map = (string) file_get_contents($file);
+        unlink($file);
+
+        return $map;
+    }
+
+    private function nobodyWalks(): void
+    {
         Artisan::shouldReceive('call')->with('file:permission');
         $this->app->bind(SitemapGenerator::class, fn () => new class extends SitemapGenerator {
             public function __construct()
@@ -28,10 +38,5 @@ trait ReadsTheMapOfTheShop
                 return new Sitemap();
             }
         });
-        $file = storage_path('app/public/sitemap/' . app(PlatformSitemap::class)->write(isPublished: false));
-        $map = (string) file_get_contents($file);
-        unlink($file);
-
-        return $map;
     }
 }

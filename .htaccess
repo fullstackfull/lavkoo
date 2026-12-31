@@ -29,6 +29,8 @@
     RewriteCond %{QUERY_STRING} (^|&)v=[^&]
     RewriteCond %{REQUEST_FILENAME} -f
     RewriteRule (?i)\.(css|js|mjs|svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|eot)$ - [E=THE_ADDRESS_NAMES_ITS_VERSION:1]
+    # The map search engines read is answered by the application, which has the written one when a release has laid the empty file of the program over it
+    RewriteRule ^sitemap[a-z0-9-]*\.xml$ index.php [L]
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

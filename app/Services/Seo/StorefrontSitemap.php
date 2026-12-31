@@ -3,11 +3,13 @@
 namespace App\Services\Seo;
 
 use App\Contracts\Repositories\ProductRepositoryInterface;
+use App\Models\Product;
 use App\Models\ProductSeo;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Storefront\StorefrontUrl;
 use App\Services\Theme\LocalisedSettings;
 use Carbon\CarbonInterface;
+use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
@@ -47,13 +49,13 @@ final class StorefrontSitemap
      *
      * @return array<string, string> file name => sitemap XML
      */
-    public function files(CarbonInterface $at, string $stamp): array
+    public function files(string $stamp): array
     {
         $files = [];
 
         foreach ($this->countries() as $country) {
             $files['sitemap-' . $stamp . '-' . $this->urls->pathOf(country: $country) . '.xml'] = $this->xml->generate(
-                entries: $this->entriesOf(country: $country, at: $at),
+                entries: $this->entriesOf(country: $country),
             );
         }
 
@@ -80,16 +82,16 @@ final class StorefrontSitemap
      * What one storefront's sitemap holds: its own landing page and each of its own products, every address that storefront's own and
      * every entry grouped with the same page in the other live markets and languages.
      *
-     * @return list<array{loc: string, alternates: array<string, string>, lastmod: string, changefreq: string, priority: float}>
+     * @return list<array{loc: string, alternates: array<string, string>, lastmod: string|null, images: list<string>, changefreq: string, priority: float}>
      */
-    public function entriesOf(string $country, CarbonInterface $at): array
+    public function entriesOf(string $country): array
     {
         $languageCodes = LocalisedSettings::activeLocales();
         // Asked once for the whole file: whether each market may sell is a database question, and a catalogue has many products.
         $indexable = $this->seo->indexableCountries();
 
         // Every market has a landing page of its own, so every indexable market carries this one.
-        $entries = [$this->entry(url: route('home'), country: $country, languageCodes: $languageCodes, carriedBy: $indexable, at: $at)];
+        $entries = [$this->entry(url: route('home'), country: $country, languageCodes: $languageCodes, carriedBy: $indexable)];
 
         foreach ($this->productsOf(country: $country) as $product) {
             $slug = (string) ($product->slug ?? '');
@@ -105,7 +107,7 @@ final class StorefrontSitemap
                 // A product's page belongs to the markets whose catalogue holds it, which is not the same set as the markets that may
                 // be indexed: declaring the second would advertise this product to a market whose own shop cannot show it.
                 carriedBy: $this->seo->countriesCarrying(product: $product, countries: $indexable),
-                at: $at,
+                product: $product,
             );
         }
 
@@ -129,9 +131,10 @@ final class StorefrontSitemap
     }
 
     /**
-     * The address of each of those products, with the same page in every language its storefront presents, as the page itself names them.
+     * The address of each of those products, with the same page in every language its storefront presents, as the page itself names them, the day it was
+     * last changed and its pictures.
      *
-     * @return array<string, array<string, string>> address => hreflang => address in that language
+     * @return array<string, array{alternates: array<string, string>, changed: CarbonInterface|null, pictures: list<string>}> by address
      */
     public function defaultStorefrontProducts(): array
     {
@@ -139,12 +142,41 @@ final class StorefrontSitemap
         $languageCodes = LocalisedSettings::activeLocales();
         $products = [];
 
-        foreach ($this->defaultStorefrontSlugs() as $slug) {
-            $address = route('product', ['slug' => $slug]);
-            $products[$address] = $this->seo->alternates(url: $address, languageCodes: $languageCodes, carriedBy: [$market]);
+        foreach ($this->productsOf(country: $market)->filter(static fn (Product $product): bool => filled($product->slug)) as $product) {
+            $address = route('product', ['slug' => $product->slug]);
+            $products[$address] = [
+                'alternates' => $this->seo->alternates(url: $address, languageCodes: $languageCodes, carriedBy: [$market]),
+                'changed' => $product->updated_at,
+                'pictures' => $this->picturesOf($product),
+            ];
         }
 
         return $products;
+    }
+
+    /**
+     * @template Answer
+     *
+     * @param Closure(): Answer $asked
+     *
+     * @return Answer
+     */
+    public function inTheDefaultStorefront(Closure $asked): mixed
+    {
+        $resolver = StorefrontResolver::fromConfig();
+
+        return $resolver->contextOfRecordedCountry(countryCode: $resolver->landingStorefront())?->serve(callback: $asked) ?? $asked();
+    }
+
+    /** @return list<string> the pictures of a product that are there, the one it is known by first */
+    private function picturesOf(Product $product): array
+    {
+        return collect([$product->thumbnail_full_url, ...$product->images_full_url])
+            ->pluck('path')
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
     }
 
     /**
@@ -173,14 +205,15 @@ final class StorefrontSitemap
      * @param list<string> $languageCodes
      * @param list<string> $carriedBy the markets whose catalogue holds this page
      *
-     * @return array{loc: string, alternates: array<string, string>, lastmod: string, changefreq: string, priority: float}
+     * @return array{loc: string, alternates: array<string, string>, lastmod: string|null, images: list<string>, changefreq: string, priority: float}
      */
-    private function entry(string $url, string $country, array $languageCodes, array $carriedBy, CarbonInterface $at): array
+    private function entry(string $url, string $country, array $languageCodes, array $carriedBy, ?Product $product = null): array
     {
         return [
             'loc' => $this->urls->of(url: $url, country: $country),
             'alternates' => $this->seo->alternates(url: $url, languageCodes: $languageCodes, carriedBy: $carriedBy),
-            'lastmod' => $at->toAtomString(),
+            'lastmod' => $product?->updated_at?->toAtomString(),
+            'images' => $product === null ? [] : $this->picturesOf($product),
             'changefreq' => self::CHANGE_FREQUENCY,
             'priority' => self::PRIORITY,
         ];

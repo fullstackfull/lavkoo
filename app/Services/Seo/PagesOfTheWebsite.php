@@ -5,9 +5,12 @@ namespace App\Services\Seo;
 use App\Services\Localization\LanguageOfAnAddress;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 /**
  * What a page of the website is to a search engine: a page of the shop, which names its address and the same page in the other languages, or a page of one
@@ -42,6 +45,7 @@ final class PagesOfTheWebsite
 
     public function __construct(
         private readonly StorefrontSeo $storefront,
+        private readonly Router        $router,
     ) {
     }
 
@@ -93,6 +97,35 @@ final class PagesOfTheWebsite
             request: $request,
             page: $this->pageOfTheList($request),
         );
+    }
+
+    /** The same of an address nobody has opened, for the map of the shop: an address that leads to no page of the shop is no matter of this one. */
+    public function isKeptOutAt(string $address): bool
+    {
+        $request = $this->opened($address);
+
+        return $request !== null && $this->isKeptOutOfTheSearchEngines($request);
+    }
+
+    /** @return array<string, string> hreflang => address, as the head of the page at this address names them in the first market */
+    public function inEveryLanguage(string $address): array
+    {
+        $request = $this->opened($address);
+
+        return $request === null ? [] : $this->alternates(request: $request, given: $address);
+    }
+
+    private function opened(string $address): ?Request
+    {
+        $request = Request::create($address);
+        try {
+            $route = $this->router->getRoutes()->match($request);
+        } catch (HttpExceptionInterface) {
+            return null;
+        }
+        $request->setRouteResolver(static fn (): Route => $route);
+
+        return $request;
     }
 
     /** The row of the home is handed to every page that has none of its own. */

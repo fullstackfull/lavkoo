@@ -2,6 +2,17 @@
 
 @section('title', translate('Sitemap'))
 
+@php
+    $isWritten = $lastTime['is_written'] ?? null;
+    $wasWritten = isset($lastTime['written_at']) ? dateForItsReaders(date: $lastTime['written_at'], format: 'j F Y, g:i A') : null;
+    $wasWrittenBy = match ($lastTime['by'] ?? null) {
+        'by_hand' => translate('drawn_here_by_hand'),
+        'of_the_day' => translate('drawn_by_the_shop_itself'),
+        'uploaded' => translate('a_map_of_your_own_which_stays_until_you_draw_one'),
+        default => null,
+    };
+@endphp
+
 @section('content')
     <x-k.area name="system" />
     <div class="content container-fluid">
@@ -27,6 +38,12 @@
                     <span>{{ translate('an_xml_file_takes_the_place_of_the_published_one') }}</span>
                 </button>
             </div>
+            <x-k.facts lines class="mt-3" :items="[
+                [translate('the_map_robots_read_was_written'), $wasWritten ?? translate('not_yet_known')],
+                [translate('who_wrote_it'), $wasWrittenBy],
+                [translate('the_last_try'), $isWritten === null ? null : ($isWritten ? translate('the_map_was_written') : translate('it_failed_and_the_map_before_stays') . ' (' . dateForItsReaders(date: $lastTime['tried_at'], format: 'j F Y, g:i A') . ')')],
+                [translate('when_it_is_drawn_again'), ($lastTime['by'] ?? null) === 'uploaded' ? null : translate('every_night_by_the_shop_itself')],
+            ]" />
         </section>
 
         <section class="k-pane k-kept-words">

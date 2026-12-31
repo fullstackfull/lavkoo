@@ -84,6 +84,9 @@ class ScheduleDefinition
         // prevent. Where a worker does exist this sweep finds nothing.
         $schedule->command('seller:run-stuck-bulk-jobs')->everyMinute()->withoutOverlapping();
 
+        // The map search engines read. It walks every page of the shop, which takes minutes, so it does not hold up the minute it starts in.
+        $schedule->command('sitemap:write')->dailyAt('04:50')->withoutOverlapping(60)->runInBackground();
+
         // Reconcile the storefront search index against the catalogue in case a bulk import bypassed the
         // model observer that keeps it fresh in realtime.
         $schedule->command('search:reindex-products')->weekly()->sundays()->at('04:00')->withoutOverlapping();
