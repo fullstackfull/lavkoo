@@ -15,11 +15,13 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\Feature\Security\VendorPanelTestCase;
+use Tests\Support\BuildsAdminEmployees;
 use Tests\Support\FillsMissingTables;
 
 /** A list of more than a thousand lines is written behind the shop once the owner has it so, and is the very list its reader would have got. */
 class ALongListIsWrittenBehindTheShopTest extends VendorPanelTestCase
 {
+    use BuildsAdminEmployees;
     use FillsMissingTables;
 
     private const LIST = '/vendor/products/export-excel/approved';
@@ -146,6 +148,23 @@ class ALongListIsWrittenBehindTheShopTest extends VendorPanelTestCase
 
         DB::table('seller_roles')->update(['permissions' => '[]']);
         $this->signInAsStaff($staff)->get($address)->assertForbidden();
+    }
+
+    public function test_an_employee_of_the_platform_fetches_their_list_only_while_their_role_holds_it(): void
+    {
+        $this->longListsAreWrittenLater();
+        $employee = $this->employeeHolding(modules: ['catalog']);
+        $sheet = LongSheet::create([
+            'panel' => 'admin', 'user_id' => $employee->id, 'address' => url('/admin/products/export-excel/in-house?searchValue=cream'), 'address_hash' => 'a', 'lines' => 1001,
+            'status' => LongSheet::READY, 'name' => 'list.xlsx', 'path' => 'long-sheets/1-a',
+        ]);
+        Storage::disk('local')->put('long-sheets/1-a', 'sheet');
+        $fetch = fn () => $this->fillMissingTables(fn () => $this->actingAs($employee->fresh(), 'admin')->get(route('admin.long-sheets.download', ['id' => $sheet->id])));
+
+        $fetch()->assertOk();
+        DB::table('admin_roles')->where('id', $employee->admin_role_id)->update(['module_access' => json_encode(['orders'])]);
+        $this->app->forgetScopedInstances();
+        $fetch()->assertForbidden();
     }
 
     public function test_a_worker_is_handed_the_number_of_the_sheet_and_nothing_else(): void

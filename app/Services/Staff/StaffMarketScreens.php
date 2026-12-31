@@ -42,6 +42,8 @@ use App\Services\Storefront\StorefrontMarketRows;
 use App\Services\Storefront\StorefrontVisibility;
 use App\Services\Theme\StorefrontThemeResolver;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\Route as Routes;
 use Illuminate\Support\Str;
 use Modules\AI\app\Http\Controllers\Admin\AIProductController;
 
@@ -178,6 +180,18 @@ final class StaffMarketScreens
             self::DEFAULT_MARKET => $this->access->inCountry(admin: $admin, country: app(StorefrontMarketRows::class)->defaultCountry(), permissions: $modules),
             default => $this->access->everywhere(admin: $admin, permissions: $modules),
         };
+    }
+
+    /** The same question for an address of the panel that is not the one being opened, asked of every permission its route stands behind. */
+    public function opensTheAddress(string $address, mixed $admin): bool
+    {
+        $request = Request::create(uri: $address);
+        $route = Routes::getRoutes()->match($request);
+        $request->setRouteResolver(static fn (): Route => $route);
+
+        return collect($route->gatherMiddleware())
+            ->filter(static fn (mixed $gate): bool => is_string($gate) && str_starts_with($gate, 'module:'))
+            ->every(fn (string $gate): bool => $this->opens(request: $request, admin: $admin, modules: explode(',', Str::after($gate, 'module:'))));
     }
 
     /** @return string one of {@see SOME_COUNTRY}, {@see DEFAULT_MARKET} and {@see EVERY_COUNTRY} */

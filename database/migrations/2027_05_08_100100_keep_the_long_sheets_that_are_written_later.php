@@ -4,6 +4,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * The long lists the people of the panels asked for and fetch once they are written: what was asked, with which rights, and where the file waits.
+ * No table held it: a job of the queue is gone once it ran and tells its asker nothing, and the bulk jobs of the sellers change products and belong to a shop.
+ */
 return new class extends Migration
 {
     public function up(): void

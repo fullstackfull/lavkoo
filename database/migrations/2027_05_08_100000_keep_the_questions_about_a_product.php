@@ -4,7 +4,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** What customers ask about a product and what the shop answers. Nobody but the shop reads a question before its answer was approved. */
+/**
+ * What customers ask about a product and what the shop answers. Nobody but the shop reads a question before its answer was approved.
+ * A review says what a buyer thought after an order and carries stars, a ticket is between one customer and the team: neither can wait for an answer, be approved and then stand on the page.
+ */
 return new class extends Migration
 {
     public function up(): void
