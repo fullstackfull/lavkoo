@@ -11,7 +11,8 @@
     $v2HasSettings = Helpers::module_permission_check('business_settings')
                      || Helpers::module_permission_check('system_settings')
                      || Helpers::module_permission_check('3rd_party_setup')
-                     || Helpers::module_permission_check('themes_and_addons');
+                     || Helpers::module_permission_check('themes_and_addons')
+                     || Helpers::module_permission_check('shop_features');
 @endphp
 
 <aside class="v2-rail">

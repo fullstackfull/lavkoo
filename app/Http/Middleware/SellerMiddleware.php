@@ -2,13 +2,17 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Marketplace\OutsideSellers;
 use Closure;
-use App\Utils\Helpers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class SellerMiddleware
 {
+    public function __construct(private readonly EnsureOutsideSellersAreOn $outsideSellers)
+    {
+    }
+
     /**
      * Handle an incoming request.
      *
@@ -18,6 +22,10 @@ class SellerMiddleware
      */
     public function handle(Request $request, Closure $next): mixed
     {
+        if (OutsideSellers::areOff()) {
+            return $this->outsideSellers->handle(request: $request, next: $next);
+        }
+
         if (auth('seller')->check() && auth('seller')->user()->status == 'approved') {
             return $next($request);
         }

@@ -5,6 +5,7 @@ namespace App\Services\Commerce;
 use App\Models\Coupon;
 use App\Models\ExperienceCampaign;
 use App\Services\AuditLogger;
+use App\Services\Coupon\CouponSwitches;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Staff\StaffModuleAccess;
 use App\Services\Storefront\CouponCountry;
@@ -28,7 +29,7 @@ use Illuminate\Support\Facades\Schema;
  * in. It is asked in {@see Coupon::scopeForStorefront()}, through which every list and every redemption of the website and the customer app
  * finds its coupons, and by {@see mayRedeem()} at the three tills. The limits of `gcc.coupons.limits` are a separate question.
  *
- * With `gcc.campaigns.coupons.enabled` off, as it ships, no link is read or written.
+ * While they are off ({@see CouponSwitches}), as it ships, no link is read or written.
  */
 final class CampaignCoupons
 {
@@ -51,7 +52,7 @@ final class CampaignCoupons
 
     public static function isOn(): bool
     {
-        return (bool) config(self::SETTING) && self::tableReady();
+        return CouponSwitches::isOn(CouponSwitches::OF_CAMPAIGNS) && self::tableReady();
     }
 
     /** Keeps the coupons no campaign names, and those of a campaign that is live in this store. */

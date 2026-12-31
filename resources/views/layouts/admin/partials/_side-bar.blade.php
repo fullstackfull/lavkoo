@@ -1014,6 +1014,15 @@
                 </li>
             @endif
 
+            @if (Helpers::module_permission_check('shop_features'))
+                <li>
+                    <a class="nav-link {{ Request::is('admin/settings/features*') ? 'active' : '' }}" href="{{ route('admin.settings.features.index') }}" title="{{ translate('features_of_the_shop') }}">
+                        <i class="fi fi-sr-settings"></i>
+                        <span class="aside-mini-hidden-element text-truncate flex-grow-1">{{ translate('features_of_the_shop') }}</span>
+                    </a>
+                </li>
+            @endif
+
             @if(Helpers::module_permission_check('business_settings'))
                 <li class="nav-item nav-item_title">
                     <small class="nav-subtitle" title="">

@@ -10,6 +10,7 @@ use App\Http\Requests\Request;
 use App\Services\Address\AddressSchema;
 use App\Services\Address\NationalAddress;
 use App\Services\DigitalFileAddressService;
+use App\Services\Features\FeatureStates;
 use App\Services\Loyalty\WhatAPointIsWorth;
 use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\Bnpl\BnplOffer;
@@ -330,7 +331,10 @@ $mayAdvertise = app(PrivacyGate::class)->allows(request());
             // topped up with, and nothing but an order is ever paid later. Absent while paying later is off, which is how it ships.
             + $this->waysToPayLater()
             // The kinds of people and shops with a page of their own. Absent while the app shows none, and then the app asks for none.
-            + app(ProfilesInTheApp::class)->toldToTheApps());
+            + app(ProfilesInTheApp::class)->toldToTheApps()
+            // And which features work here at this moment, as the page of the features in the panel has it, so that an app shows or hides them by one list.
+            // The settings above keep their names and their answers. How a protection stands is not among them.
+            + ['features' => app(FeatureStates::class)->toldToTheApps()]);
     }
 
     /** @return array{storefront_pay_later_methods?: \Illuminate\Support\Collection} */

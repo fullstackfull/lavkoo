@@ -217,6 +217,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'second_approver' => \App\Http\Middleware\EnsureSecondApprover::class,
             // The vendor panel's till, which two switches open: the platform's `seller_pos` and the seller's own `pos_status`.
             // Adopted by the whole `pos` route group, because the controller that read them only warned and served the till anyway.
+            // The doors of the sellers while the shop sells alone, and the pages of their shops for customers.
+            'outside_sellers' => \App\Http\Middleware\EnsureOutsideSellersAreOn::class,
+            'outside_sellers.shop' => \App\Http\Middleware\EnsureTheShopIsShown::class,
             'vendor.till' => \App\Http\Middleware\EnsureTheTillIsOpenToThisSeller::class,
         ]);
     })

@@ -296,7 +296,7 @@ Route::get('/cash', function () {
             Route::put('language-change', [CustomerController::class, 'language_change']);
         });
 
-        Route::group(['prefix' => 'seller'], function () {
+        Route::group(['prefix' => 'seller', 'middleware' => ['outside_sellers.shop']], function () {
             Route::controller(SellerController::class)->group(function () {
                 Route::get('{slug}/products', 'getVendorProducts');
                 Route::get('{slug}/seller-best-selling-products', 'get_seller_best_selling_products');
@@ -556,7 +556,7 @@ Route::get('/cash', function () {
 
     Route::group(['prefix' => 'seller'], function () {
         Route::controller(SellerController::class)->group(function () {
-            Route::get('/', 'get_seller_info');
+            Route::get('/', 'get_seller_info')->middleware('outside_sellers.shop');
             Route::get('list/{type}', 'getSellerList');
             Route::get('more', 'more_sellers');
         });

@@ -43,7 +43,7 @@ final class CouponEligibleItems
 
     public static function isOn(): bool
     {
-        return (bool) config(self::SETTING, false);
+        return CouponSwitches::isOn(CouponSwitches::CHOSEN_ITEMS);
     }
 
     /** Whether a coupon can carry a rule at all, and whether anything should read one. */
