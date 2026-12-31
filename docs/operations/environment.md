@@ -1,0 +1,784 @@
+# The names of `.env`
+
+Written by `php docs/gcc/tools/build_environment_register.php`, not by hand. Every name the shop reads, by the file that reads it: what it is for and what counts without it stand there.
+A name without a mark has no line in `.env.example`: the shop runs without it.
+
+538 names, 225 of them in the example file.
+
+## `config/address.php`
+
+- `ADDRESS_OTHER_MARKETS_PLACES` (in the example file)
+- `ADDRESS_OTHER_MARKETS_PLACES_REQUIRED_ON` (in the example file)
+- `SPL_API_KEY`
+- `SPL_LOOKUPS_BASE_URL`
+
+## `config/analytics.php`
+
+- `ANALYTICS_BEACON`
+- `ANALYTICS_CAMPAIGN_HOSTS`
+- `ANALYTICS_CAMPAIGN_PATH`
+- `ANALYTICS_COUNTRY_HEADER` (in the example file)
+- `ANALYTICS_DB_CONNECTION`
+- `ANALYTICS_ENABLED`
+- `ANALYTICS_EXCLUDE_BOTS`
+- `ANALYTICS_EXCLUDE_INTERNAL`
+- `ANALYTICS_INTERNAL_IPS`
+- `ANALYTICS_MASK_IP`
+- `ANALYTICS_REQUIRE_CONSENT`
+- `ANALYTICS_RESPECT_DNT`
+- `ANALYTICS_RETENTION_CLICK_DAYS`
+- `ANALYTICS_RETENTION_DAILY_DAYS`
+- `ANALYTICS_RETENTION_EVENT_DAYS`
+- `ANALYTICS_RETENTION_SESSION_DAYS`
+- `ANALYTICS_STORE_COUNTRY`
+
+## `config/app.php`
+
+- `APP_DEBUG` (in the example file)
+- `APP_ENV` (in the example file)
+- `APP_FAKER_LOCALE`
+- `APP_FALLBACK_LOCALE`
+- `APP_KEY` (in the example file)
+- `APP_LOCALE`
+- `APP_MAINTENANCE_DRIVER`
+- `APP_MAINTENANCE_STORE`
+- `APP_MODE` (in the example file)
+- `APP_NAME` (in the example file)
+- `APP_PREVIOUS_KEYS`
+- `APP_TIMEZONE` (in the example file)
+- `APP_URL` (in the example file)
+
+## `config/broadcasting.php`
+
+- `BROADCAST_DRIVER` (in the example file)
+- `PUSHER_APP_CLUSTER` (in the example file)
+- `PUSHER_APP_ID` (in the example file)
+- `PUSHER_APP_KEY` (in the example file)
+- `PUSHER_APP_SECRET` (in the example file)
+
+## `config/cache.php`
+
+- `APP_NAME` (in the example file)
+- `AWS_ACCESS_KEY_ID` (in the example file)
+- `AWS_DEFAULT_REGION` (in the example file)
+- `AWS_SECRET_ACCESS_KEY` (in the example file)
+- `CACHE_DRIVER` (in the example file)
+- `CACHE_LIMITER_DRIVER` (in the example file)
+- `CACHE_PREFIX`
+- `DYNAMODB_CACHE_TABLE`
+- `DYNAMODB_ENDPOINT`
+- `MEMCACHED_HOST`
+- `MEMCACHED_PASSWORD`
+- `MEMCACHED_PERSISTENT_ID`
+- `MEMCACHED_PORT`
+- `MEMCACHED_USERNAME`
+
+## `config/commerce.php`
+
+- `COMMERCE_EXPERIENCE_ENABLED`
+
+## `config/database.php`
+
+- `APP_NAME` (in the example file)
+- `DATABASE_URL`
+- `DB_CONNECTION` (in the example file)
+- `DB_DATABASE` (in the example file)
+- `DB_FOREIGN_KEYS`
+- `DB_HOST` (in the example file)
+- `DB_PASSWORD` (in the example file)
+- `DB_PORT` (in the example file)
+- `DB_SOCKET`
+- `DB_USERNAME` (in the example file)
+- `MONITORING_DATABASE_URL`
+- `MONITORING_DB_DATABASE`
+- `MONITORING_DB_DRIVER`
+- `MONITORING_DB_HOST`
+- `MONITORING_DB_PASSWORD`
+- `MONITORING_DB_PORT`
+- `MONITORING_DB_SOCKET`
+- `MONITORING_DB_USERNAME`
+- `MYSQL_ATTR_SSL_CA`
+- `REDIS_CACHE_DB`
+- `REDIS_CLIENT`
+- `REDIS_CLUSTER`
+- `REDIS_DB`
+- `REDIS_HOST` (in the example file)
+- `REDIS_PASSWORD` (in the example file)
+- `REDIS_PORT` (in the example file)
+- `REDIS_PREFIX`
+- `REDIS_URL`
+
+## `config/debugbar.php`
+
+- `DEBUGBAR_EDITOR`
+- `DEBUGBAR_ENABLED`
+- `DEBUGBAR_LOCAL_SITES_PATH`
+- `DEBUGBAR_OPEN_STORAGE`
+- `DEBUGBAR_REMOTE_SITES_PATH`
+- `DEBUGBAR_THEME`
+- `IGNITION_EDITOR`
+- `IGNITION_LOCAL_SITES_PATH`
+
+## `config/developer_portal.php`
+
+- `DEVELOPER_CONSOLE_ALLOW_WRITES`
+- `DEVELOPER_CONSOLE_ENABLED`
+- `DEVELOPER_CONSOLE_RATE_LIMIT`
+- `DEVELOPER_PORTAL_RECORD_RESPONSES`
+
+## `config/filesystems.php`
+
+- `APP_URL` (in the example file)
+- `AWS_ACCESS_KEY_ID` (in the example file)
+- `AWS_BUCKET` (in the example file)
+- `AWS_DEFAULT_REGION` (in the example file)
+- `AWS_ENDPOINT` (in the example file)
+- `AWS_SECRET_ACCESS_KEY` (in the example file)
+- `AWS_URL`
+- `BACKUP_S3_BUCKET`
+- `BACKUP_S3_ENDPOINT`
+- `BACKUP_S3_FOLDER`
+- `BACKUP_S3_KEY`
+- `BACKUP_S3_REGION`
+- `BACKUP_S3_SECRET`
+- `DIGITAL_FILES_PRIVATE` (in the example file)
+- `FILESYSTEM_CLOUD`
+- `FILESYSTEM_DRIVER`
+
+## `config/flutterwave.php`
+
+- `FLW_PUBLIC_KEY`
+- `FLW_SECRET_HASH`
+- `FLW_SECRET_KEY`
+
+## `config/fulfillment.php`
+
+- `FULFILLMENT_ALLOW_MIXED_COD` (in the example file)
+- `FULFILLMENT_CURRENCY` (in the example file)
+- `FULFILLMENT_EXTERNAL_WRITES_ENABLED` (in the example file)
+- `FULFILLMENT_INTEGRATIONS_ENABLED` (in the example file)
+- `FULFILLMENT_LOCK_PROVIDER_WHILE_ORDERS_IN_FLIGHT`
+- `FULFILLMENT_QUEUE` (in the example file)
+- `FULFILLMENT_QUEUE_CONNECTION` (in the example file)
+- `FULFILLMENT_RECORD_IN_HOUSE_SOURCE`
+- `FULFILLMENT_SETTLEMENT_CURRENCY` (in the example file)
+- `FULFILLMENT_STOP_SELLING_WHEN_A_PRODUCT_LEAVES_A_PROVIDER`
+- `FULFILLMENT_UNKNOWN_SOURCE`
+- `TOROD_CITY_SYNC_MAX_PAGES`
+- `TOROD_CITY_SYNC_MAX_SECONDS`
+
+## `config/gcc.php`
+
+- `GCC_ADMIN_CREDENTIALS_ENCRYPTED` (in the example file)
+- `GCC_ADMIN_CREDENTIALS_MASKED` (in the example file)
+- `GCC_ADMIN_MONEY_ACTION_AUDIT_REQUIRED` (in the example file)
+- `GCC_ADMIN_SECOND_APPROVER_HOURS` (in the example file)
+- `GCC_ADMIN_SECOND_FACTOR` (in the example file)
+- `GCC_ADMIN_SENSITIVE_ACTION_AUDIT` (in the example file)
+- `GCC_ADMIN_STEP_UP` (in the example file)
+- `GCC_ADMIN_STEP_UP_ATTEMPTS_PER_MINUTE` (in the example file)
+- `GCC_ADMIN_STEP_UP_MINUTES` (in the example file)
+- `GCC_AMAZON_MARKETPLACE_OF_THE_WRITE` (in the example file)
+- `GCC_AUCTION_COUNTRIES` (in the example file)
+- `GCC_BNPL_ENVIRONMENT` (in the example file)
+- `GCC_BNPL_MODE` (in the example file)
+- `GCC_BNPL_RECONCILIATION_BATCH` (in the example file)
+- `GCC_BNPL_RECONCILIATION_MIN_AGE` (in the example file)
+- `GCC_BNPL_RECONCILIATION_OLDEST_DAYS` (in the example file)
+- `GCC_CAMPAIGN_COUPONS` (in the example file)
+- `GCC_CANCELLATION_REFUNDS_THE_WALLET` (in the example file)
+- `GCC_CANONICAL_EMAIL` (in the example file)
+- `GCC_CANONICAL_PHONE` (in the example file)
+- `GCC_CATALOG_OFF_IS_ONE_MARKET` (in the example file)
+- `GCC_CATALOG_OPTION_VALUES`
+- `GCC_CHANNEL_DISPATCH_STAMP_MARKET` (in the example file)
+- `GCC_CHANNEL_ORDER_PLACED_AFTER_THE_STOP` (in the example file)
+- `GCC_CHANNEL_TAXONOMY_MAPPING`
+- `GCC_COUNTRY_SCOPED_CODES` (in the example file)
+- `GCC_COUPON_ELIGIBLE_ITEMS` (in the example file)
+- `GCC_COUPON_LIMITS` (in the example file)
+- `GCC_COUPON_PERCENTAGE_OF_ELIGIBLE_TOTAL` (in the example file)
+- `GCC_COURIERS_CASH_IS_KEPT_PER_CURRENCY` (in the example file)
+- `GCC_CREDIT_NOTES_ENABLED` (in the example file)
+- `GCC_CREDIT_NOTES_FORMAT` (in the example file)
+- `GCC_CROSS_BORDER_CLOSED` (in the example file)
+- `GCC_CROSS_BORDER_RATES`
+- `GCC_CROSS_BORDER_RATES_SCREEN`
+- `GCC_CROSS_BORDER_SHIPPING` (in the example file)
+- `GCC_CROSS_BORDER_TAX_MODE` (in the example file)
+- `GCC_CUSTOMS_DUTY_MODE` (in the example file)
+- `GCC_DEFAULT_COUNTRY` (in the example file)
+- `GCC_DISCOUNT_SHARES`
+- `GCC_DYNAMIC_MARKETS` (in the example file)
+- `GCC_FLAT_PRODUCT_TAX_IS_AN_AMOUNT`
+- `GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT` (in the example file)
+- `GCC_GUEST_ID_MUST_BE_ISSUED` (in the example file)
+- `GCC_GUEST_ID_PROOF` (in the example file)
+- `GCC_HOW_A_STORED_FIGURE_REACHES_THE_WALLET` (in the example file)
+- `GCC_HOW_A_TILL_COUNTS_A_SALE` (in the example file)
+- `GCC_HOW_A_TOTAL_OVER_MANY_CURRENCIES_IS_PRINTED` (in the example file)
+- `GCC_HOW_MANY_DECIMALS_A_CONVERSION_KEEPS` (in the example file)
+- `GCC_INVOICE_SERIES_ENABLED` (in the example file)
+- `GCC_INVOICE_SERIES_FORMAT` (in the example file)
+- `GCC_KEEP_THE_ROW_AN_ORDER_NAMES`
+- `GCC_LEDGER_FOLLOWS_AN_EDIT` (in the example file)
+- `GCC_LEDGER_KEYED_BY_ENTITY_AND_CURRENCY` (in the example file)
+- `GCC_LEGAL_DRAFT_RETENTION_DAYS` (in the example file)
+- `GCC_LEGAL_ENTITIES` (in the example file)
+- `GCC_LEGAL_ENTITIES_REQUIRED` (in the example file)
+- `GCC_LEGAL_ENTITY` (in the example file)
+- `GCC_LIFECYCLE_OPENS_A_MARKET`
+- `GCC_LOYALTY_POINTS_ON_THE_LINES` (in the example file)
+- `GCC_LOYALTY_POINT_VALUE` (in the example file)
+- `GCC_MARKET_ACCOUNTS` (in the example file)
+- `GCC_MARKET_WALLETS_SHADOW` (in the example file)
+- `GCC_MIGRATIONS_ONLY_REHEARSED` (in the example file)
+- `GCC_MYFATOORAH_AMOUNTS_IN_THE_CURRENCYS_MINOR_UNIT` (in the example file)
+- `GCC_NOTIFICATION_ATTEMPTS` (in the example file)
+- `GCC_NOTIFICATION_BROADCAST_ASKS_THE_MARKETING_STOP`
+- `GCC_NOTIFICATION_COURIER_STATUS_TELLS_THE_BUYER`
+- `GCC_NOTIFICATION_DEFAULT_MARKET_ALSO_ON_THE_PLATFORM_TOPIC` (in the example file)
+- `GCC_NOTIFICATION_IDEMPOTENCY` (in the example file)
+- `GCC_NOTIFICATION_MARKET_TEMPLATES` (in the example file)
+- `GCC_NOTIFICATION_PROFILES` (in the example file)
+- `GCC_NOTIFICATION_RETRY_DELAY_MS` (in the example file)
+- `GCC_NOTIFICATION_VENDOR_DUE_PAYMENT_AND_REFUND_REQUEST`
+- `GCC_OAUTH_CALLBACK_STATE_CHECKED` (in the example file)
+- `GCC_ONE_TIME_CODE_LIFETIME` (in the example file)
+- `GCC_ONE_TIME_CODE_MINUTES` (in the example file)
+- `GCC_PASSWORD_RESET_PROOF_MINUTES` (in the example file)
+- `GCC_PAYMENT_ACCOUNTS` (in the example file)
+- `GCC_PAYMENT_ACCOUNT_IS_THE_SELLING_COMPANYS` (in the example file)
+- `GCC_PAYMENT_AMOUNT_IN_THE_CURRENCYS_MINOR_UNIT` (in the example file)
+- `GCC_PAYMENT_CAPABILITIES_MODE` (in the example file)
+- `GCC_PAYMENT_CONFIRM_RETURNS` (in the example file)
+- `GCC_PAYMENT_INQUIRY_CONNECT_TIMEOUT` (in the example file)
+- `GCC_PAYMENT_INQUIRY_TIMEOUT` (in the example file)
+- `GCC_PAYMENT_METHODS_PER_ROUTE` (in the example file)
+- `GCC_PAYMENT_ONE_CONFIRMATION_ADDRESS` (in the example file)
+- `GCC_PAYMENT_RECOVERY_SWEEP` (in the example file)
+- `GCC_PAYMENT_RECOVERY_SWEEP_BATCH` (in the example file)
+- `GCC_PAYMENT_RECOVERY_SWEEP_MIN_AGE` (in the example file)
+- `GCC_PAYMENT_RECOVERY_SWEEP_OLDEST_DAYS` (in the example file)
+- `GCC_PAYMENT_RETURN_URL_FORM` (in the example file)
+- `GCC_PAYMOB_HOST` (in the example file)
+- `GCC_PLATFORM_ADMIN_ACTS_PER_HOUR` (in the example file)
+- `GCC_PLATFORM_ADMIN_ALERT_PUSH` (in the example file)
+- `GCC_PLATFORM_ADMIN_ALERT_PUSH_PROJECT` (in the example file)
+- `GCC_PLATFORM_ADMIN_ALERT_PUSH_SEVERITIES` (in the example file)
+- `GCC_PLATFORM_ADMIN_ENABLED` (in the example file)
+- `GCC_PLATFORM_ADMIN_EXPORTS_PER_HOUR` (in the example file)
+- `GCC_PLATFORM_ADMIN_LOGIN_ATTEMPTS_PER_MINUTE` (in the example file)
+- `GCC_PLATFORM_ADMIN_MFA_CHALLENGE_TTL_MINUTES` (in the example file)
+- `GCC_PLATFORM_ADMIN_MFA_LOCKOUT_FAILURES` (in the example file)
+- `GCC_PLATFORM_ADMIN_MFA_LOCKOUT_MINUTES` (in the example file)
+- `GCC_PLATFORM_ADMIN_MFA_MAX_CHALLENGE_ATTEMPTS` (in the example file)
+- `GCC_PLATFORM_ADMIN_MFA_REQUIRED` (in the example file)
+- `GCC_PLATFORM_ADMIN_MIN_CONTRACT` (in the example file)
+- `GCC_PLATFORM_ADMIN_REQUESTS_PER_MINUTE` (in the example file)
+- `GCC_PLATFORM_ADMIN_SESSION_IDLE_MINUTES` (in the example file)
+- `GCC_PLATFORM_ADMIN_SESSION_MAX_CONCURRENT` (in the example file)
+- `GCC_PLATFORM_ADMIN_STEP_UP_MINUTES` (in the example file)
+- `GCC_PLATFORM_ADMIN_TOKEN_TTL_MINUTES` (in the example file)
+- `GCC_PLATFORM_ADMIN_WEIGHTY_STEP_UP_MINUTES` (in the example file)
+- `GCC_PLATFORM_WALLET_KEYED_BY_ENTITY_AND_CURRENCY` (in the example file)
+- `GCC_POSTAL_CODE_ENFORCED` (in the example file)
+- `GCC_POSTAL_CODE_ENFORCED_IN` (in the example file)
+- `GCC_POS_WALLET_SALE_IS_OWED_TO_THE_SHOP` (in the example file)
+- `GCC_RECORD_NOT_FOUND` (in the example file)
+- `GCC_REFUND_FROM_ORIGINAL_PAYMENT` (in the example file)
+- `GCC_REFUND_GIVES_THE_COMMISSION_BACK` (in the example file)
+- `GCC_REFUND_POINTS_BELOW_ZERO` (in the example file)
+- `GCC_REFUSE_ACCOUNT_DELETE_WITH_BALANCE` (in the example file)
+- `GCC_REGISTRATION_PROOF_REQUIRED` (in the example file)
+- `GCC_REGULATED_SHIPPING_CLEARANCE_MODULE` (in the example file)
+- `GCC_REGULATED_SHIPPING_MODE` (in the example file)
+- `GCC_SALE_GATE_AT_THE_TILL` (in the example file)
+- `GCC_SALE_GATE_NEEDS_A_CATALOGUE` (in the example file)
+- `GCC_SALE_GATE_NEEDS_A_PAYMENT_ACCOUNT` (in the example file)
+- `GCC_SALE_GATE_NEEDS_A_THEME` (in the example file)
+- `GCC_SALE_GATE_NEEDS_SHIPPING` (in the example file)
+- `GCC_SALE_GATE_NEEDS_THE_DECIMALS_ITS_CURRENCY_USES` (in the example file)
+- `GCC_SELLER_ACCOUNTS_PER_MARKET` (in the example file)
+- `GCC_SELLER_CUSTOMERS_SERVED_ONLY` (in the example file)
+- `GCC_SELLER_DELIVERY_CLAIMS_ITS_REWARD_ROW` (in the example file)
+- `GCC_SELLER_MARKET_SCOPES` (in the example file)
+- `GCC_SELLER_OFF_IS_ONE_MARKET` (in the example file)
+- `GCC_SELLER_OWN_COUPONS_ONLY` (in the example file)
+- `GCC_SELLER_REVENUE_BY_CURRENCY` (in the example file)
+- `GCC_SELLER_STAFF_PHONES` (in the example file)
+- `GCC_SELLER_STOREFRONT_ON_V3` (in the example file)
+- `GCC_SELLER_TASK_APPROVALS`
+- `GCC_SELLER_UNSENT_SALES_CAN_BE_WRITTEN_OFF` (in the example file)
+- `GCC_SETTLEMENT_ONE_CURRENCY` (in the example file)
+- `GCC_STAFF_COUNTRY_ROLES` (in the example file)
+- `GCC_STAFF_COUNTRY_SCOPES` (in the example file)
+- `GCC_STAFF_GATEWAY_SETTINGS_SCOPED` (in the example file)
+- `GCC_STAFF_MONEY_ACTIONS_SCOPED` (in the example file)
+- `GCC_STAFF_OFF_IS_ONE_MARKET` (in the example file)
+- `GCC_STOREFRONTS_ENABLED` (in the example file)
+- `GCC_STOREFRONTS_OFF_IS_ONE_MARKET` (in the example file)
+- `GCC_STOREFRONTS_OWN_SUPPORT_TELEPHONE` (in the example file)
+- `GCC_STOREFRONT_APP_WRITES_DECIMALS` (in the example file)
+- `GCC_STOREFRONT_CURRENCY` (in the example file)
+- `GCC_STOREFRONT_LEGAL_REVIEW_NAMES_THE_TEXTS` (in the example file)
+- `GCC_STOREFRONT_PATHS` (in the example file)
+- `GCC_STOREFRONT_PAYMENT_METHODS` (in the example file)
+- `GCC_STOREFRONT_QUEUES` (in the example file)
+- `GCC_STOREFRONT_QUEUE_MARKET_FROM_RECORD` (in the example file)
+- `GCC_STOREFRONT_QUEUE_PREFIX` (in the example file)
+- `GCC_STOREFRONT_STATE_REQUIRES_AN_EMPLOYEE`
+- `GCC_STOREFRONT_STOP_REDIRECT_STATUS` (in the example file)
+- `GCC_STOREFRONT_THEMES` (in the example file)
+- `GCC_STOREFRONT_THEME_COPY_BANNERS` (in the example file)
+- `GCC_TAX_RECORD_INCLUDED_AMOUNT` (in the example file)
+- `GCC_TEST_LANGUAGE_FILE_WRITES_ARE_FAILURES` (in the example file)
+- `GCC_TEST_SILENT_COLUMN_READS_ARE_FAILURES`
+- `GCC_THEME_PUBLISH_PER_CHANNEL`
+- `GCC_UNGUESSABLE_GUEST_ID` (in the example file)
+- `GCC_WALLET_CREDITS_IN_THE_MARKETS_MINOR_UNIT` (in the example file)
+- `GCC_WALLET_DEBIT_IN_THE_MARKETS_MINOR_UNIT` (in the example file)
+- `GCC_WHAT_A_PAYMENT_IS_WORTH` (in the example file)
+- `GCC_WHAT_A_REFERRAL_REWARD_PAYS`
+- `GCC_WHAT_A_RETURN_WITH_NO_LINE_RESTOCKS` (in the example file)
+- `GCC_WHEN_A_DELIVERY_EARNS_POINTS` (in the example file)
+- `GCC_WHEN_A_DELIVERY_NEEDS_ITS_MONEY_FIRST`
+
+## `config/hashing.php`
+
+- `BCRYPT_ROUNDS`
+
+## `config/home.php`
+
+- `STORE_FEATURES`
+- `STORE_HOME_COUNTRY` (in the example file)
+- `STORE_MONEY_RULES` (in the example file)
+- `STORE_WRITES_DECIMALS_AS_TYPED` (in the example file)
+
+## `config/logging.php`
+
+- `LOG_CHANNEL` (in the example file)
+- `LOG_DAYS`
+- `LOG_LEVEL`
+- `LOG_SLACK_WEBHOOK_URL`
+- `LOG_STDERR_FORMATTER`
+- `PAPERTRAIL_PORT`
+- `PAPERTRAIL_URL`
+
+## `config/mail.php`
+
+- `MAIL_DRIVER`
+- `MAIL_ENCRYPTION`
+- `MAIL_FROM_ADDRESS`
+- `MAIL_FROM_NAME`
+- `MAIL_HOST`
+- `MAIL_LOG_CHANNEL`
+- `MAIL_PASSWORD`
+- `MAIL_PORT`
+- `MAIL_USERNAME`
+
+## `config/marketing.php`
+
+- `GCC_MARKETING_CONSENT` (in the example file)
+- `GCC_MARKETING_CONSENT_ASK_ON_THE_FORMS` (in the example file)
+- `GCC_MARKETING_CONSENT_DEFAULT_POLICY` (in the example file)
+- `GCC_MARKETING_CONSENT_FORM_CHANNELS` (in the example file)
+- `GCC_MARKETING_CONSENT_HOME_MARKET` (in the example file)
+- `GCC_MARKETING_CONSENT_POLICY_AE` (in the example file)
+- `GCC_MARKETING_CONSENT_POLICY_BH` (in the example file)
+- `GCC_MARKETING_CONSENT_POLICY_KW` (in the example file)
+- `GCC_MARKETING_CONSENT_POLICY_OM` (in the example file)
+- `GCC_MARKETING_CONSENT_POLICY_QA` (in the example file)
+- `GCC_MARKETING_CONSENT_POLICY_SA` (in the example file)
+- `GCC_MARKETING_NEWSLETTER` (in the example file)
+
+## `config/monitoring.php`
+
+- `BACKUP_DIRECTORY`
+- `BACKUP_HOUR`
+- `BACKUP_KEEP_DAYS`
+- `BACKUP_KEY`
+- `BACKUP_OUTSIDE`
+- `BACKUP_OUTSIDE_DISK`
+- `MONITORING_BUFFER`
+- `MONITORING_DB_CONNECTION`
+- `MONITORING_DB_DATABASE`
+- `MONITORING_ENABLED`
+- `MONITORING_ENERGY_CURRENCY`
+- `MONITORING_ENERGY_ESTIMATED`
+- `MONITORING_ENERGY_PRICE`
+- `MONITORING_MASK_IP`
+- `MONITORING_NGINX_STATUS_URL`
+- `MONITORING_NODE_EXPORTER_URL`
+- `MONITORING_PHP_FPM_STATUS_URL`
+- `MONITORING_PROMETHEUS`
+- `MONITORING_PROMETHEUS_TOKEN`
+- `MONITORING_RETENTION_DAY_DAYS`
+- `MONITORING_RETENTION_ERROR_DAYS`
+- `MONITORING_RETENTION_HOUR_DAYS`
+- `MONITORING_RETENTION_INCIDENT_DAYS`
+- `MONITORING_RETENTION_LOG_DAYS`
+- `MONITORING_RETENTION_MINUTE_DAYS`
+- `MONITORING_RETENTION_TRACE_DAYS`
+- `MONITORING_SLOW_QUERY_MS`
+- `MONITORING_STORE_USER_ID`
+- `MONITORING_TIMEOUT_MS`
+- `MONITORING_TRACE_SAMPLE_RATE`
+- `MONITORING_TRACE_SLOW_MS`
+- `MONITORING_TRACING`
+- `OTEL_EXPORTER_OTLP_ENDPOINT`
+- `OTEL_EXPORTER_OTLP_HEADERS`
+- `OTEL_SERVICE_NAME`
+
+## `config/myfatoorah.php`
+
+- `MYFATOORAH_CONNECT_TIMEOUT`
+- `MYFATOORAH_CURRENCY`
+- `MYFATOORAH_ENABLED`
+- `MYFATOORAH_HOOK_LEASE_MINUTES`
+- `MYFATOORAH_IN_DOUBT_GRACE`
+- `MYFATOORAH_LIVE_HOST`
+- `MYFATOORAH_MAX_ATTEMPTS`
+- `MYFATOORAH_MAX_RETRIES`
+- `MYFATOORAH_PATH_CREATE_PAYMENT`
+- `MYFATOORAH_PATH_CREATE_REFUND`
+- `MYFATOORAH_PATH_INVOICE_BY_REFERENCE`
+- `MYFATOORAH_PATH_INVOICE_DETAILS`
+- `MYFATOORAH_PATH_PAYMENT_DETAILS`
+- `MYFATOORAH_PATH_PAYMENT_METHODS`
+- `MYFATOORAH_PATH_REFUND_V2`
+- `MYFATOORAH_PAYMENT_EXPIRY_MINUTES`
+- `MYFATOORAH_RECONCILE_BATCH`
+- `MYFATOORAH_RECONCILE_MAX_AGE_HOURS`
+- `MYFATOORAH_RECONCILE_MIN_INTERVAL`
+- `MYFATOORAH_RECONCILE_SLEEP_MS`
+- `MYFATOORAH_RETRY_BASE_MS`
+- `MYFATOORAH_SCHEDULE_ENABLED`
+- `MYFATOORAH_STATUS_MIN_INTERVAL`
+- `MYFATOORAH_TEST_HOST`
+- `MYFATOORAH_TIMEOUT`
+- `MYFATOORAH_VERIFY_WHEN_DISABLED`
+- `MYFATOORAH_WEBHOOK_IPS`
+- `MYFATOORAH_WEBHOOK_MAX_BODY`
+- `MYFATOORAH_WEBHOOK_REQUIRE_SIGNATURE`
+- `MYFATOORAH_WEBHOOK_TOLERANCE`
+
+## `config/nexmo.php`
+
+- `NEXMO_APPLICATION_ID`
+- `NEXMO_APP_NAME`
+- `NEXMO_APP_VERSION`
+- `NEXMO_HTTP_CLIENT`
+- `NEXMO_KEY` (in the example file)
+- `NEXMO_PRIVATE_KEY`
+- `NEXMO_SECRET` (in the example file)
+- `NEXMO_SIGNATURE_SECRET`
+
+## `config/odoo.php`
+
+- `ODOO_AUTO_ENQUEUE_ENABLED` (in the example file)
+- `ODOO_CONNECT_TIMEOUT`
+- `ODOO_DRAFT_CREATION_ENABLED`
+- `ODOO_ENABLED`
+- `ODOO_EXTERNAL_WRITES_ENABLED`
+- `ODOO_FINAL_POSTING_ENABLED`
+- `ODOO_RATE_LIMIT_MAX`
+- `ODOO_RATE_LIMIT_SECONDS`
+- `ODOO_RETRIES`
+- `ODOO_TIMEOUT`
+
+## `config/openai.php`
+
+- `OPENAI_API_KEY` (in the example file)
+- `OPENAI_ORGANIZATION` (in the example file)
+- `OPENAI_REQUEST_TIMEOUT`
+
+## `config/operational_costs.php`
+
+- `FULFILLMENT_CURRENCY` (in the example file)
+- `OPERATIONAL_COSTS_BASE_CURRENCY`
+- `OPERATIONAL_COSTS_ENABLED`
+- `OPERATIONAL_COSTS_SCHEDULE_ENABLED`
+- `OPERATIONAL_COSTS_SOURCE_PURCHASE_ORDERS`
+
+## `config/passport.php`
+
+- `PASSPORT_CONNECTION`
+- `PASSPORT_PERSONAL_ACCESS_CLIENT_ID`
+- `PASSPORT_PERSONAL_ACCESS_CLIENT_SECRET`
+- `PASSPORT_PRIVATE_KEY`
+- `PASSPORT_PUBLIC_KEY`
+
+## `config/paypal.php`
+
+- `PAYPAL_CLIENT_ID`
+- `PAYPAL_MODE`
+- `PAYPAL_SECRET`
+
+## `config/paytm.php`
+
+- `PAYTM_CHANNEL`
+- `PAYTM_ENVIRONMENT`
+- `PAYTM_INDUSTRY_TYPE`
+- `PAYTM_MERCHANT_ID`
+- `PAYTM_MERCHANT_KEY`
+- `PAYTM_MERCHANT_WEBSITE`
+
+## `config/queue.php`
+
+- `AWS_ACCESS_KEY_ID` (in the example file)
+- `AWS_DEFAULT_REGION` (in the example file)
+- `AWS_SECRET_ACCESS_KEY` (in the example file)
+- `DB_CONNECTION` (in the example file)
+- `QUEUE_CONNECTION` (in the example file)
+- `QUEUE_FAILED_DRIVER`
+- `QUEUE_RETRY_AFTER` (in the example file)
+- `REDIS_QUEUE`
+- `SQS_PREFIX`
+- `SQS_QUEUE`
+
+## `config/razor.php`
+
+- `RAZOR_KEY`
+- `RAZOR_SECRET`
+
+## `config/sales_channels.php`
+
+- `AMAZON_BULK_FEEDS_ENABLED`
+- `AMAZON_LISTINGS_RECONCILIATION_ENABLED`
+- `SALES_CHANNELS_APPLY_CHANNEL_ORDERS_TO_PLATFORM_STOCK`
+- `SALES_CHANNELS_BUYER_DATA_TRANSFER_ENABLED`
+- `SALES_CHANNELS_ENABLED`
+- `SALES_CHANNELS_EXTERNAL_WRITES_ENABLED`
+- `SALES_CHANNELS_HOLD_CHANNEL_UNITS_FROM_STOREFRONT`
+- `SALES_CHANNELS_LISTING_BRAND_REQUIRED`
+- `SALES_CHANNELS_LISTING_CATALOG_FRESH_HOURS`
+- `SALES_CHANNELS_LISTING_IMAGES_AT_LEAST`
+- `SALES_CHANNELS_LISTING_IMAGES_AT_MOST`
+- `SALES_CHANNELS_LISTING_PUBLISH_ENABLED`
+- `SALES_CHANNELS_LISTING_REGULATED_BRAND_IDS`
+- `SALES_CHANNELS_LISTING_REGULATED_CATEGORY_IDS`
+- `SALES_CHANNELS_LISTING_REGULATED_MODE`
+- `SALES_CHANNELS_LISTING_REGULATED_NAME_PATTERNS`
+- `SALES_CHANNELS_LISTING_REQUIREMENTS_FRESH_HOURS`
+- `SALES_CHANNELS_MANAGED_DISPATCH_ENABLED`
+- `SALES_CHANNELS_OWN_WAREHOUSE_PER_MARKET`
+- `SALES_CHANNELS_OWN_WAREHOUSE_SOURCE`
+- `SALES_CHANNELS_OWN_WAREHOUSE_SOURCE_AE`
+- `SALES_CHANNELS_OWN_WAREHOUSE_SOURCE_BH`
+- `SALES_CHANNELS_OWN_WAREHOUSE_SOURCE_KW`
+- `SALES_CHANNELS_OWN_WAREHOUSE_SOURCE_OM`
+- `SALES_CHANNELS_OWN_WAREHOUSE_SOURCE_QA`
+- `SALES_CHANNELS_OWN_WAREHOUSE_SOURCE_SA`
+- `SALES_CHANNELS_SHIPMENT_DISCOVERY_ENABLED`
+- `SALES_CHANNELS_STOCK_AGED_HOLD_DAYS`
+- `SALES_CHANNELS_STOCK_ALLOCATION_ENABLED`
+- `SALES_CHANNELS_STOCK_DEFICIT_BLOCK_CYCLES`
+- `SALES_CHANNELS_STOCK_LAG_RATE_MINUTES`
+- `SALES_CHANNELS_STOCK_LAG_WINDOW_MINUTES`
+- `SALES_CHANNELS_STOCK_ORDER_FRESH_MINUTES`
+- `SALES_CHANNELS_STOCK_OUTBOX_ATTEMPTS`
+- `SALES_CHANNELS_STOCK_OUTBOX_BATCH`
+- `SALES_CHANNELS_STOCK_OUTBOX_BEHIND_SECONDS`
+- `SALES_CHANNELS_STOCK_OUTBOX_CLAIM_TIMEOUT_MINUTES`
+- `SALES_CHANNELS_STOCK_OUTBOX_DONE_EVENT_DAYS`
+- `SALES_CHANNELS_STOCK_OUTBOX_ENABLED`
+- `SALES_CHANNELS_STOCK_OUTBOX_NUDGE_ENABLED`
+- `SALES_CHANNELS_STOCK_OUTBOX_NUDGE_SECONDS`
+- `SALES_CHANNELS_STOCK_OUTBOX_RETRY_SECONDS`
+- `SALES_CHANNELS_STOCK_OUTBOX_REWRITE_STOREFRONT`
+- `SALES_CHANNELS_STOCK_OUTBOX_REWRITE_STOREFRONT_INLINE`
+- `SALES_CHANNELS_STOCK_PUBLISH_INTERVAL_MINUTES`
+- `SALES_CHANNELS_STOCK_REDUCTION_ALWAYS_BELOW_UNITS`
+- `SALES_CHANNELS_STOCK_REDUCTION_DEAD_BAND_PERCENT`
+- `SALES_CHANNELS_STOCK_RELEASED_RESERVATION_DAYS`
+- `SALES_CHANNELS_STOCK_STOREFRONT_RESERVE_MODE`
+- `SALES_CHANNELS_STOCK_STOREFRONT_RESERVE_VALUE`
+
+## `config/services.php`
+
+- `ANALYTICS_COUNTRY_HEADER` (in the example file)
+- `AWS_ACCESS_KEY_ID` (in the example file)
+- `AWS_DEFAULT_REGION` (in the example file)
+- `AWS_SECRET_ACCESS_KEY` (in the example file)
+- `FACEBOOK_CLIENT_ID`
+- `FACEBOOK_CLIENT_SECRET`
+- `FACEBOOK_SERVICE_CALLBACK`
+- `GOOGLE_CLIENT_ID`
+- `GOOGLE_CLIENT_SECRET`
+- `GOOGLE_SERVICE_CALLBACK`
+- `MAILGUN_DOMAIN`
+- `MAILGUN_ENDPOINT`
+- `MAILGUN_SECRET`
+- `PAYMERA_SECRET_KEY` (in the example file)
+- `POSTMARK_TOKEN`
+- `TWITTER_CLIENT_ID`
+- `TWITTER_CLIENT_SECRET`
+- `TWITTER_SERVICE_CALLBACK`
+
+## `config/session.php`
+
+- `APP_NAME` (in the example file)
+- `APP_URL` (in the example file)
+- `FORCE_HTTPS` (in the example file)
+- `SESSION_CONNECTION`
+- `SESSION_COOKIE`
+- `SESSION_DOMAIN`
+- `SESSION_DRIVER` (in the example file)
+- `SESSION_LIFETIME` (in the example file)
+- `SESSION_SECURE_COOKIE`
+- `SESSION_STORE`
+
+## `config/sslcommerz.php`
+
+- `API_DOMAIN_URL`
+- `PROJECT_PATH`
+- `STORE_ID`
+- `STORE_PASSWORD`
+
+## `config/telemetry.php`
+
+- `TELEMETRY_ENABLED`
+- `TELEMETRY_RETENTION_DAYS`
+
+## `config/test_world.php`
+
+- `LAVKOO_TEST_WORLD`
+- `LAVKOO_TEST_WORLD_PASSWORD`
+- `LAVKOO_TEST_WORLD_PAYMENTS`
+- `LAVKOO_TEST_WORLD_PAYMENTS_KEY`
+- `MAIL_HOST`
+- `MAIL_PORT`
+
+## `config/trustedproxy.php`
+
+- `TRUSTED_PROXIES` (in the example file)
+
+## `config/view.php`
+
+- `VIEW_COMPILED_PATH`
+
+## `app/Http/Controllers/Admin/ChattingController.php`
+
+- `APP_MODE` (in the example file)
+
+## `app/Http/Controllers/Admin/Settings/AddonController.php`
+
+- `APP_MODE` (in the example file)
+
+## `app/Http/Controllers/Admin/Settings/DatabaseSettingController.php`
+
+- `APP_MODE` (in the example file)
+
+## `app/Http/Controllers/Admin/Settings/EnvironmentSettingsController.php`
+
+- `APP_DEBUG` (in the example file)
+- `FORCE_HTTPS` (in the example file)
+
+## `app/Http/Controllers/Admin/Settings/SoftwareUpdateController.php`
+
+- `APP_MODE` (in the example file)
+- `SOFTWARE_VERSION`
+
+## `app/Http/Controllers/Payment_Methods/PaystackController.php`
+
+- `MERCHANT_EMAIL`
+- `PAYSTACK_PAYMENT_URL`
+- `PAYSTACK_PUBLIC_KEY`
+- `PAYSTACK_SECRET_KEY`
+
+## `app/Http/Controllers/Payment_Methods/PaytmController.php`
+
+- `PAYTM_MERCHANT_KEY`
+- `PAYTM_MERCHANT_MID`
+- `PAYTM_MERCHANT_WEBSITE`
+- `PAYTM_REFUND_URL`
+- `PAYTM_STATUS_QUERY_NEW_URL`
+- `PAYTM_STATUS_QUERY_URL`
+- `PAYTM_TXN_URL`
+
+## `app/Http/Controllers/SharedController.php`
+
+- `DEVELOPMENT_ENVIRONMENT`
+
+## `app/Http/Controllers/UpdateController.php`
+
+- `APP_URL` (in the example file)
+
+## `app/Http/Controllers/Vendor/ChattingController.php`
+
+- `APP_MODE` (in the example file)
+
+## `app/Http/Controllers/Web/ChattingController.php`
+
+- `APP_MODE` (in the example file)
+
+## `app/Http/Middleware/ActivationCheckMiddleware.php`
+
+- `DISABLE_ACTIVATION_CHECK`
+
+## `app/Http/Middleware/InstallationMiddleware.php`
+
+- `PURCHASE_CODE` (in the example file)
+
+## `app/Providers/AppServiceProvider.php`
+
+- `FORCE_HTTPS` (in the example file)
+
+## `app/Providers/PaymentConfigProvider.php`
+
+- `FLW_PUBLIC_KEY`
+- `FLW_SECRET_HASH`
+- `FLW_SECRET_KEY`
+- `MERCHANT_EMAIL`
+- `PAYPAL_MODE`
+- `PAYSTACK_PAYMENT_URL`
+- `PAYSTACK_PUBLIC_KEY`
+- `PAYSTACK_SECRET_KEY`
+- `PAYTM_MERCHANT_KEY`
+- `PAYTM_MERCHANT_MID`
+- `PAYTM_MERCHANT_WEBSITE`
+- `PAYTM_REFUND_URL`
+- `PAYTM_STATUS_QUERY_NEW_URL`
+- `PAYTM_STATUS_QUERY_URL`
+- `PAYTM_TXN_URL`
+- `RAZOR_KEY`
+- `RAZOR_SECRET`
+
+## `app/Providers/SocialLoginServiceProvider.php`
+
+- `FORCE_HTTPS` (in the example file)
+
+## `app/Services/Fulfillment/Readiness/Staging/EnvironmentAudit.php`
+
+- `DEVELOPMENT_ENVIRONMENT`
+
+## `app/Traits/ActivationClass.php`
+
+- `ADMIN_IDENTIFIER`
+- `ADMIN_NAME`
+- `DEVELOPMENT_ENVIRONMENT`
+
+## `app/Traits/FileManagerTrait.php`
+
+- `APP_DEBUG` (in the example file)
+
+## `app/Traits/UpdateClass.php`
+
+- `APP_ENV` (in the example file)
+
+## `app/Utils/ImageManager.php`
+
+- `APP_DEBUG` (in the example file)
+
+## `app/Utils/file_path.php`
+
+- `APP_MODE` (in the example file)
+
+## `bootstrap/app.php`
+
+- `DOMAIN_POINTED_DIRECTORY`
+
+## `bootstrap/backup/app.php`
+
+- `DOMAIN_POINTED_DIRECTORY`
