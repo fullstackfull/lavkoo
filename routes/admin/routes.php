@@ -1163,6 +1163,8 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::get('/', 'index')->name('index');
             Route::post('invite', 'invite')->name('invite');
             Route::post('applications', 'takeFromTheApplications')->name('applications');
+            Route::post('asking/{asking}/accept', 'accept')->whereNumber('asking')->name('accept');
+            Route::post('asking/{asking}/refuse', 'refuse')->whereNumber('asking')->name('refuse');
             Route::post('{member}/allow', 'allow')->whereNumber('member')->name('allow');
             Route::post('{member}/link', 'newLink')->whereNumber('member')->name('link');
             Route::post('{member}/stop', 'stop')->whereNumber('member')->name('stop');

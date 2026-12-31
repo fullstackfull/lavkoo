@@ -207,3 +207,4 @@
   output { grid-column: 1 / -1; font-size: 13.5px; color: var(--p-muted); &:empty { display: none; } }
 }
 @media (max-width: 599px) { .k-people__group { grid-template-columns: minmax(0, 1fr); .k-btn { justify-content: center; } } }
+.k-people__asks { display: flex; flex-wrap: wrap; gap: 8px 18px; a { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; } }

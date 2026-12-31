@@ -8,6 +8,7 @@ use App\Services\Profiles\ProfileCard;
 use App\Services\Profiles\ProfileDirectory;
 use App\Services\Profiles\ProfileFollowing;
 use App\Services\Profiles\ProfileNames;
+use App\Services\Profiles\ProfileSettings;
 use App\Services\Profiles\ProfileStorefront;
 use App\Services\Profiles\ProfileSystem;
 use App\Traits\ShowsAProfile;
@@ -44,6 +45,7 @@ class ProfileController extends Controller
             'search' => $search,
             'mayAskForFollowed' => $customer !== null,
             'followed' => $followed,
+            'isEndless' => app(ProfileSettings::class)->get('directory.endless', typeId: $type->id),
         ]);
     }
 

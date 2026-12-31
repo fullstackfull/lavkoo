@@ -1,4 +1,15 @@
 {
+    "resources/themes/default/web-views/profiles/apply.blade.php": {
+        "name": "Apply",
+        "kind": "page",
+        "forms": [
+            "profile.apply.send"
+        ],
+        "fields": 7,
+        "old look": 0,
+        "state": "composed",
+        "composed": "one sheet of light under the head of the page: two fields beside each other, the word about oneself across, and what becomes of it said beside the button"
+    },
     "resources/themes/default/web-views/profiles/index.blade.php": {
         "name": "Index",
         "kind": "page",
@@ -18,7 +29,7 @@
             "to its own address"
         ],
         "fields": 1,
-        "old look": 1,
+        "old look": 0,
         "state": "composed",
         "composed": "One person as the cover of a magazine: a tall picture, a sentence of theirs, then what they chose in its order"
     }

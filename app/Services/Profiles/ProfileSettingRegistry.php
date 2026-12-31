@@ -49,6 +49,7 @@ final class ProfileSettingRegistry
         // The way in for a person who looks after the own page, and the most any of them may change there, whatever is written beside their name.
         'door.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'door'],
         'door.applications' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'door'],
+        'door.apply' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'door'],
         'door.words' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => 'door'],
         'door.pictures' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => 'door'],
         'door.look' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => 'door'],
@@ -132,6 +133,7 @@ final class ProfileSettingRegistry
 
         'directory.order' => ['type' => 'choice', 'default' => 'manual', 'choices' => ['manual', 'newest', 'name', ...ProfileTrends::ORDERS], 'scopes' => ['store', 'type'], 'group' => 'directory'],
         'directory.per_page' => ['type' => 'int', 'default' => 24, 'min' => 6, 'max' => 60, 'scopes' => ['store', 'type'], 'group' => 'directory'],
+        'directory.endless' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store', 'type'], 'group' => 'directory'],
         'directory.followers' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store', 'type', 'profile'], 'group' => 'directory'],
 
         'show.type' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store', 'type', 'profile'], 'group' => 'show'],

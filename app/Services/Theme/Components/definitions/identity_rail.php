@@ -20,7 +20,7 @@ return [
                           'hint' => 'trending_and_most_followed_name_only_those_who_reach_the_number_in_the_settings_of_the_people', 'depends_on' => ['profile_ids' => ['']]],
         'profile_ids' => ['type' => 'resource', 'label' => 'choose_them_yourself', 'default' => null, 'resource' => 'profile', 'multiple' => true,
                           'hint' => 'leave_empty_to_show_them_in_the_order_of_the_list'],
-        'style'       => ['type' => 'select', 'label' => 'display_style', 'default' => 'rail', 'options' => ['rail', 'grid']],
+        'style'       => ['type' => 'select', 'label' => 'display_style', 'default' => 'rail', 'options' => ['rail', 'grid', 'mosaic']],
         'card'        => ['type' => 'select', 'label' => 'design_of_the_card', 'default' => ProfileSections::AS_SET, 'options' => [ProfileSections::AS_SET, ...ProfileSettingRegistry::CARDS]],
         'limit'       => ['type' => 'number', 'label' => 'max_items', 'default' => 10, 'min' => 1, 'max' => 24, 'depends_on' => ['profile_ids' => ['']]],
         'columns'     => ['type' => 'number', 'label' => 'columns', 'default' => 4, 'min' => 1, 'max' => 6, 'responsive' => true, 'depends_on' => ['style' => ['grid']]],

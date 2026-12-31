@@ -9,6 +9,7 @@
 
 @section('content')
     @php($design = $look['card'])
+    @php($designOfAlike = $lookOfAlike['card'])
     <x-lk.area name="people" />
 @isset($smallShop)
     <x-lk.area name="storefront" script />
@@ -89,7 +90,7 @@
         @if ($alike->isNotEmpty() && empty($smallShop))
             <section class="lk-person__alike" aria-labelledby="lk-person-alike">
                 <h2 id="lk-person-alike">{{ translate('others_like_them') }}</h2>
-                <div class="lk-people__all is-{{ $lookOfAlike['card'] }}">
+                <div class="lk-people__all is-{{ $designOfAlike }}">
                     @foreach ($alike as $other)@include('web-views.profiles._card', ['card' => $other, 'look' => $lookOfAlike])@endforeach
                 </div>
             </section>

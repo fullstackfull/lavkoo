@@ -3524,7 +3524,8 @@
                         "default": "rail",
                         "options": [
                             "rail",
-                            "grid"
+                            "grid",
+                            "mosaic"
                         ]
                     },
                     "card": {

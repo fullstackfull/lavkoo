@@ -2576,5 +2576,14 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_05_05_160000_keep_who_asks_for_a_page_of_their_own": {
+        "creates": [
+            "profile_applications"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

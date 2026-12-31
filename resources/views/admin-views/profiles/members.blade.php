@@ -19,6 +19,8 @@
             </section>
         @endif
 
+        @includeWhen($asking !== null, 'admin-views.profiles._who-asks')
+
         <x-k.pane class="k-people__room" :title="translate('they_wait_for_your_word')" :note="$waiting->isEmpty() ? null : (string) $waiting->count()">
             @if ($waiting->isEmpty())
                 <x-k.empty icon="check-circle" :title="translate('nothing_waits_now')" :text="translate('when_somebody_sends_a_change_it_stands_here')" />
