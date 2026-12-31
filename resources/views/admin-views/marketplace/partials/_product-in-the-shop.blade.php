@@ -32,6 +32,7 @@
             <li class="{{ $told !== '' ? 'is-there' : '' }}">@if ($told !== ''){{ translate('words_in_the_description') }} <b class="k-num">{{ count(preg_split('/\s+/u', $told)) }}</b>@else{{ translate('no_description') }}@endif</li>
             <li class="{{ $product->category ? 'is-there' : '' }}">{{ translate('category') }} <b dir="auto">{{ $product->category?->default_name ?? '—' }}</b></li>
         </ul>
+        <x-k.facts lines>@include('admin-views.product.partials._same-barcode')</x-k.facts>
         <p class="k-inshop__shop">
             @if ($product->added_by === 'seller' && $product->seller?->shop)
                 <x-k.icon name="store" :size="16" /><span dir="auto">{{ $product->seller->shop->name }}</span>

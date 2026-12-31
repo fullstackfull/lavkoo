@@ -565,7 +565,7 @@ class M5aznProductImporter
     private function clashesWithExistingProduct(?string $sku, ?string $barcode, string $country): bool
     {
         return ($sku !== null && $sku !== '' && $this->codeScope->isCodeTaken(code: $sku, country: $country))
-            || ($barcode !== null && $barcode !== '' && $this->codeScope->isBarcodeTaken(barcode: $barcode, country: $country));
+            || ($barcode !== null && $barcode !== '' && $this->codeScope->isBarcodeTakenInTheShop(barcode: $barcode, country: $country, sellerId: null));
     }
 
     /**

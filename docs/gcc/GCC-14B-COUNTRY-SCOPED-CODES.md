@@ -71,9 +71,9 @@ Totals after slice 3 (a test keeps this line equal to the registry): **20 covere
 | # | Where | Status | What it does now |
 |---|---|---|---|
 | A1 | `ProductAddRequest: code` | covered | Unique inside the country the add action saves the product in (the admin's choice, the table default for a vendor). |
-| A2 | `ProductAddRequest: barcode` | covered | Unique inside the same country. |
+| A2 | `ProductAddRequest: barcode` | covered | Unique inside the same country, and there inside the shop where other sellers sell. |
 | A3 | `ProductUpdateRequest: code` | covered | Unique inside the product's own country; the product itself is ignored. |
-| A4 | `ProductUpdateRequest: barcode` | covered | Unique inside the product's own country; the product itself is ignored. |
+| A4 | `ProductUpdateRequest: barcode` | covered | Unique inside the product's own country, and there inside the shop where other sellers sell; the product itself is ignored. |
 | A5 | `RestAPI v2 seller ProductController::add_new` | covered | Unique inside the table default country, where a seller product is saved. |
 | A6 | `RestAPI v2 seller ProductController::update` | covered | Unique inside the product's own country; the product itself is ignored. |
 | A7 | `RestAPI v3 seller ProductController::add_new` | covered | Unique inside the table default country, where a seller product is saved. |
@@ -264,8 +264,9 @@ list of what would be exposed.
 The gates of slices 1 and 2 are the first refusal. The index is the last one, and it holds for a path that never reaches a form — a console
 command, a queue job, an import written next year — and for two requests that pass validation at the same instant.
 
-`App\Services\Catalog\ProductCodeIndex` owns it. Two indexes, `products_country_code_unique` and `products_country_barcode_unique`, each over
-`(storefront_country, <the code>)`.
+`App\Services\Catalog\ProductCodeIndex` owns it. Two indexes, `products_country_code_unique` and `products_shop_barcode_unique`, each over
+`(storefront_country, <the code>)`. The one over the barcodes names the shop as well: a barcode is the article's, every shop may sell the article,
+and it is held once in a shop so that one scan at its till answers one product.
 
 **The rule for an absent code: uniqueness holds among non-empty values only.** Most of a real catalogue has no barcode, and a plain unique index
 reads every one of those rows as the same product and refuses all but the first. NULL and `''` are both "this product has no barcode", so both are
@@ -298,7 +299,7 @@ The index is therefore applied by one of two paths, **and both are behind the sw
 - a fresh installation that migrates with the switch already on gets it from the migration;
 - an installation that migrated while the switch was off — the migration is recorded and will not run again — applies it with
   **`php artisan gcc:catalog:code-readiness --apply`**. That is the same refusal: measured on MariaDB, with one duplicate present it exits 1, creates
-  no index and leaves both rows; with the duplicate gone it creates `products_country_code_unique` and `products_country_barcode_unique` and exits 0.
+  no index and leaves both rows; with the duplicate gone it creates `products_country_code_unique` and `products_shop_barcode_unique` and exits 0.
 
 **Correction (B-04.5), because this was stated too widely before.** Gating `up()` gated one of the two doors. `--apply` is the only path that applies
 the index on an installation that has already migrated, and it was **not** gated. Measured on head `805c7fd3` with `GCC_COUNTRY_SCOPED_CODES` off and

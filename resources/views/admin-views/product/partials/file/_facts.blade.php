@@ -26,6 +26,7 @@
         <div><dt>{{ translate('product_SKU') }}</dt><dd class="k-num">{{ $product->code }}</dd></div>
         @if ($product->barcode)
             <div><dt>{{ translate('product_barcode') }}</dt><dd class="k-num">{{ $product->barcode }}</dd></div>
+            @include('admin-views.product.partials._same-barcode')
         @endif
         <div><dt>{{ translate('Created_At') }}</dt><dd>{{ dateForItsReaders(date: $product['created_at'], format: 'd F Y') }}</dd></div>
     </x-k.facts>
