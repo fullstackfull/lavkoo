@@ -48,8 +48,15 @@ class PolicyRegistryLegalSeparationTest extends TestCase
         'inventory' => [
             'stock_cover_critical_days', 'stock_cover_low_days', 'stock_cover_raise_days', 'stock_cover_opportunity_days',
             'stock_velocity_days', 'stock_stale_days', 'stock_stale_minimum_units',
+            // What happens to goods that come back, whether a sale leaves the batches, and what the packing table and the page of a product show.
+            'returned_goods_wait_for_a_look', 'batches_follow_the_sales', 'the_packing_table_is_used', 'a_parcel_that_left_moves_its_order',
+            'expired_batches_leave_the_shelf', 'the_shortest_expiry_is_shown_to_customers',
         ],
-        'catalog' => ['catalog_quality_bar', 'catalog_price_swing_ratio', 'catalog_price_swing_hours'],
+        'catalog' => [
+            'catalog_quality_bar', 'catalog_price_swing_ratio', 'catalog_price_swing_hours',
+            // How many texts the writing assistant may write for the whole shop.
+            'ai_answers_of_the_shop_in_a_month',
+        ],
         'commerce' => [
             'commerce_max_pins', 'commerce_max_exclusions', 'commerce_max_boosts', 'commerce_max_boost_weight', 'commerce_max_chain',
             'commerce_max_collection_rules', 'commerce_max_segment_rules', 'commerce_max_campaign_overrides', 'commerce_max_variants',
@@ -59,17 +66,33 @@ class PolicyRegistryLegalSeparationTest extends TestCase
             'compliance_expiry_notice_days',
             'health_watch_cancellation_rate', 'health_watch_return_rate', 'health_watch_refund_rate', 'health_watch_rating', 'health_watch_strikes',
             'health_at_risk_cancellation_rate', 'health_at_risk_return_rate', 'health_at_risk_refund_rate', 'health_at_risk_rating', 'health_at_risk_strikes',
+            // What a seller on watch or at risk may still do, and whether sellers are asked again when their terms change.
+            'seller_watch_new_products', 'seller_at_risk_new_products', 'seller_watch_holding_days', 'seller_at_risk_holding_days',
+            'ask_sellers_again_when_the_words_change',
         ],
-        'security' => ['password_minimum_length', 'auth_attempts_per_minute', 'recaptcha_minimum_score', 'api_requests_per_minute'],
+        'security' => [
+            'password_minimum_length', 'auth_attempts_per_minute', 'recaptcha_minimum_score', 'api_requests_per_minute',
+            // How often a map, a list or the checkout may be asked, and how long a sign-in of an app lasts.
+            'map_lookups_per_minute', 'map_lookups_per_day', 'map_lookups_of_one_address_per_minute', 'map_lookups_of_one_address_per_day',
+            'map_lookups_of_the_shop_before_a_warning', 'exports_per_hour', 'export_lines_before_a_warning', 'security_watch_page_sources',
+            'security_https_remembered_for_days', 'days_a_sign_in_of_an_app_lasts_without_being_used', 'guests_on_an_old_release_of_the_app_may_buy',
+            'checkout_orders_per_customer', 'checkout_orders_per_address', 'checkout_coupons_per_customer', 'checkout_coupons_per_address',
+        ],
         'analytics' => [
             'analytics_enabled', 'analytics_respect_do_not_track', 'analytics_require_consent', 'analytics_mask_ip', 'analytics_store_country',
             'analytics_exclude_bots', 'analytics_exclude_internal', 'analytics_session_gap_minutes', 'analytics_engaged_after_seconds',
             'analytics_retention_event_days', 'analytics_retention_session_days', 'analytics_retention_daily_days',
+            // What is measured of a visitor, and how long what a visitor or a closed account left is kept.
+            'consent_rule_by_country', 'products_are_followed_from_their_part', 'closed_account_conversations_days', 'clear_what_formerly_closed_accounts_left',
+            'guest_network_address_kept_days', 'guest_without_anything_kept_days',
         ],
         'developer' => ['developer_console_enabled', 'developer_console_allow_writes', 'developer_console_rate_limit', 'developer_record_response_shapes'],
         'integrations' => ['webhook_max_attempts', 'webhook_timeout_seconds', 'webhook_backoff_minutes'],
         'finance' => [
             'payout_holding_days', 'payout_minimum_amount', 'payout_dual_control_amount', 'payout_bank_change_freeze_hours', 'reconciliation_lookback_days',
+            // The cash of the couriers, the days on which settlements are drawn, and the invoice of the commission.
+            'cash_of_couriers_is_matched', 'settlements_follow_a_calendar', 'settlement_calendar_rhythm', 'settlement_calendar_weekday',
+            'settlement_calendar_day_of_month', 'settlements_as_a_bank_file', 'commission_is_invoiced', 'commission_invoice_tax_percent',
         ],
         'second_approver' => [
             'second_approver_for_role_changes', 'second_approver_for_staff_countries', 'second_approver_for_credentials', 'second_approver_for_store_switches',
@@ -78,16 +101,46 @@ class PolicyRegistryLegalSeparationTest extends TestCase
             'second_approver_refund_amount_qar', 'second_approver_refund_amount_bhd', 'second_approver_refund_amount_omr',
             // The money of a shop of Iraq, of Syria and of a country of the euro, whose refunds had no amount to be measured by.
             'second_approver_refund_amount_iqd', 'second_approver_refund_amount_syp', 'second_approver_refund_amount_eur',
+            // What the marketplace takes of a sale.
+            'second_approver_for_commission_rates',
         ],
         // How an amount is counted, which was a line of the server's environment and is the owner's to decide in the panel since 2026-12-30.
         'money' => [
             'money_whole_amounts_reach_the_wallet', 'money_tills_round_as_the_checkout', 'money_coupons_are_judged_by_their_discount',
             'money_points_are_taken_back_as_given', 'money_commission_is_counted_to_the_coin',
+            // What a shop is owed of a sale at a till, and how far a commission rule of a category reaches.
+            'money_a_wallet_sale_is_owed_to_the_shop', 'money_a_category_rule_reaches_beneath', 'money_a_sale_handed_over_is_booked',
         ],
         'record_keeping' => [
             'records_kept_days_audit_trail', 'records_kept_days_ledgers', 'records_kept_days_stock_movements', 'records_kept_days_orders',
         ],
         'platform' => ['limit_automation_sweep', 'limit_audit_rows', 'limit_control_tower_rows', 'limit_admin_seller_rollup'],
+        'order_marks' => [
+            // The marks an order gets that somebody should look at before it is sent.
+            'mark_refused_parcels_of_a_phone', 'mark_accounts_on_a_phone', 'mark_first_cash_order_amount', 'mark_a_seller_who_buys_from_their_shop',
+            'marks_look_back_days',
+        ],
+        'advertising' => [
+            // What the advertisers hear of, and the list of goods their machines fetch.
+            'tell_the_advertisers_what_is_sold', 'product_feed_is_kept',
+        ],
+        'coupons' => [
+            // What a coupon may be made for.
+            'coupons_for_chosen_items', 'coupons_have_limits', 'coupons_of_campaigns', 'coupons_for_a_group',
+        ],
+        'customer_messages' => [
+            // Which messages a customer gets, how many of each in seven days, and at what hours.
+            'message_back_in_stock', 'message_back_in_stock_most', 'message_price_drop', 'message_price_drop_most', 'message_order_shipped',
+            'message_order_shipped_most', 'message_order_delivered', 'message_order_delivered_most', 'message_order_cancelled', 'message_order_cancelled_most',
+            'message_order_refunded', 'message_order_refunded_most', 'message_review_invitation', 'message_review_invitation_most', 'message_to_a_group',
+            'message_to_a_group_most', 'message_price_drop_share', 'message_review_invitation_after_days', 'message_channels', 'message_offers_most',
+            'message_offers_earliest', 'message_offers_latest',
+        ],
+        'goods_sent_back' => [
+            // How an order is called off and goods are sent back. What the shop promises about it is a legal text and stands elsewhere.
+            'money_of_a_cancelled_order', 'coupon_comes_back_when_an_order_is_cancelled', 'sent_back_by_the_piece', 'sent_back_reasons_from_a_list',
+            'sent_back_reasons', 'sent_back_for_another_one', 'second_look_days', 'guests_may_call_off_and_send_back',
+        ],
     ];
 
     /** @var list<string> */
