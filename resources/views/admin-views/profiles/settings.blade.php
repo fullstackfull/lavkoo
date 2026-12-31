@@ -7,7 +7,11 @@
     <x-k.area name="people" />
     <div class="content container-fluid k-people">
         @if ($step === 'store')
-            <x-k.page-header :title="translate('look_and_settings')" :subtitle="translate('what_holds_for_every_profile_of_the_shop')" />
+            <x-k.page-header :title="translate('look_and_settings')" :subtitle="translate('what_holds_for_every_profile_of_the_shop')">
+                @if ($maySwitch && app(\App\Services\Profiles\Carry\BringSettingsIn::class)->isOn())
+                    <x-slot:actions><a class="k-btn k-btn--secondary" href="{{ route('admin.profiles.settings-file.index') }}"><x-k.icon name="file" :size="16" /> {{ translate('these_settings_as_a_file') }}</a></x-slot:actions>
+                @endif
+            </x-k.page-header>
             @include('admin-views.profiles._head', ['at' => 'settings'])
         @else
             <x-k.page-header :title="$called" :subtitle="$step === 'type' ? translate('what_holds_for_everybody_of_this_type') : translate('what_holds_for_this_profile_alone')"

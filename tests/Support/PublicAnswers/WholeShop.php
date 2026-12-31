@@ -516,6 +516,7 @@ final class WholeShop
         $this->row('profile_addresses', self::SHOP, ['profile_id' => 1, 'slug' => 'a-shop-with-a-profile']);
         $this->row('profile_setting_sheets', self::PLATFORM, ['id' => 1, 'scope' => 'store', 'scope_id' => 0, 'storefront_country' => '', 'live' => ['system.on' => false], 'draft' => null, 'publish_at' => null]);
         $this->row('profile_setting_revisions', self::PLATFORM, ['sheet_id' => 1, 'revision' => 1, 'values' => ['system.on' => false]]);
+        $this->row('profile_setting_files', self::PLATFORM, ['called' => 'settings.json', 'content' => ['holds' => [], 'agreements' => [], 'left_out' => []], 'before' => null, 'after' => null]);
         $this->row('profile_names', self::PLATFORM, ['type_id' => $type, 'storefront_country' => '', 'place' => 'one', 'form' => 'any', 'locale' => 'xx']);
         $this->row('profile_collections', self::SHOP, ['id' => 1, 'profile_id' => 1, 'kind' => 'picks']);
         $this->row('profile_collection_products', self::SHOP, ['collection_id' => 1, 'product_id' => self::PRODUCT]);

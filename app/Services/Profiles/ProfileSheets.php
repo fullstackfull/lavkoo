@@ -132,6 +132,25 @@ class ProfileSheets
         $this->settings->forget();
     }
 
+    /**
+     * Puts these in force beside everything else the sheet says, and in a draft somebody is writing. A value of null gives its key back to the step above. What people
+     * earn is not among them, whatever they say.
+     *
+     * @param array<string, mixed> $values
+     */
+    public function writeBeside(string $scope, int $scopeId, string $country, array $values, ?int $by, string $action): void
+    {
+        DB::transaction(function () use ($scope, $scopeId, $country, $values, $by, $action): void {
+            $sheet = $this->find(scope: $scope, scopeId: $scopeId, country: $country);
+            $sheet->exists || $sheet->save();
+            $sheet = ProfileSettingSheet::query()->lockForUpdate()->findOrFail($sheet->id);
+            [$draft, $plan] = [$sheet->draft, $sheet->publish_at];
+            $this->putInForce(sheet: $sheet, values: $values + $sheet->live, by: $by, action: $action);
+            $draft === null || $sheet->fill(['draft' => ProfileSettingRegistry::clean(values: $values + $draft, scope: $scope), 'publish_at' => $plan])->save();
+        });
+        $this->settings->forget();
+    }
+
     /** @return Collection<int, ProfileSettingRevision> the newest first */
     public function history(ProfileSettingSheet $sheet, int $most = 30): Collection
     {

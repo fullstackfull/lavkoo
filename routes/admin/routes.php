@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\Profiles\ProfileCompareController;
 use App\Http\Controllers\Admin\Profiles\ProfileGoodsController;
 use App\Http\Controllers\Admin\Profiles\ProfileLinkController;
 use App\Http\Controllers\Admin\Profiles\ProfileMemberController;
+use App\Http\Controllers\Admin\Profiles\ProfileSettingFileController;
 use App\Http\Controllers\Admin\Profiles\ProfileSettingsController;
 use App\Http\Controllers\Admin\Profiles\ProfileTypeController;
 use App\Http\Controllers\Admin\Promotion\ClearanceSaleController;
@@ -1137,6 +1138,15 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::get('{step?}/{id?}', 'show')->whereIn('step', ['type', 'profile'])->whereNumber('id')->name('show');
             Route::post('save/{step?}/{id?}', 'save')->whereIn('step', ['type', 'profile'])->whereNumber('id')->name('save');
             Route::post('drop-draft/{step?}/{id?}', 'dropDraft')->whereIn('step', ['type', 'profile'])->whereNumber('id')->name('drop-draft');
+        });
+        Route::controller(ProfileSettingFileController::class)->prefix('settings-file')->name('settings-file.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('take-out', 'takeOut')->name('take-out');
+            Route::post('bring-in', 'bringIn')->name('bring-in');
+            Route::get('{file}', 'show')->whereNumber('file')->name('show');
+            Route::post('{file}/agree', 'agree')->whereNumber('file')->name('agree');
+            Route::post('{file}/throw-away', 'throwAway')->whereNumber('file')->name('throw-away');
+            Route::post('{file}/take-back', 'takeBack')->whereNumber('file')->name('take-back');
         });
         Route::controller(ProfileTypeController::class)->prefix('types')->name('types.')->group(function () {
             Route::get('/', 'index')->name('index');

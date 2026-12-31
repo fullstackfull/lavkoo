@@ -127,6 +127,7 @@ return [
     'products_sheet' => ['kind' => 'file', 'for' => 'sheet_of_products_to_bring_in', 'largest' => 'file', 'formats' => ['xlsx', 'xls']],
     'gateway_statement' => ['kind' => 'file', 'for' => 'statement_a_payment_gateway_gives_of_what_it_took', 'largest' => 5120, 'formats' => ['csv']],
     'theme_file' => ['kind' => 'file', 'for' => 'design_saved_from_another_store', 'largest' => 2048, 'formats' => ['json']],
+    'profile_settings_file' => ['kind' => 'file', 'for' => 'settings_of_the_profiles_saved_from_another_store', 'largest' => 512, 'formats' => ['json']],
     'sitemap_file' => ['kind' => 'file', 'for' => 'map_of_the_website_for_search_engines', 'largest' => 'file', 'formats' => ['xml']],
     'archive' => ['kind' => 'file', 'for' => 'folder_of_files_in_one_archive', 'largest' => 'file', 'formats' => ['zip']],
     'software_archive' => ['kind' => 'file', 'for' => 'archive_of_a_new_version_or_an_addon', 'largest' => 'server', 'formats' => ['zip']],

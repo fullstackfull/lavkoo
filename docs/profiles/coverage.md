@@ -24,7 +24,7 @@ Short names used below: `Profiles` = `app/Services/Profiles`, tests without a fo
 | Verified mark, order, hiding, days it is shown from and until | Built | `ProfileForm`, `admin/profiles/{profile}` | `only_who_may_be_seen_now_is_shown` |
 | Which fields must be filled | Not built | the name alone is needed | |
 | Accounts nobody uses are hidden by themselves | Not built | hidden by hand | |
-| Settings taken out and in, copied to another shop | Not built | each shop is an installation with its own database, so a file would be needed | |
+| Settings taken out and in, copied to another shop | Built, switch `carry.on`, off | `Profiles/Carry`, `admin/profiles/settings-file`, the main administrator alone. The file holds the settings of the shop, its countries and its types, and what the types are called; no person, account, address or number of this database. What would change is shown first; what turns parts on, and what everybody or a type earns, are ticked apart, and an earning then waits for a second person. The file is kept with what stood before, and is taken back as one without touching what was changed after it. Not carried: settings of a theme (themes differ from shop to shop) and of one person | `TheSettingsGoIntoAnotherShopTest` |
 
 ## 4. Names and words
 

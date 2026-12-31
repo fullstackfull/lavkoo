@@ -159,3 +159,20 @@
 .k-advised__words { align-items: flex-start; margin-bottom: 18px; p { margin: 0 0 4px; line-height: 1.9; } small { color: var(--p-muted); } }
 .k-advised__ask { margin: 14px 0 0; }
 @media (max-width: 899px) { .k-advised-first { grid-template-columns: minmax(0, 1fr); padding-block: 22px; } .k-advised > li { grid-template-columns: minmax(0, 1fr); gap: 10px; > .k-btn { justify-self: start; } } }
+
+// The settings as a file: out on one side, in on the other, and what would change before it does.
+.k-carry { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; align-items: start; p { margin: 0; color: var(--p-muted); font-size: 14px; } }
+.k-carry__out, .k-carry__in { display: grid; gap: 14px; justify-items: start; margin: 0; padding: 20px; > .k-title { margin: 0; } > label { margin: 0; } > .form-control { width: 100%; } }
+.k-carried { display: grid; gap: 16px; }
+.k-carried__list { margin: 0; padding: 0; list-style: none;
+  li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 4px 20px; padding: 11px 0; border-top: 1px solid var(--p-line); &:first-child { border-top: 0; } }
+  b { font-weight: 500; }
+  span { display: flex; flex-wrap: wrap; gap: 2px 12px; overflow-wrap: anywhere; }
+  s { color: var(--p-muted); }
+  small { grid-column: 1 / -1; color: var(--p-muted); font-size: 13px; }
+}
+.k-carried__to { font-weight: 600; }
+.k-carry__tick { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-size: 14.5px; cursor: pointer; > input { flex: none; } }
+.k-carried__out { padding: 0 20px; > summary { min-height: 44px; display: flex; align-items: center; gap: 6px; } ul { margin: 0; padding: 0 0 16px; list-style: none; font-size: 13px; color: var(--p-muted); overflow-wrap: anywhere; } }
+.k-carried__say { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: 16px; form { margin: 0; } }
+@media (max-width: 767px) { .k-carry { grid-template-columns: minmax(0, 1fr); } .k-carried__list li { grid-template-columns: minmax(0, 1fr); } }

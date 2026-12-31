@@ -86,6 +86,32 @@
         "state": "composed",
         "composed": "who looks after which page, who waits, and the way to invite somebody, out of x-k parts"
     },
+    "resources/views/admin-views/profiles/settings-file-shown.blade.php": {
+        "name": "Settings file shown",
+        "kind": "page",
+        "forms": [
+            "admin.profiles.settings-file.agree",
+            "admin.profiles.settings-file.throw-away"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "what a file would change, place by place, before and after on one line, with the switches and the earnings to be ticked apart"
+    },
+    "resources/views/admin-views/profiles/settings-file.blade.php": {
+        "name": "Settings file",
+        "kind": "page",
+        "forms": [
+            "admin.profiles.settings-file.bring-in",
+            "admin.profiles.settings-file.take-back",
+            "admin.profiles.settings-file.take-out"
+        ],
+        "fields": 1,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "out on one side and in on the other, and beneath them every file that was brought in with its way back"
+    },
     "resources/views/admin-views/profiles/settings.blade.php": {
         "name": "Settings",
         "kind": "page",
