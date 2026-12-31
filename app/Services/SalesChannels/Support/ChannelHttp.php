@@ -532,6 +532,13 @@ class ChannelHttp
         return SecretRedactor::truncate($text, $limit - 16);
     }
 
+    private function withoutItsBody(ChannelResponse $response): ChannelResponse
+    {
+        return new ChannelResponse(
+            $response->kind, $response->status, null, strlen($response->body) . ' bytes', $response->error, $response->durationMs, $response->correlationId, $response->headers, $response->attempts,
+        );
+    }
+
     private function log(SalesChannelAccount $account, string $operation, string $method, string $url, array $headers, array|object|null $body, array $query, ChannelResponse $response): void
     {
         try {
@@ -539,6 +546,10 @@ class ChannelHttp
             $body = is_object($body) ? (array) $body : $body;
             $maxBytes = (int) config('sales_channels.logs.max_body_bytes', 8192);
             $strict = ChannelOperations::describesPeople($operation);
+            if (!ChannelOperations::logsBodies($operation)) {
+                $body = $body === null ? null : ['bytes' => strlen((string) json_encode($body))];
+                $response = $this->withoutItsBody($response);
+            }
             $request = PiiRedactor::redact(SecretRedactor::redact(array_filter(['headers' => $headers, 'query' => $query, 'body' => $body], static fn ($value): bool => $value !== [] && $value !== null)), $strict);
             if (strlen((string) json_encode($request)) > $maxBytes * 2) {
                 $request = ['_truncated' => SecretRedactor::truncate((string) json_encode($request), $maxBytes)];
