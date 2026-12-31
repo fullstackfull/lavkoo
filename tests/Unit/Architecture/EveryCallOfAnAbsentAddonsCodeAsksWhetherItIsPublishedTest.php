@@ -9,7 +9,7 @@ use RecursiveIteratorIterator;
 /**
  * Code of an add-on that is not in this repository is only reached after asking whether the add-on is published.
  *
- * `modules_statuses.json` enables five modules. Two of their directories are in no checkout of this repository, because both are
+ * `modules_statuses.json` names five modules. Two of their directories are in no checkout of this repository, because both are
  * bought and dropped into an installation: `Modules/Gateways` is ignored at `.gitignore:25`, and `Modules/Auction` was never
  * committed at all -- `git log --all -- Modules/Auction` is zero commits and `git ls-files Modules/Auction` is zero files. So this
  * repository, every CI run of it and every developer's checkout ARE an installation without those add-ons, and a reference to
@@ -68,22 +68,22 @@ class EveryCallOfAnAbsentAddonsCodeAsksWhetherItIsPublishedTest extends TestCase
         return dirname(__DIR__, 3);
     }
 
-    /** @return array<string, bool> the modules the installation enables, as `modules_statuses.json` holds them */
-    private function enabledModules(): array
+    /** @return array<string, bool> the modules `modules_statuses.json` names, switched on or not: one that is off here is on where it was bought */
+    private function knownModules(): array
     {
         $statuses = json_decode((string) file_get_contents($this->repositoryRoot() . '/modules_statuses.json'), true);
 
         self::assertIsArray($statuses, 'modules_statuses.json does not read as a list of modules');
 
-        return array_filter($statuses, static fn ($enabled) => $enabled === true);
+        return $statuses;
     }
 
-    /** @return array<int, string> the enabled modules whose code is not in this repository */
+    /** @return array<int, string> the modules whose code is not in this repository */
     private function absentModules(): array
     {
         $absent = [];
 
-        foreach (array_keys($this->enabledModules()) as $module) {
+        foreach (array_keys($this->knownModules()) as $module) {
             if (!is_dir($this->repositoryRoot() . '/Modules/' . $module)) {
                 $absent[] = $module;
             }
@@ -274,7 +274,7 @@ class EveryCallOfAnAbsentAddonsCodeAsksWhetherItIsPublishedTest extends TestCase
      */
     public function test_two_of_the_five_enabled_modules_are_not_in_this_repository(): void
     {
-        $this->assertSame(['Blog', 'Gateways', 'TaxModule', 'AI', 'Auction'], array_keys($this->enabledModules()));
+        $this->assertSame(['Blog', 'Gateways', 'TaxModule', 'AI', 'Auction'], array_keys($this->knownModules()));
         $this->assertSame(['Gateways', 'Auction'], $this->absentModules());
     }
 

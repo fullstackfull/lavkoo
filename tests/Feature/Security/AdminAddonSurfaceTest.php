@@ -146,6 +146,36 @@ class AdminAddonSurfaceTest extends TestCase
         }
     }
 
+    /** The list says the auctions are off, because the platform comes without them. Bought and published in this shop, they run. */
+    public function test_an_addon_that_was_marked_as_absent_runs_once_it_is_published_here(): void
+    {
+        $shipped = json_decode((string) file_get_contents(base_path('modules_statuses.json')), true);
+        $this->assertFalse($shipped['Auction']);
+
+        $tree = $this->app->basePath();
+        $installation = sys_get_temp_dir() . '/addon-list-' . uniqid();
+        File::ensureDirectoryExists($installation . '/Modules/Auction/Addon');
+        file_put_contents($installation . '/Modules/Auction/Addon/info.php', "<?php return ['is_published' => 1];");
+        file_put_contents($installation . '/modules_statuses.json', json_encode($shipped));
+
+        try {
+            $this->app->setBasePath($installation);
+            $this->assertSame(0, getCheckAddonPublishedStatus(moduleName: 'Auction'));
+
+            app(AddonService::class)->takeOffTheListOfAbsent(folder: 'Auction');
+
+            $this->assertSame(1, getCheckAddonPublishedStatus(moduleName: 'Auction'));
+            $this->assertSame(['Auction' => true] + $shipped, ['Auction' => true] + json_decode((string) file_get_contents($installation . '/modules_statuses.json'), true));
+
+            $before = file_get_contents($installation . '/modules_statuses.json');
+            app(AddonService::class)->takeOffTheListOfAbsent(folder: 'AnotherAddon');
+            $this->assertSame($before, file_get_contents($installation . '/modules_statuses.json'));
+        } finally {
+            $this->app->setBasePath($tree);
+            File::deleteDirectory($installation);
+        }
+    }
+
     /** @return array<string, array{0: mixed}> */
     public static function pathsThatAreNotAnInstalledAddon(): array
     {

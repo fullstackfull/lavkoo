@@ -196,6 +196,9 @@ class AddonService
         $fullData['is_published'] = $fullData['is_published'] ? 0 : 1;
         $str = "<?php return " . var_export($fullData, true) . ";";
         AtomicFile::rewrite(path: base_path($path . '/Addon/info.php'), change: fn (): string => $str, lockIsRequired: false);
+        if ($fullData['is_published'] === 1) {
+            $this->takeOffTheListOfAbsent(folder: basename($path));
+        }
 
         Artisan::call('optimize:clear');
         Artisan::call('view:clear');
@@ -204,6 +207,28 @@ class AddonService
             'status' => 'success',
             'message' => translate('status_updated_successfully')
         ];
+    }
+
+    /** The platform comes with the add-ons it knows of and does not hold marked as off. One that was bought and published here has to be on there as well, or it stays silent. */
+    public function takeOffTheListOfAbsent(string $folder): void
+    {
+        if ((self::statusesOfTheModules()[$folder] ?? null) !== false) {
+            return;
+        }
+
+        AtomicFile::rewrite(
+            path: base_path('modules_statuses.json'),
+            change: static fn (string $now): string => json_encode([...(json_decode($now, true) ?: []), $folder => true], JSON_PRETTY_PRINT) . PHP_EOL,
+            lockIsRequired: false,
+        );
+    }
+
+    /** @return array<string, bool> */
+    private static function statusesOfTheModules(): array
+    {
+        $file = base_path('modules_statuses.json');
+
+        return is_file($file) ? (json_decode((string) file_get_contents($file), true) ?: []) : [];
     }
 
     public function getActivationData(object $request): array
@@ -231,6 +256,7 @@ class AddonService
             $full_data['purchase_code'] = $request['purchase_code'];
             $str = "<?php return " . var_export($full_data, true) . ";";
             AtomicFile::rewrite(path: base_path($path . '/Addon/info.php'), change: fn (): string => $str, lockIsRequired: false);
+            $this->takeOffTheListOfAbsent(folder: basename($path));
         }
 
         $activationUrl = base64_decode('aHR0cHM6Ly9hY3RpdmF0aW9uLjZhbXRlY2guY29t');
