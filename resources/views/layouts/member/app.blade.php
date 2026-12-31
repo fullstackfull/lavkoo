@@ -60,7 +60,7 @@
     @if ($__isOpen || $__isWaiting)
         <section class="k-pane k-people__room k-own__way" aria-label="{{ translate('where_your_changes_are') }}">
             <x-k.steps :items="[translate('you_write'), translate('the_shop_reads'), translate('customers_see_it')]" :at="$__isWaiting ? 1 : 0" />
-            <p class="k-own__parts">{{ translate('you_changed') }}: {{ implode(' · ', array_map(ProfileSettingWords::ability(...), $parts)) }}</p>
+            <p class="k-own__parts">{{ translate('you_changed') }}: {{ sideBySide(array_map(ProfileSettingWords::ability(...), $parts)) }}</p>
             <div class="k-own__do">
                 <form method="post" action="{{ route('member.look-at') }}" target="_blank">@csrf<button class="k-btn k-btn--secondary"><x-k.icon name="eye" :size="16" /> {{ translate('look_at_the_page') }}</button></form>
                 @if ($__isWaiting)

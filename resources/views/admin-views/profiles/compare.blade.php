@@ -16,7 +16,7 @@
         @if ($errors->any())<div class="k-word k-word--danger" role="alert"><x-k.icon name="alert" :size="17" /><p>{{ $errors->first() }}</p></div>@endif
         @unless ($__isWaiting)<div class="k-word"><x-k.icon name="info" :size="17" /><p>{{ translate('this_does_not_wait_for_you_now') }}</p></div>@endunless
         @if ($profile->status !== PublicProfile::ACTIVE)<div class="k-word k-word--warning"><x-k.icon name="eye-off" :size="17" /><p>{{ translate('customers_do_not_see_this_page_now') }}: {{ ProfileSettingWords::status($profile->status) }}. {{ translate('your_yes_does_not_show_it') }}</p></div>@endif
-        @if ($left)<div class="k-word k-word--warning"><x-k.icon name="lock" :size="17" /><p>{{ translate('they_may_not_change_this_any_more_so_it_stays_as_it_is') }}: {{ implode(' · ', array_map(ProfileSettingWords::ability(...), $left)) }}</p></div>@endif
+        @if ($left)<div class="k-word k-word--warning"><x-k.icon name="lock" :size="17" /><p>{{ translate('they_may_not_change_this_any_more_so_it_stays_as_it_is') }}: {{ sideBySide(array_map(ProfileSettingWords::ability(...), $left)) }}</p></div>@endif
 
         @if (array_filter($changes) === [])
             <x-k.pane class="k-people__room"><x-k.empty icon="check-circle" :title="translate('nothing_is_different_from_the_page')" /></x-k.pane>

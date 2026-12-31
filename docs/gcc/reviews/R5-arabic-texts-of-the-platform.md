@@ -17116,79 +17116,79 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 17091 | لم يعد هذا مسموحًا، فيبقى كما هو | Not allowed any more, so this part stays as it is | the panel of the platform | `they_may_not_change_this_any_more_so_it_stays_as_it_is` (sa, ae, ks) | | |
 | 17092 | لا يوجد فرق عن الصفحة الحالية. | There is no difference from the page. | a name put together in code | `nothing_is_different_from_the_page` (sa, ae, ks) | | |
 | 17093 | قائمة جديدة | New list | the panel of the platform | `new_list` (sa, ae, ks) | | |
-| 17094 | ما الذي يجب تغييره؟ | What should be changed? | a name put together in code | `what_has_to_be_different` (sa, ae, ks) | | |
-| 17095 | مطلوب عند الإعادة فقط، وسيقرؤه صاحب الصفحة. | Needed only when you send it back. The person will read it. | a name put together in code | `only_when_you_send_it_back_the_person_reads_it` (sa, ae, ks) | | |
-| 17096 | إعادة للتعديل | Send back | the panel of the platform | `send_it_back` (sa, ae, ks) | | |
-| 17097 | أشخاص يديرون صفحاتهم، والتعديلات التي يطلبونها. | People who manage their own page, and the changes they ask for. | a name put together in code | `people_who_look_after_their_own_page_and_what_they_want_to_change_there` (sa, ae, ks) | | |
-| 17098 | دخول أصحاب الصفحات متوقف. | Sign-in for page owners is off. | the panel of the platform | `nobody_can_sign_in_to_their_page_now` (sa, ae, ks) | | |
-| 17099 | رابط الدعوة | Invitation link | the panel of the platform | `the_link_for_this_person` (sa, ae, ks) | | |
-| 17100 | أرسله إلى الشخص بنفسك. يظهر مرة واحدة ويعمل لمدة | Send it to the person yourself. It is shown only once and works for | the panel of the platform | `give_it_to_them_yourself_it_is_shown_only_now_and_opens_for` (sa, ae, ks) | | |
-| 17101 | لا توجد طلبات الآن | No requests now | a name put together in code | `nothing_waits_now` (sa, ae, ks) | | |
-| 17102 | تظهر الطلبات الجديدة هنا. | New requests appear here. | a name put together in code | `when_somebody_sends_a_change_it_stands_here` (sa, ae, ks) | | |
-| 17103 | أصحاب الصفحات | Page owners | a shared part of the platform | `who_looks_after_which_page` (sa, ae, ks)<br>`people_look_after_their_own_page` (sa, ae, ks) | | |
-| 17104 | لم تتم دعوة أحد بعد | Nobody is invited yet | a name put together in code | `nobody_was_invited_yet` (sa, ae, ks) | | |
-| 17105 | أنشئ الصفحة ثم ادعُ صاحبها. | Create a page, then invite its owner. | a name put together in code | `invite_a_person_whose_page_you_made_already` (sa, ae, ks) | | |
-| 17106 | يمكنه تعديل | Can edit | the panel of the platform | `what_they_may_change` (sa, ae, ks) | | |
-| 17107 | السماح بالدخول | Allow sign-in | the panel of the platform | `let_them_in_again` (sa, ae, ks) | | |
-| 17108 | إيقاف الدخول؟ | Stop sign-in? | a name put together in code | `this_person_cannot_sign_in_any_more_question` (sa, ae, ks) | | |
-| 17109 | إيقاف الدخول | Stop sign-in | the panel of the platform | `do_not_let_them_in` (sa, ae, ks) | | |
-| 17110 | دعوة صاحب صفحة | Invite a page owner | the panel of the platform | `invite_a_person` (sa, ae, ks) | | |
-| 17111 | أنشئ صفحة هذا الشخص أولًا | Create the page of this person first | a name put together in code | `make_the_page_of_this_person_first` (sa, ae, ks) | | |
-| 17112 | لا تُرسل أي رسالة. ستحصل على رابط وترسله بنفسك. | No message is sent. You get a link and share it yourself. | a name put together in code | `nothing_is_sent_you_get_a_link_and_give_it_to_them` (sa, ae, ks) | | |
-| 17113 | اختيار من طلبات البائعين | Choose from the seller applications | the panel of the platform | `take_somebody_from_the_applications` (sa, ae, ks) | | |
-| 17114 | سيدير الشخص صفحة ولن يبيع. لا يمكن التراجع عن ذلك. | The person will manage a page and will not sell. This cannot be undone. | a name put together in code | `they_look_after_a_page_and_do_not_sell_and_this_cannot_be_turned_back` (sa, ae, ks) | | |
-| 17115 | مقدم الطلب | Applicant | a name put together in code | `who_applied` (sa, ae, ks) | | |
-| 17116 | المتابعة بلا حساب بائع؟ | Continue without a seller account? | a name put together in code | `they_will_not_be_a_seller_question` (sa, ae, ks) | | |
-| 17117 | منح إدارة الصفحة | Give access to the page | the panel of the platform | `let_them_look_after_the_page` (sa, ae, ks) | | |
-| 17118 | صفحتي | My page | a shared part of the platform | `my_page` (sa, ae, ks) | | |
-| 17119 | النصوص والصور | Text and pictures | a shared part of the platform | `my_words_and_pictures` (sa, ae, ks) | | |
-| 17120 | منتجاتي المختارة | My products | a shared part of the platform | `products_i_recommend` (sa, ae, ks) | | |
-| 17121 | المتجر يطلب تعديلًا | The shop asks for a change | a shared part of the platform | `the_shop_asks_you_to_change_something` (sa, ae, ks) | | |
-| 17122 | حالة تعديلاتك | Status of your changes | a name put together in code | `where_your_changes_are` (sa, ae, ks) | | |
-| 17123 | تعدّل | You edit | a name put together in code | `you_write` (sa, ae, ks) | | |
-| 17124 | يراجع المتجر | The shop reviews | a name put together in code | `the_shop_reads` (sa, ae, ks) | | |
-| 17125 | ما عدّلته | Changed | a shared part of the platform | `you_changed` (sa, ae, ks) | | |
-| 17126 | إلغاء كل التعديلات؟ | Discard all changes? | a name put together in code | `throw_your_changes_away_question` (sa, ae, ks) | | |
-| 17127 | إلغاء التعديلات | Discard changes | a shared part of the platform | `throw_my_changes_away` (sa, ae, ks) | | |
-| 17128 | أهلًا بك في صفحتك | Welcome to your page | a name put together in code | `welcome_to_your_page` (sa, ae, ks) | | |
-| 17129 | لم يعد هذا الرابط يعمل | This link does not work any more | a name put together in code | `this_link_is_over` (sa, ae, ks) | | |
-| 17130 | اختر كلمة مرور ثم سجّل الدخول. | Choose a password, then sign in. | a name put together in code | `choose_a_password_and_you_can_sign_in` (sa, ae, ks) | | |
-| 17131 | استُخدم الرابط أو انتهت مدته. اطلب رابطًا جديدًا من المتجر. | It was used or it is too old. Ask the shop for a new link. | a name put together in code | `it_was_used_already_or_it_is_too_old_ask_the_shop_for_a_new_one` (sa, ae, ks) | | |
-| 17132 | كلماتك وصورك والمنتجات التي تحبها | Your words, your pictures and the products you love | a name put together in code | `your_words_your_pictures_and_the_products_you_love` (sa, ae, ks) | | |
-| 17133 | بريدك للدخول | Your email for sign-in | a shared part of the platform | `you_sign_in_with` (sa, ae, ks) | | |
-| 17134 | 8 خانات على الأقل، فيها حرف إنجليزي كبير وحرف صغير ورقم ورمز. | At least 8 characters, with a capital letter, a small letter, a number and a symbol. | a shared part of the platform | `8_letters_or_more_with_a_big_and_a_small_letter_a_number_and_a_sign` (sa, ae, ks) | | |
-| 17135 | حفظ كلمة المرور | Save the password | a shared part of the platform | `keep_my_password` (sa, ae, ks) | | |
-| 17136 | الدخول إلى صفحتك | Sign in to your page | a name put together in code | `sign_in_to_your_page` (sa, ae, ks) | | |
-| 17137 | للمشاهير والخبراء في هذا المتجر | For influencers and experts in this shop | a name put together in code | `for_people_who_recommend_products_in_this_shop` (sa, ae, ks) | | |
-| 17138 | نسيت كلمة المرور؟ اطلب رابطًا جديدًا من المتجر. | Forgot your password? Ask the shop for a new link. | a shared part of the platform | `forgot_your_password_ask_the_shop_for_a_new_link` (sa, ae, ks) | | |
-| 17139 | استخدم تصميم المتجر أو اختر تصميمك. | Keep the design of the shop, or choose your own. | a name put together in code | `leave_it_as_the_shop_has_it_or_choose_your_own` (sa, ae, ks) | | |
-| 17140 | المتجر يدير هذا الجزء | The shop manages this part | a name put together in code | `the_shop_writes_this_part_for_you` (sa, ae, ks) | | |
-| 17141 | تواصل مع المتجر إذا أردت تعديلًا. | Contact the shop if you need a change. | a name put together in code | `ask_the_shop_when_something_has_to_change` (sa, ae, ks) | | |
-| 17142 | كلمة المرور الحالية | Current password | a shared part of the platform | `your_password_now` (sa, ae, ks) | | |
-| 17143 | النصوص | Text | a shared part of the platform | `words_of_the_page` (sa, ae, ks) | | |
-| 17144 | الدخول موقوف | Sign-in stopped | a shared part of the platform | `may_not_come_in` (sa, ae, ks) | | |
-| 17145 | تمت الدعوة | Invited | a shared part of the platform | `invited` (sa, ae, ks) | | |
-| 17146 | السماح لأصحاب الصفحات بالدخول | Page owners can sign in | a shared part of the platform | `they_may_sign_in` (sa, ae, ks) | | |
-| 17147 | اختيار أصحاب الصفحات من طلبات البائعين | Choose page owners from the seller applications | a shared part of the platform | `take_people_from_the_applications_to_sell` (sa, ae, ks) | | |
-| 17148 | يمكنهم تعديل النصوص | They can edit the text | a shared part of the platform | `they_may_change_their_words` (sa, ae, ks) | | |
-| 17149 | يمكنهم تغيير الصور | They can change the pictures | a shared part of the platform | `they_may_change_their_pictures` (sa, ae, ks) | | |
-| 17150 | يمكنهم تغيير التصميم | They can change the design | a shared part of the platform | `they_may_change_the_look` (sa, ae, ks) | | |
-| 17151 | يمكنهم اختيار المنتجات | They can choose products | a shared part of the platform | `they_may_choose_their_products` (sa, ae, ks) | | |
-| 17152 | المدير الرئيسي وحده يغيّر هذه الإعدادات. | Only the main administrator can change these. | a name put together in code | `only_the_main_administrator_changes_these` (sa, ae, ks) | | |
-| 17153 | أُزيل | Removed | the panel of the platform | `removed_from_the_page` (sa, ae, ks) | | |
-| 17154 | البحث في القائمة | Search menu | a name put together in code | `search_menu` (ae) | | |
-| 17155 | على | On | the panel of the platform, the website | `on` (ae) | | |
-| 17156 | قيمة | Value | the panel of the platform, the panel of a shop, the website, the apps | `value` (ae) | | |
-| 17157 | مفتاح | Key | the panel of the platform, the panel of a shop, the website, the apps, a message or a paper | `key` (ae) | | |
-| 17158 | رؤية الكل | See all | the panel of the platform | `see_all` (ae) | | |
-| 17159 | اليسار | left | the panel of the platform, the panel of a shop, the website | `left` (ae) | | |
-| 17160 | لغة | Language | the panel of the platform, the panel of a shop, the website, the apps | `language` (ae) | | |
-| 17161 | عروض خاطفة | Flash deals / Flash Deals | a shared part of the platform | `flash deals` (ae)<br>`Flash_Deals` (ae, ks) | | |
-| 17162 | فرع | Branch | the panel of the platform, the panel of a shop, the apps | `branch` (ae) | | |
-| 17163 | طلبات أُلغيت وما زالت مدفوعة | Cancelled while still paid | a shared part of the platform | `insight_order_state_canceled_paid` (ae, ks) | | |
-| 17164 | أُلغيت وما زالت مدفوعة | cancelled while still paid | a name put together in code | `order_state_canceled_paid` (ae) | | |
-| 17165 | قياسات وصلت | Readings that came | a name put together in code | `reading_readings_received_in_this_window` (ae, ks) | | |
-| 17166 | العنوان السابق | Previous title | a name put together in code | `it_was_called` (ae, ks) | | |
+| 17094 | العنوان السابق | Previous title | a name put together in code | `it_was_called` (sa, ae, ks) | | |
+| 17095 | ما الذي يجب تغييره؟ | What should be changed? | a name put together in code | `what_has_to_be_different` (sa, ae, ks) | | |
+| 17096 | مطلوب عند الإعادة فقط، وسيقرؤه صاحب الصفحة. | Needed only when you send it back. The person will read it. | a name put together in code | `only_when_you_send_it_back_the_person_reads_it` (sa, ae, ks) | | |
+| 17097 | إعادة للتعديل | Send back | the panel of the platform | `send_it_back` (sa, ae, ks) | | |
+| 17098 | أشخاص يديرون صفحاتهم، والتعديلات التي يطلبونها. | People who manage their own page, and the changes they ask for. | a name put together in code | `people_who_look_after_their_own_page_and_what_they_want_to_change_there` (sa, ae, ks) | | |
+| 17099 | دخول أصحاب الصفحات متوقف. | Sign-in for page owners is off. | the panel of the platform | `nobody_can_sign_in_to_their_page_now` (sa, ae, ks) | | |
+| 17100 | رابط الدعوة | Invitation link | the panel of the platform | `the_link_for_this_person` (sa, ae, ks) | | |
+| 17101 | أرسله إلى الشخص بنفسك. يظهر مرة واحدة ويعمل لمدة | Send it to the person yourself. It is shown only once and works for | the panel of the platform | `give_it_to_them_yourself_it_is_shown_only_now_and_opens_for` (sa, ae, ks) | | |
+| 17102 | لا توجد طلبات الآن | No requests now | a name put together in code | `nothing_waits_now` (sa, ae, ks) | | |
+| 17103 | تظهر الطلبات الجديدة هنا. | New requests appear here. | a name put together in code | `when_somebody_sends_a_change_it_stands_here` (sa, ae, ks) | | |
+| 17104 | أصحاب الصفحات | Page owners | a shared part of the platform | `who_looks_after_which_page` (sa, ae, ks)<br>`people_look_after_their_own_page` (sa, ae, ks) | | |
+| 17105 | لم تتم دعوة أحد بعد | Nobody is invited yet | a name put together in code | `nobody_was_invited_yet` (sa, ae, ks) | | |
+| 17106 | أنشئ الصفحة ثم ادعُ صاحبها. | Create a page, then invite its owner. | a name put together in code | `invite_a_person_whose_page_you_made_already` (sa, ae, ks) | | |
+| 17107 | يمكنه تعديل | Can edit | the panel of the platform | `what_they_may_change` (sa, ae, ks) | | |
+| 17108 | السماح بالدخول | Allow sign-in | the panel of the platform | `let_them_in_again` (sa, ae, ks) | | |
+| 17109 | إيقاف الدخول؟ | Stop sign-in? | a name put together in code | `this_person_cannot_sign_in_any_more_question` (sa, ae, ks) | | |
+| 17110 | إيقاف الدخول | Stop sign-in | the panel of the platform | `do_not_let_them_in` (sa, ae, ks) | | |
+| 17111 | دعوة صاحب صفحة | Invite a page owner | the panel of the platform | `invite_a_person` (sa, ae, ks) | | |
+| 17112 | أنشئ صفحة هذا الشخص أولًا | Create the page of this person first | a name put together in code | `make_the_page_of_this_person_first` (sa, ae, ks) | | |
+| 17113 | لا تُرسل أي رسالة. ستحصل على رابط وترسله بنفسك. | No message is sent. You get a link and share it yourself. | a name put together in code | `nothing_is_sent_you_get_a_link_and_give_it_to_them` (sa, ae, ks) | | |
+| 17114 | اختيار من طلبات البائعين | Choose from the seller applications | the panel of the platform | `take_somebody_from_the_applications` (sa, ae, ks) | | |
+| 17115 | سيدير الشخص صفحة ولن يبيع. لا يمكن التراجع عن ذلك. | The person will manage a page and will not sell. This cannot be undone. | a name put together in code | `they_look_after_a_page_and_do_not_sell_and_this_cannot_be_turned_back` (sa, ae, ks) | | |
+| 17116 | مقدم الطلب | Applicant | a name put together in code | `who_applied` (sa, ae, ks) | | |
+| 17117 | المتابعة بلا حساب بائع؟ | Continue without a seller account? | a name put together in code | `they_will_not_be_a_seller_question` (sa, ae, ks) | | |
+| 17118 | منح إدارة الصفحة | Give access to the page | the panel of the platform | `let_them_look_after_the_page` (sa, ae, ks) | | |
+| 17119 | صفحتي | My page | a shared part of the platform | `my_page` (sa, ae, ks) | | |
+| 17120 | النصوص والصور | Text and pictures | a shared part of the platform | `my_words_and_pictures` (sa, ae, ks) | | |
+| 17121 | منتجاتي المختارة | My products | a shared part of the platform | `products_i_recommend` (sa, ae, ks) | | |
+| 17122 | المتجر يطلب تعديلًا | The shop asks for a change | a shared part of the platform | `the_shop_asks_you_to_change_something` (sa, ae, ks) | | |
+| 17123 | حالة تعديلاتك | Status of your changes | a name put together in code | `where_your_changes_are` (sa, ae, ks) | | |
+| 17124 | تعدّل | You edit | a name put together in code | `you_write` (sa, ae, ks) | | |
+| 17125 | يراجع المتجر | The shop reviews | a name put together in code | `the_shop_reads` (sa, ae, ks) | | |
+| 17126 | ما عدّلته | Changed | a shared part of the platform | `you_changed` (sa, ae, ks) | | |
+| 17127 | إلغاء كل التعديلات؟ | Discard all changes? | a name put together in code | `throw_your_changes_away_question` (sa, ae, ks) | | |
+| 17128 | إلغاء التعديلات | Discard changes | a shared part of the platform | `throw_my_changes_away` (sa, ae, ks) | | |
+| 17129 | أهلًا بك في صفحتك | Welcome to your page | a name put together in code | `welcome_to_your_page` (sa, ae, ks) | | |
+| 17130 | لم يعد هذا الرابط يعمل | This link does not work any more | a name put together in code | `this_link_is_over` (sa, ae, ks) | | |
+| 17131 | اختر كلمة مرور ثم سجّل الدخول. | Choose a password, then sign in. | a name put together in code | `choose_a_password_and_you_can_sign_in` (sa, ae, ks) | | |
+| 17132 | استُخدم الرابط أو انتهت مدته. اطلب رابطًا جديدًا من المتجر. | It was used or it is too old. Ask the shop for a new link. | a name put together in code | `it_was_used_already_or_it_is_too_old_ask_the_shop_for_a_new_one` (sa, ae, ks) | | |
+| 17133 | كلماتك وصورك والمنتجات التي تحبها | Your words, your pictures and the products you love | a name put together in code | `your_words_your_pictures_and_the_products_you_love` (sa, ae, ks) | | |
+| 17134 | بريدك للدخول | Your email for sign-in | a shared part of the platform | `you_sign_in_with` (sa, ae, ks) | | |
+| 17135 | 8 خانات على الأقل، فيها حرف إنجليزي كبير وحرف صغير ورقم ورمز. | At least 8 characters, with a capital letter, a small letter, a number and a symbol. | a shared part of the platform | `8_letters_or_more_with_a_big_and_a_small_letter_a_number_and_a_sign` (sa, ae, ks) | | |
+| 17136 | حفظ كلمة المرور | Save the password | a shared part of the platform | `keep_my_password` (sa, ae, ks) | | |
+| 17137 | الدخول إلى صفحتك | Sign in to your page | a name put together in code | `sign_in_to_your_page` (sa, ae, ks) | | |
+| 17138 | للمشاهير والخبراء في هذا المتجر | For influencers and experts in this shop | a name put together in code | `for_people_who_recommend_products_in_this_shop` (sa, ae, ks) | | |
+| 17139 | نسيت كلمة المرور؟ اطلب رابطًا جديدًا من المتجر. | Forgot your password? Ask the shop for a new link. | a shared part of the platform | `forgot_your_password_ask_the_shop_for_a_new_link` (sa, ae, ks) | | |
+| 17140 | استخدم تصميم المتجر أو اختر تصميمك. | Keep the design of the shop, or choose your own. | a name put together in code | `leave_it_as_the_shop_has_it_or_choose_your_own` (sa, ae, ks) | | |
+| 17141 | المتجر يدير هذا الجزء | The shop manages this part | a name put together in code | `the_shop_writes_this_part_for_you` (sa, ae, ks) | | |
+| 17142 | تواصل مع المتجر إذا أردت تعديلًا. | Contact the shop if you need a change. | a name put together in code | `ask_the_shop_when_something_has_to_change` (sa, ae, ks) | | |
+| 17143 | كلمة المرور الحالية | Current password | a shared part of the platform | `your_password_now` (sa, ae, ks) | | |
+| 17144 | النصوص | Text | a shared part of the platform | `words_of_the_page` (sa, ae, ks) | | |
+| 17145 | الدخول موقوف | Sign-in stopped | a shared part of the platform | `may_not_come_in` (sa, ae, ks) | | |
+| 17146 | تمت الدعوة | Invited | a shared part of the platform | `invited` (sa, ae, ks) | | |
+| 17147 | السماح لأصحاب الصفحات بالدخول | Page owners can sign in | a shared part of the platform | `they_may_sign_in` (sa, ae, ks) | | |
+| 17148 | اختيار أصحاب الصفحات من طلبات البائعين | Choose page owners from the seller applications | a shared part of the platform | `take_people_from_the_applications_to_sell` (sa, ae, ks) | | |
+| 17149 | يمكنهم تعديل النصوص | They can edit the text | a shared part of the platform | `they_may_change_their_words` (sa, ae, ks) | | |
+| 17150 | يمكنهم تغيير الصور | They can change the pictures | a shared part of the platform | `they_may_change_their_pictures` (sa, ae, ks) | | |
+| 17151 | يمكنهم تغيير التصميم | They can change the design | a shared part of the platform | `they_may_change_the_look` (sa, ae, ks) | | |
+| 17152 | يمكنهم اختيار المنتجات | They can choose products | a shared part of the platform | `they_may_choose_their_products` (sa, ae, ks) | | |
+| 17153 | المدير الرئيسي وحده يغيّر هذه الإعدادات. | Only the main administrator can change these. | a name put together in code | `only_the_main_administrator_changes_these` (sa, ae, ks) | | |
+| 17154 | أُزيل | Removed | the panel of the platform | `removed_from_the_page` (sa, ae, ks) | | |
+| 17155 | البحث في القائمة | Search menu | a name put together in code | `search_menu` (ae) | | |
+| 17156 | على | On | the panel of the platform, the website | `on` (ae) | | |
+| 17157 | قيمة | Value | the panel of the platform, the panel of a shop, the website, the apps | `value` (ae) | | |
+| 17158 | مفتاح | Key | the panel of the platform, the panel of a shop, the website, the apps, a message or a paper | `key` (ae) | | |
+| 17159 | رؤية الكل | See all | the panel of the platform | `see_all` (ae) | | |
+| 17160 | اليسار | left | the panel of the platform, the panel of a shop, the website | `left` (ae) | | |
+| 17161 | لغة | Language | the panel of the platform, the panel of a shop, the website, the apps | `language` (ae) | | |
+| 17162 | عروض خاطفة | Flash deals / Flash Deals | a shared part of the platform | `flash deals` (ae)<br>`Flash_Deals` (ae, ks) | | |
+| 17163 | فرع | Branch | the panel of the platform, the panel of a shop, the apps | `branch` (ae) | | |
+| 17164 | طلبات أُلغيت وما زالت مدفوعة | Cancelled while still paid | a shared part of the platform | `insight_order_state_canceled_paid` (ae, ks) | | |
+| 17165 | أُلغيت وما زالت مدفوعة | cancelled while still paid | a name put together in code | `order_state_canceled_paid` (ae) | | |
+| 17166 | قياسات وصلت | Readings that came | a name put together in code | `reading_readings_received_in_this_window` (ae, ks) | | |
 | 17167 | إتمام شراء المزاد الفائز | Auction Claim Checkout | the website | `Auction_Claim_Checkout` (ks) | | |
 | 17168 | سيكون المؤلف مسؤولًا عن تسليم منتج المزاد هذا | Author will be responsible for this Auction product delivery | the website | `Author_will_be_responsible_for_this_Auction_product_delivery` (ks) | | |
 | 17169 | الرجاء تسجيل الدخول أولًا | Please login first | a name put together in code | `Please_login_first` (ks) | | |

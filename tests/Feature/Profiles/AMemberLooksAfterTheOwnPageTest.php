@@ -271,6 +271,15 @@ class AMemberLooksAfterTheOwnPageTest extends ProfilesOfTheWholeShopTestCase
         $this->asTheMember()->post('/my-page/password', $new + ['current_password' => 'Wrong-Word-1!'])->assertSessionHasErrors('current_password');
         $this->asTheMember()->post('/my-page/password', $new + ['current_password' => self::PASSWORD])->assertSessionHasNoErrors();
         $this->assertTrue(password_verify('Another-One-2!', $member->account->refresh()->password));
+
+        // The browser in which it was changed stays, and one that was opened under another password is out.
+        $this->asACustomer()->comesInWith('Another-One-2!')->assertRedirect(route('member.page'));
+        $this->get('/my-page')->assertOk();
+        $this->post('/my-page/password', ['current_password' => 'Another-One-2!', 'password' => 'A-Third-One-3!', 'confirm_password' => 'A-Third-One-3!'])->assertSessionHasNoErrors();
+        $this->get('/my-page')->assertOk();
+        DB::table('sellers')->where('id', $member->seller_id)->update(['password' => bcrypt('The-Fourth-4!')]);
+        Auth::forgetGuards();
+        $this->get('/my-page')->assertRedirect(route('member.login'));
     }
 
     public function test_every_page_of_it_opens(): void

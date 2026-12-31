@@ -27,7 +27,7 @@
                     @foreach ($waiting as $change)
                         <li>
                             <x-k.avatar :name="$change->profile->displayName()" />
-                            <div><a href="{{ route('admin.profiles.members.compare', $change) }}"><bdi>{{ $change->profile->displayName() ?: $change->profile->slug }}</bdi></a><small>{{ implode(' · ', array_map(ProfileSettingWords::ability(...), array_intersect(MemberPrincipal::ABILITIES, array_keys($change->content)))) }}</small></div>
+                            <div><a href="{{ route('admin.profiles.members.compare', $change) }}"><bdi>{{ $change->profile->displayName() ?: $change->profile->slug }}</bdi></a><small>{{ sideBySide(array_map(ProfileSettingWords::ability(...), array_intersect(MemberPrincipal::ABILITIES, array_keys($change->content)))) }}</small></div>
                             <span class="k-people__state">{{ dateForItsReaders($change->sent_at, 'j F g:i A') }}</span>
                             <a class="k-btn k-btn--primary" href="{{ route('admin.profiles.members.compare', $change) }}">{{ translate('compare') }}</a>
                         </li>
@@ -96,7 +96,7 @@
                     <x-k.part :title="translate('take_somebody_from_the_applications')" :lead="translate('they_look_after_a_page_and_do_not_sell_and_this_cannot_be_turned_back')">
                         <x-k.line :label="translate('who_applied')" for="seller_id" kind="middle">
                             <select class="form-select" id="seller_id" name="seller_id" required>
-                                @foreach ($applicants as $applicant)<option value="{{ $applicant->id }}">{{ trim($applicant->f_name . ' ' . $applicant->l_name) }} · {{ $applicant->shop?->name }}</option>@endforeach
+                                @foreach ($applicants as $applicant)<option value="{{ $applicant->id }}">{{ sideBySide([trim($applicant->f_name . ' ' . $applicant->l_name), $applicant->shop?->name]) }}</option>@endforeach
                             </select>
                         </x-k.line>
                         <x-k.line :label="translate('their_page')" for="page-of-the-applicant" kind="middle">@include('admin-views.profiles._pages', ['id' => 'page-of-the-applicant'])</x-k.line>

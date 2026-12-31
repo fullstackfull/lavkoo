@@ -130,7 +130,7 @@ class PageChanges
 
     private static function comment(Product $product): string
     {
-        return implode(' · ', array_filter([$product->pivot->step, $product->pivot->says]));
+        return sideBySide([$product->pivot->step, $product->pivot->says]);
     }
 
     private static function written(PublicProfile|ProfileCollection $page, string $field, string $language): ?string
