@@ -48,7 +48,10 @@ class AReminderIsNotRepeatedAfterARunThatDiedTest extends ApiAddressTestCase
 
     private const COMMAND = 'cart:remind-abandoned';
 
-    private const LEDGER_MIGRATION = '2027_02_08_100000_create_abandoned_cart_reminders_table.php';
+    private const LEDGER_MIGRATIONS = [
+        '2027_02_08_100000_create_abandoned_cart_reminders_table.php',
+        '2027_06_01_100100_say_how_a_cart_reminder_went_and_in_which_money.php',
+    ];
 
     /** Where a worker process records what it really delivered, since the process itself does not survive to say so. */
     private string $deliveredTo;
@@ -153,11 +156,13 @@ class AReminderIsNotRepeatedAfterARunThatDiedTest extends ApiAddressTestCase
         return 'group-' . $customer->id . 'c';
     }
 
-    /** The SHIPPED table, from the migration that creates it: the unique key these cases rest on is the key an installation gets. */
+    /** The SHIPPED table, from the migrations that make it: the unique key these cases rest on is the key an installation gets. */
     private function createTheLedger(): void
     {
         Schema::dropIfExists('abandoned_cart_reminders');
-        (require database_path('migrations/' . self::LEDGER_MIGRATION))->up();
+        foreach (self::LEDGER_MIGRATIONS as $migration) {
+            (require database_path('migrations/' . $migration))->up();
+        }
     }
 
     /**

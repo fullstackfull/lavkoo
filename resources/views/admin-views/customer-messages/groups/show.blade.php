@@ -21,7 +21,7 @@
         <x-k.bench>
             @if ($message->isStillWritten())
                 <section class="k-pane k-sheet">
-                    <x-k.part :title="translate('who_gets_it')" :lead="$audience . ($message->market ? ' · ' . StorefrontChoice::nameOf($message->market) : '')">
+                    <x-k.part :title="translate('who_gets_it')" :lead="sideBySide([$audience, $message->market ? StorefrontChoice::nameOf($message->market) : null])">
                         @if ($preview === null)
                             <p>{{ translate('how_many_they_are_is_shown_to_whoever_may_read_the_customers') }}</p>
                         @else
@@ -57,7 +57,7 @@
                     ['label' => translate('bought_after_opening'), 'value' => number_format($result['bought'] ?? 0), 'note' => strtr(translate('within_:days_days'), [':days' => GroupMessageResults::DAYS_TO_BUY])],
                     ['label' => translate('waiting'), 'value' => number_format($result['waiting'] ?? 0)],
                 ]" />
-                <section class="k-pane k-sheet"><x-k.part :title="translate('who_did_not_get_it_and_why')" :lead="$audience . ($message->market ? ' · ' . StorefrontChoice::nameOf($message->market) : '')">
+                <section class="k-pane k-sheet"><x-k.part :title="translate('who_did_not_get_it_and_why')" :lead="sideBySide([$audience, $message->market ? StorefrontChoice::nameOf($message->market) : null])">
                     @if (($result['reasons'] ?? []) === [])
                         <p>{{ translate('nobody_was_left_out') }}</p>
                     @else
@@ -66,7 +66,7 @@
                 </x-k.part></section>
             @endif
             <x-slot:side>
-                @component('admin-views.notification.partials._phone', ['written' => true, 'title' => $message->title, 'text' => $message->text, 'note' => implode(' · ', array_map(static fn (string $channel): string => translate($channel === 'push' ? 'push_notification' : $channel), $message->channels))])
+                @component('admin-views.notification.partials._phone', ['written' => true, 'title' => $message->title, 'text' => $message->text, 'note' => sideBySide(array_map(static fn (string $channel): string => translate($channel === 'push' ? 'push_notification' : $channel), $message->channels))])
                     @if ($message->link)<p class="k-lockscreen__to"><span>{{ translate('it_opens') }}</span> <a href="{{ $message->link }}" target="_blank" rel="noopener" dir="ltr">{{ \Illuminate\Support\Str::limit($message->link, 60) }}</a></p>@endif
                 @endcomponent
             </x-slot:side>
