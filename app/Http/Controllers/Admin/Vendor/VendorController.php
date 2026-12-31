@@ -75,7 +75,7 @@ use App\Contracts\Repositories\StockClearanceProductRepositoryInterface;
 
 class VendorController extends BaseController
 {
-    /** Every status an administrator may give a vendor, alone or many at once. */
+    /** Statuses an administrator may give to one vendor or to many at once; one alone may also go back to `pending`. */
     private const STATUSES = ['approved', 'suspended', 'rejected'];
 
     /** Each id emails that vendor, so the cap stays low. */
@@ -238,7 +238,7 @@ class VendorController extends BaseController
 
     public function updateStatus(Request $request): RedirectResponse
     {
-        if (!in_array($request['status'], self::STATUSES, true)) {
+        if (!in_array($request['status'], [...self::STATUSES, 'pending'], true)) {
             ToastMagic::error(translate('unsupported_status'));
             return back();
         }
