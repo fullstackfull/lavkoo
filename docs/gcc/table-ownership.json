@@ -1950,6 +1950,241 @@
             "scope": "country",
             "by": "storefront_country, NULL being the default country's",
             "why": "How a company sends a shop its money. The six companies pay from six banks, so a withdrawal of money one of them holds is filed only against a method of its country, whichever of its shops the goods were sold in. `2027_03_20_100000` gives the column, `StorefrontMarketRows` is the rule and the model's own scope asks it on every read."
+        },
+        "checkout_holds": {
+            "scope": "derived",
+            "by": "product_id -> products.storefront_country",
+            "why": "The units somebody is paying for right now, gone in minutes. Its market is the market of the product, as a basket's is; `customer_id` with `is_guest` says whose basket holds them, and a guest's number may be the number of another person's account."
+        },
+        "profile_types": {
+            "scope": "shared",
+            "why": "The kinds of people and shops that may have a page: creator, expert, brand. One list for every storefront. What a kind is CALLED in one market is a row of `profile_names`, and that names the market."
+        },
+        "public_profiles": {
+            "scope": "shared",
+            "why": "Whom a customer sees: a person, a shop, a brand. The page is the same in every storefront. The goods on it are read through the products on sale in the storefront that asks, so a product of another market is on no page there (`ProfileProducts`)."
+        },
+        "profile_type_links": {
+            "scope": "derived",
+            "by": "profile_id -> public_profiles, which is shared",
+            "why": "Lets one page be two things at once, a creator and an expert. It names a page and a kind, both of which are the same in every storefront."
+        },
+        "profile_addresses": {
+            "scope": "derived",
+            "by": "profile_id -> public_profiles, which is shared",
+            "why": "Every address a page ever had, so that a freed name is not taken by somebody else. An address is unique over the whole platform, because the page is."
+        },
+        "profile_setting_sheets": {
+            "scope": "storefront",
+            "by": "storefront_country, the empty string being every storefront's",
+            "why": "How the public pages behave, one sheet for each step: the shop, a theme, a kind, a page. Only the sheet of the shop may be written for one storefront (`ProfileSheets::find` refuses it for the others), and that sheet holds what differs there from the sheet of all."
+        },
+        "profile_setting_revisions": {
+            "scope": "derived",
+            "by": "sheet_id -> profile_setting_sheets.storefront_country",
+            "why": "Every published state of a sheet, kept so that one can go back to it. Whose it is, is what the sheet says."
+        },
+        "profile_names": {
+            "scope": "storefront",
+            "by": "storefront_country, the empty string being every storefront's",
+            "why": "What the shop calls its people and their pages, by language. A storefront may have words of its own: `ProfileNames` asks for the word of the storefront first and for the one of all storefronts after it."
+        },
+        "profile_collections": {
+            "scope": "derived",
+            "by": "profile_id -> public_profiles, which is shared",
+            "why": "A list of goods a person picked, with a name. It names no product and no price itself."
+        },
+        "profile_collection_products": {
+            "scope": "derived",
+            "by": "product_id -> products.storefront_country; collection_id says whose list it is in",
+            "why": "One product of a list and what the person says of it. Only the number of the product is kept, so its market, price and stock are read from the product each time."
+        },
+        "profile_members": {
+            "scope": "derived",
+            "by": "profile_id -> public_profiles, which is shared",
+            "why": "Joins one account of `sellers` (`seller_id`) to the page it may look after and lists what it may change there. One account looks after one page, and the page is the same in every storefront."
+        },
+        "profile_change_requests": {
+            "scope": "derived",
+            "by": "profile_id -> public_profiles, which is shared",
+            "why": "What a person asks to be changed on their page, beside the page until the administration agrees. `seller_id` says which account asked."
+        },
+        "profile_links": {
+            "scope": "derived",
+            "by": "profile_id -> public_profiles, which is shared",
+            "why": "Whose a short link is and what of the shop it opens. The code itself is a row of `analytics_campaigns`; the storefront is the one the visitor lands in."
+        },
+        "profile_coupons": {
+            "scope": "derived",
+            "by": "coupon_id -> coupons.storefront_country",
+            "why": "Says whose an ordinary coupon of the shop is. The coupon carries the market whose money it is typed in, and so does the row that names it."
+        },
+        "profile_order_credits": {
+            "scope": "derived",
+            "by": "order_id -> orders.storefront_country, with legal_entity_id beside it",
+            "why": "Which person's link or coupon brought an order. It is written with the order and holds no customer and no address."
+        },
+        "profile_commission_rules": {
+            "scope": "storefront",
+            "by": "storefront_country, the empty string being every storefront's",
+            "why": "What was agreed that a person earns. A fixed amount is money of one currency, so an agreement may name the one storefront whose orders it speaks for; `CommissionRules::of` takes only those of the storefront of the order and those of all."
+        },
+        "profile_commission_lines": {
+            "scope": "storefront",
+            "by": "storefront_country with legal_entity_id beside it, both copied from the order",
+            "why": "What one line of an order came to for one person, in the money of that order. The market and the selling company are copied from the record of the order when the line is written, so that a line read later still says whose books it belongs in; company 0 is an order that names none."
+        },
+        "profile_commission_movements": {
+            "scope": "derived",
+            "by": "line_id -> profile_commission_lines.storefront_country, with legal_entity_id beside it",
+            "why": "Everything that ever changed a line of commission, each with what caused it. It is read only with its line."
+        },
+        "profile_ledger_entries": {
+            "scope": "legal_entity",
+            "by": "legal_entity_id with profile_id and currency; 0 is an order that names no company, or an amount written by hand",
+            "why": "The books of one person with one selling company in one currency, only ever added to. The company that sold the goods owes the commission, so two companies never add into one balance: the chain is read by person, company and currency."
+        },
+        "profile_statements": {
+            "scope": "legal_entity",
+            "by": "legal_entity_id with profile_id and currency; 0 is an order that names no company, or an amount written by hand",
+            "why": "What one person is to be paid for a time, drawn from the entries of one company in one currency. It is that company that pays it, so a statement never mixes the money of two."
+        },
+        "product_changes": {
+            "scope": "seller",
+            "by": "seller_id",
+            "why": "What a seller asks to be different on an approved product, beside the product until the administration answers. The market is the product's, read through `product_id`."
+        },
+        "refund_objections": {
+            "scope": "derived",
+            "by": "refund_request_id -> refund_requests.storefront_country",
+            "why": "The word of one side against a refusal, and the answer to it. One for each request, and the request names the market of the sale."
+        },
+        "cancellation_returns": {
+            "scope": "derived",
+            "by": "order_id -> orders.storefront_country, with legal_entity_id beside it",
+            "why": "How a person gave back the money of a cancelled order by hand. The amount is money of the order, which names its currency, its market and its company."
+        },
+        "profile_followers": {
+            "scope": "derived",
+            "by": "profile_id -> public_profiles, which is shared",
+            "why": "The follow belongs to the person followed, as a row of `shop_followers` belongs to the shop. `user_id` is the customer who follows, whose identity is one across the markets."
+        },
+        "seller_agreement_texts": {
+            "scope": "global",
+            "why": "The words sellers agreed to, one row for each version as it stood. They come from the one page of terms of the platform, which a seller agrees to once for every market they sell in."
+        },
+        "seller_agreements": {
+            "scope": "seller",
+            "by": "seller_id",
+            "why": "Which version of the terms one seller agreed to and when. The terms are the platform's and the same for every market, so the row names none."
+        },
+        "profile_setting_files": {
+            "scope": "global",
+            "why": "A file with the settings of the public pages of another shop: what it says, what stood here before it and what it wrote. It is agreed to and taken back whole, for all storefronts at once."
+        },
+        "profile_letters": {
+            "scope": "derived",
+            "by": "member_id -> profile_members.profile_id -> public_profiles, which is shared",
+            "why": "That a person who looks after a page was written to, and about what, so that nobody gets the same letter twice. It holds no word of the letter and no address."
+        },
+        "profile_applications": {
+            "scope": "visitor",
+            "by": "email",
+            "why": "Somebody who asks for a page of their own, before there is an account for them. The row is gone as soon as the shop said yes or no."
+        },
+        "courier_cash_statements": {
+            "scope": "provider_account",
+            "by": "courier with currency: the name the courier goes by on the orders",
+            "why": "The sheet in which one courier says what it took at the doors and what it keeps. A sheet is of one courier and one currency; the market of each parcel on it is the market of its order."
+        },
+        "courier_cash_lines": {
+            "scope": "derived",
+            "by": "courier_cash_statement_id -> courier_cash_statements.courier; a line written by hand names the courier itself. order_id -> orders.storefront_country",
+            "why": "One parcel of a sheet, or one a person settled by hand. Where the line found its order, the order names the market and the company; a line without one waits for a person."
+        },
+        "settlement_calendars": {
+            "scope": "seller",
+            "by": "seller_id with seller_is",
+            "why": "On which days the settlements of one shop are drawn. A shop has one calendar for all its markets; each currency is drawn as a settlement of its own on that day."
+        },
+        "legal_entity_commission_invoices": {
+            "scope": "legal_entity",
+            "by": "legal_entity_id, with series_key carrying the series the number was drawn from",
+            "why": "The invoice for the commission of one settlement is the paper of the company that sold the goods, numbered in that company's own series: `(series_key, number)` is unique, so a number is not used twice, and `settlement_id` is unique, so a settlement is not invoiced twice. `seller_id` says which shop it is written to."
+        },
+        "product_facts": {
+            "scope": "shared",
+            "why": "The fields a shop tells of its products beyond the platform's own, such as ingredients or skin type, with their names by language. The list of fields is one for every storefront; what a product says in them is in `product_fact_values`."
+        },
+        "product_fact_choices": {
+            "scope": "derived",
+            "by": "product_fact_id -> product_facts, which is shared",
+            "why": "One answer a field may be given, with its name by language. The field is one for every storefront, and so are the answers to choose from."
+        },
+        "product_fact_values": {
+            "scope": "derived",
+            "by": "product_id -> products.storefront_country",
+            "why": "What one product says in one field. The product is one storefront's, and so is what is told of it."
+        },
+        "product_questions": {
+            "scope": "derived",
+            "by": "product_id -> products.storefront_country",
+            "why": "What a customer asks about a product and what the shop answers. `customer_id` says who asked and is emptied when the account is closed; the market is the product's."
+        },
+        "long_sheets": {
+            "scope": "derived",
+            "by": "panel with user_id and staff_id -> the admin, seller or employee who asked",
+            "why": "A long list somebody of a panel asked for and fetches once it is written. It is given to nobody else, and it is written with the countries its asker held."
+        },
+        "order_staff_notes": {
+            "scope": "derived",
+            "by": "order_id -> orders.storefront_country, with legal_entity_id beside it",
+            "why": "What the staff say to each other about one order. No customer and no shop is shown it."
+        },
+        "product_works": {
+            "scope": "seller",
+            "by": "seller_id, NULL being a work of the administration, which admin_id names",
+            "why": "One piece of work on many products at once. A seller's work touches the seller's own products; one of the administration may touch products of several markets, so the row names none."
+        },
+        "product_work_lines": {
+            "scope": "derived",
+            "by": "product_work_id -> product_works.seller_id; product_id -> products.storefront_country",
+            "why": "One product of such a work: what was asked, what it was before and after, and why it was refused."
+        },
+        "low_shelves": {
+            "scope": "derived",
+            "by": "product_id -> products.storefront_country",
+            "why": "Which goods of the house are low now, so that each is told once. One row for a product at most."
+        },
+        "archived_products": {
+            "scope": "storefront",
+            "by": "storefront_country with seller_id beside it, both copied from the product",
+            "why": "A product that was deleted after it had been sold, kept as it was. The product it came from is gone, so the market cannot be read through it and is copied here; it is asked again when the product comes back, because a code or a barcode may have been given away in that storefront."
+        },
+        "batch_movements": {
+            "scope": "derived",
+            "by": "product_id -> products.storefront_country; batch_id says which batch, warehouse_id where it stood",
+            "why": "Every unit that went into or out of a batch, and why. The batch is of one product, and the product is one storefront's."
+        },
+        "order_fulfillment_lines": {
+            "scope": "derived",
+            "by": "order_fulfillment_id -> order_fulfillments.order_id -> orders.storefront_country",
+            "why": "How many units of which line of an order lie in one parcel. The parcel belongs to the order, which names the market."
+        },
+        "customer_messages": {
+            "scope": "storefront",
+            "by": "market, NULL where what it is about names none",
+            "why": "What the shop has to say to one customer about one thing. Consent, sender and language are asked for one market, so the row carries the market of the order or the product it is about; `customer_id` and `recipient` say who is told."
+        },
+        "group_messages": {
+            "scope": "storefront",
+            "by": "market, NULL where the writer chose none",
+            "why": "What the administration writes to a group of customers. The group is gathered and the consent is asked for in the storefront the message names, because a customer agrees to be written to by one storefront and not by six; without one the consent of the home market is asked."
+        },
+        "ad_sales": {
+            "scope": "storefront",
+            "by": "market, NULL where the order records none",
+            "why": "A sale the server tells the houses the shop advertises with. Each storefront has accounts of its own there, and the sale is told only to those of the storefront the order was placed in."
         }
     },
     "named_by_the_migration_plan": {
