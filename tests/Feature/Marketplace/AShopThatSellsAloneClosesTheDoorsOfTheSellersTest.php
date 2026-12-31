@@ -59,6 +59,7 @@ class AShopThatSellsAloneClosesTheDoorsOfTheSellersTest extends TestCase
         return [
             'v3 sign in' => ['post', '/api/v3/seller/auth/login'],
             'v3 profile' => ['get', '/api/v3/seller/seller-info'],
+            'v3 writing helper' => ['get', '/api/v3/seller/product/generate-limit-check'],
             'v3 orders' => ['get', '/api/v3/seller/orders/list?limit=5&offset=1'],
             'v2 sign in' => ['post', '/api/v2/seller/auth/login'],
             'v2 profile' => ['get', '/api/v2/seller/seller-info'],
@@ -74,6 +75,23 @@ class AShopThatSellsAloneClosesTheDoorsOfTheSellersTest extends TestCase
         $this->ofTheSeller($method, $address)->assertForbidden()
             ->assertJsonPath('errors.0.code', EnsureOutsideSellersAreOn::REASON)
             ->assertJsonPath('errors.0.message', OutsideSellers::said());
+    }
+
+    #[DataProvider('versionsOfTheirApp')]
+    public function test_a_stranger_finds_the_doors_of_their_app_closed_too(string $version): void
+    {
+        $this->sellAlone();
+
+        foreach (['auth/login', 'registration'] as $door) {
+            $this->postJson("/api/$version/seller/$door")->assertForbidden()->assertJsonPath('errors.0.code', EnsureOutsideSellersAreOn::REASON);
+        }
+        $this->getJson("/api/$version/seller/seller-info")->assertUnauthorized();
+    }
+
+    /** @return array<string, array{string}> */
+    public static function versionsOfTheirApp(): array
+    {
+        return ['the older' => ['v2'], 'today' => ['v3']];
     }
 
     public function test_a_seller_who_is_signed_in_can_still_leave(): void

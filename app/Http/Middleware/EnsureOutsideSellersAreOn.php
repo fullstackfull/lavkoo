@@ -12,9 +12,12 @@ class EnsureOutsideSellersAreOn
 {
     public const REASON = 'outside-sellers-off';
 
-    public function handle(Request $request, Closure $next): Response
+    /** For addresses that read who is asking themselves: whoever shows no credential is refused there, and nothing is looked up for them here. */
+    public const WHO_SIGNED_IN = 'who_signed_in';
+
+    public function handle(Request $request, Closure $next, ?string $of = null): Response
     {
-        if (!OutsideSellers::areOff()) {
+        if (($of === self::WHO_SIGNED_IN && !$request->headers->has('authorization')) || !OutsideSellers::areOff()) {
             return $next($request);
         }
 
