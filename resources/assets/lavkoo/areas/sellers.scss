@@ -12,5 +12,5 @@ body.lk .lk-offer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(
   &__do { display: grid; justify-items: end; gap: 6px; text-align: end; }
   &__there { color: var(--lk-muted-text); font-size: calc(13.5px * var(--lk-scale, 1)); }
   &__here { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; color: var(--lk-primary); font-size: calc(14px * var(--lk-scale, 1)); font-weight: 700; }
-  &.is-gone &__costs { opacity: .62; }
+  &.is-gone .lk-offer__costs { opacity: .62; }
   @container (max-width: 620px) { grid-template-columns: minmax(0, 1fr) 11.5em; &__costs { grid-area: 2 / 1 / auto / span 2; } } }
