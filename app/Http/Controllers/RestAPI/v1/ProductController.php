@@ -115,33 +115,12 @@ class ProductController extends Controller
 
         $products = ProductManager::search_products($request, $request['name'], 'all', $request['limit'], $request['offset']);
 
-        if ($products['products'] == null) {
-            $products = ProductManager::translated_product_search(base64_encode($request['name']), 'all', $request['limit'], $request['offset']);
-        }
-
-        // Arabic-aware fallback (Phase 2.1). Both searches above compare raw strings, so a customer
-        // typing "حماية" — the ordinary spelling — got total_size 0 while the product sat in the
-        // catalogue spelled "حمايه". Measured against this store's data.
-        //
-        // Last, and only when the others found nothing: existing results are never displaced, so
-        // this can widen a result set but never change one. The response shape is untouched, so
-        // shipped Flutter builds are unaffected.
-        if (empty($products['products'])) {
-            $normalized = ProductManager::normalizedSearchProducts(
-                $request, $request['name'], $request['limit'], $request['offset']
-            );
-            if (!empty($normalized['products'])) {
-                $products = $normalized;
-            }
-        }
-
         $products['products'] = Helpers::product_data_formatting($products['products'], true);
         return response()->json($products, 200);
     }
 
     public function getProductsFilter(Request $request): JsonResponse
     {
-        $search = [base64_decode($request->search)];
         $categories = isset($request?->category) && is_array($request?->category) ? $request?->category : json_decode($request?->category ?? '', true);
         $brand = isset($request?->brand) && is_array($request?->brand) ? $request?->brand : json_decode($request?->brand);
         $publishingHouses = $request->has('publishing_houses') ? json_decode($request['publishing_houses']) : [];
@@ -190,19 +169,8 @@ class ProductController extends Controller
             return $query->active();
         }])->where(['product_type' => 'digital'])->whereNotIn('id', $productIdsForAuthor)->pluck('id')->toArray();
 
-        $productsIDArray = [];
-        if ($request->has('search') && !empty($request['search'])) {
-            $productsIDArray = [0];
-            $searchProducts = ProductManager::search_products($request, base64_decode($request->search), 'all', $request['limit'], $request['offset']);
-            if ($searchProducts['products'] == null || app()->getLocale() !== 'en') {
-                $searchProducts = ProductManager::translated_product_search($request->search, 'all', $request['limit'], $request['offset']);
-            }
-            if ($searchProducts['products']) {
-                foreach ($searchProducts['products'] as $product) {
-                    $productsIDArray[] = $product->id;
-                }
-            }
-        }
+        $isSearched = $request->has('search') && !empty($request['search']);
+        $found = $isSearched ? ProductManager::normalizedSearchProductIds(searchKey: base64_decode($request['search'])) : [];
 
         $getCategories = $categories ? Category::where(['position' => 0])->whereIn('id', $categories)->get() : collect([]);
         $getSubCategories = $categories ? Category::where(['position' => 1])->whereIn('id', $categories)->get() : collect([]);
@@ -220,9 +188,7 @@ class ProductController extends Controller
         $products = Product::active()->with(['rating', 'tags', 'clearanceSale' => function ($query) {
             return $query->active();
         }])
-            ->when(!empty($productsIDArray), function ($query) use ($productsIDArray) {
-                return $query->whereIn('id', $productsIDArray);
-            })
+            ->when($isSearched, fn ($query) => $query->whereIntegerInRaw('id', $found))
             ->withCount(['reviews' => function ($query) {
                 $query->active()->whereNull('delivery_man_id');
             }])
@@ -303,22 +269,22 @@ class ProductController extends Controller
                 $stockClearanceProductIds = StockClearanceProduct::active()->pluck('product_id')->toArray();
                 return $query->whereIn('id', $stockClearanceProductIds);
             })
-            ->when(!empty($request['price_min']) || !empty($request['price_max']), function ($query) use ($request) {
-                return $query->whereBetween('unit_price', [$request['price_min'], $request['price_max']]);
-            });
+            ->when(!empty($request['price_min']), fn ($query) => $query->where('unit_price', '>=', $request['price_min']))
+            ->when(!empty($request['price_max']), fn ($query) => $query->where('unit_price', '<=', $request['price_max']));
+        $prices = (clone $products)->withoutEagerLoads()->reorder()->select(DB::raw('MIN(unit_price) as lowest, MAX(unit_price) as highest'))->toBase()->first();
 
         if (request('offer_type') == 'clearance_sale') {
             $products = ProductManager::getPriorityWiseClearanceSaleProductsQuery(query: $products, dataLimit: PagedList::sizeOrTheShopsDefault($request['limit']), offset: PagedList::pageCountedFromOne($request['offset']));
         } else {
-            $products = ProductManager::getPriorityWiseSearchedProductQuery(query: $products, keyword: implode(' ', $search), dataLimit: PagedList::sizeOrTheShopsDefault($request['limit']), offset: PagedList::pageCountedFromOne($request['offset']), type: 'searched');
+            $products = ProductManager::getPriorityWiseSearchedProductQuery(query: $products, found: $found, dataLimit: PagedList::sizeOrTheShopsDefault($request['limit']), offset: PagedList::pageCountedFromOne($request['offset']));
         }
 
         return response()->json([
             'total_size' => $products->total(),
             'limit' => $request['limit'],
             'offset' => $request['offset'],
-            'min_price' => $products->min('unit_price'),
-            'max_price' => $products->max('unit_price'),
+            'min_price' => $prices?->lowest,
+            'max_price' => $prices?->highest,
             'products' => count($products) > 0 ? Helpers::product_data_formatting($products->items(), true) : [],
         ]
             // The bounds above are read from this storefront's own catalogue, so they are in this storefront's money; this says which,
@@ -337,9 +303,6 @@ class ProductController extends Controller
         }
 
         $products = ProductManager::search_products($request, $request['name'], 'all', $request['limit'], $request['offset']);
-        if ($products['products'] == null) {
-            $products = ProductManager::translated_product_search(base64_encode($request['name']), 'all', $request['limit'], $request['offset']);
-        }
 
         $products_array = [];
         if ($products['products']) {

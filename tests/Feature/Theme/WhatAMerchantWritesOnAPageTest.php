@@ -89,7 +89,7 @@ class WhatAMerchantWritesOnAPageTest extends TestCase
 
         $drawn = $this->drawn('trending_searches', ['terms_from' => 'mixed', 'style' => 'ranked'], $phrases, ['searchTerms' => $data->searchTerms(settings: $this->settings('trending_searches', ['terms_from' => 'mixed']), blocks: $phrases)]);
         $this->assertStringContainsString('href="/gifts"', $drawn);
-        $this->assertStringContainsString('search=Serum', $drawn);
+        $this->assertStringContainsString('name=Serum&amp;data_from=search', $drawn);
         $this->assertSame(1, substr_count($drawn, 'ml-trend__count'));
 
         $verdict = app(SectionReadiness::class)->verdict('trending_searches', $this->settings('trending_searches', ['terms_from' => 'written']), []);

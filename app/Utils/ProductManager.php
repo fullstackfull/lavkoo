@@ -9,11 +9,9 @@ use App\Http\Requests\Request;
 use App\Models\Cart;
 use App\Models\Color;
 use App\Models\DigitalProductVariation;
-use App\Models\ProductTag;
 use App\Models\RestockProduct;
 use App\Models\Seller;
 use App\Models\Shop;
-use App\Models\Tag;
 use App\Services\Catalogue\PriceAfterDiscount;
 use App\Services\Catalogue\PriceFilter;
 use App\Services\Catalogue\RatingFilter;
@@ -33,7 +31,6 @@ use App\Models\Review;
 use App\Models\ShippingMethod;
 use App\Models\ShippingType;
 use App\Models\StockClearanceProduct;
-use App\Models\Translation;
 use App\Models\Wishlist;
 use App\Services\Identity\GuestIdentifier;
 use App\Services\Storefront\ProductCountry;
@@ -41,6 +38,7 @@ use App\Services\Storefront\StorefrontCatalog;
 use Carbon\Carbon;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use App\Services\Search\ProductSearchService;
@@ -378,96 +376,30 @@ class ProductManager
     }
 
     /**
-     * Product IDs matching a search term with Arabic spelling variants folded (Phase 2.1).
+     * Everything a search finds, best match first: the website, the app and every list that can be searched ask here, so the same words find
+     * the same products wherever they are typed.
      *
-     * Kept separate from search_products() rather than folded into it because the two answer
-     * different questions: search_products() compares raw strings, this one compares normalised
-     * ones. Callers merge the results, so an unavailable index or an empty result simply
-     * contributes nothing and the existing behaviour stands.
-     *
-     * Never throws. This runs inside the storefront's main product query, and a search must not be
-     * able to take the listing page down.
-     *
-     * @return array<int, int> ranked best-match first
+     * @return list<int>
      */
     public static function normalizedSearchProductIds(?string $searchKey): array
     {
-        if ($searchKey === null || trim($searchKey) === '') {
-            return [];
-        }
-
-        // Resolved separately, because getDefaultLanguage() reads business_settings and can fail on
-        // a partially configured install. The locale only narrows the scan — losing it costs
-        // nothing, whereas letting it abort the call would lose the search entirely.
-        $locale = null;
-        try {
-            $locale = getDefaultLanguage();
-        } catch (\Throwable) {
-            // fall through with no locale filter
-        }
-
-        try {
-            return app(ProductSearchService::class)->productIds($searchKey, $locale);
-        } catch (\Throwable) {
-            return [];
-        }
+        return $searchKey === null || trim($searchKey) === '' ? [] : app(ProductSearchService::class)->found($searchKey);
     }
 
-    /**
-     * Arabic-aware search returning the SAME array shape as search_products() (Phase 2.1).
-     *
-     * The API has its own search path — it does not go through getProductListData() — so wiring the
-     * storefront alone left every Flutter customer with the original defect. Verified rather than
-     * assumed: after the web fix, `GET /api/v1/products/search?name=حماية` still answered
-     * total_size 0 while the same term returned two products on the website.
-     *
-     * The shape is reproduced key for key (total_size, limit, offset, products) because these keys
-     * are a published contract that shipped mobile apps parse. Nothing here changes it.
-     *
-     * @return array{total_size:int, limit:int, offset:int, products:array}
-     */
+    /** @return array{total_size:int, limit:int, offset:int, products:array} */
     public static function normalizedSearchProducts($request, ?string $name, $limit = 10, $offset = 1): array
     {
-        $limit = (int) ($limit ?: 10);
-        $offset = (int) ($offset ?: 1);
-        $empty = ['total_size' => 0, 'limit' => $limit, 'offset' => $offset, 'products' => []];
+        return self::search_products(request: $request, name: (string) $name, limit: $limit ?: 10, offset: $offset ?: 1);
+    }
 
-        $ids = self::normalizedSearchProductIds($name);
-        if ($ids === []) {
-            return $empty;
-        }
+    /** Narrows a list to what the words find, the best match first: the order is written for the first five hundred, which is further than anybody turns. */
+    public static function narrowedToTheFound($query, ?string $words): mixed
+    {
+        $found = self::normalizedSearchProductIds(searchKey: $words);
+        $places = array_map(static fn (int $id, int $place): string => "WHEN $id THEN $place", array_slice($found, 0, 500), array_keys(array_slice($found, 0, 500)));
 
-        try {
-            $user = Helpers::getCustomerInformation($request);
-
-            $query = Product::active()
-                ->with(['rating', 'tags', 'clearanceSale' => fn ($q) => $q->active()])
-                ->withCount(['wishList' => function ($q) use ($user) {
-                    $q->where('customer_id', $user != 'offline' ? $user->id : '0');
-                }])
-                ->whereIn('id', $ids);
-
-            $total = (clone $query)->count();
-
-            // Preserve the relevance order the search service resolved. whereIn() returns rows in
-            // whatever order the storage engine likes, so without this the ranking is discarded at
-            // the last step.
-            $ordered = $query->orderByRaw(
-                'FIELD(id, ' . implode(',', array_fill(0, count($ids), '?')) . ')',
-                $ids
-            );
-
-            return [
-                'total_size' => $total,
-                'limit'      => $limit,
-                'offset'     => $offset,
-                'products'   => $ordered->skip($limit * ($offset - 1))->take($limit)->get()->all(),
-            ];
-        } catch (\Throwable) {
-            // A search must not be able to fail the endpoint; an empty result lets the caller keep
-            // whatever the legacy path produced.
-            return $empty;
-        }
+        return $query->whereIntegerInRaw('products.id', $found)
+            ->when($places !== [], fn ($query) => $query->orderByRaw('CASE products.id ' . implode(' ', $places) . ' ELSE ' . count($places) . ' END')->orderBy('products.id'));
     }
 
     /**
@@ -488,50 +420,21 @@ class ProductManager
 
     public static function search_products($request, $name, $category = 'all', $limit = 10, $offset = 1): array
     {
-        $key = explode(' ', $name);;
         $user = Helpers::getCustomerInformation($request);
+        $found = self::normalizedSearchProductIds(searchKey: $name);
 
-        $authorIds = Author::where('name', 'like', "%{$name}%")->pluck('id')->toArray();
-        $authorProductIds = DigitalProductAuthor::whereIn('author_id', $authorIds)->pluck('product_id')->toArray();
-
-        $publishingHouseIds = PublishingHouse::where('name', 'like', "%{$name}%")->pluck('id')->toArray();
-        $publishingHouseProductIds = DigitalProductPublishingHouse::whereIn('publishing_house_id', $publishingHouseIds)->pluck('product_id')->toArray();
-
-        $productListData = Product::active()->with(['rating', 'tags', 'clearanceSale' => function ($query) {
-            return $query->active();
-        }])
-            ->where(function ($q) use ($key) {
-                foreach ($key as $value) {
-                    $q->orWhere('name', 'like', "%{$value}%")
-                        ->orWhereHas('tags', function ($query) use ($key) {
-                            $query->where(function ($q) use ($key) {
-                                foreach ($key as $value) {
-                                    $q->where('tag', 'like', "%{$value}%");
-                                }
-                            });
-                        });
-                }
-            })
-            ->withCount(['wishList' => function ($query) use ($user) {
-                $query->where('customer_id', $user != 'offline' ? $user->id : '0');
-            }])->when(!empty($authorProductIds), function ($query) use ($authorProductIds) {
-                $query->whereIn('id', $authorProductIds);
-            })->when(!empty($publishingHouseProductIds), function ($query) use ($publishingHouseProductIds) {
-                $query->whereIn('id', $publishingHouseProductIds);
-            });
-
-        if (isset($category) && $category != 'all') {
-            $categoryWiseProduct = self::whereInCategory(query: $productListData, category: $category);
-            $productListData = ProductManager::getPriorityWiseCategoryWiseProductsQuery(query: $categoryWiseProduct, dataLimit: $limit, offset: $offset);
-        } else {
-            $productListData = ProductManager::getPriorityWiseSearchedProductQuery(query: $productListData, keyword: $name, dataLimit: $limit, offset: $offset, type: 'searched');
-        }
+        $products = Product::active()
+            ->with(['rating', 'tags', 'clearanceSale' => fn ($query) => $query->active()])
+            ->whereIntegerInRaw('id', $found)
+            ->withCount(['wishList' => fn ($query) => $query->where('customer_id', $user != 'offline' ? $user->id : '0')])
+            ->when(isset($category) && $category != 'all', fn ($query) => self::whereInCategory(query: $query, category: $category));
+        $products = self::getPriorityWiseSearchedProductQuery(query: $products, found: $found, dataLimit: $limit, offset: $offset);
 
         return [
-            'total_size' => $productListData->total(),
+            'total_size' => $products->total(),
             'limit' => (int)$limit,
             'offset' => (int)$offset,
-            'products' => $productListData->items()
+            'products' => $products->items()
         ];
     }
 
@@ -562,90 +465,17 @@ class ProductManager
 
     public static function getSearchProductsForWeb($name, $category = 'all', $limit = 10, $offset = 1): array
     {
-        $authorIds = Author::where('name', 'like', "%{$name}%")->pluck('id')->toArray();
-        $authorProductIds = DigitalProductAuthor::whereIn('author_id', $authorIds)->pluck('product_id')->toArray();
-
-        $publishingHouseIds = PublishingHouse::where('name', 'like', "%{$name}%")->pluck('id')->toArray();
-        $publishingHouseProductIds = DigitalProductPublishingHouse::whereIn('publishing_house_id', $publishingHouseIds)->pluck('product_id')->toArray();
-
-        $productListData = Product::active()->with(['rating', 'tags'])->where(function ($q) use ($name) {
-            $q->orWhere('name', 'like', "%{$name}%")
-                ->orWhereHas('tags', function ($query) use ($name) {
-                    $query->where('tag', 'like', "%{$name}%");
-                });
-        })->when(!empty($authorProductIds), function ($query) use ($authorProductIds) {
-            $query->whereIn('id', $authorProductIds);
-        })->when(!empty($publishingHouseProductIds), function ($query) use ($publishingHouseProductIds) {
-            $query->whereIn('id', $publishingHouseProductIds);
-        });
-
-        if (isset($category) && $category != 'all') {
-            $categoryWiseProduct = self::whereInCategory(query: $productListData, category: $category);
-            $productListData = ProductManager::getPriorityWiseCategoryWiseProductsQuery(query: $categoryWiseProduct, dataLimit: $limit, offset: $offset);
-        } else {
-            $productListData = ProductManager::getPriorityWiseSearchedProductQuery(query: $productListData, keyword: $name, dataLimit: $limit, offset: $offset, type: 'searched');
-        }
-
-        return [
-            'total_size' => $productListData->total(),
-            'limit' => (int)$limit,
-            'offset' => (int)$offset,
-            'products' => $productListData->items()
-        ];
+        return self::search_products(request: request(), name: $name, category: $category, limit: $limit, offset: $offset);
     }
 
     public static function translated_product_search($name, $category = 'all', $limit = 10, $offset = 1): array
     {
-        $name = base64_decode($name);
-        $productIds = Translation::where('translationable_type', 'App\Models\Product')
-            ->where('key', 'name')
-            ->where('value', 'like', "%{$name}%")
-            ->pluck('translationable_id')->toArray() ?? [];
-
-        $tagsId = Tag::where('tag', 'like', "%{$name}%")->pluck('id')->toArray() ?? [];
-        $tagProductIds = ProductTag::whereIn('tag_id', ($tagsId ?? [0]))->pluck('product_id')->toArray() ?? [];
-        $productIds = array_merge($productIds, $tagProductIds);
-
-        $productListData = Product::active()->with(['tags', 'clearanceSale' => function ($query) {
-            return $query->active();
-        }])->whereIn('id', $productIds);
-        if ($category != 'all') {
-            $categoryWiseProduct = self::whereInCategory(query: $productListData, category: $category);
-            $productListData = ProductManager::getPriorityWiseCategoryWiseProductsQuery(query: $categoryWiseProduct, dataLimit: $limit, offset: $offset);
-        } else {
-            $productListData = ProductManager::getPriorityWiseSearchedProductQuery(query: $productListData, keyword: $name, dataLimit: $limit, offset: $offset, type: 'translated');
-        }
-
-        return [
-            'total_size' => $productListData->total(),
-            'limit' => (int)$limit,
-            'offset' => (int)$offset,
-            'products' => $productListData->items()
-        ];
+        return self::search_products(request: request(), name: base64_decode($name), category: $category, limit: $limit, offset: $offset);
     }
 
     public static function getTranslatedProductSearchForWeb($name, $category = 'all', $limit = 10, $offset = 1): array
     {
-        $translationIds = Translation::where('translationable_type', 'App\Models\Product')
-            ->where('key', 'name')
-            ->where('value', 'like', "%{$name}%")
-            ->pluck('translationable_id');
-
-        $productListData = Product::active()->with(['tags', 'translations'])
-            ->whereIn('id', $translationIds);
-
-        if ($category !== 'all') {
-            $productListData->whereJsonContains('category_ids', [['id' => $category]]);
-        }
-
-        $productListData = ProductManager::getPriorityWiseSearchedProductQuery(query: $productListData, keyword: $name, dataLimit: $limit, offset: $offset, type: 'translated');
-
-        return [
-            'total_size' => $productListData->total(),
-            'limit' => (int)$limit,
-            'offset' => (int)$offset,
-            'products' => $productListData->items(),
-        ];
+        return self::search_products(request: request(), name: $name, category: $category, limit: $limit, offset: $offset);
     }
 
     public static function product_image_path($image_type)
@@ -1588,12 +1418,18 @@ class ProductManager
         return $query->orderBy('id', 'desc')->get();
     }
 
-    public static function getPriorityWiseSearchedProductQuery($query, $keyword, $dataLimit = 'all', $offset = 1, $appends = null, $type = null)
+    /**
+     * The list a search answers with: in the order the query was given, or else in that of $found, the best match first, or by name where nothing was
+     * searched for; and then as the shop has set what comes last or not at all.
+     *
+     * @param  list<int>  $found
+     */
+    public static function getPriorityWiseSearchedProductQuery($query, array $found, $dataLimit = 'all', $offset = 1, $appends = null): Collection|LengthAwarePaginator
     {
         $searchedProductListSortBy = getWebConfig(name: 'searched_product_list_priority');
-        $query = $query->withCount(['orderDetails', 'reviews', 'wishList'])->withAvg('reviews', 'rating');
+        $isSetByTheShop = $searchedProductListSortBy && $searchedProductListSortBy['custom_sorting_status'] == 1;
 
-        if ($searchedProductListSortBy && ($searchedProductListSortBy['custom_sorting_status'] == 1)) {
+        if ($isSetByTheShop) {
             $query = self::getSortingProductByTemporaryClose(query: $query, temporaryCloseStatus: $searchedProductListSortBy['temporary_close_sorting']);
             if ($searchedProductListSortBy['out_of_stock_product'] == 'hide') {
                 $query = $query->where(function ($query) {
@@ -1603,35 +1439,37 @@ class ProductManager
                 });
             }
         }
-        $searchKeyword = str_ireplace(['\'', '"', ',', ';', '<', '>', '?', '\\'], ' ', preg_replace('/\s\s+/', ' ', $keyword));
-        $query = $query->orderByRaw("CASE WHEN name LIKE ? THEN 1 ELSE 2 END, LOCATE(?, name), name", ["%{$searchKeyword}%", $searchKeyword])->get();
 
-        if ($searchedProductListSortBy && ($searchedProductListSortBy['custom_sorting_status'] == 1 && $searchedProductListSortBy['out_of_stock_product'] == 'desc')) {
-            $query = self::mergeStockAndOutOfStockProduct(query: $query);
+        $soldOutLast = $isSetByTheShop && $searchedProductListSortBy['out_of_stock_product'] == 'desc';
+        $closedLast = $isSetByTheShop && $searchedProductListSortBy['temporary_close_sorting'] == 'desc';
+        if ($found === [] && $query->getQuery()->orders === null) {
+            $query = $query->orderBy('name');
         }
-        if ($type == 'translated') {
-            $query = $query->sortBy(function ($product) use ($keyword) {
-                $translationValue = $product->translations->first()?->value ?? $product->name;
-                return strpos($translationValue, $keyword);
-            });
-        }
+        $hasAnOrder = $query->getQuery()->orders !== null;
+        $places = array_flip($found);
+        $inOrder = static function ($products) use ($hasAnOrder, $places, $soldOutLast, $closedLast) {
+            $products = $hasAnOrder ? $products : $products->sortBy(static fn ($product): int => $places[$product->id] ?? PHP_INT_MAX);
+            $products = $soldOutLast ? self::mergeStockAndOutOfStockProduct(query: $products) : $products;
 
-        if ($searchedProductListSortBy && ($searchedProductListSortBy['custom_sorting_status'] == 1) && $searchedProductListSortBy['temporary_close_sorting'] == 'desc') {
-            $query = $query->sortBy('is_shop_temporary_close');
-        }
+            return $closedLast ? $products->sortBy('is_shop_temporary_close') : $products;
+        };
+        $whole = static fn ($query) => $query->withCount(['orderDetails', 'reviews', 'wishList'])->withAvg('reviews', 'rating')->get();
 
-        if ($dataLimit != 'all') {
-            $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
-            $currentPage = $offset ?? Paginator::resolveCurrentPage('page');
-            $totalSize = $query->count();
-            $results = $query->forPage($currentPage, $dataLimit);
-            return new LengthAwarePaginator(items: $results, total: $totalSize, perPage: $dataLimit, currentPage: $currentPage, options: [
-                'path' => Paginator::resolveCurrentPath(),
-                'appends' => $appends,
-            ]);
+        if ($dataLimit === 'all') {
+            return $inOrder($whole($query));
         }
 
-        return $query;
+        // The page is cut from all that was found, and only its own products are read whole.
+        $all = $inOrder((clone $query)->withoutEagerLoads()->select(['products.id', 'product_type', 'current_stock', 'added_by', 'user_id'])->get());
+        $page = PagedList::pageCountedFromOne($offset ?? Paginator::resolveCurrentPage('page'));
+        $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
+        $ids = $all->forPage($page, $dataLimit)->pluck('id')->all();
+        $shown = $ids === [] ? collect() : $whole($query->whereIn('products.id', $ids))->sortBy(static fn ($product): int => array_search($product->id, $ids, true));
+
+        return new LengthAwarePaginator(items: $shown->values(), total: $all->count(), perPage: $dataLimit, currentPage: $page, options: [
+            'path' => Paginator::resolveCurrentPath(),
+            'appends' => $appends,
+        ]);
     }
 
     public static function getPriorityWiseFlashDealsProductsQuery($id = null, $userId = null, $dataLimit = 10): array
@@ -2157,6 +1995,9 @@ class ProductManager
             unset($request['search_category_value']);
         }
 
+        $searchKey = self::wordsTheListIsSearchedFor(request: $request);
+        $found = self::normalizedSearchProductIds(searchKey: $searchKey);
+
         $productListData = Product::active()
             ->with(['category', 'reviews' => function ($query) {
                 $query->active();
@@ -2360,52 +2201,7 @@ class ProductManager
                 $featuredDealProductIDs = $featuredDealID ? FlashDealProduct::where('flash_deal_id', $featuredDealID)->pluck('product_id')->toArray() : [];
                 return $query->whereIn('id', $featuredDealProductIDs);
             })
-            ->when($request->has('name') && !empty($request['name']), function ($query) use ($request) {
-                $searchName = str_ireplace(['\'', '"', ',', ';', '<', '>', '?', '\\'], ' ', preg_replace('/\s\s+/', ' ', $request['name']));
-                return $query->orderByRaw("CASE WHEN name LIKE ? THEN 1 ELSE 2 END, LOCATE(?, name), name", ["%{$searchName}%", $searchName]);
-            })
-            ->when(($request['data_from'] == 'search' && !empty($request['search'])) || !empty($request['name']) || !empty($request['product_name']), function ($query) use ($request) {
-                $searchKey = $request->search ? $request->search : ($request['product_name'] ?? $request['name']);
-                $productsIDArray = [];
-                $searchTransProducts = [];
-                $searchProducts = ProductManager::search_products($request, $searchKey);
-                if ($searchProducts['products'] == null || getDefaultLanguage() != 'en') {
-                    $searchTransProducts = ProductManager::translated_product_search(base64_encode($searchKey));
-                }
-                if ($searchProducts['products']) {
-                    foreach ($searchProducts['products'] as $product) {
-                        $productsIDArray[] = $product->id;
-                    }
-                }
-                if (isset($searchTransProducts['products']) && $searchTransProducts['products']) {
-                    foreach ($searchTransProducts['products'] as $product) {
-                        $productsIDArray[] = $product->id;
-                    }
-                }
-
-                // Arabic-aware matches, merged on top of whatever the two searches above found
-                // (Phase 2.1).
-                //
-                // A UNION rather than a replacement, deliberately: this path is the storefront's
-                // main search and swapping it wholesale would risk losing a result someone relies
-                // on. Adding to it can only ever widen the result set, so the change cannot regress
-                // — it can only find products that were previously unreachable.
-                //
-                // Which is the point. Both searches above compare raw strings, so a customer typing
-                // "حماية" — the ordinary spelling — found NOTHING while the product sat in the
-                // catalogue spelled "حمايه". Measured on this store's own data before the fix.
-                $productsIDArray = array_values(array_unique(array_merge(
-                    ProductManager::normalizedSearchProductIds($searchKey),
-                    $productsIDArray
-                )));
-
-                $searchName = str_ireplace(['\'', '"', ',', ';', '<', '>', '?', '\\'], ' ', preg_replace('/\s\s+/', ' ', $searchKey));
-                return $query->when(!empty($productsIDArray), function ($query) use ($productsIDArray) {
-                    return $query->whereIn('id', $productsIDArray);
-                })->when(empty($productsIDArray), function ($query) use ($productsIDArray) {
-                    return $query->whereIn('id', [0]);
-                })->orderByRaw("CASE WHEN name LIKE ? THEN 1 ELSE 2 END, LOCATE(?, name), name", ["%{$searchName}%", $searchName]);
-            })
+            ->when($searchKey !== null, fn ($query) => $query->whereIntegerInRaw('id', $found))
             ->when((PriceFilter::askedFor($request['min_price'] ?? null) ?? 0) > 0, function ($query) use ($request) {
                 $minPrice = Convert::usdPaymentModule(PriceFilter::askedFor($request['min_price'] ?? null), session('currency_code'));
                 return $query->where('unit_price', '>=', $minPrice);
@@ -2429,13 +2225,17 @@ class ProductManager
         } elseif ($request['offer_type'] == 'featured_deal') {
             $productListData = ProductManager::getPriorityWiseFeatureDealQuery(query: $productListData, dataLimit: 'all');
         } elseif ($request['data_from'] == 'search') {
-            $productListData = ProductManager::getPriorityWiseSearchedProductQuery(query: $productListData, keyword: $request['name'], dataLimit: 'all', type: 'searched');
+            $productListData = ProductManager::getPriorityWiseSearchedProductQuery(query: $productListData, found: $found);
         } elseif ($request['offer_type'] == 'clearance_sale') {
             $productListData = ProductManager::getPriorityWiseClearanceSaleProductsQuery(query: $productListData, dataLimit: 'all');
         } elseif ($productUserID && $productAddedBy) {
             $productListData = ProductManager::getPriorityWiseVendorProductListQuery(query: $productListData);
         } else {
             $productListData = $productListData->get();
+        }
+        if ($searchKey !== null && $request['data_from'] != 'search' && !$productSortBy) {
+            $places = array_flip($found);
+            $productListData = $productListData->sortBy(fn ($product): int => $places[$product->id] ?? PHP_INT_MAX);
         }
         if ($productSortBy) {
             if ($request['offer_type'] == 'clearance_sale' && $productSortBy == 'latest') {
@@ -2472,6 +2272,19 @@ class ProductManager
         }
 
         return $productListData;
+    }
+
+    /** A list is searched where it says so, where a name stands in its address, or where nothing but words does. */
+    private static function wordsTheListIsSearchedFor($request): ?string
+    {
+        $words = match (true) {
+            in_array($request['data_from'], [null, '', 'search'], true) && !empty($request['search']) => $request['search'],
+            !empty($request['product_name']) => $request['search'] ?: $request['product_name'],
+            !empty($request['name']) => $request['search'] ?: $request['name'],
+            default => null,
+        };
+
+        return is_string($words) ? $words : null;
     }
 
     public static function getAllProductsData($request, $productUserID = null, $productAddedBy = null): mixed

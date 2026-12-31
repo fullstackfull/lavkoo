@@ -23,6 +23,7 @@ use App\Services\Catalog\ProductCodeScope;
 use App\Services\Catalog\ProductShelf;
 use App\Services\Catalog\ShopWindow;
 use App\Services\Fulfillment\ProductSource;
+use App\Services\Search\ProductsToIndex;
 
 class ProductRepository implements ProductRepositoryInterface
 {
@@ -712,14 +713,18 @@ class ProductRepository implements ProductRepositoryInterface
 
     public function addArrayAndGetIds(array $data): array
     {
+        $ids = DB::transaction(static fn (): array => array_map(static fn (array $row): int => (int) DB::table('products')->insertGetId($row), $data));
         cacheRemoveByType(type: 'products');
+        app(ProductsToIndex::class)->add(type: Product::class, ids: $ids);
 
-        return DB::transaction(static fn (): array => array_map(static fn (array $row): int => (int) DB::table('products')->insertGetId($row), $data));
+        return $ids;
     }
 
     public function addArray(array $data): bool
     {
+        $isAdded = DB::table('products')->insert($data);
         cacheRemoveByType(type: 'products');
-        return DB::table('products')->insert($data);
+
+        return $isAdded;
     }
 }

@@ -2511,5 +2511,17 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_05_05_100000_let_a_search_ask_for_more_than_the_name": {
+        "creates": [],
+        "adds": [
+            "words_normalized"
+        ],
+        "relies_on": {
+            "product_search_index": [],
+            "product_tag": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

@@ -384,27 +384,20 @@ class WebController extends Controller
         return view('web-views.seller-profile', compact('seller_info'));
     }
 
-    public function getSearchedProducts(Request $request): JsonResponse
+    public function getSearchedProducts(Request $request): JsonResponse|RedirectResponse
     {
+        // Somebody who followed a link here wants the page of the results; the search box asks for the list alone.
+        if ($request->header('Sec-Fetch-Mode') === 'navigate' && is_string($request['name']) && trim($request['name']) !== '') {
+            return redirect()->route('products', ['name' => $request['name'], 'data_from' => 'search']);
+        }
+
         $request->validate([
             'name' => 'required|string',
         ], [
             'name.required' => translate('Product name is required!'),
         ]);
 
-        // Prefer the normalized (Arabic-aware) search index so the typeahead resolves the same variants
-        // the full results page does; fall back to the legacy raw-LIKE and translated paths.
-        $result = ProductManager::normalizedSearchProducts($request, $request['name']);
-        $products = $result['products'];
-        if (count($products) < $result['limit']) {
-            // The index knows only what was written into it, so its answer comes first and is filled up from the names, as the page of all results does.
-            $byName = ProductManager::getSearchProductsForWeb($request['name'], $request['category_id'] ?? 'all')['products'];
-            $products = collect($products)->concat($byName)->unique('id')->take($result['limit'])->values()->all();
-        }
-        if ($products == null) {
-            $result = ProductManager::getTranslatedProductSearchForWeb($request['name'], $request['category_id'] ?? 'all');
-            $products = $result['products'];
-        }
+        $products = ProductManager::getSearchProductsForWeb($request['name'], $request['category_id'] ?? 'all')['products'];
 
         // When nothing matched, tell the shopper which words drew a blank instead of a silent dead end.
         $unmatchedTerms = (!$products || count($products) === 0)
@@ -429,10 +422,6 @@ class WebController extends Controller
         $compare_id = $request['compare_id'];
         $result = ProductManager::getSearchProductsForWeb($request['name']);
         $products = $result['products'];
-        if ($products == null) {
-            $result = ProductManager::getTranslatedProductSearchForWeb($request['name']);
-            $products = $result['products'];
-        }
         return response()->json([
             'result' => view(VIEW_FILE_NAMES['product_search_result_for_compare_list'], compact('products', 'compare_id'))->render(),
         ]);
