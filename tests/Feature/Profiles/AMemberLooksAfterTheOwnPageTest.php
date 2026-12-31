@@ -73,6 +73,31 @@ class AMemberLooksAfterTheOwnPageTest extends ProfilesOfTheWholeShopTestCase
         $this->assertFalse(Auth::guard('seller')->check());
     }
 
+    public function test_the_address_where_sellers_sign_in_leads_a_member_to_the_own_page(): void
+    {
+        $member = $this->joined();
+        $knocks = function (string $password): TestResponse {
+            $this->travel(2)->minutes();
+
+            return $this->from(route('vendor.auth.login'))->post(route('vendor.auth.login'), ['email' => 'noor@example.com', 'password' => $password]);
+        };
+
+        $knocks('Another-One-2!')->assertRedirect(route('vendor.auth.login'));
+        $this->assertFalse(Auth::guard('member')->check());
+        $this->turnOn(['door.on' => false]);
+        $knocks(self::PASSWORD)->assertRedirect(route('vendor.auth.login'));
+        $this->turnOn(['door.on' => true]);
+        $member->update(['state' => ProfileMember::STOPPED]);
+        $knocks(self::PASSWORD)->assertRedirect(route('vendor.auth.login'));
+        $this->assertFalse(Auth::guard('member')->check());
+
+        $member->update(['state' => ProfileMember::ACTIVE]);
+        $knocks(self::PASSWORD)->assertRedirect(route('member.page'));
+        $this->assertSame([true, false], [Auth::guard('member')->check(), Auth::guard('seller')->check()]);
+        $this->get(route('vendor.auth.login'))->assertRedirect(route('member.page'));
+        $this->get(route('vendor.dashboard.index'))->assertRedirect(route('vendor.auth.login'));
+    }
+
     public function test_a_link_that_is_too_old_and_one_that_was_made_anew_open_nothing(): void
     {
         $accounts = app(MemberAccounts::class);
