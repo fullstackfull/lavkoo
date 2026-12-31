@@ -20,6 +20,7 @@ use App\Models\Product;
 use App\Models\Scopes\StorefrontCartScope;
 use App\Models\ShippingType;
 use App\Models\Shop;
+use App\Services\Checkout\UnitsHeldWhilePaying;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -1179,6 +1180,9 @@ class CartManager
                         }
                     }
                 } else if (($product['product_type'] == 'physical') && $product['current_stock'] < $cart->quantity) {
+                    $status = false;
+                }
+                if ($status && app(UnitsHeldWhilePaying::class)->areHeldFromThis(line: $cart, product: $product)) {
                     $status = false;
                 }
             } else {

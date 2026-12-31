@@ -1,0 +1,140 @@
+<?php
+
+namespace App\Http\Controllers\RestAPI\v1;
+
+use App\Http\Controllers\Controller;
+use App\Models\Product;
+use App\Models\Profile\ProfileCollection;
+use App\Models\Profile\ProfileType;
+use App\Models\Profile\PublicProfile;
+use App\Services\DeveloperPortal\ApiDoc;
+use App\Services\Profiles\ProfileAddresses;
+use App\Services\Profiles\ProfileCard;
+use App\Services\Profiles\ProfileDirectory;
+use App\Services\Profiles\ProfileNames;
+use App\Services\Profiles\ProfileProducts;
+use App\Services\Profiles\ProfilesInTheApp;
+use App\Services\Profiles\ProfileSystem;
+use App\Utils\Helpers;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/** The people and shops of this shop for the customer app. While the app shows none, none of these addresses is there. */
+class ProfileController extends Controller
+{
+    public function __construct(
+        private readonly ProfileSystem $system,
+        private readonly ProfileDirectory $directory,
+        private readonly ProfileCard $cards,
+        private readonly ProfilesInTheApp $told,
+        private readonly ProfileProducts $products,
+    ) {
+    }
+
+    #[ApiDoc(
+        summary: 'The public pages of one kind, a page at a time, or up to twelve called by a word when no kind is named',
+        audience: ApiDoc::CUSTOMER_APP,
+        visibility: ApiDoc::PARTNER_VISIBLE,
+        stability: ApiDoc::BETA,
+        since: 'v1',
+    )]
+    public function index(Request $request, ProfileNames $names): JsonResponse
+    {
+        $this->open();
+        $kind = $request->query('kind');
+        $search = is_string($request->query('q')) ? mb_substr(trim($request->query('q')), 0, 60) : '';
+        if (!is_string($kind)) {
+            return response()->json(['profiles' => $this->told->each($this->directory->called(words: $search, most: 12, surface: 'app'), $this->cards->look(asked: 'minimal'))]);
+        }
+
+        $type = ProfileType::query()->active()->where('prefix', $kind)->whereIn('prefix', ProfileAddresses::LISTED)->firstOrFail();
+        $page = $this->directory->page($type, $search, 'app');
+
+        return response()->json([
+            ...$this->told->kind($type),
+            'text' => $names->of($type, 'list_text'),
+            'total' => $page->total(),
+            'page' => $page->currentPage(),
+            'last_page' => $page->lastPage(),
+            'profiles' => $this->told->each($page->getCollection(), $this->cards->look(type: $type)),
+        ]);
+    }
+
+    #[ApiDoc(
+        summary: 'One public page with the lists of products it recommends',
+        audience: ApiDoc::CUSTOMER_APP,
+        visibility: ApiDoc::PARTNER_VISIBLE,
+        stability: ApiDoc::BETA,
+        since: 'v1',
+    )]
+    public function show(Request $request, string $slug, ProfileAddresses $addresses): JsonResponse
+    {
+        $this->open();
+        $named = $addresses->find($slug);
+        $profile = $named === null ? null : $this->directory->shown('app')->find($named->id);
+        abort_if($profile === null, 404);
+
+        $lists = $this->products->collectionsOf($profile);
+        $card = $this->cards->of(profile: $profile, goods: $lists->flatMap->products->unique('id')->count(), followers: $this->products->followersOf(collect([$profile]))[$profile->id] ?? 0);
+        $goods = $this->asTheAppReadsThem($request, $lists->flatMap->products->pluck('id')->unique()->values()->all());
+
+        return response()->json(array_filter([
+            ...$this->told->card(card: $card, look: $this->cards->look(type: $profile->type, profile: $profile)),
+            'share_url' => $this->told->shareAddress($profile, $card['url']),
+            'shop_slug' => $this->told->shopOf($profile),
+            'lists' => $lists->map(static fn (ProfileCollection $list): array => array_filter([
+                'title' => $list->heading(),
+                'intro' => $list->said('intro'),
+                'products' => $list->products->filter(static fn (Product $product): bool => isset($goods[$product->id]))->map(static fn (Product $product): array => array_filter([
+                    'step' => $product->pivot->step,
+                    'says' => $product->pivot->says,
+                    'product' => $goods[$product->id],
+                ]))->values()->all(),
+            ]))->all(),
+        ], static fn (mixed $said): bool => $said !== null));
+    }
+
+    #[ApiDoc(
+        summary: 'Who recommends a product on a public page of their own, with what they say about it',
+        audience: ApiDoc::CUSTOMER_APP,
+        visibility: ApiDoc::PARTNER_VISIBLE,
+        stability: ApiDoc::BETA,
+        since: 'v1',
+    )]
+    public function whoChose(int $product): JsonResponse
+    {
+        $this->open();
+        $people = $this->products->whoChose(product: Product::query()->active()->findOrFail($product), surface: 'app');
+        $look = $this->cards->look(asked: 'minimal');
+
+        return response()->json(['profiles' => $people->map(fn (PublicProfile $profile): array => array_filter([
+            ...$this->told->card(card: $this->cards->of(profile: $profile), look: $look),
+            'says' => $profile->getAttribute('says'),
+        ], static fn (mixed $said): bool => $said !== null))->all()]);
+    }
+
+    private function open(): void
+    {
+        abort_unless($this->system->isShownOn('app'), 404);
+    }
+
+    /**
+     * Products in the shape every list of the app reads.
+     *
+     * @param list<int> $ids
+     * @return array<int, mixed> id => product
+     */
+    private function asTheAppReadsThem(Request $request, array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        $customer = Helpers::getCustomerInformation($request);
+        $products = Product::active()->whereIn('id', $ids)
+            ->with(['brand:id,name,slug', 'category:id,name', 'rating', 'clearanceSale' => static fn ($sale) => $sale->active()])
+            ->withCount(['reviews', 'wishList' => static fn ($wishes) => $wishes->where('customer_id', $customer === 'offline' ? 0 : $customer->id)])
+            ->get();
+
+        return collect(Helpers::product_data_formatting($products, true))->keyBy('id')->all();
+    }
+}

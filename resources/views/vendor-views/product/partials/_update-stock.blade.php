@@ -8,6 +8,7 @@
     </span>
 </a>
 <input type="hidden" name="product_id" value="{{ $product['id'] }}">
+<input type="hidden" name="opened_shelf" value="{{ \App\Services\Marketplace\ShelfAsTheFormOpened::of(product: $product) }}">
 <div id="quantity" class="k-counting__all">
     <label for="counted-stock">{{ translate('main_stock') }}</label>
     <input type="number" id="counted-stock" min="0" value="{{ $product->current_stock }}" step="1" name="current_stock" class="k-num" inputmode="numeric" @if ($kinds) readonly @endif required>

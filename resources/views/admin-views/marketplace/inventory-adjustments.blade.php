@@ -19,6 +19,11 @@
                 <x-k.field :label="translate('which_product')" for="count-product" required :error="$errors->first('product_id')">
                     @include('admin-views.marketplace.partials.supply._find', ['id' => 'count-product', 'value' => old('product_id', $productId), 'known' => $product ? $goods[$product->id] ?? null : null, 'required' => true])
                 </x-k.field>
+                @if ($product && count($goods[$product->id]['kinds'] ?? []) > 1)
+                    <x-k.field :label="translate('kind_of_it')" for="count-kind" required :error="$errors->first('variant')">
+                        @include('admin-views.marketplace.partials.supply._which-kind', ['kinds' => $goods[$product->id]['kinds'], 'id' => 'count-kind'])
+                    </x-k.field>
+                @endif
                 <div class="k-recount__two">
                     <x-k.field :label="translate('Direction')" for="count-direction" name="count-direction-name">
                         <x-k.choose for="count-direction" look="words" :label="translate('Direction')">

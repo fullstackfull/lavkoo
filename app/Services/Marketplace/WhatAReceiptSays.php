@@ -34,9 +34,11 @@ final class WhatAReceiptSays
 
         // No shelf took the goods: no order line says how many may go back, or they belong to another market. The person at the desk has to put them somewhere.
         if ($refused = $result['refused'] ?? null) {
-            SafeToast::warning(translate($refused === WhatAReturnWithNoLineRestocks::NO_LINE_NAMES_THE_UNITS
-                ? 'no_order_line_names_the_units_this_return_would_put_back'
-                : 'shelf_belongs_to_another_market'));
+            SafeToast::warning(match ($refused) {
+                WhatAReturnWithNoLineRestocks::NO_LINE_NAMES_THE_UNITS => translate('no_order_line_names_the_units_this_return_would_put_back'),
+                InventoryService::WHICH_KIND => translate('the_goods_are_in_but_not_on_the_shelf_correct_the_stock_of_their_kind'),
+                default => translate('shelf_belongs_to_another_market'),
+            });
         }
     }
 }

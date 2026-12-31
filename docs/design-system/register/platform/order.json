@@ -56,6 +56,7 @@
             "admin.orders.customer-due-amount-mark-as-paid",
             "admin.orders.customer-return-amount",
             "admin.orders.delivery-syria.dispatch",
+            "admin.orders.delivery-syria.number",
             "admin.orders.digital-file-upload-after-sell",
             "admin.orders.edit-order-generate",
             "admin.orders.pay-later.cancel",
@@ -64,7 +65,7 @@
             "admin.orders.update-deliver-info"
         ],
         "tables": 2,
-        "fields": 34,
+        "fields": 36,
         "uploads": 1,
         "old look": 0,
         "state": "composed",

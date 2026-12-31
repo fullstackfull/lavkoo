@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 /**
  * Class YourModel
@@ -190,9 +192,26 @@ class Shop extends Model
 
 
 
+    /** The address of a shop is its slug, so no two shops may hold the same one. */
+    private static function slugOfItsOwn(string $name, ?string $wanted): string
+    {
+        $slug = (string) $wanted;
+        while ($slug === '' || self::query()->where('slug', $slug)->exists()) {
+            $slug = (Str::slug(title: $name) ?: 'shop') . '-' . Str::lower(Str::random(6));
+        }
+
+        return $slug;
+    }
+
     protected static function boot(): void
     {
         parent::boot();
+
+        static::creating(function (Shop $shop): void {
+            if (Schema::hasColumn($shop->getTable(), 'slug')) {
+                $shop->slug = self::slugOfItsOwn(name: (string) ($shop->getAttributes()['name'] ?? ''), wanted: $shop->getAttributes()['slug'] ?? null);
+            }
+        });
 
         static::saved(function ($model) {
             cacheRemoveByType(type: 'shops');

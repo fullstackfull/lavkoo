@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Customer;
 use App\Services\Payments\BasketAPaymentStartedWith;
 use App\Services\Payments\PricesAPaymentStartedWith;
 use App\Services\Checkout\TriesAtCheckout;
+use App\Services\Checkout\UnitsHeldWhilePaying;
 use App\Services\Checkout\WaysToPay;
 use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Payments\VisitOfAPayment;
@@ -269,6 +270,18 @@ class PaymentController extends Controller
             }
         }
 
+        // Checked and held at once: of two customers who start to pay for the last piece, one goes on to the gateway and the other is told here.
+        $held = app(UnitsHeldWhilePaying::class);
+        if (!$held->hold(lines: $carts)) {
+            $isGone = translate('the_following_items_in_your_cart_are_currently_out_of_stock');
+            if (in_array($request['payment_request_from'], ['app'])) {
+                return response()->json(['message' => $isGone, 'errors' => ['code' => 'product-stock', 'message' => $isGone]], 403);
+            }
+            Toastr::error($isGone);
+
+            return redirect()->route('shop-cart');
+        }
+
         $redirectLink = $this->getCustomerPaymentRequest($request, $orderAdditionalData);
 
         /*
@@ -279,6 +292,7 @@ class PaymentController extends Controller
          * `redirect_link` pointing at the website's checkout, with a 200 and nothing saying no.
          */
         if ($redirectLink instanceof PaymentStartRefused) {
+            $held->letGo(shopperId: $carts->first()?->customer_id, isGuest: (bool) $carts->first()?->is_guest);
             if (in_array($request['payment_request_from'], ['app'])) {
                 return response()->json([
                     'message' => $redirectLink->message,

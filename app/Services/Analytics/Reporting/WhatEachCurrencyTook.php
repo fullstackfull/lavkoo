@@ -22,7 +22,7 @@ final class WhatEachCurrencyTook
     ) {
     }
 
-    /** @return array<string, array{revenue: float, before: float, orders: int|null, days: list<float>}> no orders where the window reaches back further than their events are kept */
+    /** @return array<string, array{revenue: float, before: float, orders: int|null, lost: float|null, days: list<float>}> no orders and nothing lost where the window reaches back further than their events are kept */
     public function in(Window $window): array
     {
         $dates = array_flip($window->dates());
@@ -38,6 +38,7 @@ final class WhatEachCurrencyTook
 
         $before = $this->takings->ofDays($this->rolledUp(from: $window->previousFromDate(), to: $window->previousToDate()));
         $orders = $this->ordersOf($window);
+        $lost = $this->lostIn($window);
 
         foreach (array_unique([...array_keys($took), ...array_keys(array_filter($before))]) as $code) {
             $days = $took[$code]['days'] ?? $quiet;
@@ -45,13 +46,14 @@ final class WhatEachCurrencyTook
                 'revenue' => $this->money->shown(amount: array_sum($days), currency: $code),
                 'before' => $before[$code] ?? 0.0,
                 'orders' => $orders[$code] ?? 0,
+                'lost' => $lost[$code] ?? 0.0,
                 'days' => $days,
             ];
         }
 
         uasort($took, static fn (array $one, array $other): int => $other['orders'] <=> $one['orders']);
 
-        return $window->days <= $this->policy->retentionDays(kind: 'event_days') ? $took : array_map(static fn (array $till): array => ['orders' => null] + $till, $took);
+        return $window->days <= $this->policy->retentionDays(kind: 'event_days') ? $took : array_map(static fn (array $till): array => ['orders' => null, 'lost' => null] + $till, $took);
     }
 
     /** @return array<string, array<string, float>> */
@@ -77,6 +79,19 @@ final class WhatEachCurrencyTook
             ->get()
             ->groupBy(fn (object $row): string => $this->takings->codeOf(recorded: $row->code))
             ->map(static fn (Collection $rows): int => (int) $rows->sum('orders'))
+            ->all();
+    }
+
+    /** @return array<string, float> what the orders that were cancelled, returned or failed in this time were worth, each order once */
+    private function lostIn(Window $window): array
+    {
+        return $this->traffic->eventsOf($window)
+            ->whereIn('name', AnalyticsEvent::LOST_ORDERS)
+            ->selectRaw('entity_id, currency code, MAX(value) revenue')
+            ->groupBy('entity_id', 'currency')
+            ->get()
+            ->groupBy(fn (object $row): string => $this->takings->codeOf(recorded: $row->code))
+            ->map(fn (Collection $rows, string $code): float => $this->money->shown(amount: (float) $rows->sum('revenue'), currency: $code))
             ->all();
     }
 

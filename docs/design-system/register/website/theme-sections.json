@@ -284,6 +284,20 @@
         "composed": "The opening: the picture to the edges, words in large heavy letters on clear ground, one product with its price; it follows the finger and its line shows the time",
         "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
+    "resources/views/theme-sections/types/identity_feature.blade.php": {
+        "name": "Identity feature",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "One face at full height beside what it chose"
+    },
+    "resources/views/theme-sections/types/identity_rail.blade.php": {
+        "name": "Identity rail",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Faces in a row, a grid or circles, each a door to a page"
+    },
     "resources/views/theme-sections/types/image_gallery.blade.php": {
         "name": "Image gallery",
         "kind": "answer",

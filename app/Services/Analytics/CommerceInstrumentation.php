@@ -2,8 +2,10 @@
 
 namespace App\Services\Analytics;
 
+use App\Events\OrderChangedStatus;
 use App\Models\Order;
 use App\Models\ProductCompare;
+use App\Models\RefundRequest;
 use App\Models\Review;
 use App\Models\User;
 use App\Models\Wishlist;
@@ -42,6 +44,14 @@ class CommerceInstrumentation
         // hook that silently never runs, so those two are instrumented explicitly at their managers
         // instead (OrderManager::generateOrder, CartManager::add_to_cart).
         Order::updated(fn (Order $order) => $this->safely(fn () => $this->orderUpdated($order)));
+        // The panels, the couriers and the customer's own cancellation move an order without its model.
+        Event::listen(OrderChangedStatus::class, fn (OrderChangedStatus $moved) => $this->safely(fn () => $this->orderChangedStatus($moved)));
+        RefundRequest::created(fn (RefundRequest $refund) => $this->safely(fn () => $this->analytics->refundRequested(
+            orderId: (int) $refund->order_id,
+            refundId: (int) $refund->id,
+            amount: (float) $refund->amount,
+            currency: Order::withoutGlobalScopes()->find($refund->order_id)?->currency_code,
+        )));
         Wishlist::created(fn (Wishlist $wishlist) => $this->safely(fn () => $this->analytics->wishlistAdded((int) $wishlist->product_id)));
         // The compare tray is written through the model from the web controller and would be
         // written the same way by anything added later, so the model is where it is counted.
@@ -55,6 +65,16 @@ class CommerceInstrumentation
         Event::listen(Login::class, fn (Login $login) => $this->safely(fn () => $this->signedIn($login)));
     }
 
+
+    private function orderChangedStatus(OrderChangedStatus $moved): void
+    {
+        $order = Order::withoutGlobalScopes()->find($moved->orderId);
+        if ($order === null) {
+            return;
+        }
+
+        $this->analytics->orderStatusChanged(orderId: $moved->orderId, status: $moved->status, amount: (float) $order->order_amount, currency: $order->currency_code);
+    }
 
     private function orderUpdated(Order $order): void
     {

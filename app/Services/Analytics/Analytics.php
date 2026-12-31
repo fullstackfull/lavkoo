@@ -227,7 +227,8 @@ class Analytics
         $name = match ($status) {
             'canceled', 'cancelled' => AnalyticsEvent::ORDER_CANCELLED,
             'delivered' => AnalyticsEvent::ORDER_DELIVERED,
-            'returned', 'failed' => AnalyticsEvent::REFUND_REQUESTED,
+            'returned' => AnalyticsEvent::ORDER_RETURNED,
+            'failed' => AnalyticsEvent::ORDER_FAILED,
             default => null,
         };
 
@@ -242,6 +243,18 @@ class Analytics
             value: $amount,
             currency: $currency ?? $this->currency(),
             dedupeKey: "order:{$orderId}:{$status}",
+        ));
+    }
+
+    public function refundRequested(int $orderId, int $refundId, ?float $amount = null, ?string $currency = null): void
+    {
+        $this->recorder->record(new AnalyticsEvent(
+            name: AnalyticsEvent::REFUND_REQUESTED,
+            entityType: 'order',
+            entityId: (string) $orderId,
+            value: $amount,
+            currency: $currency ?? $this->currency(),
+            dedupeKey: "refund:{$refundId}",
         ));
     }
 

@@ -63,7 +63,7 @@ class ThemeCopyToMarket
     ];
 
     /** Resource kinds that have no market of their own on this platform yet, so a copy reports them rather than passing them silently. */
-    private const NOT_CHECKABLE = ['shop', 'product_collection'];
+    private const NOT_CHECKABLE = ['shop', 'profile', 'product_collection'];
 
     public function __construct(
         private readonly SectionRegistry $registry,

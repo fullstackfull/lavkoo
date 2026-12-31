@@ -10,6 +10,8 @@ use App\Models\Product;
 use App\Models\Translation;
 use App\Rules\DisallowedExtension;
 use App\Rules\StoredFileNames;
+use App\Services\Marketplace\ShelfAsTheFormOpened;
+use App\Services\Marketplace\ShelfCountedByHand;
 use App\Services\Marketplace\ProductSuspension;
 use App\Services\DigitalProductFileService;
 use App\Utils\Convert;
@@ -404,6 +406,7 @@ class ProductController extends Controller
         // An update names the currency its amounts are in, so the form it is filled from is told it.
         $product->forceFill(app(ProductMoneyUnit::class)->forTheApp(product: $product));
         $stored = $this->theNameAndTheDetailsAsStored(product: $product);
+        ShelfAsTheFormOpened::remember(product: $product, sellerId: $seller['id']);
 
         return response()->json(array_merge(Helpers::product_data_formatting($product)->toArray(), $stored), 200);
     }
@@ -653,7 +656,15 @@ class ProductController extends Controller
         if ($product->request_status == 2) {
             $product->request_status = 0;
         }
-        $product->save();
+        // The columns of the shelf are written under the lock of the row, the rest of the form with them.
+        $shelf = array_intersect_key($product->getAttributes(), array_flip(['current_stock', 'variation', 'product_type']));
+        app(ShelfCountedByHand::class)->saveTheForm(
+            productId: $product->id,
+            update: $shelf,
+            form: $request->merge(['seller' => $seller]),
+            write: static fn (array $columns): bool => $product->forceFill($columns)->save(),
+        );
+        ShelfAsTheFormOpened::remember(product: $product, sellerId: $seller['id']);
 
         // The row's own `name` and `details` are written from the `Helpers::default_lang()` index a few lines above, as they are in
         // this api's add half, so the locale this loop must SKIP is that one and not the literal `en` it named before. On an api

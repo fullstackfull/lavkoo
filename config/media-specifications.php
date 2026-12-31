@@ -77,6 +77,8 @@ return [
     'vendor_avatar' => ['for' => 'logo_of_a_shop_on_its_page_and_beside_its_products', 'size' => [800, 800], 'least' => [300, 300], 'largest' => 'picture', 'aim' => 120, 'formats' => $photo, 'transparent' => 'welcome', 'safe' => [70, 70]],
     'vendor_cover' => ['for' => 'cover_across_the_top_of_a_shop', 'size' => [1600, 600], 'least' => [1200, 450], 'largest' => 'picture', 'aim' => 300, 'formats' => $photo, 'safe' => [70, 66]],
     'person' => ['for' => 'photo_of_a_person_in_a_small_circle', 'size' => [800, 800], 'least' => [200, 200], 'largest' => 'picture', 'aim' => 100, 'formats' => $photo, 'safe' => [70, 70]],
+    'profile_portrait' => ['for' => 'picture_of_the_card', 'size' => [1080, 1350], 'least' => [600, 750], 'largest' => 'picture', 'aim' => 200, 'formats' => $photo, 'safe' => [70, 70]],
+    'profile_cover' => ['for' => 'wide_picture', 'size' => [1920, 1080], 'least' => [960, 540], 'largest' => 'picture', 'aim' => 300, 'formats' => $photo, 'safe' => [70, 70]],
 
     // The brand of the platform
     'website_logo' => ['for' => 'logo_in_the_header_of_the_website', 'size' => [1000, 308], 'least' => [325, 100], 'largest' => 'picture', 'aim' => 60, 'formats' => $logo, 'fit' => 'contain', 'transparent' => 'needed', 'phone' => 'phone_logo'],

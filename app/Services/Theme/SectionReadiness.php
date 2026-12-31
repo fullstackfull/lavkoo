@@ -2,6 +2,7 @@
 
 namespace App\Services\Theme;
 
+use App\Services\Profiles\ProfileSections;
 use App\Services\Theme\Components\ComponentLibrary;
 use App\Services\Theme\Components\ContainerAreas;
 use Illuminate\Support\Carbon;
@@ -52,6 +53,8 @@ class SectionReadiness
             'category_showcase' => !empty($resolved['showcase']),
             'vendor_slider' => !empty($resolved['vendors']),
             'vendor_showcase' => !empty($resolved['vendorShowcase']),
+            'identity_rail' => !empty($resolved['people']),
+            'identity_feature' => !empty($resolved['person']),
             'deal_of_the_day' => !empty($resolved['dealOfTheDay']),
             'featured_deal', 'clearance_sale' => !empty($resolved['offerProducts']),
             'coupon_strip' => !empty($resolved['coupons']),
@@ -185,6 +188,16 @@ class SectionReadiness
                 : ($this->data->vendorShowcase($settings) !== null
                     ? $this->ready()
                     : $this->missing(self::NO_CONTENT, 'the_chosen_vendor_has_no_published_products_yet')),
+
+            'identity_rail' => app(ProfileSections::class)->rail($settings)['cards']->isNotEmpty()
+                ? $this->ready()
+                : $this->missing(self::NO_CONTENT, 'no_profile_is_published_yet_or_the_profiles_are_turned_off'),
+
+            'identity_feature' => empty($settings['profile_id'])
+                ? $this->missing(self::NEEDS_CHOICE, 'choose_whom_to_show_for_this_section_to_have_something_to_show')
+                : (app(ProfileSections::class)->feature($settings) !== null
+                    ? $this->ready()
+                    : $this->missing(self::NO_CONTENT, 'no_profile_is_published_yet_or_the_profiles_are_turned_off')),
 
             'deal_of_the_day' => $this->data->dealOfTheDay() !== null
                 ? $this->ready()

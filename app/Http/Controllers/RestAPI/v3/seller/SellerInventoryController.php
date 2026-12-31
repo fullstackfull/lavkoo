@@ -230,6 +230,8 @@ class SellerInventoryController extends Controller
             'delta' => 'required|integer|not_in:0',
             'reason' => 'required|string|in:' . implode(',', StockMovement::REASONS),
             'note' => 'nullable|string|max:255',
+            // Which variant the units are of, by its key; needed where the product has several.
+            'variant' => 'nullable|string|max:191',
         ]);
 
         if ($validator->fails()) {
@@ -245,6 +247,7 @@ class SellerInventoryController extends Controller
             note: $request['note'],
             by: $principal->actorId(),
             byType: $principal->actorType(),
+            variant: $request['variant'],
         );
 
         if (!($result['ok'] ?? false)) {

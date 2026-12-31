@@ -51,6 +51,11 @@ class ShopFollowerRepository implements ShopFollowerRepositoryInterface
         return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit)->appends($filters);
     }
 
+    public function countOfShop(int $shopId): int
+    {
+        return $this->shopFollower->where('shop_id', $shopId)->distinct()->count('user_id');
+    }
+
     public function update(string $id, array $data): bool
     {
         return $this->shopFollower->where('id',$id)->update($data);

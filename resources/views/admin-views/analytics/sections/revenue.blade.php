@@ -25,6 +25,9 @@
                         <span>{{ translate('orders') }}: <b class="k-num">{{ number_format($till['orders']) }}</b></span>
                         <span>{{ translate('average_order_value') }}: <b class="k-num" dir="ltr">{{ amountWithCode(amount: $till['revenue'] / $till['orders'], currencyCode: $code) }}</b></span>
                     @endif
+                    @if ($till['lost'] > 0)
+                        <span>{{ translate('what_is_left_of_it') }}: <b class="k-num" dir="ltr">{{ amountWithCode(amount: $till['revenue'] - $till['lost'], currencyCode: $code) }}</b></span>
+                    @endif
                 </span>
                 @if (count($till['days']) > 1)<span class="k-tills__days" aria-hidden="true" data-k-spark="{{ json_encode($till['days']) }}" data-k-colour="{{ $loop->first ? '--p-sand-hi' : '--p-em' }}"></span>@endif
             </li>

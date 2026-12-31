@@ -4,7 +4,7 @@
     $__departments = collect(\App\Utils\CategoryManager::getCategoriesWithCountingAndPriorityWiseSorting())->where('product_count', '>', 0)->take(6);
 @endphp
 <div class="lk-nothing">
-    <x-lk.empty scene="search_none" :title="$__word !== '' ? strtr(translate('nothing_was_found_for_a_word'), [':word' => $__word]) : translate('no_product_found')" :text="$clear ? translate('nothing_here_has_all_that_you_chose_take_one_of_it_away') : ($__word !== '' ? translate('try_a_shorter_word_or_look_in_the_departments') : translate('look_in_the_departments_meanwhile'))">
+    <x-lk.empty scene="search_none" :title="$__word !== '' && app(\App\Services\Profiles\ProfileDirectory::class)->called(words: $__word, most: 1)->isEmpty() ? strtr(translate('nothing_was_found_for_a_word'), [':word' => $__word]) : translate('no_product_found')" :text="$clear ? translate('nothing_here_has_all_that_you_chose_take_one_of_it_away') : ($__word !== '' ? translate('try_a_shorter_word_or_look_in_the_departments') : translate('look_in_the_departments_meanwhile'))">
         @if ($clear)<x-lk.button kind="main" :href="$clear" data-lk-go>{{ translate('clear_all') }}</x-lk.button>@endif
         <x-lk.button kind="line" :href="route('categories')">{{ translate('all_categories') }}</x-lk.button>
     </x-lk.empty>

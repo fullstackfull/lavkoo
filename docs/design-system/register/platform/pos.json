@@ -40,11 +40,12 @@
         ],
         "forms": [
             "admin.orders.delivery-syria.dispatch",
+            "admin.orders.delivery-syria.number",
             "admin.orders.digital-file-upload-after-sell",
             "admin.orders.update-deliver-info"
         ],
         "tables": 1,
-        "fields": 12,
+        "fields": 14,
         "uploads": 1,
         "old look": 0,
         "state": "composed",

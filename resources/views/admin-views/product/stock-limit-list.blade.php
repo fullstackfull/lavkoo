@@ -69,6 +69,7 @@
                                 <form class="k-tally" action="{{ route('admin.products.update-quantity') }}" method="post" data-k-tally="{{ $left }}">
                                     @csrf
                                     <input type="hidden" name="product_id" value="{{ $product['id'] }}">
+                                    <input type="hidden" name="opened_shelf" value="{{ \App\Services\Marketplace\ShelfAsTheFormOpened::of(product: $product) }}">
                                     <span class="k-tally__box">
                                         <button type="button" data-k-less aria-label="{{ translate('decrease') }}">−</button>
                                         <input class="k-num" type="number" name="current_stock" value="{{ $left }}" min="0" step="1" required inputmode="numeric" aria-label="{{ translate('quantity') }}: {{ $product->nameForItsReader() }}">

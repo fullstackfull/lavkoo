@@ -1,0 +1,1 @@
+@if ($card['is_verified'])<span class="lk-pc__ok" role="img" aria-label="{{ translate('verified_by_this_shop') }}" title="{{ translate('verified_by_this_shop') }}"><x-lk.icon name="check" size="12" /></span>@endif

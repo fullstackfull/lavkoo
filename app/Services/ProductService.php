@@ -748,7 +748,6 @@ class ProductService
             'digital_product_file_types' => $request->has('extensions_type') ? $request->get('extensions_type') : [],
             'digital_product_extensions' => $digitalFileCombinations,
             'unit_price' => $this->amountAsStored(typed: $request['unit_price']),
-            'purchase_price' => 0,
             'tax' => $request['tax_type'] == 'flat' ? $this->amountAsStored(typed: $request['tax']) : $request['tax'],
             'tax_type' => $request['tax_type'],
             'tax_model' => $request['tax_model'],

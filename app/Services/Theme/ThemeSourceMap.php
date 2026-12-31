@@ -2,6 +2,7 @@
 
 namespace App\Services\Theme;
 
+use App\Services\Profiles\ProfilesInTheApp;
 use App\Services\Theme\Components\ComponentLibrary;
 use Illuminate\Support\Carbon;
 
@@ -120,6 +121,8 @@ class ThemeSourceMap
             'bundle' => $this->endpointFor(
                 ContentSource::picked($settings['product_ids'] ?? null, SectionDataResolver::BUNDLE_LIMIT),
             ),
+            // The products a person or shop recommends, in the order they stand on the page.
+            'identity_feature' => $this->endpointFor(ContentSource::picked(app(ProfilesInTheApp::class)->goodsOf($settings), $settings['limit'] ?? null)),
             'vendor_slider' => $this->api('/api/v1/seller/list/all'),
 
             // A showcase is ONE shop and what it is selling — the list of every seller answers a
