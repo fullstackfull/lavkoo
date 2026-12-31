@@ -60,7 +60,7 @@ class OneTimeCodesByAppModeTest extends ApiAddressTestCase
         'app/Http/Controllers/Customer/Auth/CustomerAuthController.php' => ['count' => 1, 'condition' => "config('app.mode') == 'live'", 'random' => 'random_int(100000, 999999)', 'fixed' => '123456'],
         'app/Http/Controllers/RestAPI/v1/auth/CustomerAPIAuthController.php' => ['count' => 3, 'condition' => "config('app.mode') == 'live'", 'random' => 'random_int(100000, 999999)', 'fixed' => '123456'],
         'app/Http/Controllers/RestAPI/v1/auth/ForgotPasswordController.php' => ['count' => 1, 'condition' => "config('app.mode') == 'live'", 'random' => 'random_int(100000, 999999)', 'fixed' => '123456'],
-        'app/Http/Controllers/RestAPI/v1/auth/PhoneVerificationController.php' => ['count' => 2, 'condition' => "config('app.mode') == 'live'", 'random' => 'random_int(1000, 9999)', 'fixed' => '1234'],
+        'app/Http/Controllers/RestAPI/v1/auth/PhoneVerificationController.php' => ['count' => 2, 'condition' => "config('app.mode') == 'live'", 'random' => 'random_int(100000, 999999)', 'fixed' => '123456'],
         'app/Http/Controllers/RestAPI/v2/delivery_man/auth/LoginController.php' => ['count' => 1, 'condition' => "config('app.mode') == 'live'", 'random' => 'random_int(1000, 9999)', 'fixed' => '1234'],
         'app/Http/Controllers/RestAPI/v2/seller/auth/ForgotPasswordController.php' => ['count' => 1, 'condition' => "config('app.mode') == 'dev'", 'random' => 'random_int(1000, 9999)', 'fixed' => '1234'],
         'app/Http/Controllers/RestAPI/v3/seller/auth/ForgotPasswordController.php' => ['count' => 1, 'condition' => "config('app.mode') == 'live'", 'random' => 'random_int(100000, 999999)', 'fixed' => '123456'],
@@ -96,12 +96,14 @@ class OneTimeCodesByAppModeTest extends ApiAddressTestCase
      */
     private const CODE_ISSUERS_THAT_NEVER_ASK_THE_MODE = [
         'app/Http/Controllers/Admin/ZenderSettingController.php' => ['count' => 2, 'draw' => 'random_int(100000, 999999)', 'what' => "the code the administrator's own test message carries, on each of the two gateways"],
-        'app/Http/Controllers/RestAPI/v1/OrderController.php' => ['count' => 2, 'draw' => 'random_int(1000, 9999)', 'what' => 'the code that releases a digital product to its buyer, in the app (asked for, and resent)'],
-        'app/Http/Controllers/RestAPI/v1/auth/EmailVerificationController.php' => ['count' => 2, 'draw' => 'random_int(1000, 9999)', 'what' => "the code that verifies a customer's e-mail address (asked for, and resent)"],
+        'app/Http/Controllers/RestAPI/v1/OrderController.php' => ['count' => 2, 'draw' => 'random_int(100000, 999999)', 'what' => 'the code that releases a digital product to its buyer, in the app (asked for, and resent)'],
+        'app/Http/Controllers/RestAPI/v1/auth/EmailVerificationController.php' => ['count' => 2, 'draw' => 'random_int(100000, 999999)', 'what' => "the code that verifies a customer's e-mail address (asked for, and resent)"],
         'app/Http/Controllers/RestAPI/v3/seller/POSController.php' => ['count' => 1, 'draw' => 'random_int(100000, 999999)', 'what' => 'the same code, on an order the seller rang up at the till for delivery'],
-        'app/Http/Controllers/Web/WebController.php' => ['count' => 2, 'draw' => 'random_int(1000, 9999)', 'what' => 'the code that releases a digital product to its buyer, on the website (asked for, and resent)'],
+        'app/Http/Controllers/Web/WebController.php' => ['count' => 2, 'draw' => 'random_int(100000, 999999)', 'what' => 'the code that releases a digital product to its buyer, on the website (asked for, and resent)'],
         'app/Services/Delivery/TheCustomersDeliveryCode.php' => ['count' => 1, 'draw' => 'random_int(100000, 999999)', 'what' => 'the code a customer reads to the courier, resent'],
         'app/Services/OrderService.php' => ['count' => 1, 'draw' => 'random_int(100000, 999999)', 'what' => 'the same code, on an order of the newer writer'],
+        'app/Services/Refund/ExchangeOfAReturn.php' => ['count' => 1, 'draw' => 'random_int(100000, 999999)', 'what' => 'the same code, on the order that is sent in the place of a return'],
+        'app/Services/Refund/GuestOrderKey.php' => ['count' => 1, 'draw' => 'random_int(100000, 999999)', 'what' => 'the code that opens the order of a guest, sent to the phone and the e-mail of that order'],
         'app/Services/SalesChannels/Dispatch/ChannelOrderMaterializer.php' => ['count' => 1, 'draw' => 'random_int(100000, 999999)', 'what' => 'the same code, on an order that came in from a sales channel'],
         'app/Utils/OrderManager.php' => ['count' => 1, 'draw' => 'random_int(100000, 999999)', 'what' => 'the same code, written when the order is placed'],
     ];
@@ -341,7 +343,7 @@ class OneTimeCodesByAppModeTest extends ApiAddressTestCase
             'POST /api/v1/auth/check-phone' => ['codeAskedForTheCustomerPhone', self::SIX_DIGITS, '123456', 'demo'],
             'POST /api/v1/auth/check-email' => ['codeAskedForTheCustomerEmail', self::SIX_DIGITS, '123456', 'demo'],
             'POST /api/v1/auth/forgot-password' => ['codeAskedToResetACustomerPassword', self::SIX_DIGITS, '123456', 'demo'],
-            'POST /api/v1/auth/resend-otp-check-phone' => ['codeAskedAgainForTheCustomerPhone', self::FOUR_DIGITS, '1234', 'demo'],
+            'POST /api/v1/auth/resend-otp-check-phone' => ['codeAskedAgainForTheCustomerPhone', self::SIX_DIGITS, '123456', 'demo'],
             'POST /api/v2/delivery-man/auth/forgot-password' => ['codeAskedToResetADeliveryManPassword', self::FOUR_DIGITS, '1234', 'demo'],
             'POST /api/v3/seller/auth/forgot-password' => ['codeAskedToResetASellerPassword', self::SIX_DIGITS, '123456', 'demo'],
             'POST /api/v2/seller/auth/forgot-password (fixed in dev mode only)' => ['codeAskedToResetASellerPasswordByTheOlderApp', self::FOUR_DIGITS, '1234', 'dev'],
@@ -394,7 +396,7 @@ class OneTimeCodesByAppModeTest extends ApiAddressTestCase
     {
         $cases = [];
         foreach (['live', 'demo', 'dev'] as $mode) {
-            $cases["POST /api/v1/auth/resend-otp-check-email in {$mode} mode"] = ['codeAskedAgainForTheCustomerEmail', self::FOUR_DIGITS, $mode];
+            $cases["POST /api/v1/auth/resend-otp-check-email in {$mode} mode"] = ['codeAskedAgainForTheCustomerEmail', self::SIX_DIGITS, $mode];
         }
 
         return $cases;
