@@ -5,14 +5,17 @@ namespace App\Services\ProductCards;
 use App\Models\Product;
 use App\Models\ProductCard;
 use App\Models\ProductCardOffer;
+use App\Models\ProductSeo;
 use App\Services\Catalogue\PriceAfterDiscount;
 use App\Services\Marketplace\ReviewsOfShops;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as Rows;
+use Illuminate\Support\Facades\Schema;
 
 /** The offers of the card a product stands on, as its page and the app show them beside each other. Of a product that stands alone there is nothing to tell. */
 final readonly class OffersOfAnArticle
 {
-    public function __construct(private ProductCards $cards)
+    public function __construct(private ProductCards $cards, private CardsAtAGlance $glance)
     {
     }
 
@@ -28,15 +31,16 @@ final readonly class OffersOfAnArticle
 
         $card = ProductCard::query()->withoutGlobalScopes()->findOrFail($offers->first()->product_card_id);
         $ratings = ReviewsOfShops::of(sellerIds: $offers->pluck('seller_id'));
-        $reviews = $offers->flatMap(static fn (ProductCardOffer $offer) => $offer->product->reviews);
         $own = $offers->firstWhere('product_id', $product->id);
+        $this->glance->expect(productIds: [$product->id]);
+        $said = $this->glance->of(productId: $product->id);
 
         return [
             'id' => $card->id,
             'name' => $card->name,
             'sellers' => $offers->count(),
-            'rating' => $reviews->isEmpty() ? 0.0 : round((float) $reviews->avg('rating'), 1),
-            'reviews' => $reviews->count(),
+            'rating' => $said['rating'] ?? 0.0,
+            'reviews' => $said['reviews'] ?? 0,
             'offers' => $offers->values()->map(fn (ProductCardOffer $offer, int $before): array => $this->told(
                 offer: $offer, isFirst: $before === 0, own: $own, said: $ratings[$offer->seller_id] ?? ReviewsOfShops::NONE,
             ))->all(),
@@ -58,9 +62,37 @@ final readonly class OffersOfAnArticle
     /** The one address search engines are told of: the oldest offer on sale, because the first one changes with every price. */
     public function addressForSearch(Product $product): Product
     {
-        $offers = $this->cards->areOn() ? $this->onSale(productId: $product->id) : new Collection();
+        $offers = $this->onSale(productId: $product->id);
+        if ($offers->count() < 2) {
+            return $product;
+        }
 
-        return $offers->count() > 1 ? $offers->sortBy('product_id')->first()->product : $product;
+        $kept = $this->keptFromSearch(productIds: $offers->pluck('product_id')->all());
+
+        return ($offers->sortBy('product_id')->first(static fn (ProductCardOffer $offer): bool => !$kept->has($offer->product_id)))?->product ?? $product;
+    }
+
+    /**
+     * Of the products a map for search engines would name, those that point to another offer of their card.
+     *
+     * @param Rows<int, int> $productIds
+     * @return Rows<int, int> by product
+     */
+    public function pointingElsewhere(Rows $productIds): Rows
+    {
+        if (!$this->cards->areOn()) {
+            return new Rows();
+        }
+
+        return ProductCardOffer::query()->toBase()->orderBy('product_id')->get(['product_id', 'product_card_id'])
+            ->whereIn('product_id', $productIds)->groupBy('product_card_id')
+            ->flatMap(static fn (Rows $offers): Rows => $offers->slice(1)->pluck('product_id'))->flip();
+    }
+
+    /** @return Rows<int, int> by product */
+    private function keptFromSearch(array $productIds): Rows
+    {
+        return Schema::hasTable('product_seos') ? ProductSeo::query()->hiddenByAChoice()->whereIn('product_id', $productIds)->pluck('product_id')->flip() : new Rows();
     }
 
     /** @return Collection<int, ProductCardOffer> the first of them first */

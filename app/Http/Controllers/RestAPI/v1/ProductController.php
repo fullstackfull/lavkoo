@@ -11,6 +11,7 @@ use App\Contracts\Repositories\RestockProductRepositoryInterface;
 use App\Http\Controllers\Controller;
 use App\Services\Analytics\CatalogueViews;
 use App\Services\DeveloperPortal\ApiDoc;
+use App\Services\ProductCards\OffersOfAnArticle;
 use App\Services\Theme\ContentSource;
 use App\Services\Theme\SectionDataResolver;
 use App\Services\Theme\SectionRegistry;
@@ -311,6 +312,10 @@ class ProductController extends Controller
             }
 
             $product['reviews_count'] = $product->reviews->count();
+            $card = app(OffersOfAnArticle::class)->around(product: $product);
+            if ($card !== null) {
+                $product['card'] = $card;
+            }
             if (app(ProductFacts::class)->areOn()) {
                 $product['facts'] = app(ProductFacts::class)->of(product: $product);
             }

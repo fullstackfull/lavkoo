@@ -5,6 +5,7 @@ namespace App\Services\Seo;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Models\Product;
 use App\Models\ProductSeo;
+use App\Services\ProductCards\OffersOfAnArticle;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Storefront\StorefrontUrl;
 use App\Services\Theme\LocalisedSettings;
@@ -40,6 +41,7 @@ final class StorefrontSitemap
         private readonly StorefrontSeo $seo,
         private readonly StorefrontUrl $urls,
         private readonly SitemapHreflangGenerator $xml,
+        private readonly OffersOfAnArticle $offers,
     ) {
     }
 
@@ -196,9 +198,12 @@ final class StorefrontSitemap
 
         $hidden = Schema::hasTable('product_seos') ? ProductSeo::query()->hiddenByAChoice()->pluck('product_id')->flip() : collect();
 
-        return $context->serve(callback: fn (): Collection => Collection::make(
+        $products = $context->serve(callback: fn (): Collection => Collection::make(
             $this->productRepo->getWebListWithScope(scope: 'active', dataLimit: 'all'),
         ))->reject(static fn (Model $product): bool => $hidden->has($product->id));
+        $elsewhere = $this->offers->pointingElsewhere(productIds: $products->pluck('id'));
+
+        return $products->reject(static fn (Model $product): bool => $elsewhere->has($product->id));
     }
 
     /**

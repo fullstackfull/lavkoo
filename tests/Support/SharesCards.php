@@ -10,6 +10,7 @@ use App\Models\ProductCardRequest;
 use App\Services\ProductCards\JoiningOfOffers;
 use App\Services\ProductCards\PlacesOfOffers;
 use App\Services\ProductCards\ProductCards;
+use App\Services\Storefront\HomeCountry;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -36,7 +37,7 @@ trait SharesCards
         foreach ([[1, 'admin', 5], [WholeShop::SHOP_ID, 'seller', 12], [WholeShop::OTHER_SHOP_ID, 'seller', 12]] as [$creator, $type, $cost]) {
             DB::table('shipping_methods')->insert(['creator_id' => $creator, 'creator_type' => $type, 'title' => 'By road', 'cost' => $cost, 'duration' => '2 days', 'status' => 1]);
         }
-        DB::table('products')->update(['discount' => 0, 'barcode' => '6281000000014']);
+        DB::table('products')->update(['discount' => 0, 'barcode' => '6281000000014', 'storefront_country' => HomeCountry::code()]);
         DB::table('product_search_index')->delete();
         $this->say(setting: 'shipping_method', value: 'sellerwise_shipping');
         $this->turn(on: true);
