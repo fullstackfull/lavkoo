@@ -37,6 +37,7 @@ use App\Services\Marketplace\RestockBudget;
 use App\Services\Coupon\CouponOfAPlacedOrder;
 use App\Services\DiscountShares\OrderDiscountShares;
 use App\Services\Marketplace\TheLedgerFollowsAnEdit;
+use App\Services\Profiles\Commission\CommissionLines;
 use App\Services\Marketplace\WhatAnOrderIsCharged;
 use App\Services\OrderEditService;
 use App\Services\Orders\BundleDiscountOfALine;
@@ -772,6 +773,7 @@ trait OrderEditManager
 
         app(OrderDiscountShares::class)->recordAnEdit(orderId: $order['id']);
         app(TheLedgerFollowsAnEdit::class)->record(orderId: $order['id'], editId: $edit->id);
+        app(CommissionLines::class)->afterAnEdit(orderId: $order['id'], editId: $edit->id);
     }
 
     /** Sent once the edit is committed: a listener, or a queued job, that ran before it would read an order that is not edited yet, or never will be. */

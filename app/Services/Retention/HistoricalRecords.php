@@ -40,6 +40,7 @@ final class HistoricalRecords
             'tables' => [
                 'wallet_transactions', 'loyalty_point_transactions', 'vendor_ledger_entries', 'order_transactions', 'refund_transactions', 'transactions',
                 'delivery_man_transactions', 'vendor_settlements', 'vendor_payout_requests', 'withdraw_requests', 'legal_entity_invoice_numbers', 'legal_entity_credit_notes',
+                'profile_commission_rules', 'profile_commission_lines', 'profile_commission_movements', 'profile_ledger_entries', 'profile_statements',
             ],
         ],
         self::STOCK_MOVEMENTS => [

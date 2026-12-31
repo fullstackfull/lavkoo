@@ -29,6 +29,7 @@ Route::prefix('my-page')->name('member.')->middleware('maintenance_mode')->group
         });
         Route::get('links', 'links')->name('links');
         Route::post('links', 'makeLink')->name('links.make');
+        Route::get('earnings', 'earnings')->name('earnings');
         Route::get('password', 'password')->name('password');
         Route::post('password', 'changePassword')->middleware('throttle:auth')->name('password.save');
         Route::post('as-it-would-be', 'lookAt')->name('look-at');

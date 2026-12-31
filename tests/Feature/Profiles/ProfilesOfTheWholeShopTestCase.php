@@ -19,7 +19,7 @@ abstract class ProfilesOfTheWholeShopTestCase extends TestCase
 {
     use OpensTheWholeShop;
 
-    private const HELD = ['profile_order_credits', 'profile_coupons', 'profile_links', 'profile_change_requests', 'profile_members', 'profile_collection_products', 'profile_collections', 'profile_names', 'profile_setting_revisions', 'profile_setting_sheets', 'profile_addresses', 'profile_type_links', 'public_profiles'];
+    private const HELD = ['profile_statements', 'profile_ledger_entries', 'profile_commission_movements', 'profile_commission_lines', 'profile_commission_rules', 'profile_order_credits', 'profile_coupons', 'profile_links', 'profile_change_requests', 'profile_members', 'profile_collection_products', 'profile_collections', 'profile_names', 'profile_setting_revisions', 'profile_setting_sheets', 'profile_addresses', 'profile_type_links', 'public_profiles'];
 
     protected function setUp(): void
     {

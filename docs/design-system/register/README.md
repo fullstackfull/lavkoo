@@ -10,10 +10,10 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 862 | 795 | 67 | 0 | 460 | 972 | 182 | 3621 | 175 |
-| [The platform panel](#the-platform-panel) | 494 | 470 | 24 | 0 | 304 | 723 | 111 | 2578 | 122 |
+| **All** | 868 | 801 | 67 | 0 | 460 | 988 | 184 | 3653 | 175 |
+| [The platform panel](#the-platform-panel) | 499 | 475 | 24 | 0 | 304 | 739 | 113 | 2610 | 122 |
 | [The vendor panel](#the-vendor-panel) | 105 | 99 | 6 | 0 | 71 | 124 | 20 | 488 | 22 |
-| [The website](#the-website) | 213 | 176 | 37 | 0 | 85 | 125 | 13 | 555 | 31 |
+| [The website](#the-website) | 214 | 177 | 37 | 0 | 85 | 125 | 13 | 555 | 31 |
 | [Letters and sheets](#letters-and-sheets) | 50 | 50 | 0 | 0 | 0 | 0 | 38 | 0 | 0 |
 
 ## The platform panel
@@ -36,6 +36,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [commerce](platform/commerce.json) | 5 | 5 | 0 | 0 | 4 | 13 | 0 | 36 | 0 |
 | [contacts](platform/contacts.json) | 2 | 2 | 0 | 0 | 0 | 3 | 0 | 3 | 0 |
 | [coupon](platform/coupon.json) | 4 | 4 | 0 | 0 | 1 | 4 | 1 | 35 | 0 |
+| [creator-commissions](platform/creator-commissions.json) | 5 | 5 | 0 | 0 | 0 | 16 | 2 | 32 | 0 |
 | [custom-role](platform/custom-role.json) | 2 | 2 | 0 | 0 | 4 | 4 | 0 | 10 | 0 |
 | [customer](platform/customer.json) | 9 | 9 | 0 | 0 | 10 | 14 | 5 | 67 | 1 |
 | [deal](platform/deal.json) | 13 | 13 | 0 | 0 | 5 | 24 | 3 | 78 | 7 |
@@ -132,7 +133,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [taxmodule](website/taxmodule.json) | 12 | 12 | 0 | 0 | 6 | 9 | 9 | 24 | 0 |
 | [theme-sections](website/theme-sections.json) | 66 | 66 | 0 | 0 | 0 | 4 | 1 | 5 | 0 |
 | [users-profile](website/users-profile.json) | 23 | 23 | 0 | 0 | 29 | 29 | 0 | 129 | 16 |
-| [web-views](website/web-views.json) | 8 | 8 | 0 | 0 | 0 | 7 | 0 | 24 | 1 |
+| [web-views](website/web-views.json) | 9 | 9 | 0 | 0 | 0 | 7 | 0 | 24 | 1 |
 
 ## Letters and sheets
 

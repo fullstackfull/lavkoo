@@ -18,6 +18,8 @@ class ProfileSheets
     /** Minutes a link to a draft opens it. */
     public const PREVIEW_MINUTES = 60;
 
+    private const COMMISSION_SET = 'profile.commission_set';
+
     public function __construct(private readonly ProfileSettings $settings, private readonly AuditLogger $audit)
     {
     }
@@ -112,6 +114,24 @@ class ProfileSheets
         return $look + array_filter($values, static fn (string $key): bool => !str_starts_with($key, 'look.'), ARRAY_FILTER_USE_KEY);
     }
 
+    /**
+     * Writes what people earn, beside everything else in force. A draft somebody is writing stays as it is.
+     *
+     * @param array<string, mixed> $values
+     */
+    public function setTheCommission(array $values, ?int $by = null): void
+    {
+        DB::transaction(function () use ($values, $by): void {
+            $sheet = $this->find(scope: 'store');
+            $sheet->exists || $sheet->save();
+            $sheet = ProfileSettingSheet::query()->lockForUpdate()->findOrFail($sheet->id);
+            [$draft, $plan] = [$sheet->draft, $sheet->publish_at];
+            $this->putInForce(sheet: $sheet, values: array_intersect_key($values, ProfileSettingRegistry::ofTheCommission()) + $sheet->live, by: $by, action: self::COMMISSION_SET);
+            $draft === null || $sheet->fill(['draft' => $draft, 'publish_at' => $plan])->save();
+        });
+        $this->settings->forget();
+    }
+
     /** @return Collection<int, ProfileSettingRevision> the newest first */
     public function history(ProfileSettingSheet $sheet, int $most = 30): Collection
     {
@@ -169,7 +189,7 @@ class ProfileSheets
     private function putInForce(ProfileSettingSheet $sheet, array $values, ?int $by, string $action): ProfileSettingSheet
     {
         $before = $sheet->live;
-        $after = ProfileSettingRegistry::clean(values: $values, scope: $sheet->scope);
+        $after = ProfileSettingRegistry::clean(values: $action === self::COMMISSION_SET ? $values : ProfileSettingRegistry::withTheCommissionOf(values: $values, live: $before ?? []), scope: $sheet->scope);
 
         $sheet->fill(['live' => $after, 'draft' => null, 'publish_at' => null, 'revision' => $sheet->revision + 1, 'updated_by' => $by])->save();
         $sheet->revisions()->create(['revision' => $sheet->revision, 'values' => $after, 'changed_by' => $by]);

@@ -410,6 +410,13 @@
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="profiles" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
 
+                    @if (Helpers::module_permission_check('creator_commissions') && app(\App\Services\Profiles\Commission\CommissionStage::class)->isOn())
+                        <a class="v2-nav-item {{ Request::is('admin/creator-commissions*') ? 'v2-is-active' : '' }}" data-item="creator-commissions" href="{{ route('admin.creator-commissions.index') }}">
+                            <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('what_people_earn') }}</span></span>
+                            <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="creator-commissions" aria-label="{{ translate('pin') }}"></button></div>
+                        </a>
+                    @endif
+
                     <div class="v2-nav-item v2-has-children {{ (Request::is('admin/coupon*') || Request::is('admin/deal*')) ? 'v2-is-active' : '' }}" data-item="offers">
                         <a class="v2-nav-btn" href="{{ route('admin.coupon.add') }}">
                             <span class="v2-nav-label">{{ translate('offers_&_Deals') }}</span>

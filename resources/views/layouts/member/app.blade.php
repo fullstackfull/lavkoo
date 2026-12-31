@@ -1,6 +1,7 @@
 {{-- The room of a person who looks after the own page: smaller than a panel, in the same clothes. $at names the page that is open. --}}
 @php
     use App\Models\Profile\ProfileChangeRequest;
+    use App\Services\Profiles\Commission\CommissionStage;
     use App\Services\Profiles\Credit\ProfileLinks;
     use App\Services\Profiles\ProfileSettingWords;
 
@@ -50,6 +51,7 @@
         $member->may('goods') ? ['label' => translate('products_i_recommend'), 'href' => route('member.goods'), 'active' => $at === 'goods'] : null,
         $member->may('look') ? ['label' => translate('the_look'), 'href' => route('member.look'), 'active' => $at === 'look'] : null,
         app(ProfileLinks::class)->areSeen() ? ['label' => translate('my_links_and_figures'), 'href' => route('member.links'), 'active' => $at === 'links'] : null,
+        app(CommissionStage::class)->isSeen() ? ['label' => translate('what_i_earn'), 'href' => route('member.earnings'), 'active' => $at === 'earnings'] : null,
         ['label' => translate('password'), 'href' => route('member.password'), 'active' => $at === 'password'],
     ]))" />
 

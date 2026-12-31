@@ -960,6 +960,50 @@
         "type": "page"
     },
     {
+        "page_title": "what_people_earn",
+        "page_title_value": "what_people_earn",
+        "key": "YWRtaW4vY3JlYXRvci1jb21taXNzaW9ucw==",
+        "uri": "admin/creator-commissions",
+        "uri_count": 2,
+        "method": "GET",
+        "view": "admin-views/creator-commissions/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "agreements",
+        "page_title_value": "agreements",
+        "key": "YWRtaW4vY3JlYXRvci1jb21taXNzaW9ucy9ydWxlcw==",
+        "uri": "admin/creator-commissions/rules",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/creator-commissions/rules",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "what_each_order_earned",
+        "page_title_value": "what_each_order_earned",
+        "key": "YWRtaW4vY3JlYXRvci1jb21taXNzaW9ucy9saW5lcw==",
+        "uri": "admin/creator-commissions/lines",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/creator-commissions/lines",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "statements",
+        "page_title_value": "statements",
+        "key": "YWRtaW4vY3JlYXRvci1jb21taXNzaW9ucy9zdGF0ZW1lbnRz",
+        "uri": "admin/creator-commissions/statements",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/creator-commissions/statements",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "coupons",
         "page_title_value": "coupons",
         "key": "YWRtaW4vY291cG9uL2FkZA==",

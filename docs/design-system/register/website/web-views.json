@@ -6,6 +6,13 @@
         "state": "composed",
         "composed": "The bell at rest: what stops and what does not, back to the shop, and where to choose again"
     },
+    "resources/views/web-views/member/earnings.blade.php": {
+        "name": "Earnings",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Expected, approved and paid apart on the dark stage, then the products it came from, without a customer"
+    },
     "resources/views/web-views/member/goods.blade.php": {
         "name": "Goods",
         "kind": "page",
