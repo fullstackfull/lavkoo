@@ -77,6 +77,7 @@ class StaffSliceFiveScreensTest extends TestCase
         Schema::table('order_details', static function (Blueprint $table): void {
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->text('product_details')->nullable();
+            $table->string('variant')->nullable();
         });
 
         $this->insertStaffProduct(id: 1, country: 'SA');
