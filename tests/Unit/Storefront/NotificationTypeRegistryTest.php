@@ -103,6 +103,7 @@ class NotificationTypeRegistryTest extends TestCase
         $events = "<?php\nclass C {\n protected function events(): array {\n return [\n 'order_created' =>\n 'Order Created',\n 'flash_sale' =>\n 'Flash sale',\n ];\n }\n protected function recipientFields() {}\n}";
 
         $this->assertSame(['NewPromoMail'], $this->scanner()->mailablesSentIn($mailer));
+        $this->assertSame(['LaterMail'], $this->scanner()->mailablesSentIn("SendEmailJob::dispatch(mailTo: \$user['email'], data: new LaterMail(\$user))->afterCommit();"));
         $this->assertSame(['email-templates.promo'], $this->scanner()->viewsMailedIn($mailer));
         $this->assertSame(['order_created', 'flash_sale'], $this->scanner()->eventsOfTheTemplateAutomation($events));
     }
@@ -119,8 +120,8 @@ class NotificationTypeRegistryTest extends TestCase
 
         $this->assertSame([
             NotificationTypeRegistry::PUSH => ['notification', 'referral_code_used'],
-            NotificationTypeRegistry::EMAIL => ['AbandonedCartReminderMail', 'NewsletterMail'],
-            NotificationTypeRegistry::WHATSAPP => ['cart_marketing'],
+            NotificationTypeRegistry::EMAIL => ['AbandonedCartReminderMail', 'NewsletterMail', 'PriceDropMail', 'ReviewInvitationMail'],
+            NotificationTypeRegistry::WHATSAPP => ['abandoned_cart', 'campaign', 'cart_marketing', 'price_drop', 'review_invitation'],
         ], $marketing);
     }
 
@@ -164,6 +165,8 @@ class NotificationTypeRegistryTest extends TestCase
         $this->assertSame([
             'app/Http/Controllers/Admin/CartMarketingController.php',
             'app/Listeners/SendReferralRegistrationNotificationListener.php',
+            // Every kind of message to a customer leaves here, and only the ones that offer something ask it.
+            'app/Services/CustomerMessages/CustomerMessenger.php',
             'app/Services/Marketing/Newsletter.php',
             // The admin broadcast's own marketing question (push/notification), asked in the service that answers every market question
             // a broadcast has rather than in the controller, so the send and the resend cannot disagree about it (I1-07).
