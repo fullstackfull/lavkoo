@@ -45,6 +45,7 @@ final readonly class ExpenseBook
             $this->access->mustBeAllowed(admin: $admin, ability: ExpenseAbility::Enter, country: $country);
         }
         $columns = $this->columns(typed: $typed, country: $country);
+        $this->mayBeRepaidTo(employeeId: $columns['employee_id'], admin: $admin);
 
         return DB::transaction(function () use ($typed, $columns, $admin, $source, $sourceKey, $also): ShopExpense {
             $expense = ShopExpense::query()->create($columns + $also + [
@@ -71,6 +72,7 @@ final readonly class ExpenseBook
             $this->access->mustBeAllowed(admin: $admin, ability: ExpenseAbility::Enter, country: $country);
 
             $columns = $this->columns(typed: $typed, country: $country);
+            $this->mayBeRepaidTo(employeeId: $columns['employee_id'], admin: $admin);
             $paid = $locked->paid();
             if ($paid->compareTo($columns['total']) > 0 || ($paid->isPositive() && $columns['currency'] !== $locked->currency)) {
                 throw new ExpenseRefusedException(reason: 'expense_more_was_paid_than_that');
@@ -107,6 +109,14 @@ final readonly class ExpenseBook
 
             return $locked;
         });
+    }
+
+    /** Somebody who sees only their own expenses writes down what they paid themselves, and nothing in the name of another. */
+    private function mayBeRepaidTo(?int $employeeId, ?Admin $admin): void
+    {
+        if ($employeeId !== null && $admin !== null && $employeeId !== $admin->id && !$this->access->seesAll(admin: $admin)) {
+            throw new ExpenseRefusedException(reason: 'expense_name_who_paid');
+        }
     }
 
     private function mustBeOpen(ShopExpense $expense, Admin $admin, int $version): void

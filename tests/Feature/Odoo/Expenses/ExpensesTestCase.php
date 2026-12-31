@@ -126,9 +126,9 @@ abstract class ExpensesTestCase extends AdminPagesTestCase
         $this->fail("nothing refused it with {$reason}");
     }
 
-    protected function connect(): BooksOfATest
+    protected function connect(): BooksInMemory
     {
-        $books = new BooksOfATest(scopes: ['SA' => $this->scope('SA'), 'KW' => $this->scope('KW')]);
+        $books = new BooksInMemory(scopes: ['SA' => $this->scope('SA'), 'KW' => $this->scope('KW')]);
         $books->settings = [
             'journal' => 5, 'purchase_tax' => 9, 'expense_product' => 40, 'accounts' => ['rent' => 600, 'advertising' => 610, 'bank_fees' => 620, 'employee_claims' => 630, 'nature_asset' => 150],
             'analytics' => ['department:Shop' => 71, 'department:Store' => 72, 'shop:SA' => 81], 'percent_of_the_test' => 20, 'read_journals' => [5],

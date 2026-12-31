@@ -54,6 +54,7 @@ final readonly class ExpenseSending
     /** Ties the expense to a bill that somebody made in Odoo. Company, currency and amount have to be the same: a number alone ties nothing. */
     public function tie(ShopExpense $expense, int $moveId, Admin $admin): void
     {
+        $this->access->mustBeAllowed(admin: $admin, ability: ExpenseAbility::Send, country: $expense->country);
         $scope = $this->scopeOf(expense: $expense, event: TellsExpenses::SEND);
         $ref = new RemoteRef(model: CreateSupplierBill::MODEL, id: $moveId);
         $there = $this->container->make(ReadsOdoo::class)->one(scope: $scope, ref: $ref, fields: ['company_id', 'currency_id', 'amount_total', 'amount_residual', 'state', 'payment_state']);
@@ -82,6 +83,7 @@ final readonly class ExpenseSending
 
     private function tell(ShopExpense $expense, Admin $admin, ExpenseAbility $ability, string $event): void
     {
+        $this->access->mustBeAllowed(admin: $admin, ability: $ability, country: $expense->country);
         $this->scopeOf(expense: $expense, event: $event);
         DB::transaction(function () use ($expense, $admin, $ability, $event): void {
             $locked = ShopExpense::query()->whereKey($expense->id)->lockForUpdate()->firstOrFail();
@@ -135,7 +137,7 @@ final readonly class ExpenseSending
         );
     }
 
-    private function isConnected(): bool
+    public function isConnected(): bool
     {
         foreach ([Scopes::class, PolicyBook::class, LinkBook::class, ReadsOdoo::class, ShopOutbox::class] as $contract) {
             if (!$this->container->bound($contract)) {

@@ -2,6 +2,7 @@
 
 namespace App\Services\Odoo\Expenses;
 
+use App\Enums\Expenses\ExpenseAbility;
 use App\Enums\Expenses\ExpenseState;
 use App\Enums\Expenses\Likeness;
 use App\Exceptions\ExpenseRefusedException;
@@ -27,7 +28,7 @@ final readonly class ExpenseLikeness
     /** How many days apart two papers of one amount may stand and still be asked about. */
     private const DAYS_APART = 3;
 
-    public function __construct(private ExpenseHistory $history)
+    public function __construct(private ExpenseHistory $history, private ExpenseAccess $access)
     {
     }
 
@@ -62,6 +63,7 @@ final readonly class ExpenseLikeness
 
     public function sayTheyAreTwo(ShopExpense $expense, Admin $admin): void
     {
+        $this->access->mustBeAllowed(admin: $admin, ability: ExpenseAbility::ReadAll, country: $expense->country);
         if ($expense->likeness !== Likeness::Possible) {
             return;
         }
@@ -72,6 +74,7 @@ final readonly class ExpenseLikeness
     /** Keeps the expense as a further paper of another, which goes on counting alone. */
     public function keepAsEvidence(ShopExpense $expense, ShopExpense $of, Admin $admin): void
     {
+        $this->access->mustBeAllowed(admin: $admin, ability: ExpenseAbility::ReadAll, country: $expense->country);
         DB::transaction(function () use ($expense, $of, $admin): void {
             $both = ShopExpense::query()->whereKey([$expense->id, $of->id])->orderBy('id')->lockForUpdate()->get()->keyBy('id');
             [$paper, $main] = [$both[$expense->id], $both[$of->id] ?? null];

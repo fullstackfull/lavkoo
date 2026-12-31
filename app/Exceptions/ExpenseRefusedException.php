@@ -9,7 +9,7 @@ use RuntimeException;
 class ExpenseRefusedException extends RuntimeException implements ShouldntReport
 {
     /** @param array<string, string> $facts what the sentence names, by the mark it carries: `:amount` */
-    public function __construct(public readonly string $reason, private readonly array $facts = [])
+    public function __construct(public readonly string $reason, public readonly array $facts = [])
     {
         parent::__construct($reason);
     }

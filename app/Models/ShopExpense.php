@@ -106,6 +106,16 @@ class ShopExpense extends Model
         return $this->hasMany(self::class, 'evidence_of_id')->orderBy('id');
     }
 
+    public function supplier(): BelongsTo
+    {
+        return $this->belongsTo(Supplier::class);
+    }
+
+    public function employee(): BelongsTo
+    {
+        return $this->belongsTo(Admin::class, 'employee_id');
+    }
+
     public function contract(): BelongsTo
     {
         return $this->belongsTo(ShopExpenseContract::class, 'contract_id');

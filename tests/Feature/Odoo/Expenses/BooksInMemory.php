@@ -22,7 +22,7 @@ use App\Services\Odoo\Data\WriteAnswer;
 use Illuminate\Contracts\Container\Container;
 
 /** A few tables of an Odoo and the engine around them, in memory: enough to see what the expenses ask for, and to lose an answer on purpose. */
-final class BooksOfATest implements LinkBook, PolicyBook, ReadsOdoo, Scopes, ShopOutbox, WritesToOdoo
+final class BooksInMemory implements LinkBook, PolicyBook, ReadsOdoo, Scopes, ShopOutbox, WritesToOdoo
 {
     private const CONTRACTS = [LinkBook::class, PolicyBook::class, ReadsOdoo::class, Scopes::class, ShopOutbox::class, WritesToOdoo::class];
 

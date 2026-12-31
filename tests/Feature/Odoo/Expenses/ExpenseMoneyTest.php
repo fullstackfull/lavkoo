@@ -240,7 +240,7 @@ class ExpenseMoneyTest extends ExpensesTestCase
         $first = app(ExpenseImport::class)->read($path, $this->admin(self::MAKER));
         $second = app(ExpenseImport::class)->read($path, $this->admin(self::MAKER));
 
-        $this->assertSame(['made' => 2, 'there' => 0, 'wrong' => [['line' => 3, 'reason' => 'expense_file_unknown_kind'], ['line' => 4, 'reason' => 'expense_file_wrong_day']]], $first);
+        $this->assertSame(['made' => 2, 'there' => 0, 'wrong' => [['line' => 3, 'reason' => 'expense_file_unknown_kind', 'named' => []], ['line' => 4, 'reason' => 'expense_file_wrong_day', 'named' => []]]], $first);
         $this->assertSame([0, 2], [$second['made'], $second['there']]);
     }
 

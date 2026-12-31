@@ -65,7 +65,7 @@ final readonly class ExpenseImport
             } catch (UniqueConstraintViolationException) {
                 $result['there']++;
             } catch (ExpenseRefusedException $refused) {
-                $result['wrong'][] = ['line' => $line, 'reason' => $refused->reason];
+                $result['wrong'][] = ['line' => $line, 'reason' => $refused->reason, 'named' => $refused->facts];
             }
         }
         fclose($file);

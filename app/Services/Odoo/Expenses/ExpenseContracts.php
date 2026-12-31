@@ -2,10 +2,15 @@
 
 namespace App\Services\Odoo\Expenses;
 
+use App\Enums\Expenses\ExpenseAbility;
 use App\Enums\Expenses\ExpenseDocument;
+use App\Enums\Expenses\ExpenseNature;
 use App\Enums\Expenses\ExpenseSource;
+use App\Exceptions\ExpenseRefusedException;
+use App\Models\Admin;
 use App\Models\ShopExpense;
 use App\Models\ShopExpenseContract;
+use App\Models\Supplier;
 use App\Services\OperationalCosts\Support\Money;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -18,8 +23,36 @@ final readonly class ExpenseContracts
     /** A contract written down late does not fill the list with years: this many periods back at most. */
     private const LATE_PERIODS = 1;
 
-    public function __construct(private ExpenseSettings $settings, private ExpenseBook $book)
+    public function __construct(private ExpenseSettings $settings, private ExpenseBook $book, private ExpenseMoney $money, private ExpenseAccess $access)
     {
+    }
+
+    /** @param array<string, mixed> $typed */
+    public function write(array $typed, Admin $admin): ShopExpenseContract
+    {
+        $this->access->mustBeAllowed(admin: $admin, ability: ExpenseAbility::ReadAll, country: $typed['country']);
+        $supplier = filled($typed['supplier_id'] ?? null) ? Supplier::query()->ownedBy(null)->find((int) $typed['supplier_id']) : null;
+        $party = trim((string) ($supplier?->name ?? $typed['party_name'] ?? ''));
+        if ($party === '') {
+            throw new ExpenseRefusedException(reason: 'expense_name_the_payee');
+        }
+        // Read as an expense would read it, so that no draft fails later on an amount its currency does not have.
+        $money = $this->money->columns(typed: $typed, country: $typed['country']);
+
+        return ShopExpenseContract::query()->create([
+            'name' => $typed['name'],
+            'country' => $typed['country'],
+            'nature' => ExpenseNature::Running->value,
+            'category' => $typed['category'],
+            'supplier_id' => $supplier?->id,
+            'party_name' => $party,
+            'every' => $typed['every'],
+            'starts_on' => $typed['starts_on'],
+            'ends_on' => $typed['ends_on'] ?? null,
+            'days_to_pay' => (int) ($typed['days_to_pay'] ?? 0),
+            'is_active' => true,
+            'created_by' => $admin->id,
+        ] + array_intersect_key($money, array_flip(['currency', 'net', 'tax_recoverable', 'tax_not_recoverable'])));
     }
 
     /** @return int how many drafts were written */

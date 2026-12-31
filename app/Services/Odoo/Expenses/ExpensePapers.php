@@ -2,6 +2,7 @@
 
 namespace App\Services\Odoo\Expenses;
 
+use App\Enums\Expenses\ExpenseAbility;
 use App\Exceptions\ExpenseRefusedException;
 use App\Models\Admin;
 use App\Models\ShopExpense;
@@ -26,12 +27,15 @@ final readonly class ExpensePapers
 
     private const FOLDER = 'private/expenses';
 
-    public function __construct(private ExpenseLikeness $likeness, private ExpenseHistory $history)
+    public function __construct(private ExpenseLikeness $likeness, private ExpenseHistory $history, private ExpenseAccess $access)
     {
     }
 
     public function keep(ShopExpense $expense, UploadedFile $file, string $kind, ?Admin $admin): ShopExpensePaper
     {
+        if ($admin !== null) {
+            $this->access->mustBeAllowed(admin: $admin, ability: ExpenseAbility::Enter, country: $expense->country);
+        }
         $mime = (string) $file->getMimeType();
         $extension = self::TYPES[$mime] ?? throw new ExpenseRefusedException(reason: 'expense_paper_is_a_picture_or_pdf');
         $fingerprint = (string) hash_file('sha256', $file->getRealPath());

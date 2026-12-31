@@ -32,7 +32,7 @@ use Illuminate\Http\UploadedFile;
 
 class ExpenseOdooTest extends ExpensesTestCase
 {
-    private BooksOfATest $books;
+    private BooksInMemory $books;
 
     protected function setUp(): void
     {
@@ -198,7 +198,7 @@ class ExpenseOdooTest extends ExpensesTestCase
         $this->books->tie($this->scope('SA'), new LocalRef(type: 'employee', id: (string) self::SECOND_MAKER), new RemoteRef(model: 'hr.employee', id: 900));
         $claim = ['category' => 'employee_claims', 'paid_by' => 'employee', 'employee_id' => self::SECOND_MAKER, 'net' => '40', 'tax_recoverable' => '0'];
         $this->books->lacks = ['hr.expense'];
-        $expense = $this->approved($claim);
+        $expense = $this->approved($claim, by: self::SECOND_MAKER);
         app(ExpenseSending::class)->send($expense, $this->admin(self::MANAGER));
         $this->books->handle(app(TellsExpenses::class));
         $this->assertSame('expense_odoo_no_employee_expenses', $expense->refresh()->sending_reason);

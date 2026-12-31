@@ -67,7 +67,7 @@ final readonly class TellsExpenses implements TellsOdoo
                 $write = $this->inOdoo->documentFor(scope: $scope, expense: $expense);
             } catch (ExpenseRefusedException $refused) {
                 $expense->forceFill(['sending_state' => SendingState::Held, 'sending_reason' => $refused->reason])->save();
-                $this->history->tell(expense: $expense, what: 'held_back', facts: ['why' => $refused->reason], by: ExpenseHistory::BY_ODOO);
+                $this->history->tell(expense: $expense, what: 'held_back', facts: ['why' => $refused->reason, 'named' => $refused->facts], by: ExpenseHistory::BY_ODOO);
 
                 return;
             }
