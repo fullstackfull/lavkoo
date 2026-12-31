@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use ReflectionClassConstant;
 use RuntimeException;
+use Tests\Support\BuildsAddressSchema;
 use Tests\Support\BuildsApiAddressSchema;
 use Tests\Support\BuildsApiConfigWorld;
 use Tests\Support\BuildsAuditLogTable;
@@ -49,6 +50,7 @@ use Tests\TestCase;
  */
 class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
 {
+    use BuildsAddressSchema;
     use BuildsApiAddressSchema;
     use BuildsApiConfigWorld;
     use BuildsAuditLogTable;
@@ -202,10 +204,14 @@ class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
         '2022_10_18_130938_create_delivery_zip_codes_table',
         '2022_10_18_130956_create_delivery_country_codes_table',
         '2022_10_20_164712_create_delivery_man_transactions_table',
+        '2023_02_02_113330_create_product_tag_table',
+        '2023_04_17_095721_create_shop_followers_table',
         '2023_08_03_105256_create_offline_payment_methods_table',
         '2023_08_12_102355_create_add_fund_bonus_categories_table',
         '2023_10_07_182714_create_notification_messages_table',
         '2024_06_12_105137_create_error_logs_table',
+        '2024_10_01_131352_create_restock_products_table',
+        '2024_10_01_132315_create_restock_product_customers_table',
         '2024_11_04_162929_create_analytic_scripts_table',
         '2025_05_27_202411_create_vendor_withdraw_method_infos_table',
         '2025_07_24_104352_create_order_details_rewards_table',
@@ -380,19 +386,21 @@ class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
         $this->createApiStoreTables();
         $this->buildApiConfigWorld();
         $this->createTheNotificationsTableOnce();
+        $this->createLegacyAddressTables();
         $this->createSellerLedgerTables();
         $this->createThePayoutRequestsTable();
         $this->createTheBankChangeLogsTable();
         $this->createTheVerificationDocumentsTable();
         $this->createTheSettlementsTable(namesTheCompany: false);
         $this->createTheWithdrawalTables();
-        $this->createReturnDumpTables(namesTheMarket: false);
+        $this->createReturnDumpTables(hasItsLaterColumns: false);
         $this->buildAuditLogTable();
         $this->createTheRedirectTableOfTheSeoScreens();
         $this->createGuestUsersTable(keepsSecrets: false);
         $this->buildThemeWorld(withCountryColumn: false);
         $this->createTheThemeAssetsTable();
         $this->createTheTableOfProductFigures();
+        (require database_path('installation-tables/2026_08_10_800020_create_delivery_syria_parcels_table.php'))->up();
 
         Schema::withoutForeignKeyConstraints(function (): void {
             foreach ($this->tablesOfThisDatabase() as $table) {
