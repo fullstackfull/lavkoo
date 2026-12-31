@@ -38,6 +38,8 @@ use App\Repositories\DigitalProductPublishingHouseRepository;
 use App\Services\Marketplace\ProductModerationService;
 use App\Services\Marketplace\ProductSuspension;
 use App\Services\Catalog\BulkImportCountry;
+use App\Services\Catalog\CostOfTheGoods;
+use App\Services\Catalog\LeastMargin;
 use App\Services\Catalog\PriceAsItIsMet;
 use App\Services\Catalog\ProductAtAGlance;
 use App\Services\Catalog\ProductShelf;
@@ -263,6 +265,7 @@ class ProductController extends BaseController
         );
 
         $this->applyFulfillmentProviderSelection(request: $request, productId: $savedProduct->id);
+        $this->keepTheTypedCost(request: $request, product: $savedProduct);
 
         updateSetupGuideCacheKey(key: 'add_new_product', panel: 'admin');
         ToastMagic::success(translate('product_added_successfully'));
@@ -276,6 +279,16 @@ class ProductController extends BaseController
 
         if ($selection?->ok === false) {
             ToastMagic::warning($selection->message());
+        }
+    }
+
+    private function keepTheTypedCost(Request $request, Product $product): void
+    {
+        app(CostOfTheGoods::class)->typed(request: $request, product: $product);
+
+        $warning = app(LeastMargin::class)->warningAbout(productIds: [$product->id]);
+        if ($warning !== null) {
+            ToastMagic::warning($warning);
         }
     }
 
@@ -467,6 +480,7 @@ class ProductController extends BaseController
         );
 
         $this->applyFulfillmentProviderSelection(request: $request, productId: $product['id']);
+        $this->keepTheTypedCost(request: $request, product: $product);
 
         updateSetupGuideCacheKey(key: 'add_new_product', panel: 'admin');
         ToastMagic::success(translate('product_updated_successfully'));
@@ -1375,7 +1389,7 @@ class ProductController extends BaseController
         if ($products->count() == 1) {
             $product = $products->first();
             $thumbnail = getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product');
-            return response()->json(['status' => 'one_product', 'product_count' => 1, 'product' => $product, 'thumbnail' => $thumbnail]);
+            return response()->json(['status' => 'one_product', 'product_count' => 1, 'product' => $product->only(['id', 'name']), 'thumbnail' => $thumbnail]);
         } else {
             return response()->json(['status' => 'multiple_product', 'product_count' => $products->count()]);
         }

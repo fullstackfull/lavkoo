@@ -24485,4 +24485,9 @@ return [
 	'what_is_left_of_it' => 'After cancelled and returned orders',
 	'identity_rail' => 'People and shops',
 	'identity_feature' => 'One person or shop',
+	'what_you_pay_for_one_piece_it_follows_the_goods_you_receive_and_customers_never_see_it' => 'What you pay for one piece. It follows the goods you receive, and customers never see it.',
+	'to_keep_your_margin_sell_it_from_:price' => 'To keep your margin, sell it from :price',
+	'the_price_is_below_the_margin_you_set_:names' => 'The price is below the margin you set: :names',
+	'least_margin_over_the_cost' => 'Least margin over the cost',
+	'you_are_told_when_the_price_of_your_goods_is_too_close_to_their_cost_no_price_changes' => 'You are told when the price of your goods is too close to their cost. No price changes and no sale stops. Write 0 to switch it off.',
 ];

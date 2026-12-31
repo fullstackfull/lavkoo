@@ -9,6 +9,7 @@ use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Models\Scopes\StaffCountryProductRowScope;
 use App\Models\Supplier;
+use App\Services\Catalog\LeastMargin;
 use App\Services\Marketplace\GoodsByNumber;
 use App\Services\Marketplace\GoodsOnTheirWay;
 use App\Services\Marketplace\PurchaseOrderService;
@@ -157,6 +158,7 @@ class PurchaseOrderController extends BaseController
                 $result['waiting'] > 0 => ToastMagic::warning(translate('some_lines_wait_until_you_say_which_kind_came')),
                 default => ToastMagic::success(translate('all_items_received')),
             };
+            $this->warnOfThinMargins(productIds: $order->items->pluck('product_id')->filter()->all());
 
             return back();
         }
@@ -175,8 +177,18 @@ class PurchaseOrderController extends BaseController
 
         $result = $this->service->receiveItem($item, $validated['qty'], auth('admin')->id(), $validated['variant'] ?? null);
         $result['ok'] ? ToastMagic::success(translate('items_received')) : ToastMagic::error(translate($result['reason']));
+        $this->warnOfThinMargins(productIds: array_filter([$item->product_id]));
 
         return back();
+    }
+
+    /** @param array<int, int> $productIds goods whose cost a delivery may have moved */
+    private function warnOfThinMargins(array $productIds): void
+    {
+        $warning = app(LeastMargin::class)->warningAbout(productIds: array_values($productIds));
+        if ($warning !== null) {
+            ToastMagic::warning($warning);
+        }
     }
 
     public function cancel(int $id): RedirectResponse

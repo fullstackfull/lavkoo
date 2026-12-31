@@ -13784,4 +13784,9 @@ return [
 	'what_is_left_of_it' => 'বাতিল ও ফেরত অর্ডার বাদ দিয়ে',
 	'identity_rail' => 'ব্যক্তি ও দোকান',
 	'identity_feature' => 'একজন ব্যক্তি বা দোকান',
+	'what_you_pay_for_one_piece_it_follows_the_goods_you_receive_and_customers_never_see_it' => 'একটির জন্য আপনি যা দেন। প্রাপ্ত পণ্যের সাথে এটি বদলায়, গ্রাহকরা কখনো দেখেন না।',
+	'to_keep_your_margin_sell_it_from_:price' => 'আপনার মার্জিন রাখতে :price থেকে বিক্রি করুন',
+	'the_price_is_below_the_margin_you_set_:names' => 'দাম আপনার ঠিক করা মার্জিনের নিচে: :names',
+	'least_margin_over_the_cost' => 'খরচের উপর সর্বনিম্ন মার্জিন',
+	'you_are_told_when_the_price_of_your_goods_is_too_close_to_their_cost_no_price_changes' => 'আপনার পণ্যের দাম খরচের খুব কাছে হলে জানানো হয়। কোনো দাম বদলায় না, কোনো বিক্রি থামে না। বন্ধ করতে 0 লিখুন।',
 ];

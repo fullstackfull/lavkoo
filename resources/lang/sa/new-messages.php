@@ -21958,4 +21958,9 @@ ____________________________________________________on_search_engines_and_see_th
 	'what_is_left_of_it' => 'بعد خصم الطلبات الملغاة والمرتجعة',
 	'identity_rail' => 'المشاهير والمتاجر',
 	'identity_feature' => 'مشهور أو متجر واحد',
+	'what_you_pay_for_one_piece_it_follows_the_goods_you_receive_and_customers_never_see_it' => 'ما تدفعه أنت ثمنًا للقطعة. يتغير مع البضاعة التي تستلمها، ولا يراه الزبائن.',
+	'to_keep_your_margin_sell_it_from_:price' => 'لتحافظ على هامش ربحك، بِع القطعة بسعر :price أو أكثر',
+	'the_price_is_below_the_margin_you_set_:names' => 'السعر لا يحقق هامش الربح الذي حددته: :names',
+	'least_margin_over_the_cost' => 'أقل هامش ربح فوق التكلفة',
+	'you_are_told_when_the_price_of_your_goods_is_too_close_to_their_cost_no_price_changes' => 'ننبهك عندما يقترب سعر بضاعتك من تكلفتها. لا يتغير أي سعر ولا يتوقف أي بيع. اكتب 0 لإيقاف التنبيه.',
 ];

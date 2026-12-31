@@ -13635,4 +13635,9 @@ return [
 	'what_is_left_of_it' => 'रद्द और लौटाए गए ऑर्डर घटाकर',
 	'identity_rail' => 'लोग और दुकानें',
 	'identity_feature' => 'एक व्यक्ति या दुकान',
+	'what_you_pay_for_one_piece_it_follows_the_goods_you_receive_and_customers_never_see_it' => 'एक पीस के लिए आप जो चुकाते हैं। यह मिले हुए माल के साथ बदलता है, और ग्राहक इसे कभी नहीं देखते।',
+	'to_keep_your_margin_sell_it_from_:price' => 'अपना मार्जिन रखने के लिए इसे :price से बेचें',
+	'the_price_is_below_the_margin_you_set_:names' => 'कीमत आपके तय किए मार्जिन से कम है: :names',
+	'least_margin_over_the_cost' => 'लागत पर न्यूनतम मार्जिन',
+	'you_are_told_when_the_price_of_your_goods_is_too_close_to_their_cost_no_price_changes' => 'जब आपके माल की कीमत लागत के बहुत पास हो तो आपको बताया जाता है। कोई कीमत नहीं बदलती और कोई बिक्री नहीं रुकती। बंद करने के लिए 0 लिखें।',
 ];

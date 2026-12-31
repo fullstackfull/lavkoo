@@ -1,5 +1,7 @@
 {{-- What it costs and how much of it there is. --}}
 @php
+    use App\Services\Catalog\CostOfTheGoods;
+    use App\Services\Catalog\LeastMargin;
     use App\Services\Catalog\ProductFormPrefill;
 
     $product ??= null;
@@ -7,6 +9,11 @@
     // ProductFormPrefill. Nothing changes while countries are not tracked.
     $prefill = app(ProductFormPrefill::class);
     $sign = getCurrencySymbol(currencyCode: getCurrencyCode());
+    $costs = app(CostOfTheGoods::class);
+    $isCopy = (bool) request(ProductFormPrefill::FROM_THE_GALLERY);
+    $showsCost = $costs->isOnThePageOf(product: $isCopy ? null : $product);
+    $cost = $isCopy ? '' : $costs->forThePage(product: $product);
+    $leastPrice = $showsCost && $cost !== '' ? app(LeastMargin::class)->leastPriceOf(product: $product) : null;
     $isFlat = ($product['discount_type'] ?? 'flat') === 'flat';
 @endphp
 <x-k.part class="price_wrapper" :title="translate('price_and_stock')">
@@ -52,6 +59,19 @@
                 </x-k.field>
             @endif
         </div>
+
+        @if ($showsCost)
+            <div class="k-fields">
+                <x-k.field :label="translate('one_costs')" for="cost_of_one" :help="translate('what_you_pay_for_one_piece_it_follows_the_goods_you_receive_and_customers_never_see_it')"
+                           :hint="$leastPrice === null ? null : strtr(translate('to_keep_your_margin_sell_it_from_:price'), [':price' => productMoney(product: $product, amount: $leastPrice)])">
+                    <input type="hidden" name="opened_cost_of_one" value="{{ $cost }}">
+                    <div class="k-unit">
+                        <input type="number" min="0" step="any" name="cost_of_one" id="cost_of_one" inputmode="decimal" value="{{ $cost }}" placeholder="{{ translate('not_said') }}" class="form-control">
+                        <span class="k-unit__of" data-k-sign>{{ $sign }}</span>
+                    </div>
+                </x-k.field>
+            </div>
+        @endif
 
         <div class="k-fields k-costs__stock">
             <x-k.field class="show-for-physical-product" id="quantity" :label="translate('quantity_in_stock')" for="current_stock" required :help="translate('add_the_Stock_Quantity_of_this_product_that_will_be_visible_to_customers')">

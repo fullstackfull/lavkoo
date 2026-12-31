@@ -1,3 +1,4 @@
+@use('App\Services\Catalog\LeastMargin')
 @use('App\Services\Checkout\UnitsHeldWhilePaying')
 @php
     $newProductApproval = getWebConfig('new_product_approval');
@@ -17,6 +18,12 @@
             <label for="minutes_held_while_paying">{{ translate('keep_it_for_them_for') }}</label>
             <input type="number" class="form-control" name="minutes_held_while_paying" id="minutes_held_while_paying" value="{{ UnitsHeldWhilePaying::minutes() }}" min="0" max="{{ UnitsHeldWhilePaying::MOST_MINUTES }}" inputmode="numeric">
             <x-k.counted of="minute" field="minutes_held_while_paying" :count="UnitsHeldWhilePaying::minutes()" />
+        </div>
+        <p>{{ translate('you_are_told_when_the_price_of_your_goods_is_too_close_to_their_cost_no_price_changes') }}</p>
+        <div class="k-lowline__say">
+            <label for="{{ LeastMargin::SETTING }}">{{ translate('least_margin_over_the_cost') }}</label>
+            <input type="number" class="form-control" name="{{ LeastMargin::SETTING }}" id="{{ LeastMargin::SETTING }}" value="{{ LeastMargin::percent() }}" min="0" max="{{ LeastMargin::MOST_PERCENT }}" step="any" inputmode="decimal">
+            <span aria-hidden="true">%</span>
         </div>
         <div class="k-lowline__shelf" aria-hidden="true">
             @foreach ([8, 8, 8, 2, 8, 1, 8] as $left)

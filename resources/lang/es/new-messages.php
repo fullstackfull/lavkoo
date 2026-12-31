@@ -20961,4 +20961,9 @@ return [
 	'what_is_left_of_it' => 'Tras pedidos cancelados y devueltos',
 	'identity_rail' => 'Personas y tiendas',
 	'identity_feature' => 'Una persona o tienda',
+	'what_you_pay_for_one_piece_it_follows_the_goods_you_receive_and_customers_never_see_it' => 'Lo que pagas por una pieza. Sigue la mercancía que recibes y los clientes nunca lo ven.',
+	'to_keep_your_margin_sell_it_from_:price' => 'Para mantener tu margen, véndelo desde :price',
+	'the_price_is_below_the_margin_you_set_:names' => 'El precio está por debajo del margen que fijaste: :names',
+	'least_margin_over_the_cost' => 'Margen mínimo sobre el coste',
+	'you_are_told_when_the_price_of_your_goods_is_too_close_to_their_cost_no_price_changes' => 'Te avisamos cuando el precio de tus artículos está demasiado cerca de su coste. No cambia ningún precio ni se detiene ninguna venta. Escribe 0 para apagarlo.',
 ];
