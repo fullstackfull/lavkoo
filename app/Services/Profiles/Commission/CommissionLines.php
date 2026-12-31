@@ -22,6 +22,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -72,14 +73,17 @@ class CommissionLines
             return;
         }
         try {
-            DB::transaction($act);
+            DB::transaction(function () use ($act): void {
+                try {
+                    $act();
+                } catch (Throwable $failure) {
+                    // Where the database only grew tired of waiting the order still stands. Said in other words, the framework takes back what was begun here.
+                    throw str_contains($failure->getMessage(), 'Lock wait timeout') ? new RuntimeException('A row was held by somebody else for too long.', previous: $failure) : $failure;
+                }
+            });
         } catch (Throwable $failure) {
-            if ($this->causedByConcurrencyError($failure)) {
-                // The database took the whole order back here, so it has to be written again. Where it only grew tired of waiting the order still stands, and what was
-                // begun here is taken back by hand: the framework leaves that to the database.
-                str_contains($failure->getMessage(), 'Lock wait timeout') || throw $failure;
-                DB::transactionLevel() === 0 || DB::unprepared('ROLLBACK TO SAVEPOINT trans' . (DB::transactionLevel() + 1));
-            }
+            // After a deadlock the database has taken the whole order back, so it has to be written again.
+            $this->causedByConcurrencyError($failure) && throw $failure;
             Log::error('What an order earns somebody could not be written. The nightly round tries again.', ['order_id' => $orderId, 'failure' => $failure->getMessage()]);
         }
     }

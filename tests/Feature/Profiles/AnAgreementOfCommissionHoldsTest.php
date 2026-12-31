@@ -5,6 +5,7 @@ namespace Tests\Feature\Profiles;
 use App\Models\Admin;
 use App\Models\ApprovalRequest;
 use App\Models\Profile\ProfileCommissionLine;
+use App\Models\Profile\ProfileCommissionMovement;
 use App\Models\Profile\ProfileCommissionRule;
 use App\Models\Profile\ProfileLedgerEntry;
 use App\Models\Profile\ProfileStatement;
@@ -20,6 +21,7 @@ use App\Services\Profiles\ProfileSheets;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use LogicException;
+use PDOException;
 use Tests\Support\PublicAnswers\WholeShop;
 
 /** Nothing is earned before the owner has it on and a second person agreed, a trial never becomes money, and nobody agrees to what they asked for. */
@@ -312,6 +314,34 @@ class AnAgreementOfCommissionHoldsTest extends CommissionTestCase
         $this->theExample();
         $this->expectException(\RuntimeException::class);
         $migration->down();
+    }
+
+    public function test_a_wait_that_grew_too_long_costs_the_order_nothing_and_a_deadlock_takes_all_of_it(): void
+    {
+        $this->real();
+        $says = null;
+        $seen = 0;
+        // Each line is read once it stands, so the second time the first one is whole and the second one half.
+        ProfileCommissionLine::retrieved(static function () use (&$says, &$seen): void {
+            $says !== null && ++$seen === 2 && throw new PDOException($says);
+        });
+        $note = static fn (int $order): bool => (bool) DB::table('orders')->where('id', $order)->update(['order_note' => 'Written with the order']);
+
+        $says = 'SQLSTATE[HY000]: General error: 1205 Lock wait timeout exceeded; try restarting transaction';
+        [$order] = DB::transaction(function () use ($note): array {
+            $sold = $this->theExample();
+            $note($sold[0]);
+
+            return $sold;
+        });
+        $this->assertSame([2, 'Written with the order'], [$seen, DB::table('orders')->where('id', $order)->value('order_note')]);
+        $this->assertSame([0, 0], [ProfileCommissionLine::query()->count(), ProfileCommissionMovement::query()->count()], 'the first line went back with the second');
+        $says = null;
+        $this->assertGreaterThan(0, app(CommissionRound::class)->run()['written'], 'the nightly round writes it');
+
+        [$says, $seen] = ['SQLSTATE[40001]: Serialization failure: 1213 Deadlock found when trying to get lock; try restarting transaction', 0];
+        $this->expectExceptionMessage('Deadlock found');
+        DB::transaction(fn (): array => $this->theExample());
     }
 
     private function assertRefused(callable $act): void
