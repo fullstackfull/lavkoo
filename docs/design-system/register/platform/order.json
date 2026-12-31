@@ -77,7 +77,8 @@
         "kind": "page",
         "tables": 6,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A slip for each order on a page of its own: who it goes to at the top, the goods with a place to tick, the notes of the buyer at the foot."
     },
     "resources/views/admin-views/order/partials/_glance.blade.php": {
         "name": "Glance",

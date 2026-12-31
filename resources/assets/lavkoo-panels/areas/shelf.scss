@@ -310,3 +310,9 @@ li:last-child > .k-kinds__rail { margin-inline-end: -16px; border-start-end-radi
 .k-asked-again { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px; border-radius: 14px; background: var(--p-lamp); color: var(--p-lamp-ink); font-size: 13px; font-weight: 700; }
 // the sum stands over the numbers it is made of
 .k-counting:has(.k-kinds-counted) .k-counting__all > input { width: 156px; }
+
+// ---- many products changed at once
+.k-in-bulk { .k-table__under { display: block; } tr.is-refused td { color: var(--p-muted); } }
+.k-in-bulk__why { display: block; margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--p-bad); }
+.k-in-bulk__list { margin-top: 26px; }
+.k-in-bulk__road { display: grid; gap: 10px; margin-bottom: 18px; p { margin: 0; } }

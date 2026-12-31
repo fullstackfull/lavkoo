@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\SellerBulkJob;
+use App\Services\Catalog\Works\ProductWorks;
 use App\Services\Marketplace\Bulk\SellerBulkJobService;
 use App\Support\WorkForTheClock;
 use Illuminate\Console\Command;
@@ -32,6 +33,7 @@ class RunStuckSellerBulkJobs extends Command
     {
         // What a checkout left for the clock, first: these letters wait for nobody else.
         WorkForTheClock::doWhatWaits(clock: $this);
+        app(ProductWorks::class)->goOnWithWhatWasLeft();
 
         if (!Schema::hasTable('seller_bulk_jobs')) {
             return self::SUCCESS;

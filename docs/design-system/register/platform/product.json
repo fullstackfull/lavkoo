@@ -45,6 +45,37 @@
         "state": "composed",
         "composed": "One road with three halts: take the sheet, fill it as the drawn sheet shows, bring it back; a sheet that was refused is answered with every line and column that is wrong."
     },
+    "resources/views/admin-views/product/in-bulk/_preview.blade.php": {
+        "name": "Preview",
+        "kind": "answer",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The first products with what stands now and what comes, the refused ones with their reason, and how many there are in all."
+    },
+    "resources/views/admin-views/product/in-bulk/create.blade.php": {
+        "name": "Create",
+        "kind": "page",
+        "forms": [
+            "admin.products.in-bulk.store"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What is asked at one side in three short steps, and at the other the products as they would come out, which follow while it is typed."
+    },
+    "resources/views/admin-views/product/in-bulk/show.blade.php": {
+        "name": "Show",
+        "kind": "page",
+        "forms": [
+            "admin.products.in-bulk.take-back"
+        ],
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "How far the work is in one large bar, then each product with before and after, those that were refused first; one button takes it all back."
+    },
     "resources/views/admin-views/product/list.blade.php": {
         "name": "Product List",
         "kind": "page",

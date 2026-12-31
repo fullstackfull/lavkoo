@@ -42,6 +42,7 @@ use App\Services\Catalog\CostOfTheGoods;
 use App\Services\Catalog\LeastMargin;
 use App\Services\Catalog\PriceAsItIsMet;
 use App\Services\Catalog\ProductAtAGlance;
+use App\Services\Catalog\ProductsAsked;
 use App\Services\Catalog\ProductShelf;
 use App\Services\DigitalProductFileService;
 use App\Services\Fulfillment\ProductFormProviderSelection;
@@ -139,19 +140,7 @@ class ProductController extends BaseController
     public function index(Request|null $request, ?string $type = null): View
     {
         $type = $type == 'vendor' ? 'seller' : 'in_house';
-        $filters = [
-            'added_by' => $type,
-            'status' => $request['status'],
-            'request_status' => $request['request_status'],
-            'seller_id' => $request['seller_id'],
-            'filter_sort_by' => $request['filter_sort_by'] ?? 'latest',
-            'filter_category_ids' => $request['filter_category_ids'] ?? [],
-            'filter_sub_category_ids' => $request['filter_sub_category_ids'] ?? [],
-            'filter_sub_sub_category_ids' => $request['filter_sub_sub_category_ids'] ?? [],
-            // The execution source, beside the country (C-01). Empty while the column has not been added, so nothing is narrowed then.
-            'fulfillment_sources' => ProductSource::filterOf($request['filter_fulfillment_sources'] ?? null),
-            'shelf' => ProductShelf::asked(state: $request['shelf']),
-        ];
+        $filters = ProductsAsked::filters(request: $request, type: $type);
 
         $taxData = $this->getTaxSystemType();
         $productWiseTax = $taxData['productWiseTax'] && !$taxData['is_included'];

@@ -46,6 +46,7 @@ use App\Http\Controllers\Admin\Product\ReviewController;
 use App\Http\Controllers\Admin\Settings\AddonController;
 use App\Http\Controllers\Admin\Settings\PagesController;
 use App\Http\Controllers\Admin\Product\ProductController;
+use App\Http\Controllers\Admin\Product\ProductsInBulkController;
 use App\Http\Controllers\Admin\ThirdParty\MailController;
 use App\Http\Controllers\Admin\Product\CategoryController;
 use App\Http\Controllers\Admin\Promotion\BannerController;
@@ -519,6 +520,15 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::get('export-restock', 'exportRestockList')->name('restock-export');
             Route::delete('restock-delete/{id}', 'deleteRestock')->name('restock-delete');
         });
+    });
+
+    Route::group(['prefix' => 'products/in-bulk', 'as' => 'products.in-bulk.', 'middleware' => ['module:catalog', 'money.market'], 'controller' => ProductsInBulkController::class], function () {
+        Route::get('/', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::post('preview', 'preview')->name('preview');
+        Route::get('{work}', 'show')->name('show');
+        Route::post('{work}/go-on', 'goOn')->name('go-on');
+        Route::post('{work}/take-back', 'takeBack')->name('take-back');
     });
 
     Route::group(['prefix' => 'products', 'as' => 'products.'], function () {

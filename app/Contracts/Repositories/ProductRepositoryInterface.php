@@ -103,6 +103,9 @@ interface ProductRepositoryInterface extends RepositoryInterface
      */
     public function getWebListWithScope(array $orderBy = [], ?string $searchValue = null, ?string $scope = null, array $filters = [], array $whereHas = [], array $whereIn = [], array $whereNotIn = [], array $relations = [], array $withCount = [], array $withSum = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator;
 
+    /** @return list<int> the products {@see getWebListWithScope()} would list, all of them */
+    public function getIdsOfTheWebList(?string $searchValue = null, array $filters = [], array $whereIn = []): array;
+
     /**
      * @param array $filters
      * @param array $relations

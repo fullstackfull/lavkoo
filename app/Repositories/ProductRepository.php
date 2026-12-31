@@ -320,7 +320,37 @@ class ProductRepository implements ProductRepositoryInterface
 
     public function getWebListWithScope(array $orderBy = [], ?string $searchValue = null, ?string $scope = null, array $filters = [], array $whereHas = [], array $whereIn = [], array $whereNotIn = [], array $relations = [], array $withCount = [], array $withSum = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
     {
-        $query = $this->product
+        $query = $this->webList(orderBy: $orderBy, searchValue: $searchValue, scope: $scope, filters: $filters, whereHas: $whereHas, whereIn: $whereIn, whereNotIn: $whereNotIn, relations: $relations, withCount: $withCount, withSum: $withSum);
+        $filters += ['searchValue' => $searchValue];
+
+        if ($dataLimit == 'all') {
+            return $query->get();
+        }
+
+        $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
+        $currentPage = LengthAwarePaginator::resolveCurrentPage();
+        $currentPageItems = (clone $query)->forPage(page: $currentPage, perPage: $dataLimit)->get();
+
+        return new LengthAwarePaginator(
+            $currentPageItems->values(),
+            $query->count(),
+            $dataLimit,
+            $currentPage,
+            [
+                'path' => LengthAwarePaginator::resolveCurrentPath(),
+                'query' => request()->query()
+            ]
+        );
+    }
+
+    public function getIdsOfTheWebList(?string $searchValue = null, array $filters = [], array $whereIn = []): array
+    {
+        return $this->webList(searchValue: $searchValue, filters: $filters, whereIn: $whereIn)->toBase()->orderBy('products.id')->pluck('products.id')->map(intval(...))->all();
+    }
+
+    private function webList(array $orderBy = [], ?string $searchValue = null, ?string $scope = null, array $filters = [], array $whereHas = [], array $whereIn = [], array $whereNotIn = [], array $relations = [], array $withCount = [], array $withSum = []): Builder
+    {
+        return $this->product
             ->when(isset($scope) && $scope == 'active', function ($query) {
                 return $query->active();
             })
@@ -474,26 +504,6 @@ class ProductRepository implements ProductRepositoryInterface
                     $query->orderBy($column, $direction);
                 }
             });
-        $filters += ['searchValue' => $searchValue];
-
-        if ($dataLimit == 'all') {
-            return $query->get();
-        }
-
-        $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
-        $currentPage = LengthAwarePaginator::resolveCurrentPage();
-        $currentPageItems = (clone $query)->forPage(page: $currentPage, perPage: $dataLimit)->get();
-
-        return new LengthAwarePaginator(
-            $currentPageItems->values(),
-            $query->count(),
-            $dataLimit,
-            $currentPage,
-            [
-                'path' => LengthAwarePaginator::resolveCurrentPath(),
-                'query' => request()->query()
-            ]
-        );
     }
 
     public function update(string $id, array $data): bool

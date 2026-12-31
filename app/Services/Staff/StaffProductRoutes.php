@@ -5,6 +5,7 @@ namespace App\Services\Staff;
 use App\Http\Controllers\Admin\Marketplace\ProductModerationController;
 use App\Http\Controllers\Admin\Shipping\ProductDestinationPermissionController;
 use App\Http\Controllers\Admin\Product\ProductController;
+use App\Http\Controllers\Admin\Product\ProductsInBulkController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -78,6 +79,15 @@ final class StaffProductRoutes
             'getSearchedAllProductsView' => 'list',
             'getProductPickerOptions' => 'list',
             'getProductPickerLabels' => 'list',
+        ],
+        ProductsInBulkController::class => [
+            'create' => 'list',
+            'preview' => 'list',
+            'store' => 'list',
+            // The controller itself shows an employee of some countries nobody's work but their own.
+            'show' => 'none',
+            'goOn' => 'none',
+            'takeBack' => 'none',
         ],
         ProductModerationController::class => [
             'index' => 'none',

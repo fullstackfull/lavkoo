@@ -2520,5 +2520,15 @@
         "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_05_10_100100_create_the_works_on_many_products": {
+        "creates": [
+            "product_works",
+            "product_work_lines"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }
