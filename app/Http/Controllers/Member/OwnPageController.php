@@ -1,0 +1,200 @@
+<?php
+
+namespace App\Http\Controllers\Member;
+
+use App\Http\Controllers\Controller;
+use App\Http\Controllers\Web\ProfileController;
+use App\Http\Requests\Admin\Profiles\ProfileGoodsRequest;
+use App\Http\Requests\Member\OwnPageRequest;
+use App\Http\Requests\Vendor\VendorPasswordRequest;
+use App\Models\Product;
+use App\Models\Profile\ProfileChangeRequest;
+use App\Services\Profiles\Members\MemberAccounts;
+use App\Services\Profiles\Members\MemberDoor;
+use App\Services\Profiles\Members\MemberDraft;
+use App\Services\Profiles\Members\MemberPrincipal;
+use App\Services\Profiles\Members\PageAsItWouldBe;
+use App\Services\Profiles\ProfileAddresses;
+use App\Services\Profiles\ProfileCard;
+use App\Services\Profiles\ProfileForm;
+use App\Services\Profiles\ProfileGoods;
+use App\Services\Profiles\ProfileRefusedException;
+use App\Services\Profiles\ProfileSettingRegistry;
+use App\Services\Profiles\ProfileSettings;
+use Closure;
+use Devrabiul\ToastMagic\Facades\ToastMagic;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Hash;
+
+/** What a member does with the own page. Every act is on the page of whoever is signed in, and none of them reaches customers before the shop approves it. */
+class OwnPageController extends Controller
+{
+    public function __construct(private readonly MemberDraft $draft, private readonly PageAsItWouldBe $would)
+    {
+    }
+
+    public function page(Request $request): View
+    {
+        return $this->show($request, 'page');
+    }
+
+    public function savePage(OwnPageRequest $request): RedirectResponse
+    {
+        $member = MemberPrincipal::of($request);
+        $sent = $request->validated();
+
+        return $this->kept(function () use ($member, $sent): void {
+            isset($sent['words']) && $this->draft->writeWords($member, $sent['words']);
+            $pictures = array_filter(Arr::only($sent, [...ProfileForm::PICTURES, 'without_avatar', 'without_cover']));
+            $pictures !== [] && $this->draft->writePictures($member, $pictures);
+        });
+    }
+
+    public function look(Request $request, ProfileSettings $settings): View
+    {
+        $member = MemberPrincipal::of($request);
+
+        return $this->show($request, 'look', [
+            'keys' => array_filter(ProfileSettingRegistry::at('profile'), static fn (array $rule): bool => $rule['group'] === 'look'),
+            'values' => $this->content($member)['look'] ?? $this->would->lookOf($member->profile),
+            'above' => static fn (string $key): array => $settings->explain(key: $key, typeId: $member->profile->type_id),
+            'allowed' => $settings->get('limits.cards'),
+        ]);
+    }
+
+    public function saveLook(Request $request): RedirectResponse
+    {
+        $sent = $request->validate(['settings' => ['required', 'array']]);
+
+        return $this->kept(fn () => $this->draft->writeLook(MemberPrincipal::of($request), $sent['settings']));
+    }
+
+    public function goods(Request $request): View
+    {
+        $member = MemberPrincipal::of($request);
+
+        return $this->show($request, 'goods', ['lists' => $this->would->listsOf($member->profile, $this->content($member))]);
+    }
+
+    public function findGoods(ProfileGoods $goods): JsonResponse
+    {
+        $words = mb_substr(trim(requestString('q')), 0, 80);
+
+        return response()->json(['goods' => $words === '' ? [] : $goods->find($words)->map(static fn (Product $product): array => [
+            'id' => $product->id,
+            'name' => $goods->labelOf(product: $product),
+            'picture' => getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product'),
+        ])->all()]);
+    }
+
+    public function saveList(ProfileGoodsRequest $request, ?string $list = null): RedirectResponse
+    {
+        return $this->kept(fn () => $this->draft->writeList(MemberPrincipal::of($request), $request->validated(), $list === null ? null : (int) $list));
+    }
+
+    public function removeList(Request $request, string $list): RedirectResponse
+    {
+        return $this->kept(fn () => $this->draft->removeList(MemberPrincipal::of($request), (int) $list));
+    }
+
+    /** The page as customers would see it with these changes, for an hour and for whoever has the link. */
+    public function lookAt(Request $request, ProfileAddresses $addresses): RedirectResponse
+    {
+        $member = MemberPrincipal::of($request);
+        $asked = $this->draft->openOf($member);
+        if ($asked === null) {
+            ToastMagic::error(translate('there_is_nothing_to_send_yet'));
+
+            return redirect()->route('member.page');
+        }
+
+        return redirect()->to(url($addresses->path($member->profile)) . '?' . ProfileController::PREVIEW . '=' . PageAsItWouldBe::token($asked));
+    }
+
+    public function send(Request $request): RedirectResponse
+    {
+        return $this->kept(fn () => $this->draft->send(MemberPrincipal::of($request)), translate('your_changes_are_with_the_shop'));
+    }
+
+    public function takeBack(Request $request): RedirectResponse
+    {
+        return $this->kept(fn () => $this->draft->takeBack(MemberPrincipal::of($request)), translate('you_have_your_changes_back'));
+    }
+
+    public function throwAway(Request $request): RedirectResponse
+    {
+        return $this->kept(fn () => $this->draft->throwAway(MemberPrincipal::of($request)), translate('your_page_stays_as_it_is'));
+    }
+
+    public function password(Request $request): View
+    {
+        return $this->show($request, 'password');
+    }
+
+    public function changePassword(VendorPasswordRequest $request, MemberAccounts $accounts): RedirectResponse
+    {
+        $account = $request->user('member');
+        if (!is_string($request->input('current_password')) || !Hash::check($request->input('current_password'), $account->password)) {
+            return back()->withErrors(['current_password' => translate('this_is_not_your_password_now')]);
+        }
+        $accounts->choosePassword($account, $request->validated('password'));
+
+        return $this->done(translate('your_new_password_is_kept'));
+    }
+
+    public function signOut(MemberDoor $door): RedirectResponse
+    {
+        $door->signOut();
+
+        return redirect()->route('member.login');
+    }
+
+    /** @param array<string, mixed> $data */
+    private function show(Request $request, string $view, array $data = []): View
+    {
+        $member = MemberPrincipal::of($request);
+        $page = $this->would->of($member->profile, $content = $this->content($member));
+        $last = $this->draft->lastOf($member);
+
+        return view('member-views.' . $view, $data + [
+            'member' => $member,
+            'profile' => $page,
+            'card' => app(ProfileCard::class)->of(profile: $page),
+            'last' => $last,
+            'isLocked' => $view !== 'password' && $last?->state === ProfileChangeRequest::WAITING,
+            'at' => $view,
+            'parts' => array_keys($content),
+            'languages' => ProfileForm::languages(),
+        ]);
+    }
+
+    /** @return array<string, mixed> what this person wrote and may still change */
+    private function content(MemberPrincipal $member): array
+    {
+        return Arr::only($this->draft->openOf($member)?->content ?? [], $member->abilities);
+    }
+
+    private function kept(Closure $act, ?string $said = null): RedirectResponse
+    {
+        try {
+            $act();
+        } catch (ProfileRefusedException $refused) {
+            ToastMagic::error($refused->getMessage());
+
+            return back()->withInput();
+        }
+
+        return $this->done($said ?? translate('kept_and_nobody_sees_it_before_you_send_it'));
+    }
+
+    private function done(string $said): RedirectResponse
+    {
+        ToastMagic::success($said);
+
+        return back();
+    }
+}

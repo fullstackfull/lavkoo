@@ -4,6 +4,7 @@ namespace App\Services\Profiles;
 
 use App\Models\Profile\ProfileSettingRevision;
 use App\Models\Profile\ProfileSettingSheet;
+use App\Models\Profile\PublicProfile;
 use App\Services\AuditLogger;
 use App\Services\Storefront\StorefrontCountry;
 use Illuminate\Support\Carbon;
@@ -64,17 +65,51 @@ class ProfileSheets
     }
 
     /** Puts an earlier state in force again, as a new state, so that nothing of the history is lost. */
-    public function goBackTo(ProfileSettingRevision $revision, ?int $by = null): ProfileSettingSheet
+    public function goBackTo(ProfileSettingRevision $revision, ?int $by = null, bool $mayTurnSwitches = true): ProfileSettingSheet
     {
-        $sheet = DB::transaction(fn (): ProfileSettingSheet => $this->putInForce(
-            sheet: ProfileSettingSheet::query()->lockForUpdate()->findOrFail($revision->sheet_id),
-            values: $revision->values,
-            by: $by,
-            action: 'profile.settings_restored',
-        ));
+        $sheet = DB::transaction(function () use ($revision, $by, $mayTurnSwitches): ProfileSettingSheet {
+            $sheet = ProfileSettingSheet::query()->lockForUpdate()->findOrFail($revision->sheet_id);
+
+            return $this->putInForce(
+                sheet: $sheet,
+                values: $mayTurnSwitches ? $revision->values : ProfileSettingRegistry::withTheSwitchesOf(values: $revision->values, live: $sheet->live),
+                by: $by,
+                action: 'profile.settings_restored',
+            );
+        });
         $this->settings->forget();
 
         return $sheet;
+    }
+
+    /**
+     * Puts the look a person chose for their own page in force. What the sheet says beside it stays, and so does a draft somebody is writing, with this look in it.
+     *
+     * @param array<string, mixed> $look
+     */
+    public function dress(PublicProfile $profile, array $look, ?int $by = null): void
+    {
+        DB::transaction(function () use ($profile, $look, $by): void {
+            $sheet = $this->find(scope: 'profile', scopeId: $profile->id);
+            $sheet->exists || $sheet->save();
+            $sheet = ProfileSettingSheet::query()->lockForUpdate()->findOrFail($sheet->id);
+            [$draft, $plan] = [$sheet->draft, $sheet->publish_at];
+            $this->putInForce(sheet: $sheet, values: self::inThisLook($sheet->live, $look), by: $by, action: 'profile.settings_published');
+            if ($draft !== null) {
+                $sheet->fill(['draft' => self::inThisLook($draft, $look), 'publish_at' => $plan])->save();
+            }
+        });
+        $this->settings->forget();
+    }
+
+    /**
+     * @param array<string, mixed> $values
+     * @param array<string, mixed> $look
+     * @return array<string, mixed>
+     */
+    public static function inThisLook(array $values, array $look): array
+    {
+        return $look + array_filter($values, static fn (string $key): bool => !str_starts_with($key, 'look.'), ARRAY_FILTER_USE_KEY);
     }
 
     /** @return Collection<int, ProfileSettingRevision> the newest first */
@@ -97,25 +132,35 @@ class ProfileSheets
     /** A link to look at a draft with: it names the sheet and the moment it closes, and no person. */
     public function previewToken(ProfileSettingSheet $sheet): string
     {
-        $body = $sheet->id . '.' . now()->addMinutes(self::PREVIEW_MINUTES)->getTimestamp();
-
-        return $body . '.' . $this->signature($body);
+        return self::sign((string) $sheet->id);
     }
 
     /** The sheet a token opens, or null for one that is over, changed or made elsewhere. */
     public function openedBy(mixed $token): ?ProfileSettingSheet
     {
-        if (!is_string($token) || preg_match('/^(\d{1,18})\.(\d{1,12})\.([0-9a-f]{64})$/D', $token, $part) !== 1) {
-            return null;
-        }
-        if (!hash_equals($this->signature("$part[1].$part[2]"), $part[3]) || (int) $part[2] <= now()->getTimestamp()) {
-            return null;
-        }
+        $id = self::signed($token);
 
-        return ProfileSettingSheet::query()->find((int) $part[1]);
+        return ctype_digit((string) $id) ? ProfileSettingSheet::query()->find((int) $id) : null;
     }
 
-    private function signature(string $body): string
+    /** What a link to something nobody else sees yet carries: its name, the moment it closes, and the seal of this shop. */
+    public static function sign(string $name): string
+    {
+        $body = $name . '.' . now()->addMinutes(self::PREVIEW_MINUTES)->getTimestamp();
+
+        return $body . '.' . self::signature($body);
+    }
+
+    public static function signed(mixed $token): ?string
+    {
+        if (!is_string($token) || preg_match('/^(r?\d{1,18})\.(\d{1,12})\.([0-9a-f]{64})$/D', $token, $part) !== 1) {
+            return null;
+        }
+
+        return hash_equals(self::signature("$part[1].$part[2]"), $part[3]) && (int) $part[2] > now()->getTimestamp() ? $part[1] : null;
+    }
+
+    private static function signature(string $body): string
     {
         return hash_hmac('sha256', 'profile-settings-preview.' . $body, (string) config('app.key'));
     }

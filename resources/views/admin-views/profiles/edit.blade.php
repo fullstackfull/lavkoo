@@ -37,18 +37,7 @@
             <x-k.part :title="translate('what_the_page_says')">@include('admin-views.profiles._words')</x-k.part>
 
             <x-k.part :title="translate('pictures')" :lead="$profile->shop ? translate('left_empty_the_pictures_of_the_shop_stand_here') : null">
-                <div class="k-people__pictures">
-                    @foreach (['avatar' => [translate('picture_of_the_card'), '4/5', 'profile_portrait'], 'cover' => [translate('wide_picture'), '16/9', 'profile_cover']] as $place => [$label, $shape, $purpose])
-                        <div>
-                            <span class="k-field__label">{{ $label }}</span>
-                            <x-k.drop :shape="$shape" :for="$place" :src="$profile->getAttribute($place) ? $card[$place] : ''">
-                                <input type="file" data-picture="{{ $purpose }}" class="upload-file__input single_file_input" id="{{ $place }}" name="{{ $place }}" accept=".jpg,.jpeg,.png,.webp" data-max-size="{{ getFileUploadMaxSize() }}">
-                            </x-k.drop>
-                            <x-media-guide :for="$purpose" />
-                            @if ($profile->getAttribute($place))<label class="k-people__without"><input type="checkbox" name="without_{{ $place }}" value="1"> {{ translate('take_this_picture_away') }}</label>@endif
-                        </div>
-                    @endforeach
-                </div>
+                @include('admin-views.profiles._pictures')
                 <x-k.line :label="translate('address_of_a_video')" for="video_url" :hint="translate('it_opens_in_a_new_window_for_example_on_youtube')"><input class="form-control" type="url" id="video_url" name="video_url" maxlength="255" dir="ltr" placeholder="https://" value="{{ old('video_url', $profile->video_url) }}"></x-k.line>
             </x-k.part>
 

@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Profile\ProfileType;
 use App\Models\RobotsMetaContent;
 use App\Services\Analytics\Support\QrCode;
+use App\Services\Profiles\Members\MemberApproval;
+use App\Services\Profiles\Members\PageAsItWouldBe;
 use App\Services\Profiles\ProfileAddresses;
 use App\Services\Profiles\ProfileCard;
 use App\Services\Profiles\ProfileDirectory;
@@ -50,6 +52,7 @@ class ProfileController extends Controller
         $isPreview = $this->open(request: $request, system: $system);
         $profile = $addresses->find($slug);
         $isLookedAt = $isPreview && $profile !== null && $settings->isPreviewing($profile);
+        $asked = $isLookedAt ? PageAsItWouldBe::openedBy($request->query(self::PREVIEW)) : null;
         abort_if($profile === null || (!$isLookedAt && $directory->shown()->whereKey($profile->id)->doesntExist()), 404);
 
         $path = $addresses->path($profile);
@@ -57,7 +60,12 @@ class ProfileController extends Controller
             return redirect()->to($path . ($request->getQueryString() ? '?' . $request->getQueryString() : ''), 301);
         }
 
-        $lists = $products->collectionsOf($profile);
+        $written = null;
+        if ($asked !== null) {
+            $content = app(MemberApproval::class)->contentOf($asked);
+            [$profile, $written] = [app(PageAsItWouldBe::class)->of($profile, $content), app(PageAsItWouldBe::class)->listsOf($profile, $content, isForTheShop: true)];
+        }
+        $lists = $products->collectionsOf($profile, $written);
         $card = $cards->of(profile: $profile, goods: $lists->flatMap->products->unique('id')->count(), followers: $products->followersOf(collect([$profile]))[$profile->id] ?? 0);
         $about = $settings->get('show.about', profile: $profile) ? $profile->said('about') : null;
         $address = url($path);
@@ -99,7 +107,12 @@ class ProfileController extends Controller
     /** @return bool whether a draft is looked at */
     private function open(Request $request, ProfileSystem $system): bool
     {
-        $draft = $request->has(self::PREVIEW) ? app(ProfileSheets::class)->openedBy($request->query(self::PREVIEW)) : null;
+        $asked = $request->has(self::PREVIEW) ? PageAsItWouldBe::openedBy($request->query(self::PREVIEW)) : null;
+        $draft = match (true) {
+            $asked !== null => app(PageAsItWouldBe::class)->sheetOf($asked->profile, app(MemberApproval::class)->contentOf($asked)),
+            $request->has(self::PREVIEW) => app(ProfileSheets::class)->openedBy($request->query(self::PREVIEW)),
+            default => null,
+        };
         if ($draft !== null) {
             app(ProfileSettings::class)->previewing($draft);
         }

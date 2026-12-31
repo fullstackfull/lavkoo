@@ -29,6 +29,11 @@ class RedirectIfAuthenticated
                     return redirect()->route('vendor.dashboard.index');
                 }
                 break;
+            case 'member':
+                if (Auth::guard($guard)->check()) {
+                    return redirect()->route('member.page');
+                }
+                break;
             case 'customer':
                 if (Auth::guard($guard)->check()) {
                     return redirect()->route('home');

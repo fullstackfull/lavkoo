@@ -18,7 +18,7 @@ abstract class ProfilesTestCase extends VendorPanelTestCase
     use BuildsAuditLogTable;
 
     private const TABLES = [
-        'profile_collection_products', 'profile_collections', 'profile_names', 'profile_setting_revisions', 'profile_setting_sheets', 'profile_addresses', 'profile_type_links', 'public_profiles', 'profile_types',
+        'profile_change_requests', 'profile_members', 'profile_collection_products', 'profile_collections', 'profile_names', 'profile_setting_revisions', 'profile_setting_sheets', 'profile_addresses', 'profile_type_links', 'public_profiles', 'profile_types',
     ];
 
     private const MIGRATIONS = [

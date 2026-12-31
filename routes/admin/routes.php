@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\Order\PayLaterOrderController;
 use App\Http\Controllers\Admin\Order\PayLaterPromiseController;
 use App\Http\Controllers\Admin\Profiles\ProfileController as PublicProfileController;
 use App\Http\Controllers\Admin\Profiles\ProfileGoodsController;
+use App\Http\Controllers\Admin\Profiles\ProfileMemberController;
 use App\Http\Controllers\Admin\Profiles\ProfileSettingsController;
 use App\Http\Controllers\Admin\Profiles\ProfileTypeController;
 use App\Http\Controllers\Admin\Promotion\ClearanceSaleController;
@@ -1125,6 +1126,19 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
         Route::controller(ProfileTypeController::class)->prefix('types')->name('types.')->group(function () {
             Route::get('/', 'index')->name('index');
             Route::post('{type}', 'update')->whereNumber('type')->name('update');
+        });
+        Route::controller(ProfileMemberController::class)->prefix('members')->name('members.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('invite', 'invite')->name('invite');
+            Route::post('applications', 'takeFromTheApplications')->name('applications');
+            Route::post('{member}/allow', 'allow')->whereNumber('member')->name('allow');
+            Route::post('{member}/link', 'newLink')->whereNumber('member')->name('link');
+            Route::post('{member}/stop', 'stop')->whereNumber('member')->name('stop');
+            Route::post('{member}/let-in', 'letInAgain')->whereNumber('member')->name('let-in');
+            Route::get('changes/{change}', 'compare')->whereNumber('change')->name('compare');
+            Route::post('changes/{change}/approve', 'approve')->whereNumber('change')->name('approve');
+            Route::post('changes/{change}/send-back', 'sendBack')->whereNumber('change')->name('send-back');
+            Route::post('changes/{change}/look', 'look')->whereNumber('change')->name('look');
         });
         Route::controller(ProfileGoodsController::class)->name('goods.')->group(function () {
             Route::get('find-goods', 'find')->name('find');

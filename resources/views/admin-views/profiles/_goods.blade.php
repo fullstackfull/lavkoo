@@ -1,9 +1,9 @@
-{{-- One list of recommended products: what it is called, which products and in which order. Pass $list (null for a new one), $action, $languages, $profile. --}}
+{{-- One list of recommended products: what it is called, which products and in which order. Pass $list (null for a new one), $action, $languages, and beside the panel of the platform $find and $remove, the addresses that find a product and take the list away; there $profile is not needed. --}}
 @php
     $__of = 'list-' . ($list?->id ?? 'new');
     $__line = fn (int|string $at, ?\App\Models\Product $product = null): array => ['at' => $at, 'product' => $product];
 @endphp
-<form method="post" action="{{ $action }}" class="k-pane k-sheet" id="{{ $__of }}" data-k-goods="{{ route('admin.profiles.goods.find') }}">
+<form method="post" action="{{ $action }}" class="k-pane k-sheet" id="{{ $__of }}" data-k-goods="{{ $find ?? route('admin.profiles.goods.find') }}">
     @csrf
     <x-k.line :label="translate('kind_of_the_list')" :for="$__of . '-kind'" kind="middle">
         <select class="form-select" id="{{ $__of }}-kind" name="kind">
@@ -14,7 +14,7 @@
         <input type="hidden" name="is_shown" value="0">
         <label class="switcher"><input class="switcher_input" type="checkbox" id="{{ $__of }}-shown" name="is_shown" value="1" @checked($list?->is_shown ?? true)><span class="switcher_control"></span></label>
     </x-k.line>
-    <x-k.line :label="translate('place_among_the_lists')" :for="$__of . '-sort'" kind="middle"><input class="form-control" type="number" id="{{ $__of }}-sort" name="sort" value="{{ $list?->sort }}"></x-k.line>
+    @unless (isset($find))<x-k.line :label="translate('place_among_the_lists')" :for="$__of . '-sort'" kind="middle"><input class="form-control" type="number" id="{{ $__of }}-sort" name="sort" value="{{ $list?->sort }}"></x-k.line>@endunless
     <div class="k-people__titles">
         @include('admin-views.profiles._languages', ['group' => $__of])
         <div class="tab-content">
@@ -38,7 +38,7 @@
     </ol>
     <template data-k-goods-line>@include('admin-views.profiles._goods-line', $__line('_at_'))</template>
     <div class="k-people__do">
-        @if ($list)<button type="submit" class="k-btn k-btn--ghost" formaction="{{ route('admin.profiles.goods.delete', [$profile, $list->id]) }}" formnovalidate data-k-sure="{{ translate('take_this_list_away_question') }}"><x-k.icon name="trash" :size="16" /> {{ translate('take_this_list_away') }}</button>@endif
+        @if ($list)<button type="submit" class="k-btn k-btn--ghost" formaction="{{ $remove ?? route('admin.profiles.goods.delete', [$profile, $list->id]) }}" formnovalidate data-k-sure="{{ translate('take_this_list_away_question') }}"><x-k.icon name="trash" :size="16" /> {{ translate('take_this_list_away') }}</button>@endif
         <button type="submit" class="k-btn k-btn--primary">{{ translate('save_the_list') }}</button>
     </div>
 </form>

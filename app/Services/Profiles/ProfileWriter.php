@@ -4,6 +4,7 @@ namespace App\Services\Profiles;
 
 use App\Models\Profile\ProfileType;
 use App\Models\Profile\PublicProfile;
+use App\Models\Seller;
 use App\Models\Shop;
 use App\Services\AuditLogger;
 use Illuminate\Support\Facades\DB;
@@ -101,6 +102,20 @@ class ProfileWriter
             }
 
             return $this->save($profile, 'status_changed');
+        });
+    }
+
+    /** Whose account looks after it. A profile of a shop belongs to its seller and is given to nobody. */
+    public function giveTo(PublicProfile $profile, Seller $account): PublicProfile
+    {
+        if ($profile->shop_id !== null || ($profile->seller_id !== null && $profile->seller_id !== $account->id)) {
+            throw new ProfileRefusedException(translate('this_page_belongs_to_somebody_already'));
+        }
+
+        return DB::transaction(function () use ($profile, $account): PublicProfile {
+            $profile->seller_id = $account->id;
+
+            return $this->save($profile, 'given_to_a_person');
         });
     }
 
