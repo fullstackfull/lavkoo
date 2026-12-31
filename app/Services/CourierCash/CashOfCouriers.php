@@ -66,7 +66,7 @@ final class CashOfCouriers
         $connected = ProviderFulfillment::query()->where('payment_mode', PaymentMode::CashOnDelivery->value)->distinct()->pluck('provider')
             ->mapWithKeys(fn (string $company): array => [self::CONNECTED . $company => $this->nameOf(self::CONNECTED . $company)]);
         $named = $this->handedToANamedCourier()->toBase()
-            ->selectRaw('LOWER(TRIM(delivery_service_name)) as courier, MAX(TRIM(delivery_service_name)) as name')
+            ->selectRaw('LOWER(TRIM(delivery_service_name)) as courier, MIN(TRIM(delivery_service_name)) as name')
             ->groupByRaw('LOWER(TRIM(delivery_service_name))')->pluck('name', 'courier')
             ->mapWithKeys(static fn (string $name, string $courier): array => [self::NAMED . $courier => $name]);
 
