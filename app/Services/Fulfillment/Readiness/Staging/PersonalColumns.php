@@ -46,7 +46,7 @@ final class PersonalColumns
             'address_cities.latitude', 'address_cities.longitude', 'blogs.draft_data', 'carts.shop_info', 'category_governance.restriction_note', 'channel_attention_reviews.note',
             'channel_listing_drafts.payload', 'channel_listing_drafts.published_payload', 'channel_listing_drafts.submitted_payload', 'channel_return_decisions.reason_name',
             'fulfillment_routing_decisions.rule_snapshot', 'fulfillment_routing_rules.note', 'order_details.order_details', 'order_details.product_details', 'order_details_rewards.reward_details',
-            'order_fulfillments.note', 'product_batches.note', 'product_moderation_events.note', 'product_price_changes.reason', 'products.denied_note', 'provider_catalog_items.note',
+            'order_fulfillments.note', 'product_batches.note', 'product_changes.after', 'product_changes.before', 'product_moderation_events.note', 'product_price_changes.reason', 'products.denied_note', 'provider_catalog_items.note',
             'provider_catalog_items.payload', 'provider_cities.raw', 'provider_city_mappings.notes', 'provider_fulfillment_items.snapshot', 'provider_product_mappings.notes', 'purchase_orders.notes',
             'redirects.note', 'sales_channel_product_mappings.snapshot', 'stock_movements.note', 'stock_movements.reason', 'theme_versions.change_note',
         ],
