@@ -50,6 +50,7 @@ final class RecordsOfACustomer
             'notification_seens' => ['becomes' => self::GOES, 'by' => 'user_id', 'why' => 'what was read'],
             'abandoned_cart_reminders' => ['becomes' => self::GOES, 'by' => 'customer_id', 'where' => self::REGISTERED, 'why' => 'a letter that was sent to an address',
                 'copied' => ['email', 'sent_at', 'clicked_at']],
+            'customer_messages' => ['becomes' => self::GOES, 'by' => 'customer_id', 'why' => 'what was said to somebody who is gone', 'copied' => ['kind', 'channel', 'status', 'sent_at', 'opened_at']],
             'customer_registration_claims' => ['becomes' => self::GOES, 'by' => 'user_id', 'why' => 'so that the same person can register again'],
             'chattings' => ['becomes' => self::GOES, 'waits' => true, 'by' => 'user_id', 'why' => 'a conversation, which no law keeps', 'pictures' => ['attachment' => 'chatting'],
                 'copied' => ['message', 'attachment', 'sent_by_customer', 'sent_by_seller', 'sent_by_admin', 'sent_by_delivery_man', 'created_at']],

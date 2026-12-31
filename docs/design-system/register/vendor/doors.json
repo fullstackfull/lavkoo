@@ -49,6 +49,12 @@
         "state": "composed",
         "composed": "The front of the shop in the evening, its light on and its door ajar; the staff find their own door from here."
     },
+    "resources/views/vendor-views/auth/sellers-are-off.blade.php": {
+        "name": "Sellers are off",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
     "resources/views/vendor-views/auth/staff-login.blade.php": {
         "name": "Auth: staff login",
         "kind": "answer",

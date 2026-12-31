@@ -27,6 +27,7 @@ use App\Http\Controllers\Payment_Methods\RazorPayController;
 use App\Http\Controllers\Payment_Methods\SenangPayController;
 use App\Http\Controllers\Payment_Methods\SslCommerzPaymentController;
 use App\Http\Controllers\Payment_Methods\StripePaymentController;
+use App\Http\Controllers\Web\OpenCustomerMessageController;
 use App\Http\Controllers\Web\CustomerDataCopyController;
 use App\Http\Controllers\Web\CartController;
 use App\Http\Controllers\Web\ChattingController;
@@ -428,6 +429,11 @@ Route::group(['prefix' => 'cart', 'as' => 'cart.', 'namespace' => 'Web'], functi
         ->name('recover')
         ->middleware('signed');
 });
+
+// Where the link of a message to a customer passes by, from a phone or a mail program that is signed in nowhere.
+Route::get('message/{message}', OpenCustomerMessageController::class)
+    ->name('customer-message.open')
+    ->middleware('signed');
 
 // The unsubscribe link inside a marketing e-mail. Outside every auth group on purpose: it is opened from a mail client by
 // somebody who is not signed in. `signed` is what makes the token safe to act on, and the token itself carries no account id

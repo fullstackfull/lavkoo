@@ -31,6 +31,10 @@ class ScheduleDefinition
         // schedule the retention feature ships but never actually emails anyone.
         $schedule->command('cart:remind-abandoned')->everyThirtyMinutes()->withoutOverlapping();
 
+        // What the shop has to say to single customers. The first finds what is worth saying, the second says it; both do nothing while every kind is off.
+        $schedule->command('customer-messages:gather')->hourlyAt(12)->withoutOverlapping();
+        $schedule->command('customer-messages:send')->everyMinute()->withoutOverlapping(30);
+
         // Mature vendor earnings out of the return window and roll up settlements. Order earnings are
         // recorded pending with an available_at; `--release` matures a delivered order's earning to
         // available so the seller can be settled and paid. Without this run nothing ever matures and no

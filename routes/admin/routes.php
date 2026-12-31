@@ -128,6 +128,7 @@ use App\Http\Controllers\Admin\Notification\PushNotificationSettingsController;
 use App\Http\Controllers\Admin\ThirdParty\MetaAppIntegrationController;
 //التكامل مع باقي المنصات////////////////////////////////////////////////////////////////// 30/8/2026
 use App\Http\Controllers\Admin\CartMarketingController;
+use App\Http\Controllers\Admin\CustomerMessagesController;
 use App\Http\Controllers\Admin\ManualMessageController;
 use App\Http\Controllers\Admin\AppCarouselController;
 use App\Http\Controllers\Admin\ZenderSettingController;
@@ -168,6 +169,12 @@ Route::prefix('admin')->as('admin.')->middleware(['admin', 'actch:admin_panel'])
                 Route::get('/', 'index')->name('index');
                 Route::post('/send', 'send')->name('send');
             });
+    });
+
+    Route::prefix('customer-messages')->as('customer-messages.')->middleware('module:marketing')->controller(CustomerMessagesController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'update')->name('update');
+        Route::get('/{kind}/letter', 'letter')->name('letter');
     });
 
     Route::prefix('app-carousel')->as('app-carousel.')->middleware('module:marketing')->controller(AppCarouselController::class)->group(function () {

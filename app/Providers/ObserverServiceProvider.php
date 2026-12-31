@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Events\OrderChangedStatus;
 use App\Events\ProductStockMoved;
+use App\Events\RefundEvent;
+use App\Services\CustomerMessages\OrderLetters;
 use App\Services\Marketplace\TellTheSellersSystem;
 use App\Services\Profiles\Commission\SecondPerson;
 use Illuminate\Support\Facades\Event;
@@ -30,6 +32,7 @@ use App\Models\WithdrawalMethod;
 use App\Observers\AuditTrailObserver;
 use App\Observers\AutomationClaimObserver;
 use App\Observers\MarketShadowWriteObserver;
+use App\Observers\ProductCameBackObserver;
 use App\Observers\ProductPriceObserver;
 use App\Observers\ProductSearchIndexObserver;
 use App\Observers\ProductStockObserver;
@@ -65,6 +68,7 @@ class ObserverServiceProvider extends ServiceProvider
             ProductSearchIndexObserver::class,
             ProductPriceObserver::class,
             ProductStockObserver::class,
+            ProductCameBackObserver::class,
             SellerWebhookEventObserver::class,
             AutomationClaimObserver::class,
         ]);
@@ -78,6 +82,12 @@ class ObserverServiceProvider extends ServiceProvider
         VendorPayoutRequest::observe(SellerWebhookEventObserver::class);
         Event::listen(OrderChangedStatus::class, [TellTheSellersSystem::class, 'orderChangedStatus']);
         Event::listen(ProductStockMoved::class, [TellTheSellersSystem::class, 'productStockMoved']);
+
+        // The same two doors for what the customer is told: whoever waited for a product, and whoever's order moved.
+        Event::listen(ProductStockMoved::class, [ProductCameBackObserver::class, 'productStockMoved']);
+        Order::observe(OrderLetters::class);
+        Event::listen(OrderChangedStatus::class, [OrderLetters::class, 'orderChangedStatus']);
+        Event::listen(RefundEvent::class, [OrderLetters::class, 'refundMoved']);
 
         // The business-page lists of the storefronts are built from their legal texts, so a text saved or deleted through the model clears them.
         StorefrontLegalDocument::observe(StorefrontLegalDocumentObserver::class);

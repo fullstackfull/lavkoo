@@ -9,6 +9,7 @@ use App\Services\ChatwootService;
 use App\Services\Fulfillment\Support\RefusalInWords;
 use App\Services\Marketing\MarketingConsentGate;
 use App\Services\Marketing\MarketingUnsubscribeLink;
+use App\Services\Notification\NotificationTypeRegistry;
 use App\Services\Notification\TemplateWords;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -197,7 +198,8 @@ class IntegrationTemplateController extends Controller
         // A marketing message carries its own way out while consent is asked for, so a template with no place for the link cannot be switched on.
         if (
             $request->boolean('enabled')
-            && ($validated['event'] ?? null) === 'cart_marketing'
+            && isset($this->events()[$validated['event'] ?? ''])
+            && NotificationTypeRegistry::isMarketing(channel: NotificationTypeRegistry::WHATSAPP, type: $validated['event'])
             && app(MarketingConsentGate::class)->enabled()
             && !MarketingUnsubscribeLink::hasAPlaceIn(variableMapping: $validated['variable_mapping'] ?? [])
         ) {
@@ -261,6 +263,11 @@ class IntegrationTemplateController extends Controller
             'order_created' => TemplateWords::ofTheEvent('order_created'),
             'order_status_changed' => TemplateWords::ofTheEvent('order_status_changed'),
             'cart_marketing' => TemplateWords::ofTheEvent('cart_marketing'),
+            'abandoned_cart' => TemplateWords::ofTheEvent('abandoned_cart'),
+            'back_in_stock' => TemplateWords::ofTheEvent('back_in_stock'),
+            'price_drop' => TemplateWords::ofTheEvent('price_drop'),
+            'review_invitation' => TemplateWords::ofTheEvent('review_invitation'),
+            'campaign' => TemplateWords::ofTheEvent('campaign'),
         ];
     }
 
@@ -275,6 +282,7 @@ class IntegrationTemplateController extends Controller
             'customer.f_name', 'customer.l_name', 'customer.full_name', 'customer.phone', 'customer.email',
             'order.id', 'order.order_amount', 'order.order_status', 'order.payment_status', 'order.payment_method',
             'vendor.f_name', 'vendor.l_name', 'vendor.phone',
+            'product.name', 'product.price', 'cart.items_count', 'cart.total', 'message.title', 'message.text', 'message.link',
             MarketingUnsubscribeLink::TEMPLATE_FIELD,
         ]);
     }

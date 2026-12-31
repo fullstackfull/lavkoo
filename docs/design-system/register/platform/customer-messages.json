@@ -1,0 +1,13 @@
+{
+    "resources/views/admin-views/customer-messages/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "forms": [
+            "admin.customer-messages.update"
+        ],
+        "fields": 11,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every kind of message as a card with its picture, its switch, its highest number and what became of it in 30 days, the letters about an order apart from the offers, and one paper of rules for all"
+    }
+}
