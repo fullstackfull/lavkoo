@@ -2362,6 +2362,8 @@ function updateProductDetailsBottomSection(formSelector, response) {
         let productRestockRequestButton = $(formSelector).find(
             ".product-restock-request-button"
         );
+        $('[data-lk-stands="there"]').prop("hidden", response?.quantity <= 0);
+        $('[data-lk-stands="gone"]').prop("hidden", response?.quantity > 0);
         if (response?.quantity <= 0) {
             $(formSelector).find(".product-restock-request-section").prop("hidden", false);
             productRestockRequestButton.removeAttr("disabled");
