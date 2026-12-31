@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Review;
+use App\Services\Marketplace\ReviewsOfShops;
 use App\Traits\FileManagerTrait;
 use App\Utils\ProductManager;
 use Illuminate\Support\Str;
@@ -117,15 +118,9 @@ class ShopService
 
     public function getInhouseShopData($request): object|null
     {
-        $inhouseProductsQuery = Product::active()
-            ->with(['reviews', 'rating'])
-            ->withCount('reviews')
-            ->where('added_by', 'admin');
-
-        $inhouseProductsQuery = ProductManager::applySellerFilters($inhouseProductsQuery, $request);
-
-        $inhouseProducts = $inhouseProductsQuery->get();
-        if ($inhouseProducts->isEmpty()) {
+        $inhouseProducts = ProductManager::applySellerFilters(Product::active()->withoutGlobalScope('translate')->where('added_by', 'admin'), $request);
+        $productsCount = (clone $inhouseProducts)->count();
+        if ($productsCount === 0) {
             return null;
         }
 
@@ -136,12 +131,12 @@ class ShopService
             return null;
         }
 
-        $reviewData = Review::active()->whereIn('product_id', $inhouseProducts->pluck('id'));
+        $reviewData = Review::active()->whereIn('product_id', $inhouseProducts->select('products.id'));
         $reviewCount = $reviewData->count();
-        $positive = $reviewData->pluck('rating')->filter(fn($r) => $r >= 4)->count();
+        $positive = (clone $reviewData)->where('rating', '>=', 4)->count();
 
         $shop = getInHouseShopConfig();
-        $shop->products_count  = $inhouseProducts->count();
+        $shop->products_count  = $productsCount;
         $shop->review_count    = $reviewCount;
         $shop->average_rating  = $reviewData->avg('rating') ?? 0;
         $shop->positive_review = $reviewCount ? ($positive * 100) / $reviewCount : 0;
@@ -165,17 +160,16 @@ class ShopService
         };
     }
 
-    public static function calculateReviews($shop)
+    /** @param array{count: int, sum: int, positive: int}|null $reviews of this shop, where a page has counted them for all its shops at once */
+    public static function calculateReviews($shop, ?array $reviews = null)
     {
         $shop->orders_count = $shop->seller->orders_count ?? 0;
 
-        $reviews = $shop->seller->product->flatMap->reviews->where('status', 1);
-        $shop->average_rating = $reviews->avg('rating') ?? 0;
-        $shop->review_count = $reviews->count();
-        $shop->total_rating = $reviews->sum('rating');
-        $shop->positive_review = $shop->review_count
-            ? ($reviews->where('rating', '>=', 4)->count() * 100) / $shop->review_count
-            : 0;
+        $reviews ??= ReviewsOfShops::of(sellerIds: [$shop->seller_id])[$shop->seller_id] ?? ReviewsOfShops::NONE;
+        $shop->average_rating = $reviews['count'] ? $reviews['sum'] / $reviews['count'] : 0;
+        $shop->review_count = $reviews['count'];
+        $shop->total_rating = $reviews['sum'];
+        $shop->positive_review = $reviews['count'] ? ($reviews['positive'] * 100) / $reviews['count'] : 0;
 
         $shop->is_vacation_mode_now = checkVendorAbility(type: 'vendor', status: 'vacation_status', vendor: $shop);
 

@@ -1,6 +1,9 @@
 @use('App\Services\Catalog\LeastMargin')
 @use('App\Services\Checkout\UnitsHeldWhilePaying')
+@use('App\Services\Marketplace\ProductReview\TheChangeAsItsSellerReadsIt')
+@use('App\Services\Marketplace\ProductReview\WhatIsLookedAt')
 @php
+    $partsLookedAt = app(WhatIsLookedAt::class)->parts();
     $newProductApproval = getWebConfig('new_product_approval');
     $productWiseShippingCostApproval = getWebConfig('product_wise_shipping_cost_approval');
 @endphp
@@ -55,5 +58,14 @@
                 </label>
             </x-k.line>
         </div>
+        <fieldset class="k-lets__parts">
+            <legend>{{ translate('when_a_seller_changes_an_approved_product') }}</legend>
+            <p>{{ translate('what_you_choose_here_waits_for_you_and_the_approved_product_stays_on_sale_until_then') }} <a href="{{ route('admin.marketplace.product-changes.index') }}" target="_blank">{{ translate('changes_of_approved_products') }}</a></p>
+            <div>
+                @foreach (TheChangeAsItsSellerReadsIt::words() as $part => $label)
+                    <label><input class="visually-hidden" type="checkbox" name="{{ WhatIsLookedAt::SETTING }}[]" value="{{ $part }}" @checked(in_array($part, $partsLookedAt, true))><span>{{ $label }}</span></label>
+                @endforeach
+            </div>
+        </fieldset>
     </section>
 </div>

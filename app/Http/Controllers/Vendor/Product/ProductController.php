@@ -31,6 +31,9 @@ use App\Http\Requests\ProductUpdateRequest;
 use App\Repositories\DigitalProductPublishingHouseRepository;
 use App\Repositories\TranslationRepository;
 use App\Models\Product;
+use App\Models\ProductChange;
+use App\Services\Marketplace\ProductReview\ProductChangeReview;
+use App\Services\Marketplace\ProductReview\TheChangeAsItsSellerReadsIt;
 use App\Services\Marketplace\ProductSuspension;
 use App\Services\Catalog\PriceAsItIsMet;
 use App\Services\Catalog\ProductAtAGlance;
@@ -105,6 +108,8 @@ class ProductController extends BaseController
         private readonly ProductService                             $productService,
         private readonly AIUsageManagerService                      $AIUsageManagerService,
         private readonly DigitalProductFileService                  $digitalFiles,
+        private readonly ProductChangeReview                        $changes,
+        private readonly TheChangeAsItsSellerReadsIt                $changeAsRead,
     )
     {
     }
@@ -156,9 +161,10 @@ class ProductController extends BaseController
 
         $window = ShopWindow::of(sellerId: $vendorId);
         $whyItCameBack = WhyItCameBack::of(products: $products->getCollection());
+        $changes = $this->changeAsRead->lastOfEach($products->getCollection()->pluck('id')->all());
 
         return view('vendor-views.product.list', compact('products', 'type', 'searchValue', 'brands',
-            'categories', 'filters', 'productWiseTax', 'sorting', 'window', 'whyItCameBack'));
+            'categories', 'filters', 'productWiseTax', 'sorting', 'window', 'whyItCameBack', 'changes'));
     }
 
     private function orderOfTheGoods(Request $request): OrderOfAList
@@ -288,6 +294,12 @@ class ProductController extends BaseController
             ToastMagic::error(translate('invalid_product'));
             return redirect()->route('vendor.products.list', ['type' => 'all']);
         }
+        // The form shows what the seller asked for last, so that saving it again does not take it back.
+        $change = $this->changeAsRead->lastOf($product->id);
+        $isFilledWithTheChange = $change !== null && ($change->state === ProductChange::WAITING || request()->boolean('again'));
+        if ($isFilledWithTheChange) {
+            $product = $this->changeAsRead->product($product, $change);
+        }
         $productAuthorIds = $this->productService->getProductAuthorsInfo(product: $product)['ids'];
         $productPublishingHouseIds = $this->productService->getProductPublishingHouseInfo(product: $product)['ids'];
 
@@ -310,7 +322,7 @@ class ProductController extends BaseController
         $publishingHouseList = $this->publishingHouseRepo->getListWhere(dataLimit: 'all');
         $taxVatIds = $product?->taxVats?->pluck('tax_id')->toArray() ?? [];
         $aiRemainingCount = $this->AIUsageManagerService->getGenerateRemainingCount();
-        return view('vendor-views.product.edit', compact('product', 'categories', 'aiRemainingCount', 'brands', 'brandSetting', 'digitalProductSetting', 'colors', 'attributes', 'languages', 'defaultLanguage', 'digitalProductFileTypes', 'digitalProductAuthors', 'publishingHouseList', 'productAuthorIds', 'productPublishingHouseIds', 'productWiseTax', 'taxVats', 'taxVatIds'));
+        return view('vendor-views.product.edit', compact('product', 'change', 'isFilledWithTheChange', 'categories', 'aiRemainingCount', 'brands', 'brandSetting', 'digitalProductSetting', 'colors', 'attributes', 'languages', 'defaultLanguage', 'digitalProductFileTypes', 'digitalProductAuthors', 'publishingHouseList', 'productAuthorIds', 'productPublishingHouseIds', 'productWiseTax', 'taxVats', 'taxVatIds'));
     }
 
     public function update(ProductUpdateRequest $request, ProductService $service, string|int $id): JsonResponse|RedirectResponse
@@ -374,6 +386,15 @@ class ProductController extends BaseController
         return redirect()->route('vendor.products.view', ['id' => $product['id']]);
     }
 
+    public function takeBackTheChange(int $id): RedirectResponse
+    {
+        if ($this->changes->withdraw(productId: $id, sellerId: (int) auth('seller')->id())) {
+            ToastMagic::success(translate('the_change_was_taken_back_the_product_stays_as_customers_see_it'));
+        }
+
+        return redirect()->route('vendor.products.view', ['id' => $id]);
+    }
+
     public function updateProductImages(Request $request, ProductService $productService, int|string $id): RedirectResponse
     {
         // Scope to the owning seller: an unscoped lookup let a seller overwrite another vendor's images.
@@ -391,7 +412,7 @@ class ProductController extends BaseController
         if ($request->file('image')) {
             $updateData['thumbnail'] = $this->updateFile(
                 dir: 'product/thumbnail/',
-                oldImage: $product['thumbnail'],
+                oldImage: $this->changes->keepsThePictures() ? null : $product['thumbnail'],
                 format: 'webp',
                 image: $request['image'],
                 fileType: 'image'
@@ -575,6 +596,7 @@ class ProductController extends BaseController
 
         return view('vendor-views.product.view', compact('product', 'reviews', 'productActive', 'productColors', 'isActive', 'shopHas', 'productWiseTax', 'days', 'recently') + [
             'whyItCameBack' => WhyItCameBack::of(products: collect([$product]))[$product->id] ?? null,
+            'change' => $this->changeAsRead->lastOf($product->id),
             'isCountedByAWarehouse' => app(ProviderStockOwnership::class)->controllingProvider(productId: $product->id) !== null,
         ]);
     }
@@ -947,7 +969,7 @@ class ProductController extends BaseController
             ToastMagic::warning(translate('you_can_not_delete_all_images'));
             return back();
         }
-        if (in_array($request['image'], $service->imageNames(product: $product), true)) {
+        if (!$this->changes->keepsThePictures() && in_array($request['image'], $service->imageNames(product: $product), true)) {
             $this->deleteFile(filePath: '/product/' . $request['image']);
         }
         $imageProcessing = $service->deleteImage(request: $request, product: $product);

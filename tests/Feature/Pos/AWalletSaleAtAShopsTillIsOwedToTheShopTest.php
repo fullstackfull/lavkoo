@@ -282,8 +282,9 @@ class AWalletSaleAtAShopsTillIsOwedToTheShopTest extends ApiAddressTestCase
 
         DB::table('users')->where('id', $this->customer->id)->update(['wallet_balance' => 10000]);
         $books = [];
+        $overTheCounter = [];
         foreach (self::sales() as $name => [$till, $country, $productId, $price, $off]) {
-            $this->{$till}($country, $productId, $price, 'instant', $off);
+            $overTheCounter[$this->{$till}($country, $productId, $price, 'instant', $off)->id] = $till;
             $order = $this->{$till}($country, $productId, $price, 'delivery', $off);
             $books["{$name}, sold"] = $this->everyRowOfTheBooks();
             $this->deliverTheOrder($order);
@@ -292,7 +293,29 @@ class AWalletSaleAtAShopsTillIsOwedToTheShopTest extends ApiAddressTestCase
             $books["{$name}, cancelled"] = $this->everyRowOfTheBooks();
         }
 
-        $this->assertTheBooksAreAsTheyWereRecorded('the-books-of-a-wallet-sale-at-a-till-as-shipped', $books);
+        $this->assertTheBooksAreAsTheyWereRecorded(
+            'the-books-of-a-wallet-sale-at-a-till-as-shipped',
+            array_map(fn (array $written): array => $this->beforeTheAppNotedTheFirstDayOfItsReturns($written, $overTheCounter), $books),
+        );
+    }
+
+    /**
+     * The books were recorded when the till of the app did not note the first day of the returns of a sale over the counter. That is the only difference: it is
+     * asserted here and then taken back, and every other field is held to the record.
+     *
+     * @param array<string, list<array<string, string>>> $books
+     * @param array<int, string> $overTheCounter the till of each sale over the counter, by its order
+     */
+    private function beforeTheAppNotedTheFirstDayOfItsReturns(array $books, array $overTheCounter): array
+    {
+        foreach ($books['order_details'] as $row => $line) {
+            if (($overTheCounter[(int) $line['order_id']] ?? self::PANEL) !== self::PANEL) {
+                $this->assertSame('2026-12-10 09:00:00', $line['refund_started_at']);
+                unset($books['order_details'][$row]['refund_started_at']);
+            }
+        }
+
+        return $books;
     }
 
     // ---- the journey -----------------------------------------------------------------------------------------------------------------

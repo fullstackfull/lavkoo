@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Marketplace;
 
 use App\Http\Controllers\BaseController;
+use App\Models\Attribute;
 use App\Models\Category;
 use App\Models\CategoryGovernance;
 use App\Services\AuditLogger;
@@ -38,6 +39,7 @@ class CategoryGovernanceController extends BaseController
         return view('admin-views.marketplace.category-governance', [
             'categories' => $categories,
             'governance' => $governance,
+            'attributes' => Schema::hasTable('attributes') ? Attribute::query()->orderBy('name')->get() : collect(),
             'globalReturnDays' => (int) (getWebConfig(name: 'refund_day_limit') ?? 0),
         ]);
     }
@@ -48,22 +50,23 @@ class CategoryGovernanceController extends BaseController
             'category_id' => 'required|integer',
             'return_window_days' => 'nullable|integer|min:0|max:3650',
             'tax_class' => 'nullable|string|max:60',
-            'required_attributes' => 'nullable|string|max:2000',
+            'required_attributes' => 'nullable|array',
+            'required_attributes.*' => 'integer|exists:attributes,id',
             'requires_moderation' => 'nullable|boolean',
             'shipping_restricted' => 'nullable|boolean',
             'restriction_note' => 'nullable|string|max:512',
         ]);
 
-        // Required attributes arrive as a comma-separated list; store the trimmed, non-empty keys.
-        $attributes = array_values(array_filter(array_map('trim', explode(',', $validated['required_attributes'] ?? ''))));
+        $attributes = array_values(array_unique(array_map(intval(...), $validated['required_attributes'] ?? [])));
+        $before = $this->rulesOf(rules: CategoryGovernance::query()->where('category_id', $validated['category_id'])->first());
 
-        CategoryGovernance::updateOrCreate(
+        $rules = CategoryGovernance::updateOrCreate(
             ['category_id' => $validated['category_id']],
             [
                 // An empty return-window field means "inherit" — stored as null, not 0, so the
                 // resolver falls back to the global rather than reading it as "no returns".
                 'return_window_days' => ($validated['return_window_days'] === null || $validated['return_window_days'] === '') ? null : (int) $validated['return_window_days'],
-                'tax_class' => $validated['tax_class'] ?: null,
+                'tax_class' => ($validated['tax_class'] ?? null) ?: null,
                 'required_attributes' => $attributes ?: null,
                 'requires_moderation' => (bool) ($validated['requires_moderation'] ?? false),
                 'shipping_restricted' => (bool) ($validated['shipping_restricted'] ?? false),
@@ -77,11 +80,18 @@ class CategoryGovernanceController extends BaseController
         $this->audit->record(
             action: 'category.governance_updated',
             subject: ['type' => 'category', 'id' => $validated['category_id']],
-            after: ['return_window_days' => $validated['return_window_days'], 'requires_moderation' => (bool) ($validated['requires_moderation'] ?? false)],
+            before: $before,
+            after: $this->rulesOf(rules: $rules),
         );
 
         ToastMagic::success(translate('category_governance_updated'));
 
         return back();
+    }
+
+    /** @return array<string, mixed>|null */
+    private function rulesOf(?CategoryGovernance $rules): ?array
+    {
+        return $rules?->only(['return_window_days', 'tax_class', 'required_attributes', 'requires_moderation', 'shipping_restricted', 'restriction_note']);
     }
 }

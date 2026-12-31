@@ -165,6 +165,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'legacy_seller_approved' => EnsureLegacySellerTokenIsApproved::class,
             // Enforced on the route, never by hiding a menu item.
             'seller_can' => \App\Http\Middleware\EnsureSellerPermission::class,
+            // Leads the owner of a shop to the words they sell under when the owner of the platform wants them agreed to again.
+            'seller_agrees' => \App\Http\Middleware\AskASellerToAgreeAgain::class,
             'seller_owner' => \App\Http\Middleware\EnsureSellerIsOwner::class,
             // Any person of the shop while each has phones of their own, and the owner alone while the shop has one.
             'seller_phone' => \App\Http\Middleware\EnsureSellerMayRegisterAPhone::class,

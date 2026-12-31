@@ -2,9 +2,11 @@
 
 namespace App\Services\Marketplace;
 
+use App\Exceptions\AProductLacksWhatItsCategoryAsksForException;
 use App\Models\Product;
 use App\Models\ProductModerationEvent;
 use App\Services\AuditLogger;
+use App\Services\Catalog\WhatACategoryAsksOfAProduct;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -43,12 +45,19 @@ class ProductModerationService
         'prohibited_item', 'poor_description', 'other',
     ];
 
-    public function __construct(private readonly AuditLogger $audit, private readonly ProductSuspension $suspension)
+    public function __construct(private readonly AuditLogger $audit, private readonly ProductSuspension $suspension, private readonly WhatACategoryAsksOfAProduct $categoryAsks)
     {
     }
 
+    /** @throws AProductLacksWhatItsCategoryAsksForException while the product lacks an attribute its category asks for */
     public function approve(int|string $productId, ?string $note = null): ?ProductModerationEvent
     {
+        $product = Schema::hasTable('products') ? Product::query()->find($productId) : null;
+        $missing = $product === null || (int) $product->request_status === 1 ? [] : $this->categoryAsks->missingOn(product: $product);
+        if ($missing !== []) {
+            throw new AProductLacksWhatItsCategoryAsksForException(missing: $missing);
+        }
+
         return $this->decide($productId, self::ACTION_APPROVED, newRequestStatus: 1, suspended: false, note: $note);
     }
 
@@ -159,13 +168,17 @@ class ProductModerationService
         $skipped = 0;
 
         foreach (array_unique($productIds) as $productId) {
-            $event = match ($action) {
-                self::ACTION_APPROVED => $this->approve($productId, $note),
-                self::ACTION_REJECTED => $this->reject($productId, $reasonCodes, $note),
-                self::ACTION_NEEDS_CHANGES => $this->needsChanges($productId, $reasonCodes, $note),
-                self::ACTION_SUSPENDED => $this->suspend($productId, $reasonCodes, $note),
-                default => null,
-            };
+            try {
+                $event = match ($action) {
+                    self::ACTION_APPROVED => $this->approve($productId, $note),
+                    self::ACTION_REJECTED => $this->reject($productId, $reasonCodes, $note),
+                    self::ACTION_NEEDS_CHANGES => $this->needsChanges($productId, $reasonCodes, $note),
+                    self::ACTION_SUSPENDED => $this->suspend($productId, $reasonCodes, $note),
+                    default => null,
+                };
+            } catch (AProductLacksWhatItsCategoryAsksForException) {
+                $event = null;
+            }
 
             $event ? $processed++ : $skipped++;
         }

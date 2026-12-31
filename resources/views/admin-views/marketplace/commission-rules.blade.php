@@ -3,6 +3,7 @@
 @section('title', translate('commission_rules'))
 
 @section('content')
+    <x-k.area name="supply" script />
     <x-k.area name="trade" script />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('commission_rules')" :subtitle="translate('the_first_rule_from_the_top_that_fits_is_taken')">
@@ -11,6 +12,9 @@
             </x-slot:actions>
         </x-k.page-header>
 
+        @php($isProved = app(\App\Services\Staff\AdminStepUp::class)->isRequired()
+            || app(\App\Services\Approvals\SecondApprover::class)->mayAskFor(action: \App\Services\Approvals\GuardedAction::CommissionRate))
+        @php($toTheSwitch = \App\Utils\Helpers::module_permission_check('system_settings') ? route('admin.settings.policies.group', ['group' => 'money']) . '#' . \App\Services\Money\MoneyRules::A_CATEGORY_RULE_REACHES_BENEATH . '_label' : null)
         <div class="k-rulebook">
             <section>
                 <ol class="k-ladder">
@@ -22,6 +26,18 @@
                         <p class="k-rung__said"><b>{{ translate('if_no_rule_fits') }}</b> {{ translate('the_rate_of_the_shop_itself_counts_or_the_rate_for_all') }}</p>
                     </li>
                 </ol>
+                @if ($beneath->isNotEmpty())
+                    <h2 class="k-title">{{ translate('rules_that_do_not_count_yet') }} <span class="k-num">({{ $beneath->count() }})</span></h2>
+                    <x-k.word tone="warning">
+                        {{ translate('these_rules_are_for_subcategories_and_take_nothing_until_you_let_the_rule_of_a_category_hold_for_all_beneath_it') }}
+                        @if ($toTheSwitch)<a href="{{ $toTheSwitch }}">{{ translate('go_to_the_switch') }}</a>@endif
+                    </x-k.word>
+                    <ol class="k-ladder is-resting">
+                        @foreach ($beneath as $rule)
+                            @include('admin-views.marketplace.partials._rung', ['isTaken' => false])
+                        @endforeach
+                    </ol>
+                @endif
                 @if ($resting->isNotEmpty())
                     <h2 class="k-title">{{ translate('rules_that_rest') }}</h2>
                     <ol class="k-ladder is-resting">
@@ -38,9 +54,9 @@
                     <x-k.field :label="translate('commissionable_amount')" for="preview-amount">
                         <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="preview_amount" id="preview-amount" value="{{ $preview['input']['preview_amount'] ?? '' }}" class="form-control" min="0" required>
                     </x-k.field>
-                    <x-k.field :label="translate('product_id')" for="preview-product"><input type="number" name="preview_product_id" id="preview-product" value="{{ $preview['input']['preview_product_id'] ?? '' }}" class="form-control" min="1"></x-k.field>
-                    <x-k.field :label="translate('seller_id')" for="preview-seller"><input type="number" name="preview_seller_id" id="preview-seller" value="{{ $preview['input']['preview_seller_id'] ?? '' }}" class="form-control" min="1"></x-k.field>
-                    <x-k.field :label="translate('category_id')" for="preview-category"><input type="number" name="preview_category_id" id="preview-category" value="{{ $preview['input']['preview_category_id'] ?? '' }}" class="form-control" min="1"></x-k.field>
+                    @foreach (['product' => 'preview_product_id', 'vendor' => 'preview_seller_id', 'category' => 'preview_category_id'] as $scope => $field)
+                        @include('admin-views.marketplace.partials._what-a-rule-is-for', ['id' => 'preview-' . $scope, 'name' => $field, 'label' => translate($scope), 'value' => $preview['input'][$field] ?? ''])
+                    @endforeach
                     <button class="k-btn k-btn--secondary">{{ translate('work_it_out') }}</button>
                 </form>
                 @if ($preview)
@@ -76,7 +92,15 @@
                         <option value="{{ $scope }}" @selected(old('scope_type') === $scope)>{{ translate($scope) }}</option>
                     @endforeach
                 </select>
-                <x-k.field class="k-newrule__which" :label="translate('its_number')" for="rule-scope-id"><input type="number" name="scope_id" id="rule-scope-id" class="form-control" min="1" value="{{ old('scope_id') }}"></x-k.field>
+                @foreach (['category', 'vendor', 'product'] as $scope)
+                    <div class="k-newrule__which is-{{ $scope }}">
+                        @if ($scope === 'category' && !$reachesBeneath)
+                            <p class="k-field__hint mb-2">{{ translate('a_rule_of_a_subcategory_takes_nothing_yet') }} @if ($toTheSwitch)<a href="{{ $toTheSwitch }}">{{ translate('go_to_the_switch') }}</a>@endif</p>
+                        @endif
+                        @include('admin-views.marketplace.partials._what-a-rule-is-for', ['id' => 'rule-' . $scope, 'name' => 'scope[' . $scope . ']', 'label' => translate('which_one'), 'value' => old('scope.' . $scope)])
+                    </div>
+                @endforeach
+                @error('scope_id')<p class="k-field__error" role="alert">{{ $message }}</p>@enderror
             </fieldset>
             <fieldset class="k-newrule__part">
                 <legend id="rate-name">{{ translate('how_much_it_takes') }}</legend>
@@ -103,6 +127,7 @@
             </div>
             <x-k.field :label="translate('priority')" for="rule-priority" :hint="translate('the_higher_number_is_read_first')"><input type="number" name="priority" id="rule-priority" class="form-control" min="0" value="{{ old('priority', '10') }}"></x-k.field>
             <label class="k-yesno" for="is_active"><b>{{ translate('active') }}</b><input type="checkbox" name="is_active" value="1" class="k-switch" id="is_active" @checked(! session()->hasOldInput() || old('is_active'))></label>
+            <x-k.step-up id="rule-new" action="commission_rate" />
             <button class="k-btn k-btn--primary">{{ translate('save') }}</button>
         </form>
     </div>

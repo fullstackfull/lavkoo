@@ -28,6 +28,8 @@ use RuntimeException;
  */
 trait BuildsOrderMoneyRowCurrency
 {
+    use BuildsWhatAHandedOverSaleBooks;
+
     /** The seller whose till places a sale, and whose id an edited line is saved under. */
     private const TILL_SELLER = 1;
 
@@ -112,7 +114,10 @@ trait BuildsOrderMoneyRowCurrency
         if (!Schema::hasColumn('order_details', 'refund_request')) {
             Schema::table('order_details', function (Blueprint $table): void {
                 $table->integer('refund_request')->default(0);
-                $table->timestamp('refund_started_at')->nullable();
+                // A till's world that books a handed-over sale has this one already.
+                if (!Schema::hasColumn('order_details', 'refund_started_at')) {
+                    $table->timestamp('refund_started_at')->nullable();
+                }
                 // 1, as the real column defaults: a line of a placed order has already taken its stock, and
                 // the delivery route's conditional flip is written to find it that way. Defaulting it to 0
                 // would send that route down the branch that takes the stock a second time.
@@ -363,6 +368,8 @@ trait BuildsOrderMoneyRowCurrency
         // this world builds is the platform's in-house one, which the till rightly refuses, so the line's product is put in the till's own
         // hands here rather than weakening the rule that refuses it.
         $this->giveTheTillItsOwnStock(productId: $productId);
+        // What is handed over at the counter is booked with the sale.
+        $this->createWhatAHandedOverSaleBooks();
 
         $request = Request::create('/api/v3/seller/pos/place-order', 'POST', [], [], [], ['CONTENT_TYPE' => 'application/json'], (string) json_encode($input));
         $request['seller'] = (new Seller())->forceFill(['id' => self::TILL_SELLER]);

@@ -11,6 +11,7 @@ use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Enums\GlobalConstant;
 use App\Http\Requests\Admin\DeepLinkRequest;
 use App\Http\Requests\Admin\ProductSettingsUpdateRequest;
+use App\Services\Marketplace\ProductReview\WhatIsLookedAt;
 use App\Services\DeepLink\AppLinkService;
 use App\Services\DeepLink\AssociationFileWriter;
 use App\Services\SettingService;
@@ -456,6 +457,7 @@ class BusinessSettingsController extends BaseController
         $this->businessSettingRepo->updateOrInsert(type: 'product_brand', value: $request->get('product_brand', 0));
         $this->businessSettingRepo->updateOrInsert(type: 'digital_product', value: $request->get('digital_product', 0));
         $this->businessSettingRepo->updateOrInsert(type: 'new_product_approval', value: $request->get('new_product_approval', 0));
+        WhatIsLookedAt::choose($request->array(WhatIsLookedAt::SETTING));
         $this->businessSettingRepo->updateOrInsert(type: 'product_wise_shipping_cost_approval', value: $request->get('product_wise_shipping_cost_approval', 0));
 
         $this->businessSettingRepo->updateOrInsert(type: 'product_live_viewers_status', value: $request->get('product_live_viewers_status', 0));

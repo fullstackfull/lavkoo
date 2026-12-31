@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsWalletCheckoutWorld;
+use Tests\Support\BuildsWhatAHandedOverSaleBooks;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
 
@@ -28,6 +29,7 @@ use Tests\TestCase;
 class WalletCurrencyConsistencyTest extends TestCase
 {
     use BuildsWalletCheckoutWorld;
+    use BuildsWhatAHandedOverSaleBooks;
     use RestoresLanguageFiles;
 
     protected function setUp(): void
@@ -37,6 +39,7 @@ class WalletCurrencyConsistencyTest extends TestCase
         $this->rememberLanguageFiles();
         Http::preventStrayRequests();
         $this->buildWalletCheckoutWorld();
+        $this->createWhatAHandedOverSaleBooks();
     }
 
     protected function tearDown(): void

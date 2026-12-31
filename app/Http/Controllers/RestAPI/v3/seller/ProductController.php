@@ -25,6 +25,7 @@ use App\Models\FlashDealProduct;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\Product;
+use App\Models\ProductChange;
 use App\Models\ProductSeo;
 use App\Models\PublishingHouse;
 use App\Models\Review;
@@ -34,6 +35,9 @@ use App\Models\Tag;
 use App\Models\Translation;
 use App\Rules\StoredFileNames;
 use App\Repositories\DigitalProductPublishingHouseRepository;
+use App\Services\Marketplace\ProductReview\ProductChangeReview;
+use App\Services\Marketplace\ProductReview\TheChangeAsItsSellerReadsIt;
+use App\Services\Marketplace\ProductReview\WhatIsLookedAt;
 use App\Services\Marketplace\ProductSuspension;
 use App\Services\Catalogue\PriceFilter;
 use App\Services\Catalogue\PostedProductFigures;
@@ -62,6 +66,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -74,6 +79,7 @@ use App\Services\Catalog\TheVariantsASellerFormPosts;
 use App\Services\Catalog\TheDiscountAProductFormPosts;
 use App\Services\Catalog\TheLocaleListAProductFormPosts;
 use App\Services\Catalog\ProductVariantSku;
+use App\Services\Catalog\WhatACategoryAsksOfAProduct;
 use App\Services\Catalog\UploadsAnInstallationWillTake;
 
 class ProductController extends Controller
@@ -100,6 +106,8 @@ class ProductController extends Controller
         private readonly DigitalProductFileService                 $digitalFiles,
         private readonly TheVariantsASellerFormPosts               $sellerFormVariants,
         private readonly ProductMoneyUnit                          $moneyUnit,
+        private readonly ProductChangeReview                       $changes,
+        private readonly TheChangeAsItsSellerReadsIt               $changeAsRead,
     )
     {
     }
@@ -167,6 +175,7 @@ class ProductController extends Controller
                     ->orderByDesc('reviews_count');
             })
             ->orderBy('id', 'DESC')->get();
+        $this->withTheirChanges($products);
         return response()->json($products, 200);
     }
 
@@ -427,6 +436,7 @@ class ProductController extends Controller
             return $product;
         });
 
+        $this->withTheirChanges($products->getCollection());
         $productsFinal = Helpers::product_data_formatting($products->items(), true);
 
         return response()->json([
@@ -475,6 +485,7 @@ class ProductController extends Controller
         ->withCount('reviews'), $id);
 
         if (isset($product)) {
+            $this->withTheirChanges(collect([$product]));
             $product = Helpers::product_data_formatting($this->withItsCurrency(product: $product), false);
         }
         return response()->json($product, 200);
@@ -485,6 +496,7 @@ class ProductController extends Controller
         $product = $this->productOfThisShop($request, Product::query(), $id);
         $productImage = [];
         if (isset($product)) {
+            $product = $this->asItsFormWantsIt($request, $product);
             $productImage = [
                 'images' => json_decode($product->images),
                 'color_image' => json_decode($product->color_image),
@@ -666,6 +678,7 @@ class ProductController extends Controller
         ]);
 
         app(ProductVariantSku::class)->guard(validator: $validator, request: $request, country: $codeScope->countryOfNewProduct(addedBy: 'seller'));
+        app(WhatACategoryAsksOfAProduct::class)->guard(validator: $validator, request: $request);
 
         $validator->after($this->brandClaimGuard($request, $seller));
         $validator->after($this->marketGuard());
@@ -799,7 +812,7 @@ class ProductController extends Controller
 
             'video_provider' => 'youtube',
             'video_url' => $request['video_url'],
-            'request_status' => getWebConfig(name: 'new_product_approval') == 1 ? 0 : 1,
+            'request_status' => app(WhatIsLookedAt::class)->firstState([$request['category_id'], $request['sub_category_id'], $request['sub_sub_category_id']], (int) $seller['id']),
             'status' => 0,
             'shipping_cost' => $request['product_type'] == 'physical' ? $this->amountAsStored(typed: $request['shipping_cost']) : 0,
             'multiply_qty' => ($request['product_type'] == 'physical') ? ($request['multiplyQTY'] == 1 ? 1 : 0) : 0,
@@ -985,7 +998,9 @@ class ProductController extends Controller
             return $this->productNotFound();
         }
 
+        $product = $this->asItsFormWantsIt($request, $product);
         $stored = $this->theNameAndTheDetailsAsStored(product: $product);
+        $this->withTheirChanges(collect([$product]));
         ShelfAsTheFormOpened::remember(product: $product, sellerId: $request->seller->id);
 
         return response()->json(array_merge(Helpers::product_data_formatting($this->withItsCurrency(product: $product))->toArray(), $stored), 200);
@@ -1051,6 +1066,7 @@ class ProductController extends Controller
         ]);
 
         app(ProductVariantSku::class)->guard(validator: $validator, request: $request, country: $codeScope->countryOfProduct($product), ignoreProductId: (int) $product->id);
+        app(WhatACategoryAsksOfAProduct::class)->guard(validator: $validator, request: $request, productId: (int) $product->id);
 
         $validator->after($this->brandClaimGuard($request, $seller));
         $validator->after(static function (ValidatorInstance $validator) use ($product, $request): void {
@@ -1722,6 +1738,30 @@ class ProductController extends Controller
 
     }
 
+    public function takeBackTheChange(Request $request, int $id): JsonResponse
+    {
+        return $this->changes->withdraw(productId: $id, sellerId: (int) $request->seller->id)
+            ? response()->json(['message' => translate('the_change_was_taken_back_the_product_stays_as_customers_see_it')])
+            : $this->recordNotFound(code: 'product', message: 'product_not_found');
+    }
+
+    /** A form goes on from what its seller wrote last. An app that knows of a waiting change asks for the product `as=asked`; every other gets it as it is on sale. */
+    private function asItsFormWantsIt(Request $request, Product $product): Product
+    {
+        $change = $request->input('as') === 'asked' ? $this->changeAsRead->lastOf($product->id) : null;
+
+        return $change?->state === ProductChange::WAITING ? $this->changeAsRead->product(product: $product, change: $change) : $product;
+    }
+
+    /** Tells of each product what its seller asked to change and what was answered; null where nothing is open. */
+    private function withTheirChanges(Collection $products): void
+    {
+        $changes = $this->changeAsRead->lastOfEach($products->pluck('id')->all());
+        foreach ($products as $product) {
+            $product->waiting_change = isset($changes[$product->id]) ? $this->changeAsRead->of($changes[$product->id]) : null;
+        }
+    }
+
     public function deleteImage(Request $request):JsonResponse
     {
         // Scoped to the seller asking AND to their markets. Found by id alone, this deleted images from any seller's
@@ -1751,7 +1791,7 @@ class ProductController extends Controller
                         'storage' => $img?->storage ?? 'public',
                     ];
                 } else {
-                    if (is_string($img->image_name ?? null)) {
+                    if (is_string($img->image_name ?? null) && !$this->changes->keepsThePictures()) {
                         $this->deleteFile('/product/' . $img->image_name);
                     }
                     if ($img->color != null) {
@@ -1768,7 +1808,7 @@ class ProductController extends Controller
             $imageName = $image->image_name ?? $image;
             if ($imageName !== $request['name']) {
                 array_push($array, $image);
-            } else {
+            } elseif (!$this->changes->keepsThePictures()) {
                 $this->deleteFile('/product/' . $imageName);
             }
         }

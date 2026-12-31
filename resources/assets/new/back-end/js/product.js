@@ -201,6 +201,9 @@ $(".update-status").on("click", function () {
                         }
                     }, 2000)
                 },
+                error: function (response) {
+                    toastMagic.error(response.responseJSON?.message ?? response.statusText);
+                },
             });
         }
     });

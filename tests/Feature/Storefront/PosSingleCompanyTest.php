@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Schema;
 use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\BuildsStorefrontCart;
 use Tests\Support\BuildsStorefrontCatalog;
+use Tests\Support\BuildsWhatAHandedOverSaleBooks;
 
 /**
  * A point-of-sale checkout is a checkout: one order names one country and one selling company there too (D1-02). The three tills bypass
@@ -30,6 +31,7 @@ class PosSingleCompanyTest extends ApiAddressTestCase
 {
     use BuildsStorefrontCart;
     use BuildsStorefrontCatalog;
+    use BuildsWhatAHandedOverSaleBooks;
 
     private const SELLER_ID = 5;
 
@@ -40,6 +42,7 @@ class PosSingleCompanyTest extends ApiAddressTestCase
         parent::setUp();
 
         $this->buildStorefrontCartWorld();
+        $this->createWhatAHandedOverSaleBooks();
         $this->seedTwoCountries();
         $this->ownTheProductsBy(self::SELLER_ID);
     }
@@ -109,6 +112,7 @@ class PosSingleCompanyTest extends ApiAddressTestCase
     private function sellAtTheAdminTill(array $lines, float $amount, string $paymentType = 'cash', string $tillCustomer = 'walking-customer-1')
     {
         $this->tillHolds($lines, $tillCustomer);
+        $this->signInAtTheTillOf(tillClass: AdminPOSOrderController::class, sellerId: self::SELLER_ID);
 
         return app(AdminPOSOrderController::class)->placeOrder(Request::create('/admin/pos/order-place', 'POST', [
             'amount' => $amount, 'fulfillment' => 'instant', 'type' => $paymentType, 'paid_amount' => $amount,

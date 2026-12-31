@@ -3,6 +3,8 @@
 @section('title', translate('performance'))
 
 @php
+    use App\Services\Marketplace\WhatATierBrings;
+
     $pct = fn ($v) => percentInFigures(figure: number_format(((float) $v) * 100, 1));
     [$scene, $verdict, $why] = match ($marks['tier']) {
         'good' => ['star', translate('your_shop_is_doing_well'), translate('every_mark_stands_in_its_good_zone')],
@@ -36,6 +38,9 @@
             <div>
                 <h2>{{ $verdict }}</h2>
                 <p>{{ $why }}</p>
+                @if ($brings['newProducts'] === WhatATierBrings::LOOKED_AT)<p><b>{{ translate('until_your_marks_are_better_every_new_product_is_looked_at_before_it_is_on_sale') }}</b></p>@endif
+                @if ($brings['newProducts'] === WhatATierBrings::NONE)<p><b>{{ translate('the_platform_takes_no_new_products_of_your_shop_until_its_marks_are_better') }}</b></p>@endif
+                @if ($brings['days'] > 0)<p>{{ translate('days_an_earning_is_held_until_your_marks_are_better') }}: <b class="k-num">{{ $brings['days'] }}</b></p>@endif
             </div>
         </section>
 

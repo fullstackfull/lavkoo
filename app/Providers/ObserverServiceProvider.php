@@ -11,6 +11,7 @@ use App\Models\Admin;
 use App\Models\AdminRole;
 use App\Models\ApprovalRequest;
 use App\Models\Banner;
+use App\Models\CommissionRule;
 use App\Models\Coupon;
 use App\Models\DealOfTheDay;
 use App\Models\FeatureDeal;
@@ -100,7 +101,7 @@ class ObserverServiceProvider extends ServiceProvider
             Coupon::class, FlashDeal::class, DealOfTheDay::class, FeatureDeal::class,
             Banner::class, MostDemanded::class, StockClearanceSetup::class,
             OfflinePaymentMethod::class, WithdrawalMethod::class, PaymentGatewayAccount::class,
-            AdminRole::class, Admin::class,
+            AdminRole::class, Admin::class, CommissionRule::class,
         ] as $audited) {
             $audited::observe(AuditTrailObserver::class);
         }

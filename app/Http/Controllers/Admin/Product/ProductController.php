@@ -25,7 +25,7 @@ use App\Contracts\Repositories\TranslationRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Contracts\Repositories\WishlistRepositoryInterface;
 use App\Enums\PagedList;
-use App\Events\ProductRequestStatusUpdateEvent;
+use App\Exceptions\AProductLacksWhatItsCategoryAsksForException;
 use App\Exports\ProductListExport;
 use App\Exports\RestockProductListExport;
 use App\Http\Controllers\BaseController;
@@ -46,7 +46,7 @@ use App\Services\Catalog\ProductShelf;
 use App\Services\DigitalProductFileService;
 use App\Services\Fulfillment\ProductFormProviderSelection;
 use App\Services\Fulfillment\ProviderStockOwnership;
-use App\Services\Notification\SellerPhones;
+use App\Services\Marketplace\ProductReview\TheSellerOfAProduct;
 use App\Services\Panel\OrderOfAList;
 use App\Services\ProductBarcodeSheetService;
 use App\Services\ProductService;
@@ -124,7 +124,7 @@ class ProductController extends BaseController
         private readonly ProductService                             $productService,
         private readonly DigitalProductFileService                  $digitalFiles,
         private readonly ProductCopyToCountry                       $productCopyToCountry,
-        private readonly SellerPhones                               $sellerPhones,
+        private readonly TheSellerOfAProduct                        $sellerOfAProduct,
     )
     {
         $this->middleware(ScopeProductsToStaffCountries::class);
@@ -1192,7 +1192,7 @@ class ProductController extends BaseController
         ];
         $this->productRepo->update(id: $request['id'], data: $dataArray);
         $product = $this->productRepo->getFirstWhereWithoutGlobalScope(params: ['id' => $request['id']]);
-        $this->tellTheShopAboutItsProduct(product: $product, key: 'product_request_rejected_message');
+        $this->sellerOfAProduct->tell(product: $product, key: TheSellerOfAProduct::REJECTED);
         return response()->json(['message' => translate('product_request_denied') . '.']);
     }
 
@@ -1201,23 +1201,15 @@ class ProductController extends BaseController
         $product = $this->productRepo->getFirstWhereWithoutGlobalScope(params: ['id' => $request['id']]);
         $isWaiting = (int) $product['request_status'] === 0;
         // An approval ends a suspension and is written down, like the one of the moderation. A shop without its table approves as before.
-        if (!$isWaiting || app(ProductModerationService::class)->approve(productId: $product['id']) === null) {
-            $this->productRepo->update(id: $request['id'], data: ['request_status' => (int) $isWaiting]);
+        try {
+            if (!$isWaiting || app(ProductModerationService::class)->approve(productId: $product['id']) === null) {
+                $this->productRepo->update(id: $request['id'], data: ['request_status' => (int) $isWaiting]);
+            }
+        } catch (AProductLacksWhatItsCategoryAsksForException $lacks) {
+            return response()->json(['message' => $lacks->getMessage(), 'refused' => true], 422);
         }
-        $this->tellTheShopAboutItsProduct(product: $product, key: 'product_request_approved_message');
+        $this->sellerOfAProduct->tell(product: $product, key: TheSellerOfAProduct::APPROVED);
         return response()->json(['message' => translate('product_request_approved') . '.']);
-    }
-
-    private function tellTheShopAboutItsProduct(object $product, string $key): void
-    {
-        $vendor = $this->sellerRepo->getFirstWhere(params: ['id' => $product['user_id']]);
-
-        foreach ($this->sellerPhones->ofProduct(seller: $vendor, product: $product) as $phone) {
-            $this->sellerPhones->inTheLanguageOf(
-                phone: $phone,
-                send: fn () => ProductRequestStatusUpdateEvent::dispatch($key, 'seller', $phone->language ?? getDefaultLanguage(), $phone->token),
-            );
-        }
     }
 
     public function getSearchedProductsView(Request $request): JsonResponse

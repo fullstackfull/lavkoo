@@ -17,6 +17,7 @@ use App\Http\Requests\Concerns\RefusesWhatBothProductFormsRefuse;
 use App\Services\Catalog\CostOfTheGoods;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Catalog\ProductVariantSku;
+use App\Services\Catalog\WhatACategoryAsksOfAProduct;
 use App\Services\Catalogue\PostedProductFigures;
 use App\Services\Marketplace\ShelfCountedByHand;
 
@@ -81,13 +82,13 @@ class ProductUpdateRequest extends FormRequest
                 'max:20',
                 $codeScope->uniqueRuleForCode(country: $country, ignoreProductId: $product->id),
             ],
-            // The barcode comes off a box, not from us: optional, and unique inside the product's country, so
-            // two products of one country can never answer the same scan.
+            // The barcode comes off a box, not from us: optional, and unique inside the shop in the product's country, so
+            // two products of one till can never answer the same scan.
             'barcode' => [
                 'nullable',
                 'regex:/^[a-zA-Z0-9\-]+$/',
                 'max:64',
-                $codeScope->uniqueRuleForBarcode(country: $country, ignoreProductId: $product->id),
+                $codeScope->uniqueRuleForBarcodeInTheShop(country: $country, ignoreProductId: $product->id, sellerId: $product->added_by === 'seller' ? (int) $product->user_id : null),
             ],
             CostOfTheGoods::FIELD => CostOfTheGoods::RULE,
             'video_url' => 'nullable|url',
@@ -140,6 +141,7 @@ class ProductUpdateRequest extends FormRequest
             function (Validator $validator) {
                 $this->validateBrandEntitlement($validator);
                 $this->refuseVariantSkusAlreadyInUse($validator);
+                app(WhatACategoryAsksOfAProduct::class)->refuse(validator: $validator, request: $this, productId: (int) $this->route('id'));
 
                 $this->refuseADescriptionThatIsOnlyMarkup($validator);
 

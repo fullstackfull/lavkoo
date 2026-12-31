@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Services\Marketplace\ReviewsOfShops;
 use App\Services\Analytics\Analytics;
 use App\Contracts\Repositories\OrderDetailRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
@@ -106,24 +107,9 @@ class ProductDetailsController extends Controller
                 offset: 1
             );
 
-            if ($product['added_by'] == 'seller') {
-                $productsForReview = $this->productRepo->getWebListWithScope(
-                    scope: 'active',
-                    filters: ['added_by' => $product['added_by'], 'seller_id' => $product['user_id']],
-                    withCount: ['reviews' => 'reviews']
-                );
-            } else {
-                $productsForReview = $this->productRepo->getWebListWithScope(
-                    scope: 'active',
-                    filters: ['added_by' => 'in_house', 'seller_id' => $product['user_id']],
-                    withCount: ['reviews' => 'reviews']
-                );
-            }
-
-            $totalReviews = 0;
-            foreach ($productsForReview as $item) {
-                $totalReviews += $item->reviews_count;
-            }
+            $beside = ReviewsOfShops::besideAProduct(product: $product);
+            $totalReviews = $beside['reviews'];
+            $productsOfTheShop = $beside['products'];
             $countOrder = $this->orderDetailRepo->getListWhereCount(filters: ['product_id' => $product['id']]);
             $countWishlist = $this->wishlistRepo->getListWhereCount(filters: ['product_id' => $product['id']]);
             $relatedProducts = $this->productRepo->getWebListWithScope(
@@ -140,7 +126,7 @@ class ProductDetailsController extends Controller
             $previewFileInfo = getFileInfoFromURL(url: $product?->preview_file_full_url['path']);
 
             return view(VIEW_FILE_NAMES['products_details'], compact('product', 'initialProductConfig', 'initialProductQuantity','initialProductPrice','countWishlist', 'countOrder', 'relatedProducts',
-                'dealOfTheDay', 'currentDate', 'overallRating', 'wishlistStatus', 'productReviews', 'rating', 'totalReviews', 'productsForReview', 'moreProductFromSeller', 'decimalPointSettings', 'previewFileInfo', 'productAuthorsInfo', 'productPublishingHouseInfo', 'firstVariationQuantity', 'productDetailsMeta'));
+                'dealOfTheDay', 'currentDate', 'overallRating', 'wishlistStatus', 'productReviews', 'rating', 'totalReviews', 'productsOfTheShop', 'moreProductFromSeller', 'decimalPointSettings', 'previewFileInfo', 'productAuthorsInfo', 'productPublishingHouseInfo', 'firstVariationQuantity', 'productDetailsMeta'));
         }
 
         Toastr::error(translate('not_found'));

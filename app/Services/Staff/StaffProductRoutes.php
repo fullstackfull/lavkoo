@@ -2,6 +2,7 @@
 
 namespace App\Services\Staff;
 
+use App\Http\Controllers\Admin\Marketplace\ProductChangeController;
 use App\Http\Controllers\Admin\Marketplace\ProductModerationController;
 use App\Http\Controllers\Admin\Shipping\ProductDestinationPermissionController;
 use App\Http\Controllers\Admin\Product\ProductController;
@@ -84,6 +85,12 @@ final class StaffProductRoutes
             'history' => 'route:productId',
             'moderate' => 'input:product_id',
             'bulk' => 'inputs:product_ids',
+        ],
+        ProductChangeController::class => [
+            'index' => 'list',
+            'show' => 'route:product',
+            'accept' => 'route:product',
+            'refuse' => 'route:product',
         ],
         ProductDestinationPermissionController::class => [
             // Which countries a product may be shipped to, and on whose authority (H1-03, H1-04). An employee restricted to some
