@@ -3,6 +3,7 @@
 namespace Tests\Feature\StaffScope;
 
 use App\Http\Controllers\Admin\CartMarketingController;
+use App\Http\Controllers\Admin\AdvertisingController;
 use App\Http\Controllers\Admin\ManualMessageController;
 use App\Http\Controllers\Admin\Notification\NotificationAccountController;
 use App\Http\Controllers\Admin\Settings\BusinessSettingsController;
@@ -52,6 +53,7 @@ class EveryIntegrationSettingsRouteSaysWhoseItIsTest extends TestCase
         SocialMediaChatController::class => ['why' => 'the chat links every visitor of the shop is shown', 'actions' => ['update']],
         BusinessSettingsController::class => ['why' => 'the ids of the analytics tags, which stand in the source of every page of the shop', 'actions' => ['getAnalyticsView', 'updateAnalytics']],
         ManualMessageController::class => ['why' => 'writes a message to one telephone number: it shows no setting and changes none', 'actions' => ['index', 'check', 'send']],
+        AdvertisingController::class => ['why' => 'a market\'s own key of an advertising house, and it asks which markets the employee holds itself (MarketOfASettingsRow)', 'actions' => ['keepKey']],
         CartMarketingController::class => ['why' => 'a campaign, and it asks which markets the employee may write to itself (CartMarketingMarkets)', 'actions' => ['index', 'send']],
         NotificationAccountController::class => [
             'why' => 'a market\'s own mail account, and it asks which markets the employee holds itself, when it lists and again when it writes (NotificationAccountBoard, NotificationAccountWriter)',

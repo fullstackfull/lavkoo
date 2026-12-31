@@ -135,6 +135,10 @@ class StaffJobInventoryTest extends TestCase
         $oneRecord = array_keys(array_filter(StaffJobInventory::QUEUED, static fn (array $entry): bool => $entry['class'] === StaffJobInventory::ONE_RECORD));
 
         $this->assertSame([
+            'App\Jobs\GoOnWithAProductWork',
+            'App\Jobs\SendPushToDevices',
+            'App\Jobs\WriteALongSheet',
+            'App\Jobs\WriteToACreator',
             'App\Listeners\AddFundToWalletListener',
             'App\Listeners\CustomerRegistrationListener',
             'App\Listeners\CustomerStatusUpdateListener',

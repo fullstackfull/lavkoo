@@ -3,7 +3,6 @@
 namespace Tests\Support;
 
 use App\Http\Controllers\Admin\ChattingController;
-use App\Http\Controllers\Admin\Commerce\SegmentController;
 use App\Http\Controllers\Admin\Customer\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DashboardFiguresController;
@@ -34,6 +33,19 @@ use App\Http\Controllers\Admin\Report\RefundTransactionController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelOrderController;
 use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
+use App\Http\Controllers\Admin\GroupMessagesController;
+use App\Http\Controllers\Admin\Marketplace\BatchController;
+use App\Http\Controllers\Admin\Marketplace\ReconciliationController;
+use App\Http\Controllers\Admin\Order\CourierCashController;
+use App\Http\Controllers\Admin\Order\ExchangeController;
+use App\Http\Controllers\Admin\Order\MarksOfAnOrderController;
+use App\Http\Controllers\Admin\Order\MoneyOfCancelledOrderController;
+use App\Http\Controllers\Admin\Order\OrderPapersController;
+use App\Http\Controllers\Admin\Order\OrderStaffNoteController;
+use App\Http\Controllers\Admin\Profiles\CommissionLineController;
+use App\Http\Controllers\Admin\Profiles\CommissionStatementController;
+use App\Http\Controllers\Admin\Profiles\ProfileCompareController;
+use App\Http\Controllers\Admin\Profiles\ProfileLinkController;
 use App\Http\Controllers\Admin\Settings\AbandonedCartSettingsController;
 use App\Http\Controllers\Admin\Settings\BusinessSettingsController;
 use App\Http\Controllers\Admin\Settings\InhouseShopController;
@@ -179,10 +191,6 @@ final class StaffOrderInventory
             'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the integration screens',
             'reason' => 'The Torod matching reads orders twice through the helpers of its own services: the city review reads the shipping-address snapshots of the HELD shipments whose city is unmapped (ProviderCityReview), and approving a match counts the orders still depending on the provider the product has now (ProductProviderAssignmentService::activeOperations). Both belong to the ACCOUNT the page is for, like the list they are about: every one of its thirteen actions is `carrier_account` in StaffIntegrationRoutes.',
         ],
-        SegmentController::class => [
-            'class' => self::NOT_NEEDED, 'slice' => null,
-            'reason' => 'The page of the customer groups counts the customers of the whole shop in each group by their orders (SegmentSizes). Only an employee who holds every country and may open the customer screens is given the counts; an employee of some countries sees the groups without them. A group itself carries no market.',
-        ],
         AbandonedCartSettingsController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,
             'reason' => 'The abandoned-cart reminder is one setting of the installation -- one idle window, one maximum age, one minimum cart value -- and the two figures the page shows are the platform\'s counts: the reminders sent, clicked and recovered, and how many carts are pending now. The pending count asks each candidate\'s orders whether they have already bought (AbandonedCartService), which is the order read the scan finds; it lists no order and names none, and the settings family of the admin panel is outside the six slices, as the refund setup and the order settings pages beside it are.',
@@ -250,6 +258,58 @@ final class StaffOrderInventory
         MyFatoorahSettingsController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the integration screens',
             'reason' => 'A payment ATTEMPT names a payment_request_id and not an order -- the order does not exist yet when the attempt is made -- so no row of this monitor can be told apart by market, while its actions refund money and re-run webhooks. Settled in slice 6 by a REFUSAL: every action is `unavailable` in StaffIntegrationRoutes.',
+        ],
+        CourierCashController::class => [
+            'class' => self::SCOPED, 'slice' => 'slice 2',
+            'reason' => 'The cash couriers owe the shop for the orders they delivered, and the statements it is counted against. A statement of a courier holds the orders of every country, so every action answers a restricted employee that it is unavailable. Every action has a rule in StaffOrderRoutes.',
+        ],
+        ExchangeController::class => [
+            'class' => self::SCOPED, 'slice' => 'slice 2',
+            'reason' => 'Sends the other one of an exchange as an order of its own, by the id of the refund request, which must be the employee\'s. Every action has a rule in StaffOrderRoutes.',
+        ],
+        MarksOfAnOrderController::class => [
+            'class' => self::SCOPED, 'slice' => 'slice 2',
+            'reason' => 'Answers a mark the shop put on one order, by the id of the order. Every action has a rule in StaffOrderRoutes.',
+        ],
+        MoneyOfCancelledOrderController::class => [
+            'class' => self::SCOPED, 'slice' => 'slice 2',
+            'reason' => 'The orders that were cancelled after they had been paid: the list is narrowed to the employee\'s countries, and the money is given back by the id of the order. Every action has a rule in StaffOrderRoutes.',
+        ],
+        OrderPapersController::class => [
+            'class' => self::SCOPED, 'slice' => 'slice 2',
+            'reason' => 'The invoices and packing slips of the orders it is given: one order outside the employee\'s countries refuses the whole request. Every action has a rule in StaffOrderRoutes.',
+        ],
+        OrderStaffNoteController::class => [
+            'class' => self::SCOPED, 'slice' => 'slice 2',
+            'reason' => 'Writes a word of the staff on one order, by the id of the order. Every action has a rule in StaffOrderRoutes.',
+        ],
+        BatchController::class => [
+            'class' => self::SCOPED, 'slice' => 'slice 5', 'by' => 'the marketplace screens',
+            'reason' => 'The page of one batch lists the orders that still have units of it. The batch is judged by its product, and the orders beside it are narrowed to the employee\'s own (`batch.route:id` and `list:orders` in StaffMarketplaceRoutes).',
+        ],
+        ReconciliationController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'Beside the payments that wait for a person it names the orders they paid for. PaymentCases narrows both itself: the payments by the market each records, the orders as the employee\'s own lists show them. The books, the last runs and the gateway statement are of every country at once, so an employee of some countries is told whether they agree and not whose figure differs.',
+        ],
+        GroupMessagesController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'The messages to groups of the employee\'s own markets (OperatorMarkets). Orders are read for one figure beside each message, how many of those who opened it ordered within a week; no order is listed or named.',
+        ],
+        CommissionLineController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'What each line of an order came to for somebody. What a person earns comes from every country at once, so CommissionPages refuses every page of it to an employee of some countries.',
+        ],
+        CommissionStatementController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'What each person is to be paid, and the orders of one statement. CommissionPages refuses every page of it to an employee of some countries.',
+        ],
+        ProfileCompareController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'The people of the shop beside each other, by the orders each brought. PeopleCompared is handed the countries of the employee and counts the orders of those alone; what people earn is left out for an employee of some countries, because it comes from every country at once.',
+        ],
+        ProfileLinkController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'The figures and the last orders of one person\'s links. CreditFigures and CreditSheet are handed the countries of the employee, so the figures, the list and the file hold the orders of those alone.',
         ],
     ];
 

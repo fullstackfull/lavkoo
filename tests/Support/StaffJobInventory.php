@@ -79,6 +79,22 @@ final class StaffJobInventory
             'class' => self::NOT_STAFF_STARTED, 'started' => 'the queued listeners, through QueuedMailDelivery',
             'reason' => 'Sends one message to one address. Nothing dispatches it directly; the listeners below do, and the language and sender it renders with are the A1-17 question, not a scope question.',
         ],
+        'App\Jobs\GoOnWithAProductWork' => [
+            'class' => self::ONE_RECORD, 'started' => 'Admin\Product\ProductsInBulkController and ProductSheetController, and the seller panel, through ProductWorks',
+            'reason' => 'One work, whose lines were chosen on the request inside the employee\'s countries. The account, the role and the countries of whoever asked are read again before every portion (AskerOfAWork): a line of a country they no longer hold is refused with a reason, and the work stops when they may not change products any more.',
+        ],
+        'App\Jobs\SendPushToDevices' => [
+            'class' => self::ONE_RECORD, 'started' => 'Admin\Notification\NotificationController and the listeners that tell one person something',
+            'reason' => 'Carries the devices and the words it was given, chosen on the request by the markets the broadcast names (BroadcastMarkets, SellerPhones). It reads no list of its own.',
+        ],
+        'App\Jobs\WriteALongSheet' => [
+            'class' => self::ONE_RECORD, 'started' => 'LongSheets, from the export of a list that is too long for a page',
+            'reason' => 'Writes one file by asking the export of one list again as the person who asked, through every middleware of that route, so their permission and their countries are read anew when it runs.',
+        ],
+        'App\Jobs\WriteToACreator' => [
+            'class' => self::ONE_RECORD, 'started' => 'MemberLetters, from the pages of the people of the shop',
+            'reason' => 'Writes one letter to the one person it names, about the page they look after. It reads nobody else.',
+        ],
         'App\Listeners\AddFundToWalletListener' => [
             'class' => self::ONE_RECORD, 'started' => 'Admin\Customer\CustomerWalletController',
             'reason' => 'Tells one customer their wallet was topped up. The customer is named in the event; the employee\'s right to top them up was decided on the request, by the scope of the wallet screen.',
@@ -151,6 +167,14 @@ final class StaffJobInventory
             'class' => self::ONE_RECORD, 'started' => 'Admin\Vendor\VendorController',
             'reason' => 'Welcomes the one seller the event names, created on that request.',
         ],
+        'App\Jobs\TellTheFormerAddress' => [
+            'class' => self::NOT_STAFF_STARTED, 'started' => 'ProofBeforeAWeightyChange, from the account of a customer',
+            'reason' => 'Tells one address that the account it belonged to was given another one. Started by the change of that account, on their own account.',
+        ],
+        'App\Jobs\WriteACopyOfACustomersData' => [
+            'class' => self::NOT_STAFF_STARTED, 'started' => 'the customer, on the website and in the API',
+            'reason' => 'Writes the copy of their own data that one customer asked for. No employee starts it.',
+        ],
         'App\Jobs\WritePlatformSitemap' => [
             'class' => self::PLATFORM_WIDE, 'started' => 'Admin\Settings\SiteMapController',
             'reason' => 'Writes the site map of every market. The screen that starts it answers a restricted employee like something that does not exist, and the job remembers who asked and does nothing if they have been restricted since (RemembersTheStaffWhoDispatchedIt).',
@@ -180,7 +204,13 @@ final class StaffJobInventory
     //
     // 52 since the probes of the monitoring run again (`monitoring:check`, whose configuration the first copy of the platform had lost): they ask whether the
     // database, the queue and the services outside answer, and read nobody's rows.
-    public const SCHEDULE_ENTRIES = 52;
+    //
+    // 67 since fifteen came at once. They write files and pictures (`sheets:write`, which asks each list again as the person who asked for it, `sitemap:write`,
+    // `product-feed:write`, `pictures:sizes`), keep the platform (`shop:backup --due`, `cache:forget-expired`, `gcc:audit:verify`, `gcc:guests:forget`), tell
+    // customers and advertising houses what they agreed to hear (`customer-messages:gather`, `customer-messages:send`, `cart:remind-abandoned --stage=2`,
+    // `ads:tell-sales`) and carry the pages of the people of the shop (`creators:commissions`, `profiles:hide-quiet`, `profiles:publish-due`). None has an
+    // employee behind it.
+    public const SCHEDULE_ENTRIES = 67;
 
     public const SCHEDULE_CLOSURE = 'call: scheduler-heartbeat';
 
@@ -213,6 +243,22 @@ final class StaffJobInventory
         'POST admin/products/bulk-product-status' => [
             'class' => self::SCOPED_ELSEWHERE,
             'reason' => 'StaffProductActionsTest::test_a_bulk_change_is_all_or_nothing: one foreign, unknown or junk id refuses the whole list and touches nothing.',
+        ],
+        'POST admin/products/in-bulk' => [
+            'class' => self::SCOPED_ELSEWHERE,
+            'reason' => 'StaffProductRoutes rates ProductsInBulkController::store `list`: the products are asked for inside the employee\'s countries, whatever the request names, and the work asks for the countries again before each portion (AskerOfAWork).',
+        ],
+        'POST admin/products/in-bulk/preview' => [
+            'class' => self::SCOPED_ELSEWHERE,
+            'reason' => 'StaffProductRoutes rates it `list`: what a change would do, shown for the products of the employee\'s countries. It writes nothing.',
+        ],
+        'POST admin/products/in-bulk/{work}/go-on' => [
+            'class' => self::SCOPED_ELSEWHERE,
+            'reason' => 'Names one work and no product. ProductsInBulkController answers an employee of some countries like something that does not exist for a work somebody else began, and the lines are judged by their countries again.',
+        ],
+        'POST admin/products/in-bulk/{work}/take-back' => [
+            'class' => self::SCOPED_ELSEWHERE,
+            'reason' => 'As go-on: one work of their own, taken back under whoever pressed the button, with the countries they hold then.',
         ],
         'POST admin/vendors/bulk-status' => [
             'class' => self::NOT_YET_SCOPED,

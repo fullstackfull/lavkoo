@@ -3,6 +3,8 @@
 namespace Tests\Support;
 
 use App\Http\Controllers\Admin\Fulfillment\IntegrationCenterController;
+use App\Http\Controllers\Admin\AdvertisingController;
+use App\Http\Controllers\Admin\CustomerMessagesController;
 use App\Http\Controllers\Admin\Fulfillment\M5aznProductsController;
 use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
 use App\Http\Controllers\Admin\InhouseProductSaleController;
@@ -56,6 +58,17 @@ use App\Http\Controllers\Admin\Vendor\VendorController;
 use App\Http\Controllers\Admin\VendorProductSaleReportController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DashboardFiguresController;
+use App\Http\Controllers\Admin\Marketplace\ProductChangeController;
+use App\Http\Controllers\Admin\Notification\NotificationController;
+use App\Http\Controllers\Admin\Product\ProductArchiveController;
+use App\Http\Controllers\Admin\Product\ProductFactController;
+use App\Http\Controllers\Admin\Product\ProductSheetController;
+use App\Http\Controllers\Admin\Product\ProductsInBulkController;
+use App\Http\Controllers\Admin\Profiles\AdviceController;
+use App\Http\Controllers\Admin\Profiles\CommissionRuleController as ProfileCommissionRuleController;
+use App\Http\Controllers\Admin\Profiles\ProfileController as PublicProfileController;
+use App\Http\Controllers\Admin\Profiles\ProfileGoodsController;
+use App\Http\Controllers\Admin\Profiles\ProfileLinkController;
 use Modules\AI\app\Http\Controllers\Admin\AIProductController;
 use Modules\AI\app\Http\Controllers\API\V3\AIAuctionProductController;
 
@@ -302,6 +315,58 @@ final class StaffProductInventory
             'class' => self::NOT_NEEDED, 'slice' => null,
             'reason' => 'As the cost entries: a line of a supplier\'s invoice prints the name of a product of the employee\'s countries and the number of any other. The invoice carries no market and is not narrowed.',
         ],
+        ProductChangeController::class => [
+            'class' => self::SCOPED, 'slice' => null,
+            'reason' => 'What a seller wants to be different on a product that is approved: the queue, both sides of one change, and the answer. The product is in the path and is judged by its id, and a change of a product outside the employee\'s countries is not found (ProductChange::whereHas on the product). Every action has a rule in StaffProductRoutes.',
+        ],
+        ProductArchiveController::class => [
+            'class' => self::SCOPED, 'slice' => null,
+            'reason' => 'The products that were deleted after they had been sold, and the way back for one of them. They are no rows of the products any more, so the controller itself asks for those whose country is one of the employee\'s, for the list and for the one that is brought back. Every action has a rule in StaffProductRoutes.',
+        ],
+        ProductSheetController::class => [
+            'class' => self::SCOPED, 'slice' => null,
+            'reason' => 'The shop\'s own products as a sheet, and what a sheet that was brought back does. The sheet holds the products of the employee\'s countries, and an employee of some countries reaches only the sheets they brought in themselves; the work asks for the countries again while it runs (AskerOfAWork). Every action has a rule in StaffProductRoutes.',
+        ],
+        ProductsInBulkController::class => [
+            'class' => self::SCOPED, 'slice' => null,
+            'reason' => 'One price or stock change for many products of the shop: chosen, shown first and written in the employee\'s countries. An employee of some countries reaches only the works they began themselves, and the work asks for the countries again while it runs (AskerOfAWork). Every action has a rule in StaffProductRoutes.',
+        ],
+        ProductFactController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'The questions a product answers in fields of their own, such as its ingredients: they are the shop\'s and belong to no country. The list counts beside each how many products answer it, which must take in every country, or a fact another country\'s products use would look as if nothing stood on it.',
+        ],
+        AdvertisingController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'Which goods are never advertised, one decision for the whole platform that only an administrator without a restriction may change (OperatorMarkets::mayActForThePlatform). The goods it names are read as the employee (StaffCountryScope::readAsTheEmployee), so those of other countries keep their number and have no name here.',
+        ],
+        CustomerMessagesController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'Shows a letter as a customer would read it, about one product as an example. The example is read as the employee (StaffCountryScope::readAsTheEmployee), so it is a product of their countries. The page itself holds rules of the whole platform.',
+        ],
+        NotificationController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'The finder of the page a broadcast leads to lists products by name. It stands behind ScopePromotionsToStaffCountries and has no rule there, so an employee of some countries is refused it whole. The broadcasts themselves are narrowed by the markets they were sent to (BroadcastMarkets).',
+        ],
+        AdviceController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'What the figures of one person suggest, counted from the orders and products of every country at once, so the whole controller refuses an employee of some countries.',
+        ],
+        ProfileCommissionRuleController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'Who earns what of a sale. What a person earns comes from every country at once, so CommissionPages refuses every page of it to an employee of some countries.',
+        ],
+        PublicProfileController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'The page of a person or a shop belongs to no country, and the lists on it are shown whole, as its page shows them to everybody. The goods a new list is begun with are read as the employee (StaffCountryScope::readAsTheEmployee).',
+        ],
+        ProfileGoodsController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'The lists of goods a person recommends. The goods to pick from are read as the employee (StaffCountryScope::readAsTheEmployee), so they are those of their countries. A list that is saved is kept whole: narrowing it would take the goods of the other countries off the page without a word.',
+        ],
+        ProfileLinkController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'Makes the link of a page, of a list or of a product of one person, and offers only what that person\'s own page already shows to everybody. It lists no other product.',
+        ],
     ];
 
     /**
@@ -330,6 +395,12 @@ final class StaffProductInventory
     public const SCOPED_WITHOUT_PRODUCTS = [
         'App\Http\Controllers\Admin\Order\DeliverySyriaDispatchController' => ['slice' => 'slice 2', 'reason' => 'Dispatches an order to the Delivery Syria courier by its id: an order route like the order screens (StaffOrderRoutes). It reads no product.'],
         'App\Http\Controllers\Admin\Order\PayLaterOrderController' => ['slice' => 'slice 2', 'reason' => 'Takes, sends back or gives up the money a buy-now-pay-later provider promised for one order, by the id of the order (StaffOrderRoutes). It reads no product.'],
+        'App\Http\Controllers\Admin\Order\CourierCashController' => ['slice' => 'slice 2', 'reason' => 'The cash couriers owe the shop, and the statements it is counted against: refused to a restricted employee, every action `unavailable` (StaffOrderRoutes). It reads no product.'],
+        'App\Http\Controllers\Admin\Order\ExchangeController' => ['slice' => 'slice 2', 'reason' => 'Sends the other one of an exchange, by the id of the refund request (StaffOrderRoutes). It names no product.'],
+        'App\Http\Controllers\Admin\Order\MarksOfAnOrderController' => ['slice' => 'slice 2', 'reason' => 'Answers a mark on one order, by the id of the order (StaffOrderRoutes). It reads no product.'],
+        'App\Http\Controllers\Admin\Order\MoneyOfCancelledOrderController' => ['slice' => 'slice 2', 'reason' => 'The orders that were cancelled after they had been paid, in the employee\'s countries, and their money given back by the id of the order (StaffOrderRoutes). It reads no product.'],
+        'App\Http\Controllers\Admin\Order\OrderPapersController' => ['slice' => 'slice 2', 'reason' => 'Prints the papers of the orders it is given, every one of which must be the employee\'s (StaffOrderRoutes). It reads no product.'],
+        'App\Http\Controllers\Admin\Order\OrderStaffNoteController' => ['slice' => 'slice 2', 'reason' => 'Writes a word of the staff on one order, by the id of the order (StaffOrderRoutes). It reads no product.'],
         'App\Http\Controllers\Admin\Order\PayLaterPromiseController' => ['slice' => 'slice 3', 'reason' => 'The buy-now-pay-later payments that wait for a person, unavailable to a restricted employee (StaffOrderRoutes). It reads no product.'],
         'App\Http\Controllers\Admin\Customer\CustomerController' => ['slice' => 'slice 3', 'reason' => 'Lists the orders and refund requests of a customer and counts the orders of each customer (StaffOrderRoutes). It reads no product.'],
         'App\Http\Controllers\Admin\Deliveryman\DeliveryManController' => ['slice' => 'slice 3', 'reason' => 'Lists the orders, the earnings and the status history of a delivery man (StaffOrderRoutes). It reads no product.'],
@@ -345,6 +416,8 @@ final class StaffProductInventory
         'App\Http\Controllers\Admin\Marketplace\FulfillmentController' => ['slice' => 'slice 5', 'reason' => 'The pick, pack and ship queue of the marketplace: a fulfilment names an ORDER and reads no product of its own (StaffMarketplaceRoutes).'],
         'App\Http\Controllers\Admin\Marketplace\SellerScorecardController' => ['slice' => 'slice 5', 'reason' => 'The seller scorecard, refused rather than narrowed: its figures are a seller\'s across the whole platform and it reads no product of its own (StaffMarketplaceRoutes, every action `unavailable`).'],
         'App\Http\Controllers\Admin\Marketplace\SettlementController' => ['slice' => 'slice 5', 'reason' => 'The settlements, refused rather than narrowed: a seller\'s money is not split by market and the page reads no product (StaffMarketplaceRoutes, every action `unavailable`).'],
+        'App\Http\Controllers\Admin\Marketplace\SettlementPapersController' => ['slice' => 'slice 5', 'reason' => 'The bank file and the papers of the settlements, refused rather than narrowed, as the settlements themselves are: one file pays shops of every market (StaffMarketplaceRoutes, every action `unavailable`).'],
+        'App\Http\Controllers\Admin\Product\ProductQuestionController' => ['slice' => 'slice 5', 'reason' => 'What customers ask about a product. The questions are read through their own model: the list holds those about products of the employee\'s countries, and one is answered, hidden or deleted by its id (StaffMarketplaceRoutes).'],
         'App\Http\Controllers\Admin\Promotion\FeaturedDealController' => ['slice' => 'slice 4', 'reason' => 'The featured deals are rows of the same table as the flash deals: the list shows the ones that run in a market of the employee\'s, and editing one or switching it needs every market it runs in (StaffPromotionRoutes, a:234). It reads no product: a deal\'s products are managed on the flash deal\'s screen.'],
         'App\Http\Controllers\Admin\Promotion\ClearanceSaleVendorOfferController' => ['slice' => 'slice 4', 'reason' => 'The clearance sales of the shops: the list holds the ones that run in a market of the employee\'s, the picker the ones they may change, and putting one on the home page, switching it or taking it off needs every market it runs in (StaffPromotionRoutes, a:234). It reads no product.'],
         'App\Http\Controllers\Admin\Promotion\ClearanceSalePrioritySetupController' => ['slice' => 'slice 4', 'reason' => 'The order the clearance offers are shown in, which every market shares, so it is for an employee of every market (StaffPromotionRoutes, a:234). It reads no product.'],

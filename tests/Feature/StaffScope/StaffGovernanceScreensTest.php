@@ -186,7 +186,7 @@ class StaffGovernanceScreensTest extends TestCase
             $checked++;
         }
 
-        $this->assertSame(15, $checked, 'the eight employee routes and the seven role routes');
+        $this->assertSame(21, $checked, 'the eight employee routes, the seven role routes and the six routes of who may manage the shop from the phone');
     }
 
     // ---- the survey -----------------------------------------------------------------------------------------------------------------
@@ -260,7 +260,7 @@ class StaffGovernanceScreensTest extends TestCase
     public function test_the_survey_counts_what_it_found(): void
     {
         $this->assertSame(
-            [StaffGovernanceInventory::MASTER_ONLY => 2, StaffGovernanceInventory::SCOPED => 1, StaffGovernanceInventory::NOT_NEEDED => 11, StaffGovernanceInventory::OUT => 2],
+            [StaffGovernanceInventory::MASTER_ONLY => 3, StaffGovernanceInventory::SCOPED => 1, StaffGovernanceInventory::NOT_NEEDED => 13, StaffGovernanceInventory::OUT => 2],
             StaffGovernanceInventory::countsByStatus()
         );
     }

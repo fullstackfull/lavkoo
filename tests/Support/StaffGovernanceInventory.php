@@ -4,6 +4,7 @@ namespace Tests\Support;
 
 use App\Http\Controllers\Admin\Employee\CustomRoleController;
 use App\Http\Controllers\Admin\Employee\EmployeeController;
+use App\Http\Controllers\Admin\LongSheetController;
 use App\Http\Controllers\Admin\Marketplace\ApprovalController;
 use App\Http\Controllers\Admin\Marketplace\AuditLogController;
 use App\Http\Controllers\Admin\Marketplace\ExchangeRateController;
@@ -11,9 +12,11 @@ use App\Http\Controllers\Admin\Marketplace\SettlementController;
 use App\Http\Controllers\Admin\OperationalCosts\ContractController;
 use App\Http\Controllers\Admin\OperationalCosts\CostEntryController;
 use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Admin\Profiles\ProfileMemberController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelAccountController;
 use App\Http\Controllers\Admin\Shipping\ProductDestinationPermissionController;
 use App\Http\Controllers\Admin\Settings\InhouseShopController;
+use App\Http\Controllers\Admin\Settings\PhoneAccessController;
 use App\Http\Controllers\Admin\Storefront\StorefrontLegalTextController;
 use App\Http\Controllers\Admin\ThirdParty\PaymentMethodController;
 use App\Http\Controllers\Admin\ThirdParty\SMSModuleController;
@@ -113,6 +116,18 @@ final class StaffGovernanceInventory
         SMSModuleController::class => [
             'class' => self::OUT, 'slice' => 'owner',
             'reason' => 'The credentials of every SMS gateway, in the same global settings rows. Refused by the same registry behind the same switch, `gcc.staff.gateway_settings.scoped`, and out here for the same reason: the switch ships OFF.',
+        ],
+        PhoneAccessController::class => [
+            'class' => self::MASTER_ONLY, 'slice' => null,
+            'reason' => 'Who may manage the shop from the phone: the main administrator reads it, gives it, takes it back and enrols the second factor. The whole route group is behind EnsureMasterAdmin, so no restricted employee reaches it.',
+        ],
+        LongSheetController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'Reads the employee who asked for a long list, to ask before the file is handed over whether they may still open that list and still hold the countries it was written for (LongSheets). It reaches no other employee\'s row, and changes none.',
+        ],
+        ProfileMemberController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'Reads the admins table for one thing only: an invitation to look after a page is not sent to the address of the master account (Admin::masterAdminUsesEmail). It gives nobody a role, a country or a permission of the panel. The people it lists are narrowed to the employee\'s countries by PeopleOfTheReader.',
         ],
     ];
 
