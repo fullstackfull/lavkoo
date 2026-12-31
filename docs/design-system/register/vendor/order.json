@@ -43,6 +43,7 @@
             "paymentNoteModal",
             "paymentNoteModal-payment_note",
             "quick-view",
+            "returnDueAmountModal-{{ $order['id'] }}",
             "switchToCODModal",
             "third_party_delivery_service_modal"
         ],
@@ -51,13 +52,14 @@
             "vendor.orders.address-update",
             "vendor.orders.customer-due-amount",
             "vendor.orders.customer-due-amount-mark-as-paid",
+            "vendor.orders.customer-return-amount",
             "vendor.orders.digital-file-upload-after-sell",
             "vendor.orders.edit-order-generate",
             "vendor.orders.returned-goods.receive",
             "vendor.orders.update-deliver-info"
         ],
         "tables": 3,
-        "fields": 30,
+        "fields": 32,
         "uploads": 1,
         "old look": 0,
         "state": "composed",

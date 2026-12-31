@@ -131,6 +131,9 @@ class SellerStaffAccessMiddleware
             // the catalogue. The same split the routes declare.
             'automation' => $isWrite ? 'products.manage' : 'products.view',
 
+            // The brands a shop sells under, what its goods may cost and what was changed of many goods at once.
+            'brands', 'pricing', 'bulk-jobs' => $isWrite ? 'products.manage' : 'products.view',
+
             // Catalogue.
             'products', 'product' => $isWrite ? 'products.manage' : 'products.view',
 
@@ -138,7 +141,7 @@ class SellerStaffAccessMiddleware
             'auction' => $this->routeSegment(request: $request, position: 3) === 'product' ? ($isWrite ? 'products.manage' : 'products.view') : self::DENY,
 
             // Orders and everything that acts on an order.
-            'orders', 'get-order-data' => $isWrite ? 'orders.manage' : 'orders.view',
+            'orders', 'get-order-data', 'returns' => $isWrite ? 'orders.manage' : 'orders.view',
             'pos', 'refund' => 'orders.manage',
             'customer' => 'orders.view',
 
@@ -151,7 +154,7 @@ class SellerStaffAccessMiddleware
             // Money. `analytics` is the shop's own numbers — the same screen the API already serves
             // this staff member under finance.view. It was absent from this map, so deny-by-default
             // 403'd every staff member on the web page while their token reached the identical data.
-            'transaction', 'report', 'analytics' => 'finance.view',
+            'transaction', 'report', 'analytics', 'finance' => 'finance.view',
 
             // Delivery team is an order-fulfilment concern.
             'delivery-man' => 'orders.manage',
