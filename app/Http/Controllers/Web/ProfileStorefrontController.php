@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Profile\ProfileCollection;
+use App\Models\Profile\ProfileLink;
+use App\Services\Profiles\Credit\ProfileLinks;
 use App\Services\Profiles\ProfileStorefront;
 use App\Services\Profiles\ProfileSystem;
 use App\Services\Profiles\StorefrontVisit;
@@ -30,7 +32,7 @@ class ProfileStorefrontController extends Controller
         $isPreview || $visit->begin(session: $request->session(), profile: $profile);
 
         $search = is_string($request->query('q')) ? mb_substr(trim($request->query('q')), 0, 60) : '';
-        $page = $this->pageOf($profile, $written);
+        $page = $this->pageOf($profile, $written, ProfileLink::SHOP);
         // Out of a look at a draft a product leads to its page in the shop: its page in here opens with the small shop.
         $isPreview || $page['lists']->each(static fn (ProfileCollection $list) => $storefronts->inside($profile, $list->products));
         $answer = $this->answer(isPreview: $isPreview, view: 'web-views.profiles.show', data: [
@@ -47,7 +49,7 @@ class ProfileStorefrontController extends Controller
     }
 
     /** The page the shop itself has for this product, inside the small shop. */
-    public function product(Request $request, string $kind, string $slug, string $product, ProfileSystem $system, ProfileStorefront $storefronts, StorefrontVisit $visit, ProductDetailsController $details): Response|RedirectResponse
+    public function product(Request $request, string $kind, string $slug, string $product, ProfileSystem $system, ProfileStorefront $storefronts, StorefrontVisit $visit, ProductDetailsController $details, ProfileLinks $links): Response|RedirectResponse
     {
         abort_unless($system->isShownOn('web'), 404);
         $found = $this->whoIsAt(request: $request, address: "/$kind/$slug", slug: $slug, isPreview: false, further: '/' . ProfileStorefront::WORD . '/' . rawurlencode($product));
@@ -62,7 +64,7 @@ class ProfileStorefrontController extends Controller
         $answer = $details->index(slug: $chosen->slug);
 
         return $answer instanceof RedirectResponse ? $answer : response($answer->with([
-            'smallShop' => $storefronts->frame($this->pageOf($profile)) + ['says' => $storefronts->saysOf($profile, $chosen)],
+            'smallShop' => $storefronts->frame($this->pageOf($profile)) + ['says' => $storefronts->saysOf($profile, $chosen), 'shared' => $links->toShare($profile, ProfileLink::PRODUCT, $chosen->id)],
             'relatedProducts' => $storefronts->beside($profile, $chosen),
             'moreProductFromSeller' => collect(),
         ]));

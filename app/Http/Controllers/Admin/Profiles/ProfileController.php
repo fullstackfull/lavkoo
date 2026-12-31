@@ -9,6 +9,7 @@ use App\Models\Profile\PublicProfile;
 use App\Models\Shop;
 use App\Services\Profiles\ProfileCard;
 use App\Services\Profiles\ProfileForm;
+use App\Services\Profiles\ProfileGoods;
 use App\Services\Profiles\ProfileNames;
 use App\Services\Profiles\ProfileRefusedException;
 use App\Services\Profiles\ProfilesFromShops;
@@ -70,13 +71,14 @@ class ProfileController extends Controller
         return redirect()->route('admin.profiles.edit', $profile);
     }
 
-    public function edit(PublicProfile $profile, ProfileCard $cards): View
+    public function edit(PublicProfile $profile, ProfileCard $cards, ProfileGoods $goods): View
     {
         return view('admin-views.profiles.edit', [
             'profile' => $profile->load(['type', 'shop', 'translations', 'otherTypes', 'collections.translations', 'collections.products']),
             'card' => $cards->of(profile: $profile),
             'types' => $this->types(),
             'languages' => ProfileForm::languages(),
+            'begun' => $goods->toBeginWith(requestString('add')),
         ]);
     }
 

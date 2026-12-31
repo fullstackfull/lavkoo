@@ -4,6 +4,7 @@
     use App\Services\Profiles\Commission\CommissionStage;
     use App\Services\Profiles\Credit\ProfileLinks;
     use App\Services\Profiles\ProfileSettingWords;
+    use Modules\AI\app\Services\CreatorAdvice\CreatorAdvice;
 
     $__state = $last?->state;
     $__isOpen = in_array($__state, [ProfileChangeRequest::DRAFT, ProfileChangeRequest::SENT_BACK], true) && $parts !== [];
@@ -45,12 +46,17 @@
 </header>
 
 <main class="k-own__room k-people">
-    <x-k.page-header :title="translate('my_page')" :subtitle="translate('customers_see_your_changes_after_the_shop_approves_them')" />
+    <x-k.page-header :title="translate('my_page')" :subtitle="translate('customers_see_your_changes_after_the_shop_approves_them')">
+        @if ($__shared = app(ProfileLinks::class)->pageToShare($member->profile))
+            <x-slot:actions>@include('web-views.member._share', ['shared' => ['page-0' => ['address' => $__shared]], 'choice' => 'page-0', 'named' => $card['name'], 'looks' => 'k-btn k-btn--secondary', 'word' => translate('share_my_page')])</x-slot:actions>
+        @endif
+    </x-k.page-header>
     <x-k.tabs :items="array_values(array_filter([
         ['label' => $member->may('words') || !$member->may('pictures') ? translate('my_words_and_pictures') : translate('pictures'), 'href' => route('member.page'), 'active' => $at === 'page'],
         $member->may('goods') ? ['label' => translate('products_i_recommend'), 'href' => route('member.goods'), 'active' => $at === 'goods'] : null,
         $member->may('look') ? ['label' => translate('the_look'), 'href' => route('member.look'), 'active' => $at === 'look'] : null,
         app(ProfileLinks::class)->areSeen() ? ['label' => translate('my_links_and_figures'), 'href' => route('member.links'), 'active' => $at === 'links'] : null,
+        app(CreatorAdvice::class)->isSeen() ? ['label' => translate('advice_for_my_page'), 'href' => route('member.advice'), 'active' => $at === 'advice'] : null,
         app(CommissionStage::class)->isSeen() ? ['label' => translate('what_i_earn'), 'href' => route('member.earnings'), 'active' => $at === 'earnings'] : null,
         ['label' => translate('password'), 'href' => route('member.password'), 'active' => $at === 'password'],
     ]))" />

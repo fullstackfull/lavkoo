@@ -8,8 +8,10 @@ use App\Services\Profiles\Commission\CommissionStage;
 use App\Services\Profiles\Credit\CreditFigures;
 use App\Services\Profiles\Credit\ProfileLinks;
 use App\Services\Profiles\Members\MemberPrincipal;
+use App\Services\Profiles\ProfileRefusedException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Modules\AI\app\Services\CreatorAdvice\CreatorAdvice;
 
 /** What a member shares, what came of it and what it earns. A part the shop has not turned on is not there. */
 class OwnFiguresController extends MemberApiController
@@ -48,6 +50,22 @@ class OwnFiguresController extends MemberApiController
     }
 
     #[ApiDoc(
+        summary: 'The address of one of the own pages, at the moment it is sent to somebody: a link of theirs where the shop lets them have one',
+        audience: ApiDoc::VENDOR_APP,
+        stability: ApiDoc::BETA,
+        since: 'v3',
+        group: 'profile',
+    )]
+    public function share(OwnLinkRequest $request, ProfileLinks $links): JsonResponse
+    {
+        try {
+            return response()->json(['address' => $links->send(MemberPrincipal::of($request)->profile, $request->validated('opens'))]);
+        } catch (ProfileRefusedException $refused) {
+            return self::refused($refused->getMessage());
+        }
+    }
+
+    #[ApiDoc(
         summary: 'What is expected, approved and paid, by currency, and the products it came from',
         audience: ApiDoc::VENDOR_APP,
         stability: ApiDoc::BETA,
@@ -59,5 +77,19 @@ class OwnFiguresController extends MemberApiController
         abort_unless($stage->isSeen(), 404);
 
         return response()->json($this->told->earnings(MemberPrincipal::of($request)));
+    }
+
+    #[ApiDoc(
+        summary: 'What the own figures suggest, each with the figures it rests on and the page it is accepted in',
+        audience: ApiDoc::VENDOR_APP,
+        stability: ApiDoc::BETA,
+        since: 'v3',
+        group: 'profile',
+    )]
+    public function advice(Request $request, CreatorAdvice $advice): JsonResponse
+    {
+        abort_unless($advice->isSeen(), 404);
+
+        return response()->json($this->told->advice(MemberPrincipal::of($request)));
     }
 }

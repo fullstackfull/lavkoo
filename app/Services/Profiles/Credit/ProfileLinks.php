@@ -171,6 +171,68 @@ class ProfileLinks
         return $this->campaigns->shortUrl($link->code);
     }
 
+    /** What is sent to somebody who should see this page: the own link of its person, which credits them, or the page itself where they have none. */
+    public function toShare(PublicProfile $profile, string $opens = ProfileLink::PAGE, int $id = 0): string
+    {
+        $page = ['profile_id' => $profile->id, 'opens' => $opens, 'opens_id' => $id];
+        $link = $this->areOn() ? ProfileLink::query()->where($page + ['is_active' => true])->first() : null;
+
+        return $link === null ? $this->pageOf(new ProfileLink($page), $profile) : $this->shortAddress($link);
+    }
+
+    /**
+     * Everything this person may send to somebody, for the person: pages that stand before customers now, each with its address and whether that is a link of theirs.
+     *
+     * @return array<string, array{address: string, is_own: bool}> choice => address, nothing while customers see no page
+     */
+    public function allToShare(PublicProfile $profile): array
+    {
+        if (!$this->isBeforeCustomers($profile)) {
+            return [];
+        }
+        $links = $this->areOn() ? $profile->links()->where('is_active', true)->get()->keyBy(static fn (ProfileLink $link): string => $link->choice()) : collect();
+        $slugs = $this->storefronts->every($profile, self::MOST_PRODUCTS)->pluck('slug', 'id');
+        $shared = [];
+        foreach (array_keys(array_merge(...array_values($this->choicesOf($profile)))) as $choice) {
+            [$opens, $id] = explode('-', $choice);
+            $shared[$choice] = ['is_own' => $links->has($choice), 'address' => match (true) {
+                $links->has($choice) => $this->shortAddress($links[$choice]),
+                $opens === ProfileLink::PRODUCT => route('product', $slugs[(int) $id]),
+                default => $this->pageOf(new ProfileLink(['opens' => $opens, 'opens_id' => (int) $id]), $profile),
+            }];
+        }
+
+        return $shared;
+    }
+
+    /** One of them, at the moment it is sent: where the shop lets its people make links, the page is given one first, so that what comes of it is theirs. */
+    public function send(PublicProfile $profile, string $choice): string
+    {
+        $shared = $this->allToShare($profile)[$choice] ?? throw new ProfileRefusedException(translate('customers_do_not_see_this_yet'));
+
+        if ($shared['is_own'] || !$this->areMadeByThem()) {
+            return $shared['address'];
+        }
+        try {
+            $link = $this->make($profile, $choice);
+        } catch (ProfileRefusedException) {
+            return $shared['address'];
+        }
+
+        return $link->is_active ? $this->shortAddress($link) : $shared['address'];
+    }
+
+    /** The page of a person as that person sends it, or nothing while customers do not see it. */
+    public function pageToShare(PublicProfile $profile): ?string
+    {
+        return $this->isBeforeCustomers($profile) ? $this->toShare($profile) : null;
+    }
+
+    private function isBeforeCustomers(PublicProfile $profile): bool
+    {
+        return $this->settings->get('system.on') && $this->settings->get('system.web') && PublicProfile::query()->shown()->whereKey($profile->id)->exists();
+    }
+
     public function square(ProfileLink $link): ?string
     {
         return $this->campaigns->qrSvg($link->code, 180);

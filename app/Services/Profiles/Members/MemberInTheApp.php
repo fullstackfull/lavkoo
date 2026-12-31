@@ -21,6 +21,8 @@ use App\Services\Profiles\ProfileForm;
 use App\Services\Profiles\ProfileGoods;
 use App\Services\Profiles\ProfileSettings;
 use App\Services\Profiles\ProfileSettingWords;
+use Modules\AI\app\Services\CreatorAdvice\CreatorAdvice;
+use Modules\AI\app\Services\CreatorAdvice\Finding;
 
 /**
  * What the pages under /my-page show, as the app of the sellers reads it. Everything is asked of the services those pages ask, and it says no more than they do:
@@ -38,6 +40,7 @@ class MemberInTheApp
         private readonly CreditFigures $credit,
         private readonly CommissionStage $stage,
         private readonly CommissionFigures $commission,
+        private readonly OwnAdvice $advice,
     ) {
     }
 
@@ -54,6 +57,7 @@ class MemberInTheApp
                 ...array_intersect_key($card, array_flip(['name', 'initial', 'headline', 'about', 'type_name', 'avatar', 'cover', 'is_verified'])),
                 'address' => $card['url'],
                 'is_shown' => PublicProfile::query()->shown()->whereKey($member->profile->id)->exists(),
+                'share' => $this->links->pageToShare($member->profile) === null ? null : ProfileLink::PAGE . '-0',
                 'standing' => ProfileSettingWords::status($member->profile->status),
             ],
             'changes' => $this->whereTheChangesAre($member, $content),
@@ -101,20 +105,48 @@ class MemberInTheApp
         }, array_keys($keys), $keys)];
     }
 
+    /** @return array{days: int, findings: list<array<string, mixed>>} what the own figures suggest, each with the page of the app in which it is accepted */
+    public function advice(MemberPrincipal $member): array
+    {
+        $findings = $this->advice->of($member);
+        $goods = Product::query()->whereKey(array_merge(...array_map(static fn (Finding $one): array => $one->products, $findings)))->get()->keyBy('id');
+
+        return [
+            'days' => CreatorAdvice::DAYS,
+            'findings' => array_map(static fn (Finding $one): array => [
+                'kind' => $one->kind,
+                'kind_name' => Finding::kindInWords($one->kind),
+                'says' => $one->says,
+                'about' => $one->about,
+                'why' => $one->why,
+                'figures' => array_map(static fn (string $name, int|string $figure): array => ['name' => $name, 'value' => is_int($figure) ? number_format($figure) : $figure], array_keys($one->figures), $one->figures),
+                'opens' => $one->to,
+                'button' => $one->button(),
+                'list_kind' => $one->asked()['kind'] ?? null,
+                'products' => $goods->only($one->products)->map(static fn (Product $product): array => ['id' => $product->id, 'name' => $product->nameForItsReader(), 'picture' => self::pictureOf($product)])->values()->all(),
+            ], $findings),
+        ];
+    }
+
     /** @return array<string, mixed> */
     public function goods(MemberPrincipal $member): array
     {
+        $shared = $this->links->allToShare($member->profile);
+        $toShare = static fn (string $opens, int $id): ?string => isset($shared["$opens-$id"]) ? "$opens-$id" : null;
+
         return [
             'kinds' => [['value' => 'picks', 'name' => translate('profile_list_picks')], ['value' => 'routine', 'name' => translate('profile_list_routine')], ['value' => 'set', 'name' => translate('profile_list_set')]],
             'most_in_a_list' => ProfileGoods::MOST_IN_A_LIST,
             'lists' => $this->would->listsOf($member->profile, $this->draft->contentOf($member))->map(static fn (ProfileCollection $list): array => [
                 'id' => $list->id,
+                'share' => $toShare(ProfileLink::LIST, $list->id),
                 'kind' => $list->kind,
                 'heading' => $list->heading(),
                 'is_shown' => $list->is_shown,
                 'words' => self::said($list, ['title', 'intro']),
                 'products' => $list->products->map(static fn (Product $product): array => [
                     'id' => $product->id, 'name' => $product->nameForItsReader(), 'picture' => self::pictureOf($product), 'says' => $product->pivot->says, 'step' => $product->pivot->step,
+                    'share' => $toShare(ProfileLink::PRODUCT, $product->id),
                 ])->all(),
             ])->all(),
         ];
@@ -188,7 +220,7 @@ class MemberInTheApp
     private function parts(MemberPrincipal $member): array
     {
         return array_map($member->may(...), array_combine(MemberPrincipal::ABILITIES, MemberPrincipal::ABILITIES))
-            + ['links' => $this->links->areSeen(), 'new_links' => $this->links->areMadeByThem(), 'earnings' => $this->stage->isSeen()];
+            + ['links' => $this->links->areSeen(), 'new_links' => $this->links->areMadeByThem(), 'earnings' => $this->stage->isSeen(), 'advice' => app(CreatorAdvice::class)->isSeen()];
     }
 
     /**

@@ -971,6 +971,17 @@
         "type": "page"
     },
     {
+        "page_title": "advice_from_the_figures",
+        "page_title_value": "advice_from_the_figures",
+        "key": "YWRtaW4vY3JlYXRvci1hZHZpY2U=",
+        "uri": "admin/creator-advice",
+        "uri_count": 2,
+        "method": "GET",
+        "view": "admin-views/creator-advice/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "what_people_earn",
         "page_title_value": "what_people_earn",
         "key": "YWRtaW4vY3JlYXRvci1jb21taXNzaW9ucw==",

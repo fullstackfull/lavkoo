@@ -35,7 +35,7 @@
                         <a class="lk-btn is-main" href="{{ route('vendor-shop', ['slug' => $profile->shop->slug]) }}"><x-lk.icon name="store" />{{ translate('see_the_goods_of_the_shop') }}</a>
                     @endif
                     @if ($card['video'])<a class="lk-btn is-quiet" href="{{ $card['video'] }}" target="_blank" rel="noopener nofollow"><x-lk.icon name="play" />{{ translate('watch_the_video') }}</a>@endif
-                    @if ($isShared)<button type="button" class="lk-btn is-quiet" data-lk-open="lk-person-share" aria-haspopup="dialog"><x-lk.icon name="external" />{{ translate('share') }}</button>@endif
+                    @if ($shared)<button type="button" class="lk-btn is-quiet" data-lk-open="lk-person-share" aria-haspopup="dialog"><x-lk.icon name="external" />{{ translate('share') }}</button>@endif
                 </div>
             </div>
             @include('web-views.profiles._picture', ['class' => 'lk-person__photo', 'width' => 430, 'height' => 500, 'early' => true])
@@ -79,9 +79,9 @@
         @if ($lists->isNotEmpty())<p class="lk-person__sold">{{ translate('each_product_is_sold_and_sent_by_the_shop_named_on_it') }}</p>@endif
     </div>
 
-    @if ($isShared)
+    @if ($shared)
     <x-lk.window id="lk-person-share" kind="near" :title="translate('share')">
-        @include('layouts.front-end.partials.modal._share-ways', ['link' => $addressOfThePage])
+        @include('layouts.front-end.partials.modal._share-ways', ['link' => $shared])
         @if ($qr)<div class="lk-person__qr" role="img" aria-label="{{ translate('a_code_that_opens_this_page') }}">{!! $qr !!}</div>@endif
     </x-lk.window>
     @endif

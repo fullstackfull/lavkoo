@@ -33,6 +33,8 @@ Route::prefix('v3/member')->name('api.member.')->middleware(['api_lang', 'member
     Route::controller(OwnFiguresController::class)->group(function () {
         Route::get('links', 'links')->name('links');
         Route::post('links', 'makeLink')->name('links.make');
+        Route::post('share', 'share')->name('share');
         Route::get('earnings', 'earnings')->name('earnings');
+        Route::get('advice', 'advice')->name('advice');
     });
 });

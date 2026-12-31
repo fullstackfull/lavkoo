@@ -15,6 +15,20 @@
         "state": "composed",
         "composed": "Eleven visitors stand in a line before the door, from a machine to a human; those below the post stay outside, and the post stands at the score that is let through. Under it the two ways back in for a customer."
     },
+    "resources/views/admin-views/settings/features.blade.php": {
+        "name": "Features",
+        "kind": "page",
+        "windows": [
+            "'feature-' . $feature->key"
+        ],
+        "forms": [
+            "admin.settings.features.turn"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The parts of the shop as things on the dark stage under one question and three counts, then each part as an open list in which a feature says how it stands, why, and where it is switched"
+    },
     "resources/views/admin-views/settings/index.blade.php": {
         "name": "Settings",
         "kind": "page",

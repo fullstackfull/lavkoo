@@ -29,6 +29,7 @@ use Modules\AI\app\PromptTemplates\PricingTemplate;
 use Modules\AI\app\PromptTemplates\ProductDescriptionTemplate;
 use Modules\AI\app\PromptTemplates\ProductNameTemplate;
 use Modules\AI\app\PromptTemplates\ProductVariationSetup;
+use Modules\AI\app\PromptTemplates\Profiles\CreatorAdviceTemplate;
 use Modules\AI\app\PromptTemplates\SeoSectionTemplate;
 
 class AIContentGeneratorService
@@ -66,6 +67,7 @@ class AIContentGeneratorService
             'auction_info' => AuctionInfoTemplate::class,
             'auction_seo_section' => AuctionSeoSectionTemplate::class,
             'auction_setup' => AuctionSetupTemplate::class,
+            'creator_advice' => CreatorAdviceTemplate::class,
         ];
         foreach ($templateClasses as $type => $class) {
             if (class_exists($class)) {

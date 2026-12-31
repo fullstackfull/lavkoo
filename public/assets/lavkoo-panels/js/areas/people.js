@@ -3,7 +3,7 @@
 (() => {
     'use strict';
 
-    const { onStart } = window.lavkooPanels;
+    const { ask, onStart } = window.lavkooPanels;
 
     onStart('[data-k-goods]', (form) => {
         const words = form.querySelector('[data-k-goods-words]'), found = form.querySelector('[data-k-goods-found]');
@@ -90,8 +90,27 @@
 
     onStart('[data-k-goes]', (field) => field.addEventListener('change', () => field.form.requestSubmit()));
 
-    onStart('[data-k-copy]', (button) => button.addEventListener('click', async () => {
-        await navigator.clipboard?.writeText(button.dataset.kCopy);
-        window.toastMagic?.success(button.dataset.kCopied);
-    }));
+    // A page is sent to somebody by the sheet of the phone, and copied where there is none. Its address is asked for first where a link of the person may still have to be made.
+    const copied = async (address, said) => {
+        await navigator.clipboard?.writeText(address);
+        window.toastMagic?.success(said);
+    };
+    onStart('[data-k-share]', (link) => {
+        if (link.hasAttribute('data-k-beside-copy')) link.hidden = !navigator.share;
+        link.addEventListener('click', async (event) => {
+            event.preventDefault();
+            const { kShare: choice, kShareAt: at, kCopied: said } = link.dataset;
+            if (choice) {
+                const body = new FormData();
+                body.set('opens', choice);
+                link.href = await ask(at, { body }).then((answer) => answer.address, () => link.href);
+            }
+            const isGone = !navigator.share || await navigator.share({ title: document.title, url: link.href }).then(() => false, (why) => why.name !== 'AbortError');
+            if (isGone) copied(link.href, said);
+        });
+    });
+
+    onStart('[data-k-send-on-change]', (box) => box.addEventListener('change', () => box.form.requestSubmit()));
+
+    onStart('[data-k-copy]', (button) => button.addEventListener('click', () => copied(button.dataset.kCopy, button.dataset.kCopied)));
 })();

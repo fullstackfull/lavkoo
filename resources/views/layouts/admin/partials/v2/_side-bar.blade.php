@@ -410,6 +410,13 @@
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="profiles" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
 
+                    @if (Helpers::module_permission_check('creator_advice') && app(\Modules\AI\app\Services\CreatorAdvice\CreatorAdvice::class)->isOn())
+                        <a class="v2-nav-item {{ Request::is('admin/creator-advice*') ? 'v2-is-active' : '' }}" data-item="creator-advice" href="{{ route('admin.creator-advice.index') }}">
+                            <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('advice_from_the_figures') }}</span></span>
+                            <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="creator-advice" aria-label="{{ translate('pin') }}"></button></div>
+                        </a>
+                    @endif
+
                     @if (Helpers::module_permission_check('creator_commissions') && app(\App\Services\Profiles\Commission\CommissionStage::class)->isOn())
                         <a class="v2-nav-item {{ Request::is('admin/creator-commissions*') ? 'v2-is-active' : '' }}" data-item="creator-commissions" href="{{ route('admin.creator-commissions.index') }}">
                             <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('what_people_earn') }}</span></span>

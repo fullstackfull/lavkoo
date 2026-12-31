@@ -77,7 +77,7 @@ class ProfileController extends Controller
 
         return response()->json(array_filter([
             ...$this->told->card(card: $card, look: $this->cards->look(type: $profile->type, profile: $profile)),
-            'share_url' => $this->told->shareAddress($profile, $card['url']),
+            'share_url' => $this->told->shareAddress($profile),
             'shop_slug' => $this->told->shopOf($profile),
             'storefront' => $this->told->smallShop($profile),
             'lists' => $lists->map(static fn (ProfileCollection $list): array => array_filter([

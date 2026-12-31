@@ -180,7 +180,7 @@ class ALookAfterMemberInTheAppTest extends CommissionTestCase
         $token = $this->token();
         $page = $this->asks($token, 'get', 'page')->assertOk();
         $this->assertSame(['Noor', null, true], [$page->json('page.name'), $page->json('changes.state'), $page->json('page.is_shown')]);
-        $this->assertSame(['words' => true, 'pictures' => true, 'look' => true, 'goods' => true, 'links' => false, 'new_links' => false, 'earnings' => false], $page->json('parts'));
+        $this->assertSame(['words' => true, 'pictures' => true, 'look' => true, 'goods' => true, 'links' => false, 'new_links' => false, 'earnings' => false, 'advice' => false], $page->json('parts'));
 
         $first = ProfileForm::languages()[0];
         $kept = $this->asks($token, 'post', 'page', ['words' => [$first => ['name' => 'Noor S', 'headline' => 'Amber <b>and</b> oud']], 'avatar' => UploadedFile::fake()->image('me.png', 600, 750), 'status' => 'active', 'slug' => 'taken'])->assertOk();
@@ -253,6 +253,31 @@ class ALookAfterMemberInTheAppTest extends CommissionTestCase
         $this->assertSame([90, ['is' => 'counted', 'count' => 5], 'SAR'], [$said->json('days'), $said->json('orders'), $said->json('sales.0.currency')]);
         $this->assertEqualsWithDelta(500, $said->json('sales.0.amount'), .01);
         $this->assertNoCustomerIn($said->getContent(), $last);
+    }
+
+    public function test_the_app_is_told_what_may_be_sent_and_asks_for_its_address_when_it_is(): void
+    {
+        $list = ProfileCollection::query()->create(['profile_id' => $this->noor->id, 'kind' => 'picks', 'title' => 'My evening']);
+        $list->products()->attach([WholeShop::IN_HOUSE_PRODUCT => ['says' => null]]);
+        $token = $this->token();
+        $this->asks($token, 'get', 'page')->assertOk()->assertJsonPath('page.share', 'page-0');
+        $this->asks($token, 'get', 'goods')->assertOk()->assertJsonPath('lists.0.share', "list-$list->id")->assertJsonPath('lists.0.products.0.share', 'product-' . WholeShop::IN_HOUSE_PRODUCT);
+        $this->asks($token, 'post', 'share', ['opens' => 'page-0'])->assertOk()->assertJsonStructure(['address']);
+        $this->asks($token, 'post', 'share', ['opens' => 'page-1'])->assertUnprocessable();
+        $this->noor->update(['on_web' => false]);
+        $this->asks($token, 'get', 'page')->assertOk()->assertJsonPath('page.share', null);
+    }
+
+    public function test_the_app_reads_the_advice_where_the_shop_shows_it(): void
+    {
+        $token = $this->token();
+        $this->asks($token, 'get', 'advice')->assertNotFound();
+        $this->assertFalse($this->asks($token, 'get', 'page')->json('parts.advice'));
+
+        $this->turnOn(['advice.on' => true, 'advice.seen' => true] + self::DOOR);
+        $this->assertTrue($this->asks($token, 'get', 'page')->json('parts.advice'));
+        $told = $this->asks($token, 'get', 'advice')->assertOk()->assertJsonStructure(['days', 'findings' => [['kind', 'kind_name', 'says', 'about', 'why', 'figures' => [['name', 'value']], 'opens', 'button', 'list_kind', 'products']]]);
+        $this->assertSame(['page', 'goods'], $told->json('findings.*.opens'));
     }
 
     public function test_what_is_earned_is_there_when_it_is_on_and_a_trial_is_no_money(): void

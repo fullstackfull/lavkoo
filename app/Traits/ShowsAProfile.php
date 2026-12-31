@@ -4,9 +4,11 @@ namespace App\Traits;
 
 use App\Http\Controllers\Web\ProfileController;
 use App\Models\Profile\ProfileCollection;
+use App\Models\Profile\ProfileLink;
 use App\Models\Profile\PublicProfile;
 use App\Models\RobotsMetaContent;
 use App\Services\Analytics\Support\QrCode;
+use App\Services\Profiles\Credit\ProfileLinks;
 use App\Services\Profiles\Members\MemberApproval;
 use App\Services\Profiles\Members\PageAsItWouldBe;
 use App\Services\Profiles\ProfileAddresses;
@@ -54,15 +56,17 @@ trait ShowsAProfile
 
     /**
      * @param Collection<int, ProfileCollection>|null $written lists nobody else sees yet
+     * @param string $opens what is sent when somebody shares it
      * @return array<string, mixed> what the page of a profile is drawn from
      */
-    private function pageOf(PublicProfile $profile, ?Collection $written = null): array
+    private function pageOf(PublicProfile $profile, ?Collection $written = null, string $opens = ProfileLink::PAGE): array
     {
         [$products, $cards, $names, $settings] = [app(ProfileProducts::class), app(ProfileCard::class), app(ProfileNames::class), app(ProfileSettings::class)];
         $lists = $products->collectionsOf($profile, $written);
         $card = $cards->of(profile: $profile, goods: $lists->flatMap->products->unique('id')->count(), followers: $products->followersOf(collect([$profile]))[$profile->id] ?? 0);
         $about = $settings->get('show.about', profile: $profile) ? $profile->said('about') : null;
         $address = url(app(ProfileAddresses::class)->path($profile));
+        $shared = $settings->get('show.share', profile: $profile) ? app(ProfileLinks::class)->toShare($profile, $opens) : null;
         $listed = ['title' => $names->of($profile->type, 'list_title'), 'url' => url($profile->type->prefix)];
 
         return [
@@ -70,11 +74,11 @@ trait ShowsAProfile
             'card' => $card,
             'about' => $about,
             'look' => $cards->look(type: $profile->type, profile: $profile),
-            'isShared' => $settings->get('show.share', profile: $profile),
             'lists' => $lists,
             'listed' => $listed,
             'addressOfThePage' => $address,
-            'qr' => app(QrCode::class)->svg(text: $address),
+            'shared' => $shared,
+            'qr' => $shared === null ? null : app(QrCode::class)->svg(text: $shared),
             'schema' => $this->schemaOf(card: $card, address: $address, listed: $listed),
             'robotsMetaContentData' => $this->saidToSearchEngines(title: $card['name'], description: $card['headline'] ?? mb_substr((string) $about, 0, 160) ?: $card['type_name']),
         ];

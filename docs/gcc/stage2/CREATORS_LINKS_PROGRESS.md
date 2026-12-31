@@ -13,4 +13,4 @@ Branch `claude/creators-links`, on top of A0-A6. Ships off: `links.on` in the se
 
 Asked of whoever keeps `docs/gcc/table-ownership.json`: `profile_links` and `profile_coupons` (derived, `profile_id` -> `public_profiles`), `profile_order_credits` (derived, `order_id` -> `orders`).
 
-Not built on purpose: commission, ledger and payout (A8); the button "share" on a public page still copies the plain address. The app has to keep `creator.reference` of `deep-link/resolve` after a yes and send it as `X-Creator-Ref` with the order and the payment.
+Not built on purpose: commission, ledger and payout (A8); nothing else of it is missing: the button "share" carries the link of the person since `docs/profiles/coverage.md` was written. The app has to keep `creator.reference` of `deep-link/resolve` after a yes and send it as `X-Creator-Ref` with the order and the payment.
