@@ -1232,7 +1232,7 @@ class StorefrontMoneyAndSeoTest extends TestCase
         $switchers = [];
 
         foreach (self::CURRENCY_SWITCHER_HEADERS as $header) {
-            $imports = preg_grep('/^@use\(/', explode("\n", file_get_contents(base_path($header))));
+            $imports = preg_grep('/^@use\(/', explode("\n", $this->withItsWindow($header)));
             $switchers[$header] = trim(Blade::render(implode("\n", [...$imports, $this->guardedCurrencyRegionsOf($header)])));
         }
 
@@ -1245,7 +1245,7 @@ class StorefrontMoneyAndSeoTest extends TestCase
      */
     private function guardedCurrencyRegionsOf(string $header): string
     {
-        $source = file_get_contents(base_path($header));
+        $source = $this->withItsWindow($header);
 
         $this->assertSame(1, preg_match('/^\s*@php\(\$currency_model.*$/m', $source, $assignment), $header . ' asks for the currency model once');
         $this->assertGreaterThan(0, preg_match_all('/@if\s*\(\$currency_model.*?@endif/s', $source, $regions), $header . ' guards its switcher on the currency model');
@@ -1257,6 +1257,14 @@ class StorefrontMoneyAndSeoTest extends TestCase
         }
 
         return $assignment[0] . "\n" . $guarded;
+    }
+
+    /** A header as a visitor gets it: the window its button opens is a file of its own, because the page of a person opens the same one. */
+    private function withItsWindow(string $header): string
+    {
+        $window = 'resources/themes/default/layouts/front-end/partials/_place.blade.php';
+
+        return str_replace("@include('layouts.front-end.partials._place')", file_get_contents(base_path($window)), file_get_contents(base_path($header)));
     }
 
     /** The partial the product page includes, rendered through the real composer for the Saudi product. */

@@ -1,4 +1,5 @@
 // The products somebody recommends: found by their words, laid in order, taken out again. Without this script the list that is kept can still be read and saved.
+// And the agreements of what they earn: a field that the choice above it does not ask for is out of sight.
 (() => {
     'use strict';
 
@@ -77,4 +78,20 @@
         });
         chosen.addEventListener('dragend', () => { held?.classList.remove('is-held'); held = null; tell(); });
     });
+
+    onStart('[data-k-depends]', (form) => {
+        const show = () => form.querySelectorAll('[data-k-for]').forEach((part) => {
+            const choice = form.querySelector(`[data-k-asks="${part.dataset.kFor}"]`);
+            part.hidden = choice !== null && !part.dataset.kOf.split(' ').includes(choice.value);
+        });
+        form.addEventListener('change', show);
+        show();
+    });
+
+    onStart('[data-k-goes]', (field) => field.addEventListener('change', () => field.form.requestSubmit()));
+
+    onStart('[data-k-copy]', (button) => button.addEventListener('click', async () => {
+        await navigator.clipboard?.writeText(button.dataset.kCopy);
+        window.toastMagic?.success(button.dataset.kCopied);
+    }));
 })();

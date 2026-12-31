@@ -21,7 +21,7 @@
 @elseif ($rule['type'] === 'multi_choice')
     <x-k.line :label="ProfileSettingWords::name($key)" kind="whole">
         <div class="k-people__also">
-            @foreach ($rule['choices'] as $choice)<label class="k-check"><input type="checkbox" name="{{ $__name }}[]" value="{{ $choice }}" @checked(in_array($choice, $__now, true))> {{ ProfileSettingWords::card($choice) }}</label>@endforeach
+            @foreach ($rule['choices'] as $choice)<label class="k-check"><input type="checkbox" name="{{ $__name }}[]" value="{{ $choice }}" @checked(in_array($choice, $__now, true))> {{ ProfileSettingWords::oneOf($key, $choice) }}</label>@endforeach
         </div>
     </x-k.line>
 @elseif ($rule['type'] === 'toggle' && $__isStore)
@@ -37,7 +37,7 @@
     <x-k.line :label="ProfileSettingWords::name($key)" :for="$__id" kind="middle">
         <select class="form-select" id="{{ $__id }}" name="{{ $__name }}">
             @unless ($__isStore)<option value="">{{ $__asAbove }}</option>@endunless
-            @foreach ($rule['type'] === 'toggle' ? [true, false] : $rule['choices'] as $choice)
+            @foreach ($rule['type'] === 'toggle' ? [true, false] : ($__isStore ? $rule['choices'] : app(\App\Services\Profiles\ProfileSettings::class)->choicesOf($key)) as $choice)
                 <option value="{{ is_bool($choice) ? (int) $choice : $choice }}" @selected($__isStore ? $__now === $choice : ($value !== null && ($rule['type'] === 'toggle' ? (bool) $value === $choice : $value === $choice)))>{{ ProfileSettingWords::answer($key, $choice) }}</option>
             @endforeach
         </select>

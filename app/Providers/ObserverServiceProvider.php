@@ -5,9 +5,11 @@ namespace App\Providers;
 use App\Events\OrderChangedStatus;
 use App\Events\ProductStockMoved;
 use App\Services\Marketplace\TellTheSellersSystem;
+use App\Services\Profiles\Commission\SecondPerson;
 use Illuminate\Support\Facades\Event;
 use App\Models\Admin;
 use App\Models\AdminRole;
+use App\Models\ApprovalRequest;
 use App\Models\Banner;
 use App\Models\Coupon;
 use App\Models\DealOfTheDay;
@@ -79,6 +81,9 @@ class ObserverServiceProvider extends ServiceProvider
 
         // The business-page lists of the storefronts are built from their legal texts, so a text saved or deleted through the model clears them.
         StorefrontLegalDocument::observe(StorefrontLegalDocumentObserver::class);
+
+        // What follows when a second person agrees to something about what people earn, whichever page they agreed on.
+        ApprovalRequest::updated(SecondPerson::heard(...));
 
         // Mirrors every movement of a customer's balance into the account of the market it names, while the shadow key is on (E-07). It
         // sits on the two ledgers rather than on the five wallet writers and the two points writers: the row carries the market and the

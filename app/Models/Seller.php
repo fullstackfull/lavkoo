@@ -8,6 +8,7 @@ use App\Services\Privacy\ReaderOfTheAnswer;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Traits\DemoMaskingTrait;
 use App\Traits\StorageTrait;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -45,6 +46,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;  // أضف هذا في الأعل�
 class Seller extends Authenticatable
 {
     use Notifiable, StorageTrait, DemoMaskingTrait, SoftDeletes, KeepsFieldsForItsOwner;
+
+    /** The status of a person who only looks after a public page: no shop, no wallet, no seller panel, a guard of their own (`member`). */
+    public const MEMBER = 'member';
 
     /** The person behind the shop. A customer reaches the shop through `shops.contact`, which the shop gives for that; a rider rings the person. */
     private const FOR_ITS_OWNER = [...self::PHONE, 'email' => null, 'gst' => null, 'stock_limit' => null];
@@ -122,6 +126,12 @@ class Seller extends Authenticatable
         return array_replace($attributes, array_intersect_key($fields, $attributes));
     }
 
+    /** Everybody but the people who only look after a public page: they have no shop and are no seller. */
+    public function scopeWhoSell(Builder $query): Builder
+    {
+        return $query->where($query->qualifyColumn('status'), '!=', self::MEMBER);
+    }
+
     public function scopeApproved($query)
     {
         return $query->where(['status' => 'approved']);
@@ -193,6 +203,9 @@ class Seller extends Authenticatable
         parent::boot();
         // A session token is only good for the status it was issued under, so any change of status ends it, whoever changes it.
         static::updating(function ($model) {
+            if ($model->isDirty('status') && $model->getRawOriginal('status') === self::MEMBER) {
+                throw new \LogicException('An account without a shop does not become a seller by a change of its status.');
+            }
             if ($model->isDirty('status')) {
                 $model->auth_token = SignInOfAnApp::digestOf(Str::random(80));
                 // The web panel's remember-me cookie is a session too: without this, a cookie issued (or stolen) before a suspension works

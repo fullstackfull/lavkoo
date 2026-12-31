@@ -48,14 +48,14 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
 
     Route::group(['prefix' => 'vendor', 'as' => 'vendor.'], function () {
         // Rate limited: captcha removed by product decision — this is now the brute-force barrier.
-        Route::group(['prefix' => 'auth', 'as' => 'auth.', 'middleware' => ['throttle:auth']], function () {
+        Route::group(['prefix' => 'auth', 'as' => 'auth.', 'middleware' => ['throttle:auth', 'outside_sellers']], function () {
             Route::controller(LoginController::class)->group(function () {
                 Route::get('login', 'getLoginView');
                 Route::post('login', 'login')->name('login');
                 // The address was literally the string `vendor.auth.login` — a route name pasted
                 // into the URI slot, which put logout at /vendor/auth/vendor.auth.login. Every
                 // caller uses the name, so the URL is all that changes.
-                Route::get('logout', 'logout')->name('logout');
+                Route::get('logout', 'logout')->name('logout')->withoutMiddleware('outside_sellers');
             });
             Route::group(['prefix' => 'forgot-password', 'as' => 'forgot-password.'], function () {
                 Route::controller(ForgotPasswordController::class)->group(function () {
@@ -78,11 +78,11 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
         // Seller staff sign-in (Phase 3, Stage A). A staff member signs in with their own credentials
         // and is logged in as their parent seller; SellerStaffAccessMiddleware then scopes what they may
         // do. Rate limited like the owner login — this is the brute-force barrier.
-        Route::group(['prefix' => 'staff-auth', 'as' => 'staff-auth.', 'middleware' => ['throttle:auth']], function () {
+        Route::group(['prefix' => 'staff-auth', 'as' => 'staff-auth.', 'middleware' => ['throttle:auth', 'outside_sellers']], function () {
             Route::controller(StaffLoginController::class)->group(function () {
                 Route::get('login', 'getLoginView')->name('login');
                 Route::post('login', 'login')->name('login.submit');
-                Route::get('logout', 'logout')->name('logout');
+                Route::get('logout', 'logout')->name('logout')->withoutMiddleware('outside_sellers');
             });
         });
 

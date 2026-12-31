@@ -2,6 +2,7 @@
 
 @php
     $titleInASearch = \App\Services\Seo\WrittenForAPage::titleOf(shown: $product, row: $productDetailsMeta, inColumn: 'name');
+    $titleInASearch = isset($smallShop) ? $titleInASearch . ' | ' . $smallShop['card']['name'] : $titleInASearch;
 @endphp
 
 @section('title', $titleInASearch)
@@ -20,6 +21,10 @@
 
 @section('content')
     <x-lk.area name="product" script />
+@isset($smallShop)
+    <x-lk.area name="people" />
+    <x-lk.area name="storefront" script />
+@endisset
     @php
         $__choices = app(\App\Services\Theme\ProductChoices::class);
         $__arrangement = app(\App\Services\Theme\ShopScreenFrame::class)->arrangementOf(request: request());
@@ -30,7 +35,11 @@
     <div class="lk-product">
         <div class="lk-product__night" data-lk-scheme="dark" data-lk-begins-at-night aria-hidden="true"></div>
         <div class="container">
+@isset($smallShop)
+            <p class="lk-product__way lk-own-back" data-lk-scheme="dark"><a href="{{ $smallShop['home'] }}"><x-lk.icon name="chevron-start" size="18" directional />{{ translate('back_to_the_shop_of') }} <bdi>{{ $smallShop['card']['name'] }}</bdi></a></p>
+@else
             <x-lk.trail class="lk-product__way" data-lk-scheme="dark" :to="($__category?->slug ? [$__category->name => route('category-products', ['slug' => $__category->slug])] : []) + [$product->name => null]" />
+@endisset
             <div class="lk-item">
                 <div class="lk-item__pictures" data-lk-scheme="dark">
                     @include('web-views.products.partials._gallery', ['at' => '', 'isKept' => $wishlistStatus == 1])
@@ -41,11 +50,14 @@
                 </div>
 
                 <div class="lk-item__read">
-                    @include('web-views.products._bought-together', ['product' => $product, 'arrangement' => $__arrangement])
-                    @if (count($relatedProducts) > 0 && ($__arrangement['related_products'] ?? 'theme') === 'compact')
+@isset($smallShop['says'])
+                    <figure class="lk-own-says">@include('web-views.profiles._picture', ['class' => 'lk-pc__face', 'width' => 64, 'height' => 64, 'card' => $smallShop['card']])<div><figcaption><bdi>{{ $smallShop['card']['name'] }}</bdi></figcaption><blockquote dir="auto">{{ $smallShop['says'] }}</blockquote></div></figure>
+@endisset
+                    @includeUnless(isset($smallShop), 'web-views.products._bought-together', ['product' => $product, 'arrangement' => $__arrangement])
+                    @if (count($relatedProducts) > 0 && ($__arrangement['related_products'] ?? 'theme') === 'compact' && empty($smallShop))
                         @include('web-views.products.partials._related-low', ['products' => $relatedProducts])
                     @endif
-                    @includeWhen(app(\App\Services\Profiles\ProfileSystem::class)->isShownOn('web'), 'web-views.profiles._chosen-by')
+                    @includeWhen(empty($smallShop) && app(\App\Services\Profiles\ProfileSystem::class)->isShownOn('web'), 'web-views.profiles._chosen-by')
                     @include('web-views.products.partials._shop')
                     @include('web-views.products.partials._words')
                 </div>
@@ -69,11 +81,13 @@
                 </section>
             @endif
 
-            @if (count($relatedProducts) > 0 && ($__arrangement['related_products'] ?? 'theme') !== 'compact')
+            @if (count($relatedProducts) > 0 && (isset($smallShop) || ($__arrangement['related_products'] ?? 'theme') !== 'compact'))
                 <section class="lk-item__like" aria-labelledby="similar-products">
                     <header class="lk-row-head">
-                        <h2 id="similar-products">{{ translate('similar_products') }}</h2>
-                        @if (!empty($product?->category?->slug))
+                        <h2 id="similar-products">{{ isset($smallShop) ? translate('more_from_this_small_shop') : translate('similar_products') }}</h2>
+                        @if (isset($smallShop))
+                            <a href="{{ $smallShop['home'] }}">{{ translate('view_all') }}</a>
+                        @elseif (!empty($product?->category?->slug))
                             <a href="{{ route('category-products', ['slug' => $product?->category?->slug]) }}">{{ translate('view_all') }}</a>
                         @endif
                     </header>

@@ -357,7 +357,8 @@ class APaymentNobodyCameBackFromIsFinishedTest extends ApiAddressTestCase
         $new = PaymentRequest::sole();
         foreach (['a', 'b', 'c', 'd'] as $old) {
             $waiting = $new->replicate();
-            $waiting->forceFill(['id' => 'old-' . $old, 'payment_method' => 'liqpay'])->save();
+            // Quietly, because the model gives a new payment a number of its own.
+            $waiting->forceFill(['id' => 'old-' . $old, 'payment_method' => 'liqpay'])->saveQuietly();
             PaymentFollowUp::query()->create(['payment_id' => 'old-' . $old, 'state' => PaymentFollowUp::ASKING, 'next_ask_at' => now()]);
         }
         $this->travel(16)->minutes();

@@ -76,6 +76,7 @@ class RouteServiceProvider extends ServiceProvider
         $this->mapNotificationAccountAdminRoutes();
         $this->mapBetaVendorRoutes();
         $this->mapSellerCenterRoutes();
+        $this->mapMemberRoutes();
         $this->mapBetaWebRoutes();
     }
 
@@ -207,6 +208,12 @@ class RouteServiceProvider extends ServiceProvider
         Route::middleware('web')
             ->namespace($this->namespace)
             ->group(base_path('routes/seller/routes.php'));
+    }
+
+    /** The own page of a person who recommends and does not sell: a door and a guard of their own, beside the panel of the sellers and never inside it. */
+    protected function mapMemberRoutes(): void
+    {
+        Route::middleware('web')->group(base_path('routes/member/routes.php'));
     }
 
     protected function mapBetaAdminRoutes(): void

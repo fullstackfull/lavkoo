@@ -97,6 +97,8 @@ use App\Services\Payments\PaymentSettlementScope;
 use App\Services\Payments\WhatAPaymentCovered;
 use App\Services\Payments\WhatWasPaidMatchesTheOrder;
 use App\Services\Pos\HowATillCountsASale;
+use App\Services\Profiles\Commission\CommissionLines;
+use App\Services\Profiles\Credit\OrderCredit;
 use App\Services\Tax\IncludedTax;
 use App\Events\ProductStockMoved;
 use App\Services\Checkout\UnitsHeldWhilePaying;
@@ -2241,6 +2243,10 @@ class OrderManager
             $storefrontSnapshot = app(OrderStorefrontSnapshot::class);
             $storefrontSnapshot->record(orderId: $order_id);
             $storefrontSnapshot->stampTheRowsOfASale(orderId: $order_id);
+
+            // Who brought this order, where the shop credits anybody. It reads nothing for a customer who opened no link and entered no coupon.
+            app(OrderCredit::class)->write(orderId: $order_id, couponCode: CouponGrant::couponOfTheCart($vendorWiseCartList)['code'])
+                && app(CommissionLines::class)->write(orderId: $order_id);
 
             // Which legal texts the customer confirmed they were shown, recorded against THIS order while its
             // transaction is still open (GCC-11, I2-05).

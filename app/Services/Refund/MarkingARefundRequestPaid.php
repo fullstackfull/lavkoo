@@ -3,6 +3,7 @@
 namespace App\Services\Refund;
 
 use App\Exceptions\OrderPaidBackByItsCancellationException;
+use App\Services\Profiles\Commission\CommissionLines;
 
 /**
  * The one way a refund request becomes `refunded`, whichever desk marks it: the admin's, the vendor panel's or either seller API's (e:331).
@@ -21,6 +22,7 @@ final class MarkingARefundRequestPaid
         private readonly RefundClaims $claims,
         private readonly WhatACancellationGaveBack $gaveBack,
         private readonly CreditNotes $creditNotes,
+        private readonly CommissionLines $commission,
     ) {
     }
 
@@ -53,6 +55,7 @@ final class MarkingARefundRequestPaid
         }
 
         $this->creditNotes->afterMoneyWasGivenBack($orderId);
+        $this->commission->afterARefund(refundId: $refundId, orderId: $orderId);
 
         return true;
     }

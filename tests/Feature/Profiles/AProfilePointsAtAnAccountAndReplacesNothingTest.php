@@ -124,7 +124,7 @@ class AProfilePointsAtAnAccountAndReplacesNothingTest extends ProfilesTestCase
 
         PublicProfile::query()->delete();
         // Newest first, as a rollback goes: MySQL keeps a table another one points at.
-        foreach (['2027_05_01_100300_create_what_a_profile_recommends'] as $later) {
+        foreach (['2027_05_02_100000_let_a_person_look_after_their_own_page', '2027_05_01_100300_create_what_a_profile_recommends'] as $later) {
             (require database_path("migrations/{$later}.php"))->down();
         }
         $settings->down();

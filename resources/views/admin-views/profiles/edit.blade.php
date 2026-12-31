@@ -1,4 +1,4 @@
-@php use App\Models\Profile\ProfileCollection; use App\Models\Profile\PublicProfile; use App\Services\Profiles\ProfileSettingWords; @endphp
+@php use App\Models\Profile\ProfileCollection; use App\Models\Profile\PublicProfile; use App\Services\Profiles\Credit\ProfileLinks; use App\Services\Profiles\ProfileSettingWords; @endphp
 @extends('layouts.admin.app')
 
 @section('title', $card['name'] ?: $profile->slug)
@@ -8,6 +8,7 @@
     <div class="content container-fluid k-people">
         <x-k.page-header :title="$card['name'] ?: $profile->slug" :subtitle="ProfileSettingWords::status($profile->status)" :back="route('admin.profiles.index')" :backLabel="translate('people_and_shops')">
             <x-slot:actions>
+                @if (app(ProfileLinks::class)->areOn())<a class="k-btn k-btn--secondary" href="{{ route('admin.profiles.links.show', $profile) }}"><x-k.icon name="link" :size="16" /> {{ translate('links_and_orders') }}</a>@endif
                 <a class="k-btn k-btn--secondary" href="{{ route('admin.profiles.settings.show', ['step' => 'profile', 'id' => $profile->id]) }}"><x-k.icon name="palette" :size="16" /> {{ translate('look_and_settings') }}</a>
                 <form method="post" action="{{ route('admin.profiles.look', $profile) }}" target="_blank">@csrf<button class="k-btn k-btn--secondary"><x-k.icon name="eye" :size="16" /> {{ translate('look_at_the_page') }}</button></form>
             </x-slot:actions>
@@ -37,18 +38,7 @@
             <x-k.part :title="translate('what_the_page_says')">@include('admin-views.profiles._words')</x-k.part>
 
             <x-k.part :title="translate('pictures')" :lead="$profile->shop ? translate('left_empty_the_pictures_of_the_shop_stand_here') : null">
-                <div class="k-people__pictures">
-                    @foreach (['avatar' => [translate('picture_of_the_card'), '4/5', 'profile_portrait'], 'cover' => [translate('wide_picture'), '16/9', 'profile_cover']] as $place => [$label, $shape, $purpose])
-                        <div>
-                            <span class="k-field__label">{{ $label }}</span>
-                            <x-k.drop :shape="$shape" :for="$place" :src="$profile->getAttribute($place) ? $card[$place] : ''">
-                                <input type="file" data-picture="{{ $purpose }}" class="upload-file__input single_file_input" id="{{ $place }}" name="{{ $place }}" accept=".jpg,.jpeg,.png,.webp" data-max-size="{{ getFileUploadMaxSize() }}">
-                            </x-k.drop>
-                            <x-media-guide :for="$purpose" />
-                            @if ($profile->getAttribute($place))<label class="k-people__without"><input type="checkbox" name="without_{{ $place }}" value="1"> {{ translate('take_this_picture_away') }}</label>@endif
-                        </div>
-                    @endforeach
-                </div>
+                @include('admin-views.profiles._pictures')
                 <x-k.line :label="translate('address_of_a_video')" for="video_url" :hint="translate('it_opens_in_a_new_window_for_example_on_youtube')"><input class="form-control" type="url" id="video_url" name="video_url" maxlength="255" dir="ltr" placeholder="https://" value="{{ old('video_url', $profile->video_url) }}"></x-k.line>
             </x-k.part>
 

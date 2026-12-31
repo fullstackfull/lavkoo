@@ -55,7 +55,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'middleware' => ['api_lang']], function () {
     // Rate limited: seller login / OTP / password reset are brute-force targets.
-    Route::group(['prefix' => 'auth', 'namespace' => 'auth', 'middleware' => ['throttle:auth']], function () {
+    Route::group(['prefix' => 'auth', 'namespace' => 'auth', 'middleware' => ['throttle:auth', 'outside_sellers']], function () {
 
         Route::controller(VendorLoginController::class)->group(function () {
             Route::post('login', 'login');
@@ -93,16 +93,16 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
      * registration already sits inside `throttle:auth` (it is nested in the `vendor/auth` group), and so does the
      * customer's on api/v1 -- these two API doors were the ones that did not.
      */
-    Route::group(['prefix' => 'registration', 'namespace' => 'auth', 'middleware' => ['throttle:auth']], function () {
+    Route::group(['prefix' => 'registration', 'namespace' => 'auth', 'middleware' => ['throttle:auth', 'outside_sellers']], function () {
         Route::controller(RegisterController::class)->group(function () {
             Route::post('/', 'store');
         });
     });
 
     // Opened by the app in the phone's browser, which holds no token: the signature of the link says which seller's product it is for, and for how long.
-    Route::get('products/barcode/sheet', [ProductBarcodeSheetController::class, 'show'])->middleware('signed:relative')->name('seller-barcode-sheet');
+    Route::get('products/barcode/sheet', [ProductBarcodeSheetController::class, 'show'])->middleware(['signed:relative', 'outside_sellers'])->name('seller-barcode-sheet');
 
-    Route::group(['middleware' => ['seller_api_auth', 'seller_market']], function () {
+    Route::group(['middleware' => ['seller_api_auth', 'outside_sellers', 'seller_market']], function () {
         Route::controller(SellerController::class)->group(function () {
             // The caller's own session and their own shop's public face: available to whoever
             // holds a credential for this shop, because withholding them would leave a staff
@@ -799,7 +799,7 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
      * The controller must still verify the token's seller owns {seller_id} — see the ownership
      * check added in getVendorAllProducts().
      */
-    Route::group(['middleware' => ['seller_api_auth', 'seller_market']], function () {
+    Route::group(['middleware' => ['seller_api_auth', 'outside_sellers', 'seller_market']], function () {
         Route::controller(ProductController::class)->group(function () {
             Route::group(['prefix' => 'products'], function () {
                 Route::middleware('seller_can:products.view,products.manage,orders.manage')->group(function () {

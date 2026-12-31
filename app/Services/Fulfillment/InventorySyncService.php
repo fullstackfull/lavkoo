@@ -6,6 +6,7 @@ use App\Enums\Fulfillment\FulfillmentStatus;
 use App\Enums\Fulfillment\MappingStatus;
 use App\Enums\Fulfillment\ProviderCode;
 use App\Enums\Fulfillment\StockSource;
+use App\Events\ProductStockMoved;
 use App\Models\ProviderFulfillmentItem;
 use App\Models\ProviderProductMapping;
 use App\Models\StockMovement;
@@ -355,6 +356,8 @@ class InventorySyncService
         $values['current_stock'] = $after;
         $values['updated_at'] = now();
         DB::table('products')->where('id', $product->id)->update($values);
+
+        ProductStockMoved::tell(productId: (int) $product->id, before: $before, after: $after);
 
         if ($after !== $before) {
             $this->inventory->record(

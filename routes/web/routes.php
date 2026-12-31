@@ -33,6 +33,7 @@ use App\Http\Controllers\Web\ChattingController;
 use App\Http\Controllers\Web\CouponController;
 use App\Http\Controllers\Web\CurrencyController;
 use App\Http\Controllers\Web\ProfileController;
+use App\Http\Controllers\Web\ProfileStorefrontController;
 use App\Http\Controllers\Web\StorefrontChoiceController;
 use App\Http\Controllers\Web\DigitalProductDownloadController;
 use App\Http\Controllers\Web\HomeController;
@@ -238,6 +239,12 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
     Route::controller(ProfileController::class)->middleware('storefront.available')->group(function () {
         Route::get('{kind}', 'index')->whereIn('kind', ProfileAddresses::LISTED)->name('profiles');
         Route::get('{kind}/{slug}', 'show')->whereIn('kind', [...ProfileAddresses::LISTED, 'vendors', 'brands'])->where('slug', '[a-z0-9-]+')->name('profile');
+    });
+    /* The page of somebody as a small shop of its own, where the shop opened one. */
+    Route::controller(ProfileStorefrontController::class)->middleware('storefront.available')->group(function () {
+        Route::get('{kind}/{slug}/shop', 'show')->whereIn('kind', [...ProfileAddresses::LISTED, 'vendors', 'brands'])->where('slug', '[a-z0-9-]+')->name('profile.shop');
+        Route::get('{kind}/{slug}/shop/{product}', 'product')->whereIn('kind', [...ProfileAddresses::LISTED, 'vendors', 'brands'])->where('slug', '[a-z0-9-]+')->name('profile.shop.product');
+        Route::post('leave-the-small-shop', 'leave')->name('profile.shop.leave');
     });
 
     Route::controller(PageController::class)->group(function () {

@@ -5,6 +5,7 @@ namespace App\Services\Approvals;
 use App\Models\Admin;
 use App\Models\ApprovalDecision;
 use App\Models\ApprovalRequest;
+use App\Services\Profiles\Commission\SecondPerson;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
@@ -118,6 +119,8 @@ final class ApprovalInbox
             'VendorPayoutRequest' => translate('payout_request'),
             'RefundRequest' => translate('refund_request'),
             'Order', 'order' => translate('order'),
+            'ProfileCommissionRule' => translate('agreement'),
+            'ProfileStatement' => translate('statement_of_a_person'),
             default => class_basename($request->subject_type),
         };
 
@@ -129,7 +132,7 @@ final class ApprovalInbox
     {
         return match (true) {
             $request->amount === null => '—',
-            GuardedAction::ofWorkflow($request->workflow) === null || $request->currency === null => setCurrencySymbol($request->amount),
+            (GuardedAction::ofWorkflow($request->workflow) === null && $request->permission !== SecondPerson::MODULE) || $request->currency === null => setCurrencySymbol($request->amount),
             default => amountWithCode(amount: $request->amount, currencyCode: $request->currency),
         };
     }

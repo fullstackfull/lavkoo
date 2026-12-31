@@ -15,7 +15,9 @@ class ProfileForm
 {
     use FileManagerTrait;
 
-    private const FOLDER = 'profile/';
+    public const FOLDER = 'profile/';
+
+    public const PICTURES = ['avatar', 'cover'];
 
     public function __construct(private readonly ProfileWriter $writer)
     {
@@ -67,7 +69,7 @@ class ProfileForm
     public function takePictures(PublicProfile $profile, array $sent): void
     {
         $new = [];
-        foreach (['avatar', 'cover'] as $place) {
+        foreach (self::PICTURES as $place) {
             if (($sent[$place] ?? null) instanceof UploadedFile) {
                 $new[$place] = $this->update(dir: self::FOLDER, oldImage: $profile->getAttribute($place), format: 'webp', image: $sent[$place]);
                 $new[$place . '_storage_type'] = $this->storageDisk();
@@ -79,6 +81,20 @@ class ProfileForm
         if ($new !== []) {
             $this->writer->change($profile, $new);
         }
+    }
+
+    /**
+     * Hangs pictures that are stored already. The ones they stand in for are deleted once the page names the new ones.
+     *
+     * @param array<string, array{name: string, disk: string}|null> $pictures place => picture, null for none
+     */
+    public function hang(PublicProfile $profile, array $pictures): void
+    {
+        $old = array_filter($profile->only(array_keys($pictures)));
+        foreach ($pictures as $place => $picture) {
+            $this->writer->change($profile, [$place => $picture['name'] ?? null] + ($picture ? [$place . '_storage_type' => $picture['disk']] : []));
+        }
+        DB::afterCommit(fn () => array_map(fn (string $file) => $this->delete(filePath: self::FOLDER . $file), $old));
     }
 
     /**
@@ -96,15 +112,16 @@ class ProfileForm
      */
     private function others(array $sent): array
     {
-        return array_map(self::texts(...), Arr::only($sent['words'] ?? [], array_slice(self::languages(), 1)));
+        return array_map(static fn (array $words): array => self::texts($words), Arr::only($sent['words'] ?? [], array_slice(self::languages(), 1)));
     }
 
     /**
      * @param array<string, mixed> $words
-     * @return array<string, ?string>
+     * @param list<string> $fields
+     * @return array<string, ?string> plain text, null for nothing
      */
-    private static function texts(array $words): array
+    public static function texts(array $words, array $fields = ['name', 'headline', 'about']): array
     {
-        return array_map(static fn (mixed $word): ?string => trim(strip_tags((string) $word)) ?: null, Arr::only($words, ['name', 'headline', 'about']));
+        return array_map(static fn (mixed $word): ?string => trim(strip_tags((string) $word)) ?: null, Arr::only($words, $fields));
     }
 }

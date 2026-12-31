@@ -25,6 +25,7 @@ use App\Services\Payments\PaymentFollowUps;
 use App\Services\Payments\PaymentSettlementScope;
 use App\Services\Payments\PaymentThatKeptNoBasket;
 use App\Services\Payments\VisitOfAPayment;
+use App\Services\Profiles\Credit\OrderCredit;
 use App\Services\Payments\WhatWasPaidMatchesTheOrder;
 use App\Services\Payments\WalletTopUpRegister;
 use App\Services\Payments\WhatAPaymentIsWorth;
@@ -35,6 +36,7 @@ use App\Services\Storefront\PaymentStorefront;
 use App\Services\Storefront\StorefrontTax;
 use App\Utils\Convert;
 use App\Utils\OrderManager;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Modules\TaxModule\app\Models\SystemTaxSetup;
@@ -170,6 +172,8 @@ if (!function_exists('digital_payment_place_orders')) {
             bundleOffers: $additionalData[BundleOffers::KEPT_WITH_A_PAYMENT_AS] ?? [],
             prices: new PricesAPaymentStartedWith(lines: $additionalData[PricesAPaymentStartedWith::KEPT_WITH_A_PAYMENT_AS] ?? []),
             basket: BasketAPaymentStartedWith::ofThePayment(additionalData: $additionalData),
+            credit: $additionalData[OrderCredit::KEPT_WITH_A_PAYMENT_AS] ?? null,
+            startedAt: empty($paymentData['created_at']) ? null : Carbon::parse($paymentData['created_at']),
         );
         $settlement->run(function () use ($additionalData, $paymentData, $newCustomer, $holder, $customerId, $isGuestInOrder, $requestObj) {
             $orderIds = OrderManager::generateOrder(data: [

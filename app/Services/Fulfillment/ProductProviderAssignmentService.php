@@ -5,6 +5,7 @@ namespace App\Services\Fulfillment;
 use App\Enums\Fulfillment\FulfillmentStatus;
 use App\Enums\Fulfillment\MappingStatus;
 use App\Enums\Fulfillment\ProviderCode;
+use App\Events\ProductStockMoved;
 use App\Models\ProductProviderChange;
 use App\Models\ProviderFulfillmentItem;
 use App\Models\ProviderProductMapping;
@@ -129,6 +130,7 @@ class ProductProviderAssignmentService
         }
 
         DB::table('products')->where('id', $product->id)->update(['current_stock' => 0, 'updated_at' => now()]);
+        ProductStockMoved::tell(productId: (int) $product->id, before: $before, after: 0);
         $this->inventory->recordStockMovement(
             productId: (int) $product->id,
             qtyChange: -$before,

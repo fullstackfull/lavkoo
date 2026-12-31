@@ -8,6 +8,7 @@ use App\Services\Catalogue\PriceFilter;
 use App\Services\Checkout\TriesAtCheckout;
 use App\Services\Checkout\WaysToPay;
 use App\Services\Checkout\WhatTheCustomerPays;
+use App\Services\Marketplace\OutsideSellers;
 use App\Services\Wallet\MarketBalanceReader;
 use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Services\Identity\RegisteredCustomer;
@@ -321,8 +322,8 @@ class WebController extends Controller
         $robotsMetaContentData = $this->robotsMetaContentRepo->getFirstWhere(['page_name' => 'vendors'])
             ?? $this->robotsMetaContentRepo->getFirstWhere(['page_name' => 'default']);
 
-        if (getWebConfig('business_mode') === 'single') {
-            Toastr::warning(translate('access_Denied') . ' !!');
+        if (OutsideSellers::areOff()) {
+            Toastr::warning(OutsideSellers::said());
             return back();
         }
 

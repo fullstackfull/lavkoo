@@ -14,6 +14,7 @@ use App\Http\Requests\Concerns\ChecksBrandEntitlement;
 use App\Http\Requests\Concerns\ChecksTheEnglishProductName;
 use App\Http\Requests\Concerns\ReadsThePostedDiscount;
 use App\Http\Requests\Concerns\RefusesWhatBothProductFormsRefuse;
+use App\Services\Catalog\CostOfTheGoods;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Catalog\ProductVariantSku;
 use App\Services\Catalogue\PostedProductFigures;
@@ -88,6 +89,7 @@ class ProductUpdateRequest extends FormRequest
                 'max:64',
                 $codeScope->uniqueRuleForBarcode(country: $country, ignoreProductId: $product->id),
             ],
+            CostOfTheGoods::FIELD => CostOfTheGoods::RULE,
             'video_url' => 'nullable|url',
             'existing_thumbnail' => [new StoredFileNames()],
             'existing_images' => [new StoredFileNames()],

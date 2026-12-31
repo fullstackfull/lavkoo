@@ -5,5 +5,90 @@
         "old look": 0,
         "state": "composed",
         "composed": "The bell at rest: what stops and what does not, back to the shop, and where to choose again"
+    },
+    "resources/views/web-views/member/earnings.blade.php": {
+        "name": "Earnings",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Expected, approved and paid apart on the dark stage, then the products it came from, without a customer"
+    },
+    "resources/views/web-views/member/goods.blade.php": {
+        "name": "Goods",
+        "kind": "page",
+        "forms": [
+            "admin.profiles.goods.find"
+        ],
+        "fields": 8,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The lists of products as sheets, each found, ordered and commented in place."
+    },
+    "resources/views/web-views/member/invited.blade.php": {
+        "name": "Invited",
+        "kind": "answer",
+        "forms": [
+            "member.accept"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The link of an invitation in the frame of every door: the person chooses a password; a link that is over says so."
+    },
+    "resources/views/web-views/member/links.blade.php": {
+        "name": "Links",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "my links and figures in the panel of a person"
+    },
+    "resources/views/web-views/member/login.blade.php": {
+        "name": "Login",
+        "kind": "answer",
+        "forms": [
+            "member.sign-in"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The sign-in of a page owner in the frame of every door: address, password, and where to ask for a new link."
+    },
+    "resources/views/web-views/member/look.blade.php": {
+        "name": "Look",
+        "kind": "page",
+        "forms": [
+            "member.look.save"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The designs of the card drawn small, and the few choices beside them, as one sheet."
+    },
+    "resources/views/web-views/member/page.blade.php": {
+        "name": "Page",
+        "kind": "page",
+        "forms": [
+            "member.page.save"
+        ],
+        "fields": 4,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Text in every language and the two pictures of the own page as one sheet, with the state of the request over it."
+    },
+    "resources/views/web-views/member/password.blade.php": {
+        "name": "Password",
+        "kind": "page",
+        "forms": [
+            "member.password.save"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Three lines and the rule of a good password over them."
     }
 }

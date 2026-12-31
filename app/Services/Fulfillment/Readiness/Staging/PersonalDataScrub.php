@@ -94,6 +94,13 @@ final class PersonalDataScrub
             new ScrubTable('support_ticket_convs', ['customer_message' => $text(''), 'admin_message' => $text(''), 'attachment' => $emptyList]),
             new ScrubTable('reviews', ['comment' => $text(''), 'attachment' => $emptyList]),
             new ScrubTable('review_replies', ['reply_text' => $text('')]),
+            // What a person wrote about themselves and what they were told about it; and no link into a page works in a copy.
+            new ScrubTable('profile_change_requests', ['content' => $emptyList, 'reason' => $nothing]),
+            new ScrubTable('profile_commission_rules', ['note' => $nothing]),
+            new ScrubTable('profile_commission_movements', ['reason' => $nothing]),
+            new ScrubTable('profile_ledger_entries', ['note' => $nothing]),
+            new ScrubTable('profile_statements', ['paid_note' => $nothing]),
+            new ScrubTable('profile_members', ['invitation' => $nothing, 'invited_until' => $nothing]),
             new ScrubTable('refund_requests', ['refund_reason' => $text(''), 'approved_note' => $text(''), 'rejected_note' => $text(''), 'payment_info' => $text('')]),
             new ScrubTable('refund_statuses', ['message' => $text('')]),
             new ScrubTable('return_shipments', ['reason' => $text(''), 'note' => $text('')]),

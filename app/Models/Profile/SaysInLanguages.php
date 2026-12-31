@@ -22,6 +22,25 @@ trait SaysInLanguages
     }
 
     /**
+     * Says other words in this object alone, for a look at them before anybody else sees them. Nothing is written.
+     *
+     * @param array<string, array<string, ?string>> $words language => field => words, the first language of the shop among them
+     */
+    public function sayInstead(array $words, string $first): static
+    {
+        $this->forceFill($words[$first] ?? []);
+        unset($words[$first]);
+        $lines = $this->translations->reject(static fn (Translation $line): bool => array_key_exists($line->key, $words[$line->locale] ?? []))->values();
+        foreach ($words as $locale => $fields) {
+            foreach (array_filter($fields) as $field => $value) {
+                $lines->push((new Translation())->forceFill(['locale' => $locale, 'key' => $field, 'value' => $value]));
+            }
+        }
+
+        return $this->setRelation('translations', $lines);
+    }
+
+    /**
      * Writes the languages beside the first one. An empty word gives the place back to the first language.
      *
      * @param array<string, array<string, ?string>> $words language => field => words

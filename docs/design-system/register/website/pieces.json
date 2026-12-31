@@ -372,10 +372,12 @@
         ],
         "forms": [
             "products",
+            "profile.shop.leave",
             "storefront.choose",
-            "subscription"
+            "subscription",
+            "to its own address"
         ],
-        "fields": 5,
+        "fields": 6,
         "old look": 3,
         "state": "composed",
         "composed": "One frame for every page: the capsule with the shop's rings and the bar, the departments all at once in a pane and on the phone as one opening list, the basket once on a screen, the floating bar at the foot, the night at the end of the page with letter, ways and marks, over which header and bar wear the night; questions, messages, the cookie line, the app line and the waiting rings are of the same light. What a page does not need is fetched when it is needed.",

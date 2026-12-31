@@ -7,7 +7,13 @@ use App\Http\Controllers\Admin\Order\OrderEditController;
 use App\Http\Controllers\Admin\Order\PayLaterOrderController;
 use App\Http\Controllers\Admin\Order\PayLaterPromiseController;
 use App\Http\Controllers\Admin\Profiles\ProfileController as PublicProfileController;
+use App\Http\Controllers\Admin\Profiles\CommissionController;
+use App\Http\Controllers\Admin\Profiles\CommissionLineController;
+use App\Http\Controllers\Admin\Profiles\CommissionRuleController;
+use App\Http\Controllers\Admin\Profiles\CommissionStatementController;
 use App\Http\Controllers\Admin\Profiles\ProfileGoodsController;
+use App\Http\Controllers\Admin\Profiles\ProfileLinkController;
+use App\Http\Controllers\Admin\Profiles\ProfileMemberController;
 use App\Http\Controllers\Admin\Profiles\ProfileSettingsController;
 use App\Http\Controllers\Admin\Profiles\ProfileTypeController;
 use App\Http\Controllers\Admin\Promotion\ClearanceSaleController;
@@ -292,6 +298,14 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
         ->group(function () {
             Route::get('/', 'index')->name('index');
             Route::post('/', 'update')->name('update')->middleware(['admin_step_up', 'second_approver:credential_change']);
+        });
+
+    // Every feature of the shop on one page: on, off or not usable yet, and why. Reading has a door of its own; switching is the master administrator's alone.
+    Route::controller(\App\Http\Controllers\Admin\Settings\FeatureController::class)
+        ->prefix('settings/features')->name('settings.features.')->middleware('module:shop_features')
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('{feature}', 'turn')->name('turn')->middleware('admin_step_up');
         });
 
     /*
@@ -1126,11 +1140,32 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::get('/', 'index')->name('index');
             Route::post('{type}', 'update')->whereNumber('type')->name('update');
         });
+        Route::controller(ProfileMemberController::class)->prefix('members')->name('members.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('invite', 'invite')->name('invite');
+            Route::post('applications', 'takeFromTheApplications')->name('applications');
+            Route::post('{member}/allow', 'allow')->whereNumber('member')->name('allow');
+            Route::post('{member}/link', 'newLink')->whereNumber('member')->name('link');
+            Route::post('{member}/stop', 'stop')->whereNumber('member')->name('stop');
+            Route::post('{member}/let-in', 'letInAgain')->whereNumber('member')->name('let-in');
+            Route::get('changes/{change}', 'compare')->whereNumber('change')->name('compare');
+            Route::post('changes/{change}/approve', 'approve')->whereNumber('change')->name('approve');
+            Route::post('changes/{change}/send-back', 'sendBack')->whereNumber('change')->name('send-back');
+            Route::post('changes/{change}/look', 'look')->whereNumber('change')->name('look');
+        });
         Route::controller(ProfileGoodsController::class)->name('goods.')->group(function () {
             Route::get('find-goods', 'find')->name('find');
             Route::post('{profile}/lists', 'store')->whereNumber('profile')->name('store');
             Route::post('{profile}/lists/{list}', 'update')->whereNumber(['profile', 'list'])->name('update');
             Route::post('{profile}/lists/{list}/delete', 'delete')->whereNumber(['profile', 'list'])->name('delete');
+        });
+        Route::controller(ProfileLinkController::class)->prefix('{profile}')->whereNumber('profile')->name('links.')->group(function () {
+            Route::get('links', 'show')->name('show');
+            Route::post('links', 'make')->name('make');
+            Route::post('links/orders', 'export')->name('export');
+            Route::post('links/{link}', 'turn')->whereNumber('link')->name('turn');
+            Route::post('coupons', 'giveCoupon')->name('give-coupon');
+            Route::post('coupons/{given}/take', 'takeCoupon')->whereNumber('given')->name('take-coupon');
         });
         Route::controller(PublicProfileController::class)->group(function () {
             Route::get('/', 'index')->name('index');
@@ -1141,6 +1176,36 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::post('{profile}', 'update')->whereNumber('profile')->name('update');
         });
         Route::post('{profile}/look', [ProfileSettingsController::class, 'lookAt'])->whereNumber('profile')->name('look');
+    });
+
+    // What those people earn. A permission of its own that nobody holds but the master role, and no page of it is there while the shop has it off.
+    Route::prefix('creator-commissions')->name('creator-commissions.')->middleware('module:creator_commissions')->group(function () {
+        Route::controller(CommissionController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('turn', 'turn')->name('turn');
+            Route::post('settings', 'agree')->name('agree');
+            Route::post('answer/{asked}', 'answer')->whereNumber('asked')->name('answer');
+        });
+        Route::controller(CommissionRuleController::class)->prefix('rules')->name('rules.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'propose')->name('propose');
+            Route::post('{rule}', 'change')->whereNumber('rule')->name('change');
+        });
+        Route::controller(CommissionLineController::class)->prefix('lines')->name('lines.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('approve', 'decide')->name('approve');
+            Route::post('export', 'export')->name('export');
+            Route::post('{line}', 'one')->whereNumber('line')->name('one');
+        });
+        Route::controller(CommissionStatementController::class)->prefix('statements')->name('statements.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'draw')->name('draw');
+            Route::post('amounts', 'enter')->name('enter');
+            Route::get('{statement}', 'show')->whereNumber('statement')->name('show');
+            Route::post('{statement}/cancel', 'cancel')->whereNumber('statement')->name('cancel');
+            Route::post('{statement}/paid', 'paid')->whereNumber('statement')->name('paid');
+            Route::post('{statement}/export', 'export')->whereNumber('statement')->name('export');
+        });
     });
 
     Route::group(['prefix' => 'coupon', 'as' => 'coupon.', 'middleware' => ['module:marketing', 'money.market:coupon']], function () {

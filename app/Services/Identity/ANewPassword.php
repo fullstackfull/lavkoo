@@ -36,6 +36,12 @@ final readonly class ANewPassword
         $this->endTheRemembered(person: Seller::query()->find($id), guard: 'seller', signInOfTheApp: ['auth_token' => null]);
     }
 
+    /** Somebody who looks after their own public page. They are in no app. */
+    public function ofMember(Seller $account): void
+    {
+        $this->endTheRemembered(person: $account, guard: 'member');
+    }
+
     /** @param array<string, null> $signInOfTheApp where the row of the person keeps it */
     private function endTheRemembered((Model&Authenticatable)|null $person, string $guard, array $signInOfTheApp = []): void
     {

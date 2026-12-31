@@ -14,6 +14,7 @@ use App\Services\Profiles\ProfileDirectory;
 use App\Services\Profiles\ProfileNames;
 use App\Services\Profiles\ProfileProducts;
 use App\Services\Profiles\ProfilesInTheApp;
+use App\Services\Profiles\ProfileStorefront;
 use App\Services\Profiles\ProfileSystem;
 use App\Utils\Helpers;
 use Illuminate\Http\JsonResponse;
@@ -42,7 +43,7 @@ class ProfileController extends Controller
     {
         $this->open();
         $kind = $request->query('kind');
-        $search = is_string($request->query('q')) ? mb_substr(trim($request->query('q')), 0, 60) : '';
+        $search = $this->wordsOf($request);
         if (!is_string($kind)) {
             return response()->json(['profiles' => $this->told->each($this->directory->called(words: $search, most: 12, surface: 'app'), $this->cards->look(asked: 'minimal'))]);
         }
@@ -61,7 +62,7 @@ class ProfileController extends Controller
     }
 
     #[ApiDoc(
-        summary: 'One public page with the lists of products it recommends',
+        summary: 'One public page with the lists of products it recommends, and the small shop behind it while that is open',
         audience: ApiDoc::CUSTOMER_APP,
         visibility: ApiDoc::PARTNER_VISIBLE,
         stability: ApiDoc::BETA,
@@ -69,11 +70,7 @@ class ProfileController extends Controller
     )]
     public function show(Request $request, string $slug, ProfileAddresses $addresses): JsonResponse
     {
-        $this->open();
-        $named = $addresses->find($slug);
-        $profile = $named === null ? null : $this->directory->shown('app')->find($named->id);
-        abort_if($profile === null, 404);
-
+        $profile = $this->whoIs($slug, $addresses);
         $lists = $this->products->collectionsOf($profile);
         $card = $this->cards->of(profile: $profile, goods: $lists->flatMap->products->unique('id')->count(), followers: $this->products->followersOf(collect([$profile]))[$profile->id] ?? 0);
         $goods = $this->asTheAppReadsThem($request, $lists->flatMap->products->pluck('id')->unique()->values()->all());
@@ -82,6 +79,7 @@ class ProfileController extends Controller
             ...$this->told->card(card: $card, look: $this->cards->look(type: $profile->type, profile: $profile)),
             'share_url' => $this->told->shareAddress($profile, $card['url']),
             'shop_slug' => $this->told->shopOf($profile),
+            'storefront' => $this->told->smallShop($profile),
             'lists' => $lists->map(static fn (ProfileCollection $list): array => array_filter([
                 'title' => $list->heading(),
                 'intro' => $list->said('intro'),
@@ -92,6 +90,28 @@ class ProfileController extends Controller
                 ]))->values()->all(),
             ]))->all(),
         ], static fn (mixed $said): bool => $said !== null));
+    }
+
+    #[ApiDoc(
+        summary: 'The products of the small shop of somebody, a page at a time, or those a word finds in it. 404 while it is closed',
+        audience: ApiDoc::CUSTOMER_APP,
+        visibility: ApiDoc::PARTNER_VISIBLE,
+        stability: ApiDoc::BETA,
+        since: 'v1',
+    )]
+    public function goods(Request $request, string $slug, ProfileAddresses $addresses, ProfileStorefront $storefronts): JsonResponse
+    {
+        $profile = $this->whoIs($slug, $addresses);
+        abort_unless($storefronts->isOpen($profile), 404);
+        $page = $storefronts->goods($profile, $this->wordsOf($request));
+        $goods = $this->asTheAppReadsThem($request, $page->getCollection()->modelKeys());
+
+        return response()->json([
+            'total' => $page->total(),
+            'page' => $page->currentPage(),
+            'last_page' => $page->lastPage(),
+            'products' => $page->getCollection()->map(static fn (Product $product): mixed => $goods[$product->id] ?? null)->filter()->values()->all(),
+        ]);
     }
 
     #[ApiDoc(
@@ -116,6 +136,22 @@ class ProfileController extends Controller
     private function open(): void
     {
         abort_unless($this->system->isShownOn('app'), 404);
+    }
+
+    /** The person or shop at this address, or no such page. */
+    private function whoIs(string $slug, ProfileAddresses $addresses): PublicProfile
+    {
+        $this->open();
+        $named = $addresses->find($slug);
+        $profile = $named === null ? null : $this->directory->shown('app')->find($named->id);
+        abort_if($profile === null, 404);
+
+        return $profile;
+    }
+
+    private function wordsOf(Request $request): string
+    {
+        return is_string($request->query('q')) ? mb_substr(trim($request->query('q')), 0, 60) : '';
     }
 
     /**

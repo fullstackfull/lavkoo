@@ -8,6 +8,8 @@ use App\Services\Analytics\Support\BotDetector;
 use App\Services\DeepLink\AppLinkService;
 use App\Services\DeepLink\DeepLinkResolver;
 use App\Services\DeveloperPortal\ApiDoc;
+use App\Services\Profiles\Credit\OpenedLink;
+use App\Services\Profiles\Credit\ProfileLinks;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -31,6 +33,8 @@ class DeepLinkController extends Controller
         private readonly AppLinkService $links,
         private readonly CampaignService $campaigns,
         private readonly BotDetector $bots,
+        private readonly ProfileLinks $people,
+        private readonly OpenedLink $opened,
     ) {
     }
 
@@ -66,7 +70,8 @@ class DeepLinkController extends Controller
         summary: 'Resolve a shop link — including a campaign short link — to the screen the app should open',
         description: 'Give it the URL the app received. It answers with the native target, its parameter, '
             . 'the canonical web URL, and the campaign attribution to stamp on the session that follows. '
-            . 'A campaign short link is followed to its destination and its click is counted.',
+            . 'A campaign short link is followed to its destination and its click is counted. '
+            . 'The link of a person of the shop also answers `creator`: keep its `reference` after the customer said yes and send it as `X-Creator-Ref` with the order and the payment.',
         audience: ApiDoc::CUSTOMER_APP,
         visibility: ApiDoc::PARTNER_VISIBLE,
         stability: ApiDoc::STABLE,
@@ -84,6 +89,10 @@ class DeepLinkController extends Controller
             $this->recordAppClick($request, (string) $resolved['campaign']['code']);
         }
 
+        if (isset($resolved['creator'])) {
+            $resolved['creator']['reference'] = $this->opened->wordToKeep($request, $this->people->find((string) $resolved['campaign']['code']));
+        }
+
         return response()->json($resolved);
     }
 
@@ -98,7 +107,7 @@ class DeepLinkController extends Controller
         try {
             $campaign = $this->resolver->campaignForCode($code);
 
-            if ($campaign === null) {
+            if ($campaign === null || ($this->people->isOfSomebody($campaign) && (!$this->people->credits($this->people->find($campaign->code)) || !$this->opened->mayBeCounted($request)))) {
                 return;
             }
 

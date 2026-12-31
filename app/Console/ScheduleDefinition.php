@@ -38,6 +38,10 @@ class ScheduleDefinition
         // schedule:run` to be installed — a deployment step.)
         $schedule->command('marketplace:settle --release')->dailyAt('02:00')->withoutOverlapping();
 
+        // Holds what the people of the shop earn against their orders, after the sellers' run because both read the same days of holding. It pays nobody, and reads
+        // nothing while the shop has it off.
+        $schedule->command('creators:commissions')->dailyAt('02:40')->withoutOverlapping();
+
         // Second-touch abandoned-cart reminder. The command supports staged drips but only stage 1 was
         // scheduled, so a second reminder never sent. Runs daily; still gated by the admin toggle.
         $schedule->command('cart:remind-abandoned --stage=2')->dailyAt('10:00')->withoutOverlapping();

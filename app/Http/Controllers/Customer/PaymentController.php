@@ -9,6 +9,8 @@ use App\Services\Checkout\UnitsHeldWhilePaying;
 use App\Services\Checkout\WaysToPay;
 use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Payments\VisitOfAPayment;
+use App\Services\Coupon\CouponGrant;
+use App\Services\Profiles\Credit\OrderCredit;
 use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\Bnpl\BnplOffer;
 use App\Services\Payments\CheckoutCurrency;
@@ -73,6 +75,7 @@ class PaymentController extends Controller
         private readonly AcceptedLegalTexts $acceptedLegalTexts,
         private readonly BundleOffers $bundleOffers,
         private readonly VisitOfAPayment $visitOfAPayment,
+        private readonly OrderCredit $credit,
     ) {
     }
 
@@ -551,6 +554,7 @@ class PaymentController extends Controller
             'coupon_code' => $couponCode,
             'requestObj' => $request,
         ]);
+        $additionalData += $this->credit->toKeep(request: $request, couponCode: CouponGrant::couponOfTheCart($vendorWiseCartList)['code']);
         $paymentAmount = WhatTheCustomerPays::ofTheOrders($vendorWiseCartList);
         $additionalData[PricesAPaymentStartedWith::KEPT_WITH_A_PAYMENT_AS] = PricesAPaymentStartedWith::ofTheBasket(vendorWiseCartList: $vendorWiseCartList);
         // Taken before the amount is turned into the currency a gateway is asked for: a routing limit is typed in the shop's own (d:614).
@@ -679,7 +683,8 @@ class PaymentController extends Controller
 
     public function customer_add_to_fund_request(Request $request): JsonResponse|Redirector|RedirectResponse
     {
-        if (getWebConfig(name: 'add_funds_to_wallet') != 1) {
+        // Money added to a wallet that was switched off is written down nowhere, so it is not taken.
+        if (getWebConfig(name: 'add_funds_to_wallet') != 1 || (getWebConfig(name: 'wallet_status') ?? 1) != 1) {
             if (in_array($request['payment_request_from'], ['app'])) {
                 return response()->json(['message' => 'Add funds to wallet is deactivated'], 403);
             }

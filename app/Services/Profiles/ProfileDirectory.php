@@ -16,8 +16,10 @@ class ProfileDirectory
         private readonly ProfileCard $cards,
         private readonly ProfileSystem $system,
         private readonly ProfileAddresses $profileAddresses,
+        private readonly ProfileStorefront $storefronts,
     ) {
     }
+
     /** @return LengthAwarePaginator the cards of one type, a page at a time */
     public function page(ProfileType $type, ?string $search = null, string $surface = 'web'): LengthAwarePaginator
     {
@@ -71,7 +73,7 @@ class ProfileDirectory
             ->map(static fn (PublicProfile $profile): array => ['value' => $profile->id, 'label' => $profile->displayName()])->toBase();
     }
 
-    /** @return list<string> the lists that hold somebody and the page of everybody shown, for the map of the shop */
+    /** @return list<string> the lists that hold somebody, the page of everybody shown and the small shops that are open, for the map of the shop */
     public function addresses(): array
     {
         if (!$this->system->isShownOn('web')) {
@@ -80,7 +82,8 @@ class ProfileDirectory
         $everybody = $this->shown()->get();
         $lists = $everybody->pluck('type.prefix')->unique()->intersect(ProfileAddresses::LISTED);
 
-        return [...$lists->map(static fn (string $kind): string => route('profiles', ['kind' => $kind]))->values(), ...$everybody->map(fn (PublicProfile $profile): string => url($this->profileAddresses->path($profile)))];
+        return [...$lists->map(static fn (string $kind): string => route('profiles', ['kind' => $kind]))->values(), ...$everybody->map(fn (PublicProfile $profile): string => url($this->profileAddresses->path($profile))),
+            ...$everybody->filter($this->storefronts->isOpen(...))->map(fn (PublicProfile $profile): string => $this->storefronts->address($profile))];
     }
 
     private function named(Builder $query, string $words): Builder

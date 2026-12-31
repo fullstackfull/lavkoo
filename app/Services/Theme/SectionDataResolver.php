@@ -13,6 +13,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Review;
 use App\Models\SocialMedia;
+use App\Services\Marketplace\OutsideSellers;
 use App\Services\Storefront\OrderStorefront;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontPathPrefix;
@@ -353,6 +354,7 @@ class SectionDataResolver
                 ->where(fn ($query) => $query
                     ->where('author_type', 'admin')
                     ->orWhereHas('seller', fn ($seller) => $seller->where('status', 'approved')->sellsInCurrentStorefront()))
+                ->when(OutsideSellers::areOff(), fn ($query) => $query->where('author_type', 'admin'))
                 ->when($ids !== [], fn ($query) => $query->whereIn('id', $ids), fn ($query) => $query->orderByDesc($this->averageRatingOfAShop())->orderBy('id'))
                 ->with(['seller' => fn ($query) => $query->withCount('orders')
                     ->with(['product.reviews' => fn ($reviews) => $reviews->active()])])

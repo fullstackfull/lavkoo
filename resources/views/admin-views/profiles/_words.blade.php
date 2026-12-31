@@ -4,7 +4,7 @@
 <div class="tab-content">
     @foreach ($languages as $lang)
         @php
-            $__said = fn (string $field): string => (string) old("words.$lang.$field", $lang === $__first ? $profile?->getRawOriginal($field) : $profile?->translations->where('locale', $lang)->firstWhere('key', $field)?->value);
+            $__said = fn (string $field): string => (string) old("words.$lang.$field", $lang === $__first ? $profile?->getAttribute($field) : $profile?->translations->where('locale', $lang)->firstWhere('key', $field)?->value);
         @endphp
         <div class="tab-pane fade {{ $loop->first ? 'show active' : '' }} k-people__words" id="said-{{ $lang }}" role="tabpanel" aria-labelledby="said-{{ $lang }}-link">
             <x-k.field :label="translate('name')" :for="'name-' . $lang" :hint="$profile?->shop && $loop->first ? translate('left_empty_it_is_the_name_of_the_shop') : ($loop->first ? null : translate('left_empty_it_is_read_in_the_first_language'))" :error="$errors->first('words.' . $lang . '.name') ?: null">

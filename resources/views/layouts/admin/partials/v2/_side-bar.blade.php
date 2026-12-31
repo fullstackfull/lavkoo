@@ -410,6 +410,13 @@
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="profiles" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
 
+                    @if (Helpers::module_permission_check('creator_commissions') && app(\App\Services\Profiles\Commission\CommissionStage::class)->isOn())
+                        <a class="v2-nav-item {{ Request::is('admin/creator-commissions*') ? 'v2-is-active' : '' }}" data-item="creator-commissions" href="{{ route('admin.creator-commissions.index') }}">
+                            <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('what_people_earn') }}</span></span>
+                            <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="creator-commissions" aria-label="{{ translate('pin') }}"></button></div>
+                        </a>
+                    @endif
+
                     <div class="v2-nav-item v2-has-children {{ (Request::is('admin/coupon*') || Request::is('admin/deal*')) ? 'v2-is-active' : '' }}" data-item="offers">
                         <a class="v2-nav-btn" href="{{ route('admin.coupon.add') }}">
                             <span class="v2-nav-label">{{ translate('offers_&_Deals') }}</span>
@@ -983,13 +990,22 @@
     @endif
 
     {{-- ================= SETTINGS ================= --}}
-    @if (Helpers::module_permission_check('business_settings') || Helpers::module_permission_check('system_settings') || Helpers::module_permission_check('3rd_party_setup') || Helpers::module_permission_check('themes_and_addons'))
+    @if (Helpers::module_permission_check('business_settings') || Helpers::module_permission_check('system_settings') || Helpers::module_permission_check('3rd_party_setup') || Helpers::module_permission_check('themes_and_addons') || Helpers::module_permission_check('shop_features'))
         <div class="v2-ctx-section" data-section="settings">
             <div class="v2-ctx-head"><div class="v2-ctx-title">{{ translate('settings') }}</div></div>
             <div class="v2-ctx-group v2-is-pinned" style="display:none;">
                 <div class="v2-ctx-group-head"><span>{{ translate('pinned') }}</span></div>
                 <div class="v2-ctx-group-body"></div>
             </div>
+
+            @if (Helpers::module_permission_check('shop_features'))
+                <div class="v2-ctx-group">
+                    <a class="v2-nav-item {{ Request::is('admin/settings/features*') ? 'v2-is-active' : '' }}" data-item="shop-features" href="{{ route('admin.settings.features.index') }}">
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('features_of_the_shop') }}</span></span>
+                        <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="shop-features" aria-label="{{ translate('pin') }}"></button></div>
+                    </a>
+                </div>
+            @endif
 
             @if (Helpers::module_permission_check('system_settings'))
                 <div class="v2-ctx-group">

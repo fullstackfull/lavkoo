@@ -33,6 +33,10 @@ final class PaymentSettlementScope
         public readonly PricesAPaymentStartedWith $prices = new PricesAPaymentStartedWith(lines: []),
         /** What was paid for; null for a payment that kept none, whose order is written from the basket as it is now */
         public readonly ?BasketAPaymentStartedWith $basket = null,
+        /** @var array<string, mixed>|null who brought the customer when the payment started, by {@see \App\Services\Profiles\Credit\OrderCredit}; null for nobody */
+        public readonly ?array $credit = null,
+        /** When the payment started: what the person who brought the customer earns is judged by that moment, however late the order is written */
+        public readonly ?\DateTimeInterface $startedAt = null,
     ) {
     }
 

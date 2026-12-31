@@ -2,7 +2,10 @@
 
 namespace App\Services\Profiles;
 
+use App\Models\Profile\ProfileLink;
+use App\Models\Profile\ProfileMember;
 use App\Models\Profile\PublicProfile;
+use App\Services\Profiles\Credit\OrderCredit;
 
 /** What the panel calls the settings of the profiles and what each may answer. */
 final class ProfileSettingWords
@@ -11,11 +14,57 @@ final class ProfileSettingWords
     {
         return match ($group) {
             'system' => translate('profiles_in_this_shop'),
+            'door' => translate('people_look_after_their_own_page'),
+            'links' => translate('links_and_who_brought_an_order'),
+            'commission' => translate('what_people_earn'),
             'directory' => translate('the_lists_of_people'),
             'show' => translate('what_is_shown_of_somebody'),
             'content' => translate('products_they_recommend'),
+            'storefront' => translate('a_small_shop_of_their_own'),
             'look' => translate('how_a_card_looks'),
             'limits' => translate('what_the_shop_allows'),
+        };
+    }
+
+    /** What a member may change, in the words of the person who reads it. */
+    public static function ability(string $ability): string
+    {
+        return match ($ability) {
+            'words' => translate('words_of_the_page'),
+            'pictures' => translate('pictures'),
+            'look' => translate('the_look'),
+            'goods' => translate('lists_of_products'),
+            default => $ability,
+        };
+    }
+
+    public static function memberState(string $state): string
+    {
+        return match ($state) {
+            ProfileMember::ACTIVE => translate('signs_in'),
+            ProfileMember::STOPPED => translate('may_not_come_in'),
+            default => translate('invited'),
+        };
+    }
+
+    public static function cameBy(string $basis): string
+    {
+        return $basis === OrderCredit::BY_CODE ? translate('a_coupon') : translate('a_link');
+    }
+
+    /** The words the lists of orders use. */
+    public static function stateOfAnOrder(string $status): string
+    {
+        return translate(['processing' => 'packaging', 'failed' => 'failed_to_deliver'][$status] ?? $status);
+    }
+
+    /** What the pages a link opens are gathered under. */
+    public static function opens(string $kind): string
+    {
+        return match ($kind) {
+            ProfileLink::LIST => translate('lists_of_products'),
+            ProfileLink::PRODUCT => translate('products'),
+            default => translate('the_page'),
         };
     }
 
@@ -25,6 +74,29 @@ final class ProfileSettingWords
             'system.on' => translate('the_profiles_are_on'),
             'system.web' => translate('shown_on_the_website'),
             'system.app' => translate('shown_in_the_app'),
+            'system.storefronts' => translate('people_may_have_a_small_shop_of_their_own'),
+            'door.on' => translate('they_may_sign_in'),
+            'door.applications' => translate('take_people_from_the_applications_to_sell'),
+            'door.words' => translate('they_may_change_their_words'),
+            'door.pictures' => translate('they_may_change_their_pictures'),
+            'door.look' => translate('they_may_change_the_look'),
+            'door.goods' => translate('they_may_choose_their_products'),
+            'links.on' => translate('links_count_and_orders_are_credited'),
+            'links.coupons' => translate('a_coupon_of_a_person_is_credited_too'),
+            'links.seen' => translate('they_see_their_links_and_figures'),
+            'links.made' => translate('they_may_make_links_themselves'),
+            'links.days' => translate('days_a_link_holds_after_it_was_opened'),
+            'links.wins' => translate('when_an_order_has_a_coupon_and_a_link'),
+            'links.several' => translate('when_links_of_several_people_were_opened'),
+            'links.share_of_the_first' => translate('share_of_the_first_one_in_percent'),
+            'links.least' => translate('they_see_no_figure_smaller_than'),
+            'commission.trial' => translate('worked_out_on_trial_since'),
+            'commission.real' => translate('for_real_since'),
+            'commission.seen' => translate('they_see_what_they_earn'),
+            'commission.hold' => translate('days_after_the_delivery_before_it_can_be_approved'),
+            'commission.own_goods' => translate('they_earn_by_their_own_goods_too'),
+            'commission.less_invitation' => translate('the_discount_of_an_invitation_is_taken_off_first'),
+            'commission.notes' => translate('smallest_amount_that_can_be_paid'),
             'directory.order' => translate('order_of_the_list'),
             'directory.per_page' => translate('how_many_on_a_page'),
             'directory.followers' => translate('the_number_of_followers'),
@@ -35,12 +107,18 @@ final class ProfileSettingWords
             'show.share' => translate('the_share_button_and_the_code'),
             'content.products_max' => translate('most_products_on_a_page'),
             'content.chosen_by' => translate('named_on_the_page_of_a_product_they_chose'),
+            'storefront.open' => translate('the_small_shop_is_open'),
+            'storefront.way_back' => translate('a_way_back_to_it_stands_in_the_basket_and_at_the_checkout'),
             'look.card' => translate('design_of_the_card'),
             'look.shape' => translate('shape_of_the_picture'),
             'look.ground' => translate('ground_of_the_card'),
             'look.align' => translate('side_of_the_words'),
             'look.name_size' => translate('size_of_the_name_in_percent'),
+            'look.colours' => translate('colours_of_the_small_shop'),
+            'look.letters' => translate('letters_of_the_small_shop'),
             'limits.cards' => translate('designs_that_may_be_chosen'),
+            'limits.colours' => translate('colours_that_may_be_chosen'),
+            'limits.letters' => translate('letters_that_may_be_chosen'),
             'limits.products_max' => translate('no_page_shows_more_products_than'),
         };
     }
@@ -48,12 +126,20 @@ final class ProfileSettingWords
     public static function answer(string $key, mixed $value): string
     {
         return match (true) {
+            ProfileSettingRegistry::of($key)['type'] === 'moment' => $value === null ? translate('No') : dateForItsReaders(date: $value, format: 'd M Y, H:i'),
+            $key === 'commission.notes' => sideBySide(array_map(static fn (float $note, string $code): string => amountWithCode(amount: $note, currencyCode: $code), $value, array_keys($value))),
             is_bool($value) => $value ? translate('Yes') : translate('No'),
-            is_array($value) => sideBySide(array_map(self::card(...), $value)),
+            is_array($value) => sideBySide(array_map(static fn (string $one): string => self::oneOf($key, $one), $value)),
             $key === 'look.card' => self::card($value),
             is_int($value) => (string) $value,
             default => self::choice($value),
         };
+    }
+
+    /** One answer of a list of what may be chosen. */
+    public static function oneOf(string $key, string $value): string
+    {
+        return $key === 'limits.cards' ? self::card($value) : self::choice($value);
     }
 
     public static function card(string $card): string
@@ -100,6 +186,11 @@ final class ProfileSettingWords
     private static function choice(string $choice): string
     {
         return match ($choice) {
+            'code' => translate('the_coupon_wins'),
+            'link' => translate('the_link_wins'),
+            'last' => translate('the_last_one_before_the_order'),
+            'first' => translate('the_first_one'),
+            'shared' => translate('the_first_and_the_last_share_it'),
             'manual' => translate('as_i_arrange_them'),
             'newest' => translate('newest_first'),
             'name' => translate('by_name'),
@@ -116,6 +207,15 @@ final class ProfileSettingWords
             'gradient' => translate('ground_gradient'),
             'start' => translate('words_at_the_start'),
             'centre' => translate('words_in_the_middle'),
+            'shop' => translate('as_the_shop_has_it'),
+            'rose' => translate('colour_rose'),
+            'plum' => translate('colour_plum'),
+            'sea' => translate('colour_sea'),
+            'clay' => translate('colour_clay'),
+            'olive' => translate('colour_olive'),
+            'night' => translate('colour_night_blue'),
+            'fine' => translate('letters_fine'),
+            'strong' => translate('letters_strong'),
         };
     }
 }

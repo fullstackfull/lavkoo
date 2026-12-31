@@ -16,6 +16,21 @@ final class ProfileSettingRegistry
         'product_showcase', 'video_profile', 'horizontal_compact', 'editorial', 'expandable', 'featured_campaign',
     ];
 
+    /** The colours a small shop of somebody may wear; the first is the look of the shop itself. What is made of each is written in `StorefrontLook`. */
+    public const COLOURS = ['shop', 'rose', 'plum', 'sea', 'clay', 'olive', 'night'];
+
+    /** The letters it may be written in: one house of letters, lighter or stronger. */
+    public const LETTERS = ['shop', 'fine', 'strong'];
+
+    /** What only a small shop of somebody wears. */
+    public const WORN_IN_A_STOREFRONT = ['look.colours', 'look.letters'];
+
+    /** What turns the profiles or the way in on and off. Only the master role changes these. */
+    public const SWITCHES = ['system', 'door', 'links', self::COMMISSION];
+
+    /** What people earn. It is written on a page of its own, by {@see Commission\CommissionStage} alone, and never by a draft, a plan or an earlier state of the settings. */
+    public const COMMISSION = 'commission';
+
     private const EVERY_STEP = self::SCOPES;
 
     /** @var array<string, array{type: string, default: mixed, scopes: list<string>, group: string, min?: int, max?: int, choices?: list<string>}> */
@@ -23,6 +38,35 @@ final class ProfileSettingRegistry
         'system.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'system'],
         'system.web' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'system'],
         'system.app' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'system'],
+        'system.storefronts' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'system'],
+
+        // The way in for a person who looks after the own page, and the most any of them may change there, whatever is written beside their name.
+        'door.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'door'],
+        'door.applications' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'door'],
+        'door.words' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => 'door'],
+        'door.pictures' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => 'door'],
+        'door.look' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => 'door'],
+        'door.goods' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => 'door'],
+
+        // What they share and which orders are credited to them. Nothing of it is a payment.
+        'links.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'links'],
+        'links.coupons' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'links'],
+        'links.seen' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'links'],
+        'links.made' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'links'],
+        'links.days' => ['type' => 'int', 'default' => 30, 'min' => 1, 'max' => 90, 'scopes' => ['store'], 'group' => 'links'],
+        'links.wins' => ['type' => 'choice', 'default' => 'code', 'choices' => ['code', 'link'], 'scopes' => ['store'], 'group' => 'links'],
+        'links.several' => ['type' => 'choice', 'default' => 'last', 'choices' => ['last', 'first', 'shared'], 'scopes' => ['store'], 'group' => 'links'],
+        'links.share_of_the_first' => ['type' => 'int', 'default' => 50, 'min' => 1, 'max' => 99, 'scopes' => ['store'], 'group' => 'links'],
+        'links.least' => ['type' => 'int', 'default' => 5, 'min' => 5, 'max' => 50, 'scopes' => ['store'], 'group' => 'links'],
+
+        // What they earn by it. The first two hold the moment they were turned on, because no order of before is ever figured. The shop itself pays nobody.
+        'commission.trial' => ['type' => 'moment', 'default' => null, 'scopes' => ['store'], 'group' => self::COMMISSION],
+        'commission.real' => ['type' => 'moment', 'default' => null, 'scopes' => ['store'], 'group' => self::COMMISSION],
+        'commission.seen' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => self::COMMISSION],
+        'commission.hold' => ['type' => 'int', 'default' => 14, 'min' => 0, 'max' => 120, 'scopes' => ['store'], 'group' => self::COMMISSION],
+        'commission.own_goods' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => self::COMMISSION],
+        'commission.less_invitation' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => self::COMMISSION],
+        'commission.notes' => ['type' => 'notes', 'default' => ['IQD' => 250.0, 'SYP' => 100.0], 'scopes' => ['store'], 'group' => self::COMMISSION],
 
         'directory.order' => ['type' => 'choice', 'default' => 'manual', 'choices' => ['manual', 'newest', 'name'], 'scopes' => ['store', 'type'], 'group' => 'directory'],
         'directory.per_page' => ['type' => 'int', 'default' => 24, 'min' => 6, 'max' => 60, 'scopes' => ['store', 'type'], 'group' => 'directory'],
@@ -37,14 +81,22 @@ final class ProfileSettingRegistry
         'content.products_max' => ['type' => 'int', 'default' => 60, 'min' => 1, 'max' => 200, 'scopes' => ['store', 'type', 'profile'], 'group' => 'content'],
         'content.chosen_by' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store', 'type', 'profile'], 'group' => 'content'],
 
+        // The page of somebody as a small shop of its own. It opens where both this and `system.storefronts` say so.
+        'storefront.open' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store', 'type', 'profile'], 'group' => 'storefront'],
+        'storefront.way_back' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store', 'type', 'profile'], 'group' => 'storefront'],
+
         'look.card' => ['type' => 'choice', 'default' => 'influencer_portrait', 'choices' => self::CARDS, 'scopes' => self::EVERY_STEP, 'group' => 'look'],
         'look.shape' => ['type' => 'choice', 'default' => 'arch', 'choices' => ['arch', 'round', 'soft', 'square', 'cut'], 'scopes' => self::EVERY_STEP, 'group' => 'look'],
         'look.ground' => ['type' => 'choice', 'default' => 'none', 'choices' => ['none', 'surface', 'tint', 'lamp', 'evening', 'gradient'], 'scopes' => self::EVERY_STEP, 'group' => 'look'],
         'look.align' => ['type' => 'choice', 'default' => 'start', 'choices' => ['start', 'centre'], 'scopes' => self::EVERY_STEP, 'group' => 'look'],
         'look.name_size' => ['type' => 'int', 'default' => 100, 'min' => 85, 'max' => 125, 'scopes' => self::EVERY_STEP, 'group' => 'look'],
+        'look.colours' => ['type' => 'choice', 'default' => 'shop', 'choices' => self::COLOURS, 'scopes' => self::EVERY_STEP, 'group' => 'look'],
+        'look.letters' => ['type' => 'choice', 'default' => 'shop', 'choices' => self::LETTERS, 'scopes' => self::EVERY_STEP, 'group' => 'look'],
 
         // What the shop allows the steps below it. Read last, so nothing written further down passes it.
         'limits.cards' => ['type' => 'multi_choice', 'default' => self::CARDS, 'choices' => self::CARDS, 'scopes' => ['store'], 'group' => 'limits'],
+        'limits.colours' => ['type' => 'multi_choice', 'default' => self::COLOURS, 'choices' => self::COLOURS, 'scopes' => ['store'], 'group' => 'limits'],
+        'limits.letters' => ['type' => 'multi_choice', 'default' => self::LETTERS, 'choices' => self::LETTERS, 'scopes' => ['store'], 'group' => 'limits'],
         'limits.products_max' => ['type' => 'int', 'default' => 200, 'min' => 1, 'max' => 200, 'scopes' => ['store'], 'group' => 'limits'],
     ];
 
@@ -64,6 +116,43 @@ final class ProfileSettingRegistry
     public static function at(string $scope): array
     {
         return array_filter(self::KEYS, static fn (array $rule): bool => in_array($scope, $rule['scopes'], true));
+    }
+
+    /**
+     * What somebody without the master role may write: their values, with every switch as it stands now.
+     *
+     * @param array<array-key, mixed> $values
+     * @param array<string, mixed> $live
+     * @return array<array-key, mixed>
+     */
+    public static function withTheSwitchesOf(array $values, array $live): array
+    {
+        $switches = array_filter(self::KEYS, static fn (array $rule): bool => in_array($rule['group'], self::SWITCHES, true));
+
+        return self::withThese(values: $values, live: $live, keys: $switches);
+    }
+
+    /**
+     * The values as they may be put in force by the settings of the profiles: what people earn stays as it stands now.
+     *
+     * @param array<array-key, mixed> $values
+     * @param array<string, mixed> $live
+     * @return array<array-key, mixed>
+     */
+    public static function withTheCommissionOf(array $values, array $live): array
+    {
+        return self::withThese(values: $values, live: $live, keys: self::ofTheCommission());
+    }
+
+    /** @return array<string, array<string, mixed>> */
+    public static function ofTheCommission(): array
+    {
+        return array_filter(self::KEYS, static fn (array $rule): bool => $rule['group'] === self::COMMISSION);
+    }
+
+    private static function withThese(array $values, array $live, array $keys): array
+    {
+        return array_diff_key($values, $keys) + array_intersect_key($live, $keys);
     }
 
     /**
@@ -96,6 +185,22 @@ final class ProfileSettingRegistry
             'int' => is_numeric($value) ? max($rule['min'], min($rule['max'], (int) $value)) : null,
             'choice' => in_array($value, $rule['choices'], true) ? $value : null,
             'multi_choice' => is_array($value) ? (array_values(array_intersect($rule['choices'], array_filter($value, is_string(...)))) ?: null) : null,
+            'moment' => is_string($value) && strtotime($value) !== false ? $value : null,
+            'notes' => is_array($value) ? self::notes($value) : null,
         };
+    }
+
+    /**
+     * The smallest note or coin of each currency that somebody can be paid with.
+     *
+     * @param array<array-key, mixed> $notes
+     * @return array<string, float>
+     */
+    private static function notes(array $notes): array
+    {
+        $notes = array_filter($notes, static fn (mixed $note, int|string $code): bool => preg_match('/^[A-Z]{3}$/D', (string) $code) === 1 && is_numeric($note) && $note > 0, ARRAY_FILTER_USE_BOTH);
+        ksort($notes);
+
+        return array_map(floatval(...), $notes);
     }
 }

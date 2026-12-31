@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\Review;
 use App\Models\Seller;
 use App\Models\Shop;
+use App\Services\Marketplace\OutsideSellers;
 use App\Traits\CacheManagerTrait;
 use App\Traits\InHouseTrait;
 use App\Utils\Helpers;
@@ -122,6 +123,7 @@ class SellerController extends Controller
         $sellers = $this->seller->when($type == 'top', function ($query) {
             return $query->whereHas('orders');
         })
+            ->when(OutsideSellers::areOff(), static fn ($query) => $query->whereRaw('1 = 0'))
             ->approved()->sellsInCurrentStorefront()->with(['shop'])
             ->select('sellers.*')
             ->withCount(['orders', 'product' => function ($query) {
@@ -213,7 +215,7 @@ class SellerController extends Controller
 
     public function more_sellers(): JsonResponse
     {
-        return response()->json(array_values($this->cacheHomePageMoreVendorsList()->pluck('shop')->toArray()));
+        return response()->json(OutsideSellers::areOff() ? [] : array_values($this->cacheHomePageMoreVendorsList()->pluck('shop')->toArray()));
     }
 
     public function get_seller_best_selling_products($slug, Request $request)

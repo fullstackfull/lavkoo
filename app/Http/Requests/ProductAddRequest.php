@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Services\Catalog\CostOfTheGoods;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Catalog\ProductVariantSku;
 use App\Services\Storefront\ProductCountry;
@@ -72,6 +73,7 @@ class ProductAddRequest extends Request
             // saved in, so two products of one country can never answer the same scan.
             'barcode' => ['nullable', 'regex:/^[a-zA-Z0-9\-]+$/', 'max:64', $codeScope->uniqueRuleForBarcode(country: $country)],
             'minimum_order_qty' => 'required|numeric|min:1',
+            CostOfTheGoods::FIELD => CostOfTheGoods::RULE,
             'video_url' => 'nullable|url',
             // The names of files that were uploaded earlier (a copy from the product gallery posts them back): each is one plain name.
             'existing_thumbnail' => [new StoredFileNames()],

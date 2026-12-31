@@ -5,6 +5,7 @@ namespace App\Services\Marketplace;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Services\AuditLogger;
+use App\Services\Catalog\CostOfTheGoods;
 use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -144,6 +145,7 @@ class PurchaseOrderService
                     if (!$shelved['ok']) {
                         return $shelved;
                     }
+                    app(CostOfTheGoods::class)->received(shelf: $locked, units: $qty, line: $item, order: $po);
 
                     // Log the receipt into the stock-movement history so the increase has a reason and
                     // a reference back to this PO. Non-throwing: a missing log line must not roll back

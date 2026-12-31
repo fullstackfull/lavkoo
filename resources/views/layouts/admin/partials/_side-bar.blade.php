@@ -437,6 +437,17 @@
                         </span>
                     </a>
                 </li>
+                @if (Helpers::module_permission_check('creator_commissions') && app(\App\Services\Profiles\Commission\CommissionStage::class)->isOn())
+                    <li>
+                        <a class="nav-link {{ Request::is('admin/creator-commissions*') ? 'active' : '' }}"
+                           href="{{ route('admin.creator-commissions.index') }}" title="{{ translate('what_people_earn') }}">
+                            <i class="fi fi-sr-coins"></i>
+                            <span class="aside-mini-hidden-element text-truncate flex-grow-1">
+                                {{ translate('what_people_earn') }}
+                            </span>
+                        </a>
+                    </li>
+                @endif
                 <li>
                     <a class="nav-link {{ Request::is('admin/banner*') ? 'active' : '' }}"
                        href="{{ route('admin.banner.list') }}" title="{{ translate('banner_Setup') }}">
@@ -999,6 +1010,15 @@
                         <span class="aside-mini-hidden-element text-truncate flex-grow-1">
                             {{ translate('subscribers') }}
                         </span>
+                    </a>
+                </li>
+            @endif
+
+            @if (Helpers::module_permission_check('shop_features'))
+                <li>
+                    <a class="nav-link {{ Request::is('admin/settings/features*') ? 'active' : '' }}" href="{{ route('admin.settings.features.index') }}" title="{{ translate('features_of_the_shop') }}">
+                        <i class="fi fi-sr-settings"></i>
+                        <span class="aside-mini-hidden-element text-truncate flex-grow-1">{{ translate('features_of_the_shop') }}</span>
                     </a>
                 </li>
             @endif

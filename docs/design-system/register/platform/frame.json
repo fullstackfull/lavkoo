@@ -50,7 +50,7 @@
             "offcanvasAside"
         ],
         "fields": 1,
-        "old look": 84,
+        "old look": 85,
         "state": "apart",
         "why": "Drawn by no page: the panel takes partials/v2/_side-bar, this is the frame of before and only a test still reads it."
     },
@@ -127,5 +127,19 @@
         "old look": 0,
         "state": "composed",
         "composed": "The door of the opening: the door of the shop at the side stands a little wider with every step, the way of five steps lies under it; no database is asked and the words are those of the browser's language."
+    },
+    "resources/views/layouts/member/app.blade.php": {
+        "name": "App",
+        "kind": "frame",
+        "forms": [
+            "member.logout",
+            "member.look-at",
+            "member.send",
+            "member.take-back",
+            "member.throw-away"
+        ],
+        "old look": 0,
+        "state": "composed",
+        "composed": "the small room of a page owner with the state of the request, out of x-k parts"
     }
 }
