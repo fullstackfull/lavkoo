@@ -7,8 +7,10 @@ use App\Models\Product;
 use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\SellerWebhookDispatcher;
 use App\Services\Refund\RefundClaims;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Schema;
 use Tests\Feature\Pos\PosTillTestCase;
 
 /** A sale, a correction or a status that is written without the model is told to the seller's own system like one that is saved on a form. */
@@ -21,6 +23,7 @@ final class TheSellersSystemHearsOfEveryWriterTest extends PosTillTestCase
     {
         parent::setUp();
 
+        Schema::table('sellers', static fn (Blueprint $table) => $table->decimal('free_delivery_over_amount', 40, 20)->default(0));
         (require database_path('migrations/2025_06_26_233404_add_stock_limit_to_sellers_table.php'))->up();
         DB::table('sellers')->where('id', self::SELLER_ID)->update(['stock_limit' => 5]);
         $dispatcher = $this->mock(SellerWebhookDispatcher::class);
