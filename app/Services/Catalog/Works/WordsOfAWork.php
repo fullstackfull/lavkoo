@@ -29,7 +29,7 @@ final class WordsOfAWork
 
     public function state(ProductWork $work): string
     {
-        return translate(match ($work->state) {
+        return translate($work->whyItStopped() !== null && !$work->isOpen() ? 'it_was_stopped' : match ($work->state) {
             ProductWork::FINISHED => $work->refused > 0 ? 'done_but_not_for_all' : 'done',
             ProductWork::TAKING_BACK => 'being_taken_back',
             ProductWork::TAKEN_BACK => 'taken_back',
@@ -39,7 +39,7 @@ final class WordsOfAWork
 
     public function tone(ProductWork $work): string
     {
-        return match ($work->state) {
+        return $work->whyItStopped() !== null && !$work->isOpen() ? 'warning' : match ($work->state) {
             ProductWork::FINISHED => $work->refused > 0 ? 'warning' : 'success',
             ProductWork::TAKEN_BACK => 'neutral',
             default => 'info',

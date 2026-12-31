@@ -25,17 +25,20 @@ use Illuminate\Testing\TestResponse;
 use Rap2hpoutre\FastExcel\FastExcel;
 use Tests\Feature\Pos\PosTillTestCase;
 use Tests\Support\BuildsInventoryHolds;
+use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\RunsBulkImport;
 
 /** A sheet finds the products it names, shows what it would change, changes only the filled cells, and never makes a second product of one that is there. */
 final class ASheetChangesTheProductsItNamesTest extends PosTillTestCase
 {
     use BuildsInventoryHolds;
+    use BuildsStaffScopeWorld;
     use RunsBulkImport;
 
     protected function setUp(): void
     {
         parent::setUp();
+        $this->buildStaffAdminTables();
         $this->buildInventoryTables();
         $this->createImportTables();
         DB::table('shops')->insertOrIgnore(['id' => 2, 'seller_id' => self::SELLER_ID, 'author_type' => 'vendor', 'name' => 'Vendor shop']);

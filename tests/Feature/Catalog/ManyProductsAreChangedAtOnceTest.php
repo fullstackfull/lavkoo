@@ -10,15 +10,18 @@ use App\Services\Catalog\Works\ProductWorks;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\Pos\PosTillTestCase;
 use Tests\Support\BuildsInventoryHolds;
+use Tests\Support\BuildsStaffScopeWorld;
 
 /** Prices and stock of many products changed at once: seen before, done once each, and taken back without touching what was changed or sold since. */
 final class ManyProductsAreChangedAtOnceTest extends PosTillTestCase
 {
     use BuildsInventoryHolds;
+    use BuildsStaffScopeWorld;
 
     protected function setUp(): void
     {
         parent::setUp();
+        $this->buildStaffAdminTables();
         $this->buildInventoryTables();
         DB::table('inventory_locations')->updateOrInsert(['id' => 1], ['code' => 'OWN', 'name' => 'Shelf', 'type' => InventoryLocation::TYPE_OWN, 'source_of_truth' => InventoryLocation::TRUTH_PLATFORM, 'is_active' => 1]);
         (require database_path('migrations/2027_05_10_100100_create_the_works_on_many_products.php'))->up();
