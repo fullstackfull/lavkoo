@@ -1022,6 +1022,10 @@ class ProductController extends BaseController
             ToastMagic::warning(translate('stock_is_set_by_the_warehouse_sync'));
             return back();
         }
+        if (app(ProviderStockOwnership::class)->isKeptByOdoo((int) $request['product_id'])) {
+            ToastMagic::warning(translate('Odoo_keeps_the_stock_of_this_product'));
+            return back();
+        }
 
         // Every figure this screen posts per variant, bounded by the rule set the six product forms use. Before this, the loop below
         // took them raw: `abs($request['price_S'])` and `abs($request['qty_S'])` were reached with the posted string, so a word or an
