@@ -20,7 +20,7 @@ class ProfileGoods
 
     private const MOST_TO_BEGIN_WITH = 12;
 
-    public function __construct(private readonly AuditLogger $audit, private readonly ProductCodeScope $codes, private readonly BesideAProduct $beside)
+    public function __construct(private readonly AuditLogger $audit, private readonly ProductCodeScope $codes, private readonly BesideAProduct $beside, private readonly ProfileSettings $settings)
     {
     }
 
@@ -73,12 +73,33 @@ class ProfileGoods
             ->orderByDesc('id')->limit(12)->get();
     }
 
-    /** @return list<array{id: int, name: string, picture: string}> the same goods as the lists to pick from name them, nothing for no words */
-    public function toPickFrom(string $words): array
+    /** @return Collection<int, Product> what is on sale of a whole category (those beneath it too) or of a brand, or of both together, the newest first and no more than a list holds */
+    public function ofAGroup(int $category, int $brand): Collection
+    {
+        if (!$this->mayTakeAGroup() || ($category === 0 && $brand === 0)) {
+            return collect();
+        }
+
+        return Product::query()->active()->when($brand, static fn (Builder $goods, int $id) => $goods->where('brand_id', $id))
+            ->when($category, static fn (Builder $goods, int $id) => $goods->where(static fn (Builder $either) => $either->where('category_id', $id)->orWhere('sub_category_id', $id)->orWhere('sub_sub_category_id', $id)))
+            ->orderByDesc('id')->limit(self::MOST_IN_A_LIST)->get();
+    }
+
+    public function mayTakeAGroup(): bool
+    {
+        return (bool) $this->settings->get('content.whole_groups');
+    }
+
+    /**
+     * The same goods as the lists to pick from name them: by words, or a whole category or brand.
+     *
+     * @return list<array{id: int, name: string, picture: string}> nothing for no words
+     */
+    public function toPickFrom(string $words, int $category = 0, int $brand = 0): array
     {
         $words = mb_substr(trim($words), 0, 80);
 
-        return $words === '' ? [] : $this->find($words)->map(fn (Product $product): array => [
+        return ($words === '' ? $this->ofAGroup(category: $category, brand: $brand) : $this->find($words))->map(fn (Product $product): array => [
             'id' => $product->id,
             'name' => $this->labelOf(product: $product),
             'picture' => getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product'),

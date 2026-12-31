@@ -68,7 +68,8 @@ Short names used below: `Profiles` = `app/Services/Profiles`, tests without a fo
 | Addresses by kind, earlier ones lead on | Built | `Profiles/ProfileAddresses` | `an_address_that_was_left_leads_on_and_is_given_to_nobody_else` |
 | Following | Built | `Profiles/ProfileFollowing`, `following.on`, off as shipped: a page that points at a shop has the followers of the shop (`shop_followers`), a person without one has their own (`profile_followers`). The list of a kind shows on request only those the customer follows. Nobody is written to. Customer app: the button, the number and "whom I follow" | `ACustomerFollowsSomebodyTest`; customer app `the_people_and_shops_test` |
 | Links to social networks | Built | `Profiles/SocialNetworks`: eleven networks, an address is made again of the network's own host, the member writes them and the shop may ask for its yes (`networks.on`, off as shipped; `networks.approved`, `networks.which`). Shown in the customer app, edited in the seller app | `APersonIsFoundOnSocialNetworksTest`; customer app `the_people_and_shops_test`; seller app `what_a_member_sees_and_does_test` |
-| Reviews of a person, similar people, tabs of one's own | Not built | | |
+| Similar people | Built | `show.alike`, off: `AlikeProfiles` puts at the end of a page those who recommend the same products, the most of them first, then others of the kind; `alike` in the API, a row in the customer app. Nothing about a visitor is asked | `WhatThePartsBesideAPageDoTest`, `the_people_and_shops_test.dart` |
+| Reviews of a person, tabs of one's own | Not built | | |
 
 ## 8. Products of a creator
 
@@ -78,7 +79,8 @@ Short names used below: `Profiles` = `app/Services/Profiles`, tests without a fo
 | "Chosen by" on the page of a product | Built | `content.chosen_by`, `profiles/_chosen-by.blade.php` | `a_product_says_who_chose_it_when_the_shop_wants_it_said` |
 | Nothing is said that nobody approved | Built | `Profiles/Members/MemberApproval` | `customers_see_a_change_only_after_the_shop_approved_it` |
 | A film or picture at a product | Built | `Profiles/BesideAProduct`, `beside.on`, off as shipped, and `beside.what`: a picture or a film (mp4, webm) under the limits every upload of the shop has, or the address of a film on YouTube. One for each line, sent in with the list it stands in, so it always waits for the same yes. A film is fetched when it comes into view | `AFilmStandsBesideAProductTest` |
-| Adding a whole category or brand, a set with one price | Not built | a set is a list; a price for a set stays with the offers of the shop | |
+| Adding a whole category or brand | Built | `content.whole_groups`, off: `ProfileGoods::ofAGroup`, in the panel and on the page of a member. What is on sale now is added to the list, 200 at most, and can be taken out again; the list does not follow the category afterwards | `WhatThePartsBesideAPageDoTest` |
+| A set with one price | Not built | a set is a list; a price for a set stays with the offers of the shop | |
 
 ## 9. Links, credit and commission
 
@@ -155,7 +157,9 @@ Each is one test with real requests in `TheElevenScenariosOfTheOwnerTest`, named
 | Prices, stock, payment, delivery, invoices stay with the shop | Built | no second basket and no copy of a product | `the_basket_and_the_checkout_are_those_of_the_shop_with_one_line_that_leads_back` |
 | Own title, sentence and picture for search engines and shared addresses, for the page and for the small shop | Built, `search.on`, off | written by the administration on the page of the person, in every language; `ShowsAProfile::saidOfThePage` | `a_page_says_its_own_words_to_search_engines` |
 | Sharing, QR code, a link that opens the app | Built | as in 7 | `the_page_and_the_small_shop_are_shared_by_the_own_link_only_while_it_credits` |
-| A theme of its own, banners, order of its sections, films, a code that is entered by itself, notifications, limits by category, a subdomain | Not built | colours and letters are chosen from ready pairs that were checked for contrast | |
+| The coupon of a person stands in the basket by itself | Built for the website | `links.enter_code`, off: `ProfileCoupons::ofTheOpenedLink` writes the code of whoever's link was opened last into the field, the customer applies it, and every rule of the coupon is asked then. **Not built:** the same in the customer app | `WhatThePartsBesideAPageDoTest` |
+| The addresses of the pages open the app | Part | `open_app.on`, off: `ProfileAddresses::thatOpenTheApp` puts them into the file for the phones and answers `identity` with the short name at `/api/v1/deep-link/resolve`. **Still needed:** the app has to open its page for `identity` (until then it opens the browser), and its Android manifest the same addresses | `WhatThePartsBesideAPageDoTest` |
+| A theme of its own, banners, order of its sections, films, notifications, limits by category, a subdomain | Not built | colours and letters are chosen from ready pairs that were checked for contrast | |
 
 ## Before commission becomes money
 

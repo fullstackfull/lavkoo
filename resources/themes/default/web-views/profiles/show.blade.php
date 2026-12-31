@@ -86,6 +86,14 @@
         @endif
 
 @endif
+        @if ($alike->isNotEmpty() && empty($smallShop))
+            <section class="lk-person__alike" aria-labelledby="lk-person-alike">
+                <h2 id="lk-person-alike">{{ translate('others_like_them') }}</h2>
+                <div class="lk-people__all is-{{ $lookOfAlike['card'] }}">
+                    @foreach ($alike as $other)@include('web-views.profiles._card', ['card' => $other, 'look' => $lookOfAlike])@endforeach
+                </div>
+            </section>
+        @endif
         @if ($lists->isNotEmpty())<p class="lk-person__sold">{{ translate('each_product_is_sold_and_sent_by_the_shop_named_on_it') }}</p>@endif
     </div>
 

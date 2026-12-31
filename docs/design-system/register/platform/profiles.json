@@ -41,7 +41,7 @@
             "admin.profiles.look",
             "admin.profiles.update"
         ],
-        "fields": 28,
+        "fields": 30,
         "uploads": 3,
         "old look": 0,
         "state": "composed",

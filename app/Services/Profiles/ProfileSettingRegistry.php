@@ -29,7 +29,7 @@ final class ProfileSettingRegistry
     public const WORN_IN_A_STOREFRONT = ['look.colours', 'look.letters'];
 
     /** What turns the profiles or the way in on and off. Only the master role changes these. */
-    public const SWITCHES = ['system', 'door', 'networks', 'following', 'beside', 'links', 'compare', 'trending', 'carry', 'letters', 'quiet', 'steps', 'advice', self::COMMISSION];
+    public const SWITCHES = ['system', 'door', 'networks', 'following', 'beside', 'links', 'compare', 'trending', 'carry', 'letters', 'open_app', 'quiet', 'steps', 'advice', self::COMMISSION];
 
     /** What people earn. It is written on a page of its own, by {@see Commission\CommissionStage} alone, and never by a draft, a plan or an earlier state of the settings. */
     public const COMMISSION = 'commission';
@@ -76,6 +76,7 @@ final class ProfileSettingRegistry
         'links.wins' => ['type' => 'choice', 'default' => 'code', 'choices' => ['code', 'link'], 'scopes' => ['store'], 'group' => 'links'],
         'links.several' => ['type' => 'choice', 'default' => 'last', 'choices' => ['last', 'first', 'shared'], 'scopes' => ['store'], 'group' => 'links'],
         'links.share_of_the_first' => ['type' => 'int', 'default' => 50, 'min' => 1, 'max' => 99, 'scopes' => ['store'], 'group' => 'links'],
+        'links.enter_code' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'links'],
         'links.least' => ['type' => 'int', 'default' => 5, 'min' => 5, 'max' => 50, 'scopes' => ['store'], 'group' => 'links'],
 
         // The people of the shop beside each other, for the administration.
@@ -97,6 +98,9 @@ final class ProfileSettingRegistry
 
         // What a page must have beside a name before customers see it. A page that is shown already is not hidden by it.
         'filled.which' => ['type' => 'multi_choice', 'default' => [], 'choices' => ProfileFilled::EVERY, 'scopes' => ['store', 'type'], 'group' => 'filled'],
+
+        // The words before the addresses of the pages stand among those that open the app of the customers. For an app that knows them.
+        'open_app.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'open_app'],
 
         // Pages nothing happened on for so long are proposed to be hidden. By themselves they go only where the shop says that too.
         'quiet.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'quiet'],
@@ -136,9 +140,12 @@ final class ProfileSettingRegistry
         'show.about' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store', 'type', 'profile'], 'group' => 'show'],
         'show.networks' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store', 'type', 'profile'], 'group' => 'show'],
         'show.networks_on_card' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store', 'type', 'profile'], 'group' => 'show'],
+        'show.alike' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store', 'type'], 'group' => 'show'],
+        'show.alike_most' => ['type' => 'int', 'default' => 4, 'min' => 2, 'max' => 12, 'scopes' => ['store', 'type'], 'group' => 'show'],
         'show.share' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store', 'type', 'profile'], 'group' => 'show'],
 
         'content.products_max' => ['type' => 'int', 'default' => 60, 'min' => 1, 'max' => 200, 'scopes' => ['store', 'type', 'profile'], 'group' => 'content'],
+        'content.whole_groups' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'content'],
         'content.chosen_by' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store', 'type', 'profile'], 'group' => 'content'],
 
         // The page of somebody as a small shop of its own. It opens where both this and `system.storefronts` say so.

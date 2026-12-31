@@ -214,6 +214,7 @@ final class FeatureRegistry
             new Feature(key: 'profile_trending', group: 'people', reach: [Feature::WEB, Feature::APP], switch: $asks('trending.on'), page: self::PROFILE_SETTINGS, after: 'profile_links'),
             new Feature(key: 'profile_letters', group: 'people', reach: [Feature::SELLERS], switch: $asks('letters.accepted', 'letters.stopped', 'letters.approved', 'letters.refused', 'letters.figures', 'letters.paid'), needs: [Need::database('profile_letters')], page: self::PROFILE_SETTINGS, after: 'profiles'),
             new Feature(key: 'profile_search', group: 'people', reach: [Feature::WEB, Feature::PANEL], switch: $asks('search.on'), page: self::PROFILE_SETTINGS, after: 'profiles'),
+            new Feature(key: 'profile_open_app', group: 'people', reach: [Feature::APP, Feature::PANEL], switch: $asks('open_app.on'), page: self::PROFILE_SETTINGS, after: 'profiles'),
             new Feature(key: 'profile_quiet', group: 'people', reach: [Feature::PANEL], switch: $asks('quiet.on'), page: self::PROFILE_SETTINGS, after: 'profiles'),
             new Feature(key: 'profile_steps', group: 'people', reach: [Feature::WEB, Feature::APP, Feature::PANEL], switch: $asks('steps.on'), page: self::PROFILE_SETTINGS, after: 'profiles'),
             new Feature(key: 'profile_settings_file', group: 'people', reach: [Feature::PANEL], switch: $asks('carry.on'), needs: [Need::database('profile_setting_files')], page: self::PROFILE_SETTINGS, after: 'profiles'),

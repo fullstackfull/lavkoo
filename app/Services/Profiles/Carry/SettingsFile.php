@@ -49,7 +49,7 @@ class SettingsFile
             $values = is_array($values) ? $values : [];
             $kept = $this->taken((string) $place, $values);
             foreach (array_diff_key($values, $kept) as $key => $refused) {
-                $leftOut[] = mb_substr("$place · $key", 0, 120);
+                $leftOut[] = mb_substr(sideBySide([$place, $key]), 0, 120);
             }
             $kept === [] || $holds[$place] = $kept;
         }

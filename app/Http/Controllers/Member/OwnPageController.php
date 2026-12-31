@@ -92,7 +92,7 @@ class OwnPageController extends Controller
 
     public function findGoods(ProfileGoods $goods): JsonResponse
     {
-        return response()->json(['goods' => $goods->toPickFrom(requestString('q'))]);
+        return response()->json(['goods' => $goods->toPickFrom(words: requestString('q'), category: (int) requestString('category'), brand: (int) requestString('brand'))]);
     }
 
     public function saveList(ProfileGoodsRequest $request, ?string $list = null): RedirectResponse

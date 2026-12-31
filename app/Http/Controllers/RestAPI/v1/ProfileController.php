@@ -8,6 +8,7 @@ use App\Models\Profile\ProfileCollection;
 use App\Models\Profile\ProfileType;
 use App\Models\Profile\PublicProfile;
 use App\Services\DeveloperPortal\ApiDoc;
+use App\Services\Profiles\AlikeProfiles;
 use App\Services\Profiles\BesideAProduct;
 use App\Services\Profiles\ProfileAddresses;
 use App\Services\Profiles\ProfileCard;
@@ -75,7 +76,7 @@ class ProfileController extends Controller
         stability: ApiDoc::BETA,
         since: 'v1',
     )]
-    public function show(Request $request, string $slug, ProfileAddresses $addresses): JsonResponse
+    public function show(Request $request, string $slug, ProfileAddresses $addresses, AlikeProfiles $alike): JsonResponse
     {
         $profile = $this->whoIs($slug, $addresses);
         $lists = $this->products->collectionsOf($profile);
@@ -98,6 +99,7 @@ class ProfileController extends Controller
                     'product' => $goods[$product->id],
                 ]))->values()->all(),
             ]))->all(),
+            'alike' => $this->told->each($alike->of($profile, 'app'), $this->cards->look(type: $profile->type)) ?: null,
         ], static fn (mixed $said): bool => $said !== null));
     }
 

@@ -34,6 +34,7 @@
         <label class="k-search"><x-k.icon name="search" :size="16" /><input class="k-input" type="search" data-k-goods-words autocomplete="off" placeholder="{{ translate('search_a_product_by_name_or_code') }}" aria-label="{{ translate('search_a_product_by_name_or_code') }}"></label>
         <ul data-k-goods-found data-k-none="{{ translate('nothing_by_this_name') }}" hidden></ul>
     </div>
+    @includeWhen(app(\App\Services\Profiles\ProfileGoods::class)->mayTakeAGroup(), 'admin-views.profiles._whole-group')
     <ol class="k-people__goods" data-k-goods-chosen>
         @foreach ($__goods as $product)
             @include('admin-views.profiles._goods-line', $__line($loop->index, $product))

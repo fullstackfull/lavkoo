@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin\Profiles;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Profiles\ProfileGoodsRequest;
-use App\Models\Product;
 use App\Models\Profile\ProfileCollection;
 use App\Models\Profile\PublicProfile;
 use App\Services\Profiles\ProfileGoods;
@@ -39,13 +38,7 @@ class ProfileGoodsController extends Controller
 
     public function find(): JsonResponse
     {
-        $words = mb_substr(trim(requestString('q')), 0, 80);
-
-        return response()->json(['goods' => $words === '' ? [] : $this->goods->find($words)->map(fn (Product $product): array => [
-            'id' => $product->id,
-            'name' => $this->goods->labelOf(product: $product),
-            'picture' => getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product'),
-        ])->all()]);
+        return response()->json(['goods' => $this->goods->toPickFrom(words: requestString('q'), category: (int) requestString('category'), brand: (int) requestString('brand'))]);
     }
 
     private function saved(ProfileCollection $list): RedirectResponse

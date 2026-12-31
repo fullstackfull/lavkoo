@@ -99,12 +99,14 @@ $goOn = match (true) {
                 <x-slot:stub><button type="button" class="lk-btn is-small" data-lk-uncoupon data-link="{{ route('coupon.remove') }}">{{ translate('remove') }}</button></x-slot:stub>
             </x-lk.ticket>
         @elseif (auth('customer')->check() && !session()->has('coupon_discount'))
+            @php($couponOfAPerson = app(\App\Services\Profiles\Credit\ProfileCoupons::class)->ofTheOpenedLink(request: request(), customerId: auth('customer')->id()))
             <form class="coupon-code-form" action="javascript:" method="post" novalidate id="coupon-code-ajax">
                 <x-lk.ticket :quiet="true" class="lk-sums__coupon">
                     <label for="lk-coupon"><small>{{ translate('have_you_a_coupon') }}</small></label>
-                    <input class="input_code" id="lk-coupon" type="text" name="code" placeholder="{{ translate('coupon_code') }}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="lk-coupon-said" required>
+                    <input class="input_code" id="lk-coupon" type="text" name="code" value="{{ $couponOfAPerson['code'] ?? '' }}" placeholder="{{ translate('coupon_code') }}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="lk-coupon-said" required>
                     <x-slot:stub><button class="lk-btn is-small" type="button" id="apply-coupon-code">{{ translate('apply') }}</button></x-slot:stub>
                 </x-lk.ticket>
+                @if ($couponOfAPerson)<p class="lk-sums__whose">{{ translate('the_coupon_of') }} <bdi>{{ $couponOfAPerson['name'] }}</bdi>. {{ translate('press_apply_to_use_it') }}</p>@endif
                 <p class="lk-sums__refused" id="lk-coupon-said" role="alert" data-empty="{{ translate('please_provide_coupon_code') }}" hidden></p>
             </form>
         @endif

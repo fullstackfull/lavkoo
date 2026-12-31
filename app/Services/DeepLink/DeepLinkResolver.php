@@ -5,6 +5,7 @@ namespace App\Services\DeepLink;
 use App\Models\Brand;
 use App\Services\Analytics\CampaignService;
 use App\Services\Profiles\Credit\OpenedLink;
+use App\Services\Profiles\ProfileAddresses;
 use App\Services\Profiles\Credit\ProfileLinks;
 use App\Services\Storefront\StorefrontPathPrefix;
 use Illuminate\Support\Str;
@@ -184,7 +185,8 @@ class DeepLinkResolver
      */
     private function match(string $path): ?array
     {
-        foreach ((array) config('deeplinks.enabled_routes', []) as $route) {
+        $people = array_map(static fn (string $word): array => ['path' => "/$word/*", 'target' => ProfileAddresses::IN_THE_APP], app(ProfileAddresses::class)->thatOpenTheApp());
+        foreach ([...(array) config('deeplinks.enabled_routes', []), ...$people] as $route) {
             $pattern = (string) ($route['path'] ?? '');
 
             if ($pattern === '') {
