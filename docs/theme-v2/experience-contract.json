@@ -3464,6 +3464,138 @@
                     }
                 }
             },
+            "identity_rail": {
+                "version": 1,
+                "engine": 3,
+                "pages": [
+                    "home"
+                ],
+                "blocks": [],
+                "settings": {
+                    "eyebrow": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "title": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "of_type": {
+                        "type": "select",
+                        "default": "everyone",
+                        "options": [
+                            "everyone",
+                            "profile_vendor",
+                            "profile_store",
+                            "profile_influencer",
+                            "profile_content_creator",
+                            "profile_beauty_expert",
+                            "profile_brand",
+                            "profile_brand_ambassador",
+                            "profile_affiliate",
+                            "profile_custom"
+                        ]
+                    },
+                    "profile_ids": {
+                        "type": "resource",
+                        "default": null,
+                        "resource": "profile",
+                        "multiple": true
+                    },
+                    "style": {
+                        "type": "select",
+                        "default": "rail",
+                        "options": [
+                            "rail",
+                            "grid"
+                        ]
+                    },
+                    "card": {
+                        "type": "select",
+                        "default": "as_set",
+                        "options": [
+                            "as_set",
+                            "store_logo",
+                            "influencer_portrait",
+                            "circular_story",
+                            "full_cover",
+                            "luxury_creator",
+                            "minimal",
+                            "product_showcase",
+                            "video_profile",
+                            "horizontal_compact",
+                            "editorial",
+                            "expandable",
+                            "featured_campaign"
+                        ]
+                    },
+                    "limit": {
+                        "type": "number",
+                        "default": 10,
+                        "min": 1,
+                        "max": 24
+                    },
+                    "columns": {
+                        "type": "number",
+                        "default": 4,
+                        "min": 1,
+                        "max": 6,
+                        "responsive": true
+                    },
+                    "view_all": {
+                        "type": "boolean",
+                        "default": true
+                    }
+                }
+            },
+            "identity_feature": {
+                "version": 1,
+                "engine": 3,
+                "pages": [
+                    "home"
+                ],
+                "blocks": [],
+                "settings": {
+                    "profile_id": {
+                        "type": "resource",
+                        "default": null,
+                        "resource": "profile"
+                    },
+                    "eyebrow": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "title": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "card": {
+                        "type": "select",
+                        "default": "as_set",
+                        "options": [
+                            "as_set",
+                            "store_logo",
+                            "influencer_portrait",
+                            "circular_story",
+                            "full_cover",
+                            "luxury_creator",
+                            "minimal",
+                            "product_showcase",
+                            "video_profile",
+                            "horizontal_compact",
+                            "editorial",
+                            "expandable",
+                            "featured_campaign"
+                        ]
+                    },
+                    "limit": {
+                        "type": "number",
+                        "default": 4,
+                        "min": 0,
+                        "max": 12
+                    }
+                }
+            },
             "testimonials": {
                 "version": 1,
                 "engine": 1,

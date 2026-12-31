@@ -288,13 +288,15 @@
         "name": "Identity feature",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One face at full height beside what it chose"
     },
     "resources/views/theme-sections/types/identity_rail.blade.php": {
         "name": "Identity rail",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Faces in a row, a grid or circles, each a door to a page"
     },
     "resources/views/theme-sections/types/image_gallery.blade.php": {
         "name": "Image gallery",

@@ -7,7 +7,8 @@
         ],
         "fields": 6,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A new face in three answers: what they are, their name and their address"
     },
     "resources/views/admin-views/profiles/edit.blade.php": {
         "name": "Edit",
@@ -20,7 +21,8 @@
         "fields": 22,
         "uploads": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One person or shop as it will be seen: words and pictures beside the live card, its goods in lists below"
     },
     "resources/views/admin-views/profiles/index.blade.php": {
         "name": "Index",
@@ -30,7 +32,8 @@
             "admin.profiles.look"
         ],
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Everybody as a wall of cards, with who waits to be published in front"
     },
     "resources/views/admin-views/profiles/settings.blade.php": {
         "name": "Settings",
@@ -42,7 +45,8 @@
         ],
         "fields": 7,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One question at a time from the shop down to a single page, with where each answer comes from"
     },
     "resources/views/admin-views/profiles/types.blade.php": {
         "name": "Types",
@@ -52,6 +56,7 @@
         ],
         "fields": 3,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The kinds of people and shops as named rows with their words for a woman, a man and many"
     }
 }
