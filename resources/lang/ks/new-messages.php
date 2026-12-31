@@ -21568,4 +21568,8 @@ return [
 	'when_it_is_drawn_again' => 'متى تُرسم من جديد',
 	'every_night_by_the_shop_itself' => 'كل ليلة، من المتجر نفسه',
 	'the_map_was_written' => 'كُتبت الخريطة',
+	'write_down_addresses_that_lead_nowhere' => 'تسجيل العناوين التي لا تؤدي إلى أي صفحة',
+	'the_last_thousand_are_kept_and_what_only_scanners_ask_for_is_left_out' => 'يُحتفظ بآخر ألف عنوان، ويُستبعد ما تطلبه برامج الفحص الآلي وحدها',
+	'no_address_is_written_down' => 'لا يُسجَّل أي عنوان',
+	'switch_it_on_to_see_which_links_lead_nowhere' => 'فعّل التسجيل لترى الروابط التي لا تؤدي إلى أي صفحة',
 ];

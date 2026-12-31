@@ -14434,4 +14434,8 @@ return [
 	'when_it_is_drawn_again' => 'আবার কখন তৈরি হবে',
 	'every_night_by_the_shop_itself' => 'প্রতি রাতে, দোকান নিজেই',
 	'the_map_was_written' => 'ম্যাপটি লেখা হয়েছে',
+	'write_down_addresses_that_lead_nowhere' => 'যে ঠিকানাগুলো কোথাও যায় না সেগুলো লিখে রাখুন',
+	'the_last_thousand_are_kept_and_what_only_scanners_ask_for_is_left_out' => 'শেষ এক হাজার রাখা হয়, আর যা কেবল স্ক্যানার খোঁজে তা বাদ যায়',
+	'no_address_is_written_down' => 'কোনো ঠিকানা লেখা হচ্ছে না',
+	'switch_it_on_to_see_which_links_lead_nowhere' => 'কোন লিংক কোথাও যায় না তা দেখতে এটি চালু করুন',
 ];

@@ -173,8 +173,8 @@ final class PlatformSitemap
     }
 
     /**
-     * For a server that hands out the files of the root itself. The run of the day passes over one it may not write, because `/sitemap.xml` answers with the
-     * kept map all the same.
+     * The web server hands out the files of the root itself. The run of the day passes over one it may not write, and the panel tells which
+     * ({@see filesThatCannotBeWritten()}).
      *
      * @param array<string, string> $markets file name => map
      */

@@ -42,6 +42,7 @@
                 [translate('the_map_robots_read_was_written'), $wasWritten ?? translate('not_yet_known')],
                 [translate('who_wrote_it'), $wasWrittenBy],
                 [translate('the_last_try'), $isWritten === null ? null : ($isWritten ? translate('the_map_was_written') : translate('it_failed_and_the_map_before_stays') . ' (' . dateForItsReaders(date: $lastTime['tried_at'], format: 'j F Y, g:i A') . ')')],
+                [translate('the_server_may_not_write_this_file'), implode(', ', $unwritableFiles)],
                 [translate('when_it_is_drawn_again'), ($lastTime['by'] ?? null) === 'uploaded' ? null : translate('every_night_by_the_shop_itself')],
             ]" />
         </section>

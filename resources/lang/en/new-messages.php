@@ -25131,4 +25131,8 @@ return [
 	'when_it_is_drawn_again' => 'When it is drawn again',
 	'every_night_by_the_shop_itself' => 'Every night, by the shop itself',
 	'the_map_was_written' => 'The map was written',
+	'write_down_addresses_that_lead_nowhere' => 'Write down addresses that lead nowhere',
+	'the_last_thousand_are_kept_and_what_only_scanners_ask_for_is_left_out' => 'The last thousand are kept, and what only scanners ask for is left out',
+	'no_address_is_written_down' => 'No address is written down',
+	'switch_it_on_to_see_which_links_lead_nowhere' => 'Switch it on to see which links lead nowhere',
 ];

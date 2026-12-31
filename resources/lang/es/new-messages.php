@@ -21611,4 +21611,8 @@ return [
 	'when_it_is_drawn_again' => 'Cuándo se dibuja de nuevo',
 	'every_night_by_the_shop_itself' => 'Cada noche, por la propia tienda',
 	'the_map_was_written' => 'El mapa se escribió',
+	'write_down_addresses_that_lead_nowhere' => 'Anotar las direcciones que no llevan a ninguna parte',
+	'the_last_thousand_are_kept_and_what_only_scanners_ask_for_is_left_out' => 'Se guardan las últimas mil y se omite lo que solo piden los escáneres',
+	'no_address_is_written_down' => 'No se anota ninguna dirección',
+	'switch_it_on_to_see_which_links_lead_nowhere' => 'Actívalo para ver qué enlaces no llevan a ninguna parte',
 ];

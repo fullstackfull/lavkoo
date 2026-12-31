@@ -66,6 +66,7 @@ class SiteMapController extends BaseController
         return view('admin-views.seo-settings.sitemap', [
             'siteMapList' => $paginatedData,
             'lastTime' => $this->publishedSitemap->lastTime(),
+            'unwritableFiles' => array_unique($this->platformSitemap->filesThatCannotBeWritten()),
         ]);
     }
 

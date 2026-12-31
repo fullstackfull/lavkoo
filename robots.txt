@@ -1,3 +1,6 @@
 User-agent: *
 Disallow: /login/admin/
-Sitemap: https://lavkoo.com/sitemap.xml
+
+# >>> generated for the markets this installation serves - do not edit inside this block
+Sitemap: https://shop.example/sitemap.xml
+# <<< generated

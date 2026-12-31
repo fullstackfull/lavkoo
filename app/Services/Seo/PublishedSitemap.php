@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\File;
  * The map search engines read, kept where a release does not reach.
  *
  * The files at the root of the shop come with the program, empty, and every release lays them over the written ones. The same map is therefore kept with
- * the uploads of the shop, and `/sitemap.xml` answers with whichever copy is the newest and holds something. Beside it stands when it was last written, by
+ * the uploads of the shop: the web server hands an empty file on to the application (`.htaccess`), which answers with the newest copy that holds something. Beside it stands when it was last written, by
  * whom, and whether that worked.
  */
 final class PublishedSitemap

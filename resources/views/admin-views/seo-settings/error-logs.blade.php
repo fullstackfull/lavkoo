@@ -8,9 +8,20 @@
         <x-k.page-header :title="translate('addresses_not_found')" :subtitle="translate('people_asked_for_them_and_no_page_stood_there_lead_them_to_the_page_that_took_its_place')" />
         @include('admin-views.seo-settings._inline-menu')
 
+        <form action="{{ route('admin.seo-settings.error-logs.recording') }}" method="post" class="k-pane mb-3">
+            @csrf
+            <label class="d-flex align-items-center justify-content-between gap-3 mb-0" for="is-recorded">
+                <span class="d-grid gap-1"><b>{{ translate('write_down_addresses_that_lead_nowhere') }}</b><small>{{ translate('the_last_thousand_are_kept_and_what_only_scanners_ask_for_is_left_out') }}</small></span>
+                <input type="checkbox" class="k-switch" id="is-recorded" name="is_recorded" value="1" @checked($isRecorded)>
+            </label>
+            <div class="d-flex justify-content-end mt-3">
+                <button type="{{ getDemoModeFormButton(type: 'button') }}" class="{{ getDemoModeFormButton(type: 'class') }} k-btn k-btn--primary k-btn--sm">{{ translate('save') }}</button>
+            </div>
+        </form>
+
         <section class="k-pane k-roads" data-k-lost>
             @if (count($errorLogs) == 0)
-                <x-k.empty scene="door" :title="translate('every_address_led_somewhere')" :text="translate('an_address_somebody_asks_for_in_vain_will_stand_here')" />
+                <x-k.empty scene="door" :title="$isRecorded ? translate('every_address_led_somewhere') : translate('no_address_is_written_down')" :text="$isRecorded ? translate('an_address_somebody_asks_for_in_vain_will_stand_here') : translate('switch_it_on_to_see_which_links_lead_nowhere')" />
             @else
                 <header class="k-roads__head">
                     <label class="k-roads__all"><input type="checkbox" id="master-check-box" class="form-check-input"> <span>{{ translate('all_on_this_page') }}</span></label>

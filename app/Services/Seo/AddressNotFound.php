@@ -6,6 +6,7 @@ use App\Models\ErrorLogs;
 use App\Services\Storefront\StorefrontMarketRows;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Container\Attributes\Singleton;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -21,7 +22,7 @@ use Illuminate\Support\Facades\Schema;
  * redirect field could never fire. This is that path, wired where the handler is actually configured, with the dead class and its trait
  * removed so there is one place and not two.
  *
- * **It ships OFF** (`gcc.not_found.recorded`), because switching it on is a change an operator makes to a live shop and not a change a
+ * **It ships OFF** (`gcc.not_found.recorded`, and the switch on that screen), because switching it on is a change an operator makes to a live shop and not a change a
  * deployment makes for them: it starts one row per address that is asked for and not found -- a scanner sweeping a site writes many -- and
  * it makes the redirect field on that screen real. With it off nothing is written and nothing is redirected, which is where every
  * installation is today.
@@ -36,6 +37,9 @@ use Illuminate\Support\Facades\Schema;
 #[Singleton]
 final class AddressNotFound
 {
+    /** The switch on the screen of the addresses. Until somebody uses it the configuration stands. */
+    public const SETTING = 'addresses_not_found_recorded';
+
     private const TABLE = 'error_logs';
 
     private const A_PERMANENT_REDIRECT = 301;
@@ -51,6 +55,13 @@ final class AddressNotFound
      */
     private const NEVER_RECORDED = ['storage/', 'public/', 'vendor/', 'resources/', 'favicon.ico', 'undefined', 'new-notification'];
 
+    /**
+     * What a scanner asks every shop on the internet for: the doors of other programs, and the files somebody forgot. Nobody follows a link to them. An
+     * address that only ends in `.php` stays, because that is what the pages of the shop before this one were called.
+     */
+    private const ASKED_BY_A_SCANNER = '~(^|/)(\.(?!well-known/)|wp-|wordpress|xmlrpc\.php|phpmyadmin|pma/|phpunit|phpinfo|eval-stdin|cgi-bin|adminer|actuator|_ignition|telescope/|solr/|owa/|boaform|hnap1|autodiscover|shell|config\.(php|json|ya?ml))'
+        . '|\.(env|sql|bak|old|swp|log|ini|zip|rar|7z|tar|t?gz|aspx?|jsp|cgi)$|\.\./|[<>\x00-\x1f]~i';
+
     private ?bool $tableIsThere = null;
 
     public function __construct(private readonly StorefrontMarketRows $rows)
@@ -59,7 +70,7 @@ final class AddressNotFound
 
     public function isRecorded(): bool
     {
-        return (bool) config('gcc.not_found.recorded');
+        return (bool) (getWebConfig(name: self::SETTING) ?? config('gcc.not_found.recorded'));
     }
 
     /**
@@ -122,7 +133,22 @@ final class AddressNotFound
             $firstHit[StorefrontMarketRows::COLUMN] = $stamp;
         }
 
+        $this->makeRoomForOne();
+
         return ErrorLogs::create($firstHit);
+    }
+
+    /** An address somebody drew a redirect for is never the one that goes. */
+    private function makeRoomForOne(): void
+    {
+        $tooMany = ErrorLogs::query()->count() + 1 - max(1, (int) config('gcc.not_found.most_kept'));
+
+        if ($tooMany > 0) {
+            ErrorLogs::whereKey(
+                ErrorLogs::query()->where(static fn (Builder $address) => $address->whereNull('redirect_url')->orWhere('redirect_url', ''))
+                    ->oldest('updated_at')->oldest('id')->limit($tooMany)->pluck('id')->all(),
+            )->delete();
+        }
     }
 
     /**
@@ -154,7 +180,7 @@ final class AddressNotFound
             }
         }
 
-        return true;
+        return preg_match(self::ASKED_BY_A_SCANNER, rawurldecode($path)) !== 1;
     }
 
     /** An installation that turns this on before it has migrated must get its ordinary 404 page, not a 500. */

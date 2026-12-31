@@ -14285,4 +14285,8 @@ return [
 	'when_it_is_drawn_again' => 'दोबारा कब बनेगा',
 	'every_night_by_the_shop_itself' => 'हर रात, दुकान खुद',
 	'the_map_was_written' => 'मैप लिख दिया गया',
+	'write_down_addresses_that_lead_nowhere' => 'जो पते कहीं नहीं ले जाते उन्हें दर्ज करें',
+	'the_last_thousand_are_kept_and_what_only_scanners_ask_for_is_left_out' => 'आखिरी एक हज़ार रखे जाते हैं, और जो केवल स्कैनर माँगते हैं उसे छोड़ दिया जाता है',
+	'no_address_is_written_down' => 'कोई पता दर्ज नहीं किया जा रहा',
+	'switch_it_on_to_see_which_links_lead_nowhere' => 'कौन से लिंक कहीं नहीं जाते यह देखने के लिए इसे चालू करें',
 ];

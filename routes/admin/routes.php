@@ -2075,6 +2075,7 @@ Route::post(
                     Route::post('index', 'update');
                     Route::delete('index', 'delete');
                     Route::delete('delete-selected-error-logs', 'deleteSelectedErrorLogs')->name('delete-selected-error-logs');
+                    Route::post('recording', 'updateRecording')->name('recording');
                 });
             });
         });
