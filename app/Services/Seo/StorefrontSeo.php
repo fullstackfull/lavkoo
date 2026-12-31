@@ -287,6 +287,21 @@ final class StorefrontSeo
     }
 
     /**
+     * The address of a page of one market in every language that market presents, for a list that is made for one language at a time.
+     *
+     * @param list<string> $languageCodes the shop's own codes of the languages it shows
+     *
+     * @return array<string, string> the shop's own code => absolute URL, without the language where there is only one
+     */
+    public function addressesInEachLanguage(string $url, string $country, array $languageCodes): array
+    {
+        $address = $this->urls->of(url: $url, country: $country);
+        $spoken = array_values($this->spokenIn(country: $country, languages: array_values($languageCodes)));
+
+        return array_combine($spoken, array_map(fn (string $code): string => count($spoken) > 1 ? $this->withLanguage(url: $address, language: $code) : $address, $spoken));
+    }
+
+    /**
      * The same page in one language. A storefront's landing page has no path of its own, so the separator is kept rather than hanging the
      * query off the host; every other page already has one and is left exactly as it was.
      */

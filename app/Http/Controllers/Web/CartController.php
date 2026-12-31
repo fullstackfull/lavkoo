@@ -13,6 +13,7 @@ use App\Models\DigitalProductVariation;
 use App\Models\RestockProductCustomer;
 use App\Models\Shop;
 use App\Models\Wishlist;
+use App\Services\Advertising\AdEvents;
 use App\Services\Checkout\WholeCoins;
 use App\Services\Identity\GuestIdentifier;
 use App\Services\RestockProductService;
@@ -195,7 +196,8 @@ class CartController extends Controller
             Toastr::warning($cart['message']);
             return back();
         }
-        return response()->json($cart);
+
+        return response()->json($cart + array_filter(['ad_events' => app(AdEvents::class)->take()]));
 
     }
 

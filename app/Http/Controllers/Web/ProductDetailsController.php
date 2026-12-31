@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Services\Advertising\AdEvents;
 use App\Services\Analytics\CatalogueViews;
 use App\Contracts\Repositories\OrderDetailRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
@@ -57,6 +58,7 @@ class ProductDetailsController extends Controller
             // Analytics. Recorded before anything else on the page can fail: a product view is a
             // view whether or not the reviews block renders.
             app(CatalogueViews::class)->productOpened(product: $product);
+            app(AdEvents::class)->productOpened(product: $product);
 
             $initialProductConfig = ProductManager::getInitialProductQuantity($product);
             $initialProductQuantity = $initialProductConfig['quantity'];

@@ -2561,5 +2561,20 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_06_01_100400_create_the_sales_told_to_the_advertisers": {
+        "creates": [
+            "ad_sales"
+        ],
+        "adds": [
+            "server_key"
+        ],
+        "relies_on": {
+            "analytic_scripts": [
+                "updated_at"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

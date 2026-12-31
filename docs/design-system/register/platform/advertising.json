@@ -1,0 +1,18 @@
+{
+    "resources/views/admin-views/advertising/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "windows": [
+            "ad-key-{{ $type }}"
+        ],
+        "forms": [
+            "admin.advertising.decide",
+            "admin.advertising.goods",
+            "admin.advertising.key"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What is told to nobody stands first, with a lock, and holds the two switches beside it until it is saved once: what the houses hear of a visit, house by house with its key, and the list of the goods, file by file with its address"
+    }
+}

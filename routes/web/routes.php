@@ -40,6 +40,7 @@ use App\Http\Controllers\Web\DigitalProductDownloadController;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\PageController;
 use App\Http\Controllers\Web\PageSourceReportController;
+use App\Http\Controllers\Web\ProductFeedController;
 use App\Http\Controllers\Web\ProductCompareController;
 use App\Http\Controllers\Web\ProductDetailsController;
 use App\Http\Controllers\Web\ProductListController;
@@ -141,6 +142,10 @@ Route::post(trim((string) config('analytics.beacon.path', 'analytics/collect'), 
     \App\Http\Controllers\Web\AnalyticsCollectController::class)
     ->middleware('throttle:' . (int) config('analytics.beacon.rate_limit_per_minute', 60) . ',1')
     ->name('analytics.collect');
+
+/* The list of the goods Google Merchant Center and the catalogue of Meta fetch. A machine reads it: it needs no visit, no session and no language. */
+Route::get('product-feed/{name}.xml', ProductFeedController::class)->where('name', '[a-z0-9_-]{2,24}')
+    ->withoutMiddleware(['web', 'storefront', 'storefront.session', 'logUserBrowsingNavigation'])->middleware('throttle:60,1,product-feed')->name('product-feed');
 
 /* What a browser says of a page whose sources are watched (WhereAPageMayLoadFrom). It comes from the browser itself, with no session and no token. */
 Route::post(WhereAPageMayLoadFrom::REPORT_PATH, PageSourceReportController::class)

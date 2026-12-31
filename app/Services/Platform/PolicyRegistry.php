@@ -5,6 +5,8 @@ namespace App\Services\Platform;
 use App\Http\Middleware\RecordWhatIsDownloaded;
 use App\Http\Middleware\SayHowAPageMayBeUsed;
 use App\Services\Address\MapLookup;
+use App\Services\Advertising\AdEvents;
+use App\Services\Advertising\ProductFeed;
 use App\Services\Coupon\CouponsOfAGroup;
 use App\Services\Coupon\CouponSwitches;
 use App\Services\CustomerMessages\MessageRules;
@@ -384,6 +386,24 @@ class PolicyRegistry
                     'type' => 'int', 'default' => 300, 'min' => 20, 'max' => 100000,
                     'label' => 'coupons_one_address_may_try_in_ten_minutes',
                     'help' => 'many_customers_of_one_telephone_company_share_one_address',
+                ],
+            ],
+        ],
+
+        'advertising' => [
+            'title' => 'advertising',
+            'help' => 'what_the_houses_that_sell_adverts_are_told_and_what_never',
+            'icon' => 'megaphone',
+            'policies' => [
+                AdEvents::SWITCH => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'tell_the_advertisers_what_is_looked_at_and_bought',
+                    'help' => 'only_of_visitors_who_may_be_measured_and_never_of_the_goods_you_keep_out',
+                ],
+                ProductFeed::SWITCH => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'keep_a_list_of_the_goods_for_google_and_meta',
+                    'help' => 'one_address_for_each_country_and_language_written_anew_every_hour',
                 ],
             ],
         ],

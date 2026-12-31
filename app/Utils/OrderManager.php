@@ -10,6 +10,7 @@ use App\Services\Refund\TheCashiersDiscountOfALine;
 use App\Services\Platform\Policy;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Identity\GuestIdentifier;
+use App\Services\Advertising\AdEvents;
 use App\Services\Analytics\Analytics;
 use App\Events\OrderEditDuePaymentEvent;
 use App\Models\OrderDetailsRewards;
@@ -2315,6 +2316,8 @@ class OrderManager
                         // An order sold in dinars says so, or the seller's analytics read its 12.831 as riyals and cut it to 12.83.
                         currency: data_get($order, 'currency_code'),
                     );
+
+                    app(AdEvents::class)->orderPlaced(orderId: (int) $ordersData['id'], market: data_get($order, 'storefront_country'));
 
                     // A paid-on-placement order is a completed payment. Counting only gateway
                     // callbacks would leave every cash-on-delivery and wallet order out of payment

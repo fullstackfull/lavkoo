@@ -3,6 +3,7 @@
 namespace App\Utils;
 
 use App\Services\Checkout\WholeCoins;
+use App\Services\Advertising\AdEvents;
 use App\Services\Analytics\Analytics;
 use App\Services\Checkout\BundleDiscount;
 use App\Services\Identity\GuestIdentifier;
@@ -663,6 +664,7 @@ class CartManager
                 value: (float) ($cartArray['price'] ?? 0) * (int) ($cartArray['quantity'] ?? 1),
                 vendorId: ($cartArray['seller_is'] ?? null) === 'seller' ? (int) $cartArray['seller_id'] : null,
             );
+            app(AdEvents::class)->putInTheBasket(row: $cartArray);
         } catch (\Throwable) {
             // Recording an event is never allowed to be the reason an item does not reach a cart.
             // The recorder already swallows its own failures; this covers the container itself,
@@ -852,6 +854,7 @@ class CartManager
                 value: (float) ($cartArray['price'] ?? 0) * (int) ($cartArray['quantity'] ?? 1),
                 vendorId: ($cartArray['seller_is'] ?? null) === 'seller' ? (int) $cartArray['seller_id'] : null,
             );
+            app(AdEvents::class)->putInTheBasket(row: $cartArray);
         } catch (\Throwable) {
             // Recording an event is never allowed to be the reason an item does not reach a cart.
             // The recorder already swallows its own failures; this covers the container itself,
