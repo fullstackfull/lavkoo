@@ -35,7 +35,7 @@ final class WhoseCommission
             default => (float) $rule->percentage . '%',
         };
 
-        return implode(' · ', array_filter([$rule->label, $rate, self::name(scope: $rule->scope_type, id: $rule->scope_id)]));
+        return sideBySide(facts: [$rule->label, $rate, self::name(scope: $rule->scope_type, id: $rule->scope_id)]);
     }
 
     private static function chosenIn(Request $request): mixed

@@ -100,8 +100,8 @@ class ACommissionWaitsForASecondPersonTest extends TestCase
                 'post', self::RULES, ['percentage' => 3] + self::RULE,
                 ['is_active' => true, 'label' => 'Everything', 'scope_type' => 'global', 'rate_type' => 'percentage', 'percentage' => '3', 'priority' => '10'], null,
             ],
-            'a rule that is switched off' => ['post', self::RULES . '/1/toggle', ['is_active' => 0], ['is_active' => false], 'Everything · 10%'],
-            'a rule that is deleted' => ['delete', self::RULES . '/1', [], [], 'Everything · 10%'],
+            'a rule that is switched off' => ['post', self::RULES . '/1/toggle', ['is_active' => 0], ['is_active' => false], 'Everything, 10%'],
+            'a rule that is deleted' => ['delete', self::RULES . '/1', [], [], 'Everything, 10%'],
             'the own rate of a seller' => [
                 'post', '/admin/vendors/sales-commission-update/1', ['commission_status' => 1, 'commission' => 2], ['its_own_commission' => true, 'commission' => '2'], 'The shop',
             ],

@@ -3108,8 +3108,8 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 3088 | تختفي متاجرهم ومنتجاتهم ولا يستطيعون الدخول. تبقى طلباتهم وأموالهم لديك. | their shops and products disappear and they cannot sign in. Their orders and money stay with you. | a shared part of the platform | `their_shops_and_products_disappear_and_they_cannot_sign_in_their_orders_and_money_stay_with_you` (sa, ae, ks) | | |
 | 3089 | الطلب والدفع | Ordering and paying | a name put together in code | `features_selling` (sa, ae, ks) | | |
 | 3090 | تم سحب التعديل. يبقى المنتج كما يراه العملاء. | The change was taken back. The product stays as customers see it. | the panel of a shop, the apps | `the_change_was_taken_back_the_product_stays_as_customers_see_it` (sa, ae, ks) | | |
-| 3091 | ما تختاره هنا ينتظر موافقتك، ويبقى المنتج المعتمد معروضاً للبيع حتى ذلك الحين. | What you choose here waits for you, and the approved product stays on sale until then. | the panel of the platform | `what_you_choose_here_waits_for_you_and_the_approved_product_stays_on_sale_until_then` (sa, ae, ks) | | |
-| 3092 | السعر والمخزون لا ينتظران أبداً. | The price and the stock never wait. | the panel of the platform | `the_price_and_the_stock_never_wait` (sa, ae, ks) | | |
+| 3091 | ما تختاره هنا ينتظر موافقتك، ويبقى المنتج المعتمد معروضًا للبيع حتى ذلك الحين. | What you choose here waits for you, and the approved product stays on sale until then. | the panel of the platform | `what_you_choose_here_waits_for_you_and_the_approved_product_stays_on_sale_until_then` (sa, ae, ks) | | |
+| 3092 | السعر والمخزون لا ينتظران أبدًا. | The price and the stock never wait. | the panel of the platform | `the_price_and_the_stock_never_wait` (sa, ae, ks) | | |
 | 3093 | عند تعديل هذه البيانات تنتظر موافقة المنصة، ويرى العملاء القديمة حتى ذلك الحين | When you change these, they wait for the platform and customers see the old ones until then | the panel of a shop | `these_wait_for_the_platform_when_you_change_them_customers_see_the_old_ones_until_then` (sa, ae, ks) | | |
 | 3094 | تعديلك بانتظار موافقة المنصة | Your change waits for the platform | the panel of a shop | `your_change_waits_for_the_platform` (sa, ae, ks) | | |
 | 3095 | تعديلك بانتظار موافقة المنصة، ويرى العملاء المنتج كما كان حتى ذلك الحين. | Your change waits for the platform. Customers see the product as it was until then. | a shared part of the platform | `your_change_waits_for_the_administration_customers_see_the_product_as_it_was_until_then` (sa, ae, ks) | | |
@@ -17645,17 +17645,17 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 17620 | الأوراق والأرقام | Papers and figures | a name put together in code | `features_papers` (sa, ae, ks) | | |
 | 17621 | الربط مع الشركات | Connections | a name put together in code | `features_connections` (sa, ae, ks) | | |
 | 17622 | انتهى تسجيل دخولك. سجّل الدخول من جديد. | Your sign-in is over. Sign in again. | a shared part of the platform | `your_sign_in_is_over_sign_in_again` (sa, ae, ks) | | |
-| 17623 | عندما يعدّل بائع منتجاً معتمداً | When a seller changes an approved product | the panel of the platform | `when_a_seller_changes_an_approved_product` (sa, ae, ks) | | |
+| 17623 | عندما يعدّل بائع منتجًا معتمدًا | When a seller changes an approved product | the panel of the platform | `when_a_seller_changes_an_approved_product` (sa, ae, ks) | | |
 | 17624 | تعديلات المنتجات المعتمدة | Changes to approved products | the panel of the platform | `changes_of_approved_products` (sa, ae, ks) | | |
 | 17625 | رُفض تعديلك | Your change was refused | the panel of a shop | `your_change_was_refused` (sa, ae, ks) | | |
-| 17626 | صار التعديل ظاهراً للعملاء الآن. | The change is on sale now. | the panel of the platform | `the_change_is_on_sale_now` (sa, ae, ks) | | |
+| 17626 | صار التعديل ظاهرًا للعملاء الآن. | The change is on sale now. | the panel of the platform | `the_change_is_on_sale_now` (sa, ae, ks) | | |
 | 17627 | اكتب السبب حتى يتمكن البائع من التصحيح. | Write why, so that the seller can put it right. | the panel of the platform | `write_why_so_that_the_seller_can_put_it_right` (sa, ae, ks) | | |
 | 17628 | أُبلغ البائع بالسبب. يبقى المنتج كما كان. | The seller was told why. The product stays as it was. | the panel of the platform | `the_seller_was_told_why_the_product_stays_as_it_was` (sa, ae, ks) | | |
 | 17629 | تغيّر هذا التعديل أو منتجه منذ أن فتحته. راجعه من جديد قبل أن تجيب. | This change or its product is no longer as you saw it. Look again before you answer. | the panel of the platform | `this_change_is_not_the_one_you_were_looking_at_look_again` (sa, ae, ks) | | |
-| 17630 | يبقى المنتج المعتمد معروضاً للبيع حتى تجيب. | The approved product stays on sale until you answer. | a name put together in code | `the_approved_product_stays_on_sale_until_you_answer` (sa, ae, ks) | | |
+| 17630 | يبقى المنتج المعتمد معروضًا للبيع حتى تجيب. | The approved product stays on sale until you answer. | a name put together in code | `the_approved_product_stays_on_sale_until_you_answer` (sa, ae, ks) | | |
 | 17631 | اختر ما تتم مراجعته | Choose what is looked at | the panel of the platform | `what_is_looked_at` (sa, ae, ks) | | |
 | 17632 | لا يوجد شيء هنا بعد | Nothing here yet | a name put together in code | `nothing_was_answered_yet` (sa, ae, ks) | | |
-| 17633 | عندما يعدّل بائع شيئاً تراجعه يظهر هنا. | When a seller changes something you review, it appears here. | a name put together in code | `when_a_seller_changes_what_you_look_at_it_stands_here` (sa, ae, ks) | | |
+| 17633 | عندما يعدّل بائع شيئًا تراجعه يظهر هنا. | When a seller changes something you review, it appears here. | a name put together in code | `when_a_seller_changes_what_you_look_at_it_stands_here` (sa, ae, ks) | | |
 | 17634 | المعروض الآن | On sale now | the panel of the platform | `on_sale_now` (sa, ae, ks) | | |
 | 17635 | كما يريده البائع | As the seller wants it | the panel of the platform | `as_the_seller_wants_it` (sa, ae, ks) | | |
 | 17636 | كما أراده البائع | As the seller wanted it | the panel of the platform | `as_the_seller_wanted_it` (sa, ae, ks) | | |
