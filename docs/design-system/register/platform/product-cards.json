@@ -1,0 +1,21 @@
+{
+    "resources/views/admin-views/product-cards/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "windows": [
+            "$id",
+            "propose-two"
+        ],
+        "forms": [
+            "admin.product-cards.join",
+            "admin.product-cards.look-for",
+            "admin.product-cards.order",
+            "admin.product-cards.propose",
+            "to its own address"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The rule of the order in words as four steps, two products side by side with what differs between them, and the cards as ranked offers."
+    }
+}
