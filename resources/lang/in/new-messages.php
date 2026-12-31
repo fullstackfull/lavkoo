@@ -14275,4 +14275,12 @@ return [
 	'print_invoices' => 'इनवॉइस प्रिंट करें',
 	'all_pieces' => 'पार्सल में कुल नग',
 	'paid_nothing_to_collect' => 'भुगतान हो चुका, कुछ वसूलना नहीं है',
+	'notes_of_the_staff' => 'स्टाफ़ के नोट',
+	'only_the_staff_reads_this' => 'इसे केवल स्टाफ़ पढ़ता है। ग्राहक और दुकान इसे कभी नहीं देखते।',
+	'confirmed_by_phone' => 'फ़ोन पर पुष्टि हुई',
+	'not_confirmed_yet' => 'अभी पुष्टि नहीं हुई',
+	'the_customer_did_not_answer' => 'ग्राहक ने जवाब नहीं दिया',
+	'did_the_customer_confirm_by_phone' => 'क्या ग्राहक ने फ़ोन पर पुष्टि की?',
+	'add_the_note' => 'नोट जोड़ें',
+	'your_note_is_on_the_order' => 'आपका नोट ऑर्डर पर जुड़ गया',
 ];

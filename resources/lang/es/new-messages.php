@@ -21601,4 +21601,12 @@ return [
 	'print_invoices' => 'Imprimir facturas',
 	'all_pieces' => 'Piezas en el paquete',
 	'paid_nothing_to_collect' => 'Pagado, nada que cobrar',
+	'notes_of_the_staff' => 'Notas del equipo',
+	'only_the_staff_reads_this' => 'Solo lo lee el equipo. Ni el cliente ni la tienda lo ven.',
+	'confirmed_by_phone' => 'Confirmado por teléfono',
+	'not_confirmed_yet' => 'Aún sin confirmar',
+	'the_customer_did_not_answer' => 'El cliente no respondió',
+	'did_the_customer_confirm_by_phone' => '¿Confirmó el cliente por teléfono?',
+	'add_the_note' => 'Añadir la nota',
+	'your_note_is_on_the_order' => 'Tu nota está en el pedido',
 ];

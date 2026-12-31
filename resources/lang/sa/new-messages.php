@@ -22593,4 +22593,13 @@ ____________________________________________________on_search_engines_and_see_th
 	'print_invoices' => 'طباعة الفواتير',
 	'all_pieces' => 'عدد القطع في الطرد',
 	'paid_nothing_to_collect' => 'مدفوع، لا يوجد مبلغ للتحصيل',
+	'notes_of_the_staff' => 'ملاحظات فريق العمل',
+	'only_the_staff_reads_this' => 'يقرؤها فريق الإدارة فقط، ولا تظهر للعميل ولا للمتجر.',
+	'confirmed_by_phone' => 'تم التأكيد هاتفيًا',
+	'not_confirmed_yet' => 'لم يُؤكَّد بعد',
+	'the_customer_did_not_answer' => 'لم يرد العميل',
+	'did_the_customer_confirm_by_phone' => 'هل أكد العميل الطلب هاتفيًا؟',
+	'add_the_note' => 'إضافة الملاحظة',
+	'your_note_is_on_the_order' => 'أُضيفت ملاحظتك إلى الطلب',
+	'Standard_delivery' => 'Standard delivery',
 ];

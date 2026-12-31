@@ -50,6 +50,7 @@ use App\Traits\PdfGenerator;
 use Illuminate\Http\Request;
 use App\Enums\GlobalConstant;
 use App\Traits\CustomerTrait;
+use App\Services\Orders\NotesOfTheStaff;
 use App\Services\Orders\OrderAtAGlance;
 use App\Services\Orders\OrdersByTheirWait;
 use App\Services\OrderService;
@@ -186,6 +187,7 @@ class OrderController extends BaseController
             'seller_id' => $vendorId,
             'seller_is' => $vendorIs,
             'storefront_country' => $market,
+            NotesOfTheStaff::FILTER => requestString(NotesOfTheStaff::FILTER) ?: null,
         ];
         $orderAmountSettlement = $request->input('order_amount_settlement', []);
 
@@ -498,6 +500,7 @@ class OrderController extends BaseController
             'seller_id' => $vendorId,
             'seller_is' => $vendorIs,
             'storefront_country' => $market,
+            NotesOfTheStaff::FILTER => requestString(NotesOfTheStaff::FILTER) ?: null,
         ];
 
         $dateType = $request['date_type'];

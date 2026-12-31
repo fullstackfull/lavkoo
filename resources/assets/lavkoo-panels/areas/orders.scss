@@ -107,6 +107,7 @@ a.k-order__who:hover { color: var(--p-text); text-decoration: underline; text-un
 
 .k-order__returning { > h2 { margin-bottom: 8px; } ul { margin: 0; padding: 0; list-style: none; } li { display: grid; gap: 12px; margin: 0; padding: 16px 0; border-top: 1px solid var(--p-line); } p { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--p-text-2); } b { color: var(--p-text); } em { font-style: normal; font-weight: 700; color: var(--p-link); } q { flex-basis: 100%; quotes: "«" "»"; } form { margin: 0; } }
 .k-order__story { > h2 { margin-bottom: 16px; } q { display: block; quotes: none; } }
+.k-order__notes { > h2 { margin-bottom: 4px; } form { display: grid; justify-items: start; gap: 12px; margin: 14px 0 20px; .k-field { width: 100%; } } }
 .k-order__films { display: flex; gap: 8px; margin-top: 8px; padding: 0; border: 0; background: none; img { width: 68px; height: 68px; border-radius: 14px; object-fit: cover; transition: scale var(--p-base) var(--p-spring); } &:hover img { scale: 1.04; } &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 4px; border-radius: 14px; } }
 
 // ---- the windows

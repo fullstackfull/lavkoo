@@ -4,7 +4,9 @@
 
 @section('content')
     @php
+        use App\Models\OrderStaffNote;
         use App\Services\Documents\PapersOfOrders;
+        use App\Services\Orders\NotesOfTheStaff;
         use App\Services\Storefront\StorefrontChoice;
         use App\Utils\OrderManager;
         use Illuminate\Support\Arr;
@@ -39,6 +41,7 @@
             'order_amount_settlement'  => request('order_amount_settlement'),
             'order_types'              => $orderTypes,
             'storefront'               => $market,
+            NotesOfTheStaff::FILTER    => requestString(NotesOfTheStaff::FILTER),
         ], fn ($value) => !in_array($value, [null, '', [], 'all'], true));
 
         $list = fn (array $filters, ?string $part = null): string => route('admin.orders.list', ['status' => $part ?? $status] + $filters + $sorting->inTheAddress());
@@ -89,6 +92,7 @@
             'order_current_status' => [translate('Order_Status'), $say($orderStatus, $placeNames)],
             'order_amount_settlement' => [translate('Edit_Order_Amount_Settlement'), $say(request('order_amount_settlement', []), ['return' => translate('Has_Return_Amount'), 'due' => translate('Has_due_Amount')])],
             'customer_id' => [translate('Customer'), is_object($customer) ? nameForItsReaders($customer['f_name'] . ' ' . $customer['l_name']) : $customerId],
+            NotesOfTheStaff::FILTER => [translate('phone'), $say(requestString(NotesOfTheStaff::FILTER), [OrderStaffNote::CONFIRMED => translate('confirmed_by_phone'), NotesOfTheStaff::NOT_CONFIRMED => translate('not_confirmed_yet')])],
             'storefront' => [translate('market'), $market ? StorefrontChoice::nameOf(country: $market) : null],
             'delivery_man_id' => [translate('delivery_man'), $deliveryMan ? $deliveryMan['f_name'] . ' ' . $deliveryMan['l_name'] : request('delivery_man_id')],
         ]);
@@ -96,6 +100,7 @@
 
         // A bulk action may only set statuses that need no per-order input; the
         // endpoint enforces the same list.
+        $calls = app(NotesOfTheStaff::class)->callsOf(orderIds: $orders->pluck('id')->all());
         $nameOnTheLine = fn (?object $line): string => (string) (json_decode((string) $line?->getRawOriginal('product_details'), true)['name'] ?? translate('not_found'));
         $bulkStatuses = [
             'confirmed'        => translate('Confirmed'),
@@ -218,6 +223,10 @@
                                     <span title="{{ translate('you_need_to_return_the_excess_amount_to_the_customer.') }}" class="k-text-subtle">
                                         <x-k.icon name="refresh" :size="14" />
                                     </span>
+                                @endif
+                                @if ($calls->has($order['id']))
+                                    @php $call = $calls[$order['id']] === OrderStaffNote::CONFIRMED ? ['success', translate('confirmed_by_phone')] : ['warning', translate('the_customer_did_not_answer')]; @endphp
+                                    <x-k.badge :tone="$call[0]" :dot="false" title="{{ $call[1] }}"><x-k.icon name="phone" :size="13" :label="$call[1]" /></x-k.badge>
                                 @endif
                                 @if ($status != 'all')<span data-k-state></span>@endif
                             </span>

@@ -2511,5 +2511,14 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_05_10_100000_let_the_staff_write_notes_on_an_order": {
+        "creates": [
+            "order_staff_notes"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

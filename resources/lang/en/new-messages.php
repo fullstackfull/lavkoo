@@ -25121,4 +25121,12 @@ return [
 	'print_invoices' => 'Print invoices',
 	'all_pieces' => 'Pieces in the parcel',
 	'paid_nothing_to_collect' => 'Paid, nothing to collect',
+	'notes_of_the_staff' => 'Notes of the staff',
+	'only_the_staff_reads_this' => 'Only the staff reads this. The customer and the shop never see it.',
+	'confirmed_by_phone' => 'Confirmed by phone',
+	'not_confirmed_yet' => 'Not confirmed yet',
+	'the_customer_did_not_answer' => 'The customer did not answer',
+	'did_the_customer_confirm_by_phone' => 'Did the customer confirm by phone?',
+	'add_the_note' => 'Add the note',
+	'your_note_is_on_the_order' => 'Your note is on the order',
 ];

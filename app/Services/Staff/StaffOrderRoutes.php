@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\Order\DeliverySyriaDispatchController;
 use App\Http\Controllers\Admin\Order\OrderController;
 use App\Http\Controllers\Admin\Order\OrderEditController;
 use App\Http\Controllers\Admin\Order\OrderPapersController;
+use App\Http\Controllers\Admin\Order\OrderStaffNoteController;
 use App\Http\Controllers\Admin\Order\PayLaterOrderController;
 use App\Http\Controllers\Admin\Order\PayLaterPromiseController;
 use App\Http\Controllers\Admin\Order\RefundController;
@@ -178,6 +179,9 @@ final class StaffOrderRoutes
         ],
         OrderPapersController::class => [
             'show' => ['order.inputs:ids'],
+        ],
+        OrderStaffNoteController::class => [
+            'store' => ['order.input:order_id'],
         ],
         DeliverySyriaDispatchController::class => [
             'dispatchOrder' => ['order.input:order_id'],

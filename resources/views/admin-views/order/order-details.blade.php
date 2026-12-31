@@ -71,6 +71,7 @@
         <div class="k-order__money">
             @include('admin-views.order.partials.details._receipt')
             @include('admin-views.order._pay-later-card', ['order' => $order])
+            @include('admin-views.order.partials.details._staff-notes')
             @if ($isStoryBesideTheMoney)
                 @include('admin-views.order.partials.details._story')
             @endif

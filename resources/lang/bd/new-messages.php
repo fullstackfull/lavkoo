@@ -14424,4 +14424,12 @@ return [
 	'print_invoices' => 'ইনভয়েস প্রিন্ট করুন',
 	'all_pieces' => 'পার্সেলে মোট পিস',
 	'paid_nothing_to_collect' => 'পরিশোধিত, কিছু আদায় করতে হবে না',
+	'notes_of_the_staff' => 'কর্মীদের নোট',
+	'only_the_staff_reads_this' => 'শুধু কর্মীরাই এটি পড়েন। গ্রাহক বা দোকান কখনো দেখে না।',
+	'confirmed_by_phone' => 'ফোনে নিশ্চিত করা হয়েছে',
+	'not_confirmed_yet' => 'এখনো নিশ্চিত হয়নি',
+	'the_customer_did_not_answer' => 'গ্রাহক সাড়া দেননি',
+	'did_the_customer_confirm_by_phone' => 'গ্রাহক কি ফোনে নিশ্চিত করেছেন?',
+	'add_the_note' => 'নোট যোগ করুন',
+	'your_note_is_on_the_order' => 'আপনার নোট অর্ডারে যুক্ত হয়েছে',
 ];
