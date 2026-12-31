@@ -1143,11 +1143,12 @@ class OrderController extends Controller
         $orderData = OrderManager::generateOrderAgain($request);
         $addToCartCount = $orderData['add_to_cart_count'];
 
-        if ($orderData['order_product_count'] == $addToCartCount) {
-            return response()->json(['message' => translate('answer_added_to_cart_successfully')], 200);
-        } elseif ($addToCartCount > 0) {
-            $message = $orderData['failedAddToCartCount'] == 0 ? translate('added_to_cart_successfully!') : translate('Some_items_were_not_added_to_your_cart_because_they_are_currently_unavailable_for_purchase.!');
-            return response()->json(['message' => $message], 200);
+        if ($addToCartCount > 0) {
+            $message = $orderData['failedAddToCartCount'] === 0
+                ? translate('answer_added_to_cart_successfully')
+                : translate('Some_items_were_not_added_to_your_cart_because_they_are_currently_unavailable_for_purchase.!');
+
+            return response()->json(['message' => implode(' ', [$message, ...$orderData['fewerThanWanted']])], 200);
         }
 
         return response()->json(['message' => translate('answer_all_items_were_not_added_to_cart_as_they_are_currently_unavailable_for_purchase')], 403);

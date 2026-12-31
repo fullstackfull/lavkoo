@@ -388,6 +388,7 @@ class CartController extends Controller
         $orderProductCount = $data['order_product_count'];
         $addToCartCount = $data['add_to_cart_count'];
         $failedAddToCartCount = $data['failedAddToCartCount'];
+        session()->put('order_again_notes', [...$data['fewerThanWanted'], ...$data['errorMessages']]);
         $message = $failedAddToCartCount == 0 ? translate('added_to_cart_successfully!') : translate('Some_items_were_not_added_to_your_cart_because_they_are_currently_unavailable_for_purchase.!');
 
         if ($orderProductCount == $addToCartCount) {

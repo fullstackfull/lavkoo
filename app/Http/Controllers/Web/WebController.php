@@ -87,6 +87,7 @@ use Illuminate\Support\Facades\Session;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use App\Services\Marketplace\PaymentRoutingService;
 use App\Services\Payments\MethodsThisMarketCanCollectWith;
+use App\Services\Reviews\ReviewSort;
 use App\Services\Shipping\CheckoutCustomsQuote;
 use App\Services\Shipping\ShippingEligibility;
 use function App\Utils\payment_gateways;
@@ -1891,12 +1892,11 @@ class WebController extends Controller
 
         $productId = $request['product_id'];
         abort_unless(is_scalar($productId) && Product::active()->whereKey($productId)->exists(), 404);
-        $productReviews = Review::where('product_id', $productId)->latest()->paginate(2, ['*'], 'page', $request['offset'] + 1);
-        $checkReviews = Review::where('product_id', $productId)->latest()->paginate(2, ['*'], 'page', ($request['offset'] + 1));
+        $productReviews = ReviewSort::asked(sort: $request['sort'])->applyTo(reviews: Review::where('product_id', $productId))->latest()->paginate(2, ['*'], 'page', $request['offset'] + 1);
         return response()->json([
             'productReview' => view(VIEW_FILE_NAMES['product_reviews_partials'], compact('productReviews'))->render(),
             'not_empty' => $productReviews->count(),
-            'checkReviews' => $checkReviews->count(),
+            'checkReviews' => $productReviews->count(),
         ]);
     }
 

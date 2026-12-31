@@ -26,6 +26,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $latitude
  * @property string|null $longitude
  * @property bool $is_billing
+ * @property bool $is_default
  * @property int|null $region_id
  * @property int|null $city_id
  * @property string|null $district
@@ -71,6 +72,7 @@ class ShippingAddress extends Model
     protected $casts = [
         'is_guest' => 'boolean',
         'is_billing' => 'boolean',
+        'is_default' => 'boolean',
         'region_id' => 'integer',
         'city_id' => 'integer',
     ];

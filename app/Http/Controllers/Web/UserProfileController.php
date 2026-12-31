@@ -51,6 +51,7 @@ use App\Models\User;
 use App\Services\Identity\ANewPassword;
 use App\Services\Identity\ProofBeforeAWeightyChange;
 use App\Services\Orders\LinkOfAnOrder;
+use App\Services\Orders\OrderHistory;
 use App\Utils\CustomerManager;
 use App\Utils\Helpers;
 use App\Utils\ImageManager;
@@ -286,6 +287,15 @@ class UserProfileController extends Controller
         return redirect()->back();
     }
 
+    public function address_default(Request $request): RedirectResponse
+    {
+        $this->storefrontAddresses->offerFirst(addressId: $request['id'])
+            ? Toastr::success(translate('this_address_is_offered_first_from_now_on'))
+            : Toastr::error(translate('not_found'));
+
+        return redirect()->back();
+    }
+
     /**
      * Checks the address form the way the page always has and says why it was refused, or null when it may go on. A Saudi address
      * gives its place as region, city and National Address, so the free-text city is only asked of an address that picked none from a list; the
@@ -367,14 +377,17 @@ class UserProfileController extends Controller
         $offlinePaymentStatus = getWebConfig(name: 'offline_payment');
         $cashOnDeliveryStatus = getWebConfig(name: 'cash_on_delivery');
         $pickedMarket = $request['storefront'];
+        $pickedState = OrderHistory::state(asked: $request['state']);
+        $soughtWords = OrderHistory::words(asked: $request['search']);
+        $isNarrowed = $pickedState !== null || $soughtWords !== '';
         $ordersOfTheCustomer = $this->order->with('orderEditHistory', 'latestEditHistory', 'details.productAllStatus', 'seller.shop')
             ->withSum('orderDetails', 'qty')
             ->where(['customer_id' => auth('customer')->id(), 'is_guest' => '0'])
             ->when($pickedMarket, fn ($query) => $this->orderMarketReading->narrowToPickedMarket($query, $pickedMarket));
-        $orders = (clone $ordersOfTheCustomer)->orderBy('id', $order_by)->paginate(10)->appends($request->all());
+        $orders = app(OrderHistory::class)->narrow(orders: clone $ordersOfTheCustomer, state: $pickedState, words: $soughtWords)->orderBy('id', $order_by)->paginate(10)->appends($request->all());
         $this->orderMarketReading->nameOn($orders);
         // The order that is nearest to the door leads the first page, however far back in the list it stands.
-        $orderOnItsWay = $orders->currentPage() === 1 ? OrderOnItsRoad::nearestToTheDoor(orders: clone $ordersOfTheCustomer) : null;
+        $orderOnItsWay = $orders->currentPage() === 1 && !$isNarrowed ? OrderOnItsRoad::nearestToTheDoor(orders: clone $ordersOfTheCustomer) : null;
         $this->orderMarketReading->nameOn(collect($orderOnItsWay ? [$orderOnItsWay] : []));
         // Empty while storefronts are off and while the customer has bought in one market only, which is what leaves the page as it is today.
         $marketsToOffer = $this->orderMarketReading->marketsOfCustomer(customerId: auth('customer')->id());
@@ -389,6 +402,9 @@ class UserProfileController extends Controller
             'cashOnDeliveryStatus',
             'marketsToOffer',
             'pickedMarket',
+            'pickedState',
+            'soughtWords',
+            'isNarrowed',
         ));
     }
 

@@ -338,6 +338,7 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
         Route::get('account-address', 'account_address')->name('account-address');
         Route::post('account-address-store', 'address_store')->name('address-store');
         Route::post('account-address-delete', 'address_delete')->name('address-delete');
+        Route::post('account-address-default', 'address_default')->name('address-default');
         ROute::get('account-address-edit/{id}', 'address_edit')->name('address-edit');
         Route::post('account-address-update', 'address_update')->name('address-update');
         Route::get('account-payment', 'account_payment')->name('account-payment')->middleware('theme.has:web-views.users-profile.account-payment');

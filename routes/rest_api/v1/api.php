@@ -335,6 +335,7 @@ Route::get('/cash', function () {
                     Route::get('list', 'address_list');
                     Route::delete('/', 'delete_address');
                     Route::post('update', 'update_address');
+                    Route::post('default', 'chooseDefaultAddress')->middleware('auth:api');
                 });
             });
 

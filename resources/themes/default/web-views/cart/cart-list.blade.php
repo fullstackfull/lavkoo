@@ -18,6 +18,11 @@
 
 @section('content')
     <x-lk.area name="buying" />
+    @if ($notes = session()->pull('order_again_notes'))
+        <div class="container pt-3">
+            <x-lk.notice kind="warning" :title="translate('not_everything_of_that_order_is_here')">@foreach ($notes as $note)<p dir="auto">{{ $note }}</p>@endforeach</x-lk.notice>
+        </div>
+    @endif
     <div class="container lk-buys" id="cart-summary">
         @include(VIEW_FILE_NAMES['products_cart_details_partials'])
     </div>

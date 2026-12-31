@@ -2537,5 +2537,16 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_06_01_100200_let_a_customer_name_the_address_offered_first": {
+        "creates": [],
+        "adds": [
+            "is_default"
+        ],
+        "relies_on": {
+            "shipping_addresses": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

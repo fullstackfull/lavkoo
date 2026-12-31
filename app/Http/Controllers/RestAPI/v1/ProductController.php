@@ -32,6 +32,8 @@ use App\Models\Wishlist;
 use App\Services\Catalogue\PriceAfterDiscount;
 use App\Services\ProductService;
 use App\Services\Retention\ReviewEligibilityService;
+use App\Services\Reviews\BoughtHere;
+use App\Services\Reviews\ReviewSort;
 use App\Services\Storefront\StorefrontContext;
 use App\Traits\CacheManagerTrait;
 use App\Traits\FileManagerTrait;
@@ -466,9 +468,12 @@ class ProductController extends Controller
         }
 
         $averageRating = count($product->rating) > 0 ? number_format($product->rating[0]->average, 2, '.', ' ') : 0;
-        $reviews = Review::with(['customer:id,f_name,l_name,image', 'reply'])->where(['product_id' => $product['id']])
+        $reviews = ReviewSort::asked(sort: $request['sort'])
+            ->applyTo(reviews: Review::with(['customer:id,f_name,l_name,image', 'reply'])->where(['product_id' => $product['id']]))
             ->latest('updated_at')
             ->paginate(($request['limit'] ?? 10), ['*'], 'page', ($request['offset'] ?? 1));
+        $boughtHere = app(BoughtHere::class)->among(reviews: $reviews->items());
+        $reviews->each(static fn (Review $review) => $review->setAttribute('bought_here', isset($boughtHere[$review->id])));
 
         $ratingGroupCount = Review::where(['product_id' => $product['id']])
             ->select('rating', DB::raw('count(*) as total'))
