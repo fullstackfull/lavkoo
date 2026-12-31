@@ -9,6 +9,7 @@ use App\Services\CustomerMessages\MessageKind;
 use App\Services\CustomerMessages\MessagePreview;
 use App\Services\CustomerMessages\MessageRules;
 use App\Services\Marketing\MarketingConsentGate;
+use App\Services\Notification\OperatorMarkets;
 use App\Services\Platform\Policy;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\RedirectResponse;
@@ -19,7 +20,7 @@ use Illuminate\View\View;
 /** Which messages the shop sends to single customers by itself: a switch and a highest number for each, and what became of them. */
 class CustomerMessagesController extends Controller
 {
-    public function __construct(private readonly Policy $policy)
+    public function __construct(private readonly Policy $policy, private readonly OperatorMarkets $operator)
     {
     }
 
@@ -30,12 +31,15 @@ class CustomerMessagesController extends Controller
             'rules' => $this->policy->shownIn(MessageRules::GROUP),
             'values' => $this->policy->all(MessageRules::GROUP),
             'figures' => $figures->byKind(),
+            'mayDecide' => $this->operator->mayActForThePlatform(),
             'offersCanLeave' => $consent->enabled(),
         ]);
     }
 
     public function update(Request $request, SecondApproverSettings $guardedSettings): RedirectResponse
     {
+        // Every rule here holds for the customers of every market.
+        abort_unless($this->operator->mayActForThePlatform(), 403);
         $validated = $request->validate($this->policy->rules(MessageRules::GROUP));
         $waits = $guardedSettings->whyThePoliciesStay(request: $request, values: $validated);
 

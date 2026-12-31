@@ -9,8 +9,9 @@
     <div class="content container-fluid">
         <x-k.page-header :title="translate('messages_to_customers')" :subtitle="translate('what_the_shop_says_by_itself_each_thing_once_on_one_channel')" />
 
-        <form class="k-tidings" action="{{ route('admin.customer-messages.update') }}" method="post">
+        <form action="{{ route('admin.customer-messages.update') }}" method="post">
             @csrf
+            <fieldset class="k-tidings" @disabled(!$mayDecide)>
             @foreach ([false, true] as $areOffers)
                 <section class="k-tidings__of">
                     <h2>{{ $areOffers ? translate('offers_to_whoever_agreed') : translate('what_a_customer_asked_for_or_is_owed') }}</h2>
@@ -76,7 +77,10 @@
                 @endforeach
             </section>
 
-            <x-k.save><x-k.button type="submit" variant="primary">{{ translate('save') }}</x-k.button></x-k.save>
+            @if ($mayDecide)
+                <x-k.save><x-k.button type="submit" variant="primary">{{ translate('save') }}</x-k.button></x-k.save>
+            @endif
+            </fieldset>
         </form>
     </div>
 @endsection
