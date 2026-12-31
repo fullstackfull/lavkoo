@@ -61878,12 +61878,13 @@ const plain = (words) => words.toLocaleLowerCase().replace(/œ/g, "oe").normaliz
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-576 lines in 2 pull requests.
+600 lines in 3 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
 | 284 | 504 | feat(panel): what an owner could not change is on a page of the panel |
+| 292 | 24 | A link names its page, a broadcast leads to one, a push names its kind, and a ticket is deleted in the app |
 
 ## PR 220
 
@@ -62648,6 +62649,35 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `what_comes_back_from_this_order` | ما يعود من هذا الطلب |
 | `resources/lang/sa/new-messages.php` | `choose_an_answer` | اختر الجواب |
 | `resources/lang/sa/new-messages.php` | `save_that_it_is_on_its_way` | احفظ أنه في الطريق |
+
+## PR 292
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `what_does_it_open` | ماذا يفتح؟ |
+| `resources/lang/ae/new-messages.php` | `a_tap_opens_this_page_in_the_app_and_in_a_browser` | اللمسة تفتح هذه الصفحة، في التطبيق وفي المتصفح |
+| `resources/lang/ae/new-messages.php` | `the_list_of_notices` | قائمة الإشعارات |
+| `resources/lang/ae/new-messages.php` | `the_words_that_are_searched_for` | الكلمات التي يُبحث عنها |
+| `resources/lang/ae/new-messages.php` | `choose_the_page_the_message_opens` | اختر الصفحة التي تفتحها الرسالة |
+| `resources/lang/ae/new-messages.php` | `every_page_opens_in_the_iphone_app` | كل صفحات المتجر تفتح في تطبيق الآيفون |
+| `resources/lang/ae/new-messages.php` | `turn_it_on_once_customers_have_the_version_of_the_app_that_knows_these_pages` | فعّله بعد أن يصل إلى العملاء إصدار التطبيق الذي يعرف هذه الصفحات؛ الإصدار الأقدم يفتح صفحته الأولى بدلًا منها. |
+| `resources/lang/ae/new-messages.php` | `the_ticket_is_deleted` | حُذفت التذكرة |
+| `resources/lang/ks/new-messages.php` | `what_does_it_open` | ماذا يفتح؟ |
+| `resources/lang/ks/new-messages.php` | `a_tap_opens_this_page_in_the_app_and_in_a_browser` | اللمسة تفتح هذه الصفحة، في التطبيق وفي المتصفح |
+| `resources/lang/ks/new-messages.php` | `the_list_of_notices` | قائمة الإشعارات |
+| `resources/lang/ks/new-messages.php` | `the_words_that_are_searched_for` | الكلمات التي يُبحث عنها |
+| `resources/lang/ks/new-messages.php` | `choose_the_page_the_message_opens` | اختر الصفحة التي تفتحها الرسالة |
+| `resources/lang/ks/new-messages.php` | `every_page_opens_in_the_iphone_app` | كل صفحات المتجر تفتح في تطبيق الآيفون |
+| `resources/lang/ks/new-messages.php` | `turn_it_on_once_customers_have_the_version_of_the_app_that_knows_these_pages` | فعّله بعد أن يصل إلى العملاء إصدار التطبيق الذي يعرف هذه الصفحات؛ الإصدار الأقدم يفتح صفحته الأولى بدلًا منها. |
+| `resources/lang/ks/new-messages.php` | `the_ticket_is_deleted` | حُذفت التذكرة |
+| `resources/lang/sa/new-messages.php` | `what_does_it_open` | ماذا يفتح؟ |
+| `resources/lang/sa/new-messages.php` | `a_tap_opens_this_page_in_the_app_and_in_a_browser` | اللمسة تفتح هذه الصفحة، في التطبيق وفي المتصفح |
+| `resources/lang/sa/new-messages.php` | `the_list_of_notices` | قائمة الإشعارات |
+| `resources/lang/sa/new-messages.php` | `the_words_that_are_searched_for` | الكلمات التي يُبحث عنها |
+| `resources/lang/sa/new-messages.php` | `choose_the_page_the_message_opens` | اختر الصفحة التي تفتحها الرسالة |
+| `resources/lang/sa/new-messages.php` | `every_page_opens_in_the_iphone_app` | كل صفحات المتجر تفتح في تطبيق الآيفون |
+| `resources/lang/sa/new-messages.php` | `turn_it_on_once_customers_have_the_version_of_the_app_that_knows_these_pages` | فعّله بعد أن يصل إلى العملاء إصدار التطبيق الذي يعرف هذه الصفحات؛ الإصدار الأقدم يفتح صفحته الأولى بدلًا منها. |
+| `resources/lang/sa/new-messages.php` | `the_ticket_is_deleted` | حُذفت التذكرة |
 
 ## The Flutter apps
 
