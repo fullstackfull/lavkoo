@@ -56,6 +56,9 @@ body.lk .lk-product .lk-item__buy { position: relative; z-index: 2; display: gri
   @include wide { position: sticky; top: min(calc(var(--lk-top, 80px) + 14px), calc(100dvh - var(--tall, 0px) - 20px)); margin-top: 8px; }
   @include narrow { margin: -30px -15px 0; padding: 28px 18px 30px; border-width: 1px 0 0; border-radius: var(--lk-r-glass) var(--lk-r-glass) 0 0; box-shadow: none; } }
 body.lk .lk-many { width: 156px; }
+// what a member of a group pays, and from how many pieces on
+body.lk .lk-by-many { display: grid; gap: 8px; padding-block: 14px; border-block: 1px solid var(--lk-hair); > b { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; } > small { color: var(--lk-muted-text); font-size: calc(14px * var(--lk-scale, 1)); }
+  ul { @include plain-list; display: flex; flex-wrap: wrap; gap: 8px; } li { display: grid; gap: 2px; min-width: 104px; padding: 8px 14px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--lk-hair-strong); > span:first-child { color: var(--lk-muted-text); font-size: calc(14px * var(--lk-scale, 1)); } } }
 body.lk .lk-item__about { display: grid; justify-items: start; gap: 8px; min-width: 0; }
 body.lk .lk-item__brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-block: -8px; color: var(--lk-second-ink); font-weight: 600; img { width: 34px; height: 34px; border-radius: 50%; background: var(--lk-pane); box-shadow: 0 0 0 1px var(--lk-hair); object-fit: contain; } &:hover { color: var(--lk-text); text-decoration: underline; text-underline-offset: 5px; } }
 body.lk .lk-item__name { display: block; width: 100%; margin: 0; color: var(--lk-text); font-size: clamp(1.5rem, 1.15rem + 1vw, 2.1rem); font-weight: 500; line-height: 1.42; @include as-the-page; text-wrap: pretty; overflow-wrap: anywhere; &.is-long { font-size: clamp(1.25rem, 1.1rem + .6vw, 1.6rem); } }

@@ -10,10 +10,10 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 927 | 860 | 67 | 0 | 473 | 1080 | 208 | 3892 | 193 |
-| [The platform panel](#the-platform-panel) | 532 | 508 | 24 | 0 | 315 | 795 | 131 | 2744 | 127 |
-| [The vendor panel](#the-vendor-panel) | 121 | 115 | 6 | 0 | 73 | 145 | 23 | 525 | 24 |
-| [The website](#the-website) | 219 | 182 | 37 | 0 | 85 | 140 | 13 | 623 | 42 |
+| **All** | 934 | 867 | 67 | 0 | 473 | 1090 | 209 | 3925 | 195 |
+| [The platform panel](#the-platform-panel) | 536 | 512 | 24 | 0 | 315 | 803 | 132 | 2769 | 128 |
+| [The vendor panel](#the-vendor-panel) | 123 | 117 | 6 | 0 | 73 | 146 | 23 | 530 | 25 |
+| [The website](#the-website) | 220 | 183 | 37 | 0 | 85 | 141 | 13 | 626 | 42 |
 | [Letters and sheets](#letters-and-sheets) | 55 | 55 | 0 | 0 | 0 | 0 | 41 | 0 | 0 |
 
 ## The platform panel
@@ -89,6 +89,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [transaction](platform/transaction.json) | 9 | 9 | 0 | 0 | 1 | 3 | 4 | 15 | 0 |
 | [vat-tax](platform/vat-tax.json) | 2 | 0 | 2 | 0 | 0 | 1 | 0 | 7 | 0 |
 | [vendor](platform/vendor.json) | 14 | 14 | 0 | 0 | 4 | 25 | 5 | 56 | 4 |
+| [wholesale](platform/wholesale.json) | 4 | 4 | 0 | 0 | 0 | 8 | 1 | 25 | 1 |
 
 ## The vendor panel
 
@@ -116,6 +117,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [shipping-method](vendor/shipping-method.json) | 2 | 2 | 0 | 0 | 1 | 5 | 0 | 12 | 0 |
 | [shop](vendor/shop.json) | 4 | 4 | 0 | 0 | 4 | 10 | 0 | 28 | 3 |
 | [transaction](vendor/transaction.json) | 6 | 6 | 0 | 0 | 0 | 2 | 2 | 8 | 0 |
+| [wholesale](vendor/wholesale.json) | 2 | 2 | 0 | 0 | 0 | 1 | 0 | 5 | 1 |
 | [withdraw](vendor/withdraw.json) | 2 | 2 | 0 | 0 | 3 | 4 | 0 | 8 | 0 |
 
 ## The website
@@ -139,7 +141,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [system-partials](website/system-partials.json) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [taxmodule](website/taxmodule.json) | 12 | 12 | 0 | 0 | 6 | 9 | 9 | 24 | 0 |
 | [theme-sections](website/theme-sections.json) | 66 | 66 | 0 | 0 | 0 | 4 | 1 | 5 | 0 |
-| [users-profile](website/users-profile.json) | 24 | 24 | 0 | 0 | 29 | 33 | 0 | 167 | 23 |
+| [users-profile](website/users-profile.json) | 25 | 25 | 0 | 0 | 29 | 34 | 0 | 170 | 23 |
 | [web-views](website/web-views.json) | 10 | 10 | 0 | 0 | 0 | 8 | 0 | 29 | 2 |
 
 ## Letters and sheets

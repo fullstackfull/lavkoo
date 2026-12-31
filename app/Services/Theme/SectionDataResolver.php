@@ -19,6 +19,7 @@ use App\Services\Storefront\OrderStorefront;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontPathPrefix;
 use App\Services\Storefront\StorefrontResolver;
+use App\Services\Wholesale\WholesalePrices;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -1133,9 +1134,10 @@ class SectionDataResolver
 
         $terms = BundleOffers::termsOfASection(['settings' => $settings]);
         $percent = BundleOffers::percentOf($settings);
+        $wholesale = app(WholesalePrices::class);
         $chargedFor = static function (Product $product, float $percent): float {
             $units = BundleOffers::unitsOf($product);
-            $discount = $units * (float) getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $product->unit_price);
+            $discount = $units * (float) getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $product->unit_price, quantity: $units);
             $price = $units * (float) $product->unit_price;
             $taken = WholeCoins::of(amount: ($price - $discount) * $percent / 100);
 
@@ -1143,7 +1145,7 @@ class SectionDataResolver
         };
         $total = (float) $products->sum(static fn (Product $product): float => $chargedFor($product, 0));
         $discounted = (float) $products->sum(static fn (Product $product): float => $chargedFor(
-            $product, BundleOffers::isGivenOnProductsOf(seller: $product->added_by, terms: $terms) ? $percent : 0,
+            $product, BundleOffers::isGivenOnProductsOf(seller: $product->added_by, terms: $terms) && !$wholesale->isLowered(product: $product, units: BundleOffers::unitsOf($product)) ? $percent : 0,
         ));
         $saved = $total - $discounted;
 

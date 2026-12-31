@@ -159,7 +159,7 @@ final class ProductFeed
         $text = $this->plain(written: $words['texts'][$product->id] ?? (string) $product->getRawOriginal('details'));
         $brand = $words['brands'][(int) $product->brand_id] ?? null;
         $barcode = $this->barcode(typed: (string) $product->barcode);
-        $discount = WholeCoins::of(amount: (float) getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $product->unit_price));
+        $discount = WholeCoins::of(amount: (float) getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $product->unit_price, isPublic: true));
         $pictures = array_filter(array_map(static fn (mixed $one): mixed => data_get($one, 'path'), (array) $product->images_full_url), static fn (mixed $path): bool => is_string($path) && $path !== '' && $path !== $picture);
         $standsIn = array_filter(array_map(static fn (mixed $id): ?string => $words['categories'][(int) $id] ?? null, [$product->category_id, $product->sub_category_id, $product->sub_sub_category_id]));
         $isThere = $product->product_type === 'digital' || (int) $product->current_stock > 0;

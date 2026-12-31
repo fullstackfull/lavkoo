@@ -21,6 +21,7 @@ use App\Http\Controllers\RestAPI\v3\seller\POSController;
 use App\Http\Controllers\RestAPI\v3\seller\ProductBarcodeSheetController;
 use App\Http\Controllers\RestAPI\v3\seller\ProductController;
 use App\Http\Controllers\RestAPI\v3\seller\ProductQuestionController;
+use App\Http\Controllers\RestAPI\v3\seller\WholesalePriceController;
 use App\Http\Controllers\RestAPI\v3\seller\RefundController;
 use App\Http\Controllers\RestAPI\v3\seller\SellerAnalyticsController;
 use App\Http\Controllers\RestAPI\v3\seller\SellerAutomationController;
@@ -145,6 +146,19 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
                 Route::post('shop-product-reviews-reply', 'shopProductReviewReply');
                 Route::get('product-questions', [ProductQuestionController::class, 'index']);
                 Route::post('product-questions/{id}', [ProductQuestionController::class, 'answer'])->whereNumber('id');
+            });
+
+            // Prices of their own for the groups of businesses, where the administration lets sellers write them.
+            Route::controller(WholesalePriceController::class)->prefix('wholesale')->group(function () {
+                Route::middleware('seller_can:products.view,products.manage')->group(function () {
+                    Route::get('/', 'index');
+                    Route::get('goods', 'goods');
+                    Route::get('{group}', 'show')->whereNumber('group');
+                });
+                Route::middleware('seller_can:products.manage')->group(function () {
+                    Route::post('{group}/prices', 'store')->whereNumber('group');
+                    Route::delete('{group}/prices/{price}', 'delete')->whereNumber(['group', 'price']);
+                });
             });
 
             // The books.

@@ -247,7 +247,7 @@ function fileThatDeclares(string $method, string $file, string $tree): ?string
     }
 
     $imports = importsOf($text);
-    preg_match_all('/^\s+use\s+([\w\\\\]+(?:\s*,\s*[\w\\\\]+)*)\s*[;{]/m', $text, $used);
+    preg_match_all('/^[ \t]+use\s+([\w\\\\]+(?:\s*,\s*[\w\\\\]+)*)\s*[;{]/m', $text, $used);
 
     foreach (array_merge([], ...array_map(static fn (string $names): array => preg_split('/\s*,\s*/', $names), $used[1])) as $trait) {
         $shared = fileOfClass(name: $imports[$trait] ?? $trait, tree: $tree);

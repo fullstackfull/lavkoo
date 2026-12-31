@@ -1,0 +1,21 @@
+{
+    "resources/views/vendor-views/wholesale/group.blade.php": {
+        "name": "Group",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 5,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The seller's own goods beside the steps of their prices for one group, one line that asks for a new one, and the sheet"
+    },
+    "resources/views/vendor-views/wholesale/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The groups the shop made as tags with how many prices the seller gave them; nothing about who buys in them"
+    }
+}

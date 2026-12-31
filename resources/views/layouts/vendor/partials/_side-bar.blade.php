@@ -358,6 +358,14 @@ $shop = Shop::where(['seller_id' => auth('seller')->id()])->first();
                                         <span class="text-truncate">{{ translate('bulk_import') }}</span>
                                     </a>
                                 </li>
+                                @if (app(\App\Services\Wholesale\WholesaleSettings::class)->sellersMaySetThem())
+                                    <li class="nav-item {{ Request::is('vendor/wholesale*') ? 'active' : '' }}">
+                                        <a class="nav-link " href="{{ route('vendor.wholesale.index') }}" title="{{ translate('wholesale_prices') }}">
+                                            <span class="tio-circle nav-indicator-icon"></span>
+                                            <span class="text-truncate">{{ translate('wholesale_prices') }}</span>
+                                        </a>
+                                    </li>
+                                @endif
                                 <li
                                     class="nav-item {{ Request::is('vendor/products/request-restock-list') ? 'active' : '' }}">
                                     <a class="nav-link " href="{{ route('vendor.products.request-restock-list') }}"

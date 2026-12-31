@@ -32,6 +32,7 @@ use App\Http\Controllers\Vendor\POS\POSController;
 use App\Http\Controllers\Vendor\POS\POSOrderController;
 use App\Http\Controllers\Vendor\Product\ProductController;
 use App\Http\Controllers\Vendor\ProductQuestionController;
+use App\Http\Controllers\Vendor\WholesalePriceController;
 use App\Http\Controllers\Vendor\Product\ProductSheetController;
 use App\Http\Controllers\Vendor\ProfileController;
 use App\Http\Controllers\Vendor\Promotion\ClearanceSaleController;
@@ -270,6 +271,16 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                     Route::get('/', 'index')->name('index');
                     Route::post('{id}', 'answer')->whereNumber('id')->name('answer');
                 });
+            });
+
+            Route::controller(WholesalePriceController::class)->prefix('wholesale')->name('wholesale.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('products', 'find')->name('find');
+                Route::get('{group}', 'show')->whereNumber('group')->name('show');
+                Route::post('{group}/prices', 'store')->whereNumber('group')->name('store');
+                Route::delete('{group}/prices/{price}', 'delete')->whereNumber(['group', 'price'])->name('delete');
+                Route::get('{group}/sheet', 'export')->whereNumber('group')->name('export');
+                Route::post('{group}/sheet', 'import')->whereNumber('group')->name('import');
             });
 
             // A seller's coupon is typed, read and re-typed in the money of the market they work in, and offered by that market's

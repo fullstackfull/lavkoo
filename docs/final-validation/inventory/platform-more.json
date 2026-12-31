@@ -981,5 +981,6 @@
 {"id":"MD-a6ed79ca83","kind":"module","surface":"platform","name":"Module: Theme","key":"service Theme","source":"app/Services/Theme","market":"each"},
 {"id":"MD-44b6765f22","kind":"module","surface":"platform","name":"Module: Vendor","key":"service Vendor","source":"app/Services/Vendor","market":"each"},
 {"id":"MD-eb3e854e44","kind":"module","surface":"platform","name":"Module: Wallet","key":"service Wallet","source":"app/Services/Wallet","market":"each"},
-{"id":"MD-31952584e3","kind":"module","surface":"platform","name":"Module: Web","key":"service Web","source":"app/Services/Web","market":"each"}
+{"id":"MD-31952584e3","kind":"module","surface":"platform","name":"Module: Web","key":"service Web","source":"app/Services/Web","market":"each"},
+{"id":"MD-5c479be587","kind":"module","surface":"platform","name":"Module: Wholesale","key":"service Wholesale","source":"app/Services/Wholesale","market":"each"}
 ]}
