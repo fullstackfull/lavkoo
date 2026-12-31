@@ -7,6 +7,7 @@ use App\Services\Theme\LocalisedSettings;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Modules\Blog\app\Models\Blog;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\PublicAnswers\OpensTheWholeShop;
 use Tests\Support\ReadsTheHeadOfAPage;
@@ -84,6 +85,10 @@ class EveryPageSaysOnceWhatItIsTest extends TestCase
     public function test_a_post_sends_a_reader_of_any_other_language_to_its_bare_address(): void
     {
         $bare = self::HOST . '/blog/a-post';
+
+        DB::table('blog_translations')->insert([
+            'translation_type' => Blog::class, 'translation_id' => DB::table('blogs')->where('slug', 'a-post')->value('id'), 'locale' => 'sa', 'key' => 'title', 'value' => 'مقال', 'is_draft' => 0,
+        ]);
 
         $this->assertSame($bare, $this->alternatesOf($this->get('/blog/a-post')->assertOk())['x-default'] ?? null);
     }

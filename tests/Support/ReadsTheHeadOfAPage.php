@@ -18,7 +18,7 @@ trait ReadsTheHeadOfAPage
     /** @return array<string, string> language tag => address, in the order the page gives them */
     protected function alternatesOf(TestResponse $page): array
     {
-        preg_match_all('/<link\s+rel="alternate"(?:\s+type="text/html")?\s+hreflang="([^"]*)"\s+href="([^"]*)"/', $page->getContent(), $found);
+        preg_match_all('/<link\s+rel="alternate"(?:\s+type="text\/html")?\s+hreflang="([^"]*)"\s+href="([^"]*)"/', $page->getContent(), $found);
 
         return array_combine($found[1], array_map(html_entity_decode(...), $found[2]));
     }
