@@ -335,14 +335,17 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
         });
     });
 
-    Route::controller(UserProfileController::class)->group(function () {
-        Route::group(['prefix' => 'guest-order', 'as' => 'guest-order.', 'controller' => GuestOrderController::class], function () {
+    Route::controller(GuestOrderController::class)->group(function () {
+        Route::group(['prefix' => 'guest-order', 'as' => 'guest-order.'], function () {
             Route::post('code', 'sendCode')->name('code')->middleware('throttle:10,1,guest-order-code');
             Route::get('{id}', 'show')->name('show')->whereNumber('id');
             Route::post('{id}/open', 'enterCode')->name('open')->whereNumber('id')->middleware('throttle:20,1,guest-order-open');
             Route::post('{id}/call-off', 'callOff')->name('call-off')->whereNumber('id');
             Route::post('{id}/send-back', 'sendBack')->name('send-back')->whereNumber('id');
         });
+    });
+
+    Route::controller(UserProfileController::class)->group(function () {
         Route::group(['prefix' => 'track-order', 'as' => 'track-order.'], function () {
             Route::get('', 'track_order')->name('index');
             Route::get('result-view', 'track_order_result')->name('result-view')->middleware('throttle:30,1,track-order');

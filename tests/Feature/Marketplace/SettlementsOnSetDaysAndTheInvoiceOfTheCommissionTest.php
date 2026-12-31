@@ -259,6 +259,7 @@ class SettlementsOnSetDaysAndTheInvoiceOfTheCommissionTest extends TestCase
         $this->assertSame(['KWT-C000001', 'KWD'], [$invoice->formatted, $invoice->currency]);
         $this->assertSame([2.735, 0.75, 1.985, 0.095, 1.89], array_map(floatval(...), [$invoice->charged, $invoice->given_back, $invoice->total_amount, $invoice->tax_amount, $invoice->net_amount]));
         $this->assertSame(['Company of KW', 'Rose shop', 'TIN-7'], [$invoice->issuer['legal_name'], $invoice->recipient['name'], $invoice->recipient['tax_number']]);
+        $this->assertDatabaseCount('legal_entity_commission_invoices', 1);
         $this->assertSame(20.36, $settlement->refresh()->net_amount);
         $this->assertSame(VendorSettlement::STATUS_APPROVED, $settlement->status);
 

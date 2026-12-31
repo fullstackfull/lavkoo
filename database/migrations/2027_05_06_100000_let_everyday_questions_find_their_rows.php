@@ -36,7 +36,8 @@ return new class extends Migration
         foreach (self::INDEXES as $table => $indexes) {
             foreach (Schema::hasTable($table) ? $indexes : [] as $columns) {
                 if (Schema::hasColumns($table, $columns) && !Schema::hasIndex($table, $columns)) {
-                    Schema::table($table, fn (Blueprint $blueprint) => $blueprint->index($columns, $this->nameOf(table: $table, columns: $columns)));
+                    $name = $this->nameOf(table: $table, columns: $columns);
+                    Schema::table($table, static fn (Blueprint $blueprint) => $blueprint->index($columns, $name));
                 }
             }
         }
@@ -44,7 +45,9 @@ return new class extends Migration
         $isShortened = in_array(Schema::getConnection()->getDriverName(), ['mysql', 'mariadb'], true);
         foreach (self::TOKENS as $table => $name) {
             if (Schema::hasTable($table) && Schema::hasColumn($table, 'auth_token') && !Schema::hasIndex($table, $name)) {
-                Schema::table($table, static fn (Blueprint $blueprint) => $blueprint->rawIndex($isShortened ? 'auth_token(' . self::LETTERS_OF_A_TOKEN . ')' : 'auth_token', $name));
+                Schema::table($table, static function (Blueprint $blueprint) use ($isShortened, $name): void {
+                    $blueprint->rawIndex($isShortened ? 'auth_token(' . self::LETTERS_OF_A_TOKEN . ')' : 'auth_token', $name);
+                });
             }
         }
     }

@@ -5,7 +5,11 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/** The sheets in which a courier says what it took at the doors and what it keeps for itself, each line with the order it is about. */
+/**
+ * The sheets in which a courier says what it took at the doors and what it keeps for itself, each line with the order it is about.
+ * No table held it: an order knows what its customer paid and not what the courier handed over, and the cash of the shop's own riders is one
+ * sum for each rider, which cannot say which orders a payment was for or that the same sheet was already counted.
+ */
 return new class extends Migration {
     private const TABLES = ['courier_cash_lines', 'courier_cash_statements'];
 
