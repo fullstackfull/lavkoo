@@ -42,6 +42,7 @@
 @endif
 
 @section('content')
+<h1 class="sr-only">{{ ($robotsMetaContentData ?? null)?->meta_title ?: $web_config['meta_title'] }}</h1>
 
 {!! $themedHome !!}
 

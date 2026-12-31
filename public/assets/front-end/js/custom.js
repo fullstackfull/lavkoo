@@ -154,7 +154,12 @@ function openAgainInTheChosenLanguage() {
     location.replace(address.href);
 }
 
-$(".change-language").on("click", function () {
+// Each language is a link to this page in it, for whoever opens it beside this one and for a reader without scripts.
+$(".change-language").on("click", function (event) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey) {
+        return;
+    }
+    event.preventDefault();
     $.ajaxSetup({
         headers: {
             "X-CSRF-TOKEN": $('meta[name="_token"]').attr("content"),

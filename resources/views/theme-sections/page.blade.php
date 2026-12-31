@@ -19,6 +19,7 @@
 
 @section('content')
     @if ($__composed !== '')
+        <h1 class="sr-only">{{ $pageTitle }}</h1>
         {!! $__composed !!}
     @else
         {{-- The page exists and has nothing on it yet. Saying so beats a blank screen that reads as a broken shop. --}}

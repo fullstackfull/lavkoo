@@ -3,16 +3,12 @@
 @section('title', translate('all_Brands'))
 
 @push('css_or_js')
-    <meta property="og:title" content="@include('web-views.partials._name-of-the-page')"/>
     <meta property="og:url" content="{{url()->current()}}">
-    <meta property="twitter:title" content="@include('web-views.partials._name-of-the-page')"/>
-    <meta property="twitter:url" content="{{ url()->current() }}">
+    <meta name="twitter:url" content="{{ url()->current() }}">
     @if (\App\Services\Seo\PictureOnASharedLink::isTheUploadedLogo($robotsMetaContentData ?? $web_config['default_meta_content'] ?? null))
         <meta property="og:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
-        <meta property="og:description" content="{{ $web_config['meta_description'] }}">
-        <meta property="twitter:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
-        <meta property="twitter:card" content="summary_large_image"/>
-        <meta property="twitter:description" content="{{ $web_config['meta_description'] }}">
+        <meta name="twitter:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
+        <meta name="twitter:card" content="summary_large_image"/>
     @endif
 @endpush
 
