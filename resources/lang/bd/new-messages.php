@@ -15920,4 +15920,9 @@ return [
 	'pieces_in_a_carton' => 'এক কার্টনে কতটি',
 	'it_is_usually_ordered_from_this_supplier' => 'সাধারণত এই সরবরাহকারীর কাছ থেকে অর্ডার হয়',
 	'what_a_supplier_already_sends_you_is_not_known_here_so_take_it_off_yourself' => 'সরবরাহকারী ইতিমধ্যে যা পাঠাচ্ছে তা এখানে জানা নেই। সংখ্যা থেকে নিজে বাদ দিন।',
+	'how_fast_the_goods_sell_is_counted_every_night' => 'পণ্য কত দ্রুত বিক্রি হয় তা প্রতি রাতে গোনা হয়। প্রথম গণনার আগে এই তালিকা সম্পূর্ণ নয়।',
+	'count_it_now' => 'এখনই গুনুন',
+	'it_is_counted' => 'গণনা হয়েছে',
+	'task_counts_how_fast_the_goods_sell' => 'পণ্য কত দ্রুত বিক্রি হয় তা গোনে',
+	'supplier' => 'সরবরাহকারী',
 ];

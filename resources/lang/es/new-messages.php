@@ -23098,4 +23098,9 @@ return [
 	'pieces_in_a_carton' => 'Piezas por caja',
 	'it_is_usually_ordered_from_this_supplier' => 'Se suele pedir a este proveedor',
 	'what_a_supplier_already_sends_you_is_not_known_here_so_take_it_off_yourself' => 'Aquí no se sabe lo que un proveedor ya le está enviando. Réstelo usted del número.',
+	'how_fast_the_goods_sell_is_counted_every_night' => 'Cada noche se calcula a qué ritmo se venden los productos. Hasta el primer cálculo, esta lista no está completa.',
+	'count_it_now' => 'Calcular ahora',
+	'it_is_counted' => 'Ya está calculado',
+	'task_counts_how_fast_the_goods_sell' => 'Calcula a qué ritmo se venden los productos',
+	'supplier' => 'Proveedor',
 ];

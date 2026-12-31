@@ -26579,5 +26579,8 @@ return [
 	'pieces_in_a_carton' => 'Pieces in a carton',
 	'it_is_usually_ordered_from_this_supplier' => 'It is usually ordered from this supplier',
 	'what_a_supplier_already_sends_you_is_not_known_here_so_take_it_off_yourself' => 'What a supplier is already sending you is not known here. Take it off the number yourself.',
-	'statement_a_payment_gateway_gives_of_what_it_took' => 'Statement a payment gateway gives of what it took',
+	'how_fast_the_goods_sell_is_counted_every_night' => 'How fast the goods sell is counted every night. Until the first count this list is not complete.',
+	'count_it_now' => 'Count it now',
+	'it_is_counted' => 'It is counted',
+	'task_counts_how_fast_the_goods_sell' => 'Counts how fast the goods sell',
 ];

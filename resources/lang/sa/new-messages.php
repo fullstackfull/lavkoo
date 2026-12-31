@@ -24052,4 +24052,8 @@ ____________________________________________________on_search_engines_and_see_th
 	'pieces_in_a_carton' => 'القطع في الكرتون',
 	'it_is_usually_ordered_from_this_supplier' => 'يُطلب عادةً من هذا المورّد',
 	'what_a_supplier_already_sends_you_is_not_known_here_so_take_it_off_yourself' => 'لا يظهر هنا ما هو في الطريق إليك من المورّد. اطرحه من العدد بنفسك.',
+	'how_fast_the_goods_sell_is_counted_every_night' => 'نحسب سرعة بيع المنتجات كل ليلة. قبل أول حساب لا تكون هذه القائمة كاملة.',
+	'count_it_now' => 'احسبها الآن',
+	'it_is_counted' => 'تم الحساب',
+	'task_counts_how_fast_the_goods_sell' => 'يحسب سرعة بيع المنتجات',
 ];

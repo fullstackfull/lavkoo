@@ -15771,4 +15771,9 @@ return [
 	'pieces_in_a_carton' => 'एक कार्टन में नग',
 	'it_is_usually_ordered_from_this_supplier' => 'यह आमतौर पर इसी आपूर्तिकर्ता से मँगवाया जाता है',
 	'what_a_supplier_already_sends_you_is_not_known_here_so_take_it_off_yourself' => 'आपूर्तिकर्ता जो पहले से भेज रहा है वह यहाँ पता नहीं है। संख्या में से खुद घटाएँ।',
+	'how_fast_the_goods_sell_is_counted_every_night' => 'सामान कितनी तेज़ी से बिकता है, यह हर रात गिना जाता है। पहली गिनती तक यह सूची पूरी नहीं है।',
+	'count_it_now' => 'अभी गिनें',
+	'it_is_counted' => 'गिनती हो गई',
+	'task_counts_how_fast_the_goods_sell' => 'सामान कितनी तेज़ी से बिकता है यह गिनता है',
+	'supplier' => 'आपूर्तिकर्ता',
 ];
