@@ -6,6 +6,13 @@
         "state": "composed",
         "composed": "The bell at rest: what stops and what does not, back to the shop, and where to choose again"
     },
+    "resources/views/web-views/member/advice.blade.php": {
+        "name": "Advice",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The same findings for the own page alone: the first on the dark stage, the others in one open list, each leading to a page of the own room"
+    },
     "resources/views/web-views/member/earnings.blade.php": {
         "name": "Earnings",
         "kind": "page",
