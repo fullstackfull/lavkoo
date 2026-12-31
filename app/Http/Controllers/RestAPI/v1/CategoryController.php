@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\RestAPI\v1;
 
+use App\Enums\PagedList;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Shop;
+use App\Services\Analytics\CatalogueViews;
 use App\Services\CategoryPageService;
 use App\Utils\CategoryManager;
 use App\Utils\Helpers;
@@ -63,6 +65,12 @@ class CategoryController extends Controller
     {
         $dataLimit = $request['limit'] ?? 'all';
         $products = CategoryManager::products($id, $request, $dataLimit);
+        app(CatalogueViews::class)->listOpened(
+            page: PagedList::pageCountedFromOne($request['offset']),
+            results: $dataLimit == 'all' ? count($products) : $products->total(),
+            term: (string) $request['search'],
+            categoryId: (int) $id,
+        );
         $productFinal = Helpers::product_data_formatting($products, true);
 
         if ($dataLimit == 'all') {

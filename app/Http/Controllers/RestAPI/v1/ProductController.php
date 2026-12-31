@@ -9,6 +9,7 @@ use App\Contracts\Repositories\PublishingHouseRepositoryInterface;
 use App\Contracts\Repositories\RestockProductCustomerRepositoryInterface;
 use App\Contracts\Repositories\RestockProductRepositoryInterface;
 use App\Http\Controllers\Controller;
+use App\Services\Analytics\CatalogueViews;
 use App\Services\DeveloperPortal\ApiDoc;
 use App\Services\Theme\ContentSource;
 use App\Services\Theme\SectionDataResolver;
@@ -136,6 +137,12 @@ class ProductController extends Controller
                 $products = $normalized;
             }
         }
+
+        app(CatalogueViews::class)->listOpened(
+            page: PagedList::pageCountedFromOne($request['offset']),
+            results: (int) ($products['total_size'] ?? count($products['products'] ?? [])),
+            term: (string) $request['name'],
+        );
 
         $products['products'] = Helpers::product_data_formatting($products['products'], true);
         return response()->json($products, 200);
@@ -315,6 +322,14 @@ class ProductController extends Controller
             $products = ProductManager::getPriorityWiseSearchedProductQuery(query: $products, keyword: implode(' ', $search), dataLimit: PagedList::sizeOrTheShopsDefault($request['limit']), offset: PagedList::pageCountedFromOne($request['offset']), type: 'searched');
         }
 
+        app(CatalogueViews::class)->listOpened(
+            page: PagedList::pageCountedFromOne($request['offset']),
+            results: $products->total(),
+            term: (string) base64_decode((string) $request['search']),
+            categoryId: count($categories ?? []) === 1 ? (int) reset($categories) : null,
+            brandId: count($brand ?? []) === 1 ? (int) reset($brand) : null,
+        );
+
         return response()->json([
             'total_size' => $products->total(),
             'limit' => $request['limit'],
@@ -370,6 +385,7 @@ class ProductController extends Controller
             ->where(['slug' => $slug])->first();
 
         if (isset($product)) {
+            app(CatalogueViews::class)->productOpened(product: $product);
             $restockRequestedIds = $this->restockProductRepo->getListWhere(filters: ['product_id' => $product['id']], dataLimit: 'all')?->pluck('id')->toArray() ?? [];
 
             $product = Helpers::product_data_formatting($product, false);

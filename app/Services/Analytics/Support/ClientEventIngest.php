@@ -33,8 +33,9 @@ class ClientEventIngest
      * Record the acceptable events in a payload. Returns how many were kept.
      *
      * @param  mixed  $events  whatever the client sent under `events`
+     * @param  bool  $isFromAnApp  whose checkout is one page the shop does not see; the website's is seen by the shop itself
      */
-    public function ingest(mixed $events, Request $request): int
+    public function ingest(mixed $events, Request $request, bool $isFromAnApp = false): int
     {
         if (!is_array($events)) {
             return 0;
@@ -45,6 +46,13 @@ class ClientEventIngest
 
         foreach (array_slice($events, 0, $limit) as $event) {
             if (!is_array($event) || !isset($event['name']) || !is_string($event['name'])) {
+                continue;
+            }
+
+            if ($isFromAnApp && isset(AnalyticsEvent::CHECKOUT_STEPS[$event['name']])) {
+                $this->analytics->checkoutStep(step: AnalyticsEvent::CHECKOUT_STEPS[$event['name']]);
+                $kept++;
+
                 continue;
             }
 

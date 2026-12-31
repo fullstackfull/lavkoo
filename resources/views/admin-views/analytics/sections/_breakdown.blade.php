@@ -63,7 +63,7 @@
                         <i class="k-lines-of__long" style="--k-share: {{ round(100 * $row[$counts] / $most, 2) }}%" aria-hidden="true"></i>
                     </th>
                     <td class="is-figure"><b class="k-num">{{ number_format($row[$counts]) }}</b><small>{{ $shareOf($row) === null ? '' : $shareOf($row) . '%' }}</small></td>
-                    @if ($showVisitors ?? false)<td class="is-figure is-second" data-label="{{ translate('visitors') }}">{{ number_format($row['visitors']) }}</td>@endif
+                    @if ($showVisitors ?? false)<td class="is-figure is-second" data-label="{{ translate('visitors') }}">{{ $row['visitors'] === null ? '—' : number_format($row['visitors']) }}</td>@endif
                     @if ($showCarts ?? false)<td @class(['is-figure is-second', 'is-none' => !$row['cart_adds']]) data-label="{{ translate('into_the_cart') }}">{{ number_format($row['cart_adds']) }}</td>@endif
                     @if ($showEngagement ?? true)<td class="is-figure is-second" data-label="{{ translate('left_at_the_first_page') }}">{{ $row['bounce_rate'] !== null ? $row['bounce_rate'] . '%' : '—' }}</td>@endif
                     @if ($showOrders ?? true)<td @class(['is-figure is-second', 'is-none' => !$row['orders']]) data-label="{{ translate('orders') }}">{{ number_format($row['orders']) }}</td>@endif

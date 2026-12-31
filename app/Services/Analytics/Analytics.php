@@ -128,15 +128,9 @@ class Analytics
     /** A step of checkout was reached. The step name is what makes the funnel a funnel. */
     public function checkoutStep(string $step, ?float $cartValue = null, array $properties = []): void
     {
-        $name = match ($step) {
-            'started' => AnalyticsEvent::CHECKOUT_STARTED,
-            'address' => AnalyticsEvent::CHECKOUT_ADDRESS,
-            'shipping' => AnalyticsEvent::CHECKOUT_SHIPPING,
-            'payment' => AnalyticsEvent::CHECKOUT_PAYMENT,
-            default => null,
-        };
+        $name = array_search($step, AnalyticsEvent::CHECKOUT_STEPS, true);
 
-        if ($name === null) {
+        if ($name === false) {
             return;
         }
 

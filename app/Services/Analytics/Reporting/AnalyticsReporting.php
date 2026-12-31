@@ -40,6 +40,7 @@ class AnalyticsReporting
     public function __construct(
         private readonly TakingsByCurrency $takings,
         private readonly SellerMoney $money,
+        private readonly DistinctVisitors $people,
     ) {
     }
 
@@ -174,6 +175,15 @@ class AnalyticsReporting
             ];
         }
 
+        // Somebody who came on three days is one visitor of the period, so the days are not added up.
+        $people = $this->people->between($window->fromDate(), $window->toDate());
+        $peopleBefore = $this->people->between($window->previousFromDate(), $window->previousToDate());
+        $metrics['visitors'] = [
+            'value' => $people,
+            'previous' => $peopleBefore,
+            'change_pct' => $people !== null && $peopleBefore > 0 ? round(100 * ($people - $peopleBefore) / $peopleBefore, 1) : null,
+        ];
+
         // Some visits could only be told apart by their network address — app traffic from a client
         // that sends no installation id. Every device behind one carrier NAT is a single "visitor"
         // there, so the figure is a floor and the card says so rather than printing it as people.
@@ -301,7 +311,6 @@ class AnalyticsReporting
             ->where('dimension', $dimension)
             ->selectRaw('dimension_key')
             ->selectRaw('SUM(sessions) sessions')
-            ->selectRaw('SUM(visitors) visitors')
             ->selectRaw('SUM(new_visitors) new_visitors')
             ->selectRaw('SUM(pageviews) pageviews')
             ->selectRaw('SUM(events) events')
@@ -338,6 +347,7 @@ class AnalyticsReporting
         $takings = $this->takingsOfWindow($window);
         $isAnAmount = $takings['refused_because'] === null;
         $tail = max(0.0, $total - $shown);
+        $people = $this->people->of($dimension, $rows->pluck('dimension_key')->map(strval(...))->all(), $window->fromDate(), $window->toDate());
 
         return [
             'state' => 'ok',
@@ -348,14 +358,14 @@ class AnalyticsReporting
             'other' => $tail,
             'truncated' => $rows->count() >= $limit && $tail > 0,
             // The query asks for every metric at once, so that no dimension is cut at random; what a reader is told is visits, so the most visits stand first.
-            'rows' => $rows->sortByDesc(static fn ($row): int => (int) $row->sessions)->values()->map(function ($row) use ($total, $isAnAmount) {
+            'rows' => $rows->sortByDesc(static fn ($row): int => (int) $row->sessions)->values()->map(function ($row) use ($total, $isAnAmount, $people) {
                 $sessions = (int) $row->sessions;
                 $weight = $sessions > 0 ? $sessions : (int) $row->events;
 
                 return [
                     'key' => $row->dimension_key,
                     'sessions' => $sessions,
-                    'visitors' => (int) $row->visitors,
+                    'visitors' => $people === null ? null : ($people[$row->dimension_key] ?? 0),
                     'new_visitors' => (int) $row->new_visitors,
                     'pageviews' => (int) $row->pageviews,
                     'events' => (int) $row->events,

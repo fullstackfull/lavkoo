@@ -9,7 +9,7 @@
         ['name' => translate('bounce_rate'), 'of' => 'bounce_rate', 'as' => '%', 'isWorseWhenMore' => true],
         ['name' => translate('pages_per_visit'), 'of' => 'pages_per_session', 'as' => 'decimal'],
         ['name' => translate('time_on_the_shop'), 'of' => 'session_duration', 'as' => 'duration'],
-    ])->map(static function (array $line) use ($totals): array {
+    ])->filter(static fn (array $line): bool => $totals[$line['of']]['value'] !== null || $line['of'] !== 'visitors')->map(static function (array $line) use ($totals): array {
         [$now, $was] = [(float) $totals[$line['of']]['value'], (float) $totals[$line['of']]['previous']];
         $written = match ($line['as'] ?? '') {
             '%' => $now . '%',

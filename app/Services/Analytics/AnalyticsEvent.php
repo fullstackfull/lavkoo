@@ -54,6 +54,21 @@ final class AnalyticsEvent
     /** An order that came to nothing: what it was worth is no revenue. */
     public const LOST_ORDERS = [self::ORDER_CANCELLED, self::ORDER_RETURNED, self::ORDER_FAILED];
 
+    /** The steps of the checkout, which an app walks through on one page and therefore tells itself: without an amount, which only the shop knows. */
+    public const CHECKOUT_STEPS = [
+        self::CHECKOUT_STARTED => 'started',
+        self::CHECKOUT_ADDRESS => 'address',
+        self::CHECKOUT_SHIPPING => 'shipping',
+        self::CHECKOUT_PAYMENT => 'payment',
+    ];
+
+    /** What a customer of an app does on purpose after its first page. The app tells of no page, so one of these is its second. */
+    private const OPENED_IN_AN_APP = [
+        self::PRODUCT_VIEWED, self::PRODUCT_LIST_VIEWED, self::CATEGORY_VIEWED, self::SHOP_VIEWED, self::BRAND_VIEWED, self::SEARCH_PERFORMED, self::SEARCH_NO_RESULTS,
+        self::CART_ADDED, self::CART_REMOVED, self::CART_UPDATED, self::WISHLIST_ADDED, self::COMPARE_ADDED,
+        self::CHECKOUT_STARTED, self::CHECKOUT_ADDRESS, self::CHECKOUT_SHIPPING, self::CHECKOUT_PAYMENT, self::ORDER_PLACED, self::BANNER_CLICKED,
+    ];
+
     // Account.
     public const SIGNED_UP = 'signed_up';
     public const SIGNED_IN = 'signed_in';
@@ -202,6 +217,11 @@ final class AnalyticsEvent
     public function isOfTheShopsOwnBooks(): bool
     {
         return in_array($this->category(), ['order', 'payment', 'seller'], true);
+    }
+
+    public static function isASecondPageOfAnApp(string $name): bool
+    {
+        return in_array($name, self::OPENED_IN_AN_APP, true);
     }
 
     public static function isKnown(string $name): bool
