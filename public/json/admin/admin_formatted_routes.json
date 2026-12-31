@@ -201,6 +201,17 @@
         "type": "page"
     },
     {
+        "page_title": "features_of_the_shop",
+        "page_title_value": "features_of_the_shop",
+        "key": "YWRtaW4vc2V0dGluZ3MvZmVhdHVyZXM=",
+        "uri": "admin/settings/features",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/settings/features",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "operating_rules",
         "page_title_value": "operating_rules",
         "key": "YWRtaW4vc2V0dGluZ3MvcG9saWNpZXM=",
