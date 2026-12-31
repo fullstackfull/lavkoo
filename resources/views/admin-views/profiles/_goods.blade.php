@@ -1,13 +1,15 @@
-{{-- One list of recommended products: what it is called, which products and in which order. Pass $list (null for a new one), $action, $languages, and beside the panel of the platform $find and $remove, the addresses that find a product and take the list away; there $profile is not needed. --}}
+{{-- One list of recommended products: what it is called, which products and in which order. Pass $list (null for a new one), $action, $languages, and beside the panel of the platform $find and $remove, the addresses that find a product and take the list away; there $profile is not needed. $begun holds products a new list is opened with. --}}
 @php
     $__of = 'list-' . ($list?->id ?? 'new');
+    $__goods = $list?->products ?? $begun ?? collect();
+    $__kind = $list?->kind ?? ($__goods->isEmpty() ? null : requestString('kind'));
     $__line = fn (int|string $at, ?\App\Models\Product $product = null): array => ['at' => $at, 'product' => $product];
 @endphp
 <form method="post" action="{{ $action }}" class="k-pane k-sheet" id="{{ $__of }}" data-k-goods="{{ $find ?? route('admin.profiles.goods.find') }}">
     @csrf
     <x-k.line :label="translate('kind_of_the_list')" :for="$__of . '-kind'" kind="middle">
         <select class="form-select" id="{{ $__of }}-kind" name="kind">
-            @foreach (['picks' => translate('profile_list_picks'), 'routine' => translate('profile_list_routine'), 'set' => translate('profile_list_set')] as $kind => $label)<option value="{{ $kind }}" @selected($list?->kind === $kind)>{{ $label }}</option>@endforeach
+            @foreach (['picks' => translate('profile_list_picks'), 'routine' => translate('profile_list_routine'), 'set' => translate('profile_list_set')] as $kind => $label)<option value="{{ $kind }}" @selected($__kind === $kind)>{{ $label }}</option>@endforeach
         </select>
     </x-k.line>
     <x-k.line :label="translate('shown_on_the_page')" :for="$__of . '-shown'" kind="switch">
@@ -32,7 +34,7 @@
         <ul data-k-goods-found data-k-none="{{ translate('nothing_by_this_name') }}" hidden></ul>
     </div>
     <ol class="k-people__goods" data-k-goods-chosen>
-        @foreach ($list?->products ?? [] as $product)
+        @foreach ($__goods as $product)
             @include('admin-views.profiles._goods-line', $__line($loop->index, $product))
         @endforeach
     </ol>

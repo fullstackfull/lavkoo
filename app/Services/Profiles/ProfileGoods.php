@@ -8,6 +8,7 @@ use App\Models\Profile\PublicProfile;
 use App\Services\AuditLogger;
 use App\Services\Catalog\ProductCodeScope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +17,8 @@ use Illuminate\Support\Facades\DB;
 class ProfileGoods
 {
     public const MOST_IN_A_LIST = 200;
+
+    private const MOST_TO_BEGIN_WITH = 12;
 
     public function __construct(private readonly AuditLogger $audit, private readonly ProductCodeScope $codes)
     {
@@ -76,6 +79,19 @@ class ProfileGoods
             'name' => $this->labelOf(product: $product),
             'picture' => getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product'),
         ])->all();
+    }
+
+    /**
+     * Products an address asks to open a new list with. Nothing of it is kept before somebody saves the list.
+     *
+     * @return Collection<int, Product> those that are on sale, in the order they are asked for
+     */
+    public function toBeginWith(string $asked): Collection
+    {
+        $ids = array_slice(array_values(array_unique(array_filter(array_map(intval(...), explode(',', $asked)), static fn (int $id): bool => $id > 0))), 0, self::MOST_TO_BEGIN_WITH);
+        $goods = $ids === [] ? collect() : Product::query()->active()->whereKey($ids)->get()->keyBy('id');
+
+        return collect($ids)->map(static fn (int $id): ?Product => $goods->get($id)?->setRelation('pivot', (new Pivot())->forceFill(['says' => null, 'step' => null])))->filter()->values();
     }
 
     /** What the list to pick from calls a product: its name, and its country where two countries can sell one code. */

@@ -16,6 +16,7 @@ use App\Services\Profiles\Members\MemberAccounts;
 use App\Services\Profiles\Members\MemberDoor;
 use App\Services\Profiles\Members\MemberDraft;
 use App\Services\Profiles\Members\MemberPrincipal;
+use App\Services\Profiles\Members\OwnAdvice;
 use App\Services\Profiles\Members\PageAsItWouldBe;
 use App\Services\Profiles\ProfileCard;
 use App\Services\Profiles\ProfileForm;
@@ -29,6 +30,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Modules\AI\app\Services\CreatorAdvice\CreatorAdvice;
+use Modules\AI\app\Services\CreatorAdvice\Finding;
 
 /** What a member does with the own page. Every act is on the page of whoever is signed in, and none of them reaches customers before the shop approves it. */
 class OwnPageController extends Controller
@@ -66,11 +69,11 @@ class OwnPageController extends Controller
         return $this->kept(fn () => $this->draft->writeLook(MemberPrincipal::of($request), $sent['settings']));
     }
 
-    public function goods(Request $request, ProfileLinks $links): View
+    public function goods(Request $request, ProfileLinks $links, ProfileGoods $goods): View
     {
         $member = MemberPrincipal::of($request);
 
-        return $this->show($request, 'goods', ['lists' => $this->would->listsOf($member->profile, $this->draft->contentOf($member)), 'shared' => $links->allToShare($member->profile)]);
+        return $this->show($request, 'goods', ['lists' => $this->would->listsOf($member->profile, $this->draft->contentOf($member)), 'shared' => $links->allToShare($member->profile), 'begun' => $goods->toBeginWith(requestString('add'))]);
     }
 
     public function findGoods(ProfileGoods $goods): JsonResponse
@@ -101,6 +104,23 @@ class OwnPageController extends Controller
             'links' => $profile->links()->get(),
             'coupons' => $profile->coupons()->with('coupon')->get(),
             'choices' => $links->areMadeByThem() ? $links->choicesOf($profile) : [],
+        ]);
+    }
+
+    /** What the own figures suggest. Nothing of another person stands on it, and each suggestion opens a page of this room. */
+    public function advice(Request $request, CreatorAdvice $advice, OwnAdvice $own): View
+    {
+        abort_unless($advice->isSeen(), 404);
+        $member = MemberPrincipal::of($request);
+
+        return $this->show($request, 'advice', [
+            'findings' => $own->of($member),
+            'leads' => static fn (Finding $one): ?string => match ($one->to) {
+                Finding::TO_PAGE => route('member.page'),
+                Finding::TO_GOODS => route('member.goods', $one->asked()) . ($one->products === [] ? '' : '#list-new'),
+                Finding::TO_LINKS => route('member.links'),
+                default => null,
+            },
         ]);
     }
 
@@ -199,7 +219,7 @@ class OwnPageController extends Controller
             'profile' => $page,
             'card' => app(ProfileCard::class)->of(profile: $page),
             'last' => $last,
-            'isLocked' => !in_array($view, ['password', 'links', 'earnings'], true) && $last?->state === ProfileChangeRequest::WAITING,
+            'isLocked' => !in_array($view, ['password', 'links', 'earnings', 'advice'], true) && $last?->state === ProfileChangeRequest::WAITING,
             'at' => $view,
             'parts' => array_values(array_intersect(MemberPrincipal::ABILITIES, array_keys($content))),
             'languages' => ProfileForm::languages(),

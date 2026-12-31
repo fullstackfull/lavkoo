@@ -64,11 +64,11 @@
             <x-k.save><button type="submit" class="btn btn-primary px-4">{{ translate('save') }}</button></x-k.save>
         </form>
 
-        <h2 class="k-title k-people__goods-name">{{ translate('products_they_recommend') }}</h2>
+        <h2 class="k-title k-people__goods-name" id="lists">{{ translate('products_they_recommend') }}</h2>
         @foreach ($profile->collections as $list)
             @include('admin-views.profiles._goods', ['action' => route('admin.profiles.goods.update', [$profile, $list->id])])
         @endforeach
-        <details class="k-people__new" @if ($profile->collections->isEmpty()) open @endif>
+        <details class="k-people__new" @if ($profile->collections->isEmpty() || $begun->isNotEmpty()) open @endif>
             <summary><x-k.icon name="plus" :size="17" /> {{ translate('a_new_list_of_products') }}</summary>
             @include('admin-views.profiles._goods', ['list' => null, 'action' => route('admin.profiles.goods.store', $profile)])
         </details>

@@ -268,6 +268,18 @@ class ALookAfterMemberInTheAppTest extends CommissionTestCase
         $this->asks($token, 'get', 'page')->assertOk()->assertJsonPath('page.share', null);
     }
 
+    public function test_the_app_reads_the_advice_where_the_shop_shows_it(): void
+    {
+        $token = $this->token();
+        $this->asks($token, 'get', 'advice')->assertNotFound();
+        $this->assertFalse($this->asks($token, 'get', 'page')->json('parts.advice'));
+
+        $this->turnOn(['advice.on' => true, 'advice.seen' => true] + self::DOOR);
+        $this->assertTrue($this->asks($token, 'get', 'page')->json('parts.advice'));
+        $told = $this->asks($token, 'get', 'advice')->assertOk()->assertJsonStructure(['days', 'findings' => [['kind', 'kind_name', 'says', 'about', 'why', 'figures' => [['name', 'value']], 'opens', 'button', 'list_kind', 'products']]]);
+        $this->assertSame(['page', 'goods'], $told->json('findings.*.opens'));
+    }
+
     public function test_what_is_earned_is_there_when_it_is_on_and_a_trial_is_no_money(): void
     {
         $token = $this->token();

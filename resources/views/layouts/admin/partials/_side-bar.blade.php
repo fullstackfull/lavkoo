@@ -437,6 +437,17 @@
                         </span>
                     </a>
                 </li>
+                @if (Helpers::module_permission_check('creator_advice') && app(\Modules\AI\app\Services\CreatorAdvice\CreatorAdvice::class)->isOn())
+                    <li>
+                        <a class="nav-link {{ Request::is('admin/creator-advice*') ? 'active' : '' }}"
+                           href="{{ route('admin.creator-advice.index') }}" title="{{ translate('advice_from_the_figures') }}">
+                            <i class="fi fi-sr-bulb"></i>
+                            <span class="aside-mini-hidden-element text-truncate flex-grow-1">
+                                {{ translate('advice_from_the_figures') }}
+                            </span>
+                        </a>
+                    </li>
+                @endif
                 @if (Helpers::module_permission_check('creator_commissions') && app(\App\Services\Profiles\Commission\CommissionStage::class)->isOn())
                     <li>
                         <a class="nav-link {{ Request::is('admin/creator-commissions*') ? 'active' : '' }}"

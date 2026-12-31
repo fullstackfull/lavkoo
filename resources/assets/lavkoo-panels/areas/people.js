@@ -110,5 +110,7 @@
         });
     });
 
+    onStart('[data-k-send-on-change]', (box) => box.addEventListener('change', () => box.form.requestSubmit()));
+
     onStart('[data-k-copy]', (button) => button.addEventListener('click', () => copied(button.dataset.kCopy, button.dataset.kCopied)));
 })();

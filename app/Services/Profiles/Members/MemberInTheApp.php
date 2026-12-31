@@ -21,6 +21,8 @@ use App\Services\Profiles\ProfileForm;
 use App\Services\Profiles\ProfileGoods;
 use App\Services\Profiles\ProfileSettings;
 use App\Services\Profiles\ProfileSettingWords;
+use Modules\AI\app\Services\CreatorAdvice\CreatorAdvice;
+use Modules\AI\app\Services\CreatorAdvice\Finding;
 
 /**
  * What the pages under /my-page show, as the app of the sellers reads it. Everything is asked of the services those pages ask, and it says no more than they do:
@@ -38,6 +40,7 @@ class MemberInTheApp
         private readonly CreditFigures $credit,
         private readonly CommissionStage $stage,
         private readonly CommissionFigures $commission,
+        private readonly OwnAdvice $advice,
     ) {
     }
 
@@ -100,6 +103,29 @@ class MemberInTheApp
                 'choices' => array_map(static fn (string $choice): array => ['value' => $choice, 'name' => ProfileSettingWords::answer($key, $choice)], array_values(array_unique(array_filter([...$this->settings->choicesOf($key), $now[$key] ?? null])))),
             ]);
         }, array_keys($keys), $keys)];
+    }
+
+    /** @return array{days: int, findings: list<array<string, mixed>>} what the own figures suggest, each with the page of the app in which it is accepted */
+    public function advice(MemberPrincipal $member): array
+    {
+        $findings = $this->advice->of($member);
+        $goods = Product::query()->whereKey(array_merge(...array_map(static fn (Finding $one): array => $one->products, $findings)))->get()->keyBy('id');
+
+        return [
+            'days' => CreatorAdvice::DAYS,
+            'findings' => array_map(static fn (Finding $one): array => [
+                'kind' => $one->kind,
+                'kind_name' => Finding::kindInWords($one->kind),
+                'says' => $one->says,
+                'about' => $one->about,
+                'why' => $one->why,
+                'figures' => array_map(static fn (string $name, int|string $figure): array => ['name' => $name, 'value' => is_int($figure) ? number_format($figure) : $figure], array_keys($one->figures), $one->figures),
+                'opens' => $one->to,
+                'button' => $one->button(),
+                'list_kind' => $one->asked()['kind'] ?? null,
+                'products' => $goods->only($one->products)->map(static fn (Product $product): array => ['id' => $product->id, 'name' => $product->nameForItsReader(), 'picture' => self::pictureOf($product)])->values()->all(),
+            ], $findings),
+        ];
     }
 
     /** @return array<string, mixed> */
@@ -194,7 +220,7 @@ class MemberInTheApp
     private function parts(MemberPrincipal $member): array
     {
         return array_map($member->may(...), array_combine(MemberPrincipal::ABILITIES, MemberPrincipal::ABILITIES))
-            + ['links' => $this->links->areSeen(), 'new_links' => $this->links->areMadeByThem(), 'earnings' => $this->stage->isSeen()];
+            + ['links' => $this->links->areSeen(), 'new_links' => $this->links->areMadeByThem(), 'earnings' => $this->stage->isSeen(), 'advice' => app(CreatorAdvice::class)->isSeen()];
     }
 
     /**

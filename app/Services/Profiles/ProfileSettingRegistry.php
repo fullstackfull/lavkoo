@@ -26,7 +26,7 @@ final class ProfileSettingRegistry
     public const WORN_IN_A_STOREFRONT = ['look.colours', 'look.letters'];
 
     /** What turns the profiles or the way in on and off. Only the master role changes these. */
-    public const SWITCHES = ['system', 'door', 'links', self::COMMISSION];
+    public const SWITCHES = ['system', 'door', 'links', 'advice', self::COMMISSION];
 
     /** What people earn. It is written on a page of its own, by {@see Commission\CommissionStage} alone, and never by a draft, a plan or an earlier state of the settings. */
     public const COMMISSION = 'commission';
@@ -58,6 +58,11 @@ final class ProfileSettingRegistry
         'links.several' => ['type' => 'choice', 'default' => 'last', 'choices' => ['last', 'first', 'shared'], 'scopes' => ['store'], 'group' => 'links'],
         'links.share_of_the_first' => ['type' => 'int', 'default' => 50, 'min' => 1, 'max' => 99, 'scopes' => ['store'], 'group' => 'links'],
         'links.least' => ['type' => 'int', 'default' => 5, 'min' => 5, 'max' => 50, 'scopes' => ['store'], 'group' => 'links'],
+
+        // What the figures suggest. Everything is counted here; only the last lets a provider of texts put it into a few sentences, when somebody asks for them.
+        'advice.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'advice'],
+        'advice.seen' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'advice'],
+        'advice.worded' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'advice'],
 
         // What they earn by it. The first two hold the moment they were turned on, because no order of before is ever figured. The shop itself pays nobody.
         'commission.trial' => ['type' => 'moment', 'default' => null, 'scopes' => ['store'], 'group' => self::COMMISSION],

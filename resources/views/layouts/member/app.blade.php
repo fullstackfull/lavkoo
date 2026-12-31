@@ -4,6 +4,7 @@
     use App\Services\Profiles\Commission\CommissionStage;
     use App\Services\Profiles\Credit\ProfileLinks;
     use App\Services\Profiles\ProfileSettingWords;
+    use Modules\AI\app\Services\CreatorAdvice\CreatorAdvice;
 
     $__state = $last?->state;
     $__isOpen = in_array($__state, [ProfileChangeRequest::DRAFT, ProfileChangeRequest::SENT_BACK], true) && $parts !== [];
@@ -55,6 +56,7 @@
         $member->may('goods') ? ['label' => translate('products_i_recommend'), 'href' => route('member.goods'), 'active' => $at === 'goods'] : null,
         $member->may('look') ? ['label' => translate('the_look'), 'href' => route('member.look'), 'active' => $at === 'look'] : null,
         app(ProfileLinks::class)->areSeen() ? ['label' => translate('my_links_and_figures'), 'href' => route('member.links'), 'active' => $at === 'links'] : null,
+        app(CreatorAdvice::class)->isSeen() ? ['label' => translate('advice_for_my_page'), 'href' => route('member.advice'), 'active' => $at === 'advice'] : null,
         app(CommissionStage::class)->isSeen() ? ['label' => translate('what_i_earn'), 'href' => route('member.earnings'), 'active' => $at === 'earnings'] : null,
         ['label' => translate('password'), 'href' => route('member.password'), 'active' => $at === 'password'],
     ]))" />

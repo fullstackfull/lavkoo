@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\Order\OrderEditController;
 use App\Http\Controllers\Admin\Order\PayLaterOrderController;
 use App\Http\Controllers\Admin\Order\PayLaterPromiseController;
 use App\Http\Controllers\Admin\Profiles\ProfileController as PublicProfileController;
+use App\Http\Controllers\Admin\Profiles\AdviceController;
 use App\Http\Controllers\Admin\Profiles\CommissionController;
 use App\Http\Controllers\Admin\Profiles\CommissionLineController;
 use App\Http\Controllers\Admin\Profiles\CommissionRuleController;
@@ -1176,6 +1177,12 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::post('{profile}', 'update')->whereNumber('profile')->name('update');
         });
         Route::post('{profile}/look', [ProfileSettingsController::class, 'lookAt'])->whereNumber('profile')->name('look');
+    });
+
+    // What the figures of those people suggest. A permission of its own, and not there while the shop has it off.
+    Route::controller(AdviceController::class)->prefix('creator-advice')->name('creator-advice.')->middleware('module:creator_advice')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('words/{profile}', 'words')->whereNumber('profile')->middleware('throttle:10,1')->name('words');
     });
 
     // What those people earn. A permission of its own that nobody holds but the master role, and no page of it is there while the shop has it off.
