@@ -14,12 +14,15 @@ use Illuminate\Http\Request;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Tests\Support\BuildsWhatAHandedOverSaleBooks;
 
 /**
  * The seller app: correcting the address of one of the seller's orders, and placing a delivery sale at the point of sale.
  */
 class ApiSellerAddressTest extends ApiAddressTestCase
 {
+    use BuildsWhatAHandedOverSaleBooks;
+
     private const SELLER_ID = 5;
 
     private const POS_PRODUCT_ID = 1;
@@ -34,6 +37,7 @@ class ApiSellerAddressTest extends ApiAddressTestCase
         // line with `digitalVariation`, `clearanceSale` and a review count, and records a stock movement. This builder makes all
         // of them, and the cart tables with them.
         $this->createOrderPipelineTables();
+        $this->createWhatAHandedOverSaleBooks();
         $this->useTaxIncludedPrices();
     }
 

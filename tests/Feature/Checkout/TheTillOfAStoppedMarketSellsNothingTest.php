@@ -13,6 +13,7 @@ use Illuminate\Testing\TestResponse;
 use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\ActivatesStorefront;
 use Tests\Support\ApprovesStorefrontTax;
+use Tests\Support\BuildsWhatAHandedOverSaleBooks;
 
 /**
  * D1-16: a till does not open a NEW sale in a market that may not sell, and the owner's decision is already written down.
@@ -46,6 +47,7 @@ class TheTillOfAStoppedMarketSellsNothingTest extends ApiAddressTestCase
 {
     use ActivatesStorefront;
     use ApprovesStorefrontTax;
+    use BuildsWhatAHandedOverSaleBooks;
 
     private const SELLER_TOKEN = 'seller-sale-rule-token-0123456789abcdefgh';
 
@@ -71,6 +73,7 @@ class TheTillOfAStoppedMarketSellsNothingTest extends ApiAddressTestCase
         parent::setUp();
 
         $this->createOrderPipelineTables();
+        $this->createWhatAHandedOverSaleBooks();
         $this->createTillTables();
         $this->runMarketMigrations();
         $this->useTaxIncludedPrices();

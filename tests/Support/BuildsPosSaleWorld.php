@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\Schema;
  */
 trait BuildsPosSaleWorld
 {
+    use BuildsWhatAHandedOverSaleBooks;
+
     /** The seller this world's goods belong to, remembered so a till can be handed its own shop's. */
     private int $theWorldsSeller = 0;
 
@@ -24,6 +26,7 @@ trait BuildsPosSaleWorld
     {
         $this->theWorldsSeller = $sellerId;
         $this->createOrderPipelineTables();
+        $this->createWhatAHandedOverSaleBooks();
         $this->useTaxIncludedPrices();
         Schema::create('wallet_transactions', function (Blueprint $table): void {
             $table->id();
@@ -70,6 +73,7 @@ trait BuildsPosSaleWorld
      */
     protected function theCountersGoodsBelongToTheShopOf(string $tillClass): void
     {
+        $this->signInAtTheTillOf(tillClass: $tillClass, sellerId: $this->theWorldsSeller);
         DB::table('products')->whereIn('id', [1, 2])->update(
             str_contains($tillClass, '\\Admin\\')
                 ? ['added_by' => 'admin', 'user_id' => 1]
