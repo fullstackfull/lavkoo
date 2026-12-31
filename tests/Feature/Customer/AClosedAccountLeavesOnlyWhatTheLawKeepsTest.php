@@ -57,6 +57,7 @@ class AClosedAccountLeavesOnlyWhatTheLawKeepsTest extends TestCase
     public function test_what_no_law_keeps_goes_and_the_books_stay(): void
     {
         $before = $this->rowsOf(WholeShop::CUSTOMER_ID);
+        $asked = DB::table('product_questions')->where('customer_id', WholeShop::CUSTOMER_ID)->sole()->question;
         $this->closeOverTheApp();
         $after = $this->rowsOf(WholeShop::CUSTOMER_ID);
 
@@ -65,8 +66,9 @@ class AClosedAccountLeavesOnlyWhatTheLawKeepsTest extends TestCase
                 continue;
             }
             $rule['becomes'] === RecordsOfACustomer::STAYS || $this->assertGreaterThan(0, $before[$table], "The test says nothing about {$table}, which held nothing.");
-            $this->assertSame($rule['becomes'] === RecordsOfACustomer::GOES || array_key_exists('user_id', $rule['blank'] ?? []) ? 0 : $before[$table], $after[$table], $table);
+            $this->assertSame($rule['becomes'] === RecordsOfACustomer::GOES || array_key_exists($rule['by'], $rule['blank'] ?? []) ? 0 : $before[$table], $after[$table], $table);
         }
+        $this->assertSame([null], DB::table('product_questions')->where('question', $asked)->pluck('customer_id')->all(), 'the question stays and is nobody\'s');
         $this->assertSame(0, DB::table('support_ticket_convs')->where('support_ticket_id', WholeShop::CUSTOMER_ID)->count());
         $this->assertSame(1, DB::table('order_details')->where('order_id', WholeShop::CUSTOMERS_ORDER)->count());
     }
