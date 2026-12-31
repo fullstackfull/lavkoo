@@ -15,6 +15,7 @@ use App\Services\Profiles\Members\MemberDoor;
 use App\Services\Profiles\Members\PageApplications;
 use App\Services\Profiles\Members\PageAsItWouldBe;
 use App\Services\Profiles\Members\PageChanges;
+use App\Services\Profiles\Members\PeopleOfTheReader;
 use App\Services\Profiles\ProfileAddresses;
 use App\Services\Profiles\ProfileRefusedException;
 use App\Services\Profiles\ProfileSettings;
@@ -30,8 +31,18 @@ class ProfileMemberController extends Controller
 {
     private const ON_A_PAGE = 20;
 
-    public function __construct(private readonly MemberAccounts $accounts, private readonly MemberApproval $approval)
+    public function __construct(private readonly MemberAccounts $accounts, private readonly MemberApproval $approval, private readonly PeopleOfTheReader $people)
     {
+    }
+
+    /** A person of another country is answered like one who is not there. */
+    public function callAction($method, $parameters): mixed
+    {
+        foreach ($parameters as $one) {
+            abort_if(($one instanceof ProfileMember || $one instanceof ProfileChangeRequest) && !$this->people->includes(accountId: $one->seller_id), 404);
+        }
+
+        return parent::callAction($method, $parameters);
     }
 
     public function index(MemberDoor $door, ProfileSettings $settings, PageApplications $applications): View
@@ -39,10 +50,10 @@ class ProfileMemberController extends Controller
         $isTaking = $settings->get('door.applications');
 
         return view('admin-views.profiles.members', [
-            'waiting' => ProfileChangeRequest::query()->waiting()->with(['profile.shop', 'profile.translations', 'account'])->orderBy('sent_at')->get(),
-            'members' => ProfileMember::query()->with(['account', 'profile.shop', 'profile.translations'])->latest('id')->paginate(self::ON_A_PAGE),
+            'waiting' => $this->people->narrow(rows: ProfileChangeRequest::query()->waiting(), column: 'seller_id')->with(['profile.shop', 'profile.translations', 'account'])->orderBy('sent_at')->get(),
+            'members' => $this->people->narrow(rows: ProfileMember::query(), column: 'seller_id')->with(['account', 'profile.shop', 'profile.translations'])->latest('id')->paginate(self::ON_A_PAGE),
             'pages' => PublicProfile::query()->with('translations')->whereNull('shop_id')->whereNull('seller_id')->orderBy('name')->get(),
-            'applicants' => $isTaking ? Seller::query()->with('shop')->where('status', 'pending')->latest('id')->limit(100)->get() : collect(),
+            'applicants' => $isTaking ? $this->people->narrow(rows: Seller::query()->where('status', 'pending'), column: 'id')->with('shop')->latest('id')->limit(100)->get() : collect(),
             'isTaking' => $isTaking,
             'asking' => $applications->areTaken() ? $applications->waiting() : null,
             'isOpen' => $door->isOpen(),
@@ -52,7 +63,7 @@ class ProfileMemberController extends Controller
     public function invite(ProfileMemberRequest $request): RedirectResponse
     {
         return $this->withTheLink(fn (): string => $this->accounts->invite(
-            profile: PublicProfile::query()->findOrFail($request->validated('profile_id')),
+            profile: $this->people->narrow(rows: PublicProfile::query(), column: 'seller_id')->findOrFail($request->validated('profile_id')),
             person: $request->safe(['f_name', 'l_name', 'email']),
             abilities: $request->validated('abilities', []),
             by: auth('admin')->id(),
@@ -62,8 +73,8 @@ class ProfileMemberController extends Controller
     public function takeFromTheApplications(ProfileMemberRequest $request): RedirectResponse
     {
         return $this->done(fn () => $this->accounts->takeFromTheApplications(
-            applicant: Seller::query()->findOrFail($request->validated('seller_id')),
-            profile: PublicProfile::query()->findOrFail($request->validated('profile_id')),
+            applicant: $this->people->narrow(rows: Seller::query(), column: 'id')->findOrFail($request->validated('seller_id')),
+            profile: $this->people->narrow(rows: PublicProfile::query(), column: 'seller_id')->findOrFail($request->validated('profile_id')),
             abilities: $request->validated('abilities', []),
             by: auth('admin')->id(),
         ), translate('this_person_may_sign_in_now'));
