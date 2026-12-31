@@ -340,6 +340,7 @@ class InventoryService
     public function recordWhatAnImportBrought(array $productIds): void
     {
         foreach (Product::whereIn('id', $productIds)->where('product_type', 'physical')->where('current_stock', '>', 0)->get() as $product) {
+            ProductStockMoved::tell(productId: $product->id, before: 0, after: (int) $product->current_stock);
             $this->recordWhatAPersonCounted(product: $product, type: StockMovement::TYPE_RECEIPT, change: (int) $product->current_stock, reason: null);
         }
     }

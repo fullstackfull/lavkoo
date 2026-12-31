@@ -15,10 +15,10 @@ Branch `claude/stage2-stock`. Rules for who goes on: one test that fails without
 - Deliveries, cancellations, returns and failed orders stand in the figures whoever makes the move; the page of revenue shows what is left after them. `OrderChangedStatus` and `ProductStockMoved` are raised after commit by the writers that have no model (claims, sales, receipts, corrections, courier reports); the visits and the seller's webhooks listen.
 
 - (b4685245d, b4b41dbc3 and the commit of this line hold the one above, with stock given back by a status, a return or an order edit.) The seller's webhooks: `TellTheSellersSystem`.
+- A figure of a warehouse (`InventorySyncService`, for M5azn and Torod Point alike), a product that leaves its warehouse and a sheet of goods raise `ProductStockMoved` too, after commit and only for another figure. An importer that saves a new product through its model is told by the model. Notices to waiting customers (a later package) should listen to it.
 
 ## Next
 - The cost of a product filled from what was received (`PurchaseOrderService::receiveItem`), a field for permitted staff, and with it the margin floor. First settle which answers of the shop carry the cost, and take it only from an order in the product's own money.
-- Writers that still raise no `ProductStockMoved`: the warehouse syncs (`ProviderStockOwnership`, the importers). Notices to waiting customers (a later package) should listen to it.
 
 ## Red (guards; their lists were not edited)
 By this package, each asks its keeper for a row:
