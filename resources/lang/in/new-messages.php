@@ -13635,4 +13635,5 @@ return [
 	'what_is_left_of_it' => 'रद्द और लौटाए गए ऑर्डर घटाकर',
 	'identity_rail' => 'लोग और दुकानें',
 	'identity_feature' => 'एक व्यक्ति या दुकान',
+	'this_account_belongs_to_a_person_without_a_shop_and_cannot_be_approved_as_a_seller' => 'यह खाता ऐसे व्यक्ति का है जिसकी कोई दुकान नहीं है। इसे विक्रेता के रूप में स्वीकृत नहीं किया जा सकता।',
 ];

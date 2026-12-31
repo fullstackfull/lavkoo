@@ -24485,4 +24485,5 @@ return [
 	'what_is_left_of_it' => 'After cancelled and returned orders',
 	'identity_rail' => 'People and shops',
 	'identity_feature' => 'One person or shop',
+	'this_account_belongs_to_a_person_without_a_shop_and_cannot_be_approved_as_a_seller' => 'This account belongs to a person without a shop. It cannot be approved as a seller.',
 ];

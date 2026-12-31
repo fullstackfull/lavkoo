@@ -31364,4 +31364,5 @@ return [
 	'what_is_left_of_it' => 'بعد خصم الطلبات الملغاة والمرتجعة',
 	'identity_rail' => 'المشاهير والمتاجر',
 	'identity_feature' => 'مشهور أو متجر واحد',
+	'this_account_belongs_to_a_person_without_a_shop_and_cannot_be_approved_as_a_seller' => 'هذا حساب شخص بلا متجر، ولا يمكن قبوله بائعًا.',
 ];

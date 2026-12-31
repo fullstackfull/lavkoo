@@ -20961,4 +20961,5 @@ return [
 	'what_is_left_of_it' => 'Tras pedidos cancelados y devueltos',
 	'identity_rail' => 'Personas y tiendas',
 	'identity_feature' => 'Una persona o tienda',
+	'this_account_belongs_to_a_person_without_a_shop_and_cannot_be_approved_as_a_seller' => 'Esta cuenta es de una persona sin tienda. No se puede aprobar como vendedor.',
 ];

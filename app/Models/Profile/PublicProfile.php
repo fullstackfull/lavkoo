@@ -105,7 +105,7 @@ class PublicProfile extends Model
             ->where(static fn (Builder $time) => $time->whereNull('visible_from')->orWhere('visible_from', '<=', now()))
             ->where(static fn (Builder $time) => $time->whereNull('visible_until')->orWhere('visible_until', '>', now()))
             ->whereHas('type', static fn (Builder $type) => $type->where('is_active', true))
-            ->where(static fn (Builder $account) => $account->whereNull('seller_id')->orWhereHas('seller', static fn (Builder $seller) => $seller->where('status', 'approved')));
+            ->where(static fn (Builder $account) => $account->whereNull('seller_id')->orWhereHas('seller', static fn (Builder $seller) => $seller->whereIn('status', ['approved', Seller::MEMBER])));
     }
 
     /** Of this type, as the main one or as one more. */

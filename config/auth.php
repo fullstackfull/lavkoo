@@ -56,6 +56,13 @@ return [
             'provider' => 'sellers',
         ],
 
+        // A person who looks after the own public page and sells nothing (a `sellers` row with the status `member`). A guard of its own, so that
+        // whatever asks for the guard `seller` finds nobody.
+        'member' => [
+            'driver' => 'session',
+            'provider' => 'sellers',
+        ],
+
         'customer' => [
             'driver' => 'session',
             'provider' => 'users',

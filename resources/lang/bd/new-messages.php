@@ -13784,4 +13784,5 @@ return [
 	'what_is_left_of_it' => 'বাতিল ও ফেরত অর্ডার বাদ দিয়ে',
 	'identity_rail' => 'ব্যক্তি ও দোকান',
 	'identity_feature' => 'একজন ব্যক্তি বা দোকান',
+	'this_account_belongs_to_a_person_without_a_shop_and_cannot_be_approved_as_a_seller' => 'এই অ্যাকাউন্টটি এমন একজনের, যার কোনো দোকান নেই। এটিকে বিক্রেতা হিসেবে অনুমোদন করা যাবে না।',
 ];
