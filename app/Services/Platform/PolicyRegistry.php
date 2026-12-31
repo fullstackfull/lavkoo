@@ -688,6 +688,11 @@ class PolicyRegistry
                     'label' => 'a_coupon_may_be_for_chosen_products_categories_or_brands',
                     'help' => 'off_every_coupon_lowers_the_price_of_the_whole_basket_also_one_made_for_chosen_products',
                 ],
+                CouponSwitches::LIMITS => [
+                    'type' => 'toggle', 'default' => false, 'default_from' => [CouponSwitches::class, 'untilTheOwnerDecides'],
+                    'label' => 'a_coupon_may_have_a_total_number_of_uses_and_a_budget',
+                    'help' => 'uses_from_before_it_was_switched_on_count_for_one_customer_and_not_for_the_total_or_the_budget',
+                ],
                 CouponSwitches::OF_CAMPAIGNS => [
                     'type' => 'toggle', 'default' => false, 'default_from' => [CouponSwitches::class, 'untilTheOwnerDecides'],
                     'label' => 'a_campaign_may_have_coupons_of_its_own',

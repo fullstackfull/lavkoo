@@ -44,7 +44,7 @@ final class CouponRedemption
     /** Whether the ledger is in use at all: the switch is on and the table is there. */
     public static function isReady(): bool
     {
-        return (bool) config('gcc.coupons.limits.enabled') && self::tableReady();
+        return CouponAllowance::isOn() && self::tableReady();
     }
 
     /**

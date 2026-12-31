@@ -8,9 +8,6 @@ use App\Services\Platform\Policy;
 /**
  * The switches of the coupons which the panel may change, each read here and nowhere else, so the website, both apps and the tills stop together.
  *
- * The number of uses and the budget of a coupon are not among them: while they are off the checkout promises to ask the database nothing, and a decision of the
- * panel is kept in the database ({@see CouponAllowance::isOn()}).
- *
  * What the owner decides in the panel is obeyed first. Where nothing was decided there, the server's own setting stands as it always did.
  */
 final class CouponSwitches
@@ -21,10 +18,14 @@ final class CouponSwitches
     /** A coupon a campaign names works only while the campaign runs. */
     public const OF_CAMPAIGNS = 'coupons_of_campaigns';
 
+    /** A coupon may be used so many times in all, and give away so much and no more; and how often one customer used it is counted under a lock. */
+    public const LIMITS = 'coupons_have_limits';
+
     /** The setting of the server behind each. */
     public const ON_THE_SERVER = [
         self::CHOSEN_ITEMS => CouponEligibleItems::SETTING,
         self::OF_CAMPAIGNS => CampaignCoupons::SETTING,
+        self::LIMITS => CouponAllowance::SETTING,
     ];
 
     public static function isOn(string $switch): bool
