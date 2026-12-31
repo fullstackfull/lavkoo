@@ -108,7 +108,8 @@ class TheReportsShowWhoPaidTest extends ApiAddressTestCase
     {
         $this->actingAs(\App\Models\Seller::findOrFail(self::TILL_SELLER), 'seller');
         DB::table('orders')->update(['order_type' => 'default_type', 'free_delivery_bearer' => null]);
-        $listed = app(TransactionReportController::class)->getExpenseTransactionList(request()->merge(['date_type' => 'this_year']))->getData()['expense_transactions_table']->pluck('id')->all();
+        $day = Carbon::parse(DB::table('orders')->max('created_at'))->toDateString();
+        $listed = app(TransactionReportController::class)->getExpenseTransactionList(request()->merge(['date_type' => 'custom_date', 'from' => $day, 'to' => $day]))->getData()['expense_transactions_table']->pluck('id')->all();
 
         $this->assertSame([$this->orders[self::TILL_SELLER]->id], $listed);
     }

@@ -241,7 +241,7 @@ class EarningReportFiguresPerDateFilterTest extends TestCase
     #[DataProvider('longPeriods')]
     public function test_the_couriers_pay_is_a_figure_of_its_own_over_a_longer_period(array $period): void
     {
-        $this->travelTo(Carbon::parse('2026-06-15 12:00:00'));
+        $this->travelTo(Carbon::parse(($period[0] === 'this_year' ? date('Y') : '2026') . '-06-15 12:00:00'));
         $this->anInHouseSaleCarriedByThePlatformsOwnCourier(shippingCost: 20, deliverymanCharge: 7);
         $this->anInHouseSaleCarriedByThePlatformsOwnCourier(shippingCost: 0, deliverymanCharge: 3);
         DB::table('orders')->where('shipping_cost', 0)->update(['is_shipping_free' => 1]);

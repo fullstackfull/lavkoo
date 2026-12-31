@@ -41,9 +41,11 @@ class AReportListStandsInTheOrderOfThePressedColumnTest extends ApiAddressTestCa
 
     public function test_the_products_of_the_report_stand_by_the_pieces_that_arrived(): void
     {
-        $this->assertSame([62, 63, 61], $this->goodsOf('/admin/report/all-product?date_type=this_year'), 'by itself: the newest first');
-        $this->assertSame([63, 61, 62], $this->goodsOf('/admin/report/all-product?date_type=this_year&sorted=-sold'), 'what is on its way has not arrived');
-        $this->assertSame([62, 63, 61], $this->goodsOf('/admin/report/all-product?date_type=this_year&sorted=-stock'));
+        $list = '/admin/report/all-product?date_type=custom_date&from=' . now()->subDays(3)->toDateString() . '&to=' . now()->toDateString();
+
+        $this->assertSame([62, 63, 61], $this->goodsOf($list), 'by itself: the newest first');
+        $this->assertSame([63, 61, 62], $this->goodsOf($list . '&sorted=-sold'), 'what is on its way has not arrived');
+        $this->assertSame([62, 63, 61], $this->goodsOf($list . '&sorted=-stock'));
     }
 
     public function test_the_products_of_our_own_shop_stand_by_what_they_sold(): void

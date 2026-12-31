@@ -7,11 +7,11 @@ use App\Models\Product;
 use App\Models\ProductWork;
 use App\Models\ProductWorkLine;
 use App\Models\Translation;
+use App\Services\Catalog\PriceInItsProductsMoney;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Catalog\Sheets\FullSheet;
 use App\Services\Catalog\Sheets\LineAgainstItsProduct;
 use App\Services\Catalog\Sheets\PicturesOfASheet;
-use App\Services\Catalogue\PostedProductFigures;
 use App\Services\Catalogue\ProductFacts;
 use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\ProductReview\ProductChangeReview;
@@ -117,11 +117,11 @@ final class WorkOnASheet implements KindOfWork
         }
         $isShare = FullSheet::isShare(type: $change['discount_type'][1] ?? $product->discount_type);
         if (isset($change['unit_price'])) {
-            $columns['unit_price'] = $this->asStored(product: $product, amount: $change['unit_price'][1]);
+            $columns['unit_price'] = PriceInItsProductsMoney::stored(product: $product, typed: $change['unit_price'][1]);
         }
         if (isset($change['discount']) || isset($change['discount_type'])) {
-            $discount = $change['discount'][1] ?? (FullSheet::isShare(type: $product->discount_type) ? (float) $product->discount : $this->asShown(product: $product, stored: (float) $product->discount));
-            $columns['discount'] = $isShare ? $discount : $this->asStored(product: $product, amount: $discount);
+            $discount = $change['discount'][1] ?? (FullSheet::isShare(type: $product->discount_type) ? (float) $product->discount : PriceInItsProductsMoney::shown(product: $product, stored: $product->discount));
+            $columns['discount'] = $isShare ? $discount : PriceInItsProductsMoney::stored(product: $product, typed: $discount);
         }
         if (array_intersect_key($change, array_flip(self::CATEGORIES)) !== []) {
             $categories = array_map(static fn (string $column): int => (int) ($change[$column][1] ?? $product->{$column}), array_combine(self::CATEGORIES, self::CATEGORIES));
@@ -152,7 +152,7 @@ final class WorkOnASheet implements KindOfWork
     private function writeKind(Product $product, string $variant, array $change): ?string
     {
         if (isset($change['unit_price'])) {
-            $price = $this->asStored(product: $product, amount: $change['unit_price'][1]);
+            $price = PriceInItsProductsMoney::stored(product: $product, typed: $change['unit_price'][1]);
             $product->forceFill(['variation' => json_encode(array_map(static fn (array $kind): array => $kind['type'] === $variant ? ['price' => $price] + $kind : $kind, FullSheet::kindsOf(product: $product)))])->save();
         }
 
@@ -196,15 +196,5 @@ final class WorkOnASheet implements KindOfWork
                 Translation::updateOrInsert(['translationable_type' => Product::class, 'translationable_id' => $product->id] + $translation, ['value' => $word]);
             }
         }
-    }
-
-    private function asStored(Product $product, float|int|string $amount): float
-    {
-        return withinTheMarketOfProduct(product: $product, callback: static fn (): float => (float) PostedProductFigures::asStored(converted: currencyConverter(amount: $amount)));
-    }
-
-    private function asShown(Product $product, float $stored): float
-    {
-        return withinTheMarketOfProduct(product: $product, callback: static fn (): float => (float) usdToDefaultCurrency(amount: $stored));
     }
 }
