@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\Profiles\CommissionController;
 use App\Http\Controllers\Admin\Profiles\CommissionLineController;
 use App\Http\Controllers\Admin\Profiles\CommissionRuleController;
 use App\Http\Controllers\Admin\Profiles\CommissionStatementController;
+use App\Http\Controllers\Admin\Profiles\ProfileCompareController;
 use App\Http\Controllers\Admin\Profiles\ProfileGoodsController;
 use App\Http\Controllers\Admin\Profiles\ProfileLinkController;
 use App\Http\Controllers\Admin\Profiles\ProfileMemberController;
@@ -1153,6 +1154,10 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::post('changes/{change}/approve', 'approve')->whereNumber('change')->name('approve');
             Route::post('changes/{change}/send-back', 'sendBack')->whereNumber('change')->name('send-back');
             Route::post('changes/{change}/look', 'look')->whereNumber('change')->name('look');
+        });
+        Route::controller(ProfileCompareController::class)->prefix('compared')->name('compared.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('export', 'export')->name('export');
         });
         Route::controller(ProfileGoodsController::class)->name('goods.')->group(function () {
             Route::get('find-goods', 'find')->name('find');

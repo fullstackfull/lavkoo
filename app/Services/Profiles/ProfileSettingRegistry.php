@@ -29,7 +29,7 @@ final class ProfileSettingRegistry
     public const WORN_IN_A_STOREFRONT = ['look.colours', 'look.letters'];
 
     /** What turns the profiles or the way in on and off. Only the master role changes these. */
-    public const SWITCHES = ['system', 'door', 'networks', 'following', 'beside', 'links', 'advice', self::COMMISSION];
+    public const SWITCHES = ['system', 'door', 'networks', 'following', 'beside', 'links', 'compare', 'advice', self::COMMISSION];
 
     /** What people earn. It is written on a page of its own, by {@see Commission\CommissionStage} alone, and never by a draft, a plan or an earlier state of the settings. */
     public const COMMISSION = 'commission';
@@ -74,6 +74,9 @@ final class ProfileSettingRegistry
         'links.several' => ['type' => 'choice', 'default' => 'last', 'choices' => ['last', 'first', 'shared'], 'scopes' => ['store'], 'group' => 'links'],
         'links.share_of_the_first' => ['type' => 'int', 'default' => 50, 'min' => 1, 'max' => 99, 'scopes' => ['store'], 'group' => 'links'],
         'links.least' => ['type' => 'int', 'default' => 5, 'min' => 5, 'max' => 50, 'scopes' => ['store'], 'group' => 'links'],
+
+        // The people of the shop beside each other, for the administration.
+        'compare.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'compare'],
 
         // What the figures suggest. Everything is counted here; only the last lets a provider of texts put it into a few sentences, when somebody asks for them.
         'advice.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'advice'],

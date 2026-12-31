@@ -91,6 +91,8 @@ class ACustomerFollowsSomebodyTest extends ProfilesOfTheWholeShopTestCase
         $this->asA(WholeShop::CUSTOMER_ID)->get('/influencers?followed=1')->assertOk()->assertSee('/influencers/noor"', false)->assertDontSee('/influencers/huda"', false);
         $this->asA(WholeShop::STRANGER_ID)->get('/influencers?followed=1')->assertOk()->assertDontSee('/influencers/noor"', false);
         $this->assertSame(['noor'], array_column($this->appOf(WholeShop::CUSTOMER_ID)->getJson('/api/v1/profiles?kind=influencers&followed=1')->json('profiles'), 'slug'));
+        // The app draws the choice for whoever may ask for it, and for nobody else.
+        $this->assertTrue($this->appOf(WholeShop::CUSTOMER_ID)->getJson('/api/v1/profiles?kind=influencers&followed=1')->json('followed'));
         $this->asACustomer();
         $this->assertSame([], $this->getJson('/api/v1/profiles?kind=influencers&followed=1')->json('profiles'));
     }

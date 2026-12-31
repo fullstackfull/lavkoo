@@ -65,8 +65,8 @@ Short names used below: `Profiles` = `app/Services/Profiles`, tests without a fo
 | Share button with the person's own link, QR code | Built | `Credit/ProfileLinks::pageToShare`: `/go/CODE` while links are on and the person has one, else the address of the page. Website: the share window of the device, and copying where there is none. Customer app: the share sheet | `APageIsSentWithTheLinkOfItsPersonTest`; customer app `a page is sent with the link of its person` |
 | Chosen products, lists, routines, sets | Built | `Profiles/ProfileGoods`, `ProfileProducts` | `ThePagesOfTheProfilesTest` |
 | Addresses by kind, earlier ones lead on | Built | `Profiles/ProfileAddresses` | `an_address_that_was_left_leads_on_and_is_given_to_nobody_else` |
-| Following | Built | `Profiles/ProfileFollowing`, `following.on`, off as shipped: a page that points at a shop has the followers of the shop (`shop_followers`), a person without one has their own (`profile_followers`). The list of a kind shows on request only those the customer follows. Nobody is written to | `ACustomerFollowsSomebodyTest` |
-| Links to social networks | Built | `Profiles/SocialNetworks`: eleven networks, an address is made again of the network's own host, the member writes them and the shop may ask for its yes (`networks.on`, off as shipped; `networks.approved`, `networks.which`) | `APersonIsFoundOnSocialNetworksTest` |
+| Following | Built | `Profiles/ProfileFollowing`, `following.on`, off as shipped: a page that points at a shop has the followers of the shop (`shop_followers`), a person without one has their own (`profile_followers`). The list of a kind shows on request only those the customer follows. Nobody is written to. Customer app: the button, the number and "whom I follow" | `ACustomerFollowsSomebodyTest`; customer app `the_people_and_shops_test` |
+| Links to social networks | Built | `Profiles/SocialNetworks`: eleven networks, an address is made again of the network's own host, the member writes them and the shop may ask for its yes (`networks.on`, off as shipped; `networks.approved`, `networks.which`). Shown in the customer app, edited in the seller app | `APersonIsFoundOnSocialNetworksTest`; customer app `the_people_and_shops_test`; seller app `what_a_member_sees_and_does_test` |
 | Reviews of a person, similar people, tabs of one's own | Not built | | |
 
 ## 8. Products of a creator
@@ -104,7 +104,8 @@ Short names used below: `Profiles` = `app/Services/Profiles`, tests without a fo
 |---|---|---|---|
 | Accounts, applications, content before it is shown, codes, commission | Built | `app/Http/Controllers/Admin/Profiles` | `TheOwnerKeepsTheProfilesInThePanelTest`, `ThePagesOfTheCommissionTest` |
 | Openings, orders, sales after returns, export | Built | `Credit/CreditFigures`, `admin/profiles/{profile}/links` | `the_administration_gives_a_coupon_reads_every_figure_and_takes_the_orders_along` |
-| Comparing people in one table, new and returning customers, profit, drawn charts, a campaign as a thing of its own | Not built | figures are read one person at a time | |
+| Comparing people in one table for a time: openings, orders, sales, returns, earnings, new and returning customers | Built, switch `compare.on`, off | `Credit/PeopleCompared` (the counting of `CreditFigures`), `/admin/profiles/compared`, put in order by a column, taken as a file by `Credit/PeopleComparedSheet`. Fewer customers than `links.least` stand as "fewer than". New = the first order that stands of an account; guests are neither. Amounts of two currencies are never added. Earnings only for whoever may read commissions | `PeopleStandBesideEachOtherTest` |
+| Profit, drawn charts, a campaign as a thing of its own | Not built | | |
 
 ## 12. Advice from the figures
 

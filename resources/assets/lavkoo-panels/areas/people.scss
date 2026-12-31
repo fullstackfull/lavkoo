@@ -88,6 +88,9 @@
 .k-people__halves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; margin-block: 18px; > div { display: grid; gap: 14px; min-width: 0; } }
 .k-people__give { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0 0; padding-top: 16px; border-top: 1px solid var(--p-line); > label { flex: 1 0 100%; margin: 0; font-weight: 600; } > select { flex: 1 1 200px; } > p { flex: 1 0 100%; margin: 0; color: var(--p-muted); } > a { flex: 1 0 100%; font-size: 14px; text-decoration: underline; } }
 .k-people__how.k-people__how { margin: 26px 0 0; font-size: 13.5px; line-height: 1.8; color: var(--p-muted); }
+.k-people-compared { td { vertical-align: middle; } td.k-table__num > .k-num + .k-num { display: block; } }
+.k-people-compared__orders { font-weight: 700; &::after { content: ""; display: block; width: 100%; min-width: 64px; height: 4px; margin-top: 5px; border-radius: 3px; background: linear-gradient(to left, var(--p-sand) calc(var(--k-share, 0) * 1%), var(--p-fill-2) 0); [dir="ltr"] & { background: linear-gradient(to right, var(--p-sand) calc(var(--k-share, 0) * 1%), var(--p-fill-2) 0); } } }
+.k-people-compared__how { max-width: 78ch; margin: 16px 0 0; font-size: 13.5px; line-height: 1.8; color: var(--p-muted); }
 .k-people tr.is-lost .k-num { color: var(--p-muted); direction: inherit; }
 @media (max-width: 991px) { .k-people__halves { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 767px) { .k-brought { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-block: 20px; } }

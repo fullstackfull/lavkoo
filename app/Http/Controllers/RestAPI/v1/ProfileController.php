@@ -59,6 +59,8 @@ class ProfileController extends Controller
         return response()->json([
             ...$this->told->kind($type),
             'text' => $names->of($type, 'list_text'),
+            // Told to a customer who may ask for only those they follow.
+            ...($customer === null ? [] : ['followed' => $request->boolean('followed')]),
             'total' => $page->total(),
             'page' => $page->currentPage(),
             'last_page' => $page->lastPage(),
