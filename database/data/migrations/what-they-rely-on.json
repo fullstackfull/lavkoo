@@ -2471,5 +2471,15 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_05_02_100000_let_a_person_look_after_their_own_page": {
+        "creates": [
+            "profile_members",
+            "profile_change_requests"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

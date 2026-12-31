@@ -77,4 +77,9 @@
         });
         chosen.addEventListener('dragend', () => { held?.classList.remove('is-held'); held = null; tell(); });
     });
+
+    onStart('[data-k-copy]', (button) => button.addEventListener('click', async () => {
+        await navigator.clipboard?.writeText(button.dataset.kCopy);
+        window.toastMagic?.success(button.dataset.kCopied);
+    }));
 })();

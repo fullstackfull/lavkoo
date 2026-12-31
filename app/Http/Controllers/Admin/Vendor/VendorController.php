@@ -51,6 +51,7 @@ use App\Events\VendorRegistrationEvent;
 use App\Http\Controllers\BaseController;
 use App\Models\Admin;
 use App\Events\WithdrawStatusUpdateEvent;
+use App\Models\Seller;
 use App\Models\SellerWallet;
 use App\Models\WithdrawRequest;
 use Illuminate\Support\Facades\DB;
@@ -244,6 +245,10 @@ class VendorController extends BaseController
         }
 
         $vendor = $this->vendorRepo->getFirstWhere(params: ['id' => $request['id']]);
+        if ($vendor?->status === Seller::MEMBER) {
+            ToastMagic::error(translate('this_account_belongs_to_a_person_without_a_shop_and_cannot_be_approved_as_a_seller'));
+            return back();
+        }
         $this->vendorRepo->update(id: $request['id'], data: ['status' => $request['status']]);
         if ($request['status'] == "approved") {
             ToastMagic::success(translate('Vendor_has_been_approved_successfully'));

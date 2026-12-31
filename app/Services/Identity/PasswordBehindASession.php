@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Auth;
 /** Under which password a session of the website or of the seller panel was opened: a keyed digest of the stored hash, kept in the session itself. */
 final class PasswordBehindASession
 {
-    private const GUARDS = ['customer', 'seller'];
+    private const GUARDS = ['customer', 'seller', 'member'];
 
     private const STAFF = 'seller_staff';
 

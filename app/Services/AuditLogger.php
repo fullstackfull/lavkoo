@@ -8,6 +8,7 @@ use App\Models\Admin;
 use App\Models\AuditLog;
 use App\Services\Audit\TrailSeal;
 use App\Services\Marketplace\SellerPrincipal;
+use App\Services\Profiles\Members\MemberPrincipal;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Storefront\LegalEntityRegistry;
 use App\Services\Storefront\StorefrontContext;
@@ -340,7 +341,8 @@ class AuditLogger
             return $this->fromPrincipal($principal);
         }
 
-        foreach (['seller', 'customer'] as $guard) {
+        // On the own page of a member the member acts, whoever else is signed in in this browser.
+        foreach (request()->attributes->has(MemberPrincipal::ON_THE_REQUEST) ? ['member'] : ['seller', 'customer', 'member'] as $guard) {
             $actor = $this->fromGuard($guard);
             if ($actor !== null) {
                 return $actor;

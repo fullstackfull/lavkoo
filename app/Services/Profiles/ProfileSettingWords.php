@@ -2,6 +2,7 @@
 
 namespace App\Services\Profiles;
 
+use App\Models\Profile\ProfileMember;
 use App\Models\Profile\PublicProfile;
 
 /** What the panel calls the settings of the profiles and what each may answer. */
@@ -11,11 +12,33 @@ final class ProfileSettingWords
     {
         return match ($group) {
             'system' => translate('profiles_in_this_shop'),
+            'door' => translate('people_look_after_their_own_page'),
             'directory' => translate('the_lists_of_people'),
             'show' => translate('what_is_shown_of_somebody'),
             'content' => translate('products_they_recommend'),
             'look' => translate('how_a_card_looks'),
             'limits' => translate('what_the_shop_allows'),
+        };
+    }
+
+    /** What a member may change, in the words of the person who reads it. */
+    public static function ability(string $ability): string
+    {
+        return match ($ability) {
+            'words' => translate('words_of_the_page'),
+            'pictures' => translate('pictures'),
+            'look' => translate('the_look'),
+            'goods' => translate('lists_of_products'),
+            default => $ability,
+        };
+    }
+
+    public static function memberState(string $state): string
+    {
+        return match ($state) {
+            ProfileMember::ACTIVE => translate('signs_in'),
+            ProfileMember::STOPPED => translate('may_not_come_in'),
+            default => translate('invited'),
         };
     }
 
@@ -25,6 +48,12 @@ final class ProfileSettingWords
             'system.on' => translate('the_profiles_are_on'),
             'system.web' => translate('shown_on_the_website'),
             'system.app' => translate('shown_in_the_app'),
+            'door.on' => translate('they_may_sign_in'),
+            'door.applications' => translate('take_people_from_the_applications_to_sell'),
+            'door.words' => translate('they_may_change_their_words'),
+            'door.pictures' => translate('they_may_change_their_pictures'),
+            'door.look' => translate('they_may_change_the_look'),
+            'door.goods' => translate('they_may_choose_their_products'),
             'directory.order' => translate('order_of_the_list'),
             'directory.per_page' => translate('how_many_on_a_page'),
             'directory.followers' => translate('the_number_of_followers'),

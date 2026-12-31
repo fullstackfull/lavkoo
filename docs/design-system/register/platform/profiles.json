@@ -1,4 +1,16 @@
 {
+    "resources/views/admin-views/profiles/compare.blade.php": {
+        "name": "Compare",
+        "kind": "page",
+        "forms": [
+            "admin.profiles.members.approve",
+            "admin.profiles.members.look"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "the page as it stands beside the page as it would be, with the yes and the way back, out of x-k parts"
+    },
     "resources/views/admin-views/profiles/create.blade.php": {
         "name": "Create",
         "kind": "page",
@@ -34,6 +46,19 @@
         "old look": 0,
         "state": "composed",
         "composed": "Everybody as a wall of cards, with who waits to be published in front"
+    },
+    "resources/views/admin-views/profiles/members.blade.php": {
+        "name": "Members",
+        "kind": "page",
+        "forms": [
+            "admin.profiles.members.allow",
+            "admin.profiles.members.applications",
+            "admin.profiles.members.invite"
+        ],
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "who looks after which page, who waits, and the way to invite somebody, out of x-k parts"
     },
     "resources/views/admin-views/profiles/settings.blade.php": {
         "name": "Settings",

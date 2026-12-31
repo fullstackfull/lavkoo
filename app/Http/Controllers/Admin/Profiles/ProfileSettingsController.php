@@ -8,6 +8,7 @@ use App\Models\Profile\ProfileSettingRevision;
 use App\Models\Profile\ProfileSettingSheet;
 use App\Models\Profile\ProfileType;
 use App\Models\Profile\PublicProfile;
+use App\Services\AdminService;
 use App\Services\Profiles\ProfileAddresses;
 use App\Services\Profiles\ProfileNames;
 use App\Services\Profiles\ProfileSettingRegistry;
@@ -23,7 +24,7 @@ use Illuminate\Support\Carbon;
 /** The settings of the profiles at one step (the shop, a type, one profile): written beside those in force, looked at, then put in force. */
 class ProfileSettingsController extends Controller
 {
-    public function __construct(private readonly ProfileSheets $sheets, private readonly ProfileSettings $settings)
+    public function __construct(private readonly ProfileSheets $sheets, private readonly ProfileSettings $settings, private readonly AdminService $admins)
     {
     }
 
@@ -46,6 +47,7 @@ class ProfileSettingsController extends Controller
             'groups' => collect(ProfileSettingRegistry::at($step))->groupBy('group', preserveKeys: true),
             'above' => fn (string $key): array => $this->above(key: $key, step: $step, type: $type),
             'allowed' => $this->settings->get('limits.cards'),
+            'maySwitch' => $this->mayTurnSwitches(),
             'history' => $sheet->exists ? $this->sheets->history($sheet) : collect(),
         ]);
     }
@@ -65,7 +67,9 @@ class ProfileSettingsController extends Controller
         if ($sheet->exists && $sheet->revision !== (int) $sent['seen']) {
             return $this->changedMeanwhile();
         }
-        $sheet = $this->sheets->keepDraft(sheet: $sheet, values: $sent['settings'] ?? [], by: auth('admin')->id(), publishAt: $plan);
+        $values = $sent['settings'] ?? [];
+        $values = $this->mayTurnSwitches() ? $values : ProfileSettingRegistry::withTheSwitchesOf(values: $values, live: $sheet->live);
+        $sheet = $this->sheets->keepDraft(sheet: $sheet, values: $values, by: auth('admin')->id(), publishAt: $plan);
 
         if ($sent['do'] === 'look') {
             return $this->look($sheet);
@@ -100,7 +104,7 @@ class ProfileSettingsController extends Controller
 
     public function goBack(int $revision): RedirectResponse
     {
-        $sheet = $this->sheets->goBackTo(ProfileSettingRevision::query()->findOrFail($revision), by: auth('admin')->id());
+        $sheet = $this->sheets->goBackTo(ProfileSettingRevision::query()->findOrFail($revision), by: auth('admin')->id(), mayTurnSwitches: $this->mayTurnSwitches());
         ToastMagic::success(translate('the_earlier_settings_are_in_force_again'));
 
         return redirect()->route('admin.profiles.settings.show', $this->address($sheet->scope, $sheet->scope_id));
@@ -166,6 +170,12 @@ class ProfileSettingsController extends Controller
     private function address(string $step, int $id): array
     {
         return $step === 'store' ? [] : ['step' => $step, 'id' => $id];
+    }
+
+    /** Whether the profiles are on, and whether their people may sign in, is a word of the master role alone. */
+    private function mayTurnSwitches(): bool
+    {
+        return $this->admins->isMasterAdmin(admin: auth('admin')->user());
     }
 
     private function changedMeanwhile(): RedirectResponse

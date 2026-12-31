@@ -927,6 +927,17 @@
         "type": "page"
     },
     {
+        "page_title": "their_own_changes",
+        "page_title_value": "their_own_changes",
+        "key": "YWRtaW4vcHJvZmlsZXMvbWVtYmVycw==",
+        "uri": "admin/profiles/members",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/profiles/members",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "people_and_shops",
         "page_title_value": "people_and_shops",
         "key": "YWRtaW4vcHJvZmlsZXM=",

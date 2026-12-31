@@ -16,6 +16,9 @@ final class ProfileSettingRegistry
         'product_showcase', 'video_profile', 'horizontal_compact', 'editorial', 'expandable', 'featured_campaign',
     ];
 
+    /** What turns the profiles or the way in on and off. Only the master role changes these. */
+    public const SWITCHES = ['system', 'door'];
+
     private const EVERY_STEP = self::SCOPES;
 
     /** @var array<string, array{type: string, default: mixed, scopes: list<string>, group: string, min?: int, max?: int, choices?: list<string>}> */
@@ -23,6 +26,14 @@ final class ProfileSettingRegistry
         'system.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'system'],
         'system.web' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'system'],
         'system.app' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'system'],
+
+        // The way in for a person who looks after the own page, and the most any of them may change there, whatever is written beside their name.
+        'door.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'door'],
+        'door.applications' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'door'],
+        'door.words' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => 'door'],
+        'door.pictures' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => 'door'],
+        'door.look' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => 'door'],
+        'door.goods' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => 'door'],
 
         'directory.order' => ['type' => 'choice', 'default' => 'manual', 'choices' => ['manual', 'newest', 'name'], 'scopes' => ['store', 'type'], 'group' => 'directory'],
         'directory.per_page' => ['type' => 'int', 'default' => 24, 'min' => 6, 'max' => 60, 'scopes' => ['store', 'type'], 'group' => 'directory'],
@@ -64,6 +75,20 @@ final class ProfileSettingRegistry
     public static function at(string $scope): array
     {
         return array_filter(self::KEYS, static fn (array $rule): bool => in_array($scope, $rule['scopes'], true));
+    }
+
+    /**
+     * What somebody without the master role may write: their values, with every switch as it stands now.
+     *
+     * @param array<array-key, mixed> $values
+     * @param array<string, mixed> $live
+     * @return array<array-key, mixed>
+     */
+    public static function withTheSwitchesOf(array $values, array $live): array
+    {
+        $switches = array_filter(self::KEYS, static fn (array $rule): bool => in_array($rule['group'], self::SWITCHES, true));
+
+        return array_diff_key($values, $switches) + array_intersect_key($live, $switches);
     }
 
     /**

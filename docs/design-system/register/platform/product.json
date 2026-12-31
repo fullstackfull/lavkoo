@@ -11,7 +11,7 @@
             "admin.products.store"
         ],
         "tables": 1,
-        "fields": 56,
+        "fields": 57,
         "uploads": 5,
         "old look": 0,
         "state": "composed",
@@ -164,7 +164,7 @@
             "admin.products.add"
         ],
         "tables": 1,
-        "fields": 56,
+        "fields": 57,
         "uploads": 5,
         "old look": 0,
         "state": "composed",

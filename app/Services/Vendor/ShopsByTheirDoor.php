@@ -48,7 +48,7 @@ final class ShopsByTheirDoor
     /** @return array{all: int, open: int, waiting: int, away: int, stopped: int, refused: int} */
     public static function count(): array
     {
-        $byStatus = Seller::query()->toBase()->selectRaw('status, COUNT(*) AS how_many')->groupBy('status')->pluck('how_many', 'status');
+        $byStatus = Seller::query()->whoSell()->toBase()->selectRaw('status, COUNT(*) AS how_many')->groupBy('status')->pluck('how_many', 'status');
         $away = self::narrow(sellers: Seller::query(), door: self::AWAY)->count();
 
         return [

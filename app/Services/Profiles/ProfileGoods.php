@@ -25,7 +25,7 @@ class ProfileGoods
     public function write(PublicProfile $profile, array $sent, ?ProfileCollection $list = null): ProfileCollection
     {
         $languages = ProfileForm::languages();
-        $words = array_map(static fn (array $one): array => array_map(static fn (mixed $word): ?string => trim(strip_tags((string) $word)) ?: null, Arr::only($one, ['title', 'intro'])), $sent['words'] ?? []);
+        $words = array_map(static fn (array $one): array => ProfileForm::texts($one, ['title', 'intro']), $sent['words'] ?? []);
 
         return DB::transaction(function () use ($profile, $sent, $list, $languages, $words): ProfileCollection {
             $before = $list?->products()->pluck('products.id')->all();

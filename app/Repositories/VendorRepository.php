@@ -21,7 +21,7 @@ class VendorRepository implements VendorRepositoryInterface
 
     public function getByStatusExcept(string $status, array $relations = [], int $paginateBy = DEFAULT_DATA_LIMIT): Collection|array|LengthAwarePaginator
     {
-        return $this->vendor->with($relations)->whereNotIn('status', [$status])->paginate($paginateBy);
+        return $this->vendor->whoSell()->with($relations)->whereNotIn('status', [$status])->paginate($paginateBy);
     }
 
 
@@ -64,7 +64,7 @@ class VendorRepository implements VendorRepositoryInterface
     {
         $door = Arr::pull($filters, 'door');
         // Every caller asks for the orders and the products to count them; no row of them is read, and loading them took half a second for 25 shops.
-        $query = $this->vendor->with(array_diff($relations, ['orders', 'product']))
+        $query = $this->vendor->whoSell()->with(array_diff($relations, ['orders', 'product']))
             ->where($filters)
             ->when(in_array($door, ShopsByTheirDoor::ALL, true), fn ($query) => ShopsByTheirDoor::narrow(sellers: $query, door: $door))
             ->when($searchValue, function ($query) use ($searchValue) {
@@ -99,7 +99,7 @@ class VendorRepository implements VendorRepositoryInterface
     }
     public function getCountForDashboard(?Carbon $startDate, ?Carbon $endDate): int
     {
-        return $this->vendor->when($startDate && $endDate, function ($query) use ($startDate, $endDate) {
+        return $this->vendor->whoSell()->when($startDate && $endDate, function ($query) use ($startDate, $endDate) {
             $query->whereBetween('created_at', [$startDate, $endDate]);
             })->count();
     }

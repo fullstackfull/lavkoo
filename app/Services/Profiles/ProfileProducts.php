@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Models\Profile\ProfileCollection;
 use App\Models\Profile\PublicProfile;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -19,17 +20,24 @@ class ProfileProducts
     {
     }
 
-    /** @return Collection<int, ProfileCollection> the lists of a profile that hold something to buy now */
-    public function collectionsOf(PublicProfile $profile): Collection
+    /**
+     * @param Collection<int, ProfileCollection>|null $written lists nobody else sees yet, for a look at them
+     * @return Collection<int, ProfileCollection> the lists of a profile that hold something to buy now
+     */
+    public function collectionsOf(PublicProfile $profile, ?Collection $written = null): Collection
     {
         $most = $this->settings->get('content.products_max', profile: $profile);
 
-        return $profile->collections()->where('is_shown', true)
-            ->with(['translations', 'products' => static fn ($products) => $products->active()->with(['clearanceSale' => static fn ($sale) => $sale->active()])->withCount('reviews')->withAvg('reviews', 'rating')])
-            ->get()
+        return ($written?->where('is_shown', true) ?? $profile->collections()->where('is_shown', true)->with(['translations', 'products' => self::onSale(...)])->get())
             ->each(static fn (ProfileCollection $list) => $list->setRelation('products', $list->products->take($most)))
             ->filter(static fn (ProfileCollection $list): bool => $list->products->isNotEmpty())
             ->values();
+    }
+
+    /** Goods that can be bought here now, with what their card shows. */
+    public static function onSale(Builder|Relation $products): Builder|Relation
+    {
+        return $products->active()->with(['clearanceSale' => static fn ($sale) => $sale->active()])->withCount('reviews')->withAvg('reviews', 'rating');
     }
 
     /**

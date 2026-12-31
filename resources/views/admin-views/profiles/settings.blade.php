@@ -27,10 +27,13 @@
             @csrf
             <input type="hidden" name="seen" value="{{ $sheet->revision ?? 0 }}">
             @foreach ($groups as $group => $keys)
-                <x-k.part :title="ProfileSettingWords::group($group)">
+                @php $__isLocked = !$maySwitch && in_array($group, \App\Services\Profiles\ProfileSettingRegistry::SWITCHES, true); @endphp
+                <x-k.part :title="ProfileSettingWords::group($group)" :lead="$__isLocked ? translate('only_the_main_administrator_changes_these') : ($group === 'door' ? translate('nothing_they_change_is_seen_before_you_approve_it') : null)">
+                    @if ($__isLocked)<fieldset disabled>@endif
                     @foreach ($keys as $key => $rule)
                         @include('admin-views.profiles._setting', ['above' => $above($key), 'value' => old('settings', $values)[$key] ?? null])
                     @endforeach
+                    @if ($__isLocked)</fieldset>@endif
                 </x-k.part>
             @endforeach
             <x-k.part :title="translate('put_it_in_force_later')">
@@ -44,7 +47,7 @@
         </form>
 
         @if ($history->isNotEmpty())
-            <x-k.pane :title="translate('earlier_settings')" class="k-people__history">
+            <x-k.pane :title="translate('earlier_settings')" class="k-people__room k-people__history">
                 <ol>
                     @foreach ($history as $revision)
                         <li>
