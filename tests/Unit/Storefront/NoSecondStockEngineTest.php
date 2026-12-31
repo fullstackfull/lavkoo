@@ -39,6 +39,10 @@ class NoSecondStockEngineTest extends TestCase
         'database/migrations/2026_11_07_100000_create_operational_cost_tables.php' => 'cost layers and their consumption, which value units rather than count them',
         'database/migrations/2026_11_07_100100_create_sales_channel_tables.php' => 'a marketplace order line and what a listing was last shown',
         'database/migrations/2026_11_07_100200_create_inventory_and_routing_tables.php' => 'the location balances, reservations and routing of the existing engine, which C-05 and C-06 extend rather than replace',
+        'database/migrations/2027_04_03_100100_create_checkout_holds_table.php' => 'the units somebody is paying for right now, kept for them for some minutes; the store figure stays on the product row',
+        'database/migrations/2027_05_04_100000_give_people_a_commission_and_books_of_their_own.php' => 'the quantity of the order line somebody earned by, which is a copy of that line and not a shelf',
+        'database/migrations/2027_05_13_100100_let_the_batches_follow_the_stock.php' => 'every unit that went into or out of a batch, a movement that follows the one of the shelf',
+        'database/migrations/2027_05_14_100100_say_what_lies_in_a_parcel.php' => 'how many units of an order line lie in a parcel, which left the shelf already',
         'Modules/TaxModule/database/migrations/2025_05_26_121656_create_order_taxes_table.php' => 'the quantity an order line was taxed on, which is a copy of that line and not a shelf',
     ];
 
@@ -67,6 +71,15 @@ class NoSecondStockEngineTest extends TestCase
      */
     private const MENTIONS_THE_STOCK_FIGURE = [
         'app/Services/Storefront/ProductPageSignalsService.php' => 'READS it: a physical product with none left is shown as out of stock',
+        'app/Services/Storefront/ComparedProducts.php' => 'READS it: says whether each compared product can be bought now',
+        'app/Services/Catalog/CostOfTheGoods.php' => 'READS it: how many stood on the shelf when an order to a supplier came in, to work out what one costs on average',
+        'app/Services/Catalog/LowShelves.php' => 'READS it: keeps which products are running low, with how many were left',
+        'app/Services/Catalog/ReorderPoint.php' => 'READS it: compares the shelf with the figure below which a product is ordered again',
+        'app/Services/Catalog/Sheets/FullSheet.php' => 'READS it: writes the count of each product into the sheet a merchant takes out',
+        'app/Services/Catalog/Sheets/LineAgainstItsProduct.php' => 'READS the CELL of that name and compares it with what is counted; it writes no product row',
+        'app/Services/Catalog/Sheets/ReadingOfASheet.php' => 'READS the CELL of that name, of a sheet that was sent; it touches no row',
+        'app/Services/Catalog/Works/PiecesOfAProduct.php' => 'READS it, and hands every change to the one engine, InventoryService::adjust(), which writes its line in the ledger',
+        'app/Services/Catalog/Works/WorkOnASheet.php' => 'READS the CELL of that name: the change goes through PiecesOfAProduct, and what a new product starts with is recorded by InventoryService as an import is',
         'app/Services/Catalog/ProductCopyToCountry.php' => 'WRITES zero into a NEW country row, which is the row-per-country design itself: stock belongs to one country and is not copied',
         'app/Services/Catalog/ProductSheet.php' => 'NEITHER: an example figure in the sheet a merchant downloads to fill in; it touches no row',
         'app/Services/Catalog/ProductShelf.php' => 'READS it: counts and filters the products that are plenty, low or sold out, for the head of the list',

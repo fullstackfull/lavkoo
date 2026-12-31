@@ -74,6 +74,7 @@ class HarnessMoneyColumnsMatchProductionTest extends TestCase
     private const NOT_AN_AMOUNT = [
         'address_cities.latitude', 'address_cities.longitude', 'ai_settings.temperature',
         'coupons.shop_share_percent', 'discount_agreements.shop_percent', 'order_discount_shares.shop_percent',
+        'legal_entity_commission_invoices.tax_percent', 'profile_commission_lines.share_percent', 'profile_commission_rules.percent', 'profile_order_credits.share_percent',
     ];
 
     /** What a trait writes in a comment to say that a narrower declaration models an earlier state on purpose. */

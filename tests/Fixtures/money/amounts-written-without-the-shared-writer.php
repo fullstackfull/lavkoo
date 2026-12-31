@@ -71,10 +71,10 @@ return [
                 '$orderTransaction[\'order_amount\'] > 0 ? round(min(1, max(0, $tax / $orderTransaction[\'order_amount\'])) * 100, 1) : 0',
             ],
             'resources/views/admin-views/deal/clearance-sale/partials/_product-add-list.blade.php' => [
-                '$clearanceProduct->discount_amount',
+                'percentInFigures(figure: $clearanceProduct->discount_amount)',
             ],
             'resources/views/admin-views/vendor/partials/_clearance.blade.php' => [
-                '$clearanceConfig?->discount_amount',
+                'percentInFigures(figure: $clearanceConfig?->discount_amount)',
             ],
             'resources/views/admin-views/vendor/view/clearance_sale.blade.php' => [
                 '$clearanceProduct->discount_amount. \' %\'',
@@ -83,7 +83,7 @@ return [
                 '$order->total_refund_amount !== null && $order->total_order_amount > 0 ? number_format(($order->total_refund_amount / $order->total_order_amount) * 100, 2) . \'%\' : \'0%\'',
             ],
             'resources/views/vendor-views/promotion/clearance-sale/partials/_product-add-list.blade.php' => [
-                '$clearanceProduct->discount_amount',
+                'percentInFigures(figure: $clearanceProduct->discount_amount)',
             ],
             'resources/views/vendor-views/promotion/clearance-sale/partials/_the-sign.blade.php' => [
                 '$clearanceConfig?->discount_amount ?? 0',
@@ -251,18 +251,19 @@ return [
             ],
         ],
         'the text a provider of payments or parcels asks for' => [
-            'app/Http/Controllers/Admin/Order/DeliverySyriaDispatchController.php' => [
-                'number_format($estimate, 2, \'.\', \'\')',
-                'number_format($estimate, 2, \'.\', \'\')',
-                'number_format($estimate, 2, \'.\', \'\')',
-            ],
-            'app/Utils/OrderManager.php' => [
-                'number_format($deliveryCost, 2, \'.\', \'\')',
-                'number_format($deliveryCost, 2, \'.\', \'\')',
+            'app/Services/DeliverySyria/ParcelOfAnOrder.php' => [
                 'number_format($deliveryCost, 2, \'.\', \'\')',
             ],
             'resources/views/payment/senang-pay.blade.php' => [
                 'number_format(\\App\\Services\\Payments\\CurrencyMinorUnit::inWholeUnits( amount: $payment_data->payment_amount, currencyCode: $payment_data->currency_code, ), 2, \'.\', \'\')',
+            ],
+        ],
+        'a cell of a sheet of products, whatever its column holds, as the sheet has it and without a currency of its own' => [
+            'app/Services/Catalog/Sheets/ReadingOfASheet.php' => [
+                'number_format($cell, 6, \'.\', \'\')',
+            ],
+            'resources/views/admin-views/product/partials/_sheet.blade.php' => [
+                'number_format($cell, 3)',
             ],
         ],
         'a rating' => [
