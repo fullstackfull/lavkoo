@@ -53,7 +53,10 @@ final class AddressNotFound
      * `StorefrontPathPrefix::NOT_A_VISITOR_PAGE` already keeps -- would be a different feature from the one this screen offers, and the
      * screen an operator deletes rows from is where that is decided.
      */
-    private const NEVER_RECORDED = ['storage/', 'public/', 'vendor/', 'resources/', 'favicon.ico', 'undefined', 'new-notification'];
+    private const NEVER_RECORDED = ['storage/', 'public/', 'vendor/', 'resources/', 'favicon.ico', 'undefined', 'new-notification', self::OF_THE_PLATFORM_APP];
+
+    /** The programming interface of the platform's own app. While it is switched off it answers as an address that is not there, and reads nothing to say so. */
+    private const OF_THE_PLATFORM_APP = 'api/platform-admin/';
 
     /**
      * What a scanner asks every shop on the internet for: the doors of other programs, and the files somebody forgot. Nobody follows a link to them. An
@@ -82,12 +85,12 @@ final class AddressNotFound
      */
     public function answer(Request $request, int $statusCode): ?RedirectResponse
     {
-        if (!$this->isRecorded() || !$this->tableIsThere()) {
+        if (!$this->isWorthRecording(path: $request->path()) || !$this->isRecorded() || !$this->tableIsThere()) {
             return null;
         }
 
         $address = $this->record(request: $request, statusCode: $statusCode);
-        $sendThemTo = (string) ($address?->redirect_url ?? '');
+        $sendThemTo = (string) ($address->redirect_url ?? '');
 
         return $sendThemTo === ''
             ? null
@@ -95,7 +98,7 @@ final class AddressNotFound
     }
 
     /**
-     * Records the hit and answers the row it was counted on, or null for an address this platform does not log.
+     * Records the hit and answers the row it was counted on.
      *
      * Three reads of one table, each of which has to know the market, and any one of them left out keeps the fault: the row is LOOKED UP in
      * the market, so `/offers` not found in Kuwait is a row of its own rather than Saudi Arabia's; the hit is counted on THAT ROW BY ITS KEY,
@@ -103,12 +106,8 @@ final class AddressNotFound
      * market, which is what lets the lookup find it again instead of writing a second row on the next hit. While storefronts are off, or
      * before the column exists, all three are the queries this platform has always made.
      */
-    private function record(Request $request, int $statusCode): ?ErrorLogs
+    private function record(Request $request, int $statusCode): ErrorLogs
     {
-        if (!$this->isWorthRecording(path: $request->path())) {
-            return null;
-        }
-
         $market = $this->marketItWasAskedIn(request: $request);
         // A carrier that can be given only an address has its secret in it, and what is written here is read on a page.
         $address = preg_replace('~(/fulfillment-webhooks/[^/?]+/)[^/?]+~', '$1***', $request->fullUrl());

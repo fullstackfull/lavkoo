@@ -122,7 +122,7 @@
                     <ol class="k-story">
                         @foreach ($changes as $line)
                             <x-k.moment :name="sideBySide([translate('phone_line_' . str_replace('.', '_', $line->action)), $people->first(static fn (array $one): bool => $one['admin']->id === $line->admin_id)['admin']->name ?? '#' . $line->admin_id])"
-                                        :when="$line->created_at->translatedFormat('j F Y, H:i')"
+                                        :when="dateForItsReaders(date: $line->created_at, format: 'j F Y, H:i')"
                                         :state="$line->action === 'mfa.confirm_failed' ? 'bad' : null">
                                 {{ ($line->context['source'] ?? null) === 'panel' ? translate('on_this_page') : translate('on_the_server') }}
                             </x-k.moment>

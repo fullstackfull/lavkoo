@@ -18,7 +18,7 @@
     <x-k.facts class="k-phones__facts" :items="[
         [translate('markets'), $its === null ? translate('every_market') : implode($comma, array_map(StorefrontChoice::nameOf(...), $its))],
         [translate('keys'), count($keys) . ': ' . implode($comma, array_map(PhoneKeys::nameOf(...), array_slice($keys, 0, 4))) . (count($keys) > 4 ? ' …' : '')],
-        [translate('the_last_day'), $grant->expires_at?->translatedFormat('j F Y') ?? translate('no_end')],
+        [translate('the_last_day'), dateForItsReaders(date: $grant->expires_at, format: 'j F Y') ?: translate('no_end')],
         [translate('second_factor'), sideBySide([translate($factorSays), $factor === 'active' ? translate('recovery_codes_left') . ': ' . $codes_left : null])],
         [translate('phones_signed_in'), $sessions],
     ]" />
