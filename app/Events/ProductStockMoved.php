@@ -2,6 +2,7 @@
 
 namespace App\Events;
 
+use App\Models\Product;
 use App\Services\Marketplace\Batches\BatchesFollowTheStock;
 use App\Services\Marketplace\Batches\StockCause;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +15,12 @@ final readonly class ProductStockMoved
 {
     public function __construct(public int $productId, public int $before, public int $after)
     {
+    }
+
+    /** The product as it stands after the move, read once for everybody who hears of it. */
+    public function product(): ?Product
+    {
+        return once(fn (): ?Product => Product::withoutGlobalScopes()->find($this->productId));
     }
 
     /** Said inside the transaction that moved the shelf and after it did, so that the batches move with it or not at all. */

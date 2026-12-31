@@ -42,7 +42,7 @@ final class TellTheSellersSystem
         }
 
         try {
-            $product = Product::withoutGlobalScopes()->find($moved->productId);
+            $product = $moved->product();
             if ($product !== null && $product->added_by === 'seller' && $this->dispatcher->isAwaited(sellerId: $product->user_id, event: 'product.stock_low')) {
                 $this->shelfWentDown(product: $product, before: $moved->before, after: $moved->after);
             }

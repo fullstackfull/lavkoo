@@ -197,6 +197,12 @@ class ChannelOrderSingleCompanyTest extends DispatchTestCase
      * **Lowered by nine on a real engine and by eighteen on SQLite when a process came to ask for a column once**: nine of its questions had been asked before in the
      * same order, whether a column of the reservations, the mappings, the events or the source policies is there.
      *
+     * **Raised by one on a real engine and by two on SQLite when a line of the audit trail came to carry a seal**: the writer reads which columns `audit_logs` has,
+     * once in a process.
+     *
+     * **Lowered by nineteen on a real engine and by twenty-six on SQLite when the outbox of the stock came to ask once whether the module's tables are there**: it
+     * asked for all of them with every event it wrote.
+     *
      * The figure is pinned rather than relaxed so that the NEXT change to this path has to be read by somebody. If it rises again, find
      * out which read was added before changing the number.
      */
@@ -206,7 +212,7 @@ class ChannelOrderSingleCompanyTest extends DispatchTestCase
 
         $queries = $this->queriesOf(fn () => $this->dispatcher()->dispatch($mapping));
 
-        $this->assertSame(in_array(DB::getDriverName(), ['mysql', 'mariadb'], true) ? 81 : 93, $queries);
+        $this->assertSame(in_array(DB::getDriverName(), ['mysql', 'mariadb'], true) ? 63 : 69, $queries);
         $this->assertSame(1, DB::table('orders')->count());
     }
 }
