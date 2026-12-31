@@ -357,3 +357,20 @@ body.v2-active .k-tabletop .spartan_item_wrapper .file_upload { display: grid !i
 @media (max-width: 1300px) { .k-office { display: flex; overflow-x: auto; scrollbar-width: none; a { flex: 0 0 108px; } } }
 @media (max-width: 900px) { .k-person { grid-template-columns: minmax(0, 1fr); gap: 22px; } .k-person__card { grid-template-columns: 92px minmax(0, 1fr); justify-items: start; gap: 0 16px; text-align: start; .k-avatar { grid-row: 1 / 5; width: 92px; height: 110px; margin: 0; border-radius: 46px 46px 12px 12px; font-size: 24px; } h2 { align-self: end; } ul, small { grid-column: 1 / -1; } .k-worksin { justify-content: flex-start; } } }
 @media (max-width: 600px) { .k-office { display: flex; gap: 2px; margin-inline: -4px; padding: 16px 10px 10px; overflow-x: auto; scrollbar-width: none; a { flex: none; width: 106px; } } .k-staff__roles { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -10px; padding-inline: 10px; a { flex: none; } } .k-staff__ask .k-search { max-width: none; } .k-nameplate { gap: 6px 10px; .k-nameplate__reach .is-mail { display: none; } } }
+
+// ---- who may manage the shop from the phone
+.k-phones { display: grid; gap: 14px; margin: 0 0 26px; padding: 0; list-style: none; }
+.k-phones__one { display: grid; grid-template-columns: auto minmax(180px, 1fr) minmax(0, 2.4fr) auto; align-items: start; gap: 14px 22px; margin: 0; padding: 22px 24px; &.is-off .k-avatar { filter: grayscale(1); opacity: .6; } }
+.k-phones__facts { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.k-phones__trail { padding: 22px 24px; .k-story { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 4px 24px; margin-top: 14px; } .k-story > li::before, .k-story > li::after { display: none; } }
+.k-phones__who { display: grid; justify-items: start; gap: 4px; min-width: 0; h2 { margin: 0; font-size: 18px; font-weight: 700; } p { margin: 0 0 4px; font-size: 13.5px; color: var(--p-text-2); overflow-wrap: anywhere; } }
+.k-phones__does { display: grid; justify-items: stretch; gap: 8px; min-width: 190px; form { margin: 0; } .k-btn { width: 100%; justify-content: center; } }
+.k-phones__code { display: grid; gap: 6px; .k-row { flex-wrap: nowrap; gap: 8px; } .form-control { max-width: 160px; font-size: 17px; letter-spacing: .08em; } .k-btn { width: auto; } }
+.k-phonekeys__markets { display: flex; flex-wrap: wrap; gap: 0 26px; margin: 14px 0 0; padding: 0; border: 0; legend { margin: 0 0 2px; font-size: 14px; font-weight: 600; } }
+.k-right__act { color: var(--p-sand-text) !important; }
+.k-newfactor { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.k-newfactor > .k-pane { padding: 22px 24px; }
+.k-newfactor__picture { width: 232px; padding: 12px; border-radius: 16px; background: #fff; svg { display: block; width: 100%; height: auto; } }
+.k-newfactor__secret { display: block; margin-top: 6px; font-size: 16px; line-height: 1.8; color: var(--p-text); overflow-wrap: anywhere; user-select: all; }
+.k-newfactor__codes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin: 0; padding: 0; list-style: none; code { font-size: 14.5px; color: var(--p-text); user-select: all; } }
+@media (max-width: 1100px) { .k-phones__facts { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .k-phones__one { grid-template-columns: auto minmax(0, 1fr); .k-phones__facts, .k-phones__does { grid-column: 1 / -1; } } .k-phones__does { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); } .k-newfactor { grid-template-columns: minmax(0, 1fr); } }

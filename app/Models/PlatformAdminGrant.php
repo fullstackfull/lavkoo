@@ -299,6 +299,21 @@ class PlatformAdminGrant extends Model
     /** Bringing an earlier version of a market's theme back, as a new draft. (F-048) */
     public const CAPABILITY_THEME_RESTORATION = 'theme_restoration';
 
+    /** Mark an order delivered, with the panel's own action. Its money must have been confirmed before, unless it is paid at the door (SEL-04, 2026-12-31). */
+    public const CAPABILITY_ORDER_DELIVERY = 'order_delivery';
+
+    /** Cancel an order, with the panel's own action and what it gives back. */
+    public const CAPABILITY_ORDER_CANCELLATION = 'order_cancellation';
+
+    /** Say which rider of the market carries an order. */
+    public const CAPABILITY_RIDER_APPOINTMENT = 'rider_appointment';
+
+    /** Read what a customer wrote about a transfer, and say that the money came or did not. */
+    public const CAPABILITY_OFFLINE_PAYMENTS = 'offline_payments';
+
+    /** Read what a customer wrote to the help desk, and answer it. */
+    public const CAPABILITY_CUSTOMER_ANSWERS = 'customer_answers';
+
     /** What still stands between a market and being sold in, read from the same checks that open one. A read, and it opens nothing (F-036). */
     public const CAPABILITY_MARKET_READINESS = 'market_readiness';
 
@@ -347,6 +362,19 @@ class PlatformAdminGrant extends Model
         self::CAPABILITY_THEME_VERSIONS,
         self::CAPABILITY_THEME_PUBLICATION,
         self::CAPABILITY_THEME_RESTORATION,
+        ...self::CAPABILITIES_THAT_SETTLE,
+    ];
+
+    /**
+     * The five acts the owner allowed from the phone after the daily management: each settles something or speaks to a customer, and each is a permission of its own. They are
+     * held by no grant that does not name them, like everything else of this class.
+     */
+    public const CAPABILITIES_THAT_SETTLE = [
+        self::CAPABILITY_ORDER_DELIVERY,
+        self::CAPABILITY_ORDER_CANCELLATION,
+        self::CAPABILITY_RIDER_APPOINTMENT,
+        self::CAPABILITY_OFFLINE_PAYMENTS,
+        self::CAPABILITY_CUSTOMER_ANSWERS,
     ];
 
     /**

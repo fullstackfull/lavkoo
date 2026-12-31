@@ -1156,6 +1156,11 @@ return [
     'platform_admin' => [
         'enabled' => filter_var(env('GCC_PLATFORM_ADMIN_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
 
+        // Whether the main administrator may give access and enrol a second factor on the page of the panel (Settings > the management app). Off by default, and off is the
+        // platform of before: the page is read, access is withdrawn there, and it is given only by `gcc:platform-admin:grant` on the server. On, the page gives it through the
+        // same service, after the administrator's own password, and the line of the trail names them (App\Services\PlatformAdmin\PhoneAccessOfThePanel).
+        'access_from_the_panel' => filter_var(env('GCC_PLATFORM_ADMIN_ACCESS_FROM_PANEL', false), FILTER_VALIDATE_BOOLEAN),
+
         // How long a token lives. A value below 1 means the default of 480; whatever is configured, 1440 (one day) is the most a token can live.
         'token_ttl_minutes' => (int) env('GCC_PLATFORM_ADMIN_TOKEN_TTL_MINUTES', 480),
 

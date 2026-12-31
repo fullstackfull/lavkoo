@@ -9,8 +9,9 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Making, narrowing and ending the right to use the platform admin API. It is called only by the console commands an operator runs on the
- * server: nothing a request can reach creates or widens a grant. Every change is audited.
+ * Making, narrowing and ending the right to use the platform admin API. It is called by the console commands an operator runs on the
+ * server, and by the page of the panel that only the main administrator opens and that ships switched off ({@see PhoneAccessOfThePanel}): nothing of the platform
+ * admin API itself creates or widens a grant. Every change is audited with who made it.
  */
 final class PlatformAdminGrantService
 {
@@ -32,6 +33,7 @@ final class PlatformAdminGrantService
      * @param list<string>|null $capabilities the names as the operator typed them, or null for every capability that exists
      * @param CarbonInterface|null $expiresAt the moment the grant ends, or null for no end
      * @param string|null $ownerApproval where the owner's approval of a level above monitoring is written, which goes on the audit line of the grant
+     * @param PanelOperator|null $operator the administrator who did it in the panel, or null for a command on the server
      *
      * @throws PlatformAdminGrantRefusedException
      */
@@ -42,6 +44,7 @@ final class PlatformAdminGrantService
         ?array $capabilities = null,
         ?CarbonInterface $expiresAt = null,
         ?string $ownerApproval = null,
+        ?PanelOperator $operator = null,
     ): PlatformAdminGrant {
         $admin = $this->activeAdminOf(adminId: $adminId);
         $this->requireKnownLevel(level: $level);
@@ -58,6 +61,7 @@ final class PlatformAdminGrantService
                 capabilities: $included,
                 expiresAt: $expiresAt,
                 ownerApproval: $approval,
+                operator: $operator,
             ),
             attempts: PlatformAdminAudit::DEADLOCK_ATTEMPTS,
         );
@@ -70,9 +74,9 @@ final class PlatformAdminGrantService
      *
      * @throws PlatformAdminGrantRefusedException
      */
-    public function revoke(int $adminId): array
+    public function revoke(int $adminId, ?PanelOperator $operator = null): array
     {
-        return DB::transaction(function () use ($adminId): array {
+        return DB::transaction(function () use ($adminId, $operator): array {
             $grant = $this->lockedGrantOf(adminId: $adminId);
 
             if ($grant === null) {
@@ -86,18 +90,18 @@ final class PlatformAdminGrantService
 
             $result = ['tokens_revoked' => $this->tokens->revokeAllFor(adminId: $adminId), 'already_revoked' => $alreadyRevoked];
             $this->challenges->endAllFor(adminId: $adminId);
-            $this->audit->record(action: 'grant.revoked', adminId: $adminId, context: ConsoleOperator::auditContext(extra: $result));
+            $this->audit->record(action: 'grant.revoked', adminId: $adminId, context: PanelOperator::contextOf(operator: $operator, extra: $result));
 
             return $result;
         }, attempts: PlatformAdminAudit::DEADLOCK_ATTEMPTS);
     }
 
     /** Ends every session of the admin and leaves the grant, so the admin can sign in again. Returns how many sessions it ended. */
-    public function revokeTokens(int $adminId): int
+    public function revokeTokens(int $adminId, ?PanelOperator $operator = null): int
     {
         $revoked = $this->tokens->revokeAllFor(adminId: $adminId);
         $this->challenges->endAllFor(adminId: $adminId);
-        $this->audit->record(action: 'tokens.revoked', adminId: $adminId, context: ConsoleOperator::auditContext(extra: ['tokens_revoked' => $revoked]));
+        $this->audit->record(action: 'tokens.revoked', adminId: $adminId, context: PanelOperator::contextOf(operator: $operator, extra: ['tokens_revoked' => $revoked]));
 
         return $revoked;
     }
@@ -118,6 +122,7 @@ final class PlatformAdminGrantService
         ?array $capabilities,
         ?CarbonInterface $expiresAt,
         ?string $ownerApproval,
+        ?PanelOperator $operator,
     ): PlatformAdminGrant {
         $adminId = (int) $admin->getKey();
         $grant = $this->lockedGrantOf(adminId: $adminId);
@@ -133,7 +138,7 @@ final class PlatformAdminGrantService
             'capabilities' => $capabilities,
             'expires_at' => $expiresAt,
             'revoked_at' => null,
-        ]);
+        ] + ($operator === null ? [] : ['granted_by' => $operator->adminId]));
         if (!$grant->exists || $reactivating || $replacedRow) {
             $grant->granted_at = now();
         }
@@ -151,7 +156,7 @@ final class PlatformAdminGrantService
             $context['replaced_admin_row'] = true;
         }
 
-        $this->audit->record(action: $this->actionOf(grant: $before === null ? null : $grant, reactivating: $reactivating), adminId: $adminId, context: ConsoleOperator::auditContext(extra: $context));
+        $this->audit->record(action: $this->actionOf(grant: $before === null ? null : $grant, reactivating: $reactivating), adminId: $adminId, context: PanelOperator::contextOf(operator: $operator, extra: $context));
 
         return $grant;
     }

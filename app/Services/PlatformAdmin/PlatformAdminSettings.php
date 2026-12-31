@@ -94,6 +94,12 @@ final class PlatformAdminSettings
         return config('gcc.platform_admin.enabled') === true;
     }
 
+    /** Whether the page of the panel may give access and enrol a second factor. Withdrawing there is never switched off. */
+    public function accessFromThePanel(): bool
+    {
+        return config('gcc.platform_admin.access_from_the_panel') === true;
+    }
+
     /**
      * Whether a sign-in takes the second factor. It fails closed: only a real boolean false, or the text of one that an environment file can hold
      * (`false`, `0`, `off`, `no`, in any case), switches it off; a typo, a blank value or a missing entry is on.
