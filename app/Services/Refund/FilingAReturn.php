@@ -12,6 +12,7 @@ use App\Services\Loyalty\TheOrdersLoyaltyReward;
 use App\Services\Loyalty\WhenARefundWouldTakePointsBelowZero;
 use App\Services\Storefront\RefundOrderMoney;
 use App\Services\Wallet\MarketBalanceReader;
+use App\User as GuardUser;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 
@@ -36,11 +37,11 @@ final class FilingAReturn
     /**
      * @param array{refund_reason?: ?string, reason_code?: ?string, quantity?: int|string|null, wanted?: ?string, wanted_variant?: ?string} $asked
      * @param list<UploadedFile> $images
-     * @param User|null $customer nobody for a guest, who has neither points nor a wallet
+     * @param User|GuardUser|null $customer nobody for a guest, who has neither points nor a wallet
      *
      * @throws ReturnNotTaken
      */
-    public function file(OrderDetail $line, ?User $customer, array $asked, array $images = []): RefundRequest
+    public function file(OrderDetail $line, User|GuardUser|null $customer, array $asked, array $images = []): RefundRequest
     {
         $quantity = $this->quantityOf(line: $line, asked: $asked);
         $this->refuseWherePointsAreSpent(line: $line, customer: $customer, quantity: $quantity);
@@ -143,7 +144,7 @@ final class FilingAReturn
         return ['wanted' => ExchangeOfAReturn::ANOTHER_ONE, 'wanted_variant' => $variant];
     }
 
-    private function refuseWherePointsAreSpent(OrderDetail $line, ?User $customer, ?int $quantity): void
+    private function refuseWherePointsAreSpent(OrderDetail $line, User|GuardUser|null $customer, ?int $quantity): void
     {
         $ofTheLine = $this->reward->pointsOfTheLine($this->reward->rowForOrderLine($line->id));
         $wanted = $quantity === null || $ofTheLine <= 0 ? $ofTheLine : ceil($ofTheLine * $quantity / max(1, (int) $line->qty));
