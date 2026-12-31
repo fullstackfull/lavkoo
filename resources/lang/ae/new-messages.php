@@ -31498,7 +31498,7 @@ return [
 	'in_your_basket' => 'في السلة',
 	'to_the_basket' => 'إلى السلة',
 	'your_order_is_with_the_shop' => 'طلبك مع :shop',
-	'the_seller_is_the_shop_and_not_somebody' => 'البائع هو المتجر، وليس :name.',
+	'each_product_names_its_seller_and_not_somebody' => 'اسم البائع مكتوب عند كل منتج، وليس :name.',
 	'the_way_back' => 'طريق العودة',
 	'back_to_the_shop_of' => 'العودة إلى متجر',
 	'the_shop_of_somebody' => 'متجر :name',

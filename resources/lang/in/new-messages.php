@@ -13771,7 +13771,7 @@ return [
 	'in_your_basket' => 'आपकी टोकरी में',
 	'to_the_basket' => 'टोकरी पर जाएँ',
 	'your_order_is_with_the_shop' => 'आपका ऑर्डर :shop के साथ है',
-	'the_seller_is_the_shop_and_not_somebody' => 'विक्रेता दुकान है, :name नहीं।',
+	'each_product_names_its_seller_and_not_somebody' => 'हर उत्पाद पर विक्रेता का नाम लिखा है। :name यहाँ नहीं बेचते।',
 	'the_way_back' => 'वापसी का रास्ता',
 	'back_to_the_shop_of' => 'वापस दुकान पर:',
 	'the_shop_of_somebody' => ':name की दुकान',

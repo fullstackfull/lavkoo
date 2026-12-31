@@ -17201,7 +17201,7 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 17176 | المتجر الرئيسي | The whole shop | the website | `to_the_whole_shop` (sa, ae, ks) | | |
 | 17177 | ابحث في هذا المتجر | Search this shop | the website | `search_in_this_small_shop` (sa, ae, ks) | | |
 | 17178 | طلبك مع :shop | Your order is with :shop | the website | `your_order_is_with_the_shop` (sa, ae, ks) | | |
-| 17179 | البائع هو المتجر، وليس :name. | The seller is the shop, not :name. | the website | `the_seller_is_the_shop_and_not_somebody` (sa, ae, ks) | | |
+| 17179 | اسم البائع مكتوب عند كل منتج، وليس :name. | Each product names its seller. :name does not sell here. | the website | `each_product_names_its_seller_and_not_somebody` (sa, ae, ks) | | |
 | 17180 | طريق العودة | The way back | a name put together in code | `the_way_back` (sa, ae, ks) | | |
 | 17181 | العودة إلى متجر | Back to the shop of | the website | `back_to_the_shop_of` (sa, ae, ks) | | |
 | 17182 | متجر :name | The shop of :name | the website | `the_shop_of_somebody` (sa, ae, ks) | | |
