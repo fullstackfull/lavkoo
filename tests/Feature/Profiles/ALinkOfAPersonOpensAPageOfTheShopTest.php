@@ -212,7 +212,7 @@ class ALinkOfAPersonOpensAPageOfTheShopTest extends ProfilesOfTheWholeShopTestCa
 
     public function test_the_administration_gives_a_coupon_reads_every_figure_and_takes_the_orders_along(): void
     {
-        DB::table('coupons')->update(['added_by' => 'admin', 'status' => 1, 'expire_date' => now()->addMonth()]);
+        DB::table('coupons')->update(['added_by' => 'admin', 'status' => 1, 'expire_date' => now()->addMonth(), 'storefront_country' => 'AE']);
         $coupon = DB::table('coupons')->first();
         $before = (array) $coupon;
         $this->orders(3);
@@ -234,6 +234,7 @@ class ALinkOfAPersonOpensAPageOfTheShopTest extends ProfilesOfTheWholeShopTestCa
 
         $this->asTheOwner()->post(route('admin.profiles.links.take-coupon', [$this->page, $this->page->coupons()->sole()->id]))->assertRedirect();
         $this->assertSame(0, $this->page->coupons()->count());
+        $this->assertSame(['AE', 'AE'], DB::table('audit_logs')->whereIn('action', ['profile.coupon_given', 'profile.coupon_taken'])->pluck('storefront_country')->all());
         $this->assertSame(3, DB::table('profile_order_credits')->count());
     }
 

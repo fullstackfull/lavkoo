@@ -33,7 +33,7 @@ class ProfileCoupons
         $coupon = $this->ofTheShop()->find($couponId) ?? throw new ProfileRefusedException(translate('choose_a_coupon_that_belongs_to_nobody_yet'));
         DB::transaction(function () use ($profile, $coupon, $by): void {
             $profile->coupons()->create(['coupon_id' => $coupon->id, 'created_by' => $by]);
-            $this->audit->recordOrFail(action: 'profile.coupon_given', subject: $profile, before: [], after: ['coupon' => $coupon->code]);
+            $this->audit->recordOrFail(action: 'profile.coupon_given', subject: $profile, before: [], after: ['coupon' => $coupon->code], country: $coupon->storefront_country ?? null);
         });
     }
 
@@ -41,7 +41,7 @@ class ProfileCoupons
     public function take(ProfileCoupon $given, PublicProfile $profile): void
     {
         DB::transaction(function () use ($given, $profile): void {
-            $this->audit->recordOrFail(action: 'profile.coupon_taken', subject: $profile, before: ['coupon' => $given->coupon?->code ?? $given->coupon_id], after: []);
+            $this->audit->recordOrFail(action: 'profile.coupon_taken', subject: $profile, before: ['coupon' => $given->coupon?->code ?? $given->coupon_id], after: [], country: $given->coupon?->storefront_country);
             $given->delete();
         });
     }

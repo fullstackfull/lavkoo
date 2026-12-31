@@ -67,11 +67,24 @@ class EveryRequiredAuditLineNamesItsMarketTest extends TestCase
      * market that operation belongs to is not in hand at that seam, and filing it under the wrong one would be worse than filing it under
      * none. A setting that asks for a second person is one policy of the whole platform, so switching it off on the server is about no one market.
      *
+     * The people of the shop belong to no market: a page, a link, a list, a member, an application and the settings of all of them are the same in every
+     * country, and a list may hold goods of several. The coupon one of them is given is of one market, and its line names it. The accounts that were closed
+     * before anything of theirs was cleared are customers, who belong to no market either.
+     *
      * @var array<string, int>
      */
     private const LINES_WITH_NO_ONE_MARKET = [
         'app/Http/Controllers/Admin/Settings/DatabaseSettingController.php' => 1,
         'app/Services/Approvals/SecondApproverRelease.php' => 1,
+        'app/Services/Privacy/FormerlyClosedAccounts.php' => 1,
+        'app/Services/Profiles/Carry/BringSettingsIn.php' => 2,
+        'app/Services/Profiles/Credit/ProfileLinks.php' => 2,
+        'app/Services/Profiles/Members/MemberAccounts.php' => 1,
+        'app/Services/Profiles/Members/MemberApproval.php' => 2,
+        'app/Services/Profiles/Members/MemberDraft.php' => 1,
+        'app/Services/Profiles/Members/PageApplications.php' => 1,
+        'app/Services/Profiles/ProfileGoods.php' => 2,
+        'app/Services/Profiles/ProfileWriter.php' => 1,
         'app/Services/SalesChannels/Attention/AttentionActions.php' => 1,
         'app/Services/Staff/StaffCountryAssignments.php' => 4,
     ];
