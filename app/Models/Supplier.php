@@ -15,11 +15,12 @@ class Supplier extends Model
 
     protected $fillable = [
         'seller_id', 'name', 'contact_name', 'email', 'phone', 'tax_number',
-        'address', 'status', 'notes', 'created_by',
+        'address', 'status', 'notes', 'delivery_days', 'currency', 'created_by',
     ];
 
     protected $casts = [
         'seller_id' => 'integer',
+        'delivery_days' => 'integer',
         'created_by' => 'integer',
     ];
 

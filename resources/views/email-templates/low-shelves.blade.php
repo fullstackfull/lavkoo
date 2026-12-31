@@ -23,6 +23,9 @@
         @if ($expiring > 0)
             <x-letter.press :href="route('admin.marketplace.batches.index', ['filter' => 'expiring'])">{{ translate('batches_that_expire_soon') }} ({{ $expiring }})</x-letter.press>
         @endif
+        @if ($toOrder > 0)
+            <x-letter.press :href="route('admin.marketplace.purchase-orders.suggested')">{{ translate('to_order_from_your_suppliers') }} ({{ $toOrder }})</x-letter.press>
+        @endif
     </x-letter.body>
     <x-letter.closing>
         <p {{ LetterLook::of(part: 'foot-said') }}>{{ translate('you_choose_these_letters_in_the_product_settings') }}</p>

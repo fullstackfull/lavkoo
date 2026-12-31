@@ -84,6 +84,7 @@ class Navigation
                     ['key' => 'inventory', 'label' => 'nav_overview', 'route' => 'seller.inventory.index', 'permission' => 'products.view'],
                     ['key' => 'inventory.stock', 'label' => 'nav_stock', 'route' => 'seller.inventory.index', 'params' => ['view' => 'stock'], 'permission' => 'products.view'],
                     ['key' => 'inventory.low', 'label' => 'nav_low_stock', 'route' => 'seller.inventory.index', 'params' => ['view' => 'low_stock'], 'permission' => 'products.view', 'badge' => 'inventory_low', 'badgeTone' => 'high'],
+                    ['key' => 'inventory.to-order', 'label' => 'what_to_order', 'route' => 'seller.inventory.to-order', 'permission' => 'products.view', 'flag' => 'suggested_orders_enabled'],
                     ['key' => 'inventory.movements', 'label' => 'nav_movements', 'route' => 'seller.inventory.movements', 'permission' => 'products.view'],
                     ['key' => 'warehouse', 'label' => 'nav_warehouse_ops', 'route' => 'seller.warehouse.index', 'permission' => 'inventory.manage', 'flag' => 'warehouses_enabled'],
                 ],

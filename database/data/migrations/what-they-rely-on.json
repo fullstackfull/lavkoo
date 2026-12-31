@@ -2944,5 +2944,35 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_06_02_100000_say_what_to_order_from_the_suppliers": {
+        "creates": [
+            "purchase_terms",
+            "sales_paces",
+            "empty_shelves"
+        ],
+        "adds": [
+            "delivery_days",
+            "currency",
+            "variant",
+            "product_id",
+            "supplier_id",
+            "smallest_order",
+            "carton_of",
+            "is_usual",
+            "sold_30",
+            "sold_90",
+            "days_30",
+            "days_90",
+            "counted_on",
+            "empty_from",
+            "empty_until"
+        ],
+        "relies_on": {
+            "purchase_order_items": [],
+            "suppliers": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }
