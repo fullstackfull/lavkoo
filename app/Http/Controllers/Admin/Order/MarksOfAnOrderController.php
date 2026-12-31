@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Order;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Models\Order;
 use App\Services\Orders\MarksOfAnOrder;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -14,6 +15,7 @@ class MarksOfAnOrderController extends Controller
 {
     public function __construct(private readonly MarksOfAnOrder $marks)
     {
+        $this->middleware(ScopeOrdersToStaffCountries::class);
     }
 
     public function decide(Request $request, int $id): RedirectResponse

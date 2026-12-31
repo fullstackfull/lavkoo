@@ -15,7 +15,7 @@ use App\Services\Storefront\StorefrontLegalPages;
  */
 final class SellerAgreement
 {
-    public const ASKED_AGAIN = 'ask_sellers_again_when_the_terms_change';
+    public const ASKED_AGAIN = 'ask_sellers_again_when_the_words_change';
 
     private const PAGE = 'terms-and-conditions';
 
