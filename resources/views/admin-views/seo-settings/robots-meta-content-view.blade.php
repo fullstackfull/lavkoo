@@ -24,8 +24,8 @@
             <x-k.bench style="--k-side: 42%">
                 <div class="k-pane k-sheet" data-k-lengths data-k-short="{{ translate('a_little_short') }}" data-k-fits="{{ translate('it_fits') }}" data-k-long="{{ translate('longer_than_is_taken') }}">
                     <x-k.part :title="translate('its_words')">
-                        <x-k.field :label="translate('title_in_the_search')" for="meta_title" required>
-                            <input type="text" class="form-control" id="meta_title" value="{{ old('meta_title', $pageData['meta_title'] ?? '') }}" data-required-msg="{{ translate('meta_title_is_required') }}" name="meta_title" maxlength="60" dir="auto" required>
+                        <x-k.field :label="translate('title_in_the_search')" for="meta_title" required :hint="$suggestedTitle ? translate('a_title_you_could_use_for_the_home_page') . ': ' . $suggestedTitle : null">
+                            <input type="text" class="form-control" id="meta_title" placeholder="{{ $suggestedTitle }}" value="{{ old('meta_title', $pageData['meta_title'] ?? '') }}" data-required-msg="{{ translate('meta_title_is_required') }}" name="meta_title" maxlength="60" dir="auto" required>
                             <span class="k-length" data-k-length="meta_title" data-k-least="30" data-k-most="60"></span>
                         </x-k.field>
                         <x-k.field :label="translate('description_in_the_search')" for="meta_description" required>

@@ -6,4 +6,5 @@
             <li>@if ($address)<a href="{{ $address }}">{{ $words === '' ? translate('home') : $words }}</a>@else<span aria-current="page" dir="auto">{{ $words }}</span>@endif</li>
         @endforeach
     </ol>
+    {!! app(\App\Services\Seo\WhatAPageTellsAMachine::class)->ofTheWayBack(way: [translate('home') => route('home')] + $to) !!}
 </nav>

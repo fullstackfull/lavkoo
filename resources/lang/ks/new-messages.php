@@ -21556,4 +21556,5 @@ return [
 	'this_product_is_no_longer_sold' => 'لم نعد نبيع هذا المنتج',
 	'look_for_another_one_or_choose_from_the_ones_like_it' => 'ابحث عن غيره، أو اختر مما يشبهه.',
 	'the_product_was_deleted_and_its_page_says_so' => 'حُذف المنتج، وصفحته تقول ذلك',
+	'a_title_you_could_use_for_the_home_page' => 'عنوان يمكنك استخدامه للصفحة الرئيسية',
 ];

@@ -21599,4 +21599,5 @@ return [
 	'this_product_is_no_longer_sold' => 'Este producto ya no se vende',
 	'look_for_another_one_or_choose_from_the_ones_like_it' => 'Busque otro o elija entre los que se le parecen.',
 	'the_product_was_deleted_and_its_page_says_so' => 'El producto se eliminó y su página lo dice',
+	'a_title_you_could_use_for_the_home_page' => 'Un título que podrías usar para la página de inicio',
 ];

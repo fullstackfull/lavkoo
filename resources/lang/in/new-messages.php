@@ -14273,4 +14273,5 @@ return [
 	'this_product_is_no_longer_sold' => 'यह उत्पाद अब नहीं बेचा जाता',
 	'look_for_another_one_or_choose_from_the_ones_like_it' => 'कोई दूसरा खोजें, या इसके जैसे उत्पादों में से चुनें।',
 	'the_product_was_deleted_and_its_page_says_so' => 'उत्पाद हटा दिया गया है, और उसका पेज यही बताता है',
+	'a_title_you_could_use_for_the_home_page' => 'होम पेज के लिए आप यह शीर्षक इस्तेमाल कर सकते हैं',
 ];

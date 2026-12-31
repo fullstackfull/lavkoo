@@ -20,7 +20,7 @@
         <meta name="twitter:card" content="summary_large_image"/>
         <meta name="twitter:url" content="{{ route('vendor-shop',['slug' => $shopInfoArray['slug']]) }}">
     @endif
-
+    {!! app(\App\Services\Seo\WhatAPageTellsAMachine::class)->ofAShop(shop: $shopInfoArray) !!}
 @endpush
 
 @section('content')

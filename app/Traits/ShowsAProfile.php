@@ -18,7 +18,6 @@ use App\Services\Profiles\ProfileSettings;
 use App\Services\Profiles\ProfileSheets;
 use App\Services\Profiles\ProfileSystem;
 use App\Services\Seo\SeoTagRenderer;
-use App\Services\Seo\StructuredDataBuilder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -94,8 +93,7 @@ trait ShowsAProfile
         $tags = app(SeoTagRenderer::class);
         $who = array_filter(['@type' => $card['is_person'] ? 'Person' : 'Organization', 'name' => $card['name'], 'description' => $card['headline'], 'image' => $card['avatar'], 'url' => $address]);
 
-        return $tags->renderJsonLd(['@context' => 'https://schema.org', '@type' => 'ProfilePage', 'url' => $address, 'mainEntity' => $who])
-            . $tags->renderJsonLd(app(StructuredDataBuilder::class)->breadcrumbs([['name' => $listed['title'], 'url' => $listed['url']], ['name' => $card['name'], 'url' => $address]]));
+        return $tags->renderJsonLd(['@context' => 'https://schema.org', '@type' => 'ProfilePage', 'url' => $address, 'mainEntity' => $who]);
     }
 
     /** @return bool whether a draft is looked at */
