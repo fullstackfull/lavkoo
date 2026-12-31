@@ -26,7 +26,7 @@ final class ProfileSettingRegistry
     public const WORN_IN_A_STOREFRONT = ['look.colours', 'look.letters'];
 
     /** What turns the profiles or the way in on and off. Only the master role changes these. */
-    public const SWITCHES = ['system', 'door'];
+    public const SWITCHES = ['system', 'door', 'links'];
 
     private const EVERY_STEP = self::SCOPES;
 
@@ -44,6 +44,16 @@ final class ProfileSettingRegistry
         'door.pictures' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => 'door'],
         'door.look' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => 'door'],
         'door.goods' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => 'door'],
+
+        // What they share and which orders are credited to them. Nothing of it is a payment.
+        'links.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'links'],
+        'links.coupons' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'links'],
+        'links.seen' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'links'],
+        'links.made' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'links'],
+        'links.days' => ['type' => 'int', 'default' => 30, 'min' => 1, 'max' => 90, 'scopes' => ['store'], 'group' => 'links'],
+        'links.wins' => ['type' => 'choice', 'default' => 'code', 'choices' => ['code', 'link'], 'scopes' => ['store'], 'group' => 'links'],
+        'links.several' => ['type' => 'choice', 'default' => 'last', 'choices' => ['last', 'first'], 'scopes' => ['store'], 'group' => 'links'],
+        'links.least' => ['type' => 'int', 'default' => 5, 'min' => 5, 'max' => 50, 'scopes' => ['store'], 'group' => 'links'],
 
         'directory.order' => ['type' => 'choice', 'default' => 'manual', 'choices' => ['manual', 'newest', 'name'], 'scopes' => ['store', 'type'], 'group' => 'directory'],
         'directory.per_page' => ['type' => 'int', 'default' => 24, 'min' => 6, 'max' => 60, 'scopes' => ['store', 'type'], 'group' => 'directory'],

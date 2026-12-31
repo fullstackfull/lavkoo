@@ -13,6 +13,7 @@ final class ProfileSettingWords
         return match ($group) {
             'system' => translate('profiles_in_this_shop'),
             'door' => translate('people_look_after_their_own_page'),
+            'links' => translate('links_and_who_brought_an_order'),
             'directory' => translate('the_lists_of_people'),
             'show' => translate('what_is_shown_of_somebody'),
             'content' => translate('products_they_recommend'),
@@ -56,6 +57,14 @@ final class ProfileSettingWords
             'door.pictures' => translate('they_may_change_their_pictures'),
             'door.look' => translate('they_may_change_the_look'),
             'door.goods' => translate('they_may_choose_their_products'),
+            'links.on' => translate('links_count_and_orders_are_credited'),
+            'links.coupons' => translate('a_coupon_of_a_person_is_credited_too'),
+            'links.seen' => translate('they_see_their_links_and_figures'),
+            'links.made' => translate('they_may_make_links_themselves'),
+            'links.days' => translate('days_a_link_holds_after_it_was_opened'),
+            'links.wins' => translate('when_an_order_has_a_coupon_and_a_link'),
+            'links.several' => translate('when_links_of_several_people_were_opened'),
+            'links.least' => translate('they_see_no_figure_smaller_than'),
             'directory.order' => translate('order_of_the_list'),
             'directory.per_page' => translate('how_many_on_a_page'),
             'directory.followers' => translate('the_number_of_followers'),
@@ -143,6 +152,10 @@ final class ProfileSettingWords
     private static function choice(string $choice): string
     {
         return match ($choice) {
+            'code' => translate('the_coupon_wins'),
+            'link' => translate('the_link_wins'),
+            'last' => translate('the_last_one_before_the_order'),
+            'first' => translate('the_first_one'),
             'manual' => translate('as_i_arrange_them'),
             'newest' => translate('newest_first'),
             'name' => translate('by_name'),

@@ -69,6 +69,12 @@ class ProfileStorefront
         return $found->setCollection($this->inside($profile, $found->getCollection()));
     }
 
+    /** @return Collection<int, Product> the same goods without pages, the newest first */
+    public function every(PublicProfile $profile, int $most): Collection
+    {
+        return $this->of($profile)->latest('id')->limit($most)->get();
+    }
+
     public function find(PublicProfile $profile, string $slug): ?Product
     {
         return $this->of($profile)->where('slug', $slug)->first();

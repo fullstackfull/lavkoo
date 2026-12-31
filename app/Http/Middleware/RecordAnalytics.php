@@ -8,6 +8,7 @@ use App\Services\Analytics\Support\PathNormalizer;
 use App\Services\Analytics\EventRecorder;
 use App\Services\Analytics\Support\PrivacyGate;
 use App\Services\Analytics\VisitorContext;
+use App\Services\Profiles\Credit\OpenedLink;
 use App\Services\Telemetry\TelemetryRecorder;
 use Closure;
 use Illuminate\Http\Request;
@@ -77,7 +78,7 @@ class RecordAnalytics
     /** The cookies this shop set while it was allowed to, for a browser that says no since. */
     private function takeBackWhatWasLeft(Request $request): void
     {
-        foreach ([TelemetryRecorder::VISITOR_COOKIE, VisitorContext::CAMPAIGN_COOKIE] as $cookie) {
+        foreach ([TelemetryRecorder::VISITOR_COOKIE, VisitorContext::CAMPAIGN_COOKIE, OpenedLink::COOKIE] as $cookie) {
             if ($request->cookies->has($cookie)) {
                 cookie()->queue(cookie()->forget($cookie));
             }

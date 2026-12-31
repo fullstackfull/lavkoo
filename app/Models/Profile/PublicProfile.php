@@ -85,6 +85,16 @@ class PublicProfile extends Model
         return $this->hasMany(ProfileAddress::class, 'profile_id');
     }
 
+    public function links(): HasMany
+    {
+        return $this->hasMany(ProfileLink::class, 'profile_id')->latest('id');
+    }
+
+    public function coupons(): HasMany
+    {
+        return $this->hasMany(ProfileCoupon::class, 'profile_id')->latest('id');
+    }
+
     /** @return array{key: ?string, path: ?string, status: int}|string|null */
     public function getAvatarFullUrlAttribute(): array|string|null
     {

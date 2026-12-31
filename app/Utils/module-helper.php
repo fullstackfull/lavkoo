@@ -25,6 +25,7 @@ use App\Services\Payments\PaymentFollowUps;
 use App\Services\Payments\PaymentSettlementScope;
 use App\Services\Payments\PaymentThatKeptNoBasket;
 use App\Services\Payments\VisitOfAPayment;
+use App\Services\Profiles\Credit\OrderCredit;
 use App\Services\Payments\WhatWasPaidMatchesTheOrder;
 use App\Services\Payments\WalletTopUpRegister;
 use App\Services\Payments\WhatAPaymentIsWorth;
@@ -170,6 +171,7 @@ if (!function_exists('digital_payment_place_orders')) {
             bundleOffers: $additionalData[BundleOffers::KEPT_WITH_A_PAYMENT_AS] ?? [],
             prices: new PricesAPaymentStartedWith(lines: $additionalData[PricesAPaymentStartedWith::KEPT_WITH_A_PAYMENT_AS] ?? []),
             basket: BasketAPaymentStartedWith::ofThePayment(additionalData: $additionalData),
+            credit: $additionalData[OrderCredit::KEPT_WITH_A_PAYMENT_AS] ?? null,
         );
         $settlement->run(function () use ($additionalData, $paymentData, $newCustomer, $holder, $customerId, $isGuestInOrder, $requestObj) {
             $orderIds = OrderManager::generateOrder(data: [

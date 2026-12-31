@@ -4,6 +4,8 @@ namespace App\Services\DeepLink;
 
 use App\Models\Brand;
 use App\Services\Analytics\CampaignService;
+use App\Services\Profiles\Credit\OpenedLink;
+use App\Services\Profiles\Credit\ProfileLinks;
 use App\Services\Storefront\StorefrontPathPrefix;
 use Illuminate\Support\Str;
 
@@ -29,6 +31,7 @@ class DeepLinkResolver
     public function __construct(
         private readonly CampaignService $campaigns,
         private readonly AppLinkService $links,
+        private readonly ProfileLinks $linksOfPeople,
     ) {
     }
 
@@ -43,8 +46,9 @@ class DeepLinkResolver
      *     attribution: array<string, string>,
      *     campaign: ?array{code: string, name: string},
      *     storefront: ?string,
-     *     reason: ?string
-     * }
+     *     reason: ?string,
+     *     creator?: array{name: string, reference: string}
+     * } `creator` only for the link of a person: the app keeps the reference after a yes and sends it with the order, as `X-Creator-Ref`
      */
     public function resolve(string $url): array
     {
@@ -127,7 +131,9 @@ class DeepLinkResolver
             ];
         }
 
-        $destination = (string) $resolved['url'];
+        $campaign = $resolved['campaign'];
+        $ofSomebody = $this->linksOfPeople->isOfSomebody($campaign) ? $this->linksOfPeople->find($campaign->code) : null;
+        $destination = $ofSomebody === null ? (string) $resolved['url'] : $this->linksOfPeople->leadsTo($ofSomebody, $campaign);
         $destinationPath = $this->pathOf($destination) ?? '/';
         $destinationMarket = app(StorefrontPathPrefix::class)->countryOf($destinationPath);
         $match = $this->match($destinationMarket === null
@@ -138,7 +144,6 @@ class DeepLinkResolver
         // Kuwaiti poster as `/kw/c/ABC` may send the reader to an unprefixed page, and the market they came through is then the only
         // market anyone knows about -- answering null there would lose it and open the default storefront's page instead.
         $storefront = $destinationMarket ?? $linkMarket;
-        $campaign = $resolved['campaign'];
 
         $attribution = $this->utmOf($destination);
         // The campaign's own code, not the one that was typed: a code read off a poster in capitals
@@ -159,7 +164,7 @@ class DeepLinkResolver
             'campaign' => ['code' => (string) $campaign->code, 'name' => (string) $campaign->name],
             'storefront' => $storefront,
             'reason' => null,
-        ];
+        ] + ($this->linksOfPeople->credits($ofSomebody) ? ['creator' => ['name' => $ofSomebody->profile->displayName(), 'reference' => OpenedLink::word($ofSomebody)]] : []);
     }
 
     /**

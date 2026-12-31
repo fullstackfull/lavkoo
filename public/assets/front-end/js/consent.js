@@ -96,6 +96,8 @@
         section().style.display = 'none';
 
         if (isYes) {
+            // Whoever came by the link of a person is counted now that they may be. The link opens the page they are on, so nothing on it moves.
+            if (held.dataset.opened) fetch(held.dataset.opened, {credentials: 'same-origin', redirect: 'manual', keepalive: true}).catch(function () {});
             // What was kept back after a no is not in this page, so the page is asked for again with it.
             held.dataset.keptBack === '1' ? location.reload() : start();
             return;
