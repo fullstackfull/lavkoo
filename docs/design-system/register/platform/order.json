@@ -71,6 +71,13 @@
         "state": "composed",
         "composed": "A file and not a dashboard: the night stage holds the number, the customer and the order's own road from the shop to the door, with the moment and the hand of every stop, the ways out as branches and the next step in the lamp of the corner; the goods lie on a table, the money is a torn receipt with its stamp, the address a parcel label, whoever carries it two linked rings, and what happened a story; every window has a shape of its own"
     },
+    "resources/views/admin-views/order/packing-slips.blade.php": {
+        "name": "Packing slips",
+        "kind": "page",
+        "tables": 6,
+        "old look": 0,
+        "state": "waits"
+    },
     "resources/views/admin-views/order/partials/_glance.blade.php": {
         "name": "Glance",
         "kind": "answer",

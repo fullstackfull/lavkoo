@@ -14419,4 +14419,9 @@ return [
 	'features_connections' => 'সংযোগ',
 	'features_safety' => 'নিরাপত্তা',
 	'your_sign_in_is_over_sign_in_again' => 'আপনার সাইন-ইনের মেয়াদ শেষ। আবার সাইন ইন করুন।',
+	'packing_slip' => 'প্যাকিং স্লিপ',
+	'packing_slips' => 'প্যাকিং স্লিপসমূহ',
+	'print_invoices' => 'ইনভয়েস প্রিন্ট করুন',
+	'all_pieces' => 'পার্সেলে মোট পিস',
+	'paid_nothing_to_collect' => 'পরিশোধিত, কিছু আদায় করতে হবে না',
 ];

@@ -14270,4 +14270,9 @@ return [
 	'features_connections' => 'जुड़ाव',
 	'features_safety' => 'सुरक्षा',
 	'your_sign_in_is_over_sign_in_again' => 'आपका साइन-इन समाप्त हो गया है। फिर से साइन इन करें।',
+	'packing_slip' => 'पैकिंग पर्ची',
+	'packing_slips' => 'पैकिंग पर्चियाँ',
+	'print_invoices' => 'इनवॉइस प्रिंट करें',
+	'all_pieces' => 'पार्सल में कुल नग',
+	'paid_nothing_to_collect' => 'भुगतान हो चुका, कुछ वसूलना नहीं है',
 ];

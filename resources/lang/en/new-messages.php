@@ -25116,4 +25116,9 @@ return [
 	'features_connections' => 'Connections',
 	'features_safety' => 'Safety',
 	'your_sign_in_is_over_sign_in_again' => 'Your sign-in is over. Sign in again.',
+	'packing_slip' => 'Packing slip',
+	'packing_slips' => 'Packing slips',
+	'print_invoices' => 'Print invoices',
+	'all_pieces' => 'Pieces in the parcel',
+	'paid_nothing_to_collect' => 'Paid, nothing to collect',
 ];

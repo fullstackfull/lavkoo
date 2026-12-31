@@ -22588,4 +22588,9 @@ ____________________________________________________on_search_engines_and_see_th
 	'features_connections' => 'الربط مع الشركات',
 	'features_safety' => 'الأمان',
 	'your_sign_in_is_over_sign_in_again' => 'انتهى تسجيل دخولك. سجّل الدخول من جديد.',
+	'packing_slip' => 'ورقة تجهيز',
+	'packing_slips' => 'أوراق التجهيز',
+	'print_invoices' => 'طباعة الفواتير',
+	'all_pieces' => 'عدد القطع في الطرد',
+	'paid_nothing_to_collect' => 'مدفوع، لا يوجد مبلغ للتحصيل',
 ];

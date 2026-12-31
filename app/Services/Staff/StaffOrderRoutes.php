@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\InhouseProductSaleController;
 use App\Http\Controllers\Admin\Order\DeliverySyriaDispatchController;
 use App\Http\Controllers\Admin\Order\OrderController;
 use App\Http\Controllers\Admin\Order\OrderEditController;
+use App\Http\Controllers\Admin\Order\OrderPapersController;
 use App\Http\Controllers\Admin\Order\PayLaterOrderController;
 use App\Http\Controllers\Admin\Order\PayLaterPromiseController;
 use App\Http\Controllers\Admin\Order\RefundController;
@@ -174,6 +175,9 @@ final class StaffOrderRoutes
             'removeEditOrderProduct' => ['order.input:order_id', 'product.input:product_id'],
             'updateEditOrderProductList' => ['order.input:order_id'],
             'generateEditOrderByProductList' => ['order.input:order_id', 'edit:order_id'],
+        ],
+        OrderPapersController::class => [
+            'show' => ['order.inputs:ids'],
         ],
         DeliverySyriaDispatchController::class => [
             'dispatchOrder' => ['order.input:order_id'],

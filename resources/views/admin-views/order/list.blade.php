@@ -4,6 +4,7 @@
 
 @section('content')
     @php
+        use App\Services\Documents\PapersOfOrders;
         use App\Services\Storefront\StorefrontChoice;
         use App\Utils\OrderManager;
         use Illuminate\Support\Arr;
@@ -160,6 +161,9 @@
                     <x-k.button variant="secondary" size="sm" data-k-bulk-status="{{ $value }}">
                         {{ translate('mark_as') }} {{ $label }}
                     </x-k.button>
+                @endforeach
+                @foreach ([PapersOfOrders::INVOICES => ['receipt', translate('print_invoices')], PapersOfOrders::SLIPS => ['clipboard', translate('packing_slips')], PapersOfOrders::LABELS => ['tag', translate('print_labels')]] as $kind => [$icon, $label])
+                    <x-k.button variant="secondary" size="sm" :icon="$icon" data-k-bulk-print="{{ route('admin.orders.papers', ['kind' => $kind]) }}">{{ $label }}</x-k.button>
                 @endforeach
             </x-slot:bulk>
 
@@ -445,6 +449,14 @@
                         trigger.disabled = false;
                     });
             };
+
+            view.addEventListener('click', function (event) {
+                var printer = event.target.closest('[data-k-bulk-print]');
+                var chosen = printer ? Kohl.selectedIds(view) : [];
+                if (!chosen.length) return;
+
+                window.open(printer.getAttribute('data-k-bulk-print') + '&' + chosen.map(function (id) { return 'ids[]=' + encodeURIComponent(id); }).join('&'), '_blank');
+            });
 
             view.addEventListener('click', function (event) {
                 var trigger = event.target.closest('[data-k-bulk-status]');

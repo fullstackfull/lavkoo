@@ -21596,4 +21596,9 @@ return [
 	'features_connections' => 'Conexiones',
 	'features_safety' => 'Seguridad',
 	'your_sign_in_is_over_sign_in_again' => 'Tu sesión ha terminado. Inicia sesión de nuevo.',
+	'packing_slip' => 'Hoja de preparación',
+	'packing_slips' => 'Hojas de preparación',
+	'print_invoices' => 'Imprimir facturas',
+	'all_pieces' => 'Piezas en el paquete',
+	'paid_nothing_to_collect' => 'Pagado, nada que cobrar',
 ];
