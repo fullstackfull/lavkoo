@@ -100,7 +100,8 @@ class Analytics
         ));
     }
 
-    public function cartAdded(int $productId, int $quantity, float $value, ?int $vendorId = null): void
+    /** @param array<string, string> $from the part of a page it was taken from, {@see WayToTheBasket::parts()} */
+    public function cartAdded(int $productId, int $quantity, float $value, ?int $vendorId = null, array $from = []): void
     {
         $this->recorder->record(new AnalyticsEvent(
             name: AnalyticsEvent::CART_ADDED,
@@ -110,6 +111,7 @@ class Analytics
             value: $value,
             currency: $this->currency(),
             quantity: $quantity,
+            properties: $from,
         ));
     }
 

@@ -30,6 +30,7 @@ class AnalyticsNavigation
         'funnel' => ['label' => 'funnel', 'group' => 'commerce', 'hint' => 'from_a_visit_to_an_order_and_where_it_is_lost'],
         'revenue' => ['label' => 'revenue', 'group' => 'commerce', 'hint' => 'orders_average_order_value_and_what_each_source_earned'],
         'buyers' => ['label' => 'buyers', 'group' => 'commerce', 'hint' => 'how_many_buy_again_after_how_many_days_and_what_a_customer_is_worth'],
+        'parts' => ['label' => 'parts_of_the_pages', 'group' => 'commerce', 'hint' => 'which_part_of_a_page_was_seen_clicked_put_in_the_basket_and_bought_from'],
         'timing' => ['label' => 'timing', 'group' => 'commerce', 'hint' => 'the_hours_and_days_this_shop_is_actually_busy'],
 
         'events' => ['label' => 'event_explorer', 'group' => 'data', 'hint' => 'every_recorded_event_by_name_and_volume'],
@@ -79,6 +80,7 @@ class AnalyticsNavigation
             'funnel' => translate('where_do_we_lose_them'),
             'revenue' => translate('what_did_the_visits_buy_for'),
             'buyers' => translate('who_buys_again'),
+            'parts' => translate('which_part_of_a_page_sells'),
             'timing' => translate('when_is_the_shop_busy'),
             'events' => translate('what_has_been_written_down'),
             'journeys' => translate('which_ways_do_they_walk'),

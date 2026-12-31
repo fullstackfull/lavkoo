@@ -88,6 +88,8 @@ final class AnalyticsEvent
      * page. Counted once per section per page view, on both clients.
      */
     public const SECTION_VIEWED = 'section_viewed';
+    /** Something in it was taken: a product, or a way on. Accepted only while the shop follows its products, {@see WayToTheBasket}. */
+    public const SECTION_CLICKED = 'section_clicked';
 
     // Seller (marketplace suite). Recorded in the services, so the vendor panel
     // and the seller app produce the same rows.
@@ -131,6 +133,7 @@ final class AnalyticsEvent
         self::CAMPAIGN_CLICKED => 'campaign',
         self::BANNER_CLICKED => 'merchandising',
         self::SECTION_VIEWED => 'merchandising',
+        self::SECTION_CLICKED => 'merchandising',
         self::PAYOUT_REQUESTED => 'seller',
         self::KYC_SUBMITTED => 'seller',
     ];
@@ -171,6 +174,7 @@ final class AnalyticsEvent
         // Only the client that drew the section knows whether it came into view. The server sees
         // the page and has no idea how far down it anyone scrolled.
         self::SECTION_VIEWED,
+        self::SECTION_CLICKED,
     ];
 
     public function __construct(

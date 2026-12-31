@@ -2576,5 +2576,17 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_06_01_100500_keep_the_part_a_product_was_taken_from": {
+        "creates": [],
+        "adds": [
+            "came_from"
+        ],
+        "relies_on": {
+            "carts": [],
+            "order_details": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

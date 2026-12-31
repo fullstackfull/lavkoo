@@ -18,9 +18,11 @@ use App\Services\Analytics\Reporting\VisitsOverTime;
 use App\Services\Analytics\Reporting\WaysThroughTheShop;
 use App\Services\Analytics\Reporting\WhatEachCurrencyTook;
 use App\Services\Analytics\Reporting\WhatEachWayEarned;
+use App\Services\Analytics\Reporting\WhatThePartsSold;
 use App\Services\Analytics\Reporting\WhenTheShopIsBusy;
 use App\Services\Analytics\Reporting\WhoBuysAgain;
 use App\Services\Analytics\Reporting\Window;
+use App\Services\Analytics\WayToTheBasket;
 use App\Services\BannerService;
 use App\Services\OperationalCosts\Reports\CsvExporter;
 use App\Services\Platform\Policy;
@@ -337,6 +339,7 @@ class AnalyticsController extends BaseController
                 'earned_by_campaign' => $this->earnedBy('campaign', $window),
             ],
             'buyers' => $this->buyersData($request),
+            'parts' => ['is_followed' => app(WayToTheBasket::class)->isFollowed(), 'parts' => $this->reporting->ready() ? app(WhatThePartsSold::class)->of($window) : []],
             'timing' => [
                 'busy' => $this->reporting->ready() ? app(WhenTheShopIsBusy::class)->of($window) : null,
                 'hours' => $this->reporting->breakdown($window, 'hour', 24),

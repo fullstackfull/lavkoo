@@ -5,6 +5,7 @@ namespace App\Utils;
 use App\Services\Checkout\WholeCoins;
 use App\Services\Advertising\AdEvents;
 use App\Services\Analytics\Analytics;
+use App\Services\Analytics\WayToTheBasket;
 use App\Services\Checkout\BundleDiscount;
 use App\Services\Identity\GuestIdentifier;
 use App\Services\Shipping\ChosenShippingMethod;
@@ -643,6 +644,7 @@ class CartManager
             $cartArray['cart_group_id'] = ($user == 'offline' ? 'guest' : $user['id']) . '-' . Str::random(5) . '-' . time();
         }
 
+        $cartArray += app(WayToTheBasket::class)->ofProduct(request: request(), productId: (int) $product['id'], slug: $product['slug']);
         $cart = Cart::where(['product_id' => $request['id'], 'customer_id' => $customerId, 'is_guest' => $isGuest, 'variant' => $string])->first();
         if ($cart) {
             $cartArray['cart_group_id'] = $cart['cart_group_id'];
@@ -663,6 +665,7 @@ class CartManager
                 quantity: (int) ($cartArray['quantity'] ?? 1),
                 value: (float) ($cartArray['price'] ?? 0) * (int) ($cartArray['quantity'] ?? 1),
                 vendorId: ($cartArray['seller_is'] ?? null) === 'seller' ? (int) $cartArray['seller_id'] : null,
+                from: WayToTheBasket::parts($cartArray[WayToTheBasket::COLUMN] ?? null) ?? [],
             );
             app(AdEvents::class)->putInTheBasket(row: $cartArray);
         } catch (\Throwable) {
@@ -834,6 +837,7 @@ class CartManager
             $cartArray['cart_group_id'] = ($user == 'offline' ? 'guest' : $user['id']) . '-' . Str::random(5) . '-' . time();
         }
 
+        $cartArray += app(WayToTheBasket::class)->ofProduct(request: request(), productId: (int) $product['id'], slug: $product['slug']);
         $cart = Cart::where(['product_id' => $request->id, 'customer_id' => $customerId, 'is_guest' => $isGuest, 'variant' => $request['variant_key']])->first();
         if ($cart) {
             Cart::where(['id' => $cart['id']])->update($cartArray);
@@ -853,6 +857,7 @@ class CartManager
                 quantity: (int) ($cartArray['quantity'] ?? 1),
                 value: (float) ($cartArray['price'] ?? 0) * (int) ($cartArray['quantity'] ?? 1),
                 vendorId: ($cartArray['seller_is'] ?? null) === 'seller' ? (int) $cartArray['seller_id'] : null,
+                from: WayToTheBasket::parts($cartArray[WayToTheBasket::COLUMN] ?? null) ?? [],
             );
             app(AdEvents::class)->putInTheBasket(row: $cartArray);
         } catch (\Throwable) {

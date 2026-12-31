@@ -102,6 +102,7 @@ use App\Services\Profiles\Commission\CommissionLines;
 use App\Services\Profiles\Credit\OrderCredit;
 use App\Services\Tax\IncludedTax;
 use App\Events\ProductStockMoved;
+use App\Services\Analytics\WayToTheBasket;
 use App\Services\Checkout\UnitsHeldWhilePaying;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
@@ -1607,6 +1608,10 @@ class OrderManager
             // tax, which only the order records. The key the cart carries is what says the recording is on.
             if (isset($vendorCart['included_tax_amount']) && Schema::hasColumn('order_details', 'included_tax')) {
                 $orderDetails['included_tax'] = collect($vendorCart['applied_tax_cart_list'])->where('cart_id', $cartSingleItem['id'])->sum('included_tax_amount');
+            }
+
+            if (($cartSingleItem[WayToTheBasket::COLUMN] ?? null) !== null && Schema::hasColumn('order_details', WayToTheBasket::COLUMN)) {
+                $orderDetails[WayToTheBasket::COLUMN] = $cartSingleItem[WayToTheBasket::COLUMN];
             }
 
             $finalAmount = $cartSingleItem['price'] * $cartSingleItem['quantity'] - $orderDetails['discount'];

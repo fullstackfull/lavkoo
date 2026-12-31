@@ -7,6 +7,7 @@ use App\Http\Middleware\SayHowAPageMayBeUsed;
 use App\Services\Address\MapLookup;
 use App\Services\Advertising\AdEvents;
 use App\Services\Advertising\ProductFeed;
+use App\Services\Analytics\WayToTheBasket;
 use App\Services\Coupon\CouponsOfAGroup;
 use App\Services\Coupon\CouponSwitches;
 use App\Services\CustomerMessages\MessageRules;
@@ -432,6 +433,11 @@ class PolicyRegistry
                 'analytics_require_consent' => [
                     'type' => 'toggle', 'default' => false, 'until' => ConsentRules::RULE,
                     'label' => 'measure_nothing_until_a_visitor_accepts_cookies',
+                ],
+                WayToTheBasket::SWITCH => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'follow_a_product_from_the_part_of_a_page_it_was_taken_from',
+                    'help' => 'the_basket_and_the_order_then_say_which_part_it_was_only_of_visitors_who_may_be_measured',
                 ],
                 'analytics_mask_ip' => [
                     'type' => 'toggle', 'default' => true,

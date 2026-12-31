@@ -1,5 +1,5 @@
 {{-- Products like this one, small and right under what one buys. --}}
-<section class="lk-low" aria-labelledby="lk-low-title">
+<section class="lk-low" @include('system-partials._counted-part', ['part' => 'similar-products']) aria-labelledby="lk-low-title">
     <header class="lk-row-head">
         <h3 id="lk-low-title">{{ translate('similar_products') }}</h3>
         @if (!empty($product?->category?->slug))

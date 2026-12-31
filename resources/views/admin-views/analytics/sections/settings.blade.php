@@ -8,7 +8,7 @@
     $groups = [
         [translate('when_a_visitor_is_asked'), [ConsentRules::RULE]],
         [translate('whether_a_visit_is_measured'), ['analytics_enabled', 'analytics_respect_do_not_track', 'analytics_require_consent']],
-        [translate('what_is_kept_of_it'), ['analytics_mask_ip', 'analytics_store_country']],
+        [translate('what_is_kept_of_it'), ['analytics_mask_ip', 'analytics_store_country', \App\Services\Analytics\WayToTheBasket::SWITCH]],
         [translate('what_counts_in_the_reports'), ['analytics_exclude_bots', 'analytics_exclude_internal', 'analytics_session_gap_minutes', 'analytics_engaged_after_seconds']],
         [translate('how_long_data_is_kept'), ['analytics_retention_event_days', 'analytics_retention_session_days', 'analytics_retention_daily_days', 'closed_account_conversations_days', FormerlyClosedAccounts::IS_CLEARED]],
     ];

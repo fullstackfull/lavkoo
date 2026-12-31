@@ -2,6 +2,7 @@
 
 namespace App\Services\Analytics\Reporting;
 
+use App\Services\Analytics\WayToTheBasket;
 use App\Services\Storefront\StorefrontChoice;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Support\Carbon;
@@ -57,7 +58,7 @@ final class WordsOfTheVisits
             'shop', 'vendor' => translate('shop') . ' #' . $id,
             'order' => translate('order') . ' #' . $id,
             'banner' => translate('banner') . ' #' . $id,
-            'theme_section' => str_starts_with((string) $id, 'campaign-') ? translate('campaign') . ' #' . substr((string) $id, 9) : translate('section') . ' #' . $id,
+            'theme_section' => isset(WayToTheBasket::PARTS[$id]) ? translate(WayToTheBasket::PARTS[$id]) : (str_starts_with((string) $id, 'campaign-') ? translate('campaign') . ' #' . substr((string) $id, 9) : translate('section') . ' #' . $id),
             'campaign' => translate('campaign') . ' #' . $id,
             'gateway' => self::ofGateway((string) $id),
             'search_term', 'coupon' => (string) $id,
@@ -339,6 +340,7 @@ final class WordsOfTheVisits
             'campaign_clicked' => translate('campaign_clicked'),
             'banner_clicked' => translate('banner_clicked'),
             'section_viewed' => translate('section_viewed'),
+            'section_clicked' => translate('something_in_a_part_of_the_page_was_taken'),
             'payout_requested' => translate('payout_requested'),
             'kyc_submitted' => translate('kyc_submitted'),
             default => $event,

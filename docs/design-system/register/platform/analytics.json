@@ -106,6 +106,14 @@
         "state": "composed",
         "composed": "A skyline of the days with the period before as its shadow, what changed most, the takings of each currency, the stair, sources, pages and devices"
     },
+    "resources/views/admin-views/analytics/sections/parts.blade.php": {
+        "name": "Parts",
+        "kind": "answer",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One number of orders says which part sold most; under it every part is a row that narrows from who saw it to who bought, each figure on a bar as long as its share"
+    },
     "resources/views/admin-views/analytics/sections/quality.blade.php": {
         "name": "Quality",
         "kind": "answer",
