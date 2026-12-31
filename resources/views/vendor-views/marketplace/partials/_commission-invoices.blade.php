@@ -1,7 +1,7 @@
 {{-- What the platform invoiced this shop for its commission, one paper for each settlement. --}}
 @if ($commissionInvoices->isNotEmpty())
-    <section class="k-pane k-sheet" id="commission-invoices">
-        <h2 class="k-title">{{ translate('invoices_for_commission') }}</h2>
+    <section class="k-pane k-draws-of" id="commission-invoices">
+        <header><h2>{{ translate('invoices_for_commission') }}</h2></header>
         <div class="k-table-wrap">
             <table class="k-table k-table--folds">
                 <thead><tr><th>{{ translate('Invoice') }}</th><th>{{ translate('invoice_date') }}</th><th class="k-table__num">{{ translate('amount') }}</th><th></th></tr></thead>

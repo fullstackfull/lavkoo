@@ -10,10 +10,10 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 876 | 803 | 67 | 6 | 463 | 1004 | 192 | 3715 | 188 |
-| [The platform panel](#the-platform-panel) | 504 | 476 | 24 | 4 | 307 | 748 | 116 | 2625 | 124 |
+| **All** | 876 | 807 | 67 | 2 | 463 | 1004 | 192 | 3715 | 188 |
+| [The platform panel](#the-platform-panel) | 504 | 479 | 24 | 1 | 307 | 748 | 116 | 2625 | 124 |
 | [The vendor panel](#the-vendor-panel) | 106 | 99 | 6 | 1 | 71 | 125 | 21 | 489 | 23 |
-| [The website](#the-website) | 216 | 178 | 37 | 1 | 85 | 131 | 17 | 601 | 41 |
+| [The website](#the-website) | 216 | 179 | 37 | 0 | 85 | 131 | 17 | 601 | 41 |
 | [Letters and sheets](#letters-and-sheets) | 50 | 50 | 0 | 0 | 0 | 0 | 38 | 0 | 0 |
 
 ## The platform panel
@@ -36,7 +36,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [commerce](platform/commerce.json) | 5 | 5 | 0 | 0 | 4 | 13 | 0 | 36 | 0 |
 | [contacts](platform/contacts.json) | 2 | 2 | 0 | 0 | 0 | 3 | 0 | 3 | 0 |
 | [coupon](platform/coupon.json) | 4 | 4 | 0 | 0 | 1 | 4 | 1 | 35 | 0 |
-| [courier-cash](platform/courier-cash.json) | 3 | 0 | 0 | 3 | 1 | 4 | 2 | 8 | 1 |
+| [courier-cash](platform/courier-cash.json) | 3 | 3 | 0 | 0 | 1 | 4 | 2 | 8 | 1 |
 | [creator-commissions](platform/creator-commissions.json) | 5 | 5 | 0 | 0 | 0 | 16 | 2 | 32 | 0 |
 | [custom-role](platform/custom-role.json) | 2 | 2 | 0 | 0 | 4 | 4 | 0 | 10 | 0 |
 | [customer](platform/customer.json) | 9 | 9 | 0 | 0 | 10 | 14 | 5 | 67 | 1 |
@@ -123,7 +123,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [errors](website/errors.json) | 11 | 11 | 0 | 0 | 0 | 1 | 0 | 1 | 0 |
 | [order](website/order.json) | 5 | 5 | 0 | 0 | 2 | 9 | 0 | 21 | 3 |
 | [pages](website/pages.json) | 5 | 5 | 0 | 0 | 1 | 2 | 0 | 6 | 0 |
-| [partials](website/partials.json) | 9 | 4 | 4 | 1 | 0 | 1 | 4 | 6 | 0 |
+| [partials](website/partials.json) | 9 | 5 | 4 | 0 | 0 | 1 | 4 | 6 | 0 |
 | [payment](website/payment.json) | 8 | 8 | 0 | 0 | 0 | 3 | 1 | 0 | 0 |
 | [payment-methods](website/payment-methods.json) | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 2 | 0 |
 | [pieces](website/pieces.json) | 37 | 6 | 31 | 0 | 43 | 33 | 2 | 213 | 12 |

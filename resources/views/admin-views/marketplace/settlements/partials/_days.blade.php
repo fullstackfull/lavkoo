@@ -1,5 +1,5 @@
 {{-- On which days the settlements of this shop are drawn. Without days of its own it follows those of the platform. --}}
-<section class="k-pane k-sheet" id="settlement-days">
+<section class="k-pane k-sheet k-with-it" id="settlement-days">
     <h2 class="k-title">{{ translate('days_of_the_settlements') }}</h2>
     <p class="k-note">
         {{ translate('a_settlement_is_drawn_on_these_days_and_waits_for_your_approval') }}

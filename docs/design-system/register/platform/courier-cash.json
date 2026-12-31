@@ -13,7 +13,8 @@
         "fields": 7,
         "uploads": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "what one courier owes set large, its orders beside its sheets"
     },
     "resources/views/admin-views/courier-cash/index.blade.php": {
         "name": "Index",
@@ -23,7 +24,8 @@
         ],
         "fields": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "one line per courier with what it still owes set large"
     },
     "resources/views/admin-views/courier-cash/sheet.blade.php": {
         "name": "Sheet",
@@ -33,6 +35,7 @@
         ],
         "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "the sums of a sheet in a row, its lines sorted by what they are"
     }
 }
