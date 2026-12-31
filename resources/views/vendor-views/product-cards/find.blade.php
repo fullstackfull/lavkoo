@@ -21,7 +21,7 @@
                     <img src="{{ getStorageImages(path: $one->thumbnail_full_url, type: 'backend-product') }}" alt="" width="54" height="64" loading="lazy">
                     <div>
                         <h3 dir="auto">{{ $one->nameForItsReader() }}</h3>
-                        <p>@if ($one->brand)<span dir="auto">{{ $one->brand->name }}</span> <span aria-hidden="true">·</span> @endif<bdi class="k-num">{{ $one->barcode ?: translate('no_barcode') }}</bdi></p>
+                        <p>@if ($one->brand)<span dir="auto">{{ $one->brand->name }}</span>@endif<bdi class="k-num">{{ $one->barcode ?: translate('no_barcode') }}</bdi></p>
                     </div>
                     @if ($product)
                         <form method="post" action="{{ route('vendor.products.cards.ask') }}">

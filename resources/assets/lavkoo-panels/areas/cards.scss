@@ -22,14 +22,14 @@
 .k-pair__matches { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin-top: 12px; }
 
 // ---- the cards there are
-.k-shared { > header { display: flex; align-items: center; gap: 16px; > img { border-radius: 12px; object-fit: cover; background: var(--p-well); } h3 { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.6; } p { margin: 0; font-size: 13.5px; color: var(--p-muted); } }
+.k-shared { > header { display: flex; align-items: center; gap: 16px; > img { border-radius: 12px; object-fit: cover; background: var(--p-well); } h3 { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.6; } p { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0; font-size: 13.5px; color: var(--p-muted); } }
   > ol { margin: 14px 0 0; padding: 0; list-style: none; > li { display: grid; grid-template-columns: 30px minmax(0, 1.4fr) minmax(0, 1.6fr) auto; align-items: center; gap: 8px 16px; padding: 12px 0; border-top: 1px solid var(--p-line); } }
   dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } dt { font-size: 13px; font-weight: 500; color: var(--p-muted); } dd { margin: 0; font-size: 14px; font-weight: 600; } }
 .k-shared__place { font-size: 22px; font-weight: 300; color: var(--p-muted); li:first-child > & { color: var(--p-em-text); } }
 .k-shared__who { display: grid; justify-items: start; gap: 2px; min-width: 0; b { font-size: 14.5px; } a { font-size: 13.5px; color: var(--p-text-2); } > span { display: flex; flex-wrap: wrap; gap: 6px; } }
 
 // ---- where the offers of one seller stand
-.k-stands { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; > img { border-radius: 10px; object-fit: cover; background: var(--p-well); } :is(h2, h3) { margin: 0 0 4px; font-size: 15px; font-weight: 700; line-height: 1.6; } p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; font-size: 13.5px; color: var(--p-text-2); } small { color: var(--p-muted); } }
+.k-stands { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; > img { border-radius: 10px; object-fit: cover; background: var(--p-well); } :is(h2, h3) { margin: 0 0 4px; font-size: 15px; font-weight: 700; line-height: 1.6; } p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 0; font-size: 13.5px; color: var(--p-text-2); } small { color: var(--p-muted); } }
 
 @media (max-width: 991px) { .k-offer-rule { grid-template-columns: minmax(0, 1fr); } .k-offer-rule__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 767px) {

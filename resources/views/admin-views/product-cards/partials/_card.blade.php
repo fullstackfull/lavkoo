@@ -5,7 +5,7 @@
         <img src="{{ getStorageImages(path: $row->face?->thumbnail_full_url, type: 'backend-product') }}" alt="" width="62" height="74" loading="lazy">
         <div>
             <h3 dir="auto">{{ $row->face?->nameForItsReader() ?? $row->name }}</h3>
-            <p>@if ($row->brand)<span dir="auto">{{ $row->brand->name }}</span> <span aria-hidden="true">·</span> @endif @if ($row->barcode)<bdi class="k-num">{{ $row->barcode }}</bdi> <span aria-hidden="true">·</span> @endif{{ countOf(of: 'seller', count: $row->offers->count()) }}</p>
+            <p>@if ($row->brand)<span dir="auto">{{ $row->brand->name }}</span>@endif @if ($row->barcode)<bdi class="k-num">{{ $row->barcode }}</bdi>@endif<span>{{ countOf(of: 'seller', count: $row->offers->count()) }}</span></p>
         </div>
     </header>
     <ol>

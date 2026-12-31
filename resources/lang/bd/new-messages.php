@@ -15964,4 +15964,6 @@ return [
 	'these_two_products_wait_for_a_decision_already' => 'পণ্য দুটি আগেই সিদ্ধান্তের অপেক্ষায়',
 	'joined_products' => 'যুক্ত',
 	'delivery_of_the_offer' => 'ডেলিভারি',
+	'this_offer_is_in_stock' => 'মজুত আছে',
+	'this_offer_is_delivered_free' => 'বিনামূল্যে',
 ];

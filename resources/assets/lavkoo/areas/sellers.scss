@@ -1,7 +1,7 @@
 @import "../mixins";
 // The offers of several sellers of one article beside each other. They stand below the first screen, so the page does not wait for this sheet.
 body.lk .lk-offers { container-type: inline-size; min-width: 0; scroll-margin-top: 110px;
-  &__head { display: grid; gap: 6px; margin-bottom: 18px; h2 { margin: 0; font-size: calc(22px * var(--lk-scale, 1)); font-weight: 800; line-height: 1.4; } p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; color: var(--lk-second-ink); font-size: calc(15px * var(--lk-scale, 1)); } small { color: var(--lk-muted-text); font-size: calc(14px * var(--lk-scale, 1)); } }
+  &__head { display: grid; gap: 6px; margin-bottom: 18px; h2 { margin: 0; font-size: calc(22px * var(--lk-scale, 1)); font-weight: 800; line-height: 1.4; } p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 0; color: var(--lk-second-ink); font-size: calc(15px * var(--lk-scale, 1)); } small { color: var(--lk-muted-text); font-size: calc(14px * var(--lk-scale, 1)); } }
   &__list { display: grid; margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--lk-hair); }
   &__rule { max-width: 70ch; margin: 16px 0 0; color: var(--lk-muted-text); font-size: calc(14px * var(--lk-scale, 1)); line-height: 1.8; } }
 

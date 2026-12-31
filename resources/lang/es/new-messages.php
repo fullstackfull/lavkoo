@@ -23128,4 +23128,6 @@ return [
 	'these_two_products_wait_for_a_decision_already' => 'Estos dos productos ya esperan una decisión',
 	'joined_products' => 'Unidos',
 	'delivery_of_the_offer' => 'Entrega',
+	'this_offer_is_in_stock' => 'Disponible',
+	'this_offer_is_delivered_free' => 'Gratis',
 ];

@@ -26615,4 +26615,6 @@ return [
 	'these_two_products_wait_for_a_decision_already' => 'These two products wait for a decision already',
 	'joined_products' => 'Joined',
 	'delivery_of_the_offer' => 'Delivery',
+	'this_offer_is_in_stock' => 'In stock',
+	'this_offer_is_delivered_free' => 'Free',
 ];

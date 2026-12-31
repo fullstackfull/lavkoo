@@ -7,7 +7,7 @@
 <section class="lk-offers" id="other-sellers" aria-labelledby="other-sellers-title" data-lk-offers>
     <header class="lk-offers__head">
         <h2 id="other-sellers-title">{{ translate('who_sells_it') }}</h2>
-        <p>{{ countOf(of: 'seller', count: $card['sellers']) }}@if ($card['reviews'] > 0) <span aria-hidden="true">·</span> <x-lk.stars :value="$card['rating']" :count="$card['reviews']" /> <small>{{ translate('the_average_of_the_reviews_at_all_these_sellers') }}</small>@endif</p>
+        <p><span>{{ countOf(of: 'seller', count: $card['sellers']) }}</span>@if ($card['reviews'] > 0)<x-lk.stars :value="$card['rating']" :count="$card['reviews']" /> <small>{{ translate('the_average_of_the_reviews_at_all_these_sellers') }}</small>@endif</p>
     </header>
     <ol class="lk-offers__list">
         @foreach ($card['offers'] as $offer)
@@ -21,11 +21,11 @@
                 </div>
                 <dl class="lk-offer__costs">
                     <div><dt>{{ translate('price') }}</dt><dd><x-lk.price data-lk-price :now="$__money($offer['price'])" /></dd></div>
-                    <div><dt>{{ translate('delivery_of_the_offer') }}</dt><dd>{{ $offer['delivery'] > 0 ? strtr(translate('from_:amount'), [':amount' => $__money($offer['delivery'])]) : translate('free') }}</dd></div>
+                    <div><dt>{{ translate('delivery_of_the_offer') }}</dt><dd>{{ $offer['delivery'] > 0 ? strtr(translate('from_:amount'), [':amount' => $__money($offer['delivery'])]) : translate('this_offer_is_delivered_free') }}</dd></div>
                     <div class="lk-offer__total"><dt>{{ translate('price_with_delivery') }}</dt><dd><bdi data-lk-total>{{ $__money($offer['total']) }}</bdi></dd></div>
                 </dl>
                 <div class="lk-offer__do">
-                    <small class="lk-offer__there" data-lk-there="{{ translate('in_stock') }}" data-lk-gone="{{ translate('out_of_stock') }}">{{ translate(!$offer['in_stock'] ? 'out_of_stock' : ($offer['can_be_bought'] ? 'in_stock' : 'closed_Now')) }}</small>
+                    <small class="lk-offer__there" data-lk-there="{{ translate('this_offer_is_in_stock') }}" data-lk-gone="{{ translate('out_of_stock') }}">{{ translate(!$offer['in_stock'] ? 'out_of_stock' : ($offer['can_be_bought'] ? 'this_offer_is_in_stock' : 'closed_Now')) }}</small>
                     @if ($offer['is_this'])
                         <span class="lk-offer__here"><x-lk.icon name="check" size="18" />{{ translate('you_are_looking_at_this_offer') }}</span>
                     @else

@@ -15815,4 +15815,6 @@ return [
 	'these_two_products_wait_for_a_decision_already' => 'ये दोनों उत्पाद पहले से निर्णय की प्रतीक्षा में हैं',
 	'joined_products' => 'जुड़े हुए',
 	'delivery_of_the_offer' => 'डिलीवरी',
+	'this_offer_is_in_stock' => 'उपलब्ध',
+	'this_offer_is_delivered_free' => 'मुफ़्त',
 ];

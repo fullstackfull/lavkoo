@@ -24090,4 +24090,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'these_two_products_wait_for_a_decision_already' => 'هذان المنتجان بانتظار القرار من قبل',
 	'joined_products' => 'مدموجة',
 	'delivery_of_the_offer' => 'التوصيل',
+	'this_offer_is_in_stock' => 'متوفر',
+	'this_offer_is_delivered_free' => 'مجاني',
 ];
