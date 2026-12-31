@@ -54,7 +54,8 @@ Short names used below: `Profiles` = `app/Services/Profiles`, tests without a fo
 | Asked | State | Where | Test |
 |---|---|---|---|
 | Several sections on a home page, each with settings of its own | Built | `identity_rail`, `identity_feature`, `Profiles/ProfileSections` | scenarios 1, 2, 3 |
-| Ways to show them | Part | a rail that is swiped, a grid, one person large with products; the cards make stories, magazine and film of them. **Not built:** bento, endless scroll, a rail of films, trending, most followed, chosen for one customer | `a_section_shows_them_only_while_the_owner_has_turned_them_on` |
+| Ways to show them | Part | a rail that is swiped, a grid, one person large with products; the cards make stories, magazine and film of them. **Not built:** bento, endless scroll, a rail of films, chosen for one customer | `a_section_shows_them_only_while_the_owner_has_turned_them_on` |
+| Trending and most followed, for people and for their lists | Built, switch `trending.on`, off | `Profiles/ProfileTrends`: orders brought, or different visitors who opened a link, in the last days, and the customers who follow. Below `trending.least` (never under 5) nobody is named, so a section may be empty; a list of everybody puts them in front and loses nobody (`directory.order`). The section `identity_rail` shows people or their lists, website and customer app; an app of before shows nothing for a section of lists. Kept for half an hour | `WhatIsAskedForMostStandsFirstTest`; customer app `the_people_and_shops_test` |
 | Only true figures | Built | counts come from rows | `the_figures_are_true_and_take_off_what_was_cancelled_and_given_back` |
 
 ## 7. The page of a person or shop

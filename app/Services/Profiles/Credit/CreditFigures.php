@@ -164,6 +164,19 @@ class CreditFigures
         return $openings === null ? null : $links->groupBy('profile_id')->map(static fn (Collection $theirs): int => $theirs->sum(static fn (ProfileLink $link): int => $openings->get($link->campaign_id, 0)));
     }
 
+    /**
+     * Different visitors who opened some links since a day, so that one who opens a link a hundred times is one.
+     *
+     * @param Collection<int, ProfileLink> $links
+     * @return Collection<int, int> what stands in that column of the link => visitors
+     */
+    public function visitorsOf(Collection $links, Carbon $since, string $column): Collection
+    {
+        $clicks = $this->clicks($links, $since)?->select(['campaign_id', 'visitor_id'])->distinct()->get()->groupBy('campaign_id') ?? collect();
+
+        return $links->groupBy($column)->map(static fn (Collection $theirs): int => $theirs->flatMap(static fn (ProfileLink $link): Collection => $clicks->get($link->campaign_id, collect())->pluck('visitor_id'))->unique()->count());
+    }
+
     private function told(object $row): object
     {
         return (object) ((array) $row + ['sale' => self::sale($row), 'is_lost' => $this->isLost($row)]);
@@ -214,10 +227,14 @@ class CreditFigures
     /** @return Collection<int, int>|null campaign => openings by people who said they may be counted */
     private function openings(Collection $links, Carbon $since): ?Collection
     {
+        return $this->clicks($links, $since)?->groupBy('campaign_id')->select('campaign_id')->selectRaw('count(*) as openings')->pluck('openings', 'campaign_id')->map(static fn (mixed $many): int => (int) $many);
+    }
+
+    private function clicks(Collection $links, Carbon $since): ?Builder
+    {
         $visits = DB::connection(config('analytics.connection'));
 
         return !$visits->getSchemaBuilder()->hasTable('analytics_campaign_clicks') ? null : $visits->table('analytics_campaign_clicks')
-            ->whereIn('campaign_id', $links->pluck('campaign_id'))->where('is_bot', false)->where('clicked_at', '>=', $since)
-            ->groupBy('campaign_id')->select('campaign_id')->selectRaw('count(*) as openings')->pluck('openings', 'campaign_id')->map(static fn (mixed $many): int => (int) $many);
+            ->whereIn('campaign_id', $links->pluck('campaign_id'))->where('is_bot', false)->where('clicked_at', '>=', $since);
     }
 }

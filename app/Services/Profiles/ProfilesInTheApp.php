@@ -92,9 +92,15 @@ class ProfilesInTheApp
      */
     public function rail(array $settings): array
     {
-        ['cards' => $cards, 'look' => $look, 'kind' => $kind] = $this->sections->rail($settings, 'app');
+        ['cards' => $cards, 'lists' => $lists, 'look' => $look, 'kind' => $kind] = $this->sections->rail($settings, 'app');
 
-        return ['people' => $this->each($cards, $look)] + ($kind === null ? [] : ['people_kind' => $this->kind($kind)]);
+        return ['people' => $this->each($cards, $look)] + ($lists->isEmpty() ? [] : ['lists' => $lists->map(fn (array $one): array => [
+            'id' => $one['list']->id,
+            'title' => $one['list']->heading(),
+            'products' => $one['list']->products->count(),
+            'pictures' => $one['pictures'],
+            'by' => $this->card(card: $this->cards->of(profile: $one['by']), look: $look),
+        ])->all()]) + ($kind === null ? [] : ['people_kind' => $this->kind($kind)]);
     }
 
     /**

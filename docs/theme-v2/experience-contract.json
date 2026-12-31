@@ -3496,6 +3496,23 @@
                             "profile_custom"
                         ]
                     },
+                    "shows": {
+                        "type": "select",
+                        "default": "the_people",
+                        "options": [
+                            "the_people",
+                            "their_lists"
+                        ]
+                    },
+                    "order": {
+                        "type": "select",
+                        "default": "as_they_are_listed",
+                        "options": [
+                            "as_they_are_listed",
+                            "trending_now",
+                            "most_followed"
+                        ]
+                    },
                     "profile_ids": {
                         "type": "resource",
                         "default": null,

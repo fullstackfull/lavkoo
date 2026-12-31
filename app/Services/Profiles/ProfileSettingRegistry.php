@@ -29,7 +29,7 @@ final class ProfileSettingRegistry
     public const WORN_IN_A_STOREFRONT = ['look.colours', 'look.letters'];
 
     /** What turns the profiles or the way in on and off. Only the master role changes these. */
-    public const SWITCHES = ['system', 'door', 'networks', 'following', 'beside', 'links', 'compare', 'advice', self::COMMISSION];
+    public const SWITCHES = ['system', 'door', 'networks', 'following', 'beside', 'links', 'compare', 'trending', 'advice', self::COMMISSION];
 
     /** What people earn. It is written on a page of its own, by {@see Commission\CommissionStage} alone, and never by a draft, a plan or an earlier state of the settings. */
     public const COMMISSION = 'commission';
@@ -78,6 +78,12 @@ final class ProfileSettingRegistry
         // The people of the shop beside each other, for the administration.
         'compare.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'compare'],
 
+        // Who and what is asked for most, out of the counted figures alone. Below the number nobody is named.
+        'trending.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'trending'],
+        'trending.by' => ['type' => 'choice', 'default' => ProfileTrends::BY_ORDERS, 'choices' => [ProfileTrends::BY_ORDERS, ProfileTrends::BY_OPENINGS], 'scopes' => ['store'], 'group' => 'trending'],
+        'trending.days' => ['type' => 'int', 'default' => 30, 'min' => 7, 'max' => 90, 'scopes' => ['store'], 'group' => 'trending'],
+        'trending.least' => ['type' => 'int', 'default' => 10, 'min' => 5, 'max' => 10000, 'scopes' => ['store'], 'group' => 'trending'],
+
         // What the figures suggest. Everything is counted here; only the last lets a provider of texts put it into a few sentences, when somebody asks for them.
         'advice.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'advice'],
         'advice.seen' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'advice'],
@@ -92,7 +98,7 @@ final class ProfileSettingRegistry
         'commission.less_invitation' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => self::COMMISSION],
         'commission.notes' => ['type' => 'notes', 'default' => ['IQD' => 250.0, 'SYP' => 100.0], 'scopes' => ['store'], 'group' => self::COMMISSION],
 
-        'directory.order' => ['type' => 'choice', 'default' => 'manual', 'choices' => ['manual', 'newest', 'name'], 'scopes' => ['store', 'type'], 'group' => 'directory'],
+        'directory.order' => ['type' => 'choice', 'default' => 'manual', 'choices' => ['manual', 'newest', 'name', ...ProfileTrends::ORDERS], 'scopes' => ['store', 'type'], 'group' => 'directory'],
         'directory.per_page' => ['type' => 'int', 'default' => 24, 'min' => 6, 'max' => 60, 'scopes' => ['store', 'type'], 'group' => 'directory'],
         'directory.followers' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store', 'type', 'profile'], 'group' => 'directory'],
 
