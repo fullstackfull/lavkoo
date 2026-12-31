@@ -6,7 +6,6 @@ use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Staff\StaffCountryScope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Which of the people behind a page, or who ask for one, the employee at the screen works with. An account has the countries its shop is granted; one that is
@@ -36,7 +35,6 @@ final class PeopleOfTheReader
     {
         $held = $this->countries->enabled() ? $this->countries->countriesOf(admin: auth('admin')->user()) : null;
 
-        return $held === null || !$this->markets->grantsAreRead() ? null : DB::table(SellerMarketScope::TABLE)
-            ->where('staff_id', SellerMarketScope::OWNER_STAFF_ID)->whereNotIn('country', $held)->select('seller_id');
+        return $held === null || !$this->markets->grantsAreRead() ? null : $this->markets->shopsGrantedAMarketBeside(markets: $held);
     }
 }
