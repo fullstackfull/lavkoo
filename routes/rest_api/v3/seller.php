@@ -37,6 +37,7 @@ use App\Http\Controllers\RestAPI\v3\seller\SellerActionCenterController;
 use App\Http\Controllers\RestAPI\v3\seller\SellerReportController;
 use App\Http\Controllers\RestAPI\v3\seller\SellerReturnController;
 use App\Http\Controllers\RestAPI\v3\seller\SellerSecurityController;
+use App\Http\Controllers\RestAPI\v3\seller\SellerShippingLabelController;
 use App\Http\Controllers\RestAPI\v3\seller\SellerStatementController;
 use App\Http\Controllers\RestAPI\v3\seller\SellerVerificationController;
 use App\Http\Controllers\RestAPI\v3\seller\shippingController;
@@ -232,6 +233,9 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
         });
 
         Route::group(['prefix' => 'orders'], function () {
+            // Ahead of the catch-all `/{id}` below, which would otherwise swallow it.
+            Route::get('labels', SellerShippingLabelController::class)->middleware('seller_can:orders.view,orders.manage');
+
             Route::controller(OrderController::class)->group(function () {
                 Route::middleware('seller_can:orders.view,orders.manage')->group(function () {
                     Route::post('list', 'list');
