@@ -60,7 +60,10 @@ class TwoShopsMaySellOneArticleTest extends SupervisedSellersTestCase
 
     public function test_an_index_that_held_it_once_in_a_country_gives_way(): void
     {
-        DB::statement("CREATE UNIQUE INDEX products_country_barcode_unique ON products (storefront_country, barcode) WHERE barcode IS NOT NULL AND barcode <> ''");
+        // MySQL and MariaDB have no index over a part of the rows: it stood on a generated column there.
+        DB::statement(DB::connection()->getDriverName() === 'sqlite'
+            ? "CREATE UNIQUE INDEX products_country_barcode_unique ON products (storefront_country, barcode) WHERE barcode IS NOT NULL AND barcode <> ''"
+            : "ALTER TABLE products ADD COLUMN products_barcode_key VARCHAR(191) GENERATED ALWAYS AS (NULLIF(barcode, '')) VIRTUAL, ADD UNIQUE INDEX products_country_barcode_unique (storefront_country, products_barcode_key)");
         $migration = require database_path('migrations/2027_05_05_110000_let_every_shop_keep_the_barcode_of_an_article.php');
         $migration->up();
         $migration->up();

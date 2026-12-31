@@ -45,7 +45,9 @@ class ACommissionWaitsForASecondPersonTest extends TestCase
             $table->timestamps();
         });
         DB::table('sellers')->insert(['id' => 1, 'f_name' => 'The', 'l_name' => 'shop']);
-        Schema::hasColumn('shops', 'image_storage_type') || Schema::table('shops', static fn (Blueprint $table) => $table->string('image_storage_type')->nullable());
+        foreach (array_diff(['image', 'image_storage_type'], Schema::getColumnListing('shops')) as $column) {
+            Schema::table('shops', static fn (Blueprint $table) => $table->string($column)->nullable());
+        }
         $this->undoTheChange();
         $this->asker = $this->anotherMaster();
     }
