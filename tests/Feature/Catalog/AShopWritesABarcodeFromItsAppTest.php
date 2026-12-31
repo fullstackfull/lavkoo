@@ -6,6 +6,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\BuildsSellerMarketWorld;
+use Tests\Support\BuildsTheRestockRequestTables;
 use Tests\Support\GrantsSellerMarkets;
 use Tests\TestCase;
 
@@ -13,6 +14,7 @@ use Tests\TestCase;
 class AShopWritesABarcodeFromItsAppTest extends TestCase
 {
     use BuildsSellerMarketWorld;
+    use BuildsTheRestockRequestTables;
     use DatabaseTransactions;
     use GrantsSellerMarkets;
 
@@ -30,6 +32,7 @@ class AShopWritesABarcodeFromItsAppTest extends TestCase
         $this->createTheMarketGrantTable();
         $this->giveProductsTheirStockColumns();
         $this->createTheDigitalCatalogueTables();
+        $this->buildTheRestockRequestTables();
     }
 
     protected function tearDown(): void
