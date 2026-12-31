@@ -22587,4 +22587,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'features_papers' => 'الأوراق والأرقام',
 	'features_connections' => 'الربط مع الشركات',
 	'features_safety' => 'الأمان',
+	'your_sign_in_is_over_sign_in_again' => 'انتهى تسجيل دخولك. سجّل الدخول من جديد.',
 ];

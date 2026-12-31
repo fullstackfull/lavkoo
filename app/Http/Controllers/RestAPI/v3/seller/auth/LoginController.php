@@ -3,12 +3,15 @@
 namespace App\Http\Controllers\RestAPI\v3\seller\auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\EnsureOutsideSellersAreOn;
 use App\Http\Middleware\SellerApiAuthMiddleware;
 use App\Models\Product;
 use App\Models\Seller;
 use App\Models\SellerWallet;
 use App\Models\Shop;
+use App\Services\Marketplace\OutsideSellers;
 use App\Services\Marketplace\SellerTeamService;
+use App\Services\Profiles\Members\MemberDoor;
 use App\Utils\Helpers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,7 +24,7 @@ use Illuminate\Support\Facades\Schema;
 
 class LoginController extends Controller
 {
-    public function __construct(private readonly SignInOfAnApp $signIns)
+    public function __construct(private readonly SignInOfAnApp $signIns, private readonly MemberDoor $members)
     {
     }
 
@@ -76,6 +79,19 @@ class LoginController extends Controller
 
         $seller = Seller::where(['email' => $request['email']])->first();
 
+        // Whoever looks after a page and sells nothing holds a row among the sellers. An app that has a place for them is given a token that opens
+        // their page alone, and every other app the refusal it always had.
+        if ($seller?->status === Seller::MEMBER && $request->boolean(MemberDoor::AN_APP_THAT_KNOWS_MEMBERS)) {
+            $token = $this->members->signInAnApp(email: (string) $request['email'], password: (string) $request['password']);
+
+            return $token === null ? self::refused() : response()->json(['token' => $token, 'signed_in_as' => MemberDoor::SIGNED_IN_AS]);
+        }
+
+        // Only an app that knows members comes this far while the shop sells alone. A seller hears why once the password was right.
+        if (OutsideSellers::areOff()) {
+            return $seller?->status !== Seller::MEMBER && auth('seller')->validate($data) ? EnsureOutsideSellersAreOn::refusal() : self::refused();
+        }
+
         // A staff member signs in with their own credentials and gets a token of their own. Before
         // this, `seller_staff` credentials worked only on the web panel, so a warehouse or finance
         // employee had no way into the app but to be handed the owner's token — which carries owner
@@ -120,13 +136,14 @@ class LoginController extends Controller
                 'loginStatus' => 'pending'
             ], 401);
         } else {
-            $errors = [];
-            $errors[] = ['code' => 'auth-001', 'message' => translate('invalid_credential')];
-            return response()->json([
-                'errors' => $errors,
-                'loginStatus' => 'unauthorized'
-            ], 401);
+            return self::refused();
         }
+    }
+
+    /** One answer for a wrong address, a wrong password and an account that may not come in. */
+    private static function refused(): JsonResponse
+    {
+        return response()->json(['errors' => [['code' => 'auth-001', 'message' => translate('invalid_credential')]], 'loginStatus' => 'unauthorized'], 401);
     }
 
     /**

@@ -148,6 +148,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => AdminMiddleware::class,
             'seller' => SellerMiddleware::class,
             'member' => \App\Http\Middleware\MemberMiddleware::class,
+            // The same person in the app of the sellers, by a token that opens nothing else.
+            'member_api' => \App\Http\Middleware\MemberApiMiddleware::class,
             'seller_staff_access' => \App\Http\Middleware\SellerStaffAccessMiddleware::class,
             // Puts the web session's seller principal on the request, so the API's permission gate
             // and audit actor serve the panel too rather than a second authorization system.

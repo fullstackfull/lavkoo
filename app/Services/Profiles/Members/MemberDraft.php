@@ -2,10 +2,12 @@
 
 namespace App\Services\Profiles\Members;
 
+use App\Http\Controllers\Web\ProfileController;
 use App\Models\Product;
 use App\Models\Profile\ProfileChangeRequest;
 use App\Models\Profile\ProfileMember;
 use App\Services\AuditLogger;
+use App\Services\Profiles\ProfileAddresses;
 use App\Services\Profiles\ProfileForm;
 use App\Services\Profiles\ProfileRefusedException;
 use App\Services\Profiles\ProfileSettingRegistry;
@@ -13,6 +15,7 @@ use App\Services\Profiles\ProfileSettings;
 use App\Traits\FileManagerTrait;
 use Closure;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 /** What a member writes about the own page. It is kept beside the page and sent to the administration as one piece; the page itself is not touched here. */
@@ -20,7 +23,7 @@ class MemberDraft
 {
     use FileManagerTrait;
 
-    public function __construct(private readonly PageAsItWouldBe $page, private readonly ProfileSettings $settings, private readonly AuditLogger $audit)
+    public function __construct(private readonly PageAsItWouldBe $page, private readonly ProfileSettings $settings, private readonly AuditLogger $audit, private readonly ProfileAddresses $addresses)
     {
     }
 
@@ -35,6 +38,36 @@ class MemberDraft
     public function lastOf(MemberPrincipal $member): ?ProfileChangeRequest
     {
         return ProfileChangeRequest::query()->where('profile_id', $member->profile->id)->latest('id')->first();
+    }
+
+    /** @return array<string, mixed> what this person wrote and may still change */
+    public function contentOf(MemberPrincipal $member): array
+    {
+        return Arr::only($this->openOf($member)?->content ?? [], $member->abilities);
+    }
+
+    /** Where the page is seen as it would be with these changes, for an hour and for whoever has the address. Null while nothing is written. */
+    public function addressToLookAt(MemberPrincipal $member): ?string
+    {
+        $asked = $this->openOf($member);
+
+        return $asked === null ? null : url($this->addresses->path($member->profile)) . '?' . ProfileController::PREVIEW . '=' . PageAsItWouldBe::token($asked);
+    }
+
+    /** @return array<string, array<string, mixed>> the settings of the look this person may choose, by key */
+    public function keysOfTheLook(): array
+    {
+        $unworn = $this->settings->get('system.storefronts') ? [] : ProfileSettingRegistry::WORN_IN_A_STOREFRONT;
+
+        return array_filter(ProfileSettingRegistry::at('profile'), static fn (array $rule, string $key): bool => $rule['group'] === 'look' && !in_array($key, $unworn, true), ARRAY_FILTER_USE_BOTH);
+    }
+
+    /** @param array<string, mixed> $sent `words` and the pictures of {@see writePictures()}, each only where it was sent */
+    public function writePage(MemberPrincipal $member, array $sent): void
+    {
+        isset($sent['words']) && $this->writeWords($member, $sent['words']);
+        $pictures = array_filter(Arr::only($sent, [...ProfileForm::PICTURES, 'without_avatar', 'without_cover']));
+        $pictures !== [] && $this->writePictures($member, $pictures);
     }
 
     /** @param array<string, array<string, ?string>> $words language => field => words */

@@ -66,6 +66,18 @@ class ProfileGoods
             ->orderByDesc('id')->limit(12)->get();
     }
 
+    /** @return list<array{id: int, name: string, picture: string}> the same goods as the lists to pick from name them, nothing for no words */
+    public function toPickFrom(string $words): array
+    {
+        $words = mb_substr(trim($words), 0, 80);
+
+        return $words === '' ? [] : $this->find($words)->map(fn (Product $product): array => [
+            'id' => $product->id,
+            'name' => $this->labelOf(product: $product),
+            'picture' => getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product'),
+        ])->all();
+    }
+
     /** What the list to pick from calls a product: its name, and its country where two countries can sell one code. */
     public function labelOf(Product $product): string
     {

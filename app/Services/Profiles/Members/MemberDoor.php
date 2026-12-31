@@ -5,16 +5,24 @@ namespace App\Services\Profiles\Members;
 use App\Models\Profile\ProfileMember;
 use App\Models\Profile\PublicProfile;
 use App\Models\Seller;
+use App\Services\Identity\SignInOfAnApp;
 use App\Services\Profiles\ProfileSettings;
 use Illuminate\Support\Facades\Auth;
+use SensitiveParameter;
 
 /** The only way in for a person who looks after the own page. While the shop has not opened it, it is not there. */
 class MemberDoor
 {
+    /** What an app of the sellers sends with a sign-in when it has a place for a member. One that does not send it is answered as it always was. */
+    public const AN_APP_THAT_KNOWS_MEMBERS = 'knows_members';
+
+    /** What the answer calls whoever signed in there. */
+    public const SIGNED_IN_AS = 'member';
+
     /** Where a page stands so, its person stays outside too. */
     private const CLOSED_PAGES = [PublicProfile::SUSPENDED, PublicProfile::REJECTED];
 
-    public function __construct(private readonly ProfileSettings $settings)
+    public function __construct(private readonly ProfileSettings $settings, private readonly SignInOfAnApp $signIns)
     {
     }
 
@@ -30,6 +38,36 @@ class MemberDoor
             ['email' => $email, 'password' => $password, 'status' => Seller::MEMBER],
             fn (Seller $account): bool => $this->principalOf($account) !== null,
         );
+    }
+
+    /** The same door for the app of the sellers. The token it answers opens the own page there and nothing of a seller; it is null wherever {@see signIn()} is false. */
+    public function signInAnApp(string $email, #[SensitiveParameter] string $password): ?string
+    {
+        $guard = Auth::guard('member');
+        if (!$this->isOpen() || !$guard->validate(['email' => $email, 'password' => $password, 'status' => Seller::MEMBER])) {
+            return null;
+        }
+        $account = $guard->getLastAttempted();
+
+        return $this->principalOf($account) === null ? null : $this->signIns->begin(person: $account);
+    }
+
+    /** Asked anew by every request of the app, and whoever holds the token is then the member who acts in it. */
+    public function principalOfAnApp(#[SensitiveParameter] string $token): ?MemberPrincipal
+    {
+        $account = $this->isOpen() ? $this->signIns->holderOf(people: Seller::query()->where('status', Seller::MEMBER), token: $token) : null;
+        $member = $account instanceof Seller ? $this->principalOf($account) : null;
+        if ($member !== null) {
+            $this->signIns->noteTheUse();
+            Auth::guard('member')->setUser($account);
+        }
+
+        return $member;
+    }
+
+    public function signOutOfTheApp(Seller $account): void
+    {
+        $account->forceFill(['auth_token' => null])->save();
     }
 
     public function signOut(): void
