@@ -916,6 +916,39 @@
         "type": "page"
     },
     {
+        "page_title": "types_and_their_names",
+        "page_title_value": "types_and_their_names",
+        "key": "YWRtaW4vcHJvZmlsZXMvdHlwZXM=",
+        "uri": "admin/profiles/types",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/profiles/types",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "people_and_shops",
+        "page_title_value": "people_and_shops",
+        "key": "YWRtaW4vcHJvZmlsZXM=",
+        "uri": "admin/profiles",
+        "uri_count": 2,
+        "method": "GET",
+        "view": "admin-views/profiles/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "new_profile",
+        "page_title_value": "new_profile",
+        "key": "YWRtaW4vcHJvZmlsZXMvbmV3",
+        "uri": "admin/profiles/new",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/profiles/create",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "coupons",
         "page_title_value": "coupons",
         "key": "YWRtaW4vY291cG9uL2FkZA==",
