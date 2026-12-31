@@ -686,7 +686,7 @@ class ProductService
             'video_provider' => 'youtube',
             'video_url' => $request['video_url'],
             'status' => $addedBy == 'admin' ? 1 : 0,
-            'request_status' => $addedBy == 'admin' ? 1 : app(WhatIsLookedAt::class)->firstState([$request['category_id'], $request['sub_category_id'], $request['sub_sub_category_id']]),
+            'request_status' => $addedBy == 'admin' ? 1 : app(WhatIsLookedAt::class)->firstState([$request['category_id'], $request['sub_category_id'], $request['sub_sub_category_id']], (int) auth('seller')->id()),
             'shipping_cost' => $request['product_type'] == 'physical' ? $this->amountAsStored(typed: $request['shipping_cost']) : 0,
             'multiply_qty' => ($request['product_type'] == 'physical') ? ($request['multiply_qty'] == 'on' ? 1 : 0) : 0, //to be changed in form multiply_qty
             'color_image' => json_encode($processedImages['colored_image_names']),
@@ -857,7 +857,7 @@ class ProductService
     {
         return app(WhatACategoryAsksOfAProduct::class)->missingOf(categoryId: $line['category_id'], attributes: []) !== []
             ? 0
-            : app(WhatIsLookedAt::class)->firstState([$line['category_id'], $line['sub_category_id'], $line['sub_sub_category_id']]);
+            : app(WhatIsLookedAt::class)->firstState([$line['category_id'], $line['sub_category_id'], $line['sub_sub_category_id']], (int) auth('seller')->id());
     }
 
     /**

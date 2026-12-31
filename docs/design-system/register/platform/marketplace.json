@@ -184,7 +184,8 @@
         "name": "Index",
         "kind": "page",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A queue of what waits, each change with its pictures before and after"
     },
     "resources/views/admin-views/marketplace/product-changes/show.blade.php": {
         "name": "Show",
@@ -194,7 +195,8 @@
         ],
         "fields": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The approved product and the wanted one stand side by side, part by part"
     },
     "resources/views/admin-views/marketplace/product-moderation.blade.php": {
         "name": "Product moderation",

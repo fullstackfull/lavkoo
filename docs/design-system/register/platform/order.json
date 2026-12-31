@@ -59,6 +59,7 @@
             "admin.orders.delivery-syria.number",
             "admin.orders.digital-file-upload-after-sell",
             "admin.orders.edit-order-generate",
+            "admin.orders.marks",
             "admin.orders.pay-later.cancel",
             "admin.orders.pay-later.capture",
             "admin.orders.pay-later.refund",

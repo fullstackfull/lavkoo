@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Vendor\Marketplace;
 
 use App\Http\Controllers\BaseController;
 use App\Services\Marketplace\SellerScorecardService;
+use App\Services\Marketplace\WhatATierBrings;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
@@ -13,7 +14,7 @@ use Illuminate\Http\Request;
  */
 class SellerScorecardController extends BaseController
 {
-    public function __construct(private readonly SellerScorecardService $scorecards)
+    public function __construct(private readonly SellerScorecardService $scorecards, private readonly WhatATierBrings $brings)
     {
     }
 
@@ -24,6 +25,7 @@ class SellerScorecardController extends BaseController
         return view('vendor-views.marketplace.seller-scorecard', [
             'marks' => $marks,
             'lines' => $this->scorecards->lines(),
+            'brings' => ['newProducts' => $this->brings->newProductsOf(auth('seller')->id()), 'days' => $this->brings->holdingDaysOf(auth('seller')->id())],
             'over' => $this->scorecards->crossed(m: $marks),
         ]);
     }

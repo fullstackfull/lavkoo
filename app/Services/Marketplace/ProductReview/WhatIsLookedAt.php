@@ -4,6 +4,7 @@ namespace App\Services\Marketplace\ProductReview;
 
 use App\Models\BusinessSetting;
 use App\Services\Marketplace\CategoryGovernanceService;
+use App\Services\Marketplace\WhatATierBrings;
 
 /** What of the products of its sellers a shop looks at before a customer meets it: every new product, a category, or a part of one that is already sold. */
 class WhatIsLookedAt
@@ -11,7 +12,7 @@ class WhatIsLookedAt
     /** The parts of an approved product that wait for a word when a seller changes them. As shipped none does. */
     public const SETTING = 'product_changes_looked_at';
 
-    public function __construct(private readonly CategoryGovernanceService $categories)
+    public function __construct(private readonly CategoryGovernanceService $categories, private readonly WhatATierBrings $tiers)
     {
     }
 
@@ -42,9 +43,15 @@ class WhatIsLookedAt
      *
      * @param iterable<int|string|null> $categoryIds
      */
-    public function firstState(iterable $categoryIds): int
+    public function firstState(iterable $categoryIds, int $sellerId): int
     {
-        return getWebConfig(name: 'new_product_approval') == 1 || $this->aCategoryAsksForIt($categoryIds) ? 0 : 1;
+        return $this->everyNewProductOf($sellerId) || $this->aCategoryAsksForIt($categoryIds) ? 0 : 1;
+    }
+
+    /** Whether the shop looks at every new product, of all sellers or of one of this standing. */
+    public function everyNewProductOf(int $sellerId): bool
+    {
+        return getWebConfig(name: 'new_product_approval') == 1 || $this->tiers->newProductsOf($sellerId) !== WhatATierBrings::NOTHING;
     }
 
     /** @return list<string> the parts a change of this product waits with */

@@ -2527,5 +2527,15 @@
         "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_05_05_120000_keep_what_a_seller_agreed_to": {
+        "creates": [
+            "seller_agreement_texts",
+            "seller_agreements"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

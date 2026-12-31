@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AskWhetherAShopMayAddProducts;
 use App\Http\Middleware\HoldWhatAShopLooksAt;
 use App\Http\Controllers\RestAPI\v2\delivery_man\ChatController as DeliveryChatController;
 use App\Http\Controllers\RestAPI\v2\seller\auth\ForgotPasswordController;
@@ -57,7 +58,7 @@ Route::group(['namespace' => 'RestAPI\v2', 'prefix' => 'v2', 'middleware' => ['a
             Route::controller(ProductController::class)->group(function () {
                 Route::post('upload-images', 'upload_images');
                 Route::post('upload-digital-product', 'upload_digital_product');
-                Route::post('add', 'add_new');
+                Route::post('add', 'add_new')->middleware(AskWhetherAShopMayAddProducts::class);
                 Route::get('list', 'list');
                 Route::get('stock-out-list', 'stock_out_list');
                 Route::get('status-update', 'status_update');

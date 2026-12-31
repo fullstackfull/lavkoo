@@ -8,6 +8,7 @@ use App\Models\OrderTransaction;
 use App\Models\Shop;
 use App\Models\WalletTransaction;
 use App\Services\Marketplace\PlatformWalletChain;
+use App\Services\Money\MoneyRules;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Utils\OrderManager;
 use Illuminate\Support\Facades\DB;
@@ -15,10 +16,10 @@ use Illuminate\Support\Facades\DB;
 /**
  * A sale at a shop's till that its customer paid from their wallet: the platform holds that money, and owes it to the shop.
  *
- *   gcc.pos.a_wallet_sale_is_owed_to_the_shop = false   the default: the till records nothing owed, and the shop is not paid for the sale
- *   gcc.pos.a_wallet_sale_is_owed_to_the_shop = true    the till records it as a website order paid in advance is recorded, and it is settled as one
+ *   off, the default   the till records nothing owed, and the shop is not paid for the sale
+ *   on                 the till records it as a website order paid in advance is recorded, and it is settled as one
  *
- * The setting is asked in one place, when the sale is written. The row that is written then is what everything after it goes by, so a sale recorded as owed is
+ * The owner decides it with the money rules of the panel ({@see MoneyRules::A_WALLET_SALE_IS_OWED_TO_THE_SHOP}). The setting is asked in one place, when the sale is written. The row that is written then is what everything after it goes by, so a sale recorded as owed is
  * paid, refunded and cancelled as one whatever the setting says later, and a sale that was not is never made one afterwards.
  *
  * A sale with no such row never paid the shop, and the platform still holds what the customer paid. So its refund is the platform's to bear, which no setting
@@ -50,7 +51,7 @@ final class AWalletSaleAtAShopsTill
      */
     public function record(int|string $orderId, WalletTransaction $debit): void
     {
-        if (config(self::SETTING) !== true) {
+        if (!MoneyRules::isOn(rule: MoneyRules::A_WALLET_SALE_IS_OWED_TO_THE_SHOP)) {
             return;
         }
 

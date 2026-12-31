@@ -8,6 +8,8 @@ use App\Services\Address\MapLookup;
 use App\Services\Coupon\CouponSwitches;
 use App\Services\Identity\GuestIdentifier;
 use App\Services\Identity\SignInOfAnApp;
+use App\Services\Marketplace\SellerAgreement;
+use App\Services\Marketplace\WhatATierBrings;
 use App\Services\Money\MoneyRules;
 use App\Services\Privacy\ClosedAccounts;
 use App\Services\Privacy\ConsentRules;
@@ -284,6 +286,63 @@ class PolicyRegistry
                 'health_at_risk_strikes' => [
                     'type' => 'int', 'default' => 3, 'min' => 1, 'max' => 50,
                     'label' => 'strikes_that_put_a_seller_at_risk',
+                ],
+                'seller_watch_new_products' => [
+                    'type' => 'choice', 'default' => WhatATierBrings::NOTHING, 'options' => WhatATierBrings::NEW_PRODUCTS,
+                    'label' => 'new_products_of_a_seller_on_watch',
+                    'help' => 'what_is_on_sale_stays_on_sale_and_no_shop_is_closed_by_this',
+                ],
+                'seller_at_risk_new_products' => [
+                    'type' => 'choice', 'default' => WhatATierBrings::NOTHING, 'options' => WhatATierBrings::NEW_PRODUCTS,
+                    'label' => 'new_products_of_a_seller_at_risk',
+                    'help' => 'what_is_on_sale_stays_on_sale_and_no_shop_is_closed_by_this',
+                ],
+                'seller_watch_holding_days' => [
+                    'type' => 'int', 'default' => 0, 'min' => 0, 'max' => 180,
+                    'label' => 'days_an_earning_of_a_seller_on_watch_is_held',
+                    'help' => 'zero_holds_it_as_long_as_that_of_every_other_seller',
+                ],
+                'seller_at_risk_holding_days' => [
+                    'type' => 'int', 'default' => 0, 'min' => 0, 'max' => 180,
+                    'label' => 'days_an_earning_of_a_seller_at_risk_is_held',
+                    'help' => 'zero_holds_it_as_long_as_that_of_every_other_seller',
+                ],
+                SellerAgreement::ASKED_AGAIN => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'ask_sellers_to_agree_again_when_the_terms_change',
+                    'help' => 'off_a_seller_agrees_once_when_they_register_on_a_seller_opens_their_panel_after_agreeing_to_the_new_words',
+                ],
+            ],
+        ],
+
+        'order_marks' => [
+            'title' => 'marks_of_an_order',
+            'help' => 'what_the_page_of_an_order_points_out_before_the_parcel_is_sent_a_person_decides_what_follows_and_no_order_is_refused',
+            'icon' => 'shield',
+            'policies' => [
+                'mark_refused_parcels_of_a_phone' => [
+                    'type' => 'int', 'default' => 0, 'min' => 0, 'max' => 50,
+                    'label' => 'parcels_a_phone_did_not_take_before_its_next_order_is_marked',
+                    'help' => 'only_orders_paid_on_delivery_count_zero_switches_the_mark_off',
+                ],
+                'mark_accounts_on_a_phone' => [
+                    'type' => 'int', 'default' => 0, 'min' => 0, 'max' => 50,
+                    'label' => 'accounts_on_one_phone_from_which_an_order_is_marked',
+                    'help' => 'only_orders_paid_on_delivery_count_zero_switches_the_mark_off',
+                ],
+                'mark_first_cash_order_amount' => [
+                    'type' => 'decimal', 'default' => 0.0, 'min' => 0, 'max' => 100000000000,
+                    'label' => 'amount_from_which_a_first_order_paid_on_delivery_is_marked',
+                    'help' => 'zero_switches_the_mark_off',
+                ],
+                'mark_a_seller_who_buys_from_their_shop' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'mark_an_order_whose_buyer_has_the_phone_or_the_email_of_the_shop',
+                ],
+                'marks_look_back_days' => [
+                    'type' => 'int', 'default' => 180, 'min' => 1, 'max' => 730,
+                    'label' => 'days_the_marks_look_back',
+                    'help' => 'what_is_older_is_not_counted_and_the_marks_keep_no_list_of_phones',
                 ],
             ],
         ],
@@ -674,6 +733,11 @@ class PolicyRegistry
                     'type' => 'toggle', 'default' => false, 'default_from' => [MoneyRules::class, 'untilTheOwnerDecides'],
                     'label' => 'count_the_commission_to_the_smallest_coin',
                     'help' => 'off_the_commission_of_an_order_is_rounded_to_two_decimals_also_where_the_money_has_three',
+                ],
+                MoneyRules::A_WALLET_SALE_IS_OWED_TO_THE_SHOP => [
+                    'type' => 'toggle', 'default' => false, 'default_from' => [MoneyRules::class, 'untilTheOwnerDecides'],
+                    'label' => 'owe_a_shop_what_its_customer_paid_from_the_wallet_at_the_till',
+                    'help' => 'off_the_platform_keeps_that_money_and_records_nothing_owed_to_the_shop',
                 ],
             ],
         ],

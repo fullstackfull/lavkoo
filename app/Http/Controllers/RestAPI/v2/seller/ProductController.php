@@ -360,7 +360,7 @@ class ProductController extends Controller
 
         $product->video_provider = 'youtube';
         $product->video_url = $request->video_link;
-        $product->request_status = app(WhatIsLookedAt::class)->firstState([$request->category_id, $request->sub_category_id, $request->sub_sub_category_id]);
+        $product->request_status = app(WhatIsLookedAt::class)->firstState([$request->category_id, $request->sub_category_id, $request->sub_sub_category_id], (int) $seller['id']);
         $product->status = 0;
         $product->shipping_cost  = $request->product_type == 'physical' ? $this->amountAsStored(typed: $request->shipping_cost) : 0;
         $product->multiply_qty = ($request->product_type == 'physical') ? ($request->multiplyQTY == 1 ? 1 : 0) : 0;

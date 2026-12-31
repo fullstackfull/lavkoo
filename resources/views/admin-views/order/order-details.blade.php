@@ -19,6 +19,7 @@
 
     <div class="k-order__file" id="printableArea">
         <div class="k-order__wide">
+            @include('admin-views.order.partials.details._marks')
             @if ($hasNote)
                 <blockquote class="k-order__slip" aria-label="{{ translate('order_note') }}">
                     <p dir="auto">{{ Str::limit($order['order_note'], 250) }} @if (strlen($order['order_note']) > 250)<button type="button" class="k-order__more" data-bs-toggle="modal" data-bs-target="#orderNoteModal">{{ translate('read_more') }}</button>@endif</p>

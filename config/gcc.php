@@ -1581,6 +1581,7 @@ return [
         // handed over at the counter; a cancellation closes the row and a refund charges the shop (App\Services\Settlement\AWalletSaleAtAShopsTill). No commission is
         // taken, because no till charges one. The setting is asked only when a sale is written. Sales made before are never paid out by it:
         // `php artisan pos:wallet-sales-owed` lists what is owed for them and changes nothing.
+        // What the owner chose with the money rules of the panel (App\Services\Money\MoneyRules) comes before this line, which stands until they do.
         // To reverse: GCC_POS_WALLET_SALE_IS_OWED_TO_THE_SHOP=false. Rows already written still settle.
         'a_wallet_sale_is_owed_to_the_shop' => filter_var(env('GCC_POS_WALLET_SALE_IS_OWED_TO_THE_SHOP', false), FILTER_VALIDATE_BOOLEAN),
     ],

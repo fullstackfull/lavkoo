@@ -6,6 +6,7 @@ use App\Services\Customer\HowAStoredFigureReachesTheWallet;
 use App\Services\Loyalty\PointsRecordedOnTheLines;
 use App\Services\Platform\Policy;
 use App\Services\Pos\HowATillCountsASale;
+use App\Services\Settlement\AWalletSaleAtAShopsTill;
 
 /**
  * The money rules an owner decides on the page of operating rules, and what decides them until they do.
@@ -32,6 +33,9 @@ final class MoneyRules
     /** The commission of an order is counted to the smallest coin of the shop's money. */
     public const COMMISSION_IS_COUNTED_TO_THE_COIN = 'money_commission_is_counted_to_the_coin';
 
+    /** What a customer pays from their wallet at a shop's till is owed to that shop. */
+    public const A_WALLET_SALE_IS_OWED_TO_THE_SHOP = 'money_a_wallet_sale_is_owed_to_the_shop';
+
     public static function isOn(string $rule): bool
     {
         return (bool) app(Policy::class)->get($rule);
@@ -45,6 +49,7 @@ final class MoneyRules
             self::TILLS_ROUND_AS_THE_CHECKOUT => config(HowATillCountsASale::SETTING) === HowATillCountsASale::AS_THE_CHECKOUT_DOES,
             self::COUPONS_ARE_JUDGED_BY_THEIR_DISCOUNT => (bool) config('gcc.coupons.percentage_of_the_eligible_total'),
             self::POINTS_ARE_TAKEN_BACK_AS_GIVEN => filter_var(config(PointsRecordedOnTheLines::SETTING), FILTER_VALIDATE_BOOLEAN),
+            self::A_WALLET_SALE_IS_OWED_TO_THE_SHOP => config(AWalletSaleAtAShopsTill::SETTING) === true,
             default => false,
         };
 

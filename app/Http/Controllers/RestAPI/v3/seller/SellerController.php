@@ -5,6 +5,7 @@ namespace App\Http\Controllers\RestAPI\v3\seller;
 use App\Http\Middleware\SellerApiAuthMiddleware;
 use App\Services\Localization\LanguageOfAFolder;
 use App\Services\Marketplace\AccountInTheGrant;
+use App\Services\Marketplace\SellerAgreement;
 use App\Services\Marketplace\SellerDevices;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\SellerMarketTotals;
@@ -73,8 +74,17 @@ class SellerController extends Controller
         private readonly SellerDevices              $devices,
         private readonly AccountInTheGrant          $account,
         private readonly SellerRevenueCurrency      $revenueCurrency,
+        private readonly SellerAgreement            $agreement,
     )
     {
+    }
+
+    /** The owner of the shop agrees to the words they were shown. Refused when these are no longer the words that stand there. */
+    public function agree(Request $request): JsonResponse
+    {
+        return $this->agreement->agree(sellerId: $request->seller['id'], source: 'app', shown: $request->string('version')->toString())
+            ? response()->json(['message' => translate('you_agreed_to_the_words_you_sell_under')])
+            : response()->json(['message' => translate('the_words_changed_again_meanwhile_read_them_once_more')], 409);
     }
 
     public function shop_info(Request $request): JsonResponse
@@ -256,6 +266,13 @@ class SellerController extends Controller
             $data->setRelation('wallet', null);
         }
         $data->wallet?->setAttribute('currencies', $this->countedIn->theWalletOfTheShop(sellerId: $seller['id'])->currencyCodes());
+
+        $mayAgree = !$principal instanceof SellerPrincipal || $principal->isOwner();
+        $version = $mayAgree ? $this->agreement->waitsFor(sellerId: $seller['id']) : null;
+        if ($version !== null) {
+            $page = $this->agreement->page();
+            $data['agreement_waits'] = ['version' => $version, 'title' => nameForItsReaders($page->title), 'words' => $page->description];
+        }
 
         $data['free_delivery_features_status'] = getWebConfig(name: 'free_delivery_status');
         $data['free_delivery_responsibility'] = getWebConfig(name: 'free_delivery_responsibility');

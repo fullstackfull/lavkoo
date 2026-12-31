@@ -63,6 +63,7 @@ use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Marketplace\GoodsThatCameBack;
 use App\Services\Marketplace\RestockBudget;
 use App\Services\Marketplace\WhatAnOrderIsCharged;
+use App\Services\Marketplace\WhatATierBrings;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\CheckoutLegalAcceptance;
 use App\Services\Settlement\DeliverySettlement;
@@ -1445,7 +1446,8 @@ class OrderManager
                 //
                 // Zero, the default, leaves `max()` returning the window, so a platform that has not set it sees no
                 // change of any kind.
-                $holdingDays = app(Policy::class)->int('payout_holding_days');
+                // A seller of a poor standing may wait longer, where the owner chose so.
+                $holdingDays = max(app(Policy::class)->int('payout_holding_days'), app(WhatATierBrings::class)->holdingDaysOf(sellerId: (int) $sellerId));
 
                 // The earning and its commission MUST mature together. releaseMatured() only matures
                 // pending entries whose available_at is set (whereNotNull('available_at')); a commission

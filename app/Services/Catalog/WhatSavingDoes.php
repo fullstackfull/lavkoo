@@ -41,7 +41,7 @@ final class WhatSavingDoes
     public function of(?Product $product): array
     {
         $state = match (true) {
-            $product === null => getWebConfig(name: 'new_product_approval') == 1 ? self::LOOKED_AT : self::KEPT_ASIDE,
+            $product === null => $this->lookedAt->everyNewProductOf((int) auth('seller')->id()) ? self::LOOKED_AT : self::KEPT_ASIDE,
             (int) $product->request_status === 2 => self::GOES_BACK,
             (int) $product->request_status === 0 => self::STILL_WAITS,
             default => (int) $product->status === 1 ? self::AT_ONCE : self::KEPT_ASIDE,

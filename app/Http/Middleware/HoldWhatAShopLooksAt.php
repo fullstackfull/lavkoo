@@ -4,7 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Services\Marketplace\ProductReview\ProductChangeReview;
 use App\Services\Marketplace\ProductReview\TheChangeAsItsSellerReadsIt;
-use App\Utils\Helpers;
+use App\Traits\KnowsWhichSellerAsks;
 use Closure;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\JsonResponse;
@@ -19,6 +19,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class HoldWhatAShopLooksAt
 {
+    use KnowsWhichSellerAsks;
+
     /** The field in which a form names the waiting change it was filled with. */
     public const FIELD = 'waiting_change';
 
@@ -30,7 +32,7 @@ class HoldWhatAShopLooksAt
     {
         $productId = (int) ($request->route('id') ?? $request->input('id'));
         $isAnApp = $request->is('api/*');
-        $sellerId = (int) ($isAnApp ? $this->sellerOfTheApp($request) : auth('seller')->id());
+        $sellerId = $this->sellerWhoAsks($request);
         if ($productId <= 0 || $sellerId <= 0) {
             return $next($request);
         }
@@ -56,16 +58,5 @@ class HoldWhatAShopLooksAt
         }
 
         return $answer;
-    }
-
-    private function sellerOfTheApp(Request $request): ?int
-    {
-        $seller = $request['seller'] ?? null;
-        if (!is_object($seller)) {
-            $found = Helpers::get_seller_by_token($request);
-            $seller = ($found['success'] ?? 0) == 1 ? $found['data'] : null;
-        }
-
-        return $seller === null ? null : (int) $seller['id'];
     }
 }

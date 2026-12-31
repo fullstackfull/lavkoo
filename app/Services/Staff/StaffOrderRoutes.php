@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\InhouseProductSaleController;
 use App\Http\Controllers\Admin\Order\DeliverySyriaDispatchController;
 use App\Http\Controllers\Admin\Order\OrderController;
 use App\Http\Controllers\Admin\Order\OrderEditController;
+use App\Http\Controllers\Admin\Order\MarksOfAnOrderController;
 use App\Http\Controllers\Admin\Order\PayLaterOrderController;
 use App\Http\Controllers\Admin\Order\PayLaterPromiseController;
 use App\Http\Controllers\Admin\Order\RefundController;
@@ -178,6 +179,9 @@ final class StaffOrderRoutes
         DeliverySyriaDispatchController::class => [
             'dispatchOrder' => ['order.input:order_id'],
             'writeTheNumber' => ['order.input:order_id'],
+        ],
+        MarksOfAnOrderController::class => [
+            'decide' => ['order.route:id'],
         ],
         PayLaterOrderController::class => [
             'capture' => ['order.route:id'],

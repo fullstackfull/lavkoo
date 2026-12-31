@@ -1,4 +1,13 @@
 {
+    "resources/views/vendor-views/marketplace/agreement.blade.php": {
+        "name": "Agreement",
+        "kind": "page",
+        "forms": [
+            "vendor.agreement.agree"
+        ],
+        "old look": 0,
+        "state": "waits"
+    },
     "resources/views/vendor-views/marketplace/payouts.blade.php": {
         "name": "Payouts",
         "kind": "page",
