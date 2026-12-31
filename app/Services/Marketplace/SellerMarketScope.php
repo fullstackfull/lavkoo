@@ -309,7 +309,7 @@ final class SellerMarketScope
      *
      * @param list<string> $markets
      */
-    public function shopsGrantedAMarketBeside(array $markets): QueryBuilder
+    public function shopsWithAGrantBeside(array $markets): QueryBuilder
     {
         return DB::table(self::TABLE)->select('seller_id')->where('staff_id', self::OWNER_STAFF_ID)->whereNotIn('country', $markets);
     }
