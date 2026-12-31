@@ -46,6 +46,8 @@ final class ChannelOperations
     public const SCOPE_BUYER_DATA_TRANSFER = 'buyer_data_transfer';
     /** A master admin's approval to write a journal entry into the accounting system. The only scope that touches somebody's books. */
     public const SCOPE_ACCOUNTING_POSTING = 'accounting_posting';
+    /** A master admin's approval that this account may write anything of the shop into Odoo. Apart from the one above: an account approved for draft costs may do nothing more by it. */
+    public const SCOPE_ODOO_BUSINESS = 'odoo_business';
 
     /**
      * A master admin's approval to DECIDE a customer's return at the channel.
@@ -194,6 +196,12 @@ final class ChannelOperations
     public static function switchesOf(string $operation): string
     {
         return self::isRegistered($operation) ? (string) self::entry($operation)['switches'] : self::SWITCHES_SALES_CHANNELS;
+    }
+
+    /** Whether the bodies of this call may stand in the log. Where a protocol gives them no names, a name or an address in them cannot be found and masked, so only their size is kept. */
+    public static function logsBodies(string $operation): bool
+    {
+        return !self::isRegistered($operation) || (self::entry($operation)['logsBodies'] ?? true);
     }
 
     public static function readsBuyerData(string $operation): bool

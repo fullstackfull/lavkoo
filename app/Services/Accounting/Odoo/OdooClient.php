@@ -199,6 +199,62 @@ class OdooClient
         return $this->execute($account, 'odoo.create_draft_entry', $model, 'create', [$values], scope: Ops::SCOPE_ACCOUNTING_POSTING, json2: null);
     }
 
+    // ---- the calls of the engine that keeps the shop and Odoo in step (App\Services\Odoo\Engine) ---------------------
+    //
+    // How JSON-2 names the arguments was read in Odoo's own source of 19.0: `addons/rpc/controllers/json2.py` binds the body to the
+    // signature of the method and takes `ids` and `context` for itself, and `create` of the ORM calls its one argument `vals_list`.
+    // `ids` is refused with a method that works on no record, so it is sent only where there are records.
+
+    /**
+     * One page of records, in the order asked for.
+     *
+     * @param list<mixed> $domain
+     * @param list<string> $fields
+     * @param array<string, mixed> $context
+     */
+    public function page(SalesChannelAccount $account, string $model, array $domain, array $fields, int $limit, int $offset = 0, string $order = 'id asc', array $context = []): OdooAnswer
+    {
+        $named = ['fields' => $fields, 'offset' => $offset, 'limit' => $limit, 'order' => $order, 'context' => (object) $context];
+
+        return $this->execute($account, 'odoo.engine_read', $model, 'search_read', [$domain], $named, json2: ['domain' => $domain] + $named);
+    }
+
+    /**
+     * @param list<mixed> $domain
+     * @param array<string, mixed> $context
+     */
+    public function countOf(SalesChannelAccount $account, string $model, array $domain, array $context = []): OdooAnswer
+    {
+        $named = ['context' => (object) $context];
+
+        return $this->execute($account, 'odoo.engine_read', $model, 'search_count', [$domain], $named, json2: ['domain' => $domain] + $named);
+    }
+
+    /** @param list<string> $attributes */
+    public function shapeOf(SalesChannelAccount $account, string $model, array $attributes): OdooAnswer
+    {
+        return $this->execute($account, 'odoo.engine_read', $model, 'fields_get', [], ['attributes' => $attributes], json2: ['attributes' => $attributes]);
+    }
+
+    /**
+     * One call that changes something, sent once. Which model and method it may be is decided by the engine's register and never by a request.
+     *
+     * @param list<int> $ids none for `create`
+     * @param array<string, mixed> $values the values of a record for `create` and `write`, the named arguments of any other method
+     * @param array<string, mixed> $context
+     */
+    public function change(SalesChannelAccount $account, string $model, string $method, array $ids, array $values, array $context = []): OdooAnswer
+    {
+        [$args, $named, $json2] = match ($method) {
+            'create' => [[[$values]], [], ['vals_list' => [(object) $values]]],
+            'write' => [[$ids, (object) $values], [], ['ids' => $ids, 'vals' => (object) $values]],
+            default => [[$ids], $values, ['ids' => $ids] + $values],
+        };
+        $context = ['context' => (object) $context];
+
+        return $this->execute($account, 'odoo.engine_write', $model, $method, $args, $named + $context, scope: Ops::SCOPE_ODOO_BUSINESS, json2: $json2 + $context);
+    }
+
     /**
      * One model call, in whichever encoding this instance takes.
      *
