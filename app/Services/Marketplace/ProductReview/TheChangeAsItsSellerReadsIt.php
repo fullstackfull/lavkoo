@@ -38,13 +38,13 @@ class TheChangeAsItsSellerReadsIt
         }
         $last = ProductChange::query()->whereIn('product_id', $productIds)->selectRaw('max(id)')->groupBy('product_id');
 
-        return ProductChange::query()->whereIn('id', $last)->whereIn('state', [ProductChange::WAITING, ProductChange::REFUSED])->get()->keyBy('product_id')->all();
+        return ProductChange::query()->whereIn('id', $last)->whereIn('state', [ProductChange::WAITING, ProductChange::REFUSED])->with('product')->get()->keyBy('product_id')->all();
     }
 
     /** @return array<string, mixed> for the app */
     public function of(ProductChange $change): array
     {
-        $asked = $this->product(new Product(), $change);
+        $asked = $this->product($change->product, $change);
         $columns = array_merge([], ...array_column($change->after, 'columns'));
 
         return [

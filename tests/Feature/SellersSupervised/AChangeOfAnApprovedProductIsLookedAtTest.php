@@ -164,7 +164,7 @@ class AChangeOfAnApprovedProductIsLookedAtTest extends SupervisedSellersTestCase
 
         $this->assertSame('مصباح', $arabic());
         $this->assertSame([PartsOfAProduct::NAME], $this->change()->parts());
-        $this->asTheOwner()->get('/admin/marketplace/product-changes/' . $this->change()->id)->assertOk()->assertSee('مصباح')->assertSee('شيء آخر');
+        $this->asTheOwner()->get('/admin/marketplace/product-changes/' . WholeShop::PRODUCT . '/' . $this->change()->id)->assertOk()->assertSee('مصباح')->assertSee('شيء آخر');
         $this->accept();
         $this->assertSame('شيء آخر', $arabic());
     }
@@ -172,7 +172,7 @@ class AChangeOfAnApprovedProductIsLookedAtTest extends SupervisedSellersTestCase
     private function accept(): void
     {
         $change = $this->change();
-        $this->asTheOwner()->post("/admin/marketplace/product-changes/{$change->id}/accept", ['seen' => app(ProductChangeReview::class)->mark($change)])->assertSessionHasNoErrors();
+        $this->asTheOwner()->post("/admin/marketplace/product-changes/{$change->product_id}/{$change->id}/accept", ['seen' => app(ProductChangeReview::class)->mark($change)])->assertSessionHasNoErrors();
     }
 
     public function test_the_administration_accepts_and_the_change_is_on_sale(): void
@@ -181,7 +181,7 @@ class AChangeOfAnApprovedProductIsLookedAtTest extends SupervisedSellersTestCase
         $this->save('v3', self::ELSE);
         DB::table('products')->where('id', WholeShop::PRODUCT)->update(['unit_price' => 60]);
         $this->asTheOwner()->get('/admin/marketplace/product-changes')->assertOk()->assertSee('Lamp');
-        $this->get('/admin/marketplace/product-changes/' . $this->change()->id)->assertOk()->assertSee('Another thing')->assertSee('Other brand');
+        $this->get('/admin/marketplace/product-changes/' . WholeShop::PRODUCT . '/' . $this->change()->id)->assertOk()->assertSee('Another thing')->assertSee('Other brand');
         $this->accept();
 
         $this->assertSame(
@@ -198,7 +198,7 @@ class AChangeOfAnApprovedProductIsLookedAtTest extends SupervisedSellersTestCase
         $this->lookAt(...PartsOfAProduct::ALL);
         $this->save('v3', ['name' => 'Another thing']);
         $change = $this->change();
-        $refuse = fn (array $sent) => $this->asTheOwner()->post("/admin/marketplace/product-changes/{$change->id}/refuse", ['seen' => app(ProductChangeReview::class)->mark($change)] + $sent);
+        $refuse = fn (array $sent) => $this->asTheOwner()->post("/admin/marketplace/product-changes/{$change->product_id}/{$change->id}/refuse", ['seen' => app(ProductChangeReview::class)->mark($change)] + $sent);
 
         $refuse([])->assertSessionHasErrors('reason');
         $refuse(['reason' => 'Name the maker'])->assertSessionHasNoErrors();
@@ -225,7 +225,7 @@ class AChangeOfAnApprovedProductIsLookedAtTest extends SupervisedSellersTestCase
         $seen = app(ProductChangeReview::class)->mark($this->change());
         $this->save('v3', ['name' => 'Something the owner never read']);
 
-        $this->asTheOwner()->post("/admin/marketplace/product-changes/{$this->change()->id}/accept", ['seen' => $seen])->assertSessionHasErrors('seen');
+        $this->asTheOwner()->post("/admin/marketplace/product-changes/{$this->change()->product_id}/{$this->change()->id}/accept", ['seen' => $seen])->assertSessionHasErrors('seen');
         $this->assertSame('Lamp', $this->onSale()['name']);
     }
 

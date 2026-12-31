@@ -35,8 +35,8 @@ final class WhatSavingDoes
 
     /**
      * @param ?Product $product the product that is changed, or nothing for a new one
-     * @return array{state: string, alsoLookedAt: list<int>, partsLookedAt: list<string>, deliveryWaits: bool} alsoLookedAt: the categories in which a new product is looked at although new products are not;
-     *                                                                                                            partsLookedAt: what of an approved product waits when it is changed
+     * @return array{state: string, alsoLookedAt: list<int>, deliveryWaits: bool, partsLookedAt?: list<string>} alsoLookedAt: the categories in which a new product is looked at although new products are not;
+     *                                                                                                             partsLookedAt: what of an approved product waits when it is changed, where the shop looks at anything
      */
     public function of(?Product $product): array
     {
@@ -47,11 +47,12 @@ final class WhatSavingDoes
             default => (int) $product->status === 1 ? self::AT_ONCE : self::KEPT_ASIDE,
         };
 
+        $partsLookedAt = $product !== null && (int) $product->request_status === 1 ? $this->lookedAt->parts() : [];
+
         return [
             'state' => $state,
             'alsoLookedAt' => $product === null && $state === self::KEPT_ASIDE ? $this->governance->moderatedCategories() : [],
-            'partsLookedAt' => $product !== null && (int) $product->request_status === 1 ? $this->lookedAt->parts() : [],
             'deliveryWaits' => $product !== null && $product->product_type === 'physical' && getWebConfig(name: 'product_wise_shipping_cost_approval') == 1,
-        ];
+        ] + ($partsLookedAt === [] ? [] : ['partsLookedAt' => $partsLookedAt]);
     }
 }

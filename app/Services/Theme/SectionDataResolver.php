@@ -14,6 +14,7 @@ use App\Models\Product;
 use App\Models\Review;
 use App\Models\SocialMedia;
 use App\Services\Marketplace\OutsideSellers;
+use App\Services\Marketplace\ReviewsOfShops;
 use App\Services\Storefront\OrderStorefront;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontPathPrefix;
@@ -356,11 +357,11 @@ class SectionDataResolver
                     ->orWhereHas('seller', fn ($seller) => $seller->where('status', 'approved')->sellsInCurrentStorefront()))
                 ->when(OutsideSellers::areOff(), fn ($query) => $query->where('author_type', 'admin'))
                 ->when($ids !== [], fn ($query) => $query->whereIn('id', $ids), fn ($query) => $query->orderByDesc($this->averageRatingOfAShop())->orderBy('id'))
-                ->with(['seller' => fn ($query) => $query->withCount('orders')
-                    ->with(['product.reviews' => fn ($reviews) => $reviews->active()])])
+                ->with(['seller' => fn ($query) => $query->withCount('orders')])
                 ->take($ids !== [] ? count($ids) : $this->bounded($limit, 24))
-                ->get()
-                ->map(fn ($shop) => $this->withShopStats($shop));
+                ->get();
+            $reviews = ReviewsOfShops::of(sellerIds: $shops->pluck('seller_id'));
+            $shops = $shops->map(fn ($shop) => $this->withShopStats($shop, $reviews[$shop->seller_id] ?? ReviewsOfShops::NONE));
 
             return $ids !== []
                 ? $shops->sortBy(fn ($shop) => array_search($shop->id, $ids, true))->values()
@@ -413,7 +414,7 @@ class SectionDataResolver
     }
 
     /** Rating, review and product counts for a shop card, from the storefront's own service. */
-    private function withShopStats($shop)
+    private function withShopStats($shop, array $reviews)
     {
         $shop->products_count = $this->shopProducts($shop, 24)->count();
 
@@ -427,7 +428,7 @@ class SectionDataResolver
             return $shop;
         }
 
-        return \App\Services\ShopService::calculateReviews($shop);
+        return \App\Services\ShopService::calculateReviews($shop, $reviews);
     }
 
     /** The switch of the product settings: a shop that turned its brands off shows them in no section either, as its menu and its footer already leave them out. */

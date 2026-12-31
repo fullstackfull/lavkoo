@@ -61,7 +61,8 @@
             "aiAssistantModal"
         ],
         "forms": [
-            "vendor.products.add"
+            "vendor.products.add",
+            "vendor.products.take-back-the-change"
         ],
         "tables": 1,
         "fields": 52,
@@ -172,6 +173,7 @@
         "forms": [
             "vendor.products.delete",
             "vendor.products.status-update",
+            "vendor.products.take-back-the-change",
             "vendor.products.update-product-images",
             "vendor.products.update-quantity",
             "vendor.reviews.add-review-reply",

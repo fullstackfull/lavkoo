@@ -24,7 +24,7 @@
             <p>{{ translate($roads[$state][0]) }}</p>
         </div>
     @endforeach
-    @if ($saving['partsLookedAt'])
+    @if (!empty($saving['partsLookedAt']))
         <p class="k-then__also">{{ translate('these_wait_for_the_platform_when_you_change_them_customers_see_the_old_ones_until_then') }}: {{ sideBySide(array_values(array_intersect_key(TheChangeAsItsSellerReadsIt::words(), array_flip($saving['partsLookedAt'])))) }}</p>
     @endif
     @if ($saving['deliveryWaits'])

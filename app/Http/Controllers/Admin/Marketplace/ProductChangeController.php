@@ -27,25 +27,25 @@ class ProductChangeController extends Controller
         return view('admin-views.marketplace.product-changes.index', $this->beside->queue(state: $request->input('state')));
     }
 
-    public function show(int $id): View
+    public function show(int $product, int $change): View
     {
-        $change = $this->change($id);
+        $change = $this->change(product: $product, change: $change);
 
         return view('admin-views.marketplace.product-changes.show', $this->beside->of($change) + ['change' => $change, 'seen' => $this->review->mark($change)]);
     }
 
-    public function accept(Request $request, int $id): RedirectResponse
+    public function accept(Request $request, int $product, int $change): RedirectResponse
     {
         $request->validate(['seen' => 'required|string|size:64']);
 
-        return $this->answered(fn () => $this->review->accept($this->change($id), $request->input('seen')), translate('the_change_is_on_sale_now'));
+        return $this->answered(fn () => $this->review->accept($this->change(product: $product, change: $change), $request->input('seen')), translate('the_change_is_on_sale_now'));
     }
 
-    public function refuse(Request $request, int $id): RedirectResponse
+    public function refuse(Request $request, int $product, int $change): RedirectResponse
     {
         $request->validate(['seen' => 'required|string|size:64', 'reason' => 'required|string|max:500'], ['reason.required' => translate('write_why_so_that_the_seller_can_put_it_right')]);
 
-        return $this->answered(fn () => $this->review->refuse($this->change($id), $request->input('seen'), strip_tags((string) $request->input('reason'))), translate('the_seller_was_told_why_the_product_stays_as_it_was'));
+        return $this->answered(fn () => $this->review->refuse($this->change(product: $product, change: $change), $request->input('seen'), strip_tags((string) $request->input('reason'))), translate('the_seller_was_told_why_the_product_stays_as_it_was'));
     }
 
     private function answered(Closure $answer, string $said): RedirectResponse
@@ -61,8 +61,8 @@ class ProductChangeController extends Controller
     }
 
     /** A product out of the countries of an employee is answered like one that does not exist. */
-    private function change(int $id): ProductChange
+    private function change(int $product, int $change): ProductChange
     {
-        return ProductChange::query()->whereHas('product')->with(['product.translations', 'seller.shop'])->findOrFail($id);
+        return ProductChange::query()->where('product_id', $product)->whereHas('product')->with(['product.translations', 'seller.shop'])->findOrFail($change);
     }
 }

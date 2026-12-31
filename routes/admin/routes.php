@@ -836,12 +836,12 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
 
         Route::group(['prefix' => 'product-changes', 'as' => 'product-changes.', 'controller' => ProductChangeController::class], function () {
             Route::get('/', 'index')->name('index');
-            Route::get('{id}', 'show')->whereNumber('id')->name('show');
-            Route::post('{id}/accept', 'accept')->whereNumber('id')->name('accept');
-            Route::post('{id}/refuse', 'refuse')->whereNumber('id')->name('refuse');
+            Route::get('{product}/{change}', 'show')->whereNumber(['product', 'change'])->name('show');
+            Route::post('{product}/{change}/accept', 'accept')->whereNumber(['product', 'change'])->name('accept');
+            Route::post('{product}/{change}/refuse', 'refuse')->whereNumber(['product', 'change'])->name('refuse');
         });
 
-        // Per-category governance (spec item 10): return window, tax class, required attributes and a
+        // Per-category governance (spec item 10): return window, required attributes and a
         // moderation flag, each inheriting the global default when left blank.
         Route::group(['prefix' => 'category-governance', 'as' => 'category-governance.'], function () {
             Route::controller(\App\Http\Controllers\Admin\Marketplace\CategoryGovernanceController::class)->group(function () {

@@ -25,12 +25,12 @@
                         <li>
                             <img src="{{ getStorageImages(path: $change->product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="46" height="56" loading="lazy">
                             <div>
-                                <a href="{{ route('admin.marketplace.product-changes.show', $change->id) }}"><bdi>{{ $change->product->nameForItsReader() }}</bdi></a>
+                                <a href="{{ route('admin.marketplace.product-changes.show', [$change->product_id, $change->id]) }}"><bdi>{{ $change->product->nameForItsReader() }}</bdi></a>
                                 <small><bdi>{{ $change->seller?->shop?->name }}</bdi></small>
                             </div>
                             <span class="k-changes__parts">@foreach (array_intersect_key(TheChangeAsItsSellerReadsIt::words(), $change->after) as $part)<b>{{ $part }}</b>@endforeach</span>
                             <span class="k-people__state">{{ dateForItsReaders($change->decided_at ?? $change->sent_at, 'j F g:i A') }}</span>
-                            <a @class(['k-btn', 'k-btn--primary' => $state === ProductChange::WAITING, 'k-btn--secondary' => $state !== ProductChange::WAITING]) href="{{ route('admin.marketplace.product-changes.show', $change->id) }}">{{ translate('compare') }}</a>
+                            <a @class(['k-btn', 'k-btn--primary' => $state === ProductChange::WAITING, 'k-btn--secondary' => $state !== ProductChange::WAITING]) href="{{ route('admin.marketplace.product-changes.show', [$change->product_id, $change->id]) }}">{{ translate('compare') }}</a>
                         </li>
                     @endforeach
                 </ul>

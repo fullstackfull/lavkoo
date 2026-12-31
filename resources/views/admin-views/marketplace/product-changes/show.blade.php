@@ -58,12 +58,12 @@
         @endif
 
         @if ($isWaiting)
-            <form method="post" action="{{ route('admin.marketplace.product-changes.accept', $change->id) }}" class="k-pane k-people__room k-people__word">
+            <form method="post" action="{{ route('admin.marketplace.product-changes.accept', [$change->product_id, $change->id]) }}" class="k-pane k-people__room k-people__word">
                 @csrf
                 <input type="hidden" name="seen" value="{{ $seen }}">
                 <x-k.field :label="translate('why_not')" for="reason" :hint="translate('only_when_you_refuse_it_the_seller_reads_it')" :error="$errors->first('reason') ?: null"><textarea class="form-control" id="reason" name="reason" rows="2" maxlength="500" dir="auto">{{ old('reason') }}</textarea></x-k.field>
                 <div class="k-people__do">
-                    <button class="k-btn k-btn--secondary" formaction="{{ route('admin.marketplace.product-changes.refuse', $change->id) }}"><x-k.icon name="undo" :size="16" /> {{ translate('refuse_and_tell_why') }}</button>
+                    <button class="k-btn k-btn--secondary" formaction="{{ route('admin.marketplace.product-changes.refuse', [$change->product_id, $change->id]) }}"><x-k.icon name="undo" :size="16" /> {{ translate('refuse_and_tell_why') }}</button>
                     <button class="k-btn k-btn--primary"><x-k.icon name="check" :size="16" /> {{ translate('accept_and_put_it_on_sale') }}</button>
                 </div>
             </form>
