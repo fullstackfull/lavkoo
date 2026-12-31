@@ -26,7 +26,8 @@
         ],
         "fields": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The house of the features: a search and three counts that show only what is on, off or cannot be used yet, the parts of the shop as rooms with their pictures, and under them every feature with how it stands, why, and its switch."
     },
     "resources/views/admin-views/settings/index.blade.php": {
         "name": "Settings",

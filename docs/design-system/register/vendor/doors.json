@@ -53,7 +53,8 @@
         "name": "Sellers are off",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The door of the sellers while the shop sells alone: one sentence that their orders and money are kept, and one button, to their open orders when some are left or else back to the shop."
     },
     "resources/views/vendor-views/auth/staff-login.blade.php": {
         "name": "Auth: staff login",

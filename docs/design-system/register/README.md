@@ -10,9 +10,9 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 925 | 856 | 67 | 2 | 472 | 1076 | 207 | 3876 | 193 |
-| [The platform panel](#the-platform-panel) | 531 | 506 | 24 | 1 | 314 | 791 | 131 | 2728 | 127 |
-| [The vendor panel](#the-vendor-panel) | 120 | 113 | 6 | 1 | 73 | 145 | 22 | 525 | 24 |
+| **All** | 925 | 858 | 67 | 0 | 472 | 1076 | 207 | 3876 | 193 |
+| [The platform panel](#the-platform-panel) | 531 | 507 | 24 | 0 | 314 | 791 | 131 | 2728 | 127 |
+| [The vendor panel](#the-vendor-panel) | 120 | 114 | 6 | 0 | 73 | 145 | 22 | 525 | 24 |
 | [The website](#the-website) | 219 | 182 | 37 | 0 | 85 | 140 | 13 | 623 | 42 |
 | [Letters and sheets](#letters-and-sheets) | 55 | 55 | 0 | 0 | 0 | 0 | 41 | 0 | 0 |
 
@@ -75,7 +75,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [reviews](platform/reviews.json) | 2 | 2 | 0 | 0 | 2 | 5 | 0 | 10 | 0 |
 | [sales-channels](platform/sales-channels.json) | 13 | 13 | 0 | 0 | 13 | 46 | 0 | 147 | 0 |
 | [seo-settings](platform/seo-settings.json) | 10 | 10 | 0 | 0 | 8 | 13 | 0 | 51 | 2 |
-| [settings](platform/settings.json) | 6 | 5 | 0 | 1 | 5 | 9 | 0 | 24 | 0 |
+| [settings](platform/settings.json) | 6 | 6 | 0 | 0 | 5 | 9 | 0 | 24 | 0 |
 | [shipping](platform/shipping.json) | 3 | 3 | 0 | 0 | 0 | 6 | 1 | 11 | 0 |
 | [shipping-method](platform/shipping-method.json) | 2 | 2 | 0 | 0 | 0 | 6 | 0 | 19 | 0 |
 | [storefronts](platform/storefronts.json) | 13 | 13 | 0 | 0 | 14 | 29 | 0 | 63 | 0 |
@@ -99,7 +99,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [coupon](vendor/coupon.json) | 3 | 3 | 0 | 0 | 1 | 4 | 0 | 25 | 0 |
 | [dashboard](vendor/dashboard.json) | 1 | 1 | 0 | 0 | 1 | 1 | 0 | 4 | 0 |
 | [delivery-man](vendor/delivery-man.json) | 13 | 13 | 0 | 0 | 2 | 13 | 0 | 38 | 2 |
-| [doors](vendor/doors.json) | 6 | 5 | 0 | 1 | 0 | 5 | 0 | 10 | 0 |
+| [doors](vendor/doors.json) | 6 | 6 | 0 | 0 | 0 | 5 | 0 | 10 | 0 |
 | [frame](vendor/frame.json) | 8 | 2 | 6 | 0 | 2 | 1 | 0 | 1 | 0 |
 | [long-sheets](vendor/long-sheets.json) | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [marketplace](vendor/marketplace.json) | 6 | 6 | 0 | 0 | 1 | 8 | 1 | 16 | 1 |
