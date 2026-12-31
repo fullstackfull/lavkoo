@@ -1,0 +1,26 @@
+{
+    "resources/views/vendor-views/product-cards/find.blade.php": {
+        "name": "Find",
+        "kind": "page",
+        "forms": [
+            "vendor.products.cards.ask"
+        ],
+        "old look": 0,
+        "state": "composed",
+        "composed": "Two steps on one page: the own product first, then the same article at another seller."
+    },
+    "resources/views/vendor-views/product-cards/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "windows": [
+            "'leave-' . $offer->id"
+        ],
+        "forms": [
+            "vendor.products.cards.leave",
+            "vendor.products.cards.withdraw"
+        ],
+        "old look": 0,
+        "state": "composed",
+        "composed": "The rule as four steps, then each own offer with its place and the one reason that decides it, and what was asked for."
+    }
+}

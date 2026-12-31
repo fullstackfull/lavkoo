@@ -6,6 +6,7 @@ use App\Enums\ViewPaths\Vendor\POS;
 use App\Enums\ViewPaths\Vendor\POSOrder;
 use App\Enums\ViewPaths\Vendor\Refund;
 use App\Enums\ViewPaths\Vendor\Review;
+use App\Http\Controllers\Vendor\ProductCardController;
 use App\Http\Middleware\AskWhetherAShopMayAddProducts;
 use App\Http\Middleware\HoldWhatAShopLooksAt;
 use App\Http\Controllers\Vendor\Marketplace\SellerAgreementController;
@@ -209,6 +210,13 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                     Route::delete('delete-restock/{id}', 'deleteRestock')->name('restock-delete');
 
                     Route::post('load-more-brands', 'loadMoreBrands')->name('load-more-brands');
+                });
+                Route::controller(ProductCardController::class)->prefix('cards')->name('cards.')->group(function () {
+                    Route::get('/', 'index')->name('index');
+                    Route::get('find', 'find')->name('find');
+                    Route::post('ask', 'ask')->name('ask');
+                    Route::post('requests/{id}/withdraw', 'withdraw')->whereNumber('id')->name('withdraw');
+                    Route::post('offers/{id}/leave', 'leave')->whereNumber('id')->name('leave');
                 });
                 Route::group(['prefix' => 'sheet', 'as' => 'sheet.'], function () {
                     Route::controller(ProductSheetController::class)->group(function () {

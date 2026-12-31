@@ -2,6 +2,7 @@
 
 namespace App\Services\SellerCenter;
 
+use App\Services\ProductCards\ProductCards;
 use App\Models\ProductBatch;
 use App\Models\Warehouse;
 use App\Services\Marketplace\Buying\BuyingRule;
@@ -32,6 +33,7 @@ class ModuleFlags
     {
         return [
             'warehouses_enabled' => self::hasWarehouses($sellerId),
+            'product_cards' => app(ProductCards::class)->areOn(),
             'batches_enabled' => self::hasBatches($sellerId),
             'suggested_orders_enabled' => app(BuyingRule::class)->isOnForSellers(),
         ];

@@ -15,6 +15,7 @@ use App\Models\ProductSeo;
 use App\Repositories\DealOfTheDayRepository;
 use App\Repositories\WishlistRepository;
 use App\Services\Catalogue\SimilarProducts;
+use App\Services\ProductCards\OffersOfAnArticle;
 use App\Services\ProductService;
 use App\Services\Seo\ProductsGoneForGood;
 use App\Traits\LeavesAMissingPage;
@@ -116,10 +117,16 @@ class ProductDetailsController extends Controller
             $dealOfTheDay = $this->dealOfTheDayRepo->getFirstWhere(['product_id' => $product['id'], 'status' => 1]);
             $currentDate = date('Y-m-d');
 
+            $otherSellers = app(OffersOfAnArticle::class)->around(product: $product);
             $previewFileInfo = getFileInfoFromURL(url: $product?->preview_file_full_url['path']);
 
             return view(VIEW_FILE_NAMES['products_details'], compact('product', 'initialProductConfig', 'initialProductQuantity','initialProductPrice','countWishlist', 'countOrder', 'relatedProducts',
-                'dealOfTheDay', 'currentDate', 'overallRating', 'wishlistStatus', 'productReviews', 'rating', 'totalReviews', 'productsOfTheShop', 'moreProductFromSeller', 'decimalPointSettings', 'previewFileInfo', 'productAuthorsInfo', 'productPublishingHouseInfo', 'firstVariationQuantity', 'productDetailsMeta'));
+                'dealOfTheDay', 'currentDate', 'overallRating', 'wishlistStatus', 'productReviews', 'rating', 'totalReviews', 'productsOfTheShop', 'moreProductFromSeller', 'decimalPointSettings', 'previewFileInfo', 'productAuthorsInfo', 'productPublishingHouseInfo', 'firstVariationQuantity', 'productDetailsMeta', 'otherSellers'));
+        }
+
+        $instead = app(OffersOfAnArticle::class)->firstInsteadOf(slug: $slug);
+        if ($instead) {
+            return redirect()->route('product', ['slug' => $instead->slug]);
         }
 
         $goneForGood = $this->productsGoneForGood->at(slug: $slug);

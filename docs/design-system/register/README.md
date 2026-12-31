@@ -10,9 +10,9 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 934 | 867 | 67 | 0 | 473 | 1090 | 209 | 3925 | 195 |
-| [The platform panel](#the-platform-panel) | 536 | 512 | 24 | 0 | 315 | 803 | 132 | 2769 | 128 |
-| [The vendor panel](#the-vendor-panel) | 123 | 117 | 6 | 0 | 73 | 146 | 23 | 530 | 25 |
+| **All** | 937 | 870 | 67 | 0 | 476 | 1098 | 209 | 3927 | 195 |
+| [The platform panel](#the-platform-panel) | 537 | 513 | 24 | 0 | 317 | 808 | 132 | 2771 | 128 |
+| [The vendor panel](#the-vendor-panel) | 125 | 119 | 6 | 0 | 74 | 149 | 23 | 530 | 25 |
 | [The website](#the-website) | 220 | 183 | 37 | 0 | 85 | 141 | 13 | 626 | 42 |
 | [Letters and sheets](#letters-and-sheets) | 55 | 55 | 0 | 0 | 0 | 0 | 41 | 0 | 0 |
 
@@ -65,6 +65,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [partials](platform/partials.json) | 3 | 2 | 1 | 0 | 0 | 0 | 0 | 2 | 0 |
 | [pos](platform/pos.json) | 5 | 5 | 0 | 0 | 14 | 9 | 1 | 61 | 1 |
 | [product](platform/product.json) | 19 | 19 | 0 | 0 | 14 | 26 | 9 | 199 | 14 |
+| [product-cards](platform/product-cards.json) | 1 | 1 | 0 | 0 | 2 | 5 | 0 | 2 | 0 |
 | [product-facts](platform/product-facts.json) | 2 | 2 | 0 | 0 | 0 | 2 | 0 | 7 | 0 |
 | [profile](platform/profile.json) | 1 | 1 | 0 | 0 | 2 | 1 | 0 | 5 | 1 |
 | [profiles](platform/profiles.json) | 13 | 13 | 0 | 0 | 0 | 28 | 3 | 62 | 4 |
@@ -108,6 +109,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [partials](vendor/partials.json) | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | [pos](vendor/pos.json) | 5 | 5 | 0 | 0 | 13 | 7 | 1 | 54 | 1 |
 | [product](vendor/product.json) | 13 | 13 | 0 | 0 | 12 | 23 | 5 | 153 | 12 |
+| [product-cards](vendor/product-cards.json) | 2 | 2 | 0 | 0 | 1 | 3 | 0 | 0 | 0 |
 | [profile](vendor/profile.json) | 3 | 3 | 0 | 0 | 0 | 2 | 0 | 11 | 1 |
 | [promotion](vendor/promotion.json) | 2 | 2 | 0 | 0 | 3 | 11 | 0 | 22 | 1 |
 | [refund](vendor/refund.json) | 2 | 2 | 0 | 0 | 5 | 4 | 0 | 7 | 1 |

@@ -72,6 +72,7 @@ class Navigation
                     ['key' => 'products.new', 'label' => 'nav_add_product', 'url' => 'vendor/products/add', 'permission' => 'products.manage', 'legacy' => true],
                     ['key' => 'products.drafts', 'label' => 'nav_drafts', 'route' => 'seller.products.index', 'params' => ['status' => 'draft'], 'permission' => 'products.view', 'badge' => 'products_draft'],
                     ['key' => 'products.issues', 'label' => 'nav_product_issues', 'route' => 'seller.products.index', 'params' => ['issues' => 'any'], 'permission' => 'products.view', 'badge' => 'products_issues', 'badgeTone' => 'high'],
+                    ['key' => 'products.cards', 'label' => 'products_others_sell_too', 'url' => 'vendor/products/cards', 'permission' => 'products.view', 'legacy' => true, 'flag' => 'product_cards'],
                     ['key' => 'bulk-jobs', 'label' => 'nav_bulk_operations', 'route' => 'seller.bulk-jobs.index', 'permission' => 'products.manage', 'badge' => 'bulk_running'],
                 ],
             ],

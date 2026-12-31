@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\RestAPI\v3\seller\ProductCardController;
 use App\Http\Middleware\AskWhetherAShopMayAddProducts;
 use App\Http\Middleware\HoldWhatAShopLooksAt;
 use App\Http\Controllers\RestAPI\v3\seller\auth\ForgotPasswordController;
@@ -193,6 +194,20 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
                 Route::middleware('seller_can:products.view,products.manage')->group(function () {
                     Route::get('/', 'getBrands');
                 });
+            });
+        });
+
+        // Which of the shop's products share a card with those of other sellers.
+        Route::prefix('product-cards')->group(function () {
+            Route::middleware('seller_can:products.view,products.manage')->group(function () {
+                Route::get('/', [ProductCardController::class, 'index']);
+                Route::get('requests', [ProductCardController::class, 'requests']);
+                Route::get('find', [ProductCardController::class, 'find']);
+            });
+            Route::middleware('seller_can:products.manage')->group(function () {
+                Route::post('ask', [ProductCardController::class, 'ask']);
+                Route::post('requests/{id}/withdraw', [ProductCardController::class, 'withdraw'])->whereNumber('id');
+                Route::post('offers/{id}/leave', [ProductCardController::class, 'leave'])->whereNumber('id');
             });
         });
 

@@ -95,6 +95,7 @@ final class PersonalDataScrub
             new ScrubTable('reviews', ['comment' => $text(''), 'attachment' => $emptyList]),
             new ScrubTable('review_replies', ['reply_text' => $text('')]),
             new ScrubTable('product_questions', ['question' => $text(''), 'answer' => $text('')]),
+            new ScrubTable('product_card_requests', ['reason' => $nothing]),
             // What a person wrote about themselves and what they were told about it; and no link into a page works in a copy.
             new ScrubTable('profile_change_requests', ['content' => $emptyList, 'reason' => $nothing]),
             new ScrubTable('profile_applications', ['f_name' => $text('Person'), 'l_name' => $text('Asking'), 'email' => $email('asking'), 'networks' => $nothing, 'says' => $nothing]),

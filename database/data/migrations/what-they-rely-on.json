@@ -2958,6 +2958,17 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_06_02_100000_create_the_cards_offers_of_several_sellers_share": {
+        "creates": [
+            "product_cards",
+            "product_card_offers",
+            "product_card_requests"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_06_02_100000_say_what_to_order_from_the_suppliers": {
         "creates": [
             "purchase_terms",

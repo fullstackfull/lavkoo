@@ -40,6 +40,10 @@ class ScheduleDefinition
         $schedule->command('ads:tell-sales')->everyMinute()->withoutOverlapping(30);
         $schedule->command('product-feed:write')->hourlyAt(41)->withoutOverlapping(120);
 
+        // Which offer of a shared card stands first, for what no saved product tells of: a delivery table, a rating, a clearance sale that ran out. Nothing while the shop has it off.
+        $schedule->command('product-cards:keep')->everyTenMinutes()->withoutOverlapping(30);
+        $schedule->command('product-cards:keep --find')->hourlyAt(27)->withoutOverlapping(60);
+
         // Mature vendor earnings out of the return window and roll up settlements. Order earnings are
         // recorded pending with an available_at; `--release` matures a delivered order's earning to
         // available so the seller can be settled and paid. Without this run nothing ever matures and no

@@ -25,6 +25,7 @@ use App\Services\Payments\GatewayCapabilityRegistry;
 use App\Services\Payments\OfferedOfflinePaymentMethod;
 use App\Services\Platform\Policy;
 use App\Services\PlatformAdmin\PlatformAdminSchema;
+use App\Services\ProductCards\ProductCards;
 use App\Services\Profiles\Commission\CommissionStage;
 use App\Services\Profiles\ProfileSettings;
 use App\Services\Refund\CreditNotes;
@@ -208,6 +209,9 @@ final class FeatureRegistry
             new Feature(key: 'seller_changes_orders', group: 'sellers', reach: [Feature::WEB, Feature::SELLERS], switch: FeatureSwitch::setting('vendor_can_edit_order'), page: self::SELLER_SETTINGS, after: 'outside_sellers', toldToSellers: true),
             new Feature(key: 'sellers_have_their_own_coupons', group: 'sellers', reach: [Feature::WEB, Feature::SELLERS], switch: FeatureSwitch::server('gcc.seller.sees_only_its_own_coupons', 'GCC_SELLER_OWN_COUPONS_ONLY'), after: 'outside_sellers', first: 'the_new_release_of_the_sellers_app_has_to_be_in_the_stores_first_an_older_one_shows_no_coupon_of_the_shop'),
             new Feature(key: 'sellers_have_wholesale_prices', group: 'sellers', reach: [Feature::SELLERS], switch: FeatureSwitch::setting(WholesaleSettings::BY_SELLERS), after: 'wholesale_prices', here: true, toldToSellers: true),
+            new Feature(key: 'product_cards', group: 'sellers', reach: [Feature::WEB, Feature::APP, Feature::SELLERS, Feature::PANEL], switch: FeatureSwitch::setting(ProductCards::SETTING), needs: [
+                Need::database('product_cards', 'product_card_offers', 'product_card_requests'),
+            ], page: ['admin.product-cards.index'], after: 'outside_sellers', here: true, told: true),
             new Feature(key: 'commission_comes_back', group: 'sellers', reach: [Feature::PANEL], switch: FeatureSwitch::server('gcc.refunds.the_shop_gets_the_commission_back', 'GCC_REFUND_GIVES_THE_COMMISSION_BACK'), needs: [
                 Need::database('refund_transactions.commission_given_back'),
             ], after: 'outside_sellers'),

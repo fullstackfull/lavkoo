@@ -4,6 +4,7 @@ namespace App\Services\Commerce;
 
 use App\Models\Product;
 use App\Models\ProductCollection;
+use App\Services\ProductCards\OffersInLists;
 use App\Services\Theme\ContentSource;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -140,7 +141,7 @@ class CollectionResolver
             $query->whereNotIn('products.id', $config['excluded']);
         }
 
-        return $this->applySort($query, $collection->sort_by)
+        return $this->applySort(app(OffersInLists::class)->once(products: $query), $collection->sort_by)
             ->take(min($limit * self::POOL_FACTOR, 72))
             ->get();
     }
