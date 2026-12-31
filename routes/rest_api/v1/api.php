@@ -38,6 +38,7 @@ use App\Http\Controllers\RestAPI\v1\OrderController;
 use App\Http\Controllers\RestAPI\v1\OrderEditController;
 use App\Http\Controllers\RestAPI\v1\ProductController;
 use App\Http\Controllers\RestAPI\v1\ProductQuestionController;
+use App\Http\Controllers\RestAPI\v1\WholesaleController;
 use App\Http\Controllers\RestAPI\v1\ReviewController;
 use App\Http\Controllers\RestAPI\v1\SellerController;
 use App\Http\Controllers\RestAPI\v1\ShippingMethodController;
@@ -379,6 +380,10 @@ Route::get('/cash', function () {
             Route::get('info', 'info')->middleware('storefront');
             Route::put('update-profile', 'update_profile');
             Route::get('account-delete/{id}', 'account_delete');
+        });
+        Route::controller(WholesaleController::class)->prefix('wholesale')->middleware('storefront')->group(function () {
+            Route::get('/', 'show');
+            Route::post('/', 'ask')->middleware('throttle:10,60,wholesale');
         });
         Route::group(['prefix' => 'data-copy', 'middleware' => 'throttle:20,1,data-copy'], function () {
             Route::get('/', [CustomerDataCopyController::class, 'state']);

@@ -41,7 +41,7 @@
         "name": "Side bar",
         "kind": "frame",
         "fields": 1,
-        "old look": 92,
+        "old look": 93,
         "state": "apart",
         "why": "No page includes it any more: the frame of the shop's panel is drawn by partials/v2, which the row of app.blade.php speaks for."
     },

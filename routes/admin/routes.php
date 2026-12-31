@@ -157,6 +157,11 @@ use App\Http\Controllers\Admin\ZenderSettingController;
 use App\Http\Middleware\EnsureMasterAdmin;
 use App\Http\Middleware\LeavesTheSessionAsItStands;
 use App\Services\Approvals\ApprovalAccess;
+use App\Http\Controllers\Admin\Wholesale\WholesaleGroupController;
+use App\Http\Controllers\Admin\Wholesale\WholesaleMemberController;
+use App\Http\Controllers\Admin\Wholesale\WholesalePriceController;
+use App\Http\Controllers\Admin\Wholesale\WholesaleReportController;
+use App\Http\Controllers\Admin\Wholesale\WholesaleRequestController;
 /*
 | Lynomia/Zender OTP gateway settings, app carousel, manual messages and cart marketing.
 |
@@ -1347,6 +1352,35 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
     Route::controller(AdviceController::class)->prefix('creator-advice')->name('creator-advice.')->middleware('module:creator_advice')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::post('words/{profile}', 'words')->whereNumber('profile')->middleware('throttle:10,1')->name('words');
+    });
+
+    // Prices of their own for pharmacies, salons and small shops. A permission of its own; the pages are there while it is off, so that the groups are ready first.
+    Route::prefix('wholesale')->name('wholesale.')->middleware('module:wholesale')->group(function () {
+        Route::get('/', [WholesaleGroupController::class, 'index'])->name('index');
+        Route::get('report', [WholesaleReportController::class, 'index'])->name('report');
+        Route::controller(WholesaleRequestController::class)->prefix('requests')->name('requests.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('{asked}/accept', 'accept')->whereNumber('asked')->name('accept');
+            Route::post('{asked}/refuse', 'refuse')->whereNumber('asked')->name('refuse');
+        });
+        Route::controller(WholesaleGroupController::class)->prefix('groups')->name('groups.')->group(function () {
+            Route::post('/', 'store')->name('store');
+            Route::get('{group}', 'show')->whereNumber('group')->name('show');
+            Route::post('{group}', 'update')->whereNumber('group')->name('update');
+            Route::delete('{group}', 'delete')->whereNumber('group')->name('delete');
+        });
+        Route::controller(WholesaleMemberController::class)->name('members.')->group(function () {
+            Route::get('customers', 'find')->name('find');
+            Route::post('groups/{group}/members', 'store')->whereNumber('group')->name('store');
+            Route::delete('groups/{group}/members/{member}', 'delete')->whereNumber(['group', 'member'])->name('delete');
+        });
+        Route::controller(WholesalePriceController::class)->name('prices.')->group(function () {
+            Route::get('products', 'find')->name('find');
+            Route::post('groups/{group}/prices', 'store')->whereNumber('group')->name('store');
+            Route::get('groups/{group}/sheet', 'export')->whereNumber('group')->name('export');
+            Route::post('groups/{group}/sheet', 'import')->whereNumber('group')->name('import');
+            Route::delete('groups/{group}/prices/{price}', 'delete')->whereNumber(['group', 'price'])->name('delete');
+        });
     });
 
     // What those people earn. A permission of its own that nobody holds but the master role, and no page of it is there while the shop has it off.

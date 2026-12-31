@@ -13,8 +13,8 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * The two doors at which a customer buys, the website and the app, work out prices in the name of who is signed in. While no wholesale prices are on it does nothing, and
- * nothing asks who is signed in before a price is worked out.
+ * The two doors at which a customer buys, the website and the app, work out prices in the name of who is signed in. Nothing asks who that is before a price is worked
+ * out, and nobody is asked at all while no wholesale prices are on.
  */
 final readonly class SellAtTheCustomersPrices
 {
@@ -26,11 +26,12 @@ final readonly class SellAtTheCustomersPrices
 
     public function handle(Request $request, Closure $next, string $door = ''): Response
     {
-        if (!$this->settings->areOn()) {
+        $isTheApp = $door === self::APP;
+        // An app that brings no token is asking for nobody. The website is asked who is signed in only once a price is worked out.
+        if ($isTheApp && ($request->bearerToken() === null || !$this->settings->areOn())) {
             return $next($request);
         }
 
-        $isTheApp = $door === self::APP;
         $this->buyer->isWhoeverIsSignedIn(whoIsSignedIn: static function () use ($request, $isTheApp): ?int {
             $customer = $isTheApp ? auth('api')->user() : Helpers::getCustomerInformation($request);
 

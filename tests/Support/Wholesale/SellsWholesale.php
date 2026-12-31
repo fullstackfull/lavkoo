@@ -30,7 +30,10 @@ trait SellsWholesale
         foreach ([...WholesaleSettings::TABLES, 'stock_clearance_products', 'carts', 'cart_shippings'] as $table) {
             DB::table($table)->delete();
         }
-        DB::table('products')->update(['fulfillment_provider' => null]);
+        DB::table('products')->update(['fulfillment_provider' => null, 'purchase_price' => 10]);
+        foreach (DB::table('products')->pluck('variation', 'id') as $id => $kinds) {
+            DB::table('products')->where('id', $id)->update(['variation' => json_encode(array_map(static fn (array $kind): array => ['purchase_price' => 10] + $kind, json_decode((string) $kinds, true) ?: []))]);
+        }
         $this->switch(settings: [WholesaleSettings::STATUS => $isOn, WholesaleSettings::BY_SELLERS => $bySellers, WholesaleSettings::COUPONS => $withCoupons]);
         $this->group = WholesaleGroup::query()->create(['name' => 'Pharmacies', 'is_active' => true, 'percent' => 0, 'minimum_order' => 0]);
     }

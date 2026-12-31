@@ -18,6 +18,7 @@ use App\Services\Checkout\WholeCoins;
 use App\Services\Identity\GuestIdentifier;
 use App\Services\RestockProductService;
 use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Wholesale\WholesalePrices;
 use App\Utils\CustomerManager;
 use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
@@ -465,13 +466,13 @@ class CartController extends Controller
             $count = count(json_decode($product->variation));
             for ($i = 0; $i < $count; $i++) {
                 if (json_decode($product->variation)[$i]->type == $str) {
-                    $discount = Helpers::getProductDiscount($product, json_decode($product->variation)[$i]->price);
+                    $discount = $this->discountOf(product: $product, price: json_decode($product->variation)[$i]->price, variant: $str, quantity: (int) $request['quantity']);
                     $price = json_decode($product->variation)[$i]->price - $discount;
                     $quantity = json_decode($product->variation)[$i]->qty;
                 }
             }
         } else {
-            $discount = Helpers::getProductDiscount($product, $product->unit_price);
+            $discount = $this->discountOf(product: $product, price: $product->unit_price, variant: null, quantity: (int) $request['quantity']);
             $price = $product->unit_price - $discount;
             $quantity = $product->current_stock;
         }
@@ -538,6 +539,11 @@ class CartController extends Controller
         }
     }
 
+    private function discountOf(object $product, float|int|string $price, ?string $variant, int $quantity): float
+    {
+        return app(WholesalePrices::class)->of(product: $product, listPrice: (float) $price, variant: $variant, quantity: $quantity)?->discount() ?? Helpers::getProductDiscount($product, $price);
+    }
+
     function addToCartDigitalProduct($request, $product): array
     {
         $price = $product->unit_price;
@@ -556,7 +562,7 @@ class CartController extends Controller
             $isGuest = 0;
         }
 
-        $getProductDiscount = Helpers::getProductDiscount($product, $price);
+        $getProductDiscount = $this->discountOf(product: $product, price: $price, variant: $request['variant_key'], quantity: (int) $request['quantity']);
         $cartArray = [
             'customer_id' => $customerId,
             'product_id' => $product['id'],

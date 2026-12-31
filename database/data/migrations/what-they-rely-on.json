@@ -2944,5 +2944,18 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_06_01_100600_create_the_wholesale_prices": {
+        "creates": [
+            "wholesale_groups",
+            "wholesale_members",
+            "wholesale_requests",
+            "wholesale_prices",
+            "wholesale_order_lines"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

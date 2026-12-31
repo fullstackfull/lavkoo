@@ -18,6 +18,11 @@ use App\Http\Controllers\Admin\Marketplace\SettlementPapersController;
 use App\Http\Controllers\Admin\Marketplace\WarehouseController;
 use App\Http\Controllers\Admin\Product\ProductQuestionController;
 use App\Http\Controllers\Admin\Product\ReviewController;
+use App\Http\Controllers\Admin\Wholesale\WholesaleGroupController;
+use App\Http\Controllers\Admin\Wholesale\WholesaleMemberController;
+use App\Http\Controllers\Admin\Wholesale\WholesalePriceController;
+use App\Http\Controllers\Admin\Wholesale\WholesaleReportController;
+use App\Http\Controllers\Admin\Wholesale\WholesaleRequestController;
 use App\Models\ProductQuestion;
 use App\Services\Marketplace\CommissionEngine;
 use Illuminate\Http\Request;
@@ -178,6 +183,13 @@ final class StaffMarketplaceRoutes
             'search' => ['none'],
             'getCustomerList' => ['none'],
         ],
+        // Groups, requests and prices name their country and are read through it, by the number the address or the form gives; whom an employee may put into a group is
+        // asked of the customer, as the customer list asks it.
+        WholesaleGroupController::class => ['index' => ['list'], 'show' => ['list'], 'store' => ['list'], 'update' => ['list'], 'delete' => ['list']],
+        WholesaleMemberController::class => ['find' => ['list'], 'store' => ['list'], 'delete' => ['list']],
+        WholesaleRequestController::class => ['index' => ['list'], 'accept' => ['list'], 'refuse' => ['list']],
+        WholesalePriceController::class => ['find' => ['list'], 'store' => ['list'], 'delete' => ['list'], 'export' => ['list'], 'import' => ['list']],
+        WholesaleReportController::class => ['index' => ['list']],
         // A question is about one product, as a review is.
         ProductQuestionController::class => [
             'index' => ['list'],

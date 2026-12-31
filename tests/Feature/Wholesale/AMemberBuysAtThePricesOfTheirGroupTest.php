@@ -83,6 +83,20 @@ class AMemberBuysAtThePricesOfTheirGroupTest extends TestCase
         $this->assertSame(0, WholesaleOrderLine::query()->count(), 'no rule of the group gave that price');
     }
 
+    public function test_a_clearance_sale_and_the_price_of_the_group_do_not_add_up(): void
+    {
+        $this->signInAsMember();
+        $this->putInTheBasket(quantity: 1);
+        DB::table('stock_clearance_setups')->update(['is_active' => 1, 'offer_active_time' => 'always', 'duration_start_date' => now()->subDay(), 'duration_end_date' => now()->addDay(), 'offer_active_range_start' => null, 'offer_active_range_end' => null]);
+        DB::table('stock_clearance_products')->insert(['added_by' => 'admin', 'user_id' => 1, 'shop_id' => 0, 'product_id' => WholeShop::IN_HOUSE_PRODUCT, 'setup_id' => DB::table('stock_clearance_setups')->where('setup_by', 'admin')->value('id'),
+            'is_active' => 1, 'discount_type' => 'flat', 'discount_amount' => 25]);
+        $this->assertEquals(25, $this->lineInTheApp()['discount'], 'the sale alone');
+        $this->price(price: 80);
+        $this->assertEquals(25, $this->lineInTheApp()['discount'], 'the sale is lower');
+        WholesalePrice::query()->update(['price' => 70]);
+        $this->assertEquals(30, $this->lineInTheApp()['discount'], 'the group is lower');
+    }
+
     public function test_an_order_keeps_the_price_and_the_rule_that_gave_it(): void
     {
         $this->signInAsMember();
@@ -122,7 +136,7 @@ class AMemberBuysAtThePricesOfTheirGroupTest extends TestCase
         $this->assertAmountsOn(page: $page, seen: ['98.00'], notSeen: ['73.35', '61.45']);
         $this->assertArrayNotHasKey('wholesale', $this->getJson($details)->assertOk()->json());
 
-        $this->enter();
+        $this->signInAsMember();
         $this->forgetWhoBuys();
         $seen = $this->assertAmountsOn(page: $page, seen: ['73.35', '61.45'], notSeen: []);
         $this->assertStringNotContainsString('"price":"73.35"', $seen, 'a search engine is told the price of everybody');
