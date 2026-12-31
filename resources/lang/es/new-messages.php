@@ -21679,4 +21679,12 @@ return [
 	'what_is_older_is_not_counted_and_the_marks_keep_no_list_of_phones' => 'Lo anterior no cuenta y no se guarda ninguna lista de teléfonos',
 	'owe_a_shop_what_its_customer_paid_from_the_wallet_at_the_till' => 'Abonar a la tienda lo que su cliente pagó con el monedero en la caja',
 	'off_the_platform_keeps_that_money_and_records_nothing_owed_to_the_shop' => 'Desactivado: la plataforma se queda ese dinero y no anota ninguna deuda con la tienda',
+	'panel_commission_rate' => 'Lo que el mercado cobra de una venta',
+	'what_the_marketplace_takes_of_a_sale_is_changed' => 'Se cambia lo que el mercado cobra de una venta',
+	'the_commission_rules_and_the_own_rate_of_a_seller' => 'Las reglas de comisión y la tasa propia de un vendedor',
+	'commission_status' => 'Su propia comisión',
+	'scope_type' => 'A qué se aplica',
+	'max_amount' => 'Importe máximo',
+	'min_amount' => 'Importe mínimo',
+	'rate_type' => 'Tipo de tasa',
 ];

@@ -1,4 +1,4 @@
-{{-- One rule as a sentence: what it takes, of what, between which bounds and until when. $isTaken: the sale that was tried fell to it. --}}
+{{-- One rule as a sentence: what it takes, of what, between which bounds and until when. $isTaken: the sale that was tried fell to it. $isProved: a change of it asks for a password or a second person, and the fields wait until they are wanted. --}}
 <li class="k-rung {{ $isTaken ? 'is-taken' : '' }}">
     <span class="k-rung__place k-num" title="{{ translate('priority') }}"><small class="visually-hidden">{{ translate('priority') }}: </small>{{ $rule->priority }}</span>
     <div class="k-rung__said">
@@ -27,14 +27,19 @@
             <p class="k-rung__taken"><x-k.icon name="check" :size="16" />{{ translate('this_rule_took_it') }}</p>
         @endif
     </div>
+    @if ($isProved)<details><summary class="k-btn k-btn--secondary k-btn--sm">{{ translate('edit') }}</summary>@endif
     <div class="k-rung__tools">
         <form action="{{ route('admin.marketplace.commission-rules.toggle', $rule->id) }}" method="post">
             @csrf
+            <input type="hidden" name="is_active" value="{{ $rule->is_active ? 0 : 1 }}">
+            <x-k.step-up :id="'rule-switch-' . $rule->id" action="commission_rate" />
             <button class="k-btn k-btn--secondary k-btn--sm">{{ $rule->is_active ? translate('disable') : translate('enable') }}</button>
         </form>
         <form action="{{ route('admin.marketplace.commission-rules.destroy', $rule->id) }}" method="post">
             @csrf @method('DELETE')
+            <x-k.step-up :id="'rule-delete-' . $rule->id" action="commission_rate" />
             <button class="k-btn k-btn--ghost k-btn--sm" data-k-sure="{{ translate('press_again_to_delete') }}" aria-label="{{ translate('delete') }}"><x-k.icon name="trash" :size="16" /></button>
         </form>
     </div>
+    @if ($isProved)</details>@endif
 </li>

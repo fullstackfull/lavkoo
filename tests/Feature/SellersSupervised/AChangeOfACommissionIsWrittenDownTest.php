@@ -6,7 +6,6 @@ use App\Models\CommissionRule;
 use App\Models\Seller;
 use App\Services\Marketplace\CommissionEngine;
 use Illuminate\Support\Facades\DB;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\PublicAnswers\WholeShop;
 
 /** What the platform takes of a sale cannot be changed without a line that says who did it, when, what stood before and what stands now. */
@@ -30,15 +29,9 @@ class AChangeOfACommissionIsWrittenDownTest extends SupervisedSellersTestCase
         $this->assertEquals(15, $this->trailOf('commission.rule_deleted')->sole()->before['percentage']);
     }
 
-    /** @return array<string, array{string}> */
-    public static function doorsOfTheRate(): array
+    public function test_the_rate_of_one_seller_is_written_down_and_stays_between_nothing_and_everything(): void
     {
-        return ['the settings of the seller' => ['/admin/vendors/update_setting/' . WholeShop::SHOP_ID], 'the older address' => ['/admin/vendors/sales-commission-update/' . WholeShop::SHOP_ID]];
-    }
-
-    #[DataProvider('doorsOfTheRate')]
-    public function test_the_rate_of_one_seller_is_written_down_and_stays_between_nothing_and_everything(string $door): void
-    {
+        $door = '/admin/vendors/sales-commission-update/' . WholeShop::SHOP_ID;
         DB::table('sellers')->where('id', WholeShop::SHOP_ID)->update(['sales_commission_percentage' => null]);
         $rate = static fn (): ?float => Seller::query()->findOrFail(WholeShop::SHOP_ID)->sales_commission_percentage;
 

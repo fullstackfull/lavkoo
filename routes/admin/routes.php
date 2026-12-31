@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\Marketplace\CommissionRuleController as CommissionRuleOfTheMarketplaceController;
 use App\Http\Controllers\Admin\Marketplace\ProductChangeController;
 use App\Http\Controllers\Admin\AdvancedSearchController;
 use App\Http\Controllers\Admin\BusinessSettings\WebsiteSetupController;
@@ -743,7 +744,8 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::post('bulk-status', 'bulkUpdateStatus')->name('bulk-status');
             Route::get('export', 'exportList')->name('export');
 
-            Route::post('sales-commission-update/{id}', 'updateSalesCommission')->name('sales-commission-update');
+            Route::post('sales-commission-update/{id}', 'updateSalesCommission')->name('sales-commission-update')
+                ->middleware(['admin_step_up', 'second_approver:commission_rate']);
             Route::get('order-details/{order_id}/{vendor_id}', 'getOrderDetailsView')->name('order-details');
             Route::get('view/{id}/{tab?}', 'getView')->name('view');
             Route::post( 'update_setting/{id}', 'updateSetting')->name('update-setting');
@@ -836,11 +838,13 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             });
         });
 
-        Route::group(['prefix' => 'product-changes', 'as' => 'product-changes.', 'controller' => ProductChangeController::class], function () {
-            Route::get('/', 'index')->name('index');
-            Route::get('{product}/{change}', 'show')->whereNumber(['product', 'change'])->name('show');
-            Route::post('{product}/{change}/accept', 'accept')->whereNumber(['product', 'change'])->name('accept');
-            Route::post('{product}/{change}/refuse', 'refuse')->whereNumber(['product', 'change'])->name('refuse');
+        Route::group(['prefix' => 'product-changes', 'as' => 'product-changes.'], function () {
+            Route::controller(ProductChangeController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('{product}/{change}', 'show')->whereNumber(['product', 'change'])->name('show');
+                Route::post('{product}/{change}/accept', 'accept')->whereNumber(['product', 'change'])->name('accept');
+                Route::post('{product}/{change}/refuse', 'refuse')->whereNumber(['product', 'change'])->name('refuse');
+            });
         });
 
         // Per-category governance (spec item 10): return window, required attributes and a
@@ -1023,13 +1027,15 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
         // by scope (global/category/vendor/product) and priority. Non-breaking: no active rule leaves the
         // engine on its legacy flat percentage.
         Route::group(['prefix' => 'commission-rules', 'as' => 'commission-rules.'], function () {
-            Route::controller(\App\Http\Controllers\Admin\Marketplace\CommissionRuleController::class)->group(function () {
+            Route::controller(CommissionRuleOfTheMarketplaceController::class)->group(function () {
                 Route::get('/', 'index')->name('index');
                 Route::get('find', 'find')->name('find');
-                Route::post('/', 'store')->name('store');
-                Route::post('{id}/toggle', 'toggle')->whereNumber('id')->name('toggle');
-                Route::put('{id}', 'update')->whereNumber('id')->name('update');
-                Route::delete('{id}', 'destroy')->whereNumber('id')->name('destroy');
+                Route::middleware(['admin_step_up', 'second_approver:commission_rate'])->group(function () {
+                    Route::post('/', 'store')->name('store');
+                    Route::post('{id}/toggle', 'toggle')->whereNumber('id')->name('toggle');
+                    Route::put('{id}', 'update')->whereNumber('id')->name('update');
+                    Route::delete('{id}', 'destroy')->whereNumber('id')->name('destroy');
+                });
             });
         });
 

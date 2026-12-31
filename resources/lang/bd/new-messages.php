@@ -14502,4 +14502,12 @@ return [
 	'what_is_older_is_not_counted_and_the_marks_keep_no_list_of_phones' => 'এর চেয়ে পুরোনো গোনা হয় না, ফোন নম্বরের কোনো তালিকা রাখা হয় না',
 	'owe_a_shop_what_its_customer_paid_from_the_wallet_at_the_till' => 'কাউন্টারে ক্রেতা ওয়ালেট থেকে যা দেন তা দোকানের পাওনা হিসেবে রাখা',
 	'off_the_platform_keeps_that_money_and_records_nothing_owed_to_the_shop' => 'বন্ধ: টাকা প্ল্যাটফর্মের কাছে থাকে, দোকানের কোনো পাওনা লেখা হয় না',
+	'panel_commission_rate' => 'বিক্রয় থেকে মার্কেটপ্লেস যা নেয়',
+	'what_the_marketplace_takes_of_a_sale_is_changed' => 'বিক্রয় থেকে মার্কেটপ্লেস যা নেয় তা বদলানো হয়',
+	'the_commission_rules_and_the_own_rate_of_a_seller' => 'কমিশনের নিয়ম এবং একজন বিক্রেতার নিজস্ব হার',
+	'commission_status' => 'নিজস্ব কমিশন',
+	'scope_type' => 'এটি কিসের জন্য',
+	'max_amount' => 'সর্বোচ্চ পরিমাণ',
+	'min_amount' => 'সর্বনিম্ন পরিমাণ',
+	'rate_type' => 'হারের ধরন',
 ];

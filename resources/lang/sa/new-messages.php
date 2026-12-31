@@ -22671,4 +22671,9 @@ ____________________________________________________on_search_engines_and_see_th
 	'what_is_older_is_not_counted_and_the_marks_keep_no_list_of_phones' => 'ما هو أقدم لا يُحسب، ولا تُحفظ أي قائمة بأرقام الهواتف',
 	'owe_a_shop_what_its_customer_paid_from_the_wallet_at_the_till' => 'سجّل للمتجر ما دفعه زبونه من المحفظة عند نقطة البيع',
 	'off_the_platform_keeps_that_money_and_records_nothing_owed_to_the_shop' => 'مطفأ: تبقى تلك الأموال لدى المنصة ولا يُسجَّل للمتجر شيء',
+	'panel_commission_rate' => 'ما تأخذه المنصة من البيع',
+	'what_the_marketplace_takes_of_a_sale_is_changed' => 'تغيير ما تأخذه المنصة من البيع',
+	'the_commission_rules_and_the_own_rate_of_a_seller' => 'قواعد العمولة والنسبة الخاصة ببائع',
+	'commission_status' => 'عمولة خاصة به',
+	'scope_type' => 'على ماذا تنطبق',
 ];

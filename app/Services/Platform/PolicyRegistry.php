@@ -656,6 +656,11 @@ class PolicyRegistry
                     'label' => 'an_integration_is_switched_on_or_off',
                     'help' => 'payment_gateways_messages_file_storage_and_marketplace_accounts_a_carrier_is_switched_together_with_its_keys',
                 ],
+                'second_approver_for_commission_rates' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'what_the_marketplace_takes_of_a_sale_is_changed',
+                    'help' => 'the_commission_rules_and_the_own_rate_of_a_seller',
+                ],
                 'second_approver_refund_amount_sar' => [
                     'type' => 'decimal', 'currency' => 'SAR', 'default' => 0.0, 'min' => 0, 'max' => 100000000,
                     'label' => 'refund_amount_from_which_a_second_person_approves_sar',

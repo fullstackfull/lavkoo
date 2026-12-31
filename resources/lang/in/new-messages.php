@@ -14353,4 +14353,12 @@ return [
 	'what_is_older_is_not_counted_and_the_marks_keep_no_list_of_phones' => 'इससे पुराना नहीं गिना जाता और फ़ोन नंबरों की कोई सूची नहीं रखी जाती',
 	'owe_a_shop_what_its_customer_paid_from_the_wallet_at_the_till' => 'काउंटर पर ग्राहक ने वॉलेट से जो चुकाया वह दुकान का बकाया मानें',
 	'off_the_platform_keeps_that_money_and_records_nothing_owed_to_the_shop' => 'बंद: वह पैसा प्लेटफ़ॉर्म के पास रहता है और दुकान का कुछ बकाया दर्ज नहीं होता',
+	'panel_commission_rate' => 'बिक्री से मार्केटप्लेस जो लेता है',
+	'what_the_marketplace_takes_of_a_sale_is_changed' => 'बिक्री से मार्केटप्लेस जो लेता है वह बदला जाता है',
+	'the_commission_rules_and_the_own_rate_of_a_seller' => 'कमीशन के नियम और किसी विक्रेता की अपनी दर',
+	'commission_status' => 'अपना कमीशन',
+	'scope_type' => 'यह किसके लिए है',
+	'max_amount' => 'अधिकतम राशि',
+	'min_amount' => 'न्यूनतम राशि',
+	'rate_type' => 'दर का प्रकार',
 ];

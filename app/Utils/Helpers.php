@@ -570,7 +570,7 @@ class Helpers
             } else {
                 $commission = getWebConfig(name: 'sales_commission');
             }
-            $commissionAmount = number_format(($order_total / 100) * $commission, self::commissionDecimals());
+            $commissionAmount = number_format(($order_total / 100) * min(100, max(0, (float) $commission)), self::commissionDecimals());
         }
         return $commissionAmount;
     }

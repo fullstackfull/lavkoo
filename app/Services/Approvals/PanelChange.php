@@ -48,6 +48,10 @@ final class PanelChange
         'stock_release' => ['mode'],
         'legal_page' => ['title', 'description', 'status'],
         'integration_switch' => ['key_name', 'type', 'status', 'enabled', 'allowed', 'dry_run'],
+        'commission_rate' => [
+            'commission', 'commission_status', 'label', 'scope_type', 'rate_type', 'percentage', 'fixed_amount', 'min_amount', 'max_amount', 'priority',
+            'is_active', 'starts_at', 'ends_at',
+        ],
     ];
 
     /** The screens that are one switch, and the field it is: a switch that is off sends nothing, and "off" is what the approver has to read. */
@@ -66,6 +70,10 @@ final class PanelChange
         'admin.zender.settings.toggle' => 'enabled',
         'admin.sales-channels.accounts.writes' => 'allowed',
         'admin.sales-channels.accounts.dry-run' => 'dry_run',
+        'admin.vendors.sales-commission-update' => 'commission_status',
+        'admin.marketplace.commission-rules.store' => 'is_active',
+        'admin.marketplace.commission-rules.update' => 'is_active',
+        'admin.marketplace.commission-rules.toggle' => 'is_active',
     ];
 
     /** Saving a new page and saving one that exists have no name of their own, so both answer to the name of their group. */
@@ -81,6 +89,7 @@ final class PanelChange
         'admin.pages-and-media.update-status' => self::PAGE_IS_SHOWN,
         'admin.sales-channels.accounts.writes' => 'writes_on_this_account',
         'admin.sales-channels.accounts.dry-run' => 'dry_run_mode',
+        'admin.vendors.sales-commission-update' => 'its_own_commission',
         'admin.third-party.payment-method.accounts.agreement' => 'the_provider_takes_this_currency_through_this_account',
     ];
 
@@ -403,6 +412,7 @@ final class PanelChange
             $action === GuardedAction::StockRelease => $this->goods->behind(request: $request)['order'],
             $action === GuardedAction::LegalPage => $this->pageNamedIn(request: $request)?->title,
             $action === GuardedAction::IntegrationSwitch => $request->route('account')?->name,
+            $action === GuardedAction::CommissionRate => WhoseCommission::namedIn(request: $request),
             default => null,
         };
     }

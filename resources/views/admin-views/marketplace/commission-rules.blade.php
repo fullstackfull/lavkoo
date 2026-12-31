@@ -12,6 +12,8 @@
             </x-slot:actions>
         </x-k.page-header>
 
+        @php($isProved = app(\App\Services\Staff\AdminStepUp::class)->isRequired()
+            || app(\App\Services\Approvals\SecondApprover::class)->mayAskFor(action: \App\Services\Approvals\GuardedAction::CommissionRate))
         <div class="k-rulebook">
             <section>
                 <ol class="k-ladder">
@@ -109,6 +111,7 @@
             </div>
             <x-k.field :label="translate('priority')" for="rule-priority" :hint="translate('the_higher_number_is_read_first')"><input type="number" name="priority" id="rule-priority" class="form-control" min="0" value="{{ old('priority', '10') }}"></x-k.field>
             <label class="k-yesno" for="is_active"><b>{{ translate('active') }}</b><input type="checkbox" name="is_active" value="1" class="k-switch" id="is_active" @checked(! session()->hasOldInput() || old('is_active'))></label>
+            <x-k.step-up id="rule-new" action="commission_rate" />
             <button class="k-btn k-btn--primary">{{ translate('save') }}</button>
         </form>
     </div>

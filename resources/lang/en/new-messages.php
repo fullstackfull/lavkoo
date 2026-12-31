@@ -25199,4 +25199,9 @@ return [
 	'what_is_older_is_not_counted_and_the_marks_keep_no_list_of_phones' => 'What is older is not counted, and no list of phone numbers is kept',
 	'owe_a_shop_what_its_customer_paid_from_the_wallet_at_the_till' => 'Owe a shop what its customer paid from the wallet at the till',
 	'off_the_platform_keeps_that_money_and_records_nothing_owed_to_the_shop' => 'Off: the platform keeps that money and records nothing owed to the shop',
+	'panel_commission_rate' => 'What the marketplace takes of a sale',
+	'what_the_marketplace_takes_of_a_sale_is_changed' => 'What the marketplace takes of a sale is changed',
+	'the_commission_rules_and_the_own_rate_of_a_seller' => 'The commission rules and the own rate of a seller',
+	'commission_status' => 'Its own commission',
+	'scope_type' => 'What it is for',
 ];

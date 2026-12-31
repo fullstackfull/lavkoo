@@ -89,10 +89,10 @@ class CommissionRuleController extends BaseController
         return back();
     }
 
-    public function toggle(int $id): RedirectResponse
+    public function toggle(Request $request, int $id): RedirectResponse
     {
         $rule = CommissionRule::findOrFail($id);
-        $rule->update(['is_active' => !$rule->is_active]);
+        $rule->update(['is_active' => $request->boolean('is_active')]);
         ToastMagic::success($rule->is_active ? translate('commission_rule_activated') : translate('commission_rule_deactivated'));
 
         return back();
@@ -143,8 +143,8 @@ class CommissionRuleController extends BaseController
             'rate_type' => $v['rate_type'],
             'percentage' => $blank('percentage') ? 0 : $v['percentage'],
             'fixed_amount' => $blank('fixed_amount') ? 0 : $v['fixed_amount'],
-            'min_amount' => $blank('min_amount') ? null : $v['min_amount'],
-            'max_amount' => $blank('max_amount') ? null : $v['max_amount'],
+            'min_amount' => $blank('min_amount') ? 0 : $v['min_amount'],
+            'max_amount' => $blank('max_amount') ? 0 : $v['max_amount'],
             'priority' => $v['priority'] ?? 10,
             'is_active' => (int) ($request->boolean('is_active')),
             'starts_at' => $blank('starts_at') ? null : $v['starts_at'],

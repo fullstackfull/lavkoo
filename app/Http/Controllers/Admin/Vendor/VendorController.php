@@ -655,11 +655,6 @@ class VendorController extends BaseController
 
     public function updateSetting(Request $request, $id): RedirectResponse
     {
-        if ($request->has('commission')) {
-            $request->validate(SellerCommission::RULES);
-            $this->sellerCommission->set(sellerId: $id, percentage: $request->boolean('commission_status') ? $request->float('commission') : null);
-            ToastMagic::success(translate('commission_percentage_for_this_vendor_has_been_updated.'));
-        }
         if ($request->has('gst')) {
             if ($request['gst_status'] == 1 && $request['gst'] == null) {
                 ToastMagic::error(translate('you_did_not_set_GST_number_field.'));
