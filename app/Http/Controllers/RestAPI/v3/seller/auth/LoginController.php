@@ -10,6 +10,7 @@ use App\Models\Seller;
 use App\Models\SellerWallet;
 use App\Models\Shop;
 use App\Services\Marketplace\OutsideSellers;
+use App\Services\Marketplace\WorkLeftOfASeller;
 use App\Services\Marketplace\SellerTeamService;
 use App\Services\Profiles\Members\MemberDoor;
 use App\Utils\Helpers;
@@ -24,7 +25,7 @@ use Illuminate\Support\Facades\Schema;
 
 class LoginController extends Controller
 {
-    public function __construct(private readonly SignInOfAnApp $signIns, private readonly MemberDoor $members)
+    public function __construct(private readonly SignInOfAnApp $signIns, private readonly MemberDoor $members, private readonly WorkLeftOfASeller $workLeft)
     {
     }
 
@@ -87,8 +88,9 @@ class LoginController extends Controller
             return $token === null ? self::refused() : response()->json(['token' => $token, 'signed_in_as' => MemberDoor::SIGNED_IN_AS]);
         }
 
-        // Only an app that knows members comes this far while the shop sells alone. A seller hears why once the password was right.
-        if (OutsideSellers::areOff()) {
+        // Only an app that knows members comes this far while the shop sells alone, and a seller where the owner lets them finish. A seller hears why once the
+        // password was right.
+        if (OutsideSellers::areOff() && !($seller !== null && WorkLeftOfASeller::mayBeFinished() && $this->workLeft->isLeftTo($seller))) {
             return $seller?->status !== Seller::MEMBER && auth('seller')->validate($data) ? EnsureOutsideSellersAreOn::refusal() : self::refused();
         }
 

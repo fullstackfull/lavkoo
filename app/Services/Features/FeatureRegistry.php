@@ -10,8 +10,10 @@ use App\Services\Analytics\Support\AnalyticsPolicy;
 use App\Services\Commerce\CampaignCoupons;
 use App\Services\Coupon\CouponRedemption;
 use App\Services\Coupon\CouponSwitches;
-use App\Services\Marketplace\OutsideSellers;
 use App\Services\DeliverySyria\DeliverySyriaConfigService;
+use App\Services\Identity\GuestIdentifier;
+use App\Services\Marketplace\OutsideSellers;
+use App\Services\Money\MoneyRules;
 use App\Services\MyFatoorah\GatewayConfigRepository;
 use App\Services\Notification\WhatsAppSenders;
 use App\Services\Payments\Bnpl\BnplMode;
@@ -33,7 +35,7 @@ use function App\Utils\payment_gateways;
  *
  * A line here switches nothing: it names where the switch already is, so that one page can say how all of them stand. The words of a feature are
  * `feature_<key>` and `feature_what_<key>`. `here` is given only to a feature whose switch the website
- * and both apps ask on every request, and `told` to one the apps of the customers can show or hide by it: how a protection stands is never told.
+ * and both apps ask on every request, and `told` and `toldToSellers` to one an app can show or hide by it: how a protection stands is never told.
  */
 final class FeatureRegistry
 {
@@ -88,6 +90,7 @@ final class FeatureRegistry
 
         return [
             new Feature(key: 'guest_checkout', group: 'selling', reach: $everybody, switch: FeatureSwitch::setting('guest_checkout'), page: self::ORDER_SETTINGS, here: true, told: true),
+            new Feature(key: 'order_on_one_page', group: 'selling', reach: [Feature::APP], switch: FeatureSwitch::shipped(ShippedFeatures::ORDER_ON_ONE_PAGE), here: true, told: true),
             new Feature(key: 'cash_on_delivery', group: 'selling', reach: $everybody, switch: FeatureSwitch::statusIn('cash_on_delivery'), page: self::WAYS_TO_PAY, told: true),
             new Feature(key: 'online_payment', group: 'selling', reach: $everybody, switch: FeatureSwitch::statusIn('digital_payment'), needs: [
                 Need::given(static fn (): bool => payment_gateways()->isNotEmpty(), 'needs_a_payment_company_that_is_ready'),
@@ -149,7 +152,7 @@ final class FeatureRegistry
                 Need::addon('AI'),
                 Need::database('ai_settings'),
                 Need::given(static fn (): bool => AISetting::query()->whereNotNull('api_key')->where('api_key', '!=', '')->exists(), 'needs_a_key_of_the_company_that_writes'),
-            ], page: ['admin.third-party.ai-setting.index']),
+            ], page: ['admin.third-party.ai-setting.index'], toldToSellers: true),
         ];
     }
 
@@ -159,15 +162,16 @@ final class FeatureRegistry
         $everywhere = [Feature::WEB, Feature::APP, Feature::SELLERS];
 
         return [
-            new Feature(key: 'coupon_limits', group: 'coupons', reach: $everywhere, switch: FeatureSwitch::server('gcc.coupons.limits.enabled', 'GCC_COUPON_LIMITS'), needs: [
+            new Feature(key: 'coupon_limits', group: 'coupons', reach: $everywhere, switch: FeatureSwitch::policy(CouponSwitches::LIMITS, 'GCC_COUPON_LIMITS'), needs: [
                 Need::database(CouponRedemption::TABLE, 'coupons.total_uses_limit', 'coupons.budget'),
-            ], page: ['admin.coupon.add']),
+            ], page: self::RULES_OF_THE_COUPONS, here: true, beware: 'the_coupons_will_be_used_again_beyond_their_number_and_their_budget', told: true),
             new Feature(key: 'coupons_for_chosen_items', group: 'coupons', reach: $everywhere, switch: FeatureSwitch::policy(CouponSwitches::CHOSEN_ITEMS, 'GCC_COUPON_ELIGIBLE_ITEMS'), needs: [
                 Need::database('coupons.eligible_items'),
             ], page: self::RULES_OF_THE_COUPONS, here: true, beware: 'a_coupon_made_for_chosen_products_will_count_for_the_whole_basket', told: true),
             new Feature(key: 'campaign_coupons', group: 'coupons', reach: $everywhere, switch: FeatureSwitch::policy(CouponSwitches::OF_CAMPAIGNS, 'GCC_CAMPAIGN_COUPONS'), needs: [
                 Need::database(CampaignCoupons::TABLE, 'experience_campaigns'),
             ], page: self::RULES_OF_THE_COUPONS, here: true, beware: 'the_coupons_of_campaigns_will_work_at_any_time_so_stop_those_coupons_first', told: true),
+            new Feature(key: 'percentage_coupons_on_small_baskets', group: 'coupons', reach: $everywhere, switch: FeatureSwitch::policy(MoneyRules::COUPONS_ARE_JUDGED_BY_THEIR_DISCOUNT, 'STORE_MONEY_RULES'), page: ['admin.settings.policies.group', ['group' => 'money']]),
             new Feature(key: 'shared_discounts', group: 'coupons', reach: [Feature::PANEL], switch: FeatureSwitch::server('gcc.discounts.shares.enabled', 'GCC_DISCOUNT_SHARES'), needs: [
                 Need::database('order_discount_shares', 'discount_agreements'),
             ]),
@@ -179,10 +183,12 @@ final class FeatureRegistry
     {
         return [
             new Feature(key: 'outside_sellers', group: 'sellers', reach: [Feature::WEB, Feature::APP, Feature::SELLERS, Feature::PANEL], switch: FeatureSwitch::asked(static fn (): array => FeatureSwitch::saidInThePanel(!OutsideSellers::areOff())), page: ['admin.business-settings.web-config.index'], beware: 'their_shops_and_products_disappear_and_they_cannot_sign_in_their_orders_and_money_stay_with_you', told: true),
-            new Feature(key: 'seller_registration', group: 'sellers', reach: [Feature::WEB, Feature::SELLERS], switch: FeatureSwitch::setting('seller_registration'), page: self::SELLER_SETTINGS, after: 'outside_sellers', here: true),
-            new Feature(key: 'seller_till', group: 'sellers', reach: [Feature::WEB, Feature::SELLERS], switch: FeatureSwitch::setting('seller_pos'), page: self::SELLER_SETTINGS, after: 'outside_sellers'),
-            new Feature(key: 'seller_answers_reviews', group: 'sellers', reach: [Feature::WEB, Feature::SELLERS], switch: FeatureSwitch::setting('vendor_review_reply_status'), page: self::SELLER_SETTINGS, after: 'outside_sellers'),
-            new Feature(key: 'seller_changes_orders', group: 'sellers', reach: [Feature::WEB, Feature::SELLERS], switch: FeatureSwitch::setting('vendor_can_edit_order'), page: self::SELLER_SETTINGS, after: 'outside_sellers'),
+            new Feature(key: 'sellers_finish_their_work', group: 'sellers', reach: [Feature::WEB, Feature::SELLERS], switch: FeatureSwitch::shipped(ShippedFeatures::SELLERS_FINISH_THEIR_WORK), here: true),
+            new Feature(key: 'seller_registration', group: 'sellers', reach: [Feature::WEB, Feature::SELLERS], switch: FeatureSwitch::setting('seller_registration'), page: self::SELLER_SETTINGS, after: 'outside_sellers', here: true, toldToSellers: true),
+            new Feature(key: 'seller_till', group: 'sellers', reach: [Feature::WEB, Feature::SELLERS], switch: FeatureSwitch::setting('seller_pos'), page: self::SELLER_SETTINGS, after: 'outside_sellers', toldToSellers: true),
+            new Feature(key: 'seller_answers_reviews', group: 'sellers', reach: [Feature::WEB, Feature::SELLERS], switch: FeatureSwitch::setting('vendor_review_reply_status'), page: self::SELLER_SETTINGS, after: 'outside_sellers', toldToSellers: true),
+            new Feature(key: 'seller_changes_orders', group: 'sellers', reach: [Feature::WEB, Feature::SELLERS], switch: FeatureSwitch::setting('vendor_can_edit_order'), page: self::SELLER_SETTINGS, after: 'outside_sellers', toldToSellers: true),
+            new Feature(key: 'sellers_have_their_own_coupons', group: 'sellers', reach: [Feature::WEB, Feature::SELLERS], switch: FeatureSwitch::server('gcc.seller.sees_only_its_own_coupons', 'GCC_SELLER_OWN_COUPONS_ONLY'), after: 'outside_sellers', first: 'the_new_release_of_the_sellers_app_has_to_be_in_the_stores_first_an_older_one_shows_no_coupon_of_the_shop'),
             new Feature(key: 'commission_comes_back', group: 'sellers', reach: [Feature::PANEL], switch: FeatureSwitch::server('gcc.refunds.the_shop_gets_the_commission_back', 'GCC_REFUND_GIVES_THE_COMMISSION_BACK'), needs: [
                 Need::database('refund_transactions.commission_given_back'),
             ], after: 'outside_sellers'),
@@ -294,18 +300,22 @@ final class FeatureRegistry
             new Feature(key: 'robots_kept_out', group: 'safety', reach: [Feature::WEB, Feature::SELLERS, Feature::PANEL], switch: FeatureSwitch::statusIn('recaptcha'), needs: [
                 Need::given(static fn (): bool => filled(getWebConfig(name: 'recaptcha')['site_key'] ?? null) && filled(getWebConfig(name: 'recaptcha')['secret_key'] ?? null), 'needs_the_key_of_the_robot_check'),
             ], page: ['admin.settings.authentication.index']),
-            new Feature(key: 'second_step_for_the_team', group: 'safety', reach: [Feature::PANEL], switch: FeatureSwitch::server('gcc.staff.second_factor.enabled', 'GCC_ADMIN_SECOND_FACTOR')),
-            new Feature(key: 'password_again', group: 'safety', reach: [Feature::PANEL], switch: FeatureSwitch::server('gcc.staff.step_up.enabled', 'GCC_ADMIN_STEP_UP')),
+            new Feature(key: 'second_step_for_the_team', group: 'safety', reach: [Feature::PANEL], switch: FeatureSwitch::server('gcc.staff.second_factor.enabled', 'GCC_ADMIN_SECOND_FACTOR'), first: 'every_main_administrator_needs_a_code_on_the_phone_first_or_they_cannot_sign_in'),
+            new Feature(key: 'password_again', group: 'safety', reach: [Feature::PANEL], switch: FeatureSwitch::server('gcc.staff.step_up.enabled', 'GCC_ADMIN_STEP_UP'), first: 'everybody_of_the_team_should_know_their_password_and_hear_about_it_first'),
             new Feature(key: 'keys_are_locked', group: 'safety', reach: [Feature::PANEL], switch: FeatureSwitch::asked(static fn (): array => match (true) {
                 (bool) config(StoredCredentials::SWITCH) => [true, FeatureSwitch::ON_ON_THE_SERVER],
                 app(StoredCredentials::class)->isWanted() => [true, 'a_technician_switched_it_on'],
                 default => [false, FeatureSwitch::OFF_ON_THE_SERVER],
-            }, variable: 'GCC_ADMIN_CREDENTIALS_ENCRYPTED')),
-            new Feature(key: 'proof_at_registration', group: 'safety', reach: $everybody, switch: FeatureSwitch::server('gcc.identity.registration_proof.required', 'GCC_REGISTRATION_PROOF_REQUIRED')),
-            new Feature(key: 'social_sign_in_is_checked', group: 'safety', reach: $everybody, switch: FeatureSwitch::server('gcc.identity.oauth_callback_state.checked', 'GCC_OAUTH_CALLBACK_STATE_CHECKED')),
-            new Feature(key: 'guest_numbers', group: 'safety', reach: $everybody, switch: FeatureSwitch::server('gcc.identity.guest_id.unguessable', 'GCC_UNGUESSABLE_GUEST_ID')),
-            new Feature(key: 'codes_expire', group: 'safety', reach: $everybody, switch: FeatureSwitch::server('gcc.identity.one_time_code_lifetime.enabled', 'GCC_ONE_TIME_CODE_LIFETIME')),
-            new Feature(key: 'payments_are_asked_again', group: 'safety', reach: [Feature::PANEL], switch: FeatureSwitch::server('gcc.payments.recovery_sweep.enabled', 'GCC_PAYMENT_RECOVERY_SWEEP')),
+            }, variable: 'GCC_ADMIN_CREDENTIALS_ENCRYPTED'), first: 'a_backup_and_a_key_of_the_shop_that_is_its_own_come_first_and_then_the_stored_keys_are_locked'),
+            new Feature(key: 'proof_at_registration', group: 'safety', reach: $everybody, switch: FeatureSwitch::server('gcc.identity.registration_proof.required', 'GCC_REGISTRATION_PROOF_REQUIRED'), first: 'the_new_release_of_the_customers_app_has_to_be_in_the_stores_first_an_older_one_cannot_register_anybody'),
+            new Feature(key: 'social_sign_in_is_checked', group: 'safety', reach: $everybody, switch: FeatureSwitch::server('gcc.identity.oauth_callback_state.checked', 'GCC_OAUTH_CALLBACK_STATE_CHECKED'), first: 'try_the_sign_in_with_google_facebook_and_apple_on_real_phones_first'),
+            new Feature(key: 'guest_numbers', group: 'safety', reach: $everybody, switch: FeatureSwitch::asked(static fn (): array => match (true) {
+                (bool) config('gcc.identity.guest_id.unguessable') => [true, FeatureSwitch::ON_ON_THE_SERVER],
+                app(GuestIdentifier::class)->isUnguessable() => [true, FeatureSwitch::SHIPS_ON],
+                default => [false, FeatureSwitch::OFF_ON_THE_SERVER],
+            }, variable: 'GCC_UNGUESSABLE_GUEST_ID'), first: 'reports_and_exports_that_expect_small_numbers_of_guests_should_be_looked_at_first'),
+            new Feature(key: 'codes_expire', group: 'safety', reach: $everybody, switch: FeatureSwitch::server('gcc.identity.one_time_code_lifetime.enabled', 'GCC_ONE_TIME_CODE_LIFETIME'), first: 'choose_how_many_minutes_a_code_lives_first_codes_already_sent_stop_working'),
+            new Feature(key: 'payments_are_asked_again', group: 'safety', reach: [Feature::PANEL], switch: FeatureSwitch::server('gcc.payments.recovery_sweep.enabled', 'GCC_PAYMENT_RECOVERY_SWEEP'), first: 'a_technician_has_to_plan_when_it_runs_as_well_switching_it_on_alone_does_nothing'),
         ];
     }
 

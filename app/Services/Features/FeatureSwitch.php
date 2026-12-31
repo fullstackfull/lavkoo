@@ -18,6 +18,8 @@ final readonly class FeatureSwitch
 
     public const OFF_ON_THE_SERVER = 'the_file_of_the_server_has_it_off';
 
+    public const SHIPS_ON = 'this_shop_came_with_it_switched_on';
+
     public const ALWAYS_ON = 'it_is_always_on';
 
     /**
@@ -34,6 +36,16 @@ final readonly class FeatureSwitch
     public static function setting(string $name): self
     {
         return new self(reads: static fn (): array => self::saidInThePanel(getWebConfig(name: $name)), setting: $name);
+    }
+
+    /** A setting of the shop that is 1 or 0, and until somebody decided it, what the profile of the shop says. */
+    public static function shipped(string $name): self
+    {
+        return new self(reads: static function () use ($name): array {
+            $answer = getWebConfig(name: $name);
+
+            return ($answer === null || $answer === '') && ShippedFeatures::untilTheOwnerDecides($name) ? [true, self::SHIPS_ON] : self::saidInThePanel($answer);
+        }, setting: $name);
     }
 
     /** A setting of the shop that keeps its switch as `status` beside its other answers. */

@@ -5,6 +5,7 @@ namespace Tests\Feature\Marketplace;
 use App\Http\Middleware\EnsureOutsideSellersAreOn;
 use App\Models\Admin;
 use App\Models\Seller;
+use App\Services\Features\ShippedFeatures;
 use App\Services\Marketplace\OutsideSellers;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -136,6 +137,97 @@ class AShopThatSellsAloneClosesTheDoorsOfTheSellersTest extends TestCase
             $this->get($page)->assertOk();
         }
         $this->assertSame(2, DB::table('sellers')->count());
+    }
+
+    public function test_the_tools_of_supply_stay_with_the_administration(): void
+    {
+        $this->sellAlone();
+        $this->actingAs(Admin::query()->findOrFail(1), 'admin');
+
+        foreach (['/admin/marketplace/suppliers', '/admin/marketplace/warehouses'] as $page) {
+            $this->get($page)->assertOk();
+        }
+    }
+
+    // ---- the work that is left
+
+    public function test_a_seller_with_an_open_order_finishes_it_where_the_owner_allows_it(): void
+    {
+        $this->nothingIsLeft();
+        DB::table('orders')->where('seller_id', WholeShop::SHOP_ID)->where('seller_is', 'seller')->limit(1)->update(['order_status' => 'processing']);
+        $this->sellAlone();
+
+        $this->ofTheSeller('get', '/api/v3/seller/seller-info')->assertForbidden();
+        $this->letThemFinish();
+
+        $this->ofTheSeller('get', '/api/v3/seller/seller-info')->assertOk();
+        $this->assertNotSame(403, $this->ofTheSeller('post', '/api/v3/seller/orders/list')->status());
+        $this->get('/vendor/auth/login')->assertOk();
+        $this->actingAs(Seller::query()->findOrFail(WholeShop::SHOP_ID), 'seller')->get('/vendor/refund/index/pending')->assertOk();
+    }
+
+    #[DataProvider('whatStaysClosed')]
+    public function test_a_new_sale_stays_closed_to_whoever_finishes(string $method, string $address): void
+    {
+        $this->leaveMoney(50);
+        $this->sellAlone();
+        $this->letThemFinish();
+        $this->actingAs(Seller::query()->findOrFail(WholeShop::SHOP_ID), 'seller');
+
+        $this->ofTheSeller($method, $address)->assertForbidden()->assertJsonPath('errors.0.code', EnsureOutsideSellersAreOn::REASON);
+    }
+
+    /** @return array<string, array{0: string, 1: string}> */
+    public static function whatStaysClosed(): array
+    {
+        return [
+            'the products' => ['get', '/vendor/products/list/all'],
+            'the till' => ['get', '/vendor/pos'],
+            'more in an order' => ['get', '/vendor/orders/search-for-edit-order-product'],
+            'the products in the app' => ['get', '/api/v3/seller/products/list'],
+            'the till of the app' => ['post', '/api/v3/seller/pos/place-order'],
+            'more in an order of the app' => ['post', '/api/v3/seller/orders/edit-order-submit'],
+        ];
+    }
+
+    public function test_nothing_left_means_nothing_open(): void
+    {
+        $this->nothingIsLeft();
+        $this->sellAlone();
+        $this->letThemFinish();
+
+        $this->ofTheSeller('get', '/api/v3/seller/seller-info')->assertForbidden();
+        $this->actingAs(Seller::query()->findOrFail(WholeShop::SHOP_ID), 'seller')->get('/vendor/dashboard')->assertForbidden();
+
+        $this->leaveMoney(12.5);
+        $this->get('/vendor/dashboard')->assertOk();
+    }
+
+    public function test_nobody_reaches_the_work_without_signing_in(): void
+    {
+        $this->leaveMoney(50);
+        $this->sellAlone();
+        $this->letThemFinish();
+
+        $this->get('/vendor/orders/list/all')->assertForbidden();
+        $this->postJson('/api/v3/seller/orders/list')->assertUnauthorized();
+    }
+
+    private function letThemFinish(): void
+    {
+        config(['home.features' => [ShippedFeatures::SELLERS_FINISH_THEIR_WORK]]);
+    }
+
+    private function nothingIsLeft(): void
+    {
+        DB::table('orders')->where('seller_id', WholeShop::SHOP_ID)->update(['order_status' => 'delivered']);
+        DB::table('refund_requests')->update(['status' => 'refunded']);
+        $this->leaveMoney(0);
+    }
+
+    private function leaveMoney(float $amount): void
+    {
+        DB::table('seller_wallets')->updateOrInsert(['seller_id' => WholeShop::SHOP_ID], ['total_earning' => $amount, 'pending_withdraw' => 0]);
     }
 
     private function sellAlone(): void

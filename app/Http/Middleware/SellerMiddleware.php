@@ -22,15 +22,15 @@ class SellerMiddleware
      */
     public function handle(Request $request, Closure $next): mixed
     {
-        if (OutsideSellers::areOff()) {
-            return $this->outsideSellers->handle(request: $request, next: $next);
-        }
+        $toThePanel = static function (Request $request) use ($next): mixed {
+            if (auth('seller')->check() && auth('seller')->user()->status == 'approved') {
+                return $next($request);
+            }
+            auth()->guard('seller')->logout();
 
-        if (auth('seller')->check() && auth('seller')->user()->status == 'approved') {
-            return $next($request);
-        }
-        auth()->guard('seller')->logout();
+            return redirect()->route('vendor.auth.login');
+        };
 
-        return redirect()->route('vendor.auth.login');
+        return OutsideSellers::areOff() ? $this->outsideSellers->handle(request: $request, next: $toThePanel) : $toThePanel($request);
     }
 }
