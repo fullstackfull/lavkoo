@@ -7,7 +7,7 @@ use App\Services\Seo\StorefrontRobotsFile;
 use App\Services\Storefront\StorefrontPathPrefix;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
-use Tests\Support\KeepsTheFilesOfTheRoot;
+use Tests\Support\GivesTheRootItsFilesBack;
 use Tests\Support\TokenStream;
 use Tests\TestCase;
 
@@ -34,7 +34,7 @@ use Tests\TestCase;
  */
 final class TheRobotsFileNamesEveryMarketTest extends TestCase
 {
-    use KeepsTheFilesOfTheRoot;
+    use GivesTheRootItsFilesBack;
 
     private const OPERATORS_FILE = "User-agent: *\nDisallow: /login/admin/\n";
 
@@ -46,6 +46,14 @@ final class TheRobotsFileNamesEveryMarketTest extends TestCase
 
         config(['app.url' => 'https://lavkoo.test']);
         $this->app->instance('request', Request::create('https://lavkoo.test/login/admin'));
+        $this->rememberTheFilesOfTheRoot();
+    }
+
+    protected function tearDown(): void
+    {
+        $this->giveTheRootItsFilesBack();
+
+        parent::tearDown();
     }
 
     public function test_the_platform_sitemap_is_advertised_at_this_installations_own_address(): void

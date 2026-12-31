@@ -31,7 +31,7 @@ use Tests\Support\ApprovesStorefrontTax;
 use Tests\Support\BuildsLedgerTables;
 use Tests\Support\BuildsSeoRedirectRules;
 use Tests\Support\BuildsStorefrontLegalDocuments;
-use Tests\Support\KeepsTheFilesOfTheRoot;
+use Tests\Support\GivesTheRootItsFilesBack;
 use Tests\Support\OpensRealWebsitePages;
 use Tests\Support\RemovesFilesItCreated;
 use Tests\TestCase;
@@ -56,9 +56,9 @@ class AnOldSaudiAddressStaysAndAMarketsPageNamesItsOwnTest extends TestCase
     use BuildsLedgerTables;
     use BuildsSeoRedirectRules;
     use BuildsStorefrontLegalDocuments;
-    use KeepsTheFilesOfTheRoot;
     use OpensRealWebsitePages;
     use RemovesFilesItCreated;
+    use GivesTheRootItsFilesBack;
 
     private const HOST = 'https://lavkoo.test';
 
@@ -81,6 +81,7 @@ class AnOldSaudiAddressStaysAndAMarketsPageNamesItsOwnTest extends TestCase
         $this->app['url']->forceRootUrl(self::HOST);
         $this->app['url']->forceScheme('https');
 
+        $this->rememberTheFilesOfTheRoot();
         $this->buildTheWebsite();
         $this->buildTheRedirectTable();
         $this->buildStorefrontLegalDocumentsTable();
@@ -94,6 +95,7 @@ class AnOldSaudiAddressStaysAndAMarketsPageNamesItsOwnTest extends TestCase
     protected function tearDown(): void
     {
         $this->removeTheFilesItCreated(folders: [storage_path('app/public/sitemap')]);
+        $this->giveTheRootItsFilesBack();
         $this->dropTheWebsite();
         Schema::dropIfExists('redirects');
         Schema::dropIfExists('storefront_legal_documents');

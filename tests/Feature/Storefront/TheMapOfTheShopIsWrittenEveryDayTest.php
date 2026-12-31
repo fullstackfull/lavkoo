@@ -16,17 +16,17 @@ use RuntimeException;
 use Spatie\Sitemap\SitemapGenerator;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\NullOutput;
+use Tests\Support\GivesTheRootItsFilesBack;
 use Tests\Support\PublicAnswers\OpensTheWholeShop;
 use Tests\Support\PublicAnswers\WholeShop;
-use Tests\Support\KeepsTheFilesOfTheRoot;
 use Tests\Support\ReadsTheMapOfTheShop;
 use Tests\TestCase;
 
 /** The map search engines read is written every night, survives a release that lays an empty file over it, and tells the day a page was really changed. */
 class TheMapOfTheShopIsWrittenEveryDayTest extends TestCase
 {
+    use GivesTheRootItsFilesBack;
     use OpensTheWholeShop;
-    use KeepsTheFilesOfTheRoot;
     use ReadsTheMapOfTheShop;
 
     private const SHOP = 'https://shop.example';
@@ -41,6 +41,7 @@ class TheMapOfTheShopIsWrittenEveryDayTest extends TestCase
 
         Storage::fake('public');
         $this->openTheWholeShop();
+        $this->rememberTheFilesOfTheRoot();
 
         // The maps are written to the root of the program and into the storage: both are folders of this test.
         $this->root = storage_path('framework/testing/a-root-' . uniqid());
@@ -61,6 +62,7 @@ class TheMapOfTheShopIsWrittenEveryDayTest extends TestCase
 
     protected function tearDown(): void
     {
+        $this->giveTheRootItsFilesBack();
         $this->app->useStoragePath($this->storage);
         $this->closeTheWholeShop();
         File::deleteDirectory($this->root);
