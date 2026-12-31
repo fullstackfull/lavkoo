@@ -15,12 +15,12 @@ use Illuminate\Support\Facades\Schema;
 /** The offers of the card a product stands on, as its page and the app show them beside each other. Of a product that stands alone there is nothing to tell. */
 final readonly class OffersOfAnArticle
 {
-    public function __construct(private ProductCards $cards, private CardsAtAGlance $glance)
+    public function __construct(private ProductCards $cards, private CardsAtAGlance $glance, private OrderOfOffers $order)
     {
     }
 
     /**
-     * @return array{id: int, name: string, sellers: int, rating: float, reviews: int, offers: list<array<string, mixed>>}|null
+     * @return array{id: int, name: string, sellers: int, rating: float, reviews: int, order: list<string>, offers: list<array<string, mixed>>}|null
      */
     public function around(Product $product): ?array
     {
@@ -41,6 +41,7 @@ final readonly class OffersOfAnArticle
             'sellers' => $offers->count(),
             'rating' => $said['rating'] ?? 0.0,
             'reviews' => $said['reviews'] ?? 0,
+            'order' => $this->order->rule(),
             'offers' => $offers->values()->map(fn (ProductCardOffer $offer, int $before): array => $this->told(
                 offer: $offer, isFirst: $before === 0, own: $own, said: $ratings[$offer->seller_id] ?? ReviewsOfShops::NONE,
             ))->all(),

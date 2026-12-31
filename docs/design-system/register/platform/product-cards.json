@@ -9,8 +9,8 @@
         "forms": [
             "admin.product-cards.join",
             "admin.product-cards.look-for",
-            "admin.product-cards.order",
             "admin.product-cards.propose",
+            "admin.product-cards.rule",
             "to its own address"
         ],
         "fields": 2,

@@ -15845,10 +15845,8 @@ return [
 	'brand' => 'ব্র্যান্ড',
 	'category' => 'বিভাগ',
 	'choose' => 'বেছে নিন',
-	'delivery' => 'ডেলিভারি',
 	'in_stock' => 'মজুত আছে',
 	'out_of_stock' => 'মজুত নেই',
-	'joined' => 'যুক্ত',
 	'none' => 'নেই',
 	'of' => 'এর মধ্যে',
 	'price' => 'দাম',
@@ -15964,4 +15962,6 @@ return [
 	'this_seller_has_an_offer_on_the_card_already' => 'এই পণ্যের জন্য এই বিক্রেতার অফার আগেই আছে',
 	'your_product_stands_on_a_card_already_leave_it_first' => 'আপনার পণ্য আগেই যুক্ত। আগে আলাদা করুন।',
 	'these_two_products_wait_for_a_decision_already' => 'পণ্য দুটি আগেই সিদ্ধান্তের অপেক্ষায়',
+	'joined_products' => 'যুক্ত',
+	'delivery_of_the_offer' => 'ডেলিভারি',
 ];

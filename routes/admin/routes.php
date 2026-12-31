@@ -733,7 +733,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
         Route::get('find', 'find')->name('find');
         Route::post('propose', 'propose')->name('propose');
         Route::post('look-for', 'lookFor')->name('look-for');
-        Route::post('order', 'order')->name('order');
+        Route::post('rule', 'changeRule')->name('rule');
         Route::post('requests/{cardRequest}/join', 'join')->whereNumber('cardRequest')->name('join');
         Route::post('requests/{cardRequest}/refuse', 'refuse')->whereNumber('cardRequest')->name('refuse');
         Route::post('offers/{offer}/separate', 'separate')->whereNumber('offer')->name('separate');

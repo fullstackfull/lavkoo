@@ -70,7 +70,7 @@ final readonly class JoiningOfOffers
             $card = ProductCard::query()->withoutGlobalScopes()->lockForUpdate()->findOrFail($offer->product_card_id);
             $before = $this->numbersOn(card: $card);
             if (!in_array($offer->product_id, $before, true)) {
-                throw CardCannotBeJoinedException::because('this_product_is_not_on_the_card_any_more');
+                throw CardCannotBeJoinedException::because(words: translate('this_product_is_not_on_the_card_any_more'));
             }
 
             $left = array_values(array_diff($before, [$offer->product_id]));
@@ -119,7 +119,7 @@ final readonly class JoiningOfOffers
     {
         $request = ProductCardRequest::query()->lockForUpdate()->findOrFail($request->id);
         if ($request->status !== ProductCardRequest::WAITING) {
-            throw CardCannotBeJoinedException::because('somebody_decided_about_this_already');
+            throw CardCannotBeJoinedException::because(words: translate('somebody_decided_about_this_already'));
         }
 
         return $request;
@@ -130,7 +130,7 @@ final readonly class JoiningOfOffers
     {
         $products = Product::query()->withoutGlobalScope('translate')->whereIn('id', [$request->product_id, $request->with_product_id])->orderBy('id')->lockForUpdate()->get()->keyBy('id');
         if ($products->count() !== 2) {
-            throw CardCannotBeJoinedException::because('one_of_the_two_products_is_not_there_any_more');
+            throw CardCannotBeJoinedException::because(words: translate('one_of_the_two_products_is_not_there_any_more'));
         }
 
         return $products;
@@ -141,16 +141,16 @@ final readonly class JoiningOfOffers
         [$one, $other] = $products->values()->all();
         $cards = $offers->pluck('product_card_id')->unique();
         $why = match (true) {
-            $offers->count() === 2 && $cards->count() === 1 => 'the_two_products_stand_on_one_card_already',
-            $offers->count() === 2 => 'each_of_the_two_stands_on_a_card_of_its_own_separate_one_first',
-            $this->countryOf(product: $one) !== $this->countryOf(product: $other) => 'the_two_products_are_sold_in_two_countries',
-            $this->sellerOf(product: $one) === $this->sellerOf(product: $other) => 'both_products_are_of_one_seller',
+            $offers->count() === 2 && $cards->count() === 1 => translate('the_two_products_stand_on_one_card_already'),
+            $offers->count() === 2 => translate('each_of_the_two_stands_on_a_card_of_its_own_separate_one_first'),
+            $this->countryOf(product: $one) !== $this->countryOf(product: $other) => translate('the_two_products_are_sold_in_two_countries'),
+            $this->sellerOf(product: $one) === $this->sellerOf(product: $other) => translate('both_products_are_of_one_seller'),
             $offers->isNotEmpty() && ProductCardOffer::query()->withoutGlobalScopes()->where('product_card_id', $cards->first())
-                ->where('seller_id', $this->sellerOf(product: $offers->has($one->id) ? $other : $one))->exists() => 'this_seller_has_an_offer_on_the_card_already',
+                ->where('seller_id', $this->sellerOf(product: $offers->has($one->id) ? $other : $one))->exists() => translate('this_seller_has_an_offer_on_the_card_already'),
             default => null,
         };
         if ($why !== null) {
-            throw CardCannotBeJoinedException::because($why);
+            throw CardCannotBeJoinedException::because(words: $why);
         }
     }
 

@@ -11,9 +11,16 @@ final readonly class CardsAtAGlance
     private const ASKED = 'product_cards.asked';
     private const KNOWN = 'product_cards.known';
 
+    public function __construct(private ProductCards $cards)
+    {
+    }
+
     /** @param list<int> $productIds */
     public function expect(array $productIds): void
     {
+        if (!$this->cards->areOn()) {
+            return;
+        }
         request()->attributes->set(self::ASKED, request()->attributes->get(self::ASKED, []) + array_fill_keys(array_map(intval(...), $productIds), true));
     }
 

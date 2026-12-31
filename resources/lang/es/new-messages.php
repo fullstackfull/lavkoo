@@ -23126,4 +23126,6 @@ return [
 	'this_seller_has_an_offer_on_the_card_already' => 'Este vendedor ya tiene una oferta de este artículo',
 	'your_product_stands_on_a_card_already_leave_it_first' => 'Su producto ya está unido. Sepárelo primero.',
 	'these_two_products_wait_for_a_decision_already' => 'Estos dos productos ya esperan una decisión',
+	'joined_products' => 'Unidos',
+	'delivery_of_the_offer' => 'Entrega',
 ];

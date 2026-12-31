@@ -14,7 +14,7 @@ final class CardCannotBeJoinedException extends RuntimeException
 {
     public static function because(string $words): self
     {
-        return new self(translate($words));
+        return new self($words);
     }
 
     public function report(): bool

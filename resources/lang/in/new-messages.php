@@ -15696,10 +15696,8 @@ return [
 	'brand' => 'ब्रांड',
 	'category' => 'श्रेणी',
 	'choose' => 'चुनें',
-	'delivery' => 'डिलीवरी',
 	'in_stock' => 'उपलब्ध',
 	'out_of_stock' => 'स्टॉक में नहीं',
-	'joined' => 'जुड़े हुए',
 	'none' => 'कोई नहीं',
 	'of' => 'में से',
 	'price' => 'क़ीमत',
@@ -15815,4 +15813,6 @@ return [
 	'this_seller_has_an_offer_on_the_card_already' => 'इस विक्रेता का इस चीज़ का ऑफ़र पहले से है',
 	'your_product_stands_on_a_card_already_leave_it_first' => 'आपका उत्पाद पहले से जुड़ा है। पहले उसे अलग करें।',
 	'these_two_products_wait_for_a_decision_already' => 'ये दोनों उत्पाद पहले से निर्णय की प्रतीक्षा में हैं',
+	'joined_products' => 'जुड़े हुए',
+	'delivery_of_the_offer' => 'डिलीवरी',
 ];

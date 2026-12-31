@@ -80,10 +80,10 @@ final readonly class CardsOfASeller
     public function ask(Product $product, int $withProductId, int $sellerId): ProductCardRequest
     {
         if (!$this->sameCountry(product: $product)->whereKey($withProductId)->exists()) {
-            throw CardCannotBeJoinedException::because('one_of_the_two_products_is_not_there_any_more');
+            throw CardCannotBeJoinedException::because(words: translate('one_of_the_two_products_is_not_there_any_more'));
         }
         if (ProductCardOffer::query()->where('product_id', $product->id)->exists()) {
-            throw CardCannotBeJoinedException::because('your_product_stands_on_a_card_already_leave_it_first');
+            throw CardCannotBeJoinedException::because(words: translate('your_product_stands_on_a_card_already_leave_it_first'));
         }
 
         try {
@@ -97,7 +97,7 @@ final readonly class CardsOfASeller
                 return $request;
             });
         } catch (UniqueConstraintViolationException) {
-            throw CardCannotBeJoinedException::because('these_two_products_wait_for_a_decision_already');
+            throw CardCannotBeJoinedException::because(words: translate('these_two_products_wait_for_a_decision_already'));
         }
     }
 
@@ -107,7 +107,7 @@ final readonly class CardsOfASeller
             $isTaken = ProductCardRequest::query()->whereKey($request->id)->where(['status' => ProductCardRequest::WAITING, 'seller_id' => $sellerId])
                 ->update(['status' => ProductCardRequest::WITHDRAWN, 'waits_as' => null, 'decided_at' => now()]);
             if ($isTaken === 0) {
-                throw CardCannotBeJoinedException::because('somebody_decided_about_this_already');
+                throw CardCannotBeJoinedException::because(words: translate('somebody_decided_about_this_already'));
             }
             $this->tell(action: 'product_card.withdrawn', request: $request, sellerId: $sellerId, country: $request->product?->storefront_country);
         });

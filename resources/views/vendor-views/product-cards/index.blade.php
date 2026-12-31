@@ -1,6 +1,7 @@
 @extends('layouts.vendor.app')
 
 @use('App\Models\ProductCardRequest')
+@use('App\Services\ProductCards\WordsOfTheCards')
 
 @section('title', translate('products_others_sell_too'))
 
@@ -14,11 +15,11 @@
             @endif
         </x-k.page-header>
 
-        <section class="k-pane k-first" aria-labelledby="k-first-name">
-            <div class="k-first__said"><h2 id="k-first-name">{{ translate('which_offer_stands_first') }}</h2><p>{{ translate('no_seller_can_pay_for_a_place') }}</p></div>
-            <ol class="k-first__steps">
+        <section class="k-pane k-offer-rule" aria-labelledby="k-offer-rule-name">
+            <div class="k-offer-rule__said"><h2 id="k-offer-rule-name">{{ translate('which_offer_stands_first') }}</h2><p>{{ translate('no_seller_can_pay_for_a_place') }}</p></div>
+            <ol class="k-offer-rule__steps">
                 <li><b>{{ translate('it_can_be_bought_now') }}</b><small>{{ translate('in_stock_the_shop_is_open_and_it_is_sold_in_the_country_of_the_customer') }}</small></li>
-                @foreach ($rule as $what)<li><b>{{ translate('card_order_' . $what) }}</b><small>{{ translate('card_order_says_' . $what) }}</small></li>@endforeach
+                @foreach ($rule as $what)<li><b>{{ WordsOfTheCards::rule(what: $what) }}</b><small>{{ WordsOfTheCards::meaningOf(what: $what) }}</small></li>@endforeach
             </ol>
         </section>
 
@@ -29,7 +30,7 @@
                     <img src="{{ getStorageImages(path: $offer->product?->thumbnail_full_url, type: 'backend-product') }}" alt="" width="54" height="64" loading="lazy">
                     <div>
                         <h3 dir="auto">{{ $offer->product?->nameForItsReader() }}</h3>
-                        <p><x-k.badge :tone="$stands['place'] === 1 ? 'success' : 'neutral'">{{ $stands['place'] === null ? translate('not_shown') : strtr(translate('place_:place_of_:sellers'), [':place' => $stands['place'], ':sellers' => $stands['sellers']]) }}</x-k.badge> {{ translate('card_why_' . $stands['why']) }}</p>
+                        <p><x-k.badge :tone="$stands['place'] === 1 ? 'success' : 'neutral'">{{ $stands['place'] === null ? translate('not_shown') : strtr(translate('place_:place_of_:sellers'), [':place' => $stands['place'], ':sellers' => $stands['sellers']]) }}</x-k.badge> {{ WordsOfTheCards::why(reason: $stands['why']) }}</p>
                     </div>
                     @if ($mayChange)
                         <x-k.button size="sm" variant="ghost" data-toggle="modal" data-target="#leave-{{ $offer->id }}">{{ translate('leave_the_card') }}</x-k.button>
@@ -51,7 +52,7 @@
                         <img src="{{ getStorageImages(path: $asked->product?->thumbnail_full_url, type: 'backend-product') }}" alt="" width="54" height="64" loading="lazy">
                         <div>
                             <h3 dir="auto">{{ $asked->product?->nameForItsReader() ?? translate('Product_has_been_deleted') }}</h3>
-                            <p><x-k.badge :tone="[ProductCardRequest::JOINED => 'success', ProductCardRequest::REFUSED => 'danger'][$asked->status] ?? 'neutral'">{{ translate('card_request_' . $asked->status) }}</x-k.badge>
+                            <p><x-k.badge :tone="[ProductCardRequest::JOINED => 'success', ProductCardRequest::REFUSED => 'danger'][$asked->status] ?? 'neutral'">{{ WordsOfTheCards::step(status: $asked->status) }}</x-k.badge>
                                 {{ translate('the_same_as') }} <span dir="auto">{{ $asked->withProduct?->nameForItsReader() ?? translate('Product_has_been_deleted') }}</span></p>
                             @if ($asked->reason)<p>{{ translate('reason') }}: <span dir="auto">{{ $asked->reason }}</span></p>@endif
                         </div>

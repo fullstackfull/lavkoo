@@ -26501,8 +26501,6 @@ return [
 	'closed_Now' => 'Closed now',
 	'barcode' => 'Barcode',
 	'choose' => 'Choose',
-	'delivery' => 'Delivery',
-	'joined' => 'Joined',
 	'rating' => 'Rating',
 	'seller' => 'Seller',
 	'showing' => 'Showing',
@@ -26615,4 +26613,6 @@ return [
 	'this_seller_has_an_offer_on_the_card_already' => 'This seller has an offer of this article already',
 	'your_product_stands_on_a_card_already_leave_it_first' => 'Your product is joined already. Take it out first.',
 	'these_two_products_wait_for_a_decision_already' => 'These two products wait for a decision already',
+	'joined_products' => 'Joined',
+	'delivery_of_the_offer' => 'Delivery',
 ];

@@ -21,7 +21,7 @@
                 </div>
                 <dl class="lk-offer__costs">
                     <div><dt>{{ translate('price') }}</dt><dd><x-lk.price data-lk-price :now="$__money($offer['price'])" /></dd></div>
-                    <div><dt>{{ translate('delivery') }}</dt><dd>{{ $offer['delivery'] > 0 ? strtr(translate('from_:amount'), [':amount' => $__money($offer['delivery'])]) : translate('free') }}</dd></div>
+                    <div><dt>{{ translate('delivery_of_the_offer') }}</dt><dd>{{ $offer['delivery'] > 0 ? strtr(translate('from_:amount'), [':amount' => $__money($offer['delivery'])]) : translate('free') }}</dd></div>
                     <div class="lk-offer__total"><dt>{{ translate('price_with_delivery') }}</dt><dd><bdi data-lk-total>{{ $__money($offer['total']) }}</bdi></dd></div>
                 </dl>
                 <div class="lk-offer__do">
@@ -35,5 +35,5 @@
             </li>
         @endforeach
     </ol>
-    <p class="lk-offers__rule">{{ translate('first_stands_what_can_be_bought_now') }} {{ translate('after_that_counts') }}: {{ implode(' ' . translate('and_then') . ' ', array_map(static fn (string $what): string => translate('card_order_' . $what), $__rule)) }}. {{ translate('no_seller_can_pay_for_a_place') }}</p>
+    <p class="lk-offers__rule">{{ translate('first_stands_what_can_be_bought_now') }} {{ translate('after_that_counts') }}: {{ implode(' ' . translate('and_then') . ' ', array_map(\App\Services\ProductCards\WordsOfTheCards::rule(...), $__rule)) }}. {{ translate('no_seller_can_pay_for_a_place') }}</p>
 </section>

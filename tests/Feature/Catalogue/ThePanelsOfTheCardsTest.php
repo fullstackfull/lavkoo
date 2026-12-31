@@ -96,10 +96,10 @@ class ThePanelsOfTheCardsTest extends TestCase
     public function test_the_order_is_said_in_words_and_changed_by_the_administration(): void
     {
         $this->asAdmin()->get(self::ADMIN)->assertOk()->assertSee(translate('card_order_price'))->assertSee(translate('no_seller_can_pay_for_a_place'));
-        $this->post(self::ADMIN . '/order', ['order' => [OrderOfOffers::RATING, OrderOfOffers::PRICE, OrderOfOffers::AGE]])->assertRedirect();
+        $this->post(self::ADMIN . '/rule', ['rule' => [OrderOfOffers::RATING, OrderOfOffers::PRICE, OrderOfOffers::AGE]])->assertRedirect();
         $this->assertSame([OrderOfOffers::RATING, OrderOfOffers::PRICE, OrderOfOffers::AGE], app(OrderOfOffers::class)->rule());
 
-        $this->post(self::ADMIN . '/order', ['order' => [OrderOfOffers::PRICE, OrderOfOffers::PRICE, 'paid']])->assertSessionHasErrors();
+        $this->post(self::ADMIN . '/rule', ['rule' => [OrderOfOffers::PRICE, OrderOfOffers::PRICE, 'paid']])->assertSessionHasErrors();
         $this->assertSame(OrderOfOffers::RATING, app(OrderOfOffers::class)->rule()[0]);
     }
 
@@ -111,7 +111,7 @@ class ThePanelsOfTheCardsTest extends TestCase
             $this->assertNotSame(200, $this->get(self::ADMIN . $page)->status(), $page);
         }
         $this->post(self::ADMIN . "/requests/$request->id/join");
-        $this->post(self::ADMIN . '/order', ['order' => [OrderOfOffers::AGE, OrderOfOffers::PRICE, OrderOfOffers::RATING]]);
+        $this->post(self::ADMIN . '/rule', ['rule' => [OrderOfOffers::AGE, OrderOfOffers::PRICE, OrderOfOffers::RATING]]);
 
         $this->assertSame(ProductCardRequest::WAITING, $request->refresh()->status);
         $this->assertSame(OrderOfOffers::ALL, app(OrderOfOffers::class)->rule());
@@ -125,7 +125,7 @@ class ThePanelsOfTheCardsTest extends TestCase
         $this->asEmployee(modules: ['catalog'], country: $home);
         $this->get(self::ADMIN)->assertOk()->assertSee("id=\"pair-$own->id\"", false);
         $this->post(self::ADMIN . '/look-for')->assertNotFound();
-        $this->post(self::ADMIN . '/order', ['order' => OrderOfOffers::ALL])->assertNotFound();
+        $this->post(self::ADMIN . '/rule', ['rule' => OrderOfOffers::ALL])->assertNotFound();
 
         DB::table('products')->update(['storefront_country' => $other]);
         $this->get(self::ADMIN)->assertOk()->assertDontSee("id=\"pair-$own->id\"", false);

@@ -27,7 +27,7 @@
                 </div>
                 <x-k.facts class="k-num" :items="[
                     [translate('price'), $panel->money(amount: $offer->price, country: $row->storefront_country)],
-                    [translate('delivery'), $panel->money(amount: $offer->delivery, country: $row->storefront_country)],
+                    [translate('delivery_of_the_offer'), $panel->money(amount: $offer->delivery, country: $row->storefront_country)],
                     [translate('rating'), $offer->rating > 0 ? round($offer->rating, 1) : '–'],
                 ]" />
                 <x-k.button size="sm" variant="ghost" data-bs-toggle="modal" data-bs-target="#separate-{{ $offer->id }}">{{ translate('take_it_off') }}</x-k.button>

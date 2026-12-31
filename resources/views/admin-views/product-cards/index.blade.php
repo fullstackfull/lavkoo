@@ -27,15 +27,15 @@
 
         <x-k.data-view class="k-twins" :searchable="$part === CardsInThePanel::CARDS" :search-placeholder="translate('name_or_barcode')" :search-value="$words">
             <x-slot:quick>
-                @foreach ([CardsInThePanel::WAITING => 'wait_for_your_decision', CardsInThePanel::CARDS => 'joined', CardsInThePanel::REFUSED => 'kept_apart'] as $key => $name)
-                    <a class="k-quick" href="{{ route('admin.product-cards.index', ['part' => $key]) }}" @if ($part === $key) aria-current="true" @endif>{{ translate($name) }}@if ($counts[$key]) <span class="k-num">{{ number_format($counts[$key]) }}</span>@endif</a>
+                @foreach ([CardsInThePanel::WAITING => translate('wait_for_your_decision'), CardsInThePanel::CARDS => translate('joined_products'), CardsInThePanel::REFUSED => translate('kept_apart')] as $key => $name)
+                    <a class="k-quick" href="{{ route('admin.product-cards.index', ['part' => $key]) }}" @if ($part === $key) aria-current="true" @endif>{{ $name }}@if ($counts[$key]) <span class="k-num">{{ number_format($counts[$key]) }}</span>@endif</a>
                 @endforeach
             </x-slot:quick>
 
             @forelse ($rows as $row)
                 @include($part === CardsInThePanel::CARDS ? 'admin-views.product-cards.partials._card' : 'admin-views.product-cards.partials._pair')
             @empty
-                <x-k.empty scene="bottle_empty" :title="translate($words !== '' ? 'nothing_by_this_name' : ['waiting' => 'nothing_waits_for_your_decision', 'cards' => 'no_products_are_joined_yet', 'refused' => 'nothing_was_kept_apart'][$part])"
+                <x-k.empty scene="bottle_empty" :title="$words !== '' ? translate('nothing_by_this_name') : ['waiting' => translate('nothing_waits_for_your_decision'), 'cards' => translate('no_products_are_joined_yet'), 'refused' => translate('nothing_was_kept_apart')][$part]"
                            :text="$part === CardsInThePanel::WAITING ? translate('products_of_one_barcode_and_one_brand_come_here_by_themselves') : null" />
             @endforelse
 
@@ -52,8 +52,8 @@
         <form method="post" action="{{ route('admin.product-cards.propose') }}">
             @csrf
             <div class="modal-body k-twins__two">
-                @foreach (['product_id' => 'the_first_product', 'with_product_id' => 'the_same_at_another_seller'] as $field => $name)
-                    <x-k.field :label="translate($name)" required>
+                @foreach (['product_id' => translate('the_first_product'), 'with_product_id' => translate('the_same_at_another_seller')] as $field => $name)
+                    <x-k.field :label="$name" required>
                         <x-k.pick :url="route('admin.product-cards.find')" :says="translate('write_a_name_or_a_number')" only><input type="hidden" name="{{ $field }}"></x-k.pick>
                     </x-k.field>
                 @endforeach

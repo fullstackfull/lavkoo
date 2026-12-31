@@ -22935,9 +22935,7 @@ return [
 	'closed_Now' => 'مغلق الآن',
 	'barcode' => 'الباركود',
 	'choose' => 'اختر',
-	'delivery' => 'التوصيل',
 	'free' => 'مجاني',
-	'joined' => 'مدموجة',
 	'rating' => 'التقييم',
 	'seller' => 'البائع',
 	'showing' => 'عرض',
@@ -23050,4 +23048,6 @@ return [
 	'this_seller_has_an_offer_on_the_card_already' => 'لهذا البائع عرض آخر للمنتج نفسه',
 	'your_product_stands_on_a_card_already_leave_it_first' => 'منتجك مدموج مع غيره. افصله أولًا.',
 	'these_two_products_wait_for_a_decision_already' => 'هذان المنتجان بانتظار القرار من قبل',
+	'joined_products' => 'مدموجة',
+	'delivery_of_the_offer' => 'التوصيل',
 ];

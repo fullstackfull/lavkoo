@@ -98,10 +98,10 @@ class ProductCardController extends Controller
         return back();
     }
 
-    public function order(Request $request, PlacesOfOffers $places): RedirectResponse
+    public function changeRule(Request $request, PlacesOfOffers $places): RedirectResponse
     {
-        $request->validate(['order' => ['required', 'array', 'size:' . count(OrderOfOffers::ALL)], 'order.*' => ['required', 'distinct', Rule::in(OrderOfOffers::ALL)]]);
-        $this->order->change(rule: array_values($request->input('order')));
+        $request->validate(['rule' => ['required', 'array', 'size:' . count(OrderOfOffers::ALL)], 'rule.*' => ['required', 'distinct', Rule::in(OrderOfOffers::ALL)]]);
+        $this->order->change(rule: array_values($request->input('rule')));
         $places->refreshAll();
         ToastMagic::success(translate('the_offers_stand_in_the_new_order_now'));
 

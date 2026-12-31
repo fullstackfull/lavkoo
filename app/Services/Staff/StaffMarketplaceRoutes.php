@@ -195,7 +195,7 @@ final class StaffMarketplaceRoutes
             'find' => ['list'],
             'propose' => ['product.input:product_id', 'product.input:with_product_id'],
             'lookFor' => ['unavailable'],
-            'order' => ['unavailable'],
+            'changeRule' => ['unavailable'],
             'join' => ['card_request.route:cardRequest'],
             'refuse' => ['card_request.route:cardRequest'],
             'separate' => ['card_offer.route:offer'],

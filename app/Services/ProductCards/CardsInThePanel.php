@@ -60,27 +60,27 @@ final readonly class CardsInThePanel
     public function propose(int $productId, int $withProductId): ProductCardRequest
     {
         if ($productId === $withProductId || Product::query()->whereIn('id', [$productId, $withProductId])->count() !== 2) {
-            throw CardCannotBeJoinedException::because('choose_two_different_products');
+            throw CardCannotBeJoinedException::because(words: translate('choose_two_different_products'));
         }
 
         try {
             return ProductCardRequest::query()->create(['product_id' => $productId, 'with_product_id' => $withProductId, 'waits_as' => ProductCardRequest::pair($productId, $withProductId)]);
         } catch (UniqueConstraintViolationException) {
-            throw CardCannotBeJoinedException::because('these_two_products_wait_for_a_decision_already');
+            throw CardCannotBeJoinedException::because(words: translate('these_two_products_wait_for_a_decision_already'));
         }
     }
 
     /**
      * What a person should look at twice before joining these two.
      *
-     * @return list<string> keys of words
+     * @return list<string> in words
      */
     public function doubtsAbout(Product $one, Product $other): array
     {
         return array_keys(array_filter([
-            'the_barcodes_are_not_the_same' => trim((string) $one->barcode) !== trim((string) $other->barcode),
-            'the_brands_are_not_the_same' => (int) $one->brand_id !== (int) $other->brand_id,
-            'the_categories_are_not_the_same' => (int) $one->category_id !== (int) $other->category_id,
+            translate('the_barcodes_are_not_the_same') => trim((string) $one->barcode) !== trim((string) $other->barcode),
+            translate('the_brands_are_not_the_same') => (int) $one->brand_id !== (int) $other->brand_id,
+            translate('the_categories_are_not_the_same') => (int) $one->category_id !== (int) $other->category_id,
         ]));
     }
 

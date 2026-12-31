@@ -80,6 +80,25 @@ class AListShowsACardOnceTest extends TestCase
         $this->assertSame($before, $answers());
     }
 
+    public function test_while_the_feature_is_off_no_list_asks_for_cards(): void
+    {
+        $this->allThree();
+        $this->turn(on: false);
+        $asked = [];
+        DB::listen(static function ($query) use (&$asked): void {
+            $asked[] = $query->sql;
+        });
+        foreach (self::LISTS as $list) {
+            $this->answerOfTheApp(path: $list);
+        }
+        foreach (['/', '/products?data_from=latest&page=1', '/product/lamp-12'] as $page) {
+            $this->get($page)->assertOk();
+        }
+
+        $this->assertNotEmpty($asked);
+        $this->assertSame([], array_values(array_filter($asked, static fn (string $sql): bool => str_contains($sql, 'product_card'))));
+    }
+
     public function test_the_card_is_told_with_its_sellers_and_the_average_over_its_offers(): void
     {
         DB::table('reviews')->where('product_id', self::THEIRS)->update(['rating' => 1]);

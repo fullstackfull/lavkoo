@@ -10,7 +10,7 @@
 @endphp
 <article class="k-pair" id="pair-{{ $row->id }}">
     <header>
-        <x-k.badge>{{ $isWaiting ? ($row->seller_id ? translate('a_seller_asks') : translate('found_or_named_here')) : translate($row->status === ProductCardRequest::REFUSED ? 'refused' : 'separated') }}</x-k.badge>
+        <x-k.badge>{{ $isWaiting ? ($row->seller_id ? translate('a_seller_asks') : translate('found_or_named_here')) : ($row->status === ProductCardRequest::REFUSED ? translate('refused') : translate('separated')) }}</x-k.badge>
         <time datetime="{{ $row->decided_at ?? $row->created_at }}">{{ dateForItsReaders(date: $row->decided_at ?? $row->created_at, format: 'j F Y') }}</time>
     </header>
     <div class="k-pair__two">
@@ -22,7 +22,7 @@
         <p class="k-pair__why"><b>{{ translate('reason') }}:</b> <span dir="auto">{{ $row->reason }}</span></p>
     @endif
     @if ($doubts !== [])
-        <x-k.word tone="warning">{{ implode(' ', array_map(static fn (string $doubt): string => translate($doubt) . '.', $doubts)) }}</x-k.word>
+        <x-k.word tone="warning">{{ implode(' ', array_map(static fn (string $doubt): string => $doubt . '.', $doubts)) }}</x-k.word>
     @endif
     @if ($isWaiting)
         <form method="post" action="{{ route('admin.product-cards.join', ['cardRequest' => $row->id]) }}" id="join-{{ $row->id }}">
