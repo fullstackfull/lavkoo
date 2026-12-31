@@ -105,6 +105,7 @@ class AnOrderIsCreditedToWhoBroughtItTest extends ApiAddressTestCase
 
     public function test_an_order_after_a_link_is_credited_and_says_nothing_of_the_customer(): void
     {
+        $this->freezeSecond();
         $link = $this->linkOf($this->noor);
         $order = $this->orders(opened: $link);
 
